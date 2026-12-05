@@ -1,4 +1,6 @@
-"""L180's last part: the enlarged view mirrors the corner, and a framed Atlas
+"""Source text: the mirrored enlarged view and the oval clip are CSS and JS drawing rules that only a browser renders, so the test pins their source.
+
+L180's last part: the enlarged view mirrors the corner, and a framed Atlas
 is clipped to its round frame (HISTORY, Brief 34 second part: "the enlarged
 view mirroring the corner, the framed Atlas clipped to its oval"; measured
 built in uxfix5-1018 and ai1518-1101; INBOX 1840)."""
@@ -7,10 +9,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_paths import FORMER_08, sheets
 
 ROOT = Path(__file__).resolve().parent.parent
-#: The framed-Atlas rules moved to the characters bundle (L-world-class-364); the round mark stayed.
-CSS = "\n".join((ROOT / "frontend" / "css" / f).read_text(encoding="utf-8") for f in ("08-consistency.css", "characters-lazy.css"))
+CSS = sheets(*FORMER_08)
 MENU = (ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8")
 
 
@@ -21,7 +23,8 @@ def _rule(selector: str) -> str:
 
 
 def test_a_framed_atlas_is_clipped_to_its_round_mark():
-    assert "border-radius: 50%" in _rule("\n.atlas-mark ")
+    # The mark's own rule, not `.atlas-mark > .assistant-emblem`, which now loads first (08 dissolved).
+    assert "border-radius: 50%" in re.search(r"\n\.atlas-mark \{([^}]*)\}", CSS).group(1)
     assert "overflow: hidden" in _rule(".atlas-mark:has(> .nm-atlas)")
     assert "overflow: hidden" in _rule(".rich-picker-tile-face > .nm-atlas")
 

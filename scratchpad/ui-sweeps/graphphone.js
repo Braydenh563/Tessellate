@@ -13,7 +13,8 @@
 //
 //   BASE=http://127.0.0.1:8971 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules node scratchpad/ui-sweeps/graphphone.js
-const { chromium } = require('./lib.js').playwright;
+const { chromium } = require('playwright');
+const { quietFirstRun } = require('./lib.js');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = Number(process.env.WIDTH || 390);
@@ -44,6 +45,7 @@ async function touch(cdp, type, points) {
       localStorage.setItem('tourDone', '1');
     } catch (e) {}
   });
+  await quietFirstRun(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
@@ -142,11 +144,8 @@ async function touch(cdp, type, points) {
         const x = b.left + b.width * fx;
         const y = b.top + b.height * fy;
         if (document.elementFromPoint(x, y) !== canvas) continue;
-        //: The canvas module's helpers are private to its closure now; `gcTab` is exported, so the
-        //: hit test is redone from its transform and nodes (the dot plus 8 screen px of slop).
-        const k = (gcTab.transform && gcTab.transform.k) || 1;
-        const [wx, wy] = (gcTab.transform || d3.zoomIdentity).invert([x - b.left, y - b.top]);
-        const node = gcTab.nodes.find((n) => Math.hypot(n.x - wx, n.y - wy) <= n.r + 8 / k) || null;
+        const [wx, wy] = renderGraphCanvas.sweep.worldPoint({ clientX: x, clientY: y });
+        const node = renderGraphCanvas.sweep.nodeAtWorld(wx, wy);
         if (node && !node.isGroup && !onNode) onNode = [Math.round(x), Math.round(y), node.id];
         if (!node && !empty) empty = [Math.round(x), Math.round(y)];
       }
@@ -210,9 +209,10 @@ async function touch(cdp, type, points) {
   // --- 2. lasso: hold on empty map, then drag -------------------------------
   if (points.empty) {
     await page.evaluate(() => {
-      //: The dock's own Clear button, since the selection hook is private to the canvas module now.
-      const clear = document.getElementById('graph-selection-clear');
-      if (clear && clear.offsetParent) clear.click(); else gcTab.selected.clear();
+      // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
+      // is what it would draw: the dock hidden, the count at zero.
+      gcTab.selected.clear();
+      renderGraphCanvas.sweep.selectionChanged(gcTab);
     });
     const [ex, ey] = points.empty;
     await hold(ex, ey);
@@ -260,9 +260,10 @@ async function touch(cdp, type, points) {
     check(lassoed.selected > 0, `the lasso caught ${lassoed.selected} notes`);
     check(lassoed.dock, 'the selection dock stayed hidden after a lasso');
     await page.evaluate(() => {
-      //: The dock's own Clear button, since the selection hook is private to the canvas module now.
-      const clear = document.getElementById('graph-selection-clear');
-      if (clear && clear.offsetParent) clear.click(); else gcTab.selected.clear();
+      // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
+      // is what it would draw: the dock hidden, the count at zero.
+      gcTab.selected.clear();
+      renderGraphCanvas.sweep.selectionChanged(gcTab);
     });
   }
 

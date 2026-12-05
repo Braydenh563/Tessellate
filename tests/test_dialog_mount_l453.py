@@ -1,11 +1,11 @@
-"""L453: confirmDialog and promptDialog mount inside an open native <dialog>.
+"""Source text: the top-layer stacking happens only in a browser with a native dialog open.
+
+L453: confirmDialog and promptDialog mount inside an open native <dialog>.
 
 A native modal sits in the browser's top layer, above any z-index, so a confirm
 appended to body opened beneath it (measured: recovery-key-dialog open, the
 confirm button was not the element at its own centre). Inside the dialog it
 shares the top layer and the 2100 z-index puts it on top.
-
-Reads source text because the top-layer stacking happens only in a browser with a native dialog open.
 """
 
 from __future__ import annotations

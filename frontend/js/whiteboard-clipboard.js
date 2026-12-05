@@ -604,8 +604,8 @@
   }
 
   function wbStampMenuRoles(menu) {
-    //: The View menu's two columns are layout only, so a `role="menu"` owns its groups through them.
-    for (const col of menu.querySelectorAll(".wb-menu-col")) col.setAttribute("role", "none");
+    //: The View menu's two column wrappers hold the groups; a wrapper is `none`, not a generic child of a menu.
+    for (const column of menu.querySelectorAll(":scope > .wb-menu-col")) column.setAttribute("role", "none");
     for (const section of menu.querySelectorAll(".wb-menu-section")) {
       section.setAttribute("role", "group");
     }
@@ -616,7 +616,7 @@
     //: group label, a file input. `role="none"` is what makes the container a
     //: valid menu, and it is the honest answer for each of them: none of them
     //: is a command.
-    for (const row of menu.querySelectorAll(".wb-menu-row, .wb-panel-group-label, input[type=\"file\"]")) {
+    for (const row of menu.querySelectorAll(".wb-menu-col, .wb-menu-row, .wb-panel-group-label, input[type=\"file\"]")) {
       if (!row.hasAttribute("role")) row.setAttribute("role", "none");
     }
     //: A switch row's box is the row's control, so the arrows walk it like a

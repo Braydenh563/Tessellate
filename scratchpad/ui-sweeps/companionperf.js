@@ -10,7 +10,7 @@
 // IDLE=1 is decision 7's idle-minute measure (Brief 34): no frame counter,
 // trace or profiler (each would cost frames of its own), MS of idle only,
 // reported per minute and per 10s. A kind may carry a state after a colon:
-// me:hidden (document.hidden, as a minimised window), me:locked (lockNow), me:reduced (the
+// atlas:mains, atlas:always (Motion at rest), me:hidden (document.hidden, as a minimised window), me:locked (lockNow), me:reduced (the
 // system asks for less motion), me:appreduce (the app's own Reduce motion), me:animoff (Appearance, Avatar animation off).
 // Exits 1 when the companion adds more than 1ms of scripting per frame
 // while scrolling, more than 0.2ms per frame idle, or more than 120ms a
@@ -108,10 +108,12 @@ async function idleRun() {
     const { browser, page } = await boot({ viewport: VIEW, reducedMotion: state === 'reduced' ? 'reduce' : undefined });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Performance.enable');
-    await page.evaluate(([k, st]) => {
+    await page.evaluate(async ([k, st]) => {
       localStorage.removeItem('nm-buddy-spots');
       if (st === 'appreduce') { localStorage.setItem('motion', 'reduced'); document.documentElement.dataset.motion = 'reduced'; }
       if (st === 'animoff') { localStorage.setItem('avatar-motion', 'off'); document.documentElement.dataset.avatarMotion = 'off'; }
+      //: atlas:mains and atlas:always are Appearance, Motion at rest (`avatar-buddy-rest`; the default is still).
+      if (st === 'mains' || st === 'always') localStorage.setItem('avatar-buddy-rest', st);
       prefs.set('avatar-buddy', k); syncNameMarkBuddy();
     }, [kind, state || '']);
     await page.evaluate((t) => revealTab(t), TAB);

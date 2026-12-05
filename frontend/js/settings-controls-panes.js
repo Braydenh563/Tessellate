@@ -357,6 +357,9 @@
     ]);
     clearSkeletons(list);
     prefsCache = prefs;
+    //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
+    //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
+    $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
     renderToolFocus(prefs.tool_focus || "auto");
     renderSmallModelMode(prefs.small_model_mode || "auto");
     renderRunBudget(prefs);
@@ -446,26 +449,41 @@
     if (seconds) seconds.value = String(prefs.run_budget_seconds ?? 90);
   }
 
+  //: **One save at a time.** Each save is a read-modify-write of `disabled_tools`
+  //: from `prefsCache`, which only the previous save's answer refreshes: two
+  //: presses inside one round trip both started from the same list and the second
+  //: PUT dropped the first's change (found by the deepflows sweep at 390: a tool
+  //: pressed off came back on after a reload, about one run in six). Saves run in
+  //: order, each reading the list the one before it left.
+  let toolSaves = Promise.resolve();
+  const queueToolSave = (save) => {
+    toolSaves = toolSaves.then(save, save);
+    return toolSaves;
+  };
+
   //: One tool's switch, saved. A refused save puts the switch back and says why:
   //: the handler used to `await` with nothing to catch it, so a 422 was an
   //: unhandled rejection and the switch stayed where the server disagreed (found
   //: by the deepflows sweep, which turned all the tools off).
-  async function saveToolSwitch(check, name) {
-    const next = new Set(prefsCache.disabled_tools || []);
-    if (check.checked) next.delete(name);
-    else next.add(name);
-    try {
-      prefsCache = await apiJson("/preferences", {
-        method: "PUT",
-        body: JSON.stringify({ disabled_tools: [...next] }),
-      });
-    } catch (error) {
-      check.checked = !check.checked;
-      toast(error.message || voiceLine("failed", "save that tool setting"), true);
-      return;
-    }
-    // The "N of 51 on" count is only true until someone flips one.
-    applyToolFilter();
+  function saveToolSwitch(check, name) {
+    const wanted = check.checked;
+    return queueToolSave(async () => {
+      const next = new Set(prefsCache.disabled_tools || []);
+      if (wanted) next.delete(name);
+      else next.add(name);
+      try {
+        prefsCache = await apiJson("/preferences", {
+          method: "PUT",
+          body: JSON.stringify({ disabled_tools: [...next] }),
+        });
+      } catch (error) {
+        check.checked = !wanted;
+        toast(error.message || voiceLine("failed", "save that tool setting"), true);
+        return;
+      }
+      // The "N of 51 on" count is only true until someone flips one.
+      applyToolFilter();
+    });
   }
 
   //: The boxes a group's switch acts on: its rows on screen, so a filter is never
@@ -490,27 +508,29 @@
   }
 
   //: A group in one save; the boxes follow the answer and a failure leaves them as they were.
-  async function saveToolGroup(head) {
+  function saveToolGroup(head) {
     const boxes = toolGroupBoxes(head.dataset.group);
-    if (!boxes.length) return;
+    if (!boxes.length) return Promise.resolve();
     const turnOn = !boxes.some((check) => check.checked);
-    const next = new Set(prefsCache.disabled_tools || []);
-    for (const check of boxes) {
-      const name = check.closest("li").dataset.tool;
-      if (turnOn) next.delete(name);
-      else next.add(name);
-    }
-    try {
-      prefsCache = await apiJson("/preferences", {
-        method: "PUT",
-        body: JSON.stringify({ disabled_tools: [...next] }),
-      });
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "save those tool settings"), true);
-      return;
-    }
-    for (const check of boxes) check.checked = turnOn;
-    applyToolFilter();
+    return queueToolSave(async () => {
+      const next = new Set(prefsCache.disabled_tools || []);
+      for (const check of boxes) {
+        const name = check.closest("li").dataset.tool;
+        if (turnOn) next.delete(name);
+        else next.add(name);
+      }
+      try {
+        prefsCache = await apiJson("/preferences", {
+          method: "PUT",
+          body: JSON.stringify({ disabled_tools: [...next] }),
+        });
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "save those tool settings"), true);
+        return;
+      }
+      for (const check of boxes) check.checked = turnOn;
+      applyToolFilter();
+    });
   }
 
   //: The four groups, in the order a person scanning for risk reads them.

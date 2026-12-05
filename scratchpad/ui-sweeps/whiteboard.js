@@ -43,11 +43,11 @@ async function newBoard(page, name, type) {
 // slider and Playwright retries it for thirty seconds (Phase 2 removes the
 // drawer; until then the sweep aims around it).
 async function clickCanvas(page) {
-  // Right of the board sidebar's rail, which now sits on the canvas's left edge.
+  // The board sidebar's rail now sits on the container's left edge, so aim just past it.
   const x = await page.evaluate(() => {
     const c = document.getElementById("whiteboard-container").getBoundingClientRect();
-    const s = document.getElementById("wb-sidebar")?.getBoundingClientRect();
-    return Math.round((s && s.width ? s.right - c.left : 0) + 40);
+    const side = document.getElementById("wb-sidebar")?.getBoundingClientRect();
+    return Math.round((side && side.width ? Math.max(c.left, side.right) - c.left : 0) + 40);
   });
   await page.click("#whiteboard-container", { position: { x, y: 300 } });
   await page.waitForTimeout(150);
@@ -68,6 +68,8 @@ async function clickCanvas(page) {
       // The nine "more shapes" (the owner, 2026-10-11) came after this check and
       // have no letters free; the four primary shapes above them carry the keys.
       if (b.closest(".wb-shape-menu-more")) continue;
+      // The flyout's More group (the owner, 2026-10-11) is reached by a click
+      // in the flyout, with no letters left for it (noted on L-world-class-399): keys stay on the rail and the four.
       out.push({
         tool: b.dataset.tool || b.id,
         key: b.dataset.wbKey || null,
@@ -444,7 +446,11 @@ async function clickCanvas(page) {
         hidden: bar.classList.contains("hidden"),
         size: `${Math.round(box.width)}x${Math.round(box.height)}`,
         controls: [...bar.querySelectorAll("button, input, select, .seg")].filter((c) => c.offsetParent !== null && !c.closest(".wb-board-menu")).length,
-        groups: [...bar.querySelectorAll(":scope > [data-wb-ctx]")].filter((g) => !g.classList.contains("hidden")).map((g) => g.dataset.wbCtx),
+        // A wrapped bar folds groups into More's own section (whiteboard-bar.js
+        // wbFoldContextBar), the same controls: they count as the bar's, in the table's order.
+        groups: [...bar.querySelectorAll(":scope > [data-wb-ctx]"), ...document.querySelectorAll("#wb-context-overflow > [data-wb-ctx]")]
+          .filter((g) => !g.classList.contains("hidden")).map((g) => g.dataset.wbCtx)
+          .sort((a, b) => ["ink", "route", "caps", "stroke", "fill", "text", "arrange", "order", "common"].indexOf(a) - ["ink", "route", "caps", "stroke", "fill", "text", "arrange", "order", "common"].indexOf(b)),
         more: [...document.querySelectorAll("#wb-context-menu [data-wb-ctx]")].filter((g) => !g.classList.contains("hidden")).map((g) => g.dataset.wbCtx),
         startcap: document.getElementById("wb-prop-startcap").value,
         endcap: document.getElementById("wb-prop-endcap").value,
@@ -454,7 +460,8 @@ async function clickCanvas(page) {
   };
 
   const want = {
-    // A line takes end caps too since L356 (a plain line can be given heads).
+    // A straight line takes ends whether or not it has one yet (the owner,
+    // 2026-10-11, whiteboard-handles.js wbSketchTakesCaps): this said no ends before.
     line: ["ink", "caps", "stroke", "order", "common"],
     arrow: ["ink", "caps", "stroke", "order", "common"],
     shape: ["ink", "stroke", "fill", "order", "common"],
@@ -477,8 +484,8 @@ async function clickCanvas(page) {
     Object.entries(seen).map(([k, v]) => `${k}: ${v.groups.join("+")} [more ${v.more.join("+")}] (${v.controls} controls, ${v.size})`).join("; "),
   );
   ok(
-    "a line and an arrow both offer line ends, on the bar or in More",
-    reach(seen.line).includes("caps") && reach(seen.arrow).includes("caps"),
+    "a plain line and an arrow both offer line ends",
+    seen.line.groups.includes("caps") && seen.arrow.groups.includes("caps"),
     `line ${seen.line.groups.join("+")}, arrow ${seen.arrow.groups.join("+")}`,
   );
   // The caps come off the object, never off the tool's default: the arrow was

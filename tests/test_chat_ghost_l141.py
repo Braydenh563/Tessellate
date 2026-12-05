@@ -1,4 +1,6 @@
-"""L-chat-141 (CHAT_PLAN decision 69): ghost-text completions in the chat box,
+"""Source text: the ghost text is painted by page JS and CSS over the chat box, which cannot run without a browser, so the test pins the source that draws it.
+
+L-chat-141 (CHAT_PLAN decision 69): ghost-text completions in the chat box,
 from the person's own tags, titles and recent searches. No model, one switch."""
 import json
 import re

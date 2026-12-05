@@ -11,6 +11,7 @@ Fixed clock: Thursday 29 October 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 from datetime import date
 
@@ -192,8 +193,6 @@ def test_questions_that_are_not_slots_are_left_alone():
 @pytest.mark.parametrize("pattern", [composer_slots._DID, composer_slots._LEFT, composer_slots._NEED, composer_slots._SINCE])
 @pytest.mark.parametrize("text", ["did i " + "a " * 30000, "what is left" + " " * 50000 + "x", "how long since i " * 5000, "what do i " + "need to " * 8000])
 def test_slot_patterns_stay_linear(pattern, text):
-    import time
-
-    start = time.thread_time()
+    start = cpu_now()
     pattern.match(text)
-    assert time.thread_time() - start < 0.2
+    assert cpu_now() - start < 0.2

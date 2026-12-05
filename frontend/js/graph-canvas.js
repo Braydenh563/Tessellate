@@ -663,8 +663,7 @@
     //:   room (zoom in, or point at the note: its name is drawn on hover
     //:   whatever it covers). Names asked for by name and landmarks still take
     //:   their least-crossed place, on the plate that hides the line under it
-    //:   (`gcDrawLabels`), because an overview with no hub named is not
-    //:   clearer.
+    //:   (`gcDrawLabels`), because an overview with no hub named is not clearer.
     //: **Spares behind the hubs** (L-graph-20 G7: 500 notes, 12 hubs asked for,
     //: 2 drawn). A hub in the dense middle has no free place; the overview
     //: queues more candidates than it wants and stops at `candCap` placed, so
@@ -685,13 +684,34 @@
         continue;
       }
       //: A landmark takes the least-crossed clear place; any other name only a place that crosses no line.
-      const pick = best(spots, clear);
+      //: A landmark with no free place beside its dot takes the ring (`gcLabelRing`, L-general-88).
+      const pick = best(spots, clear) || (box.landmark ? best(gcLabelRing(box, own.get(box.id)), clear) : null);
       if (pick && (box.landmark || fewest === 0)) {
         placed.push(pick);
         if (box.cand) candPlaced += 1;
       }
     }
     return placed;
+  }
+  const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];
+  //: Places for a hub's name further out round its own dot `mine`, nearest first (L-general-88).
+  function gcLabelRing(box, mine) {
+    if (!mine) return [];
+    const w = box.right - box.left;
+    const h = box.bottom - box.top;
+    const out = [];
+    for (const gap of [2, h * 0.6, h * 1.4]) {
+      for (const deg of GC_RING_ANGLES) {
+        const a = (deg * Math.PI) / 180;
+        const ux = Math.cos(a);
+        const uy = Math.sin(a);
+        const d = mine.r + gap + Math.abs(ux) * (w / 2) + Math.abs(uy) * (h / 2);
+        const dx = mine.x + ux * d - (box.left + box.right) / 2;
+        const dy = mine.y + uy * d - (box.top + box.bottom) / 2;
+        out.push({ ...box, x: box.x + dx, y: box.y + dy, left: box.left + dx, right: box.right + dx, top: box.top + dy, bottom: box.bottom + dy, alts: undefined });
+      }
+    }
+    return out;
   }
 
   //: A box moved the least it must to lie inside `bounds` (a name asked for by

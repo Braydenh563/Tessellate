@@ -201,7 +201,12 @@ def _settle_filed_entry(session, entry, entry_id: int, late, category, confidenc
 
 def _embed_and_tidy(session, entry, entry_id: int, filed_by, run) -> None:
     """Embed the settled note, look for a near duplicate and run Tidy's
-    automatic reviews (its tag suggestions are kept before it settles)."""
+    automatic reviews (its tag suggestions are kept before it settles).
+
+    Off the request path only: Tidy's reviews run inline here, so the one
+    caller is the filing job's worker (`_file_entry_in_background`, jobstore
+    "file-entry"); a route calling this would hold its request for them
+    (`tests/test_kept_suggestions.py`)."""
     deps.store_quietly(session, entry)
     found = near_duplicate(session, entry)
     if found is not None:

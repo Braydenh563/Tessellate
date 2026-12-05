@@ -294,6 +294,7 @@
 }
 .timeline-cal-cell.timeline-cal-hourcell {
   height: var(--cal-hour);
+  padding-block: 0;
   background: none;
   border-top: 1px solid var(--glass-border);
   border-radius: 0;

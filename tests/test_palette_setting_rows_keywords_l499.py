@@ -1,4 +1,6 @@
-"""L499 retake, measured 2026-11-22 (1440x900, showcase seed, Notes tab):
+"""Source text: the haystack is built from the rendered rows, which only a browser produces.
+
+L499 retake, measured 2026-11-22 (1440x900, showcase seed, Notes tab):
 typing "new" in the palette put four Settings rows ("Finding new versions",
 "Check GitHub for a newer version", "Follow the newest changes...", "Last
 backup") above New note.
@@ -13,8 +15,6 @@ body text still finds it, at the loose score (1).
 
 This runs the real `paletteSettingRows` and `paletteRanked` with a
 `findSettings` stub and a `meaningCloseness` that counts held words.
-
-Reads source text because the haystack is built from the rendered rows, which only a browser produces.
 """
 
 from __future__ import annotations

@@ -100,7 +100,7 @@
     const r = button.getBoundingClientRect();
     //: Held, not looked up by its host: the menu can be moved out of it (the shelf's caret menu was).
     //: Anchored at the button's right edge, as the shelf caret is: the menu's end lines up under the button (it opened 660 px to its left).
-    const menu = openMenuAtPoint(KINDS.map(([key, label]) => ({ label, run: () => choose(S, h, here, key) })), "Kinds of diagram", r.right, r.bottom, button);
+    const menu = openMenuAtPoint(KINDS.map(([key, label], i) => ({ label, group: i < 2 ? "flow" : i < 5 ? "plan" : "model", run: () => choose(S, h, here, key) })), "Kinds of diagram", r.right, r.bottom, button);
     if (!menu) return;
     decorate(menu, here, blankOf(S));
     //: The closer resets this button, not the menu's hidden anchor.

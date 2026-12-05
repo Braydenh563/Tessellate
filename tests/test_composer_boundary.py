@@ -1,4 +1,6 @@
-"""LEDGER L-world-class-909 (audit 1031 AR3): the composer's boundary, counted.
+"""Source text: the boundary is a rule about which module imports which, and the import lines are the thing counted.
+
+LEDGER L-world-class-909 (audit 1031 AR3): the composer's boundary, counted.
 
 The composer (ARCHITECTURE 4b) is 114 flat `ai/composer*.py` files, a second
 app inside the app. Moving them into a package would rewrite every import and
@@ -14,8 +16,6 @@ is to hold the edge by number and let it only shrink:
 
 Lazy imports inside functions count: they are the project's way round a cycle
 and still an edge.
-
-Reads source text because the boundary is a rule about which module imports which, and the import lines are the thing counted.
 """
 
 from __future__ import annotations

@@ -202,6 +202,27 @@
     return row;
   }
 
+  //: A move under way when the menu opens stops where it is drawn (its own function so
+  //: `nameMarkBuddyMenu` stays under its size seed, test_js_function_size).
+  function companionMenuStopWalk(buddy) {
+    if (!(nmb.anim && nmb.anim.playState === "running")) return;
+    const drawn = buddy.getBoundingClientRect();
+    nmb.anim.cancel();
+    nmb.hopAnim?.cancel();
+    buddy.classList.remove("nmb-walking", "nmb-poofing");
+    nmb.glue = null;
+    nameMarkBuddyWatch();
+    //: Stopped where it is drawn, but inside the window: a walk under way can be partway
+    //: off an edge (companionmenu.js in CI: opened from the keyboard at 4,770 mid-walk,
+    //: the face stopped at x -271 and the menu opened 215px from it).
+    const x = Math.min(Math.max(0, Math.round(drawn.left)), innerWidth - NMB_W);
+    const y = Math.min(Math.max(0, Math.round(drawn.top)), innerHeight - NMB_H);
+    nameMarkBuddyRide(null, x, y);
+    buddy.dataset.pose = nmb.pose = "float";
+    buddy.dataset.legs = nmb.legs = "";
+    nameMarkBuddyQueuePlace();
+  }
+
   //: **Its menu opens at it** (INBOX 426 p, the owner: "the right click
   //: companion dropdown menu doesnt appear where the companion is"). However
   //: it was opened (a right-click, a hold, the keyboard), the menu is placed
@@ -224,18 +245,7 @@
     const face = buddy.querySelector(".nm-buddy-face");
     //: Its line is put away: the menu opens over it and left "...ne." showing from under it.
     buddy.querySelector(":scope > .nm-say")?.remove();
-    if (nmb.anim && nmb.anim.playState === "running") {
-      const drawn = buddy.getBoundingClientRect();
-      nmb.anim.cancel();
-      nmb.hopAnim?.cancel();
-      buddy.classList.remove("nmb-walking", "nmb-poofing");
-      nmb.glue = null;
-      nameMarkBuddyWatch();
-      nameMarkBuddyRide(null, Math.round(drawn.left), Math.round(drawn.top));
-      buddy.dataset.pose = nmb.pose = "float";
-      buddy.dataset.legs = nmb.legs = "";
-      nameMarkBuddyQueuePlace();
-    }
+    companionMenuStopWalk(buddy);
     const tab = nameMarkBuddyTab();
     const spots = nameMarkBuddySpots();
     const items = [

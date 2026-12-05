@@ -625,6 +625,12 @@ passes.register_housekeeping("purge-bin", _purge_step)
 passes.register_housekeeping("compact-history", _compact_step)
 
 
+#: A function, not an alias, so the start-up table's name resolves to a def here
+#: and `passes` can be stood in for in a test (as with the two steps above).
+def _clear_dangling_similar() -> None:
+    passes._clear_dangling_similar()
+
+
 def _install_pending_extras() -> None:
     """The optional packages ticked in Setup (installer.iss writes their ids
     to pending-extras.txt), installed now as one background job with its
@@ -679,6 +685,8 @@ def _startup_maintenance() -> None:
             ("_mend_category_names", "Mend category names saved with a broken bar"),
             ("_purge_expired_bin_entries", "Clear expired notes from the bin"),
             ("_compact_event_log", "Tidy the edit history"),
+            ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
+            ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_backup_if_due", "Back up if today's is due"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
@@ -704,6 +712,17 @@ def _mend_category_names() -> None:
     session = deps.get_db().session()
     try:
         mend_broken_bar_names(session)
+    finally:
+        session.close()
+
+
+def _clear_dangling_filing_pointers() -> None:
+    """Drop `filing_similar_id` values whose note is gone (`entry/filing_sweep.py`)."""
+    from tessellate.entry import filing_sweep
+
+    session = deps.get_db().session()
+    try:
+        filing_sweep.clear_dangling(session)
     finally:
         session.close()
 
@@ -1487,14 +1506,15 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> dict[str, str | bool]:
-        from tessellate.core import buildstamp, instance_lock, reminder_notifier
+        from tessellate.core import build_stamp, instance_lock, reminder_notifier, security
+        from tessellate.core.config import resolved_data_dir
 
         #: The desktop shell and its notifier belong to this computer. A phone
         #: that read `desktop: true` saved its exports onto this disk and
         #: offered "Open folder", which opened Explorer here (the owner,
         #: 2026-10-11); now it downloads to itself like any browser tab.
         here = not is_another_device(request)
-        return {
+        body = {
             "status": "ok",
             "app": "Tessellate",
             "version": __version__,
@@ -1513,12 +1533,20 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             #: the token): Settings, Running copies tells a copy that really
             #: holds its port from a leftover record of one that is gone.
             "instance": instance_lock.current_instance_id(),
-            #: Which build and which run (L-general-6), for "is this the code I just changed?".
-            "source_commit": buildstamp.source_commit(),
-            "started_at": buildstamp.STARTED_AT,
-            "data_dir_id": instance_lock.data_dir_id(deps.get_config().data_dir),
-            "data_dir_writable": buildstamp.data_dir_writable(deps.get_config().data_dir),
         }
+        #: The running build (L-general-6): the commit it came from, when this
+        #: process started, which notebook folder (a hash, never the path) and
+        #: whether that folder can be written to. Only to this computer or a
+        #: signed-in session (review): the route is open, so any device on the
+        #: LAN read which commit ran and since when.
+        if here or security._session_is_live(request.headers.get("x-auth-token") or ""):
+            body.update(
+                source_commit=build_stamp.source_commit(),
+                started_at=build_stamp.STARTED_AT,
+                data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
+                data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),
+            )
+        return body
 
     _add_instance_routes(app)
 

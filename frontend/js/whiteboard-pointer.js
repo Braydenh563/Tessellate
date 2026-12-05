@@ -482,7 +482,12 @@
     function wbEdgePanTick() {
       wbEdgePan.frame = 0;
       if (!wbEdgePanWanted() || !document.body.contains(boardEl())) return;
-      const r = boardEl().getBoundingClientRect();
+      //: The gesture's own box (`wbCanvasOriginRect`, measured at the press):
+      //: this frame runs after the move wrote every moved item, and a fresh
+      //: measure here forced a restyle of the board each frame (L-mindmap-17,
+      //: 1.3s of a 2.7s 200-topic branch drag).
+      const r = wbCanvasOriginRect();
+      if (!r) return;
       const band = Math.min(wbEdgePan.band, r.width / 5, r.height / 5);
       const vx = wbEdgePanSpeed(r.left + band - wbEdgePan.x, wbEdgePan.x - (r.right - band), band);
       const vy = wbEdgePanSpeed(r.top + band - wbEdgePan.y, wbEdgePan.y - (r.bottom - band), band);

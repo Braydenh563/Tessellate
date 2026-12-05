@@ -21,7 +21,8 @@ const WIDTH = Number(process.env.WIDTH || 1440);
 const HOLD = Number(process.env.HOLD || 1500);
 
 (async () => {
-  const { browser, page } = await boot({ viewport: { width: WIDTH, height: WIDTH < 600 ? 844 : 900 }, ...(WIDTH < 600 ? { hasTouch: true, isMobile: true } : {}) });
+  //: The service worker serves the bundles past `page.route` (OPEN 1108), so the hold is only real with it blocked.
+  const { browser, page } = await boot({ viewport: { width: WIDTH, height: WIDTH < 600 ? 844 : 900 }, serviceWorkers: 'block', ...(WIDTH < 600 ? { hasTouch: true, isMobile: true } : {}) });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // Hold the lazy bundles back: what a cold cache after an update looks like.
@@ -63,9 +64,11 @@ const HOLD = Number(process.env.HOLD || 1500);
     const grid = document.getElementById('dash-grid');
     grid.replaceChildren();
     const run = renderDashboard();
+    //: Read after each paint (a frame, then a task): read before the first one, the grid was
+    //: counted blank in a state no frame showed, as the outline is placed in that frame's callback.
     for (let i = 0; i < 30; i++) {
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
       look();
-      await new Promise((r) => requestAnimationFrame(r));
     }
     await run;
     return { words: [...seen], skeletonBodies, blank, outlined, off: Math.round(off) };

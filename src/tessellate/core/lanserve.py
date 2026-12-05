@@ -379,10 +379,12 @@ async def _route(  # noqa: ANN001, PLR0913
     loop = asyncio.get_running_loop()
     try:
         first = await _WATCHER.wait(conn)
-    except OSError:
+    except OSError as exc:
+        log.info("Other devices: a connection failed before its first byte (%s).", type(exc).__name__)
         conn.close()
         return
     if not first:
+        log.info("Other devices: a connection closed before its first byte.")
         conn.close()
         return
     if first[0] != TLS_HANDSHAKE:
@@ -395,10 +397,11 @@ async def _route(  # noqa: ANN001, PLR0913
         return
     try:
         await loop.connect_accepted_socket(make_protocol, conn, ssl=context)
-    except (OSError, ssl.SSLError, asyncio.TimeoutError, ConnectionError):
+    except (OSError, ssl.SSLError, asyncio.TimeoutError, ConnectionError) as exc:
         # A failed handshake: a phone refusing the certificate, a scanner.
         # asyncio has closed the transport; the socket may still be open.
         _stats["handshake_failures"] += 1
+        log.info("Other devices: a TLS handshake failed (%s).", type(exc).__name__)
         conn.close()
 
 

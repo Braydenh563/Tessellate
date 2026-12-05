@@ -109,3 +109,13 @@ def test_the_panel_no_longer_sends_the_document_to_chat():
     body = docs[start : docs.index("\n  }\n", start)]
     assert "switchTab(" not in body and "/ai-check" in body
     assert "function docAiDiscussInChat(" in docs
+
+
+def test_discuss_in_chat_finds_a_composer_that_has_not_been_drawn_yet():
+    """The Chat tab's markup is a surface built on first need (INBOX 1501), so before the tab has ever
+    been opened `document.getElementById("chat-input")` is null: "Discuss in chat" and the translate
+    hand-off said "The chat isn't available right now" and did nothing (found by aicheck.js, which never
+    opens Chat first). `$` builds the surface when asked for an id that lives in one."""
+    docs = (ROOT / "frontend" / "js" / "documents-suggest.js").read_text(encoding="utf-8")
+    assert 'document.getElementById("chat-input")' not in docs
+    assert docs.count('$("chat-input")') >= 2

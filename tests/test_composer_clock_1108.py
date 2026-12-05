@@ -3,9 +3,8 @@ Fixed clock: Sunday 8 November 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
-import time
-
 import pytest
 
 from tessellate.ai import composer_clock, composer_extra, composer_study
@@ -69,9 +68,9 @@ def test_the_answer_ignores_the_model_voice_and_notes():
 
 @pytest.mark.parametrize("text", ["what week" + " " * 20000 + "x", "what " * 4000, "tomorrow" + " " * 20000 + "date", "what day of the year" + " is" * 7000])
 def test_a_20k_text_is_linear(text):
-    start = time.thread_time()
+    start = cpu_now()
     composer_clock.answer(ctx(text))
-    assert time.thread_time() - start < 0.5
+    assert cpu_now() - start < 0.5
 
 
 WEEK_LEAP_LEFT = [
@@ -106,9 +105,9 @@ def test_week_of_edge_cases_are_left_alone_or_current(q):
 
 @pytest.mark.parametrize("text", ["what week is" + " " * 20000 + "x", "is " + "a " * 9000 + "leap year", "how many days " * 2000, "week number of " + "3 " * 9000])
 def test_a_20k_text_is_linear_for_the_date_readers(text):
-    start = time.thread_time()
+    start = cpu_now()
     composer_clock.answer(ctx(text))
-    assert time.thread_time() - start < 0.5
+    assert cpu_now() - start < 0.5
 
 
 def test_a_read_as_line_never_repeats_the_answer_it_follows():

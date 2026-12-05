@@ -68,21 +68,19 @@ def test_filing_jobs_are_deduplicated_per_note(monkeypatch):
 def test_a_slow_model_does_not_hold_filing_past_the_deadline(monkeypatch):
     from tessellate.ai import janitor
 
-    # Held by an event, not timed (L-general-70): the deadline fired while the
-    # model was still held.
-    release = threading.Event()
+
+    release, answered = threading.Event(), threading.Event()
 
     class _Slow:
         def chat(self, model, messages, mode=None):
-            release.wait(30)
+            release.wait(10)  # held, not slept (L-general-70)
+            answered.set()
             return {"content": '{"category": "Late"}'}
 
-    try:
-        with pytest.raises(TimeoutError):
-            janitor._chat_within_deadline(_Slow(), "m", [], deadline=0.3)
-        assert not release.is_set()
-    finally:
-        release.set()
+    with pytest.raises(TimeoutError):
+        janitor._chat_within_deadline(_Slow(), "m", [], deadline=0.3)
+    assert not answered.is_set(), "filing waited for the model past its deadline"
+    release.set()
 
 
 def test_filing_asks_the_model_in_quick_mode():
@@ -140,7 +138,6 @@ def test_an_answer_before_the_stand_in_is_used_instead(app_state):
 
 
 def test_a_late_reply_reaches_the_callback():
-    import threading
 
     from tessellate.ai import janitor
 
@@ -288,23 +285,27 @@ def test_a_model_that_stalled_is_not_waited_for_again_note_after_note():
     meaning at once."""
     from tessellate.ai import janitor
 
+
     calls = []
+    release = threading.Event()
 
     class _Hung:
         def chat(self, model, messages, mode=None):
             calls.append(1)
-            time.sleep(1.5)
+            release.wait(10)  # held until the skipping is checked (L-general-70)
             return {"content": "{}"}
 
     hung = _Hung()
     with pytest.raises(TimeoutError):
         janitor._chat_within_deadline(hung, "m", [], deadline=0.1)
-    # ModelStalled is raised before any wait (a waited call raises TimeoutError),
-    # and the model was asked once: the five cost no deadline (L-general-70).
+    raised = []
     for _ in range(5):
         with pytest.raises(janitor.ModelStalled):
             janitor._chat_within_deadline(hung, "m", [], deadline=0.1)
-    assert len(calls) == 1
+        raised.append(release.is_set())
+    # Counted: the five skips asked the model nothing, all while the first call still hung.
+    assert len(calls) == 1 and raised == [False] * 5
+    release.set()
     #: A caller that chose to wait for the model (Tidy, the warm-up) still does.
     assert issubclass(janitor.ModelStalled, TimeoutError)
 
@@ -347,7 +348,6 @@ def test_a_caller_that_waits_for_the_model_is_never_skipped():
 def test_only_a_few_inline_notes_wait_on_the_model_at_once(monkeypatch):
     """INBOX 1313: twenty inline creates against a model that never answers
     each held a database connection through its wait and filled the pool."""
-    import threading
 
     from tessellate.ai import janitor
 

@@ -303,14 +303,38 @@
   //: The room a throw flies in, for its corner: the window's sides, the top
   //: bar's underside, the bottom bar (or the window's foot) as the floor, and
   //: the top of every panel on the tab at least its width wide as a ledge.
+  const NMB_LEDGE_STEP = 8;
+  function nameMarkBuddyLedgeRuns(e, all) {
+    const y = e.y - NMB_FEET + 1;
+    const near = nameMarkBuddyYoursObstacles(all, { pose: "stand", edge: e }).filter((b) => b.bottom > y - NMB_H && b.top < e.y + 8);
+    const runs = [];
+    let run = null;
+    for (let x = e.left - NMB_W / 2; x <= e.right - NMB_W / 2; x += NMB_LEDGE_STEP) {
+      //: Standing, or sitting tucked: the two a drop on to it can take.
+      if (nameMarkBuddyHits(x, y, "stand", near) && nameMarkBuddyHits(x, e.y - NMB_SEAT, "sit", near, "tuck")) run = null;
+      else if (run) run.right = x;
+      else runs.push((run = { left: x, right: x, y }));
+    }
+    return runs;
+  }
   function nameMarkBuddyWorld(tab) {
     const { top, bottom } = nameMarkBuddyLedges();
     const roof = top ? top.bottom : 0;
     const base = bottom ? bottom.top : innerHeight;
+    const all = nameMarkBuddyObstacles(tab);
+    //: Each ledge is the stretches of its edge it can stand on (L-general-92: on the 1440x900 dashboard a
+    //: card's top edge under its header's buttons was a ledge the flight came to rest on, and with nowhere
+    //: there to stand the landing fell 229px to the floor). Sampled every `NMB_LEDGE_STEP` px, once, at the release.
     const ledges = nameMarkBuddyEdges(tab)
       .filter((e) => e.type === "top" && e.kind !== "bar" && e.right - e.left >= NMB_W && e.y > roof + NMB_FEET && e.y < base)
-      .map((e) => ({ left: e.left - NMB_W / 2, right: e.right - NMB_W / 2, y: e.y - NMB_FEET + 1 }));
-    return { left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges };
+      .flatMap((e) => nameMarkBuddyLedgeRuns(e, all));
+    //: Room to hang under the bar at each end, for a throw into the corner (L-general-92: at 1280x720 the
+    //: top bar's buttons fill its right end, so the wedge there had nowhere to hang and the landing fell
+    //: 555px to the floor; without room it slides down the side instead).
+    const hang = top ? roof - NMB_GRIP : null;
+    const obstacles = hang === null ? [] : nameMarkBuddyYoursObstacles(all, { pose: "hang" });
+    const room = (x) => hang !== null && !nameMarkBuddyHits(x, hang, "hang", obstacles);
+    return { left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges, wedge: { l: room(0), r: room(innerWidth - NMB_W) } };
   }
 
   //: **It settles where it lands** (INBOX 1402, the owner: "ill trow the
@@ -324,11 +348,17 @@
   //: from where it landed, up first: just above the bar's buttons, a few px
   //: away. Nothing nearer, the drop's choice stands. Pure geometry: a few
   //: thousand box tests at most, once, on landing.
+  //: **Regression, 2026-11-30** (throwsettle1402.js, 1280x720: 594, 529, 491,
+  //: 561 and 158px, after INBOX 1640's tab-wide fallback): the landing first
+  //: looks for a perch along the surface it came down on, up to `NMB_LAND_REACH`
+  //: (the bar's gap between two buttons is 124px wide), and only then the
+  //: tab-wide chooser, which 1640 keeps so it never rests in open air.
   const NMB_LAND_NEAR = 96;
+  const NMB_LAND_REACH = 120;
   const NMB_LAND_STEP = 8;
   function nameMarkBuddyLandNear(x, y, spot) {
-    const far = Math.hypot(spot.x - x, spot.y - y);
-    if (far <= NMB_LAND_NEAR || (spot.y > y && Math.abs(spot.x - x) <= NMB_LAND_NEAR)) return spot;
+    const far = spot ? Math.hypot(spot.x - x, spot.y - y) : NMB_LAND_REACH;
+    if (spot && (far <= NMB_LAND_NEAR || (spot.y > y && Math.abs(spot.x - x) <= NMB_LAND_NEAR))) return spot;
     const obstacles = nameMarkBuddyObstacles(nameMarkBuddyTab());
     const { top, bottom } = nameMarkBuddyLedges();
     const lo = top ? top.bottom : 0;
@@ -343,8 +373,8 @@
         if (px < 0 || px > innerWidth - NMB_W || py < lo || py > hi) continue;
         if (nameMarkBuddyHits(px, py, "float", obstacles)) continue;
         //: Open air there is only where to look: the perch under or beside it (INBOX 1640).
-        const perch = nameMarkBuddyDrop(px, py);
-        return perch.pose !== "float" && Math.hypot(perch.x - x, perch.y - y) < far ? perch : spot;
+        const perch = nameMarkBuddyDrop(px, py, 48, true);
+        return perch && perch.pose !== "float" && Math.hypot(perch.x - x, perch.y - y) < far ? perch : spot;
       }
     }
     return spot;
@@ -418,6 +448,22 @@
   //: bashful) and now and then a word, and a sulk ends, since a rub is the
   //: apology a poke is not; asleep, it nuzzles and sleeps on. One transform
   //: on the face's box, at most once in six seconds.
+  //: **A face act turns about its own pivot, written into its transform.** The
+  //: face's `scale` (`--nmb-scale`, 2.2 in the large view) turns about the
+  //: face's transform-origin too, so keyframes that set the origin to the act's
+  //: pivot (50% 100%) moved a floating figure 55px in one frame and back at the
+  //: act's end (atlas669-clicks, L-general-89). The origin is left as it rests;
+  //: an origin that cannot be read keeps the act's own pivot.
+  function nameMarkBuddyPivot(face, frames, pivot) {
+    const [ox, oy] = String(getComputedStyle(face).transformOrigin).split(" ").map(parseFloat);
+    if (!Number.isFinite(ox) || !Number.isFinite(oy)) return frames.map((frame) => ({ ...frame, transformOrigin: pivot }));
+    const at = (v, size) => (v.endsWith("%") ? (parseFloat(v) / 100) * size : parseFloat(v));
+    const [px, py] = pivot.split(" ");
+    const dx = +(at(px, face.offsetWidth) - ox).toFixed(2);
+    const dy = +(at(py, face.offsetHeight) - oy).toFixed(2);
+    if (!dx && !dy) return frames;
+    return frames.map((frame) => ({ ...frame, transform: `translate(${dx}px, ${dy}px) ${frame.transform} translate(${-dx}px, ${-dy}px)` }));
+  }
   const NMB_RUB_LINES = ["Mm, that's nice.", "Hehe, that tickles.", "Right there.", "Again?"];
   function nameMarkBuddyRubbed(buddy) {
     if (!buddy || nameMarkBuddyStill() || document.hidden || nameMarkBuddyMenuOpen() || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyActOff("rub")) return;
@@ -429,10 +475,10 @@
     nmb.mood.sociability = Math.min(1, nmb.mood.sociability + 0.1);
     const face = buddy.querySelector(":scope > .nm-buddy-face");
     if (face && typeof face.animate === "function") {
-      face.animate([
+      face.animate(nameMarkBuddyPivot(face, [
         { transform: "rotate(0deg)" }, { transform: "rotate(-6deg)", offset: 0.25 }, { transform: "rotate(4deg)", offset: 0.55 },
         { transform: "rotate(-2deg)", offset: 0.8 }, { transform: "rotate(0deg)" },
-      ].map((frame) => ({ ...frame, transformOrigin: "50% 100%" })), { duration: 1400, easing: NMB_CURVE.inOut });
+      ], "50% 100%"), { duration: 1400, easing: NMB_CURVE.inOut });
     }
     if (nameMarkBuddyAsleep(buddy)) return;
     if (now < nmb.grumpyUntil) {
@@ -483,8 +529,8 @@
       K.nameMarkBuddyFeel(0.15);
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        const wiggle = [0, -5, 5, -5, 5, -4, 4, -2, 0].map((deg, i, all) => ({ transform: `rotate(${deg}deg) translateY(${i % 2 ? -2 : 0}px)`, offset: i / (all.length - 1), transformOrigin: "50% 100%" }));
-        face.animate(wiggle, { duration: 1500, easing: NMB_CURVE.inOut });
+        const wiggle = [0, -5, 5, -5, 5, -4, 4, -2, 0].map((deg, i, all) => ({ transform: `rotate(${deg}deg) translateY(${i % 2 ? -2 : 0}px)`, offset: i / (all.length - 1) }));
+        face.animate(nameMarkBuddyPivot(face, wiggle, "50% 100%"), { duration: 1500, easing: NMB_CURVE.inOut });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("laughing", 2400, { quiet: true, backEaseMs: 1000 });
       else nameMarkBuddyExpress("laughing", 2400);
@@ -503,10 +549,10 @@
       K.nameMarkBuddyFeel(0.05);
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        face.animate([
+        face.animate(nameMarkBuddyPivot(face, [
           { transform: "translateY(0) scale(1)" }, { transform: "translateY(-3px) scale(1.03, 1.05)", offset: 0.3 },
           { transform: "translateY(1px) scale(1.04, 0.92)", offset: 0.55 }, { transform: "translateY(0) scale(1)" },
-        ].map((frame) => ({ ...frame, transformOrigin: "50% 100%" })), { duration: 800, easing: NMB_CURVE.out });
+        ], "50% 100%"), { duration: 800, easing: NMB_CURVE.out });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("surprised", 1100, { quiet: true, backEaseMs: 600 });
       else nameMarkBuddyExpress("surprised", 1100);
@@ -560,8 +606,8 @@
       K.nameMarkBuddyFeel(0.15);
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        const dab = [0, 3, 0, 3, 0, 2, 0].map((px, i, all) => ({ transform: `translateY(${px}px) scale(1, ${1 - px * 0.012})`, offset: i / (all.length - 1), transformOrigin: "50% 100%" }));
-        face.animate(dab, { duration: 1800, easing: NMB_CURVE.inOut });
+        const dab = [0, 3, 0, 3, 0, 2, 0].map((px, i, all) => ({ transform: `translateY(${px}px) scale(1, ${1 - px * 0.012})`, offset: i / (all.length - 1) }));
+        face.animate(nameMarkBuddyPivot(face, dab, "50% 100%"), { duration: 1800, easing: NMB_CURVE.inOut });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("happy", 3000, { quiet: true, backEaseMs: 1000 });
       else nameMarkBuddyExpress("happy", 3000);
@@ -571,9 +617,9 @@
       nmb.pettedAt = Date.now();
       const face = buddy.querySelector(":scope > .nm-buddy-face");
       if (face && typeof face.animate === "function") {
-        face.animate([
+        face.animate(nameMarkBuddyPivot(face, [
           { transform: "rotate(0deg) translateY(0)" }, { transform: "rotate(180deg) translateY(-8px)", offset: 0.45 }, { transform: "rotate(360deg) translateY(0)" },
-        ].map((frame) => ({ ...frame, transformOrigin: "50% 60%" })), { duration: 1300, easing: NMB_CURVE.inOut });
+        ], "50% 60%"), { duration: 1300, easing: NMB_CURVE.inOut });
       }
       if (isAtlasSeed(buddy.dataset.seed || "")) setAtlasMood("delighted", 1800, { quiet: true, backEaseMs: 800 });
       else nameMarkBuddyExpress("happy", 1800);
@@ -593,7 +639,7 @@
     const frames = on
       ? [{ transform: "rotate(0deg)" }, { transform: "rotate(200deg)", offset: 0.7 }, { transform: "rotate(180deg)" }]
       : [{ transform: "rotate(180deg)" }, { transform: "rotate(372deg)", offset: 0.75 }, { transform: "rotate(360deg)" }];
-    const anim = face.animate(frames.map((frame) => ({ ...frame, transformOrigin: "50% 50%" })), { duration: on ? 420 : 560, easing: NMB_CURVE.out, fill: on ? "forwards" : "none" });
+    const anim = face.animate(nameMarkBuddyPivot(face, frames, "50% 50%"), { duration: on ? 420 : 560, easing: NMB_CURVE.out, fill: on ? "forwards" : "none" });
     const atlas = isAtlasSeed(buddy.dataset.seed || "");
     buddy.classList.toggle("nmb-flipped", on);
     if (on) {
@@ -679,5 +725,5 @@
     setTimeout(() => burst.remove(), delay + 260);
   }
   Object.assign(K, { NMB_PET_MS, NMB_TOSS_SPEED, nameMarkBuddyBurst, nameMarkBuddyFlip, nameMarkBuddyGo, nameMarkBuddyHover, nameMarkBuddyLandNear, nameMarkBuddyPet, nameMarkBuddyReleaseVelocity, nameMarkBuddyRubbed, nameMarkBuddyStrokes, nameMarkBuddyWorld });
-  Object.assign(window, { NMB_LAND_NEAR, NMB_THROW, nameMarkBuddyBurst, nameMarkBuddyLandNear, nameMarkBuddyWorld });
+  Object.assign(window, { NMB_LAND_REACH, NMB_THROW, nameMarkBuddyBurst, nameMarkBuddyLandNear, nameMarkBuddyWorld });
 })();

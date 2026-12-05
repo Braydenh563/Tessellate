@@ -148,11 +148,11 @@ def test_the_route_marks_a_guess(client):
 
 def test_a_long_blank_run_is_tidied_in_linear_time():
     """CodeQL 2134: the hanging-word trim is not rescanned from every blank."""
-    import time
-
     from tessellate.ai.reminder_suggest import _tidy
+    from tests._clock import cpu_time
 
-    started = time.thread_time()
-    assert _tidy("x" + "\t" * 50000 + "y").endswith("y")
-    assert time.thread_time() - started < 0.05
+    with cpu_time() as cpu:
+        tidied = _tidy("x" + "\t" * 50000 + "y")
+    assert tidied.endswith("y")
+    assert cpu.took < 0.05
     assert _tidy("pay rent, by") == "pay rent" and _tidy("online") == "online"

@@ -1,10 +1,9 @@
-"""Pick the model by task (L-chat-280): opt-in, default off.
+"""Source text: the Settings switch is wired in browser scripts and a lazy surface file, which the unit run cannot drive.
+
+Pick the model by task (L-chat-280): opt-in, default off.
 
 Every provider here is the fake transport; whether a real small model answers
 a simple turn well is not verified by these tests.
-
-Reads source text because: the Settings switch is wired in browser scripts and a
-lazy surface file, which the unit run cannot drive.
 """
 
 from __future__ import annotations

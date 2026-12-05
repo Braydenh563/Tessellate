@@ -148,4 +148,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { dashRenderBoards });
+  //: The large map's sizing, measured by `scratchpad/ui-sweeps/mmdoc1005.js PART=dashmap`.
+  dashRenderBoards.sweep = { dashMapFeature };
 })();

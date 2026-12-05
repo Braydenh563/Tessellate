@@ -479,16 +479,18 @@ function wbMapEdgeApply(wrap, geom) {
   else path.style.removeProperty("--wb-map-edge-colour");
   const hit = wrap.querySelector(".wb-map-edge-hit");
   hit.setAttribute("d", geom.line);
+  //: The grips only once built (`wbRenderMapEdges.grips`), which places them
+  //: itself from the topics as they are then.
   const handle = wrap.querySelector(".wb-map-edge-handle");
-  handle.setAttribute("cx", String(geom.grip.x));
-  handle.setAttribute("cy", String(geom.grip.y));
-  wbMapPlaceEdgeEnds(path, geom.ends);
-  for (const grip of path._wbEnds || []) {
-    if (geom.colour) grip.style.setProperty("--wb-map-edge-colour", geom.colour);
-    else grip.style.removeProperty("--wb-map-edge-colour");
+  if (handle) {
+    handle.setAttribute("cx", String(geom.grip.x));
+    handle.setAttribute("cy", String(geom.grip.y));
+    wbMapPlaceEdgeEnds(path, geom.ends);
+    for (const grip of [handle, ...(path._wbEnds || [])]) {
+      if (geom.colour) grip.style.setProperty("--wb-map-edge-colour", geom.colour);
+      else grip.style.removeProperty("--wb-map-edge-colour");
+    }
   }
-  if (geom.colour) handle.style.setProperty("--wb-map-edge-colour", geom.colour);
-  else handle.style.removeProperty("--wb-map-edge-colour");
   let text = wrap.querySelector(".wb-map-edge-label");
   if (!geom.label) {
     text?.remove();
@@ -505,7 +507,6 @@ function wbMapEdgeApply(wrap, geom) {
     text.setAttribute("dominant-baseline", "central");
     // bounding-box creates a solid hit area matching the text's box, preventing mis-clicks
     text.style.pointerEvents = "bounding-box";
-    text.style.cursor = "move";
     text.addEventListener("dblclick", (e) => {
       e.stopPropagation();
       const childId = Number(wrap.querySelector(".wb-map-edge").dataset.child);
@@ -717,10 +718,8 @@ async function wbMapCreateNode({ parentId = null, kind = "topic", text = WB_MAP_
 
 //: Two seconds at most: a create that failed somewhere this file did not
 //: foresee must not leave every key on the board swallowed.
-const WB_MAP_TYPEAHEAD_MS = 2000;
-
 function wbMapTypeaheadLive() {
-  if (wbMapTypeahead && performance.now() - wbMapTypeahead.at > WB_MAP_TYPEAHEAD_MS) wbMapTypeahead = null;
+  if (wbMapTypeahead && performance.now() - wbMapTypeahead.at > 2000) wbMapTypeahead = null;
   return Boolean(wbMapTypeahead);
 }
 

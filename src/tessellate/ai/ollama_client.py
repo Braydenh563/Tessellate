@@ -255,6 +255,16 @@ def _note_failure(base_url: str, exc: BaseException) -> None:
         _mark_down(base_url)
 
 
+def _failed(base_url: str, what: str, exc: BaseException) -> OllamaError:
+    """The error a failed request raises: "not running" when the connection
+    was refused, the same words the down mark gives the calls after it. The
+    owner closed Ollama mid warm-up (INBOX 1848) and the first call said
+    "failed: [WinError 10061] ..." where the next said it was not running."""
+    if _is_refusal(exc):
+        return OllamaError(f"Ollama is not running at {base_url}")
+    return OllamaError(f"{what} failed: {exc}")
+
+
 def _is_refusal(exc: BaseException) -> bool:
     return isinstance(exc, (requests.RefusedError, requests.ConnectTimeout)) and not isinstance(exc, requests.ReadTimeout)
 
@@ -718,7 +728,7 @@ class OllamaClient(Provider):
                 raise OllamaError(describe_http_error(exc, model)) from exc
             except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
                 _note_failure(self.base_url, exc)
-                raise OllamaError(f"Chat with '{model}' failed: {exc}") from exc
+                raise _failed(self.base_url, f"Chat with '{model}'", exc) from exc
         # Unreachable: every branch above either returns or raises. Only here
         # so the function reads as exhaustive rather than implicitly
         # returning None (CodeQL: "mixed implicit/explicit returns", #320).
@@ -776,7 +786,7 @@ class OllamaClient(Provider):
                 raise OllamaError(describe_http_error(exc, model)) from exc
             except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
                 _note_failure(self.base_url, exc)
-                raise OllamaError(f"Chat with '{model}' failed: {exc}") from exc
+                raise _failed(self.base_url, f"Chat with '{model}'", exc) from exc
 
     # Both dialects normalise the same way, see `provider.normalise_tool_calls`.
     _normalise_tool_calls = staticmethod(normalise_tool_calls)
@@ -1184,4 +1194,4 @@ class OllamaClient(Provider):
             ValueError,
         ) as exc:
             _note_failure(self.base_url, exc)
-            raise OllamaError(f"Embedding with '{model}' failed: {exc}") from exc
+            raise _failed(self.base_url, f"Embedding with '{model}'", exc) from exc

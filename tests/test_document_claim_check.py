@@ -1,4 +1,6 @@
-"""Claim check (the features audit, Phase G): a document's sentences checked
+"""Source text: the route is exercised through the test client; the front-end half has no browser under pytest, so its script is read as text.
+
+Claim check (the features audit, Phase G): a document's sentences checked
 against the notebook. `POST /documents/{id}/claim-check` writes nothing and
 marks each claim supported, contradicted or not found, with the note behind the
 verdict. A model (a fake transport here) only judges, by number and letter, and
@@ -11,9 +13,10 @@ misses, so a note counts only when it shares a word with the claim.
 from __future__ import annotations
 
 import re
-from tests._app_js import frontend_text
 
 import pytest
+
+from tests._app_js import frontend_text
 
 DOC = (
     "# Garden plan\n\n"
@@ -104,8 +107,6 @@ def test_the_panel_lists_claims_with_the_note_behind_each():
 def test_front_matter_is_skipped_and_parsed_in_linear_time():
     """CodeQL 2285: the front-matter regex was polynomial on '---\\n' plus many
     'a---\\n'. By line it is linear, and still ends at the closing `---`."""
-    import time
-
     from tessellate.api.routes_document_claims import _claims, _front_matter_end
 
     text = "---\ntitle: x\n---  \nThe river floods the valley every spring now.\n"
@@ -113,10 +114,12 @@ def test_front_matter_is_skipped_and_parsed_in_linear_time():
     assert _front_matter_end("no front matter\n---\n") == 0
     assert _front_matter_end("---\nnever closed\n") == 0
     assert [text[a:b] for a, b in _claims(text)] == ["The river floods the valley every spring now."]
+    from tests._clock import cpu_time
+
     hostile = "---\n" + "a---\n" * 50_000
-    started = time.thread_time()
-    _front_matter_end(hostile)
-    assert time.thread_time() - started < 0.1
+    with cpu_time() as cpu:
+        _front_matter_end(hostile)
+    assert cpu.took < 0.1
 
 
 def _said(text):

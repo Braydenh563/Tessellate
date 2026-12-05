@@ -107,6 +107,7 @@ def test_a_boop_adds_to_the_click_reaction_and_does_not_replace_it() -> None:
 let t = 1e6; Date.now = () => t; Math.random = () => 0.1;
 const log = [];
 const nmb = {{ pokes: [], mood: {{ sociability: 0.5, curiosity: 0.5 }}, act: "", lastPoke: 0 }};
+const nameMarkBuddyPivot = (face, frames) => frames;
 const nameMarkBuddyStill = () => false, nameMarkBuddyActOff = () => false, nameMarkBuddyFeel = () => log.push("feel");
 const isAtlasSeed = () => false, nameMarkBuddyExpress = (f) => log.push("express:" + f), nameMarkSay = (b, s) => log.push("say:" + s);
 const document = {{ hidden: false }};

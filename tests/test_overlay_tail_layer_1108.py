@@ -4,13 +4,12 @@ animation"). `tail.curl`, `tail.wrap`, `tail.wag`, `tail.droop` and `tail.stiff`
 
 from __future__ import annotations
 
-import time
-
 import pytest
 
 from tessellate.core.overlay import behaviour as bh
 from tessellate.core.overlay import engine as eng
 from tessellate.core.overlay import sprites as sp
+from tests._clock import cpu_time
 from tests.test_overlay_ride_1670 import make
 
 POSES = ("curl", "wrap", "wag", "droop", "stiff")
@@ -243,10 +242,10 @@ def test_a_tick_costs_under_eight_ms_at_dpi_192(spr: sp.SpriteSet) -> None:
     base = spr.frame("idle3", 192, False)
     layer = bh.TailLayer()
     spr.tailed(base, "idle3", 192, False, layer.view(10.0))  # the first one builds the source and the mask
-    t0 = time.thread_time()
-    for k in range(40):
-        spr.tailed(base, "idle3", 192, False, layer.view(10.0 + k * STEP))
-    assert (time.thread_time() - t0) / 40 < 0.008
+    with cpu_time() as cpu:
+        for k in range(40):
+            spr.tailed(base, "idle3", 192, False, layer.view(10.0 + k * STEP))
+    assert cpu.took / 40 < 0.008
 
 
 @pytest.mark.parametrize("dpi", [96, 192])

@@ -134,6 +134,8 @@
       modelMenuOpenState.set(source.key, next);
       head.setAttribute("aria-expanded", String(next));
       list.hidden = !next;
+      const box = head.closest(".select-menu");
+      if (box) refitOpenMenu(box);
     });
     group.append(head, list);
     group.dataset.count = String(models.length);
@@ -163,6 +165,8 @@
       hits += inGroup;
     }
     state.empty.classList.toggle("hidden", !words || hits > 0);
+    const box = state.body.closest(".select-menu");
+    if (box) refitOpenMenu(box);
   }
 
   function modelMenuRender(state) {

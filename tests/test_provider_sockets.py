@@ -188,6 +188,17 @@ def test_stopping_a_slow_stream_midway_stops_reading_at_once(openai_server, monk
     import time
 
     module, url = openai_server
+    hold = threading.Event()
+    pauses: list[float] = []
+
+    def pause(seconds: float) -> None:
+        # The first piece goes at once; every later one is held (L-general-70), so a
+        # close that read the rest out would sit through seven held pauses.
+        pauses.append(seconds)
+        if len(pauses) > 1:
+            hold.wait(seconds * 10)
+
+    monkeypatch.setattr(module, "time", type("Clock", (), {"sleep": staticmethod(pause), "time": time.time}))
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 300)
     # Held by an event, not timed (L-general-70): the first piece goes out, and
     # the server's pause before the second waits on `release`, so a close that
@@ -205,15 +216,11 @@ def test_stopping_a_slow_stream_midway_stops_reading_at_once(openai_server, monk
     monkeypatch.setattr(module, "time", clock)
     stream = OpenAICompatClient(url, timeout=10).chat_stream(module.MODEL_ID, ASK)
     first = next(piece for piece in stream if piece.get("content_delta"))
-    try:
-        closer = threading.Thread(target=stream.close)
-        closer.start()
-        closer.join(30)
-        assert not closer.is_alive() and pauses["ended"] == 1, pauses
-    finally:
-        release.set()
+    stream.close()
     assert first["content_delta"]
-    monkeypatch.setattr(module, "time", time)
+    # Counted: the server is still on the second pause, the rest never sent.
+    assert len(pauses) <= 2 and not hold.is_set(), pauses
+    hold.set()
     # The server is still healthy for the next request.
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 0)
     again = list(OpenAICompatClient(url, timeout=10).chat_stream(module.MODEL_ID, ASK))

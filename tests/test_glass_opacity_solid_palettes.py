@@ -1,10 +1,10 @@
-"""The Glass opacity slider must reach the solid palettes (owner, 2026-12-01).
+"""Source text: the palette mix is a CSS rule that only a browser cascade resolves.
+
+The Glass opacity slider must reach the solid palettes (owner, 2026-12-01).
 
 Quiet utilitarian, Paper and Mono set `--card`, `--inner` and `--input-bg` to solid colours, so the slider's
 `--glass-opacity` was read by nothing: every panel's alpha was 1 at 5% and at 100% (measured, glassnum.js). Each solid
 palette now has a glass-on rule that mixes its own solid toward clear by the slider.
-
-Reads source text because the palette mix is a CSS rule that only a browser cascade resolves.
 """
 
 import re

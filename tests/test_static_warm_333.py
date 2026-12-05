@@ -1,9 +1,8 @@
-"""The first board after an update fetched about 190 scripts, each stripped and gzipped on its first
-request (PR 333: 1.3 s cold against 0.47 s warm locally, 6 to 10 s on a CI runner). The startup
-warm-up does that work behind the lock screen, and the boards pack may only shrink.
+"""Source text: the boards pack's request count is its file list in lazy-entries.js; the browser that fetches them is not run by pytest.
 
-Reads source text because the boards pack's request count is its file list in
-lazy-entries.js; the browser that fetches them is not run by pytest."""
+The first board after an update fetched about 190 scripts, each stripped and gzipped on its first
+request (PR 333: 1.3 s cold against 0.47 s warm locally, 6 to 10 s on a CI runner). The startup
+warm-up does that work behind the lock screen, and the boards pack may only shrink."""
 import os
 import re
 

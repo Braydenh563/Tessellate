@@ -342,7 +342,7 @@ def warm_then_backfill(service, session_factory) -> int:  # noqa: ANN001
 
 
 def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa: ANN001
-    from sqlalchemy import select
+    from sqlalchemy import func, select
 
     from tessellate.core import jobruns
     from tessellate.core.database import EmbeddingRecord, Entry
@@ -361,6 +361,11 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         #: model chosen earlier that now reads as the default) is filled here
         #: like a note with none.
         current = service.backend_id()
+        #: A malformed blob (empty, or not a whole number of float32s) is
+        #: skipped by search and so is missing too; `_write_vector` replaces it.
+        malformed = (func.length(EmbeddingRecord.embedding) == 0) | (
+            func.length(EmbeddingRecord.embedding) % 4 != 0
+        )
         missing = session.scalars(
             select(Entry)
             .outerjoin(
@@ -370,7 +375,7 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
             .where(
                 Entry.is_deleted == False,  # noqa: E712
                 Entry.is_private == False,  # noqa: E712
-                EmbeddingRecord.id.is_(None),
+                EmbeddingRecord.id.is_(None) | malformed,
             )
             .limit(limit)
         ).all()
@@ -654,6 +659,31 @@ def bytes_to_vector(blob: bytes) -> np.ndarray:
     import numpy as np
 
     return np.frombuffer(blob, dtype="float32")
+
+
+def vector_from_blob(blob: bytes | None) -> np.ndarray | None:
+    """The stored vector, or None for a blob that is not one.
+
+    An empty blob, or one whose length is not a whole number of float32s,
+    made `np.frombuffer` raise and took the whole retrieval matrix down with
+    it (owner's log, 2026-11-30). The caller skips it; the backfill counts the
+    row as missing (`_backfill_missing`) and embeds the note again.
+    """
+    import numpy as np
+
+    if not blob or len(blob) % 4:
+        return None
+    return np.frombuffer(blob, dtype="float32")
+
+
+def usable_vector(vector: np.ndarray | None) -> bool:
+    """A one-dimensional vector with something in it: the only kind stored.
+
+    An embedding backend that answers `[]` (an Ollama model that does not
+    embed) gave an empty vector, which `_write_vector` stored as an empty
+    blob that every later load then had to survive.
+    """
+    return vector is not None and getattr(vector, "ndim", 0) == 1 and vector.shape[0] > 0
 
 
 def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
@@ -1110,9 +1140,13 @@ class EmbeddingService:
             import numpy as np
 
             try:
-                vector = self._ollama.embed(self._models.embedding_model(), text)
+                vector = np.asarray(self._ollama.embed(self._models.embedding_model(), text), dtype="float32")
+                if not usable_vector(vector):
+                    # Stored, an empty answer became an empty blob (see `usable_vector`).
+                    self.last_error = "the embedding model answered with no vector"
+                    return None
                 self.last_error = None
-                return np.asarray(vector, dtype="float32")
+                return vector
             except OllamaError as exc:
                 self.last_error = str(exc)
                 return None
@@ -1416,7 +1450,7 @@ class EmbeddingService:
         if getattr(entry, "is_private", False):
             return False
         vector = self.embed_text(embedding_text(session, entry))
-        if vector is None:
+        if not usable_vector(vector):
             return False
         self._write_vector(session, entry, vector)
         session.commit()
@@ -1439,7 +1473,7 @@ class EmbeddingService:
         vectors = self.embed_many([embedding_text(session, entry) for entry in eligible])
         stored = 0
         for entry, vector in zip(eligible, vectors):
-            if vector is None:
+            if not usable_vector(vector):
                 continue
             self._write_vector(session, entry, vector)
             stored += 1

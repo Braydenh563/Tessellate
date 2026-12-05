@@ -159,11 +159,11 @@ def test_an_import_regex_is_linear_on_a_hostile_file(call, text):
     final scan, 2026-10-06: CodeQL's `py/polynomial-redos` shape, an
     uploaded export reaching an unanchored `[^>]*` or a lazy run). A real
     ENEX is up to 200 MB, so quadratic is a hang, not a slow import."""
-    import time
+    from tests._clock import cpu_time
 
-    started = time.thread_time()
-    call(text)
-    assert time.thread_time() - started < 0.5
+    with cpu_time() as cpu:
+        call(text)
+    assert cpu.took < 0.5
 
 
 def test_the_linear_import_regexes_still_read_real_files():

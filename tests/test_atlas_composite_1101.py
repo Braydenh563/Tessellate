@@ -20,7 +20,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._js_scope import unwrapped
-from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -78,7 +77,7 @@ def test_the_lower_pose_boxes_hint_translate_and_the_stream_has_one_translate_lo
     # Animation of `translate` on a box that says `will-change: transform` is refused (bit 19);
     # two `translate` animations on one box (the stream's CSS drift and its flow path) are refused
     # (bit 6). Each refusal puts the whole figure's animations back on the main thread.
-    core = css08_text()
+    core = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     rule = re.search(r"\.atl-lw > \.atl-lw-pose \{[^}]*\}", core)
     assert rule and "will-change: translate" in rule.group(0)
     for box in ("atl-lw-pose-neb", "atl-lw-pose-neb-front"):

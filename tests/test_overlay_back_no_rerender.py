@@ -1,4 +1,6 @@
-"""Back off the manual or Statistics onto the tab under it does not re-render that tab.
+"""Source text: the guard is a branch inside `openHistoryEntry`, and the behavioural check is the Playwright probe recorded in HISTORY.
+
+Back off the manual or Statistics onto the tab under it does not re-render that tab.
 
 UI_MODERNISATION_PLAN, W34 gap5 (owner-asks-audit-1108 1620): a backdrop
 click walked the router back and re-opened the Dashboard, one 580 ms frame,
@@ -6,9 +8,6 @@ of which `renderDashboard` was about 69 ms. Settings already skipped the
 switch; the two overlays with history entries of their own (the manual and
 Statistics, `OVERLAY_TABS`) did not: a probe on 2026-12-05 counted one
 `switchTab` and one `renderDashboard` per Back off either.
-
-Reads source text because: the guard is a branch inside `openHistoryEntry`,
-and the behavioural check is the Playwright probe recorded in HISTORY.
 """
 
 import re

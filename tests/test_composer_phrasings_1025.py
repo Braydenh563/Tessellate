@@ -9,6 +9,7 @@ over a day or a week, comparing two notes, defining a term from the notes."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 import re
 
@@ -150,13 +151,11 @@ def test_persona_cues_are_whole_words_and_formal_reads_the_professional_lines():
 
 
 def test_when_is_next_is_linear_on_a_run_of_spaces():
-    import time
-
     from tessellate.ai import composer_plan
 
-    start = time.thread_time()
+    start = cpu_now()
     composer_plan._WHEN_IS_NEXT.match("a" + " " * 20000 + "x")
-    assert time.thread_time() - start < 0.5
+    assert cpu_now() - start < 0.5
 
 
 def test_own_doings_need_a_time_word_or_the_question_shape():

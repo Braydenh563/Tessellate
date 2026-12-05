@@ -1,4 +1,6 @@
-"""L747, the owner's call (2026-11-12): two copies of the mind count as one. A test keeps their decisions in step.
+"""Source text: the two copies of the mind are Python and JS, so the test reads the JS source to compare its decisions with the Python ones.
+
+L747, the owner's call (2026-11-12): two copies of the mind count as one. A test keeps their decisions in step.
 
 The copies are `behaviour.Mind` (the desk) and `nameMarkBuddyDecide` with `nmb.cat` (the app). What they share is the
 catalogue (`frontend/companion-catalogue.json`): the part of the day, the mood's energy and the factor an act's mood,

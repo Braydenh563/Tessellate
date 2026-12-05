@@ -125,7 +125,7 @@
     //: A title, a label and facts, not six pills of one weight (owner: "there
     //: is still missing distinguishing between titles that used to be
     //: badges"). The recipe is `.item-title`, `.item-label` and `.item-fact`
-    //: in 08-consistency.css, shared with the personas.
+    //: in 07-whiteboard-misc.css, shared with the personas.
     row.appendChild(chip(skill.name, "item-title"));
     if (skill.builtin) row.appendChild(chip("Built-in", "item-label"));
     if (skill.folder) {
@@ -213,11 +213,14 @@
   // Each reads what can change while the window is closed. `openSettingsModal.refresh` runs it now for a pane
   // that is built and at the build for one that is not, so an open builds only the pane it shows (reading
   // these there built About, Data and Appearance on every first open). `onSurface` queues a function once.
-  //: The build stamp (L-general-6): the commit this server runs, when it started, and a read-only data folder said plainly.
-  function aboutBuildStamp(health) {
-    const build = health?.source_commit ? ` Build ${health.source_commit.slice(0, 7)}, started ${new Date(health.started_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}.` : "";
-    return build + (health && health.data_dir_writable === false ? " The data folder is read-only." : "");
-  }
+  //: The running build (L-general-6): which commit, since when, and whether the notebook folder takes writes.
+  //: On `openSettingsModal`, not a top-level name: the shared scope only shrinks (test_global_scope_ratchet).
+  openSettingsModal.buildLine = (h) => {
+    const commit = h.source_commit ? `Build ${h.source_commit.slice(0, 10)}` : "Build not stamped";
+    const since = whenText(h.started_at);
+    const folder = h.data_dir_writable ? "the notebook folder takes writes" : "the notebook folder is read-only, so nothing new can be saved";
+    return `${commit}, running since ${since}, notebook ${h.data_dir_id}; ${folder}.`;
+  };
 
   async function refreshAboutPane() {
     //: The version alone: "46 entries loaded" was a debugging line (the
@@ -226,7 +229,8 @@
     const aboutHealth = await apiJson("/health").catch(() => null);
     //: Where it is served from, read from the page itself so it is the address in use (the owner, 2026-11-07).
     const served = `Running at ${location.host}${location.port ? "" : " (the default port)"}.`;
-    $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."}${aboutBuildStamp(aboutHealth)} ${served}`;
+    $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."} ${served}`;
+    $("about-build").textContent = aboutHealth?.started_at ? openSettingsModal.buildLine(aboutHealth) : "";
     //: The line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
     afterCharacters(() => {
       const { mode, reason } = nameMarkBuddyMotion();

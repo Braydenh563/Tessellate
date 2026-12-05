@@ -40,7 +40,7 @@ async function renderDashboard({ refresh = false } = {}) {
   const gen = (renderDashboard.gen = (renderDashboard.gen || 0) + 1);
   grid.replaceChildren();
   //: Unseen while its widgets draw and their spans settle, then faded in
-  //: whole (`dashSettled` below; `.dash-filling`, 08-consistency.css).
+  //: whole (`dashSettled` below; `.dash-filling`, 07-whiteboard-misc.css).
   grid.classList.add("dash-filling");
   $("dash-editbar").classList.toggle("hidden", !dashEditMode); // only while editing
   const drawing = [];
@@ -443,7 +443,7 @@ function dashWidgetRow(name, layout, position = null) {
 const DASH_WIDGET_GROUPS = {
   stats: "overview", streak: "overview", heatmap: "overview", pace: "overview", week: "overview",
   digest: "overview", art: "overview",
-  pinned: "notes", random: "notes", categories: "notes", mix: "notes", "on-this-day": "notes",
+  pinned: "notes", random: "notes", categories: "notes", mix: "notes", pie: "notes", "on-this-day": "notes",
   unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
   documents: "notes",
   capture: "doing", reminders: "doing", focus: "doing", questions: "doing",

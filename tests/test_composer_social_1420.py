@@ -8,6 +8,7 @@ today and a friend") and put the citation before an emoticon ("bit9 :(")."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import json
 import os
 import re
@@ -232,12 +233,10 @@ def test_the_open_note_is_offered_only_when_the_question_is_about_it():
 
 def test_note_names_stay_linear_on_unclosed_marks_and_tabs():
     #: CodeQL alerts 1846 and 1847: a pasted line of unclosed marks or tabs.
-    import time
-
     from tessellate.ai import composer_read
 
-    started = time.thread_time()
+    started = cpu_now()
     composer_read.plain_words("__" + "**a" * 20000)
     composer_read._title("\t" * 20000 + "x:\nbody")
-    assert time.thread_time() - started < 1.0
+    assert cpu_now() - started < 1.0
     assert composer_read.plain_words("**Phase 1:** the __Opener__") == "Phase 1: the Opener"

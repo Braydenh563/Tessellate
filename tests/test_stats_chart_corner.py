@@ -1,14 +1,12 @@
-"""UI_MODERNISATION statistics row 3: no tick label overlap at 390.
+"""Source text: the two baselines are offsets in `askChartSvg`, and the sweep that measures the boxes (`scratchpad/ux` stats3 probe, in HISTORY) needs a browser and a filled notebook.
+
+UI_MODERNISATION statistics row 3: no tick label overlap at 390.
 
 Measured 2026-12-05 (Statistics page, 320 and 390, both themes): two
 overlaps, each the y axis's "0" against the first month or feature name under
 it. The "0" sits on the plot's floor (baseline floor + 4) and the names were
 12 units below it, under one 12px line box (14.4), so at a narrow chart,
 where the first slot's name reaches back under the axis, the boxes met.
-
-Reads source text because: the two baselines are offsets in `askChartSvg`, and
-the sweep that measures the boxes (`scratchpad/ux` stats3 probe, in HISTORY)
-needs a browser and a filled notebook.
 """
 
 import re

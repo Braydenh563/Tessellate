@@ -4,8 +4,6 @@ Capture's formatting strip (`#note-toolbar`) opened and could not be folded
 again (its caret was `display: none` for every note strip, and the applier
 never folded a note strip), and folded it was a filled bar holding one word
 and the view buttons. The edit form's clone keeps INBOX 616's never-folds.
-
-Reads source text because the strip and its caret are built in browser script and CSS that no unit route renders.
 """
 import re
 from pathlib import Path

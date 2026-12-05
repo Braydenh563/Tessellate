@@ -3,9 +3,8 @@ Fixed clock: Sunday 8 November 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
-import time
-
 import pytest
 
 from tessellate.ai import composer_chance, composer_extra, composer_study
@@ -68,8 +67,8 @@ def test_no_note_is_read_or_quoted():
 
 @pytest.mark.parametrize("text", ["pick one of " + "a, " * 7000, "pick" + " " * 20000 + "x", "pick one of a" + " or" * 7000, "choose between " + " " * 20000 + "or"])
 def test_a_20k_text_is_linear(text):
-    start = time.thread_time()
+    start = cpu_now()
     composer_chance.answer(ctx(text))
     composer_chance._PICK.match(" ".join(text.split()))
     composer_chance.options_in(text[:5000])
-    assert time.thread_time() - start < 0.5
+    assert cpu_now() - start < 0.5

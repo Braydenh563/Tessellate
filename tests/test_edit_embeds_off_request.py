@@ -27,6 +27,7 @@ class GatedEmbeddings(FakeEmbeddingService):
         super().__init__(available=True)
         self.texts: list[str] = []
         self.threads: list[str] = []
+        self.finished: list[str] = []
         self.gate = threading.Event()
         self.gate.set()
         #: Embeds that got past the gate: one that finished before the gate
@@ -40,7 +41,7 @@ class GatedEmbeddings(FakeEmbeddingService):
         #: that lets itself go after N s is a wall-clock promise that the test
         #: thread gets to its next line inside N s, which a loaded machine breaks.
         self.gate.wait(120)
-        self.done += 1
+        self.finished.append(text)
         return super().embed_text(text)
 
 
@@ -100,12 +101,12 @@ def test_an_edit_returns_before_its_text_is_embedded(gated):
     fake.gate.clear()  # the next embed waits until released
     fake.texts.clear()
     fake.threads.clear()
-    done = fake.done
     response = client.put(f"/entries/{note['id']}", json={"content": "the work budget for spring"})
     assert response.status_code == 200
-    #: The gate is shut until the test opens it, so a PUT that embedded on the
-    #: request returns only after its embed timed out on the gate (L-general-70).
-    assert fake.done == done, "the PUT waited for the embedder"
+    #: The embedder is parked on the gate, so a PUT that embedded on the request
+    #: would still be waiting here; no embed may have started on any thread but a
+    #: job's (the embed records its thread before it parks). No clock.
+    assert all(name.startswith("mm-job-") for name in fake.threads), "the PUT embedded on the request"
     # The old meaning is gone at once; the new one arrives from the job.
     assert _vector_count(note["id"]) == 0
     fake.gate.set()

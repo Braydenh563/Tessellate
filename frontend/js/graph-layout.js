@@ -634,7 +634,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: shape the view is named for, with its branches going off either way.
   const root = nodes.find((n) => n.depth === 0);
   const tx =
-    spanX * scale <= width - 20
+    spanX * scale <= width - 20 || arc
       ? width / 2 - scale * (minX + maxX) / 2
       : 10 - scale * minX;
   const ty =
@@ -686,9 +686,9 @@ function setTracePanelOpen(open) {
     // resets when a note hyperlink in the trace path is clicked on"). Show
     // whatever's actually true instead of always restarting the script.
     if (!traceFromNode) {
-      showTraceMessage("Click a note to start.");
+      showTraceMessage(traceHint());
     } else if (!traceToNode) {
-      showTraceMessage("Click where to end.");
+      showTraceMessage(traceHint());
     } else if (graphTrace) {
       renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
     }
@@ -699,23 +699,57 @@ function setTracePanelOpen(open) {
 
 function pickTraceEnd(node) {
   if (!node) return;
+  //: A second click on a picked end takes it back (the owner, 2026-11-30: the
+  //: start could only be left by Undo, and clicking it again said it was
+  //: "already the start"). The click that picked it is the click that unpicks.
   if (traceFromNode && String(traceFromNode.id) === String(node.id)) {
-    showTraceMessage("That's already the start, pick a different note to end at.");
+    unpickTraceEnd("from");
     return;
   }
-  if (!traceFromNode || traceToNode) {
+  if (traceToNode && String(traceToNode.id) === String(node.id)) {
+    unpickTraceEnd("to");
+    return;
+  }
+  if (!traceFromNode && traceToNode) {
+    // The start was unpicked and the end kept: this click is the new start.
+    traceFromNode = node;
+  } else if (!traceFromNode || traceToNode) {
     // Starting over: a third click begins a new trace rather than doing
     // nothing, which is what someone who has read the answer wants next.
     traceFromNode = node;
     traceToNode = null;
     graphTrace = null;
-    drawTrace();
-    applyGraphHighlight();
+    graphTraceRoutes = [];
+    graphTraceIndex = 0;
   } else {
     traceToNode = node;
   }
   renderTraceState();
+  //: The ring on the picked note needs a frame whether or not a path follows.
+  drawTrace();
+  applyGraphHighlight();
   if (traceFromNode && traceToNode) runTrace();
+  else showTraceMessage(traceHint());
+}
+
+//: What the next click does, said in the result line.
+function traceHint() {
+  if (traceFromNode) return "Click where to end, or click the start again to unpick it.";
+  return traceToNode ? "Click a note to start from." : "Click a note to start.";
+}
+
+//: Takes one end back and the path with it: a path needs both. The other end
+//: stays picked, so a wrong start costs one click and not two.
+function unpickTraceEnd(which) {
+  if (which === "from") traceFromNode = null;
+  else traceToNode = null;
+  graphTrace = null;
+  graphTraceRoutes = [];
+  graphTraceIndex = 0;
+  renderTraceState();
+  drawTrace();
+  applyGraphHighlight();
+  showTraceMessage(traceHint());
 }
 
 function traceLabel(node) {

@@ -1,4 +1,6 @@
-"""Import cost of the composer's word tables (Brief 62, LEDGER L699).
+"""Source text: the claim is about what a module reads at import, so the test reads module source to check which tables load at import and which at first use.
+
+Import cost of the composer's word tables (Brief 62, LEDGER L699).
 
 The tables live as JSON in `tessellate/data` and are read at first use, so
 importing `question_noise` must read none of its tables. `composer_tables.json`

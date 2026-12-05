@@ -1,7 +1,7 @@
-"""L441: the attach-image button wears the control radius, not the 999px pill
-that the chat tool-group rule gives its buttons (measured 999px vs 4.8px at 390).
+"""Source text: the radius is a CSS rule that only a browser cascade resolves.
 
-Reads source text because the radius is a CSS rule that only a browser cascade resolves.
+L441: the attach-image button wears the control radius, not the 999px pill
+that the chat tool-group rule gives its buttons (measured 999px vs 4.8px at 390).
 """
 
 from __future__ import annotations

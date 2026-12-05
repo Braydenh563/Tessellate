@@ -1,6 +1,6 @@
 """`\\newpage` is a page break (DOCUMENTS_PLAN decision 20.5, the audit's D4).
 
-Driven in a browser by `scratchpad/ui-sweeps/mmdoc1005-pagebreak.js` (Read
+Driven in a browser by `scratchpad/ui-sweeps/mmdoc1005.js PART=pagebreak` (Read
 view, a print, the HTML export, the "/" menu); these pin the pieces.
 """
 

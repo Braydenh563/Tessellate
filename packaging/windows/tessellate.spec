@@ -151,6 +151,10 @@ a = Analysis(
         # FRONTEND_DIR and __main__.py's icon lookup both expect exactly
         # that path once sys.frozen is true (see their own comments).
         (str(FRONTEND_DIR), "frontend"),
+        # AGPL-3.0 asks that the licence and the credits for vendored code
+        # travel with every copy (L-general-3, tests/test_licence_shipped.py).
+        (str(REPO_ROOT / "LICENSE"), "."),
+        (str(REPO_ROOT / "docs" / "THIRD_PARTY.md"), "."),
         # The pre-window splash the exe starts itself (__main__._start_frozen_splash).
         (str(REPO_ROOT / "scripts" / "splash.ps1"), "scripts"),
         # Same reason, same extraction-root convention: core/database.py's
@@ -176,9 +180,14 @@ a = Analysis(
         # reads it from the bundle root when frozen). Without it the panel
         # was empty on every packaged build.
         (str(CHANGELOG), "."),
-        # The taxonomy pack filing reads (ai/taxonomy.py `DATA_DIR`): JSON
-        # beside the module, so it goes where the module's package is.
-        (str(REPO_ROOT / "src" / "tessellate" / "ai" / "data" / "taxonomy"), "tessellate/ai/data/taxonomy"),
+        # The licence and third-party notices, at the bundle root, so the
+        # installer, the MSI and the Linux tarball and zip carry them (L-general-3).
+        (str(REPO_ROOT / "LICENSE"), "."),
+        (str(REPO_ROOT / "docs" / "THIRD_PARTY.md"), "."),
+        # The JSON the ai package reads from beside its modules (the taxonomy
+        # pack, skill rates, study terms, common misspellings): the whole folder,
+        # since naming only taxonomy/ left the study glossary out of the build.
+        (str(REPO_ROOT / "src" / "tessellate" / "ai" / "data"), "tessellate/ai/data"),
         # The composer's word tables (tessellate/data, read on first use).
         (str(REPO_ROOT / "src" / "tessellate" / "data"), "tessellate/data"),
         # The Run sandbox's pages, workers and Python runner (api/run_sandbox.py

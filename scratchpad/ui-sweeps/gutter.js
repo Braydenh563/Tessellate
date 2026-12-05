@@ -128,7 +128,8 @@ function measureIn(root) {
     check(`${name}: numbers >= 3:1`, m.contrast >= 3, String(m.contrast));
     return m;
   };
-  await page.evaluate(() => { localStorage.setItem('doc-gutter', '1'); });
+  //: Through the app's own toggle: prefs keeps its read until a write it made, so a bare localStorage write went unseen.
+  await page.evaluate(() => { docGutterPref.sweep.setDocGutter(true); });
 
   // 1. Capture, before the box is focused: the textarea and its `.doc-gutter`.
   await page.evaluate((text) => { applyDocGutter(); switchTab('notes'); showNotesSection('capture'); const b = document.getElementById('entry-content'); b.value = text; b.dispatchEvent(new Event('input', { bubbles: true })); }, LINES);
@@ -180,7 +181,7 @@ function measureIn(root) {
   await page.evaluate((d) => { switchTab('documents'); setTimeout(() => openDocument(d), 200); }, doc);
   await page.waitForTimeout(4000);
   //: A phone opens a document to read; the editor is the Live view.
-  await page.evaluate(() => { if (typeof setDocView === 'function') setDocView('live'); setDocGutter(true); });
+  await page.evaluate(() => { if (typeof setDocView === 'function') setDocView('live'); docGutterPref.sweep.setDocGutter(true); });
   await page.waitForTimeout(1200);
   await page.evaluate(() => document.querySelector('.doc-editor .cm-content')?.focus());
   await page.keyboard.press('Control+Home');
@@ -191,7 +192,7 @@ function measureIn(root) {
   await page.evaluate(async ([entryId, docId]) => {
     await apiJson(`/entries/${entryId}`, { method: 'DELETE' }).catch(() => {});
     await apiJson(`/documents/${docId}`, { method: 'DELETE' }).catch(() => {});
-    localStorage.setItem('doc-gutter', '0');
+    docGutterPref.sweep.setDocGutter(false);
   }, [id, doc]);
   check('no page errors', !errors.length, errors.join(' | '));
   console.log(`${failures ? 'FAILED' : 'PASSED'} gutter ${width} ${process.env.THEME || 'light'}`);

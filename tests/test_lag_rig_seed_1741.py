@@ -37,3 +37,14 @@ def test_the_first_look_seeds_the_set_once() -> None:
     call = look.index("atlasProbeWatch.seed(arm)")
     assert "if (!rig.reads)" in look[call - 80 : call], "only before anything has been read"
     assert call < look.index("atlasRigRead("), "and before the first read uses the set"
+
+
+def test_a_later_look_also_waits_for_a_drawn_frame() -> None:
+    """Owner log 2026-11-30 (`frame 1474ms on dashboard: atlasRigLook 22ms (forced layout 21ms)`): the next
+    look was a bare timer, and a timer can land after any task that dirtied the page since the last draw (a
+    pointerout on the dashboard's dock), so its reads paid that task's restyle. It waits its time and then
+    the task after the next drawn frame, as the first look does."""
+    start = MOTION.index("atlasRigWake.look.soon = (rig, ms) => {")
+    soon = MOTION[start : MOTION.index("\n};", start)]
+    assert "atlasRigWake.afterPaint(" in soon, "the read lands after a drawn frame"
+    assert "setTimeout(atlasRigWake.look, ms, rig)" not in soon, "not on a bare timer"

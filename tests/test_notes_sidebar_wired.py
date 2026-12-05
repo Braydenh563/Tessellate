@@ -1,12 +1,11 @@
-"""The Notes sidebar is wired when its surface is built, like the other three.
+"""Source text: the wiring runs in sheets-selects.js in a browser and the suite has no DOM; the phonesidebar sweep measures it live.
+
+The Notes sidebar is wired when its surface is built, like the other three.
 
 Its markup is a lazy surface (`data-surface="notes"`), so `initResizableSidebars`
 finds no `#sidebar` at boot; without an `onSurface("notes", wire)` the Notes
 sidebar never got its collapse toggle, which is the sheet's closer on a phone
 (`phonesidebar.js` found the open Notes sheet with no closer).
-
-Reads source text because: the wiring runs in sheets-selects.js in a browser
-and the suite has no DOM; the phonesidebar sweep measures it live.
 """
 
 from __future__ import annotations

@@ -265,20 +265,26 @@ def test_two_searches_in_one_reply_both_run(monkeypatch, app_state):
 
 
 def test_three_pages_in_one_reply_are_fetched_side_by_side(monkeypatch, app_state, session):
-    import threading
 
     from tessellate.core import deps
     from tessellate.search import websearch
 
     deps.get_config().set_preference("web_search_enabled", True)
+    import threading
+
     fetched = []
-    # A barrier, not a stopwatch (L-general-70): each fetch waits for the other
-    # two, so pages fetched in series break the barrier and fail.
-    together = threading.Barrier(3, timeout=30)
+    #: All three must be in flight at once to pass (L-general-70): fetched in series,
+    #: the first waits alone and the barrier breaks.
+    side_by_side = threading.Barrier(3, timeout=10)
+    met = []
 
     def slow(url):
         fetched.append(url)
-        together.wait()
+        try:
+            side_by_side.wait()
+            met.append(url)
+        except threading.BrokenBarrierError:
+            pass  # fetched one at a time: `met` stays short and the assert below says so
         return {"url": url, "title": url, "text": "page text", "links": []}
 
     monkeypatch.setattr(websearch, "fetch_readable", slow)
@@ -289,7 +295,7 @@ def test_three_pages_in_one_reply_are_fetched_side_by_side(monkeypatch, app_stat
     oks = [e for e in events if e.get("type") == "tool" and e.get("ok")]
     assert len(oks) == 3
     assert sorted(fetched) == urls, "each page fetched once, not again by the call"
-    assert not together.broken, "the pages were fetched in series"
+    assert sorted(met) == urls, "the three pages were fetched in series"
 
 
 def test_no_match_is_not_said_to_be_an_empty_notebook():

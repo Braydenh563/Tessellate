@@ -262,6 +262,8 @@ def test_nothing_outside_the_boards_setup_calls_its_private_tool_picker():
     code = re.sub(r"(?m)^\s*//.*$", "", WB)
     owners = ["initWhiteboard"] + re.findall(r"function (\w+)\(\{[^}]*\bselectWbTool\b[^}]*\}\)", code)
     inside = sum(len(re.findall(r"\bselectWbTool\(", re.sub(r"(?m)^\s*//.*$", "", _function_body(WB, n)))) for n in owners)
+    # The split files (L-whiteboard-78: pan, menus, pointer) are read in `WB` and take the handle the
+    # same way, as a parameter, so their calls are counted by the owners above.
     assert len(re.findall(r"\bselectWbTool\(", code)) == inside
 
 

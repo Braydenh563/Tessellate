@@ -80,12 +80,11 @@
   //: panels are currently showing and the screen resolution/size"). Each is
   //: counted against the edge it costs the least of the map's width or height
   //: to clear. A closed panel has no box and costs nothing.
-  //: **Not the minimap or the zoom strip** (INBOX 802, "why's the graph so
-  //: positioned to the right and not in the middle??"): a 178px corner box
-  //: reserved a 190px column down the whole left side, so a fitted map sat
-  //: 132px right of centre (margins 418 and 286 on a 1406px canvas). They are
-  //: small corner furniture, not panels; a map centred on the canvas clears
-  //: them except at its very corners, as in every other graph view.
+  //: **The minimap is one, folded or not** (the owner, 2026-11-30: it hid
+  //: nodes). INBOX 802 kept it out because a 178px box reserved a column and
+  //: put a fitted map 132px off centre; it folds to one button now and the
+  //: fit takes the box that is showing (its fade does not count, so the frame
+  //: never depends on it). The zoom strip stays corner furniture.
   const GC_FIT_OVERLAYS = [
     "#graph-card > .graph-overlay > .dock",
     "#graph-card .graph-legend-row",
@@ -95,6 +94,7 @@
     "#graph-trace",
     "#graph-trace-result",
     "#graph-topic",
+    "#graph-minimap",
   ];
 
   //: **A menu is not a panel** (the owner, 2026-10-11: "opening and closing

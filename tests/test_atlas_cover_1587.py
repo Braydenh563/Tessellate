@@ -19,15 +19,15 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped, nmb_curve_js
-from tests._css_paths import css08_text
 from tests._app_js import frontend_text
+from tests._css_paths import sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 AV = frontend_text("avatars.js")
 MOTION = nmb_curve_js() + (JS / "atlas-motion.js").read_text(encoding="utf-8")
 ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
-CSS08 = css08_text()
+CSS08 = sheets("07-whiteboard-misc.css", "characters-lazy.css")
 
 GATE = "nameMarkBuddyBehindCover()"
 #: A layout read, or a call into one of the sweeps that read a box per control.

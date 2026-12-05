@@ -172,7 +172,8 @@ def test_a_map_pictures_branches_wear_their_own_colours():
         for p in spec["parts"]:
             if "wb-thumb-root" in p["cls"] or "wb-thumb-label" in p["cls"]:
                 assert "wb-thumb-b" not in p["cls"], (entry["key"], p["cls"])
-    css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    # The palette is a fixed colour in the themes file since L-ui-modernisation-257.
+    css = (JS.parent / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     for i, hexcode in enumerate(MAP_BRANCH_PALETTE):
         assert re.search(rf"\.wb-thumb-b{i} \{{\s*--thumb-b: {hexcode};", css), i
 

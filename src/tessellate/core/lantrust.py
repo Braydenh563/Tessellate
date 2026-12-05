@@ -41,12 +41,15 @@ import asyncio
 import contextlib
 import hashlib
 import json
+import logging
 import os
 import threading
 import time
 from pathlib import Path
 
 from tessellate.core import netid
+
+log = logging.getLogger(__name__)
 
 FILE_NAME = "lan-trust.json"
 DEVICE_COOKIE = "mm_device"
@@ -370,6 +373,10 @@ def refresh(data_dir: Path, network=_UNREAD, *, online: bool | None = None, fres
         before = (_gate["open"], _gate["reason"], _gate["network"] and _gate["network"].key)
         _gate.update(open=opened, reason=reason, network=network, checked=time.time())
         if before != (opened, reason, network and network.key):
+            # Reason only: the network's names stay out of the log. Beside the
+            # listener's lines, this tells a gate that shut under an open
+            # connection from a connection that closed on its own (L133 LAN row).
+            log.info("Other devices: the gate is %s (%s).", "open" if opened else "shut", reason)
             _bump()
         return status()
 

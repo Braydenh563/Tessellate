@@ -107,7 +107,17 @@ function detect() {
     const name = (typeof el.className === 'string' ? el.className : '') + ' ' + el.id;
     const role = el.getAttribute('role') || '';
     if (!(ROWISH.test(name) || /toolbar|tablist|menubar/.test(role) || ['HEADER', 'NAV', 'FOOTER'].includes(el.tagName))) continue;
-    const kids = flatKids(el).filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position));
+    // A header measured to be too narrow for its tabs gives the strip a row of its own on purpose
+    // (`.tabs-wrapped`, 00-tokens-shell.css): the strip is left out, the rest must still share one line.
+    const owned = el.classList.contains('tabs-wrapped');
+    // The whiteboard tool dock wraps between its seven labelled sections on purpose (06-timeline-dialogs.css,
+    // `.wb-tool-group { flex-wrap: wrap }`; a short window scrolls one row instead): a stated two-row design (L-general-79).
+    if (el.id === 'wb-tool-group') continue;
+    // In a wrapping row a child that takes the whole row (`flex: 1 1 100%`: a description under a
+    // title, a persona's prompt) is a line break the CSS asked for, so it is not a wrapped item.
+    const innerW = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    const fullRow = (k) => s.flexWrap !== 'nowrap' && k.getBoundingClientRect().width >= innerW - 1;
+    const kids = flatKids(el).filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && !(owned && k.id === 'tab-bar') && !fullRow(k));
     if (kids.length < 2) continue;
     const rs = kids.map((k) => k.getBoundingClientRect()).sort((a, b) => a.top - b.top);
     const lines = [];
@@ -227,7 +237,9 @@ function detect() {
     if (s.overflowX !== 'visible' && s.textOverflow === 'ellipsis') continue;
     const er = el.getBoundingClientRect();
     const edge = er.left + el.clientLeft + el.clientWidth;
-    const spill = [...el.children].filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && k.getBoundingClientRect().right > edge + 1);
+    // A child that hangs out by a negative end margin (a switch row's hang into the group's padding) is
+    // outside by its own choice; only what goes past that margin is spill.
+    const spill = [...el.children].filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && k.getBoundingClientRect().right + Math.min(0, parseFloat(cs(k).marginRight) || 0) > edge + 1);
     if (!spill.length) continue;
     out.push({ kind: 'overflow', sel: sig(el), client: el.clientWidth, scroll: el.scrollWidth, overflowX: s.overflowX, worst: sig(spill.sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)[0]), by: R(Math.max(...spill.map((k) => k.getBoundingClientRect().right)) - edge) });
   }
@@ -259,15 +271,18 @@ function detect() {
     }
   }
   // A scroll row's edge arrows sit over the row's chips by design (scroll-row-host).
-  const inters = [...vis.keys()].filter((e) => isInteractive(e) && !e.closest('.visually-hidden, .sr-only') && !e.matches('.scroll-row-arrow'));
+  const inters = [...vis.keys()].filter((e) => isInteractive(e) && !e.closest('.visually-hidden, .sr-only') && !e.matches('.scroll-row-arrow, .panel-grip')); // the move/resize grip floats over a card's corner on purpose
   const layerMemo = new Map(); const layer = (e) => { if (!layerMemo.has(e)) layerMemo.set(e, layerOf(e)); return layerMemo.get(e); };
   const seenPair = new Set();
   for (const I of inters) {
     const ir = vis.get(I);
+    // An inline link that wraps owns its line boxes, not the box round them all (that one covers the
+    // sentence's other words); each line box is tried on its own.
+    const lines = cs(I).display === 'inline' && I.getClientRects().length > 1 ? [...I.getClientRects()].map((q) => inter(ir, q)) : [ir];
     for (const t of texts) {
       if (I.contains(t.p)) continue;
-      const x = inter(ir, t.v);
-      if (x.right - x.left < 3 || x.bottom - x.top < 3) continue;
+      const x = lines.map((q) => inter(q, t.v)).find((q) => q.right - q.left >= 3 && q.bottom - q.top >= 3);
+      if (!x) continue;
       // Inside a control that wraps both (a card button holding the label
       // and the help ?): the text is the outer control's own.
       if (layer(I.parentElement || I) !== layer(t.p)) continue;
@@ -286,6 +301,10 @@ function detect() {
   for (const [el] of vis) {
     if (!el.matches('[data-help-for], .graph-help-toggle, .help-toggle')) continue;
     const r = el.getBoundingClientRect();
+    // A fold's '?' is placed over the empty slot its summary keeps (placeFoldHelp, settings.js): the
+    // slot is where it must be, so that is what is measured, not the wrapper's edge.
+    const slot = el.matches('.fold-help') ? el.parentElement.querySelector(':scope > details > summary .fold-help-slot') : null;
+    if (slot) { const q = slot.getBoundingClientRect(); const dx = R(Math.abs(r.left - q.left)), dy = R(Math.abs(r.top - q.top)); if (dx > 2 || dy > 2) out.push({ kind: 'misalign', sel: sig(el), why: 'off its slot', dx, dy, text: label(el) }); continue; }
     const p = el.parentElement; if (!p) continue;
     const ps = cs(p);
     const pr = p.getBoundingClientRect();
@@ -304,7 +323,7 @@ function detect() {
     }
     const after = [...p.children].filter((k) => k !== el && vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && k.getBoundingClientRect().left >= r.right - 1 && Math.abs(k.getBoundingClientRect().top - r.top) < r.height);
     const toEnd = R(contentRight - r.right);
-    const atEnd = toEnd <= 6 || (after.length && after.every((k) => isInteractive(k) || k.querySelector('button')) && contentRight - Math.max(...after.map((k) => k.getBoundingClientRect().right)) <= 6);
+    const atEnd = toEnd <= 6 || (after.length && after.every((k) => isInteractive(k) || k.querySelector('button, summary')) && contentRight - Math.max(...after.map((k) => k.getBoundingClientRect().right)) <= 6);
     if (!lr) { if (!atEnd) out.push({ kind: 'misalign', sel: sig(el), why: 'no label, not at row end', toEnd, text: label(el) }); continue; }
     const gap = R(r.left - lr.right);
     const dy = R(Math.abs((r.top + r.bottom) / 2 - (lr.top + lr.bottom) / 2));

@@ -3,17 +3,15 @@ prefix, so planning time does not grow with words x text length."""
 
 from __future__ import annotations
 
-import time
-
+from tests._clock import cpu_now, cpu_seconds
 from tessellate.ai import composer, composer_intent
-from tests._cpu_window import cpu_window
 
 
 def test_planning_a_twenty_thousand_character_question_is_bounded():
     question = "the cat or " * 1800  # ~20,000 characters; 34 s before the cap
-    started = time.thread_time()
+    started = cpu_now()
     planned = composer.plan(question)
-    elapsed = time.thread_time() - started
+    elapsed = cpu_now() - started
     assert planned.terms  # still planned, not refused
     assert elapsed < 5.0, f"planning took {elapsed:.1f}s"
 
@@ -24,13 +22,13 @@ def test_a_long_question_is_not_read_for_a_utility_word_by_word():
     from tessellate.ai import utilities
 
     question = "the cat or " * 1800
-    started = time.thread_time()
+    started = cpu_now()
     assert utilities.kind_of(question[: composer_intent.PLAN_CHARS]) is None
-    assert time.thread_time() - started < 0.15
-    started = time.thread_time()
+    assert cpu_now() - started < 0.15
+    started = cpu_now()
     for _ in range(7):
         utilities.kind_of(question[: composer_intent.PLAN_CHARS])
-    assert time.thread_time() - started < 0.05
+    assert cpu_now() - started < 0.05
 
 
 def test_the_utility_reading_follows_the_web_search_setting(app_state):
@@ -56,12 +54,12 @@ def test_a_long_question_streams_an_answer_in_bounded_time(ai_client, session):
 
     manager.create_entry(session, "The cat sat on the mat")
     session.commit()
-    with cpu_window() as window:
-        with ai_client.stream("POST", "/chat/stream", json={"question": "the cat or " * 1800, "answer_from": "notes"}) as response:
-            assert response.status_code == 200
-            kinds = [json.loads(line)["type"] for line in response.iter_lines() if line.strip()]
+    started = cpu_seconds()
+    with ai_client.stream("POST", "/chat/stream", json={"question": "the cat or " * 1800, "answer_from": "notes"}) as response:
+        assert response.status_code == 200
+        kinds = [json.loads(line)["type"] for line in response.iter_lines() if line.strip()]
     assert "done" in kinds
-    assert window.elapsed < 30.0  # over 100 s before the cap
+    assert cpu_seconds() - started < 30.0  # over 100 s before the cap
 
 
 def test_the_model_is_given_the_whole_question():

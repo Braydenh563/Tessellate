@@ -3,8 +3,7 @@ and plain "- " lines under a to-do title as tasks. Seed: `tests/_seed_bt_1109.py
 
 from __future__ import annotations
 
-import time
-
+from tests._clock import cpu_now
 import pytest
 
 import tests._seed_bt_1109 as sd
@@ -37,9 +36,9 @@ def test_each_ask_is_read_by_words(said, got):
 
 def test_a_long_question_is_read_in_bounded_time():
     for text in ("what is the " + "budget " * 20_000 + "for each project", " " * 50_000 + "what is the budget for each project", "what is the budget for each " + "x" * 50_000):
-        start = time.thread_time()
+        start = cpu_now()
         composer_each._asked(text)
-        assert time.thread_time() - start < 0.5
+        assert cpu_now() - start < 0.5
 
 
 def test_a_comparison_names_each_note_where_its_lines_begin(ask):

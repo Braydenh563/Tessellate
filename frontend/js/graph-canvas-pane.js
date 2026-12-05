@@ -79,6 +79,7 @@
         hiddenCategories: Object.freeze([...graphHiddenCategories]),
         timeCutoff: gcTab.timeCutoff,
         trace: graphTrace ? Object.freeze([...graphTrace.ids]) : null,
+        traceEnds: Object.freeze([traceFromNode?.id ?? null, traceToNode?.id ?? null]),
         highlight: graphHighlightIds ? graphHighlightIds.size : 0,
         alpha: gcTab.alpha,
         ticks: gcTab.ticks,
@@ -90,6 +91,8 @@
         // Capped: this is a debug read on every frame's worth of geometry, and
         // a 2,000-label frame would put a megabyte through the getter.
         labelBoxes: gcTab.labelBoxes.slice(0, 300).map((b) => Object.freeze({ ...b })),
+        hoverLabelsWanted: gcTab.hoverBook?.labelsWanted || 0,
+        hoverLabelBoxes: (gcTab.hoverBook?.labelBoxes || []).slice(0, 300).map((b) => Object.freeze({ ...b })),
         firstFrameMs: gcTab.timing.firstFrame,
         lastFrameMs: gcTab.timing.lastFrame,
         frames: gcTab.timing.frames,
@@ -436,7 +439,22 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The sweeps' hands on its own names (scratchpad/ui-sweeps/graphlinkpeek), on a name already shared so
   //: the shared scope does not grow (test_global_scope_ratchet). Nothing in the app reads it.
-  renderGraphCanvas.sweep = { curvedLinks: gcCurvedLinks, bowPoint: gcBowPoint, peekKinds: GC_PEEK_KINDS, edgeAtWorld: gcEdgeAtWorld, nodeAtWorld: gcNodeAtWorld };
+  renderGraphCanvas.sweep = {
+    curvedLinks: gcCurvedLinks,
+    bowPoint: gcBowPoint,
+    peekKinds: GC_PEEK_KINDS,
+    edgeAtWorld: gcEdgeAtWorld,
+    nodeAtWorld: gcNodeAtWorld,
+    worldFor: gcWorldFor,
+    saveTopicName: gcSaveTopicName,
+    maxRadius: GC_MAX_RADIUS,
+    worldPoint: gcWorldPoint,
+    selectionChanged: gcSelectionChanged,
+    //: The pane's surface is made on its first open, so it is read when asked.
+    get pane() {
+      return graphPaneSurface;
+    },
+  };
 
   Object.assign(GC, { gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
   Object.assign(window, { graphPaneRerender });

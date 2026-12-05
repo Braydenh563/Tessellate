@@ -1,4 +1,6 @@
-"""Tests use a fixed clock, never the real one (CLAUDE.md section 8).
+"""Source text: a lint over the tests' own source, so their text is the thing under test.
+
+Tests use a fixed clock, never the real one (CLAUDE.md section 8).
 
 On 2026-11-21 five composer tests failed on py3.13: their fixture pinned
 `user_now` on two or three modules, and the modules it missed (`from
@@ -305,3 +307,73 @@ def test_the_lint_sees_a_wall_bound_and_not_a_cpu_one():
     assert _wall_bounds("import time\nt = time.process_time()\nassert time.process_time() - t < 0.5\n") == []
     assert _wall_bounds("import time\ndeadline = time.monotonic() + 5\nwhile time.monotonic() < deadline: pass\n") == []
     assert _wall_bounds("import time\nt = time.monotonic()\nwhile time.monotonic() - t < 5: pass\n") == []
+
+
+#: The wall and CPU clocks a test must not subtract and compare with a budget:
+#: `time.perf_counter() - t0 < 2` flakes on a loaded runner (L-general-70).
+_TIMERS = {"perf_counter", "monotonic", "time", "perf_counter_ns", "monotonic_ns", "process_time"}
+
+
+def _is_timer_call(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return func.attr in _TIMERS and getattr(func.value, "id", "") == "time"
+    return isinstance(func, ast.Name) and func.id in _TIMERS
+
+
+def _timer_budget_lines(tree: ast.AST) -> list[int]:
+    """Lines of a comparison whose side is a difference of two timer reads (a call
+    or a name assigned from one), directly or through a name holding that
+    difference. Read from the syntax tree, per function."""
+    lines = []
+    for fn in (n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))):
+        reads = set()
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Assign) and any(_is_timer_call(x) for x in ast.walk(node.value)):
+                reads |= {t.id for t in node.targets if isinstance(t, ast.Name)}
+
+        def timed(expr: ast.AST) -> bool:
+            return any(_is_timer_call(x) or (isinstance(x, ast.Name) and x.id in reads) for x in ast.walk(expr))
+
+        diffs = {
+            id(n)
+            for n in ast.walk(fn)
+            if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) and timed(n.left) and timed(n.right)
+        }
+        held = set()
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Assign) and any(id(x) in diffs for x in ast.walk(node.value)):
+                held |= {t.id for t in node.targets if isinstance(t, ast.Name)}
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Compare) and any(
+                id(x) in diffs or (isinstance(x, ast.Name) and x.id in held) for x in ast.walk(node)
+            ):
+                lines.append(node.lineno)
+    return sorted(set(lines))
+
+
+def test_no_test_bounds_a_wall_or_cpu_clock_difference_against_a_number():
+    """A speed budget is read through `tests/_clock.cpu_time` / `cpu_now` (compute),
+    a wait is asserted by its outcome (an event, a count, a returned status), and a
+    lower bound through `wall_time`: a `perf_counter() - start < 2` compared with a
+    number fails a loaded runner for no reason of the code's (L-general-70)."""
+    found = {}
+    for path in sorted(TESTS.rglob("*.py")):
+        if path.name in {"_clock.py", Path(__file__).name}:
+            continue
+        lines = _timer_budget_lines(ast.parse(path.read_text(encoding="utf-8")))
+        if lines:
+            found[path.relative_to(TESTS).as_posix()] = lines
+    assert not found, f"read the budget through tests/_clock (cpu_time, cpu_now, wall_time): {found}"
+
+
+def test_the_lint_sees_a_timer_difference_compared_with_a_budget():
+    tree = ast.parse(
+        "import time\n"
+        "def test_a():\n    t0 = time.perf_counter()\n    work()\n    assert time.perf_counter() - t0 < 2\n"
+        "def test_b():\n    t0 = time.monotonic()\n    work()\n    took = time.monotonic() - t0\n    assert took < 1\n"
+        "def test_c():\n    deadline = time.time() + 5\n    assert deadline > 0\n"
+    )
+    assert _timer_budget_lines(tree) == [5, 10]

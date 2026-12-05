@@ -1,10 +1,9 @@
-"""iconfloor.js: an icon-only button under a finger is 44px on both sides.
+"""Source text: the box size comes from the cascade in a browser and the suite has no layout engine; the iconfloor sweep measures it live.
+
+iconfloor.js: an icon-only button under a finger is 44px on both sides.
 The height already took the floor; the header's squares, the Local chip, the
 split button's halves, the document back crumb and the capture bar's icons
 kept a 36px or 28px side.
-
-Reads source text because: the box size comes from the cascade in a browser
-and the suite has no layout engine; the iconfloor sweep measures it live.
 """
 
 from __future__ import annotations

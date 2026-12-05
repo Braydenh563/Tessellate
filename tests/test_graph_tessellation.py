@@ -436,3 +436,14 @@ console.log(JSON.stringify({
 """
     )
     assert r["hub"] == 0.38 and r["neighbour"] == 0.27 and r["other"] and r["coldAll"] and r["hasNear"]
+
+
+def test_tessellate_is_defined_before_the_canvas_can_draw() -> None:
+    """`gcTess` exists before graph-canvas.js runs.
+
+    The lazy bundle's files execute one by one with frames between them; with
+    graph-tessellate.js last, a draw graph-canvas.js had scheduled ran first
+    and threw "gcTess is not defined" in gcDraw (undo.js, 30 page errors).
+    """
+    bundle = APP[APP.index("graph: [") : APP.index("]", APP.index("graph: ["))]
+    assert bundle.index("/js/graph-tessellate.js") < bundle.index("/js/graph-canvas.js")

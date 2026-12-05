@@ -483,6 +483,8 @@
       b.type = "button";
       b.title = "New diagram";
       b.setAttribute("aria-label", "New diagram");
+      //: Wired here, where it is made: documents-templates.js loads first (app.js's list), so its own lookup found no button.
+      b.addEventListener("click", () => diagramModel.door({ doc: true }));
       const i = document.createElement("i");
       i.className = "ph ph-flow-arrow";
       i.setAttribute("aria-hidden", "true");

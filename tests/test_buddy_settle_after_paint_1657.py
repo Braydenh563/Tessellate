@@ -1,4 +1,6 @@
-"""The companion picks its first perch after a paint, not inside the build (INBOX 1657).
+"""Source text: the order (scan scheduled after a frame, not inside the build) is a timing property a unit test cannot observe without a browser; the measured cost is in the e2e lag budgets.
+
+The companion picks its first perch after a paint, not inside the build (INBOX 1657).
 
 Measured 2026-12-05 at 4x CPU: the character job `syncNameMarkBuddy` ran 241 to 315 ms
 at boot, 97 to 112 ms of it one `getBoundingClientRect` in the cover-box scan
@@ -6,10 +8,6 @@ at boot, 97 to 112 ms of it one `getBoundingClientRect` in the cover-box scan
 page's first layout, still dirty from the boot. The figure is hidden until the page holds
 still for `NMB_SETTLE_QUIET_MS`, so starting the scan a frame later shows nothing different,
 and the paint lays the page out for free.
-
-Reads source text because: the order (scan scheduled after a frame, not inside the
-build) is a timing property a unit test cannot observe without a browser; the measured
-cost is in the e2e lag budgets.
 """
 
 from __future__ import annotations

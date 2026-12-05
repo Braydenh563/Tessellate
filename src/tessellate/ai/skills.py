@@ -45,6 +45,10 @@ from pathlib import Path
 from tessellate.ai.budget import CAP_LIMITS
 from tessellate.ai.skills_audit import _AUDIT_SKILLS, _READING_TOOLS, _step
 
+#: The research skill's per-run caps (L-chat-278, hub decision).
+RESEARCH_SEARCHES = 3
+RESEARCH_PAGES = 5
+
 MAX_SKILLS = 30
 MAX_NAME = 40
 MAX_PROMPT = 2000
@@ -502,14 +506,15 @@ def state_line(state: dict | None) -> str:
     """
     if not state:
         return ""
+    # The newest, not the first: `skill_runner._remember` keeps them newest last.
     parts: list[str] = []
-    notes = list(state.get("note_ids") or [])[:MAX_STATE_IDS]
+    notes = list(state.get("note_ids") or [])[-MAX_STATE_IDS:]
     if notes:
         parts.append("notes " + ", ".join(f"#{i}" for i in notes))
-    documents = list(state.get("document_ids") or [])[:MAX_STATE_IDS]
+    documents = list(state.get("document_ids") or [])[-MAX_STATE_IDS:]
     if documents:
         parts.append("documents " + ", ".join(f"#{i}" for i in documents))
-    tags = list(state.get("tags") or [])[:MAX_STATE_IDS]
+    tags = list(state.get("tags") or [])[-MAX_STATE_IDS:]
     if tags:
         parts.append("tags: " + ", ".join(tags))
     # How many notes the run has actually read, which is the fact a paging
@@ -685,6 +690,15 @@ def budget_caps(raw) -> dict:
             raise SkillError(f"A skill's {key} cap is a whole number from 1 to {ceiling:,}.")
         caps[key] = value
     return caps
+
+
+WEB_OFF_REASON = "Research needs web search: turn it on in Settings, Web search."
+
+
+def web_refusal(skill: dict, web_on: bool) -> str:
+    """One line saying why a web skill cannot run now, else "" (L-chat-184)."""
+    needs = {"web_search", "read_url"} & set(skill.get("tools") or [])
+    return "" if web_on or not needs else WEB_OFF_REASON
 
 
 def is_action(skill: dict) -> bool:
@@ -944,6 +958,24 @@ BUILTIN_SKILLS: list[dict] = [
                 "put back from Settings, What it learned.",
                 "answer_only",
             ),
+        ],
+    },
+
+    {
+        "name": "Research a question",
+        "prompt": "Research this on the web and tell me what the sources say: {{question}}.",
+        "description": "Searches the web a few times, reads the best pages and answers with the sources.",
+        "when_to_use": "When I ask you to research, look up or find out about something outside my notes.",
+        #: Needs the web (Settings, Web search): hidden and refused with it off
+        #: (`web_refusal`). The caps are counted in code, `budget.RunBudget.refusal`.
+        "tools": ["web_search", "read_url", "count_notes"],
+        "verify": {"tool": "count_notes", "expect": {"unchanged": True}},
+        "budget": {"searches": RESEARCH_SEARCHES, "pages": RESEARCH_PAGES},
+        "inputs": [{"name": "question", "label": "What should I research?", "required": True}],
+        "steps": [
+            _step("Run the web_search tool for my question, at most three times in all.", "tool_called", "web_search"),
+            _step("Run the read_url tool on the best results, at most five pages in all.", "tool_called", "read_url"),
+            _step("Answer from what you read and name each page you used. Say plainly what you could not find.", "answer_only"),
         ],
     },
 
@@ -1395,7 +1427,11 @@ BUILTIN_SKILLS: list[dict] = [
                 "Write it up as a note: my thinking, in the order it came out, "
                 "not a generic explanation of {{topic}} and not your own "
                 "opinions on it. Ask before saving.",
+                # Named because a write-up step is offered only what it names,
+                # and asking (`skill_runner.ASKS`), in small-model mode; this
+                # one saves, once the person says yes.
                 "answer_only",
+                "create_note",
             ),
         ],
         "inputs": [{"name": "topic", "label": "What idea do you want to think through?"}],
@@ -1460,7 +1496,7 @@ BUILTIN_SKILLS: list[dict] = [
             ),
             _step("Save it with create_note, titled with the month, and say where it is.", "tool_called", "create_note"),
         ],
-        "inputs": [{"name": "month", "label": "Which month? (blank for last month)"}],
+        "inputs": [{"name": "month", "label": "Which month? (blank for last month)", "required": False}],
         "tools": [*_READING_TOOLS, "count_month_figures", "create_note"],
     },
     {

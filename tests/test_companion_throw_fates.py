@@ -237,7 +237,7 @@ def test_a_throw_that_lands_on_a_surface_stays_on_it():
     it, and past that the nearest open air (tests/test_companion_land_1402.py)."""
     spot = _fn(AV, "nameMarkBuddyThrowSpot")
     assert 'fate?.kind === "splat"' not in spot
-    assert "if (s.on && spot.y < s.y - 40)" in spot and "NMB_LAND_NEAR" in spot and "innerWidth" not in spot
+    assert "NMB_LAND_REACH" in spot and "innerWidth" not in spot
     assert "far = 320" in _fn(AV, "nameMarkBuddyStepAside")
     assert "Math.max(320, reach)" in _fn(AV, "nameMarkBuddyDrop")
 

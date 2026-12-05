@@ -1,4 +1,6 @@
-"""Deleting a message says what the chat now counts (CHAT_PLAN, the owner's 2026-10-10 bugs, L-chat-19).
+"""Source text: the token count that the chat shows after a delete is drawn by page JS that needs a browser, so the test pins the source that recounts it.
+
+Deleting a message says what the chat now counts (CHAT_PLAN, the owner's 2026-10-10 bugs, L-chat-19).
 
 The owner: "I just asked another question, didnt like the response so I deleted
 it, and now somehow the token usage I was at for that chat has lowered??" The

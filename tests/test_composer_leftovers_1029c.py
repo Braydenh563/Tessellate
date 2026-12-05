@@ -6,6 +6,7 @@ Fixed clock: Thursday 29 October 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 import re
 
@@ -170,13 +171,11 @@ def test_the_lead_note_is_the_one_the_subject_names(book, question, lead, never,
 def test_a_recap_request_reads_in_linear_time(text):
     """CodeQL 1862: a lazy span before "\\W*$" was polynomial on runs of
     spaces; the long or odd request comes back as it came, at once."""
-    import time
-
     from tessellate.ai.activity import as_recap
 
-    start = time.thread_time()
+    start = cpu_now()
     assert as_recap(text) == text
-    assert time.thread_time() - start < 0.2
+    assert cpu_now() - start < 0.2
 
 
 def test_a_recap_request_still_drops_its_closing_marks():

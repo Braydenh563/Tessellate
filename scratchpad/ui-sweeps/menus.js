@@ -30,7 +30,7 @@
 // it; rows, labels and keys still are.
 //
 // Prints findings only, then one count line per width.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTHS = (process.env.WIDTHS || '1440,1024,390').split(',').map(Number);
@@ -382,6 +382,9 @@ async function sweepSurface(page, where, scope, out, restore) {
     const name = `${where} :: ${op.kind} "${op.label}"${op.host ? ' in #' + op.host : ''}`;
     if (clicked !== true) { out.push(`${name}: could not click (${clicked})`); continue; }
     await page.waitForTimeout(350);
+    //: A date or time field's first press loads its lazy panel (date-field.js) and presses again, so on a cold
+    //: server the picker opens after the fixed wait: wait for it, up to a load's time (L-general-86).
+    await page.waitForFunction((n) => { const el = document.querySelector(`[data-mm-op="${n}"]`); return !el || el.getAttribute('aria-haspopup') !== 'dialog' || el.getAttribute('aria-expanded') === 'true'; }, op.n, { timeout: 2500 }).catch(() => {});
     await page.mouse.move(2, 2);
     let m = await page.evaluate(measure, op.n);
     if (m.none) {

@@ -14,11 +14,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._css_paths import css08_text
+from tests._css_paths import sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 LAZY = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
-BOOT = css08_text()
+BOOT = sheets("07-whiteboard-misc.css", "characters-lazy.css")
 #: Colour literals live in the colour files (test_style_scale): her light palette is there.
 THEMES = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
 LIGHT_HER = ':root:not([data-mode="dark"]) .nm-atlas[data-atlas-look="feminine"]'
@@ -44,7 +44,9 @@ def _vars(block: str) -> dict[str, str]:
 
 
 def test_her_skin_is_a_shade_deeper_on_a_light_page() -> None:
-    dark = _vars(_block(BOOT, '.nm-atlas[data-atlas-look="feminine"]'))
+    # Her plain palette moved to the themes file with its selector (L-ui-modernisation-258);
+    # the newline keeps the light page's longer selector from matching first.
+    dark = _vars(_block(THEMES, '\n.nm-atlas[data-atlas-look="feminine"]'))
     light = _vars(_block(THEMES, LIGHT_HER))
     for key in ("--atl-hi", "--atl-lt", "--atl-md", "--atl-dp"):
         assert key in light, key

@@ -4,7 +4,6 @@ decisions 31 and 41; the engine probe's intent table, 2026-10-10)."""
 from __future__ import annotations
 
 import json
-import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -16,7 +15,7 @@ from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
-from tests._clock import SUITE_NOW, pin_clock
+from tests._clock import SUITE_NOW, cpu_time, pin_clock
 
 
 @pytest.fixture(autouse=True)
@@ -182,9 +181,9 @@ def test_chance_is_in_range_and_the_same_for_a_salt():
     ["what is __import__('os').system('ls')", "what is 9**9**9", "what is 10 ** 1000", "what is (1).__class__", "calculate 2 ** 99999999"],
 )
 def test_hostile_sums_are_refused_quickly(hostile):
-    started = time.thread_time()  # this thread's CPU: other xdist workers do not count
-    assert utilities.answer(hostile, NOW) is None
-    assert time.thread_time() - started < 0.05
+    with cpu_time() as cpu:  # compute-bound: a refused sum must not evaluate the power
+        assert utilities.answer(hostile, NOW) is None
+    assert cpu.took < 0.05
 
 
 @pytest.mark.parametrize("question", ["what is the capital of Peru", "how many days until the dentist", "what time is the dentist"])

@@ -31,10 +31,31 @@ async function state(page) {
   // Settings: the section picked in the nav with the pointer.
   await page.evaluate(() => openSettingsModal('models'));
   await page.waitForTimeout(1200);
+  //: INBOX 467 (the owner, after 426 u): a pointer click keeps the focus in the nav, so Up and Down walk the
+  //: sections there and Page Down reads the pane from the list; a click in the pane gives it the reading keys.
   for (const section of ['appearance', 'general']) {
     await page.click(`#settings-nav button[data-section="${section}"]`);
     await page.waitForTimeout(800);
     const s0 = await state(page);
+    await page.keyboard.press('PageDown');
+    await page.waitForTimeout(350);
+    const fromList = await state(page);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(500);
+    const walked = await state(page);
+    await page.keyboard.press('ArrowUp');
+    await page.waitForTimeout(800);
+    const back = await state(page);
+    const listOk = fromList.section === section && fromList.top > s0.top && walked.section !== section && back.section === section;
+    if (!listOk) bad++;
+    console.log(`${listOk ? 'ok  ' : 'FAIL'} settings ${section} nav (focus ${s0.focus}) PageDown:${fromList.section}@${fromList.top} ArrowDown:${walked.section} ArrowUp:${back.section}`);
+    //: Then into the pane: a click on its title, which takes no action.
+    await page.evaluate(() => { const p = document.querySelector('#settings-modal .modal-content'); p.scrollTop = 0; });
+    const title = await page.$(`#settings-${section} h3`);
+    const tb = title && await title.boundingBox();
+    await page.mouse.click(tb ? tb.x + tb.width + 40 : 900, tb ? tb.y + tb.height / 2 : 200);
+    await page.waitForTimeout(350);
+    const p0 = await state(page);
     const trail = [];
     for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'PageDown', 'Space', 'ArrowUp']) {
       await page.keyboard.press(key);
@@ -42,10 +63,10 @@ async function state(page) {
       const s = await state(page);
       trail.push(`${key}:${s.section}@${s.top}`);
     }
-    const s1 = await state(page);
-    const wrong = s1.section !== section || s1.top === s0.top;
+    const p1 = await state(page);
+    const wrong = p1.section !== section || p1.top === p0.top;
     if (wrong) bad++;
-    console.log(`${wrong ? 'FAIL' : 'ok  '} settings ${section} (focus ${s0.focus}) ${trail.join(' ')}`);
+    console.log(`${wrong ? 'FAIL' : 'ok  '} settings ${section} pane (focus ${p0.focus}) ${trail.join(' ')}`);
   }
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);

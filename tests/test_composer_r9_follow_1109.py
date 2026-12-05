@@ -3,8 +3,7 @@ seed: "and the others", "how is it now", "who wrote it". Seed: `tests/_seed_r9_1
 
 from __future__ import annotations
 
-import time
-
+from tests._clock import cpu_now
 import pytest
 
 import tests._seed_r9_1109 as sd
@@ -58,9 +57,9 @@ def test_who_wrote_a_work_a_note_names_by_author(client, session, monkeypatch):
 def test_a_long_question_is_read_in_bounded_time():
     out = type("O", (), {"lines": [], "parts": [], "grounding": []})()
     for q in ("who wrote " + "a " * 25_000, "who wrote" + " " * 50_000 + "it", "who wrote " + "x" * 50_000):
-        start = time.thread_time()
+        start = cpu_now()
         composer_credit.answer(out, q, [])
-        assert time.thread_time() - start < 0.5
+        assert cpu_now() - start < 0.5
 
 
 #: L-chat-249: ten more two-turn follow-ups, each keeping the subject the first turn asked about

@@ -1,11 +1,11 @@
-"""A Read that cannot run says why on the page, not only in a toast (L529).
+"""Source text: the refused press is client-only wiring; the sweep drives it.
+
+A Read that cannot run says why on the page, not only in a toast (L529).
 
 Found driving the OCR workspace: on a PDF page with no reader, Read's press went
 through `ocrRefusedPress`, which only toasted, so `#ocr-message` stayed empty
 while a picture's press wrote it (ocr717.js "a read that cannot run says what
 to do", 1440 and 390).
-
-Reads source text because the refused press is client-only wiring; the sweep drives it.
 """
 import re
 from tests._app_js import frontend_text

@@ -14,6 +14,9 @@
    empty (Recent runs before a first run) takes no gap with it. */
 .sheet-card.tidy-card {
   gap: var(--space-5);
+  /* The shared sheet stops at 66dvh; eleven overview rows need about 700px,
+     so at 900 high the list scrolled (L-world-class-872). */
+  max-height: 80dvh;
 }
 
 .tidy-card .inbox-desc,

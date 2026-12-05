@@ -95,14 +95,13 @@ def test_pages_are_read_in_parallel_under_one_deadline(monkeypatch):
 
     from tessellate.search import websearch
 
-
     monkeypatch.setattr(chat_service, "WEB_PAGES_DEADLINE", 0.5)
 
-    # Held by an event, not timed (L-general-70): the pages came back while
-    # every fetch was still held, so the turn did not wait for them.
     release = threading.Event()
+    in_flight = []
 
     def slow(url):
+        in_flight.append(url)
         release.wait(30)
         return {"url": url, "text": "late"}
 
@@ -110,7 +109,10 @@ def test_pages_are_read_in_parallel_under_one_deadline(monkeypatch):
     hits = [{"title": f"T{i}", "url": f"https://e.org/{i}", "snippet": f"snippet {i}"} for i in range(3)]
     try:
         pages = chat_service._web_pages(websearch, hits)
+        # Returned at the deadline with every read still held: the pages were
+        # not waited for, and all three were already running (parallel, not in series).
         assert not release.is_set()
+        assert sorted(in_flight) == sorted(h["url"] for h in hits)
     finally:
         release.set()
     assert [p["snippet"] for p in pages] == ["snippet 0", "snippet 1", "snippet 2"]

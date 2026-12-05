@@ -186,7 +186,7 @@ async function switchTab(name) {
 //: 1440) four frames with nothing of the page under any of nine points,
 //: 488 to 550ms before it was whole. Now the page's own controls wait
 //: hidden under one skeleton the size of the page, which fades as they
-//: fade in (`.tab-loading`, `.tab-revealing`, 08-consistency.css).
+//: fade in (`.tab-loading`, `.tab-revealing`, 07-whiteboard-misc.css).
 //:
 //: **The page's shape, and its name when it is slow** (INBOX 598, the owner:
 //: "the loading screen on features like the graph tab and library is a blank
@@ -413,7 +413,7 @@ function resetNavigationToDefaults() {
   if (allTab && !allTab.classList.contains("active")) allTab.click();
   // If the Notes strip is already built, put it back on its front page now;
   // on a cold load it has not been built yet and will read the cleared key.
-  //: `getElementById`, not `$`: `$` would build the unbuilt Notes pane on every unlock (audit 1030 Y5).
+  //: `getElementById`, not `$`: `$` would build the Notes pane before it exists on every unlock (audit 1030 Y5).
   if (document.getElementById("notes-subtabs")?.dataset.ready) {
     showNotesSection("browse");
   }
@@ -460,6 +460,13 @@ function showNotesSection(name, { focus = false } = {}) {
   // runs, so by the time a real arrival calls this, it reads "notes".
   if ((prefs.get("activeTab", null) || "dashboard") === "notes") {
     recordTabVisit("notes", wanted);
+  }
+  //: A switch inside Notes cross-fades the panel (L414): marked on the page for the frame that
+  //: shows it, since `@starting-style` cannot tell this from the page arriving (05-sidebars-themes.css).
+  const page = $("tab-notes");
+  if (page && !page.classList.contains("hidden") && $(wanted)?.classList.contains("hidden")) {
+    page.classList.add("section-switch");
+    setTimeout(() => page.classList.remove("section-switch"), 400);
   }
   //: A panel that was hidden and is on a Notes page already shown fades in; an
   //: arrival is the page's own fade (`@starting-style` cannot tell the two apart).

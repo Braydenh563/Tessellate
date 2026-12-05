@@ -417,6 +417,7 @@ def test_hiding_the_panel_never_waits_on_its_page(over):
     over.window.evaluate_js = held_script
     over.panel_shown = True
     over._hide_panel_window()  # noqa: SLF001
+    # Held, not timed (L-general-70): the page was still waiting when the hide returned.
     assert not ran.is_set() and over.panel_shown is False
     release.set()
 

@@ -873,7 +873,7 @@ function ok(name, condition, detail) {
   const gutterDoc = await makeDoc("Gutter sweep", GUTTER_LINES);
   await page.evaluate(() => localStorage.setItem("doc-gutter", "1"));
   await openDoc(gutterDoc.id);
-  await page.evaluate(() => setDocGutter(true));
+  await page.evaluate(() => docGutterPref.sweep.setDocGutter(true));
   await page.waitForTimeout(900);
   const docGutter = () => page.evaluate(() => {
     const s = docSurface();

@@ -58,7 +58,7 @@ const TOUCH = Boolean(process.env.TOUCH);
       return `${name(n)}<${name(idx.byId.get(n.parent_id)) ?? "-"} ${Math.round(n.x)},${Math.round(n.y)} ${JSON.stringify(data, Object.keys(data).sort())}`;
     }).sort().join(" | ") + ` links:${(wbState.sketches || []).length}`;
   });
-  const undoDepth = () => page.evaluate(() => wbUndoStack.length);
+  const undoDepth = () => page.evaluate(() => wbPushUndo.sweep.undoDepth);
   //: The item's centre on screen, the camera first panned to put it in the
   //: canvas's upper middle, clear of the phone's chrome and of the target.
   const centre = (selector) => page.evaluate(async (s) => {

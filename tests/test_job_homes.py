@@ -1,4 +1,6 @@
-"""LEDGER L-world-class-910 (audit 1031 AR6): background work has one home.
+"""Source text: the rule is about which files start a thread, pool or task, and the source calls are the thing counted.
+
+LEDGER L-world-class-910 (audit 1031 AR6): background work has one home.
 
 Jobs were six modules (HISTORY 1502); `core/jobs.py` now holds the one `Job`
 type, the pool and `jobs.thread`, `jobstore.py` the durable table,
@@ -7,8 +9,6 @@ workers. This holds the line: a thread, a pool or a loop task is started only
 by `core/jobs.py`, or by a file below that has a reason that is not a job (a
 socket server, a helper process, a pool that lives for one request). A new
 caller enqueues a job instead.
-
-Reads source text because the rule is about which files start a thread, pool or task, and the source calls are the thing counted.
 """
 
 from __future__ import annotations

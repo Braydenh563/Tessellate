@@ -4,9 +4,9 @@ top-left to bottom-right arrow, not the standing handle's bottom-left to top-rig
 from __future__ import annotations
 
 import re
-from tests._css_paths import css08_text
+from tests._css_paths import sheets
 
-CSS = css08_text()
+CSS = sheets("07-whiteboard-misc.css", "characters-lazy.css")
 
 
 def _rule(selector: str) -> str:

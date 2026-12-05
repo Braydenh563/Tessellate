@@ -234,7 +234,13 @@ $("lock-btn").addEventListener("click", lockNow);
 const lockStash = [];
 let lockReturn;
 const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
+//: `notebook-locked` on the body while the lock screen (not the password prompt over
+//: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
+//: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
+lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
+lockSeen.quiet();
 new MutationObserver(() => {
+  lockSeen.quiet();
   if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
@@ -254,7 +260,7 @@ new MutationObserver(() => {
     // Focus goes to the field here, after closing a dialog hands it back to its opener.
     $("lock-password").focus();
   }
-}).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
+}).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
 
 // **Locking has to reach every open tab, not just the one you clicked in.**
 //
@@ -543,7 +549,7 @@ function flashSaved(el) {
   //: dropped that glow for its whole duration and snapped it back at the end,
   //: which reads as the button flickering rather than acknowledging. The
   //: resting value is handed to the keyframes as a custom property and they
-  //: draw it underneath the ring (08-consistency.css). Read before the class
+  //: draw it underneath the ring (07-whiteboard-misc.css). Read before the class
   //: goes on, or it is the animation's own first frame that comes back.
   const resting = getComputedStyle(el).boxShadow;
   el.style.setProperty("--just-saved-rest", resting && resting !== "none" ? resting : "0 0 #0000");
@@ -768,10 +774,11 @@ document.addEventListener("keydown", (e) => {
   //: `boardOwns`: a key the open board answers itself (`wbOwnsChord`), such
   //: as a letter typed while a new map topic is still being made.
   const boardOwns = typeof wbOwnsChord === "function" && wbOwnsChord(e);
-  if (!burst && singleKeys && !boardOwns) {
+  if (!burst && !boardOwns) {
     for (const [id, def] of Object.entries(shortcuts)) {
       const bare = !/\+/.test(def.keys);
-      if (bare && matchesShortcut(e, def.keys)) {
+      //: WCAG 2.1.4 is about character keys, which speech input types; a named key (F2) stays on.
+      if (bare && (singleKeys || def.keys.length > 1) && matchesShortcut(e, def.keys)) {
         //: Any open modal, not a list of three (audit 1029 X1), asked only for a matching key.
         if (activeOverlay() || document.querySelector("dialog[open]")) break;
         e.preventDefault();
@@ -858,8 +865,7 @@ document.addEventListener("keydown", (e) => {
       return; // wait for the second key; a lone "m" does nothing on its own
     }
   }
-  if (e.key === "Escape") closeActionMenus();
-  if (e.key === "Escape" && linkSource !== null) linkCancel();
+  if (e.key === "Escape") { closeActionMenus(); if (linkSource !== null) linkCancel(); }
   //: Escape puts away any "Undo" notice once nothing else took the key (L-world-class-200); Ctrl+Z still undoes it from the bar.
   if (e.key === "Escape" && !e.defaultPrevented) document.querySelectorAll(".toast").forEach((n) => n.toastKey?.endsWith(":Undo") && dismissToast(n));
 });
@@ -1077,6 +1083,7 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
   navigateForward: { keys: "Alt+ArrowRight", label: "Go forward again" },
+  renameRow: { keys: "F2", label: "Rename the list item you are on" },
 };
 
 const SHORTCUT_STORE = "keyboardShortcuts";

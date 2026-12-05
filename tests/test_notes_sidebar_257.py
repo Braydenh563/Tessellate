@@ -1,10 +1,10 @@
-"""The notes sidebar keeps its own render debt (owner bug 4 on #257) and peeks to its open width (bug 5).
+"""Source text: the render debt is a DOM timing fact of the sidebar script; the sweep measures it.
+
+The notes sidebar keeps its own render debt (owner bug 4 on #257) and peeks to its open width (bug 5).
 
 `renderSidebar` skipped while Notes was hidden marked only the list's `data-stale`, which the tab
 bar's press clears and which does not exist before the notes surface is built, so the categories
 showed empty with no fold caret on the first Notes open.
-
-Reads source text because the render debt is a DOM timing fact of the sidebar script; the sweep measures it.
 """
 import re
 from pathlib import Path

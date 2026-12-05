@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-import time
 
 from tessellate.ai import commands_reminders, library_acts
+from tests._clock import cpu_seconds
 
 
 def _ratio(pattern, make) -> float:
     def took(n: int) -> float:
         text = make(n)
-        start = time.thread_time()
+        start = cpu_seconds()
         for _ in range(5):
             pattern(text)
-        return time.thread_time() - start
+        return cpu_seconds() - start
 
     took(500)
     return took(16_000) / max(took(2_000), 1e-6)
@@ -63,7 +63,7 @@ def test_the_two_study_alerts_of_bb908aa8_read_50k_characters_in_linear_time():
     heading = lambda n: "#" + "\t\xa0" * n + "x"  # noqa: E731
     pair = lambda n: "Q.!" + "**" * n  # noqa: E731
     for make, read in ((heading, study.title_of), (heading, study._HEADING.match), (pair, study.cards), (pair, study._QA.search)):
-        start = time.thread_time()
+        start = cpu_seconds()
         read(make(25_000))
-        assert time.thread_time() - start < 0.5, read
+        assert cpu_seconds() - start < 0.5, read
         assert _ratio(read, make) < 30, read

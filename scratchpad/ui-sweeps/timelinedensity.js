@@ -154,11 +154,23 @@ const SIZES = [25, 48, 75, 100, 150, 200, 300, 500, 800, 1200, 2000];
   }
   // The rule, live: the seeded notebook draws a profile, and narrowing the
   // range to a fortnight turns it into the comb the rule is there to refuse.
-  check(
-    'the seeded notebook shows a strip with a path',
-    !live.hidden && live.d > 200,
-    `${live.hidden ? 'hidden' : 'shown'}, path ${live.d} chars`
-  );
+  // The live notebook is the 2,000-note fixture only when seed-timeline-bulk.py ran first (the header). On a
+  // fresh notebook (51 notes on one day, which the rule rightly hides) the live strip must agree with the
+  // rule, and the shown case runs on a substituted three-year map below.
+  const bulk = live.total >= 1000;
+  if (bulk) {
+    check(
+      'the seeded notebook shows a strip with a path',
+      !live.hidden && live.d > 200,
+      `${live.hidden ? 'hidden' : 'shown'}, path ${live.d} chars`
+    );
+  } else {
+    check(
+      `a small live notebook (${live.total} notes over ${live.days} days) shows no strip`,
+      live.hidden && live.d === 0 && live.days < 24,
+      `${live.hidden ? 'hidden' : 'shown'}, path ${live.d} chars`
+    );
+  }
   // The two shapes, against the real renderer. The dock's range picker has no
   // option short enough to make a comb out of this fixture (90 days is its
   // narrowest, and 90 days of it still draws), so the density map itself is
@@ -173,9 +185,11 @@ const SIZES = [25, 48, 75, 100, 150, 200, 300, 500, 800, 1200, 2000];
     const hidden = () =>
       document.getElementById('timeline-scrubber').classList.contains('hidden');
     const saved = timelineDensity;
-    const drawWith = (map) => {
+    // The strip's drawing is its own lazy file now (timeline.js drawTimelineScrubber), so it is awaited.
+    const drawWith = async (map) => {
       timelineDensity = map;
-      drawTimelineScrubber();
+      await lazyScript('/js/timeline-ticks.js');
+      drawTimelineStrip();
       return hidden();
     };
     // A young notebook: 200 notes over 18 days, about 11 a day.
@@ -184,10 +198,13 @@ const SIZES = [25, 48, 75, 100, 150, 200, 300, 500, 800, 1200, 2000];
     // An old, sparse one: 150 notes over 300 days, one to five a day.
     const sparse = {};
     for (let i = 0; i < 300; i += 3) sparse[day(i)] = 1 + (i % 5);
-    const out = { comb: drawWith(comb), sparse: drawWith(sparse) };
+    // The three-year notebook the header asks for: every third day over 1,100 days, one to four notes a day.
+    const seeded = {};
+    for (let i = 0; i < 1100; i += 3) seeded[day(i)] = 1 + (i % 4);
+    const out = { comb: await drawWith(comb), sparse: await drawWith(sparse), seeded: await drawWith(seeded) };
     timelineDensity = saved;
-    drawTimelineScrubber();
-    out.backAgain = !hidden();
+    await drawWith(saved);
+    out.backAgain = hidden();
     return out;
   });
   check(
@@ -200,7 +217,12 @@ const SIZES = [25, 48, 75, 100, 150, 200, 300, 500, 800, 1200, 2000];
     shapes.sparse === false,
     `strip ${shapes.sparse ? 'hidden' : 'shown'} (it was hidden under the old count rule)`
   );
-  check('and the seeded notebook comes back', shapes.backAgain, `${shapes.backAgain}`);
+  check(
+    'a three-year notebook shows a strip with a path',
+    shapes.seeded === false,
+    `strip ${shapes.seeded ? 'hidden' : 'shown'}`
+  );
+  check('and the live notebook comes back as it was', shapes.backAgain === live.hidden, `${shapes.backAgain}`);
   console.log(fails.length ? `FAILED: ${fails.join(', ')}` : 'all checks passed');
   await browser.close();
   process.exit(fails.length ? 1 : 0);

@@ -3,7 +3,19 @@
 
 (() => {
   const kit = window.BgArtKit;
-  const { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFlowFill, bgGlowSprite, bgGrid, bgHsla, bgSprite } = kit;
+  const { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFlowFill, bgGlowSprite, bgGrid, bgHsla, bgSprite } = kit;
+
+  // A rod with round ends, the microbes' bacillus outline, rotated by hand (`c`, `s`: the heading's cosine and sine).
+  function bgBacillusPath(g, x, y, c, s, r) {
+    const len = r * 1.4, wid = r * 0.62, th = Math.atan2(s, c);
+    const ax = x + c * len, ay = y + s * len, bx = x - c * len, by = y - s * len;
+    g.moveTo(bx + s * wid, by - c * wid);
+    g.lineTo(ax + s * wid, ay - c * wid);
+    g.arc(ax, ay, wid, th - Math.PI / 2, th + Math.PI / 2);
+    g.lineTo(bx - s * wid, by + c * wid);
+    g.arc(bx, by, wid, th + Math.PI / 2, th + Math.PI * 1.5);
+    g.closePath();
+  }
 
   const BG_MICROBE_BLOB = new Float32Array(16); // the amoeba's outline, reused
   // The microbes' bodies, drawn as vector paths batched per species: every
@@ -18,17 +30,9 @@
   // amoeba's wobble.
   function bgMicrobeOutline(g, sp, x, y, c, s, r, ph) {
     switch (sp.form) {
-      case "bacillus": {
-        const len = r * 1.4, wid = r * 0.62, th = Math.atan2(s, c);
-        const ax = x + c * len, ay = y + s * len, bx = x - c * len, by = y - s * len;
-        g.moveTo(bx + s * wid, by - c * wid);
-        g.lineTo(ax + s * wid, ay - c * wid);
-        g.arc(ax, ay, wid, th - Math.PI / 2, th + Math.PI / 2);
-        g.lineTo(bx - s * wid, by + c * wid);
-        g.arc(bx, by, wid, th + Math.PI / 2, th + Math.PI * 1.5);
-        g.closePath();
+      case "bacillus":
+        bgBacillusPath(g, x, y, c, s, r);
         break;
-      }
       case "vibrio": {
         const th = Math.atan2(s, c);
         const cx = x - s * r * 0.5, cy = y + c * r * 0.5;
@@ -121,7 +125,7 @@
       const TRAILS = ["none", "dots", "wake"];
       const HL = 7; // wake points kept per organism
       const CELL = 80;
-      let W = 0, H = 0, cap = 0, n = 0, frameNo = 0;
+      let W = 0, H = 0, cap = 0, n = 0, frameNo = 0, owe = 0;
       const species = [];
       let X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP;
       let HX, HY, HN, HH, AQ, FIELDS, grid;
@@ -327,8 +331,7 @@
           if (nx < -30) nx += W + 60; else if (nx > W + 30) nx -= W + 60;
           if (ny < -30) ny += H + 60; else if (ny > H + 30) ny -= H + 60;
           X[i] = nx; Y[i] = ny;
-          // A rod or a flagellate points where it swims; a round or radial
-          // body turns slowly on its own.
+          // A rod or a flagellate points where it swims; a round or radial body turns slowly on its own.
           if (sp.turns) {
             ANG[i] += SPIN[i];
           } else if (VX[i] * VX[i] + VY[i] * VY[i] > 0.0025) {
@@ -396,8 +399,7 @@
             const gene = bgArtGenome(strain);
             let lisA = gene.int(37, 4, 1), lisB = gene.int(41, 4, 1);
             if (lisA === lisB) lisB = (lisB % 4) + 1;
-            // Every species in one ecosystem has its own body: a form already
-            // taken passes to the next one in the list.
+            // Every species in one ecosystem has its own body: a form already taken passes to the next in the list.
             let form = gene.pick(FORMS, 7, 31);
             while (used.has(form)) form = FORMS[(FORMS.indexOf(form) + 1) % FORMS.length];
             used.add(form);
@@ -460,13 +462,15 @@
           }
           moteFill = bgHsla(ctx.baseHue, 30, ctx.dark ? 70 : 50, 0.3);
         },
-        // A still frame shows the ecosystem after it has settled, not the
-        // scatter it starts from.
+        // A still frame shows the ecosystem after it has settled, not the scatter it starts from.
         settle() {
           for (let i = 0; i < 90; i++) step();
         },
+        // As many physics steps as old frames per draw, so only drawing halves (L-ui-modernisation-20); `owe` carries the fraction.
+        fps: 15,
         frame() {
-          step();
+          owe += Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());
+          for (; owe >= 1; owe--) step();
           const g = p.drawingContext;
           // Motes in three strengths, one path each.
           g.fillStyle = moteFill;

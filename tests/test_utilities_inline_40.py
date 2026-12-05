@@ -1,4 +1,6 @@
-"""Utilities row 1 (UI_MODERNISATION): one module answers the palette and the chat.
+"""Source text: the palette wiring (`paletteUtilityAnswer`) is checked as written in app-palette.js; the answers themselves run for real.
+
+Utilities row 1 (UI_MODERNISATION): one module answers the palette and the chat.
 
 The palette's first row and the chat's `calculate` tool both read
 `/utilities/work` (`ai/tools/tool_read._calculate`, over `ai/utilities.answer`
@@ -6,9 +8,6 @@ and `ai/arithmetic`), so a phrase answered in one is answered in the other. The
 bar is a 40-phrase set at 40 of 40 (measured before: 34 of 40 through
 `utilities.answer` alone; "sqrt 144", "100/7", "18% tip on 64", "half of 90",
 "date in 30 days" and "25% off 80" found nothing).
-
-Reads source text because: the palette wiring (`paletteUtilityAnswer`) is
-checked as written in app-palette.js; the answers themselves run for real.
 """
 
 from __future__ import annotations

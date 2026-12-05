@@ -39,7 +39,7 @@ def test_the_tick_stays_out_of_the_menus_corner() -> None:
     # left of the menu button; it now sits at the card's left over the icon,
     # so it can never share the menu's corner.
     css = re.sub(
-        r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8"),
+        r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8"),
         flags=re.S,
     )
     ticks = re.findall(r"\.library-card-tick\s*\{([^}]*)\}", css)

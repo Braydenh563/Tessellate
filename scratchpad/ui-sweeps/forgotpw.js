@@ -19,7 +19,8 @@
 // touch pointer, 28px otherwise), horizontal overflow, and that the key
 // leaves the page when its dialog closes. Prints numbers; exits 1 on any
 // finding.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
+const { quietFirstRun } = require('./lib.js');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8811';
 const PW = 'testpassword123';
@@ -34,6 +35,8 @@ function note(label, line) {
 }
 
 async function measure(page, label, rootSelector, touch) {
+  //: A box is read once its entrance has run: mid-animation the dialog's scale made its 44px buttons read 43 (2026-11-29).
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
   const r = await page.evaluate(({ rootSelector, touch }) => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 1;
     const cx = cv.getContext('2d', { willReadFrequently: true });
@@ -131,6 +134,10 @@ async function pass(theme, width) {
     } catch (e) { /* a fresh profile */ }
   }, theme);
   const page = await ctx.newPage();
+  //: The update question opens over whatever comes next, here a button the sweep presses (Replace it, Send the code:
+  //: 2026-11-29); lib.js answers it on every load. The recovery-key dialog is what this sweep measures, so it stays.
+  process.env.RECOVERY_ASK = '1';
+  await quietFirstRun(ctx);
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console ${m.text().slice(0, 160)}`); });
@@ -146,14 +153,6 @@ async function pass(theme, width) {
   await page.fill('#lock-password', PW);
   await page.click('#lock-submit');
   await waitAppOpen(page);
-  // The update question a fresh notebook asks once, answered so it sits over nothing.
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => {
-    for (const card of document.querySelectorAll('.confirm-overlay')) {
-      const no = [...card.querySelectorAll('button')].find((b) => /Don.t check/.test(b.textContent));
-      if (no) no.click();
-    }
-  });
   await waitVisible(page, '#recovery-key-dialog');
   await measure(page, `${label} offer`, '#recovery-key-dialog', touch);
   await page.click('#recovery-key-make');
@@ -162,7 +161,8 @@ async function pass(theme, width) {
   if (!/^([A-Z2-7]{4}-){7}[A-Z2-7]{4}$/.test(key)) note(label, `key shape ${key}`);
   await measure(page, `${label} key shown`, '#recovery-key-dialog', touch);
   await page.click('#recovery-key-done');
-  const leftover = await page.evaluate(() => document.getElementById('recovery-key-value').textContent);
+  //: The dialog's close event, which empties the key, is queued after the click (2026-11-29: read too early at 1440).
+  const leftover = await page.waitForFunction(() => !document.getElementById('recovery-key-value').textContent, null, { timeout: 2000, polling: 50 }).then(() => '', () => 'left');
   if (leftover) note(label, 'the key stayed in the page after Done');
 
   // 1b. Settings: the button says Replace it now; replacing asks the password
@@ -241,13 +241,22 @@ async function pass(theme, width) {
   // The code is read from the server's terminal output (DATA_DIR/server.log), as a person would.
   const logPath = process.env.SERVER_LOG;
   const before = logPath ? require('fs').readFileSync(logPath, 'utf8') : '';
-  await page.click('#lock-reset-send');
+  //: One server serves all four passes and makes one code per 30 seconds (reset_code.MIN_INTERVAL), so a later pass
+  //: is told to wait; the sweep waits as a person would, then asks again.
   let code = null;
-  for (let i = 0; i < 20 && !code; i++) {
-    await page.waitForTimeout(250);
-    const text = require('fs').readFileSync(logPath, 'utf8').slice(before.length);
-    const m = text.match(/reset code: (\d{6})/);
-    if (m) code = m[1];
+  for (let attempt = 0; attempt < 3 && !code; attempt++) {
+    await page.click('#lock-reset-send');
+    for (let i = 0; i < 20 && !code; i++) {
+      await page.waitForTimeout(250);
+      const text = require('fs').readFileSync(logPath, 'utf8').slice(before.length);
+      const m = text.match(/reset code: (\d{6})/);
+      if (m) code = m[1];
+    }
+    if (!code) {
+      const wait = Number(((await page.textContent('#lock-forgot-error')) || '').match(/(\d+) seconds?/)?.[1] || 0);
+      if (!wait) break;
+      await page.waitForTimeout((wait + 1) * 1000);
+    }
   }
   if (!code) { note(label, 'no code in the server log'); return; }
   await page.fill('#lock-reset-code', '000000');
@@ -264,8 +273,8 @@ async function pass(theme, width) {
   const status = await page.evaluate(async () => (await fetch('/auth/status')).json());
   if (!status.setup_required) note(label, 'not at setup after the reset');
 
-  // Expected refusals: a wrong key's 401 is the browser's own console line.
-  const real = errors.filter((e) => !/status of 401/.test(e));
+  // Expected refusals: a wrong key's 401, and the 429 of asking for a code inside 30 seconds, are the browser's own lines.
+  const real = errors.filter((e) => !/status of (401|429)/.test(e));
   numbers.push(`${label}: ${real.length} console errors (${errors.length - real.length} 401 lines; refused: ${refused.join(', ')})`);
   for (const e of real) note(label, e);
   await browser.close();

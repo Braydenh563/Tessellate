@@ -1,4 +1,6 @@
-"""L252 (audit G8): a face does not say the same poke line twice running."""
+"""Source text: the poke line is chosen in companion JS that needs a browser, so the test pins the source that avoids a repeat.
+
+L252 (audit G8): a face does not say the same poke line twice running."""
 
 from __future__ import annotations
 

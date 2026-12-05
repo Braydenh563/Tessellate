@@ -629,3 +629,12 @@ def test_an_interrupted_run_keeps_when_it_started_and_claims_no_finish_time(clie
     assert row["status"] == "failed"
     assert row["finished_at"] is None
     assert row["started_at"].startswith(long_ago.strftime("%Y-%m-%dT%H"))
+
+
+def test_a_pressed_jobs_line_is_asked_again_until_it_changes():
+    """A job queued behind the pool's start-up work finished after both fixed looks (2026-11-29,
+    joblines.js: a rebuild waited 9 s, ran in 9 ms, and the line kept "not run yet")."""
+    text = frontend_text("settings.js")
+    assert "const JOB_LINE_WATCH_MS = 30000;" in text
+    assert "line.textContent === before && Date.now() < until) setTimeout(look, 1500);" in text
+    assert "setTimeout(refreshJobRuns, 3000);" not in text

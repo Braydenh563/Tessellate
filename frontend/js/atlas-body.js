@@ -454,6 +454,28 @@ function atlasDrawWisps(spec, route, layers, back, id, glintRoots) {
   }
 }
 
+//: **The band** (L-world-class-873): the dress's top, drawn again in the body's own layer under the torso, so every
+//: pose, loop and spring that turns the torso turns it, one timeline, no follow. It fades out over `bend` (56.5 to 66)
+//: as the lower body's own drawing (`lowerrest`) fades in, so the join takes the torso's transform and the hem the box's.
+function atlasLowerBand(spec, parent, id) {
+  const band = atlasGroup(parent, "atl-lower-band");
+  band.setAttribute("mask", `url(#${id}-bandin)`);
+  if (spec.sower) {
+    const tail = atlasGroup(band, "atl-sower");
+    tail.setAttribute("mask", `url(#${id}-hemfade)`);
+    atlasMake("path", { class: "atl-sower-fill", d: spec.sower.fill }, tail);
+    atlasMake("path", { class: "atl-overlay atl-dress-neb", d: spec.sower.fill }, tail);
+    atlasMake("path", { class: "atl-lower-stipple", d: spec.sower.fill, fill: `url(#${id}-stipple)` }, tail);
+    atlasMake("path", { class: "atl-dress-sheen", d: spec.sower.sheen }, tail);
+    atlasMake("path", { class: "atl-dress-rim", d: spec.sower.rim }, tail);
+  }
+  if (spec.trail) {
+    atlasMake("path", { class: "atl-ribbon-veil", d: spec.trail.fill }, band);
+    atlasMake("path", { class: "atl-overlay atl-ribbon-galaxy", d: spec.trail.fill }, band);
+    atlasMake("path", { class: "atl-lower-stipple", d: spec.trail.fill, fill: `url(#${id}-stipple)` }, band);
+  }
+}
+
 //: The body, in the companion's part names so its behaviours can act it
 //: out: legs from the hips, the raised arms it hangs and cheers with, the
 //: torso with the constellation in it, and the resting arms. Each part is
@@ -484,11 +506,11 @@ function atlasBody(parent, id, props, look, route = null) {
   const tailAt = route ? pair(route.tail) : layers;
   const tipAt = route && route.tailTip ? pair(route.tailTip) : null;
   const lowerAt = route && route.lower ? pair(route.lower) : layers;
+  const torsoAt = route && route.torso ? pair(route.torso) : layers;
   const legAt = route && route.legs ? { l: pair(route.legs.l), r: pair(route.legs.r) } : null;
   const frontAt = route ? { fill: route.front } : layers;
   const arms = {};
-  //: The companion's glint layers (INBOX 550), each built as the wisps'
-  //: layer is, so the glints hold the same pose: [the dress's group, the top].
+  //: The companion's glint layers (INBOX 550), built as the wisps' layer is, so they hold its pose: [the dress's group, the top].
   const glintRoots = route && route.glints ? route.glints.map((rig) => {
     const top = atlasGroup(rig, "atl-astral");
     return [atlasGroup(atlasGroup(top, "atl-astral-hips", [31, 57]), "atl-lower", spec.lowerPivot), top];
@@ -520,7 +542,7 @@ function atlasBody(parent, id, props, look, route = null) {
     //: companion's leg groups stay, empty, so its behaviours find them.
     //: Its pivot is the ribbon's root at the hips (the first point of
     //: `spec.lower`). In the companion the sway is on the layer's root
-    //: (`.atl-layer-lower`, 08-consistency.css) with the same point as its
+    //: (`.atl-layer-lower`, 07-whiteboard-misc.css) with the same point as its
     //: origin, so the group's own pivot is for the lab and the avatar
     //: levels, where there is no layer; the same point in every layer
     //: keeps edge and fill as one.
@@ -558,7 +580,7 @@ function atlasBody(parent, id, props, look, route = null) {
       //: skirt veil's top edge at 49 showed through the fading torso as a
       //: band across the hips. The mask is in the group's own space, so it
       //: turns and sways with the wisps in every pose.
-      lower.setAttribute("mask", `url(#${id}-lowerin)`);
+      lower.setAttribute("mask", `url(#${id}-lowerrest)`);
       //: **The dress** (INBOX 535, 559): the fill in the flow's paint (her
       //: skin's light at the hips deepening to the nebula's violet) with a
       //: nebula's clouds in it, two soft sweeps of light for its folds, a
@@ -597,9 +619,9 @@ function atlasBody(parent, id, props, look, route = null) {
       atlasMake("path", { class: edge ? "atl-edge" : "atl-skin", d }, hold);
       if (!edge) atlasMake("path", { class: "atl-overlay atl-rim-body", d }, hold);
     }
-    const torso = atlasGroup(layer, "nmb-torso");
-    //: The look that flows into a skirt has no hem: the torso fades out
-    //: over the skirt's top (round 8, the `waist` mask).
+    if (spec.lowers && !edge && (spec.sower || spec.trail)) atlasLowerBand(spec, torsoAt[kind], id);
+    const torso = atlasGroup(torsoAt[kind], "nmb-torso");
+    //: The look that flows into a skirt has no hem: the torso fades out over the skirt's top (round 8, the `waist` mask).
     if (spec.lowers) torso.setAttribute("mask", `url(#${id}-waist)`);
     const torsoPath = spec.torsoNow;
     //: The torso's glow edge is its flanks and shoulders only (round 7).

@@ -1,10 +1,9 @@
-"""Sweep 1028b W11: the space dialogs submit on Enter and name their icon group.
+"""Source text: the icon button is built when a dialog opens, and the link from the visible label to it is one attribute set in `spaceIconChoice`.
+
+Sweep 1028b W11: the space dialogs submit on Enter and name their icon group.
 
 The inputs belong to an (empty) form by `form=`; the radiogroup is labelled by
 a visible label, not by the hidden input (which has no accessible name).
-
-Reads source text because: the icon button is built when a dialog opens, and the
-link from the visible label to it is one attribute set in `spaceIconChoice`.
 """
 
 from __future__ import annotations

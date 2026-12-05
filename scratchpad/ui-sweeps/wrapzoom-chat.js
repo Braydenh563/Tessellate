@@ -169,7 +169,7 @@ S('graph-popup', async (p) => {
 // after opening it still ran 31px past the graph box, settled at 1.5 s.
 S('graph-new', async (p) => { await graphOpen(p); await p.evaluate(() => openGraphNewNote({ clientX: innerWidth / 2, clientY: innerHeight / 2 })); await wait(p, 2000); });
 S('graph-trace', async (p) => { await graphOpen(p); await p.evaluate(() => setTracePanelOpen(true)); await wait(p, 700); });
-S('graph-selection', async (p) => { await graphOpen(p); await p.evaluate(() => { gcTab.selected = new Set([...gcTab.byId.keys()].slice(0, 3)); gcSelectionChanged(); }); await wait(p, 600); });
+S('graph-selection', async (p) => { await graphOpen(p); await p.evaluate(() => { gcTab.selected = new Set([...gcTab.byId.keys()].slice(0, 3)); renderGraphCanvas.sweep.selectionChanged(); }); await wait(p, 600); });
 S('graph-topic', async (p) => {
   await graphOpen(p);
   // Topics are only worked out in the topic colouring (graph-canvas.js, `graphStructure`).

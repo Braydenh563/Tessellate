@@ -75,6 +75,7 @@ const { boot } = require('./lib.js');
   }
   await page.waitForTimeout(400);
   const mid = await page.evaluate(() => {
+    // A class on the open board's overlay group now (L-whiteboard-73: an embed's guides are a group of their own).
     const g = document.querySelector('.wb-align-guides');
     const lines = [...(g?.querySelectorAll('line') || [])].map((l) => ({
       x1: Math.round(+l.getAttribute('x1')), y1: Math.round(+l.getAttribute('y1')),

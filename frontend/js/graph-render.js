@@ -506,6 +506,10 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
 // Zoom/pan so every node fits with a margin (Wave N).
 function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false) {
   if (!nodes.length) return;
+  //: The minimap's box is drawn from where the notes stood at its last paint
+  //: (throttled while a layout moves). A fit after a reshuffle or a settle
+  //: repaints it, so its viewport rectangle is measured against these notes.
+  graphMinimapQueuePaint();
   //: **A computed layout fits the way it first opened** (the owner,
   //: 2026-11-11, Tessellation: the fit "is too zoomed in and cuts off at the
   //: edges"). The button, 0 and the menu framed the dots, so a treemap's or a

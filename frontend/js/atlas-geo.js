@@ -100,6 +100,41 @@ function atlasSegsAt(segs, t) {
   return [0, 1].map((i) => u * u * u * s[i] + 3 * u * u * v * s[2 + i] + 3 * u * v * v * s[4 + i] + v * v * v * s[6 + i]);
 }
 
+//: **The torso's taper** (L-world-class-873): its width at each height,
+//: read off its left flank (every cubic drawn wholly left of the centre
+//: line x 31, sampled 120 to a curve), so a lower body that leaves the
+//: torso takes the torso's own width at the join and its outline carries
+//: straight on. Below the flank it is the widest the hips get.
+function atlasTorsoFlank(path) {
+  const n = path.match(/-?[0-9.]+/g).map(Number);
+  const half = [];
+  let at = n.slice(0, 2);
+  for (let i = 2; i + 5 < n.length; i += 6) {
+    const p = [at, n.slice(i, i + 2), n.slice(i + 2, i + 4), n.slice(i + 4, i + 6)];
+    at = p[3];
+    if (Math.max(...p.map((q) => q[0])) >= 31) continue;
+    for (let s = 0; s <= 120; s += 1) {
+      const u = s / 120;
+      const v = 1 - u;
+      const k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+      half.push([k.reduce((a, c, j) => a + c * p[j][1], 0), 31 - k.reduce((a, c, j) => a + c * p[j][0], 0)]);
+    }
+  }
+  half.sort((a, b) => a[0] - b[0]);
+  const widest = half.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const width = (y) => {
+    for (let i = 1; i < half.length; i += 1) {
+      if (half[i][0] >= y) {
+        const [y0, h0] = half[i - 1];
+        const [y1, h1] = half[i];
+        return 2 * (h0 + ((h1 - h0) * (y - y0)) / Math.max(1e-6, y1 - y0));
+      }
+    }
+    return 2 * widest[1];
+  };
+  return { width, widest };
+}
+
 //: A run of cubics cut to `t0`..`t1` (de Casteljau), for one part of a
 //: wisp (INBOX 554): its segments, and `at`, the whole run's t at the
 //: part's own t as `atlasStemSides` samples it (each segment an equal

@@ -99,6 +99,7 @@
     plan,
     notesOnly,
     attachedNotesOnly,
+    pathSteps,
     scope,
     asOf,
     answeringAgent,
@@ -157,13 +158,13 @@
     //: for the answer composed from the notes; the server composes anyway when
     //: no model runs, so an unset switch needs no reading here.
     if (notesOnly) Object.assign(body, { notes_only: true, peek, answer_from: prefs.get("ask-answer-from") });
-    // The deliberately-closed-set case (Trace's "Generate story from path"):
-    // retrieval must not add notes beyond the ones the caller attached.
+    // The closed-set case (Trace's "Generate story from path"): retrieval adds no notes beyond the attached ones.
     if (attachedNotesOnly) body.attached_notes_only = true;
+    //: Trace's walk: note_ids are the route in order, these the person's reason for each link (`ai/composer_walk.py`).
+    if (Array.isArray(pathSteps)) body.path_steps = pathSteps;
     //: Row 7: the notes holding open questions only (`_apply_scope`).
     if (scope) body.scope = scope;
-    //: What is open (CHAT_PLAN B10), read by the server only for a question
-    //: about "this" ("Summarise this"), never to change any other answer.
+    //: What is open (CHAT_PLAN B10), read only for a question about "this" ("Summarise this"), never for any other answer.
     Object.assign(body, Kit.askOpenContext());
     body.screen = await screenContext(notesOnly ? "ask" : "");
     //: Row 23: the notebook as it stood at the end of that day (`as_of`).

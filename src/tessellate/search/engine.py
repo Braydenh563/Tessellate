@@ -308,7 +308,10 @@ def _load_all_vectors(session: Session, backend_id: str) -> _Matrix:
     vectors: list[np.ndarray] = []
     widths: dict[int, int] = {}
     for entry_id, blob in records:
-        vector = _unit(np.frombuffer(blob, dtype="float32"))
+        raw = _readable(entry_id, blob)
+        if raw is None:
+            continue
+        vector = _unit(raw)
         widths[vector.shape[0]] = widths.get(vector.shape[0], 0) + 1
         ids.append(int(entry_id))
         vectors.append(vector)
@@ -340,6 +343,31 @@ def _load_all_vectors(session: Session, backend_id: str) -> _Matrix:
         fingerprint=fingerprint,
         off_width=off_width,
     )
+
+
+#: Entries whose malformed vector has been logged, so a matrix rebuilt on
+#: every request does not repeat the line.
+_malformed_logged: set[int] = set()
+
+
+def _readable(entry_id: int, blob: bytes | None) -> np.ndarray | None:
+    """The row's vector, or None (logged once per entry) for a malformed blob.
+
+    One bad row raised in `np.frombuffer` and took every search, tidy and the
+    janitor down with it (owner's log, 2026-11-30). Skipped here, it counts as
+    missing to the backfill, which embeds the note again.
+    """
+    from tessellate.ai.embeddings import vector_from_blob
+
+    vector = vector_from_blob(blob)
+    if vector is None and int(entry_id) not in _malformed_logged:
+        _malformed_logged.add(int(entry_id))
+        logger.warning(
+            "skipping a malformed vector (%d bytes) for entry %d; the backfill embeds it again",
+            len(blob or b""),
+            int(entry_id),
+        )
+    return vector
 
 
 def _unit(vector: np.ndarray) -> np.ndarray:
@@ -434,7 +462,6 @@ def rows_for(matrix: _Matrix, ids: list[int]) -> tuple[list[int], np.ndarray] | 
 
 def _reconcile(session: Session, matrix: _Matrix, backend_id: str, fingerprint: tuple) -> bool:
     """Apply the writes the hook missed. False means "rebuild instead"."""
-    import numpy as np
 
     table = _row_ids(session)
     seen = dict(matrix.seen)
@@ -469,7 +496,12 @@ def _reconcile(session: Session, matrix: _Matrix, backend_id: str, fingerprint: 
                 _forget_from(matrix, entry_id)
                 matrix.off_width.discard(entry_id)
                 continue
-            _put(matrix, entry_id, _unit(np.frombuffer(blob, dtype="float32")))
+            raw = _readable(entry_id, blob)
+            if raw is None:
+                _forget_from(matrix, entry_id)
+                matrix.off_width.discard(entry_id)
+                continue
+            _put(matrix, entry_id, _unit(raw))
         if len(fetched) == len(changed):
             matrix.fingerprint = fingerprint
     live = len(matrix.ids) - matrix.dead
@@ -563,7 +595,6 @@ def _remember(record: EmbeddingRecord) -> None:
     matrix = _matrix
     if matrix is None:
         return
-    import numpy as np
 
     entry_id = int(record.entry_id)
     with _matrix_lock:
@@ -575,7 +606,11 @@ def _remember(record: EmbeddingRecord) -> None:
         if matrix.backend and record.model_version != matrix.backend:
             _forget_from(matrix, entry_id)
             return
-        _put(matrix, entry_id, _unit(np.frombuffer(record.embedding, dtype="float32")))
+        raw = _readable(entry_id, record.embedding)
+        if raw is None:
+            _forget_from(matrix, entry_id)
+            return
+        _put(matrix, entry_id, _unit(raw))
 
 
 def _put(matrix: _Matrix, entry_id: int, vector: np.ndarray) -> None:

@@ -1,9 +1,9 @@
-"""The idle warm-up chains on warmDocumentEngine's result, not on its closure's private flag.
+"""Source text: the ReferenceError only fires in the browser's idle callback, which the unit run cannot reach.
+
+The idle warm-up chains on warmDocumentEngine's result, not on its closure's private flag.
 
 library.js read `docWarmed`, which lives only inside documents-cm-load.js, so every idle warm-up
 threw a ReferenceError and the document editor was never pre-built.
-
-Reads source text because the ReferenceError only fires in the browser's idle callback, which the unit run cannot reach.
 """
 from pathlib import Path
 from tests._app_js import frontend_text

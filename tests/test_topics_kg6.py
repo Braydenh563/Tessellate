@@ -12,10 +12,10 @@ notebook does.
 from __future__ import annotations
 
 import random
-import time
 from types import SimpleNamespace
 
 from tessellate.entry import paths, topics
+from tests._clock import cpu_time
 
 
 def _index(n, edges):
@@ -70,9 +70,9 @@ def test_cost_at_10k_notes():
         edges += [(rng.choice(group), rng.choice(group)) for _ in range(60)]
     edges += [(rng.randrange(1, 10001), rng.randrange(1, 10001)) for _ in range(800)]
     index = _index(10000, [(a, b) for a, b in edges if a != b])
-    started = time.thread_time()
-    found = topics.build(index, {})
-    took = time.thread_time() - started
+    with cpu_time() as cpu:
+        found = topics.build(index, {})
+    took = cpu.took
     print(f"topics n=10000: {took * 1000:.0f} ms, {len(found)} topics")
     assert took < 5.0
     assert len(found) > 100

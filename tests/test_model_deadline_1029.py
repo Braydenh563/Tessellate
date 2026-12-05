@@ -36,6 +36,7 @@ class HangingModel:
         self.holding = threading.Event()
         self.client_closed = threading.Event()
         self._stop = False
+        self._held: list[socket.socket] = []
         threading.Thread(target=self._accept, daemon=True).start()
 
     def _accept(self) -> None:
@@ -61,6 +62,10 @@ class HangingModel:
                 return
             self.held += 1
             self.holding.set()
+            #: Held until the client closes it, however long (L-general-70): a fake
+            #: that let go after its own 10 s would end an uncut call inside the guard.
+            conn.settimeout(None)
+            self._held.append(conn)
             while True:
                 chunk = conn.recv(65536)  # the rest of the body, then silence
                 if not chunk:
@@ -76,6 +81,11 @@ class HangingModel:
     def close(self) -> None:
         self._stop = True
         self.server.close()
+        for conn in self._held:
+            try:
+                conn.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass  # the client already hung up, so nothing is left to wake
 
 
 @pytest.fixture()
@@ -85,8 +95,19 @@ def hanging():
     model.close()
 
 
-#: Only a guard against a hung test, never a speed claim.
+#: Only a guard against a hung test, never a speed claim: the deadline claims
+#: are outcomes (the model is still held when the answer comes back).
 HANG_GUARD = 30.0
+
+
+def _answered(call):  # noqa: ANN001, ANN202
+    """The call's result, from a thread that must finish inside the guard."""
+    out: list = []
+    worker = threading.Thread(target=lambda: out.append(call()), daemon=True)
+    worker.start()
+    worker.join(HANG_GUARD)
+    assert out, "the call waited on the held model"
+    return out[0]
 
 
 def _seen(event: threading.Event) -> bool:
@@ -251,12 +272,6 @@ def silent():
     model = HangingModel(answer_tags=False)
     yield model
     model.close()
-
-
-def _timed(api, path):
-    started = time.monotonic()
-    response = api.get(path)
-    return response, time.monotonic() - started
 
 
 #: The provider calls that reach the runner. A decorating route may only ask

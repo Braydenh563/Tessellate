@@ -7,7 +7,7 @@
 // destination with its depth and the click path, those deeper than 3, and the
 // destinations no palette command names.
 //
-//   BASE=http://127.0.0.1:8791 [THEME=dark] [MAXD=4] [WORKERS=3] node reach.js
+//   BASE=http://127.0.0.1:8791 [THEME=dark] [MAXD=4] [WORKERS=3] [SHARD=0/3] [SHARD2=0/8] node reach.js
 // **What it does not see:** right-click menus, keyboard-only routes, controls
 // that appear only while something is selected, and anything behind a label
 // the allow-list below does not call navigation. A destination missing here is
@@ -73,7 +73,7 @@ const NAVISH = /^(open|go to|manage|customi[sz]e|settings|tools|history|browse|v
 const DANGER = /(delete|remove|clear|reset|wipe|erase|lock|quit|sign out|log ?out|uninstall|discard|empty|destroy|factory|restart|stop|shut ?down|close the app|unlink|forget|revoke|disconnect|update now|install|download|pull|run now)/i;
 
 // Everything in-page, so a state and its candidates are read in one round trip.
-async function look(page) {
+async function look0(page) {
   return page.evaluate(({ NAVISH, DANGER }) => {
     const nav = new RegExp(NAVISH.s, NAVISH.f), danger = new RegExp(DANGER.s, DANGER.f);
     const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 2 && b.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
@@ -114,7 +114,7 @@ async function look(page) {
   }, { NAVISH: { s: NAVISH.source, f: NAVISH.flags }, DANGER: { s: DANGER.source, f: DANGER.flags } });
 }
 
-async function clickKey(page, key) {
+async function clickKey0(page, key) {
   const [kind, ...rest] = key.split('|');
   const label = rest.join('|');
   const ok = await page.evaluate(({ kind, label }) => {
@@ -137,7 +137,7 @@ async function clickKey(page, key) {
     return true;
   }, { kind, label });
   if (!ok) return false;
-  const done = await page.click('[data-probe="1"]', { timeout: 2500 }).then(() => true).catch(() => false);
+  const done = await page.click('[data-probe="1"]', { timeout: 800 }).then(() => true).catch(() => false);
   await page.evaluate(() => document.querySelectorAll('[data-probe]').forEach((e) => e.removeAttribute('data-probe')));
   return done;
 }
@@ -145,7 +145,10 @@ async function clickKey(page, key) {
 async function home(page) {
   await L.closeOverlays(page);
   await page.evaluate(() => { try { closeActionMenus(); } catch (e) {} switchTab('dashboard'); });
-  await page.waitForTimeout(500);
+  // A condition, not a fixed 500 ms: the dashboard page is the visible one and a
+  // frame has painted; the cap keeps a slow boot from stalling the crawl.
+  await page.waitForFunction(() => { const t = document.getElementById('tab-dashboard'); return !!t && t.getBoundingClientRect().height > 0 && getComputedStyle(t).display !== 'none'; }, null, { timeout: 500 }).catch(() => {});
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await L.closeOverlays(page);
 }
 // Back to a node's state. A press that landed on an already-seen destination used
@@ -159,15 +162,50 @@ async function restore(page, node) {
   replays++;
   return replay(page, node.path);
 }
-async function replay(page, path) {
-  await home(page);
-  for (const key of path) {
-    if (!(await clickKey(page, key))) return false;
-    await page.waitForTimeout(420);
+// L-general-89: the first step of a path that landed on a tab page is a direct
+// route (switchTab, the call the tab button makes), not home plus a click: the
+// click's depth was counted when the destination was found, a replay only has
+// to stand where it stood. `tabOf` maps a first key to that page's id.
+const tabOf = new Map();
+const T = { look: 0, click: 0, replay: 0, wait: 0, nLook: 0, nClick: 0, nReplay: 0 };
+const timed = (k, n, f) => async (...a) => { const t = Date.now(); try { return await f(...a); } finally { T[k] += Date.now() - t; T[n]++; } };
+// A replay stands where the node stood: each step waits only until the next
+// key can be pressed (a retry every 60 ms, not a fixed 420), and the last
+// waits until the page reads as the node's own signature.
+async function pressSoon(page, key, ms = 500) {
+  for (let t = 0; ; t += 60) {
+    if (await clickKey(page, key)) return true;
+    if (t >= ms) return false;
+    await page.waitForTimeout(60);
   }
-  return true;
+}
+async function standsAs(page, node) {
+  for (let t = 0; t < 500; t += 80) {
+    const now = await look(page);
+    if (now.sig === node.sig) return true;
+    await page.waitForTimeout(80);
+  }
+  return true; // the old fixed wait would have gone on; the press is then judged as before
+}
+async function replay0(page, node) {
+  const path = node.path;
+  const tab = tabOf.get(path[0]);
+  if (tab) {
+    await L.closeOverlays(page);
+    const ok = await page.evaluate((t) => { try { closeActionMenus(); switchTab(t); return true; } catch (e) { return false; } }, tab.replace(/^tab-/, ''));
+    if (ok) {
+      for (const key of path.slice(1)) if (!(await pressSoon(page, key))) return false;
+      return path.length > 1 ? standsAs(page, node) : (await page.waitForTimeout(300), true);
+    }
+  }
+  await home(page);
+  for (const key of path) if (!(await pressSoon(page, key))) return false;
+  return standsAs(page, node);
 }
 
+const replay = timed('replay', 'nReplay', replay0);
+const look = timed('look', 'nLook', look0);
+const clickKey = timed('click', 'nClick', clickKey0);
 (async () => {
   const { browser, page } = await L.boot();
   await L.ensureSeed(page);
@@ -177,6 +215,10 @@ async function replay(page, path) {
   const NW = Math.max(1, Number(process.env.WORKERS || 3));
   const pages = [page], browsers = [browser];
   for (let i = 1; i < NW; i++) { const b = await L.boot(); pages.push(b.page); browsers.push(b.browser); await home(b.page); }
+  // A fresh data dir is seeded after the page loaded, so the lists the crawl
+  // reads were empty: depth 2 found 5 destinations instead of 34 (L-general-89).
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3000);
   await home(page);
   const start = await look(page);
   const seen = new Map([[start.sig, { depth: 0, path: [], name: 'Dashboard' }]]);
@@ -234,14 +276,16 @@ async function replay(page, path) {
         .filter((k) => { const id = (inOverlay ? node.sig : node.page) + '#' + k; if (pressed.has(id)) return false; pressed.add(id); return true; });
       let inPlace = false;
       for (const key of cands.slice(0, Number(process.env.CAP || 45))) {
-        if (!inPlace) { if (!(await restore(pg, node))) break; }
+        if (!inPlace) { if (!(await restore(pg, node))) { T.replayFail = (T.replayFail || 0) + 1; if (process.env.DEBUG) console.log('  replay failed: ' + node.path.join(' > ')); break; } }
         if (!(await clickKey(pg, key))) { inPlace = false; continue; }
-        await pg.waitForTimeout(waitMs);
+        { const t = Date.now(); await pg.waitForTimeout(waitMs); T.wait += Date.now() - t; }
         const now = await look(pg);
         // Nothing opened: the page is as it was, no replay needed for the next press.
         inPlace = now.sig === node.sig && JSON.stringify(now.candidates) === JSON.stringify(node.candidates);
         if (seen.has(now.sig)) continue;
         const path = [...node.path, key];
+        const pg = now.sig.split(' | ')[0].split('~')[0];
+        if (depth === 1 && /^tab-/.test(pg) && !/ \| ON:/.test(now.sig)) tabOf.set(key, pg);
         seen.set(now.sig, { depth, path, name: path.map((k) => k.split('|').slice(1).join('|')).join(' > ') });
         if (depth < MAXD) next.push({ path, sig: now.sig, candidates: now.candidates, page: now.sig.split(' | ')[0] });
       }
@@ -249,8 +293,15 @@ async function replay(page, path) {
     };
     await Promise.all(pages.map(async (pg) => { for (let node; (node = queue.shift());) await processNode(pg, node); }));
     console.log(`depth ${depth} (${Math.round((Date.now() - T0) / 1000)}s, ${NW} browsers): replays ${replays}, cheap restores ${restores}, ${[...seen.values()].filter((s) => s.depth === depth).length} new destinations (frontier ${next.length})`);
-    frontier = next;
+    // SHARD=i/n: the depth-1 frontier is split so each run fits the 600 s cap;
+    // a destination's depth and palette check are the same in any shard.
+    // SHARD2=i/n splits the depth-2 frontier the same way (L-general-77): one
+    // depth-1 shard's depth 3 is about 58 nodes of 45 presses, past the cap.
+    const [si, sn] = (process.env.SHARD || '0/1').split('/').map(Number);
+    const [ti, tn] = (process.env.SHARD2 || '0/1').split('/').map(Number);
+    frontier = depth === 1 ? next.filter((_, i) => i % sn === si) : depth === 2 ? next.filter((_, i) => i % tn === ti) : next;
     await report(depth);
+    console.log('TIMERS ms ' + JSON.stringify(T));
   }
   await Promise.all(browsers.map((b) => b.close()));
 })();

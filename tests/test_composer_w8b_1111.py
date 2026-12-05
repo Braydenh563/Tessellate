@@ -4,6 +4,7 @@ Saturday 7 November 2026, the calls notebook Thursday 29 October 2026."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 from datetime import date
 
@@ -75,13 +76,11 @@ def test_a_weekday_window_is_cut_from_the_search_words():
 
 
 def test_a_weekday_window_tail_is_linear():
-    import time
-
     for run in ("is the plumber" + " on" * 3000, "is the plumber" + " " * 9000 + "on Thursday", "is the " + "this " * 2000):
-        t0 = time.thread_time()
+        t0 = cpu_now()
         recognise_questions.event_window_asked(run)
         recognise_questions.without_event_window_tail(run)
-        assert time.thread_time() - t0 < 0.5, run[:30]
+        assert cpu_now() - t0 < 0.5, run[:30]
 
 
 # --- 2. a holiday asked by pointer names the year it read -----------------------------------------------

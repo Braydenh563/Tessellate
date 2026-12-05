@@ -14,21 +14,26 @@ def test_a_silent_server_is_probed_once_within_two_and_a_half_seconds(monkeypatc
     server.bind(("127.0.0.1", 0))
     server.listen(5)
     held = []
-    threading.Thread(target=lambda: held.append(server.accept()), daemon=True).start()
+
+    def accept() -> None:
+        while True:
+            try:
+                held.append(server.accept())
+            except OSError:
+                return
+
+    threading.Thread(target=accept, daemon=True).start()
     base = f"http://127.0.0.1:{server.getsockname()[1]}"
     ollama_client._down_until.clear()
     try:
         runner = OllamaClient(base)
-        asked = []
-        real_get = ollama_client.requests.get
-        monkeypatch.setattr(ollama_client.requests, "get", lambda url, **kw: (asked.append(kw.get("timeout")), real_get(url, **kw))[1])
         assert runner.is_running() is False
-        first = list(asked)
+        remembered = ollama_client.is_quiet(base)
         assert runner.is_running() is False
-        second = asked[len(first):]
+        probes = len(held)
     finally:
         server.close()
         ollama_client._down_until.clear()
-    assert first == [(ollama_client.CONNECT_TIMEOUT_SECONDS, ollama_client.PROBE_READ_SECONDS)], first
-    assert second == [], second
+    # Counted, not timed: one probe reached the silent socket, then the silence was remembered.
+    assert remembered is True and probes == 1, (remembered, probes)
     assert ollama_client.CONNECT_TIMEOUT_SECONDS + ollama_client.PROBE_READ_SECONDS <= 2.0

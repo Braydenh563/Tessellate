@@ -53,6 +53,10 @@
       //: A new drawing has new animations: looked for again at once.
       nmbTempo.seen = 0;
       if (!nmbTempo.timer) nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);
+      //: **A new figure looks at once whether it covers a control** (L-general-47): Atlas's shape over the spot "me" chose
+      //: covered the status bar's Navigation history and was found only at the next idle look, 7.7 s on, its walk off
+      //: (+340 ms/s of main thread) landing in companionperf's idle window in 3 of 4 fresh runs.
+      if (!fresh) queueNameMarkBuddyCheck();
       buddy.querySelector(".nm-buddy-face").setAttribute(
         "aria-label",
         `${seed}, your companion. Click to say hello, double-click to enlarge, drag to move, right-click or Shift+F10 for its menu.`,
@@ -220,7 +224,7 @@
   //: The sweeps' hands on its mind (scratchpad/ui-sweeps: companionlife, wander, perchwords and the
   //: others that read it): its own names, keyed as named, on the object already shared, so the
   //: shared scope does not grow (test_global_scope_ratchet). Nothing in the app reads it.
-  nmb.sweep = { NMB_EXPR_EVENTS, NMB_SLEEP_MS, nameMarkBuddyBand, nameMarkBuddyBeat, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyCheck, nameMarkBuddyChoose, nameMarkBuddyCovers, nameMarkBuddyDrift, nameMarkBuddyEase, nameMarkBuddyEdges, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyHits, nameMarkBuddyKeepUp, nameMarkBuddyObstacles, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyPet, nameMarkBuddyRideBox, nameMarkBuddyScroller, nameMarkBuddySeen, nameMarkBuddyShape, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyTick, nameMarkBuddyWander, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles };
+  nmb.sweep = { NMB_EXPR_EVENTS, NMB_SLEEP_MS, nameMarkBuddyBand, nameMarkBuddyBeat, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyCheck, nameMarkBuddyChoose, nameMarkBuddyCovers, nameMarkBuddyDrift, nameMarkBuddyEase, nameMarkBuddyEdges, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyKeepUp, nameMarkBuddyObstacles, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyPet, nameMarkBuddyRideBox, nameMarkBuddyScroller, nameMarkBuddySeen, nameMarkBuddyShape, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyTick, nameMarkBuddyWander, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles };
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   if (window.requestIdleCallback) requestIdleCallback(nameMarkWarmOwn, { timeout: 4000 });
   else setTimeout(nameMarkWarmOwn, 2000);

@@ -21,7 +21,9 @@ def _upload(client) -> int:
     response = client.post(
         "/media/upload",
         files={"file": ("page.png", _PNG, "image/png")},
-        data={"direct": "true"},
+        #: Not `direct`: that starts the OCR, caption and vision readers on background threads, and a late one
+        #: writes its text back after a test has cleared it (CI: source "reading" where "none" was asked).
+        data={"direct": "false"},
     )
     assert response.status_code == 200, response.text
     return response.json()["id"]

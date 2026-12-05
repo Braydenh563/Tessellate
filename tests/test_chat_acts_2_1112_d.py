@@ -1,4 +1,6 @@
-"""Switch the theme and a reminder against a time in a note (L-chat-28), both ways. The theme is the page's own
+"""Source text: the theme switch is applied by the page, so the test reads the page JS that applies it, alongside the server step that acknowledges it.
+
+Switch the theme and a reminder against a time in a note (L-chat-28), both ways. The theme is the page's own
 preference, so the server's step acknowledges it and the page applies it; the reminder takes its time from the
 note's `EntryDate`. Clock: Tuesday 10 November 2026, 09:00."""
 

@@ -10,6 +10,7 @@ with its mark. Judged on the shape decision 70 names, not on a rule count.
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import json
 from datetime import date, datetime
 
@@ -247,8 +248,6 @@ def test_a_count_that_reaches_the_pool_is_said_to_be_a_floor():
 
 
 def test_a_long_what_is_question_is_classified_in_linear_time():
-    import time
-
-    started = time.thread_time()
+    started = cpu_now()
     assert composer_lists.kind("what is " * 5000) is None
-    assert time.thread_time() - started < 0.5
+    assert cpu_now() - started < 0.5

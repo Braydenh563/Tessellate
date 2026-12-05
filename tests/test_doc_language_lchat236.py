@@ -1,4 +1,6 @@
-"""L-chat-236 (D30): a document's language is a field the writer sets, the editor says it in a
+"""Source text: the lang attribute and the word splitting are done by editor JS in the browser, so the test pins their source beside the stored field.
+
+L-chat-236 (D30): a document's language is a field the writer sets, the editor says it in a
 `lang` attribute, English comes in British and American, and Japanese and Chinese are never
 split into words on spaces.
 

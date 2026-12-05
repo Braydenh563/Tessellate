@@ -30,7 +30,6 @@ from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
-from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
 #: The one route outside the unlock gate: a notification's Done and Snooze,
@@ -134,7 +133,7 @@ def _target(session: Session, reminder) -> tuple[str | None, str | None]:
         return "document", document.title or "Untitled"
     if reminder.entry_id is None:
         return None, None
-    entry = notes_repo.find(session, reminder.entry_id)
+    entry = reminder_repo.its_note(session, reminder)
     if entry is None or entry.is_deleted:
         return None, None
     text = strip_properties(readable_content(entry))
@@ -165,7 +164,7 @@ def _to_out(session: Session, reminder) -> dict:
     private = False
     target_kind, target_title = _target(session, reminder)
     if reminder.entry_id is not None:
-        entry = notes_repo.find(session, reminder.entry_id)
+        entry = reminder_repo.its_note(session, reminder)
         private = bool(entry is not None and entry.is_private)
         if entry is not None and not entry.is_deleted:
             # `readable_content`, not the raw column: a private note's
@@ -361,7 +360,7 @@ def _event_details(session: Session, reminder) -> str:
     own text and nothing of the note behind it."""
     if reminder.entry_id is None:
         return ""
-    entry = notes_repo.find(session, reminder.entry_id)
+    entry = reminder_repo.its_note(session, reminder)
     if entry is None or entry.is_deleted or entry.is_private:
         return ""
     return " ".join(readable_content(entry).split())[:280]

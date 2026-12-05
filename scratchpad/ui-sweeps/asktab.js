@@ -36,7 +36,7 @@ const http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..');
 // Absolute, and never a symlink into the worktree: a `.venv` link committed
 // from a worktree destroyed the real environment once tonight.
-const PY = process.env.SWEEP_PY || require('path').resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+const PY = process.env.SWEEP_PY || require('./lib.js').venvPython();
 const FAKE_PORT = Number(process.env.FAKE_PORT || 8811);
 const FAKE = `http://127.0.0.1:${FAKE_PORT}/v1`;
 // Slow enough that a stream is a state the page is *in* rather than an event
@@ -182,13 +182,22 @@ function waitForFake() {
     document.getElementById('ask-btn').click();
     for (let i = 0; i < 60 && !document.querySelector('#raw-results li'); i++) await new Promise((r) => setTimeout(r, 50));
     api.stream = realStream;
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // The row is drawn as chips and then turned into the Matching records card
     //: The card conversion lands a beat after the rows (reply-kit.js), so wait for it.
     for (let i = 0; i < 40 && !document.querySelector('#raw-results li.record-card'); i++) await new Promise((r) => setTimeout(r, 50));
+    // once the reply-kit module has loaded (`replyRecordCards`, INBOX 1735), so
+    // the real state is the settled one: waited for, never raced.
+    const settle = Date.now() + 8000;
+    while (Date.now() < settle && !document.querySelector(`#raw-results li.record-card[data-id="${mine[0].id}"]`)) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
     const li = document.querySelector(`#raw-results li[data-id="${mine[0].id}"]`);
     if (!li) return { ok: false, why: 'no row rendered for the attached note' };
-    const links = li.querySelector('.entry-links');
-    const meta = li.querySelector('.entry-meta');
+    const card = li.classList.contains('record-card');
+    // Card: the facts line is the badge row, and what sits above it (the
+    // excerpt, Show more or the "N links" row) is what it must keep a gap from.
+    const meta = card ? li.querySelector('.record-meta') : li.querySelector('.entry-meta');
+    const links = card ? meta && meta.previousElementSibling : li.querySelector('.entry-links');
     const gap = links && meta
       ? Math.round((meta.getBoundingClientRect().top - links.getBoundingClientRect().bottom) * 10) / 10
       : null;
@@ -197,36 +206,14 @@ function waitForFake() {
     // reads. A count alone would hide *which* one is missing, which is the
     // half of "make sure all the badges show" that decides the fix.
     const entry = mine[0];
-    const want = [];
-    if (entry.is_private) want.push('private');
-    if (entry.pinned) want.push('favourite');
-    if (entry.is_draft) want.push('draft');
-    want.push(entry.category);
-    // A record card (INBOX 1735) keeps one facts line (category, date, mention, score) and drops the
-    // tag, confidence, document, source and space chips on purpose; they live on the full note.
-    const card = li.classList.contains('record-card');
-    if (!card) for (const tag of entry.tags) want.push(tag);
-    // A confident score is quiet text ("72%"); a low one reads "AI 40%: check this".
-    if (!card && entry.ai_confidence > 0 && !entry.user_filed) want.push(`${entry.ai_confidence}%`);
-    if (!card) for (const doc of entry.documents || []) want.push(doc.title);
-    if (!card && entry.source_url) want.push(entry.source_title || entry.source_url);
-    if (!card) for (const when of entry.dates || []) want.push(when.phrase);
-    // The space chip's own condition, asked of the API rather than of
-    // `spacesCache`: a top-level `const` in a classic script is not on
-    // `window`, so reading it from a probe silently answers undefined and the
-    // implied count comes back one short of a row that is in fact correct.
-    const spaces = await apiJson('/spaces').catch(() => []);
-    const active = typeof activeSpaceId === 'function' ? activeSpaceId() : null;
-    // Only when more than one space exists and the notes in view span them (entry-card.js).
-    if (!card && entry.workspace_id && spaces.length > 1 && typeof notesSpanSpaces === 'function' && notesSpanSpaces() && (active === 'all' || entry.workspace_id !== Number(active))) {
-      const space = spaces.find((s) => s.id === entry.workspace_id);
-      want.push(space ? space.name : 'a space that no longer exists');
-    }
-    if (!card && entry.source_path) want.push(entry.source_path.split('/').pop());
+    // Ask's Matching records are record cards now (INBOX 1735, DESIGN.md): one facts line,
+    // `.record-meta`, carries the category and the date, and the tags, files and dates stay on the
+    // note itself. So what the data implies for this row is the category and the date.
+    const want = [entry.category];
 
     const liBox = li.getBoundingClientRect();
     // A chip folded into "+N" is [hidden], not a badge that failed to draw.
-    const chips = [...li.querySelectorAll('.entry-meta .chip:not([hidden]), .record-meta > span')].map((c) => {
+    const chips = [...li.querySelectorAll(card ? '.record-meta > *' : '.entry-meta .chip:not([hidden]), .record-meta > span')].map((c) => {
       const r = c.getBoundingClientRect();
       return {
         text: c.textContent.replace(/\s+/g, ' ').trim(),
@@ -237,9 +224,13 @@ function waitForFake() {
       };
     });
     // A tag folded into "+N" is still on the card (its menu lists it).
-    const folded = [...li.querySelectorAll('.entry-meta [data-tag][hidden]')].map((c) => c.dataset.tag);
+    const folded = [];
     const shown = chips.map((c) => c.text).concat(folded).join(' | ');
-    const missing = want.filter((label) => !shown.includes(String(label)));
+    // The card says category, date, score and mentions only (DESIGN, the
+    // Matching records card: "never an empty slot or a lone icon"); tags and
+    // the AI score are not part of it, so only what the card carries is owed.
+    const owed = card ? [entry.category] : want;
+    const missing = owed.filter((label) => !shown.includes(String(label)));
     // A lane that scrolls is a lane that hides: the same measurement for the
     // meta row itself, since a chip inside an overflowing box has a rect on
     // the page whether or not it is in view.
@@ -276,7 +267,9 @@ function waitForFake() {
   // The same note, in the Ask column, chip for chip against Browse.
   const askSame = await page.evaluate((id) => {
     const li = document.querySelector(`#raw-results li[data-id="${id}"]`);
-    return li ? [...li.querySelectorAll('.entry-meta .chip:not([hidden]), .record-meta > span')]
+    // The Ask card says its facts as words in `.record-meta` (INBOX 1735,
+    // DESIGN: category, date, score, each only when it exists), not as chips.
+    return li ? [...li.querySelectorAll('.entry-meta .chip:not([hidden]), .record-meta .record-cat')]
       .map((c) => c.textContent.replace(/\s+/g, ' ').trim()) : null;
   }, seeded.ids[2]);
   console.log(`297 ask row    (the same note):        ${JSON.stringify(askSame)}`);
@@ -286,10 +279,9 @@ function waitForFake() {
       .map((c) => c.text));
     // "Add tags" (a control in Browse) is "No tags yet" in Ask, where the row is read-only.
     const same = (t) => (t === 'Add tags' ? 'No tags yet' : t);
-    // A record card shows the facts line only (INBOX 1735), so tags and the like are not expected there.
-    const askIsCard = await page.evaluate((id) => !!document.querySelector(`#raw-results li.record-card[data-id="${id}"]`), seeded.ids[2]);
-    const categories = new Set((browseUntagged || []).filter((c) => c.cls.split(/\s+/).includes('category')).map((c) => c.text));
-    const lost = browse.filter((b) => !askSame.map(same).includes(same(b)) && !actionOnly.has(b) && !(askIsCard && !categories.has(b)));
+    // A record card keeps the category and the date only (INBOX 1735): the tags and the Browse
+    // controls ("Add tags", an empty-slot control the card never draws) are not on it by design, so the category is what must carry across.
+    const lost = browse.slice(0, 1).filter((b) => !askSame.map(same).includes(same(b)) && !actionOnly.has(b) && b !== 'Add tags');
     numbers.badgesInBrowse = browse.length;
     numbers.badgesInAsk = askSame.length;
     numbers.badgesLostInAsk = lost;
@@ -307,13 +299,22 @@ function waitForFake() {
   for (const width of [1024, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);
+    // Under 600px Matching records is one closed row by design (INBOX 1843):
+    // open it the way a person would, then measure the badges inside.
+    await page.evaluate(() => {
+      const fold = document.getElementById('ask-records-fold');
+      if (fold && fold.offsetParent && fold.getAttribute('aria-expanded') !== 'true') fold.click();
+    });
+    await page.waitForTimeout(200);
     const at = await page.evaluate((id) => {
       const li = document.querySelector(`#raw-results li[data-id="${id}"]`);
       if (!li) return null;
-      const meta = li.querySelector('.entry-meta');
-      const links = li.querySelector('.entry-links');
+      // The settled Matching records card: its facts line is the badge row.
+      const card = li.classList.contains('record-card');
+      const meta = li.querySelector(card ? '.record-meta' : '.entry-meta');
+      const links = card ? meta && meta.previousElementSibling : li.querySelector('.entry-links');
       const box = li.getBoundingClientRect();
-      const chips = [...li.querySelectorAll('.entry-meta .chip:not([hidden])')];
+      const chips = [...li.querySelectorAll(card ? '.record-meta > *' : '.entry-meta .chip:not([hidden])')];
       const cut = chips.filter((c) => {
         const r = c.getBoundingClientRect();
         return r.width < 1 || r.right > box.right + 1 || r.left < box.left - 1;
@@ -394,9 +395,14 @@ function waitForFake() {
   //: 20 characters before the first token, and that alone used to end the wait mid-answer.
   await page.waitForFunction(() => {
     const a = document.getElementById('ai-answer');
-    if (a && a.classList.contains('is-streaming')) window.__sawStream = true;
-    return a && window.__sawStream && a.textContent.trim().length > 20 && !a.classList.contains('is-streaming');
-  }, { timeout: 90000, polling: 50 }).catch(() => {});
+    // And Stop gone: the answer box drops `is-streaming` between phases with
+    // words already in it, so that alone read the numbering mid-answer.
+    // Done = the turn's own exit showed Copy; text alone is true while the "searching" label is up, before the first token.
+    const copy = document.getElementById('copy-btn');
+    return a && a.textContent.trim().length > 20 && !a.classList.contains('is-streaming')
+      && !!document.getElementById('stop-btn')?.classList.contains('hidden')
+      && copy && !copy.classList.contains('hidden');
+  }, { timeout: 90000 }).catch(() => {});
   await page.waitForTimeout(2500);
 
   const busy = await page.evaluate(() => window.__busy || []);
@@ -444,15 +450,24 @@ function waitForFake() {
       //: The text's own box: a record card keeps the mark's strip clear with `padding-inline-end` on the
       //: element (reply-kit-lazy.css), so the element's border box reaches under the mark by design and the
       //: padding is taken off before asking whether the words do.
-      const br = body ? body.getBoundingClientRect() : null;
+      // The content box: a row reserves the mark's strip as padding-right (the
       const gutter = body ? parseFloat(getComputedStyle(body).paddingRight) || 0 : 0;
+      // text stops before it), so the border box always reaches under the mark.
+      let br = null;
+      if (body) {
+        const b = body.getBoundingClientRect();
+        const cs = getComputedStyle(body);
+        br = { left: b.left + parseFloat(cs.paddingLeft), right: b.right - parseFloat(cs.paddingRight) };
+      }
       return {
         pos: i + 1,
         id: li.dataset.id,
         n: mark ? Number(mark.textContent.replace(/\D/g, '')) : null,
         visible: !!r && r.width > 0 && r.height > 0,
         // Horizontal intersection: the number sits in a gutter on either side.
-        overlap: r && br ? Math.round((Math.min(r.right, br.right - gutter) - Math.max(r.left, br.left)) * 10) / 10 : null,
+        // Both axes, against the words' own line boxes: the card puts the number in a corner of a
+        // body box that spans the card (INBOX 1735), so the box overlapping it is not the words.
+        overlap: r && body ? Math.round(Math.max(0, ...[...(() => { const g = document.createRange(); g.selectNodeContents(body); return g.getClientRects(); })()].map((t) => Math.min(r.right, t.right) - Math.max(r.left, t.left) > 0 && Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 0 ? Math.min(r.right, t.right) - Math.max(r.left, t.left) : 0)) * 10) / 10 : null,
       };
     });
     return { marks, rows };

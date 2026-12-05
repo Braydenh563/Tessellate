@@ -3,6 +3,7 @@ three to six ways, with the model off (the composed route)."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import contextvars
 import json
 from datetime import datetime
@@ -292,12 +293,10 @@ def _f14_patterns():
 @pytest.mark.parametrize("name", sorted(_f14_patterns()))
 @pytest.mark.parametrize("text", [" " * 20000, "a" + " " * 20000, "a" + " " * 20000 + "x", " " * 20000 + "or", ("a " * 3 + " " * 300) * 60])
 def test_f14_the_compare_and_tail_patterns_are_linear_on_blanks(name, text):
-    import time
-
     pattern = _f14_patterns()[name]
-    started = time.thread_time()
+    started = cpu_now()
     pattern.search(text)
-    assert time.thread_time() - started < 0.1, name
+    assert cpu_now() - started < 0.1, name
 
 
 @pytest.mark.parametrize("name", sorted(_f14_patterns()))

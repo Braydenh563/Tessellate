@@ -10,6 +10,7 @@ itself parses them is measured in the running app (the agent's sweep).
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import re
 from datetime import date
 
@@ -304,16 +305,15 @@ def test_with_a_model_the_model_draws_it(ai_client, fake_ollama):
 def test_the_line_readers_are_linear_on_long_tab_runs():
     """CodeQL (PR 234): `(.*\\S)\\s*$` and `\\s+...\\s+` went quadratic on many tabs. The readers take
     right-stripped lines and single-spaced sentences now; doubling the run at most about doubles the time."""
-    import time
 
     from tessellate.ai import composer_mermaid
 
     def took(n: int) -> float:
         texts = ["\t" * n + "x" + "\t" * n, "*\t" + "\t\t" * n + "x", "*\t[ ]\t" + "\t\t" * n + "y", "a" + "\t" * n + "b then c" + "\t" * n]
-        start = time.thread_time()
+        start = cpu_now()
         for t in texts:
             composer_mermaid.steps(t)
-        return time.thread_time() - start
+        return cpu_now() - start
 
     took(1000)
     small, big = min(took(20000) for _ in range(3)), min(took(40000) for _ in range(3))
@@ -337,15 +337,14 @@ def test_no_line_pattern_has_nested_or_adjacent_unbounded_repeats():
 
 def test_a_50k_adversarial_note_is_read_quickly():
     """Every reader on 50,000 characters built to backtrack: tabs, spaces and list marks with no word."""
-    import time
 
     from tessellate.ai import composer_mermaid
 
     texts = ["\t" * 50_000 + "x", "* " + " \t" * 25_000, "- [ ]" + " " * 50_000 + "!", "#" + " " * 50_000, "a," + " then" * 10_000]
-    start = time.thread_time()  # CPU, not wall: a busy runner must not fail it (L-general-70)
+    start = cpu_now()
     for t in texts:
         composer_mermaid.steps(t)
         composer_mermaid.dated(t)
         composer_mermaid.tree(t)
-    assert time.thread_time() - start < 2.0
+    assert cpu_now() - start < 2.0
     assert composer_mermaid.INPUT_CHARS == 50_000

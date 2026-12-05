@@ -67,8 +67,8 @@ the workflow reads the installer's own version from this file too and passes it
 to `installer.iss` as `/DMyAppVersion` (which refuses a `TESSELLATE_VERSION` that
 says otherwise).
 
-The same number is written in four more places. Two have a lint that fails the
-build if they are missed, and two you must remember:
+The same number is written in four more places. Three have a lint that fails the
+build if they are missed, and one you must remember:
 
 | Place | Checked by |
 | --- | --- |

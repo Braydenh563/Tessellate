@@ -46,12 +46,12 @@ def test_a_long_run_of_blank_lines_or_whitespace_is_not_a_stall():
     2,000 took 49 s, on every Library list that held the note (`\\s` crossed
     newlines in the table-rule pattern, cubic in the run). 20,000 of each
     shape must be instant now."""
-    import time
+    from tests._clock import cpu_time
 
     for text in ("Pasted\n" + "\n" * 20000 + "end", "a" + " " * 20000 + "b", "\t" * 20000 + "x", " \n" * 20000 + "x"):
-        started = time.thread_time()
-        _clip(text)
-        assert time.thread_time() - started < 1.0, repr(text[:12])
+        with cpu_time() as cpu:
+            _clip(text)
+        assert cpu.took < 1.0, repr(text[:12])
 
 
 def test_a_code_fence_marker_is_not_a_word():

@@ -562,6 +562,32 @@ function initGraphMinimap() {
   });
 }
 
+//: **The minimap folds to one button** (the owner: it sat over nodes). The fit
+//: counts whichever box is showing as a panel (`GC_FIT_OVERLAYS`), folded or
+//: not and faded or not, so nothing is framed under it and its fade cannot
+//: change the frame.
+function wireMinimapFold() {
+  const box = document.getElementById("graph-minimap");
+  const button = document.getElementById("graph-minimap-toggle");
+  if (!box || !button || button._wired) return;
+  button._wired = true;
+  const apply = (folded) => {
+    box.classList.toggle("graph-minimap-folded", folded);
+    button.setAttribute("aria-expanded", String(!folded));
+    const label = folded ? "Show the minimap" : "Fold the minimap";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.firstElementChild.className = folded ? "ph ph-arrows-out-simple" : "ph ph-arrows-in-simple";
+  };
+  apply(prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) === "1");
+  button.addEventListener("click", () => {
+    const folded = !box.classList.contains("graph-minimap-folded");
+    prefs.set(GRAPH_MINIMAP_FOLD_KEY, folded ? "1" : "0");
+    apply(folded);
+  });
+}
+wireMinimapFold();
+
 // --- saved views -------------------------------------------------------------
 //
 // A "view" is every control that changes *what the map shows and how*, plus

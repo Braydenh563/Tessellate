@@ -317,3 +317,20 @@ const apiJson = async (path, o) => { sent.push({ path, busy, noHistory: o.noHist
     assert got["busy"] is False and got["timers"] == [], "the next change is noted at once"
     assert got["pending"] is None, "the debounced mirror would have sent the Undo again"
     assert got["onServer"] == '{"font":"serif"}' and got["synced"] == {"font": "serif"}
+
+
+def test_on_then_off_inside_the_window_says_nothing_and_drops_the_first_tick() -> None:
+    """L-general-91: the toast read "Before includes day: off to off" (the first old kept, the last new)."""
+    out = _run(
+        """
+const dropped = [];
+globalThis.settingsHistoryDropLast = (sig) => dropped.push(sig);
+noteSettingChange({ kind: "prefs", changes: [{ key: "before_includes_day", old: false, new: true }] });
+noteSettingChange({ kind: "prefs", changes: [{ key: "before_includes_day", old: true, new: false }] });
+flush();
+console.log(JSON.stringify({ toasts: toasts.length, dropped: dropped.length }));
+"""
+    )
+    got = json.loads(out)
+    assert got["toasts"] == 0, "no offer to undo a change that nets to nothing"
+    assert got["dropped"] == 1, "the first tick's entry leaves the list"

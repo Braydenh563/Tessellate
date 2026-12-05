@@ -310,7 +310,7 @@
       let TX, TY, TA, TW, TL, TG, TC, TD;
       let SEG, SEGN, NODE, NODEC, nNodes = 0;
       const colonies = [];
-      let phase = "grow", phaseFrame = 0, growFrame = 0;
+      let phase = "grow", phaseFrame = 0, growFrame = 0, owe = 0;
       let tipFill = "";
       const ink = ctx.dark ? 68 : 40;
       // The two canvases a moving mycelium alternates between, and the
@@ -454,22 +454,7 @@
           W = p.width; H = p.height;
           const seed = bgArtSeedOf(ctx.seedText);
           const strains = bgArtStrains(seed, bgArtStrainCount(seed));
-          strains.forEach((strain, i) => {
-            const gene = bgArtGenome(strain);
-            const form = gene.pick(FORMS, 7, 31);
-            const hue = ctx.baseHue + gene.span(5, 61, -55, 55);
-            colonies.push({
-              index: i, strain, form, hue,
-              branch: gene.span(19, 101, 0.025, 0.055) * (form === "rhizome" ? 0.6 : 1),
-              angle: gene.span(29, 97, 0.35, 0.95),
-              curl: gene.span(31, 83, 0.03, 0.12),
-              step: gene.span(11, 71, 0.8, 1.4),
-              weight: gene.span(13, 59, 0.8, 1.5) * (form === "rhizome" ? 1.35 : 1),
-              seed: (gene.sum % 997) / 10,
-              stroke: bgHsla(hue, 58, ink, ctx.dark ? 0.55 : 0.5),
-              node: bgHsla(hue, 65, ink, ctx.dark ? 0.6 : 0.55),
-            });
-          });
+          strains.forEach((strain, i) => colonies.push(bgMyceliumColony(strain, i, ctx, ink, FORMS)));
           tipFill = bgHsla(ctx.baseHue, 70, ctx.dark ? 80 : 45, 0.35);
           maxTips = bgClamp(Math.round(180 * ctx.density), 70, 240);
           TX = new Float32Array(maxTips); TY = new Float32Array(maxTips);
@@ -490,7 +475,15 @@
           const g = p.drawingContext;
           for (let i = 0; i < 420 && n; i++) grow(g);
         },
+        // The growth runs as many steps as the old frames one draw stands
+        // for, onto the canvas it keeps, so a colony grows the same; the
+        // canvas is uploaded half as often (L-ui-modernisation-20).
+        fps: 15,
         frame() {
+          owe += Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());
+          for (; owe >= 1; owe--) this.tick();
+        },
+        tick() {
           const layer = layers[cur];
           const g = layer.g;
           phaseFrame++;

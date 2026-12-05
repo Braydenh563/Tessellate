@@ -1,4 +1,6 @@
-"""A third-party action in a workflow that can write is pinned to a commit
+"""Source text: a workflow runs only on GitHub's runners, so its pins are read from the YAML.
+
+A third-party action in a workflow that can write is pinned to a commit
 (dependabot #275): a tag can be moved to other code; a SHA cannot. The tag
 stays in a comment so dependabot keeps the pin current."""
 

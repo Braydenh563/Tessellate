@@ -70,13 +70,13 @@ function measure(page) {
         if ((nx - sx(n)) ** 2 + (ny - sy(n)) ** 2 < R(n) ** 2) { labelOnDot += 1; break; }
       }
     }
-    const curved = gcCurvedLinks(s) && !s.tree;
+    const curved = renderGraphCanvas.sweep.curvedLinks(s) && !s.tree;
     const drawn = s.edges.filter((e) => e.source && e.target && Number.isFinite(e.source.x) && Number.isFinite(e.target.x));
     const poly = (e) => {
       const a = e.source, b = e.target;
       const pts = [];
       if (curved) {
-        const c = gcBowPoint(a, b);
+        const c = renderGraphCanvas.sweep.bowPoint(a, b);
         for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push([sx({ x: (1 - u) ** 2 * a.x + 2 * (1 - u) * u * c.x + u * u * b.x, y: 0 }), sy({ x: 0, y: (1 - u) ** 2 * a.y + 2 * (1 - u) * u * c.y + u * u * b.y })]); }
       } else pts.push([sx(a), sy(a)], [sx(b), sy(b)]);
       return pts;

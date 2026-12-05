@@ -666,7 +666,7 @@ def _fill_selected(out: "_Answer", p, shape: str, question: str, terms: list, ty
     chosen = select(shape, terms, views_list, limit=limit, meaning=meaning, per_note=1 if broad else MAX_PER_NOTE, said=said)
     if not chosen:
         chosen, terms = _by_the_day(p, shape, terms, views_list, said)
-    if stray := stray_reply(out, question, shape, terms, views_list, unsure, voice, chosen=chosen, said=said):
+    if stray := stray_reply(out, question, shape, terms, views_list, unsure, voice, chosen=chosen, said=said, plan=p):
         return stray
     if not chosen:
         if _bare_title(out, terms, views_list) is not None:

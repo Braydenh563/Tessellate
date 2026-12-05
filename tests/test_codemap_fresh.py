@@ -11,8 +11,9 @@ that is what keeps this lint cheap enough to run on every test pass.
 
 import importlib.util
 import re
-import time
 from pathlib import Path
+
+from tests._clock import cpu_time
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR = ROOT / "scripts" / "codemap.py"
@@ -32,9 +33,9 @@ def test_codemap_matches_the_tree():
     committed = COMMITTED.read_text(encoding="utf-8")
     match = DATE.search(committed)
     assert match, "docs/CODEMAP.md has no 'Generated YYYY-MM-DD' line; run python scripts/codemap.py"
-    started = time.thread_time()
-    fresh = _generator().build(ROOT, match.group(1))
-    elapsed = time.thread_time() - started
+    with cpu_time() as cpu:
+        fresh = _generator().build(ROOT, match.group(1))
+    elapsed = cpu.took
     assert fresh == committed, "docs/CODEMAP.md is stale; run python scripts/codemap.py"
     assert elapsed < BUDGET_SECONDS, (
         f"python scripts/codemap.py takes {elapsed:.2f}s, over the {BUDGET_SECONDS:.0f}s budget"

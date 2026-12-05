@@ -1,6 +1,6 @@
-"""L770 (owner 2026-11-12): the arc opens no smaller than a readable zoom, like the mind map.
+"""Source text: the arc fit runs in the browser on a measured canvas, which no unit route renders.
 
-Reads source text because the arc fit runs in the browser on a measured canvas, which no unit route renders.
+L770 (owner 2026-11-12): the arc opens no smaller than a readable zoom, like the mind map.
 """
 
 from pathlib import Path

@@ -12,6 +12,7 @@ Output:
            phrases of every topic that names a Settings pane, checked by the
            sweep against the text of each pane that topic names
   popovers: ids of every `data-help-for` target the static HTML declares
+  slash:   the name of every chat "/" command in the registry (the menu has a row for each)
 """
 
 from __future__ import annotations
@@ -22,8 +23,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests")]
+sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(ROOT / "tests")]  # tests/ files import `tests._repo_files`
 
+#: The suite's conftest reads index.html's lazy surfaces (`<script type="text/x-surface">`) as the templates they were
+#: (tests/conftest.py `_SURFACE_SCRIPT`); outside pytest, and without pytest in this venv, the lint below saw no
+#: Settings section at all, so every group read as missing (2026-11-29). The same rewrite, for index.html only.
+_INDEX = ROOT / "frontend" / "index.html"
+_SURFACE = re.compile(r'<script type="text/x-surface"([^>]*)>(.*?)</script>', re.S)
+_read_text = Path.read_text
+Path.read_text = lambda self, *a, **k: (
+    _SURFACE.sub(r"<template\1>\2</template>", _read_text(self, *a, **k)) if self.resolve() == _INDEX else _read_text(self, *a, **k)
+)
 import test_help_settings_paths as lint  # noqa: E402
 from tessellate.ai import help_chat  # noqa: E402
 
@@ -77,6 +87,10 @@ def main() -> None:
         section, segments = lint._resolve(path)
         if section is None:
             continue
+        #: The lint keeps the prose after a group ("Health says how the notebook is") and passes it on the group name it
+        #: starts with, so the live check looks for that name, the longest the pane has, not the sentence (2026-11-29).
+        known = sorted(lint.SECTIONS.get(section, set()), key=len, reverse=True)
+        segments = [next((n for n in known if seg.startswith(n)), seg) for seg in segments]
         paths.append({"path": path, "section": section, "pane": next(k for k, v in lint.NAV.items() if v == section), "segments": segments})
     phrases = []
     for topic in help_chat.HELP_TOPICS:
@@ -92,7 +106,10 @@ def main() -> None:
         body = " ".join(_strings(topic.get("body", "")))
         phrases.append({"topic": topic["id"], "sections": sorted(sections), "phrases": sorted(_phrases(body))})
     popovers = sorted(set(re.findall(r'data-help-for="([^"]+)"', lint.INDEX)))
-    print(json.dumps({"paths": paths, "phrases": phrases, "popovers": popovers}, indent=1))
+    from tessellate.ai.slash_table import TABLE
+
+    slash = [usage.split()[0].lstrip("/") for _, usage, _, _ in TABLE]
+    print(json.dumps({"paths": paths, "phrases": phrases, "popovers": popovers, "slash": slash}, indent=1))
 
 
 if __name__ == "__main__":

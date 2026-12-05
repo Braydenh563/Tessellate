@@ -424,7 +424,7 @@
     if (!mcp?.installed || !mcp.config) {
       pre.classList.add("hidden");
       copy.classList.add("hidden");
-      $("mcp-skill-copy").classList.add("hidden");
+      $("mcp-skill-row").classList.add("hidden");
       note.textContent = mcp?.reason || "This install cannot start the tool server.";
       note.classList.remove("hidden");
       return;
@@ -435,9 +435,20 @@
     const text = JSON.stringify({ mcpServers: { tessellate: mcp.config } }, null, 2);
     pre.textContent = text;
     copy.onclick = () => copyToClipboard(text, copy);
-    const skill = $("mcp-skill-copy");
-    skill.classList.toggle("hidden", !mcp.skill_md);
-    skill.onclick = () => copyToClipboard(mcp.skill_md, skill);
+    //: The same tools for an agent that reads skills (L-general-34): a shell command, with this data folder.
+    const skillText = mcp.skill || "";
+    const skill = $("mcp-skill-snippet");
+    const skillCopy = $("mcp-skill-copy");
+    skill.textContent = skillText;
+    $("mcp-skill-row").classList.toggle("hidden", !skillText);
+    skillCopy.onclick = () => copyToClipboard(skillText, skillCopy);
+    //: Folded: 40 lines of tools would push the rest of the pane a screen down.
+    const toggle = $("mcp-skill-toggle");
+    toggle.onclick = () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      skill.classList.toggle("hidden", !open);
+    };
     renderMcpClients();
   }
 

@@ -130,3 +130,18 @@ def test_a_hover_over_the_figure_is_judged_once_a_frame_not_read_on_every_move()
     assert "afterFrames(judgeRub, 1)" in move
     handler = move[move.index('face.addEventListener("pointermove"') :]
     assert "getBoundingClientRect" not in handler, "the pointermove handler itself reads no layout"
+
+
+def test_the_perch_panels_scroll_area_is_found_in_the_read_and_kept_for_the_writes() -> None:
+    """Owner log 2026-11-30 (`avatars.js release 87ms, forced layout 77ms` after a drop): traced at 4x,
+    `nameMarkBuddyScroller` walked the perch's ancestors' computed overflow and scroll heights inside
+    `nameMarkBuddyGlue`, after the release's writes: a 96 to 209ms restyle of 919 elements. The read
+    finds the area once, before the writes, and the walk answers from it until the stack unwinds."""
+    src = _src("avatars.js")
+    read = _body(src, "  read(spot) {").split("\n  },")[0]
+    assert "this.areas.set(el, scroller)" in read, "the read keeps the area it found"
+    walk = _body(src, "function nameMarkBuddyScroller(el)")
+    assert walk.index("nmb.place.areas?.has(el)") < walk.index("getComputedStyle"), "the walk answers from the read first"
+    assert "this.bands.set(el, { scroller, ...nameMarkBuddyBand(scroller, el) })" in read, "the band, sticky bars included, is worked out in the read"
+    band = _body(src, "function nameMarkBuddyBand(scroller, el = null)")
+    assert band.index("nmb.place.bands?.get(el)") < band.index("getComputedStyle(sib)"), "the band answers from the read first"

@@ -1,13 +1,12 @@
-"""Carved files must load before their first caller (PR 333 E2E: two pageerrors).
+"""Source text: which files a lazy pack loads, and in what order, is the pack list in app.js and lazy-entries.js; no Python unit runs the browser's loader.
+
+Carved files must load before their first caller (PR 333 E2E: two pageerrors).
 
 `settings-find.js` (the palette's settings rows) calls `settingsSectionText` at
 its first scan, and the palette loads only the `settingsUi` pack, so the
 function must ship in that pack. The companion's click notice must be installed
 by the file that defines `nameMarkBuddyNotice`: the characters pack loads file
 by file, and a click between two files threw.
-
-Reads source text because which files a lazy pack loads, and in what order, is the
-pack list in app.js and lazy-entries.js; no Python unit runs the browser's loader.
 """
 import re
 from pathlib import Path

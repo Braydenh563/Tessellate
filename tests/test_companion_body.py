@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
-from tests._css_paths import css08_text
 from tests._app_js import frontend_text
+from tests._css_paths import sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
@@ -153,7 +153,7 @@ console.log(JSON.stringify(counts));
     assert min(json.loads(out.stdout)) > 60
 
 
-CSS = css08_text()
+CSS = sheets("07-whiteboard-misc.css", "characters-lazy.css")
 
 
 def test_atlas_props_have_a_keyline_and_say_what_they_are() -> None:

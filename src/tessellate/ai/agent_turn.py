@@ -19,6 +19,11 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import cards, context, fence, librarian, memory, tools
 from tessellate.ai.agent_policy import (
+    SETTLE_NUDGE,
+    TURN_ROW_WRAP_UP,
+    WRAP_UP_NUDGE,
+    _check_sources,
+    _TurnCard,
     _OUTBOUND_TOOLS,
     _WRITE_TOOLS,
     AGENT_GROUNDING,
@@ -37,7 +42,7 @@ from tessellate.ai.agent_policy import (
     tools_guide,
 )
 from tessellate.ai.model_manager import ModelManager
-from tessellate.ai.ollama_client import OllamaClient
+from tessellate.ai.ollama_client import OllamaClient, OllamaError, ToolsUnsupportedError
 
 
 def _now_hint() -> str:
@@ -781,6 +786,11 @@ class _TurnState:
     fresh_reads: set[tuple[str, str]] = field(default_factory=set)
     #: Did this round do something new? Reset at the top of each round.
     progressed: bool = False
+    #: Calls this round that a retry cannot turn into progress: a repeat, or a
+    #: tool the turn may not use. Reset with `progressed`.
+    dead_ends: int = 0
+    #: This turn's round, from 1, for the tool rows (`_labelled`).
+    round: int = 0
     #: SEC-02: the sites the person named, and the exact addresses this
     #: turn's searches returned (`_cleared_page`).
     named_hosts: set[str] = field(default_factory=set)
@@ -1233,3 +1243,78 @@ def _cleared_page(state: _TurnState, name: str, arguments: dict) -> bool:
         return True
     host = _bare_host(urlsplit("https://" + page).hostname or "")
     return host in state.named_hosts
+
+
+# --- the end of a turn's rounds (moved from agent.py, which is at its line cap) ---
+
+
+def _wrap_up_round(
+    ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool
+) -> Iterator[dict]:  # noqa: ANN001
+    """One more round with the tools withdrawn, for an answer, when a turn
+    runs out of rounds; yields the answer as it streams and returns its
+    text. Lifted from `run_agent` with no behaviour change (audit
+    2026-10-05, ARCH-22)."""
+    wrapped = ""
+    # **One more round, with the tools withdrawn, for an answer** (INBOX
+    # 527). Before, a turn that ran out handed the user only "I stopped
+    # after 4 rounds", however much it had found: a small model capped at
+    # four rounds that had read the right note gave no answer from it.
+    # A skill step passes its own note and is left alone: the runner
+    # reads the stop, not prose, to mark the step stalled.
+    state.messages.append({"role": "user", "content": WRAP_UP_NUDGE})
+    try:
+        for piece in ollama.chat_tools_stream(agent_model, state.messages, [], mode=mode):
+            if "content_delta" in piece:
+                wrapped += piece["content_delta"]
+                yield {"type": "answer", "delta": piece["content_delta"]}
+            elif "final" in piece and not piece["final"].get("streamed"):
+                late = (piece["final"].get("content") or "").strip()
+                if late and not wrapped:
+                    wrapped = late
+                    yield {"type": "answer", "delta": late}
+    except (OllamaError, ToolsUnsupportedError) as exc:
+        logging.getLogger("tessellate.agent").info("wrap-up round failed: %s", exc)
+    if card.drawn:
+        yield from card.end_round(TURN_ROW_WRAP_UP)
+    yield from _check_sources(wrapped, state.messages, show_plan)
+    unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
+    if unsupported:
+        yield {
+            "type": "answer",
+            "delta": f"\n\nHeads up: I said I {', '.join(unsupported)}, but that tool never ran, so it did not happen.",
+        }
+    return wrapped
+
+
+def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa: ANN001
+    """**A skill step that has what it came for answers** (owner's eval,
+    2026-11-29). Three get_note steps over two or three notes ran out of
+    rounds (Auto-tag, Link related, Summarise my week): the reads worked, then
+    a 3B kept reaching for the next step's tool (refused, not offered) or
+    repeating a read, none of which buys a round. After a round of only such
+    calls, once a call has worked, the tools are withdrawn so the next round
+    is the answer, and a limit reached that way is `stuck`, not cut off. An
+    argument error is not a dead end: its retry can still work."""
+    if not (loop.settle and state.done_calls) or state.progressed:
+        return
+    if not calls or state.dead_ends < len(calls):
+        return
+    loop.stuck = True
+    if state.offered:
+        state.offered = []
+        state.messages.append({"role": "user", "content": SETTLE_NUDGE})
+
+
+def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict):  # noqa: ANN001
+    """**Stopped, not cut off** (`settle_round`): the last round was only
+    repeats and refused calls after one that worked, so the step gets its
+    answer round, and if it answers the runner judges it by its contract
+    (owner's eval, 2026-11-29: three get_note steps over two or three notes
+    stalled). True when it answered; no words is the ordinary stop."""
+    if state.messages[-1].get("content") == SETTLE_NUDGE:
+        state.messages.pop()
+    wrapped = yield from _wrap_up_round(ollama, agent_model, mode, state, card, show_plan)
+    if wrapped.strip():
+        yield {**limit, "stuck": True}
+    return bool(wrapped.strip())

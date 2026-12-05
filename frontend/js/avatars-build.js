@@ -175,39 +175,10 @@
 
   //: Whether it is out (chosen in Appearance, or still on the page): `nameMarkBuddyShowing`, lazy-entries.js.
 
-  function nameMarkBuddyBuild() {
-    const buddy = document.createElement("div");
-    buddy.id = "nm-buddy";
-    //: Hidden from its first style on: its size is measured below, which
-    //: computes its style, and a class added after that faded it out from
-    //: where it was built (the window's corner) rather than never drawing it.
-    buddy.classList.add("nmb-away");
-    const face = document.createElement("button");
-    face.type = "button";
-    face.className = "nm-buddy-face";
-    face.setAttribute("aria-haspopup", "menu");
-    const char = document.createElement("span");
-    char.className = "nm-buddy-char";
-    const think = document.createElement("span");
-    think.className = "nm-buddy-think";
-    think.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 3; i += 1) think.appendChild(document.createElement("i"));
-    const sleep = document.createElement("span");
-    sleep.className = "nm-buddy-z";
-    sleep.setAttribute("aria-hidden", "true");
-    //: Three z's that drift up one after another (the CSS delays each).
-    for (let i = 0; i < 3; i += 1) {
-      const z = document.createElement("i");
-      z.textContent = "z";
-      sleep.appendChild(z);
-    }
-    //: The figure itself (`characterFor(seed).figure()`) goes in first, when
-    //: `syncNameMarkBuddy` knows whose it is.
-    char.append(think, sleep);
-    face.appendChild(char);
-    //: **Its little emotes** (the owner: "should there be more emotes like
-    //: zzzz coming off it for sleeping"): a question mark, a sparkle, a sweat
-    //: drop by its head, each played once by `nameMarkBuddyEmote`.
+  //: **Its little emotes** (the owner: "should there be more emotes like
+  //: zzzz coming off it for sleeping"): a question mark, a sparkle, a sweat
+  //: drop by its head, each played once by `nameMarkBuddyEmote`.
+  function nameMarkBuddyEmoteBox() {
     const emote = document.createElement("span");
     emote.className = "nmb-emote";
     emote.setAttribute("aria-hidden", "true");
@@ -231,7 +202,46 @@
       svg("nmb-emote-spark", "M6 0 L7.3 4.7 L12 6 L7.3 7.3 L6 12 L4.7 7.3 L0 6 L4.7 4.7 Z", "#ffd84a"),
       svg("nmb-emote-sweat", "M6 0 C8 4 10 6 10 8 A4 4 0 0 1 2 8 C2 6 4 4 6 0 Z", "#7cc4ff"),
     );
-    face.appendChild(emote);
+    return emote;
+  }
+  //: A long press opens the menu under the finger, and the click that comes with the lift would land on its first row
+  //: (run, then closed). That one click is swallowed, for a moment after the lift (`nameMarkBuddyBuild`).
+  function nmbSwallowMenuClick(event) {
+    if (nmb.menu?.contains(event.target)) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+
+  function nameMarkBuddyBuild() {
+    const buddy = document.createElement("div");
+    buddy.id = "nm-buddy";
+    //: Hidden from its first style on: its size is measured below, which computes its style, and a class added after
+    //: that faded it out from where it was built (the window's corner) rather than never drawing it.
+    buddy.classList.add("nmb-away");
+    const face = document.createElement("button");
+    face.type = "button";
+    face.className = "nm-buddy-face";
+    face.setAttribute("aria-haspopup", "menu");
+    const char = document.createElement("span");
+    char.className = "nm-buddy-char";
+    const think = document.createElement("span");
+    think.className = "nm-buddy-think";
+    think.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 3; i += 1) think.appendChild(document.createElement("i"));
+    const sleep = document.createElement("span");
+    sleep.className = "nm-buddy-z";
+    sleep.setAttribute("aria-hidden", "true");
+    //: Three z's that drift up one after another (the CSS delays each).
+    for (let i = 0; i < 3; i += 1) {
+      const z = document.createElement("i");
+      z.textContent = "z";
+      sleep.appendChild(z);
+    }
+    //: The figure itself (`characterFor(seed).figure()`) goes in first, when `syncNameMarkBuddy` knows whose it is.
+    char.append(think, sleep);
+    face.appendChild(char);
+    face.appendChild(nameMarkBuddyEmoteBox());
     //: No x on it (the owner: "the x button being on the companion the whole
     //: time is kinda annoying. keep it in the right click or hold popup
     //: menu"): Hide is in its menu, which the keyboard reaches too.
@@ -285,8 +295,7 @@
         grip.removeEventListener("pointerup", end);
         grip.removeEventListener("pointercancel", end);
         buddy.classList.remove("nmb-sizing");
-        //: A press that never pulled leaves the size as it was (it may be
-        //: the first of a double).
+        //: A press that never pulled leaves the size as it was (it may be the first of a double).
         if (press.moved) nameMarkBuddySetSize(nmb.scale, true);
       };
       grip.addEventListener("pointermove", move);
@@ -300,7 +309,7 @@
     //: with that scroll. It sits under `<html>`, not in the body (INBOX 1726):
     //: a node added under `<body>` re-asks every `:has()` subject (124 to 213ms
     //: on the Library Images tab at 4x), under `<html>` it is 1 to 9ms; the text
-    //: it took from body is restated in 08-consistency.css. Between them the shutter, which closes the band
+    //: it took from body is restated in 07-whiteboard-misc.css. Between them the shutter, which closes the band
     //: down to the bar its perch has gone under (`nameMarkBuddyRideFrames`).
     const band = document.createElement("div");
     band.id = "nm-buddy-band";
@@ -332,10 +341,9 @@
       nmb.seenObserver.observe(buddy);
     }
 
-    //: **A smooth drag** (the owner: "dragging the corner companion is jerky
-    //: and kinda like a grid snap"): a `translate` applied once a frame from
-    //: the latest pointer, held by its hands with its legs kicking, and the
-    //: place written back once, on release, where it lands.
+    //: **A smooth drag** (the owner: "dragging the corner companion is jerky and kinda like a grid snap"): a
+    //: `translate` applied once a frame from the latest pointer, held by its hands with its legs kicking, and the place
+    //: written back once, on release, where it lands.
     let drag = null;
     let dragFrame = 0;
     const follow = () => {
@@ -377,10 +385,9 @@
       if (!drag) return;
       drag.x = event.clientX;
       drag.y = event.clientY;
-      //: The pull's last moves, for the speed it is let go at.
-      //: The input's own time, not when this ran: on a busy main thread the
-      //: handler runs late, and a late stamp read the pull as having stopped
-      //: (a throw let go at speed came down as a plain drop at 4x CPU).
+      //: The pull's last moves, for the speed it is let go at. The input's own time, not when this ran: on a busy main
+      //: thread the handler runs late, and a late stamp read the pull as having stopped (a throw let go at speed came
+      //: down as a plain drop at 4x CPU).
       const t = event.timeStamp;
       (drag.samples ||= []).push([event.clientX, event.clientY, t]);
       while (drag.samples.length > 2 && t - drag.samples[0][2] > 160) drag.samples.shift();
@@ -402,8 +409,7 @@
         drag.box = { left: box.left, top: box.top, right: box.left + box.width, bottom: box.top + box.height, width: box.width, height: box.height };
         drag.sx = drag.x;
         drag.sy = drag.y;
-        //: Carried in the window, not in a scroll area: where it lands
-        //: decides what it rides next.
+        //: Carried in the window, not in a scroll area: where it lands decides what it rides next.
         nameMarkBuddyRide(null);
         nameMarkBuddyAloft.rest(false);
         nameMarkBuddyAct("");
@@ -729,11 +735,18 @@
         drag = null;
         face.dataset.dragged = "1";
         nameMarkBuddyMenu(buddy, at);
+        held = true;
       }, 550);
     });
+    let held = false;
     for (const type of ["pointerup", "pointercancel", "pointermove"]) {
       face.addEventListener(type, () => {
         if (type !== "pointermove" || (drag && drag.moved)) clearTimeout(hold);
+        if (type === "pointerup" && held) {
+          held = false;
+          document.addEventListener("click", nmbSwallowMenuClick, { capture: true, once: true });
+          setTimeout(() => document.removeEventListener("click", nmbSwallowMenuClick, true), 600);
+        }
       });
     }
     //: The one-place and four-corner choices this replaces: a place kept for

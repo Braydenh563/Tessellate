@@ -1,9 +1,6 @@
-"""The code output panel's grip reaches the touch floor (L430).
+"""Source text: the rule is a media-query override of a pseudo-element hit area; a unit test cannot compute layout, and the 390 px sweep that measured the 24 px hit area is a browser run. The test pins that the coarse/phone band sizes the hit area from `--target-min` (44 px there), not a literal 24px.
 
-Reads source text because the rule is a media-query override of a pseudo-element
-hit area; a unit test cannot compute layout, and the 390 px sweep that measured
-the 24 px hit area is a browser run. The test pins that the coarse/phone band
-sizes the hit area from `--target-min` (44 px there), not a literal 24px.
+The code output panel's grip reaches the touch floor (L430).
 """
 
 import re

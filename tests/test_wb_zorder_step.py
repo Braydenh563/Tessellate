@@ -6,7 +6,7 @@ the bottom to the top. Every competitor's `]` and `[` are one step;
 Ctrl+] and Ctrl+[ are to the front and to the back. `wbZOrderStepPlan` is
 the pure half: given the layer's peers and one item, the z values to write.
 Run in node against the source; the browser half is
-`scratchpad/ui-sweeps/wb1005-zorder.js`.
+`scratchpad/ui-sweeps/wb1005.js PART=zorder`.
 """
 
 from tests._app_js import frontend_text

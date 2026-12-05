@@ -1,4 +1,6 @@
-"""L228, INBOX 1843: Ask below the phone band (600px) and at half width.
+"""Source text: the half-width layout is a set of CSS media rules that only a browser can lay out, so the test pins the rules that the sweep measured.
+
+L228, INBOX 1843: Ask below the phone band (600px) and at half width.
 
 Measured at 390 in the notes Ask tab (scratch sweep askhalf.js): the answer
 head's icon group ended at 510px in a 390px window (card scroll width 497

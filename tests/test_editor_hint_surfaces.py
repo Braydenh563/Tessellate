@@ -1,10 +1,9 @@
-"""The "Press / for blocks and commands" hint reaches boxes in lazy surfaces when they are built (slashicons sweep).
+"""Source text: the hint is set by editor.js in a browser and the suite has no DOM; the slashicons sweep measures it live.
+
+The "Press / for blocks and commands" hint reaches boxes in lazy surfaces when they are built (slashicons sweep).
 
 `doc-content`, `chat-input` and the notes composer sit in surfaces built after boot, so the hint
 that was applied at boot and on focus left them silent until focused.
-
-Reads source text because: the hint is set by editor.js in a browser and the
-suite has no DOM; the slashicons sweep measures it live.
 """
 
 from __future__ import annotations

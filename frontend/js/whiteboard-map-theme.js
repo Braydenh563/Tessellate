@@ -50,9 +50,7 @@ const WB_MAP_ICONS = {
 //: `MAP_ROW`/`MAP_COL` from routes_whiteboard.py: those are where the server
 //: drops a node when nobody said, which only has to be "not on top of its
 //: parent"; a tidy layout measures real node sizes and needs only the gap.
-const WB_MAP_GAP_BREADTH_BASE = 26;
-
-const WB_MAP_GAP_DEPTH_BASE = 76;
+const WB_MAP_GAP_BASE = Object.freeze({ breadth: 26, depth: 76 });
 
 //: **The map's spacing** (theme `spacing`; the owner, 2026-10-10: "the
 //: spacing is really close to the other things and bunched up"): Compact,
@@ -65,11 +63,11 @@ function wbMapSpacing() {
 }
 
 function wbMapGapBreadth() {
-  return Math.round(WB_MAP_GAP_BREADTH_BASE * wbMapSpacing());
+  return Math.round(WB_MAP_GAP_BASE.breadth * wbMapSpacing());
 }
 
 function wbMapGapDepth() {
-  return Math.round(WB_MAP_GAP_DEPTH_BASE * wbMapSpacing());
+  return Math.round(WB_MAP_GAP_BASE.depth * wbMapSpacing());
 }
 
 //: A node's size when it is not in the DOM, collapsed away, or being laid
@@ -403,9 +401,7 @@ function wbMapLevelLook(node) {
 
 //: How far focus reaches by default. One step shows the node, its parent and
 //: its children, which is the smallest view that still says where you are.
-const WB_MAP_FOCUS_DEFAULT_DEPTH = 1;
-
-const WB_MAP_FOCUS_MAX_DEPTH = 6;
+const WB_MAP_FOCUS_DEPTH = Object.freeze({ initial: 1, max: 6 });
 
 //: Everything focus is hiding: every node more than `depth` steps from the
 //: focused one, counting parents, children *and* cross-links.
@@ -472,10 +468,10 @@ function wbMapConcealed(index) {
   return concealed;
 }
 
-function wbMapSetFocus(id, depth = WB_MAP_FOCUS_DEFAULT_DEPTH) {
+function wbMapSetFocus(id, depth = WB_MAP_FOCUS_DEPTH.initial) {
   const index = wbMapIndex();
   if (!index.byId.has(id)) return;
-  wbMapFocusState = { id, depth: Math.max(1, Math.min(WB_MAP_FOCUS_MAX_DEPTH, depth)) };
+  wbMapFocusState = { id, depth: Math.max(1, Math.min(WB_MAP_FOCUS_DEPTH.max, depth)) };
   wbSyncMapFocusChrome();
   renderWhiteboardNow();
 }

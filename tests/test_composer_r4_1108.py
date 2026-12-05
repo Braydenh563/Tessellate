@@ -5,6 +5,7 @@ model, fixed clock (`_seed_r2_1107.TODAY`)."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 from datetime import date
 
 from tests._seed_r2_1107 import TODAY, _route_answer, ask
@@ -53,14 +54,12 @@ def test_r3_4_the_last_note_about_a_subject_is_the_newest_of_them():
 
 
 def test_r3_4_the_ordinal_reader_is_linear_on_long_runs():
-    import time
-
     from tessellate.ai import composer_small
 
     for run in ("first note " * 4500, "the first note about " + "a " * 25_000, " " * 50_000, "last note about the " * 2500):
-        t0 = time.thread_time()
+        t0 = cpu_now()
         composer_small.ordinal_about(run, [])
-        assert time.thread_time() - t0 < 2.0, run[:30]
+        assert cpu_now() - t0 < 2.0, run[:30]
 
 
 

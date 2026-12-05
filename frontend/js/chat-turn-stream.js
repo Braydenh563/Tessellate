@@ -40,6 +40,7 @@
         skillManualNote: opts.skillManualNote,
         plan: opts.plan,
         attachedNotesOnly: opts.attachedNotesOnly,
+        pathSteps: opts.pathSteps,
         answeringAgent,
         signal: controller.signal,
         ...Kit.chatSendTurn.stage.onStreamStart(t),

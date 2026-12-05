@@ -15,7 +15,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import app_js_text, documents_text, frontend_text
-from tests._css_paths import css08_text
+from tests._css_paths import sheets
+from tests._layers import z_in
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "frontend" / "css"
@@ -32,11 +33,13 @@ def test_the_checking_dot_is_drawn_and_centred_by_the_grid():
 
 
 def test_a_bar_with_an_open_popup_stands_above_the_companion():
-    css = css08_text()
+    css = sheets("00-tokens-shell.css", "05-sidebars-themes.css", "07-whiteboard-misc.css")
     at = css.index("#status-bar:has(.ai-status-wrap:hover")
     rule = css[at:css.index("}", at)]
-    assert "header#top-bar:has(" in rule and "z-index: 51;" in rule
-    assert "#nm-buddy-band {" in css and "z-index: 44;" in css[css.index("#nm-buddy-band {"):][:900]
+    assert "header#top-bar:has(" in rule
+    band = css[css.index("#nm-buddy-band {"):][:900]
+    # Order, not digits: the bar with a popup open is above the companion's band.
+    assert z_in(rule, css) > z_in(band, css)
 
 
 def test_models_says_cannot_reach_only_when_the_server_is_down():

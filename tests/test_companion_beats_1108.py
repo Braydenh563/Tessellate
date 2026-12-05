@@ -1,7 +1,7 @@
-"""The in-app companion shifts the pose of a long act by the catalogue's beats (atlascat-1108 A4). The desk side is
-`tests/test_overlay_catalogue_1108.py`. Fixed seed, no wall time.
+"""Source text: the runner arming each act's beats is one line of the companion's own code that no node harness here drives.
 
-Reads source text because: the runner arming each act's beats is one line of the companion's own code that no node harness here drives."""
+The in-app companion shifts the pose of a long act by the catalogue's beats (atlascat-1108 A4). The desk side is
+`tests/test_overlay_catalogue_1108.py`. Fixed seed, no wall time."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def test_a_long_app_act_shifts_its_pose_inside_the_budget() -> None:
             for n in e["app"]["names"]:
                 if n.startswith("acts:"):
                     acts[n[5:]] = {"ms": 1, "w": 1, "cool": 0, "poses": ["stand"]}
-    assert set(acts) == {"nap", "read", "tea", "fish", "journal", "stars", "blanket", "plant", "knit", "cloudpillow", "leanedge", "sketch", "skyfloat"}, acts  # 1696 v: the Batch D acts with a shift beat are built here; E5 added knit; L178 its four long acts
+    assert set(acts) == {"nap", "read", "map", "tea", "fish", "journal", "stars", "blanket", "plant", "knit", "cloudpillow", "leanedge", "sketch", "skyfloat"}, acts  # 1696 v: the Batch D acts with a shift beat are built here; E5 added knit; L-ui-modernisation-99 made map a spell, with a refold beat; L178 its four long acts
     out = run(SHIFT_SIM % {}, acts)
     assert max(out.values()) <= 90000, out
 

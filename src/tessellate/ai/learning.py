@@ -375,17 +375,20 @@ def filing_accuracy(session: Session, window: int = ACCURACY_WINDOW) -> dict:
     from tessellate.core.database import Entry
     from tessellate.entry import manager
 
-    refiled = {
-        row.entity_id
-        for row in session.scalars(
-            select(AuditLog).where(
+    # The id column alone: loading whole rows built 3,000 ORM objects and
+    # decoded each one's JSON to read one integer, and that allocation burst
+    # is what let a full garbage collection land inside this read on CI
+    # (2.7 s of thread CPU against a 36 ms read; L133).
+    refiled = set(
+        session.scalars(
+            select(AuditLog.entity_id).where(
                 AuditLog.action == "correction",
                 AuditLog.entity_type == "entry",
                 AuditLog.entity_id.is_not(None),
                 or_(AuditLog.detail.like("moved from %"), AuditLog.detail.like("refile:%")),
             )
         )
-    }
+    )
     auto_states = (manager.AUTO_FILED, manager.STAND_IN, manager.WORDS_FILED)
     filters = [Entry.filing_state.in_(auto_states)]
     if refiled:

@@ -56,9 +56,12 @@ function check(label, ok, detail) {
       return made;
     };
     const root = await mk(160, 380, "Root");
-    const heavy = await mk(470, 220, "The heavy branch", root.id);
-    const other = await mk(470, 400, "Its neighbour", root.id);
-    const line = await mk(470, 560, "A straight one", root.id);
+    // Under a main branch, not on the root: a main branch's own line draws thick by its level's look
+    // (whiteboard-map.js WB_MAP_HIERARCHIES, INBOX 641), so the default weight is read one level down.
+    const main = await mk(330, 380, "A main branch", root.id);
+    const heavy = await mk(600, 220, "The heavy branch", main.id);
+    const other = await mk(600, 400, "Its neighbour", main.id);
+    const line = await mk(600, 560, "A straight one", main.id);
     await fetchWhiteboardState(board.id);
     renderWhiteboardNow();
     await new Promise((r) => setTimeout(r, 700));
@@ -71,8 +74,15 @@ function check(label, ok, detail) {
       if (!el) return null;
       const cs = getComputedStyle(el);
       const d = el.getAttribute("d") || "";
-      const nums = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
-      const points = (d.match(/[ML]/g) || []).length;
+      // Each side of a ribbon is a Catmull-Rom spline (one C per span, INBOX 609), so the points are the
+      // on-curve ones: the pair a command ends on (M and L one pair, C its third).
+      const pts = [];
+      for (const [, cmd, args] of d.matchAll(/([MLC])([^MLCZ]*)/g)) {
+        const n = (args.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        pts.push(cmd === "C" ? n.slice(4, 6) : n.slice(0, 2));
+      }
+      const nums = pts.flat();
+      const points = pts.length;
       const width = (i, j) => +Math.hypot(nums[i] - nums[j], nums[i + 1] - nums[j + 1]).toFixed(2);
       return {
         cls: el.getAttribute("class"),
@@ -132,7 +142,7 @@ function check(label, ok, detail) {
     const dashed = await press(line.id, "wb-map-edge-dashed");
 
     const tree = await apiJson(`/whiteboard/boards/${board.id}/tree`);
-    const stored = (tree.roots[0].children || []).map((c) => [
+    const stored = ((tree.roots[0].children || [])[0]?.children || []).map((c) => [
       c.style?.edge_width || "", c.style?.edge_arrow || "", c.style?.edge_dashed ? "dashed" : "",
     ].join("/"));
 

@@ -95,7 +95,7 @@ def test_confirm_with_an_expired_id_runs_nothing(client):
 
 
 def test_the_reopen_path_redraws_the_card():
-    kit = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
+    kit = (ROOT / "frontend/js/chat-list.js").read_text(encoding="utf-8")
     assert "renderToolConfirm.saved(handles, message)" in kit
     assert "renderToolConfirm(act.type" in frontend_text("answer-kit.js")
     card = frontend_text("ask-compose.js")

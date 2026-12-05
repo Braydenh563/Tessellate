@@ -143,7 +143,7 @@
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
 
-    if (!over) GC.gcDrawSelection(ctx, k, s);
+    if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
@@ -345,8 +345,9 @@
   function gcSeatLabels(f, labelled, drawn) {
     const { s, ctx, k, t, over, curvedLinks } = f;
     // --- labels -------------------------------------------------------------
-    //: What the debug surface and the fit balance read is the scene's labels.
-    const book = over ? {} : s;
+    //: What the debug surface and the fit balance read is the scene's labels; the
+    //: last hover frame's are kept apart (`hoverLabelBoxes`) so the fit never reads them.
+    const book = over ? (s.hoverBook = {}) : s;
     book.labelsWanted = 0;
     book.labelsDrawn = 0;
     book.labelsPriority = 0;

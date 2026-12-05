@@ -70,7 +70,7 @@
     }
     if (name === "tasks") {
       renderAutonomousReview().catch(() => {});
-      apiJson("/preferences")
+      setPreference.read()
         .then((prefs) => {
           prefsCache = prefs;
           renderAutonomousSettings();
@@ -157,25 +157,34 @@
 
   function wireSettingsFolds() {
     const state = settingsFoldState();
-    for (const fold of document.querySelectorAll("#settings-modal details.settings-fold[data-fold-key]")) {
+    const root = document.getElementById("settings-modal");
+    for (const fold of root.querySelectorAll("details.settings-fold[data-fold-key]")) {
       const key = fold.dataset.foldKey;
       if (typeof state[key] === "boolean") fold.open = state[key];
-      fold.addEventListener("toggle", () => {
-        const now = settingsFoldState();
-        now[key] = fold.open;
-        try {
-          prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
-        } catch {
-          // A private window: the fold still works, it just is not remembered.
-        }
-      });
-      //: A '?' on a folded group's head explains what is inside it, so
-      //: pressing it opens the group too. It sits beside the summary rather
-      //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
-      fold.parentElement?.querySelector(":scope.fold-help-wrap > .fold-help")?.addEventListener("click", () => {
-        fold.open = true;
-      });
     }
+    //: **Two delegated listeners on the dialog, not 19 on the folds** (L-ui-modernisation-206): a
+    //: `toggle` does not bubble, so it is heard in the capture phase.
+    root.addEventListener("toggle", (event) => {
+      const fold = event.target;
+      if (!fold.matches?.("details.settings-fold[data-fold-key]")) return;
+      const now = settingsFoldState();
+      now[fold.dataset.foldKey] = fold.open;
+      try {
+        prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
+      } catch {
+        // A private window: the fold still works, it just is not remembered.
+      }
+    }, true);
+    //: A '?' on a folded group's head explains what is inside it, so
+    //: pressing it opens the group too. It sits beside the summary rather
+    //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
+    //: Heard on `window` in the capture phase: menus.js's one capture listener on `document` stops every
+    //: '?' press before anything beneath it runs, so the per-fold listeners this replaces never fired.
+    window.addEventListener("click", (event) => {
+      const help = event.target.closest?.("#settings-modal .fold-help-wrap > .fold-help");
+      const fold = help?.parentElement.querySelector(":scope > details.settings-fold[data-fold-key]");
+      if (fold) fold.open = true;
+    }, true);
   }
 
   //: **A fold head's '?' is beside its `<summary>`, drawn where it was in it**
@@ -192,7 +201,7 @@
   //: `ResizeObserver` on the wrapper and the summary re-places it whenever
   //: either changes size, which is also when a hidden pane is first shown.
   //: **The rects are divided by the dialog's own scale** (INBOX 1514): Settings
-  //: rises from `scale: 0.985` over 240ms (08-consistency.css, the dialog
+  //: rises from `scale: 0.985` over 240ms (07-whiteboard-misc.css, the dialog
   //: motion), the observer fires on the first laid-out frame, and a bounding
   //: rect is drawn size, so the offsets came out short of the real ones (up to
   //: 9.8px at 1440) and stayed, because a scale changes no layout size and the
