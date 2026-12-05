@@ -1,4 +1,6 @@
-"""The model pill in the writing desk's and the documents assistant's dock.
+"""Source text: the dock pill is markup in index.html and wiring in app JS, which pytest cannot run.
+
+The model pill in the writing desk's and the documents assistant's dock.
 
 The owner, 2026-11-12: "Yes, a dock pill". Each pill is a `.chat-model-button`
 (the `#chat-active-model` recipe) marked `data-feature-pill="<feature key>"`,

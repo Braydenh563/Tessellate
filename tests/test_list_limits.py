@@ -1,4 +1,6 @@
-"""Every list endpoint takes a limit, or says in writing why it does not.
+"""Source text: the rule is that each list route's source names a bound or says why not, which is a property of the code and not of one response.
+
+Every list endpoint takes a limit, or says in writing why it does not.
 
 WORLD_CLASS_PLAN section 10, F2: "25 list endpoints, 3 accept `limit`. Every
 list is O(notebook)." The count in that row was taken with `grep`, which

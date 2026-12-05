@@ -1,4 +1,6 @@
-"""L603: Settings, About, Health shows the speed budgets (WORLD_CLASS_PLAN
+"""Source text: the budget rows and their help popovers are markup in index.html that pytest cannot render.
+
+L603: Settings, About, Health shows the speed budgets (WORLD_CLASS_PLAN
 decision 54) against this notebook, so a person can see whether their own
 notebook is inside the times the app is held to. The row is built in
 settings-health.js (lazy), not shipped in index.html, because the boot page

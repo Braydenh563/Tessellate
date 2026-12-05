@@ -1,4 +1,7 @@
-"""L-world-class-899: the task box (17px) and the note mark (16px) carry a 24px hit area on `::after`."""
+"""Source text: the 24px hit area is a CSS rule on ::after that exists only in the stylesheet; no layout engine runs in pytest.
+
+L-world-class-899: the task box (17px) and the note mark (16px) carry a 24px hit area on `::after`.
+"""
 
 import re
 from pathlib import Path
