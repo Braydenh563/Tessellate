@@ -323,21 +323,29 @@
    does not pull the words off centre. The cell keeps its fixed width, so the
    arrows keep their x; the menu escapes to the body and opens upward. */
 .wb-present-count.wb-present-pick-slot {
+  /* One compact control, "1 of 4 · title" (the owner, "this looks awkward"): it sizes to its words, up to the old cell's width. */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  max-width: min(20rem, 50vw);
   overflow: visible;
 }
 
 .wb-present-pick-slot > .menu-wrap {
   display: block;
-  width: 100%;
+  min-width: 0;
 }
 
-.wb-present-pick {
-  position: relative;
-  display: block;
+.wb-present-bar .wb-present-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
-  padding-inline: var(--space-7);
-  text-align: center;
+  padding-inline: 0 var(--space-3);
+  color: var(--text);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -350,10 +358,12 @@
 }
 
 .wb-present-pick-caret {
-  position: absolute;
-  inset-inline-end: var(--space-4);
-  top: 50%;
-  transform: translateY(-50%);
+  flex: none;
+}
+
+/* The number leans on the words: "1" then "of 4 · title" read as one phrase. */
+.wb-present-pick-slot .wb-present-page .value-field-input {
+  text-align: end;
 }
 
 .wb-present-pick-check {
