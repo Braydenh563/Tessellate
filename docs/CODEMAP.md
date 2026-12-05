@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9290, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11785, test files 3340, tests 25072, plan headings 699, app scripts 32, boot scripts 41, script files 416.
+Counts: frontend functions 9290, frontend ids 2883, CSS sections 549, backend routes 743, backend modules 11785, test files 3341, tests 25078, plan headings 699, app scripts 32, boot scripts 41, script files 416.
 
 ## Frontend functions (9290)
 
@@ -15889,55 +15889,55 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_Call` | src/tessellate/ai/agent.py:358 |
-| `_Loop` | src/tessellate/ai/agent.py:652 |
-| `_Streamed` | src/tessellate/ai/agent.py:685 |
-| `_barred` | src/tessellate/ai/agent.py:394 |
-| `_blocked_for_turn` | src/tessellate/ai/agent.py:1073 |
-| `_budget_events` | src/tessellate/ai/agent.py:693 |
-| `_change_diff` | src/tessellate/ai/agent.py:140 |
-| `_claim_notice` | src/tessellate/ai/agent.py:915 |
-| `_confirm_gate` | src/tessellate/ai/agent.py:453 |
-| `_count_call` | src/tessellate/ai/agent.py:149 |
-| `_dispatch_call` | src/tessellate/ai/agent.py:607 |
-| `_dispatch_round` | src/tessellate/ai/agent.py:1018 |
-| `_exhausted_events` | src/tessellate/ai/agent.py:1038 |
+| `_Call` | src/tessellate/ai/agent.py:369 |
+| `_Loop` | src/tessellate/ai/agent.py:663 |
+| `_Streamed` | src/tessellate/ai/agent.py:696 |
+| `_barred` | src/tessellate/ai/agent.py:405 |
+| `_blocked_for_turn` | src/tessellate/ai/agent.py:1084 |
+| `_budget_events` | src/tessellate/ai/agent.py:704 |
+| `_change_diff` | src/tessellate/ai/agent.py:145 |
+| `_claim_notice` | src/tessellate/ai/agent.py:926 |
+| `_confirm_gate` | src/tessellate/ai/agent.py:464 |
+| `_count_call` | src/tessellate/ai/agent.py:160 |
+| `_dispatch_call` | src/tessellate/ai/agent.py:618 |
+| `_dispatch_round` | src/tessellate/ai/agent.py:1029 |
+| `_exhausted_events` | src/tessellate/ai/agent.py:1049 |
 | `_finish_handover` | src/tessellate/ai/agent.py:97 |
-| `_first_verdict` | src/tessellate/ai/agent.py:581 |
-| `_hand_over` | src/tessellate/ai/agent.py:434 |
-| `_handoff_refused` | src/tessellate/ai/agent.py:330 |
-| `_hold_result` | src/tessellate/ai/agent.py:585 |
-| `_model_died_events` | src/tessellate/ai/agent.py:764 |
-| `_not_permitted` | src/tessellate/ai/agent.py:406 |
-| `_note_copy` | src/tessellate/ai/agent.py:526 |
-| `_nudge` | src/tessellate/ai/agent.py:832 |
-| `_nudge_claim` | src/tessellate/ai/agent.py:890 |
-| `_nudge_empty` | src/tessellate/ai/agent.py:841 |
-| `_nudge_intent` | src/tessellate/ai/agent.py:879 |
-| `_nudge_prose` | src/tessellate/ai/agent.py:858 |
-| `_one_option_ask` | src/tessellate/ai/agent.py:316 |
+| `_first_verdict` | src/tessellate/ai/agent.py:592 |
+| `_hand_over` | src/tessellate/ai/agent.py:445 |
+| `_handoff_refused` | src/tessellate/ai/agent.py:341 |
+| `_hold_result` | src/tessellate/ai/agent.py:596 |
+| `_model_died_events` | src/tessellate/ai/agent.py:775 |
+| `_not_permitted` | src/tessellate/ai/agent.py:417 |
+| `_note_copy` | src/tessellate/ai/agent.py:537 |
+| `_nudge` | src/tessellate/ai/agent.py:843 |
+| `_nudge_claim` | src/tessellate/ai/agent.py:901 |
+| `_nudge_empty` | src/tessellate/ai/agent.py:852 |
+| `_nudge_intent` | src/tessellate/ai/agent.py:890 |
+| `_nudge_prose` | src/tessellate/ai/agent.py:869 |
+| `_one_option_ask` | src/tessellate/ai/agent.py:327 |
 | `_plan_writes` | src/tessellate/ai/agent.py:117 |
 | `_plans` | src/tessellate/ai/agent.py:133 |
-| `_query_said` | src/tessellate/ai/agent.py:156 |
-| `_record_call` | src/tessellate/ai/agent.py:177 |
-| `_relay_stream` | src/tessellate/ai/agent.py:727 |
-| `_repeated_failure` | src/tessellate/ai/agent.py:507 |
-| `_repeated_read` | src/tessellate/ai/agent.py:551 |
-| `_repeated_write` | src/tessellate/ai/agent.py:537 |
-| `_replay_message` | src/tessellate/ai/agent.py:980 |
-| `_round_stats` | src/tessellate/ai/agent.py:817 |
-| `_round_tools` | src/tessellate/ai/agent.py:712 |
-| `_run_and_record` | src/tessellate/ai/agent.py:243 |
-| `_settle_answer` | src/tessellate/ai/agent.py:949 |
-| `_stream_round` | src/tessellate/ai/agent.py:787 |
-| `_tidied_arguments` | src/tessellate/ai/agent.py:286 |
-| `_tool_spent` | src/tessellate/ai/agent.py:491 |
-| `_unreadable_arguments` | src/tessellate/ai/agent.py:418 |
-| `_unsupported_events` | src/tessellate/ai/agent.py:750 |
-| `_widen_focus` | src/tessellate/ai/agent.py:1001 |
-| `_with_advice` | src/tessellate/ai/agent.py:225 |
+| `_query_said` | src/tessellate/ai/agent.py:167 |
+| `_record_call` | src/tessellate/ai/agent.py:188 |
+| `_relay_stream` | src/tessellate/ai/agent.py:738 |
+| `_repeated_failure` | src/tessellate/ai/agent.py:518 |
+| `_repeated_read` | src/tessellate/ai/agent.py:562 |
+| `_repeated_write` | src/tessellate/ai/agent.py:548 |
+| `_replay_message` | src/tessellate/ai/agent.py:991 |
+| `_round_stats` | src/tessellate/ai/agent.py:828 |
+| `_round_tools` | src/tessellate/ai/agent.py:723 |
+| `_run_and_record` | src/tessellate/ai/agent.py:254 |
+| `_settle_answer` | src/tessellate/ai/agent.py:960 |
+| `_stream_round` | src/tessellate/ai/agent.py:798 |
+| `_tidied_arguments` | src/tessellate/ai/agent.py:297 |
+| `_tool_spent` | src/tessellate/ai/agent.py:502 |
+| `_unreadable_arguments` | src/tessellate/ai/agent.py:429 |
+| `_unsupported_events` | src/tessellate/ai/agent.py:761 |
+| `_widen_focus` | src/tessellate/ai/agent.py:1012 |
+| `_with_advice` | src/tessellate/ai/agent.py:236 |
 | `plan_now` | src/tessellate/ai/agent.py:124 |
-| `run_agent` | src/tessellate/ai/agent.py:1084 |
+| `run_agent` | src/tessellate/ai/agent.py:1095 |
 
 ### src/tessellate/ai/agent_policy.py (30)
 
@@ -30807,7 +30807,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25072)
+## Tests (25078)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -30834,6 +30834,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_address_names.py | 9 |
 | tests/test_afterunlock.py | 5 |
 | tests/test_afterunlock_disarm.py | 1 |
+| tests/test_agent_change_diff_276.py | 6 |
 | tests/test_agent_context.py | 7 |
 | tests/test_agent_followthrough.py | 7 |
 | tests/test_agent_foot_height.py | 2 |
@@ -34480,7 +34481,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Cactus whistle and mirage: measured, not adopted (2026-11-14) | docs/roadmap/BACKLOG.md:669 |
 | Composer decisions, taken with the owner, 2026-10-06 | docs/roadmap/CHAT_PLAN.md:741 |
 | Contact book (owner idea, 2026-11-11; backlog, "not a necessary feature right now or any time soon") | docs/roadmap/BACKLOG.md:4177 |
-| Counts | docs/roadmap/LEDGER.md:9 |
+| Counts | docs/roadmap/LEDGER.md:8 |
 | D. Trust and safety | docs/roadmap/BACKLOG.md:2402 |
 | D1 Dashboard (M, Sonnet after a Fable/Opus design pass) | docs/roadmap/WORLD_CLASS_PLAN.md:301 |
 | D10 Documents and PDFs (L, see DOCUMENTS_PLAN.md; add PDF annotation as | docs/roadmap/WORLD_CLASS_PLAN.md:418 |
@@ -34823,25 +34824,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Why the app feels "off" even where each screen is fine | docs/roadmap/WORLD_CLASS_PLAN.md:54 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:26 |
+| chat | docs/roadmap/LEDGER.md:25 |
 | chat | docs/roadmap/LEDGER.md:297 |
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:381 |
-| documents | docs/roadmap/LEDGER.md:32 |
+| documents | docs/roadmap/LEDGER.md:31 |
 | documents | docs/roadmap/LEDGER.md:321 |
 | general | docs/roadmap/LEDGER.md:266 |
-| graph | docs/roadmap/LEDGER.md:24 |
+| graph | docs/roadmap/LEDGER.md:23 |
 | graph | docs/roadmap/LEDGER.md:285 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:393 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4205 |
-| mindmap | docs/roadmap/LEDGER.md:35 |
+| mindmap | docs/roadmap/LEDGER.md:34 |
 | mindmap | docs/roadmap/LEDGER.md:333 |
-| timeline | docs/roadmap/LEDGER.md:42 |
+| timeline | docs/roadmap/LEDGER.md:41 |
 | timeline | docs/roadmap/LEDGER.md:357 |
-| ui-modernisation | docs/roadmap/LEDGER.md:37 |
+| ui-modernisation | docs/roadmap/LEDGER.md:36 |
 | ui-modernisation | docs/roadmap/LEDGER.md:345 |
-| whiteboard | docs/roadmap/LEDGER.md:30 |
+| whiteboard | docs/roadmap/LEDGER.md:29 |
 | whiteboard | docs/roadmap/LEDGER.md:309 |
-| world-class | docs/roadmap/LEDGER.md:44 |
+| world-class | docs/roadmap/LEDGER.md:43 |
 | world-class | docs/roadmap/LEDGER.md:369 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2791 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2842 |

@@ -1,4 +1,3 @@
-- [ ] **L-chat-276** `chat` partly, M: Show a before-and-after comparison for every agent edit, accepted as a suggestion in chat and documents. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: the confirm card exists for destructive changes; no before-and-after comparison per edit. Verify in code first.
 - [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
 # LEDGER: every open item outside the plans and BACKLOG
 
@@ -11,7 +10,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 2 | 0 | 0 | 2 |
+| chat | 0 | 0 | 1 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -19,7 +18,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 130 | 165 | 55 | 0 | 0 | 350 |
 | general | 0 | 1 | 2 | 0 | 0 | 3 |
-| all | 130 | 166 | 60 | 2 | 0 | 356 |
+| all | 130 | 166 | 59 | 2 | 0 | 355 |
 
 ## graph
 

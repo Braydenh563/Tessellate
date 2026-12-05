@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat agent (L-chat-276): an accepted document edit, a board item's new text and a renamed tag show their lines out and in under the change row, as a note edit did; the old value is the Undo's argument
 - Lag (mapperf, links do not double a branch drag): a rigid link inside a dragged branch is the drag layer's alone, so the drop's save no longer compiles and rewrites its path in the drop frame (300 links: the save's 57ms of script gone from the drop; CI drop 25.2ms without links, 57.8 with)
 - Companion: the rig's observer reaches the flat picture through `globalThis`, so a class change before atlas-life.js loads no longer throws "atlasTailCalm is not defined" (companionmenu, six menus that did not open)
 - Lag (mapperf red after the #224 base merge): a dragged map branch's drag layer carries the tree lines the move capture made rigid, and those lines compile on their first move, not at the pick-up; every inside line of a 500-topic branch had been rewritten each step (drag median 72 to 10ms, pick-up 198 to 238ms to 89 to 123ms, local)
