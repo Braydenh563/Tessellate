@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Reminders key their rows by id (L462, `windowRows.keyed`): a refresh re-creates 0 of 120 rows (was 120); a row added after first paint fades in and one removed fades out on `--ui-fast` (opacity only, off under reduced motion), never on first render or a filter flip.
 - Chat bubble metadata and Library card metadata take the note line gaps (4px row, 16px column; L456).
 - Doc AI panel measured at 320 to 1440, light and dark (L455): no control off the edge, no horizontal overflow.
 - Density decision 1 re-measured (L450): Notes dock stays one row at 1440 (46px, light and dark); panel padding 12.8px and gutter 8px hold.
