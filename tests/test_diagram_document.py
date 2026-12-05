@@ -76,9 +76,11 @@ def test_the_library_chip_and_the_open_path_know_the_kind():
     assert keys.index("diagram") == keys.index("map") + 1
     opener = library[library.index("function openLibraryItem(item) {") :]
     opener = opener[: opener.index("\n}\n")]
-    assert 'item.kind === "document" || item.kind === "diagram"' in opener
-    # The menu, delete and its undo take the same document routes.
-    assert library.count('item.kind === "document" || item.kind === "diagram"') >= 4
+    #: A diagram is one of the kinds stored as documents (`libraryIsDoc`, which a quiz and a deck
+    #: joined), so the open path, the menu, delete and its undo ask that one function.
+    assert "libraryIsDoc(item.kind)" in opener
+    assert 'return ["document", "diagram"' in library[library.index("function libraryIsDoc(kind) {") :][:120]
+    assert library.count("libraryIsDoc(item.kind)") >= 4
 
 
 def test_an_mmd_document_opens_in_blocks_and_its_view_is_never_stored():

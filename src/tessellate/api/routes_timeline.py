@@ -27,7 +27,7 @@ import logging
 import base64
 import binascii
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from functools import partial
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -38,6 +38,7 @@ from tessellate.core import cjk
 from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import goals as goals_repo
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo.documents import Document
@@ -79,12 +80,12 @@ def _decode_cursor(cursor: str) -> str:
 #: about any of them. Boards were always here and were always shaped like
 #: notes (a board *is* an `Entry`, MINDMAP_PLAN.md §2); documents and reminders
 #: are their own tables and join the feed here.
-KINDS = ("note", "board", "document", "reminder")
+KINDS = ("note", "board", "document", "reminder", "goal")
 
 #: Which table each kind is read from. Notes and boards share one, which is why
 #: the cursor is per *source* rather than per kind: one query serves both.
-_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder"}
-_SOURCES = ("entry", "document", "reminder")
+_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder", "goal": "goal"}
+_SOURCES = ("entry", "document", "reminder", "goal")
 
 
 def _requested_kinds(kind: str | None) -> tuple[str, ...]:
@@ -362,6 +363,71 @@ def _place_reminders(reminders_found: list, placed: list[dict], scale: str, spac
     )
 
 
+def _place_goals(goals_found: list, placed: list[dict], scale: str) -> None:
+    """One feed row per open goal that has a target day, placed on that day (L-timeline-15). All day,
+    like a meeting with no time: the row says `due`, as a reminder does, because it is here for the
+    day it is about."""
+    for goal, progress, day in goals_found:
+        at = datetime.combine(day, time.min)
+        left = progress["total"] - progress["done"]
+        placed.append(
+            {
+                "id": goal.id,
+                "kind": "goal",
+                "key": f"goal:{goal.id}",
+                "_at": at,
+                "at": at.isoformat(),
+                "bucket": _bucket_start(at, scale),
+                "placed_by": "due",
+                "phrase": "",
+                "written_at": goal.created_at.isoformat(),
+                "category": "",
+                "tags": [],
+                "parent_id": None,
+                "pinned": False,
+                "space": "",
+                "words": len(goal.title.split()),
+                "links": 0,
+                "preview": f"{progress['done']} of {progress['total']} steps done" if progress["total"] else "No steps yet",
+                "title": goal.title,
+                "done": False,
+                "priority": None,
+                "entry_id": None,
+                "all_day": True,
+                "progress": progress,
+                "steps_left": left,
+            }
+        )
+
+
+def _goal_days_in(session: Session, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
+    """The open targeted goals whose day is in the window, by the same rules `_in_range` gives the
+    other sources (a goal's day is a date, so the window compares dates)."""
+    kept = []
+    for goal, progress, day in goals_repo.targeted(session):
+        if since is not None and day < since.date():
+            continue
+        if until is not None and day > until.date():
+            continue
+        if on and (day.strftime("%m-%d") != on or day.isoformat() == today_here):
+            continue
+        kept.append((goal, progress, day))
+    return kept
+
+
+def _goal_page(session: Session, marks: dict, limit: int, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
+    """The goals source's next `limit + 1` rows, latest target day first, past its mark."""
+    mark = marks.get("goal")
+    kept = _goal_days_in(session, since, until, on, today_here)
+    if mark is not None:
+        kept = [
+            row for row in kept
+            if (datetime.combine(row[2], time.min), row[0].id) < mark
+        ]
+    kept.sort(key=lambda row: (row[2], row[0].id), reverse=True)
+    return kept[: limit + 1]
+
+
 @router.get("")
 def timeline(
     # Days by default: a month bucket puts a whole month of notes in one
@@ -382,7 +448,7 @@ def timeline(
     limit: int = PAGE_SIZE,
     cursor: str | None = None,
     #: Which kinds of thing the feed holds (TIMELINE_PLAN decision 9). Comma
-    #: separated, omitted for all four.
+    #: separated, omitted for all five.
     kind: str | None = None,
     #: "On this day" (TIMELINE_PLAN section 8): `MM-DD`, what was written on
     #: that calendar day in an earlier month or year, in the reader's own day
@@ -453,11 +519,19 @@ def timeline(
             raise HTTPException(status_code=422, detail="That page marker is not valid. Reload the timeline and try again.")
 
     found = _source_pages(session, kinds, query, in_range, marks, limit)
-    entries_found, documents_found, reminders_found = found
+    goals_found: list = []
+    if "goal" in kinds:
+        goals_found = _goal_page(session, marks, limit, since, until, on, today_here)
+        found = (*found, goals_found)
+    entries_found, documents_found, reminders_found = found[:3]
     if not cursor:
         _add_source_density(session, kinds, in_range, density)
+        if "goal" in kinds:
+            for _goal, _progress, day in _goal_days_in(session, since, until, on, today_here):
+                density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
 
     placed = _placed_rows(session, entries_found, documents_found, reminders_found, scale)
+    _place_goals(goals_found, placed, scale)
     placed, has_more, next_cursor = _cut_page(placed, found, marks, limit)
 
     return {
@@ -624,7 +698,7 @@ def _placed_rows(session: Session, entries: list, documents_found: list, reminde
 
 
 def _cut_page(
-    placed: list[dict], found: tuple[list, list, list], marks: dict, limit: int
+    placed: list[dict], found: tuple, marks: dict, limit: int
 ) -> tuple[list[dict], bool, str | None]:
     """**The merge.** Three sources, each already in order, cut to one page
     here rather than in SQL: a UNION over three tables with three different

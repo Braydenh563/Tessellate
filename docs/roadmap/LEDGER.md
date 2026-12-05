@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 6 | 2 | 2 | 3 | 8 |
-| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
+| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 1 | 0 | 0 | 3 |
 | general | 0 | 3 | 1 | 0 | 4 | 4 |
-| all | 0 | 12 | 5 | 2 | 7 | 17 |
+| all | 0 | 11 | 5 | 2 | 7 | 16 |
 
 ## graph
 
@@ -74,7 +74,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-280** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
 - [ ] **L-ui-modernisation-281** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Needs the owner's browser and build.
 - [ ] **L-chat-280** `chat` partly, M: Choose the model by task complexity, not only by caller. From IDEAS.md (retired 2026-11-12). Evidence: IDEAS.md Partly built: routing is by caller. Verify in code first.
-- [ ] **L-timeline-15** `timeline` open, M: Timeline: open goals' target days placed as a goal row (feed kind, calendar glyph, detail, filter). From L-chat-281 (owner 2026-12-05 goals integration). Evidence: Chat agenda and the Dashboard due count read goal target days (ai/goal_agenda.py); the Timeline feed has no goal kind yet (routes_timeline._place_reminders, the frontend kind sites in timeline-*.js)
 
 ## Plan session briefs
 
