@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The whiteboard's round tools read `--control-h-body` instead of a 36px literal; the 1.5rem hit-square token waits on the token budget (L-ui-modernisation-40).
+- Gallery tiles build their tick, delete, rename and action menu outside the loop: `filterLibraryImagesGallery` 1,568 to 1,217 lines (L-ui-modernisation-42).
 - The command palette opens with a Recent group, the last four commands run, ahead of the fixed groups; clearing the usage counts clears it too (L-ui-modernisation-43).
 - Connect to... on a sideways phone measured (844x390, touch): the words stay hidden and the name keeps 344 px, so no new width step (L466).
 - Shell audit rows S3 to S93 checked against the running app; the one missing piece, recent commands in the palette, is filed (L-ui-modernisation-43).
