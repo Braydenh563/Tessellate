@@ -12,6 +12,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
 - Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
 - Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
+- Ask and Statistics charts write axis numbers with a thousands separator (1,500, not 1500).
+- The selected tab's icon draws filled on phone and narrow tab bars (Phosphor's fill weight, a 1.5 KB subset of seven icons).
+- UI modernisation: twelve items from the owner's 2026-10-10 list verified built and moved to HISTORY; the layer scale (13a decision 12) parked as a patch pending a token-budget call (L-ui-modernisation-26).
 - Density: panels pad 12px instead of 16 by 20, and the gutter around the floating sidebar and between panels is 8px instead of 16 at desktop widths (Phase 12 decision 1, the VS Code reference).
 - Spaces: New space and Edit space choose the icon from the one icon picker (all 1,530 Phosphor glyphs, searchable) instead of an 18-icon grid (VC9).
 - Owner bugs (ported from the sharp-hypatia PR 346): the lightbox picture button wears the copy glyph; glass opacity moves the solid palettes too; Appearance sliders only restyle (the art rebuilds 0 times in a drag, once on the intensity release); ripples read better (ring peak step 18 to 37 of 255 in light, 24 to 41 in dark).

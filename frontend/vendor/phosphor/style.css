@@ -20,6 +20,18 @@
   font-display: block;
 }
 
+/* VC14: the selected tab's glyph draws in the fill weight. Phosphor-fill.woff2 is
+   a subset of @phosphor-icons/web 2.1.1's Phosphor-Fill.woff2 (MIT, LICENSE) to the
+   seven tab-bar icons; the fill font shares the regular codepoints, so a tab icon
+   the subset lacks falls through to the regular faces. */
+@font-face {
+  font-family: "Phosphor Fill";
+  src: url("./Phosphor-fill.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
 .ph {
   /* use !important to prevent issues with browser extensions that change fonts */
   font-family: "Phosphor", "Phosphor Full" !important;
@@ -43,6 +55,10 @@
   /* Better Font Rendering =========== */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+#tab-bar [aria-selected="true"] .ph {
+  font-family: "Phosphor Fill", "Phosphor", "Phosphor Full" !important;
 }
 
 .ph.ph-acorn:before {
