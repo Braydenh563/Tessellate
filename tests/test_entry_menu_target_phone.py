@@ -12,7 +12,8 @@ CSS = ROOT / "frontend" / "css"
 
 
 def test_the_short_phone_menu_button_keeps_its_44px_overhang() -> None:
-    phone = (CSS / "10-responsive.css").read_text(encoding="utf-8")
+    # The phone rule sits in 07's phone block on the merged base (PR 227), not 10-responsive.css.
+    phone = (CSS / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     block = phone[phone.index("#entry-list > li .menu-wrap > button {"):][:200]
     assert "min-height: 0;" in block and "height: var(--control-h);" in block
     forms = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
