@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9362, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12720, test files 3464, tests 25982, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9362, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12720, test files 3465, tests 25984, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9362)
 
@@ -798,39 +798,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `arrowNavTarget` | frontend/js/navigation.js:219 |
-| `backgroundWriteFailed` | frontend/js/navigation.js:1870 |
-| `chatMidStream` | frontend/js/navigation.js:1802 |
+| `backgroundWriteFailed` | frontend/js/navigation.js:1871 |
+| `chatMidStream` | frontend/js/navigation.js:1803 |
 | `closeNavHistoryMenu` | frontend/js/navigation.js:931 |
-| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1832 |
+| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1833 |
 | `entryLabel` | frontend/js/navigation.js:1029 |
 | `goToTabHistory` | frontend/js/navigation.js:1120 |
-| `hasUnsavedWork` | frontend/js/navigation.js:1781 |
-| `hideClosedDockMenuLists` | frontend/js/navigation.js:1531 |
-| `insideClosedDetails` | frontend/js/navigation.js:1594 |
-| `loadSurface` | frontend/js/navigation.js:1327 |
+| `hasUnsavedWork` | frontend/js/navigation.js:1782 |
+| `hideClosedDockMenuLists` | frontend/js/navigation.js:1532 |
+| `insideClosedDetails` | frontend/js/navigation.js:1595 |
+| `loadSurface` | frontend/js/navigation.js:1328 |
 | `mdAppLinkRow` | frontend/js/navigation.js:395 |
-| `menuOfOpener` | frontend/js/navigation.js:1616 |
-| `menuRowsOf` | frontend/js/navigation.js:1601 |
+| `menuOfOpener` | frontend/js/navigation.js:1617 |
+| `menuRowsOf` | frontend/js/navigation.js:1602 |
 | `mermaidSoon` | frontend/js/navigation.js:385 |
 | `openHistoryEntry` | frontend/js/navigation.js:1180 |
 | `openNavHistoryMenu` | frontend/js/navigation.js:951 |
 | `openRowMenu` | frontend/js/navigation.js:162 |
 | `openSelectionScope` | frontend/js/navigation.js:332 |
 | `paintTabHistory` | frontend/js/navigation.js:978 |
-| `placeDockMenuInWindow` | frontend/js/navigation.js:1398 |
+| `placeDockMenuInWindow` | frontend/js/navigation.js:1399 |
 | `recordTabVisit` | frontend/js/navigation.js:1066 |
-| `recordingLive` | frontend/js/navigation.js:1809 |
+| `recordingLive` | frontend/js/navigation.js:1810 |
 | `renderMarkdown` | frontend/js/navigation.js:412 |
 | `restoreSettingsScroll` | frontend/js/navigation.js:1167 |
 | `revealTab` | frontend/js/navigation.js:837 |
 | `rowMenuAtEvent` | frontend/js/navigation.js:139 |
 | `stepTabHistory` | frontend/js/navigation.js:1110 |
-| `surfaceRecovered` | frontend/js/navigation.js:1305 |
+| `surfaceRecovered` | frontend/js/navigation.js:1306 |
 | `tabLabel` | frontend/js/navigation.js:1017 |
-| `usageCount` | frontend/js/navigation.js:1880 |
-| `usageFeatureName` | frontend/js/navigation.js:1876 |
-| `usageFlush` | frontend/js/navigation.js:1884 |
-| `watchDockMenuPlacement` | frontend/js/navigation.js:1460 |
+| `usageCount` | frontend/js/navigation.js:1881 |
+| `usageFeatureName` | frontend/js/navigation.js:1877 |
+| `usageFlush` | frontend/js/navigation.js:1885 |
+| `watchDockMenuPlacement` | frontend/js/navigation.js:1461 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
 ### frontend/js/navigation-tabs.js (10)
@@ -33220,7 +33220,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25982)
+## Tests (25984)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35511,6 +35511,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_outside_text_taints_chat.py | 3 |
 | tests/test_overlay_air_reads_1696a.py | 5 |
 | tests/test_overlay_alive_1670.py | 12 |
+| tests/test_overlay_back_no_rerender.py | 2 |
 | tests/test_overlay_bob_1670.py | 3 |
 | tests/test_overlay_bounce_variety_l148.py | 3 |
 | tests/test_overlay_capture_pixels.py | 2 |

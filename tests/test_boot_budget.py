@@ -78,7 +78,9 @@ BOOT_JS_CAP = 448_400
 #: card is a lazy file, the bar is not, so the cap rises by 200.
 #: 2026-11-14 L-world-class-350: the board, run list and Connections rules went to lazy files; boot CSS measured
 #: 176,311 (about 178,600 at L-world-class-232), so the cap comes down to that plus about 500.
-BOOT_CSS_CAP = 176_800
+#: 2026-12-05 UI_MODERNISATION W34 gap5 ("Boot CSS cap room"): measured 152,557 after the lazy moves since, so
+#: the cap comes down to that plus about 500; the room it held was a ratchet nobody was tightening.
+BOOT_CSS_CAP = 153_100
 
 
 def _served_gzip(url: str) -> int:

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Back off the manual or Statistics no longer redraws the page under it.
 - Find anything shows results about 60 ms after the last key, down from about 150.
 - The command palette answers sums, conversions, dates and clocks in its first row ("15% of 240", "3pm Tokyo in London"); Enter copies the answer. Chat and the palette also read "sqrt 144", "25% off 80", "half of 90", "date in 30 days" and "100/7".
 - Statistics charts on a phone: the first month or feature name no longer runs into the axis's 0.
