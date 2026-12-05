@@ -476,10 +476,6 @@
   font-size: calc(16px * var(--zoom));
 }
 
-.library-card-title {
-  font-weight: 600;
-}
-
 /* The dashboard edit row's drag handle lines up with Remove and Wide. */
 .drag-handle {
   display: inline-flex;

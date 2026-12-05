@@ -92,7 +92,7 @@ from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids,
 from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, _ASKS_NOW, _Meaning, _score, select
 from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
 from tessellate.ai.composer_unfound import _missing
-from tessellate.ai.composer_body import BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, _LEARNED
+from tessellate.ai.composer_body import BROAD_FULL, BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, style_length, STYLE_LENGTH, _LEARNED
 from tessellate.ai.composer_dialogue import Dialogue, _next_questions, follow_on
 from tessellate.ai.composer_intent import _ACT_VERBS, _lead_act_verb, plan, tag_gap
 from tessellate.ai.composer_help import _feature_instead, cannot_answer, _help_answer, _in_window, _result, _utility, help_line, offered
@@ -308,6 +308,7 @@ def compose(
     learned=None,  # noqa: ANN001
     register: str = "",
     retry: int = 0,
+    style: str = "",
 ) -> dict:
     """`{"text", "grounding", "support", "shape", "parts", "next", "next_parts"}`
     for one question. `retry` is Ask again's count (E62, L93): see `composer_retry`.
@@ -329,6 +330,7 @@ def compose(
     before, keeps "tell me more" from quoting a sentence twice, and records
     this turn (`resolved`: the caller already read the follow-on); `prefer`
     is a correction's words ("no, the gym one"), whose notes come first.
+    `style`: the `communication_style` preference; "briefly" or "in detail" in the question wins.
     """
     composer_overview.read_pool(notes)
     if voice == "help":
@@ -345,13 +347,10 @@ def compose(
         question, salt, turn, said, prefer, previous = _read_in_dialogue(
             question, dialogue, salt=salt, turn=turn, said=said, prefer=prefer, previous=previous, resolved=resolved
         )
-    token = _SESSION.set(_seed(salt, turn, retry))
-    again = _RETRY.set(retry)
-    registered = _REGISTER.set(register)
-    #: `learned`: what the person said of insights (`insights.memory`).
-    known = _LEARNED.set(learned)
-    words = _note_words(notes)
-    owned = _KNOWN.set(words)
+    token, again, registered = _SESSION.set(_seed(salt, turn, retry)), _RETRY.set(retry), _REGISTER.set(register)
+    lengthened = STYLE_LENGTH.set(style_length(style))
+    known = _LEARNED.set(learned)  # what the person said of insights (`insights.memory`)
+    owned = _KNOWN.set(words := _note_words(notes))
     minded = typo_context.CTX.set(typo_context.of_notes(notes, names, previous, history=dialogue.history if dialogue else ()))
     current = _ASKS_NOW.set(asks_now(question))
     try:
@@ -365,6 +364,7 @@ def compose(
         _SESSION.reset(token)
         _RETRY.reset(again)
         _REGISTER.reset(registered)
+        STYLE_LENGTH.reset(lengthened)
         _LEARNED.reset(known)
         _KNOWN.reset(owned)
         typo_context.CTX.reset(minded)
@@ -661,8 +661,8 @@ def _fill_selected(out: "_Answer", p, shape: str, question: str, terms: list, ty
     #: as one fact with the other notes tacked on by "Elsewhere").
     broad = _is_broad(shape, question)
     meaning = _meaning_maker(shape, views_list, embed)(terms)
-    wish = length_wish(question)
-    limit = BROAD_NOTES if broad else FULL_POINTS if wish == "full" else MAX_POINTS
+    wish = length_wish(question) or STYLE_LENGTH.get()
+    limit = (BROAD_FULL if wish == "full" else BROAD_NOTES) if broad else FULL_POINTS if wish == "full" else MAX_POINTS
     chosen = select(shape, terms, views_list, limit=limit, meaning=meaning, per_note=1 if broad else MAX_PER_NOTE, said=said)
     if not chosen:
         chosen, terms = _by_the_day(p, shape, terms, views_list, said)

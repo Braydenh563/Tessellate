@@ -233,6 +233,15 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("Please name the note I should {what}, or open it first.", "f"), c("To {what}, I need a note; please name one or open it.", "f"),
         c("Pick a note and I will {what}. Name it or open it.", "p"), c("Point me at a note to {what}.", "p"),
     ),
+    "study_which_source": (
+        c("What should I {what}? Name a topic, a category, a tag or a note.", "w"),
+        c("Happy to. Which topic should I {what}? A category, a tag or one note works too.", "w"),
+        c("Which topic, category, tag or note should I {what}?", "t"), c("A topic, category, tag or note to {what}?", "t"),
+        c("Please name a topic, a category, a tag or a note for me to {what}.", "f"),
+        c("Which topic would you like me to {what}? A category, a tag or a single note also works.", "f"),
+        c("Pick a topic, a category, a tag or a note to {what}.", "p"),
+        c("Name your subject: a topic, a category, a tag or a note to {what}.", "p"),
+    ),
     "study_nothing_named": (
         c("I did not find a note about “{topic}”.", "w"), c("Nothing in your notebook is about “{topic}”.", "w"),
         c("No note about “{topic}”.", "t"), c("“{topic}”: no match.", "t"),

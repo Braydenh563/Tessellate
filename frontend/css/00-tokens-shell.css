@@ -1906,30 +1906,7 @@ button.scroll-row-arrow[hidden] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* --- the Library (§4, §36F) --------------------------------------------------
-   §36F set this tab a test as well as a job: *"the test of whether §35L
-   actually holds: if a new tab built from the tokens still needs its own
-   gutter, its own heading sizes and its own spacing, the system has not
-   worked."* So every value below is a token, there is no `--page-gutter` here
-   (`.tab-page` owns the inset), and the two control strips declare one height
-   each the way DESIGN.md's control-strip rule requires. The one number that is
-   not a token is the card grid's minimum column, which is a *layout* decision
-   about how much text a card must fit rather than a step on a spacing scale.
-   A library is for **finding something you made**, which is a different job
-   from the Notes tab's "work with what I have", hence bigger units, more
-   metadata on each, and the controls at the top instead of down the side. */
-.library-controls {
-  /* **Whole pixels, deliberately.** Reported twice as "weird flickering lines
-     on buttons": 2.2rem is 35.2px, and a control whose height lands on a
-     fraction paints its 1px border across two device pixels, which shimmers
-     as the page scrolls, and shimmers *worse* on a display at 125% or 150%
-     scaling, where 35.2 becomes 44 and 52.8. Measured here at DPR 1: the
-     row's pixels are byte-identical across four frames a second apart while
-     the timer runs, so the flicker is not in the app's own repainting. Whole
-     multiples (2.25rem = 36px, and 36 × 1.25 = 45, × 1.5 = 54, × 2 = 72) take
-     the fractional case away entirely. */
-  --control-h: var(--control-h-lg);
-}
+
 /* **Every Library sub-tab's header row is one height now.** Reported: "the
    button elements in the top row of each library subtab are all different
    sizes and proportions between tabs?? it needs to remain consistent."
@@ -1962,21 +1939,6 @@ button.scroll-row-arrow[hidden] {
      buttons and on a tab with none. */
   min-height: var(--control-h);
   align-items: center;
-}
-/* The sizing rule that used to sit here moved to 07-whiteboard-misc.css. It is
-   the same selector, and it had to move for cascade order: this is the *first*
-   stylesheet, so `.library-head button` at (0,1,1) tied with every
-   `button.small` / `button.ghost.graph-help-toggle` rule in the later files and
-   lost the tie to source order, measured, four controls stayed at 32px. */
-/* --- the overview strip ------------------------------------------------------
-   A management screen opens with the state of the thing it manages. Each tile
-   is a filter, which is what keeps it from being decoration, the same test
-   the status bar had to pass. */
-.library-overview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
 }
 
 /* --- the strips that appear only when they apply ---------------------------- */
@@ -2081,48 +2043,7 @@ button.scroll-row-arrow[hidden] {
   margin: 0;
   padding-block: 0;
 }
-/* A label and the control it names are one thing, so they sit closer to each
-   other than to anything else in the row. */
-.library-sort {
-  margin: 0;
-}
-.library-search {
-  flex: 1 1 16rem;
-  /* `min-width: 0` let this shrink to a sliver with no visible placeholder
-     text, a bare, unreadable outline, at exactly the width where the row
-     is too tight for its 16rem basis but not yet tight enough to wrap the
-     controls after it to a second line (reported as "a weird gap and a
-     stray cut-off element" to the left of Semantic: the collapsed search
-     box's own border, mistaken for an unrelated fragment). A real floor
-     keeps the placeholder legible; the row wraps below it the same way it
-     already does once the *other* controls run out of room. */
-  min-width: 8rem;
-  /* Height declared, vertical padding given up, margin zeroed, an input's
-     base rule carries a bottom margin, and on a centred flex row those become
-     an offset rather than a gap. */
-  height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-}
-.library-sort {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-md);
-}
-.library-sort select {
-  height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-}
-.library-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  /* A chip strip in a column (the timeline's recall row, Brief 85) keeps its
-     height rather than shrinking to nothing under the list. */
-  flex-shrink: 0;
-}
+
 .library-chip {
   display: inline-flex;
   align-items: center;
@@ -2175,61 +2096,6 @@ button.scroll-row-arrow[hidden] {
   column-width: 17rem;
   column-gap: var(--space-6);
 }
-.library-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-  margin-bottom: var(--space-6);
-  break-inside: avoid;
-  padding: var(--space-6);
-  text-align: left;
-  background: var(--card);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 400;
-}
-.library-card:hover,
-.library-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.library-card {
-  position: relative;
-}
-/* The ⋯, top-right, revealed on hover or focus the way the note cards' actions
-   are: a permanent one on every card in a grid is a column of dots down the
-   page competing with the titles beside them. `focus-within` rather than
-   `:focus` so it survives the menu opening, and `hover: none` keeps it visible
-   on touch, where there is nothing to hover with.
-   `.menu-wrap.library-card-menu`, not `.library-card-menu` alone: this
-   element already carries `.menu-wrap` (`02-chat-graph.css`), which sets
-   `position: relative`, same specificity as a plain `.library-card-menu`,
-   so which one wins for `position` came down to file load order, and
-   `.menu-wrap` loads later. Losing that tie left the wrap `position:
-   relative`, an ordinary block flex child of the card's column layout: 
-   `align-items: normal` stretched it to the card's full width and its
-   `top`/`right` (meant as an absolute offset from the corner) instead
-   nudged it up-and-left from wherever it landed in the stack, opening the
-   dropdown "randomly floating in the middle bottom of the card" instead of
-   pinned below the ⋯ button, reported directly, with a screenshot,
-   across every Library chip. The compound selector wins outright,
-   regardless of file order. */
-.menu-wrap.library-card-menu {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
-}
-.library-card:hover .library-card-menu,
-.library-card:focus-visible .library-card-menu,
-.library-card:focus-within .library-card-menu,
-.library-card.tour-reveal .library-card-menu {
-  opacity: 1;
-}
 /* `.menu-wrap.library-card-menu`, matching the rule above rather than the
    short name, and that is the whole reason this comment exists: written as
    `.library-card-menu` alone this override is one class against the compound
@@ -2238,28 +2104,6 @@ button.scroll-row-arrow[hidden] {
    at 390 with `hover: none` emulated: a 44x44 button at opacity 0 on a
    Library card, still 0 after a real tap. A `hover: none` override has to be
    written at the specificity of whatever set the value it is overriding. */
-@media (hover: none) {
-  .menu-wrap.library-card-menu {
-    opacity: 1;
-  }
-}
-
-.library-card-title {
-  /* Two lines, then ellipsis. One line loses too many document titles; three
-     makes the cards ragged, and a grid whose rows are different heights is the
-     thing that reads as unconsidered. text-overflow is set explicitly to
-     match every other truncated element in this app, even though Chromium's
-     -webkit-line-clamp already ellipsizes without it, reported live as
-     missing, not reproduced here, cheap enough to harden regardless. */
-  font-size: var(--text-lg);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
 /* --- the spine ---------------------------------------------------------------
    Asked for directly: *"I want the library to have a library bookshelf kinda
    theme."* This is that idea taken literally and kept useful, every card wears
@@ -2288,30 +2132,6 @@ button.scroll-row-arrow[hidden] {
 .library-archived {
   box-shadow: inset 4px 0 0 var(--border);
 }
-.library-archived .library-card-title {
-  text-decoration: line-through;
-}
-
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-note,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-document,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chat,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-file,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-tag,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-archived {
-  box-shadow: none;
-}
-
-.library-grid:not(.library-list) .library-board-card > .library-card-title {
-  padding-right: var(--space-8);
-  /* One line that ends in an ellipsis, so a long name never pushes the grid. */
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.library-card-tick {
-  align-self: center;
-}
 /* Rows instead of cards (`.library-list`): library-lazy.css (L767, room under the boot cap). */
 
 /* And the card keeps those layers to itself, so an overlay at 1 and a tick
@@ -2327,21 +2147,6 @@ button.scroll-row-arrow[hidden] {
   background: var(--accent-soft);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-#library-boards-grid:not(.library-list) > .library-card {
-  margin-bottom: 0;
-}
-.library-empty {
-  margin: var(--space-6) 0 0;
-}
-/* The Boards & Images gallery (HANDOVER.md §53/§56). A board card is now the
-   same `<article role="button">` shape `.library-card` already is (it grew
-   a kebab menu of its own, rename/delete, which can't live inside a plain
-   `<button>`), so this only needs the one thing that shape doesn't give for
-   free. */
-.library-board-card {
-  cursor: pointer;
 }
 .library-image-grid {
   display: grid;
@@ -2546,11 +2351,6 @@ button.scroll-row-arrow[hidden] {
   transition: none;
 }
 
-@media (max-width: 599.98px) {
-  .library-grid {
-    gap: var(--space-4);
-  }
-}
 /* --- the status bar (§36D) ---------------------------------------------------
    A real flex row at the foot of the body, not a fixed overlay. The body is
    already `display: flex; flex-direction: column; overflow: hidden` with

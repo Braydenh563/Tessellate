@@ -517,8 +517,11 @@ function openGlobalFind(opts = {}) {
     $("settings-search").select();
     return;
   }
+  //: **Shown means no `.hidden` on it or any ancestor** (the markup read `wbOwnsChord` makes). The view's own class
+  //: stays clear when its tab is hidden, so after one board had been opened every other tab's Ctrl+F went to that
+  //: hidden board's search and nothing opened (owner, 2026-12-05: "ctrl f could work on every page but now it cant").
   if (
-    ["wb-canvas-view", "library-view-whiteboard"].every((id) => $(id) && !$(id).classList.contains("hidden")) &&
+    ["wb-canvas-view", "library-view-whiteboard"].every((id) => $(id) && !$(id).closest(".hidden")) &&
     window.wbOpenBoardSearch
   ) {
     wbOpenBoardSearch();

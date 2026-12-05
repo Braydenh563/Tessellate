@@ -72,6 +72,7 @@ one of them and is judged by a count, not by looking at a screenshot.
 Standing order 3: a decision recorded here is not re-opened. A missing one
 becomes an INBOX entry with a one-line recommendation, which is then taken.
 
+- **The formatting bar stays at the bottom of the editor card** (owner, 2026-12-05, via the hub): the same place as the phone's bottom dock (HISTORY 2840) and the chat composer; it does not move to the top. Folded or open it keeps one control order, mode switch, then outline, then the fold chevron last at the far right (L-ui-modernisation-34).
 - **A note's time ends its details line, and the line never wraps** (INBOX
   455 (1), 2026-10-03). Chosen over the head row beside the actions: Linear
   and Notion draw a row's date as its last property on the one line of
@@ -229,6 +230,8 @@ survive its archiving; the numbering is that file's.
    Measured numbers are on the row; shipping the frames is
    L-ui-modernisation-152 (a full render fails 39 tests). The frames are per
    look, not themed: one capture per look serves both themes.
+   rather than a same-session, same-commit add. Left inline then; the
+   later pass is built (briefs-1011, 2026-10-11: countjs 1+1 to 0, HISTORY).
 
 ## Phases 0 to 6: built
 
@@ -1199,11 +1202,7 @@ Built: moved to HISTORY.md ("830 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-19 (mobile1314)
 
-- INBOX 1314, the owner 2026-10-19, verbatim: "the mobile view needs a bit of redesign and layout/nav reworking because it is annoing to use and the bottom nav bar just doesnt make sense with how it works and is layed out and is annoying to use."
-- Measured before (390x844 and 360x740, light and dark, a touch context; `phonemore.js`, `phonetabs.js`, `phonechrome.js`, `phone.js`): More drew as the bar's first column (x=0), not its last: `#tab-bar { order: 3 }`, two header-era rules in 02 and 05, still applied inside `#phone-tab-dock`. Columns Notes, Chat, Graph, Library and More, 78x57 at 390 and 72x57 at 360; Dashboard (home, one of Simple mode's four) behind More while Graph held a column. More's sheet: seven rows, three pages and four tools, undivided. Two buttons called More (the header's menu and the bar's). Pressing the tab you are on did nothing. A reminder's +1h was 39.6x44 (a coarse-pointer floor of 38px against the 44 decision); at 360 the timeline's seven days were 41.8px and its head 322px in a 300px card. No sideways scroll on any tab; every page ends at the bar's top (786/786) and every last control scrolls clear of it.
-- Decision (taken per standing order 3): the bar is Dashboard, Notes, Chat, Library, More, left to right; Graph, Timeline and Reminders are More's first group.
-- Built 2026-10-19: the order rules gone; the four columns; More's sheet in a lazy file (`phone-more.js`) with pages, a hairline, then tools, the page in hand `aria-current`; the header menu named "App menu"; the active tab pressed again scrolls its page to the top (`tabPageScroller`); the coarse-pointer floor 44; the timeline under 380 (the existing 380 block in 10-responsive.css) wraps its year menu and lets the day well take the card's padding (44.5px days). Guide topic `phone-nav`. After: `phonemore.js`, `phonetabs.js`, `phone.js` (390, 360, dark) 0 findings.
-- Not verified: a real phone (safe-area insets resolve to 0 in headless Chromium); the smooth scroll-to-top under reduced motion on a device.
+1314: built; the real-phone check is L-ui-modernisation-38; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-27 (speed and smoothness, 1415)
 
@@ -1217,7 +1216,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-10-31
 
-- 1351 (the owner, 2026-10-25, verbatim in HISTORY): usable daily for life and uni, fast, reliable, accurate, no bug found in five minutes of use; standing, served by every polish and speed agent.
+1351: the standing bar, not an item; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left)
 
@@ -1253,3 +1252,8 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 ### Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11)
 
 - **The pet is the desktop companion already built** (BACKLOG 16, INBOX 1464 onwards; `core/desk_companion.py`, `core/overlay`, `frontend/desktop-companion.html`): a small frameless on-top window served by the app on 127.0.0.1 and drawn by the app's own avatar files, with the see-through native figure on Windows and X11. No second app and no `/pet` page: a second page would layer over this one. It already does what Q34 names: click for Quick note (new note), Quick search (quick open; Enter opens the first match in the app), New reminder, Open today and Open Tessellate; a due reminder arrives as a card to click; drag; Hide for 10 minutes (kept, decided in 1670) and Turn off. No act without the person: every note or reminder is one they write and save, and the companion never files, edits or deletes on its own (the consent order of 2026-11-10). Launch: Settings, Appearance, "Show the companion on the desktop" (off by default) or the tray menu; a browser tab says in one line that it needs the desktop app. Reach: Windows first (built, checked on the owner's machine); Linux X11 built and checked on FakeX11 only; Wayland stays in the app; macOS gets the card window, unverified (no Mac). Privacy: local only, the page calls only the app's own routes with the app's token, no outbound host. Measured 2026-11-11 (fake pywebview host, set_size resizes the page): the overlay panel fits at device scale 1 and 2 (menu 248x252, note 320x340, search 340x219, context 248x195, inner scroll 0); the card window's menu scrolled 95 px and its context 24 px in the fixed 248x312 and 248x268, now measured to fit (tests/test_desk_card_fit_q34.py). Only a real desktop can check on-top, transparency, taskbar and DPI placement.
+
+### Decided, 2026-12-05: the About card is a lead and a facts grid (L-ui-modernisation-36, do not remake)
+
+- One lead paragraph (what the app is, "Tessellate for short, formerly MemoryMap AI." folded in), then a `.about-facts` grid of tiles, one fact each: Version, Address, Build, Running since, Data folder (writable or read-only), Companion motion, Licence (with the GitHub link, full row). Two columns from 600px, one on a phone; measured 350px tiles at 1440 and 264px at 390.
+- One action, "Copy details": the same facts, one per line, for a bug report, with a `voiceLine` toast. Values are read on every open by `refreshAboutPane`; `aboutFacts` feeds both the tiles and the copy.

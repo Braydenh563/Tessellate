@@ -2263,7 +2263,7 @@ button:not(.ghost) > .spinner {
    loaded when it is pressed. */
 .lock-card .lock-forgot {
   display: block;
-  min-height: 32px;
+  min-height: var(--control-h-lg);
   margin: var(--space-2) auto 0;
   padding: 0 var(--space-2);
   font-size: var(--text-sm);

@@ -60,8 +60,9 @@ function runShortcut(id) {
     // (the editor's search panel), it can see inside the editor's own text,
     // which no generic DOM search can. Everywhere else opens the global
     // one below, scoped to whichever tab-page is currently visible.
+    //: Settings open in front of Documents is Settings' own search (`openGlobalFind` sends it there), never the editor behind it.
     find: () => {
-      if (prefs.get("activeTab", null) === "documents") toggleDocFindBar(true);
+      if (prefs.get("activeTab", null) === "documents" && $("settings-modal")?.classList.contains("hidden")) toggleDocFindBar(true);
       else openGlobalFind();
     },
     //: Acts on whichever editing surface has focus, which is the only sane

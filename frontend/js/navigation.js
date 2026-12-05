@@ -1727,6 +1727,8 @@ document.addEventListener("click", async (event) => {
     openSuggestionsInbox("links");
   } else if (action === "capture") {
     startNewNote();
+  } else if (action === "goals") {
+    showNotesSection("goals", { focus: true });
   } else if (action === "reminder") {
     // The form is a sheet on a phone; `openReminderCompose` knows which.
     openReminderCompose();

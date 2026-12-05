@@ -1660,6 +1660,8 @@ there moves out on the next start (`core/secrets_store.py`).
 - **CodeQL** (`.github/workflows/codeql.yml`): static security analysis on push,
   PR, and weekly.
 - **Dependabot** (`.github/dependabot.yml`): weekly dependency + Action bumps.
+- **Workflow lint** (`.github/workflows/workflow-lint.yml`): actionlint, zizmor and hadolint on any workflow change; every
+  `uses:` is pinned to a commit with its tag in a comment (`tests/test_workflow_action_pins.py`).
 
 ## 13. Running it
 

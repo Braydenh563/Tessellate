@@ -152,36 +152,20 @@
   text-decoration: none;
 }
 
-/* "Generate story from path", a real call-to-action, not another quiet
-   text-link note button like its `.graph-trace-note` siblings. Was three
-   inline styles against undefined `--primary`/`--primary-fg` tokens, refused
-   twice over (see app.js). Comes after `.graph-trace-note` so it wins the
-   properties both share (equal specificity, later in the cascade), undoing
-   that rule's reset to a bare text link and giving the button back its
-   ordinary `--accent-surface`/`--on-accent` look, matching every other
-   primary action in the app rather than inventing its own colour. Now in
-   the header row (was trailing off the last line of the old sentence
-   layout, which put it visually after whichever note happened to be last). */
+/* Generate from path: the filled button recipe; after `.graph-trace-note` to win. */
 .story-mode-btn {
   margin-left: auto;
-  /* The secondary button's rest state (`button.ghost`: quiet fill, hairline,
-     ink), not white on the accent glass, which read as disabled until hover.
-     A flex row, so the icon, the words and the chevron sit a token apart
-     (a `<summary>` is a list-item and ignored every gap). */
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  background: var(--btn-quiet-bg);
-  border: 1px solid var(--ghost-btn-border);
-  color: var(--ink);
+  --button-ground: var(--accent-surface);
+  background: var(--button-ground);
+  box-shadow: var(--shadow-accent-glow);
+  color: var(--on-accent);
   border-radius: var(--radius-md);
   font-weight: 600;
-  /* This button carries `.graph-trace-note` too (graph.js, for the shared
-     chip reset), which caps chips at 12rem with an ellipsis so a long note
-     preview doesn't take over the row, but "Generate Story from Path" is
-     the button's whole label, not a preview, and at 12rem it clipped to
-     "Generate Story fr…". Reported live as space/UI. Undo the cap here. */
+  /* It carries `.graph-trace-note` (graph.js), whose 12rem cap clipped the label to "Generate Story fr…". */
   max-width: none;
   overflow: visible;
   text-overflow: clip;
@@ -210,10 +194,8 @@
   display: none;
 }
 
-.story-mode-btn:is(:hover, :focus-visible),
-.story-mode-btn:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg);
-  border-color: var(--ghost-btn-border-hover);
+.story-mode-btn:is(:hover, :focus-visible, :has(:focus-visible)) {
+  --button-ground: var(--accent-surface-hover);
   text-decoration: none;
 }
 
@@ -3928,16 +3910,6 @@ span > .chip {
   /* 38px under a touch pointer until 2026-10-06 (forgotpw.js, INBOX 663):
      the lock screen's one action gets a finger's floor like every other. */
   min-height: var(--target-min);
-}
-
-/* 5. The boards grid is the same reading order by the simpler means: its
-      cards are one height (a picture of fixed size and a line of facts), so
-      a row-major grid packs them as tightly as the masonry did. */
-#library-boards-grid:not(.library-list) {
-  columns: unset;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-6);
 }
 
 /* `.doc-main`, the one other child, rather than `:not(#doc-sidebar)`: a

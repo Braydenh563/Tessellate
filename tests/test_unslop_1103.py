@@ -94,7 +94,7 @@ def test_7_chat_sidebar_search_is_the_quiet_inset():
 
 def test_8_library_sections_grow_into_their_ring_room():
     """Padding with a negative margin nets zero only if the box widens."""
-    css = _css("07-whiteboard-misc.css")
+    css = _css("library-lazy.css")
     body = _body(css, ".tab-page > .library-view-section")
     assert "width: calc(100% + 2 * var(--ring-room))" in body
     assert "max-width: calc(var(--content-max) + 2 * var(--ring-room))" in body

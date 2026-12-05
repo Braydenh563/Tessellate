@@ -93,7 +93,7 @@ def test_a_hover_only_target_is_revealed_by_its_card_for_the_step() -> None:
     assert "tourReveal(null)" in _body("tourClose")
     assert "tourReveal(null)" in _body("tourShow")
     root = ROOT / "frontend" / "css"
-    shell = (root / "00-tokens-shell.css").read_text(encoding="utf-8")
+    shell = (root / "library-lazy.css").read_text(encoding="utf-8")
     assert ".library-card.tour-reveal .library-card-menu" in shell
 
 

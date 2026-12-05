@@ -179,19 +179,18 @@ async function runTrace() {
 }
 
 //: **The view frames the route** (the owner, 2026-11-30: after a trace the
-//: path could sit off screen or under the panel that names it). Every note on
-//: the selected route is framed, clear of the open panels: `fitGraphToView`
-//: reads their rectangles (`gcFitInsets`: the trace strip and its readout, the
-//: dock, the options and help panels, the topic card). A glide, and none when
-//: motion is reduced (`graphGlideMs`). Run after the readout is drawn, so the
-//: panel it measures is the one the person sees.
+//: path could sit off screen or under the panel that names it). Every route's
+//: notes are framed, not only the chosen one's: the alternates are drawn and a
+//: person picks between them, so one pushed off the edge is no choice. Clear of
+//: the open panels: `fitGraphToView` reads their rectangles (`gcFitInsets`). A
+//: glide, and none when motion is reduced (`graphGlideMs`). Run after the
+//: readout is drawn, so the panel it measures is the one the person sees.
 function fitTraceToView() {
   const s = typeof gcTab !== "undefined" ? gcTab : null;
-  if (!s || !s.svg || !s.zoom || !s.byId || !graphTrace) return;
-  const nodes = graphTrace.ids
-    .map((id) => s.byId.get(id))
-    .filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
-  if (nodes.length) fitGraphToView(s.svg, s.zoom, nodes, s.dims.w, s.dims.h);
+  if (!s?.svg || !s.zoom || !s.byId || !s.dims) return;
+  const seen = new Set(graphTraceRoutes.flatMap((route) => (route.nodes || []).map((n) => n.id)));
+  const framed = [...seen].map((id) => s.byId.get(id)).filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+  if (framed.length) fitGraphToView(s.svg, s.zoom, framed, s.dims.w, s.dims.h);
 }
 
 // The chain in words, under the strip. The map shows the shape; this says what

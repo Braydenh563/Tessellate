@@ -67,11 +67,17 @@
    does not pull the words off centre. The cell keeps its fixed width, so the
    arrows keep their x; the menu escapes to the body and opens upward. */
 .wb-present-count.wb-present-pick-slot {
+  /* One compact control, "1 of 4 · title" (the owner, "this looks awkward"): it sizes to its words, up to the old cell's width. */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  max-width: min(20rem, 50vw);
   overflow: visible;
 }
 .wb-present-pick-slot > .menu-wrap {
   display: block;
-  width: 100%;
+  min-width: 0;
 }
 
 /* `:not(.wb-in-group)` above because the reveal now sets `display`, and at
@@ -380,26 +386,7 @@ aside[data-resizable].sidebar-collapsed {
 [data-wb-layer="wb-html-layer"] > .wb-card {
   contain-intrinsic-size: auto 250px auto 44px;
 }
-/* **The Notes list's rows do not lock either** (L-general-34; they did, INBOX 400).
-   `content-visibility: auto` skipped style, layout and paint for a row off
-   screen, which was worth 61 to 31ms on entering the tab at 500 notes. But
-   `windowRows` already keeps only rows near the window, so the rule's saving
-   went and its cost stayed: scrolling 500 notes at 4x CPU (`scrolltrace.js`
-   SCENE=notes, five runs each) layout took 478 to 575ms with it and 216 to
-   262ms without, raster 1.1 to 1.6s against 0.8 to 1.0s, the layouts a
-   second the same (12 to 23 either way); entering the tab took 977ms of
-   layout and style with it and 818ms without (seven runs). The Timeline's
-   feed was dropped the same way (L492: 38 to 44 layouts a second against
-   6 to 10). The Library's cards keep the rule (`library-lazy.css`): they
-   are not windowed. */
-/* Each list's placeholders are its own rows' shape (`showSkeletons`,
-   app.js; the look is `.skeleton`, 02-chat-graph.css): a Library card's
-   height in the grid's columns, a Timeline row's in the feed. */
-.library-grid > .skeleton {
-  height: 6.5rem;
-  break-inside: avoid;
-  margin-bottom: var(--space-6);
-}
+
 /* The Images and Files placeholders are their tiles' height (measured at 1440:
    an image tile 188px), so the swap to the real tiles moves
    nothing: the default 3.2rem bars were a layout shift of 0.226 on the first
@@ -412,16 +399,7 @@ aside[data-resizable].sidebar-collapsed {
   height: 2.6rem;
   margin-bottom: var(--row-gap);
 }
-/* A Library card names itself at its foot, under the preview: so do its
-   placeholder's lines. */
-.library-grid > .skeleton::before {
-  top: auto;
-  bottom: 1.7rem;
-}
-.library-grid > .skeleton::after {
-  top: auto;
-  bottom: 0.9rem;
-}
+
 /* One line fits a timeline row: the title bar, centred. */
 .timeline-feed > .skeleton::before {
   top: 50%;
@@ -1187,29 +1165,6 @@ textarea.drag-over {
   flex-direction: column;
   position: relative;
 }
-/* The Library strip is `.tabs-line` (05-sidebars-themes.css), the recipe the
-   Notes strip and the document sidebar share (INBOX 522): content-sized tabs
-   with one padding either side of the word, so the space between two labels
-   is the same everywhere and "All" is no wider than its neighbours (it had a
-   6.5rem floor once, and the gaps came out uneven). Its own scroll container
-   is the same shape as Notes', so the sticky strip behaves the same here. */
-.library-subtabs {
-  /* The same gap below as Notes. */
-  margin: 0 0 var(--space-4);
-}
-.library-view-section {
-  flex: 1;
-  overflow-y: auto;
-  /* See `--scroll-top-clearance`'s own comment (00-tokens-shell.css): the
-     same shape as `#tab-notes .layout > .tab-main` (04-chat-dock-appearance.css),
-     a card's own kebab scrolled flush to the bottom edge sits directly
-     under the fixed back-to-top button here too. INBOX 33: the padding
-     itself now lives on `body.scroll-top-visible .library-view-section`
-     below, active only while that button is actually on screen. */
-}
-body.scroll-top-visible .library-view-section {
-  padding-bottom: var(--scroll-top-clearance);
-}
 
 /* **A named item is two lines, not two lines and their margins**
    (uipolish-0924, item 5: "the Skills list rows are ~78px each", twenty
@@ -1225,33 +1180,6 @@ body.scroll-top-visible .library-view-section {
 .entry-list > li:where(:not(.row-shell)):has(> :is(.skill-row, .persona-row)) {
   padding-block: var(--space-3);
   margin-bottom: var(--space-2);
-}
-/* The ring room (07-whiteboard-misc.css) is padding with the same negative
-   margin, which only cancels when the box grows into the margin. A page's
-   children are `width: 100%` and centred (`.tab-page > *`), so the margin
-   never widened the section and every card in it sat `--ring-room` in from
-   the sub-tabs above (unslop 1103, 8: L20 / R1420 against L16 / R1424). The
-   width takes the room back; the ceiling grows with it. */
-.tab-page > .library-view-section,
-.tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
-  width: calc(100% + 2 * var(--ring-room));
-  max-width: calc(var(--content-max) + 2 * var(--ring-room));
-}
-/* AI skills overrides the rule above rather than using it: reported "the ai
-   skill sidebar isnt 100% height", and it measured true, but only once
-   scrolled. `#library-view-skills` is `#skills-sidebar`'s own `100cqh`
-   ancestor (05-sidebars-themes.css), and container-query length units
-   follow the queried element's CONTENT box, which is the border box minus
-   its own padding -- so giving `#library-view-skills` itself the clearance
-   above shrinks the very size `100cqh` reads, while the sidebar's sticky
-   `top: 0` does not move. Measured at 1440x900: sidebar 711.4px tall with
-   the button hidden, 657.8px with it visible, a 53.6px gap opening under
-   its rounded bottom corner while the visible scroll area stayed 711.4px
-   -- exactly `--scroll-top-clearance`. The clearance is for the *list*, not
-   the sidebar, so it moves to the scrolling column alone, the same split
-   `#tab-notes .layout > .tab-main` already uses (04-chat-dock-appearance.css). */
-body.scroll-top-visible #library-view-skills {
-  padding-bottom: 0;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1406,20 +1334,7 @@ body.scroll-top-visible #library-view-skills {
 body.scroll-top-visible .skills-split > .tab-main {
   padding-bottom: var(--scroll-top-clearance);
 }
-/* The whiteboard is the one sub-view that must NOT scroll: it pans instead,
-   and its two layers are absolutely positioned inside it. */
-.library-view-whiteboard {
-  height: 100%;
-  overflow: hidden;
-}
-.library-controls {
-  /* Part of the same "too large of gaps between some of the floating ui
-     panels" report: --space-9 is 2rem, so the controls panel sat a full
-     32px clear of the results it filters, which reads as two unrelated
-     screens rather than a toolbar over its list. One step down keeps them
-     visibly separate without the chasm. */
-  margin-bottom: var(--space-7);
-}
+
 
 /* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Learned
        switches (9px hover bleed) and the Library's filter row (4px focus bleed)
@@ -1434,13 +1349,7 @@ body.scroll-top-visible .skills-split > .tab-main {
 .accent-check {
   accent-color: var(--accent);
 }
-/* No margin of its own: the grid is the last thing in its card, so its
-   32px stood on top of the card's padding as a 48px band under the last
-   row of boards, where every other Library list ends on the padding alone
-   (INBOX 437 (4)). The pagination under the All grid brings its own. */
-.library-grid {
-  margin-bottom: 0;
-}
+
 .skills-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18.75rem;
@@ -3180,6 +3089,7 @@ button.setting-hint-toggle {
    either has real content, the label comes back and the field reads as
    normal. `:has()` is already used in this codebase, and the empty state is
    already announced by a class, so nothing new has to be tracked in JS. */
+
 /* **A composer's buttons sit on its bottom edge, however tall it grows.**
    Reported: "the chat controls go out of alignment when I extend the text
    bar". Reproduced by setting the textarea to 260px and reading every
@@ -3213,8 +3123,8 @@ summary:not(.icon-only):not(.icon-button) {
   transition: background var(--ui-fast) var(--ease-out), color var(--ui-fast) var(--ease-out),
     outline-color var(--ui-fast) var(--ease-out);
 }
-summary:not(.icon-only):not(.icon-button):hover,
-summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
+summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):hover,
+summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -4037,7 +3947,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    Thinking; `.chat-sources-summary`: Sources), which sit in a card that
    already frames them and are flat: Sources was the one boxed pill among
    them (INBOX 1350, "feels out of place"). */
-summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {
+summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary, .story-mode-btn) {
   /* `button.ghost`'s quiet recipe (01-forms-settings.css): a faint tint and
      the measured hairline, grey only under the pointer. */
   background: var(--btn-quiet-bg);
@@ -4404,48 +4314,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-@media (hover: hover) {
-  /* Out of the row, into the corner: a hidden tick that kept its 28px left
-     every title indented beside a hole. */
-  .library-card {
-    position: relative;
-  }
-  /* **Beside the ⋯, never on it.** This corner was the ⋯ menu's corner too
-     (`.menu-wrap.library-card-menu`, the same `top` and `right`), so the
-     tick, at `z-index: 1`, sat exactly on the menu button: measured at 1440,
-     `elementsFromPoint` at the ⋯'s centre answered the tick first on every
-     card, a press on ⋯ ticked the card instead of opening its menu, and on
-     hover the two drew over each other. Found by the guided tour, whose
-     "a card's menu" step judged the button covered. The title keeps room for
-     both, reserved rather than taken. */
-  
-  .library-card .library-card-tick {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    margin: 0;
-    z-index: 1;
-    opacity: 0;
-    transition: opacity var(--ui-fast) var(--ease-out);
-  }
-
-.library-card:is(:hover, :focus-within) .library-card-tick ~ .library-card-icon,
-  .library-card .library-card-tick:checked ~ .library-card-icon,
-  .library-grid.is-choosing .library-card-tick ~ .library-card-icon {
-    opacity: 0;
-  }
-  /* `.is-choosing` rather than a `:has()` on a checked tick
-     (libtl-0926): with the `:has()`, every card that landed while scrolling
-     inserted a tick, and inserting a tick re-asked the question for the whole
-     grid, which restyled every card already there (10 cards restyled 1,270
-     elements; a chunk mid-scroll took 45 to 88ms). The selection code says
-     when something is ticked; library.js toggles the class. */
-  .library-card:is(:hover, :focus-within) .library-card-tick,
-  .library-card .library-card-tick:checked,
-  .library-grid.is-choosing .library-card-tick {
-    opacity: 1;
-  }
-}
 
 /* The controls that are the card's own sit above the overlay. `:where()` for
    the position so a tick an earlier rule pins `absolute` keeps it; the
@@ -4874,13 +4742,6 @@ img.board-minimap {
   border-radius: var(--radius-sm);
   background: var(--chip-bg);
 }
-
-/* The picture is an `<svg>` or, once the board has a stored thumbnail, an
-   `<img>` (INBOX 1317): both carry `.board-minimap`. Naming only `svg` left
-   the image in the title's track (INBOX 1331). */
-.library-grid:not(.library-list) .library-board-card > :is(.board-minimap, .library-card-meta) {
-  grid-column: 1 / -1;
-}
 /* `rect.`: a stored thumbnail is an <img> carrying the size class
    `board-minimap-card` (pick-row.js `mapRaster`), and this rule faded the
    whole picture to 0.55, grey on the light theme (the owner, 2026-10-27). */
@@ -4965,25 +4826,7 @@ rect.board-minimap-card,
   opacity: 0.75;
   font-family: inherit;
 }
-/* The paper is excluded: it is the board's frame, and lifting its opacity on
-   hover made the card look selected rather than pointed at; the empty
-   board's ghost is not lifted either. Pointer and keyboard name the same
-   marks by class, in one rule: a `:has(:focus-visible)` before a bare `rect`
-   or `path` is an unkeyed rule (tests/test_has_invalidation.py). */
-.library-board-card:hover rect.board-minimap-card,
-.library-board-card:hover .board-minimap-object,
-.library-board-card:hover .board-minimap-image,
-.library-board-card:hover .board-minimap-image-mark,
-.library-board-card:hover .board-minimap-edge,
-.library-board-card:hover .board-minimap-sketch,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) rect.board-minimap-card,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-object,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image-mark,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-edge,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-sketch {
-  opacity: 0.8;
-}
+
 /* --- Capture: three families, three rows --------------------------------
    Asked for: "can you also reimagine and improve the ui and ux of the capture
    subtab?"
@@ -5429,29 +5272,6 @@ rect.board-minimap-card,
 .whiteboard-floating-panel .wb-panel-primary {
   width: 100%;
   justify-content: flex-start;
-}
-/* --- a file says what it is attached to ----------------------------------
-   The Files & Images gallery could not answer the one question anyone brings
-   to it: what is this file for? A thumbnail, a filename and two empty
-   prompts is a wall of anonymous rectangles at sixty uploads, and the only
-   route from a file back to its note was searching for the filename by hand.
-   The usage row is deliberately quiet, a lead-in and chips, not a second
-   caption competing with the real one. It wraps rather than scrolls, because
-   unlike the collapsed note row's chip lane this is the last row of a card
-   with room below it. */
-/* A chip that goes somewhere. Capped so one long note title cannot push the
-   rest of the row out of the card, with the full text still in the title. */
-/* The tile's own tick. Top-left, over the thumbnail, the same corner (and
-   the same control) the Documents list puts its own on, asked for directly:
-   "in many of the library subtabs… there is no way to multi select". It sits
-   above the image rather than beside the filename so a wall of thumbnails
-   can be swept through without the eye leaving the grid. */
-.library-tile-tick {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  z-index: 2;
-  cursor: pointer;
 }
 .library-image-tile {
   position: relative;
@@ -9196,22 +9016,10 @@ input[type="file"] {
    behind 600 in a block of its own: hiding a control is a phone decision,
    not a tablet one, and this block is now about strips that scroll. */
 @media (max-width: 819.98px) {
-  .library-subtabs,
-  .library-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
-  .library-subtabs {
-    scrollbar-width: none;
-  }
-  .library-subtabs::-webkit-scrollbar {
-    display: none;
-  }
-  .library-filters > * {
-    flex: 0 0 auto;
-    min-width: 0;
-    white-space: nowrap;
-  }
+  
+  
+  
+  
   /* The sub-tabs still on `.library-head`; the ones that have become docks
      take `.dock`'s own ≤600 rules instead (search on its own row, actions
      pushed right) and are dropped from these two selectors as they land. */
@@ -10282,18 +10090,6 @@ header#top-bar {
   flex-wrap: nowrap;
 }
 
-/* 16. The Files and Images dock at a phone's width (finding 14): three rows,
-       166px, where every other Library dock is two. It has an overflow menu
-       now, for `foldDockArrange` to move sort and view into, and that menu
-       holds nothing else, so it is not drawn while it is empty. The Library's
-       floating Create belongs to the All view: every other sub-tab has its
-       own filled action in its own dock (Upload, New board, New skill, Add
-       link), so a second one floating over it was two primaries on one
-       screen. Hidden, like the Boards sub-tab already hid it. */
-#library-media-more-menu:not(:has(.dock-menu-list > *)) {
-  display: none;
-}
-
 /* A dock's controls folded into its ⋯ below 1100 ("Sort and view"): the
    label and the zone above, and a lone folded control here, on the same
    column (menus.js at 1024 and 390: 4.6 to 5.2px left of the rows). */
@@ -10643,9 +10439,7 @@ header#top-bar {
    squeezed rather than as a layout for this width. Two is the count that
    keeps a card wide enough to still be a card. */
 @media (min-width: 600px) and (max-width: 819.98px) {
-  .library-grid:not(.library-list) {
-    columns: 2;
-  }
+  
   #dash-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -11198,18 +10992,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   .tab-page:has(> .dock-fab) .tab-main {
     scroll-padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
   }
-  /* --- one column of full-width cards ------------------------------------
-     The card grids are `column-width` masonry. At 390 that gives two columns
-     of 164px, which is a card too narrow for its own title, and the masonry
-     puts the second column's first card level with the first column's
-     second: a phone reading order that goes down, then up, then down.
-     One column, full width, top to bottom. */
-  .library-grid:not(.library-list) {
-    columns: unset;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
+  
   #dash-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -11345,7 +11128,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .fold-help-slot {
   flex: 0 0 auto;
   width: 2rem;
-  height: 2rem;
+  height: var(--control-h-lg);
   min-width: var(--target-min);
   min-height: var(--target-min);
   margin-left: auto;
@@ -12179,11 +11962,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   }
 }
 
-@media (max-width: 599.98px) {
-  .tab-page:has(> #library-view-documents.hidden) > #library-new-doc.dock-fab {
-    display: none;
-  }
-}
 
 /* --- the page scrollers scroll on the compositor -----------------------------
    Traced (scratchpad/ui-sweeps/scrolltrace.js, a 30-step wheel scroll at
@@ -13515,15 +13293,6 @@ summary,
   padding: var(--space-2) var(--space-4) var(--space-1);
   font-size: var(--text-h3);
   font-weight: 600;
-}
-/* **The map's font** (MINDMAP_PLAN.md §13e's remainder). One face for every
-   topic and line label on a map, picked in View, How this map looks, and set
-   by `wbApplyMapFont` as an inline `--wb-map-font` on the view. Declared here
-   as the app's own face, so a map that picked none, and every whiteboard,
-   draws exactly what it drew before; the image export reads the same stack
-   from `WB_MAP_FONTS` (whiteboard-map.js). */
-#library-view-whiteboard {
-  --wb-map-font: var(--ui-font);
 }
 
 /* **The board's sidebar** (WHITEBOARD_PLAN decision 26). A rail of tab
@@ -15869,13 +15638,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-size: var(--text-h3);
 }
 
-/* 8. A sub-tab's one line of description (Documents, Links) was body size,
-      a step larger than the rows it introduces; it is a lede, one step
-      down, with the dock's own gap under it. */
-.library-lede {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-sm);
-}
+
 
 .dash-reminder-text,
 .dash-reminder-when {
@@ -15884,6 +15647,20 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 .dash-reminder-when {
   font-size: var(--text-sm);
+}
+/* The Goals widget: each goal a full-width button (title, "X of Y done", the bar). */
+.dash-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: var(--space-1);
+  width: 100%;
+  text-align: start;
+}
+.dash-goal-bar {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--accent);
 }
 
 /* --- Capture: the add tools as a quiet toolbar (INBOX 395) --- */
@@ -16924,19 +16701,7 @@ input[type="file"]:active::file-selector-button {
 
 .sheet-overlay.sheet-leaving { opacity: 0; pointer-events: none; }
 
-/* **An open board or map is a full editor, like a document: the Library's
-   sub-tab strip goes** (INBOX 476: "the library submenu bar shows on the
-   whiteboard and mindmap but not on the documents editor"). The document
-   editor is its own page and never showed the strip; a board lives inside the
-   Library, so the strip is hidden while the canvas view (not the list of
-   boards) is open, at every width. "Boards", the bar's own button, is the way
-   back, and it brings the strip with it. It was phone-only first (52px of a
-   604px canvas); a desktop board takes the same row for itself now. The
-   map's gesture hint names two keys a phone does not have; there the +
-   handles on a selected node are the gesture, and they are already 44px. */
-#tab-library > #library-subtabs:has(~ #library-view-whiteboard:not(.hidden) > #wb-canvas-view:not(.hidden)) {
-  display: none;
-}
+
 
 /* --- motion: the opening curtain lifts (INBOX 577) --------------------------
    After the password, the lock screen stays up while the first tab draws
@@ -17523,18 +17288,6 @@ input[type="file"]:active::file-selector-button {
    first card began at y=371 of 768 in landscape); the clamp is the phone's,
    where the cards are one column. */
 @media (max-width: 1099.98px) {
-  #tab-library .library-controls {
-    padding-inline: 0;
-    padding-top: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  #tab-library .library-overview {
-    display: none;
-  }
   /* The kind chips are one sideways row, as they already are below 820
      (07-whiteboard-misc.css): at 1024 thirteen of them wrapped to two rows,
      48px of the first screen spent on a filter. */
@@ -17543,13 +17296,6 @@ input[type="file"]:active::file-selector-button {
      class ties it and this comes later. */
   #tab-library .library-filters.library-filters {
     margin-right: 0;
-  }
-  #tab-library .library-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
-  #tab-library .library-filters > * {
-    flex: 0 0 auto;
   }
 }
 
@@ -17592,14 +17338,7 @@ input[type="file"]:active::file-selector-button {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
 
-/* Three chips, "All 4", "Maps 1" and "Boards 3", ran 3px past the strip at
-   360 (311 of 308), so a row that has nothing to scroll to scrolled. A
-   tighter gap on a phone gives it 5px back; a longer row still scrolls. */
-@media (max-width: 599.98px) {
-  #library-boards-filter {
-    gap: var(--space-1);
-  }
-}
+
 
 /* The chat's suggestions fill the page's width (`max-width: 100%`), so the
    room is padding inside it. */

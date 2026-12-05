@@ -1,8 +1,8 @@
 """Source text: a workflow runs only on GitHub's runners, so its pins are read from the YAML.
 
-A third-party action in a workflow that can write is pinned to a commit
-(dependabot #275): a tag can be moved to other code; a SHA cannot. The tag
-stays in a comment so dependabot keeps the pin current."""
+Every action in every workflow is pinned to a commit (dependabot #275,
+L-general-2): a tag can be moved to other code; a SHA cannot. The tag stays in
+a comment so dependabot keeps the pin current."""
 
 from __future__ import annotations
 
@@ -13,16 +13,14 @@ WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
 USES = re.compile(r"uses:\s*([\w.-]+/[\w./-]+)@(\S+)(.*)")
 
 
-def test_write_scoped_workflows_pin_third_party_actions_to_a_sha():
+def test_every_action_in_every_workflow_is_pinned_to_a_sha():
+    """Every `uses:` names a commit, GitHub's own actions and read-only
+    workflows included (L-general-2): a moved tag runs new code in any job,
+    and a read-only job still holds the checkout and the runner's secrets."""
     loose = []
     for path in sorted(WORKFLOWS.glob("*.yml")):
-        text = path.read_text(encoding="utf-8")
-        if not re.search(r"^\s+[\w-]+:\s*write\b", text, re.M):
-            continue
-        for action, ref, rest in USES.findall(text):
-            if action.startswith("actions/"):
-                continue  # GitHub's own
-            if not re.fullmatch(r"[0-9a-f]{40}", ref) or "#" not in rest:
+        for action, ref, rest in USES.findall(path.read_text(encoding="utf-8")):
+            if not re.fullmatch(r"[0-9a-f]{40}", ref) or not re.search(r"#\s*v\d", rest):
                 loose.append(f"{path.name}: {action}@{ref}")
     assert not loose, loose
 

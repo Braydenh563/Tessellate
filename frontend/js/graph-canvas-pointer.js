@@ -582,6 +582,11 @@
         gcOpenTopic(plate);
         return;
       }
+      const route = GC.gcTraceRouteAt(x, y, s);
+      if (route >= 0) {
+        selectTraceRoute(route);
+        return;
+      }
       const edge = gcEdgeAtWorld(x, y, s);
       if (edge) {
         openGraphLinkPeek(edge, event, s.nodes);

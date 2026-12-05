@@ -887,7 +887,7 @@
     const ready = e.target.value !== "natural" || (await apiJson("/voice/status", { silent: true }).catch(() => null))?.speak?.available;
     if (!ready) {
       e.target.value = "browser";
-      return toastAction("The natural voice isn't installed.", "Open Packages", () => openSettingsModal("extras"));
+      return toastAction("The natural voice isn't installed.", "Open packages", () => openSettingsModal("extras"));
     }
     prefs.set("read-aloud-voice", e.target.value);
   });

@@ -390,6 +390,8 @@ function showAskAsOf(on) {
 }
 
 async function toggleDictation(button, targetInput) {
+  //: Inside the function: a top-level name would join the shared scope (the global names ratchet).
+  const MIN_DICTATION_MS = 500;
   if (recorder) {
     recorder.stop(); // second press = stop → transcribe
     return;
@@ -428,7 +430,10 @@ async function toggleDictation(button, targetInput) {
   recorder = new MediaRecorder(stream);
   recorderTarget = targetInput;
   let stopLevelMeter = () => {};
-  recorder.addEventListener("dataavailable", (e) => chunks.push(e.data));
+  let startedAt = 0;
+  //: `stop` fires after the recorder's last `dataavailable`, so the clip is built there and not at the press: a clip
+  //: cut at the press has no end for the decoder (the owner's 16 s wait and 422, `av.error.EOFError`).
+  recorder.addEventListener("dataavailable", (e) => e.data?.size && chunks.push(e.data));
   recorder.addEventListener("stop", async () => {
     stream.getTracks().forEach((t) => t.stop());
     stopLevelMeter();
@@ -436,6 +441,11 @@ async function toggleDictation(button, targetInput) {
     setLabel(button, resting ? `ph:microphone ${resting}` : "ph:microphone");
     recorder = null;
     const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
+    //: Under half a second holds no word, and its header may be all there is; say so now, not after the upload.
+    if (performance.now() - startedAt < MIN_DICTATION_MS || !blob.size) {
+      toast("That was too short. Hold on a little longer, then press Stop.", "info");
+      return;
+    }
     const form = new FormData();
     form.append("file", blob, "clip.webm");
     toast("Transcribing…");
@@ -450,6 +460,7 @@ async function toggleDictation(button, targetInput) {
     }
   });
   recorder.start();
+  startedAt = performance.now();
   button.classList.add("recording");
   setLabel(button, resting ? "ph:stop Stop" : "ph:stop");
   // Appended after setLabel, not before: setLabel's replaceChildren() wipes

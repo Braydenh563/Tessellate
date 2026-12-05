@@ -4,7 +4,6 @@ LEDGER close notes; these keep the shape from being undone."""
 
 import re
 from pathlib import Path
-from tests._css_paths import css08_text
 
 CSS_DIR = Path(__file__).resolve().parent.parent / "frontend" / "css"
 
@@ -21,7 +20,7 @@ def _rule(text: str, selector: str) -> str:
 
 
 def test_896_library_tick_sits_left_so_tab_order_matches_reading_order():
-    css = re.sub(r"/\*.*?\*/", "", css08_text(), flags=re.S)
+    css = _css("library-lazy.css")
     tick = _rule(css, ".library-card .library-card-tick")
     assert "left: var(--space-3)" in tick and "right:" not in tick
     # Rows keep the tick on the left too: no right inset survives there.
