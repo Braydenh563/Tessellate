@@ -61313,3 +61313,58 @@ Built on agent/uimod-224:
 
 1867. **Perf targets, 2026-11-29 (TAKEN 2026-11-29 on the hub's order 3: the recommendations below are the decisions, to be built under L-world-class-844; UX3 stays with the Atlas worker; L-world-class-844):** the row and the audit give no figure to meet for PF10, N4 and PF4 (PF4's audit figure 1,557 KB boot is met: 1,194 KB). Recommendations, to be taken as LEDGER rows when the owner or hub agrees: PF10 at most 50 ms a draw at 4x with 1,100 notes (now 194) and the settle done within 3 s of the first draw (now 4.2 s); N4 p95 frame at most 50 ms at 4x on a 199-note flick (now 150 down, 333 up) by building at most 2 cards a frame (`ROW_WINDOW_BATCH` is 6) and learning each row's real height; SH7 closed as not reproduced (10 to 11 built cards for a 2-card first screen); PF4 at most 1,000 KB decoded of lazy scripts in the first 8 s on a Dashboard boot (now 1,095; the 540 KB characters bundle is the big item left and Atlas is another worker's).
 
+## Moved from the plans, 2026-12-05 (UI plan task 17 recount)
+
+UI_MODERNISATION_PLAN's open text recounted: every open item is a LEDGER row (L-ui-modernisation-287 to 293); the built or closed text below was in the plan.
+
+460. **The owner, 2026-10-03 night, verbatim.** "I keep experiencing scroll
+     jump when scrolling with two fingers on my trackpad?? idk". Placed: the
+     orchestrator (reproduce with synthetic wheel streams; suspects: a
+     scroll listener that writes scrollTop, scroll snapping, smooth
+     scroll-behaviour on a wheel-driven scroller, anchoring).
+     **Measured 2026-10-03, not reproduced**: 300 seeded notes, 250 wheel
+     steps of 40px down and 250 up in headless Chromium (`.tab-main`
+     scroller): no step moved more than 6px off its delta; 4 steps moved 0
+     where the list paused to load its next page. Suspects left: the
+     Notes rows' `content-visibility: auto` with a 132px guess (rows now
+     70 to 160px) meeting a precision trackpad's momentum, which headless
+     does not emulate, and the windowed list's page load at the end. Next:
+     the owner's tab and window size, then a real-device trace.
+     **Measured again 2026-10-05, not reproduced** (the smoothness agent,
+     `scratchpad/ui-sweeps/smooth1005-wheel.js`): trackpad-shaped streams
+     through CDP (140 wheel events of 6 to 10px, eased, every 8ms) down and
+     up the notes list, the notes list entered 60% deep and scrolled up
+     first (its rows between never drawn), a Settings pane, a 60-message
+     chat thread and a 160-paragraph document: on all 10 streams no frame
+     stepped back and none moved more than 1.5 times what was sent in it,
+     and the distance moved equalled the distance sent. No listener writes
+     a scrollTop under a wheel, no scroller snaps or smooth-scrolls. Left:
+     a real precision touchpad's momentum phase, which CDP cannot send.
+
+Closed with L904 (blocked-hardware, HISTORY): no real-touchpad trace possible here.
+
+- **Partly built (compalive-1109, 1 commit each).** In-app: hour chime, idle return, battery low, window maximised and restored; desk: eleven acts; desk-only left: window opened, closed, dragged (no browser meaning); app-only left 35 (see `compalive-1109.md` (git history)). **Owner, 2026-11-09:** "also does the in-app companion have the same life and complex mechanics and actions and things it can do as the desktop companion?? they need to be just as good as each other". Measured (tests/test_companion_catalogue_1108.py): 8 entries are desk-only (battery low, hour chime, idle return, five window events) and 49 are app-only (juggle, meditate, lounge, hangs, sloth, the note and search reactions and their transitions); acts an hour, app 39.1 against desk 35.7 (test_companion_weights). **desklane-1109:** (a) desk reactions window_opened, window_closed and window_dragged built 9c989e9 (tests/test_overlay_react_1700.py); (b) the in-app-only acts that need frames before the desk can draw them, none rendered: dangle, kick_legs (legs-over frames on a window top), hang_one_hand, hang_by_feet, sloth (arm and inverted hang frames), chair (a chair prop), the positions lean, lounge, cross_legged, edge_dangle, back_float (a frame each) and lower.drift, move.afield; the note and search reactions (graph_laid, long_note, note_binned, private_note, remark, reminder_bell, search_found, search_nothing) need an events feed from the app's server to the overlay, not frames. Window events stay desk-only (no browser meaning).
+
+- "that's the box in the corner I was telling you temporarily appeared"
+  Recommendation: reproduce on a fresh profile and name the box in the owner's terms before fixing it; the first-run queue in Brief 37 is the likely owner. Also carried by Brief 37.
+
+- "this panel looks like a demo and not professional"
+  Recommendation: name the panel, then give it the designed empty, error and first-run states that ROADMAP Direction (reliability gate) asks for. Also carried by Brief 41.
+
+- "No vertical gap"
+  Recommendation: the owner has not named the surface; find the gap by the density census and fix it under the spacing tokens. Also carried by Brief 41 (gaps).
+
+- "Ive been screenhotting parts of the perplexity interface and others but there are soo many more modern examples and ways to structure stuff. I think that all the controls and docks on each page and dropdown menus and popup menus and stuff just need a major polish and refinement and they all need to be consistent across the app. think maximum learnability, minimalist and instinctive to use. refined"
+  Recommendation: one control recipe for every dock, dropdown and popup (kebabMenu, .dock, the tokens in DESIGN.md), checked by the ratchets in test_ui_recipes.py. Also carried by Brief 41 (UI density and refinement).
+
+- "feel like there should be a subtle like meatball icon in the top right on the same line as the quick access title on aligned to the right above the quick access menu to allow for easier and more intuitive access to these buttons?? maybe not idk"
+  Recommendation: build it only if the density census shows the quick access buttons are hard to find; use the kebabMenu recipe. No brief carries it; Brief 41 is the nearest.
+
+- "The whole begin the app for the first time workflow is a mess, popups and notifications  clash with each other, the tour gets cancelled, to much goes on, and on the tour it is hard to see the other features  around the things highlighted."
+  Recommendation: one first-run flow with a single queue, a tour that can be finished, and spotlight steps that leave the neighbouring features visible; measured on a fresh profile. Also carried by Brief 37 (first-run queue and tour handoff).
+
+- "The packages install progress bars and stuff are very messy and need refinement and better information architecture and ux needs to be done for when features aren’t accessible because of an uninstalled package"
+  Recommendation: one install panel with per-package progress and a link from any locked feature to it. Also carried by Brief 37 (packages progress).
+
+- "There needs to be more utility on all features app wide and more ui/ux cleansing"
+  Recommendation: this is the Brief 41 refinement pass plus the Brief 38 topic and note-property work applied on every surface. Also carried by Brief 41 and Brief 38.

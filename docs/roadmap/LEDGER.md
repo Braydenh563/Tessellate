@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 9 | 1 | 7 | 3 | 106 |
+| ui-modernisation | 0 | 13 | 3 | 8 | 3 | 16 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 1 | 0 | 0 | 4 |
 | general | 0 | 4 | 1 | 0 | 4 | 5 |
-| all | 96 | 25 | 4 | 7 | 7 | 125 |
+| all | 0 | 29 | 6 | 8 | 7 | 35 |
 
 ## graph
 
@@ -42,6 +42,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-286** `ui-modernisation` owner-call, S: Diagram door dialog repeat: what repeats?. From lane E row 10, L466. Evidence: The ledger-1112 O19 text is not in the repo, so 'door dialog repeat' (diagramDoor, documents-mermaid.js:482 opens one door) cannot be told from the row alone. Which dialog repeats, and when?
 
 - [ ] **L-ui-modernisation-267** `ui-modernisation` open, S: Keep one dashboard widget for notes per category (Category mix or Notes by category). From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: frontend/js/dashboard.js:84: ours' Category mix and theirs' opt-in Notes by category both draw notes per category
+- [ ] **L-ui-modernisation-287** `ui-modernisation` partly, S: Give the desk companion the last three in-app acts: cross_legged, edge_dangle, move.afield. From docs/roadmap/UI_MODERNISATION_PLAN.md:879 (compalive-1109). Evidence: Desk acts built: dangle, kick_legs, sloth, hangs, chair, lean, lounge, back_float, drift and the note and search reactions (core/overlay/behaviour.py:277, extras.py). No desk name for cross_legged, edge_dangle or move.afield (grep core/overlay, 0 hits).
+- [ ] **L-ui-modernisation-288** `ui-modernisation` open, S: Find and remove the box that briefly appears in a corner on first run. From docs/roadmap/UI_MODERNISATION_PLAN.md:915 (owner list 2026-10-10). Evidence: Owner: 'that's the box in the corner I was telling you temporarily appeared'. Not named or reproduced; reproduce on a fresh profile through the first-run queue and name it in the owner's terms before fixing.
+- [ ] **L-ui-modernisation-290** `ui-modernisation` open, S: Find the surface with no vertical gap by the density census and fix it with tokens. From docs/roadmap/UI_MODERNISATION_PLAN.md:924 (owner list 2026-10-10). Evidence: Owner: 'No vertical gap'. Surface unnamed; find it with the density census (scratchpad/ui-sweeps/space.js) and fix under the spacing tokens.
+- [ ] **L-ui-modernisation-291** `ui-modernisation` open, S: Quick access: measure findability, then add a kebabMenu on its title line if needed. From docs/roadmap/UI_MODERNISATION_PLAN.md:928 (owner list 2026-10-10). Evidence: Owner: a subtle meatball icon on the Quick access title line, right-aligned. Recommendation taken: build with kebabMenu only if the census shows the quick access buttons are hard to find; measure first.
+- [ ] **L-ui-modernisation-292** `ui-modernisation` partly, M: First-run tour: spotlight steps that keep the neighbouring features visible. From docs/roadmap/UI_MODERNISATION_PLAN.md:930 (owner list 2026-10-10). Evidence: Built: one first-run queue, Done starts the tour, Done removes the first-steps card (HISTORY 'Moved from the plans, 2026-10-11 (uiset, the first-run queue)'). Left: spotlight steps that leave the neighbouring features visible, measured on a fresh profile.
+- [ ] **L-ui-modernisation-293** `ui-modernisation` open, L: Phase 13c: the surfaces pass from the 13.2 table. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081 (13.4 phase 13c). Evidence: The 13.2 rows not owned elsewhere: shell weights and the status bar's three states, sidebar hierarchy and rail, capture form order, the Ask answer's foot (decision 22), chat bubble recipe, notification channels (decision 21), dialogs that become sheets; gate: Brief 56's sweep numbers, docks.js, contrast.js, touch.js, axe.js green.
 
 ## timeline
 
@@ -62,6 +68,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-ui-modernisation-269** `ui-modernisation` owner-call, M: 13a decision 12 layer scale: eight --layer-* tokens need the token budget raised from 417 to 424, or 7 retirements. From wc-lane-d-2026-12-05. Evidence: Patch built, at scratchpad/patches/layers-13a.patch (all 129 CSS literals plus 5 JS inline layers mapped to calc(var(--layer-*) + n), order kept exactly; the Z ratchet goes to 0). It needs +7 on TOKEN_BUDGET (417), which is a cap widening, so it was refused. Recommendation: allow 424, since each layer token is read 3+ times, per the budget's own new-token rule.
+- [ ] **L-ui-modernisation-289** `ui-modernisation` owner-call, S: Name the panel that 'looks like a demo', then design its empty, error and first-run states. From docs/roadmap/UI_MODERNISATION_PLAN.md:922 (owner list 2026-10-10). Evidence: Owner: 'this panel looks like a demo and not professional'. The panel is not named; once named, give it designed empty, error and first-run states (ROADMAP reliability gate).
 
 ## Needs hardware
 
