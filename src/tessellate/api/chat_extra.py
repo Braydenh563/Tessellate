@@ -89,7 +89,7 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     text = " ".join((question or "").split())
     try:
         if _FORGETTING.search(text):
-            ctx = Ctx(question=text, notes=_notes(session), now=now, reminders=_reminders(session))
+            ctx = Ctx(question=text, notes=_notes(session), now=now, reminders=_reminders(session), goals=_goals(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = reply.text if reply else ""
         elif _CONTRADICTIONS.search(text):
@@ -215,7 +215,7 @@ def reminder_events(session: Session, question: str, *, now: datetime) -> list[d
         reply = composer_reminders.answer(ctx) or composer_plan._when_reply(ctx, text)  # noqa: SLF001
         if reply is None:
             #: "what's on today": the agenda the composer lays out, the notes' dates and the reminders together.
-            reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders))
+            reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders, goals=_goals(session)))
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the reminder reader failed")
         return None

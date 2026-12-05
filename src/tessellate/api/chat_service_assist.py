@@ -248,7 +248,15 @@ def _notes_answer_due(req: _StreamRequest, tool: str, result: object, notes: lis
         return False
     if any(not r.get("done") for r in result.get("reminders") or []):
         return False
-    return composer_lists.holds_days(notes or [], user_now(deps.get_config()).date())
+    return composer_lists.holds_days(notes or [], user_now(deps.get_config()).date()) or _goal_days_wait(req.session)
+
+
+def _goal_days_wait(session) -> bool:  # noqa: ANN001
+    """An open goal with a target day is on the agenda too (L-chat-281), so the composer answers."""
+    from tessellate.ai import goal_agenda
+    from tessellate.repo import goals as goals_repo
+
+    return bool(goal_agenda.open_days(goals_repo.page(session, state="open")["goals"]))
 
 
 def _reminder_window_args(tool: str, asked: str, now, drawn):  # noqa: ANN001

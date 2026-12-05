@@ -9,12 +9,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 10 | 0 | 0 | 0 | 10 |
+| chat | 0 | 9 | 0 | 0 | 0 | 9 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 96 | 13 | 1 | 5 | 19 | 110 |
-| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
+| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 2 | 1 | 0 | 8 | 3 |
 | all | 96 | 27 | 2 | 5 | 27 | 125 |
@@ -23,7 +23,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## chat
 - [ ] **L-chat-279** `chat` open, M: A goal and its steps can link to notes: the card lists linked notes, and 'what notes are on <goal>' answers (composer and agent). From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
-- [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-292** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 
 ## whiteboard
@@ -42,6 +41,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-40** `ui-modernisation` open, M: Decide tokens for the 1.5rem and 36px toolbar heights, then convert the last toolbar literals. From L-ui-modernisation-3 second pass 2026-12-05. Evidence: Remaining toolbar literals with no matching token: .wb-tool-group button 36px, .activity-strip 38px, 1.5rem hit squares (notif read toggle, link-connection menu button, map-chip), #doc-view-seg 2.75rem; 1px sr-only .toolbar-word and 1px/2px rules are not controls. Needs an owner call on a 1.5rem and 2.25rem token or snapping to dense (1.75) and lg (2).
 
 ## timeline
+- [ ] **L-timeline-15** `timeline` open, M: Timeline: open goals' target days placed as a goal row (feed kind, calendar glyph, detail, filter). From L-chat-281 (owner 2026-12-05 goals integration). Evidence: Chat agenda and the Dashboard due count read goal target days (ai/goal_agenda.py); the Timeline feed has no goal kind yet (routes_timeline._place_reminders, the frontend kind sites in timeline-*.js)
 
 ## world-class
 

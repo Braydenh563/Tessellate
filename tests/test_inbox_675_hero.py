@@ -66,7 +66,9 @@ def test_the_glance_reads_what_the_dashboard_already_fetched():
     for source in ("openReminders()", "fetchDashStats()", "dashEntries()"):
         assert source in render, source
     # No new endpoint, no model: the glance is arithmetic over those three.
-    assert "apiJson(" not in render and "/insights/" not in render
+    # L-chat-281: the due count also folds in the open goals' target days, one small read of
+    # the goals the Goals widget lists; nothing else is fetched here.
+    assert render.count("apiJson(") == 1 and 'apiJson("/goals?kind=goal&state=open")' in render and "/insights/" not in render
     # Tiles are the tile recipe (`.quick-link`), not a new kind of box.
     assert "quickLinkButton(" in render
     assert "renderDashGlance()" in _function(DASH, "renderDashboardGreeting")
