@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9361, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12719, test files 3464, tests 25980, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9361, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12723, test files 3465, tests 25988, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9361)
 
@@ -6733,32 +6733,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlas` | frontend/js/help-chat.js:792 |
-| `assistantHeadRow` | frontend/js/help-chat.js:954 |
-| `atlasStartersFor` | frontend/js/help-chat.js:939 |
-| `fillAskBox` | frontend/js/help-chat.js:770 |
+| `askAtlas` | frontend/js/help-chat.js:799 |
+| `assistantHeadRow` | frontend/js/help-chat.js:961 |
+| `atlasStartersFor` | frontend/js/help-chat.js:946 |
+| `fillAskBox` | frontend/js/help-chat.js:777 |
 | `guideFirstControl` | frontend/js/help-chat.js:148 |
 | `guideLand` | frontend/js/help-chat.js:153 |
 | `guideOnScreen` | frontend/js/help-chat.js:143 |
 | `guideShown` | frontend/js/help-chat.js:130 |
 | `helpChatAppendRow` | frontend/js/help-chat.js:83 |
-| `helpChatChips` | frontend/js/help-chat.js:746 |
+| `helpChatChips` | frontend/js/help-chat.js:753 |
 | `helpChatIsNearBottom` | frontend/js/help-chat.js:77 |
-| `helpChatNewChat` | frontend/js/help-chat.js:653 |
-| `helpChatOnScreenHelp` | frontend/js/help-chat.js:303 |
+| `helpChatNewChat` | frontend/js/help-chat.js:660 |
+| `helpChatOnScreenHelp` | frontend/js/help-chat.js:310 |
 | `helpChatOpenButton` | frontend/js/help-chat.js:102 |
-| `helpChatReveal` | frontend/js/help-chat.js:599 |
-| `helpChatSetBusy` | frontend/js/help-chat.js:341 |
-| `helpChatStop` | frontend/js/help-chat.js:362 |
-| `helpChatStreamTurn` | frontend/js/help-chat.js:496 |
-| `openHelpChat` | frontend/js/help-chat.js:831 |
-| `renderAtlasStarters` | frontend/js/help-chat.js:709 |
-| `renderHelpChatAsks` | frontend/js/help-chat.js:763 |
-| `renderHelpChatGreeting` | frontend/js/help-chat.js:742 |
-| `renderHelpChatMenu` | frontend/js/help-chat.js:670 |
-| `renderHelpChatMessage` | frontend/js/help-chat.js:180 |
-| `submitHelpChatQuestion` | frontend/js/help-chat.js:378 |
-| `toggleHelpChat` | frontend/js/help-chat.js:826 |
+| `helpChatReveal` | frontend/js/help-chat.js:606 |
+| `helpChatSetBusy` | frontend/js/help-chat.js:348 |
+| `helpChatStop` | frontend/js/help-chat.js:369 |
+| `helpChatStreamTurn` | frontend/js/help-chat.js:503 |
+| `openHelpChat` | frontend/js/help-chat.js:838 |
+| `renderAtlasStarters` | frontend/js/help-chat.js:716 |
+| `renderHelpChatAsks` | frontend/js/help-chat.js:770 |
+| `renderHelpChatGreeting` | frontend/js/help-chat.js:749 |
+| `renderHelpChatMenu` | frontend/js/help-chat.js:677 |
+| `renderHelpChatMessage` | frontend/js/help-chat.js:187 |
+| `submitHelpChatQuestion` | frontend/js/help-chat.js:385 |
+| `toggleHelpChat` | frontend/js/help-chat.js:833 |
 
 ### frontend/js/icon-picker-icons.js (2)
 
@@ -16591,7 +16591,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12719)
+## Backend modules (12723)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20987,6 +20987,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asked_title` | src/tessellate/ai/guide_titles.py:19 |
 | `topic` | src/tessellate/ai/guide_titles.py:26 |
 
+### src/tessellate/ai/guide_ways.py (4)
+
+| Name | File:line |
+|---|---|
+| `answer` | src/tessellate/ai/guide_ways.py:34 |
+| `badge` | src/tessellate/ai/guide_ways.py:40 |
+| `lines` | src/tessellate/ai/guide_ways.py:25 |
+| `prompt` | src/tessellate/ai/guide_ways.py:45 |
+
 ### src/tessellate/ai/help_chat.py (47)
 
 | Name | File:line |
@@ -21062,9 +21071,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1303 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1297 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1461 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1314 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1308 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1472 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -33219,7 +33228,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25980)
+## Tests (25988)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34856,6 +34865,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_guide_lead_1110.py | 12 |
 | tests/test_guide_lead_linear.py | 2 |
 | tests/test_guide_leads_1110.py | 3 |
+| tests/test_guide_link_ways.py | 7 |
 | tests/test_guide_off_topic_tab_l227.py | 1 |
 | tests/test_guide_offline_l38.py | 8 |
 | tests/test_guide_own_order.py | 3 |
@@ -35168,7 +35178,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_malloc_arena_cap.py | 2 |
 | tests/test_manage_lists_504.py | 5 |
 | tests/test_manual_entry_points.py | 3 |
-| tests/test_manual_parity.py | 43 |
+| tests/test_manual_parity.py | 44 |
 | tests/test_manual_print_output.py | 2 |
 | tests/test_map_actions_clear_of_label.py | 1 |
 | tests/test_map_add_speed.py | 10 |

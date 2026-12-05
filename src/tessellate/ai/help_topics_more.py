@@ -1107,7 +1107,18 @@ TOPIC_META: dict[str, dict] = {
     "contradictions": {"title": "Notes that disagree", "path": "Dashboard tab"},
     "write-with-atlas": {"title": "Writing room", "path": "Notes tab, Writing room"},
     "search": {"title": "Searching everything", "path": "Ctrl+P, or the dashboard's search box"},
-    "links": {"title": "Linking notes", "path": "Type [[ in a note"},
+    #: `ways`: every way to link two notes, one line each, as (id, tab, line); asked "how do I
+    #: link" from a tab, that tab's way leads and `tab_badges` is its button (hub, 2026-12-01:
+    #: on the Graph the answer named only [[ and its button was Notes).
+    "links": {"title": "Linking notes", "path": "Type [[ in a note", "ways": (
+        ("editor", "notes", "Link one note to another by typing [[ and picking its title from the list."),
+        ("graph", "graph", "On the Graph, click a note, choose Link, then click the other note; or hold Alt and drag one note onto the other."),
+        ("note-menu", "", "A note's menu, Link to another, then Link on the other note."),
+        ("library", "library", "In the Library, a note's menu, Link to…, then pick the other note."),
+        ("mentions", "", "A note's Connections, Mentioned, not linked: Link turns those words into a link."),
+        ("suggestions", "dashboard", "Suggestions lists pairs worth linking: Find links to add on the Dashboard, Suggest links in the Graph's options, or the palette."),
+        ("chat", "chat", "In Chat, say \"link the gym note to the running note\"."),
+    ), "tab_badges": {"graph": {"label": "Start a link", "tab": "graph", "start": "link"}}},
     "performance": {"title": "When the app feels slow", "path": "Settings, Appearance"},
     "translate": {"title": "Translating", "path": "Notes tab, Writing room"},
     "tags-categories": {"title": "Tags and categories", "path": "A note's own row, or Capture's Filing menu"},
