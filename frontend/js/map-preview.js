@@ -354,7 +354,34 @@
   //: Built with SVG attributes and never an inline `style` string: this app's
   //: CSP drops those outright, and thirty-five of them once shipped as silently
   //: dead markup (CLAUDE.md, "a policy silently refusing the work").
+  //: **A tall map cropped around its root** (L778, the dashboard widget). A 25-topic tree-right map is
+  //: far taller than the card is wide, and letterboxed it drew as a sliver nobody could read. The window
+  //: is `windowAspect` wide-to-high, centred on the root (the one item an edge leaves and none reaches,
+  //: else the leftmost), slid back inside the board; what leaves the window is dropped, edges with it.
+  function mapPreviewCrop(board, windowAspect) {
+    const aspect = Number(board?.preview_aspect);
+    const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
+    if (!(aspect > 0) || !(windowAspect > aspect) || !items.length) return board;
+    const edges = Array.isArray(board.preview_edges) ? board.preview_edges : [];
+    const at = (x, y) => `${x},${y}`;
+    const children = new Set(edges.map((e) => at(e.x2, e.y2)));
+    const parents = edges.filter((e) => !children.has(at(e.x1, e.y1)));
+    const root = parents.length ? { x: parents[0].x1, y: parents[0].y1 } : items.reduce((a, b) => (b.x < a.x ? b : a));
+    const span = aspect / windowAspect;
+    const top = Math.min(1 - span, Math.max(0, (Number(root.y) || 0) - span / 2));
+    const inside = (y) => y >= top - 1e-9 && y <= top + span + 1e-9;
+    const keep = items.filter((i) => inside(i.y));
+    const edge = (e) => ({ ...e, y1: (e.y1 - top) / span, y2: (e.y2 - top) / span });
+    return {
+      ...board,
+      preview_aspect: windowAspect,
+      preview_items: keep.map((i) => ({ ...i, y: (i.y - top) / span, h: i.h > 0 ? i.h / span : i.h })),
+      preview_edges: edges.filter((e) => inside(e.y1) && inside(e.y2)).map(edge),
+    };
+  }
+
   function mapPreviewDraw(svg, board, size) {
+    if (svg.dataset?.crop) board = mapPreviewCrop(board, Number(svg.dataset.crop));
     const geo = MAP_PREVIEW_SIZES[size] || MAP_PREVIEW_SIZES.card;
     const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
     const NS = "http://www.w3.org/2000/svg";
