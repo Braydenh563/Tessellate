@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9363, frontend ids 2900, CSS sections 538, backend routes 786, backend modules 12724, test files 3481, tests 26027, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9363, frontend ids 2900, CSS sections 538, backend routes 786, backend modules 12726, test files 3481, tests 26030, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
 ## Frontend functions (9363)
 
@@ -6033,9 +6033,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `editChatAnswer` | frontend/js/gesture-kit.js:159 |
 | `explainNote` | frontend/js/gesture-kit.js:240 |
 | `openChatModelPanel` | frontend/js/gesture-kit.js:55 |
-| `openKebabSheet` | frontend/js/gesture-kit.js:458 |
+| `openKebabSheet` | frontend/js/gesture-kit.js:469 |
 | `showAskAsOf` | frontend/js/gesture-kit.js:369 |
-| `toggleDictation` | frontend/js/gesture-kit.js:388 |
+| `toggleDictation` | frontend/js/gesture-kit.js:390 |
 
 ### frontend/js/goals-view.js (12)
 
@@ -16424,7 +16424,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:153 |
 | `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:186 |
 | `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:62 |
-| `/transcribe` | POST | `transcribe` | src/tessellate/api/routes_voice.py:129 |
+| `/transcribe` | POST | `transcribe` | src/tessellate/api/routes_voice.py:131 |
 | `/turned-down` | GET | `list_turned_down` | src/tessellate/api/routes_tags.py:126 |
 | `/turned-down/offer-again` | POST | `offer_tag_again` | src/tessellate/api/routes_tags.py:149 |
 | `/types/accept` | POST | `accept_type` | src/tessellate/api/routes_inbox.py:151 |
@@ -16599,7 +16599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12724)
+## Backend modules (12726)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24483,23 +24483,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_tokens` | src/tessellate/ai/vocative.py:125 |
 | `split` | src/tessellate/ai/vocative.py:249 |
 
-### src/tessellate/ai/voice.py (13)
+### src/tessellate/ai/voice.py (15)
 
 | Name | File:line |
 |---|---|
+| `CutOffRecording` | src/tessellate/ai/voice.py:27 |
 | `SpeechError` | src/tessellate/ai/voice.py:22 |
-| `_decode_samples` | src/tessellate/ai/voice.py:229 |
-| `_dir_bytes` | src/tessellate/ai/voice.py:103 |
-| `_get_model` | src/tessellate/ai/voice.py:156 |
-| `_options` | src/tessellate/ai/voice.py:75 |
-| `_whisper_dir` | src/tessellate/ai/voice.py:97 |
-| `iter_segments` | src/tessellate/ai/voice.py:182 |
-| `model_states` | src/tessellate/ai/voice.py:111 |
-| `options_from` | src/tessellate/ai/voice.py:56 |
-| `remove_model` | src/tessellate/ai/voice.py:128 |
-| `transcribe` | src/tessellate/ai/voice.py:172 |
-| `transcribe_segments` | src/tessellate/ai/voice.py:177 |
-| `whisper_available` | src/tessellate/ai/voice.py:82 |
+| `_decode_samples` | src/tessellate/ai/voice.py:249 |
+| `_dir_bytes` | src/tessellate/ai/voice.py:116 |
+| `_get_model` | src/tessellate/ai/voice.py:169 |
+| `_is_cut_off` | src/tessellate/ai/voice.py:35 |
+| `_options` | src/tessellate/ai/voice.py:88 |
+| `_whisper_dir` | src/tessellate/ai/voice.py:110 |
+| `iter_segments` | src/tessellate/ai/voice.py:195 |
+| `model_states` | src/tessellate/ai/voice.py:124 |
+| `options_from` | src/tessellate/ai/voice.py:69 |
+| `remove_model` | src/tessellate/ai/voice.py:141 |
+| `transcribe` | src/tessellate/ai/voice.py:185 |
+| `transcribe_segments` | src/tessellate/ai/voice.py:190 |
+| `whisper_available` | src/tessellate/ai/voice.py:95 |
 
 ### src/tessellate/ai/why.py (4)
 
@@ -27598,7 +27600,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `remove_model` | src/tessellate/api/routes_voice.py:69 |
 | `speak` | src/tessellate/api/routes_voice.py:57 |
 | `status` | src/tessellate/api/routes_voice.py:28 |
-| `transcribe` | src/tessellate/api/routes_voice.py:130 |
+| `transcribe` | src/tessellate/api/routes_voice.py:132 |
 
 ### src/tessellate/api/routes_webclip.py (10)
 
@@ -33237,7 +33239,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26027)
+## Tests (26030)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36451,7 +36453,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_vision_rows_row11.py | 10 |
 | tests/test_vocatives.py | 12 |
 | tests/test_voice_1110.py | 4 |
-| tests/test_voice_api.py | 11 |
+| tests/test_voice_api.py | 14 |
 | tests/test_voice_models.py | 3 |
 | tests/test_voice_readers_1114.py | 13 |
 | tests/test_voice_tables.py | 7 |

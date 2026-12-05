@@ -110,6 +110,8 @@ def _transcribe_upload(
                     Path(clip.name),
                     model_size=deps.get_config().get_preference("voice_model", "base"),
                 )
+        except voice.CutOffRecording as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         except RuntimeError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except Exception as exc:  # a bad clip must not 500 mysteriously
