@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Whiteboard help card: its section heads sat under `.card h3` (one class lost to 0,1,1), so they read 600 weight with an 8px gap; the rule now takes two classes and measures 700 weight with a 4px gap. The skill card title was already fixed (L418).
 - Docs: removed 11 empty "Odysseus, fourth read" bullets from the UI plan and BACKLOG (L-ui-modernisation-9).
 - A new Library no longer shows an Activity count beside "Everything 0": the chip's count is hidden while nothing has been made (Activity 3 before, none after; it returns once a note exists) (L-ui-modernisation-6).
 - Closed as already met (L-ui-modernisation-5): the welcome footer is one row at 390 on all three slides (button tops equal). It still wraps at 360 and 320 on the last slide, now its own row (L-ui-modernisation-33).
