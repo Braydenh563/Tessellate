@@ -295,10 +295,14 @@ WARM = (240, 196, 120)
 INK = (*sp.LID_INK,)
 
 
-def _spec_drawn(name: str) -> Spec | None:
-    """The spec a drawn prop takes its anchor and size from: a prop act's, a spell's, a wind's or a reaction's (complexity cap)."""
-    specs = [sp_ for sp_, _a, _w in PROP_ACTS.values()] + [sp_ for sp_, _a in SPELL_ACTS.values()]
-    return next((sp_ for sp_ in specs if sp_.prop == name), None) or WIND_SPECS.get(name) or next((sp_ for sp_ in REACT_SPECS.values() if sp_.prop == name), None)
+def _spec_for(name: str) -> Any:
+    """The spec of the prop called `name`, whichever table holds it (an act, a spell, a wind prop or a reaction)."""
+    return (
+        next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None)
+        or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None)
+        or WIND_SPECS.get(name)
+        or next((sp_ for sp_ in REACT_SPECS.values() if sp_.prop == name), None)
+    )
 
 
 def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
@@ -306,7 +310,7 @@ def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     from PIL import Image, ImageDraw
 
     name, phase, size = prop
-    spec = _spec_drawn(name)
+    spec = _spec_for(name)
     if spec is None or frame.box[2] <= frame.box[0]:
         return frame
     lx, t, r, b = frame.box

@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9373, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12807, test files 3507, tests 26156, plan headings 694, app scripts 41, boot scripts 57, script files 591.
+Counts: frontend functions 9373, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12807, test files 3508, tests 26158, plan headings 694, app scripts 41, boot scripts 57, script files 591.
 
 ## Frontend functions (9373)
 
@@ -2814,28 +2814,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `bgAlpha` | frontend/js/bg-art.js:357 |
-| `bgArtApplyPause` | frontend/js/bg-art.js:1314 |
-| `bgArtCalm` | frontend/js/bg-art.js:1267 |
-| `bgArtCovered` | frontend/js/bg-art.js:1389 |
-| `bgArtFrameRate` | frontend/js/bg-art.js:1271 |
-| `bgArtFreeze` | frontend/js/bg-art.js:1339 |
+| `bgArtApplyPause` | frontend/js/bg-art.js:1320 |
+| `bgArtCalm` | frontend/js/bg-art.js:1273 |
+| `bgArtCovered` | frontend/js/bg-art.js:1395 |
+| `bgArtFrameRate` | frontend/js/bg-art.js:1277 |
+| `bgArtFreeze` | frontend/js/bg-art.js:1345 |
 | `bgArtGenome` | frontend/js/bg-art.js:369 |
-| `bgArtHalt` | frontend/js/bg-art.js:1437 |
-| `bgArtMountStill` | frontend/js/bg-art.js:1483 |
-| `bgArtPreview` | frontend/js/bg-art.js:1693 |
-| `bgArtRetire` | frontend/js/bg-art.js:1427 |
-| `bgArtRun` | frontend/js/bg-art.js:1499 |
+| `bgArtHalt` | frontend/js/bg-art.js:1443 |
+| `bgArtMountStill` | frontend/js/bg-art.js:1489 |
+| `bgArtPreview` | frontend/js/bg-art.js:1699 |
+| `bgArtRetire` | frontend/js/bg-art.js:1433 |
+| `bgArtRun` | frontend/js/bg-art.js:1505 |
 | `bgArtSeedOf` | frontend/js/bg-art.js:393 |
-| `bgArtSeedStale` | frontend/js/bg-art.js:1215 |
+| `bgArtSeedStale` | frontend/js/bg-art.js:1221 |
 | `bgArtSeedText` | frontend/js/bg-art.js:430 |
-| `bgArtShouldFreeze` | frontend/js/bg-art.js:1245 |
+| `bgArtShouldFreeze` | frontend/js/bg-art.js:1251 |
 | `bgArtSpeciesName` | frontend/js/bg-art.js:418 |
 | `bgArtStrainCount` | frontend/js/bg-art.js:424 |
 | `bgArtStrains` | frontend/js/bg-art.js:402 |
-| `bgArtSurface` | frontend/js/bg-art.js:1288 |
-| `bgArtThaw` | frontend/js/bg-art.js:1374 |
-| `bgArtTier` | frontend/js/bg-art.js:1682 |
-| `bgArtWatch` | frontend/js/bg-art.js:1409 |
+| `bgArtSurface` | frontend/js/bg-art.js:1294 |
+| `bgArtThaw` | frontend/js/bg-art.js:1380 |
+| `bgArtTier` | frontend/js/bg-art.js:1688 |
+| `bgArtWatch` | frontend/js/bg-art.js:1415 |
 | `bgCapRgb` | frontend/js/bg-art.js:77 |
 | `bgClamp` | frontend/js/bg-art.js:302 |
 | `bgColourHue` | frontend/js/bg-art.js:250 |
@@ -30133,38 +30133,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Spec` | src/tessellate/core/overlay/props.py:38 |
 | `_act` | src/tessellate/core/overlay/props.py:49 |
 | `_add` | src/tessellate/core/overlay/props.py:244 |
-| `_baton` | src/tessellate/core/overlay/props.py:579 |
-| `_beanbag` | src/tessellate/core/overlay/props.py:360 |
-| `_blanket` | src/tessellate/core/overlay/props.py:438 |
-| `_book` | src/tessellate/core/overlay/props.py:346 |
-| `_bowl` | src/tessellate/core/overlay/props.py:464 |
+| `_baton` | src/tessellate/core/overlay/props.py:583 |
+| `_beanbag` | src/tessellate/core/overlay/props.py:364 |
+| `_blanket` | src/tessellate/core/overlay/props.py:442 |
+| `_book` | src/tessellate/core/overlay/props.py:350 |
+| `_bowl` | src/tessellate/core/overlay/props.py:468 |
 | `_breath` | src/tessellate/core/overlay/props.py:53 |
-| `_bubble` | src/tessellate/core/overlay/props.py:664 |
-| `_chair` | src/tessellate/core/overlay/props.py:628 |
-| `_cloud` | src/tessellate/core/overlay/props.py:555 |
-| `_cup` | src/tessellate/core/overlay/props.py:411 |
-| `_dumbbell` | src/tessellate/core/overlay/props.py:404 |
-| `_eddy` | src/tessellate/core/overlay/props.py:543 |
+| `_bubble` | src/tessellate/core/overlay/props.py:668 |
+| `_chair` | src/tessellate/core/overlay/props.py:632 |
+| `_cloud` | src/tessellate/core/overlay/props.py:559 |
+| `_cup` | src/tessellate/core/overlay/props.py:415 |
+| `_dumbbell` | src/tessellate/core/overlay/props.py:408 |
+| `_eddy` | src/tessellate/core/overlay/props.py:547 |
 | `_fetch` | src/tessellate/core/overlay/props.py:259 |
-| `_glasses` | src/tessellate/core/overlay/props.py:639 |
-| `_gust` | src/tessellate/core/overlay/props.py:518 |
-| `_hands` | src/tessellate/core/overlay/props.py:652 |
-| `_journal` | src/tessellate/core/overlay/props.py:420 |
-| `_knit` | src/tessellate/core/overlay/props.py:501 |
-| `_lantern` | src/tessellate/core/overlay/props.py:395 |
-| `_ledge` | src/tessellate/core/overlay/props.py:619 |
-| `_map` | src/tessellate/core/overlay/props.py:384 |
-| `_mat` | src/tessellate/core/overlay/props.py:378 |
-| `_plane` | src/tessellate/core/overlay/props.py:565 |
-| `_plant` | src/tessellate/core/overlay/props.py:448 |
-| `_rod` | src/tessellate/core/overlay/props.py:367 |
-| `_sketch` | src/tessellate/core/overlay/props.py:590 |
-| `_spec_drawn` | src/tessellate/core/overlay/props.py:298 |
-| `_speck` | src/tessellate/core/overlay/props.py:606 |
-| `_spiral` | src/tessellate/core/overlay/props.py:530 |
-| `_stars` | src/tessellate/core/overlay/props.py:428 |
-| `_wand` | src/tessellate/core/overlay/props.py:481 |
-| `draw` | src/tessellate/core/overlay/props.py:304 |
+| `_glasses` | src/tessellate/core/overlay/props.py:643 |
+| `_gust` | src/tessellate/core/overlay/props.py:522 |
+| `_hands` | src/tessellate/core/overlay/props.py:656 |
+| `_journal` | src/tessellate/core/overlay/props.py:424 |
+| `_knit` | src/tessellate/core/overlay/props.py:505 |
+| `_lantern` | src/tessellate/core/overlay/props.py:399 |
+| `_ledge` | src/tessellate/core/overlay/props.py:623 |
+| `_map` | src/tessellate/core/overlay/props.py:388 |
+| `_mat` | src/tessellate/core/overlay/props.py:382 |
+| `_plane` | src/tessellate/core/overlay/props.py:569 |
+| `_plant` | src/tessellate/core/overlay/props.py:452 |
+| `_rod` | src/tessellate/core/overlay/props.py:371 |
+| `_sketch` | src/tessellate/core/overlay/props.py:594 |
+| `_spec_for` | src/tessellate/core/overlay/props.py:298 |
+| `_speck` | src/tessellate/core/overlay/props.py:610 |
+| `_spiral` | src/tessellate/core/overlay/props.py:534 |
+| `_stars` | src/tessellate/core/overlay/props.py:432 |
+| `_wand` | src/tessellate/core/overlay/props.py:485 |
+| `draw` | src/tessellate/core/overlay/props.py:308 |
 | `next_step` | src/tessellate/core/overlay/props.py:275 |
 | `register` | src/tessellate/core/overlay/props.py:228 |
 | `spec_of` | src/tessellate/core/overlay/props.py:251 |
@@ -33382,7 +33382,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26156)
+## Tests (26158)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33610,6 +33610,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_before_setting_q25.py | 5 |
 | tests/test_bench_spec.py | 7 |
 | tests/test_bg_art_1436.py | 8 |
+| tests/test_bg_art_cheaper_l20.py | 2 |
 | tests/test_bg_art_garbage_391.py | 4 |
 | tests/test_bg_art_probe_894.py | 2 |
 | tests/test_bg_art_styles.py | 27 |
@@ -37315,12 +37316,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4427 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4214 |
-| Needs hardware | docs/roadmap/LEDGER.md:63 |
+| Needs hardware | docs/roadmap/LEDGER.md:60 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:512 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:58 |
+| Owner calls | docs/roadmap/LEDGER.md:55 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4103 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4470 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
@@ -37565,20 +37566,20 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:219 |
 | documents | docs/roadmap/LEDGER.md:30 |
 | documents | docs/roadmap/LEDGER.md:159 |
-| general | docs/roadmap/LEDGER.md:53 |
+| general | docs/roadmap/LEDGER.md:50 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:123 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:231 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4231 |
 | mindmap | docs/roadmap/LEDGER.md:33 |
 | mindmap | docs/roadmap/LEDGER.md:171 |
-| timeline | docs/roadmap/LEDGER.md:46 |
+| timeline | docs/roadmap/LEDGER.md:43 |
 | timeline | docs/roadmap/LEDGER.md:195 |
 | ui-modernisation | docs/roadmap/LEDGER.md:35 |
 | ui-modernisation | docs/roadmap/LEDGER.md:183 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
 | whiteboard | docs/roadmap/LEDGER.md:147 |
-| world-class | docs/roadmap/LEDGER.md:48 |
+| world-class | docs/roadmap/LEDGER.md:45 |
 | world-class | docs/roadmap/LEDGER.md:207 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2749 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2800 |

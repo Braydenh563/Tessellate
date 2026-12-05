@@ -3,7 +3,7 @@
 
 (() => {
   const kit = window.BgArtKit;
-  const { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFlowFill, bgGlowSprite, bgGrid, bgHsla, bgSprite } = kit;
+  const { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFlowFill, bgGlowSprite, bgGrid, bgHsla, bgSprite } = kit;
 
   const BG_MICROBE_BLOB = new Float32Array(16); // the amoeba's outline, reused
   // The microbes' bodies, drawn as vector paths batched per species: every
@@ -387,6 +387,10 @@
       return {
         background: "clear",
         seeded: true,
+        // The ecosystem steps a frame at a time, and a draw is the dear part
+        // (3ms of raster against 0.4ms of script, L-ui-modernisation-20): 15
+        // draws a second, each standing for the steps of the old 30.
+        fps: 15,
         init() {
           W = p.width; H = p.height;
           const seed = bgArtSeedOf(ctx.seedText);
@@ -466,7 +470,7 @@
           for (let i = 0; i < 90; i++) step();
         },
         frame() {
-          step();
+          for (let s = Math.round(Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate())); s > 0; s--) step();
           const g = p.drawingContext;
           // Motes in three strengths, one path each.
           g.fillStyle = moteFill;
