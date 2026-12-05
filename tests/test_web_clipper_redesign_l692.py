@@ -48,7 +48,7 @@ def test_the_try_button_opens_the_window_on_a_sample_and_the_menu_and_palette_re
     chat = _text("frontend", "js", "web-panel.js")
     assert 'openSettingsModal("data", "web-clip-box")' in chat
     assert "Clip a page from your browser" in chat
-    assert 'openSettingsModal("data", "web-clip-box")' in _text("frontend", "js", "app-palette.js")
+    assert 'openSettingsModal("data", "web-clip-box")' in _text("frontend", "js", "palette-utility.js")
 
 
 def test_copy_is_plain():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import zlib
 from datetime import datetime, timezone
 from sqlalchemy import (
     DateTime as SaDateTime,
@@ -211,3 +212,28 @@ class SealedTitle(SealedText):
     #: SQLAlchemy reads `cache_ok` from each class's own body, not the parent's: without it every
     #: query on a sealed title skipped the statement cache and warned (the E2E server log, 2026-11-11).
     cache_ok = True
+
+
+#: Moved from database.py for its size cap (L624); `database` imports it back.
+class PackedText(TypeDecorator):
+    """Text stored zlib-compressed when that is smaller (L-world-class-696):
+    a revision is a whole older copy of a note, so a notebook's history was
+    most of its size. A value is kept as bytes behind `_MAGIC`; text that does
+    not shrink, and every row written before this type, stays plain text and
+    reads back unchanged, so no migration is needed (SQLite keeps either in a
+    TEXT column). Not searchable with SQL: readers filter in Python."""
+
+    impl = Text
+    cache_ok = True
+    _MAGIC = b"\x01tz1"
+
+    def process_bind_param(self, value, dialect):
+        if not isinstance(value, str) or len(value) < 120:
+            return value
+        packed = self._MAGIC + zlib.compress(value.encode("utf-8"), 6)
+        return packed if len(packed) < len(value.encode("utf-8")) else value
+
+    def process_result_value(self, value, dialect):
+        if isinstance(value, (bytes, bytearray, memoryview)) and bytes(value[:4]) == self._MAGIC:
+            return zlib.decompress(bytes(value[4:])).decode("utf-8")
+        return value

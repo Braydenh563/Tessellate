@@ -1,0 +1,31 @@
+// lock-prompt.js: the lock screen's card in its prompt mode, asking the password for one action.
+// Moved out of app.js for the boot-script gzip cap (L624, test_static_compression): every caller
+// runs after a click, so a boot script just after app.js, prefs.js and store.js serves it. `settleLockPrompt` and the
+// `lockPrompt` state it sets stay in app.js, where the lock screen needs them at boot.
+
+//: The lock screen's card asking for the password for one action, over
+//: whatever is open, with a way out. `submit(password)` throws to show its
+//: message under the field. `data-mode="prompt"` is set before the overlay
+//: is shown: the document editor's lock watcher (documents.js) reads it, and
+//: a prompt is not a lock.
+function askPasswordPrompt({ title, message, submitLabel, submit }) {
+  settleLockPrompt(false);
+  const overlay = $("lock-overlay");
+  return new Promise((resolve) => {
+    lockPrompt = { submit, resolve };
+    overlay.dataset.mode = "prompt";
+    overlay.classList.add("lock-prompt");
+    $("lock-title").textContent = title;
+    $("lock-message").textContent = message;
+    $("lock-setup-note")?.classList.add("hidden");
+    $("lock-submit").textContent = submitLabel;
+    $("lock-cancel").classList.remove("hidden");
+    $("lock-error").textContent = "";
+    $("lock-password").value = "";
+    $("lock-password").setAttribute("type", "password");
+    $("lock-password").setAttribute("aria-label", "Password");
+    $("lock-password").placeholder = "Password"; // a prompt never takes the PIN
+    $("lock-password").autocomplete = "current-password";
+    overlay.classList.remove("hidden");
+  });
+}

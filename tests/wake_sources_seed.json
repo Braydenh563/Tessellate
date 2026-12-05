@@ -87,7 +87,7 @@
  "library-create-skills.js::resize-observer": 1,
  "library-doc-types.js::raf": 2,
  "library-doc-types.js::resize-observer": 1,
- "library-ocr-readers.js::raf": 1,
+ "library-ocr-dock.js::raf": 1,
  "library-ocr-reads.js::raf": 1,
  "library-ocr-tools.js::resize-observer": 1,
  "library-ocr-workspace.js::resize-observer": 1,
@@ -99,7 +99,8 @@
  "meetings-recordings.js::raf": 1,
  "meetings.js::raf": 4,
  "menus.js::mutation-observer": 2,
- "menus.js::raf": 2,
+ "menus.js::raf": 1,
+ "menus-help.js::raf": 1,
  "mermaid-draw.js::mutation-observer": 1,
  "navigation-scroll.js::mutation-observer": 2,
  "navigation-scroll.js::raf": 1,
@@ -178,7 +179,8 @@
  "whiteboard-toolbar.js::mutation-observer": 1,
  "whiteboard-toolbar.js::raf": 1,
  "whiteboard-tree.js::raf": 1,
- "whiteboard-view.js::raf": 3,
+ "whiteboard-view.js::raf": 2,
+ "whiteboard-cull.js::raf": 1,
  "whiteboard.js::raf": 1,
  "wiring.js::mutation-observer": 1
 }

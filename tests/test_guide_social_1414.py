@@ -14,6 +14,7 @@ import re
 import pytest
 
 from tessellate.ai import composer_aware, help_chat
+from tests._app_js import with_pieces
 
 #: Loading the reading sets the act registry's reader hook, which the pin
 #: how-tos are read through (act_registry.py); a lone run lacked it.
@@ -197,7 +198,6 @@ def test_the_what_next_line_is_a_tip_beside_the_answer_not_in_it():
     out = help_chat._aware(help_chat.offline_answer("what is the graph", "graph"), "what is the graph", "graph", ["Opened the graph"])
     assert out["tip"] and out["tip"] not in out["content"]
     assert out["asks"] == ["How do I link two notes?"]
-    from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "help-chat.js").read_text(encoding="utf-8")
+    js = with_pieces("help-chat.js")
     assert 'className: "muted answer-tip", textContent: result.tip' in js and 'tip: done?.tip || ""' in js

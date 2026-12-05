@@ -185,7 +185,7 @@ def test_a_composed_reply_takes_one_reveal_on_every_surface(ai_client, fake_olla
     chat = with_pieces("chat-attach.js")
     assert ".animate([{ opacity: 0, translate" not in chat
     #: The Guide says when no model wrote it, and then does not type it out.
-    guide = (JS / "help-chat.js").read_text(encoding="utf-8")
+    guide = with_pieces("help-chat.js")
     assert "composed: !!done?.composed," in guide and "result?.composed ? content :" in guide
     fake_ollama.running = False
     done = ai_client.post("/help/ask", json={"question": "how do I pin a note"}).json()
@@ -210,7 +210,7 @@ def test_who_wrote_a_reply_is_one_badge_on_every_surface():
     assert 'const head = bubble.querySelector(".msg-role");' in chat and "who.textContent" not in chat
     palette = (JS / "palette.js").read_text(encoding="utf-8")
     assert "head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta)" in palette
-    guide = (JS / "help-chat.js").read_text(encoding="utf-8")
+    guide = with_pieces("help-chat.js")
     assert 'head: answerRow.querySelector(".msg-role"), help: true' in guide
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="answered-by" class="chip item-label answer-model"' in html

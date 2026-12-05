@@ -36,7 +36,7 @@ def test_the_strength_words():
 
 
 def test_a_help_popover_opening_shuts_the_other_menus():
-    text = (JS / "menus.js").read_text(encoding="utf-8")
+    text = (JS / "menus-help.js").read_text(encoding="utf-8")
     opener = text[text.index("const open = () => {", text.index("function wireHelpPopover(")) :]
     opener = opener[: opener.index("homeParent = panel.parentElement;")]
     assert 'if (!trigger.closest(".action-menu")) closeActionMenus();' in opener

@@ -235,6 +235,9 @@ EXPECTED = {
     #: Moved with their commands out of whiteboard-map.js (L-whiteboard-49).
     'whiteboard-map-record.js': [
         '`That branch has ${nounCount(subtree.length, "topic")}: copying stops at ${WB_MAP_COPY_MAX}.`',
+    ],
+    #: The cross-link commands moved on to whiteboard-map-crosslink.js (L624).
+    'whiteboard-map-crosslink.js': [
         '`"${wbMapLabel(source)}" is already under "${wbMapLabel(target)}": turn the cross-link around first.`',
     ],
     'whiteboard-map.js': [
@@ -243,8 +246,11 @@ EXPECTED = {
     'whiteboard-comments.js': [
         '`A thread holds ${WB_COMMENTS_MAX} comments. Delete one first.`',
     ],
-    'whiteboard-export.js': [
+    #: Moved with the map proposal out of whiteboard-export.js (L624).
+    'whiteboard-map-propose.js': [
         '"There is nothing in the outline to build."',
+    ],
+    'whiteboard-export.js': [
         '"That file is empty."',
         '`That outline is ${content.length.toLocaleString()} characters: the limit is ${WB_MAX_IMPORT_CHARS.toLocaleString()}.`',
     ],

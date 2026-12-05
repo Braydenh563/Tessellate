@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "frontend" / "css"
@@ -34,7 +35,7 @@ def test_the_ticks_stay_shown_while_a_selection_is_open_by_a_body_class() -> Non
 
 
 def test_the_class_is_set_where_the_bar_toggles() -> None:
-    js = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    js = with_pieces("library.js")
     start = js.index("function syncLibraryMediaSelectbar(")
     fn = js[start : js.index("\n}\n", start)]
     assert 'bar.classList.toggle("hidden", n === 0)' in fn

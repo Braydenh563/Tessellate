@@ -139,11 +139,16 @@ const ctx = {
   onSurface() {},
   MD_RUN_FONTS: { serif: "s", mono: "m", wide: "w" },
   wbState: { objects: [] },
+  //: whiteboard-map-drag.js asks whether a link wears the map cross-link look (whiteboard-map-radial.js); none here does.
+  wbMapCrossLinkLook: Object.assign(() => null, { ends: () => false }),
 };
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), ctx);
 vm.runInContext(fs.readFileSync(process.argv[3], "utf8"), ctx, { filename: "whiteboard-map.js" });
+//: The branch drag layer moved to whiteboard-map-drag.js (L624), beside whiteboard-map.js.
+const dragFile = require("node:path").join(require("node:path").dirname(process.argv[3]), "whiteboard-map-drag.js");
+vm.runInContext(fs.readFileSync(dragFile, "utf8"), ctx, { filename: "whiteboard-map-drag.js" });
 ctx.__out = (value) => process.stdout.write(JSON.stringify(value));
 vm.runInContext(fs.readFileSync(process.argv[4], "utf8"), ctx);
 """

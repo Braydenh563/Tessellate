@@ -30,7 +30,7 @@ ATTACH = with_pieces("chat-attach.js")
 ATTACH_OWN = (JS / "chat-attach.js").read_text(encoding="utf-8") + frontend_text("chat-turn.js")
 KIT = frontend_text("answer-kit.js")
 PALETTE = (JS / "palette.js").read_text(encoding="utf-8")
-HELP = (JS / "help-chat.js").read_text(encoding="utf-8")
+HELP = with_pieces("help-chat.js")
 DOCS = (JS / "documents.js").read_text(encoding="utf-8") + (JS / "documents-ai.js").read_text(encoding="utf-8")
 
 
