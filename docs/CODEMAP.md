@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12931, test files 3726, tests 26983, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12933, test files 3726, tests 26984, plan headings 700, app scripts 41, boot scripts 57, script files 596.
 
 ## Frontend functions (9424)
 
@@ -1379,18 +1379,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAboutSelection` | frontend/js/editor-selection-bar.js:475 |
-| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:499 |
-| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:389 |
-| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:385 |
-| `isEditorSurface` | frontend/js/editor-selection-bar.js:347 |
+| `askAboutSelection` | frontend/js/editor-selection-bar.js:484 |
+| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:508 |
+| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:398 |
+| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:394 |
+| `isEditorSurface` | frontend/js/editor-selection-bar.js:356 |
 | `selectionBarElement` | frontend/js/editor-selection-bar.js:159 |
 | `selectionBarHide` | frontend/js/editor-selection-bar.js:240 |
 | `selectionBarShow` | frontend/js/editor-selection-bar.js:248 |
-| `selectionBarSync` | frontend/js/editor-selection-bar.js:351 |
-| `selectionContextFrom` | frontend/js/editor-selection-bar.js:423 |
-| `selectionContextSource` | frontend/js/editor-selection-bar.js:456 |
-| `selectionOffsets` | frontend/js/editor-selection-bar.js:433 |
+| `selectionBarSync` | frontend/js/editor-selection-bar.js:360 |
+| `selectionContextFrom` | frontend/js/editor-selection-bar.js:432 |
+| `selectionContextSource` | frontend/js/editor-selection-bar.js:465 |
+| `selectionOffsets` | frontend/js/editor-selection-bar.js:442 |
 
 ### frontend/js/editor-inline-ai.js (13)
 
@@ -15948,7 +15948,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `state` | src/tessellate/api/routes_bench.py:237 |
 |  | GET | `suggestions` | src/tessellate/api/routes_inbox.py:119 |
 |  | GET | `tidy_summary` | src/tessellate/api/routes_tidy.py:50 |
-|  | GET | `timeline` | src/tessellate/api/routes_timeline.py:431 |
+|  | GET | `timeline` | src/tessellate/api/routes_timeline.py:447 |
 |  | GET | `today` | src/tessellate/api/routes_resurface.py:106 |
 |  | POST | `chat` | src/tessellate/api/routes_chat.py:58 |
 |  | POST | `count` | src/tessellate/api/routes_usage.py:30 |
@@ -16085,7 +16085,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/desktop/fullscreen` | POST | `desktop_fullscreen_toggle` | src/tessellate/api/routes_tasks.py:875 |
 | `/diagnostics` | GET | `diagnostics` | src/tessellate/api/routes_diag.py:76 |
 | `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:229 |
-| `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:931 |
+| `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:941 |
 | `/digest` | POST | `weekly_digest` | src/tessellate/api/routes_insights.py:928 |
 | `/digest/stream` | POST | `weekly_digest_stream` | src/tessellate/api/routes_insights.py:849 |
 | `/dismiss` | POST | `dismiss_insight` | src/tessellate/api/routes_insights.py:544 |
@@ -16711,7 +16711,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12931)
+## Backend modules (12933)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17186,7 +17186,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `fingerprint` | src/tessellate/ai/bench.py:268 |
 | `run` | src/tessellate/ai/bench.py:363 |
 
-### src/tessellate/ai/board_acts.py (25)
+### src/tessellate/ai/board_acts.py (26)
 
 | Name | File:line |
 |---|---|
@@ -17204,25 +17204,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_plan_library` | src/tessellate/ai/board_acts.py:194 |
 | `_plan_link` | src/tessellate/ai/board_acts.py:226 |
 | `_plan_map` | src/tessellate/ai/board_acts.py:239 |
-| `_refuse_drop` | src/tessellate/ai/board_acts.py:335 |
+| `_plan_restore` | src/tessellate/ai/board_acts.py:263 |
+| `_refuse_drop` | src/tessellate/ai/board_acts.py:349 |
 | `_say` | src/tessellate/ai/board_acts.py:190 |
 | `_shaped` | src/tessellate/ai/board_acts.py:65 |
 | `_step` | src/tessellate/ai/board_acts.py:186 |
 | `_titled` | src/tessellate/ai/board_acts.py:69 |
 | `_tree` | src/tessellate/ai/board_acts.py:73 |
-| `plan` | src/tessellate/ai/board_acts.py:263 |
+| `plan` | src/tessellate/ai/board_acts.py:279 |
 | `read` | src/tessellate/ai/board_acts.py:105 |
-| `run_step` | src/tessellate/ai/board_acts.py:309 |
-| `undo_for` | src/tessellate/ai/board_acts.py:293 |
+| `run_step` | src/tessellate/ai/board_acts.py:323 |
+| `undo_for` | src/tessellate/ai/board_acts.py:307 |
 | `words` | src/tessellate/ai/board_acts.py:23 |
 
-### src/tessellate/ai/board_restore.py (3)
+### src/tessellate/ai/board_restore.py (2)
 
 | Name | File:line |
 |---|---|
-| `_removed` | src/tessellate/ai/board_restore.py:40 |
 | `_words` | src/tessellate/ai/board_restore.py:21 |
-| `plan` | src/tessellate/ai/board_restore.py:57 |
+| `removed` | src/tessellate/ai/board_restore.py:40 |
 
 ### src/tessellate/ai/budget.py (6)
 
@@ -27806,46 +27806,48 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tidy_undismiss` | src/tessellate/api/routes_tidy.py:107 |
 | `tidy_undo` | src/tessellate/api/routes_tidy.py:71 |
 
-### src/tessellate/api/routes_timeline.py (36)
+### src/tessellate/api/routes_timeline.py (38)
 
 | Name | File:line |
 |---|---|
 | `_MeetingAt` | src/tessellate/api/routes_timeline.py:273 |
-| `_add_source_density` | src/tessellate/api/routes_timeline.py:650 |
+| `_add_goal_density` | src/tessellate/api/routes_timeline.py:441 |
+| `_add_source_density` | src/tessellate/api/routes_timeline.py:660 |
 | `_also_on` | src/tessellate/api/routes_timeline.py:263 |
 | `_bucket_start` | src/tessellate/api/routes_timeline.py:159 |
-| `_check_params` | src/tessellate/api/routes_timeline.py:566 |
-| `_cut_page` | src/tessellate/api/routes_timeline.py:700 |
-| `_dates_of` | src/tessellate/api/routes_timeline.py:665 |
+| `_check_params` | src/tessellate/api/routes_timeline.py:576 |
+| `_cut_page` | src/tessellate/api/routes_timeline.py:710 |
+| `_dates_of` | src/tessellate/api/routes_timeline.py:675 |
 | `_decode_cursor` | src/tessellate/api/routes_timeline.py:73 |
 | `_decode_marks` | src/tessellate/api/routes_timeline.py:129 |
-| `_density` | src/tessellate/api/routes_timeline.py:801 |
+| `_density` | src/tessellate/api/routes_timeline.py:811 |
 | `_encode_marks` | src/tessellate/api/routes_timeline.py:112 |
-| `_entries_in_window` | src/tessellate/api/routes_timeline.py:772 |
-| `_first_line` | src/tessellate/api/routes_timeline.py:723 |
+| `_entries_in_window` | src/tessellate/api/routes_timeline.py:782 |
+| `_first_line` | src/tessellate/api/routes_timeline.py:733 |
 | `_goal_days_in` | src/tessellate/api/routes_timeline.py:403 |
 | `_goal_page` | src/tessellate/api/routes_timeline.py:418 |
-| `_in_range` | src/tessellate/api/routes_timeline.py:598 |
+| `_in_range` | src/tessellate/api/routes_timeline.py:608 |
+| `_marks_from` | src/tessellate/api/routes_timeline.py:431 |
 | `_meeting_dates` | src/tessellate/api/routes_timeline.py:284 |
-| `_naive` | src/tessellate/api/routes_timeline.py:734 |
+| `_naive` | src/tessellate/api/routes_timeline.py:744 |
 | `_older_than` | src/tessellate/api/routes_timeline.py:151 |
-| `_page_of` | src/tessellate/api/routes_timeline.py:613 |
+| `_page_of` | src/tessellate/api/routes_timeline.py:623 |
 | `_place_documents` | src/tessellate/api/routes_timeline.py:294 |
 | `_place_goals` | src/tessellate/api/routes_timeline.py:366 |
 | `_place_notes` | src/tessellate/api/routes_timeline.py:170 |
 | `_place_reminders` | src/tessellate/api/routes_timeline.py:330 |
-| `_placed_rows` | src/tessellate/api/routes_timeline.py:677 |
-| `_ranged_entries` | src/tessellate/api/routes_timeline.py:759 |
+| `_placed_rows` | src/tessellate/api/routes_timeline.py:687 |
+| `_ranged_entries` | src/tessellate/api/routes_timeline.py:769 |
 | `_requested_kinds` | src/tessellate/api/routes_timeline.py:91 |
-| `_source_pages` | src/tessellate/api/routes_timeline.py:628 |
-| `_span_key` | src/tessellate/api/routes_timeline.py:907 |
-| `_span_landed` | src/tessellate/api/routes_timeline.py:917 |
-| `_span_said_by_model` | src/tessellate/api/routes_timeline.py:840 |
-| `_span_said_in_time` | src/tessellate/api/routes_timeline.py:877 |
-| `_window` | src/tessellate/api/routes_timeline.py:580 |
-| `_with_placement` | src/tessellate/api/routes_timeline.py:742 |
-| `span_digest` | src/tessellate/api/routes_timeline.py:932 |
-| `timeline` | src/tessellate/api/routes_timeline.py:432 |
+| `_source_pages` | src/tessellate/api/routes_timeline.py:638 |
+| `_span_key` | src/tessellate/api/routes_timeline.py:917 |
+| `_span_landed` | src/tessellate/api/routes_timeline.py:927 |
+| `_span_said_by_model` | src/tessellate/api/routes_timeline.py:850 |
+| `_span_said_in_time` | src/tessellate/api/routes_timeline.py:887 |
+| `_window` | src/tessellate/api/routes_timeline.py:590 |
+| `_with_placement` | src/tessellate/api/routes_timeline.py:752 |
+| `span_digest` | src/tessellate/api/routes_timeline.py:942 |
+| `timeline` | src/tessellate/api/routes_timeline.py:448 |
 
 ### src/tessellate/api/routes_translate.py (2)
 
@@ -33696,7 +33698,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26983)
+## Tests (26984)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36668,7 +36670,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_select_score_paths.py | 1 |
 | tests/test_selectbar_sticky_401.py | 2 |
 | tests/test_selection_actions_row30.py | 6 |
-| tests/test_selection_bar_inline_ai_283.py | 7 |
+| tests/test_selection_bar_inline_ai_283.py | 8 |
 | tests/test_selection_context.py | 8 |
 | tests/test_selection_keys_listed_l_ui25.py | 3 |
 | tests/test_selection_menu.py | 13 |
@@ -38038,7 +38040,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:76 |
+| Plan session briefs | docs/roadmap/LEDGER.md:75 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38100,25 +38102,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:92 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:176 |
+| chat | docs/roadmap/LEDGER.md:91 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:175 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:116 |
+| documents | docs/roadmap/LEDGER.md:115 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:80 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:188 |
+| graph | docs/roadmap/LEDGER.md:79 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:187 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:128 |
+| mindmap | docs/roadmap/LEDGER.md:127 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:152 |
+| timeline | docs/roadmap/LEDGER.md:151 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:140 |
+| ui-modernisation | docs/roadmap/LEDGER.md:139 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:104 |
+| whiteboard | docs/roadmap/LEDGER.md:103 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:164 |
+| world-class | docs/roadmap/LEDGER.md:163 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

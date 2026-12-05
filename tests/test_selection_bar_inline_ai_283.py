@@ -73,3 +73,11 @@ def test_ctrl_j_reaches_the_document_engine() -> None:
 
 def test_the_recipe_names_the_one_bar() -> None:
     assert "`.selection-bar-ai`" in DESIGN and "L-ui-modernisation-283" in DESIGN
+
+
+def test_the_phone_bar_leaves_out_what_the_foot_turn_into_holds() -> None:
+    """L-ui-modernisation-303: below 600 the document's foot has Turn into
+    (`#doc-phone-turn`, Quote among its rows), so the bar drops its own Turn
+    into and Quote; measured, eight 44px buttons wrapped to 102px at 390."""
+    show = _body(BAR, "selectionBarShow")
+    assert re.search(r'#doc-phone-turn[\s\S]{0,200}onFoot\.add\("quote"\)[\s\S]{0,80}turn\.hidden = true', show)

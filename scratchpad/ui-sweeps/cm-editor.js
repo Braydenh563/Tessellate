@@ -160,7 +160,9 @@ function ok(name, condition, detail) {
     const list = document.getElementById("doc-complete-list");
     if (!list || list.classList.contains("hidden")) return { open: false };
     const r = list.getBoundingClientRect();
-    const caret = document.querySelector(".cm-cursor-primary")?.getBoundingClientRect();
+    //: The surface's own caret, not `.cm-cursor-primary`: a single focused
+    //: caret is the browser's since L342, so that element is not drawn.
+    const caret = docSurface().coordsAt(docSurface().selection().from);
     let trap = null;
     for (let n = list.parentElement; n && n !== document.documentElement; n = n.parentElement) {
       const cs = getComputedStyle(n);
