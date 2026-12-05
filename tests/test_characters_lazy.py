@@ -155,3 +155,52 @@ def test_nmb_sub_objects_exist_before_a_sibling_writes_into_them():
                 bad.append(f"{name}: nmb.{sub}.… before nmb.{sub} exists")
         made |= here
     assert not bad, bad
+
+
+def _kit_files():
+    order = re.search(r"characters:\s*\[([^\]]*)\]", ENTRIES).group(1)
+    return [p.rsplit("/", 1)[-1] for p in re.findall(r'"/js/(avatars[^"]*\.js)"', order)]
+
+
+def _kit_text(name):
+    text = strip_js_comments((JS / name).read_text(encoding="utf-8"))
+    return re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', text)
+
+
+def test_each_avatars_sibling_imports_the_kit_names_it_uses():
+    """The carve's siblings share names through `window.AvatarKit` (K). A name
+    one sibling puts in K that another uses without taking it from K (and that
+    is not a global) is a ReferenceError when that line runs: avatars-travel.js
+    used `NMB_COVERS_MAX_MS` and avatars-go.js `nameMarkBuddyYoursObstacles`
+    so (2026-12-05). A K name taken at load must also be put there by an
+    earlier file, or the copy is `undefined`."""
+    files = _kit_files()
+    text = {name: _kit_text(name) for name in files}
+    globals_ = set()
+    for path in JS.glob("*.js"):
+        src = strip_js_comments(path.read_text(encoding="utf-8"))
+        for m in re.finditer(r"Object\.assign\(window,\s*\{([^}]*)\}", src):
+            globals_ |= set(re.findall(r"\b(\w+)\b(?!\s*:)", m.group(1)))
+        globals_ |= set(re.findall(r"window\.(\w+)\s*=(?!=)", src))
+        globals_ |= set(re.findall(r"^(?:async\s+)?(?:function\*?|const|let|var|class)\s+(\w+)", src, re.M))
+    exported: dict[str, int] = {}
+    for i, name in enumerate(files):
+        for m in re.finditer(r"Object\.assign\(K,\s*\{([^}]*)\}", text[name]):
+            for n in re.findall(r"\b(\w+)\b(?!\s*:)", m.group(1)):
+                exported.setdefault(n, i)
+    bad = []
+    for i, name in enumerate(files):
+        t = text[name]
+        taken = set()
+        for m in re.finditer(r"const \{([^}]*)\} = K", t):
+            for n in re.findall(r"\w+", m.group(1)):
+                taken.add(n)
+                if n in exported and exported[n] > i:
+                    bad.append(f"{name}: takes {n} from K before {files[exported[n]]} puts it there")
+        declared = taken | set(re.findall(r"\b(?:function\*?|const|let|var|class)\s+(\w+)", t))
+        for n, src in exported.items():
+            if files[src] == name or n in declared or n in globals_:
+                continue
+            if re.search(r"(?<![\w.$])" + n + r"\b(?!\s*:)", t):
+                bad.append(f"{name}: uses {n} (from {files[src]}) without taking it from K")
+    assert not bad, bad
