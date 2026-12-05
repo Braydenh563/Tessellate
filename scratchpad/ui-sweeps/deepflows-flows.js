@@ -535,7 +535,8 @@ flows.notifications = async (env) => {
   await env.page.locator('#notif-close').click();
   await env.wait(400);
   if (await env.page.isVisible('#notif-panel')) throw new Error('the panel did not close');
-  await env.js((key) => { for (const n of storedNotifications().filter((x) => String(x.title).includes(key))) dismissNotification(n); }, k);
+  //: notifications.js is wrapped (L-world-class-921), so its dismiss is not a global: the run's rows go by the store.
+  await env.js((key) => prefs.set(NOTIFICATIONS_KEY, JSON.stringify(storedNotifications().filter((x) => !String(x.title).includes(key)))), k);
 };
 
 //: The dashboard on a notebook with properties and private notes: every widget
