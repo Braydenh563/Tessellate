@@ -539,3 +539,6 @@ installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "c
 //: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).
 LAZY_MODULES.chatList = ["/js/chat-list.js"];
 installStandIns({ chatList: ["loadConversationList", "openConversation"] });
+//: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
+LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
+installStandIns({ lockPrompt: ["askPasswordPrompt"] });

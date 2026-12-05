@@ -1,6 +1,6 @@
 // lock-prompt.js: the lock screen's card in its prompt mode, asking the password for one action.
 // Moved out of app.js for the boot-script gzip cap (L624, test_static_compression): every caller
-// runs after a click, so a boot script just after app.js, prefs.js and store.js serves it. `settleLockPrompt` and the
+// runs after a click, so it is lazy (`LAZY_MODULES.lockPrompt`, a stand-in in lazy-entries.js) and off the boot page. `settleLockPrompt` and the
 // `lockPrompt` state it sets stay in app.js, where the lock screen needs them at boot.
 
 //: The lock screen's card asking for the password for one action, over

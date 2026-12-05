@@ -94,7 +94,7 @@ def test_the_ide_file_waits_for_documents_js_before_it_is_fetched() -> None:
     It waits for the whole Library bundle, documents.js included: fetching documents.js alone from here ran it before
     documents-surface.js had exported `setDocView` (2026-11-22)."""
     view = (JS / "documents-view.js").read_text(encoding="utf-8")
-    assert 'ensureModule("library").then(() => lazyScript("/js/documents-ide.js"))' in view
+    assert 'ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js"))' in view
     assert not re.search(r'^lazyScript\("/js/documents-ide\.js"\)', view, re.M), "a bare top-level fetch races documents.js"
 
 

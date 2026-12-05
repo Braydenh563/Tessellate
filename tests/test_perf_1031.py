@@ -165,7 +165,9 @@ def test_the_library_bundle_is_not_fetched_at_boot_or_by_the_password():
     # INBOX 1516: one file at a time, in a lull after the last press (not one idle
     # callback that ran all twenty scripts in a press's frames).
     assert "setTimeout(warmNext" in warm
-    assert "lazyScript(files.shift())" in warm
+    # L-general-109 wraps the fetch in warmFile (it tags the script data-warm); still one file per lull.
+    assert "warmFile(files.shift())" in warm
+    assert "const load = lazyScript(file);" in warm
     assert "LAZY_MODULES.library" in warm
     boot = next(row for row in js.splitlines() if '"dragEdge", "search"' in row and "setTimeout" in row)
     assert "library" not in boot
