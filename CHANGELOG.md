@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- composer_study split (L624): the base (Ctx, Reply, topic lookups, the router) is in composer_study_base and the quiz and flashcard decks in composer_decks, each under 800 lines (933 to 304, 296, 405); callers import from composer_study unchanged.
 - Templates from Chat (L-chat-289): "make a template called Lab report with sections Aim, Method and Results", "add a section called Discussion to the Lab report template", "show" and "delete" it, each after Confirm with Undo, model or none; the capture picker sees it at once.
 - Act audit (L-chat-288): every write tool the agent has maps to a Chat act or a ledger row; gaps are rows L-chat-290, 293 and 294.
 - Flashcards in Chat (L-chat-287): "Study flashcards from lecture 5" shows a card at a time; Flip shows the answer, Got it moves on, Again puts the card on a pile that comes round once the deck is through. A deck made in Chat, and its Library card, open this run.

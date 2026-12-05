@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 18 | 0 | 0 | 0 | 18 |
+| chat | 0 | 13 | 0 | 0 | 0 | 13 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 1 | 1 | 0 | 8 | 2 |
-| all | 96 | 41 | 3 | 4 | 27 | 140 |
+| all | 96 | 36 | 3 | 4 | 27 | 135 |
 
 ## graph
 
@@ -113,16 +113,11 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-37** `ui-modernisation` owner-call, S: Examples of the composer's remaining response issues (1719 c). From UI_MODERNISATION_PLAN 1719(c) (INBOX). Evidence: The composer deep-audit rounds are built (CHANGELOG). The owner was to give examples of the remaining response issues and has not yet. Recommendation: ask for two or three questions with the answers they got. Text in HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
 - [ ] **L-ui-modernisation-32** `ui-modernisation` open, M: Note list icon-only small buttons stay 32px tall at 390 (min-height 0 overrides the phone floor). From A6 row 15 measure 2026-12-05. Evidence: 390 touch: 7 .ghost.small.icon-only buttons in #entry-list measure 32px tall, computed min-height 0px, under the 44px phone floor
 - [ ] **L-ui-modernisation-33** `ui-modernisation` open, M: Welcome footer wraps to two rows at 360 and 320 on the last slide (Skip the tour alone on the first). From A6 row 5 measure 2026-12-05. Evidence: welcome last slide, #onboarding-skip 111 + back 60 + next 112 + gaps 302px in a 278px footer at 360 (card 310): Skip tops 633.8 vs 687.4; at 320 657.9 vs 711.5
-- [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
-- [ ] **L-chat-282** `chat` open, M: No-model goal acts: 'add <step> to <goal>', 'tick <step>', 'make a goal called X' in Chat with Undo (decision 38), parity with edit_goals. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-285** `chat` open, M: Quizzes and flashcard decks as a stored Library kind (library kind recipe): reopen, retake, delete, last score (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-chat-286** `chat` open, M: Answer a quiz in Chat one question at a time: mark each, score at the end, offer a retry of the wrong ones (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-ui-modernisation-38** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
 - [ ] **L-chat-288** `chat` open, L: Chat acts over notebook features, step 1: audit which features Chat can act on (agent tools in ai/tools, composer acts) and list each gap as a row; one act registry shared by composer and agent. From owner 2026-12-05 smart assistant over the notebook, via hub. Evidence: no template act in Chat; acts are split between composer and agent tools
 - [ ] **L-chat-289** `chat` open, L: Templates from Chat: create, edit and preview a template by chat, with or without a model, through the shared act registry (owner 2026-12-05: 'workshop them with the chat'). From owner 2026-12-05 smart assistant over the notebook, via hub. Evidence: no template act in Chat; acts are split between composer and agent tools
-- [ ] **L-chat-290** `chat` open, L: Chat acts for goals, quizzes, reminders and boards on the same registry as templates, the highest-value gaps from the audit first. From owner 2026-12-05 smart assistant over the notebook, via hub. Evidence: no template act in Chat; acts are split between composer and agent tools
-- [ ] **L-chat-291** `chat` open, M: Composer writes persona greetings with no model: per-persona voice tables (frames plus the day's facts: reminders due, recent notes, goals); Regenerate rotates frames and stays enabled, its tooltip says a model would write it; a custom persona gets the nearest built-in voice with its own name; test_voice_tables covers every built-in persona. The owner adds: the greeting follows each persona's prompt text, not its name; a custom prompt's cues (role nouns such as pirate captain, tone words such as cheerful, dry, formal, tired, the {name} placeholder) pick or blend frames, nearest built-in only with no cue; tests: every built-in plus three custom prompts (pirate, formal, no cues), each different, none quoting the prompt. From owner 2026-12-05 persona greetings with no model, hub call. Evidence: Dashboard greeting needs a model; persona picker has 7 built-ins
-- [ ] **L-chat-292** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-ui-modernisation-39** `ui-modernisation` open, S: Capture a thought: caret reported 3 lines tall on an empty body. From owner bug, hub 2026-12-05. Evidence: Not reproduced at head: caret in the empty #entry-content measured 20px tall (line-height 23.2px) at 1440, 800 and 390, on first focus, refocus, programmatic clear and Esc. Needs the owner's browser and build.
 
 ## Plan session briefs
