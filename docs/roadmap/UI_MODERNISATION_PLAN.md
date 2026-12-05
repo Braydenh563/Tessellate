@@ -1224,7 +1224,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left)
 
-- **1657 left.** At 4x CPU on the dashboard with Atlas walking: the tail beat is 1.85 to 2.2 ms a call (target under 1 ms, or the sway as a group transform on the compositor); the buddy arrival (`nameMarkBuddyArrive`, avatars.js, 216 ms) and shell-reminders.js (156 ms) are the first layout flush after other boot code dirtied the page, so the fix is to find the writer, not the reader; keydown max 136 ms over 22 keys (the owner's 1848 ms did not reproduce). Check: the same measures from `/tmp/lagw/lag.js` (copy it into `scratchpad/ui-sweeps/` first) with each under its target. **Measured 2026-12-05 (wc-lane-d, 4x, dashboard, Atlas on, 6 s, request-site attribution and a CPU profile):** the tail frame (atlas-life.js `atlasTailFrame`) is 3.2 ms a call at 4x (0.8 ms real; 17 frames, the rest beat on a timer); the largest companion cost is the lower-body morph (`atlasRigLower.morph.draw`, 163 ms in 6 s at 4x, 53 ms of it `setAttribute("d")`), already on a 100 ms tick with alternate ticks and a calm rest. Skipping equal `d` writes was measured and saves nothing (0 of 1,174 writes in 6 s repeat a path). Next: fewer ribbon points or a group transform for the sway, decided on a Windows trace (L-ui-modernisation-31); the buddy arrival and shell-reminders flushes are not re-measured.
+- **1657:** closed 2026-12-05 (wc-lane-d); moved to HISTORY.md ("1657 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-11-09 (what 1698 left)
 
