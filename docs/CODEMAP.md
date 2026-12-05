@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3707, tests 26907, plan headings 700, app scripts 41, boot scripts 57, script files 592.
+Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12900, test files 3707, tests 26909, plan headings 700, app scripts 41, boot scripts 57, script files 592.
 
 ## Frontend functions (9418)
 
@@ -6712,26 +6712,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1211 |
-| `graphApplyView` | frontend/js/graph.js:668 |
-| `graphAutoFitOn` | frontend/js/graph.js:839 |
-| `graphCaptureSettings` | frontend/js/graph.js:1178 |
-| `graphCaptureView` | frontend/js/graph.js:610 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:900 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1331 |
-| `graphResetToDefaults` | frontend/js/graph.js:1247 |
-| `graphRestoreSwitches` | frontend/js/graph.js:823 |
-| `graphSaveCurrentView` | frontend/js/graph.js:658 |
-| `graphSavedViews` | frontend/js/graph.js:601 |
-| `graphSettingsEqual` | frontend/js/graph.js:1200 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1077 |
-| `graphZoomBy` | frontend/js/graph.js:914 |
-| `graphZoomRoving` | frontend/js/graph.js:926 |
+| `graphApplySettings` | frontend/js/graph.js:1210 |
+| `graphApplyView` | frontend/js/graph.js:667 |
+| `graphAutoFitOn` | frontend/js/graph.js:838 |
+| `graphCaptureSettings` | frontend/js/graph.js:1177 |
+| `graphCaptureView` | frontend/js/graph.js:609 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:899 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1330 |
+| `graphResetToDefaults` | frontend/js/graph.js:1246 |
+| `graphRestoreSwitches` | frontend/js/graph.js:822 |
+| `graphSaveCurrentView` | frontend/js/graph.js:657 |
+| `graphSavedViews` | frontend/js/graph.js:600 |
+| `graphSettingsEqual` | frontend/js/graph.js:1199 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1076 |
+| `graphZoomBy` | frontend/js/graph.js:913 |
+| `graphZoomRoving` | frontend/js/graph.js:925 |
 | `initGraphMinimap` | frontend/js/graph.js:404 |
-| `initGraphViews` | frontend/js/graph.js:770 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1347 |
-| `renderGraphViews` | frontend/js/graph.js:740 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:965 |
+| `initGraphViews` | frontend/js/graph.js:769 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1346 |
+| `renderGraphViews` | frontend/js/graph.js:739 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:964 |
 | `wireMinimapFold` | frontend/js/graph.js:569 |
 
 ### frontend/js/harper-worker.js (5)
@@ -33594,7 +33594,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26907)
+## Tests (26909)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34021,7 +34021,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_tidy_similar_categories.py | 5 |
 | tests/test_char_transform_path.py | 2 |
 | tests/test_char_turn_messages.py | 7 |
-| tests/test_characters_lazy.py | 5 |
+| tests/test_characters_lazy.py | 7 |
 | tests/test_chart_kinds_1114.py | 3 |
 | tests/test_chart_maker_l171.py | 5 |
 | tests/test_chat_act_card_once.py | 1 |

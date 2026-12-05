@@ -52,7 +52,9 @@ def test_a_move_names_the_linked_notes_it_left_behind(client):
     #: Either direction counts: b links to a, so a's move leaves b's link out of view.
     assert moved["linked"] == [b["id"]]
     assert c["id"] not in moved["linked"]
-    assert _links(client, a["id"], "work") == []
+    #: A move never drops a link (L-world-class-22, database.py's EntryLink criterion): the link still
+    #: reads from a's new space, so the offer to bring b too is about b's note, not about a lost link.
+    assert [link["entry_id"] for link in _links(client, a["id"], "work")] == [b["id"]]
 
 
 def test_bringing_the_linked_notes_too_puts_the_link_back_in_view(client):
@@ -120,7 +122,7 @@ def test_the_dashboard_line_names_the_space_it_counts():
     """Source text: the dashboard line is drawn in the page; this pins the words it is built from."""
     dash = (JS / "dashboard.js").read_text(encoding="utf-8")
     body = dash.split("async function renderDashSubmessage(", 1)[1].split("\n}\n", 1)[0]
-    assert '"space"' in body and "In ${" in body
+    assert '"space"' in body and "${name}: ${held.join" in body
     assert "SPACE_ALL" in body
 
 
@@ -138,6 +140,9 @@ def _node_fill(template: str, space_name: str) -> str:
         "const SPACE_ALL = 'all';\n"
         f"const spacesCache = [{{ id: 'work', name: {json.dumps(space_name)} }}];\n"
         "const activeSpaceId = () => 'work';\n"
+        #: The 24-hour setting is read in the page (prefs.js); the harness fills only the weekday and the space.
+        "const clockOptions = () => ({});\n"
+        "const document = { getElementById: () => null };\n"
         + stamp + fn
         + f"process.stdout.write(noteTemplateText({json.dumps(template)}));\n"
     )
