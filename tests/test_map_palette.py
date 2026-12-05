@@ -33,7 +33,8 @@ def test_every_row_calls_a_function_that_exists():
     assert called, "no rows"
     everything = "\n".join(unwrapped(p.read_text(encoding="utf-8")) for p in JS.glob("*.js"))
     for name in sorted(called):
-        assert re.search(rf"^(async )?function {name}\(", everything, re.M), name
+        # A recorded command is a `const` bound through `wbRecorded` (the Undo step), not a bare declaration.
+        assert re.search(rf"^(async )?function {name}\(|^\s*const {name} = wbRecorded\(\"{name}\"", everything, re.M), name
 
 
 def test_the_rows_need_a_map_on_screen():

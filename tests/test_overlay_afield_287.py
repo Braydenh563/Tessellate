@@ -1,4 +1,5 @@
-"""L-ui-modernisation-287: the desk companion's last three in-app acts. `move.afield`: out for a while, as the app's house cat
+"""Source text: only the last test reads a file (`frontend/companion-catalogue.json`, which names the desk acts as built, a claim no run of the engine can show); the rest drive the engine with a fixed clock.
+L-ui-modernisation-287: the desk companion's last three in-app acts. `move.afield`: out for a while, as the app's house cat
 (`NMB_MIND.move`'s "afield", companion-menu.js): after three minutes with no input, at most every fifteen, it walks off the
 nearer side, is unseen for 90 seconds to four minutes and a third (`afield_for`, the app's `awayFor`), and comes back in by
 that side and walks home. `pos.cross_legged` and `pos.edge_dangle` name the desk acts that draw them (`meditate`, `dangle`).
