@@ -1140,7 +1140,7 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
     head.lastElementChild.classList.add("timeline-today-action");
   } else if (!bucket.rows.length) {
     const empty = document.createElement("p");
-    empty.className = "muted timeline-bucket-empty";
+    empty.className = "muted timeline-bucket-empty empty-line";
     empty.textContent = "Nothing written today yet.";
     section.appendChild(empty);
   }

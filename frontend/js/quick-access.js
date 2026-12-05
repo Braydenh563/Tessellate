@@ -259,7 +259,7 @@
     moreList.setAttribute("role", "list");
     moreList.setAttribute("aria-label", "More commands");
     const none = document.createElement("p");
-    none.className = "muted quick-pick-empty";
+    none.className = "muted quick-pick-empty empty-line";
     none.textContent = "No command matches that.";
     scroll.append(onHead, onList, moreHead, moreList, none);
     const caution = document.createElement("p");

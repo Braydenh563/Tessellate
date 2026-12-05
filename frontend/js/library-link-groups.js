@@ -183,7 +183,7 @@ function manageBookmarkGroups() {
     const groups = allBookmarkGroups();
     if (!groups.length) {
       const none = document.createElement("p");
-      none.className = "muted";
+      none.className = "muted empty-line";
       none.textContent = "No folders yet. Use “New folder”, or type a folder name when you add a bookmark.";
       list.appendChild(none);
       return;

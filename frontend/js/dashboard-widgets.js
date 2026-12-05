@@ -547,7 +547,7 @@ function renderDashWidgetsList(filterText = "") {
 
   if (!names.length) {
     const empty = document.createElement("p");
-    empty.className = "muted";
+    empty.className = "muted empty-line";
     empty.textContent = "No widgets match that search.";
     container.appendChild(empty);
   }
