@@ -143,10 +143,14 @@ const ctx = {
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), ctx);
-vm.runInContext(fs.readFileSync(process.argv[3], "utf8"), ctx, { filename: "whiteboard-map.js" });
+for (const file of process.argv[3].split(",")) vm.runInContext(fs.readFileSync(file, "utf8"), ctx, { filename: file });
 ctx.__out = (value) => process.stdout.write(JSON.stringify(value));
 vm.runInContext(fs.readFileSync(process.argv[4], "utf8"), ctx);
 """
+
+
+#: The map split moved the drag layer (-drag.js), the cross-link look (-radial.js), wbIsMap (-theme.js) and the size cache (-link.js) out of whiteboard-map.js; the harness loads them after it.
+MAP_FILES = ",".join(str(JS / name) for name in ("whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-radial.js", "whiteboard-map-link.js", "whiteboard-map-drag.js"))
 
 
 def _run(tmp_path: Path, body: str) -> dict:
@@ -154,7 +158,7 @@ def _run(tmp_path: Path, body: str) -> dict:
     for name, text in files.items():
         (tmp_path / name).write_text(text, encoding="utf-8")
     out = subprocess.run(
-        ["node", str(tmp_path / "h.js"), str(tmp_path / "dom.js"), str(JS / "whiteboard-map.js"), str(tmp_path / "case.js")],
+        ["node", str(tmp_path / "h.js"), str(tmp_path / "dom.js"), MAP_FILES, str(tmp_path / "case.js")],
         capture_output=True, text=True, timeout=60, check=False,
     )
     assert out.returncode == 0, out.stderr[-3000:]
