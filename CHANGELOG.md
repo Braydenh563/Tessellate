@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Retry the ones you missed (L-chat-286): a Chat quiz with misses ends with "Retry the N I missed", which asks only those again; the misses are graded again from the dialogue, so nothing new is stored.
 - Quizzes and flashcards in the Library (L-chat-285): a quiz started in Chat and a deck made there are kept under Quizzes and Flashcards, one per source with the last score; the card lists the questions only, and opening one takes it again in Chat.
 - Test fix: the Library render-race test gives the keyed fade (L462) a stand-in, so it runs again.
 - Quiz sources (L-chat-284): a Chat quiz draws from a topic, a note, a category ("quiz me on my Uni notes"), a tag ("#exam") or several notes named together, keeps its place across turns, and the bare ask offers a chip per kind of source.

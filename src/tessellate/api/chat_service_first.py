@@ -252,7 +252,7 @@ def _quiz_said(events: list[dict]) -> bool:
     score, an ask for a source or a deck), not an older reader's answer to a
     message that only looked like a reply."""
     said = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
-    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "quiz yet", "to study from", "run in Chat now"))
+    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "quiz yet", "to study from", "run in Chat now", "to retry"))
 
 
 def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
