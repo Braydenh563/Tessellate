@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Atlas: a hop rests at its top (the fall eased out of the apex at four times its mean speed), and the large view's slower hop now applies (it lost to the act rules on specificity); the float act's step where a hand-over ends went from 7.8px to 1.4px a frame (L-world-class-881).
 - Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
 - Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
 - Plans: UI_MODERNISATION Phase 12 to 12z checked against the code and the running app; built items moved to HISTORY, what is left is rows L-ui-modernisation-287 to 292.
