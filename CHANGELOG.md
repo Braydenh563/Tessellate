@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
 - Fixed: a menu opened by a touch hold (the companion's, the graph's, any pointer menu) no longer runs the row under your finger when you lift it; a pointer click counts only after a press that began on the menu.
 - Fixed: a tossed companion could end its flight in mid-air when its placement check ran during the throw; the check now waits for the landing.
 - Companion: the placement check no longer steps it aside while its size grip is held, so a size pull is measured against a fixed origin (L-general-83: companionlife drag read 1.24 against 1.3; passes twice alone); the icon-floor sweep measures the hit span a finger reaches, not the painted box (0 under 44px at 390, was 9).
