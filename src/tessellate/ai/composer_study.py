@@ -220,6 +220,37 @@ def _which_note(ctx: Ctx, what: str, verb: str) -> Reply:
     return Reply(text + "\n\nA few that have enough to work with: " + "; ".join(f"“{n}”" for n in names) + ".", asks=[f"{verb} {n}" for n in names])
 
 
+def _bare(ctx: Ctx, topic: str) -> bool:
+    """A quiz or deck asked for with no topic and no open note: "quiz me",
+    "make flashcards" (L-chat-283). "This note" with a note open is not bare."""
+    cleaned = _FILLER.sub(" ", topic or "").strip(" ,")
+    return (not cleaned or bool(_THIS.match(cleaned))) and not any(n.get("id") in ctx.open_ids for n in ctx.notes)
+
+
+def _sources_of(notes: list[dict]) -> tuple[list[str], list[str]]:
+    """The categories (first seen first) and tags (up to two) a few notes carry."""
+    categories = list(dict.fromkeys(c for n in notes if (c := str(n.get("category") or "").strip())))
+    return categories, sorted({str(t) for n in notes for t in n.get("tags") or []})[:2]
+
+
+def _which_source(ctx: Ctx, what: str, verb: str) -> Reply:
+    """Ask which topic, category, tag or note a quiz or deck should come from
+    (the owner, 2026-12-05: never pick one unasked), with a chip per likely
+    source: the newest notes with material, then the category most of them share."""
+    near = _newest_with_cards(ctx)
+    names = [composer_frame.note_title(n) for n in near if composer_frame.note_title(n)]
+    if not names:
+        return Reply(compose.say("study_nonotes", ctx.mood))
+    categories, tags = _sources_of(near)
+    lines = [compose.say("study_which_source", ctx.mood, what=what), "", "Notes with enough to work with: " + "; ".join(f"“{n}”" for n in names) + "."]
+    if categories:
+        lines.append("Categories: " + ", ".join(categories[:3]) + ".")
+    if tags:
+        lines.append("Tags: " + ", ".join(f"#{t}" for t in tags) + ".")
+    asks = [f"{verb} {n}" for n in names[:2]] + [f"{verb} my {c} notes" for c in categories[:1]] + [f"{verb} #{t}" for t in tags[:1]]
+    return Reply("\n".join(lines), asks=asks)
+
+
 def _nothing_named(ctx: Ctx, topic: str, verb: str) -> Reply:
     near = _newest_with_cards(ctx)
     names = [composer_frame.note_title(n) for n in near if composer_frame.note_title(n)]
@@ -258,6 +289,28 @@ def match(question: str) -> tuple[str, str, int | None] | None:
     return None
 
 
+def _in_chat(ctx: Ctx, kind: str) -> Reply:
+    """The Ask box points a quiz or deck to Chat, where it runs a question at
+    a time (CHAT_PLAN decision 82); the button sends the same words there."""
+    label = "Make them in Chat" if kind == "flash" else "Quiz me in Chat"
+    what = "Flashcards" if kind == "flash" else "Quizzes"
+    text = f"{what} run in Chat now, where you answer one question at a time."
+    asked = " ".join((ctx.asked or ctx.question or "").split())
+    return Reply(f"{text}\n\n{label}", offer={"kind": "open", "surface": f"chat:{asked}", "label": label})
+
+
+def owns(question: str, history: list[dict]) -> bool:
+    """Whether a Chat turn is the quiz flow's whatever answers it (CHAT_PLAN
+    decision 82, L-chat-283): a quiz or flashcard ask, or a reply to a quiz
+    question still running. Ahead of a count, a list and a note search: the
+    owner's "quiz me" was once answered "Counted your notes"."""
+    found = match(question)
+    if found is not None and found[0] in ("quiz", "flash"):
+        return True
+    last = str((history or [{}])[-1].get("answer") or "") if history else ""
+    return _last_header(last) is not None and "Quiz finished" not in last
+
+
 def answer(ctx: Ctx) -> Reply | None:
     question = ctx.question
     brief = False
@@ -274,6 +327,8 @@ def answer(ctx: Ctx) -> Reply | None:
             return _summary(ctx, topic, level)
         if kind == "terms":
             return _terms(ctx, topic, more=ctx.follow_kind == "more")
+        if ctx.ask and kind in ("quiz", "flash"):
+            return _in_chat(ctx, kind)
         if kind == "flash":
             return _flashcards(ctx, topic)
         return _start_quiz(ctx, topic, count)
@@ -476,6 +531,8 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | Non
 
 
 def _flashcards(ctx: Ctx, topic: str) -> Reply:
+    if _bare(ctx, topic):
+        return _which_source(ctx, "make flashcards from", "Make flashcards from")
     group = category_notes(topic, ctx)
     if len(group) >= 2:
         pooled = _category_flashcards(ctx, topic, group)
@@ -509,48 +566,105 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
 _HEADER = lazy_compile(r"\*\*Quiz on (?P<topic>.+?)\*\* · question (?P<n>\d+) of (?P<total>\d+)(?: · score (?P<score>\d+) of (?P<done>\d+))?(?: · round (?P<round>\d+))?")
 
 
-def _deck(topic: str, ctx: Ctx, total: int, rounds: int = 1) -> tuple[dict | None, list[study.Card]]:
-    notes = topic_notes(topic, ctx, limit=1)
-    if not notes:
-        return None, []
-    deck = study.cards(str(notes[0].get("content") or ""))
-    return notes[0], study.ordered(deck, topic if rounds <= 1 else f"{topic}#{rounds}", limit=total)
-
-
 def _header(topic: str, n: int, total: int, score: int, done: int, rounds: int) -> str:
     return f"**Quiz on {topic}** · question {n} of {total}" + (f" · score {score} of {done}" if done else "") + (f" · round {rounds}" if rounds > 1 else "")
 
 
-def _quiz_note(ctx: Ctx, topic: str) -> tuple[dict | None, Reply | None]:
-    notes = topic_notes(topic, ctx, limit=1)
+def _group_source(topic: str, ctx: Ctx) -> tuple[str, list[dict]] | None:
+    """(name, notes) for a quiz over several notes (L-chat-284): a category or
+    tag ("my Uni notes", "#exam"), or notes named together ("lecture 5 and
+    lecture 6"). The name goes in the quiz header and reads back to the same
+    notes on the next turn. None for one note's quiz."""
     cleaned = _FILLER.sub(" ", topic or "").strip(" ,")
-    if not notes and (not cleaned or _THIS.match(cleaned)):
+    if not cleaned or _titled_as(cleaned, ctx, False):
+        return None
+    return _filed_group(cleaned.lstrip("#"), ctx) or _named_group(cleaned, ctx)
+
+
+def _filed_group(tag: str, ctx: Ctx) -> tuple[str, list[dict]] | None:
+    """A category's or tag's notes, named "<Category> notes" or "<tag> notes"."""
+    group = category_notes(tag, ctx)
+    if len(group) < 2:
+        return None
+    wanted = re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", tag.lower()).strip()
+    named = next((str(n.get("category")) for n in group if str(n.get("category") or "").lower().startswith(wanted)), "")
+    return f"{named or wanted} notes", group
+
+
+def _named_group(cleaned: str, ctx: Ctx) -> tuple[str, list[dict]] | None:
+    """Notes named together: "lecture 5 and lecture 6", "a, b and c"."""
+    parts = [p for p in re.split(r"\s*(?:,|\band\b|&)\s*", cleaned) if p]
+    if len(parts) < 2:
+        return None
+    notes = list({n["id"]: n for p in parts for n in topic_notes(p, ctx, limit=1)}.values())
+    return (" and ".join(composer_frame.note_title(n) for n in notes), notes) if len(notes) >= 2 else None
+
+
+def _quiz_set(ctx: Ctx, topic: str) -> tuple[str, list[dict]] | None:
+    """(name, notes) a quiz's topic reads as: a group, or one note."""
+    if group := _group_source(topic, ctx):
+        return group
+    group = [] if topic_notes(topic, ctx, limit=1) else category_notes(topic.lstrip("#"), ctx)
+    notes = [max(group, key=lambda n: len(study.cards(str(n.get("content") or ""))))] if group else topic_notes(topic, ctx, limit=1)
+    return (composer_frame.note_title(notes[0]), notes) if notes else None
+
+
+def _set_cards(name: str, notes: list[dict], total: int, rounds: int) -> list[study.Card]:
+    key = name if rounds <= 1 else f"{name}#{rounds}"
+    if len(notes) > 1:
+        return study.ordered(_pooled_deck(name, notes), key, limit=total)
+    return study.ordered(study.cards(str(notes[0].get("content") or "")), key, limit=total)
+
+
+def _where(name: str, notes: list[dict]) -> str:
+    """How a reply names a quiz's source: the note's link, or the group by
+    name with its first notes linked."""
+    if len(notes) == 1:
+        return _link(notes[0])
+    return f"**{name}** ({', '.join(_link(n) for n in notes[:3])}{', and more' if len(notes) > 3 else ''})"
+
+
+def _deck(topic: str, ctx: Ctx, total: int, rounds: int = 1) -> tuple[dict | None, list[study.Card]]:
+    found = _quiz_set(ctx, topic)
+    if not found:
+        return None, []
+    return found[1][0], _set_cards(topic, found[1], total, rounds)
+
+
+def _quiz_note(ctx: Ctx, topic: str) -> tuple[tuple[str, list[dict]] | None, Reply | None]:
+    if _bare(ctx, topic):
+        return None, _which_source(ctx, "quiz you on", "Quiz me on")
+    found = _quiz_set(ctx, topic)
+    if found:
+        return found, None
+    cleaned = _FILLER.sub(" ", topic or "").strip(" ,")
+    if not cleaned or _THIS.match(cleaned):
         notes = _newest_with_cards(ctx, count=1, need=3)
         if not notes:
             return None, _which_note(ctx, "quiz you on", "Quiz me on")
-    if not notes:
-        return None, _nothing_named(ctx, topic, "Quiz me on")
-    return notes[0], None
+        return (composer_frame.note_title(notes[0]), notes), None
+    return None, _nothing_named(ctx, topic, "Quiz me on")
 
 
 def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
-    note, reply = _quiz_note(ctx, topic)
-    if note is None:
+    found, reply = _quiz_note(ctx, topic)
+    if found is None:
         return reply
-    name = composer_frame.note_title(note)
+    name, notes = found
     total = max(1, min(MAX_QUIZ, count or QUIZ_LENGTH))
     rounds = 1 + sum(1 for t in ctx.history if f"**Quiz on {name}**" in str(t.get("answer") or "") and "question 1 of" in str(t.get("answer") or ""))
-    deck = study.ordered(study.cards(str(note.get("content") or "")), name if rounds <= 1 else f"{name}#{rounds}", limit=total)
+    deck = _set_cards(name, notes, total, rounds)
+    where = _where(name, notes)
     if len(deck) < 2:
-        return Reply(f"{_link(note)} has too little I can ask about: I look for definitions (“X is Y”, “Term: meaning”), bold terms, lists under headings and Q: / A: pairs. "
+        return Reply(f"{where} has too little I can ask about: I look for definitions (“X is Y”, “Term: meaning”), bold terms, lists under headings and Q: / A: pairs. "
                      "Add a few and ask again.")
     opener = pick(ctx.seed, f"quizopen{rounds}", (
-        f"Quiz on {_link(note)}, {len(deck)} questions, from your own notes.",
-        f"Let's go: {len(deck)} questions from {_link(note)}.",
-        f"{len(deck)} questions on {_link(note)}. Answer in your own words.",
-        f"Ready? {len(deck)} questions drawn from {_link(note)}.",
-        f"Here come {len(deck)} questions on {_link(note)}, all from what you wrote.",
-        f"Round {rounds} on {_link(note)}: {len(deck)} questions." if rounds > 1 else f"First round on {_link(note)}: {len(deck)} questions.",
+        f"Quiz on {where}, {len(deck)} questions, from your own notes.",
+        f"Let's go: {len(deck)} questions from {where}.",
+        f"{len(deck)} questions on {where}. Answer in your own words.",
+        f"Ready? {len(deck)} questions drawn from {where}.",
+        f"Here come {len(deck)} questions on {where}, all from what you wrote.",
+        f"Round {rounds} on {where}: {len(deck)} questions." if rounds > 1 else f"First round on {where}: {len(deck)} questions.",
     ))
     tip = "_Answer in your own words. Say “hint”, “skip” or “stop” at any time._"
     return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS)
@@ -655,7 +769,7 @@ def _finish(ctx: Ctx, topic: str, note: dict, deck: list[study.Card], score: int
     if stopped and not answered:
         lines.append("Stopped before any answer, so no score.")
     else:
-        lines.append(f"Quiz finished on {_link(note)}: you got {score} of {answered} ({pct} percent). {verdict}".strip())
+        lines.append(f"Quiz finished on {_link(note) if composer_frame.note_title(note) == topic else '**' + topic + '**'}: you got {score} of {answered} ({pct} percent). {verdict}".strip())
     return Reply("\n".join(lines), asks=[f"Quiz me on {topic}", f"Make flashcards from {topic}"])
 
 

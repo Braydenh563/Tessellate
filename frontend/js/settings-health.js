@@ -18,9 +18,29 @@
     const run = make("button", { type: "button", id: "health-speed-run", className: "ghost small", textContent: "Check now" });
     const line = make("span", { id: "health-speed", className: "muted", textContent: "Not checked yet" });
     const list = make("ul", { id: "health-speed-list", className: "muted health-missing hidden" });
-    control.append(run, line);
-    row.append(label, control, list);
+    //: Its '?' (L-world-class-878, standing order 13): what the six times are
+    //: and where they come from, as the other rows' popovers are.
+    const helpId = "health-speed-help";
+    const helpName = "About the speed check";
+    const help = make("button", { type: "button", className: "icon-only ghost small graph-help-toggle", title: helpName });
+    help.dataset.helpFor = helpId;
+    help.setAttribute("aria-controls", helpId);
+    help.setAttribute("aria-expanded", "false");
+    help.setAttribute("aria-label", helpName);
+    const mark = make("i", { className: "ph ph-question" });
+    mark.setAttribute("aria-hidden", "true");
+    help.append(mark);
+    const body = make("div", { className: "help-body hidden", id: helpId });
+    body.setAttribute("role", "dialog");
+    body.setAttribute("aria-label", helpName);
+    body.append(
+      make("p", { textContent: "Six moments the app is held to: first paint, first click, the notes list, a search, opening a board and opening a document. Each limit is half again the time measured on a test notebook of 500 notes." }),
+      make("p", { textContent: "Check now times the server's part of each against this notebook, and this page's own first paint. Nothing leaves this computer." }),
+    );
+    control.append(run, line, help);
+    row.append(label, control, list, body);
     after.after(row);
+    initHelpToggles(row);
     run.onclick = async () => {
       setLabel(run, "ph:spin Checking");
       try {
@@ -34,10 +54,16 @@
           if (ms > first.cap_ms) over.push(first.label);
           items.push(`${first.label}: ${ms} ms on this page, held to ${first.cap_ms} ms${ms > first.cap_ms ? ", over" : ""}`);
         }
+        //: Every budget is listed (L-world-class-878), with its limit and the
+        //: time measured on the test notebook; the server's part is added where
+        //: this notebook could be timed.
         for (const budget of budgets) {
-          if (budget.live_ms == null) continue;
-          if (!budget.live_within) over.push(`${budget.label}, server part`);
-          items.push(`${budget.label}, server part: ${budget.live_ms} ms, held to ${budget.server_cap_ms} ms${budget.live_within ? "" : ", over"}`);
+          let text = `${budget.label}: held to ${budget.cap_ms} ms, ${budget.measured_ms} ms on the test notebook`;
+          if (budget.live_ms != null) {
+            if (!budget.live_within) over.push(`${budget.label}, server part`);
+            text += `; server part ${budget.live_ms} ms here, held to ${budget.server_cap_ms} ms${budget.live_within ? "" : ", over"}`;
+          }
+          items.push(text);
         }
         list.replaceChildren(...items.map((text) => make("li", { textContent: text })));
         list.classList.toggle("hidden", !items.length);

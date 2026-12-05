@@ -8,6 +8,7 @@ import re
 
 import pytest
 
+from tessellate.ai import composer_study
 from tessellate.core import clock
 from tessellate.core.database import Reminder
 from tessellate.entry import manager
@@ -29,7 +30,8 @@ def ask(client, session, monkeypatch):
     session.commit()
 
     def go(question: str, history: list | None = None, **body) -> str:
-        return _ask(client, question, notes_only=True, answer_from="notes", history=history or [], **body)["text"]
+        #: A quiz or deck runs in Chat (decision 82, L-chat-283); the Ask box points there.
+        return _ask(client, question, notes_only=not composer_study.owns(question, history or []), answer_from="notes", history=history or [], **body)["text"]
 
     return go
 

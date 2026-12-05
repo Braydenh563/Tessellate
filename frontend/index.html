@@ -7452,6 +7452,7 @@ Link to another note with [[its first few words]]."></textarea>
         <span class="wb-topbar-divider" aria-hidden="true"></span>
         <button id="wb-add-note" class="ghost small wb-panel-primary" title="The sidebar: shapes, icons and frames, your notes, and the layers" aria-controls="wb-sidebar-panel"><i class="ph ph-shapes ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Sidebar</span></button>
         <button id="wb-format-btn" type="button" class="ghost small wb-panel-primary" aria-pressed="false" aria-controls="wb-format" title="Format panel: style, text, arrange and data for what is selected (Ctrl+Shift+P)"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Format</span></button>
+        <button id="wb-present-btn" type="button" class="ghost small wb-panel-primary" title="Present full screen: a frame or a branch at a time, arrow keys to move, Esc to leave"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Present</span></button>
       </div>
     </div>
     <div class="whiteboard-floating-panel wb-rail bottom-center card glass" data-panel-id="tools" id="wb-tools-panel" data-dock="bottom">
@@ -7585,8 +7586,8 @@ Link to another note with [[its first few words]]."></textarea>
             topic (select several side by side to summarise them together);
             More, Topic, Comment… starts a thread on it. More, Look copies a
             topic's style, pastes it, or gives it to every topic at its level;
-            View, How this map looks sets the hierarchy and each level, and saves a look to apply to another map. View, Present
-            branches shows the map one branch at a time; Esc ends it.
+            View, How this map looks sets the hierarchy and each level, and saves a look to apply to another map. Present, in the
+            top bar, shows the map one branch at a time; Esc ends it.
           </p>
           <p>
             The canvas itself: double-click it for a new trunk, right-click
@@ -10473,6 +10474,12 @@ Link to another note with [[its first few words]]."></textarea>
         <li><span class="shortcut-keys"><kbd>Tab</kbd></span><span>Move focus; cycles inside an open dialog</span></li>
         <li><span class="shortcut-keys"><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span><span>Move the focused card one place up or down in its list</span></li>
         <li><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>C</kbd></span><span>Copy the focused card; Ctrl+V then attaches it in the chat box or places it on a board</span></li>
+        <li><span class="shortcut-keys"><kbd>F2</kbd></span><span>Rename the focused card or row, when its menu has Rename</span></li>
+        <li><span class="shortcut-keys"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></span><span>Move between the Library's cards and rows, and the Web results</span></li>
+        <li><span class="shortcut-keys"><kbd>Shift</kbd> click</span><span>Tick every row between this one and the last you ticked</span></li>
+        <li><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>A</kbd></span><span>Select all, while a selection bar is open</span></li>
+        <li><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Leave selection, while a selection bar is open</span></li>
+        <li><span class="shortcut-keys"><kbd>Delete</kbd></span><span>Delete the selected, with the same confirm or Undo as the button</span></li>
       </ul>
       <!-- The "t then" rows, drawn from the chord's own tables (`renderChordShortcutRows`; L-world-class-120). -->
       <ul class="shortcut-list" id="shortcut-list-chord"></ul>

@@ -163,6 +163,13 @@ async function runTrace() {
   selectTraceRoute(0, { redraw: false });
   drawTrace();
   applyGraphHighlight();
+  //: The camera goes to every route's notes, not only the chosen one: the alternates
+  //: are drawn and a person picks between them, so one pushed off the edge is no choice.
+  const s = typeof gcTab !== "undefined" ? gcTab : null;
+  if (!s?.svg || !s.zoom || !s.byId || !s.dims) return;
+  const seen = new Set(graphTraceRoutes.flatMap((route) => (route.nodes || []).map((n) => n.id)));
+  const framed = [...seen].map((id) => s.byId.get(id)).filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+  if (framed.length) fitGraphToView(s.svg, s.zoom, framed, s.dims.w, s.dims.h);
 }
 
 // The chain in words, under the strip. The map shows the shape; this says what

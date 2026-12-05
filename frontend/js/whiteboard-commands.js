@@ -358,6 +358,7 @@
     { id: "sidebar", group: "View", icon: "ph:sidebar-simple", label: "Show or hide the sidebar", keys: "", surface: "both", run: wbClickId("wb-add-note") },
     { id: "fullscreen", group: "View", icon: "ph:arrows-out", label: "Full screen", keys: "", surface: "both", run: () => toggleWhiteboardFullscreen() },
     { id: "present", group: "View", icon: "ph:presentation", label: "Present frames", keys: "", surface: "board", run: () => wbStartPresenting() },
+    { id: "present-map", group: "View", icon: "ph:presentation", label: "Present branches", keys: "", surface: "map", run: () => wbStartPresenting() },
     // The board
     //: The top bar's first two controls, by name (MINDMAP_PLAN 15 row 9: every
     //: bar control has a palette row).

@@ -87,7 +87,8 @@ def test_a_phone_toast_stands_above_the_floating_button():
 
 
 def test_the_command_palette_carries_the_notes_rows():
-    palette = _js_scope.unwrapped(_read("app-palette.js"))
+    #: The rows moved to palette-notes.js (L624, the file size ratchet).
+    palette = _js_scope.unwrapped(_read("palette-notes.js"))
     rows = _function(palette, "notesPaletteCommands")
     for label in (
         "Manage categories",
@@ -109,9 +110,9 @@ def test_the_command_palette_carries_the_notes_rows():
     assert "filterNotesByTag(tag)" in rows
     assert "chooseNoteCategory(ids," in rows and "openManageCategories()" in rows
     assert "openBulkTags(ids)" in rows and "openTagsSheet()" in rows
-    go = _function(_js_scope.unwrapped(_read("app-palette.js")), "paletteGoToCategory")
+    go = _function(palette, "paletteGoToCategory")
     assert '$("category-list")' in go and ".click()" in go
-    hand = _function(_js_scope.unwrapped(_read("app-palette.js")), "paletteNotesInHand")
+    hand = _function(palette, "paletteNotesInHand")
     for source in ("selectedIds", "notePageOpenId", "appState.get(\"note\")", "overlayReturnFocus"):
         assert source in hand
     # Both sheets load on first use, so the palette may call them at boot.

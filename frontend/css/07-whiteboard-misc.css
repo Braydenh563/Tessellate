@@ -2753,8 +2753,8 @@ summary:not(.icon-only):not(.icon-button) {
   transition: background var(--ui-fast) var(--ease-out), color var(--ui-fast) var(--ease-out),
     outline-color var(--ui-fast) var(--ease-out);
 }
-summary:not(.icon-only):not(.icon-button):hover,
-summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
+summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):hover,
+summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -3379,7 +3379,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    Thinking; `.chat-sources-summary`: Sources), which sit in a card that
    already frames them and are flat: Sources was the one boxed pill among
    them (INBOX 1350, "feels out of place"). */
-summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {
+summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary, .story-mode-btn) {
   /* `button.ghost`'s quiet recipe (01-forms-settings.css): a faint tint and
      the measured hairline, grey only under the pointer. */
   background: var(--btn-quiet-bg);

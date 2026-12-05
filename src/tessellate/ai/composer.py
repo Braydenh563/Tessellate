@@ -330,10 +330,7 @@ def compose(
     before, keeps "tell me more" from quoting a sentence twice, and records
     this turn (`resolved`: the caller already read the follow-on); `prefer`
     is a correction's words ("no, the gym one"), whose notes come first.
-
-    `style` is the `communication_style` preference: "concise" answers with
-    the lead note alone, "detailed" with more of the notes' points, anything
-    else as asked; a question that says "briefly" or "in detail" wins.
+    `style`: the `communication_style` preference; "briefly" or "in detail" in the question wins.
     """
     composer_overview.read_pool(notes)
     if voice == "help":
@@ -350,14 +347,10 @@ def compose(
         question, salt, turn, said, prefer, previous = _read_in_dialogue(
             question, dialogue, salt=salt, turn=turn, said=said, prefer=prefer, previous=previous, resolved=resolved
         )
-    token = _SESSION.set(_seed(salt, turn, retry))
-    again = _RETRY.set(retry)
-    registered = _REGISTER.set(register)
+    token, again, registered = _SESSION.set(_seed(salt, turn, retry)), _RETRY.set(retry), _REGISTER.set(register)
     lengthened = STYLE_LENGTH.set(style_length(style))
-    #: `learned`: what the person said of insights (`insights.memory`).
-    known = _LEARNED.set(learned)
-    words = _note_words(notes)
-    owned = _KNOWN.set(words)
+    known = _LEARNED.set(learned)  # what the person said of insights (`insights.memory`)
+    owned = _KNOWN.set(words := _note_words(notes))
     minded = typo_context.CTX.set(typo_context.of_notes(notes, names, previous, history=dialogue.history if dialogue else ()))
     current = _ASKS_NOW.set(asks_now(question))
     try:

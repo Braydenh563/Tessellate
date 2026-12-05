@@ -1478,7 +1478,7 @@ const LAZY_MODULES = {
   tour: ["/js/tour-sections.js", "/js/tour.js"],
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
-  appPalette: ["/js/meaning.js", "/js/app-features.js", "/js/app-palette.js"],
+  appPalette: ["/js/meaning.js", "/js/app-features.js", "/js/palette-notes.js", "/js/app-palette.js"],
   notePanels: ["/js/note-panels.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
   attachTo: ["/js/pick-row.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],

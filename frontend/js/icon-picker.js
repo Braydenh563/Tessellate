@@ -551,8 +551,9 @@
   }
 
   //: The choice being dragged right now: `dragover` cannot read the data a
-  //: drag carries, so a drop target that wants to say "copy" asks this.
-  window.iconPickerDragging = null;
+  //: drag carries, so the outside-press check asks this. Only this file reads
+  //: it, so it is not on `window` (ranked row 37a, the global names ratchet).
+  const iconPickerDrag = { choice: null };
 
   function closeIconPicker() {
     iconPickerState.open?.close();
@@ -853,11 +854,11 @@
       event.dataTransfer.setData("text/plain", iconPickerText(choice));
       event.dataTransfer.setData("application/x-memorymap-icon", JSON.stringify({ kind: choice.kind, value: choice.value }));
       event.dataTransfer.effectAllowed = "copy";
-      window.iconPickerDragging = choice;
+      iconPickerDrag.choice = choice;
       iconPickerRemember(choice);
     });
     list.addEventListener("dragend", () => {
-      window.iconPickerDragging = null;
+      iconPickerDrag.choice = null;
     });
     //: **No key leaves the panel.** It is a dialog: an Enter that picked a
     //: tile must not go on to the canvas behind it, where Enter adds a topic
@@ -871,7 +872,7 @@
     });
     //: Outside a press closes it, unless a drag from it is under way.
     const outside = (event) => {
-      if (panel.contains(event.target) || anchor?.contains?.(event.target) || window.iconPickerDragging) return;
+      if (panel.contains(event.target) || anchor?.contains?.(event.target) || iconPickerDrag.choice) return;
       close();
     };
     document.addEventListener("pointerdown", outside, true);
