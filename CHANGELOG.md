@@ -167,6 +167,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Frontend (L-whiteboard-78): the five board closures over 900 lines (`wbInitPointer`, `wbInitPan`, `wbInitMenus`, `renderWhiteboard`, `renderWbObjects`) are split into call lists of parts under 150 lines each, and their rows leave the function-size seed; `scripts/carve_js.js` does the splitting.
 - Docs (L787): the copies of CHANGELOG.md, CONTRIBUTING.md and SECURITY.md under `docs/` are retired (the Pages site links the root files); `tests/test_docs_site.py` now fails if one comes back, and the release and contributing notes say one CHANGELOG.
 ## [Unreleased]
+- A photo shared from a phone's share sheet lands in Capture as a staged image: the installed app's share target is now the POST form, answered by the service worker (L-ui-modernisation-7).
+- Internal: the palette's note, tag and category rows move to palette-notes.js (app-palette.js 1,113 to 990 lines).
 - Capture's formatting strip folds back from the caret at its end (remembered), and folded it is a quiet row, not a filled bar with one word.
 - Private space reminder tests run on the suite's fixed clock: their due time, 2026-12-01 09:00, passed on the real clock and the route refused it (5 posts in 4 tests).
 - Internal: lightbox-view.js (2,544 to 704 lines) now builds one state object per open and hands the filmstrip, zoom and pan, pages, reading and menu, document panel, show and keyboard to lightbox-film.js, lightbox-zoom.js, lightbox-pages.js, lightbox-read.js, lightbox-doc.js and lightbox-keys.js (L-world-class-914).
