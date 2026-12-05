@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from tessellate.ai import composer_digest
+from tessellate.ai import composer_digest_chips
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 
@@ -60,9 +60,9 @@ def test_a_composed_answer_hands_two_or_three_asks_about_its_subject(asks, quest
 @pytest.mark.parametrize("question", ["what did I do in design class", "when is the dentist", "how many lectures did I have"])
 def test_no_ask_repeats_the_question_or_another_ask(asks, question):
     found = asks(question)
-    keys = [composer_digest._ask_key(q) for q in found]
+    keys = [composer_digest_chips._ask_key(q) for q in found]
     assert len(set(keys)) == len(keys), found
-    assert composer_digest._ask_key(question) not in keys, found
+    assert composer_digest_chips._ask_key(question) not in keys, found
 
 
 @pytest.mark.parametrize(("a", "b"), [
@@ -71,7 +71,7 @@ def test_no_ask_repeats_the_question_or_another_ask(asks, question):
     ("What else have I saved about the dentist?", "what else have I saved about dentist"),
 ])
 def test_one_question_in_other_words_is_one_chip(a, b):
-    assert composer_digest._ask_key(a) == composer_digest._ask_key(b)
+    assert composer_digest_chips._ask_key(a) == composer_digest_chips._ask_key(b)
 
 
 def test_an_answer_ends_on_one_offer_at_most(client, session):

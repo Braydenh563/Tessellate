@@ -14,6 +14,9 @@ import re
 from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_goals, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web  # noqa: F401  # composer_walk is re-exported (tests/test_composer_boundary.py)
 from tessellate.ai.composer_study import Ctx, Reply
 
+# `composer_walk` is read as `composer_extra.composer_walk` (the front door the boundary test counts).
+__all__ = ["composer_walk"]
+
 _OPEN_IT = re.compile(
     r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?:open|show|go to|take me to|pull up|bring up|jump to|let me see)\s+"
     r"(?:(?:it|that|this|that one|this one|that note|the note|the same one)|the (first|second|third|fourth|last|1st|2nd|3rd|top|latest|newest) (?:one|note|result|match))"

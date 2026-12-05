@@ -571,7 +571,6 @@ def nearest(word: str, vocabulary, after: str = "", *, english: bool = True) -> 
 #: a "Did you mean ...?" offers the other (INBOX 741, the owner: "composer
 #: could have clean fallback with did you mean to substitute??").
 UNSURE_GAP = 0.35
-UNSURE_SHARE = 0.75
 
 
 def alternative(word: str, chosen: str, vocabulary) -> str | None:  # noqa: ANN001

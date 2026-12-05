@@ -44,9 +44,9 @@ def test_a_dismissed_insight_is_not_said():
 
 
 def test_the_bar_rises_with_each_dismissal():
-    assert composer_digest.insight_bar(None) == composer_digest_insight.INSIGHT_BAR
+    assert composer_digest_insight.insight_bar(None) == composer_digest_insight.INSIGHT_BAR
     five = insights.Memory(dismissed=frozenset(f"x:{i}" for i in range(5)))
-    assert composer_digest.insight_bar(five) == 1.0
+    assert composer_digest_insight.insight_bar(five) == 1.0
 
 
 def test_the_setting_saves_and_reads(client):
