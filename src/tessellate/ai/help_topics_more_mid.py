@@ -697,7 +697,7 @@ MID_TOPICS.extend(
                     "mode is greyed unless the Needle extra can run it (the app's own tools go first). Every "
                     "sentence cites a note; the app adds only joining words and what it measured, and says "
                     "which of your words no note held. The badge by the name says who "
-                    "wrote it (Composer, from your notes; Atlas with the model's name; or Composer alone); hover or click it for what "
+                    "wrote it (Composer, or Atlas with the model's name); hover or click it for what "
                     "that means. The No model connected line above the Chat box "
                     "and the Ask box has a close button: it hides that line until "
                     "the next time you start the app, a new session, and connecting a model in Settings, "

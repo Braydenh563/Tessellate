@@ -683,6 +683,16 @@ _FULL = lazy_compile(r"\b(in detail|in depth|more detail|detailed|thorough(?:ly)
 
 FULL_POINTS = 9
 
+#: The answer length the person chose in Settings ("brief" for Concise, "full"
+#: for Detailed, "" for Friendly), used when the question names none. Kept
+#: apart from `length_wish`, which also tells a follow-on from a new question.
+STYLE_LENGTH: contextvars.ContextVar[str] = contextvars.ContextVar("composer_style_length", default="")
+
+
+def style_length(style: str) -> str:
+    """The `communication_style` preference as a length wish."""
+    return {"concise": "brief", "detailed": "full"}.get(style or "", "")
+
 
 def length_wish(question: str) -> str:
     """"brief", "full" or "": how long the person asked the answer to be."""
@@ -696,6 +706,8 @@ def length_wish(question: str) -> str:
 
 #: A broad question names at most this many notes, one sentence each.
 BROAD_NOTES = 5
+#: Asked in full, it names this many.
+BROAD_FULL = 8
 
 
 

@@ -416,3 +416,49 @@
 #learned-switches .learned-master {
   margin-bottom: var(--space-3);
 }
+
+/* About's facts as tiles (L-ui-modernisation-36): one fact per tile, the name over its value, two columns
+   from the tablet width and one on a phone. The lead paragraph above is the only running text. */
+.about-lead {
+  margin: 0 0 var(--space-6);
+}
+
+.about-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  text-align: left;
+}
+
+@media (min-width: 600px) {
+  .about-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.about-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+}
+
+.about-fact dt {
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+
+.about-fact dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+/* The licence tile carries a sentence and a link, so it takes the full row. */
+.about-fact:last-child {
+  grid-column: 1 / -1;
+}

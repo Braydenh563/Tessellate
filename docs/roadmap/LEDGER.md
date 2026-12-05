@@ -9,20 +9,19 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 25 | 2 | 1 | 18 | 123 |
+| ui-modernisation | 96 | 24 | 2 | 1 | 18 | 122 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 30 | 5 | 1 | 26 | 131 |
+| all | 96 | 28 | 5 | 1 | 26 | 129 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-279** `chat` open, S: Skills tab disables model-needing skills with the chat picker's predicate. From owner bug via hub 2026-12-05. Evidence: Skills tab keeps every skill enabled with no model; chat picker disables them
 
 ## whiteboard
 
@@ -49,7 +48,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-25** `ui-modernisation` open, M: Verify the 28 remaining 1028 shell rows against the running app. From L623 audit-1028-shell S3 S23 S24 S25 S30 S31 S33 S35 S37 S39 S41 S45 S46 S48 S51 S57 S64 S65 S70 S76 S77 S78 S79 S80 S81 S82 S89 S93. Evidence: Siblings S27 S28 S29 S32 S34 S36 S49 S59 S60 S71 S73 S74 S75 were found built in L623, so most of these likely are too, but no pointer found for these; check each against the app (palette recents, cheat sheet on ?, lock throttle hint, pin to top, bulk tag, saved searches, first-run sample, go back after jump, tag rename, manual sort, precache trim, flashEntry test) and close or fix.
 - [ ] **L-ui-modernisation-32** `ui-modernisation` open, M: Note list icon-only small buttons stay 32px tall at 390 (min-height 0 overrides the phone floor). From A6 row 15 measure 2026-12-05. Evidence: 390 touch: 7 .ghost.small.icon-only buttons in #entry-list measure 32px tall, computed min-height 0px, under the 44px phone floor
 - [ ] **L-ui-modernisation-33** `ui-modernisation` open, M: Welcome footer wraps to two rows at 360 and 320 on the last slide (Skip the tour alone on the first). From A6 row 5 measure 2026-12-05. Evidence: welcome last slide, #onboarding-skip 111 + back 60 + next 112 + gaps 302px in a 278px footer at 360 (card 310): Skip tops 633.8 vs 687.4; at 320 657.9 vs 711.5
-- [ ] **L-ui-modernisation-36** `ui-modernisation` open, M: Settings About card as a lead paragraph and a facts grid with Copy details. From owner bug via hub 2026-12-05. Evidence: About card is six plain paragraphs; hub decision: lead paragraph plus facts grid
 
 ## timeline
 

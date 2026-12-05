@@ -62,6 +62,12 @@ def _composer_voice() -> str:
     return {"playful": "natural", "plain": "professional"}.get(_cs()._answer_voice(), _cs()._answer_voice())
 
 
+def _composer_style() -> str:
+    """The answer length preference ("friendly", "concise" or "detailed"), the
+    same one the model is told (`chat_pool`), so both answer at one length."""
+    return str(deps.get_config().get_preference("communication_style", "friendly"))
+
+
 def _meaning_off() -> bool:
     """Search by meaning is not installed (or its engine is gone), so a miss
     read words only for good, not for a few seconds (E30)."""
@@ -125,6 +131,7 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
             req.question, prepared["notes"], today=user_now(deps.get_config()).date(), recent=recent, embed=embed,
             voice=_composer_voice(),
             register=_cs()._chat_voice(req),
+            style=_composer_style(),
         )
         packed = composer.brief(req.question, prepared["notes"], recent=recent, embed=embed, composed=composed)
     except Exception:  # noqa: BLE001  # the model answers from the notes as they are
@@ -210,7 +217,7 @@ def _web_answer(req: _StreamRequest, question: str) -> tuple[dict, list[dict]] |
     pages = _cs()._web_pages(websearch, results)
     if not pages:
         return None
-    composed = composer.compose(question, pages, today=user_now(deps.get_config()).date(), voice=_composer_voice())
+    composed = composer.compose(question, pages, today=user_now(deps.get_config()).date(), voice=_composer_voice(), style=_composer_style())
     #: Decision 66: pages found are always an answer, in decision 70's shape,
     #: the composer's best span of each page first.
     result = composer_digest.web(question, pages, composed)
