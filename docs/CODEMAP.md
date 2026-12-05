@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12931, test files 3726, tests 26983, plan headings 700, app scripts 41, boot scripts 57, script files 596.
+Counts: frontend functions 9424, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12931, test files 3726, tests 26983, plan headings 700, app scripts 41, boot scripts 57, script files 595.
 
 ## Frontend functions (9424)
 
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:373 |
-| `charactersLost` | frontend/js/lazy-entries.js:382 |
-| `emblemHead` | frontend/js/lazy-entries.js:390 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:419 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:452 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:413 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:440 |
-| `onDomReady` | frontend/js/lazy-entries.js:463 |
-| `plainHead` | frontend/js/lazy-entries.js:396 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:404 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:475 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:504 |
+| `afterCharacters` | frontend/js/lazy-entries.js:372 |
+| `charactersLost` | frontend/js/lazy-entries.js:381 |
+| `emblemHead` | frontend/js/lazy-entries.js:389 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:418 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:451 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:412 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:439 |
+| `onDomReady` | frontend/js/lazy-entries.js:462 |
+| `plainHead` | frontend/js/lazy-entries.js:395 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:403 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:474 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:503 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -10208,7 +10208,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:894 |
 | `wbWithDir` | frontend/js/whiteboard-connectors.js:280 |
 
-### frontend/js/whiteboard-convert.js (6)
+### frontend/js/whiteboard-convert.js (9)
 
 | Name | File:line |
 |---|---|
@@ -10218,6 +10218,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `cvKeepEmf` | frontend/js/whiteboard-convert.js:57 |
 | `cvRun` | frontend/js/whiteboard-convert.js:27 |
 | `cvSniff` | frontend/js/whiteboard-convert.js:11 |
+| `puExport` | frontend/js/whiteboard-convert.js:106 |
+| `puText` | frontend/js/whiteboard-convert.js:90 |
+| `puWords` | frontend/js/whiteboard-convert.js:85 |
 
 ### frontend/js/whiteboard-ctxmenu.js (12)
 
@@ -11793,14 +11796,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRenderCloneGrips` | frontend/js/whiteboard-place.js:334 |
 | `wbViewCentre` | frontend/js/whiteboard-place.js:101 |
 | `wbVisibleCanvasRect` | frontend/js/whiteboard-place.js:81 |
-
-### frontend/js/whiteboard-plantuml.js (3)
-
-| Name | File:line |
-|---|---|
-| `puExport` | frontend/js/whiteboard-plantuml.js:29 |
-| `puText` | frontend/js/whiteboard-plantuml.js:13 |
-| `puWords` | frontend/js/whiteboard-plantuml.js:8 |
 
 ### frontend/js/whiteboard-pointer-more.js (2)
 

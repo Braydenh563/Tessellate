@@ -24,7 +24,7 @@ def _run(body: str):
         pytest.skip("node is not installed")
     graph = INTER[INTER.index("wbBoardToMermaid.graph = function") : INTER.index("//: Rows by depth from the nodes nothing points at")]
     placed = INTER[INTER.index("wbMermaidLayout.positioned = function") : INTER.index("//: A cap this board draws")]
-    script = "const wbFmtState = {}; function wbBoardToMermaid() {} function wbMermaidLayout() {}\n" + graph + placed + frontend_text("whiteboard-plantuml.js") + frontend_text("whiteboard-convert.js") + "\n" + body
+    script = "const wbFmtState = {}; function wbBoardToMermaid() {} function wbMermaidLayout() {}\n" + graph + placed + frontend_text("whiteboard-convert.js") + "\n" + body  # the PlantUML writer lives in whiteboard-convert.js now
     return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
 
 
