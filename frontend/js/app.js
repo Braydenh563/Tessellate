@@ -1788,7 +1788,7 @@ function ensureModule(name) {
     }
     lazyModuleLoads.set(name, Promise.all(files.map(lazyScript)).then((results) => {
       const ok = results.every(Boolean);
-      if (ok) ensureModule.ready.add(name);
+      if (ok) ensureModule.ready.add(name), ensureModule.waits?.[name]?.forEach((done) => done(true));
       else lazyModuleLoads.delete(name);
       return ok;
     }));
@@ -1966,8 +1966,10 @@ function installStandIns(table) {
       // A name this file (or another that always loads) already defines is that
       // file's, and must not be shadowed.
       if (typeof window[name] === "function") continue;
+      //: **Not from a file the idle warm-up runs** (L-general-102): it reached a name whose file had not run yet and
+      //: fetched the rest of the bundle with its stylesheets at once (documents-focus.js's toolbars: 373ms at 4x, idle).
       const standIn = (...args) =>
-        ensureModule(module).then(() => {
+        (document.currentScript?.hasAttribute("data-warm") ? ensureModule.when : ensureModule)(module).then(() => {
           const real = window[name];
           //: The module failed to load (offline, or the file is gone). Calling
           //: the stand-in again here would recurse forever, so this is where it stops.

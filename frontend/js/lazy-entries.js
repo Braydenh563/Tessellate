@@ -373,6 +373,12 @@ function onDomReady(fn) {
   else queueMicrotask(fn);
 }
 
+//: **Once `name` has run, without fetching it** (L-general-102): a warmed file's own follow-up waits for a visit; its
+//: `ensureModule` pulled the bundle and `library-lazy.css` (`@property`: 2,447 elements restyled, 373ms at 4x, idle).
+//: Here, not in app.js, whose gzipped size is ratcheted; `ensureModule` resolves the waits once a bundle has run.
+ensureModule.waits = {};
+ensureModule.when = (name) => new Promise((done) => (ensureModule.ready.has(name) ? done(true) : (ensureModule.waits[name] ||= []).push(done)));
+
 //: The library bundle (documents and the list; the boards, d3 and the whiteboard files are `boards`, fetched on a first board) is
 //: not fetched at boot at all (perf 1031 row 21, PF4: 103 scripts and 6.5 MB
 //: parsed in the first nine seconds on a tab that opened nothing). It is warmed
@@ -389,8 +395,15 @@ function warmLibraryAfterInput() {
   const stem = (f) => f.slice(f.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
   const scripts = new Set(all.filter((f) => f[1] > "c").map(stem));
   const files = all.filter((f) => f[1] > "c" || scripts.has(stem(f)));
+  //: Marked as the warm-up's (L-general-102): a stand-in it calls as it runs waits for a visit instead of
+  //: fetching the rest of the bundle and its stylesheets (`installStandIns`). lazyScript appends the tag now.
+  const warmFile = (file) => {
+    const load = lazyScript(file);
+    if (document.head.lastElementChild?.src?.includes(file)) document.head.lastElementChild.dataset.warm = "";
+    return load;
+  };
   const warmNext = () =>
-    Date.now() < calmAt ? setTimeout(warmNext, 600) : files[0] && lazyScript(files.shift()).then(() => setTimeout(warmNext, 600));
+    Date.now() < calmAt ? setTimeout(warmNext, 600) : files[0] && warmFile(files.shift()).then(() => setTimeout(warmNext, 600));
   const warm = (event) => {
     //: Typing the password is not the person arriving: the lock screen is over
     //: the page until they are in.
