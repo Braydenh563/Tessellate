@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: 23 tests the head left red (stale intent after L-chat-285, L-graph-22, L-ui-modernisation-3; the story opener loses its glow so the filled button alone paints it; the About short-name line and the first-run recovery slide's pane name are corrected; study sets' queries move to `repo/study.py`; the Phosphor provenance is regenerated).
 - Fixed: a tossed companion could end its flight in mid-air when its placement check ran during the throw; the check now waits for the landing.
 - Companion: the placement check no longer steps it aside while its size grip is held, so a size pull is measured against a fixed origin (L-general-83: companionlife drag read 1.24 against 1.3; passes twice alone); the icon-floor sweep measures the hit span a finger reaches, not the painted box (0 under 44px at 390, was 9).
 - Sheets: a form sheet (quick note, other `<sheet-host>` dialogs) closed and opened again inside its exit fade came back blank, because the old sheet's cleanup hid the host the new sheet held (L-ui-modernisation-30; the quick-add sweep's note surface scored 1 of 10, the sweep reopened the sheet at once). The cleanup now acts only for the current sheet; `tests/test_sheet_host_reopen.py`.
