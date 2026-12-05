@@ -4934,11 +4934,15 @@ def test_the_note_edit_forms_attach_a_link_opens_the_picker() -> None:
     assert "note-edit-related-toggle" in related and "list.hidden = true" in related
 
 
-def test_a_notes_strip_is_one_icon_row_that_never_folds() -> None:
+def test_a_notes_strip_is_one_icon_row_and_only_capture_folds() -> None:
     """INBOX 616: the folded strip was an empty band with three icons and a
     caret, and B, I, S were typed letters beside Phosphor icons. The note
-    strip (Capture's and the edit form's clone) is icons only, at every width,
-    and `applyDocToolbarCollapsed` leaves it out of the fold."""
+    strip (Capture's and the edit form's clone) is icons only, at every width.
+    **Intent moved 2026-12-01 (the owner: once open it could not be folded
+    again, and folded it was an empty grey bar):** Capture's strip
+    (`#note-toolbar`) now folds from a visible caret, remembered, and folds to
+    a quiet row with no fill; only the edit form's clone (no id) is left out of
+    the fold, which is what INBOX 616 protected."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     strip = html[html.index('id="note-toolbar"'):]
     strip = strip[: strip.index("</div>")]
@@ -4946,7 +4950,8 @@ def test_a_notes_strip_is_one_icon_row_that_never_folds() -> None:
     for icon in ("ph-text-b", "ph-text-italic", "ph-text-strikethrough", "ph-code-simple"):
         assert icon in strip
     docs = _function_body(documents_text(), "applyDocToolbarCollapsed")
-    assert 'collapsed && !bar.classList.contains("note-toolbar")' in docs
+    assert 'bar.classList.contains("note-toolbar") && bar.id !== "note-toolbar"' in docs
+    assert 'collapsed && !keepsOpen' in docs
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     rule = css.index(".note-toolbar .toolbar-word {")
     assert "@media" not in css[css.rfind("}", 0, rule) : rule]

@@ -238,12 +238,14 @@
       docSyncFormatShow();
     }
     for (const bar of only ? [only] : document.querySelectorAll(".doc-toolbar")) {
-      //: **A note's strip never folds** (INBOX 616, the owner: "the formatting
-      //: toolbar looks really awkward when collapsed", an empty band with three
-      //: icons and a caret). It is one slim row of icons with the rest behind
-      //: More, in Capture and the edit form alike; the folded state and its
-      //: button are the document editor's, which has a dock to bring it back.
-      bar.classList.toggle("is-collapsed", collapsed && !bar.classList.contains("note-toolbar"));
+      //: **Only the edit form's strip never folds** (INBOX 616: "the formatting
+      //: toolbar looks really awkward when collapsed"): it is one slim row, in
+      //: a form that is already open. Capture's strip (`#note-toolbar`, the
+      //: edit form's clone has no id) folds to a quiet row and unfolds from
+      //: the caret in its end group (the owner, 2026-12-01: once open there
+      //: was no way back); the choice is `doc-toolbar-collapsed`, remembered.
+      const keepsOpen = bar.classList.contains("note-toolbar") && bar.id !== "note-toolbar";
+      bar.classList.toggle("is-collapsed", collapsed && !keepsOpen);
       const button = bar.querySelector(".doc-toolbar-collapse");
       if (!button) continue;
       button.setAttribute("aria-pressed", collapsed ? "true" : "false");
