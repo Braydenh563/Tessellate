@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9370, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12750, test files 3497, tests 26100, plan headings 694, app scripts 41, boot scripts 57, script files 591.
+Counts: frontend functions 9372, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12753, test files 3501, tests 26115, plan headings 694, app scripts 41, boot scripts 57, script files 591.
 
-## Frontend functions (9370)
+## Frontend functions (9372)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1762,17 +1762,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `closeForgotPassword` | frontend/js/account-recovery.js:109 |
 | `forgotChoose` | frontend/js/account-recovery.js:41 |
 | `forgotError` | frontend/js/account-recovery.js:118 |
-| `makeRecoveryKey` | frontend/js/account-recovery.js:395 |
-| `offerRecoveryKey` | frontend/js/account-recovery.js:340 |
+| `makeRecoveryKey` | frontend/js/account-recovery.js:406 |
+| `offerRecoveryKey` | frontend/js/account-recovery.js:345 |
 | `openForgotPassword` | frontend/js/account-recovery.js:90 |
 | `openResetLogs` | frontend/js/account-recovery.js:200 |
-| `recoveryAccountRow` | frontend/js/account-recovery.js:432 |
+| `recoveryAccountRow` | frontend/js/account-recovery.js:443 |
 | `recoveryFields` | frontend/js/account-recovery.js:31 |
 | `requestResetCode` | frontend/js/account-recovery.js:177 |
 | `saveRecoveryKeyFile` | frontend/js/account-recovery.js:263 |
 | `showRecoveryKey` | frontend/js/account-recovery.js:319 |
-| `showRecoveryOffer` | frontend/js/account-recovery.js:345 |
-| `showRestoreOffer` | frontend/js/account-recovery.js:446 |
+| `showRecoveryOffer` | frontend/js/account-recovery.js:356 |
+| `showRestoreOffer` | frontend/js/account-recovery.js:457 |
 | `submitPasswordReset` | frontend/js/account-recovery.js:210 |
 | `submitRecovery` | frontend/js/account-recovery.js:126 |
 | `syncResetSubmit` | frontend/js/account-recovery.js:168 |
@@ -2009,7 +2009,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `quitApp` | frontend/js/app-reset.js:9 |
 | `toggleAutonomousPanel` | frontend/js/app-reset.js:57 |
 
-### frontend/js/appearance-panel.js (16)
+### frontend/js/appearance-panel.js (17)
 
 | Name | File:line |
 |---|---|
@@ -2020,15 +2020,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `appearanceJump` | frontend/js/appearance-panel.js:71 |
 | `appearanceMark` | frontend/js/appearance-panel.js:63 |
 | `appearancePaintRows` | frontend/js/appearance-panel.js:95 |
+| `appearanceReveal` | frontend/js/appearance-panel.js:264 |
 | `appearanceSchedulePaint` | frontend/js/appearance-panel.js:103 |
 | `appearanceSectionAt` | frontend/js/appearance-panel.js:44 |
 | `appearanceSetPeek` | frontend/js/appearance-panel.js:108 |
 | `appearanceSpy` | frontend/js/appearance-panel.js:83 |
 | `appearanceTarget` | frontend/js/appearance-panel.js:53 |
 | `appearanceTop` | frontend/js/appearance-panel.js:58 |
-| `appearanceUnhost` | frontend/js/appearance-panel.js:249 |
-| `closeAppearancePanel` | frontend/js/appearance-panel.js:283 |
-| `openAppearancePanel` | frontend/js/appearance-panel.js:256 |
+| `appearanceUnhost` | frontend/js/appearance-panel.js:252 |
+| `closeAppearancePanel` | frontend/js/appearance-panel.js:302 |
+| `openAppearancePanel` | frontend/js/appearance-panel.js:275 |
 
 ### frontend/js/ask-browser.js (11)
 
@@ -3417,45 +3418,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dateFieldShift` | frontend/js/date-field.js:12 |
 | `dateFieldWire` | frontend/js/date-field.js:14 |
 
-### frontend/js/desk-companion.js (36)
+### frontend/js/desk-companion.js (37)
 
 | Name | File:line |
 |---|---|
 | `$` | frontend/js/desk-companion.js:20 |
-| `announceSaved` | frontend/js/desk-companion.js:413 |
+| `announceSaved` | frontend/js/desk-companion.js:431 |
 | `ask` | frontend/js/desk-companion.js:58 |
 | `call` | frontend/js/desk-companion.js:48 |
 | `cardHeight` | frontend/js/desk-companion.js:166 |
-| `companionRows` | frontend/js/desk-companion.js:227 |
-| `createNote` | frontend/js/desk-companion.js:403 |
-| `deskApiJson` | frontend/js/desk-companion.js:393 |
-| `deskClip` | frontend/js/desk-companion.js:432 |
+| `companionRows` | frontend/js/desk-companion.js:238 |
+| `createNote` | frontend/js/desk-companion.js:421 |
+| `deskApiJson` | frontend/js/desk-companion.js:411 |
+| `deskClip` | frontend/js/desk-companion.js:450 |
+| `doFigure` | frontend/js/desk-companion.js:210 |
 | `draw` | frontend/js/desk-companion.js:76 |
-| `figure` | frontend/js/desk-companion.js:208 |
+| `figure` | frontend/js/desk-companion.js:219 |
 | `fit` | frontend/js/desk-companion.js:126 |
-| `groups` | frontend/js/desk-companion.js:224 |
-| `hideRow` | frontend/js/desk-companion.js:244 |
-| `hitRow` | frontend/js/desk-companion.js:448 |
+| `groups` | frontend/js/desk-companion.js:235 |
+| `hideRow` | frontend/js/desk-companion.js:258 |
+| `hitRow` | frontend/js/desk-companion.js:466 |
 | `host` | frontend/js/desk-companion.js:57 |
 | `item` | frontend/js/desk-companion.js:181 |
-| `keepOpen` | frontend/js/desk-companion.js:335 |
-| `leave` | frontend/js/desk-companion.js:349 |
+| `keepOpen` | frontend/js/desk-companion.js:353 |
+| `leave` | frontend/js/desk-companion.js:367 |
 | `note` | frontend/js/desk-companion.js:201 |
-| `noteStatus` | frontend/js/desk-companion.js:376 |
-| `openCompanion` | frontend/js/desk-companion.js:309 |
-| `openMenu` | frontend/js/desk-companion.js:248 |
-| `openNoteCard` | frontend/js/desk-companion.js:381 |
-| `openPanel` | frontend/js/desk-companion.js:358 |
+| `noteStatus` | frontend/js/desk-companion.js:394 |
+| `openCompanion` | frontend/js/desk-companion.js:327 |
+| `openMenu` | frontend/js/desk-companion.js:262 |
+| `openNoteCard` | frontend/js/desk-companion.js:399 |
+| `openPanel` | frontend/js/desk-companion.js:376 |
 | `panelHeight` | frontend/js/desk-companion.js:145 |
-| `plain` | frontend/js/desk-companion.js:441 |
+| `plain` | frontend/js/desk-companion.js:459 |
 | `probe` | frontend/js/desk-companion.js:89 |
-| `rest` | frontend/js/desk-companion.js:365 |
-| `runSearch` | frontend/js/desk-companion.js:487 |
-| `searchEmpty` | frontend/js/desk-companion.js:475 |
+| `rest` | frontend/js/desk-companion.js:383 |
+| `runSearch` | frontend/js/desk-companion.js:505 |
+| `searchEmpty` | frontend/js/desk-companion.js:493 |
 | `seed` | frontend/js/desk-companion.js:68 |
 | `separator` | frontend/js/desk-companion.js:195 |
 | `show` | frontend/js/desk-companion.js:106 |
-| `toggle` | frontend/js/desk-companion.js:217 |
+| `toggle` | frontend/js/desk-companion.js:228 |
 | `token` | frontend/js/desk-companion.js:45 |
 
 ### frontend/js/desk-frames.js (12)
@@ -8027,22 +8029,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeOnboarding` | frontend/js/onboarding.js:503 |
-| `firstRunPump` | frontend/js/onboarding.js:440 |
-| `firstRunSurfaceOpen` | frontend/js/onboarding.js:388 |
-| `firstRunToastsGone` | frontend/js/onboarding.js:408 |
-| `firstRunTurn` | frontend/js/onboarding.js:425 |
-| `firstRunWelcomeDue` | frontend/js/onboarding.js:432 |
-| `loadOnboardingDiagnostics` | frontend/js/onboarding.js:77 |
-| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:557 |
-| `onboardingBack` | frontend/js/onboarding.js:539 |
-| `onboardingNext` | frontend/js/onboarding.js:520 |
-| `openOnboarding` | frontend/js/onboarding.js:490 |
-| `renderOnboardingActions` | frontend/js/onboarding.js:138 |
-| `renderOnboardingSlide` | frontend/js/onboarding.js:293 |
-| `showOnboarding` | frontend/js/onboarding.js:495 |
-| `showOnboardingTurn` | frontend/js/onboarding.js:473 |
-| `whenFirstRunClear` | frontend/js/onboarding.js:401 |
+| `closeOnboarding` | frontend/js/onboarding.js:545 |
+| `firstRunPump` | frontend/js/onboarding.js:479 |
+| `firstRunSurfaceOpen` | frontend/js/onboarding.js:427 |
+| `firstRunToastsGone` | frontend/js/onboarding.js:447 |
+| `firstRunTurn` | frontend/js/onboarding.js:464 |
+| `firstRunWelcomeDue` | frontend/js/onboarding.js:471 |
+| `loadOnboardingDiagnostics` | frontend/js/onboarding.js:115 |
+| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:599 |
+| `onboardingBack` | frontend/js/onboarding.js:581 |
+| `onboardingNext` | frontend/js/onboarding.js:562 |
+| `openOnboarding` | frontend/js/onboarding.js:529 |
+| `renderOnboardingActions` | frontend/js/onboarding.js:176 |
+| `renderOnboardingSlide` | frontend/js/onboarding.js:331 |
+| `showOnboarding` | frontend/js/onboarding.js:534 |
+| `showOnboardingTurn` | frontend/js/onboarding.js:512 |
+| `whenFirstRunClear` | frontend/js/onboarding.js:440 |
 
 ### frontend/js/origin-bridge.js (4)
 
@@ -8832,45 +8834,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `findSettings` | frontend/js/settings-find.js:218 |
-| `helpAlternation` | frontend/js/settings-find.js:769 |
-| `helpApplySearch` | frontend/js/settings-find.js:903 |
-| `helpEmphasis` | frontend/js/settings-find.js:775 |
-| `helpFill` | frontend/js/settings-find.js:796 |
-| `helpMarks` | frontend/js/settings-find.js:809 |
-| `helpMatches` | frontend/js/settings-find.js:887 |
-| `helpQueryTerms` | frontend/js/settings-find.js:879 |
-| `helpSearchBind` | frontend/js/settings-find.js:960 |
-| `helpTopicLink` | frontend/js/settings-find.js:736 |
-| `helpTopicPaint` | frontend/js/settings-find.js:823 |
-| `helpTopicRow` | frontend/js/settings-find.js:845 |
-| `helpTopicsDrop` | frontend/js/settings-find.js:727 |
-| `openSettingRow` | frontend/js/settings-find.js:289 |
-| `renderCredits` | frontend/js/settings-find.js:983 |
-| `renderHelpTopics` | frontend/js/settings-find.js:1031 |
-| `renderSettingResults` | frontend/js/settings-find.js:336 |
-| `settingNearAdd` | frontend/js/settings-find.js:353 |
-| `settingQueryAlts` | frontend/js/settings-find.js:199 |
-| `settingResultItem` | frontend/js/settings-find.js:319 |
-| `settingResultsKey` | frontend/js/settings-find.js:373 |
-| `settingRowIsTopic` | frontend/js/settings-find.js:214 |
+| `findSettings` | frontend/js/settings-find.js:219 |
+| `helpAlternation` | frontend/js/settings-find.js:771 |
+| `helpApplySearch` | frontend/js/settings-find.js:905 |
+| `helpEmphasis` | frontend/js/settings-find.js:777 |
+| `helpFill` | frontend/js/settings-find.js:798 |
+| `helpMarks` | frontend/js/settings-find.js:811 |
+| `helpMatches` | frontend/js/settings-find.js:889 |
+| `helpQueryTerms` | frontend/js/settings-find.js:881 |
+| `helpSearchBind` | frontend/js/settings-find.js:962 |
+| `helpTopicLink` | frontend/js/settings-find.js:738 |
+| `helpTopicPaint` | frontend/js/settings-find.js:825 |
+| `helpTopicRow` | frontend/js/settings-find.js:847 |
+| `helpTopicsDrop` | frontend/js/settings-find.js:729 |
+| `openSettingRow` | frontend/js/settings-find.js:290 |
+| `renderCredits` | frontend/js/settings-find.js:985 |
+| `renderHelpTopics` | frontend/js/settings-find.js:1033 |
+| `renderSettingResults` | frontend/js/settings-find.js:338 |
+| `settingNearAdd` | frontend/js/settings-find.js:355 |
+| `settingQueryAlts` | frontend/js/settings-find.js:200 |
+| `settingResultItem` | frontend/js/settings-find.js:321 |
+| `settingResultsKey` | frontend/js/settings-find.js:375 |
+| `settingRowIsTopic` | frontend/js/settings-find.js:215 |
 | `settingRowText` | frontend/js/settings-find.js:34 |
 | `settingRows` | frontend/js/settings-find.js:51 |
 | `settingRowsScan` | frontend/js/settings-find.js:67 |
-| `settingRowsWarm` | frontend/js/settings-find.js:135 |
-| `settingRowsWarmSoon` | frontend/js/settings-find.js:169 |
-| `settingVocab` | frontend/js/settings-find.js:185 |
-| `settingsIndexBuild` | frontend/js/settings-find.js:580 |
-| `settingsIndexClear` | frontend/js/settings-find.js:546 |
-| `settingsIndexGo` | frontend/js/settings-find.js:460 |
-| `settingsIndexHeads` | frontend/js/settings-find.js:421 |
-| `settingsIndexJump` | frontend/js/settings-find.js:555 |
-| `settingsIndexList` | frontend/js/settings-find.js:452 |
-| `settingsIndexMark` | frontend/js/settings-find.js:509 |
-| `settingsIndexOffset` | frontend/js/settings-find.js:446 |
-| `settingsIndexWatchSection` | frontend/js/settings-find.js:676 |
-| `settingsNavFollow` | frontend/js/settings-find.js:488 |
-| `settingsPaneTitleHead` | frontend/js/settings-find.js:438 |
+| `settingRowsWarm` | frontend/js/settings-find.js:136 |
+| `settingRowsWarmSoon` | frontend/js/settings-find.js:170 |
+| `settingVocab` | frontend/js/settings-find.js:186 |
+| `settingsIndexBuild` | frontend/js/settings-find.js:582 |
+| `settingsIndexClear` | frontend/js/settings-find.js:548 |
+| `settingsIndexGo` | frontend/js/settings-find.js:462 |
+| `settingsIndexHeads` | frontend/js/settings-find.js:423 |
+| `settingsIndexJump` | frontend/js/settings-find.js:557 |
+| `settingsIndexList` | frontend/js/settings-find.js:454 |
+| `settingsIndexMark` | frontend/js/settings-find.js:511 |
+| `settingsIndexOffset` | frontend/js/settings-find.js:448 |
+| `settingsIndexWatchSection` | frontend/js/settings-find.js:678 |
+| `settingsNavFollow` | frontend/js/settings-find.js:490 |
+| `settingsPaneTitleHead` | frontend/js/settings-find.js:440 |
 
 ### frontend/js/settings-health.js (5)
 
@@ -16618,7 +16620,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12750)
+## Backend modules (12753)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28488,11 +28490,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `DeskApi` | src/tessellate/core/desk_companion.py:666 |
 | `DeskCompanion` | src/tessellate/core/desk_companion.py:739 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1890 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1896 |
 | `_config` | src/tessellate/core/desk_companion.py:229 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1782 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1788 |
 | `_figure_unsettled` | src/tessellate/core/desk_companion.py:279 |
-| `_follow` | src/tessellate/core/desk_companion.py:1832 |
+| `_follow` | src/tessellate/core/desk_companion.py:1838 |
 | `_linux_areas` | src/tessellate/core/desk_companion.py:337 |
 | `_lively_pref` | src/tessellate/core/desk_companion.py:660 |
 | `_log_placed` | src/tessellate/core/desk_companion.py:610 |
@@ -28504,21 +28506,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_back` | src/tessellate/core/desk_companion.py:598 |
 | `_screen_area` | src/tessellate/core/desk_companion.py:429 |
 | `_set_pref` | src/tessellate/core/desk_companion.py:254 |
-| `attach` | src/tessellate/core/desk_companion.py:1797 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1869 |
+| `attach` | src/tessellate/core/desk_companion.py:1803 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1875 |
 | `clean_size` | src/tessellate/core/desk_companion.py:628 |
 | `companion_options` | src/tessellate/core/desk_companion.py:203 |
 | `enabled` | src/tessellate/core/desk_companion.py:250 |
 | `figure_key` | src/tessellate/core/desk_companion.py:270 |
 | `monitor_areas` | src/tessellate/core/desk_companion.py:381 |
 | `mouse_down` | src/tessellate/core/desk_companion.py:461 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1765 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1771 |
 | `place_on_screen` | src/tessellate/core/desk_companion.py:541 |
 | `place_physical` | src/tessellate/core/desk_companion.py:567 |
 | `press_outside` | src/tessellate/core/desk_companion.py:465 |
 | `raise_on_desktop` | src/tessellate/core/desk_companion.py:481 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1906 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1914 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1912 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1920 |
 | `work_area` | src/tessellate/core/desk_companion.py:359 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
@@ -29948,17 +29950,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Extras` | src/tessellate/core/overlay/extras.py:443 |
-| `Pointer` | src/tessellate/core/overlay/extras.py:225 |
+| `Extras` | src/tessellate/core/overlay/extras.py:446 |
+| `Pointer` | src/tessellate/core/overlay/extras.py:228 |
 | `Reaction` | src/tessellate/core/overlay/extras.py:79 |
-| `_bucketed` | src/tessellate/core/overlay/extras.py:389 |
-| `_in_box` | src/tessellate/core/overlay/extras.py:213 |
+| `_bucketed` | src/tessellate/core/overlay/extras.py:392 |
+| `_in_box` | src/tessellate/core/overlay/extras.py:216 |
 | `_k` | src/tessellate/core/overlay/extras.py:153 |
-| `_seg_dist` | src/tessellate/core/overlay/extras.py:217 |
-| `ease` | src/tessellate/core/overlay/extras.py:429 |
-| `ease_marks` | src/tessellate/core/overlay/extras.py:439 |
-| `register` | src/tessellate/core/overlay/extras.py:199 |
-| `shake_flips` | src/tessellate/core/overlay/extras.py:407 |
+| `_seg_dist` | src/tessellate/core/overlay/extras.py:220 |
+| `ease` | src/tessellate/core/overlay/extras.py:432 |
+| `ease_marks` | src/tessellate/core/overlay/extras.py:442 |
+| `register` | src/tessellate/core/overlay/extras.py:202 |
+| `shake_flips` | src/tessellate/core/overlay/extras.py:410 |
 
 ### src/tessellate/core/overlay/faces.py (19)
 
@@ -30040,45 +30042,48 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick_spell` | src/tessellate/core/overlay/presence.py:51 |
 | `spells_for` | src/tessellate/core/overlay/presence.py:46 |
 
-### src/tessellate/core/overlay/props.py (35)
+### src/tessellate/core/overlay/props.py (38)
 
 | Name | File:line |
 |---|---|
 | `Spec` | src/tessellate/core/overlay/props.py:38 |
 | `_act` | src/tessellate/core/overlay/props.py:49 |
-| `_add` | src/tessellate/core/overlay/props.py:236 |
-| `_baton` | src/tessellate/core/overlay/props.py:563 |
-| `_beanbag` | src/tessellate/core/overlay/props.py:344 |
-| `_blanket` | src/tessellate/core/overlay/props.py:422 |
-| `_book` | src/tessellate/core/overlay/props.py:330 |
-| `_bowl` | src/tessellate/core/overlay/props.py:448 |
+| `_add` | src/tessellate/core/overlay/props.py:244 |
+| `_baton` | src/tessellate/core/overlay/props.py:573 |
+| `_beanbag` | src/tessellate/core/overlay/props.py:354 |
+| `_blanket` | src/tessellate/core/overlay/props.py:432 |
+| `_book` | src/tessellate/core/overlay/props.py:340 |
+| `_bowl` | src/tessellate/core/overlay/props.py:458 |
 | `_breath` | src/tessellate/core/overlay/props.py:53 |
-| `_chair` | src/tessellate/core/overlay/props.py:612 |
-| `_cloud` | src/tessellate/core/overlay/props.py:539 |
-| `_cup` | src/tessellate/core/overlay/props.py:395 |
-| `_dumbbell` | src/tessellate/core/overlay/props.py:388 |
-| `_eddy` | src/tessellate/core/overlay/props.py:527 |
-| `_fetch` | src/tessellate/core/overlay/props.py:249 |
-| `_gust` | src/tessellate/core/overlay/props.py:502 |
-| `_journal` | src/tessellate/core/overlay/props.py:404 |
-| `_knit` | src/tessellate/core/overlay/props.py:485 |
-| `_lantern` | src/tessellate/core/overlay/props.py:379 |
-| `_ledge` | src/tessellate/core/overlay/props.py:603 |
-| `_map` | src/tessellate/core/overlay/props.py:368 |
-| `_mat` | src/tessellate/core/overlay/props.py:362 |
-| `_plane` | src/tessellate/core/overlay/props.py:549 |
-| `_plant` | src/tessellate/core/overlay/props.py:432 |
-| `_rod` | src/tessellate/core/overlay/props.py:351 |
-| `_sketch` | src/tessellate/core/overlay/props.py:574 |
-| `_speck` | src/tessellate/core/overlay/props.py:590 |
-| `_spiral` | src/tessellate/core/overlay/props.py:514 |
-| `_stars` | src/tessellate/core/overlay/props.py:412 |
-| `_wand` | src/tessellate/core/overlay/props.py:465 |
-| `draw` | src/tessellate/core/overlay/props.py:288 |
-| `next_step` | src/tessellate/core/overlay/props.py:265 |
-| `register` | src/tessellate/core/overlay/props.py:220 |
-| `spec_of` | src/tessellate/core/overlay/props.py:243 |
-| `view` | src/tessellate/core/overlay/props.py:253 |
+| `_bubble` | src/tessellate/core/overlay/props.py:658 |
+| `_chair` | src/tessellate/core/overlay/props.py:622 |
+| `_cloud` | src/tessellate/core/overlay/props.py:549 |
+| `_cup` | src/tessellate/core/overlay/props.py:405 |
+| `_dumbbell` | src/tessellate/core/overlay/props.py:398 |
+| `_eddy` | src/tessellate/core/overlay/props.py:537 |
+| `_fetch` | src/tessellate/core/overlay/props.py:259 |
+| `_glasses` | src/tessellate/core/overlay/props.py:633 |
+| `_gust` | src/tessellate/core/overlay/props.py:512 |
+| `_hands` | src/tessellate/core/overlay/props.py:646 |
+| `_journal` | src/tessellate/core/overlay/props.py:414 |
+| `_knit` | src/tessellate/core/overlay/props.py:495 |
+| `_lantern` | src/tessellate/core/overlay/props.py:389 |
+| `_ledge` | src/tessellate/core/overlay/props.py:613 |
+| `_map` | src/tessellate/core/overlay/props.py:378 |
+| `_mat` | src/tessellate/core/overlay/props.py:372 |
+| `_plane` | src/tessellate/core/overlay/props.py:559 |
+| `_plant` | src/tessellate/core/overlay/props.py:442 |
+| `_rod` | src/tessellate/core/overlay/props.py:361 |
+| `_sketch` | src/tessellate/core/overlay/props.py:584 |
+| `_speck` | src/tessellate/core/overlay/props.py:600 |
+| `_spiral` | src/tessellate/core/overlay/props.py:524 |
+| `_stars` | src/tessellate/core/overlay/props.py:422 |
+| `_wand` | src/tessellate/core/overlay/props.py:475 |
+| `draw` | src/tessellate/core/overlay/props.py:298 |
+| `next_step` | src/tessellate/core/overlay/props.py:275 |
+| `register` | src/tessellate/core/overlay/props.py:228 |
+| `spec_of` | src/tessellate/core/overlay/props.py:251 |
+| `view` | src/tessellate/core/overlay/props.py:263 |
 
 ### src/tessellate/core/overlay/runner.py (4)
 
@@ -33292,7 +33297,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26100)
+## Tests (26115)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33372,6 +33377,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_api_locked_by_hand_l529.py | 1 |
 | tests/test_app_import.py | 12 |
 | tests/test_app_questions_182.py | 4 |
+| tests/test_appearance_leftovers_l19.py | 4 |
 | tests/test_appearance_panel.py | 11 |
 | tests/test_appearance_sync.py | 8 |
 | tests/test_arc_fit_floor_l770.py | 1 |
@@ -34300,6 +34306,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_look_1107.py | 11 |
 | tests/test_desk_look_locked_1670.py | 5 |
 | tests/test_desk_menu_1670.py | 24 |
+| tests/test_desk_menu_feedback_l22.py | 4 |
 | tests/test_desk_menu_first_open_1683.py | 4 |
 | tests/test_desk_menu_keep_1696.py | 6 |
 | tests/test_desk_note_card_1688.py | 5 |
@@ -34757,6 +34764,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_first_run_472.py | 15 |
 | tests/test_first_run_done.py | 3 |
 | tests/test_first_run_prefs_q25.py | 3 |
+| tests/test_first_run_recovery_slide_l451.py | 3 |
 | tests/test_first_steps_ask_count.py | 1 |
 | tests/test_fishbone_rib_lane_l81.py | 1 |
 | tests/test_fixa2_1025.py | 5 |
@@ -35665,6 +35673,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_pose_silhouette_1111.py | 1 |
 | tests/test_overlay_presence_1692.py | 18 |
 | tests/test_overlay_react_1700.py | 8 |
+| tests/test_overlay_react_props_l11.py | 4 |
 | tests/test_overlay_release_1696.py | 5 |
 | tests/test_overlay_rest_1670.py | 22 |
 | tests/test_overlay_rest_life_1670.py | 8 |
@@ -37215,12 +37224,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4427 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4214 |
-| Needs hardware | docs/roadmap/LEDGER.md:67 |
+| Needs hardware | docs/roadmap/LEDGER.md:64 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:512 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1351 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:62 |
+| Owner calls | docs/roadmap/LEDGER.md:59 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:4103 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4470 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
@@ -37399,7 +37408,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:122 |
+| Plan session briefs | docs/roadmap/LEDGER.md:118 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:648 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2581 |
@@ -37461,25 +37470,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1742 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:138 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:222 |
+| chat | docs/roadmap/LEDGER.md:134 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:218 |
 | documents | docs/roadmap/LEDGER.md:31 |
-| documents | docs/roadmap/LEDGER.md:162 |
-| general | docs/roadmap/LEDGER.md:57 |
+| documents | docs/roadmap/LEDGER.md:158 |
+| general | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:126 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:234 |
+| graph | docs/roadmap/LEDGER.md:122 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:230 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4231 |
 | mindmap | docs/roadmap/LEDGER.md:34 |
-| mindmap | docs/roadmap/LEDGER.md:174 |
-| timeline | docs/roadmap/LEDGER.md:50 |
-| timeline | docs/roadmap/LEDGER.md:198 |
+| mindmap | docs/roadmap/LEDGER.md:170 |
+| timeline | docs/roadmap/LEDGER.md:47 |
+| timeline | docs/roadmap/LEDGER.md:194 |
 | ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:186 |
+| ui-modernisation | docs/roadmap/LEDGER.md:182 |
 | whiteboard | docs/roadmap/LEDGER.md:29 |
-| whiteboard | docs/roadmap/LEDGER.md:150 |
-| world-class | docs/roadmap/LEDGER.md:52 |
-| world-class | docs/roadmap/LEDGER.md:210 |
+| whiteboard | docs/roadmap/LEDGER.md:146 |
+| world-class | docs/roadmap/LEDGER.md:49 |
+| world-class | docs/roadmap/LEDGER.md:206 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2749 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2800 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2907 |

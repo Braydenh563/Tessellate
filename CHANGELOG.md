@@ -5,6 +5,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The welcome card carries the recovery key offer as a slide on a fresh setup, so reading the welcome no longer ends in a second dialog asking the same thing; skipping the card from its first slide still gets the dialog (L451).
+- Four more literal control heights read the control tokens (app icon, Atlas mark in the help head, icon buttons, answer thumbnail); the literal-heights ratchet drops by four (L-ui-modernisation-3).
+- A setting the popped-out Appearance panel holds is found and shown there: a deep link, a Settings search hit or a palette row opens its fold, scrolls and rings it in the panel and closes Settings; the search index reads the panel as Appearance (L-ui-modernisation-19). The theme button tip names the right-click door.
+- The desk companion wears what the app's does on a note or search: reading glasses on a long note, both hands over its eyes for a private one, a bubble with dots over its head when it has a remark (L-ui-modernisation-11).
+- The desk companion menu says what it could not do: a refused request keeps the menu open with one line, Sit on a window is greyed when no window is there, and the menu shows how long a hide has left (L-ui-modernisation-22).
 - Quiz sources (L-chat-284): a Chat quiz draws from a topic, a note, a category ("quiz me on my Uni notes"), a tag ("#exam") or several notes named together, keeps its place across turns, and the bare ask offers a chip per kind of source.
 - Quiz in Chat (L-chat-283): "quiz", "quiz me", "test me", "quiz me on X" and "make flashcards" start the quiz flow with a model or none (a model once answered "Counted your notes"); with no topic Chat asks which topic, category, tag or note, and the Ask box points a quiz to Chat with a button that sends it there.
 - Keyboard shortcuts sheet (L-ui-modernisation-14): Always available now lists F2 rename, the arrow, Home and End keys between cards, Shift+click range ticking, and Ctrl+A, Esc and Delete in a selection.

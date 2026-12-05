@@ -2000,8 +2000,8 @@ summary > .ph-lead,
   font-size: var(--text-lg);
 }
 .help-head .atlas-mark-agent {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--control-h-dense);
+  height: var(--control-h-dense);
   font-size: var(--text-base);
 }
 .atlas-intro-words {

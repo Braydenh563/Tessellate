@@ -529,7 +529,7 @@ def warm(session: Session, query: str, embeddings: EmbeddingService) -> bool:
     the vector asked for. False when there is nothing to warm.
 
     **A model not yet loaded is loaded now, in the background.** Measured on a
-    fresh install (`scratchpad/ui-sweeps/inv1005-firstrun.js`): an empty
+    fresh install (a first-run sweep (removed, its figures are in HISTORY)): an empty
     notebook skips the launch warm-up (`embeddings.start_warmup`), so the
     first question paid the embedding model's cold load, 15 of the 17 s to
     the first answer. The Ask box asks for this as soon as it is typed in, so
