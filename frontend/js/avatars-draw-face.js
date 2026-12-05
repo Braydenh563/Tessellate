@@ -83,13 +83,16 @@
       } else if (s === "narrow" || s === "evil") {
         white(4.6, 3.4);
         pupil(2.2, index === 0 ? 0.8 : -0.8, 0.4);
-        make("path", { d: `M${x - 5.4} ${y - (index === 0 ? 3.6 : 1)} L${x + 5.4} ${y - (index === 0 ? 1 : 3.6)} L${x + 5.4} ${y - 6} L${x - 5.4} ${y - 6} Z`, fill: base }, eye);
-        stroke(`M${x - 5} ${y - (index === 0 ? 3.4 : 1.2)} L${x + 5} ${y - (index === 0 ? 1.2 : 3.4)}`, eye, 1.4);
+        make("path", { d: `M${x - 4.9} ${y - (index === 0 ? 3.6 : 1)} L${x + 4.9} ${y - (index === 0 ? 1 : 3.6)} A4.9 3.7 0 0 0 ${x - 4.9} ${y - (index === 0 ? 3.6 : 1)} Z`, fill: base }, eye);
+        //: The lid is the eye's own top, its edge in the skin's outline: a flat box wider than the eye
+        //: (unshaded on a shaded face) and an ink line wider than the brow read as a second brow under
+        //: the first (owner 2026-12-05, "three sets of brows").
+        stroke(`M${x - 4.6} ${y - (index === 0 ? 3.3 : 1.3)} L${x + 4.6} ${y - (index === 0 ? 1.3 : 3.3)}`, eye, 1, nmLineFor(base));
       } else if (s === "halflid") {
         white(4.4, 4.8);
         pupil(2.3, 0, 1.2);
-        make("path", { d: `M${x - 5.4} ${y + 0.4} L${x + 5.4} ${y + 0.4} L${x + 5.4} ${y - 6} L${x - 5.4} ${y - 6} Z`, fill: base }, eye);
-        stroke(`M${x - 4.8} ${y + 0.4} L${x + 4.8} ${y + 0.4}`, eye, 1.3);
+        make("path", { d: `M${x - 4.7} ${y + 0.4} A4.7 5.1 0 0 1 ${x + 4.7} ${y + 0.4} Z`, fill: base }, eye);
+        stroke(`M${x - 4.4} ${y + 0.4} Q${x} ${y + 1.2} ${x + 4.4} ${y + 0.4}`, eye, 1, nmLineFor(base));
       } else if (s === "mismatch") {
         white(index ? 3.4 : 5, index ? 3.8 : 5.6);
         pupil(index ? 1.6 : 2.4);

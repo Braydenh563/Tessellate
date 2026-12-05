@@ -4,7 +4,7 @@ L-general-60: the first frame waits only for the boot splash's CSS.
 
 FCP median was 400 ms with every sheet in <head> and 208 ms with none: the
 2.5 MB of shell CSS blocked the splash. 00-tokens-shell.css styles the splash,
-so it alone (with the icon font) stays in <head>; 01 to 10 sit at the end of
+so it alone (with the icon font) stays in <head>; 01 to 10 (08 is gone) sit at the end of
 <body>, where a sheet blocks only what follows it, and every boot script
 follows them, so no script runs before the CSS it measures against.
 """
@@ -25,7 +25,8 @@ SHELL = [
     "05-sidebars-themes",
     "06-timeline-dialogs",
     "07-whiteboard-misc",
-    "08-consistency",
+    # 08-consistency was dissolved into the component sheets (UI plan 13b, decision 18): the
+    # order of the rest is what this test holds, and 08 no longer exists to put in it.
     "09-editor",
     "10-responsive",
 ]

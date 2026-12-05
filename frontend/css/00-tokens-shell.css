@@ -791,10 +791,11 @@ select optgroup {
      Aliased at first; the token pass of 1111 (OPEN F6, the budget) rewrote
      the sites of `--panel`, `--card-bg`, `--card-bg-hover` and `--border-light`
      to the tokens they named (all four are declared on the root only, so the
-     value is the same everywhere); the three left are read by a script too. */
-  --bg: var(--page);
+     value is the same everywhere); L-ui-modernisation-266 did the same for
+     `--bg` (now `--page`) and `--font-sans` (now `--ui-font`). `--text` stays:
+     `.md-base` and `.md-sections` set `--ink` again, so its sites would
+     change there, and a script reads it. */
   --text: var(--ink);
-  --font-sans: var(--ui-font);
   /* **Light's shadows are cast in the app's own ink** (`--ink`, 31 36 48).
      They were `rgba(31, 38, 135, ...)`, the blue-violet that glassmorphism
      generators print by default, one of the recognisable tells of a
@@ -2502,7 +2503,16 @@ button.scroll-row-arrow[hidden] {
 .status-zone[data-status-zone="tools"],
 .status-zone[data-status-zone="control"] {
   flex: 0 0 auto;
+}/* **The state zone has three states, not nine items** (UI_MODERNISATION
+   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot, the notebook's size
+   and the open reminders. Busy (a job or a timer runs): the dot and what
+   runs. Attention (reminders due, offline, battery saver): the dot and what
+   needs you. Outside rest the counts give way, so the zone says one thing at
+   a time; a count of none is not drawn (renderStatusBar). */
+#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) :is(#status-notes, #status-reminders:not(.status-due)) {
+  display: none;
 }
+
 /* The seam that says the right end is a different kind of thing: everything
    left of it opens something, everything right of it moves you or changes what
    you already have. The same divider `.status-nav` uses one group further in,

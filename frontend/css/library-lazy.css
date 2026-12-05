@@ -6846,7 +6846,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 .wb-crop-rect {
   position: absolute;
   border: 1.5px solid var(--accent);
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 55%, transparent);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--page) 55%, transparent);
 }
 
 .wb-crop-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -12161,7 +12161,7 @@ body.printing-doc #doc-preview p,
    the JS so an export carries it. */
 .sketch-label {
   fill: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-body);
   user-select: none;
 }
@@ -12172,7 +12172,7 @@ body.printing-doc #doc-preview p,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   line-height: 1.2;
 }
 
@@ -12184,7 +12184,7 @@ body.printing-doc #doc-preview p,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   line-height: 1.2;
 }
 
@@ -12218,7 +12218,7 @@ body.printing-doc #doc-preview p,
   flex-direction: column;
   justify-content: center;
   box-sizing: border-box;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-body);
   line-height: 1.25;
   text-align: center;
@@ -12936,7 +12936,7 @@ body.printing-doc #doc-preview p,
 /* A topic's icon slot holding an emoji (MINDMAP_PLAN decision 45): the
    system's colour face, upright, at the size the Phosphor glyph takes. */
 .wb-map-node-icon.wb-map-node-emoji {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-sans);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--ui-font);
   font-style: normal;
   line-height: 1;
 }
@@ -12962,7 +12962,7 @@ body.printing-doc #doc-preview p,
   height: 100%;
   padding: 0;
   overflow: visible;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-sans);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--ui-font);
   line-height: 1;
 }
 
@@ -14473,7 +14473,7 @@ sheet-host.doc-history-dialog {
   display: block;
   padding: var(--space-3) var(--space-3);
   color: var(--muted);
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-sm);
 }
 .cm-run-panel .cm-run-stdin-wrap {
@@ -14568,7 +14568,7 @@ sheet-host.doc-history-dialog {
 .wb-align-guide-spacing { stroke: var(--warn); }
 /* Distance badge on an equal-gap guide: the kind's ink as the plate, --on-error as
    the digits (it reads on --warn in both themes), a constant screen size.
-   Digits in `var(--bg)` were black: that token is a gradient, no SVG fill. */
+   Digits in `var(--page)` were black: that token is a gradient, no SVG fill. */
 .wb-align-guide-label rect { fill: var(--warn); }
 .wb-align-guide-label text {
   fill: var(--on-error);
@@ -14587,7 +14587,7 @@ sheet-host.doc-history-dialog {
 .wb-measuring .wb-rotate-handle-stem {
   visibility: hidden;
 }
-/* --bg is a gradient, not a valid SVG fill (it drew black): the distance
+/* --page is a gradient, not a valid SVG fill (it drew black): the distance
    badge's measured pair instead, 4.5:1 or more in both themes. */
 .wb-size-readout text {
   fill: var(--on-error);
@@ -16725,7 +16725,7 @@ input[type="color"].wb-mixed {
    a selection's bar was hit-tested as the heading line below it). Raised
    only while the mode is on. Equal to the page's 1000 and later in the DOM,
    so they paint over it. */
-:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .inline-ai, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
+:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
   z-index: var(--layer-sheet);
 }
 

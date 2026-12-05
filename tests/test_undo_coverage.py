@@ -653,6 +653,7 @@ EXEMPT: dict[str, str] = {
     "embed-choices.js:embedChoiceUse": "settings: a setting with its own Reset or the settings history",
     "embed-choices.js:embedPullTyped": "job: starts or stops work or a model; deletes no user data",
     "first-run.js:firstStepName": "settings: a setting with its own Reset or the settings history",
+    "settings-panes.js:reportTimezone": "settings: the browser's own zone and locale, reported once at boot; the user chose nothing to undo (L-ui-modernisation-288)",
     "first-run.js:firstStepsSample": "job: starts or stops work or a model; deletes no user data",
     "graph-canvas-regions.js:gcShowTopic": "read: reads a topic summary",
     "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
@@ -899,4 +900,4 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     #: A write that opts out has its own Undo, is the Undo's own write, or is a setup step.
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
-    assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "status.js"}
+    assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}

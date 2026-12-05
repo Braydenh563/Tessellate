@@ -580,6 +580,8 @@ async function reportTimezone() {
     method: "PUT",
     body: JSON.stringify(body),
     silent: true,
+    //: Not a person's change, so no Undo toast on first run (L-ui-modernisation-288).
+    noHistory: true,
   }).catch(() => prefsCache);
 }
 

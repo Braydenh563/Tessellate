@@ -70,10 +70,12 @@ function runShortcut(id) {
     //: paragraph. `inlineAiOpen` refuses (with a toast) anywhere else rather
     //: than opening a bar whose submit could not work.
     inlineAi: () => {
-      const active = document.activeElement;
-      if (typeof inlineAiOpen === "function" && active instanceof HTMLTextAreaElement) {
-        inlineAiOpen(active);
-      }
+      //: The surface, not a `<textarea>`: the document editor is the engine,
+      //: and a textarea-only test made Ctrl+J do nothing there (measured).
+      //: No guards: this file is a lazy bundle, and editor.js and
+      //: editor-inline-ai.js are boot scripts, loaded before it can be.
+      const surface = editorSurfaceFor(document.activeElement);
+      if (surface && isEditorSurface(surface)) inlineAiOpen(surface);
     },
     newChat: () => {
       switchTab("chat");

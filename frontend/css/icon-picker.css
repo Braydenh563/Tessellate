@@ -93,7 +93,7 @@
 
 /* Emoji in the system's colour face, whatever the app's own font is. */
 .icon-picker-emoji {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-sans);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--ui-font);
   line-height: 1;
 }
 
@@ -113,7 +113,7 @@
 .icon-picker-emoji.icon-picker-kaomoji {
   max-width: 100%;
   overflow: hidden;
-  font-family: var(--font-sans), "Noto Sans CJK JP", "Yu Gothic", "Hiragino Sans", "MS Gothic", sans-serif;
+  font-family: var(--ui-font), "Noto Sans CJK JP", "Yu Gothic", "Hiragino Sans", "MS Gothic", sans-serif;
   text-overflow: ellipsis;
 }
 

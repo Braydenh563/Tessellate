@@ -6153,7 +6153,7 @@ body.library-media-selecting
   height: 100dvh;
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background: var(--page);
 }
 /* The sidebar's width is an inline `grid-template-columns` on this grid (the
    resizer writes it, app.js), which no stylesheet track list beats without
@@ -6463,94 +6463,83 @@ body.library-media-selecting
     max-width: calc(100vw - 2rem);
   }
 }
-/* --- Inline AI (editor.js) ------------------------------------------------
-   The AI at the caret. Positioned in viewport coordinates by
-   `inlineAiPosition`, so `fixed`, like `.editor-menu` and `.selection-bar`.
-   z-index 61, one above `.editor-menu`'s 60: the "/" menu is how this bar is
-   usually opened, and the bar has to draw over the menu's closing frame
-   rather than under it.
-   A card, not a pill: this one holds a text field, three buttons and a line of
-   prose, and the pill shape the selection bar uses reads as a toolbar, which
-   is the wrong promise for something you type a sentence into. */
-.inline-ai {
-  position: fixed;
+/* --- The selection bar's AI row (editor-inline-ai.js) ---------------------
+   L-ui-modernisation-283: the AI at the caret opens inside `.selection-bar`
+   rather than as a second positioned card. `is-ai` swaps the formatting row
+   for this one and gives the box a card's corner and width: it holds a text
+   field, three buttons and a line of prose, and a pill reads as a toolbar,
+   the wrong promise for something you type a sentence into. One layer above
+   `.editor-menu`, because the "/" menu is how this row is usually opened and
+   it has to draw over the menu's closing frame. */
+.selection-bar:not(.is-ai) > .selection-bar-ai,
+.selection-bar.is-ai > :not(.selection-bar-ai) {
+  display: none;
+}
+.selection-bar.is-ai {
   z-index: calc(var(--layer-panel) + 1);
   width: min(30rem, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+}
+.selection-bar-ai {
+  flex: 1 1 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--modal-bg);
-  box-shadow: var(--shadow-lg);
-  /* Same reason as `.selection-bar`: `--modal-bg` is 4% see-through by
-     design, and this sits over the densest text in the app. */
-  backdrop-filter: blur(8px);
 }
-.inline-ai-row {
+/* One row, one height (the owner: "the popup write with ai box panel elements
+   ... arent the same height arent aligned and need better padding"). The
+   field and both buttons take --control-h-lg, the close is square, the icon
+   sits in a fixed 1.25rem column and the scope line is indented by exactly
+   that column, so text starts on one edge. */
+.selection-bar-ai-row {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
 }
-.inline-ai-icon {
+.selection-bar-ai-icon {
   flex: 0 0 auto;
+  width: 1.25rem;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   color: var(--accent-text);
 }
-/* `min-width: 0` because a flex item's default `min-width: auto` refuses to
-   shrink below its content, which on a long placeholder pushed the Ask button
-   off the end of the bar. */
-.inline-ai-input {
+/* `min-width: 0`: a flex item's default `min-width: auto` refuses to shrink
+   below its content, which on a long placeholder pushed Ask off the end. */
+.selection-bar-ai-input {
   flex: 1 1 auto;
   min-width: 0;
 }
-/* The scope line: what this is about to change, and the two keys. Small and
-   muted because it is a statement of state, not a control. */
-.inline-ai-scope {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--muted);
-  /* No clamp and no ellipsis: this line carries the offline message and the
-     model's own error text, and a truncated error is the thing that makes a
-     failure unreadable. It wraps instead. */
-  line-height: 1.4;
-}
-/* One row, one height (the owner: "the popup write with ai box panel elements
-   ... arent the same height arent aligned and need better padding").
-   Measured before: the field 42px with its focus ring, Ask 33px, the close
-   36px, the scope line starting under the icon rather than under the field,
-   and 8px of padding round a panel that holds a text field (now 12px). The field and
-   both buttons take --control-h, the close is square, the icon sits in a
-   fixed 1.25rem column and the scope line is indented by exactly that
-   column, so text starts on one edge. */
-.inline-ai {
-  padding: var(--space-4);
-}
-.inline-ai-row {
-  gap: var(--space-3);
-}
-.inline-ai-icon {
-  width: 1.25rem;
-  justify-content: center;
-}
-.inline-ai-row > .inline-ai-input,
-.inline-ai-row > button {
+.selection-bar-ai-row > .selection-bar-ai-input,
+.selection-bar-ai-row > button {
   height: var(--control-h-lg);
   min-height: var(--control-h-lg);
   margin: 0;
   box-sizing: border-box;
 }
-.inline-ai-row > button.icon-button {
+.selection-bar .selection-bar-ai button {
+  border-radius: var(--radius-in-md);
+}
+.selection-bar-ai-row > button.icon-button {
   width: var(--control-h-lg);
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.inline-ai-scope {
+/* The scope line: what this is about to change, and the two keys. No clamp
+   and no ellipsis: it carries the offline message and the model's own error
+   text, and a truncated error is unreadable. */
+.selection-bar-ai-scope {
+  margin: 0;
   padding-inline-start: calc(1.25rem + var(--space-3));
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.4;
 }
-.inline-ai-review {
+.selection-bar-ai-review {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -10621,6 +10610,15 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   #tab-bar button:not(.active) .tab-label {
     display: none;
   }
+  /* INBOX 1859: the selected Dashboard tab reads "Home" here too; the full word
+     is 62.6px and the active column is the one that shows a caption. */
+  #tab-btn-dashboard .tab-label {
+    font-size: 0;
+  }
+  #tab-btn-dashboard .tab-label::after {
+    content: attr(data-short);
+    font-size: var(--text-xs);
+  }
   /* `0 1 auto`, not `0 0 auto`: at 320 with the longest caption selected the
      strip is within a few pixels of the window, and a column that may not
      shrink is how a bar starts scrolling sideways. It shrinks last, because
@@ -11787,7 +11785,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   stroke: var(--card);
   stroke-width: 4;
   paint-order: stroke;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-md);
   user-select: none;
 }

@@ -178,3 +178,18 @@ def test_every_child_of_the_bar_is_a_zone_the_spacer_or_the_clock_popover():
         f"these are direct children of #status-bar and are neither a zone nor the "
         f"spacer nor the clock's popover: {stray}"
     )
+
+
+def test_the_state_zone_has_three_states():
+    """UI_MODERNISATION 13.2 Shell (L-ui-modernisation-295): rest (the counts),
+    busy (what runs) and attention (what needs you), never all at once; a
+    reminders count of none is not drawn. Measured at 1440: the state zone 3
+    items in each state (rest was 4 with "0 open", busy 5), the bar 13 to 12."""
+    css = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
+    rule = css[css.index("#status-bar:has(#status-task:not(.hidden)") :]
+    rule = rule[: rule.index("}")]
+    for when in ("#status-timer:not(.hidden)", "#status-reminders.status-due", "#offline-indicator:not(.hidden)", "#power-saver-indicator:not(.hidden)"):
+        assert when in rule, when
+    assert ":is(#status-notes, #status-reminders:not(.status-due))" in rule and "display: none;" in rule
+    js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
+    assert '$("status-reminders").classList.toggle("hidden", !due && !open);' in js

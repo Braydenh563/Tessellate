@@ -843,7 +843,7 @@
 
   //: Discard the whole pass (L-ui-modernisation-73): every row's own Undo, last change
   //: first, so an edit made twice goes back through its middle state.
-  $("autonomous-review-undo-all")?.addEventListener("click", async () => {
+  wire("autonomous-review-undo-all").addEventListener("click", async () => {
     const undos = [...document.querySelectorAll("#autonomous-review-list [data-change-undo]")].reverse();
     if (!undos.length) return toast("Nothing left to undo from the last run.");
     if (!(await confirmDialog(`Undo all ${nounCount(undos.length, "change")} the last run made?`, { confirmLabel: "Undo all" }))) return;

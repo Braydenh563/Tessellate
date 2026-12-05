@@ -100,6 +100,8 @@ function renderStatusBar() {
       : `${open} open reminder${open === 1 ? "" : "s"}`,
     tone: due ? "due" : "",
   });
+  //: None open and none due is not a state (L-ui-modernisation-295): the Reminders tab is the way in.
+  $("status-reminders").classList.toggle("hidden", !due && !open);
 
   // The job slot appears only while there is one. Where several run at once it
   // shows the first, /tasks orders them newest-concern-first, and says how

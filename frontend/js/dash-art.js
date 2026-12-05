@@ -275,10 +275,62 @@
     return gone.map((s) => ({ ...s, from: { x: s.x, y: s.y, vis: s.vis ?? 1, size: s.drawSize ?? s.size } }));
   }
 
+  //: Fewer notes than this draw a sky that reads as a placeholder.
+  const ART_MIN_NOTES = 3;
+
+  //: The error state: what did not arrive and a Retry, in place of the picture
+  //: and its controls (the dashboard's own failed-widget shape).
+  function artFailed(body, message) {
+    if (!body?.isConnected) return;
+    stopArt();
+    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend")) el.remove();
+    const box = document.createElement("div");
+    box.className = "empty-state art-failed";
+    box.setAttribute("role", "status");
+    const line = document.createElement("p");
+    line.textContent = message;
+    const retry = smallButton("ph:arrow-clockwise Retry", "Draw the constellation again", () => {
+      box.remove();
+      renderArtWidget(body);
+    });
+    box.append(line, retry);
+    body.appendChild(box);
+  }
+
   async function renderArtWidget(body) {
     //: A second draw into the same card (the background art changed) replaced
     //: nothing: the owner saw two constellations, the first one empty (owner, 2026-11-10).
-    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend")) el.remove();
+    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend, :scope > .dash-empty, :scope > .art-failed")) el.remove();
+    //: **Its own empty, first-run and error states** (L-ui-modernisation-289, the
+    //: owner: "this panel looks like a demo"). It was the one default card that
+    //: drew whatever the counts said: a new notebook got a wide card of a
+    //: near-empty sky under a caption about clusters that were not there, and a
+    //: failed count drew the same empty sky, a claim about the notes that a
+    //: failed request is no basis for (DESIGN.md, "A surface whose data did
+    //: not arrive").
+    let stats;
+    try {
+      stats = await fetchDashStats();
+    } catch {
+      artFailed(body, "The note counts this picture is drawn from didn't arrive.");
+      return;
+    }
+    const filed = (stats.categories || []).filter((cat) => cat.count > 0).length;
+    const notes = stats.total_entries || 0;
+    if (notes < ART_MIN_NOTES || !filed) {
+      stopArt();
+      const more = ART_MIN_NOTES - notes;
+      dashEmpty(
+        body,
+        notes === 0
+          ? "Your sky fills in as you write: one cluster of stars for each category."
+          : more > 0
+            ? `${nounCount(more, "more note")} and your sky appears: one cluster of stars for each category.`
+            : "Your sky appears once a note is filed in a category.",
+        notes < ART_MIN_NOTES ? { label: "ph:pencil-simple Write a note", run: "capture" } : { label: "ph:folders Open Notes", run: "tab", tab: "notes" }
+      );
+      return;
+    }
     const holder = document.createElement("div");
     holder.className = "art-holder";
     body.appendChild(holder);
@@ -436,7 +488,7 @@
     //: the stars drift. Measured on the dashboard in the 1530 sweep.
     const live = bgArtOn();
     if (live && typeof p5 === "undefined" && !(await ensureP5())) {
-      holder.textContent = "The art library didn't load.";
+      artFailed(holder.parentElement || holder, "The drawing library didn't load.");
       return;
     }
     if (run !== artRun) return;

@@ -346,7 +346,7 @@
       warn: get("--warn", "#c98a17"),
       ink: get("--ink", "#1b1f2a"),
       card: get("--card", "#ffffff"),
-      font: get("--font-sans", "system-ui, sans-serif"),
+      font: get("--ui-font", "system-ui, sans-serif"),
       //: The hover's two durations are the stylesheet's motion tokens (Brief
       //: 100, DESIGN.md "Motion"), so the canvas eases with the rest of the
       //: app and is instant where the app's interface animations are off.

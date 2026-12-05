@@ -175,39 +175,40 @@ const inlineAiState = {
   action: null,
 };
 
-//: The bar is one element reused for every invocation, built lazily for the
-//: same reason `selectionBarElement` is: it belongs to this file's behaviour,
-//: and a hidden copy in index.html would be one more thing for the duplicate-id
-//: and duplicate-listener lints to police for nothing.
+//: **The AI row lives inside the selection bar** (L-ui-modernisation-283,
+//: UI_MODERNISATION 13.2: "fold the four into two"). It was its own
+//: positioned card, `#inline-ai`, that hid the bar and took its place over the
+//: same caret: two surfaces for one place. Now the bar's box holds it, and
+//: `is-ai` swaps the formatting row for this one. Built lazily once, like the
+//: bar itself.
 function inlineAiElement() {
-  let bar = $("inline-ai");
-  if (bar) return bar;
+  const bar = selectionBarElement();
+  let panel = $("selection-bar-ai");
+  if (panel) return panel;
 
-  bar = document.createElement("div");
-  bar.id = "inline-ai";
-  bar.className = "inline-ai hidden";
-  bar.setAttribute("role", "dialog");
-  bar.setAttribute("aria-label", "Ask Atlas to write here");
+  panel = document.createElement("div");
+  panel.id = "selection-bar-ai";
+  panel.className = "selection-bar-ai";
 
   const row = document.createElement("div");
-  row.className = "inline-ai-row";
+  row.className = "selection-bar-ai-row";
 
   const icon = document.createElement("span");
-  icon.className = "inline-ai-icon";
+  icon.className = "selection-bar-ai-icon";
   icon.setAttribute("aria-hidden", "true");
   setLabel(icon, "ph:sparkle");
   row.appendChild(icon);
 
   const input = document.createElement("input");
-  input.id = "inline-ai-input";
-  input.className = "inline-ai-input";
+  input.id = "selection-bar-ai-input";
+  input.className = "selection-bar-ai-input";
   input.type = "text";
   input.autocomplete = "off";
   input.setAttribute("aria-label", "What should Atlas do here?");
   row.appendChild(input);
 
   const run = document.createElement("button");
-  run.id = "inline-ai-run";
+  run.id = "selection-bar-ai-run";
   run.type = "button";
   run.className = "primary small";
   run.textContent = "Ask";
@@ -215,7 +216,7 @@ function inlineAiElement() {
   row.appendChild(run);
 
   const close = document.createElement("button");
-  close.id = "inline-ai-close";
+  close.id = "selection-bar-ai-close";
   close.type = "button";
   close.className = "ghost small icon-button";
   close.title = "Close (Esc)";
@@ -224,19 +225,20 @@ function inlineAiElement() {
   close.addEventListener("click", () => inlineAiClose());
   row.appendChild(close);
 
-  bar.appendChild(row);
+  panel.appendChild(row);
 
-  //: The scope line. Without it the bar is a text field floating over a
+  //: The scope line. Without it the row is a text field floating over a
   //: document with no statement of what it is about to change, which is the
   //: one thing a writer needs to know before pressing Enter.
   const scope = document.createElement("p");
-  scope.id = "inline-ai-scope";
-  scope.className = "inline-ai-scope";
-  bar.appendChild(scope);
+  scope.id = "selection-bar-ai-scope";
+  scope.className = "selection-bar-ai-scope";
+  scope.setAttribute("aria-live", "polite");
+  panel.appendChild(scope);
 
   const review = document.createElement("div");
-  review.id = "inline-ai-review";
-  review.className = "inline-ai-review hidden";
+  review.id = "selection-bar-ai-review";
+  review.className = "selection-bar-ai-review hidden";
   for (const [act, label, cls] of [
     ["keep", "Keep", "primary small"],
     ["retry", "Try again", "ghost small"],
@@ -254,10 +256,18 @@ function inlineAiElement() {
     });
     review.appendChild(button);
   }
-  bar.appendChild(review);
+  panel.appendChild(review);
 
-  document.body.appendChild(bar);
-  return bar;
+  bar.appendChild(panel);
+  return panel;
+}
+
+//: The row's reachable controls, for Tab to cycle through: without the wrap,
+//: Tab from Close left for the page body, where Esc no longer closed it.
+function inlineAiFocusables() {
+  const panel = $("selection-bar-ai");
+  if (!panel) return [];
+  return [...panel.querySelectorAll("input, button")].filter((el) => !el.disabled && el.getClientRects().length);
 }
 
 //: Anchored the same way the "/" menu is, and for the same reason: a bar that
@@ -265,7 +275,7 @@ function inlineAiElement() {
 //: toolbar rather than to the sentence you were writing. Flips above the line
 //: when there is no room below, and is clamped into the viewport on both axes.
 function inlineAiPosition() {
-  const bar = $("inline-ai");
+  const bar = $("selection-bar");
   const textarea = inlineAiState.textarea;
   if (!bar || !textarea) return;
   const { top, left, lineHeight } = editorCaretPoint(textarea);
@@ -288,8 +298,8 @@ function inlineAiPosition() {
 function inlineAiDescribeScope() {
   const { before, start, end } = inlineAiState;
   const selected = before.slice(start, end);
-  const scope = $("inline-ai-scope");
-  const input = $("inline-ai-input");
+  const scope = $("selection-bar-ai-scope");
+  const input = $("selection-bar-ai-input");
   if (!scope || !input) return;
   //: A code document is spoken to in code's words (the owner, 2026-10-11):
   //: lines, not words, and code asks, not "fix the grammar".
@@ -315,8 +325,8 @@ function inlineAiIsCode() {
 //: and Ask is the gate's offer: a press says why and what works now, with
 //: Set up a model. A model connecting gives both back (`mm-model-gate`).
 function inlineAiSyncModel() {
-  const input = $("inline-ai-input");
-  const run = $("inline-ai-run");
+  const input = $("selection-bar-ai-input");
+  const run = $("selection-bar-ai-run");
   if (!input || !run) return;
   const off = aiIsOff();
   run.dataset.needsModel = "Rewriting with Atlas needs a model";
@@ -353,7 +363,8 @@ function inlineAiOpen(textarea, instruction = "") {
     toast("Open a document first, inline AI writes into the document you're editing.");
     return;
   }
-  const bar = inlineAiElement();
+  inlineAiElement();
+  const bar = selectionBarElement();
   inlineAiState.textarea = textarea;
   inlineAiState.start = textarea.selectionStart;
   inlineAiState.end = textarea.selectionEnd;
@@ -361,16 +372,18 @@ function inlineAiOpen(textarea, instruction = "") {
   inlineAiState.instruction = instruction;
   inlineAiState.phase = "asking";
 
-  //: The selection bar and this bar both anchor to the caret, so they would
-  //: sit on top of each other the moment this opens over a selection.
-  selectionBarHide();
-
+  //: One box: the bar keeps its place and swaps its row for this one.
+  selectionBarState.textarea = textarea;
+  bar.classList.add("is-ai");
+  bar.classList.remove("is-wrapped");
+  bar.setAttribute("role", "dialog");
+  bar.setAttribute("aria-label", "Ask Atlas to write here");
   bar.classList.remove("hidden");
-  $("inline-ai-review").classList.add("hidden");
-  const input = $("inline-ai-input");
+  $("selection-bar-ai-review").classList.add("hidden");
+  const input = $("selection-bar-ai-input");
   input.disabled = false;
   input.value = instruction;
-  setBusy($("inline-ai-run"), false);
+  setBusy($("selection-bar-ai-run"), false);
   inlineAiDescribeScope();
   inlineAiPosition();
   input.focus();
@@ -388,7 +401,13 @@ function inlineAiClose() {
   inlineAiState.controller = null;
   inlineAiState.textarea = null;
   inlineAiState.phase = "idle";
-  $("inline-ai")?.classList.add("hidden");
+  const bar = $("selection-bar");
+  if (bar) {
+    bar.classList.remove("is-ai");
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "Format the selection");
+  }
+  selectionBarHide();
   //: Focus goes back to the text, not to whatever the browser picks. Without
   //: this, dismissing the bar leaves the caret nowhere and the next keystroke
   //: is lost.
@@ -427,22 +446,22 @@ async function inlineAiSubmit() {
   if (inlineAiState.phase === "working") return;
   const { textarea, start, end, before } = inlineAiState;
   if (!textarea) return;
-  if (aiIsOff()) return openModelOffer($("inline-ai-run"));
-  const instruction = $("inline-ai-input").value.trim();
+  if (aiIsOff()) return openModelOffer($("selection-bar-ai-run"));
+  const instruction = $("selection-bar-ai-input").value.trim();
   const selection = before.slice(start, end);
   //: "Write" needs an instruction: there is nothing else to go on. "Edit"
   //: does too: a selection alone says *what*, never *what to do to it*.
   if (!instruction) {
-    $("inline-ai-scope").textContent = "Say what you'd like: for example, “make this two sentences”.";
-    $("inline-ai-input").focus();
+    $("selection-bar-ai-scope").textContent = "Say what you'd like: for example, “make this two sentences”.";
+    $("selection-bar-ai-input").focus();
     return;
   }
   inlineAiState.instruction = instruction;
   inlineAiState.phase = "working";
-  const run = $("inline-ai-run");
+  const run = $("selection-bar-ai-run");
   setBusy(run, true, "Writing…");
-  $("inline-ai-input").disabled = true;
-  $("inline-ai-scope").textContent = "Thinking locally… Esc to cancel.";
+  $("selection-bar-ai-input").disabled = true;
+  $("selection-bar-ai-scope").textContent = "Thinking locally… Esc to cancel.";
 
   const controller = new AbortController();
   inlineAiState.controller = controller;
@@ -462,8 +481,8 @@ async function inlineAiSubmit() {
     if (data.ollama_running === false) {
       inlineAiState.phase = "asking";
       setBusy(run, false);
-      $("inline-ai-input").disabled = false;
-      $("inline-ai-scope").textContent = data.message || "The local model isn't running.";
+      $("selection-bar-ai-input").disabled = false;
+      $("selection-bar-ai-scope").textContent = data.message || "The local model isn't running.";
       inlineAiPosition();
       return;
     }
@@ -471,8 +490,8 @@ async function inlineAiSubmit() {
     if (!revised.trim()) {
       inlineAiState.phase = "asking";
       setBusy(run, false);
-      $("inline-ai-input").disabled = false;
-      $("inline-ai-scope").textContent = "The model returned nothing. Try asking differently.";
+      $("selection-bar-ai-input").disabled = false;
+      $("selection-bar-ai-scope").textContent = "The model returned nothing. Try asking differently.";
       return;
     }
     //: `replaced_selection` comes from the server rather than being inferred
@@ -494,21 +513,21 @@ async function inlineAiSubmit() {
     //: next thing typed replaces it, which is what "try it and see" should
     //: feel like.
     inlineAiState.phase = "review";
-    $("inline-ai-input").disabled = false;
-    $("inline-ai-review").classList.remove("hidden");
-    $("inline-ai-scope").textContent =
+    $("selection-bar-ai-input").disabled = false;
+    $("selection-bar-ai-review").classList.remove("hidden");
+    $("selection-bar-ai-scope").textContent =
       data.thinking ? `Done. ${data.thinking}` : "Done: keep it, ask again, or undo.";
     setBusy(run, false);
     inlineAiPosition();
     //: Focus the primary action, so Enter keeps and Esc keeps-and-closes. The
     //: textarea keeps the selection either way.
-    $("inline-ai-review").querySelector('[data-act="keep"]')?.focus();
+    $("selection-bar-ai-review").querySelector('[data-act="keep"]')?.focus();
   } catch (error) {
     if (controller.signal.aborted) return;
     inlineAiState.phase = "asking";
     setBusy(run, false);
-    $("inline-ai-input").disabled = false;
-    $("inline-ai-scope").textContent = error?.message || "That didn't work. Try again.";
+    $("selection-bar-ai-input").disabled = false;
+    $("selection-bar-ai-scope").textContent = error?.message || "That didn't work. Try again.";
   } finally {
     if (inlineAiState.controller === controller) inlineAiState.controller = null;
   }
@@ -518,10 +537,20 @@ async function inlineAiSubmit() {
 //: neither key is stolen from the document behind it.
 document.addEventListener("keydown", (event) => {
   if (inlineAiState.phase === "idle") return;
-  const bar = $("inline-ai");
-  if (!bar || bar.classList.contains("hidden")) return;
+  const bar = $("selection-bar-ai");
+  if (!bar || !bar.getClientRects().length) return;
   if (!bar.contains(event.target)) return;
-  if (event.key === "Enter" && event.target.id === "inline-ai-input") {
+  if (event.key === "Tab") {
+    const all = inlineAiFocusables();
+    const at = all.indexOf(event.target);
+    const next = event.shiftKey ? (at <= 0 ? all.at(-1) : null) : (at === all.length - 1 ? all[0] : null);
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+    return;
+  }
+  if (event.key === "Enter" && event.target.id === "selection-bar-ai-input") {
     event.preventDefault();
     inlineAiSubmit();
     return;
@@ -546,14 +575,10 @@ document.addEventListener("keydown", (event) => {
 //: a stray click should not throw away work that is seconds from arriving.
 document.addEventListener("mousedown", (event) => {
   if (inlineAiState.phase === "idle" || inlineAiState.phase === "working") return;
-  const bar = $("inline-ai");
-  if (!bar || bar.contains(event.target)) return;
-  //: **Not the press that opened it.** The selection bar's sparkle opens this
-  //: on `mousedown`, and that same event then bubbles here from a target
-  //: outside this bar, so the rewrite closed in the instant it opened (the
-  //: owner, 2026-09-24: "doesnt work or appear to do anything"; traced as
-  //: open, then close, from one press).
-  if (event.target.closest?.(".selection-bar")) return;
+  //: Inside the bar is inside the row, and that covers the sparkle press
+  //: that opened it too: the same `mousedown` bubbles here, and the rewrite
+  //: once closed in the instant it opened (the owner, 2026-09-24).
+  if (event.target.closest?.("#selection-bar")) return;
   inlineAiClose();
 });
 

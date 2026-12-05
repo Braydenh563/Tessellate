@@ -65,10 +65,14 @@
    same job, two voices, and the second one fainter for no reason anyone
    could name. `.eyebrow` is the class for a new one; the two `p` labels
    are listed here so their own rules only have to say where they sit. */
+/* The sidebar's second level (L-ui-modernisation-296): Most used and Saved
+   searches label groups under the Categories title, so they are eyebrows,
+   not a second 16px title (all three drew at 16px/600 ink). */
 .card h3,
 .eyebrow,
 .nav-group-label,
-.launch-label {
+.launch-label,
+#sidebar :is(#most-used-box, #saved-finds-box) > h2 {
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
@@ -6372,7 +6376,7 @@ select {
   display: grid;
   place-items: start center;
   padding: var(--space-6) var(--space-4);
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
 }
 .clip-card {

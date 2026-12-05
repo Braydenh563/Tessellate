@@ -50,13 +50,9 @@ test_atlas_micro.py
 test_atlas_rest_1402.py
 test_atlas_rest_faces.py
 test_atlas_rest_motion.py
-test_atlas_rig_undefined_0_1111.py
-test_atlas_saccade_1109.py
 test_atlas_shape.py
 test_atlas_sleep_z.py
-test_atlas_stars.py
 test_atlas_suggest_shape.py
-test_atlas_vitals_1719.py
 test_atlas_wake_stays.py
 test_atlas_wisps_pose.py
 test_attachment_cards.py
@@ -213,7 +209,6 @@ test_companion_throw_smooth.py
 test_companion_tickle_boop_1108.py
 test_companion_toggle.py
 test_companion_travel.py
-test_companion_typing_wake.py
 test_companion_viewer_face.py
 test_companion_viewer_line_1698.py
 test_companion_viewer_sleep.py
@@ -632,7 +627,6 @@ test_lag_layout_reads_1766.py
 test_lag_log.py
 test_lag_models_status_1662.py
 test_lag_reader_1716.py
-test_lag_rest_1741.py
 test_lag_rig_seed_1741.py
 test_lag_timer_named_1741.py
 test_lan.py
