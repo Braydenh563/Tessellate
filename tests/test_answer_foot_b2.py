@@ -125,13 +125,30 @@ def test_the_row_is_one_row() -> None:
 def test_a_chip_is_made_once_and_kept() -> None:
     """The review of B2: every change while an answer streams rebuilt every
     chip, so a press whose mousedown and mouseup straddled a rebuild was lost.
-    A chip is found again by its key; only a new one is made and wired."""
+    A chip is found again by its key; only a new one is made and wired.
+    Its key is its group's since decision 22 (two chips, not seven)."""
     gather = _body(KIT, "function answerFootGather(scope) {")
-    assert "let button = had.get(spec.key);" in gather
-    made = gather[gather.index("if (!button) {") : gather.index("const label = answerFootChipLabel")]
+    assert "let button = had.get(key);" in gather
+    made = gather[gather.index("if (!button) {") : gather.index("const label = footGroupLabel")]
     assert 'addEventListener("click"' in made and gather.count("addEventListener") == 1
     #: The row is put together again only when its children differ.
     assert "want.every((el, index) => bar.children[index] === el)) return;" in gather
+
+
+def test_the_foot_is_the_sources_then_one_evidence_chip() -> None:
+    """UI_MODERNISATION decision 22 (L-ui-modernisation-298): the answer, one
+    foot (sources), everything else behind one Evidence toggle. Measured at
+    1440 on one fake Ask answer: 4 chips to 2, the row 70 to 36 px."""
+    assert 'const FOOT_SOURCES = new Set(["sources", "grounding"]);' in KIT
+    assert 'FOOT_SOURCES.has(spec.key) ? "sources" : "evidence"' in KIT
+    assert "ph:list-checks Evidence" in KIT
+    gather = _body(KIT, "function answerFootGather(scope) {")
+    assert "const chips = groups.map(" in gather
+    #: Several parts in one chip keep their own heads (and open or shut).
+    assert 'part.classList.toggle("answer-foot-many", many)' in gather
+    assert ".answer-foot-part.answer-foot-many > summary {\n  display: flex;" in CSS
+    toggle = _body(KIT, "function answerFootToggle(scope, key) {")
+    assert 'scope.dataset.footOpen === "evidence"' in toggle
 
 
 def test_a_pattern_answered_is_not_still_to_check() -> None:

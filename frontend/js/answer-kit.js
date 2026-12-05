@@ -1609,6 +1609,18 @@
       //: By its holders: `renderAskWhy` stays the one file naming the fold (B30).
       { key: "why", find: ".why-trail > details, #ask-why > details" },
     ];
+    //: **Two chips: the sources, then one Evidence** (UI_MODERNISATION
+    //: decision 22, L-ui-modernisation-298): seven chips read as seven things
+    //: to check. The parts stay where their renderers draw them; a chip opens
+    //: its group, and a group of several keeps each fold's own head.
+    const FOOT_SOURCES = new Set(["sources", "grounding"]);
+    const footGroup = (spec) => (FOOT_SOURCES.has(spec.key) ? "sources" : "evidence");
+    function footGroupLabel(key, items) {
+      if (key === "sources") return answerFootChipLabel(items[0].spec, items[0].parts);
+      const press = items.find((item) => item.spec.press);
+      const count = press?.parts[0].textContent.trim().match(/^\d+ of \d+/)?.[0];
+      return `ph:list-checks Evidence${count ? `: ${count} from your notes` : ""}`;
+    }
     let answerFootCount = 0;
 
     //: A fold's chip says what its summary says, icon included.
@@ -1655,35 +1667,49 @@
       //: mouseup on its replacement was no click at all (the review of B2);
       //: now a chip's words and state change in place, only when they differ.
       const had = new Map([...bar.querySelectorAll(":scope > .answer-foot-chip")].map((chip) => [chip.dataset.foot, chip]));
-      const chips = found.map(({ spec, parts }) => {
-        let button = had.get(spec.key);
+      const groups = [];
+      for (const item of found) {
+        const key = footGroup(item.spec);
+        const group = groups.find((g) => g.key === key) || groups[groups.push({ key, items: [] }) - 1];
+        group.items.push(item);
+      }
+      const chips = groups.map(({ key, items }) => {
+        let button = had.get(key);
         if (!button) {
           button = document.createElement("button");
           button.type = "button";
           button.className = "ghost quiet answer-foot-chip";
-          button.dataset.foot = spec.key;
-          button.addEventListener("click", () => answerFootToggle(scope, spec.key));
+          button.dataset.foot = key;
+          button.addEventListener("click", () => answerFootToggle(scope, key));
         }
-        const label = answerFootChipLabel(spec, parts);
+        const label = footGroupLabel(key, items);
         if (button.dataset.label !== label) {
           button.dataset.label = label;
           setLabel(button, label);
         }
-        //: The part's own head is hidden while the chip stands for it: its
-        //: words (and the search mode the chip leaves out) are the title.
-        button.title = (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim();
-        const on = spec.press ? parts[0].getAttribute("aria-expanded") === "true" : open === spec.key;
+        //: The parts' own heads, hidden while the chip stands for one part,
+        //: are the title: their words and the search mode the chip leaves out.
+        button.title = items.map(({ parts }) => (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim()).join(" · ");
+        const on = open === key;
         button.setAttribute("aria-expanded", String(on));
-        parts.forEach((part, index) => {
-          if (!part.id) part.id = `answer-foot-${spec.key}-${++answerFootCount}-${index}`;
-          //: Only when missing: a class written again is a mutation, and this
-          //: runs from the observer that would hear it.
-          if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
-          if (spec.press) return;
-          part.hidden = !on;
-          if (on && part.tagName === "DETAILS") part.open = true;
-        });
-        button.setAttribute("aria-controls", parts.map((part) => part.id).join(" "));
+        const many = items.length > 1;
+        const ids = [];
+        for (const { spec, parts } of items) {
+          parts.forEach((part, index) => {
+            if (!part.id) part.id = `answer-foot-${spec.key}-${++answerFootCount}-${index}`;
+            ids.push(part.id);
+            //: Only when missing: a class written again is a mutation, and this
+            //: runs from the observer that would hear it.
+            if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
+            if (part.classList.contains("answer-foot-many") !== many) part.classList.toggle("answer-foot-many", many);
+            if (spec.press) return;
+            part.hidden = !on;
+            //: Alone, the part is the chip's whole content; among several it
+            //: keeps its own head and its own open or shut.
+            if (on && !many && part.tagName === "DETAILS") part.open = true;
+          });
+        }
+        button.setAttribute("aria-controls", ids.join(" "));
         return button;
       });
       const kept = stats || bar.querySelector(":scope > .msg-meta");
@@ -1699,13 +1725,13 @@
     //: One part open at a time; the chip that is open shuts it.
     function answerFootToggle(scope, key) {
       const was = scope.dataset.footOpen || "";
-      const evidence = [...scope.querySelectorAll(".answer-evidence-toggle")].find((el) => el.getAttribute("aria-expanded") === "true");
-      if (evidence && key !== "evidence") evidence.click();
-      if (key === "evidence") {
-        delete scope.dataset.footOpen;
-        if (!evidence) scope.querySelector(".answer-evidence-toggle")?.click();
-      } else if (was === key) delete scope.dataset.footOpen;
+      if (was === key) delete scope.dataset.footOpen;
       else scope.dataset.footOpen = key;
+      //: The evidence view is drawn by its own button (`evidenceToggle`), so
+      //: the Evidence chip presses it in step; a switched-off one is skipped.
+      const evidence = [...scope.querySelectorAll(".answer-evidence-toggle")].find((el) => !el.parentElement.closest(".hidden"));
+      const want = scope.dataset.footOpen === "evidence";
+      if (evidence && (evidence.getAttribute("aria-expanded") === "true") !== want) evidence.click();
       answerFootGather(scope);
     }
 

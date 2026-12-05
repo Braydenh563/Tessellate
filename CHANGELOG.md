@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Ask, Chat and the popup agent: an answer's foot is two chips, the sources then one Evidence chip (with the trust count) that opens the sentence-by-sentence evidence and the folds under it, patterns, elsewhere and Why this answer, each with its own head (UI_MODERNISATION decision 22, L-ui-modernisation-298: Ask 4 chips to 2, the row 70 to 36 px).
 - Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
 - Dashboard: one category pie. The opt-in Notes by category donut duplicated Category mix and is gone; a dashboard that showed it shows Category mix (L-ui-modernisation-267).
 - Plans: UI_MODERNISATION Phase 12 to 12z checked against the code and the running app; built items moved to HISTORY, what is left is rows L-ui-modernisation-287 to 292.
