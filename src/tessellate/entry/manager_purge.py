@@ -31,6 +31,7 @@ from tessellate.core.database import (
     EntryDate,
     EntryOpen,
     EntryLink,
+    GoalNote,
     EntryProperty,
     NoteGroupMember,
     EntryRevision,
@@ -210,6 +211,8 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     # A whiteboard card *is* its note, with the note gone there is nothing
     # left to show, so the card goes with it, same as a sketch's own delete.
     session.execute(delete(WhiteboardNode).where(WhiteboardNode.entry_id.in_(ids)))
+    # L-chat-279: a goal's link to a note points at the note; the goal keeps its steps.
+    session.execute(delete(GoalNote).where(GoalNote.entry_id.in_(ids)))
 
 
 def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path | None) -> None:

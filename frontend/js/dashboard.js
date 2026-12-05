@@ -542,7 +542,7 @@ async function renderDashSubmessage() {
     apiJson("/insights/patterns", { silent: true }).catch(() => null),
     dashTodayLine(dashLine.bucket).catch(() => ""),
     spaceLine,
-    apiJson("/goals?kind=goal&state=open", { silent: true }).then((data) => data?.goals || []).catch(() => []),
+    apiJson("/goals?kind=goal&state=open", { silent: true }).then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
   ]);
   const bits = [];
   if (space) bits.push(["space", space]);
@@ -772,7 +772,7 @@ async function renderDashGlance() {
     openReminders().catch(() => []),
     fetchDashStats().catch(() => null),
     dashEntries().catch(() => []),
-    apiJson("/goals?kind=goal&state=open").then((data) => data?.goals || []).catch(() => []),
+    apiJson("/goals?kind=goal&state=open").then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
   ]);
   if (serial !== host.dataset.glanceDraw || !host.isConnected) return;
   const facts = dashGlanceFacts({ reminders, goals, stats, entries });

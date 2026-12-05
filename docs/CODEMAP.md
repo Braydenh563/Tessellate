@@ -20710,38 +20710,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `EmbeddingCacheBroken` | src/tessellate/ai/embeddings.py:61 |
 | `EmbeddingNeedsConsent` | src/tessellate/ai/embeddings.py:65 |
-| `EmbeddingService` | src/tessellate/ai/embeddings.py:784 |
-| `_PinnedModels` | src/tessellate/ai/embeddings.py:1424 |
-| `_attachment_parts` | src/tessellate/ai/embeddings.py:562 |
-| `_backfill_chunks` | src/tessellate/ai/embeddings.py:440 |
+| `EmbeddingService` | src/tessellate/ai/embeddings.py:785 |
+| `_PinnedModels` | src/tessellate/ai/embeddings.py:1425 |
+| `_attachment_parts` | src/tessellate/ai/embeddings.py:563 |
+| `_backfill_chunks` | src/tessellate/ai/embeddings.py:441 |
 | `_backfill_missing` | src/tessellate/ai/embeddings.py:352 |
-| `_digest` | src/tessellate/ai/embeddings.py:655 |
-| `_download_and_open` | src/tessellate/ai/embeddings.py:765 |
+| `_digest` | src/tessellate/ai/embeddings.py:656 |
+| `_download_and_open` | src/tessellate/ai/embeddings.py:766 |
 | `_engine_missing` | src/tessellate/ai/embeddings.py:89 |
-| `_fetch_model_as_a_task` | src/tessellate/ai/embeddings.py:774 |
-| `_filed_under` | src/tessellate/ai/embeddings.py:543 |
+| `_fetch_model_as_a_task` | src/tessellate/ai/embeddings.py:775 |
+| `_filed_under` | src/tessellate/ai/embeddings.py:544 |
 | `_notebook_has_notes` | src/tessellate/ai/embeddings.py:152 |
-| `_open_snapshot` | src/tessellate/ai/embeddings.py:745 |
+| `_open_snapshot` | src/tessellate/ai/embeddings.py:746 |
 | `_package_present` | src/tessellate/ai/embeddings.py:76 |
-| `_quiet_engine_log` | src/tessellate/ai/embeddings.py:734 |
-| `_register` | src/tessellate/ai/embeddings.py:706 |
+| `_quiet_engine_log` | src/tessellate/ai/embeddings.py:735 |
+| `_register` | src/tessellate/ai/embeddings.py:707 |
 | `_wait_for_idle` | src/tessellate/ai/embeddings.py:134 |
 | `backfill_missing` | src/tessellate/ai/embeddings.py:320 |
-| `bytes_to_vector` | src/tessellate/ai/embeddings.py:666 |
-| `chunk_text` | src/tessellate/ai/embeddings.py:642 |
-| `clean_orphaned_vectors` | src/tessellate/ai/embeddings.py:498 |
+| `bytes_to_vector` | src/tessellate/ai/embeddings.py:667 |
+| `chunk_text` | src/tessellate/ai/embeddings.py:643 |
+| `clean_orphaned_vectors` | src/tessellate/ai/embeddings.py:499 |
 | `embed_threads` | src/tessellate/ai/embeddings.py:310 |
-| `embedding_text` | src/tessellate/ai/embeddings.py:581 |
+| `embedding_text` | src/tessellate/ai/embeddings.py:582 |
 | `note_request` | src/tessellate/ai/embeddings.py:128 |
 | `start_warmup` | src/tessellate/ai/embeddings.py:173 |
-| `stop_warmup` | src/tessellate/ai/embeddings.py:483 |
-| `usable_vector` | src/tessellate/ai/embeddings.py:687 |
-| `vector_from_blob` | src/tessellate/ai/embeddings.py:672 |
-| `vector_to_bytes` | src/tessellate/ai/embeddings.py:659 |
+| `stop_warmup` | src/tessellate/ai/embeddings.py:484 |
+| `usable_vector` | src/tessellate/ai/embeddings.py:688 |
+| `vector_from_blob` | src/tessellate/ai/embeddings.py:673 |
+| `vector_to_bytes` | src/tessellate/ai/embeddings.py:660 |
 | `wait_for_quiet` | src/tessellate/ai/embeddings.py:145 |
 | `warm_then_backfill` | src/tessellate/ai/embeddings.py:344 |
-| `warmup_failed` | src/tessellate/ai/embeddings.py:479 |
-| `warmup_running` | src/tessellate/ai/embeddings.py:475 |
+| `warmup_failed` | src/tessellate/ai/embeddings.py:480 |
+| `warmup_running` | src/tessellate/ai/embeddings.py:476 |
 
 ### src/tessellate/ai/embeddings_pairs.py (5)
 
@@ -31853,25 +31853,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_board_type_of` | src/tessellate/entry/manager_purge.py:77 |
-| `_delete_attachments_and_vectors` | src/tessellate/entry/manager_purge.py:125 |
-| `_delete_entry_dependents` | src/tessellate/entry/manager_purge.py:162 |
-| `_detach_board_contents` | src/tessellate/entry/manager_purge.py:215 |
-| `_forget_board_thumbs` | src/tessellate/entry/manager_purge.py:111 |
-| `_hard_delete` | src/tessellate/entry/manager_purge.py:297 |
-| `_upload_path` | src/tessellate/entry/manager_purge.py:491 |
-| `add_attachment` | src/tessellate/entry/manager_purge.py:434 |
-| `attachments_for` | src/tessellate/entry/manager_purge.py:456 |
-| `attachments_for_entries_bulk` | src/tessellate/entry/manager_purge.py:466 |
-| `board_type_of` | src/tessellate/entry/manager_purge.py:50 |
-| `clear_dangling_filing_similar` | src/tessellate/entry/manager_purge.py:334 |
-| `delete_attachment` | src/tessellate/entry/manager_purge.py:502 |
-| `empty_recycle_bin` | src/tessellate/entry/manager_purge.py:385 |
-| `purge_entries` | src/tessellate/entry/manager_purge.py:351 |
-| `purge_expired_deleted` | src/tessellate/entry/manager_purge.py:403 |
-| `rename_attachment` | src/tessellate/entry/manager_purge.py:572 |
-| `seal_private_events` | src/tessellate/entry/manager_purge.py:88 |
-| `validate_attachment_filename` | src/tessellate/entry/manager_purge.py:531 |
+| `_board_type_of` | src/tessellate/entry/manager_purge.py:78 |
+| `_delete_attachments_and_vectors` | src/tessellate/entry/manager_purge.py:126 |
+| `_delete_entry_dependents` | src/tessellate/entry/manager_purge.py:163 |
+| `_detach_board_contents` | src/tessellate/entry/manager_purge.py:218 |
+| `_forget_board_thumbs` | src/tessellate/entry/manager_purge.py:112 |
+| `_hard_delete` | src/tessellate/entry/manager_purge.py:300 |
+| `_upload_path` | src/tessellate/entry/manager_purge.py:494 |
+| `add_attachment` | src/tessellate/entry/manager_purge.py:437 |
+| `attachments_for` | src/tessellate/entry/manager_purge.py:459 |
+| `attachments_for_entries_bulk` | src/tessellate/entry/manager_purge.py:469 |
+| `board_type_of` | src/tessellate/entry/manager_purge.py:51 |
+| `clear_dangling_filing_similar` | src/tessellate/entry/manager_purge.py:337 |
+| `delete_attachment` | src/tessellate/entry/manager_purge.py:505 |
+| `empty_recycle_bin` | src/tessellate/entry/manager_purge.py:388 |
+| `purge_entries` | src/tessellate/entry/manager_purge.py:354 |
+| `purge_expired_deleted` | src/tessellate/entry/manager_purge.py:406 |
+| `rename_attachment` | src/tessellate/entry/manager_purge.py:575 |
+| `seal_private_events` | src/tessellate/entry/manager_purge.py:89 |
+| `validate_attachment_filename` | src/tessellate/entry/manager_purge.py:534 |
 
 ### src/tessellate/entry/manager_text.py (20)
 
