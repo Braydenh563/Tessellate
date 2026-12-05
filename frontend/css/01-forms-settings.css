@@ -2179,7 +2179,7 @@ button:not(.ghost) > .spinner {
 }
 /* The setup note (index.html, `#lock-setup-note`): the length rule, what the
    password unlocks and what a reset costs, said before the field is filled.
-   Left-aligned inside a centred card on purpose, it is three lines of prose
+   Left-aligned inside a centred card on purpose, it is two lines of prose
    rather than a caption, and centred prose is read a word at a time. Smaller
    and quieter than the line above it, which is the promise; this is the
    detail under the promise. */
