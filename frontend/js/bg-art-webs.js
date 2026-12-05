@@ -3,7 +3,7 @@
 
 (() => {
   const kit = window.BgArtKit;
-  const { BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtStrainCount, bgArtStrains, bgClamp, bgFlow, bgGlowSprite, bgGrid, bgHsla, bgSprite } = kit;
+  const { BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtStrainCount, bgArtStrains, bgClamp, bgFlow, bgGlowSprite, bgGrid, bgHsla, bgMyceliumColony, bgSprite } = kit;
 
   //: **Constellation links** (the star web): every pair of points `from..to` within `link` pixels, found through
   //: the grid `build` filled, each written once (j > i) into `seg` (quarter-pixel ends) with its strength bucket in
