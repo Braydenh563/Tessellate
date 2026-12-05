@@ -1,4 +1,6 @@
-"""WORLD_CLASS_PLAN B4, the rest of the knowledge kernel on an entity page
+"""Source text: the entity page's claims, changes and stamp are drawn by app JS that pytest cannot run; the claims themselves are built and read in the other tests.
+
+WORLD_CLASS_PLAN B4, the rest of the knowledge kernel on an entity page
 (LEDGER L-world-class-25): per-claim citations, what changed about it, and
 the "computed by <model> at <ts>" stamp.
 

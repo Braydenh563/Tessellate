@@ -1,4 +1,6 @@
-"""UX audit sizes, document dock and graph zoom (L-world-class-370 to 374).
+"""Source text: the sizes are CSS cascade rules and a title string in index.html; no layout engine runs in pytest (measured separately with getBoundingClientRect).
+
+UX audit sizes, document dock and graph zoom (L-world-class-370 to 374).
 
 Measured at 390/1024/1440 with getBoundingClientRect; these pin the cascade
 that produced each number, since a lint cannot see a rendered page.

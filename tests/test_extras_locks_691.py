@@ -1,4 +1,6 @@
-"""Every pip extra installs from a hashed lock (L-world-class-691, SECURITY.md T23).
+"""Source text: the lock files under requirements/extras are text, and the rule is what they contain (names, hashes, pins); the install command is run in the last test.
+
+Every pip extra installs from a hashed lock (L-world-class-691, SECURITY.md T23).
 
 `requirements/extras/<id>.txt` is a universal lock (`scripts/lock_extras.py`, uv) resolved against
 requirements.txt plus EXTRA_BOUNDS. `_run_install` passes pip `--require-hashes --no-deps -r <lock>`, so a
