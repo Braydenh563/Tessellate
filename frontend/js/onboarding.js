@@ -347,7 +347,18 @@
     //: "Skip" beside a primary that says "Start the tour", so the one thing it
     //: was answering was the one thing it did not name. It names it there.
     const skip = $("onboarding-skip");
-    skip.textContent = last && tourOn ? "Skip the tour" : "Skip";
+    //: "the tour" folds away on phones (`.onboarding-skip-tail`): "Skip the tour", Back and "Start the tour" were 302px in a
+    //: 278px footer at 360, so the row wrapped and left Skip alone above the other two (L-ui-modernisation-33).
+    skip.textContent = "Skip";
+    if (last && tourOn) {
+      const tail = document.createElement("span");
+      tail.className = "onboarding-skip-tail";
+      tail.textContent = " the tour";
+      skip.append(tail);
+      skip.setAttribute("aria-label", "Skip the tour");
+    } else {
+      skip.removeAttribute("aria-label");
+    }
     skip.title = last
       ? "Go straight to the app. You can start the tour any time from Settings, Help."
       : "Close the welcome and go straight to the app";

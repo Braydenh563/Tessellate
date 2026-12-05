@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Welcome footer on phones (L-ui-modernisation-33): the last slide's Skip, Back and Start the tour share one row at 360 and 320 (Skip tops 633.8 vs 687.4 before, equal now); "Skip the tour" reads "Skip" on phones with the full name kept as its label, and the footer gaps tighten.
+- Note row menu (L-ui-modernisation-32): the 32px painted ⋯ button on phones keeps its 44px hit area (measured with `elementFromPoint`); pinned by `tests/test_entry_menu_target_phone.py`.
 - Open by name (owner): `Open "Test Document"`, "go to the budget board" and "find the mind map Roadmap" in Ask or Chat now answer with a line and an Open button per match (one clear match, or a short list of up to five), through `openLibraryItem`; before, the open was answered as a topic summary. No model needed; private items are never offered. `ai/open_acts.py`, the `open_items` reply panel, `tests/test_open_acts.py`.
 - Quiz sources (L-chat-284): a Chat quiz draws from a topic, a note, a category ("quiz me on my Uni notes"), a tag ("#exam") or several notes named together, keeps its place across turns, and the bare ask offers a chip per kind of source.
 - Quiz in Chat (L-chat-283): "quiz", "quiz me", "test me", "quiz me on X" and "make flashcards" start the quiz flow with a model or none (a model once answered "Counted your notes"); with no topic Chat asks which topic, category, tag or note, and the Ask box points a quiz to Chat with a button that sends it there.

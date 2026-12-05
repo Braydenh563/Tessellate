@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 20 | 2 | 4 | 19 | 118 |
+| ui-modernisation | 96 | 18 | 2 | 4 | 19 | 116 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 1 | 1 | 0 | 8 | 2 |
-| all | 96 | 35 | 3 | 4 | 27 | 134 |
+| all | 96 | 33 | 3 | 4 | 27 | 132 |
 
 ## graph
 
@@ -105,8 +105,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-34** `ui-modernisation` owner-call, S: A pat over the companion's head in the viewer lifts it about 30 px (1606). From UI_MODERNISATION_PLAN 1606 (INBOX). Evidence: A fast pat over Atlas's head in the enlarged viewer lifts it about 30 px. Not reproduced in about 8 variations (fast, slow, jitter, 1440 and 2560 wide, float and stand): the figure's top moved at most 9.7 px, the buddy box 0. Recommendation: ask the owner for the window size and pose, or a recording. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
 - [ ] **L-ui-modernisation-35** `ui-modernisation` owner-call, S: Some numbered rows under a chat answer run 300 px wider than the rest (1712). From UI_MODERNISATION_PLAN 1712 (INBOX). Evidence: Numbered answer rows with a picture ran about 300 px wider. Not reproduced 1100 to 1920 px: the Chat Sources grid, the popup agent's cmdSourceRow list and the Ask records all draw equal widths, and none puts a picture in a numbered row. Recommendation: ask the owner for the window width and whether it was the popup agent, the Chat tab or the Ask tab. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
 - [ ] **L-ui-modernisation-37** `ui-modernisation` owner-call, S: Examples of the composer's remaining response issues (1719 c). From UI_MODERNISATION_PLAN 1719(c) (INBOX). Evidence: The composer deep-audit rounds are built (CHANGELOG). The owner was to give examples of the remaining response issues and has not yet. Recommendation: ask for two or three questions with the answers they got. Text in HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
-- [ ] **L-ui-modernisation-32** `ui-modernisation` open, M: Note list icon-only small buttons stay 32px tall at 390 (min-height 0 overrides the phone floor). From A6 row 15 measure 2026-12-05. Evidence: 390 touch: 7 .ghost.small.icon-only buttons in #entry-list measure 32px tall, computed min-height 0px, under the 44px phone floor
-- [ ] **L-ui-modernisation-33** `ui-modernisation` open, M: Welcome footer wraps to two rows at 360 and 320 on the last slide (Skip the tour alone on the first). From A6 row 5 measure 2026-12-05. Evidence: welcome last slide, #onboarding-skip 111 + back 60 + next 112 + gaps 302px in a 278px footer at 360 (card 310): Skip tops 633.8 vs 687.4; at 320 657.9 vs 711.5
 - [ ] **L-chat-281** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-282** `chat` open, M: No-model goal acts: 'add <step> to <goal>', 'tick <step>', 'make a goal called X' in Chat with Undo (decision 38), parity with edit_goals. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 - [ ] **L-chat-285** `chat` open, M: Quizzes and flashcard decks as a stored Library kind (library kind recipe): reopen, retake, delete, last score (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
