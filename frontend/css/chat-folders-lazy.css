@@ -1,0 +1,81 @@
+/* The chat sidebar's folders (chat-folders.js, L-chat-300): a folder is a row above its chats, a chat in it sits one step in. */
+#conversation-list li.conv-folder {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border-left: 0;
+  color: var(--text);
+}
+#conversation-list .conv-folder-toggle {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+#conversation-list .conv-folder-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#conversation-list .conv-folder-count {
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+#conversation-list .conv-folder-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--text-lg);
+}
+#conversation-list li.conv-in-folder {
+  margin-left: var(--space-4);
+}
+/* A chat held over a row that would take it, and the one being carried. */
+#conversation-list li.conv-drop {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--accent-soft);
+}
+#conversation-list li.conv-dragging {
+  opacity: 0.5;
+}
+.chat-folder-manage-add {
+  display: flex;
+  padding: var(--space-1) 0 var(--space-2);
+}
+.chat-folder-manage-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+.chat-folder-manage-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-folder-manage-none {
+  padding: var(--space-3) 0;
+}
+.chat-folder-choices {
+  flex-wrap: wrap;
+}

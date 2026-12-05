@@ -58,7 +58,7 @@ function conversationMenuItems(conversation) {
     })
   );
   items.push(
-    makeMenuItem("ph:folder Move to folder", "File this chat in a folder", async () => {
+    makeMenuItem("ph:folder Move to folder", "File this chat in a folder, make one, or manage folders", async () => {
       if (await lazyScript("/js/chat-order.js")) ChatOrder.move(conversation);
     })
   );
@@ -119,22 +119,43 @@ async function loadConversationList() {
   const asked = (loadConversationList.n = -~loadConversationList.n); // the newest read owns the list
   //: The sort and grouping are `chat-order.js`'s (lazy): the server holds the view, so a typed "sort my chats by name" changes it too.
   const ordering = lazyScript("/js/chat-order.js").then((ok) => ok && ChatOrder.load());
+  //: Folders (chat-folders.js, L-chat-300): none while searching, where a hit is a flat list.
+  const foldering = lazyScript("/js/chat-folders.js").then((ok) => ok && (term ? [] : ChatFolders.load()));
   const loaded = await loadSurface($("conv-empty"), "your chats", () => apiJson(`/conversations?q=${encodeURIComponent(term)}`));
   clearSkeletons(list);
   const view = await ordering;
+  const kept = await foldering;
   if (asked !== loadConversationList.n) return;
   if (!loaded) return list.replaceChildren();
   if (view && !$("chat-sidebar-view").firstChild) ChatOrder.mount();
-  const conversations = view ? ChatOrder.rows(loaded, view, ChatOrder.limit(term)) : loaded.slice(0, RECENT_CHATS_SHOWN);
+  //: A folder is every name a chat wears and every empty one kept; its chats leave the sorted list below.
+  const filed = new Map();
+  if (kept) for (const chat of loaded) if (chat.folder) filed.set(chat.folder, [...(filed.get(chat.folder) || []), chat]);
+  const folders = kept ? [...new Map([...kept.map((f) => [f.name, f.count]), ...[...filed].map(([n, rows]) => [n, rows.length])])].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)) : [];
+  const unfiled = kept ? loaded.filter((chat) => !chat.folder) : loaded;
+  const conversations = view ? ChatOrder.rows(unfiled, { ...view, group: view.group === "folder" ? "none" : view.group }, ChatOrder.limit(term)) : unfiled.slice(0, RECENT_CHATS_SHOWN);
   //: Rows keyed by id (L462): an unchanged chat is the node already drawn; one that arrives or goes after the first paint fades.
   list.dataset.group = "chats";
   loadConversationList.rows.begin(term, list);
   list.replaceChildren();
   const empty = $("conv-empty");
-  empty.classList.toggle("hidden", conversations.length > 0);
-  if (!conversations.length) chatListEmptyState(empty, term);
+  empty.classList.toggle("hidden", conversations.length > 0 || folders.length > 0);
+  if (!conversations.length && !folders.length) chatListEmptyState(empty, term);
+  //: One row of the list, keyed by id; `inFolder` indents it under its folder.
+  const rowOf = (conversation, inFolder = false) => {
+    const sig = `${conversation.id === chatConv.id}|${relativeTime(conversation.last_at)}|${JSON.stringify(conversation)}`;
+    const node = loadConversationList.rows.row(conversation.id, sig, () => loadConversationList.row(conversation));
+    node.classList.toggle("conv-in-folder", inFolder);
+    return node;
+  };
+  if (kept) {
+    ChatFolders.mount();
+    const mine = view ? { ...view, group: "none" } : null;
+    for (const [name, rows] of filed) filed.set(name, mine ? ChatOrder.rows(rows, mine) : rows);
+    ChatFolders.draw(list, folders, filed, rowOf);
+  }
 
-  let sawUnpinned = !!view && view.group !== "none"; // a heading marks each group, so no divider
+  let sawUnpinned = !!view && !["none", "folder"].includes(view.group); // a heading marks each group, so no divider
   for (const conversation of conversations) {
     if (conversation.heading) {
       list.appendChild(ChatOrder.groupRow(conversation.heading));
@@ -150,8 +171,7 @@ async function loadConversationList() {
     }
     if (!conversation.pinned) sawUnpinned = true;
 
-    const sig = `${conversation.id === chatConv.id}|${relativeTime(conversation.last_at)}|${JSON.stringify(conversation)}`;
-    list.appendChild(loadConversationList.rows.row(conversation.id, sig, () => loadConversationList.row(conversation)));
+    list.appendChild(rowOf(conversation));
   }
   loadConversationList.rows.end(list);
   //: The Group by control and the section headings (lazy, chat-groups.js).
@@ -186,6 +206,7 @@ loadConversationList.row = function (conversation) {
     openConversation(conversation.id);
   });
   li.setAttribute("aria-current", conversation.id === chatConv.id ? "true" : "false");
+  window.ChatFolders?.wireRow(li, conversation);
 
   const title = document.createElement("span");
   title.className = "conv-title";

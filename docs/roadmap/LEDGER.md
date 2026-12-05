@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 13 | 1 | 2 | 8 | 14 |
+| all | 0 | 12 | 1 | 2 | 8 | 13 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-300** `chat` open, M: Chat sidebar folders: drag a session onto another to group, + new folder, rename, delete folder only or with its sessions, Manage folders. From owner 2026-12-05. Evidence: Owner: 'I should be able to drag and drop chat sessions in the chat sidebar together to make a group. I think the move to folder should be changed to manage folders/groups or should be accompanied with more options. there should be a + button to make a new folder and folders should be renamable and deletable (with the choice to delete just the folder itself or the folder and the sessions inside it as well).'
 
 ## whiteboard
 - [ ] **L-whiteboard-83** `whiteboard` open, S: Whiteboard: resetting a rotated frame (double-click the rotate handle) leaves its stickies rotated. From owner 2026-12-05 screenshot. Evidence: Owner: 'I rotated the whole frame but when I double click reset the rotation, the sticky notes didnt change back with the rest'. Screenshot: Frame 1 back at 0 degrees with its cards, but the sticky 'test note' (and its handles) still tilted about 10 degrees and nudged out of the frame top-left.

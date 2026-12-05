@@ -4780,6 +4780,27 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     assert not any("min-width: 9rem" in body for body in bodies)
 
 
+def test_a_chat_folder_is_one_row_made_dragged_and_managed_in_one_way():
+    """L-chat-300, the owner: drag chats together to group them, a + to make a folder, rename,
+    and delete with the choice of keeping the chats. One file draws it (`chat-folders.js`); the
+    row is a `.conv-folder` with a `kebabMenu`, the delete is the confirm card with both
+    choices and an Undo, the keyboard route is the chat's Move to folder, and the sheet is on
+    tokens (no raw px for space or radius)."""
+    js = (ROOT / "frontend" / "js" / "chat-folders.js").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "chat-folders-lazy.css").read_text(encoding="utf-8")
+    assert "kebabMenu(folderMenuItems(folder)" in js and 'className = "conv-folder"' in js
+    assert 'smallButton("ph:folder-plus"' in js and 'button.id = "chat-new-folder"' in js
+    assert "Delete folder only" in js and "Delete folder and" in js and js.count("offerUndo(") >= 3
+    assert "li.draggable = true" in js and 'addEventListener("drop"' in js
+    order = (ROOT / "frontend" / "js" / "chat-order.js").read_text(encoding="utf-8")
+    assert "New folder…" in order and "Manage folders" in order, "the picker is the keyboard route"
+    assert "folder" in (ROOT / "frontend" / "js" / "chat-list.js").read_text(encoding="utf-8")
+    for line in css.splitlines():
+        if re.match(r"\s*(padding|margin|gap|border-radius)[a-z-]*:", line):
+            assert "px" not in line, f"a raw pixel size in the folders sheet: {line.strip()}"
+    assert "style=" not in js.replace("styles", "")
+
+
 def test_no_help_panel_is_hand_wired():
     """Every '?' is the `data-help-for` recipe (DESIGN.md): a button naming its
     `.help-body` panel, wired by `initHelpToggles` and nothing else. The older
