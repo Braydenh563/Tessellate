@@ -35,6 +35,16 @@ const BUSY = Number(process.env.BUSY || 12);
   await page.evaluate(() => localStorage.removeItem('nm-buddy-spots'));
   await page.evaluate((t) => revealTab(t), process.env.TAB || 'notes');
   await page.waitForTimeout(3000);
+  // Freshly made probe notes are filed and the list re-renders after the first wait; a card tagged before that
+  // is a detached node (run 1 of 2 died on `[data-probe-card]` being null). Wait for the list to be still.
+  await page.evaluate((sel) => new Promise((done) => {
+    const list = document.querySelector(sel.split(' ')[0]) || document.body;
+    let quiet = setTimeout(finish, 1500);
+    const cap = setTimeout(finish, 9000);
+    const watch = new MutationObserver(() => { clearTimeout(quiet); quiet = setTimeout(finish, 1500); });
+    watch.observe(list, { childList: true, subtree: true });
+    function finish() { watch.disconnect(); clearTimeout(quiet); clearTimeout(cap); done(); }
+  }), process.env.CARD || '#entry-list li[data-id]');
   const setup = await page.evaluate((sel) => {
     const card = [...document.querySelectorAll(sel)].find((el) => { const r = el.getBoundingClientRect(); return r.width > 200 && r.top > 300 && r.top < 560; });
     if (!card) return { error: 'no card' };
@@ -97,7 +107,7 @@ const BUSY = Number(process.env.BUSY || 12);
       const ctx = c.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0);
       const d = ctx.getImageData(0, 0, img.width, img.height).data;
-      let cardTop = -1; let buddyBottom = -1; let buddyTop = -1;
+      let cardTop = -1; let cardBottom = -1; let buddyBottom = -1; let buddyTop = -1;
       for (let y = 0; y < img.height; y += 1) {
         let mag = 0; let grn = 0;
         for (let x = 0; x < img.width; x += 1) {
@@ -106,10 +116,10 @@ const BUSY = Number(process.env.BUSY || 12);
           if (r > 230 && g < 40 && b > 230) mag += 1;
           else if (r < 40 && g > 230 && b < 40) grn += 1;
         }
-        if (mag > 40 && cardTop < 0) cardTop = y;
+        if (mag > 40) { if (cardTop < 0) cardTop = y; cardBottom = y; }
         if (grn > 30) { if (buddyTop < 0) buddyTop = y; buddyBottom = y; }
       }
-      return { cardTop, buddyTop, buddyBottom, w: img.width };
+      return { cardTop, cardBottom, buddyTop, buddyBottom, w: img.width };
     }, f.data);
     out.push({ phase: f.phase, t: f.t, ...m, gap: m.cardTop >= 0 && m.buddyBottom >= 0 ? m.cardTop - m.buddyBottom : null });
   }
@@ -118,7 +128,10 @@ const BUSY = Number(process.env.BUSY || 12);
     const all = out.filter((o) => o.phase === p);
     // Only frames where both edges are in sight and the companion's box is
     // whole (its top edge is not the band's clip).
-    const rows = all.filter((o) => o.gap !== null && o.buddyBottom - o.buddyTop > 80);
+    // A card whose top edge is under the sticky toolbar reads its bottom edge as its top (a card shorter than
+    // the whole one): not a frame this can measure, so it is left out, like a clipped companion.
+    const height = Number(Object.entries(all.reduce((m, o) => { const h = o.cardBottom - o.cardTop; m[h] = (m[h] || 0) + 1; return m; }, {})).sort((x, y) => y[1] - x[1])[0]?.[0]);
+    const rows = all.filter((o) => o.gap !== null && o.buddyBottom - o.buddyTop > 80 && Math.abs(o.cardBottom - o.cardTop - height) <= 2);
     const gaps = rows.map((o) => o.gap);
     const moved = rows.filter((o, i) => i && o.cardTop !== rows[i - 1].cardTop).length;
     const counts = {};
@@ -126,6 +139,10 @@ const BUSY = Number(process.env.BUSY || 12);
     const mode = Number(Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0]);
     const off = gaps.filter((g) => Math.abs(g - mode) > 1).length;
     phases[p] = { frames: all.length, measured: rows.length, framesWhereCardMoved: moved, gap: mode, framesOff: off, offShare: gaps.length ? +(off / gaps.length).toFixed(3) : null, gapMin: Math.min(...gaps), gapMax: Math.max(...gaps) };
+  }
+  // SHOTS=<dir>: the screencast frames where the gap is off its usual value, as PNGs, to look at.
+  if (process.env.SHOTS) {
+    out.forEach((o, i) => { if (o.phase === 'flick' && o.gap !== null && o.gap !== phases.flick.gap) fs.writeFileSync(`${process.env.SHOTS}/off-${i}.png`, Buffer.from(frames[i].data, 'base64')); });
   }
   fs.writeFileSync(OUT, JSON.stringify({ setup, phases, frames: out }, null, 1));
   console.log(JSON.stringify(phases));
