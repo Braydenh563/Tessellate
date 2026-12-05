@@ -5,6 +5,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Lag (mapperf, links do not double a branch drag): a rigid link inside a dragged branch is the drag layer's alone, so the drop's save no longer compiles and rewrites its path in the drop frame (300 links: the save's 57ms of script gone from the drop; CI drop 25.2ms without links, 57.8 with)
+- Companion: the rig's observer reaches the flat picture through `globalThis`, so a class change before atlas-life.js loads no longer throws "atlasTailCalm is not defined" (companionmenu, six menus that did not open)
+- Lag (mapperf red after the #224 base merge): a dragged map branch's drag layer carries the tree lines the move capture made rigid, and those lines compile on their first move, not at the pick-up; every inside line of a 500-topic branch had been rewritten each step (drag median 72 to 10ms, pick-up 198 to 238ms to 89 to 123ms, local)
 - Lag (L-ui-modernisation-265): a panel made movable reads its place and padding before it adds its buttons and grip (Settings' first open: panelAdopt 32 to 36ms, 20 to 28 forced, to 9 to 13ms at 4x CPU).
 - Lag (L-ui-modernisation-264): opening Settings no longer measures your face inside the open (settings-controls.js onload 83 to 128ms, 42 to 64 forced, to 12 to 29ms, 0 forced, at 4x CPU); the face draws in the task after a drawn frame. A slow input's log line gives its wait, run and paint times.
 - Lag (owner log 2026-11-30): a companion drop reads its perch panel's scroll area and band (sticky bars included) before its writes, so the release forces one restyle, not four, and no layout (median 353 to 203ms at 4x CPU); a later rig look waits for a drawn frame rather than a bare timer.
@@ -41,6 +44,7 @@ below). Versioning is `0.x` while the app stabilises.
 - The settings sweep waits for a press's save and its toast before the next press (the write count drops after the toast is raised), so a toast no longer takes the next switch press (deepflows SHARD=7, 390 dark)
 - Graph Trace: the route is framed clear of every open panel (also on Swap and route switches); the start and end carry rings; a second click or a chip x unpicks an end; "Generate story from path" writes a cited walk in path order without the model and without notes outside the path.
 - Graph minimap: folds to one remembered button, and every fit (Fit, Trace, Reshuffle) keeps the notes clear of the box that is showing; a fit repaints it so its viewport rectangle matches the view.
+- Mind map: panning or zooming a 500-topic map with Atlas on no longer stalls the first frames; its loops rest under the gesture, its perch and dodge looks and its beat wait until the board is still, it does not follow a pointer that is moving the board (its eased looks repainted the figure each frame), the gesture mark no longer restyles the whole figure, its arms hold under a gesture however fast a shoulder turns, and a gesture's own input no longer wakes it (zoom's first step with Atlas 44 to 60ms to 27 to 30ms, off 38; mapperf 500).
 - A note you just opened ranks above one written in the same second: its opened time now carries the UTC offset like every other time, so the browser no longer reads it as local time
 
 - Tests: a lint fails any test that compares a wall or CPU clock difference with a number, with no file list (L-general-70).
