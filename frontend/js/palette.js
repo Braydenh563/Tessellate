@@ -419,16 +419,6 @@ composerQueue("agent", {
 // binding one here is what let this overlay collide with the navigation
 // palette on Ctrl+K, and then with the sketch pad on Ctrl+Shift+K, twice
 // without anything noticing.
-//: The status is one line that ellipsises (the foot's second tier), so its
-//: full text rides in `title` for whoever it cut. Read when the pointer
-//: arrives, not by an observer: the line is set in six places and a watcher
-//: would be a new wake source for a tooltip.
-$("command-palette-status")?.addEventListener("pointerenter", (e) => {
-  const text = e.currentTarget.textContent.trim();
-  if (text) e.currentTarget.title = text;
-  else e.currentTarget.removeAttribute("title");
-});
-
 function toggleAgentPalette() {
   surfaceBuild("palette");
   //: **On a phone the agent is a sheet** (AGENT_SKILLS_REFORM "Deepened
@@ -1301,7 +1291,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
   //: status that says "Working…" over a thirty-second run is the app saying
   //: it is busy; this is the app saying what it is busy with, which is the
   //: difference between waiting and wondering.
-  const shortAsk = text.length > 48 ? `${text.slice(0, 47).trimEnd()}…` : text;
+  const shortAsk = text.length > 36 ? `${text.slice(0, 35).trimEnd()}…` : text;
   setLabel($("command-palette-status"), `ph:spin Working on: ${shortAsk}`);
   try {
     await streamChat({

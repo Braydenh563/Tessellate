@@ -867,13 +867,13 @@ textarea.drag-over {
      that reads as "not quite right" without ever being seen. */
   border-top: 1px solid var(--glass-border);
 }
-/* **Two tiers, each one line** (the owner, 2026-12-01: the foot was "unclean
-   and squashed"). It supersedes INBOX 1778 a's wrapping row, where the status
-   took a second line beside the toggle and Stop fell to a third. Tier one is
-   the toggle, the whole width, its caption free to wrap because it names a
-   note that can be called anything. Tier two is the status (one line, ellipsis,
-   the full text in its `title`, set when the pointer arrives, palette.js) with the menu
-   and Stop at its right edge, all on one baseline. Stop is the menu's height. */
+/* **Two tiers, nothing cut** (the owner, 2026-12-01: the foot was "unclean and
+   squashed"; INBOX 1778 a's rule that nothing in it is clipped stands, so no
+   ellipsis). Tier one is the toggle, the whole width, its caption free to wrap
+   because it names a note that can be called anything. Tier two is the status,
+   which wraps (at most two lines: `shortAsk` in palette.js holds the question
+   to 36 characters), with the menu and Stop at its right edge, centred on it.
+   It had been squeezed to 209px beside Stop and wrapped to three lines. */
 .command-palette-foot {
   flex-wrap: wrap;
   row-gap: var(--space-2);
@@ -883,16 +883,13 @@ textarea.drag-over {
   flex: 1 0 100%;
   flex-wrap: nowrap;
 }
-.command-palette-foot > #command-palette-use-note-label > #command-palette-use-note-text {
+.command-palette-foot > #command-palette-use-note-label > #command-palette-use-note-text,
+.command-palette-foot > #command-palette-status {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .command-palette-foot > #command-palette-status {
   flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .command-palette-foot > :is(#command-palette-stop, #command-palette-menu) {
   flex: none;
