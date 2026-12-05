@@ -90,55 +90,61 @@ async function one(page, flick, from) {
   return { flick: flick[0], from, ...settled, restToSettled: d(settled.rest, settled.at), at5: track.at[5], at15: track.at[15], d5: d(settled.at, track.at[5]), d15: d(settled.at, track.at[15]), far15: track.far, moves: track.moves };
 }
 
-(async () => {
-  for (const [w, h] of SIZES) {
-    for (const kind of KINDS) {
-      const { browser, page } = await boot({ viewport: { width: w, height: h } });
-      await page.evaluate((k) => {
-        localStorage.removeItem('nm-buddy-spots'); prefs.set('avatar-buddy', k); syncNameMarkBuddy();
-      }, kind);
-      for (const tab of TABS) {
-        await page.evaluate((t) => revealTab(t), tab);
-        await page.waitForTimeout(2500);
-        // Every move after the flight, and who asked for it.
-        await page.evaluate(() => {
-          if (window.__wrapped) return;
-          window.__wrapped = true;
-          window.__moves = [];
-          const orig = nameMarkBuddyMoveTo;
-          // eslint-disable-next-line no-global-assign
-          nameMarkBuddyMoveTo = function (buddy, spot, instant) {
-            const stack = (new Error().stack || '').split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\/[^ )]*\/([^/ )]+?)(\?[^:]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
-            window.__moves.push({ t: performance.now(), kind: spot?.kind || '', x: Math.round(spot?.x ?? -1), y: Math.round(spot?.y ?? -1), from: [Math.round(nmb.x), Math.round(nmb.y)], stack });
-            return orig.call(this, buddy, spot, instant);
-          };
-        });
-        const rows = [];
-        if (DIRECT) {
-          await page.evaluate(() => ensureModule('companionThrow'));
-          await page.waitForFunction(() => typeof nameMarkBuddyThrow === 'function' && Boolean(nameMarkBuddyThrow.sweep), null, { timeout: 15000 });
-        }
-        for (const [i, flick] of FLICKS.entries()) {
-          const from = [Math.round(w / 2 - 32), Math.round(h * 0.55)];
-          flick.seed = 1402 + i;
-          rows.push(await one(page, flick, from));
-        }
-        let reload = null;
-        if (process.env.RELOAD !== '0') {
-          const before = await page.evaluate(() => [Math.round(nmb.x), Math.round(nmb.y)]);
-          await page.reload({ waitUntil: 'domcontentloaded' });
-          await page.waitForTimeout(6000);
-          await page.evaluate((t) => revealTab(t), tab).catch(() => {});
-          await page.waitForTimeout(3000);
-          const after = await page.evaluate(() => (typeof nmb !== 'undefined' ? [Math.round(nmb.x), Math.round(nmb.y)] : null)).catch(() => null);
-          reload = { before, after, d: after ? Math.round(Math.hypot(after[0] - before[0], after[1] - before[1])) : null };
-          await page.evaluate(() => { window.__wrapped = false; }).catch(() => {});
-        }
-        const far = rows.filter((r) => r.far15 > 40 || r.restToSettled > 120);
-        const sum = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
-        console.log(JSON.stringify({ size: `${w}x${h}`, kind, tab, throws: rows.length, farAfter: far.length, maxFar15: Math.max(...rows.map((r) => r.far15 || 0)), maxRestToSettled: Math.max(...rows.map((r) => r.restToSettled || 0)), sumRestToSettled: sum('restToSettled'), sumFar15: sum('far15'), reload, rows }));
-      }
-      await browser.close();
+// Each (size, kind, tab) is its own browser, PAR at a time (4): the 15s holds
+// are wall time, so run one after another the default set took past 600 s
+// (L-general-89); prefs are this browser's localStorage, so jobs never share one.
+async function job([w, h], kind, tab) {
+  const { browser, page } = await boot({ viewport: { width: w, height: h } });
+  try {
+    await page.evaluate((k) => {
+      localStorage.removeItem('nm-buddy-spots'); prefs.set('avatar-buddy', k); syncNameMarkBuddy();
+    }, kind);
+    await page.evaluate((t) => revealTab(t), tab);
+    await page.waitForTimeout(2500);
+    // Every move after the flight, and who asked for it.
+    await page.evaluate(() => {
+      window.__moves = [];
+      const orig = nameMarkBuddyMoveTo;
+      // eslint-disable-next-line no-global-assign
+      nameMarkBuddyMoveTo = function (buddy, spot, instant) {
+        const stack = (new Error().stack || '').split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\/[^ )]*\/([^/ )]+?)(\?[^:]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
+        window.__moves.push({ t: performance.now(), kind: spot?.kind || '', x: Math.round(spot?.x ?? -1), y: Math.round(spot?.y ?? -1), from: [Math.round(nmb.x), Math.round(nmb.y)], stack });
+        return orig.call(this, buddy, spot, instant);
+      };
+    });
+    const rows = [];
+    if (DIRECT) {
+      await page.evaluate(() => ensureModule('companionThrow'));
+      await page.waitForFunction(() => typeof nameMarkBuddyThrow === 'function' && Boolean(nameMarkBuddyThrow.sweep), null, { timeout: 15000 });
     }
+    for (const [i, base] of FLICKS.entries()) {
+      const flick = Object.assign([...base], { seed: 1402 + i });
+      rows.push(await one(page, flick, [Math.round(w / 2 - 32), Math.round(h * 0.55)]));
+    }
+    let reload = null;
+    if (process.env.RELOAD !== '0') {
+      const before = await page.evaluate(() => [Math.round(nmb.x), Math.round(nmb.y)]);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(6000);
+      await page.evaluate((t) => revealTab(t), tab).catch(() => {});
+      await page.waitForTimeout(3000);
+      const after = await page.evaluate(() => (typeof nmb !== 'undefined' ? [Math.round(nmb.x), Math.round(nmb.y)] : null)).catch(() => null);
+      reload = { before, after, d: after ? Math.round(Math.hypot(after[0] - before[0], after[1] - before[1])) : null };
+    }
+    const far = rows.filter((r) => r.far15 > 40 || r.restToSettled > 120);
+    const sum = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
+    return JSON.stringify({ size: `${w}x${h}`, kind, tab, throws: rows.length, farAfter: far.length, maxFar15: Math.max(...rows.map((r) => r.far15 || 0)), maxRestToSettled: Math.max(...rows.map((r) => r.restToSettled || 0)), sumRestToSettled: sum('restToSettled'), sumFar15: sum('far15'), reload, rows });
+  } finally {
+    await browser.close();
   }
+}
+
+(async () => {
+  const jobs = [];
+  for (const size of SIZES) for (const kind of KINDS) for (const tab of TABS) jobs.push([size, kind, tab]);
+  const out = new Array(jobs.length);
+  let next = 0;
+  const lane = async () => { while (next < jobs.length) { const i = next++; out[i] = await job(...jobs[i]); } };
+  await Promise.all(Array.from({ length: Math.max(1, Number(process.env.PAR || 4)) }, lane));
+  for (const line of out) console.log(line);
 })().catch((e) => { console.error(e); process.exit(1); });
