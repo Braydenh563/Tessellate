@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Aurora and microbes draw at 15 frames a second (they stepped at 30) with their motion scaled to match (L-ui-modernisation-20).
 - The Library gallery tile builder lost its first seam: the thumbnail and what a click or key opens now live in `filterLibraryImagesGallery.thumb` (L-ui-modernisation-17, rest in L-ui-modernisation-42); nothing looks different.
 - The welcome card carries the recovery key offer as a slide on a fresh setup, so reading the welcome no longer ends in a second dialog asking the same thing; skipping the card from its first slide still gets the dialog (L451).
 - Four more literal control heights read the control tokens (app icon, Atlas mark in the help head, icon buttons, answer thumbnail); the literal-heights ratchet drops by four (L-ui-modernisation-3).

@@ -506,6 +506,10 @@
         pixelDensityY: PDY,
         darkCap: 0.1,
         lightFloor: 0.35,
+        // A curtain folds over seconds: 15 frames a second show the same
+        // drift (L-ui-modernisation-20). `k` is how many of the old frames
+        // one draw stands for, so the folds and the motes keep their speed.
+        fps: 15,
         init() {
           W = p.width; H = p.height;
           const canvas = p.drawingContext.canvas;
@@ -534,8 +538,10 @@
             mph[i] = p.random(Math.PI * 2); mhue[i] = i % OFFSETS.length;
           }
         },
-        frame(t) {
+        frame(t0) {
           const g = p.drawingContext;
+          const k = Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());
+          const t = t0 * k;
           // Only the rows written last frame hold anything to clear.
           if (prevBottom >= prevTop) acc.fill(0, prevTop * bw * 4, (prevBottom + 1) * bw * 4);
           let rowTop = bh, rowBottom = -1;
@@ -603,8 +609,8 @@
           let lastHue = -1;
           for (let i = 0; i < n; i++) {
             const z = mz[i];
-            my[i] -= 0.12 + z * 0.25;
-            mx[i] += (bgFlow(mx[i] * 0.004 + t * 0.2, my[i] * 0.004) - 0.5) * 0.8;
+            my[i] -= (0.12 + z * 0.25) * k;
+            mx[i] += (bgFlow(mx[i] * 0.004 + t * 0.2, my[i] * 0.004) - 0.5) * 0.8 * k;
             if (my[i] < -8) { my[i] = H + 8; mx[i] = p.random(W); }
             if (mx[i] < -8) mx[i] = W + 8;
             else if (mx[i] > W + 8) mx[i] = -8;
