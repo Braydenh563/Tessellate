@@ -20,14 +20,20 @@ const { boot } = require("./lib.js");
 
 const WIDTH = Number(process.env.VIEW || 1440);
 const FILL = "The quick brown fox jumped over the lazy dog and went home. ";
-const WORDS = ["quozzle", "sproggle", "vimberlot", "frimbly", "glorptak", "zindrop"];
+// A flagged word has to be written once: the spelling second opinion never flags a word the
+// notebook uses twice or more (`/spelling/own-words`, INBOX 1731), and the old six words came
+// round fifteen times in this one document, so each became the person's own and nothing was
+// flagged at all. Every word here is its own, letters only (a digit is not a word to it).
+// A rerun on the same notebook must not meet last run's words either, so the run's own letters are in them.
+const RUN = [...String(Date.now()).slice(-6)].map((d) => String.fromCharCode(97 + Number(d))).join("");
+const oddWord = (n) => `quozz${RUN}${String.fromCharCode(97 + (n % 26))}${String.fromCharCode(97 + (Math.floor(n / 26) % 26))}x`;
 
 const content = () => {
   const lines = ["Menu anchor probe", ""];
   for (let i = 0; i < 90; i += 1) {
     // One flagged word every sixth paragraph, some inside **bold**, so the
     // line the caret lands on has markup to reveal and is redrawn.
-    const w = WORDS[i % WORDS.length];
+    const w = oddWord(i);
     lines.push(i % 6 === 0
       ? `Paragraph ${i}. ${FILL}Then **a ${w} word** sits here. ${FILL}`
       : `Paragraph ${i}. ${FILL}`);
@@ -79,8 +85,10 @@ const content = () => {
         scroller.scrollTop = Math.max(0, block.top - (target - box.top) + block.height / 2);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         await new Promise((r) => setTimeout(r, 120));
-        const mark = [...document.querySelectorAll("[data-doc-finding]")]
-          .find((n) => docProseFound[Number(n.dataset.docFinding)] === finding);
+        const mark = [...document.querySelectorAll("[data-doc-finding]")].find((n) => {
+          const x = docProseFound[Number(n.dataset.docFinding)];
+          return x === finding || (x && x.start === finding.start && x.text === finding.text);
+        });
         if (!mark) continue;
         const r = mark.getClientRects()[0];
         if (!r || Math.abs((r.top + r.bottom) / 2 - target) > 40) continue;
@@ -93,8 +101,13 @@ const content = () => {
     const measure = async () => page.evaluate(() => {
       const menu = document.getElementById("doc-suggest-menu");
       const open = menu && !menu.classList.contains("hidden");
-      const mark = [...document.querySelectorAll("[data-doc-finding]")]
-        .find((n) => docProseFound[Number(n.dataset.docFinding)] === window.__finding);
+      // The finding by place and text, not by identity: a spelling pass landing while the menu is up
+      // replaces the findings with equal new ones, and the old object is in no list any more.
+      const f = window.__finding;
+      const mark = [...document.querySelectorAll("[data-doc-finding]")].find((n) => {
+        const x = docProseFound[Number(n.dataset.docFinding)];
+        return x === f || (x && x.start === f.start && x.text === f.text);
+      });
       const w = mark ? mark.getClientRects()[0] : null;
       if (!open) return { open: false };
       const m = menu.getBoundingClientRect();
@@ -114,9 +127,13 @@ const content = () => {
       };
     });
 
+    // The spelling pass runs after the document opens, later on a busy machine: wait for its findings.
+    await page.waitForFunction(() => typeof docProseFound !== "undefined" && docProseFound.some((f) => /[a-z]{6,}/.test(f.text || "")), null, { timeout: 30000 });
     for (const [label, frac] of [["top", 0.08], ["middle", 0.5], ["bottom", 0.9]]) {
       for (const gesture of phone ? ["click", "detached"] : ["click", "right", "double", "detached"]) {
-        const at = await place(frac);
+        // A spelling pass can land mid-walk and replace the findings under it: look again before failing.
+        let at = await place(frac);
+        for (let again = 0; !at && again < 2; again += 1) { await page.waitForTimeout(800); at = await place(frac); }
         if (!at) { console.log(`${label} ${gesture}: FAIL no flagged word placed`); fails += 1; continue; }
         await page.mouse.move(at.x, at.y);
         if (gesture === "click") await page.mouse.click(at.x, at.y);
@@ -125,11 +142,11 @@ const content = () => {
         // The engine redrew the line between the press and the menu: the
         // element the gesture started on is detached and measures 0,0,0,0.
         if (gesture === "detached") {
+          // `docOpenSuggestAtPoint` is private to documents-findings.js since the split; the
+          // finding-and-point call it ends in (`docOpenSuggestFor`) is the one that places the menu
+          // from the finding, never from the element, which is what this gesture checks.
           await page.evaluate(({ x, y }) => {
-            const mark = [...document.querySelectorAll("[data-doc-finding]")]
-              .find((n) => docProseFound[Number(n.dataset.docFinding)] === window.__finding);
-            const ghost = mark.cloneNode(true);
-            docOpenSuggestAtPoint(ghost, { x, y });
+            docOpenSuggestFor(window.__finding, true, { x, y });
           }, at);
         }
         await page.waitForTimeout(500);

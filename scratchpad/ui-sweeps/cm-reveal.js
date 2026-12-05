@@ -33,9 +33,11 @@ const CASES = [
   // so the marker is still there, just not as the character that was typed.
   // These two expectations predated that widget and failed against every
   // head since it landed.
-  ['- a bullet', '\u2022 a bullet'],
+  //: Since then the dash and its space are one drawn mark (read back as one "•"), and a task's
+  //: dash, brackets and space are its box alone (read back as "☐", `DocTaskWidget`).
+  ['- a bullet', '\u2022a bullet'],
   ['1. a number', '1. a number'],
-  ['- [ ] a task', '\u2022  a task'],
+  ['- [ ] a task', '\u2610a task'],
   ['---', ''],
   ['==highlighted== and [[wikilink]] and [label](/path).', 'highlighted and wikilink and label.'],
 ];
@@ -60,7 +62,8 @@ const CALLOUT = '> [!warning] a callout';
   await page.waitForTimeout(1400);
   say('view', await page.evaluate(() => docView));
 
-  const lines = () => page.evaluate(() => [...document.querySelectorAll('#doc-editor .cm-line')].map((l) => l.innerText.replace(/\n/g, '')));
+  //: A list mark is drawn by the theme's ::before now (`DocBulletWidget`), so it is read back as the "•" it draws.
+  const lines = () => page.evaluate(() => [...document.querySelectorAll('#doc-editor .cm-line')].map((l) => { const c = l.cloneNode(true); c.querySelectorAll('.cm-md-li-bullet').forEach((m) => m.replaceWith('•')); c.querySelectorAll('.cm-md-task-hit').forEach((m) => m.replaceWith('\u2610')); document.body.append(c); const s = c.innerText.replace(/\n/g, ''); c.remove(); return s; }));
 
   // The caret goes to the very end, so nothing on any case line is touched.
   await page.evaluate(() => { const s = docSurface(); const n = s.text.length; s.focus(); s.setSelection(n, n); });
@@ -88,11 +91,14 @@ const CALLOUT = '> [!warning] a callout';
   }
 
   const label = await page.evaluate(() => {
+    //: A titled callout ("[!warning] a callout") shows its kind as the icon tile and no word
+    //: (`DocCalloutWidget`): the marker is gone when the line's text is the title alone.
     const e = document.querySelector('.cm-md-callout-label');
-    return e ? e.textContent : null;
+    const line = e && e.closest('.cm-line');
+    return e ? `${[...e.classList].some((c) => c === 'cm-md-callout-label-warning') ? 'Warning' : ''}|${line.innerText.trim()}` : null;
   });
   say('callout_label', label);
-  if (!label || !/Warning/.test(label)) fail(`the callout kept its [!warning] marker (label ${JSON.stringify(label)})`);
+  if (!label || !/^Warning\|a callout$/.test(label)) fail(`the callout kept its [!warning] marker (label ${JSON.stringify(label)})`);
 
   // The reveal, through each gesture the owner named, and the unit is the
   // **span** (INBOX 1473 b, the owner: "like obsidian where it does it per

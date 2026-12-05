@@ -192,8 +192,9 @@ FRONT_TOPICS: list[dict] = [
             "stretches, yawns, grooms, sniffs, sighs or shakes itself off. With "
             "Motion off, or Interface animations off, it only fades or "
             "stays put. Two seconds after your last move it can go still to save "
-            "power: Motion at rest, in the same place, keeps it always alive, "
-            "alive on mains power only (the default), or still when idle. "
+            "power: Motion at rest, in the same place, is still when idle (the "
+            "default), alive on mains power only (still the moment you unplug), "
+            "or always alive. "
             "To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
@@ -318,6 +319,7 @@ FRONT_TOPICS: list[dict] = [
             "small model mode", "run budget", "tool list", "tokens per step",
             "tools offered", "using a tool", "use a tool", "stop atlas using",
             "cut that reply short", "model size", "does atlas do sums",
+            "skill.md", "tool command", "agent that runs commands",
         ),
         "body": (
             "Use these tools from another app, at the end of this section, is its own topic. "
@@ -342,11 +344,8 @@ FRONT_TOPICS: list[dict] = [
             "cap its own tool calls and steps; a run that passes a cap stops, "
             "says which, and keeps its changes for Undo. With small model mode "
             "on, a skill measured below 80% on small models shows Needs a "
-            "larger model. In Agent mode "
-            "the model's size, read from its name, decides how many tools it "
-            "sees and how long one step may write: below 8B gets "
-            "a short toolbox and a long reply is cut short, 8B and "
-            "up get everything."
+            "larger model. In Agent mode a model below 8B (by its name) "
+            "gets a short toolbox and a shorter step; 8B and up get everything."
         ),
         "badge": {"label": "Tools it can use", "section": "tools"},
     },
@@ -678,7 +677,7 @@ FRONT_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About, Health says how the notebook is, each line dated: "
-            "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), what "
+            "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), Files nothing uses (uploads no note, document, board or chat points at, counting the bin and older versions; Delete them asks first), what "
             "is running now, the last error in the log, and Integrity, whose "
             "Check now has the database check itself and counts the search index "
             "beside your notes. Speed's Check now times this notebook's searches, "

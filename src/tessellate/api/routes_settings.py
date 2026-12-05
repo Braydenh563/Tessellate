@@ -1657,6 +1657,7 @@ def list_skills() -> dict:
     from tessellate.api.routes_debug import shown_path
 
     config = deps.get_config()
+    web_on = bool(config.get_preference("web_search_enabled", False))
     #: Phase E, decision 2: on a small model, a skill measured below the bar
     #: is labelled with why, rather than offered and hoped.
     rates = skills.measured_rates() if _small_class(config) else {}
@@ -1673,6 +1674,9 @@ def list_skills() -> dict:
             "composer": skill_composer.can_run(skill),
         }
         for skill in skills.catalog(config, set(tools.TOOLS))
+        #: A shipped web skill is hidden while web search is off (L-chat-184);
+        #: a user's own stays listed so it can still be edited.
+        if not (skill.get("builtin") and skills.web_refusal(skill, web_on))
     ]
     where = skill_folder.folder(config)
     return {

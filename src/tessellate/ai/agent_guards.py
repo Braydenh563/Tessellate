@@ -95,6 +95,7 @@ def _barred(c: _Call) -> _Verdict | None:
     are reaching for"."""
     if c.name not in c.plan.barred:
         return None
+    c.state.dead_ends += 1
     c.failed()
     return c.refuse(f"{c.name} cannot be used inside a run", _RECOVERY_HINTS["already_running"], "warning {} isn't available here")
 
@@ -105,6 +106,7 @@ def _not_permitted(c: _Call) -> _Verdict | None:
     registry has one by that name."""
     if c.plan.permitted is None or c.name in c.plan.permitted:
         return None
+    c.state.dead_ends += 1
     hint = REPEATED_CALL_NOTE if c.signature in c.state.failed_calls else _RECOVERY_HINTS["not_in_skill"]
     c.failed()
     return c.refuse(f"{c.name} is not part of this skill's tools", hint, f"warning {c.name} isn't part of this skill")
@@ -189,6 +191,7 @@ def _repeated_failure(c: _Call) -> _Verdict | None:
     for ever."""
     if c.signature not in c.state.failed_calls:
         return None
+    c.state.dead_ends += 1
     c.state.count_failure(c.name)
     return c.refuse(
         f"You already called {c.name} with these exact arguments and it failed. You must try a "
@@ -214,6 +217,7 @@ def _repeated_write(c: _Call) -> _Verdict | None:
     """A write that already succeeded this turn is not run a second time."""
     if c.signature not in c.state.done_calls or c.name not in _WRITE_TOOLS:
         return None
+    c.state.dead_ends += 1
     return c.refuse(
         f"You already called {c.name} with these exact arguments earlier in this turn and it succeeded. "
         "Do not run the same write tool twice with the same arguments.",
@@ -235,6 +239,7 @@ def _repeated_read(c: _Call) -> _Verdict | None:
     than a slow one."""
     if c.signature not in c.state.fresh_reads:
         return None
+    c.state.dead_ends += 1
     note = (
         f"You already called {c.name} with these exact arguments. The information was provided in "
         "your previous tool calls above. Please refer to your chat history to find it, rather than "

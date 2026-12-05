@@ -14,7 +14,7 @@ Grain: one item per owner row, plan row or named bullet; the 1679 gap audit is s
 | 1180 | 25 row 4: linters (ruff-wasm, a JS linter) "stay open" | open (partly) | `ls frontend/vendor` has no ruff or eslint; only in-house diagnostics (`documents-code.js:4951` `docCodeScan`) | none |
 | 1274 | VC17 Emmet stylesheet syntaxes (scss, sass, stylus, pug, haml, slim) | open (low) | `core/filetypes.py:135-136` aliases scss and sass to css; no stylus, pug, haml, slim types | none |
 | 1278 | Brief 60: no frame measurement of the editor (14 rAF, 7 scroll, 3 RO, 4 MO sites) | open | no documents frame sweep in `scratchpad/ui-sweeps`; typing cost is L342 and L-documents-26 | L342 (partly) |
-| 1297 | 1308 item 6: board and calendar views of the `base` block | open | `documents-base.js:4` "board and calendar views are not built" | none |
+| 1297 | 1308 item 6: board and calendar views of the `base` block | built | `documents-base.js:4` (L-documents-52: table, board, month calendar) | none |
 | 1308 | 1308 item 17: note capture gets the Live / Source / Read switch, Live by default | open | no view switch near `#entry-content` (`index.html:1735`); no HISTORY or CHANGELOG record of "notecap" | none |
 | 1313 | INBOX 1325: page-shaped card (heading, first lines, first image) in the Library Documents list ("Next: build") | open | no cover or page-card code in `library.js`; only `routes_documents._preview` | none |
 | 1456 | 1679 gap (1b): `classDef`/`class` styling beyond fill, `click` links, icons | open | `documents-mermaid.js:54` `DGM_KEPT` keeps `style classDef class linkStyle click` as locked text lines | none |

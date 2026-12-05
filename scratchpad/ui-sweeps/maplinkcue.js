@@ -34,7 +34,9 @@ function ok(label, good, detail) {
     const b = await wbMapCreateNode({ parentId: root.id, text: "Branch B" });
     await wbMapTidy({ quiet: true });
     const loose = await wbMapCreateNode({ text: "Loose idea" });
-    loose.x = a.x + 300; // the tidied map is wider now: +420 left the topic off a 1440 screen
+    // Near enough that 300; // the tidied map is wider now: +its centre sits inside the canvas and clear of the edge auto-pan band (56px) left the topic off a 1440 screen
+    // +420 put it past the right edge once topics were 200px wide (found by L-general-20).
+    loose.x = a.x + 250;
     loose.y = a.y + 40;
     loose.data = { ...loose.data, pinned: true };
     await wbSaveObject(loose);

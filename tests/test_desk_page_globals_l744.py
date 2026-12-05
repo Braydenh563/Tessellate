@@ -1,4 +1,6 @@
-"""Every global the companion's drawing files call at run time is defined on the desk companion's page (ledger L744).
+"""Source text: the check is that every global the drawing files call is defined by the scripts the desk page loads, which is a fact about script text and load order.
+
+Every global the companion's drawing files call at run time is defined on the desk companion's page (ledger L744).
 
 Found measuring that page for its CPU budget: `desktop-companion.html` loads avatars.js and atlas.js but not dashboard.js, where
 `afterFrames` is declared, so every Atlas mood change on the desk threw "afterFrames is not defined" (atlas.js `atlasPlay`,

@@ -14,9 +14,9 @@ def _cost(n: int) -> float:
     text = "where do my notes go" + "\t" * n + "a"
     best = float("inf")
     for _ in range(3):
-        t = time.perf_counter()
+        t = time.process_time()
         guide_lead.place_last(text)
-        best = min(best, time.perf_counter() - t)
+        best = min(best, time.process_time() - t)
     return best
 
 

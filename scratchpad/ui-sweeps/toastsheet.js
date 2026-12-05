@@ -33,6 +33,9 @@ const { boot } = require('./lib.js');
       });
       toast('Probe toast ' + layer, false, { exempt: true });
       await new Promise((res) => setTimeout(res, 400));
+      //: A toast over the focused control fades and stops taking the pointer (`.is-yielding`, WCAG 2.4.11), and
+      //: `elementFromPoint` then names what is under it; this measures the stacking, so that state is cleared.
+      document.getElementById('toast-box').classList.remove('is-yielding');
       const t = [...document.querySelectorAll('.toast')].pop();
       const b = t.getBoundingClientRect();
       const cx = b.left + b.width / 2, cy = b.top + b.height / 2;

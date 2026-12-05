@@ -30,12 +30,15 @@ const SIZES = (process.env.SIZES || '1440x900,1440x600').split(',');
           b.value = 'atlas';
           b.dispatchEvent(new Event('change', { bubbles: true }));
           //: Appearance, Reduce motion: the app's own switch.
-          const still = document.getElementById('reduce-motion-toggle');
-          if (m === 'app' && still && !still.checked) still.click();
+          //: Settings > Motion, Off: `prefs` "motion" (the segmented control's own write).
+          if (m === 'app') { prefs.set('motion', 'off'); applyAppearance(); }
           localStorage.removeItem('nm-buddy-spots');
         }, motion);
         await page.evaluate(() => revealTab('dashboard'));
-        await page.waitForTimeout(2500);
+        // Until the dashboard and the companion are there, not for a count of seconds: a quiet
+        // machine is ready in under one, a loaded one takes the whole of the old 2.5.
+        await page.waitForFunction(() => document.querySelector('#tab-dashboard:not(.hidden)') && document.querySelector('#nm-buddy .nm-buddy-face') && !(nmb.anim && nmb.anim.playState === 'running'), null, { timeout: 30000, polling: 100 });
+        await page.waitForTimeout(400);
         const motionNow = await page.evaluate(() => document.documentElement.dataset.motion);
         if (motion === 'app' && motionNow !== 'reduced') fails.push(`app ${size}: the Reduce motion switch did not take (${motionNow})`);
         const put = {
@@ -58,18 +61,22 @@ const SIZES = (process.env.SIZES || '1440x900,1440x600').split(',');
           //: it rides): placed by its own choice, then the page scrolled.
           'its own perch, page scrolled': async () => {
             await page.evaluate(() => { localStorage.removeItem('nm-buddy-spots'); nmb.placeTimer = 0; nmb.placedAt = 0; placeNameMarkBuddy(document.getElementById('nm-buddy'), true); });
-            await page.waitForTimeout(1500);
+            await page.waitForTimeout(300);
+            await page.waitForFunction(() => !(nmb.anim && nmb.anim.playState === 'running'), null, { timeout: 8000, polling: 20 });
             return page.evaluate(() => { const pg = document.getElementById('tab-dashboard'); pg.scrollTop += 120; return true; });
           },
           'riding a low panel, scrolled': () => page.evaluate(() => {
             const pg = document.getElementById('tab-dashboard');
             pg.scrollTop = pg.scrollHeight;
+            //: The lowest panel with room above it. A 600px window ends its dashboard with no panel under 45% of
+            //: its height (measured at 1440x600: the lowest starts at 38%), and a panel that high is not one the
+            //: companion rides, so there is no low panel to test there: null is "none at this size", not a miss.
             const panels = [...pg.querySelectorAll('.card, .dash-widget')].filter((el) => {
               const r = el.getBoundingClientRect();
               return r.width > 200 && r.top > innerHeight * 0.45 && r.top < innerHeight - 80;
-            });
+            }).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
             const panel = panels[panels.length - 1];
-            if (!panel) return false;
+            if (!panel) return null;
             const r = panel.getBoundingClientRect();
             const l = nameMarkBuddyDrop(Math.round(r.left + 100), Math.round(r.top - 60));
             nameMarkBuddyMoveTo(document.getElementById('nm-buddy'), l, true);
@@ -80,15 +87,19 @@ const SIZES = (process.env.SIZES || '1440x900,1440x600').split(',');
         for (const [where, go] of Object.entries(put)) {
           for (const how of ['right-click', 'keyboard']) {
             await page.keyboard.press('Escape');
-            await page.waitForTimeout(80);
+            await page.waitForFunction(() => !nmb.menu || !nmb.menu.isConnected || nmb.menu.classList.contains('hidden'), null, { timeout: 5000, polling: 20 });
             const placed = await go();
             await page.evaluate(() => { clearTimeout(nmb.timer); clearTimeout(nmb.placeTimer); nmb.placeTimer = 1; });
+            if (placed === null) { console.log(`skip ${motion} ${size} ${where}: no panel low enough to ride at this size`); break; }
             if (!placed) { fails.push(`${motion} ${size} ${where}: could not be placed`); break; }
-            await page.waitForTimeout(350);
+            // The move to the spot has ended (a walk or a glide is a running animation), and one frame on.
+            await page.waitForFunction(() => !(nmb.anim && nmb.anim.playState === 'running'), null, { timeout: 8000, polling: 20 });
+            await page.waitForTimeout(150);
             const face = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.45]; });
             if (how === 'right-click') await page.mouse.click(face[0], face[1], { button: 'right' });
             else { await page.focus('#nm-buddy .nm-buddy-face'); await page.keyboard.press('Shift+F10'); }
-            await page.waitForTimeout(350);
+            // Open and done growing: the menu scales out of its button, so its box is read at rest.
+            await page.waitForFunction(() => nmb.menu && nmb.menu.isConnected && !nmb.menu.classList.contains('hidden') && nmb.menu.getAnimations().length === 0, null, { timeout: 3000, polling: 20 }).catch(() => null);
             count += 1;
             const m = await page.evaluate(() => {
               const f = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect();
@@ -109,12 +120,7 @@ const SIZES = (process.env.SIZES || '1440x900,1440x600').split(',');
       } finally {
         //: The switch is kept with the notebook, so it is put back.
         if (motion === 'app') {
-          await page.evaluate(() => {
-            const still = document.getElementById('reduce-motion-toggle');
-            if (!still) return;
-            still.checked = false;
-            still.dispatchEvent(new Event('change', { bubbles: true }));
-          }).catch(() => null);
+          await page.evaluate(() => { prefs.set('motion', 'follow'); applyAppearance(); }).catch(() => null);
           await page.waitForTimeout(500);
         }
         await browser.close();

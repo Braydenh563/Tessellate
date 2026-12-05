@@ -13,31 +13,14 @@
 // which is after the unlock). The pieces become one capture: the title as
 // a heading, the text, the link on its own line, so the link stays a link.
 // The query is then cleared from the address bar, or a reload would share
-// it again. The manifest now declares the POST form (L-ui-modernisation-7),
-// the one that carries an image from the camera roll: the service worker
-// (sw.js `takeShare`) turns the post into this same query, and keeps the
-// images in a cache of their own; `share_files` says how many wait there, and
-// they are staged in Capture as a dropped image is.
+// it again. Files (an image shared from the camera roll) come by the POST
+// form: the service worker keeps them in the `tessellate-share-inbox` cache
+// and sends `share_files` with their count (sw.js `takeShare`); they are
+// staged in the composer as a paste would be (`handleFileUpload`), then the
+// cache is emptied.
 (() => {
-  const SHARE_PARAMS = ["share_title", "share_text", "share_url"];
-  const SHARE_FILES = "share_files";
-  const SHARE_CACHE = "tessellate-shared";
-
-  //: The images the worker kept, as files, each taken out of the cache as it is read.
-  async function sharedFiles() {
-    if (!("caches" in window)) return [];
-    const cache = await caches.open(SHARE_CACHE);
-    const files = [];
-    for (const request of await cache.keys()) {
-      const response = await cache.match(request);
-      await cache.delete(request);
-      if (!response) continue;
-      const blob = await response.blob();
-      const name = new URL(request.url).searchParams.get("name") || "shared image";
-      files.push(new File([blob], name, { type: blob.type || response.headers.get("content-type") || "" }));
-    }
-    return files;
-  }
+  const SHARE_PARAMS = ["share_title", "share_text", "share_url", "share_files"];
+  const SHARE_CACHE = "tessellate-share-inbox";
 
   function sharedCaptureText(params) {
     const title = (params.get("share_title") || "").trim();
@@ -50,15 +33,40 @@
     return lines.join("\n\n");
   }
 
-  function takeSharedIntake() {
+  //: The files the service worker kept, as File objects, oldest first; the cache is emptied either way.
+  async function sharedFiles(count) {
+    if (!count || !window.caches) return [];
+    try {
+      const cache = await caches.open(SHARE_CACHE);
+      const files = [];
+      for (let index = 0; index < count; index += 1) {
+        const hit = await cache.match(`/share-inbox/${index}`);
+        if (!hit) continue;
+        //: Each name on its own: one that will not decode threw to the catch below and lost every file.
+        let name = `shared-${index}`;
+        try {
+          name = decodeURIComponent(hit.headers.get("X-Share-Name") || name);
+        } catch {}
+        files.push(new File([await hit.blob()], name, { type: hit.headers.get("Content-Type") || "" }));
+      }
+      return files;
+    } catch {
+      return [];
+    } finally {
+      caches.delete(SHARE_CACHE).catch(() => {});
+    }
+  }
+
+  async function takeSharedIntake() {
     const params = new URLSearchParams(window.location.search);
-    const withFiles = params.has(SHARE_FILES);
-    if (!withFiles && !SHARE_PARAMS.some((key) => params.has(key))) return;
+    if (!SHARE_PARAMS.some((key) => params.has(key))) return;
     const content = sharedCaptureText(params);
-    for (const key of [...SHARE_PARAMS, SHARE_FILES]) params.delete(key);
+    const fileCount = Math.min(Number.parseInt(params.get("share_files") || "0", 10) || 0, 10);
+    for (const key of SHARE_PARAMS) params.delete(key);
     const rest = params.toString();
     history.replaceState(null, "", `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`);
-    if (!content && !withFiles) return;
+    const files = await sharedFiles(fileCount);
+    if (!content && !files.length) return;
     const box = $("entry-content");
     if (!box) return;
     switchTab("notes");
@@ -68,11 +76,14 @@
       box.dispatchEvent(new Event("input", { bubbles: true }));
     }
     box.focus();
-    if (withFiles) {
-      const take = () => sharedFiles()
-        .then((files) => files.length && handleFileUpload(box, files))
+    if (files.length) {
+      //: Staged like a paste into the composer: pictures inline at the end, other files under it, all saved with the note.
+      if (box.value && !box.value.endsWith("\n")) box.value += "\n\n";
+      box.setSelectionRange(box.value.length, box.value.length);
+      //: A failed upload offers to try again (the retry toast the share path had).
+      const take = () => Promise.resolve(handleFileUpload(box, files))
         .catch(() => toast(voiceLine("failed", "take the shared image", "share it again"), true, { action: ["Try again", take] }));
-      take();
+      await take();
     }
     //: app.js's door fetches the library bundle first; a bare mountNoteSurface is documents.js's, which may not be in yet.
     mountNoteSurfaceNow(box).then((surface) => surface?.focus()).catch(() => {});

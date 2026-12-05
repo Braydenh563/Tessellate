@@ -159,7 +159,9 @@ Taken as a programme, in this shape:
    one search; a feature built on one surface lands on all of them through
    the shared recipe or not at all.
 3. **Reliability as a gate**: the full suite, the sweeps and a 30-minute
-   scripted session (deepflows.js) green on every merge; no console error on
+   scripted session (deepflows.js) green on every merge (CI's UI sweeps job,
+   `scripts/ci_sweeps.sh`: 61 steady sweeps and 10 deepflows flows; the rest
+   are L-ui-modernisation-75); no console error on
    any surface; a cold boot under the measured budget; "not a demo" means
    every empty state, error state and first-run state is designed and
    measured (WORLD_CLASS_PLAN 21 and 22).
@@ -219,21 +221,23 @@ LEDGER or BACKLOG; open work is read there, never here (L-general-30).
 ## The plan documents, in one list (read this before opening any of them)
 
 Eleven plans and a handful of reference files live under `docs/roadmap/`.
-Work from the plans, in this order; look things up in the rest.
+Work from the plans, in this order; look things up in the rest. What is open
+is in [roadmap/LEDGER.md](roadmap/LEDGER.md), one row each, and what is in
+flight is HANDOVER's "Now" line; this table says only what each file is for.
 
 | Work from these (in this order) | Where it stood, 2026-10-05 (open work: the plan and LEDGER) |
 | --- | --- |
 | [roadmap/HANDOVER.md](roadmap/HANDOVER.md) | The standing orders, the "Now" line (what is in flight and what its gate is) and the plan-progress table. Read first, every session. |
-| [roadmap/INBOX.md](roadmap/INBOX.md) | The owner's open reports, each with an owner. Bugs first. Under twenty items by lint. |
+| [roadmap/INBOX.md](roadmap/INBOX.md) | The owner's reports on their way to a plan or the LEDGER, each with an owner. Bugs first. Under twenty items by lint. |
 | [roadmap/LEDGER.md](roadmap/LEDGER.md) | Every open item outside the plans and BACKLOG, one row each, tagged by plan, with a paste-in brief per plan session at its end. Rows are added and closed with `scripts/ledger.py`. |
-| [roadmap/WORLD_CLASS_PLAN.md](roadmap/WORLD_CLASS_PLAN.md) | The consistency contract (all lints), the competitor gap table, the backend moves and inventions, the security review, section 18's horizon. Every row was read against the code on 2026-09-24 (INBOX 399): the built ones are in HISTORY, each open row carries a "State 2026-09-24" line, and the ranked list of 38 is at the top of section 8. Built since: F3 (`semantic_search` on a matrix), `similar_pairs` cached, S1 to S3, S5 and S6's redirect half; the dev-only llama.cpp runner (section 9, `scratchpad/llama-dev.sh`). Open at the top: Brief 15's LAN hardening tail, B2 durable jobs, D2's connections rail, I1's night runs, chunk vectors then I6's evidence cards. |
-| [roadmap/UI_MODERNISATION_PLAN.md](roadmap/UI_MODERNISATION_PLAN.md) | Phases 0 to 11 built (Phase 8's docks re-measured under the ceiling, the phone done properly on 2026-09-20, Phase 10's clear glass variant built on 2026-10-04 as the `--glass-filter-clear` token), plus the Settings information architecture (INBOX 444) and the 2026-10-03 consistency passes. The README screenshot set was retaken on 2026-10-04. |
-| [roadmap/DOCUMENTS_PLAN.md](roadmap/DOCUMENTS_PLAN.md) | Phases 0 to 8 built (CodeMirror 6 as the surface, blocks, the connected document, review and history, export, one editor everywhere), plus the slash menus as one system (section 18) and boards and maps as objects in a note (section 19). Open: the Phase 2, 6 and 8 tails, the engine's three deliberate omissions, the bottom formatting bar on a phone. |
-| [roadmap/GRAPH_PLAN.md](roadmap/GRAPH_PLAN.md) | Phases 1 to 6 built, the minimap (6b) and the local pane included, and the 2026-10-03 shape work (categories gather, the unlinked on a ring). Open: the `?since=` cursor (nothing polls `/graph` yet) and the local pane's Show switches, left by decision. |
-| [roadmap/MINDMAP_PLAN.md](roadmap/MINDMAP_PLAN.md) | Phases 1 to 5 built, and section 12's controls and structure; section 13's render pass met its gate at 500 topics. Open: an outline view beside the map (L), a map-level branch palette and font (13e), a notebook-note node that shows and edits its text (12.2 item 5's second half), and the owner's calls on middle-button and right-drag pan; tasks, notes behind a topic and branch numbering were built on 2026-10-04. |
-| [roadmap/CHAT_PLAN.md](roadmap/CHAT_PLAN.md) | Phases 1 to 4 built (Phase 1's grounding closed 2026-09-20 to 2026-09-23, Phase 4's harness items 2026-09-20). Open: the `evals` breadth (WORLD_CLASS_PLAN 9) and the 2026-10-03 chat stutter (INBOX 413) notes. |
-| [roadmap/TIMELINE_PLAN.md](roadmap/TIMELINE_PLAN.md) | Phases 1 to 4 built, section 7's two measurements taken (2026-09-20, each found and fixed a bug). The "auto" scale thresholds are tuned (2026-10-04). |
-| [roadmap/WHITEBOARD_PLAN.md](roadmap/WHITEBOARD_PLAN.md) | Phases 1 to 4 built. Map boundaries, summaries and presenting by branch built 2026-10-05 (MINDMAP_PLAN decisions 19 to 21); board frames, lock, presenting the frames and comment threads built 2026-10-04 (decisions 14 to 17), Export this frame and nesting 2026-10-05 (decision 18); decision 7, the phone context bar, sketch handles at zoom and the arrange panel were confirmed built and swept on 2026-10-04, with shape text and connector labels added (`scratchpad/wbmap-tails.md`). |
+| [roadmap/WORLD_CLASS_PLAN.md](roadmap/WORLD_CLASS_PLAN.md) | The consistency contract (all lints), the competitor gap table, the backend moves and inventions, the security review, section 18's horizon. |
+| [roadmap/UI_MODERNISATION_PLAN.md](roadmap/UI_MODERNISATION_PLAN.md) | The UI modernisation phases, the Settings information architecture and the consistency passes. |
+| [roadmap/DOCUMENTS_PLAN.md](roadmap/DOCUMENTS_PLAN.md) | The document editor: CodeMirror 6 as the surface, blocks, the connected document, review and history, export, the slash menus and boards and maps as objects in a note. |
+| [roadmap/GRAPH_PLAN.md](roadmap/GRAPH_PLAN.md) | The graph: layout, the minimap and local pane, shape work. |
+| [roadmap/MINDMAP_PLAN.md](roadmap/MINDMAP_PLAN.md) | The mind map: controls and structure, the render pass and its 500-topic gate. |
+| [roadmap/CHAT_PLAN.md](roadmap/CHAT_PLAN.md) | Chat and Ask: grounding, the harness, the `evals` breadth. |
+| [roadmap/TIMELINE_PLAN.md](roadmap/TIMELINE_PLAN.md) | The Timeline: scales, measurements and the dock. |
+| [roadmap/WHITEBOARD_PLAN.md](roadmap/WHITEBOARD_PLAN.md) | The whiteboard: frames, lock, presenting, comment threads, export, the arrange panel. |
 
 | Reference (look things up, do not start from) | |
 | --- | --- |

@@ -240,8 +240,8 @@ if (document.readyState === "loading") {
   editorHintAllPlaceholders();
 }
 document.addEventListener("focusin", (event) => editorHintPlaceholder(event.target), true);
-//: And when a lazy surface that holds an editing box is built, so its placeholder is not silent until focused.
-for (const name of ["notes", "chat", "documents", "library"]) onSurface(name, editorHintAllPlaceholders);
+//: And as each lazy surface is built, so a box in it says so before it is focused (the Documents box did not).
+for (const name of ["notes", "chat", "documents", "library", "quickNote"]) onSurface(name, editorHintAllPlaceholders);
 
 //: And warmed on focus, so the bundle is usually already there by the time
 //: anything is typed. Focusing an editing surface is the earliest honest

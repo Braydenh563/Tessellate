@@ -113,8 +113,10 @@
     //: Standing, the tail is tested down to the soles and no further: it
     //: curls 6px under them (companionchat.js) onto the floor it stands on,
     //: and counted, that floor's own controls were hit (the status bar's
-    //: buttons start 4.9px under it: 19 of 31 stands along the bar "hit").
-    if (document.querySelector("#nm-buddy .atl-figure-box")) shape.push({ left: x + 30, top: y + drop + 50, right: x + 82, bottom: y + drop + NMB_FEET + (pose === "stand" ? 0 : 4) });
+    //: buttons start 4.9px under it: 19 of 31 stands along the bar "hit"). Short of the soles by the
+    //: hit test's 4px gap (L-ui-modernisation-98): the buttons now start 3.9px under them, and every stand
+    //: over the bar's right-hand buttons "hit", so a toss there came down on a seat 250 to 320px back.
+    if (document.querySelector("#nm-buddy .atl-figure-box")) shape.push({ left: x + 30, top: y + drop + 50, right: x + 82, bottom: y + drop + NMB_FEET + (pose === "stand" ? -4 : 4) });
     return shape;
   }
 
@@ -239,8 +241,31 @@
   //: `spotNow` 7500ms, 6905 of it forced layout). A ResizeObserver reports once as it starts observing, so
   //: the walk was dropped a frame after it was made, every time: a throw's landing walked the page again
   //: after the release's writes, 149 to 299 box reads behind one whole-page layout (spotreads1696.js).
+  //: **The window's bars are read too, so they are watched too** (L-general-44): the status bar's
+  //: Agent and Guide buttons are 0 by 0 until status.js fills them, and a sweep kept from before the
+  //: fill let the companion perch over them (perchall, 3 of 6 runs). A size change, not a mutation:
+  //: a status word rewritten at the same width needs no new sweep. Every element in a bar, not only
+  //: its controls: a control keeps its size when a word beside it grows and only moves (perchall,
+  //: #status-nav-history, 1 of 6 with the controls alone). On the index's own observer, re-armed
+  //: with it (no new wake source); a size seen before is no change, so a re-arm drops nothing.
+  const nmbBarSizes = new WeakMap();
+  function nameMarkBuddyWatchBars() {
+    for (const id of ["top-bar", "status-bar", "phone-tab-dock"]) {
+      const bar = document.getElementById(id);
+      if (!bar) continue;
+      nameMarkBuddyIndexObserver.observe(bar);
+      for (const el of bar.querySelectorAll("*")) nameMarkBuddyIndexObserver.observe(el);
+    }
+  }
   function nameMarkBuddyIndexResized(entries) {
-    const box = entries[entries.length - 1]?.contentRect;
+    let box = null;
+    for (const e of entries) {
+      if (!e.target?.closest?.("#top-bar, #status-bar, #phone-tab-dock")) { box = e.contentRect; continue; }
+      //: A window bar's element (`nameMarkBuddyWatchBars`): a new size drops the kept boxes only.
+      const key = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`;
+      if (nmbBarSizes.has(e.target) && nmbBarSizes.get(e.target) !== key) nmb.covers = null;
+      nmbBarSizes.set(e.target, key);
+    }
     const size = box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "";
     const was = nameMarkBuddyIndexSize;
     nameMarkBuddyIndexSize = size;
@@ -363,6 +388,7 @@
       nameMarkBuddyIndexObserver.disconnect();
       nameMarkBuddyIndexSize = null;
       nameMarkBuddyIndexObserver.observe(page);
+      nameMarkBuddyWatchBars();
     }
     return edges;
   }
@@ -552,5 +578,8 @@
     return out;
   }
   Object.assign(K, { NMB_FIT_SCALE, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyResetSize, nameMarkBuddyScaleSaved, nameMarkBuddySetSize, nameMarkBuddyShape, nameMarkBuddyStances, nameMarkBuddyWordsUnder });
+  //: The placement's own measures, read-only, for `scratchpad/ui-sweeps/perchall.js` (what a perch covers, what is
+  //: free). On `nmb` and not in the list below: this closure's global names are a ratchet (test_global_scope_ratchet).
+  nmb.measure = { shape: nameMarkBuddyShape, perches: nameMarkBuddyPerches, hits: nameMarkBuddyHits, covers: nameMarkBuddyCovers, wordsUnder: nameMarkBuddyWordsUnder };
   Object.assign(window, { NMB_SIZES, nameMarkBuddyIndexReset, nameMarkBuddyScaleSaved, nameMarkBuddySetSize, nameMarkBuddySizeSelect });
 })();

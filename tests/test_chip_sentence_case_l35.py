@@ -1,4 +1,6 @@
-"""L-chat-35: every suggested button starts with a capital (the owner, 2026-11-13:
+"""Source text: the capital letter is checked in the JS that builds the suggestion chips, which only a browser runs, so the test reads that source beside the Guide's own replies.
+
+L-chat-35: every suggested button starts with a capital (the owner, 2026-11-13:
 "the suggested buttons dont start with a capital letter", of the Guide chip
 "tag the knife note with kitchen"). Two checks: the Guide's own replies, as the
 panel gets them, and a lint over every literal chip list in the AI layer, so a

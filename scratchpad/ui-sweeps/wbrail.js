@@ -58,7 +58,8 @@ const box = (sel) => (page) => page.evaluate((s) => {
   await page.waitForTimeout(400);
   const panels = await page.evaluate(() => {
     const out = [];
-    for (const el of document.querySelectorAll(".whiteboard-floating-panel")) {
+    //: Not the present and history bars: they are a mode's own card, drawn while every other panel steps aside (07-whiteboard-misc.css wb-presenting).
+    for (const el of document.querySelectorAll(".whiteboard-floating-panel:not(.wb-present-bar)")) {
       const cs = getComputedStyle(el);
       if (el.getBoundingClientRect().height === 0) continue;
       out.push({

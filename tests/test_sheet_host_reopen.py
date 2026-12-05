@@ -1,4 +1,4 @@
-"""L-ui-modernisation-30: a `<sheet-host>` closed and opened again inside the sheet's exit fade came back blank.
+"""L-ui-modernisation-272: a `<sheet-host>` closed and opened again inside the sheet's exit fade came back blank.
 
 The old sheet's `onGone` ran after the fade and hid the host, sending it home, though the new sheet held it (the quick
 note sweep scored 1 of 10: after the first note the box was display none, so nothing typed reached it). `onGone` now

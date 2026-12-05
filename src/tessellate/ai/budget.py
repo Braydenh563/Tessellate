@@ -91,7 +91,13 @@ DEFAULT_CALLS_PER_STEP = 40
 #: The caps a skill may declare, and the most it may declare for each, so a
 #: skill file cannot buy itself an unbounded run by writing a large number.
 #: `steps` counts step attempts (a retried or re-planned step counts again).
-CAP_LIMITS = {"tokens": 200_000, "seconds": 7_200, "tool_calls": 400, "steps": 30}
+CAP_LIMITS = {
+    "tokens": 200_000, "seconds": 7_200, "tool_calls": 400, "steps": 30,
+    "searches": 20, "pages": 40,
+}
+#: The tool each per-tool cap counts (L-chat-278: a research run reads the web
+#: a bounded amount). Enforced before the call runs, see `refusal`.
+TOOL_CAPS = {"web_search": ("searches", "web searches"), "read_url": ("pages", "pages read")}
 
 
 @dataclass
@@ -112,6 +118,10 @@ class RunBudget:
     #: is for the whole run, `max_steps` counts step attempts.
     tool_calls: int = 0
     max_steps: int = 0
+    #: Per-tool caps (`searches`, `pages`), 0 is none, and the calls made so far.
+    searches: int = 0
+    pages: int = 0
+    tool_counts: dict = field(default_factory=dict)
     spent_tokens: int = 0
     rounds: int = 0
     calls: int = 0
@@ -138,6 +148,24 @@ class RunBudget:
     def count_call(self) -> None:
         """Count one tool call the harness ran inside this run."""
         self.calls += 1
+
+    def refusal(self, tool: str) -> str:
+        """Why `tool` may not run now (its per-tool cap is spent), else "".
+
+        Counts the call it lets through, so the cap is exact: a run asking for
+        a fourth search is told no, and the tool never runs.
+        """
+        cap = TOOL_CAPS.get(tool)
+        if cap is None:
+            return ""
+        limit = getattr(self, cap[0])
+        if not limit:
+            return ""
+        used = self.tool_counts.get(tool, 0)
+        if used >= limit:
+            return f"This run's cap of {limit} {cap[1]} is used up. Answer from what you have read."
+        self.tool_counts[tool] = used + 1
+        return ""
 
     def count_step(self) -> None:
         """Count one step attempt, a retry or a re-plan included."""
@@ -332,4 +360,6 @@ def for_skill(config, skill: dict) -> RunBudget:
     spend.seconds = float(_tighter(spend.seconds, int(caps.get("seconds") or 0)))
     spend.tool_calls = int(caps.get("tool_calls") or 0)
     spend.max_steps = int(caps.get("steps") or 0)
+    spend.searches = int(caps.get("searches") or 0)
+    spend.pages = int(caps.get("pages") or 0)
     return spend

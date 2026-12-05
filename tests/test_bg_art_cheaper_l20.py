@@ -24,7 +24,7 @@ def test_aurora_draws_at_fifteen_and_scales_its_motion():
     body = _style(Path(joined_file("bg-art.js")).read_text(), "aurora")
     assert re.search(r"\bfps: 15,", body)
     assert "const k = Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());" in body
-    assert "const t = t0 * k;" in body
+    assert "t *= k;" in body  # the merged shape (test_bg_art_cheaper_three_l_ui_20.py)
     assert "(0.12 + z * 0.25) * k" in body
 
 
@@ -32,5 +32,5 @@ def test_microbes_draws_at_fifteen_and_steps_for_the_frames_it_skips():
     text = (FRONTEND / "bg-art-microbes.js").read_text()
     body = _style(text, "microbes") + text[text.index("settle()") :][:3000]
     assert re.search(r"\bfps: 15,", text)
-    assert "s = Math.round(Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate()))" in body
+    assert "owe += Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());" in body  # the fraction carried, not rounded
     assert "bgArtFrameRate" in text.split("\n")[5]

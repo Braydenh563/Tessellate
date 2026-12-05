@@ -1,4 +1,4 @@
-"""L-ui-modernisation-40: the whiteboard's round tools read `--control-h-body`
+"""L-ui-modernisation-282: the whiteboard's round tools read `--control-h-body`
 (36px at the root size) instead of a 36px literal. The 1.5rem hit square has no
 token: the token budget (tests/test_style_scale.py, 417) is full and a new one
 needs a retired one (see INBOX).

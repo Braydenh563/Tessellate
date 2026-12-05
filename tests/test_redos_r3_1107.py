@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-import time
 
+from tests._clock import cpu_seconds
 import pytest
 
 from tessellate.ai import composer_ask, composer_body, composer_property, question_noise
@@ -39,9 +39,9 @@ READERS = {
 @pytest.mark.parametrize("run", RUNS)
 @pytest.mark.parametrize("reader", READERS)
 def test_each_reader_is_linear(reader, run):
-    started = time.thread_time()
+    started = cpu_seconds()
     READERS[reader](RUNS[run])
-    assert time.thread_time() - started < BOUND_S, (reader, run)
+    assert cpu_seconds() - started < BOUND_S, (reader, run)
 
 
 REGEXES = {
@@ -62,7 +62,7 @@ REGEXES = {
 @pytest.mark.parametrize("run", RUNS)
 @pytest.mark.parametrize("name", REGEXES)
 def test_each_new_pattern_is_linear(name, run):
-    started = time.thread_time()
+    started = cpu_seconds()
     REGEXES[name].search(RUNS[run])
     REGEXES[name].match(RUNS[run])
-    assert time.thread_time() - started < BOUND_S, (name, run)
+    assert cpu_seconds() - started < BOUND_S, (name, run)

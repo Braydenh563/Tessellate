@@ -143,7 +143,12 @@ const TABS = [
         // Scrolled out of a sideways strip is not on screen; a control only
         // partly inside the window still is, and is reported as cut below.
         .filter((el) => { const b = el.getBoundingClientRect(); return b.left < W - 1 && b.right > 1; });
-      const small = controls.filter((el) => { const b = el.getBoundingClientRect(); return b.width + 0.5 < MIN || b.height + 0.5 < MIN; })
+      // Two owner decisions are not findings: a card's ⋯ is the meta line's own
+      // height so it does not hang off the card's corner (10-responsive.css,
+      // "half off the corner"), and a link inside a sentence is prose, not a
+      // control (the dashboard digest's counted phrases, INBOX 904 B83).
+      const decided = (el) => !!el.closest('#entry-list > li .menu-wrap') || (el.matches('a.digest-day-open') && !!el.closest('li, p'));
+      const small = controls.filter((el) => !decided(el)).filter((el) => { const b = el.getBoundingClientRect(); return b.width + 0.5 < MIN || b.height + 0.5 < MIN; })
         .map((el) => { const b = el.getBoundingClientRect(); return `${name(el)} ${round(b.width)}x${round(b.height)}`; });
       //: Less a corner count hung over the edge on purpose (the Tidy broom's).
       const clipped = controls.filter((el) => el.tagName !== 'INPUT' && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'auto'
@@ -325,13 +330,16 @@ const TABS = [
   // read "0px tall" as a finding for a long time: it was reading the one
   // element the phone bar deliberately keeps away.
   if (W < 600) {
-    const read = (id, text) => page.evaluate(({ id, text }) => {
+    const read = (id, text) => page.evaluate(async ({ id, text }) => {
       const el = document.getElementById(id);
       const was = el.classList.contains('hidden');
       const off = el.classList.contains('status-slot-off');
       el.classList.remove('hidden', 'status-slot-off');
       const kept = el.textContent;
       if (!el.textContent.trim()) el.textContent = text;
+      // `watchStatusBarIdle` (phone-shell.js) folds the bar from a MutationObserver, so the class that unfolds it lands
+      // after this task's microtasks; measured in the same synchronous step the bar was always still 0px.
+      await new Promise((r) => setTimeout(r, 100));
       const bar = document.getElementById('status-bar').getBoundingClientRect();
       const tabs = document.getElementById('phone-tab-dock').getBoundingClientRect();
       const items = [...document.querySelectorAll('#status-bar button, #status-bar .chip')]

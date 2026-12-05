@@ -31,6 +31,9 @@ const SPY = () => {
 (async () => {
   const out = {};
   const { browser, page, ctx } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  // The boot returns once the app is ready, no longer after a fixed 3 s; the throws and click measures were written
+  // from a page that had settled that long (the first sync, the first-run queue), so the settle is kept here.
+  await page.waitForTimeout(3000);
   // A fresh profile has the companion off; the pick is saved to the server a moment after the change, and mounts on the page at once.
   await setBuddy(page, 'atlas');
   await page.evaluate(() => revealTab('notes'));
@@ -65,6 +68,9 @@ const SPY = () => {
   let idle = { looks: 0, reads: 0 };
   for (let attempt = 0; attempt < 5; attempt += 1) {
     await glue();
+    // Held still for the window: this measures the follow loop, not the mind. The base run passed only while the update
+    // question stayed open (the figure attends a modal); answered before it opens, the figure wandered off every window.
+    await page.evaluate(() => { nmb.pinned = true; });
     await sleep(2500);
     await page.evaluate(() => { window.__spy.follow = []; window.__spy.followReads = 0; });
     await sleep(6000);
@@ -73,6 +79,7 @@ const SPY = () => {
   }
   out.follow = { stillSeconds: 6, perched: idle.still, looks: idle.looks, readsPerLook: idle.looks ? +(idle.reads / idle.looks).toFixed(2) : 0 };
   await glue();
+  await page.evaluate(() => { nmb.pinned = true; });
   // A resize wakes the loop for about a second and a half; the trace counts the layouts and restyles a script forced, by function.
   const events = [];
   cdp.on('Tracing.dataCollected', (d) => events.push(...d.value));
@@ -95,6 +102,7 @@ const SPY = () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   out.followForced = forced;
   out.followStacks = await page.evaluate(() => window.__spy.stacks);
+  await page.evaluate(() => { nmb.pinned = false; });
   out.followAwake = { looks: awake.looks, readsPerLook: awake.looks ? +(awake.reads / awake.looks).toFixed(2) : 0 };
 
   // Something to scroll: a tall block in the notes pane, every scroller scrolled 150px in.

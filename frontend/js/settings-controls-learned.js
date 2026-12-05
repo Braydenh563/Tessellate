@@ -139,7 +139,7 @@
     host.appendChild(master.row);
 
     //: **The seven live in their own box, and that is a layout decision with a
-    //: rule behind it.** 08-consistency.css makes consecutive `.setting-check`
+    //: rule behind it.** 07-whiteboard-misc.css makes consecutive `.setting-check`
     //: rows one stack: hairline between, square where they meet, rounded only
     //: at the two outer ends. That is right for the seven, which are one set of
     //: choices. It is wrong across the master, which is set apart by a gap, and
@@ -279,7 +279,7 @@
     head.className = "row align-center learned-row-head";
     const pick = document.createElement("input");
     pick.type = "checkbox";
-    pick.className = "learned-select";
+    pick.className = "learned-select select-check";
     pick.setAttribute("aria-label", "Select this");
     pick.checked = learnedSelected.has(fact.id);
     pick.addEventListener("change", () => {

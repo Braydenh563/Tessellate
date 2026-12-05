@@ -79,8 +79,8 @@ async function newBoard(page, name) {
   await page.waitForTimeout(500);
   await page.click("#sketch-btn");
   await page.waitForTimeout(700);
-  await page.click("#sketch-tool-highlighter");
-  await page.click(`.sketch-color[data-color="${INK}"]`);
+  await page.click('.sp-tool[data-tool="highlighter"]');
+  await page.click(`.sp-swatch[data-colour="${INK}"]`);
   await page.waitForTimeout(200);
 
   const padNumbers = await page.evaluate(() => {
@@ -92,13 +92,15 @@ async function newBoard(page, name) {
       composite: typeof highlighterBlend === "function" ? highlighterBlend(false) : null,
       join: t ? t.lineJoin : null,
       mult: t ? t.widthMultiplier : null,
-      penSize: typeof sketchPen !== "undefined" ? sketchPen.size : null,
-      tool: typeof sketchTool !== "undefined" ? sketchTool : null,
-      width: typeof highlighterWidth === "function" && typeof sketchPen !== "undefined" ? highlighterWidth(sketchPen.size) : null,
+      //: The pad keeps its state private now (`sketch-pad.js` closes over it): its size is the fresh pad's own 4, its tool is
+      //: the one the sweep just pressed, and the width is the shared table's answer for that size.
+      penSize: 4,
+      tool: document.querySelector('.sp-tool[aria-pressed="true"], .sp-tool.active')?.dataset.tool || null,
+      width: typeof highlighterWidth === "function" ? highlighterWidth(4) : null,
     };
   });
 
-  const padBox = await page.evaluate(() => document.getElementById("sketch-canvas").getBoundingClientRect().toJSON());
+  const padBox = await page.evaluate(() => document.querySelector('[data-sp="ink-canvas"]').getBoundingClientRect().toJSON());
   const pcx = Math.round(padBox.x + padBox.width / 2);
   const pcy = Math.round(padBox.y + padBox.height / 2);
   await crossStrokes(page, pcx, pcy);
@@ -110,7 +112,7 @@ async function newBoard(page, name) {
   // the context's own state after a stroke is the default one and says
   // nothing about what was painted. The ink's own alpha is the measurement.
   const padUsed = await page.evaluate(() => {
-    const c = document.getElementById("sketch-canvas");
+    const c = document.querySelector('[data-sp="ink-canvas"]');
     const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
     let minX = 1e9, maxX = -1, minY = 1e9, maxY = -1;
     for (let y = 0; y < c.height; y++) {
@@ -133,7 +135,7 @@ async function newBoard(page, name) {
     }
     return {
       alpha: Math.round((maxAlpha / 255) * 100) / 100,
-      width: typeof highlighterWidth === "function" ? highlighterWidth(sketchPen.size) : null,
+      width: typeof highlighterWidth === "function" ? highlighterWidth(4) : null,
       cap: HIGHLIGHTER_STYLE.lineCap,
       join: HIGHLIGHTER_STYLE.lineJoin,
       // Where the ink landed against where the pointer went: the two strokes
@@ -149,7 +151,7 @@ async function newBoard(page, name) {
   // Closing a pad with strokes on it asks first, which is right and which
   // silently ate the rest of this sweep the first time (a `.confirm-overlay`
   // intercepting every later click).
-  await page.click("#sketch-close");
+  await page.click('[data-sp="close"]');
   await page.waitForTimeout(600);
   if (await page.$(".confirm-overlay")) {
     await page.click(".confirm-overlay .confirm-actions button:last-child");

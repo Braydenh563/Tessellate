@@ -66,6 +66,7 @@ def to_out(
         getattr(entry, "source_url", None),
         getattr(entry, "source_path", None),
         bool(provenance.transcribed_ids(session, [entry.id])) if transcribed is None and entry.id else bool(transcribed),
+        provenance.origin_label(session, getattr(entry, "origin_document_id", None)),
     )
     also_in, in_groups = member if member is not None else memberships.for_one(session, entry)
     return EntryOut(

@@ -1,4 +1,6 @@
-"""L730 (owner, 2026-11-12) and CHAT_PLAN decision 37: sources of every kind, web pages first, the list scrolls in the bubble.
+"""Source text: the scrolling list and the fade are CSS and page JS that need a browser to lay out, so the test pins the rules and the source ordering.
+
+L730 (owner, 2026-11-12) and CHAT_PLAN decision 37: sources of every kind, web pages first, the list scrolls in the bubble.
 L-chat-20: accessed web links lead the sources, and a reply bubble fades in (reduced motion drops the duration)."""
 
 import re

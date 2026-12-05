@@ -1,4 +1,6 @@
-"""L-chat-16: the popup agent's starters are verb-plus-slot chips with the
+"""Source text: the starter chips and their recency order are built by page JS that needs a rendered popup to run, so the test pins the source that builds them.
+
+L-chat-16: the popup agent's starters are verb-plus-slot chips with the
 three most recently used offered ahead of the twelve (CHAT_PLAN research
 note on quick-action panels, decision 9's twelve)."""
 

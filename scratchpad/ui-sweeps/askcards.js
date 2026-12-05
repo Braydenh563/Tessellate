@@ -13,6 +13,9 @@
 //              and weight, and its vertical centre against the row's centre
 //   badge      the citation number's ground and edge, plain and cited
 //
+// The default Q matches the plain notes `boot()` seeds on a fresh notebook; a Q that matches none
+// leaves no record to measure, which is reported (exit 1), not left to a locator's timeout.
+//
 //   BASE=http://127.0.0.1:8795 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     Q='notes about planning' node scratchpad/ui-sweeps/askcards.js   (THEME=dark, W=390)
 const { boot, OUT } = require('./lib.js');
@@ -20,8 +23,9 @@ const { boot, OUT } = require('./lib.js');
   const { browser, page } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 } });
   await page.evaluate(() => { switchTab('notes'); showNotesSection('ask'); });
   await page.waitForTimeout(800);
-  await page.evaluate((q) => askQuestion(q), process.env.Q || 'notes about school jokes').catch(() => {});
-  await page.waitForTimeout(6000);
+  await page.evaluate((q) => askQuestion(q), process.env.Q || 'plain note').catch(() => {});
+  const found = await page.waitForSelector('#raw-results > li.is-numbered[data-id]', { timeout: 20000 }).then(() => true, () => false);
+  if (!found) { console.log('FAIL no matching records for Q; give one that matches a note'); await browser.close(); process.exit(1); }
   await page.evaluate(() => {
     const li = document.querySelector('#raw-results > li.is-numbered[data-id]');
     if (li) showCitedPassage(li.dataset.id, 'A passage');

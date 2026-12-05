@@ -376,12 +376,9 @@
     const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
     const NS = "http://www.w3.org/2000/svg";
     //: **The board's own shape, letterboxed into the card's box.** The viewBox
-    //: is drawn at `preview_aspect` (the board's width/height, which
-    //: normalising the positions into 0..1 threw away) and `meet` fits it
-    //: inside the element rather than stretching it to fill: a map that runs
-    //: down the page used to come back as the same wide rectangle as one that
-    //: runs across, and every board in the Library was the same shape as every
-    //: other, which is a picture of the card, not of the board.
+    //: is drawn at `preview_aspect` (the board's width/height) and `meet` fits
+    //: it inside the element rather than stretching it: stretched, every board
+    //: in the Library was the same shape, a picture of the card, not the board.
     const aspect = Number(board?.preview_aspect) > 0 ? Number(board.preview_aspect) : 1;
     const vw = aspect >= 1 ? MAP_PREVIEW_BASE : MAP_PREVIEW_BASE * aspect;
     const vh = aspect >= 1 ? MAP_PREVIEW_BASE / aspect : MAP_PREVIEW_BASE;
@@ -401,12 +398,9 @@
     const spanX = Math.max(0, vw - pad * 2 - blockW);
     const spanY = Math.max(0, vh - pad * 2 - blockH);
     //: **Labels need width, and a letterboxed tall board has not got it.**
-    //: Measured on the first run of the redesigned card: a board half as wide as
-    //: it is tall draws its paper 82px across inside a 293px card, and the
-    //: sixteen-character labels that read as a texture at 293px overlapped each
-    //: other and the nodes they belonged to ("First branchRoot"). Below
-    //: `MAP_PREVIEW_LABEL_FLOOR` of the box's width the labels come off and the
-    //: shape carries the card, which is what the row size already does.
+    //: Measured: a board half as wide as tall drew its paper 82px across in a 293px
+    //: card, and sixteen-character labels overlapped their nodes ("First branchRoot").
+    //: Below `MAP_PREVIEW_LABEL_FLOOR` of the box's width the labels come off.
     const labels = geo.labels && vw * scale >= geo.w * MAP_PREVIEW_LABEL_FLOOR;
     const px = (x) => pad + (Number(x) || 0) * spanX;
     const py = (y) => pad + (Number(y) || 0) * spanY;

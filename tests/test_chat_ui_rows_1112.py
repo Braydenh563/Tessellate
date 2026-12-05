@@ -1,4 +1,6 @@
-"""The Chat/Ask UI rows closed from a browser drive (chatui, 2026-11-12): each pins what the drive measured."""
+"""Source text: each row was measured in a browser drive and the page JS and CSS cannot be run here, so the test pins the words that the drive depended on.
+
+The Chat/Ask UI rows closed from a browser drive (chatui, 2026-11-12): each pins what the drive measured."""
 
 from tests._app_js import app_js_text
 

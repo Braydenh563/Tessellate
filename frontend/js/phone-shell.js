@@ -911,7 +911,13 @@ function mountPhoneSidebarOpeners() {
 //: 390x844). The mount skips a dock that has its opener, so it runs again for
 //: every surface that holds one.
 mountPhoneSidebarOpeners();
-for (const surface of ["notes", "chat", "documents", "library"]) onSurface(surface, mountPhoneSidebarOpeners);
+//: Each dock lives in a lazy surface, built on first use: a mount that ran only
+//: at load found no Notes or Chat dock and never came back, leaving a phone with
+//: no rail and no opener. The function skips a dock that already has its opener.
+onSurface("notes", mountPhoneSidebarOpeners);
+onSurface("chat", mountPhoneSidebarOpeners);
+onSurface("documents", mountPhoneSidebarOpeners);
+onSurface("library", mountPhoneSidebarOpeners);
 
 //: Choosing a category on a phone closes the drawer, so the filtered list it
 //: chose is what shows; the row's ⋯ stops its own click before this.
@@ -1186,6 +1192,26 @@ function initPhoneChatRow() {
 
 onSurface("chat", initPhoneChatRow);
 
+function sheetOverOpener(overlay, returnFocus) {
+  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
+  //: (1010), and a surface drawn higher than that opened its sheet behind
+  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
+  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
+  //: open, and the point at its first row was the lightbox's). The opener's
+  //: highest layer is read off its ancestors and the sheet takes the next
+  //: one up, through the CSSOM, which the CSP allows.
+  let layer = 0;
+  for (let el = returnFocus; el instanceof Element && el !== document.body; el = el.parentElement) {
+    const z = +getComputedStyle(el).zIndex; // "auto" is NaN, never greater
+    if (z > layer) layer = z;
+  }
+  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
+  //: once read), so the number is read from the token and never written here
+  //: (docs/DESIGN.md, Layers).
+  const modalLayer = (+getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet") || 52) + 1;
+  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
+}
+
 // --- a sheet, the phone's own dialog ------------------------------------------
 // DESIGN.md's recipe index, "A sheet". UI_MODERNISATION_PLAN.md Phase 11.
 //
@@ -1237,19 +1263,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   };
   applyModeless();
   if (modal === false) wide.addEventListener("change", applyModeless);
-  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
-  //: (1010), and a surface drawn higher than that opened its sheet behind
-  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
-  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
-  //: open, and the point at its first row was the lightbox's). The opener's
-  //: highest layer is read off its ancestors and the sheet takes the next
-  //: one up, through the CSSOM, which the CSP allows.
-  let layer = 0;
-  for (let el = returnFocus instanceof Element ? returnFocus : null; el && el !== document.body; el = el.parentElement) {
-    const z = parseInt(getComputedStyle(el).zIndex);
-    if (Number.isFinite(z)) layer = Math.max(layer, z);
-  }
-  if (layer >= 1010) overlay.style.zIndex = layer + 1;
+  sheetOverOpener(overlay, returnFocus);
 
   const card = document.createElement("div");
   card.className = `card modal-card sheet-card${variant ? ` sheet-card-${variant}` : ""}`;
@@ -1451,7 +1465,7 @@ customElements.define("sheet-host", class extends HTMLElement {
     const panel = this.dataset.sheetKind === "panel";
     this._home ??= this.parentNode;
     //: Closed and opened again inside the exit fade: the old sheet's `onGone` must not hide or send home the host
-    //: the new sheet now holds (L-ui-modernisation-30: the quick note opened blank, display none, when reopened at once).
+    //: the new sheet now holds (L-ui-modernisation-272: the quick note opened blank, display none, when reopened at once).
     const mine = (this._sheet = {});
     this._close = openSheet({
       label: this.querySelector(".dialog-head-title")?.textContent.trim() || "Dialog",

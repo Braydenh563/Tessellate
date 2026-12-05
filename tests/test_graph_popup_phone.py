@@ -13,10 +13,12 @@ import re
 from pathlib import Path
 from tests._app_js import frontend_text, with_pieces
 
+from tests._css_paths import FORMER_10, sheets
+
 ROOT = Path(__file__).resolve().parents[1]
 GRAPH = with_pieces("graph.js")
 CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-RESPONSIVE = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
+RESPONSIVE = sheets(*FORMER_10)
 
 
 def _body(name: str) -> str:

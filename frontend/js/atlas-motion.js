@@ -9,15 +9,36 @@
 //: lid's edge, so the frames stack as the lid comes down. Strokes never
 //: change width.
 (() => {
-  function atlasBlink(box, slow = false) {
+  function atlasBlink(box, slow = false, waited = 0) {
     const roots = box.querySelectorAll(".atl-layer-lids");
     if (!roots.length) return;
+    //: Unseen, the lids take each new place at once (their transitions off, the CSS, L-ui-modernisation-201), so a blink
+    //: first waits out the face's own move under them (a turn of the head, under 300ms), at most three times.
+    const wait = waited < 3 ? atlasBlink.settling(box) : 0;
+    if (wait) {
+      setTimeout(() => atlasBlinkMay(box) && atlasBlink(box, slow, waited + 1), wait);
+      return;
+    }
     const cls = slow ? "atl-blinking-slow" : "atl-blinking";
     for (const el of roots) el.classList.add(cls);
     setTimeout(() => {
       for (const el of roots) el.classList.remove(cls);
     }, slow ? 1460 : 360);
   }
+  //: The ms until no transition moves the face's eyes and not its lids (a box round both moves the two alike), and a frame.
+  atlasBlink.settling = (box) => {
+    const eye = box.querySelector(".atl-layer-head .atl-eye");
+    const lids = box.querySelector(".atl-layer-lids");
+    if (!eye || !lids || typeof CSSTransition !== "function") return 0;
+    let left = 0;
+    for (const a of box.getAnimations({ subtree: true })) {
+      const t = a.effect?.target;
+      if (!(a instanceof CSSTransition) || a.playState !== "running" || !t?.contains(eye) || t.contains(lids)) continue;
+      const c = a.effect.getComputedTiming();
+      left = Math.max(left, c.endTime - c.localTime);
+    }
+    return left > 0 ? Math.ceil(left) + 16 : 0;
+  };
 
   //: **When the figures blink.** One clock for every layered figure on the
   //: page: every 3.4 to 7.6 seconds each one that is on screen, has its eyes
@@ -36,6 +57,8 @@
     const lids = box.querySelector(".atl-layer-lids:not(.atl-layer-lidf)");
     const buddy = box.closest("#nm-buddy");
     if (!lids || box.querySelector(".atl-blinking, .atl-blinking-slow") || box.hasAttribute("data-atl-moving") || buddy?.classList.contains("nmb-act-hide")) return false;
+    //: Not while the page scrolls under the companion (`atlasRigFrame.held`): the lids are SVG layers, a blink is main-thread frames.
+    if (buddy && atlasRigFrame.held) return false;
     //: Not behind a modal (INBOX 1587): unseen, and the read below settled the
     //: open overlay (237ms at 4x CPU with Settings open).
     if (buddy && nameMarkBuddyBehindCover()) return false;
@@ -103,14 +126,56 @@
     if (globalThis.atlasTailCalm?.rest.on) return false;
     const box = buddy.querySelector(".atl-figure-box");
     //: Nor behind a dialog: drawn at opacity 0, its eyes stepped 3 times a second there (AT, L675).
-    if (document.hidden || !box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyBehindCover()) return true;
+    //: Held while the page scrolls (`atlasRigFrame.held`): the gaze keeps its look, the next step comes after.
+    if (document.hidden || !box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyBehindCover() || atlasRigFrame.held) return true;
     const ex = (nmb.ex || 0) + (r[0] - 0.5) * 0.5;
     const ey = (nmb.ey || 0) + (r[1] - 0.5) * 0.36;
-    for (const iris of buddy.querySelectorAll(".nm-atlas .atl-iris")) {
+    const irises = buddy.querySelectorAll(".nm-atlas .atl-iris");
+    for (const iris of irises) {
       iris.style.setProperty("--nmb-ex", ex.toFixed(2));
       iris.style.setProperty("--nmb-ey", ey.toFixed(2));
     }
+    atlasBlink.saccade.hold(irises);
     return true;
+  };
+  //: **On the companion the step is eased with the dress's tick** (L-ui-modernisation-201): the iris is an SVG group, so
+  //: its 180 ms `translate` transition ran on the main thread at 60 fps, about 11 frames a second of a held gaze (traced).
+  //: While the morph ticks (`atlasRigLower.morph.run`, 100 ms, a frame of its own anyway: `pace(true)`) the step's
+  //: transition is held as it starts and set to its own time on each tick, so it lands on time and adds one frame, not
+  //: eleven; when the morph stops (`pace(false)`) a held one runs on from its own start. The step is under a pixel on screen.
+  atlasBlink.saccade.held = [];
+  atlasBlink.saccade.paced = false;
+  atlasBlink.saccade.hold = (irises) => {
+    const s = atlasBlink.saccade;
+    if (!s.paced) return;
+    const t0 = document.timeline.currentTime;
+    for (const iris of irises) {
+      for (const a of iris.getAnimations()) {
+        if (a.transitionProperty !== "translate" || a.playState !== "running") continue;
+        a.pause();
+        s.held.push([a, t0]);
+      }
+    }
+  };
+  atlasBlink.saccade.pace = (on) => {
+    const s = atlasBlink.saccade;
+    s.paced = on;
+    if (!s.held.length) return;
+    const now = document.timeline.currentTime;
+    //: One replaced by a newer look is idle and dropped; a finished one has ended (its `transitionend` fires).
+    s.held = s.held.filter(([a, t0]) => {
+      if (a.playState !== "paused") return false;
+      if (!on) {
+        a.startTime = t0;
+        return false;
+      }
+      if (now - t0 >= a.effect.getComputedTiming().endTime) {
+        a.finish();
+        return false;
+      }
+      a.currentTime = now - t0;
+      return true;
+    });
   };
   function atlasBlinkStart() {
     if (!atlasState.blinkTimer) atlasState.blinkTimer = setTimeout(atlasBlinkTick, 1800);
@@ -155,7 +220,10 @@
     if (has("nmb-act-startle") || mood === "surprised") return "startle";
     if (/^(lie|curl)/.test(pose) || has("nmb-sleep") || has("nmb-act-nap") || has("nmb-act-lie") || has("nmb-act-blanket")) return "lie";
     if (has("nmb-falling")) return "fall";
-    if (has("nmb-walking") || has("nm-buddy-dragging") || buddy?.dataset.travel) return "walk";
+    //: Held up by a hand it hangs from the grip, not a walk's lean into its travel (L-ui-modernisation-170: the walk's rows
+    //: shear the lower body 6 degrees off the torso, past the join's 4, and the desk's held frame baked it).
+    if (has("nm-buddy-dragging")) return "hang";
+    if (has("nmb-walking") || buddy?.dataset.travel) return "walk";
     const posed = atlasLowerState.acts.find((act) => has(`nmb-act-${act}`)) || (pose === "hang" ? "hang" : "");
     if (posed) return posed;
     if (pose === "lean") return "lean";
@@ -301,16 +369,24 @@
   //: cruises and settles, and a wave's swings (about 150 at their fastest)
   //: are untouched.
   const ATLAS_RIG_MAX_SPEED = 200;
+  //: **A big move leaves rest on a ramp, not at the cap** (companionblend.js, the stretch cut: an arm held at 158
+  //: degrees went from still to the 200 a second cap in one 4ms step, 2px of the drawn arm in one frame against 0.7
+  //: while the act ran). A jump over 40 degrees lifts the cap from the speed the joint already had to
+  //: `ATLAS_RIG_MAX_SPEED` over `ATLAS_RIG_RAMP` seconds; a joint already moving fast (a wave's swing) keeps its speed.
+  const ATLAS_RIG_RAMP = 0.3;
   function atlasRigSpring(j, target, dt, zeta) {
     if (j.t === null) j.t = target;
     const jump = Math.abs(target - j.t);
     if (jump > 3) j.w = 5 / Math.min(0.5, 0.25 + (0.25 * jump) / 120);
+    if (jump > 40) [j.lim0, j.age] = [Math.abs(j.v), 0];
     j.t = target;
     const n = Math.max(1, Math.ceil(dt / 0.004));
     const h = dt / n;
     for (let i = 0; i < n; i += 1) {
       j.v += (j.w * j.w * (target - j.x) - 2 * zeta * j.w * j.v) * h;
-      j.v = Math.max(-ATLAS_RIG_MAX_SPEED, Math.min(ATLAS_RIG_MAX_SPEED, j.v));
+      j.age = (j.age ?? ATLAS_RIG_RAMP) + h;
+      const lim = j.age >= ATLAS_RIG_RAMP ? ATLAS_RIG_MAX_SPEED : Math.max(j.lim0, (ATLAS_RIG_MAX_SPEED * j.age) / ATLAS_RIG_RAMP);
+      j.v = Math.max(-lim, Math.min(lim, j.v));
       j.x += j.v * h;
     }
   }
@@ -339,13 +415,25 @@
       rig.host = box.closest("#nm-buddy") || box;
       //: A class record whose value is what it was (a `classList.add` of a class already
       //: there) changed nothing the CSS can show, so it does not wake the rig (DX1).
-      rig.observer = new MutationObserver((records) => {
-        //: A blink's class (`atl-blinking`, on the lids' layers) moves no arm: it does not wake the rig either (a read each time, 6ms at 4x).
-        const plain = (v) => String(v || "").replace(/\batl-blinking\b/g, "").replace(/\s+/g, " ").trim();
-        if (records.some((r) => r.attributeName !== "class" || plain(r.oldValue) !== plain(r.target.getAttribute("class")))) atlasRigWake(box);
-      });
+      //: One observer per figure, shared: the flat picture (atlas-life.js `atlasTailCalm.flat`) adds the companion's
+      //: subtree and the root to it while it watches (`atlasRigWake.share`), so the rig reads only its own records.
+      rig.observer = new MutationObserver((rig.onRecords = (all) => {
+        globalThis.atlasTailCalm?.flat?.take(all);
+        const records = rig.shared ? all.filter((r) => r.type === "attributes" && rig.targets.has(r.target) && attributes.attributeFilter.includes(r.attributeName)) : all;
+        //: A blink's class (`atl-blinking`, on the lids' layers) and the mood's easing class (`atl-easing`) move no arm: it does not wake the rig either (a read each time, 6ms at 4x).
+        const plain = (v) => String(v || "").replace(/\batl-(?:blinking|easing)\b/g, "").replace(/\s+/g, " ").trim();
+        //: A mood alone moves no arm but one: a seated feminine figure's right forearm leans when sleepy (07-whiteboard-misc.css). Every
+        //: other mood write wakes the lower body only (`atlasTailWake`), not the arm frame loop: an idle expression every 12 s woke
+        //: that loop for 10 to 20 frames and doubled the style recalcs (L-ui-modernisation-217, idle 100 to 275 ms/s against 63 to 101 without).
+        const armsFollowMood = rig.host?.dataset?.pose === "sit" && box.dataset.atlasLook === "feminine";
+        const moves = (r) => (r.attributeName === "data-atlas-mood" ? armsFollowMood : r.attributeName !== "class" || plain(r.oldValue) !== plain(r.target.getAttribute("class")));
+        if (records.some(moves)) atlasRigWake(box);
+        else if (records.some((r) => r.attributeName === "data-atlas-mood")) atlasTailWake(box);
+      }));
       const attributes = { attributes: true, attributeOldValue: true, attributeFilter: ["class", "data-pose", "data-atlas-variant", "data-atlas-mood", "data-travel", "data-side"] };
-      for (const el of new Set([rig.host, box, rig.body])) rig.observer.observe(el, attributes);
+      rig.attrs = attributes;
+      rig.targets = new Set([rig.host, box, rig.body]);
+      for (const el of rig.targets) rig.observer.observe(el, attributes);
     }
     rig.still = 0;
     //: **The first look is taken after a frame has drawn** (INBOX 1741, the owner's log: `atlas-motion.js after
@@ -539,7 +627,10 @@
   atlasRigWake.look.soon = (rig, ms) => {
     if (rig.looking) return;
     rig.looking = true;
-    setTimeout(atlasRigWake.look, ms, rig);
+    //: Then the task after the next drawn frame: a bare timer could land after any task that dirtied the
+    //: page since the draw (owner log 2026-11-30: atlasRigLook 22ms, 21 of it forced layout, after a
+    //: pointerout on the dashboard's dock), and its reads paid for that task's restyle.
+    setTimeout(() => atlasRigWake.afterPaint(() => atlasRigWake.look(rig), 1), ms);
   };
   //: The walk's arm swing, [shoulder, elbow] offsets in degrees (L82): 1.3 strides a second, 9 masculine, 6 feminine, arms half a stride apart.
   atlasRigFrame.walkSwing = function (side, look, now) {
@@ -594,6 +685,27 @@
     return busy;
   }
 
+  //: **The figure's observer, lent** (L-ui-modernisation-251): `targets` is a list of [element, options] observed on
+  //: the rig's own observer, which hands every record to the flat picture first (`rig.onRecords`). It returns the
+  //: observer lent, or null when the figure has none yet. `unshare` puts the rig's own options back, so a moving
+  //: figure stops feeding records once the picture no longer watches; records still queued are read first.
+  atlasRigWake.share = (box, targets) => {
+    const rig = box?.atlasRig;
+    if (!rig?.observer) return null;
+    for (const [el, options] of targets) rig.observer.observe(el, options);
+    rig.shared = true;
+    return rig.observer;
+  };
+  atlasRigWake.unshare = (box) => {
+    const rig = box?.atlasRig;
+    if (!rig?.shared || !rig.observer) return;
+    rig.shared = false;
+    const pending = rig.observer.takeRecords();
+    rig.observer.disconnect();
+    for (const el of rig.targets) rig.observer.observe(el, rig.attrs);
+    if (pending.length) rig.onRecords(pending);
+  };
+
   function atlasRigFrame(rig, now) {
     rig.raf = 0;
     const { box } = rig;
@@ -609,17 +721,21 @@
       rig.dirty = true;
       return;
     }
+    //: Nor while the page scrolls under the companion (`atlasTailCalm.scroll`, atlas-life.js, sets `held` and its end wakes it).
+    if (atlasRigFrame.held && rig.host?.id === "nm-buddy") {
+      rig.at = 0;
+      rig.dirty = true;
+      return;
+    }
     const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !rig.fresh;
     rig.fresh = false;
     const buddy = rig.host && rig.host.id === "nm-buddy" ? rig.host : null;
-    //: **The corner companion's rig runs at 30 a second, not at the screen's rate** (the lag log:
-    //: `atlasRigFrame 60 calls/s, 3.7ms each (219ms of every second)` on the library, 36 a second
-    //: on the dashboard). A gesture, a walk or an act keeps it busy and each call restyles and
-    //: repaints the body layer, at 64 by 92 pixels where a half-rate step is not seen (the walk
-    //: was drawn every other frame already). A frame under `atlasRigFrame.gapMs` from the last
-    //: one waits for the next; the springs take the longer step (`dt`, capped). Carried, it
-    //: follows the hand every frame; the large view (no companion host) too.
-    if (live && buddy && rig.at && now - rig.at < atlasRigFrame.gapMs && !buddy.classList.contains("nm-buddy-dragging")) {
+    //: **The corner companion's rig runs at 30 a second, not at the screen's rate** (lag log: `atlasRigFrame 60 calls/s,
+    //: 3.7ms each` on the library): each call restyles the 64 by 92 body layer, where a half-rate step is not seen. A frame
+    //: under `atlasRigFrame.gapMs` from the last waits; the springs take the longer step (`dt`, capped). Carried, it follows
+    //: the hand every frame; the large view too; and a fast shoulder (`rig.fast`: at 30 a second an arm lowering at 200
+    //: degrees a second stepped 6.7 at a time, atlas669-clicks, L-general-89). Under a board gesture (`boardHeld`) it waits.
+    if (live && buddy && ((rig.at && now - rig.at < atlasRigFrame.gapMs && !rig.fast && !buddy.classList.contains("nm-buddy-dragging")) || atlasRigFrame.boardHeld(buddy))) {
       atlasRigFrame.again(rig);
       return;
     }
@@ -645,6 +761,7 @@
     }
     const { reads, turnMatrix } = rig;
     const toss = atlasTossState(rig, now, live, buddy);
+    let fast = false;
     for (const [i, arm] of rig.arms.entries()) {
       const got = { ...reads[i] };
       //: Unwrap the angle against the last target so a turn past 180
@@ -700,6 +817,7 @@
       for (const k of ["sh", "el", "wr"]) if (Math.abs(j[k].x - j[k].t) > 0.15 || Math.abs(j[k].v) > 3) moving = true;
       if (!moving && live) for (const k of ["sh", "el", "wr", "sy"]) Object.assign(j[k], { x: j[k].t, v: 0 });
       if (moving) busy = true;
+      if (live && Math.abs(j.sh.v) > atlasRigFrame.fastDegS) fast = true;
       if (live && (got.anim || (arm.antic && now < arm.antic.until))) busy = true;
       const t = `rotate(${atlasFix(j.sh.x)}deg)${Math.abs(j.sy.x - 1) > 0.002 ? ` scale(1, ${j.sy.x.toFixed(3)})` : ""}`;
       if (t !== arm.shown) {
@@ -718,6 +836,7 @@
       }
       if (atlasState.rigTrace) atlasState.rigTrace.push([now, rig.look, arm.side, +j.sh.x.toFixed(2), +j.el.x.toFixed(2), +j.wr.x.toFixed(2)]);
     }
+    rig.fast = fast;
     if (atlasRigHead(rig, turnMatrix, live, now, dt)) busy = true;
     //: The lower body's pose for the state, once atlas-life.js has given the
     //: rig its lower body (`atlasRigLowerAttach`).
@@ -733,11 +852,20 @@
     if (live && rig.still < 6) rig.raf = requestAnimationFrame((t) => atlasRigFrame(rig, t));
     else rig.at = 0;
   }
+  atlasRigFrame.held = false;
+  //: The rig's read of one arm, for the desk frame renderer (scripts/render_desk_frames.js): a property, not a global.
+  atlasRigFrame.read = atlasRigRead;
   //: The shortest gap between two drawn frames of the corner companion's rig (a property, not a global: `tests/test_global_scope_ratchet.py`).
+  //: **Under a board gesture it holds** (`data-board-moving`), a walk aside: a fast shoulder drew every frame of a 500-topic
+  //: zoom (mapperf step 0: 44 to 60ms with Atlas, 22 to 25 without). The springs take the capped step once it stops.
+  atlasRigFrame.boardHeld = (buddy) => buddy.hasAttribute?.("data-board-moving") && !buddy.classList.contains("nmb-walking");
   atlasRigFrame.gapMs = 24;
+  //: The shoulder speed (degrees a second) past which the corner rig draws every frame: above it a
+  //: 30-a-second step is over 4 degrees, the frame limit atlas669-clicks holds the arms to.
+  atlasRigFrame.fastDegS = 120;
   //: The same loop's next frame, for a frame skipped under the gap (the frame's end asks for the next one itself).
   atlasRigFrame.again = (rig) => {
     rig.raf = atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);
   };
-  Object.assign(window, { atlasBlink, atlasBlinkStart, atlasLowerState, atlasMotionOK, atlasRigAttach, atlasRigWake });
+  Object.assign(window, { atlasBlink, atlasBlinkStart, atlasLowerState, atlasMotionOK, atlasRigAttach, atlasRigFrame, atlasRigWake });
 })();

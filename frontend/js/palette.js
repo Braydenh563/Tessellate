@@ -1298,7 +1298,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
   //: status that says "Working…" over a thirty-second run is the app saying
   //: it is busy; this is the app saying what it is busy with, which is the
   //: difference between waiting and wondering.
-  const shortAsk = text.length > 48 ? `${text.slice(0, 47).trimEnd()}…` : text;
+  const shortAsk = text.length > 36 ? `${text.slice(0, 35).trimEnd()}…` : text;
   setLabel($("command-palette-status"), `ph:spin Working on: ${shortAsk}`);
   try {
     await streamChat({
@@ -1419,7 +1419,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         //: only recognised at the start of the string.
         setLabel(
           $("command-palette-status"),
-          event?.label ? `${event.label} …` : "Working…",
+          event?.label || "Working…",
         );
         lastToolLabel = (event?.label || "").replace(/^ph:[\w-]+\s*/, "");
         for (const item of event?.touched || []) {

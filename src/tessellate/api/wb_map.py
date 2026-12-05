@@ -68,6 +68,12 @@ class MapNodeCreate(BaseModel):
     x: Coord | None = None
     y: Coord | None = None
     color: str | None = Field(default=None, max_length=20)
+    #: The size the client already measured it at. Omitted, the column's
+    #: 200 x 120 default: a one-line topic the app drew 56 tall was stored 120,
+    #: so its Redo (which sends the drawn size) never matched the add (undo
+    #: sweep 2026-11-30).
+    width: float | None = Field(default=None, ge=20, le=4000)
+    height: float | None = Field(default=None, ge=20, le=4000)
 
 
 def _next_position(
@@ -135,6 +141,7 @@ def create_map_node(
         y=y,
         z=1,
         parent_id=parent.id if parent is not None else None,
+        **{k: v for k, v in (("width", body.width), ("height", body.height)) if v is not None},
     )
     whiteboard_repo.add_row(db, obj)  # flushed so the event can name the node's id
     events.record(

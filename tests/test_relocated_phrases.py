@@ -1,4 +1,6 @@
-"""Phrases moved out of the data files into code (L-chat-243) still match.
+"""Source text: the check is about which words the data files hold and which code holds, a fact about text in files and not about behaviour.
+
+Phrases moved out of the data files into code (L-chat-243) still match.
 
 The data files (`memorymap_taxonomy.json`, `memorymap_facets.json`,
 `study_terms.json`) hold no work-marker words; the phrases they once held live

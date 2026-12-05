@@ -1,4 +1,4 @@
-"""Edit a document's text from Chat, with or without a model (L-chat-296): "add Check the tide tables to the
+"""Edit a document's text from Chat, with or without a model (L-chat-298): "add Check the tide tables to the
 Harbor report document" and "replace 400 euros with 450 euros in the Harbor report document".
 
 Same shape as `goal_acts`: the reader finds the sentence, the planner resolves the title against the documents

@@ -48,7 +48,8 @@ const { boot } = require('./lib.js');
     nameMarkBuddyAct('nap', 4000);
     const open = nmb.act;
     await new Promise((r) => setTimeout(r, 1500));
-    const lying = getComputedStyle(buddy.querySelector('.nm-buddy-char')).transform;
+    //: Lying is the figure box's `rotate` property (84deg for Atlas), not a transform matrix on the char.
+    const lying = Math.abs(parseFloat(getComputedStyle(buddy.querySelector('.atl-figure-box') || buddy.querySelector('.nm-buddy-char')).rotate) || 0) > 45;
     nameMarkBuddyWake(true);
     await new Promise((r) => setTimeout(r, 100));
     const unwinding = buddy.classList.contains('nmb-unwind');
@@ -69,7 +70,7 @@ const { boot } = require('./lib.js');
     const squeezed = nmb.act;
     block.remove();
     nameMarkBuddyAct('');
-    return { roomy, inTheOpen: open, lyingTransform: lying !== 'none', unwinding, squeezed };
+    return { roomy, inTheOpen: open, lyingTransform: lying, unwinding, squeezed };
   });
   await setKind('me');
   await page.waitForTimeout(3000);

@@ -1,4 +1,6 @@
-"""The chat plan holds no open work of its own (the hub, 2026-11-14: every
+"""Source text: the check is about the words of CHAT_PLAN.md and the LEDGER (what the plan file holds), which are documents, not behaviour.
+
+The chat plan holds no open work of its own (the hub, 2026-11-14: every
 item left to make became a row). The recount of CHAT_PLAN.md from its text filed
 each partly made or unmade item as a LEDGER row, so the LEDGER counts table says 0
 for the plan file, and any line that still reads as open names its row.

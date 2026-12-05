@@ -964,6 +964,9 @@
     })();
   });
 
+  //: Sweeps read the span drawn (scratchpad/ui-sweeps/calendar.js) through the entry point, not a new global.
+  paintTimelineCalendar.sweep = { timelineCalSpan };
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { TIMELINE_CAL_LONG, TIMELINE_CAL_SHORT, TIMELINE_CAL_TIME, paintTimelineCalendar, timelineCal, timelineCalAdd, timelineCalDate, timelineCalendarOn, timelineCalendarReminders, timelineCalendarToday });
 })();

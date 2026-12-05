@@ -3,9 +3,8 @@ Fixed clock: Sunday 8 November 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
-import time
-
 import pytest
 
 from tessellate.ai import composer_extra, composer_study, composer_text
@@ -94,6 +93,6 @@ def test_a_paste_over_the_cap_is_left_alone():
 
 @pytest.mark.parametrize("text", ["sort:" + " b," * 6000, "sort:" + "\n" * 20000 + "x", "uppercase" + " " * 20000 + "x", "title case: " + "a " * 9000, "remove duplicates:" + "\n".join(str(i % 50) for i in range(6000)), "reverse " + " " * 20000])
 def test_a_20k_text_is_linear(text):
-    start = time.thread_time()
+    start = cpu_now()
     composer_text.answer(ctx(text))
-    assert time.thread_time() - start < 0.5
+    assert cpu_now() - start < 0.5

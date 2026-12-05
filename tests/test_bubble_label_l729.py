@@ -1,4 +1,6 @@
-"""L729 (owner, 2026-11-12), amended by L-chat-278 (owner, 2026-12-05): the answer bubble's label is Composer, from
+"""Source text: the bubble label and the Why trail name are built in page JS that needs a rendered chat, so the test pins the words that choose them.
+
+L729 (owner, 2026-11-12), amended by L-chat-278 (owner, 2026-12-05): the answer bubble's label is Composer, from
 your notes with no model and Atlas, <model> with one; the Why trail says the same name. The 2026-11-12 name was
 "Atlas's assistant"; the owner reported it still read that way on a composed answer and asked for the composer's
 own name, so these assertions moved with that intent (CHAT_PLAN decision 76 amendment)."""

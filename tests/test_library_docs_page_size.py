@@ -1,8 +1,9 @@
-"""The Library's Documents tab asks `/documents?limit=<page>`: the scroll
+"""Source text: the helper and the request live in two carved files whose load order decides the bug.
+
+The Library's Documents tab asks `/documents?limit=<page>`: the scroll
 state's `page` is the page size, a number. A thumbnail helper once took the
 same key, so the request sent the function's source and got a 422 (smoke on
-wc-arch-rest, 2026-11-30). Reads source text because the helper and the
-request live in two carved files whose load order decides the bug."""
+wc-arch-rest, 2026-11-30). """
 
 from __future__ import annotations
 

@@ -56,3 +56,18 @@ def test_the_copy_is_house_style():
     for first, second in strings:
         text = first or second
         assert chr(0x2014) not in text and "!" not in text and "Oops" not in text, text
+
+
+def test_every_row_selection_tick_is_on_the_select_check_recipe():
+    """A row's selection tick picks it for the bar's actions; it is not a setting and is
+    not kept. `select-check` says so to the app's styles and to the Settings sweep, which
+    presses every other box and reads it back after a reload: the Learned list's tick was
+    off the recipe, so a notebook holding four facts failed deepflows settings @390 dark
+    with "4 did not persist" (tension, answered, Claim, Open question), measured
+    2026-11-29 on a fresh data dir, 0 facts pass and 4 seeded facts fail."""
+    js_dir = ROOT / "frontend" / "js"
+    for path in sorted(js_dir.glob("*.js")):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'setAttribute\("aria-label", "Select this', text):
+            before = text[max(0, match.start() - 300) : match.start()]
+            assert "select-check" in before, f"{path.name}: a 'Select this' tick without select-check"

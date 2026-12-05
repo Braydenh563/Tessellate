@@ -1,4 +1,6 @@
-"""The board's finishing effects (LEDGER L-whiteboard-37, 38, 40 and 47): text shadow, glass, a picture as a shape's fill,
+"""Source text: reads the board's script files to lift functions into node, because the page code needs a browser; the asserts are on what that lifted code returns.
+
+The board's finishing effects (LEDGER L-whiteboard-37, 38, 40 and 47): text shadow, glass, a picture as a shape's fill,
 a mirror for a sticky, a picture or a frame, frame opacity and a status bar. `whiteboard-effects.js` is run in node for its
 pure parts; the drawn half is measured by `scratchpad/ui-sweeps/wbeffects.js`."""
 
@@ -46,8 +48,7 @@ def test_the_panel_has_the_switch_with_help_and_the_board_paints_it():
     fmt = frontend_text("whiteboard-format.js")
     assert '"tshadow"' in fmt and 'case "tshadow": case "glass": case "fillimg"' in fmt
     board = frontend_text("whiteboard.js")
-    items = frontend_text("whiteboard-items.js")
-    assert "wbFmtState.effects?.paintObject(this, d)" in items and "wbFmtState.effects?.paintShape(thisArg, wbRenderPassState.shapeData, wbRenderPassState.pathData, d.id)" in board
+    assert "wbFmtState.effects?.paintObject(this, d)" in board and "wbFmtState.effects?.paintShape(node, shapeData, pathData, d.id)" in board
     effects = frontend_text("whiteboard-effects.js")
     assert '"label_shadow" : "text_shadow"' in effects
 

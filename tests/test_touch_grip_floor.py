@@ -1,13 +1,12 @@
-"""The code output panel's grip reaches the touch floor (L430).
+"""Source text: the rule is a media-query override of a pseudo-element hit area; a unit test cannot compute layout, and the 390 px sweep that measured the 24 px hit area is a browser run. The test pins that the coarse/phone band sizes the hit area from `--target-min` (44 px there), not a literal 24px.
 
-Reads source text because the rule is a media-query override of a pseudo-element
-hit area; a unit test cannot compute layout, and the 390 px sweep that measured
-the 24 px hit area is a browser run. The test pins that the coarse/phone band
-sizes the hit area from `--target-min` (44 px there), not a literal 24px.
+The code output panel's grip reaches the touch floor (L430).
 """
 
 import re
 from pathlib import Path
+
+from tests._css_paths import css08_text
 
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.css"
 
@@ -40,7 +39,7 @@ def test_settings_extras_help_ring_has_room_above_it():
     Reads source text because the margin is one CSS rule and the clip was
     measured in the browser (ring top 4px outside modal-content).
     """
-    css = (CSS.parent / "08-consistency.css").read_text(encoding="utf-8")
+    css = css08_text()
     assert re.search(
         r"#settings-modal \.settings-section > \.fold-help-wrap:first-child \{\s*margin-top: var\(--space-1\);",
         css,

@@ -170,6 +170,19 @@ def test_a_drop_and_a_restored_open_air_spot_end_on_a_perch_not_a_float():
     # The open-air path asks the chooser first; the float below it is for a tab with no perch at all.
     assert drop.index("nameMarkBuddyChoose(tab, obstacles, [x, y], 4, true)") < drop.index('pose: "float"')
     land = _fn("nameMarkBuddyLandNear")
-    assert "nameMarkBuddyDrop(px, py)" in land and 'pose: "float"' not in land
+    assert "nameMarkBuddyDrop(px, py, 48, true)" in land and 'pose: "float"' not in land
     nxt = _fn("nameMarkBuddyNextSpot")
     assert nxt.count('.pose === "float"') == 2 and nxt.count("nameMarkBuddyDrop(") == 2
+
+
+def test_a_throw_looks_along_its_surface_before_the_tab_wide_chooser():
+    """INBOX 1402 again (throwsettle1402.js, 1280x720: 594, 529, 491, 561, 158px
+    from rest to settled): 1640's chooser fallback took the nearest perch on the
+    whole tab. The throw's own landing is bounded, and the stand's tail is tested
+    to the floor, not the sunk sole, so a stand along a full bar is legal."""
+    spot = _fn("nameMarkBuddyThrowSpot")
+    assert spot.index("nameMarkBuddyDrop(s.x, s.y, NMB_LAND_REACH, true)") < spot.index("nameMarkBuddyLandNear(s.x") < spot.index("|| nameMarkBuddyDrop(s.x, s.y)")
+    drop = _fn("nameMarkBuddyDrop")
+    assert drop.index("if (bounded) return null;") < drop.index("nameMarkBuddyChoose(tab, obstacles")
+    assert 'pose === "stand" ? -4 : 4' in AV  # L-ui-modernisation-98 took it 3px further, which keeps this test's stand legal
+    assert "const NMB_LAND_REACH = 120;" in AV

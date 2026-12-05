@@ -29,7 +29,9 @@ function measure({ roots, passB }) {
   const opq = new Map();
   const eff = (el) => { if (!el || el.nodeType !== 1) return 1; if (opq.has(el)) return opq.get(el); const v = parseFloat(getComputedStyle(el).opacity) * eff(el.parentElement); opq.set(el, v); return v; };
   const vis = (el) => el && el.checkVisibility && el.checkVisibility({ visibilityProperty: true })
-    && el.getClientRects().length > 0 && eff(el) > 0.05;
+    && el.getClientRects().length > 0 && eff(el) > 0.05
+    // Text kept for a screen reader and clipped to nothing (`clip-path: inset(50%)`, the dock's section labels) is not drawn.
+    && !/inset\(50%\)/.test(getComputedStyle(el).clipPath);
   const R = (r) => [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
   const STATE = /^(active|hidden|open|is-[a-z-]+|has-[a-z-]+|selected|pressed|focus|hover|dragging|editing)$/;
   const desc = (el) => {
@@ -158,6 +160,9 @@ function measure({ roots, passB }) {
       if (/^inline$|^contents$|table-cell|table-row/.test(cs.display)) continue;
       if (/auto|scroll/.test(cs.overflowX)) continue;
       if (/^(PRE|CODE|svg|path|IMG|CANVAS|VIDEO|TEXTAREA|INPUT|SELECT|OPTION)$/i.test(el.tagName)) continue;
+      // SVG text has no box model (the board thumbnails place and fit their own captions), and a document's page thumbnail
+      // is a 12rem leaf scaled down inside an overflow-hidden frame on purpose (library-lazy.css `.doc-list-page`).
+      if (el instanceof SVGElement || el.matches('.doc-list-page')) continue;
       if (cs.textOverflow === 'ellipsis') continue;
       if (el.clientWidth <= 2 || el.matches('.visually-hidden, .sr-only, .toolbar-word')) continue;
       const extra = el.scrollWidth - el.clientWidth;
@@ -248,7 +253,9 @@ function measure({ roots, passB }) {
     const sa = stickyOf(a), sb = stickyOf(b);
     if (sa === sb) return false;
     const sc = scrollerOf(sa || sb);
-    return !!(sc && sc.scrollTop > 0);
+    // A bottom-pinned foot lies over what is still below the fold until the scroller is at its end (pass B judges that end).
+    const pinned = getComputedStyle(sa || sb);
+    return !!(sc && (sc.scrollTop > 0 || (pinned.bottom !== 'auto' && sc.scrollTop < sc.scrollHeight - sc.clientHeight - 1)));
   };
   const INTER2 = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=menuitem]';
   const seen = new Set();
@@ -266,6 +273,8 @@ function measure({ roots, passB }) {
     for (const t of texts) {
       if (el.contains(t.pe) || !vis(t.pe)) continue;
       if (layerOf(t.pe) !== L) continue;
+      // A floating panel over the board canvas covers the canvas's own objects by design; only page text is judged.
+      if (t.pe.closest('#wb-html-layer') && !el.closest('#wb-html-layer')) continue;
       const tr = t.tr;
       const ix = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
       const iy = Math.min(r.bottom, tr.bottom) - Math.max(r.top, tr.top);

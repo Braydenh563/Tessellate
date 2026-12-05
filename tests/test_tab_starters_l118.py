@@ -1,4 +1,6 @@
-"""L118: every other tab's starter (palette.js AGENT_TAB_STARTERS) is answered by the engine with no model, never by a
+"""Source text: the starter list lives in palette.js, so the test reads that source for the list and answers each starter through the engine.
+
+L118: every other tab's starter (palette.js AGENT_TAB_STARTERS) is answered by the engine with no model, never by a
 nothing-found line; a starter that needs the open note, board or answer is given one."""
 
 from __future__ import annotations

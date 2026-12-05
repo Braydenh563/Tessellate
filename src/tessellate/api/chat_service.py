@@ -21,7 +21,7 @@ from itertools import chain
 from sqlalchemy.orm import Session
 
 from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import cite_marks, consent, recognise, timetravel
+from tessellate.ai import cite_marks, composer_story, consent, recognise, timetravel
 from tessellate.ai import (
     acts,
     intent,
@@ -410,7 +410,7 @@ def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     return grounding, {
         "type": "grounding",
         "sentences": grounding,
-        "support": grounding_support(t.answer_text, grounding),
+        "support": {**grounding_support(t.answer_text, grounding), **composer_story.thread_chips(candidates, grounding)},
         **({"checks": t.model_checks["findings"]} if t.model_checks else {}),
     }
 

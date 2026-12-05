@@ -9,7 +9,9 @@ the box edge and every wrapped line starts 13.2px in, after it.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+from tests._css_paths import css08_text  # noqa: E402  08-consistency.css was dissolved (UI plan 13b)
+
+CSS = css08_text()
 NOTICE_JS = (ROOT / "frontend" / "js" / "extra-notice.js").read_text(encoding="utf-8")
 
 

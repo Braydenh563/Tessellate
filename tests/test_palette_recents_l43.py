@@ -1,8 +1,5 @@
-"""L-ui-modernisation-43: with nothing typed, the palette offers the last few
-commands run first, as a "Recent" group (app-palette.js `paletteRecent*`).
-
-Reads source text because the palette is a browser window over live DOM; the text pins `paletteRecent*` in `app-palette.js` after a sweep drove it.
-"""
+"""L-ui-modernisation-285: with nothing typed, the palette offers the last few
+commands run first, as a "Recent" group (app-palette.js `paletteRecent*`)."""
 
 from __future__ import annotations
 

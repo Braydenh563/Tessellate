@@ -1,4 +1,6 @@
-"""Source pins for the lag rows L702 to L708 and L-general-34.
+"""Source text: each fix was measured in a throttled browser, which the unit suite cannot run; these pins keep the measured shape from coming undone.
+
+Source pins for the lag rows L702 to L708 and L-general-34.
 
 Each row was measured in a Playwright run at a 4x CPU throttle (CDP `Emulation.setCPUThrottlingRate`),
 medians of at least five runs, before and after in the same session; the numbers are in the

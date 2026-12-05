@@ -123,6 +123,10 @@
       //: A transition or animation elsewhere (a typing dot, a fading line)
       //: moves nothing it perches on: it keeps the loop up without waking it.
       const near = !/^(?:transition|animation)/.test(type) || !(event.target instanceof Node) || event.target.contains(el) || el.contains(event.target);
+      //: One set going on or around its panel is looked for on the next frame, not up to 120ms on (L-ui-modernisation-94):
+      //: an ease-in-out slide moves under half a pixel a frame at first, so three still looks put the loop to a nap
+      //: of 300ms and the companion was left 6px behind before it found the move.
+      if (near && (type === "transitionrun" || type === "animationstart")) nmbFollow.movingAt = 0;
       nameMarkBuddyKeepUp(1500, near);
     }, { passive: true, capture: true });
   }
@@ -158,16 +162,50 @@
   function nameMarkBuddyCanvasScale(k) {
     return Math.min(1, Math.max(0.4, Number(k) || 1));
   }
+  //: **Its face holds still while the board moves** (L-mindmap-24), from the press that starts a pan or zoom (d3's
+  //: `start`, whiteboard.js) and through every frame of it, until a quarter second after the last. Its idle animations
+  //: restyled every frame of a 500-topic pan (worst step 35 to 42ms off, 94 to 103ms on); the carried rule holds them.
+  //: Atlas's loops are held and played by script at rest (atlas-life.js, `atlasTailCalm.rest`), which outranks the
+  //: CSS hold: the gesture counts as rest there, and its start and end run the rest's wakers (mapperf, 500 topics).
+  function nameMarkBuddyBoardMoves() {
+    const buddy = document.getElementById("nm-buddy");
+    //: An attribute no rule keys on, not a class: a class on #nm-buddy restyled the whole figure (15 to 28ms a toggle).
+    if (buddy && !buddy.hasAttribute("data-board-moving")) {
+      buddy.setAttribute("data-board-moving", "");
+      //: The CSS hold on a name mark's loops keys on the mark itself, so the restyle is its few parts (08-consistency.css);
+      //: not Atlas's face, whose loops its rest holds (the class restyled the whole face for nothing).
+      buddy.querySelector(".name-mark:not(.atl-face)")?.classList.add("nm-board-held");
+      window.atlasTailCalm?.rest.stir();
+    }
+    clearTimeout(nameMarkBuddyBoardMoves.timer);
+    nameMarkBuddyBoardMoves.timer = setTimeout(() => {
+      buddy?.removeAttribute("data-board-moving");
+      buddy?.querySelector(".name-mark:not(.atl-face)")?.classList.remove("nm-board-held");
+      window.atlasTailCalm?.rest.soon();
+    }, 250);
+  }
   //: From the board's zoom (whiteboard.js, `wbZoomFrameWork`).
   function nameMarkBuddyCanvasZoom(k) {
     //: A pan or zoom moves what it sits on with no scroll, click or
     //: transition to announce it (a gesture's own events end before the
     //: transform eases): the follow loop is kept up through it (INBOX 1629).
     nameMarkBuddyKeepUp(900);
+    nameMarkBuddyBoardMoves();
     if (nmb.canvas) nameMarkBuddySetSize(nameMarkBuddyScaleSaved() * nameMarkBuddyCanvasScale(k), false);
   }
 
   //: A peek tucks in on arrival, never on the way (INBOX 1300 C01).
+  //: A peek's sink is a transition on `translate`, and none starts while an animation moves that property
+  //: (the settle-in's added bob at arrival): it went 38px in one frame (companionentry). Then it is played here,
+  //: from the top to the tuck over the transition's own 240ms ease-out, replacing (the bob is held under it for
+  //: those 240ms): an added animation is never composited and takes the whole figure off the compositor.
+  function nameMarkBuddyTuck(buddy, char, legs) {
+    buddy.dataset.legs = legs;
+    if (legs !== "peek" || !char?.getAnimations) return;
+    const moving = char.getAnimations().some((a) => !(typeof CSSTransition === "function" && a instanceof CSSTransition) && a.effect?.getKeyframes?.().some((k) => "translate" in k));
+    if (moving) char.animate([{ translate: "0px 0px" }, { translate: `0px ${nmb.edgeLine - 34}px` }], { duration: 240, easing: NMB_CURVE.launch });
+  }
+
   function nameMarkBuddyLegsNow(spot, travels) {
     const legs = spot?.legs || "";
     return travels && legs === "peek" ? "" : legs;
@@ -289,10 +327,12 @@
     const moving = nmb.anim;
     moving?.finished.then(() => nmb.anim === moving && K.nameMarkBuddyState(buddy), () => {});
     if (buddy.dataset.legs !== (spot.legs || "")) {
-      const end = Number(nmb.anim?.effect?.getComputedTiming?.().endTime);
-      nmb.legsTimer = setTimeout(() => {
-        if (nmb.spot === spot) buddy.dataset.legs = spot.legs || "";
-      }, Number.isFinite(end) && end > 0 ? end : 900);
+      //: The tuck waits for the body's own move too: set while a lean on the char holds `translate`, the sink's
+      //: transition never starts and it drops 38px in one frame when the lean ends (companionentry, 1 in 5).
+      const moves = [nmb.anim, nmb.hopAnim].filter(Boolean);
+      const tuck = () => nmb.spot === spot && nameMarkBuddyTuck(buddy, char, spot.legs || "");
+      const end = Math.max(0, ...moves.map((a) => Number(a.effect?.getComputedTiming?.().endTime) || 0));
+      nmb.legsTimer = setTimeout(() => Promise.allSettled(moves.map((a) => a.finished)).then(tuck), end || 900);
     }
     //: Cut off in mid-air (a hop's arc, a float's lift), the figure comes
     //: down from where it was drawn, added to the new way, not snapped to it.
@@ -341,8 +381,17 @@
     const band = document.getElementById("nm-buddy-band");
     if (!band) return;
     const kind = nmb.ride ? "" : nmb.perch;
-    const { top, bottom } = on && (kind === "hang" || kind === "bar") ? nameMarkBuddyLedges() : {};
+    const want = on && (kind === "hang" || kind === "bar");
+    //: **The bars are read once per perch and window** (L-ui-modernisation-62): every act's state write calls this
+    //: after the act's class went on, and the bars' box read was the task's first layout read, settling the figure's
+    //: restyle and the page's layout (660ms of it over 30 acts at 4x on Atlas, a CPU profile). The bars' edges move
+    //: with the window; the clip is kept while the perch, the window and the written clip are as they were, 15s at most.
+    const key = want ? `${kind}|${innerWidth}x${innerHeight}` : "";
+    const kept = nameMarkBuddyAloft.kept;
+    if (kept && kept.key === key && kept.clip === band.style.clipPath && performance.now() - kept.at < NMB_COVERS_MAX_MS) return;
+    const { top, bottom } = want ? nameMarkBuddyLedges() : {};
     band.style.clipPath = kind === "hang" && top ? `inset(${Math.ceil(top.bottom)}px -9999px -9999px -9999px)` : kind === "bar" && bottom ? `inset(-9999px -9999px -${Math.floor(bottom.top)}px -9999px)` : "";
+    nameMarkBuddyAloft.kept = { key, clip: band.style.clipPath, at: performance.now() };
   };
 
   //: **How it gets there: by the way its body moves, never a slide** (the
@@ -529,7 +578,7 @@
   //: the first and the skirt's root is written to directly.
   function nameMarkBuddyWay(buddy, way) {
     buddy.style.setProperty("--nmb-lean", way);
-    for (const el of buddy.querySelectorAll(".atl-layer-lower")) el.style.setProperty("--nmb-lean", way);
+    for (const el of buddy.querySelectorAll(".atl-lw-root-lower")) el.style.setProperty("--nmb-lean", way);
   }
 
   //: **A body hanging by its hands has no stride** (INBOX 1698, the owner: it "flew across the top of my screen but
@@ -549,5 +598,5 @@
     if (at) nmb.travelTimer = setTimeout(() => set(then), at);
   }
   Object.assign(K, { NMB_BOARD_WANDER, NMB_FAR_SIZES, NMB_GAIT_PACE, NMB_WANDER_FAR_IDLE_MS, NMB_WANDER_ODDS, nameMarkBuddyAloft, nameMarkBuddyCrossfade, nameMarkBuddyFlies, nameMarkBuddyLimbs, nameMarkBuddyMoveTo, nameMarkBuddyOnBoard, nameMarkBuddyRoute, nameMarkBuddyTravel, nameMarkBuddyWatch, nameMarkBuddyWay });
-  Object.assign(window, { NMB_LIMB_MOVES, nameMarkBuddyAloft, nameMarkBuddyCanvasZoom, nameMarkBuddyLimbs, nameMarkBuddyMoveTo, nameMarkBuddyTravel, nameMarkBuddyWatch, nameMarkBuddyWay });
+  Object.assign(window, { NMB_LIMB_MOVES, nameMarkBuddyAloft, nameMarkBuddyBoardMoves, nameMarkBuddyCanvasZoom, nameMarkBuddyLimbs, nameMarkBuddyMoveTo, nameMarkBuddyTravel, nameMarkBuddyWatch, nameMarkBuddyWay });
 })();

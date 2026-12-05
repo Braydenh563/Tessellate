@@ -1,8 +1,8 @@
-"""L-world-class-894: the art loop moved inside bg-art.js's wrapped scope, so scratchpad/ui-sweeps/bgartcost.js read
-no `bgArtInstance` and reported every canvas style as 'no canvas loop'. The page lends the running instance to the
-sweep through a read-only hook it opts into, and nothing in the app sets that flag.
+"""Source text: the hook lives in a browser page and the sweep is a Node script, neither of which pytest runs.
 
-Reads source text because: the hook lives in a browser page and the sweep is a Node script, neither of which pytest runs."""
+L-world-class-894: the art loop moved inside bg-art.js's wrapped scope, so scratchpad/ui-sweeps/bgartcost.js read
+no `bgArtInstance` and reported every canvas style as 'no canvas loop'. The page lends the running instance to the
+sweep through a read-only hook it opts into, and nothing in the app sets that flag."""
 
 import re
 from pathlib import Path

@@ -297,6 +297,8 @@
         fold.open = true;
       }
       if (!el.getClientRects().length) return;
+      //: The panel scrolls inside the window, so "in the window" is not "in view" there.
+      if (panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
       flashRevealed(el);
       //: The row's control, not its words (OPEN, a11y: "Accent colour" landed
       //: on its DIV at both widths): a `.setting-label` stands beside its
@@ -307,7 +309,7 @@
       const pick = (root) => root?.querySelector?.(FIELD) ||
         root?.querySelector?.('[aria-checked="true"], [aria-pressed="true"], button:not([disabled])');
       const control = el.matches("label") ? el.control || el.querySelector(FIELD)
-        : el.querySelector?.(FIELD) || (el.matches(".setting-label") ? pick(el.closest(".setting-row")) : null);
+        : el.querySelector?.(FIELD) || (el.matches(".setting-label") ? pick(el.closest(".setting-row")) || pick(el.nextElementSibling) : null);
       if (control && control.getClientRects().length) {
         (typeof focusSelect === "function" && control.tagName === "SELECT" ? focusSelect : (c) => c.focus({ preventScroll: true }))(control);
       } else {
@@ -631,9 +633,32 @@
       const current = list.querySelector('[aria-current="location"]');
       if (current) settingsNavFollow(current);
     });
-    head.append(Object.assign(document.createElement("span"), { textContent: "On this page" }), toggle);
+    //: **The head folds the whole list away** (the owner: "I cant collapse the sections
+    //: below each settings page"): a disclosure, remembered per page on this device.
+    const folded = String(prefs.get("settings-nav-folded", "") || "").split(",").filter(Boolean);
+    list.id = `settings-nav-groups-${name}`;
+    const fold = document.createElement("button");
+    fold.type = "button";
+    fold.className = "ghost disclosure-row settings-nav-fold";
+    fold.setAttribute("aria-controls", list.id);
+    const caret = document.createElement("i");
+    caret.className = "ph ph-caret-down contents-caret";
+    caret.setAttribute("aria-hidden", "true");
+    fold.append(caret, Object.assign(document.createElement("span"), { textContent: "On this page" }));
+    const paintFold = (shut) => {
+      list.classList.toggle("is-folded", shut);
+      fold.setAttribute("aria-expanded", String(!shut));
+    };
+    fold.addEventListener("click", () => {
+      const shut = !list.classList.contains("is-folded");
+      const rest = String(prefs.get("settings-nav-folded", "") || "").split(",").filter((n) => n && n !== name);
+      prefs.set("settings-nav-folded", (shut ? [...rest, name] : rest).join(","));
+      paintFold(shut);
+    });
+    head.append(fold, toggle);
     list.appendChild(head);
     paint();
+    paintFold(folded.includes(name));
     for (const { el, label } of heads) {
       const link = document.createElement("button");
       link.type = "button";

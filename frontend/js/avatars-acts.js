@@ -275,14 +275,14 @@
   //: two together): the quiet long ones (tea, a journal, fishing, the stars, a blanket nap, knitting, a plant) suit an hour
   //: span, last a few minutes within a range and are likelier in their moods (x1.6), as on the desk. `spell` is the desk's name
   //: for it, `hours` is [from, to) wrapping midnight, `sec` the least and most seconds. The app's `read` stays its short look
-  //: at a book; the desk's reading spell has no counterpart here.
+  //: at a book and `map` its short look at a map; the desk's reading and map spells have no counterpart here.
   const NMB_SPELLS = {
-    tea: { spell: "tea", hours: [5, 12], sec: [120, 270], moods: ["sleepy", "content"] },
-    journal: { spell: "doodle", hours: [10, 20], sec: [120, 360], moods: ["curious", "happy"] },
-    fish: { spell: "fish", hours: [16, 22], sec: [180, 480], moods: ["sleepy", "bored"] },
+    tea: { spell: "tea", hours: [5, 16], sec: [120, 270], moods: ["sleepy", "content"] },
+    journal: { spell: "doodle", hours: [9, 20], sec: [120, 360], moods: ["curious", "happy"] },
+    fish: { spell: "fish", hours: [14, 22], sec: [180, 480], moods: ["sleepy", "bored"] },
     stars: { spell: "stars", hours: [19, 4], sec: [150, 420], moods: ["curious", "sleepy"] },
     blanket: { spell: "doze", hours: [21, 6], sec: [180, 480], moods: ["sleepy"] },
-    knit: { spell: "knit", hours: [17, 22], sec: [120, 300], moods: ["content", "curious"] },
+    knit: { spell: "knit", hours: [13, 22], sec: [120, 300], moods: ["content", "curious"] },
     plant: { spell: "plant", hours: [0, 24], sec: [100, 220], moods: ["happy", "proud"] },
   };
   //: The weight factor a spell has at this hour and mood: 0 out of its hours, 1.6 in one of its moods, else 1.

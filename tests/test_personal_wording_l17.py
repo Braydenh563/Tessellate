@@ -1,4 +1,6 @@
-"""L-chat-17 (CHAT_PLAN item 11): "Lines written from your notes" off makes the
+"""Source text: the greeting, the today line and the companion remark are built in page JS that needs a browser, so the test pins the source that switches them off.
+
+L-chat-17 (CHAT_PLAN item 11): "Lines written from your notes" off makes the
 three surfaces that speak about the notes say nothing personal: the greeting is
 a plain hello, the today line falls back to the page's counts, the companion
 has no remark. On (the default) they are unchanged."""

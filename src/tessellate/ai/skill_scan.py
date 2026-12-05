@@ -33,6 +33,12 @@ SCAN_PAGE = tools.MAX_LIST_LIMIT
 MAX_CANDIDATES = 20
 #: The first line of a candidate in the step's answer, in characters.
 LINE_CHARS = 140
+#: **What the next step is told of a runner step, in characters.** A model
+#: step's answer is cut at `skill_runner.STEP_ANSWER_CHARS` (600), which kept
+#: two of eight candidates in the scan's list and about four in the reads, so
+#: the write-up step went to fetch the rest (owner's eval, 2026-11-29). The
+#: runner writes these itself, so each is sized to fit rather than cut.
+ANSWER_CHARS = 2400
 
 
 def cue_pattern(cues: list[str]) -> re.Pattern:
@@ -40,9 +46,12 @@ def cue_pattern(cues: list[str]) -> re.Pattern:
     return re.compile(r"\b(?:" + "|".join(re.escape(c) for c in cues) + r")\b", re.IGNORECASE)
 
 
+def _clip(line: str, width: int) -> str:
+    return line if len(line) <= width else line[: width - 1].rstrip() + "…"
+
+
 def _first_line(text: str) -> str:
-    line = next((part.strip() for part in text.splitlines() if part.strip()), "")
-    return line if len(line) <= LINE_CHARS else line[: LINE_CHARS - 1].rstrip() + "…"
+    return _clip(next((part.strip() for part in text.splitlines() if part.strip()), ""), LINE_CHARS)
 
 
 def _call(session, run, name: str, args: dict) -> tuple[dict, dict]:
@@ -77,7 +86,9 @@ def _scan_answer(matched: list, seen: int, truncated: bool, cues: list[str]) -> 
     head = f"I read all {seen} notes" if not truncated else f"I read the first {seen} notes (more were left)"
     if not matched:
         return f"{head}; none says {', '.join(cues)}."
-    lines = [f"- #{note_id}: {line}" for note_id, line in matched[:MAX_CANDIDATES]]
+    listed = matched[:MAX_CANDIDATES]
+    width = max(40, min(LINE_CHARS, (ANSWER_CHARS - 120) // len(listed) - 10))
+    lines = [f"- #{note_id}: {_clip(line, width)}" for note_id, line in listed]
     more = f"\n({len(matched) - MAX_CANDIDATES} more not listed.)" if len(matched) > MAX_CANDIDATES else ""
     return f"{head}; {len(matched)} read as unfinished:\n" + "\n".join(lines) + more
 
@@ -85,11 +96,14 @@ def _scan_answer(matched: list, seen: int, truncated: bool, cues: list[str]) -> 
 def _reads(setup, run) -> Iterator[dict]:
     """`get_note` on each candidate; their full text is the step's answer."""
     parts = []
-    for note_id in (run.known.get("candidates") or [])[:MAX_CANDIDATES]:
+    candidates = (run.known.get("candidates") or [])[:MAX_CANDIDATES]
+    # Every candidate gets its share, rather than the first few the whole.
+    share = max(60, ANSWER_CHARS // max(1, len(candidates)) - 12)
+    for note_id in candidates:
         result, event = _call(setup.session, run, "get_note", {"note_id": note_id})
         yield event
         if "error" not in result:
-            parts.append(f"#{note_id}: {result.get('content') or ''}")
+            parts.append(f"#{note_id}: {_clip(' '.join(str(result.get('content') or '').split()), share)}")
     return "\n\n".join(parts) or "There were no candidates to read."
 
 
@@ -116,7 +130,7 @@ def run(setup, run, st) -> Iterator[dict]:
     else:
         answer = yield from _reads(setup, run)
     yield run.kit.done_event(st, [], set(st.spec.get("tools") or []))
-    run.step_history.append({"question": st.step, "answer": run.kit.step_answer(answer, [], st.truncated)})
+    run.step_history.append({"question": st.step, "answer": run.kit.step_answer(answer, [], st.truncated, ANSWER_CHARS), "whole": True})
     st.outcome = "done"
 
 

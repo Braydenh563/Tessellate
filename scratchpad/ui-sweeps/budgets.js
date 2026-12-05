@@ -4,11 +4,18 @@
 // document). Prints one JSON line; RUNS=n repeats each interaction.
 //
 //   BASE=http://127.0.0.1:8852 BOARD=504 DOC=6 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/budgets.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const m = require('../../tests-e2e/budget-measure.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8852';
 const PW = 'testpassword123';
 const RUNS = +(process.env.RUNS || 5);
+// The board and document timings wait for 500 objects on the seeded board; on any other notebook they
+// wait for ever and the sweep sat at the 150 s cap. Without the seeded ids there is nothing to measure,
+// so say so at once instead.
+if (!process.env.BOARD || !process.env.DOC) {
+  console.log('SKIP budgets: BOARD and DOC name the seeded board and document (scratchpad/budgets-seed.py); no seeded notebook, nothing to measure');
+  process.exit(0);
+}
 const INIT = () => { try { localStorage.setItem('theme', 'light'); localStorage.setItem('onboardingDone', '1'); localStorage.setItem('tourDone', '1'); localStorage.setItem('nm-buddy-hint', 'done'); } catch (e) {} };
 
 (async () => {

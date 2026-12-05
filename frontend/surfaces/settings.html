@@ -932,8 +932,8 @@
                 </select>
               </div>
               <p class="muted voice-sample" id="pref-voice-sample" aria-live="polite"></p>
-              <p class="muted">
-                With no model, Atlas answers from your notes in this voice; the facts are the same in each.
+              <p class="muted setting-hint-row">
+                <span>With no model, Atlas answers from your notes in this voice; the facts are the same in each.</span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="composer-voice-help" aria-controls="composer-voice-help" aria-expanded="false"
                   title="About this setting" aria-label="About how Atlas sounds with no model">
@@ -1234,7 +1234,8 @@
             <textarea id="template-body" rows="4" maxlength="2000" aria-label="Template text"
               placeholder="Book: &#10;Author: &#10;Started: &#10;Thoughts:"></textarea>
             <p class="muted">
-              <code>{{date}}</code> and <code>{{time}}</code> fill in now, <code>{{clipboard}}</code>
+              <code>{{date}}</code>, <code>{{weekday}}</code> and <code>{{time}}</code> fill in now,
+              <code>{{space}}</code> the space it lands in, <code>{{clipboard}}</code>
               what you copied, <code>{{cursor}}</code> where typing starts.
             </p>
             <div class="row">
@@ -1451,8 +1452,9 @@
             <!-- One line (standing order 6, INBOX 464: it was three); turning
                  one off is said where the switches are. -->
             <p class="muted">What Atlas may do in <strong>Agent mode</strong>; risky changes ask you first.</p>
-            <nav class="tabs-line popup-kinds pane-tabs" id="tools-tabs" aria-label="Tools sections">
+            <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="tools-tabs" aria-label="Tools sections">
               <button type="button" data-target="#tools-offered-group"><i class="ph ph-funnel pop-tab-glyph ph-lead" aria-hidden="true"></i>Offered</button>
+              <button type="button" data-target='[data-pane-key="tools-small"]'><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Small model</button>
               <button type="button" data-target="#tools-budget-group"><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Budget</button>
               <button type="button" data-target="#tools-allowed-group"><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Allowed</button>
               <button type="button" data-target="#mcp-config-group"><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Other apps</button>
@@ -1494,7 +1496,7 @@
                  the skills reform's Phase B (`small_model_mode` on
                  /preferences) with no control anywhere, so the answer was
                  whatever auto decided. -->
-            <div class="settings-group">
+            <div class="settings-group" data-pane-key="tools-small">
               <div class="row help-head">
                 <h3>Small model mode</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -1620,7 +1622,8 @@
                   MCP is a standard way for an app such as Claude Desktop to use
                   another program's tools. This snippet starts Tessellate's tool
                   server on this computer, using the same notebook and the same
-                  Tools it can use switches as Atlas.
+                  Tools it can use switches as Atlas. VS Code takes it in its
+                  .vscode/mcp.json, under "servers", with no extension.
                 </p>
                 <p>
                   It also offers your notes to read and your skills as ready
@@ -1630,7 +1633,7 @@
                 </p>
                 <p>
                   An agent that has a shell but no MCP client can run the same
-                  tools with "tessellate tool NAME --json". Copy as a skill
+                  tools with "tessellate tool NAME --json". Copy skill
                   copies a SKILL.md that tells it when to use them and lists
                   the tools on offer now.
                 </p>
@@ -1667,7 +1670,14 @@
               <p id="mcp-config-note" class="muted hidden"></p>
               <div class="row">
                 <button type="button" id="mcp-config-copy" class="ghost small"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
-                <button type="button" id="mcp-skill-copy" class="ghost small"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy as a skill</button>
+              </div>
+              <div id="mcp-skill-row" class="hidden">
+                <p class="muted">For an agent that reads skills, save this as SKILL.md in a folder named tessellate in its skills folder.</p>
+                <div class="row">
+                  <button type="button" id="mcp-skill-copy" class="ghost small"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy skill</button>
+                </div>
+                <button type="button" id="mcp-skill-toggle" class="ghost disclosure-row" aria-expanded="false" aria-controls="mcp-skill-snippet"><i class="ph ph-caret-right ph-lead" aria-hidden="true"></i> Show the skill</button>
+                <pre id="mcp-skill-snippet" class="code-block hidden"></pre>
               </div>
               <!-- INBOX 1860: a link and a token per app, for a client that connects
                    over HTTP instead of starting the server itself. -->
@@ -1711,7 +1721,7 @@
           <section class="settings-section hidden" id="settings-appearance">
           <template data-surface="settings-appearance">
             <!-- Section buttons, as Skills has (L771): a press opens the fold and goes to it (ensurePaneTabs). -->
-            <nav class="tabs-line popup-kinds pane-tabs" id="appearance-tabs" aria-label="Appearance sections">
+            <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="appearance-tabs" aria-label="Appearance sections">
               <button type="button" data-target='[data-fold-key="appearance-themes"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Themes</button>
               <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Colour</button>
               <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Type</button>
@@ -2154,7 +2164,7 @@
               <div class="setting-row" id="glass-blur-row">
                 <div class="setting-label">
                   <span>Blur strength</span>
-                  <small class="muted">How frosted the glass looks.</small>
+                  <small class="muted">Higher is more frosted.</small>
                 </div>
                 <div class="row setting-control">
                   <input id="glass-blur" type="range" min="2" max="30" value="18"
@@ -2379,17 +2389,33 @@
                 </select>
               </div>
               <!-- Whether it keeps moving when nothing is happening (the owner, decision 55; atlas-life.js,
-                   `atlasTailCalm.rest`): two seconds from the last input the drawn loops stop, always, never, or on battery. -->
+                   `atlasTailCalm.rest`): two seconds from the last input the drawn loops stop. Still by default
+                   (L-general-47: alive, Atlas cost +340 to +563 ms/s of main thread); on battery, or never, by choice. -->
               <div class="setting-row" id="avatar-buddy-rest-row">
                 <div class="setting-label">
-                  <span>Motion at rest</span>
+                  <span class="setting-hint-row">
+                    <span>Motion at rest</span>
+                    <button type="button" class="icon-only ghost small graph-help-toggle"
+                      data-help-for="avatar-buddy-rest-help" aria-controls="avatar-buddy-rest-help"
+                      aria-expanded="false" title="About motion at rest" aria-label="About motion at rest">
+                      <i class="ph ph-question" aria-hidden="true"></i>
+                    </button>
+                  </span>
                   <small class="muted">Whether it keeps breathing, swaying and glancing when you are not doing anything.</small>
                 </div>
                 <select id="avatar-buddy-rest" class="small-select setting-control" aria-label="Motion at rest">
+                  <option value="still">Still when idle (default)</option>
                   <option value="mains">Alive on mains power only</option>
                   <option value="always">Always alive</option>
-                  <option value="still">Still when idle</option>
                 </select>
+              </div>
+              <div class="help-body hidden" id="avatar-buddy-rest-help" role="dialog" aria-label="About motion at rest">
+                <p>
+                  Two seconds after your last move the companion goes still to save power, and your next move
+                  wakes it. Still when idle is the default. Alive on mains power only keeps it breathing and
+                  swaying while the computer is plugged in (or has no battery) and stills it the moment you
+                  unplug. Always alive never stills it, which costs the most.
+                </p>
               </div>
               <!-- How it comes in on a new page (INBOX 1463): a short fade or
                    a few steps by default; the glide, walk on, tumble, fall
@@ -2779,7 +2805,7 @@
               <!-- Brief 87 step 2: Whisper's options (ai/voice.py options_from).
                    Measured on 20 clips with silence and hum around them. -->
               <label class="check-row" id="voice-skip-silence-row">
-                <input type="checkbox" id="voice-skip-silence">
+                <input type="checkbox" id="voice-skip-silence" checked>
                 <span>Skip silence before transcribing (fewer words nobody said)</span>
               </label>
               <div class="row space-between setting-row" id="voice-language-row">
@@ -3742,7 +3768,9 @@
                   <h4 id="autonomous-review-title">What the last run changed</h4>
                   <div id="autonomous-review-list" class="skill-changes"></div>
                   <div class="row row-top-gap">
-                    <button id="autonomous-review-clear" class="small ghost">Dismiss</button>
+                    <!-- L-ui-modernisation-73: the pass kept or discarded whole; each row keeps its own diff and Undo. -->
+                    <button id="autonomous-review-clear" class="small ghost">Keep all</button>
+                    <button id="autonomous-review-undo-all" class="small ghost">Undo all</button>
                   </div>
                 </div>
               </div>
@@ -3839,7 +3867,7 @@
               <div class="row settings-row-spaced">
                 <label for="export-backup-password" class="muted">Seal the full backup with a password</label>
                 <input id="export-backup-password" type="password" autocomplete="new-password" maxlength="200"
-                  placeholder="Optional, 8 or more characters" aria-label="Password to seal the full backup with">
+                  placeholder="Optional, 8+ characters" aria-label="Password to seal the full backup with">
               </div>
               <!-- Desktop only (shown/hidden by desktopShell() in JS): a graph
                    PNG, a chat export, and the like all land in data_dir/exports
@@ -5468,6 +5496,13 @@
                   <div class="storage-bar" id="storage-bar" role="img" aria-label="Storage by kind"></div>
                   <ul class="storage-legend muted" id="storage-legend"></ul>
                 </div>
+              </div>
+              <div class="setting-row hidden" id="media-orphans-row">
+                <div class="setting-label">
+                  <span>Files nothing uses</span>
+                  <small class="muted" id="media-orphans-line">Uploads no note, document, board or chat points at, counting the bin and older versions.</small>
+                </div>
+                <button type="button" id="media-orphans-delete" class="ghost small setting-control">Delete them</button>
               </div>
               <div class="setting-row">
                 <div class="setting-label">

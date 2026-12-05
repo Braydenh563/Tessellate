@@ -1,4 +1,6 @@
-"""The recount rows L-chat-144 to L-chat-176 (CHAT_PLAN B1 to B41 gates), each
+"""Source text: some of the plan's gates are facts about page JS and CSS that need a browser to observe, so the test pins their source beside the gates it can run.
+
+The recount rows L-chat-144 to L-chat-176 (CHAT_PLAN B1 to B41 gates), each
 gate the plan names proved on a fixed clock, no model. One test per gate."""
 
 from __future__ import annotations

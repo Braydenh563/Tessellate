@@ -1,4 +1,6 @@
-"""X14: a bulk act's card lists the first five notes and a Show all control
+"""Source text: the card is drawn by page JS from the stream event and needs a browser to render, so the test pins the code that lists five notes and the Show all control.
+
+X14: a bulk act's card lists the first five notes and a Show all control
 (L-chat-61). The server already sent `items` and the cap (50) and the
 "Done: 13" line with the private note it skipped; the card never drew them."""
 

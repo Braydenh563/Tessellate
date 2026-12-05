@@ -1,4 +1,6 @@
-"""L193: "tonight around 7pm" reads as 19:00 by rule, and the reminder edit
+"""Source text: the field and button heights are CSS values that only a browser lays out, so the test pins the rules that made the measured heights equal.
+
+L193: "tonight around 7pm" reads as 19:00 by rule, and the reminder edit
 row's fields share the buttons' height, the touch floor included (measured
 2026-11-13 at 390px: due field 32px beside 44px buttons before, 44 after)."""
 

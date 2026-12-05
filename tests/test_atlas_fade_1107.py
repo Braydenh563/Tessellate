@@ -14,6 +14,7 @@ sheet keeps every animation name off its boxes.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import json
 import re
 import shutil
@@ -21,12 +22,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._css_paths import css08_text
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = css08_text()
-ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+#: The sheet that loads with the figure's code (the `characters` bundle lists it before atlas.js; it left the
+#: boot sheet with the rest of the companion's rules).
+CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+ATLAS = raw_with_pieces("atlas.js")
 
 
 def _fn(name: str) -> str:
@@ -41,7 +43,7 @@ def test_an_unlit_figure_holds_every_animation_name_in_the_boot_sheet() -> None:
         CSS,
     )
     assert rule, "one rule: the box and everything in it, animation none, until atl-lit (the reduced-motion orbit rule rides it, as test_atlas_shape reads it)"
-    # Boot CSS, not the lazy faces: the orbit and drift loops are written here and
+    # The figure's own bundle sheet, not the lazy faces: the orbit and drift loops are written here and
     # are created the moment the figure is drawn, before atlas-lazy.css arrives.
     assert ".atl-figure-box:not(.atl-lit)" not in (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
 

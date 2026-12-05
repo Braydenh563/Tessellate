@@ -242,9 +242,11 @@ def test_the_slash_menu_clears_the_agent_popup_overlay_1333a():
     layer, not a second menu."""
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     rule = css[css.index("\n.editor-menu {") :].split("}", 1)[0]
-    assert "z-index: 2550;" in rule
+    from tests._layers import z_in
+
     overlay = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert "z-index: 2000;" in overlay
+    palette = overlay[overlay.index(".command-palette-overlay,\n.finder-overlay {") :].split("}", 1)[0]
+    assert z_in(rule) > z_in(palette), "the slash menu is drawn over the Agent popup's overlay"
 
 
 def test_the_badge_panel_waits_inside_the_head_not_between_the_bubbles_blocks():

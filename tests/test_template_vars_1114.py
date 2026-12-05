@@ -1,4 +1,6 @@
-"""L-chat-105 (CHAT_PLAN X13): the note templates fill {weekday} {week} {title} {n} by rule in the browser
+"""Source text: the browser fill is JS and the server fill is Python, so the test reads the JS source and runs it to compare with the server's result.
+
+L-chat-105 (CHAT_PLAN X13): the note templates fill {weekday} {week} {title} {n} by rule in the browser
 exactly as `ai/template_fill` does, and name the slots left for the person."""
 
 from __future__ import annotations

@@ -442,13 +442,29 @@ def themed(dated) -> list[list[int]]:  # noqa: ANN001
 
 def threads(dated) -> list[dict]:  # noqa: ANN001
     """The themes as chips for the Matching records column (L-chat-58): `{label, note_ids}`, the ids as the cards carry them."""
+    return threads_of([v.note for v in dated])
+
+
+def threads_of(notes: list[dict], only: set | None = None) -> list[dict]:
+    """The same chips for any notes with `id`, tags, links and category: a model answer's notes (L-chat-277, decision 75).
+
+    `only` keeps the threads to the cited ones but themes the whole pool, so a tag every cited note carries
+    still counts as joining them when the pool holds notes without it."""
     out: list[dict] = []
     seen: dict[str, int] = {}
-    for g in composer_frame.themes([v.note for v in dated]):
-        if len(g.ids) < 2:
+    for g in composer_frame.themes(notes):
+        held = [n for n in notes if n["id"] in g.ids and (only is None or n["id"] in only)]
+        if len(held) < 2:
             continue
         base = (g.name or "Linked notes")[:36]
         seen[base] = seen.get(base, 0) + 1
-        ids = [v.note.get("source_id", v.id) for v in dated if v.id in g.ids]
+        ids = [n.get("source_id", n["id"]) for n in held]
         out.append({"label": base if seen[base] == 1 else f"{base} {seen[base]}", "note_ids": ids})
     return out
+
+
+def thread_chips(candidates: list[dict], grounding: list[dict]) -> dict:
+    """The cited notes' threads for the Matching records column, as the composer's overview sends them (L-chat-277)."""
+    cited = {row["note_id"] for row in grounding}
+    threads = threads_of(candidates, cited)
+    return {"threads": threads} if threads else {}

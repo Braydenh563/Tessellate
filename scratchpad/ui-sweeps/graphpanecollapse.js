@@ -24,7 +24,7 @@ const { boot } = require('./lib.js');
   await page.evaluate((id) => flashEntry(id), id);
   await page.waitForTimeout(4000);
   const measure = (label) => page.evaluate((label) => {
-    const s = graphPaneSurface, pane = document.getElementById("graph-pane");
+    const s = renderGraphCanvas.sweep.pane, pane = document.getElementById("graph-pane");
     if (!s) return { label, none: true };
     const t = s.transform, W = s.canvas.clientWidth, H = s.canvas.clientHeight;
     const on = s.nodes.filter((n) => { const x = t.applyX(n.x), y = t.applyY(n.y); return x >= 0 && x <= W && y >= 0 && y <= H; }).length;

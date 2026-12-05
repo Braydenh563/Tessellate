@@ -103,21 +103,34 @@ const PROBE = `(() => {
     //: overhang (DESIGN.md "Hit targets"), which no box reports: a press at
     //: the edges of a 44px square round its centre has to land on it.
     reaches(el, b, min) {
-      const cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = min / 2 - 1;
-      const pts = [];
-      if (b.height + 0.5 < min) pts.push([cx, cy - r], [cx, cy + r]);
-      if (b.width + 0.5 < min) pts.push([cx - r, cy], [cx + r, cy]);
-      return pts.every(([x, y]) => {
-        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
-        const hit = document.elementFromPoint(x, y);
-        return hit && (hit === el || el.contains(hit));
-      });
+      const lands = (b) => {
+        const cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = min / 2 - 1;
+        const pts = [];
+        if (b.height + 0.5 < min) pts.push([cx, cy - r], [cx, cy + r]);
+        if (b.width + 0.5 < min) pts.push([cx - r, cy], [cx + r, cy]);
+        return pts.every(([x, y]) => {
+          if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+          const hit = document.elementFromPoint(x, y);
+          return hit && (hit === el || el.contains(hit));
+        });
+      };
+      if (lands(b)) return true;
+      //: A card half under the tab bar is pressed once it is scrolled up
+      //: (the Recipe card at 390: its chips ran under the bar's top at 752),
+      //: so it is measured there, then every scroller is put back.
+      const scrollers = [];
+      for (let n = el.parentElement; n; n = n.parentElement) if (n.scrollHeight > n.clientHeight) scrollers.push([n, n.scrollTop]);
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const ok = lands(el.getBoundingClientRect());
+      for (const [n, top] of scrollers) n.scrollTop = top;
+      return ok;
     },
     controls(root) {
       const v = window.__iphone.visible;
       return [...root.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="tab"], [role="button"]')]
         .filter(v)
-        .filter((el) => !el.closest('.dock-native-hidden, .visually-hidden, .sr-only, .dock-menu-list, [hidden]'))
+        //: An enhanced select's native element is clipped to nothing (.select-native-hidden); its opener is the target.
+        .filter((el) => !el.closest('.dock-native-hidden, .select-native-hidden, .visually-hidden, .sr-only, .dock-menu-list, [hidden]'))
         .filter((el) => !el.classList.contains('seg'))
         .filter((el) => !(el.tagName === 'INPUT' && ['checkbox', 'radio', 'range', 'color', 'file'].includes(el.type)));
     },
@@ -146,7 +159,12 @@ const PROBE = `(() => {
         if (!I.visible(el)) continue;
         // Over 4px: a badge or a focus ring's offset spills by that much on
         // purpose; text that runs out of its box spills by more.
-        if (el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX === 'visible' && el.clientWidth > 0) out.wide.push(I.name(el) + ' ' + el.scrollWidth + '>' + el.clientWidth);
+        //: A chip's hit overhang (.chip-interactive::after, 10px past a 24px
+        //: box) counts in scrollWidth; it is no text, so the contents' own
+        //: extent has to spill too.
+        const rg = document.createRange(); rg.selectNodeContents(el);
+        const spills = () => rg.getBoundingClientRect().width > el.clientWidth + 4;
+        if (el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX === 'visible' && el.clientWidth > 0 && spills()) out.wide.push(I.name(el) + ' ' + el.scrollWidth + '>' + el.clientWidth);
         const b = el.getBoundingClientRect();
         if (b.right > W + 1 && getComputedStyle(el).position !== 'fixed' && !el.closest('[class*="scroll"], .edge-fade, .tab-strip, .chip-row')) {
           let clipped = false;

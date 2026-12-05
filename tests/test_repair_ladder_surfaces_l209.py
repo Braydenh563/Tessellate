@@ -1,4 +1,6 @@
-"""CHAT_PLAN decision 49 (L-chat-209): the repair ladder is one contract and
+"""Source text: each surface takes its steps in page JS that needs a browser, so the test pins the source of each beside the server's contract.
+
+CHAT_PLAN decision 49 (L-chat-209): the repair ladder is one contract and
 each of the five surfaces takes its steps. The server owns the lines
 (`reading.repair`); chat's model-stopped note is that line, the Ask box
 shares chat's route, quick add asks the reading's one question, search and

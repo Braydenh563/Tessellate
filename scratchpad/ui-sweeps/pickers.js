@@ -9,8 +9,9 @@
 //     list overflowed and every row shrank): one row height, no tile
 //     intersecting another row, every tile centred in its row within 1px, no
 //     text overflowing (a title may only be clipped by its ellipsis);
-//   - the sources: a track the card's width, equal segments of one height,
-//     the chosen one filled, a count on each, no label clipped; the arrows,
+//   - the sources: a tab strip the card's width (INBOX 715 replaced the
+//     segmented well), tabs of one height, the chosen one underlined, a count
+//     on each, no label clipped; the arrows,
 //     Home and End walk them, and the chosen source is remembered;
 //   - type icons: a bookmark by what it points at, a file by its type;
 //   - one dialog height whatever the filter (a match, none, cleared);
@@ -81,7 +82,6 @@ const { boot, openBoardsTab } = require('./lib.js');
       const seg = card.querySelector('.picker-kinds');
       const segs = seg ? [...seg.children] : [];
       const active = seg && seg.querySelector('.active');
-      // INBOX 715: a tab strip; the chosen tab is the one in ink (the others muted), so 'filled' is a colour difference.
       const clear = (c) => !c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)';
       const field = card.querySelector('.search-field');
       const fs = field && getComputedStyle(field);
@@ -123,7 +123,8 @@ const { boot, openBoardsTab } = require('./lib.js');
           widths: segs.map((b) => b.getBoundingClientRect().width),
           clipped: segs.filter((b) => [...b.children].some((c) => c.scrollWidth > c.clientWidth + 1) || b.scrollWidth > b.clientWidth + 1).length,
           counts: segs.map((b) => b.querySelector('.seg-count')?.textContent || ''),
-          filled: !!active && segs.filter((b) => b !== active).every((b) => getComputedStyle(b).color !== getComputedStyle(active).color),
+          //: The chosen tab's underline is its ::after at full width (a tab strip, not a filled pill).
+          filled: !!active && getComputedStyle(active, '::after').transform !== 'matrix(0, 0, 0, 1, 0, 0)' && !clear(getComputedStyle(active, '::after').backgroundColor),
           active: active?.dataset.pickKind,
         },
         state: list?.querySelector('.empty-state') ? {
@@ -146,7 +147,7 @@ const { boot, openBoardsTab } = require('./lib.js');
     check(`${w} ${theme} library picker: head, field, X last, inside`, m && m.titleSize === '16px' && m.lastIsClose && m.field && m.inside && m.pageOverflow === 0, m);
     check(`${w} ${theme} library picker: the field's ring is the one 2px ring (1px outline on the accent edge)`, m && m.ring === '1px 1px', m && m.ring);
     check(`${w} ${theme} library picker: a full list (25 notes), one row height, no tile over another row, tiles centred, no text spilling`, m && m.rows >= 25 && m.tiles[0] === 32 && m.abouts === m.rows && rowsOk(m), m);
-    check(`${w} ${theme} library picker: the sources span the card, tabs of one height, the chosen one filled, counted, none clipped`,
+    check(`${w} ${theme} library picker: the sources span the card, tabs of one height, the chosen one underlined, counted, none clipped`,
       m && m.seg && m.seg.span && m.seg.heights.length === 1 && m.seg.filled && m.seg.clipped === 0 && m.seg.counts.every((c) => /^\d+$/.test(c)), m && m.seg);
     check(`${w} ${theme} library picker: the list scrolls on the thin scrollbar`, m && m.scrollbar === 'auto' && (!process.env.SCROLLBARS || m.gutter === 10), { scrollbar: m && m.scrollbar, gutter: m && m.gutter });
     await page.screenshot({ path: `${OUT}/picker-library-${w}-${theme}.png` });
@@ -158,7 +159,7 @@ const { boot, openBoardsTab } = require('./lib.js');
       const k = await measure();
       listHs.push(k.listH);
       cardHs.push(k.cardH);
-      check(`${w} ${theme} library picker (${kind}): rows hold, segments filled on the chosen one`, k.rows >= 1 && rowsOk(k) && k.seg.active === kind && k.seg.filled, k);
+      check(`${w} ${theme} library picker (${kind}): rows hold, the chosen tab underlined`, k.rows >= 1 && rowsOk(k) && k.seg.active === kind && k.seg.filled, k);
       if (kind === 'link') check(`${w} ${theme} library picker: a bookmark's tile says what it points at`, k.icons.includes('play-circle') && k.icons.includes('code'), k.icons);
       if (kind === 'file') check(`${w} ${theme} library picker: a file's tile is its type`, k.icons.includes('file-pdf'), k.icons);
       await page.screenshot({ path: `${OUT}/picker-library-${kind}-${w}-${theme}.png` });

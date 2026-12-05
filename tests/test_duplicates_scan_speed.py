@@ -6,11 +6,11 @@ comparing every pair (measured 196 ms at 60 notes before, 8 to 15 ms after; the
 from __future__ import annotations
 
 import random
-import time
 
 import pytest
 
 from tessellate.entry import duplicates
+from tests._clock import cpu_time
 
 
 def _brute(texts: list[str], threshold: float) -> dict[tuple[int, int], float]:
@@ -72,9 +72,9 @@ def test_two_thousand_notes_scan_in_about_a_second():
     # locally; the fastest pass is the code's cost, the rest is the neighbours.
     elapsed = float("inf")
     for _ in range(3):
-        started = time.thread_time()
-        found = list(duplicates._similar_pairs(prepared, duplicates.DEFAULT_THRESHOLD))
-        elapsed = min(elapsed, time.thread_time() - started)
+        with cpu_time() as cpu:
+            found = list(duplicates._similar_pairs(prepared, duplicates.DEFAULT_THRESHOLD))
+        elapsed = min(elapsed, cpu.took)
     assert found  # the near-copies were seeded in
     assert elapsed < 2.0, f"{elapsed:.2f}s"
 
@@ -111,9 +111,9 @@ def test_a_small_vocabulary_takes_the_dense_scan_and_stays_quick():
     texts = [" ".join(rng.choice(vocab) for _ in range(140)) for _ in range(1500)]
     texts.append(texts[7] + " extra")
     prepared = [duplicates._prepare(t) for t in texts]
-    started = time.thread_time()
-    found = list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
-    elapsed = time.thread_time() - started
+    with cpu_time() as cpu:
+        found = list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
+    elapsed = cpu.took
     assert (7, 1500) in {(i, j) for i, j, _s in found}
     assert elapsed < 4.0, f"{elapsed:.2f}s"
 
@@ -149,9 +149,9 @@ def test_a_word_of_its_own_on_every_note_keeps_the_dense_scan():
     work, words = duplicates._prefix_work(prepared, duplicates.DEFAULT_THRESHOLD)
     #: Only the 13 shared words make columns; the 1,500 numbers do not.
     assert words == 13
-    started = time.thread_time()  # CPU, not wall: a busy runner must not fail it (L-general-70)
-    list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
-    assert time.thread_time() - started < 4.0
+    with cpu_time() as cpu:  # CPU, not wall: a busy runner must not fail it (L-general-70)
+        list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
+    assert cpu.took < 4.0
 
 
 def _reference_groups(prepared, threshold):
@@ -208,9 +208,9 @@ def test_millions_of_alike_pairs_group_in_seconds():
     words = [f"w{n}" for n in range(25)]
     sample = [f"note{n} " + " ".join(rng.sample(words, rng.randint(8, 14))) for n in range(2500)]
     prepared = [duplicates._prepare(t) for t in sample]
-    started = time.thread_time()  # CPU, not wall: a busy runner must not fail it (L-general-70)
-    groups = _grouped(prepared, 0.4)
-    assert time.thread_time() - started < 10.0
+    with cpu_time() as cpu:  # CPU, not wall: a busy runner must not fail it (L-general-70)
+        groups = _grouped(prepared, 0.4)
+    assert cpu.took < 10.0
     assert sum(len(g) for g, _s in groups) > 2000
 
 

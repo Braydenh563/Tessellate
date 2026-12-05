@@ -94,14 +94,14 @@ function storedNotifications() {
 // runs every thirty seconds and must not add the same fired reminder twice.
 //: Returns the row's id (null when nothing was recorded), so a toast's live
 //: action can be tied to its row (`keepToastAction`).
-function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "", reminderId = null, reminderDue = null }) {
+function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "", reminderId = null, reminderDue = null, brief = null }) {
   if (kind !== "reminder" && notificationsMuted()) return null;
   const items = storedNotifications();
   const id = key || `${kind}:${title}:${Date.now()}`;
   if (key && items.some((n) => n.id === id)) return null;
   if (key && dismissedNotificationIds().has(id)) return null;
   //: `runId` ties a "Started:" row to its run, so the ending can replace it.
-  items.push({ id, kind, title, detail, at: Date.now(), action, ...(runId ? { runId } : {}), ...(reminderId ? { reminderId, reminderDue } : {}) });
+  items.push({ id, kind, title, detail, at: Date.now(), action, ...(runId ? { runId } : {}), ...(reminderId ? { reminderId, reminderDue } : {}), ...(brief ? { brief } : {}) });
   if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items.slice(-MAX_NOTIFICATIONS)))) {
     return null; // storage refused: the toast still shows, the row is not kept
   }
@@ -639,6 +639,14 @@ async function checkDueReminders() {
   //: The companion holds up a small bell (avatars.js).
   if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("bell");
 
+  //: The meeting-prep brief (L-general-11): a due reminder that names a
+  //: person or topic the notebook knows brings its newest notes, looked up
+  //: now, at fire time. Three lookups at most; a private one asks nothing.
+  const briefs = await Promise.all(fresh.map((r, i) => (r.early || r.notice || i >= 3
+    ? null
+    : apiJson(`/reminders/${r.id}/brief`, { silent: true }).then((b) => (b?.notes?.length ? { subjects: b.names, notes: b.notes.map(({ id, title }) => ({ id, title })) } : null)).catch(() => null))));
+  fresh.forEach((r, i) => { if (briefs[i]) r.brief = briefs[i]; });
+
   // Into the centre as well as onto the screen (§36E). A toast and a system
   // notification are both moments; this is the record that outlives them, and
   // it is the difference between "I think something was due" and knowing what.
@@ -652,6 +660,7 @@ async function checkDueReminders() {
       //: Done from the bell (an early alert is not due yet, so it has none).
       reminderId: reminder.early ? null : reminder.id,
       reminderDue: reminder.due_at,
+      brief: reminder.brief || null,
     });
   }
 
@@ -934,6 +943,7 @@ function toastStack(box, change) {
   for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
   toastLayout(box);
   if (box.id === "toast-box") toastYield();
+  if (box.id === "toast-box") toastClear();
   const cs = getComputedStyle(box);
   const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
   if (!ms || toastReduced()) return;
@@ -1065,6 +1075,20 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+
+//: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the
+//: toast stands on the bottom of the window, where Settings' last switches scroll to, and a tap on its
+//: words dismisses it instead of reaching the switch. Settings' scroller gets bottom padding equal to the
+//: toast's reach from the window's foot, so every row can scroll clear of it (written inline, from
+//: `toastStack`: a new custom property would break the token budget). A toast held at the top (the Chat
+//: tab, wide windows) clears nothing.
+function toastClear() {
+  const box = $("toast-box"), pane = document.querySelector("#settings-modal .modal-content");
+  const r = box?.children.length ? box.getBoundingClientRect() : null;
+  const pad = r && innerWidth < 600 && r.top > innerHeight / 2 ? `calc(var(--space-7) + ${Math.ceil(innerHeight - r.top)}px)` : "";
+  pane?.style.setProperty("padding-bottom", pad);
+  pane?.style.setProperty("scroll-padding-bottom", pad);
+}
 
 //: **Where a toast goes** (INBOX 470): inside the open modal dialog while
 //: there is one, because a modal makes everything outside it inert and draws
@@ -1201,6 +1225,9 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   if (isError && typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("startle", "error");
   const note = document.createElement("div");
   note.className = isError ? "toast error" : "toast";
+  //: A failure is said at once, as the app's other failures are (load-failed.js); the
+  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
+  if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
   text.textContent = message;

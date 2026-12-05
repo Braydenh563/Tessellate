@@ -97,6 +97,7 @@ __all__ = [
     "perch_room", "LAND_FOR", "ld", "wisps",
     "CARD_FOR", "HANG_HANDS", "PEEK_BEHIND", "PEEK_OPEN", "HANG_TRIP_WEIGHT", "TRIP_EVERY", "PEEK_SIDE", "STROLL", "COME_FOR", "COME_GAP", "COME_WAIT", "HANG_KICK_FOR", "WANDER_MIN", "PEEK_TOP_PEER", "PEEK_TUCK", "PERCH_MOVED", "TUCK_FRESH",
 ]
+from .engine_beats import BeatsMixin
 from .engine_commands import CommandsMixin
 from .engine_deskacts import SIT_REGISTERED, DeskActsMixin
 from .engine_flight import FlightMixin
@@ -115,7 +116,7 @@ IDLE_SIT = 600.0
 IDLE_SLEEP = 1200.0
 
 
-class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin):
+class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin):
     def __init__(
         self,
         size: tuple[int, int],
@@ -425,7 +426,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         """How far a frame is drawn below the window's rest line so its lowest drawn row is on
         the floor: every frame is registered to one box, and the margin below the feet varies by
         pose (INBOX 1670). A hang is held by its hands, not stood on; a tumble keeps a held pose's."""
-        if not self.metrics or frame in ("hang", "hang_one"):
+        if not self.metrics or frame.startswith("hang"):
             return 0.0
         if frame in SIT_REGISTERED:  # a dangle sits on the line with its hem below it; a meditation is the sit
             frame = "sit"
@@ -783,6 +784,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
 
     def _on_hang(self, now: float) -> None:
         self.state_until = now + self.rng.uniform(*bh.HANG_BY_MOOD.get(self.mind.mood(now, self.hour), HANG_FOR))
+        # a hang far from home is time away as a far spell is: a 174 s hold left a seeded hour away 0.29 (at most 0.25)
+        self._note_far((self.x, self.y), now, self.state_until - now)
         self.phase_started = self.hang_started = now
         self.hang_drag0 = self.cur.drag  # the hem the hang starts from: the swing is blended in from it (`_target_pose`)
         self.hang_phase = self.rng.uniform(0.0, 2 * math.pi)
@@ -1115,8 +1118,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if self.come is not None and self.come["phase"] != "wait":  # keeping company: small things, not a stroll
             self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour), now)
             return
-        if self._away() and self.perch is None:
-            self._go_home(now)
+        if self._gap_or_home(now):
             return
         self._tell_mind(now, idle)
         self._perform(self._pick_act(now, idle), now)
@@ -1153,9 +1155,12 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         it where it is when that is spot enough."""
         if self._perch_spell(now):  # on a window top: a spell up there at its edge spot (engine_spells.py)
             return
-        name = pr.pick_spell(self.rng, self.hour, self.mind.mood(now, self.hour), [s[0] for s in self.spells[-2:]])
-        self.spell = {"name": name, "act": pr.SPELLS[name].act, "start": now, "len": pr.length_of(self.rng, name)}
+        used = pr.used_by_kind(self.spells, now)  # INBOX 1834: each kind held to its share of a while
+        name = pr.pick_spell(self.rng, self.hour, self.mind.mood(now, self.hour), [s[0] for s in self.spells[-2:]], used)
+        length = min(pr.length_of(self.rng, name), pr.left_of(name, used))
+        self.spell = {"name": name, "act": pr.SPELLS[name].act, "start": now, "len": length}
         spot = self._spell_spot(now)
+        self._note_far(spot, now)
         if spot is not None and abs(spot[0] - self.x) > SPELL_MOVE * self._scale():
             self._go(spot, "spell", now)
         else:
@@ -1171,7 +1176,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             # so the first spell took it back there in a puff, seconds after it arrived
             return self._clear_of_caret(self.home_x, self.ground_y(m), SPELL_ROOM * self.size[1])
         side = tv.nearest_edge(self.x, m.area, self.size[0])
-        if now - self.homed_at >= HOME_KEEP and self.rng.random() < 0.65:
+        if now - self.homed_at >= HOME_KEEP and self.rng.random() < 0.65 and self._far_ok(now):
             side = -side
         x = tv.edge_x(side, m.area, self.size[0], self.rng.uniform(6.0, tv.EDGE_ZONE * 0.8) * k)
         if self.home_x is not None and tv.nearest_edge(self.home_x, m.area, self.size[0]) == side:
@@ -1214,6 +1219,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
                 self._face(-self.facing, now)
         if self.mind.shift_due(now, self.var_rng):
             self.shift_at = now  # A4: the same lean and settle as a sit's, the window does not move
+        self._spell_beat_due(now)
         if self.act in bh.YIELD_TO_SIT and now - self.last_active >= IDLE_SIT:
             self.state_until = now  # a long seated act gives way to the ten-minute sit
         if now >= self.state_until:
@@ -1254,7 +1260,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if act == "hang" and self._dest_repeats("hang"):
             return True
         if act == "spell":
-            return self._spell_blocked(up)
+            return self._spell_blocked(up) or self._spell_shut(now)
         return act == "stroll" and up
 
     def _no_spell(self) -> bool:
@@ -1285,22 +1291,14 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self._note_dest("window" if act == "climb" else "hang")
         if act != "spell":
             self.spell = None
-        if act == "spell":
-            self._begin_spell(now)
-        elif act == "stroll":
-            self._stroll(now)
-        elif act == "trip":
-            self._start_trip(now)
-        elif act == "hang":
-            self._hang(now)
-        elif act == "peek":
-            self._peek(now)
-        elif act == "climb":
-            self._climb(now)
+        self.spell_gap = act == "spell"  # the next thing is a short act at the spell's spot (`_spell_gap_act`)
+        moves = {"spell": self._begin_spell, "stroll": self._stroll, "trip": self._start_trip, "hang": self._hang, "peek": self._peek, "climb": self._climb}
+        if act in moves:
+            moves[act](now)
         elif act == "sleep":
             self._enter("sleep", now)
         else:
-            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour, "perch" if rested else ""), now)
+            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour, "perch" if rested else ("gap" if act == "gap" else "")), now)
 
     # --- asked from the menu (INBOX 1670, row C) ----------------------------------------------
 
@@ -1344,8 +1342,10 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         k = self._scale()
         frame = self._frame(now)
         x, y, _clip = self._display(frame)
-        a, b = self._box(frame, False), self._box(frame, True)  # both facings: a turn to leave (L173's trails) stays clear
-        left, top, right, bottom = min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
+        boxes = [self._box(frame, False), self._box(frame, True)]  # both facings: a turn to leave (L173's trails) stays clear
+        if frame.startswith("idle"):  # it sways 9 px through the stand's reach and sets off from the stand (L-ui-modernisation-152)
+            boxes += [self._box("stand", False), self._box("stand", True)]
+        left, top, right, bottom = (f(b[i] for b in boxes) for i, f in enumerate((min, min, max, max)))
         room = SPELL_ROOM * self.size[1] if self.state == "act" and extras.props.spec_of(self.act) is not None else 0.0
         keep = tv.padded(self.caret, tv.CARET_MARGIN * k + room)
         if not tv.overlaps((x + left, y + top, x + right, y + bottom), keep):
@@ -1601,7 +1601,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         pace = self._brake(now, dt) if self._yields(now, math.cos(self.heading) * 90 * scale) else self._pace(now, dist)
         if pace <= 0.0:
             return
-        self._drift_move(m, FLOAT_SPEED * scale * pace * dt)
+        self._drift_move(m, min(dist, FLOAT_SPEED * scale * pace * dt))  # never past the goal: it stepped over and back (L-ui-140)
         if abs(math.cos(self.heading)) > 0.5:
             self._face(1 if math.cos(self.heading) > 0 else -1, now)
         if wandering and now >= self.state_until:
@@ -1655,7 +1655,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if s in ("walk", "held", "drift", "hang", "rise", "peek", "emerge", "crouch", "warp", "land") or self.turn_to:  # land: its squash eases at 60 Hz (INBOX 1683 j: one 170 ms draw jumped it 18 px)
             return self._moving_wake(s)
         if s == "act":
-            soonest = min(self.state_until, self._next_pose_change(now, 0.5))
+            soonest = min(self.state_until, self._next_pose_change(now, 0.5), self._spell_beat_wake(now))
             return max(REST_DRAW_MS if self.ex.calm(self.act) else TICK_WALK_MS, int(math.ceil((soonest - now) * 1000)) + 1)
         if s in ("fall", "hop", "fly", "leap"):  # before the tail: it swings through a fall, and the window moves fastest here
             return TICK_FALL_MS

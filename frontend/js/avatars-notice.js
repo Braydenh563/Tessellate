@@ -51,7 +51,8 @@
   };
   function nameMarkBuddyNotice(x, y, now, salient = "") {
     const buddy = document.getElementById("nm-buddy");
-    if (!buddy || nameMarkBuddyStill() || document.hidden || buddy.classList.contains("nm-buddy-dragging")) return;
+    //: A pan's pointer is the board's (`nameMarkBuddyBoardMoves`): each sample aimed and leaned it, and the eased looks repainted the figure through the gesture.
+    if (!buddy || nameMarkBuddyStill() || document.hidden || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) return;
     const [cx, cy, size] = nameMarkBuddyHeadAt();
     const dist = Math.hypot(x - cx, y - cy);
     const last = nmb.lastMove;
@@ -301,7 +302,7 @@
   ];
   function nameMarkBuddyNameProps(buddy, face) {
     const words = NMB_PROP_WORDS.filter(([cls]) => buddy.classList.contains(cls)).map(([, said]) => said);
-    //: Asked of the classes that show the cap (08-consistency.css, `.nmp-nightcap`), not of its computed
+    //: Asked of the classes that show the cap (characters-lazy.css, `.nmp-nightcap`), not of its computed
     //: opacity: that read settled the whole figure's pending style (INBOX 1667: `BUTTON.onpointerenter`
     //: 99ms of forced layout; 210ms at 4x CPU in the probe).
     const capShown = '.nmb-night:is([data-pose="sit"], [data-pose^="curl"], .nmb-act-lie), :is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off)';
@@ -366,9 +367,11 @@
   //: layout is read: its own place is in `nmb`.
   document.addEventListener("pointermove", (event) => {
     nmb.pointer = [event.clientX, event.clientY];
+    nmb.mouse = event.pointerType === "mouse";
     const now = Date.now();
     if (now - nmb.lastInput > 1000) nameMarkBuddyAwake();
     if (!document.getElementById("nm-buddy")) return;
+    nameMarkBuddyPointer.mark();
     //: At most ten a second, and the last move of a burst is never lost: a
     //: pointer that stops inside the burst is looked at a moment later.
     if (now - nmb.shyAt < 100) {
@@ -397,6 +400,42 @@
     K.nameMarkBuddyShy(now);
     nameMarkBuddyRoomSoon(px, py);
   }
+
+  //: **Out of hit testing while the mouse is far** (L-ui-modernisation-201).
+  //: After each frame that lays out, the browser hit-tests the page at the
+  //: pointer for hover and the cursor, and a wheel hit-tests its target; over
+  //: the companion's hundred layers that cost 16 ms/s idle and 1.7 ms a wheel
+  //: step (A/B, pointer still on the page). A mouse further than `farPx` from
+  //: its box marks it `data-nmb-far` (characters-lazy.css: no pointer events),
+  //: looked at on each move (the browser sends a mouse's moves once a frame)
+  //: from `nmb` alone, written only when it changes, so the mouse is near and
+  //: it answers again before it can be reached. Never while it rides a
+  //: scroll area (its place there goes stale), with its menu open, or for a
+  //: touch or a pen, which hit-test where they land.
+  nameMarkBuddyPointer.farPx = 24;
+  //: Not while it is going somewhere: `nmb.x` and `nmb.y` are where it is going, not where it is drawn, so a mouse on the
+  //: walking figure read as far from it and the right-click went through to the page behind (companionmenu.js,
+  //: "right-click mid-walk" and "mid-poof": the face answered 'pointer-events: none').
+  nameMarkBuddyPointer.moving = () => [nmb.anim, nmb.hopAnim, nmb.glideAnim].some((a) => a && (a.playState === "running" || a.playState === "paused"));
+  nameMarkBuddyPointer.away = (px, py) => {
+    if (!Number.isFinite(nmb.x) || !Number.isFinite(nmb.y) || nmb.ride || nameMarkBuddyMenuOpen() || nameMarkBuddyPointer.moving()) return false;
+    const s = nmb.scale || 1;
+    const m = nameMarkBuddyPointer.farPx;
+    return px < nmb.x - m || py < nmb.y - m || px > nmb.x + NMB_W * s + m || py > nmb.y + NMB_H * s + m;
+  };
+  nameMarkBuddyPointer.mark = () => {
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy) return;
+    const far = !!nmb.pointer && nmb.mouse === true && nameMarkBuddyPointer.away(nmb.pointer[0], nmb.pointer[1]);
+    if (buddy.hasAttribute("data-nmb-far") !== far) buddy.toggleAttribute("data-nmb-far", far);
+  };
+  document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse") {
+      nmb.mouse = false;
+      nameMarkBuddyPointer.mark();
+    }
+  }, { passive: true, capture: true });
+  //: End of the far hit test.
 
   //: **Room for what you reach for** (INBOX 1463, the owner: "a non intrusive
   //: companion"). The pointer within its trait's `room` of it, not on it (on
@@ -436,6 +475,6 @@
     if (aside.x !== here.x) nameMarkBuddyMoveTo(buddy, aside);
     else nameMarkBuddyQueuePlace();
   }
-  Object.assign(K, { NMB_PROPS_DRAWN, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyContext, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyNameProps, nameMarkBuddyNotice });
+  Object.assign(K, { NMB_PROPS_DRAWN, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyContext, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyNameProps, nameMarkBuddyNotice, nameMarkBuddyPointer });
   Object.assign(window, { nameMarkBuddySound });
 })();

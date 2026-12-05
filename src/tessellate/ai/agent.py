@@ -41,9 +41,8 @@ from tessellate.ai.agent_policy import (
     TURN_ROW_ANSWER,
     TURN_ROW_RECHECK,
     TURN_ROW_RUNNING,
-    TURN_ROW_WRAP_UP,
+    TURN_ROW_WRAP_UP,  # noqa: F401 (re-exported: tests read agent.TURN_ROW_WRAP_UP)
     UNACTED_INTENT_NUDGE,
-    WRAP_UP_NUDGE,
     _change_category_name,
     _change_document_id,
     _change_note_id,
@@ -76,6 +75,9 @@ from tessellate.ai.agent_turn import (
     _prepare_turn,
     _requires_a_call,
     _round_stream,
+    _wrap_up_round,
+    settle_round,
+    stuck_answer,
     _tool_event,
     _tool_events,
     _TurnPlan,
@@ -125,15 +127,6 @@ def _plans():  # noqa: ANN202
     if act_registry.plans is None:
         raise RuntimeError("tessellate.ai.plan_writes is not imported, so no plan can be read")
     return act_registry.plans
-
-
-def _change_diff(name: str, arguments: dict, undo: dict | None) -> dict | None:
-    """An edit's lines out and in, drawn under its step (row 3's diff after)."""
-    if name != "edit_note" or not isinstance(undo, dict) or "content" not in (arguments or {}):
-        return None
-    return _plans().edit_diff(
-        str((undo.get("arguments") or {}).get("content") or ""), str(arguments["content"])
-    )
 
 
 def _count_call() -> None:
@@ -202,7 +195,7 @@ def _record_call(
         change = {
             "tool": name,
             "label": result.get("label") or name,
-            "diff": _change_diff(name, arguments, undo),
+            "diff": _plans().change_diff(name, arguments, undo),
             "note_id": _change_note_id(name, result),
             "document_id": _change_document_id(name, result),
             "reminder_id": _change_reminder_id(name, result),
@@ -247,6 +240,8 @@ def _run_and_record(
         #: it asked for (a read too: a long search is work the person stopped) is refused here instead of
         #: running before the next yield notices (Brief 101b, L66).
         result = {"error": "Stopped before this ran: you pressed Stop."}
+    elif spend is not None and (over := spend.refusal(name)):
+        result = {"error": over}
     else:
         yield from _query_said(name, arguments)
         result = tools.execute_tool(
@@ -431,45 +426,6 @@ def _dispatch_call(
     return False
 
 
-def _wrap_up_round(
-    ollama, agent_model: str, mode, state: _TurnState, card: _TurnCard, show_plan: bool
-) -> Iterator[dict]:  # noqa: ANN001
-    """One more round with the tools withdrawn, for an answer, when a turn
-    runs out of rounds; yields the answer as it streams and returns its
-    text. Lifted from `run_agent` with no behaviour change (audit
-    2026-10-05, ARCH-22)."""
-    wrapped = ""
-    # **One more round, with the tools withdrawn, for an answer** (INBOX
-    # 527). Before, a turn that ran out handed the user only "I stopped
-    # after 4 rounds", however much it had found: a small model capped at
-    # four rounds that had read the right note gave no answer from it.
-    # A skill step passes its own note and is left alone: the runner
-    # reads the stop, not prose, to mark the step stalled.
-    state.messages.append({"role": "user", "content": WRAP_UP_NUDGE})
-    try:
-        for piece in ollama.chat_tools_stream(agent_model, state.messages, [], mode=mode):
-            if "content_delta" in piece:
-                wrapped += piece["content_delta"]
-                yield {"type": "answer", "delta": piece["content_delta"]}
-            elif "final" in piece and not piece["final"].get("streamed"):
-                late = (piece["final"].get("content") or "").strip()
-                if late and not wrapped:
-                    wrapped = late
-                    yield {"type": "answer", "delta": late}
-    except (OllamaError, ToolsUnsupportedError) as exc:
-        logging.getLogger("tessellate.agent").info("wrap-up round failed: %s", exc)
-    if card.drawn:
-        yield from card.end_round(TURN_ROW_WRAP_UP)
-    yield from _check_sources(wrapped, state.messages, show_plan)
-    unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
-    if unsupported:
-        yield {
-            "type": "answer",
-            "delta": f"\n\nHeads up: I said I {', '.join(unsupported)}, but that tool never ran, so it did not happen.",
-        }
-    return wrapped
-
-
 @dataclass
 class _Loop:
     """The round loop's own counters, kept apart from `_TurnState` (what the
@@ -496,6 +452,10 @@ class _Loop:
     #: silence (`skill_runner`'s paging and postconditions depend on it).
     called_any: bool = False
     must_call: bool = False  # a skill step whose contract is a tool call asks for it on round one (L250)
+    #: A skill step: a round of nothing but dead ends withdraws the tools (`_settle`).
+    settle: bool = False
+    #: The last round was settled: out of rounds now is a step that had stopped, not one cut off.
+    stuck: bool = False
 
 
 @dataclass
@@ -845,7 +805,7 @@ def _dispatch_round(
     labels: list[str] = []
     ended = False
     for call in calls:
-        if (yield from _labelled(_dispatch_call(session, plan, state, call, history), labels)):
+        if (yield from _labelled(_dispatch_call(session, plan, state, call, history), labels, state.round, str(call.get("name") or ""))):
             ended = True
             break
     yield from card.end_round(_TurnCard.row_for(labels))
@@ -868,14 +828,13 @@ def _exhausted_events(
     # from an answer: the skill runner marks the step stalled rather than
     # ticking it off, and the chat UI offers Continue instead of making the
     # user type "carry on".
-    yield {
-        "type": "limit",
-        "reason": "rounds",
-        "rounds": loop.round_number + 1,
-        "wrote": sorted(state.ran_writes),
-    }
+    limit = {"type": "limit", "reason": "rounds", "rounds": loop.round_number + 1, "wrote": sorted(state.ran_writes)}
+    over_budget = spend is not None and spend.exceeded()
+    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit)):
+        return
+    yield limit
     wrapped = ""
-    if exhausted_note is None and not (spend is not None and spend.exceeded()):
+    if exhausted_note is None and not over_budget:
         wrapped = yield from _wrap_up_round(ollama, plan.agent_model, mode, state, card, show_plan)
     yield {
         "type": "answer",
@@ -922,6 +881,7 @@ def run_agent(
     show_plan: bool = True,
     approved: bool = False,
     must_call: bool = False,
+    settle: bool = False,
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -970,7 +930,7 @@ def run_agent(
         asked=question or "",
     )
     state.outside = _from_outside(notes)
-    loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call)
+    loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
     #: None for an ordinary chat turn: that is bounded per turn already, by
     #: `loop.allowance`, and has no notion of a run to belong to. See
@@ -1045,6 +1005,8 @@ def _step_round(turn: _Turn) -> Iterator[dict]:
     # definition of "this round got somewhere". Read after the dispatch,
     # where it buys the next round.
     turn.state.progressed = False
+    turn.state.dead_ends, turn.state.round = 0, loop.round_number + 1
+    loop.stuck = False
     return Step.STREAM
 
 
@@ -1076,6 +1038,7 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
         _prefetch_outbound(calls)
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
         return Step.DONE
+    settle_round(state, loop, calls)
     if state.progressed and loop.allowance < loop.ceiling:
         # This round did something new, so the turn gets another one. The
         # cap that stops a runaway is still there: a round that repeats

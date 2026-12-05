@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_goals, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_web
+from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_goals, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web  # noqa: F401  # composer_walk is re-exported (tests/test_composer_boundary.py)
 from tessellate.ai.composer_study import Ctx, Reply
 
 _OPEN_IT = re.compile(
@@ -59,11 +59,6 @@ def start_it(ctx: Ctx) -> Reply | None:
         return None
     said = composer_web.start_reply(can_start=composer_web.can_start_here())
     return Reply(said["text"], offer=said["offer"])
-
-
-def goals_answer(ctx: Ctx) -> Reply | None:
-    """The Goals table's answer, through this front door so the chat routes name one more composer module, not two."""
-    return composer_goals.answer(ctx)
 
 
 def answer(ctx: Ctx) -> Reply | None:

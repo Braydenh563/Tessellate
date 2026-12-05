@@ -1,11 +1,9 @@
-"""VC9 (UI_MODERNISATION, vendored capabilities): a space's icon comes from the
+"""Source text: the picker opens on a press inside a dialog, and what must hold is that only one picker exists in the code (no second grid); the server side is asserted as behaviour.
+
+VC9 (UI_MODERNISATION, vendored capabilities): a space's icon comes from the
 one icon picker (`pickIconOrEmoji`, all the Phosphor glyphs), not from an
 eighteen-glyph grid of its own. The server still refuses anything that is not
 a `ph-` name (`_validate_icon`), so the wider choice opens no class injection.
-
-Reads source text because: the picker opens on a press inside a dialog, and what
-must hold is that only one picker exists in the code (no second grid); the server
-side is asserted as behaviour.
 """
 
 from pathlib import Path

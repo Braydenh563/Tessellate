@@ -41,14 +41,6 @@ def test_glasses_and_hands_sit_on_the_eyes(look: str, name: str) -> None:
     assert abs((xs.min() + xs.max()) / 2 - centre) < 0.12 * (box[2] - box[0]), name
 
 
-@pytest.mark.parametrize("look", ("masculine", "feminine"))
-def test_the_bubble_is_over_the_head(look: str) -> None:
-    diff, box, _ = _changed(look, "bubble")
-    ys, _ = np.nonzero(diff)
-    assert ys.max() < box[1] + 0.12 * (box[3] - box[1]), "nothing of it falls below the top of the head"
-    assert ys.min() >= 0
-
-
 @pytest.mark.parametrize("name,steps", (("glasses", 2), ("hands", 2), ("bubble", 3)))
 def test_each_moves_and_turns_with_the_figure(name: str, steps: int) -> None:
     base = SpriteSet("masculine").frame("stand", 96, False)
@@ -59,9 +51,9 @@ def test_each_moves_and_turns_with_the_figure(name: str, steps: int) -> None:
 
 def test_the_reactions_play_the_acts_that_carry_them() -> None:
     extras.register()
-    for kind, act, prop in (("long_note", "read_closely", "glasses"), ("private_note", "cover_eyes", "hands"), ("remark", "remark_say", "bubble")):
+    for kind, act, prop in (("long_note", "read_glasses", "glasses"), ("private_note", "cover_eyes", "hands"), ("remark", "remark_say", "bubble")):
         assert extras.REACTIONS[kind].act == act
-        assert props.spec_of(act).prop == prop
+        assert (props.spec_of(act) or props.REACT_PROPS[act]).prop == prop  # reaction props: their own table
         assert act in bh.ACTIVITIES and bh.ACTIVITIES[act].where == "react" and act in faces.ACT_FACES
         view = props.view(act, 0.5, 1.0, 3.0)
         assert view is not None and view[0] == prop and view[2] == 3

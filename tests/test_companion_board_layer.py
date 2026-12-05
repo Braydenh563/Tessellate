@@ -24,12 +24,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parents[1]
 AV = frontend_text("avatars.js")
 WB = frontend_text("whiteboard.js")
-CSS = css08_text()
+CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
 
 
 def _fn(src: str, name: str) -> str:
