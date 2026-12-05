@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 104 | 4 | 0 | 16 | 204 |
+| ui-modernisation | 96 | 103 | 4 | 0 | 16 | 203 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 114 | 7 | 0 | 24 | 217 |
+| all | 96 | 113 | 7 | 0 | 24 | 216 |
 
 ## graph
 
@@ -106,7 +106,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L457** `ui-modernisation` open, M: Give icon toggles (map toggles, ask-time-travel, ocr-zoom-fit) a glyph swap, not just pressed fill. From OPEN.md:3899. Evidence: wb-map-core still toggles a class only (whiteboard-map.js:2607, 7569); ask-time-travel and ocr-zoom-fit not given glyph swaps. Sweep also saw only 11 toggles with no content.
 - [ ] **L458** `ui-modernisation` open, M: Name and fix dashboard overflow at 320/390/820+ by rerunning the sweep. From OPEN.md:1839; OPEN.md:3701. Evidence: Selectors not named; no fix recorded
 - [ ] **L459** `ui-modernisation` open, M: Move 381 Library-only CSS rules out of the base bundle. From OPEN.md:675. Evidence: Optional follow-up not done; tie on specificity noted
-- [ ] **L460** `ui-modernisation` open, M: Measure dashboard muted text contrast over Wander and Drift backgrounds. From agent-remaining/bgart-1436.md. Evidence: Contrast of the dashboard's muted text over Wander and Drift (`bgartcontrast.js` not run).
 - [ ] **L461** `ui-modernisation` open, M: Draw the Atlas feminine right arm in front of the hair. From agent-remaining/libtl-0926.md. Evidence: Atlas: the feminine right arm (held out, sowing seeds) sits behind the
 - [ ] **L462** `ui-modernisation` open, L: Fade rows added or removed after first render (needs keyed rendering). From OPEN.md:1941; OPEN.md:3467. Evidence: Needs keyed rendering first; lists redraw whole
 - [ ] **L463** `ui-modernisation` open, L: Dissolve 08-consistency.css and 10-responsive.css (Brief 58). From SESSION_BRIEFS.md:194. Evidence: frontend/css/08-consistency.css still exists (header 'one recipe per repeated shape')

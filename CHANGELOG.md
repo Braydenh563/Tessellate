@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Measured the dashboard text contrast over the Wander and Drift backgrounds: no element falls under AA because of the art (3 under AA in both, the same as with the art off).
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.
 - Chat composer: the attach-image button keeps the control corner radius at phone width (was a full pill beside the square attach-note button).
 - Closed three ui-modernisation rows already built (L422 settings find lands on the control, L424 chosen chat mode keeps its focus ring, L452 worded small buttons keep their own names) and guarded the last with a test.
