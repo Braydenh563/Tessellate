@@ -550,8 +550,6 @@ test_graph_view_positions.py
 test_grounding_1323.py
 test_guide_composed_787.py
 test_guide_gaps.py
-test_guide_intent.py
-test_guide_social_1414.py
 test_harness_plan_card.py
 test_has_invalidation.py
 test_headings_1029b.py
