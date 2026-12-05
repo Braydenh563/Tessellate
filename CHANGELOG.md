@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Code output panel: the resize grip takes a 44px hit area under touch (was 24px). Closed as measured, no change needed: Dashboard search doorway touch height, Notes dock one row at 1280 to 1500, opened row chevron alignment, dark-theme axe at 1024.
+- Phone tab count sits on the corner of its glyph (it was 7px clear at 390 and touching at 320). The Notes dock word clip is now pinned as the one visually-hidden recipe. More closed rows with measured numbers.
 - Toggles can swap their glyph with the state: a documented recipe (data-glyph-on and data-glyph-off) with a lint, used by Answer as of a date and the OCR Fit the page button.
 - Notes list: a long unbroken string in a note row no longer widens the row at phone width (it ran 526px in a 358px row at 390).
 - Measured the dashboard text contrast over the Wander and Drift backgrounds: no element falls under AA because of the art (3 under AA in both, the same as with the art off).

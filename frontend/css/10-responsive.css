@@ -192,6 +192,16 @@
     margin-left: 0;
   }
 }
+/* On the phone strip the glyph is centred over its word, so the count anchors
+   on the glyph's own corner (centre plus half the glyph less a small overlap)
+   rather than the button's: at 390 it sat 7px clear of the glyph and at 320
+   it touched it (L426). */
+@media (max-width: 599.98px) {
+  #tab-bar .tab-badge {
+    right: auto;
+    left: calc(50% + var(--space-1));
+  }
+}
 /* The agent's run count on a phone's More (INBOX 430, `syncPhoneMoreRuns`):
    on the corner of the glyph like a tab's count, and in the accent rather
    than the error red a due reminder wears, because a run is news rather than

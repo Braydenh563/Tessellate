@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 95 | 4 | 0 | 16 | 195 |
+| ui-modernisation | 96 | 86 | 4 | 0 | 16 | 186 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 105 | 7 | 0 | 24 | 208 |
+| all | 96 | 96 | 7 | 0 | 24 | 199 |
 
 ## graph
 
@@ -72,20 +72,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L417** `ui-modernisation` open, S: Background jobs Report button waits for boot room; make Activity panel opaque at 390. From OPEN.md:1809; OPEN.md:2686. Evidence: No change found; row stands (unverified fix absent)
 - [ ] **L418** `ui-modernisation` open, S: Sweep other sheets' h3 titles for the same rank clash as .card h3 over .tidy-title. From OPEN.md:1989. Evidence: Tidy fix present (tidy-lazy.css:61 .tidy-nav .tidy-title); no sweep of other h3 titles found
 - [ ] **L419** `ui-modernisation` open, S: Fix focus ring clipping: header buttons, Library sub-tab, chat composer at 390. From OPEN.md:2546. Evidence: Mechanical clipping open per row
-- [ ] **L421** `ui-modernisation` open, S: Restyle sidebar Comments, Linked from and Notes rows. From OPEN.md:2694. Evidence: Verified open 2026-11-10
-- [ ] **L425** `ui-modernisation` open, S: Verify CSS blank-line tests, picker and 390 layout. From OPEN.md:3810. Evidence: No recorded follow-up sweep
-- [ ] **L426** `ui-modernisation` open, S: Fix rail-dot alignment at 390. From OPEN.md:3580. Evidence: No fix commit found; needs a 390 measurement
-- [ ] **L427** `ui-modernisation` open, S: Count title-only icon buttons outside the Notes list (other tabs, Settings). From OPEN.md:3610. Evidence: Measurement gap; no later count found
-- [ ] **L428** `ui-modernisation` open, S: Reproduce the pill bottom cut-off at DPR 1.25/dark; measure Pace pill. From OPEN.md:3652. Evidence: Try DPR 1.25 and dark; skills.js pill unmeasured; no repro
-- [ ] **L429** `ui-modernisation` open, S: Write the exception for select-btn/notes-filter-menu dock-word clipping at 320-1024. From OPEN.md:3699. Evidence: dock-word collapse by clipping; no commit or lint exception found
-- [ ] **L431** `ui-modernisation` open, S: Measure findings 5-12 in dark, 390 on a real device and the one-column gap at 900. From a30k-1103.md Left. Evidence: Source says unmeasured; no later sweep record found
-- [ ] **L432** `ui-modernisation` open, S: Fix constellation yellow stars contrast (~2.1:1 in light) and notes rows/cards toggle 28x24. From OPEN.md:1337; OPEN.md:2540. Evidence: No contrast fix located in graph-canvas.js; .notes-view-toggle at 03-dashboard-widgets.css:466 not rechecked.
 - [ ] **L434** `ui-modernisation` open, S: Extend close-other-menus fix from graph head buttons app-wide. From OPEN.md:2661. Evidence: App-wide needs ~98 bytes script room; verified open
 - [ ] **L436** `ui-modernisation` open, S: Ring sweep flags fixed-sheet control at viewport edge as scroll clip. From OPEN.md:740. Evidence: Sweep-lint false positive for phone Writing room textarea; no exemption found
 - [ ] **L437** `ui-modernisation` open, S: Ring sweep skips end-of-scroller controls; fixed-height text cut unseen. From OPEN.md:1946; OPEN.md:3505. Evidence: Sweep limitation, no change recorded
 - [ ] **L439** `ui-modernisation` open, M: Finish help audit: press-drawn menus, JS popovers, Find/dock at 1440, list/outline/find at 390 and 1024, dark. From OPEN.md:975; OPEN.md:3205; OPEN.md:3889. Evidence: Source-level checks exist; a driven browser audit of '/' menu, message menu, board menus not done (needs sweep)
 - [ ] **L440** `ui-modernisation` open, M: Record Radix/shadcn/APG element comparison (Brief 92b). From SESSION_BRIEFS.md:291. Evidence: No Radix block in HISTORY; E19 W20
-- [ ] **L442** `ui-modernisation` open, M: Decide and build a non-modal Guide sheet so the scrim stops dimming the app. From OPEN.md:973; OPEN.md:3016. Evidence: Only appearance-panel is non-modal (appearance-panel-own-lazy.css:3); Guide sheet scrim unchanged, no commit found
 - [ ] **L446** `ui-modernisation` open, M: Drive the phone More-sheet paths (agent, Guide, timeline, reminders) at 390. From OPEN.md:746; OPEN.md:3573. Evidence: Touch phone walkthrough; headless drive left toggleAgentPalette hidden at 390
 - [ ] **L447** `ui-modernisation` open, M: Fix Settings scrollToId and notice go:{settings,focus} not scrolling to the control at 390. From OPEN.md:749; OPEN.md:3796. Evidence: Row measured y 1527 of 900 at 390; no fix commit found
 - [ ] **L448** `ui-modernisation` open, M: Rework Band 3 (600-820) header, two rows and 128px at 819. From OPEN.md:1451. Evidence: No change to the band design found in CHANGELOG/HISTORY; design call recorded in row

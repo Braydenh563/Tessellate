@@ -39,3 +39,17 @@ def test_the_fold_reuses_a_controls_own_word_and_gives_it_back():
 def test_the_notes_sort_select_is_capped_only_in_the_row_not_in_the_menu():
     assert '[data-dock-name="notes"] .dock-arrange:not(.dock-arrange-folded) .select-shell' in CSS
     assert '[data-dock-name="notes"] .dock-arrange .select-shell' not in CSS
+
+
+def test_a_dock_word_is_collapsed_by_the_screen_reader_clip_never_by_removal():
+    """The exception for L429, written down: `.dock-word` is hidden below 1400px
+    by the visually-hidden clip (1px box, `clip-path: inset(50%)`), so the word
+    stays in the accessibility tree and names the icon-only control. Measured at
+    320, 390, 820, 1024: the filter menu's word is 1x1 inside a 52x44 (touch) or
+    52x28 button, and Select, 28x28 at 1024, is folded into the menu at 820 and
+    below. Reads source text because the rule is CSS; the numbers are a browser run.
+    """
+    rule = re.search(r'\[data-dock-name="notes"\] \.dock-word \{(.*?)\}', CSS, flags=re.S).group(1)
+    for declaration in ("position: absolute", "width: 1px", "height: 1px", "overflow: hidden", "clip-path: inset(50%)"):
+        assert declaration in rule
+    assert "display: none" not in rule

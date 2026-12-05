@@ -21,3 +21,14 @@ def test_run_panel_grip_hit_area_steps_up_under_touch():
         text,
     )
     assert m, "the grip's hit area must use --target-min under touch"
+
+
+def test_phone_tab_badge_anchors_on_the_glyph_corner():
+    """Reads source text because the badge position is a CSS offset; the 320/390
+    measurement (badge left edge 0 and 7px from the glyph's right edge) is a
+    browser run and is recorded on L426."""
+    css = (CSS.parent / "10-responsive.css").read_text(encoding="utf-8")
+    assert re.search(
+        r"@media \(max-width: 599\.98px\) \{\s*#tab-bar \.tab-badge \{\s*right: auto;\s*left: calc\(50% \+ var\(--space-1\)\);",
+        css,
+    )
