@@ -250,6 +250,13 @@ def _motion_label(motion: tuple[bool, str] | None) -> str:
     return f"{word} ()"
 
 
+def _saved_looks(saved: Any) -> tuple[Any, ...]:
+    """The saved look as a one-item tuple when it can be drawn now (an Atlas look, or your companion's frames are on disk), else empty."""
+    if saved in ("masculine", "feminine") or (isinstance(saved, str) and capture.is_key(saved) and capture.complete(saved)):
+        return (saved,)
+    return ()
+
+
 def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, str] | None]:
     """The look and motion an answer stands for. A locked app window has not
     read its prefs and answers the default look (INBOX 1670), so the last
@@ -265,6 +272,11 @@ def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, st
     m = data.get("motion")
     motion = _motion_of(m.get("mode"), m.get("reason")) if isinstance(m, dict) else None
     saved_look = _pref(LOOK_PREF, None)
+    #: Your own companion is chosen but the window has not drawn it (minimised, or still starting): the last drawn one stands,
+    #: and is not overwritten with Atlas (L-general-114: "it goes to atlas").
+    undrawn = key is None and _figure_unsettled(data) and capture.is_key(saved_look) and capture.complete(saved_look)
+    if undrawn:
+        look = saved_look
     if data.get("locked") is True:
         if saved_look in ("masculine", "feminine") or (capture.is_key(saved_look) and capture.complete(saved_look)):
             look = saved_look
@@ -272,7 +284,8 @@ def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, st
             if isinstance(saved, (list, tuple)) and len(saved) == 2 and saved[0] in MOTION_MODES:
                 motion = _motion_of(saved[0], saved[1])
         return look, motion
-    _set_pref(LOOK_PREF, look)
+    if not undrawn:
+        _set_pref(LOOK_PREF, look)
     if motion is not None and isinstance(m, dict):
         _set_pref(MOTION_PREF, [m["mode"], motion[1]])
     return look, motion
@@ -715,6 +728,9 @@ class DeskCompanion:
         #: Why the see-through figure is not used on this machine (Wayland), shown in the card's menu.
         self.overlay_note = ""
         self.look = "masculine"
+        #: The app window has answered at least once: before that, a look it gave in an earlier run (`LOOK_PREF`) stands in
+        #: for the default (L-general-114: "the desktop companion cant be my custom one ... it goes to atlas").
+        self._look_known = False
         #: Appearance > Companion size as the app window last said it (0.7 to 1.6; Medium is 1).
         self.size_pref = sizing.MEDIUM
         #: The page may still say the old size for a moment after the handle wrote a new one: not believed until then.
@@ -915,8 +931,14 @@ class DeskCompanion:
         if data is not None and isinstance(data.get("size"), (int, float)) and not isinstance(data.get("size"), bool) and self._size_unsent is None and self._now() >= self._size_held:
             self.size_pref = sizing.clamp(data["size"])
         if data is None:
-            logger.info("desk companion: the app window gave no look, keeping %s", _look_label(self.look))
+            #: A window that was minimised or not yet drawn does not answer (a hidden webview runs no script): the look it gave
+            #: last time, kept in the notebook's settings, is the owner's choice, not the default Atlas.
+            saved = _pref(LOOK_PREF, None)
+            if not self._look_known and saved in _saved_looks(saved):
+                look = saved
+            logger.info("desk companion: the app window gave no look, keeping %s", _look_label(look))
         else:
+            self._look_known = True
             look, motion = _look_in_force(data, look)
             self._explain_figure(data)
             self._want_frames(data)

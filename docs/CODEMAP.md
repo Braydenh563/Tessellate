@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9441, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12960, test files 3737, tests 27030, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9441, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12961, test files 3740, tests 27040, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
 ## Frontend functions (9441)
 
@@ -2613,16 +2613,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:464 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:466 |
 | `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:150 |
 | `nameMarkBuddyCheck` | frontend/js/avatars-place.js:280 |
 | `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:128 |
 | `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:153 |
 | `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:258 |
 | `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:120 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:460 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:397 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:449 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:462 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:399 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:451 |
 | `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:244 |
 | `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:80 |
 | `nameMarkBuddySupported` | frontend/js/avatars-place.js:30 |
@@ -2630,7 +2630,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmbTick` | frontend/js/avatars-place.js:227 |
 | `nmbTickArm` | frontend/js/avatars-place.js:206 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:419 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:421 |
 
 ### frontend/js/avatars-ride.js (14)
 
@@ -2742,18 +2742,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:206 |
-| `nameMarkBuddyContentLook` | frontend/js/avatars-views.js:24 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:193 |
-| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:418 |
-| `nameMarkBuddyHush` | frontend/js/avatars-views.js:76 |
-| `nameMarkBuddyMind` | frontend/js/avatars-views.js:261 |
-| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:169 |
-| `nameMarkBuddySettle` | frontend/js/avatars-views.js:346 |
-| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:92 |
-| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:159 |
-| `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:15 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:245 |
+| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:217 |
+| `nameMarkBuddyContentLook` | frontend/js/avatars-views.js:25 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:204 |
+| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:429 |
+| `nameMarkBuddyHush` | frontend/js/avatars-views.js:77 |
+| `nameMarkBuddyMind` | frontend/js/avatars-views.js:272 |
+| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:170 |
+| `nameMarkBuddySettle` | frontend/js/avatars-views.js:357 |
+| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:93 |
+| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:160 |
+| `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:16 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:256 |
 
 ### frontend/js/avatars-work.js (18)
 
@@ -16772,7 +16772,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12960)
+## Backend modules (12961)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28902,49 +28902,50 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `store_quietly` | src/tessellate/core/deps.py:625 |
 | `store_quietly_many` | src/tessellate/core/deps.py:652 |
 
-### src/tessellate/core/desk_companion.py (39)
+### src/tessellate/core/desk_companion.py (40)
 
 | Name | File:line |
 |---|---|
-| `DeskApi` | src/tessellate/core/desk_companion.py:593 |
-| `DeskCompanion` | src/tessellate/core/desk_companion.py:666 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1839 |
-| `_clock_text` | src/tessellate/core/desk_companion.py:1938 |
+| `DeskApi` | src/tessellate/core/desk_companion.py:606 |
+| `DeskCompanion` | src/tessellate/core/desk_companion.py:679 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1861 |
+| `_clock_text` | src/tessellate/core/desk_companion.py:1960 |
 | `_config` | src/tessellate/core/desk_companion.py:174 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1731 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1753 |
 | `_figure_unsettled` | src/tessellate/core/desk_companion.py:224 |
-| `_follow` | src/tessellate/core/desk_companion.py:1781 |
-| `_linux_areas` | src/tessellate/core/desk_companion.py:282 |
-| `_lively_pref` | src/tessellate/core/desk_companion.py:587 |
-| `_log_placed` | src/tessellate/core/desk_companion.py:555 |
-| `_look_in_force` | src/tessellate/core/desk_companion.py:253 |
+| `_follow` | src/tessellate/core/desk_companion.py:1803 |
+| `_linux_areas` | src/tessellate/core/desk_companion.py:295 |
+| `_lively_pref` | src/tessellate/core/desk_companion.py:600 |
+| `_log_placed` | src/tessellate/core/desk_companion.py:568 |
+| `_look_in_force` | src/tessellate/core/desk_companion.py:260 |
 | `_look_label` | src/tessellate/core/desk_companion.py:235 |
 | `_motion_label` | src/tessellate/core/desk_companion.py:241 |
 | `_motion_of` | src/tessellate/core/desk_companion.py:205 |
 | `_pref` | src/tessellate/core/desk_companion.py:187 |
-| `_read_back` | src/tessellate/core/desk_companion.py:543 |
-| `_refresh_tray` | src/tessellate/core/desk_companion.py:1928 |
-| `_screen_area` | src/tessellate/core/desk_companion.py:374 |
+| `_read_back` | src/tessellate/core/desk_companion.py:556 |
+| `_refresh_tray` | src/tessellate/core/desk_companion.py:1950 |
+| `_saved_looks` | src/tessellate/core/desk_companion.py:253 |
+| `_screen_area` | src/tessellate/core/desk_companion.py:387 |
 | `_set_pref` | src/tessellate/core/desk_companion.py:199 |
-| `attach` | src/tessellate/core/desk_companion.py:1746 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1818 |
-| `clean_size` | src/tessellate/core/desk_companion.py:573 |
+| `attach` | src/tessellate/core/desk_companion.py:1768 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1840 |
+| `clean_size` | src/tessellate/core/desk_companion.py:586 |
 | `companion_options` | src/tessellate/core/desk_companion.py:148 |
 | `enabled` | src/tessellate/core/desk_companion.py:195 |
 | `figure_key` | src/tessellate/core/desk_companion.py:215 |
-| `monitor_areas` | src/tessellate/core/desk_companion.py:326 |
-| `mouse_down` | src/tessellate/core/desk_companion.py:406 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1714 |
-| `place_on_screen` | src/tessellate/core/desk_companion.py:486 |
-| `place_physical` | src/tessellate/core/desk_companion.py:512 |
-| `press_outside` | src/tessellate/core/desk_companion.py:410 |
-| `raise_on_desktop` | src/tessellate/core/desk_companion.py:426 |
-| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1923 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1855 |
-| `tray_marshal` | src/tessellate/core/desk_companion.py:1886 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1863 |
-| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1943 |
-| `work_area` | src/tessellate/core/desk_companion.py:304 |
+| `monitor_areas` | src/tessellate/core/desk_companion.py:339 |
+| `mouse_down` | src/tessellate/core/desk_companion.py:419 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1736 |
+| `place_on_screen` | src/tessellate/core/desk_companion.py:499 |
+| `place_physical` | src/tessellate/core/desk_companion.py:525 |
+| `press_outside` | src/tessellate/core/desk_companion.py:423 |
+| `raise_on_desktop` | src/tessellate/core/desk_companion.py:439 |
+| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1945 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1877 |
+| `tray_marshal` | src/tessellate/core/desk_companion.py:1908 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1885 |
+| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1965 |
+| `work_area` | src/tessellate/core/desk_companion.py:317 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
 
@@ -33806,7 +33807,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27030)
+## Tests (27040)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34453,6 +34454,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_scan_1716.py | 11 |
 | tests/test_companion_screen_1107.py | 4 |
 | tests/test_companion_shaken_1107.py | 12 |
+| tests/test_companion_spot_pingpong_113.py | 2 |
 | tests/test_companion_stacking.py | 4 |
 | tests/test_companion_state_1463.py | 8 |
 | tests/test_companion_still_on_canvas_move.py | 9 |
@@ -34890,6 +34892,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_frames_speed_1205.py | 3 |
 | tests/test_desk_handle_cursor_1107.py | 3 |
 | tests/test_desk_look_1107.py | 11 |
+| tests/test_desk_look_fallback_114.py | 5 |
 | tests/test_desk_look_locked_1670.py | 5 |
 | tests/test_desk_menu_1670.py | 24 |
 | tests/test_desk_menu_feedback_l22.py | 3 |
@@ -36323,6 +36326,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_interval_log_1111.py | 8 |
 | tests/test_overlay_land_1683.py | 4 |
 | tests/test_overlay_landing_1683k.py | 12 |
+| tests/test_overlay_late_start_114.py | 3 |
 | tests/test_overlay_life2_1109.py | 11 |
 | tests/test_overlay_life_1670.py | 27 |
 | tests/test_overlay_lower_layer_1108.py | 8 |

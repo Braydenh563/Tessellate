@@ -372,6 +372,8 @@
     nmb.lastClear = { same, at: performance.now() };
     //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
     const under = nameMarkBuddyFaceControls(buddy);
+    //: Kept for `nameMarkBuddyNextSpot`, so the beat does not put it back where this look just moved it from (L-general-113).
+    if (under.length) nmb.faceBoxes = { tab, key: `${innerWidth}x${innerHeight}`, at: performance.now(), boxes: under };
     if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) return;
     nmb.lastClear = null;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
