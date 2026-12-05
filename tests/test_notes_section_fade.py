@@ -4,6 +4,8 @@
 note above `.tab-page:not(.hidden)`, 08-consistency.css), so the panel was
 left unfaded. `showNotesSection` names the switch with a class instead, and
 only when the Notes page is already on screen, so an arrival never fades twice.
+
+Reads source text because the fade is a browser animation that no unit route can observe.
 """
 
 from __future__ import annotations

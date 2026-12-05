@@ -401,9 +401,12 @@ def test_chart_ticks_are_round_and_cover_the_top():
         step = ticks[1] - ticks[0]
         assert all(b - a == step for a, b in zip(ticks, ticks[1:]))
         assert re.fullmatch(r"(1|2|5)0*", str(step)) or step == 25 * 10 ** (len(str(step)) - 2), step
-    labels = _node(prelude, "[0, 500, 1500, 10000, 85000].map(askChartTickLabel)")
-    #: The axis is 36 units wide at 640: four digits fit, five do not.
-    assert labels == ["0", "500", "1500", "10k", "85k"]
+    labels = _node(prelude, "[0, 500, 1500, 7500, 10000, 85000].map(askChartTickLabel)")
+    #: VC3 (UI_MODERNISATION): thousands carry a separator, as the chips and the
+    #: total do; the axis is 40 units wide at 640, so "9,999" (32.8 at 12px)
+    #: fits beside it and five digits are said in thousands.
+    assert labels == ["0", "500", "1,500", "7,500", "10k", "85k"]
+    assert re.search(r"left: 40 \}", ASK_CHART)
 
 
 # Row 1058: a debugger's variable showed one level, never its children.

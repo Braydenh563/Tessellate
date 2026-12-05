@@ -360,6 +360,11 @@
    "sha256": "ff053b805bf9d58b7cf95e59a7eb65f46e69c5304648d8f4a5fc1e10cc7356c1",
    "size": 1178
   },
+  "phosphor/Phosphor-fill.woff2": {
+   "library": "Phosphor Icons",
+   "sha256": "19003295a4905315fb1547c5fb87d53524ccb59bcae95acbab009e6ad5fed63e",
+   "size": 1472
+  },
   "phosphor/Phosphor-full.woff2": {
    "library": "Phosphor Icons",
    "sha256": "c2ea45ea05ff5c7df1936770c104725f2a68f43fd343f35f3da23a30b27de32a",
@@ -377,13 +382,13 @@
   },
   "phosphor/Phosphor.woff2": {
    "library": "Phosphor Icons",
-   "sha256": "ee8902874627cae051499f24efa4b3fa8f3bca4eca201dbb54824aa765fffa44",
-   "size": 55300
+   "sha256": "a38df027e077a74ffb4033acdb922a34e8d79b6f9403ffc2c64a99b1e541581f",
+   "size": 56812
   },
   "phosphor/style.css": {
    "library": "Phosphor Icons",
-   "sha256": "6632c55190399b822db4cf5c5b7ad9bf5b6531080d187f4a2d6a86f543a9e028",
-   "size": 78525
+   "sha256": "49c67adf906aefe7ab84ce229c70054e0bc4fe09f991bd8c79dd979910499b77",
+   "size": 79117
   },
   "python-stdlib/LICENSE": {
    "library": "Python standard library table",
@@ -609,7 +614,7 @@
     "phosphor/LICENSE"
    ],
    "upstream": "https://phosphoricons.com",
-   "version": "the web font build"
+   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons"
   },
   {
    "library": "Mermaid",

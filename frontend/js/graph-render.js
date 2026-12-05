@@ -26,7 +26,7 @@ function graphRenderGroups() {
   const groups = graphGroups();
   if (!groups.length) {
     const empty = document.createElement("p");
-    empty.className = "muted graph-groups-empty";
+    empty.className = "muted graph-groups-empty empty-line";
     empty.textContent = "No groups yet. Add a search and its notes take one colour.";
     list.appendChild(empty);
     return;

@@ -624,7 +624,9 @@ select optgroup {
      three of them across a window is most of a sidebar's width spent on
      nothing. `--space-6` keeps the shell readable as a shell without paying
      for it twice on every boundary. */
-  --page-gutter: clamp(var(--space-3), 1.2vw, var(--space-6));
+  /* 8px at every width (Phase 12 decision 1, the VS Code reference: "the
+     sidebar is still floating but its more subtle"); was 16px at 1440. */
+  --page-gutter: var(--space-3);
   /* **A document's page** (DOCUMENTS_PLAN 17a): the measure its prose is set
      in and the margin either side of it. The measure is in `ch` so it counts
      characters of whatever face the editor is drawing in: measured with
@@ -3883,8 +3885,10 @@ button.scroll-row-arrow[hidden] {
   /* 16/20, was 20/24 (INBOX 446 (5)): a panel's inset is the frame, not the
      content, and the bigger pair cost every tab 8px of height and 8px a side
      for nothing a reader could name. */
-  --card-pad-y: var(--space-6);
-  --card-pad-x: var(--space-7);
+  /* 12px on all sides (Phase 12 decision 1); was 16/20, and the compact
+     card's own 16/16 pair went with it, one size for every panel. */
+  --card-pad-y: var(--space-5);
+  --card-pad-x: var(--space-5);
   padding: var(--card-pad-y) var(--card-pad-x);
   margin-bottom: var(--space-6);
   /* Cards are flex/grid items nearly everywhere they appear, and a flex item's
@@ -3893,14 +3897,6 @@ button.scroll-row-arrow[hidden] {
      with it. Fixing the `.layout` track alone was not enough: the item inside
      the track carries the same auto-minimum and has to be floored too. */
   min-width: 0;
-}
-/* The compact card: widgets, sidebars, anything in a column under ~20rem.
-   Dense inside, because the column is the constraint. */
-.card.compact,
-.sidebar-panel,
-.dash-widget {
-  --card-pad-y: var(--space-6);
-  --card-pad-x: var(--space-6);
 }
 /* **A card inside a card is a tone, never a second bordered pane.** The
    border budget (DESIGN.md → Surface tiers): one hairline on the outermost

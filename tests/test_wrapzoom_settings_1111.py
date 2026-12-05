@@ -68,8 +68,10 @@ def test_a_settings_panes_lone_actions_stand_a_ring_below_the_top():
 def test_an_icon_pickers_track_is_never_narrower_than_its_button():
     """Overflow: at 768 the touch floor made the square buttons 44px in
     39.8px tracks, and the last one stood 4px out of New space's picker."""
+    # VC9 replaced the grid with one button into the shared icon picker, so
+    # there are no tracks left to overflow; the holder is a plain row.
     block = _block("07-whiteboard-misc.css", ".space-icon-picker")
-    assert "minmax(max(2.25rem, var(--target-min)), 1fr)" in block
+    assert "display: flex;" in block and "grid-template-columns" not in block
 
 
 def test_a_settings_nav_group_link_keeps_one_line():
