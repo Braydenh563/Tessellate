@@ -15,7 +15,6 @@ fewer frames.
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text, raw_with_pieces
 import json
 import re
 import shutil
@@ -23,7 +22,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import frontend_text, raw_with_pieces
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 AV = frontend_text("avatars.js")
@@ -136,7 +137,7 @@ def test_the_wisps_drift_box_holds_each_drawing_and_moves_with_its_loops() -> No
 
 # --- L-ui-modernisation-201: the lids' layers, unseen but for a blink -------------------------
 
-MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+MOTION = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
 LIDS_STILL = (
     "#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow),\n"
     "#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) * { transition: none; }"
@@ -186,7 +187,7 @@ process.stdout.write(JSON.stringify(out));
     assert _node(src) == {"none": 0, "head": 156, "shared": 0, "loop": 0}
 
 
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 
 
 @needs_node

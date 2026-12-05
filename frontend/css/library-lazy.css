@@ -11872,8 +11872,8 @@ body.printing-doc #doc-preview p,
 
 .wb-map-edge-plus {
   position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-width: 0;
   border-radius: var(--radius-md);
   /* Under the nodes: a line's middle can pass behind a node on a dense map,
@@ -12416,8 +12416,8 @@ body.printing-doc #doc-preview p,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   border-radius: var(--radius-md);
   background: var(--card);
   color: var(--muted);

@@ -10,7 +10,7 @@ from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.repo import goals
 from tessellate.repo.goals import Invalid
 
-ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete")
+ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete", "remind", "unremind", "link_note", "unlink_note")
 
 
 def _list_goals(session: Session, args: dict) -> dict:
@@ -48,6 +48,41 @@ def _create(session: Session, action: str, args: dict) -> dict:
     return {"id": made.id, "label": f"ph:target Made the {kind} “{made.title[:50]}”", "undo": _undo(action="delete", goal=str(made.id))}
 
 
+def _remind(session: Session, goal, item, action: str, args: dict) -> dict:  # noqa: ANN001
+    """A step with a day is a reminder (L-chat-292): the step keeps its id, so ticking the reminder ticks the step."""
+    from tessellate.ai.tools.tool_write import _set_reminder
+    from tessellate.core.database import Reminder
+
+    if action == "unremind":
+        if item.reminder_id and (row := session.get(Reminder, item.reminder_id)) is not None:
+            session.delete(row)
+        item.reminder_id = None
+        session.commit()
+        return {"id": goal.id, "label": f"ph:bell-slash Took the reminder off “{item.text[:50]}”"}
+    made = _set_reminder(session, {"text": item.text, "due_at": args.get("due_at"), "when": args.get("when")})
+    item.reminder_id = made["id"]
+    session.commit()
+    return {**made, "goal": goal.id, "label": f"ph:bell Set a reminder for “{item.text[:50]}” on “{goal.title[:50]}”: {made['due']}", "undo": _undo(action="unremind", goal=str(goal.id), item=item.text)}
+
+
+def _note_link(session: Session, goal, action: str, args: dict) -> dict:  # noqa: ANN001
+    """Link a note to the goal, or to one step (`item`), or take it off (L-chat-279); a private note is refused."""
+    from tessellate.core.database import Entry
+    from tessellate.repo import goal_notes
+
+    note = session.get(Entry, int(args.get("note_id") or 0))
+    if note is None or note.is_private:
+        raise ToolError("No such note to link")
+    item = _item_by_words(session, goal, args["item"]) if args.get("item") else None
+    on = action == "link_note"
+    at_item = item.id if item else None
+    changed = goal_notes.link(session, goal.id, note.id, at_item) is not None if on else goal_notes.unlink(session, goal.id, note.id, at_item)
+    session.commit()
+    at = f"“{item.text[:50]}” on “{goal.title[:50]}”" if item else f"“{goal.title[:50]}”"
+    label = f"ph:link {'Linked' if on else 'Unlinked'} the note to {at}" if changed else f"The note was {'already' if on else 'not'} linked to {at}"
+    return {"id": goal.id, "changed": changed, "label": label, "undo": _undo(action="unlink_note" if on else "link_note", goal=str(goal.id), note_id=note.id, **({"item": item.text} if item else {}))}
+
+
 def _item_change(session: Session, goal, action: str, args: dict) -> dict:
     if action == "add":
         text = str(args.get("item") or "").strip()
@@ -55,6 +90,8 @@ def _item_change(session: Session, goal, action: str, args: dict) -> dict:
         session.commit()
         return {"id": goal.id, "label": f"ph:plus Added “{added.text[:50]}” to “{goal.title[:50]}”", "undo": _undo(action="remove", goal=str(goal.id), item=added.text)}
     item = _item_by_words(session, goal, args.get("item"))
+    if action in ("remind", "unremind"):
+        return _remind(session, goal, item, action, args)
     if action == "remove":
         goals.delete_item(session, goal.id, item.id)
         session.commit()
@@ -82,6 +119,8 @@ def _edit_goals(session: Session, args: dict) -> dict:
             gone = goals.delete(session, goal.id)
             session.commit()
             return {"id": goal.id, "deleted": True, "label": f"ph:trash Deleted the {gone['kind']} “{gone['title'][:50]}”", "undo": _undo(action="make_" + gone["kind"], goal=gone["title"], target_date=gone["target_date"], items=[i["text"] for i in gone["items"]])}
+        if action in ("link_note", "unlink_note"):
+            return _note_link(session, goal, action, args)
         return _item_change(session, goal, action, args)
     except Invalid as exc:
         raise ToolError(str(exc.detail)) from exc
@@ -104,6 +143,8 @@ EDIT_GOALS = ToolSpec(
             "goal": {"type": "string"},
             "item": {"type": "string"},
             "items": {"type": "array", "items": {"type": "string"}},
+            "when": {"type": "string"},
+            "note_id": {"type": "integer"},
         },
         "required": ["action", "goal"],
     },

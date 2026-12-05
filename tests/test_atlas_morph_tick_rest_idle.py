@@ -17,9 +17,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import raw_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFE = (ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8")
+LIFE = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 NODE = shutil.which("node")
 
 

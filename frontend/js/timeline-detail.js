@@ -50,6 +50,21 @@
       return;
     }
 
+    if (row.kind === "goal") {
+      const line = document.createElement("p");
+      line.className = "timeline-row-body";
+      line.textContent = row.snippet || "Open.";
+      detail.appendChild(line);
+      actions.appendChild(
+        smallButton("ph:target Open in goals", "Show this in the Goals list", () => {
+          switchTab("notes");
+          showNotesSection("goals", { focus: true });
+        })
+      );
+      detail.appendChild(actions);
+      return;
+    }
+
     if (row.kind === "board") {
       // A map has no prose to render. Its own chip says what it is and how big
       // it is, which is what the Library and the dashboard show for one too.

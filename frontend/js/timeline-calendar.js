@@ -587,6 +587,7 @@
     if (row.span) return "ph:arrows-horizontal";
     if (row.also) return "ph:arrow-bend-down-right";
     if (row.kind === "reminder") return "ph:bell-simple";
+    if (row.kind === "goal") return "ph:target";
     if (row.placedBy === "meeting") return "ph:users-three";
     if (row.kind === "document") return "ph:file-text";
     if (row.kind === "board") return "ph:graph";
@@ -669,6 +670,10 @@
   //: A row opens where it lives, as the feed's row actions do.
   function timelineCalOpenRow(row) {
     if (row.kind === "reminder") return flashReminder(row.id);
+    if (row.kind === "goal") {
+      switchTab("notes");
+      return showNotesSection("goals", { focus: true });
+    }
     if (row.kind === "document") {
       switchTab("documents");
       return openDocument(row.id);

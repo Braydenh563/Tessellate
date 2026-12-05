@@ -25,15 +25,13 @@ import json
 import re
 import shutil
 import subprocess
-
 from pathlib import Path
 
 import pytest
-from tests._app_js import MOVED_OUT, app_js_text, frontend_text, with_pieces
-from tests._js_scope import unwrapped
-from tests._css_paths import css08_text
-from tests._css_paths import FORMER_08, sheets
-from tests._app_js import index_html_text
+
+from tests._app_js import MOVED_OUT, app_js_text, frontend_text, index_html_text, with_pieces
+from tests._css_paths import FORMER_08, css08_text, sheets
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 #: avatars.js and its lazy half, companion-menu.js (the menu and the enlarged
@@ -1701,7 +1699,7 @@ def test_inbox_669_an_ended_move_is_never_replayed_by_the_pacer() -> None:
 
 
 def test_inbox_669_no_rig_joint_turns_over_four_degrees_a_frame() -> None:
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     spring = _fn("atlasRigSpring", motion)
     assert "const ATLAS_RIG_MAX_SPEED = 200;" in motion
     assert 200 / 60 < 4
@@ -1817,7 +1815,7 @@ def test_nothing_runs_behind_the_lock_and_an_idle_page_is_not_polled() -> None:
     assert "is-idle" in poll
     assert "nameMarkBuddyLockSync();" in _fn("nameMarkBuddyBuild")
     assert '"none"' in _fn("nameMarkBuddyLockSync")
-    life = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     frame = _fn("atlasTailFrame", life)
     assert 'data-atlas-hidden' in frame and "tail.calm" in frame and "ATLAS_TAIL_CALM_MS" in frame
     # The large view keeps the frame loop: it is the one thing on screen.

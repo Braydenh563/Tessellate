@@ -9,11 +9,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped, unwrapped_copy
+from tests._js_scope import unwrapped_copy
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parent.parent
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 TAILS = ("hook", "coil_hold", "thump", "shiver", "tuck", "loop8", "tip_twitch", "balance", "pillow")
 LOWERS = ("billow", "coil", "ripple_calm", "flutter", "pool", "hem_kick", "spiral", "heavy")
 

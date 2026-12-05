@@ -8,14 +8,14 @@ transaction), `NotFound` and `Invalid` for what cannot be. The listing, the rout
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
-from tessellate.repo import Invalid, NotFound
+from tessellate.repo import Invalid, NotFound, goal_notes, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
 
 KINDS = ("goal", "list")
 MISSING = "That goal or list could not be found."
@@ -104,6 +104,28 @@ def shape(goal: Goal, items: list[GoalItem]) -> dict:
     }
 
 
+def targeted(session: Session) -> list[tuple[Goal, dict, date]]:
+    """Open goals with a target day, each with its progress and the day: what the timeline places by
+    that day (L-timeline-15). A list has no target; a goal marked achieved has left the timeline."""
+    rows = list(
+        session.scalars(
+            select(Goal).where(Goal.kind == "goal", Goal.done_at.is_(None), Goal.target_date != "").order_by(Goal.id.desc()).limit(MAX_GOALS)
+        )
+    )
+    by_goal: dict[int, list[GoalItem]] = {row.id: [] for row in rows}
+    if rows:
+        for item in session.scalars(select(GoalItem).where(GoalItem.goal_id.in_(by_goal))):
+            by_goal[item.goal_id].append(item)
+    placed = []
+    for row in rows:
+        try:
+            day = datetime.strptime(row.target_date, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        placed.append((row, progress(by_goal[row.id]), day))
+    return placed
+
+
 def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS) -> dict:
     """`{goals, counts}`: every goal or list of a `kind` (both when None), `open`, `done` (achieved) or
     `all`, newest first, each with its items and progress. `counts` is per kind over the open ones."""
@@ -122,7 +144,8 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     counts = dict.fromkeys(KINDS, 0)
     for k, n in session.execute(select(Goal.kind, func.count(Goal.id)).where(Goal.done_at.is_(None)).group_by(Goal.kind)):
         counts[k] = n
-    return {"goals": [shape(row, by_goal[row.id]) for row in rows], "counts": counts}
+    noted = goal_notes.by_goal(session, list(by_goal))
+    return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, [])} for row in rows], "counts": counts}
 
 
 def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None) -> Goal:
@@ -157,6 +180,7 @@ def delete(session: Session, goal_id: int) -> dict:
     items = items_of(session, goal_id)
     before = shape(goal, items)
     session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal_id))
+    goal_notes.drop_goal(session, goal_id)
     session.delete(goal)
     session.flush()
     return before
@@ -184,6 +208,7 @@ def update_item(session: Session, goal_id: int, item_id: int, text: str | None =
 def delete_item(session: Session, goal_id: int, item_id: int) -> dict:
     item = get_item(session, goal_id, item_id)
     gone = {"id": item.id, "text": item.text, "done": item.done_at is not None}
+    goal_notes.drop_item(session, goal_id, item_id)
     session.delete(item)
     session.flush()
     return gone

@@ -34,6 +34,11 @@
   margin: 0;
 }
 
+.goal-notes {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .goal-bar {
   width: 100%;
   height: var(--space-2);

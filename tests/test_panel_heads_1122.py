@@ -34,7 +34,7 @@ def test_the_suggestions_head_is_sticky_on_the_panel_ground() -> None:
 
 
 def test_the_dictionary_scrolls_its_body_not_its_head() -> None:
-    dialog = re.search(r'<dialog id="doc-dictionary-dialog".*?</dialog>', HTML, re.S).group(0)
+    dialog = re.search(r'<sheet-host id="doc-dictionary-dialog".*?</sheet-host>', HTML, re.S).group(0)
     body = dialog[dialog.index('<div class="doc-dictionary-body">') :]
     assert 'id="doc-dictionary-list"' in body and 'id="doc-smart-punctuation"' in body
     head_part = dialog[: dialog.index('<div class="doc-dictionary-body">')]
@@ -54,7 +54,8 @@ def test_an_outside_press_closes_every_modal_dialog_unless_it_is_kept_or_typed_i
     assert 'd.matches(":modal")' in rule and 'd.hasAttribute("data-keep-open")' in rule and "d._typed" in rule
     assert "requestClose" in rule and 'window.addEventListener("close"' in rule
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    tags = re.findall(r"<dialog\b[^>]*>", html)
+    #: A dialog is a `<dialog>` or, since the sheet carve, a `<sheet-host>` (tests/test_sheet_host_reopen.py).
+    tags = re.findall(r"<(?:dialog|sheet-host)\b[^>]*>", html)
     assert len(tags) >= 18
     kept = sorted(re.search(r'id="([^"]+)"', t).group(1) for t in tags if "data-keep-open" in t)
     assert kept == ["recovery-key-dialog"]

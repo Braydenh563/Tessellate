@@ -12,14 +12,14 @@ companion. It uses Web Animations and timers only: no frame loop.
 
 from __future__ import annotations
 
-from tests._js_scope import nmb_curve_js
 import json
 import shutil
 import subprocess
 from pathlib import Path
-from tests._js_scope import unwrapped
 
 import pytest
+
+from tests._js_scope import nmb_curve_js, raw_whole, unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 MICRO = nmb_curve_js() + unwrapped((ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8"))
@@ -163,7 +163,7 @@ process.stdout.write(JSON.stringify({ moods: [...new Set(calls.mood.map((m) => m
 
 
 def test_fetched_once_by_the_blink_clock_that_starts_it() -> None:
-    motion = (ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = raw_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     assert 'lazyScript("/js/atlas-micro.js")' in motion and "atlasMicroStart()" in motion
 
 

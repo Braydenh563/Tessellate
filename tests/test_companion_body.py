@@ -12,16 +12,16 @@ import json
 import re
 import shutil
 import subprocess
-
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
 from tests._app_js import frontend_text
 from tests._css_paths import sheets
+from tests._js_scope import unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+MOTION = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -266,7 +266,7 @@ def test_atlas_takes_three_ways_per_pose_and_never_the_last() -> None:
     the hair and the nebula stream, and a state entered again takes a
     different one from the last time it was in it (it took the same one
     half the time for a two-variant state, and could at any return)."""
-    life = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     lower = life[life.index("const ATLAS_LOWER_STATES = {") : life.index("const ATLAS_HAIR_STATES")]
     for state, row in re.findall(r"  (\w+): \{ ms: [0-9]+, ease: \"[^\"]+\", v: (\[\[.*\]\]) \},", lower):
         assert row.count("], [") >= 2, state

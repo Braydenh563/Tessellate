@@ -19,13 +19,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
 from tests._app_js import frontend_text
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 AV = frontend_text("avatars.js")
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
-MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
+MOTION = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
 TRAVEL = (ROOT / "frontend" / "css" / "companion-travel-lazy.css").read_text(encoding="utf-8")
 ATLAS_CSS = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")

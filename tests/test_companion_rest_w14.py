@@ -10,8 +10,6 @@ typing with it at rest costs what typing with it off costs. Fixed clock, fakes.
 
 from __future__ import annotations
 
-from tests._app_js import with_pieces
-
 import json
 import re
 import shutil
@@ -19,16 +17,17 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
-from tests._app_js import frontend_text
+
+from tests._app_js import frontend_text, with_pieces
+from tests._js_scope import raw_whole, unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-LIFE = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(JS / "atlas-life.js")
 AVATARS = frontend_text("avatars.js")
 MICRO = unwrapped((JS / "atlas-micro.js").read_text(encoding="utf-8"))
 ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
-MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
+MOTION = raw_whole(JS / "atlas-motion.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
