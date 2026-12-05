@@ -211,8 +211,8 @@ survive its archiving; the numbering is that file's.
    ever called once, at load, against the whole document today; no
    dynamic render anywhere in the app calls it a second time yet), which
    is a real behaviour change worth its own render-path regression check
-   rather than a same-session, same-commit add. Left inline; `countjs.py`
-   will keep reporting TOTAL 2 until a future pass does that properly.
+   rather than a same-session, same-commit add. Left inline then; the
+   later pass is built (briefs-1011, 2026-10-11: countjs 1+1 to 0, HISTORY).
 
 ## Phases 0 to 6: built
 
@@ -773,8 +773,6 @@ and some are rounded squares."
 
 Steps 1 to 4 and 6, and step 5's pickers, built 2026-10-10 (Brief 41): moved to HISTORY.md ("Moved from the plans, 2026-10-10 (UI_MODERNISATION Phase 12)"). The three left open (5b, 7 on bubbles and cards, 1's padding and gutter) are closed: HISTORY.md, "Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)".
 
-## Placed from INBOX, built (pointers)
-
 ## Settings information architecture (INBOX 444)
 
 The owner, 2026-10-03: "a major expansion, improvement and modern/professional
@@ -1166,10 +1164,6 @@ Built: moved to HISTORY.md ("830 closed, 2026-12-05").
 ## Placed from INBOX, 2026-10-19 (mobile1314)
 
 1314: built; the real-phone check is L-ui-modernisation-38; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
-
-## Placed from INBOX, 2026-10-19 (peek sidebar header, split button; next PR)
-
-## Placed from INBOX, 2026-10-27
 
 ## Placed from INBOX, 2026-10-27 (speed and smoothness, 1415)
 

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 23 | 2 | 4 | 19 | 121 |
+| ui-modernisation | 96 | 22 | 2 | 4 | 19 | 120 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 39 | 5 | 4 | 27 | 140 |
+| all | 96 | 38 | 5 | 4 | 27 | 139 |
 
 ## graph
 
@@ -47,7 +47,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-19** `ui-modernisation` open, M: Finish the Appearance panel leftovers: deep links, door, search, peek. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1262. Evidence: Open line in the plan's prose a session could miss. The deleted list holds six untracked leftovers: deep links while popped out, a visible theme-button door, Settings search while popped out, peek dimming, panel height, a committed sweep.
 - [ ] **L-ui-modernisation-20** `ui-modernisation` open, M: Apply cheaper-equivalent passes to microbes, aurora and mycelium art. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1264. Evidence: Open line in the plan's prose a session could miss. L460 covers contrast only. The microbes, aurora and mycelium cheaper-equivalent changes are untracked.
 - [ ] **L-ui-modernisation-22** `ui-modernisation` open, S: Give the desk companion menu feedback, greyed rows, a snooze countdown and a resize cursor. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1308. Evidence: Open line in the plan's prose a session could miss. The g3-size-1107 leftovers it points to have no row: figure_do refusal has no feedback, 'Sit on a window' is not greyed, the snooze has no countdown, and the resize cursor is missing.
-- [ ] **L-ui-modernisation-24** `ui-modernisation` open, S: Move stale UI plan pointers and empty headings to HISTORY. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:778. Evidence: Open line in the plan's prose a session could miss. Stale 'Open' pointers will mislead the session into rebuilding: - 5b is built (HISTORY, TIMELINE Brief 55). - The selection ticks (line 684) were built 2026-09-23. - 1695 (line 1285) is fully built. - Decision 6's countjs 'future pass' (line 213) is done. - Empty headings sit at lines 781, 1251, 1253 and 1270.
 - [ ] **L-ui-modernisation-25** `ui-modernisation` open, M: Verify the 28 remaining 1028 shell rows against the running app. From L623 audit-1028-shell S3 S23 S24 S25 S30 S31 S33 S35 S37 S39 S41 S45 S46 S48 S51 S57 S64 S65 S70 S76 S77 S78 S79 S80 S81 S82 S89 S93. Evidence: Siblings S27 S28 S29 S32 S34 S36 S49 S59 S60 S71 S73 S74 S75 were found built in L623, so most of these likely are too, but no pointer found for these; check each against the app (palette recents, cheat sheet on ?, lock throttle hint, pin to top, bulk tag, saved searches, first-run sample, go back after jump, tag rename, manual sort, precache trim, flashEntry test) and close or fix.
 
 ## timeline
