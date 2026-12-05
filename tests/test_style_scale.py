@@ -846,11 +846,13 @@ def test_the_nested_surfaces_are_concentric():
 #: the companion rules the other branch had moved went back to characters-lazy (07 57 to 43, characters 12 to 20).
 #: 2026-12-05, the second merge (L-ui-modernisation-3, the other branch's token pass ported onto the split sheets): each
 #: sheet set to what it serves, 250 to 240.
+#: 2026-12-05 (L-ui-modernisation-282): eight 1.5rem hit squares read `--control-h-hit` (which replaced `--cal-head` and
+#: `--swatch-dot`, both 1.5rem): 04 22 to 21, 05 28 to 27, 06 21 to 19, 07 40 to 38, library 31 to 29.
 LITERAL_HEIGHTS = {
     "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
-    "04-chat-dock-appearance.css": 22, "05-sidebars-themes.css": 28, "06-timeline-dialogs.css": 21,
-    "07-whiteboard-misc.css": 40, "09-editor.css": 3,
-    "library-lazy.css": 31, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "04-chat-dock-appearance.css": 21, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
+    "07-whiteboard-misc.css": 38, "09-editor.css": 3,
+    "library-lazy.css": 29, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
@@ -1000,7 +1002,7 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: the element and are read twice or more, 251 already; the rest are recipe
 #: tokens a test pins, state a selector sets, or values a literal ratchet
 #: keeps out of the rules. A merge that lowers it lowers this too.
-TOKEN_BUDGET = 411
+TOKEN_BUDGET = 410
 
 
 def test_the_token_count_only_falls():

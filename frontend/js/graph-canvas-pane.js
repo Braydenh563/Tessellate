@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_PEEK_KINDS, gcAutoFitTurnedOn, gcBowPoint, gcCat, gcCurvedLinks, gcEdgeAtWorld, gcEnsureCanvas, gcExportPng, gcFitInsets, gcMaxDegree, gcNodeAtWorld, gcOpenTopic, gcPost, gcRadius, gcReadTokens, gcRenameTopicInline, gcRequestDraw, gcReshuffle, gcResize, gcStartWorker, gcStill, gcStop, gcSurface, gcTab, gcThemeChanged, gcTogglePin, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcVisibleAtTime, gcWorkerParams, gcWorldFor, renderGraphCanvas } = GC;
+  const { GC_PEEK_KINDS, GC_MAX_RADIUS, gcSelectionChanged, gcWorldPoint, gcSaveTopicName, gcAutoFitTurnedOn, gcBowPoint, gcCat, gcCurvedLinks, gcEdgeAtWorld, gcEnsureCanvas, gcExportPng, gcFitInsets, gcMaxDegree, gcNodeAtWorld, gcOpenTopic, gcPost, gcRadius, gcReadTokens, gcRenameTopicInline, gcRequestDraw, gcReshuffle, gcResize, gcStartWorker, gcStill, gcStop, gcSurface, gcTab, gcThemeChanged, gcTogglePin, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcVisibleAtTime, gcWorkerParams, gcWorldFor, renderGraphCanvas } = GC;
 
   // --- Phase 4: Play on the time slider --------------------------------------------------
   //: Sweeps the cutoff from the first note to the last over about eight

@@ -443,7 +443,7 @@ function dashWidgetRow(name, layout, position = null) {
 const DASH_WIDGET_GROUPS = {
   stats: "overview", streak: "overview", heatmap: "overview", pace: "overview", week: "overview",
   digest: "overview", art: "overview",
-  pinned: "notes", random: "notes", categories: "notes", mix: "notes", pie: "notes", "on-this-day": "notes",
+  pinned: "notes", random: "notes", categories: "notes", mix: "notes", "on-this-day": "notes",
   unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
   documents: "notes",
   capture: "doing", reminders: "doing", focus: "doing", questions: "doing",
