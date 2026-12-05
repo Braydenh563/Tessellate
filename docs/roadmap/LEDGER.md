@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
-| mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
+| mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 3 | 1 | 2 | 3 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 8 | 1 | 2 | 8 | 9 |
+| all | 0 | 9 | 1 | 2 | 8 | 10 |
 
 ## graph
 
@@ -31,6 +31,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 
 ## mindmap
+- [ ] **L-mindmap-30** `mindmap` open, S: Mind map topic colour popover overflows the bottom of the window. From owner 2026-12-05 screenshot. Evidence: Owner: 'the menu went off the screen for colour picking on the mind map'. Topic colour popover (Recent, Colours, Preset colours, More colours, Custom hex/RGB, Pick from the board, From screen, Take a shape's border) runs past the window bottom at about 1280x752 logical: the toggle row is cut off under the taskbar.
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-304** `ui-modernisation` open, S: Dashboard layout menu: Unpin all and Reshuffle layout back on one line. From owner 2026-12-05 screenshot. Evidence: Owner: the reshuffle and unpin buttons used to be on the same line I thought? (dashboard layout menu: Unpin all and Reshuffle layout stacked on two rows).
