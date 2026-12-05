@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3711, tests 26931, plan headings 700, app scripts 41, boot scripts 57, script files 592.
+Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3711, tests 26931, plan headings 700, app scripts 41, boot scripts 57, script files 595.
 
 ## Frontend functions (9418)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1173 |
 | `confirmVerb` | frontend/js/app.js:1161 |
-| `ensureModule` | frontend/js/app.js:1684 |
+| `ensureModule` | frontend/js/app.js:1682 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:765 |
 | `initAuth` | frontend/js/app.js:778 |
-| `installStandIns` | frontend/js/app.js:1870 |
-| `lazyAssetStamp` | frontend/js/app.js:1641 |
-| `lazyScript` | frontend/js/app.js:1659 |
+| `installStandIns` | frontend/js/app.js:1868 |
+| `lazyAssetStamp` | frontend/js/app.js:1639 |
+| `lazyScript` | frontend/js/app.js:1657 |
 | `lockFieldForPin` | frontend/js/app.js:674 |
 | `lockNow` | frontend/js/app.js:737 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1716 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1714 |
 | `promptDialog` | frontend/js/app.js:1276 |
 | `purgeLockedContent` | frontend/js/app.js:716 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -77,7 +77,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:827 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1622 |
+| `whenScriptsLoaded` | frontend/js/app.js:1620 |
 | `wireBackdropClose` | frontend/js/app.js:1392 |
 
 ### frontend/js/prefs.js (8)
@@ -106,18 +106,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:367 |
-| `charactersLost` | frontend/js/lazy-entries.js:376 |
-| `emblemHead` | frontend/js/lazy-entries.js:384 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:413 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:446 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:407 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:434 |
-| `onDomReady` | frontend/js/lazy-entries.js:457 |
-| `plainHead` | frontend/js/lazy-entries.js:390 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:398 |
-| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:469 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:498 |
+| `afterCharacters` | frontend/js/lazy-entries.js:370 |
+| `charactersLost` | frontend/js/lazy-entries.js:379 |
+| `emblemHead` | frontend/js/lazy-entries.js:387 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:416 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:449 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:410 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:437 |
+| `onDomReady` | frontend/js/lazy-entries.js:460 |
+| `plainHead` | frontend/js/lazy-entries.js:393 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:401 |
+| `warmLibraryAfterInput` | frontend/js/lazy-entries.js:472 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:501 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -2199,25 +2199,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1404 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1070 |
 | `atlasCornerCovered` | frontend/js/atlas-life.js:528 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:493 |
-| `atlasPropLoops` | frontend/js/atlas-life.js:1310 |
-| `atlasPropsFrame` | frontend/js/atlas-life.js:1338 |
-| `atlasRigLower` | frontend/js/atlas-life.js:2058 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:2033 |
+| `atlasPropLoops` | frontend/js/atlas-life.js:976 |
+| `atlasPropsFrame` | frontend/js/atlas-life.js:1004 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1380 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1355 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
 | `atlasTailCalm` | frontend/js/atlas-life.js:675 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:1236 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:902 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:531 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
 | `atlasTailPick` | frontend/js/atlas-life.js:456 |
-| `atlasTailRest` | frontend/js/atlas-life.js:1195 |
+| `atlasTailRest` | frontend/js/atlas-life.js:861 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:1214 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:880 |
 
 ### frontend/js/atlas-looks.js (4)
 
@@ -11156,6 +11156,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSyncMapTemplates` | frontend/js/whiteboard-map-dialogs.js:418 |
 | `wbSyncMapViews` | frontend/js/whiteboard-map-dialogs.js:386 |
 
+### frontend/js/whiteboard-map-drag.js (7)
+
+| Name | File:line |
+|---|---|
+| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map-drag.js:11 |
+| `wbMapClearDropTarget` | frontend/js/whiteboard-map-drag.js:431 |
+| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map-drag.js:405 |
+| `wbMapDropTargetAt` | frontend/js/whiteboard-map-drag.js:318 |
+| `wbMapShowDropTarget` | frontend/js/whiteboard-map-drag.js:423 |
+| `wbMapShowSlotCue` | frontend/js/whiteboard-map-drag.js:386 |
+| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map-drag.js:347 |
+
 ### frontend/js/whiteboard-map-edges.js (25)
 
 | Name | File:line |
@@ -11327,7 +11339,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTemplatePick` | frontend/js/whiteboard-map-more.js:580 |
 | `wbTopicImageFromLink` | frontend/js/whiteboard-map-more.js:605 |
 
-### frontend/js/whiteboard-map-node.js (20)
+### frontend/js/whiteboard-map-node.js (13)
 
 | Name | File:line |
 |---|---|
@@ -11335,18 +11347,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbColourChannels` | frontend/js/whiteboard-map-node.js:276 |
 | `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:323 |
 | `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:312 |
-| `wbMapBranchDragOrigin` | frontend/js/whiteboard-map-node.js:580 |
-| `wbMapClearDropTarget` | frontend/js/whiteboard-map-node.js:1000 |
-| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map-node.js:974 |
-| `wbMapDropTargetAt` | frontend/js/whiteboard-map-node.js:887 |
 | `wbMapInlineText` | frontend/js/whiteboard-map-node.js:4 |
 | `wbMapLiveDatum` | frontend/js/whiteboard-map-node.js:71 |
 | `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:512 |
 | `wbMapNumbers` | frontend/js/whiteboard-map-node.js:490 |
 | `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:517 |
-| `wbMapShowDropTarget` | frontend/js/whiteboard-map-node.js:992 |
-| `wbMapShowSlotCue` | frontend/js/whiteboard-map-node.js:955 |
-| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map-node.js:916 |
 | `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:452 |
 | `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:344 |
 | `wbReadableInk` | frontend/js/whiteboard-map-node.js:333 |

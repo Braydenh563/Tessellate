@@ -18,7 +18,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped, nmb_curve_js
+from tests._js_scope import nmb_curve_js
+from tests._js_scope import raw_whole, unwrapped_whole
 from tests._app_js import frontend_text
 from tests._css_paths import sheets
 
@@ -136,7 +137,7 @@ def test_the_tail_eases_home_without_reading_the_style() -> None:
     # open. The pose comes from the sway's own eased progress and keyframes instead.
     if not shutil.which("node"):
         pytest.skip("node not installed")
-    life = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(JS / "atlas-life.js")
     src = nmb_curve_js() + "const atlasFix = (v) => +v.toFixed(2);\n" + _fn(life, "atlasTailRest") + "\n" + _fn(life, "atlasTailUnrest")
     script = r"""
 const vm = require("vm");
@@ -163,9 +164,11 @@ process.stdout.write(JSON.stringify({ sway: made[0].keys[1].transform, gone: !!m
 def test_the_corner_loops_rest_behind_a_cover_and_wake_when_it_lifts() -> None:
     """AT (L675) measured about 140 attribute writes a second from the corner figure with Settings
     open: the blink and the look asked the cover, the tail and the lower body did not."""
-    life = (JS / "atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(JS / "atlas-life.js")
     assert "function atlasCornerCovered(box)" in life
-    assert life.count("&& !atlasCornerCovered(box)") == 2
+    # The lower body's morph moved to atlas-morph.js (L624) and asks through the tail frame's hook (`atlasTailFrame.covered`).
+    assert "atlasTailFrame.covered = atlasCornerCovered;" in life
+    assert life.count("&& !atlasCornerCovered(box)") + life.count("&& !atlasTailFrame.covered(box)") == 2
     check = AV[AV.index("function nameMarkBuddyCoverCheck"):AV.index("function nameMarkBuddyBehindCover")]
     assert "atlasRigWake(box)" in check and "!cover && was" in check
     step = MOTION[MOTION.index("atlasBlink.saccade.step ="):MOTION.index("function atlasBlinkStart")]

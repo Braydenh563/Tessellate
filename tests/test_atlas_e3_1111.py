@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import raw_whole
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -72,7 +73,7 @@ def test_a_still_figure_writes_nothing_to_its_ears_and_a_walk_writes_only_change
 
 
 def test_the_ear_follow_is_wired_into_the_tail_loop_and_costs_no_layout() -> None:
-    src = (JS / "atlas-life.js").read_text(encoding="utf-8")
+    src = raw_whole(JS / "atlas-life.js")
     body = src[src.index("atlasTailFollow.strands = "):src.index("//: The tail's centreline bent")]
     assert 'querySelectorAll(".atl-ear")' in body and "atlasEars" in body  # found once, kept on the box
     assert "getBoundingClientRect" not in body and "getComputedStyle" not in body and "offsetWidth" not in body  # no forced layout in a frame

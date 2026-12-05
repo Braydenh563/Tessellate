@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped, unwrapped_copy
+from tests._js_scope import raw_whole
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
@@ -121,7 +122,7 @@ def test_a_companion_saccade_steps_with_the_dress_tick_not_every_frame() -> None
 
 
 def test_the_morph_tick_paces_the_saccade_on_the_companion_only() -> None:
-    life = (JS / "atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(JS / "atlas-life.js")
     i = life.index("atlasRigLower.morph.run = (rig, buddy) => {")
     body = life[i : life.index("atlasTailCalm.rest.wake.add(m.wake);", i)]
     assert body.count("atlasBlink.saccade.pace") >= 3  # live, not live, at rest

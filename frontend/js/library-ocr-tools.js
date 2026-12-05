@@ -1,4 +1,4 @@
-// library-ocr-tools.js: OCR tools menu, zoom and the per-stage read, out of library.js (L-world-class-914 size cap).
+// library-ocr-tools.js: OCR tools menu, zoom and the per-stage read, and the image tile's OCR steps (`ocrStageRead.tile`), out of library.js (L-world-class-914 size cap, L624).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
 //: Watched, because the card follows the window and a phone turns sideways.
@@ -256,3 +256,394 @@ function ocrCloseEdit() {
 function ocrAllText() {
   return ocrWorkspaceRegions.map((region) => region.text).join("\n\n").trim();
 }
+
+//: The Library tile's OCR and vision-OCR steps (the "Text in the image" field, its edit and run), split from
+//: `filterLibraryImagesGallery.steps` in library.js (LEDGER L624, the 800-line bar) and spread into it there; a property
+//: of this function, not a name of the shared scope. Methods keep `this`: they are copied onto `steps`, which calls them.
+ocrStageRead.tile = {
+  ocrField(t) {
+    const { image } = t;
+    const ocrBtn = document.createElement("button");
+    ocrBtn.type = "button";
+    ocrBtn.className = "ghost small icon-button library-image-ocr-btn";
+    setLabel(ocrBtn, "ph:scan");
+
+    const ocrText = document.createElement("p");
+    ocrText.className = "library-image-ocr muted text-sm";
+    ocrText.tabIndex = 0;
+    ocrText.setAttribute("role", "button");
+
+    // Same clamp/toggle shape as captionText's above.
+    const OCR_CLAMP_CHARS = 90;
+    const ocrToggle = document.createElement("button");
+    ocrToggle.type = "button";
+    ocrToggle.className = "entry-more library-image-ocr-more hidden";
+    const ocrClamped = () =>
+      !libraryExpandedOcr.has(mediaRowKey(image)) && (image.ocr_text || "").length > OCR_CLAMP_CHARS;
+    const syncOcrClamp = () => {
+      ocrText.classList.toggle("library-image-ocr-clamped", ocrClamped());
+      const needsToggle = (image.ocr_text || "").length > OCR_CLAMP_CHARS;
+      ocrToggle.classList.toggle("hidden", !needsToggle);
+      ocrToggle.textContent = libraryExpandedOcr.has(mediaRowKey(image)) ? "Show less" : "Show more";
+    };
+    ocrToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (libraryExpandedOcr.has(mediaRowKey(image))) libraryExpandedOcr.delete(mediaRowKey(image));
+      else libraryExpandedOcr.add(mediaRowKey(image));
+      syncOcrClamp();
+    });
+
+    const setOcrState = (text) => {
+      image.ocr_text = text || "";
+      ocrText.textContent = text || "No text found: click to add";
+      ocrText.classList.toggle("library-image-ocr-empty", !text);
+      ocrText.title = text ? "Click to edit this text" : "Click to add text";
+      ocrBtn.title = `Re-read the text in “${image.original_name}” without AI`;
+      ocrBtn.setAttribute("aria-label", ocrBtn.title);
+      syncOcrClamp();
+      // The section around this paragraph decides whether to show itself from
+      // the same value. Announced rather than called directly because the
+      // wrapper is built further down, after every handler here is closed
+      // over: a plain call would be a forward reference to a `const`.
+      ocrText.dispatchEvent(new CustomEvent("mm:changed"));
+    };
+    setOcrState(image.ocr_text);
+    Object.assign(t, { ocrBtn, ocrText, ocrToggle, setOcrState });
+  },
+
+  ocrEdit(t) {
+    const { image, images, ocrBtn, ocrText, setOcrState } = t;
+    const startEditingOcr = () => {
+      if (ocrText.querySelector("textarea")) return; // already editing
+      // Same reasoning as captionText's own clamp removal above: a <textarea>
+      // squashed into a 2-line clamped box reads as "collapsed" while editing.
+      ocrText.classList.remove("library-image-ocr-clamped");
+      const box = document.createElement("textarea");
+      box.className = "library-image-ocr-input";
+      box.value = image.ocr_text || "";
+      box.setAttribute("aria-label", `Extracted text for "${image.original_name}"`);
+      box.maxLength = 10000;
+      ocrText.replaceChildren(box);
+      box.focus();
+      box.select();
+      autoGrow(box);
+      box.addEventListener("input", () => autoGrow(box));
+
+      let settled = false;
+      const finish = (text) => {
+        if (settled) return;
+        settled = true;
+        setOcrState(text);
+      };
+      const cancel = () => finish(image.ocr_text);
+      const save = async () => {
+        const next = box.value.trim();
+        if (next === (image.ocr_text || "")) return cancel();
+        finish(next); // optimistic, corrected below if the server refuses it
+        try {
+          if (!next) {
+            //: Emptying the box deletes the whole reading, so it goes to the bin like the workspace's Delete (L581).
+            const binned = await ocrBinField(image, "ocr");
+            ocrOfferBinUndo(image, "Delete the reading", "Reading moved to the bin.", binned, () => ocrBinField(image, "ocr"));
+            return;
+          }
+          const updated = await analyseMediaRow(image, "ocr", { text: next });
+          setOcrState(updated.ocr_text);
+        } catch (error) {
+          setOcrState(image.ocr_text);
+          toast(error.message || voiceLine("failed", "save that text"), true);
+        }
+      };
+      box.addEventListener("keydown", (keyEvent) => {
+        if (keyEvent.key === "Enter" && !keyEvent.shiftKey) {
+          keyEvent.preventDefault();
+          save();
+        } else if (keyEvent.key === "Escape") {
+          keyEvent.preventDefault();
+          cancel();
+        }
+      });
+      box.addEventListener("blur", save);
+    };
+    ocrText.addEventListener("click", startEditingOcr);
+    ocrText.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        startEditingOcr();
+      }
+    });
+
+    // Reported directly: this button was always enabled, even on a machine
+    // without the `tesseract` binary: the one dependency this app never
+    // installs on its own (INSTALL.md): so pressing it just silently found
+    // nothing, indistinguishable from "read the image and there was no
+    // text". `/models/status`'s `tesseract_available` (routes_models.py, a
+    // plain `shutil.which` check) is what makes that distinguishable.
+    if (modelStatus && modelStatus.tesseract_available === false) {
+      ocrBtn.disabled = true;
+      ocrBtn.title = "Unavailable: no OCR reader is installed. Install Tesseract or RapidOCR in Settings, Packages.";
+      ocrBtn.setAttribute("aria-label", ocrBtn.title);
+    }
+    ocrBtn.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      ocrBtn.disabled = true;
+      const previousOcrText = ocrText.textContent;
+      setLabel(ocrText, "ph:spin Reading text…");
+      try {
+        const updated = await analyseMediaRow(image, "ocr");
+        setOcrState(updated.ocr_text);
+      } catch (error) {
+        ocrText.textContent = previousOcrText;
+        toast(error.message || voiceLine("failed", "read the text in that image"), true);
+      } finally {
+        ocrBtn.disabled = modelStatus && modelStatus.tesseract_available === false;
+      }
+    });
+
+    //: The workspace, beside the re-read button. Two different acts: `ph:scan`
+    //: *re-reads* the image and replaces the paragraph below; this *opens*
+    //: what was read, region by region, over the page it came from. Offered
+    //: for images and for PDFs: a PDF page is rasterised server-side first
+    //: (`_pdf_regions_for`), so the one window built for reading documents is
+    //: no longer the one window a document cannot be opened in.
+    const ocrOpenBtn = document.createElement("button");
+    ocrOpenBtn.type = "button";
+    ocrOpenBtn.className = "ghost small library-image-menu-item library-image-ocr-open";
+    setLabel(ocrOpenBtn, "ph:selection-all See text on the page");
+    ocrOpenBtn.title = ocrIsPdf(image)
+      ? `Read “${image.original_name}” page by page, beside the page itself`
+      : `See where each line sits on “${image.original_name}”`;
+    ocrOpenBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openOcrWorkspace(image, images);
+    });
+
+    // A vision model's verbatim transcription of any text in the image, 
+    // the "extractor mode" asked for directly, distinct from `ocr_text`
+    // (Tesseract, automatic on upload, shown just above) and from
+    // `captionText` above (a description, not a transcription). Runs
+    // automatically on upload too (ai/vision_ocr.py, same as captioning), 
+    // this button is the manual re-read. Unlike the caption there is
+    // nothing to prompt someone to type by hand here, so it stays hidden
+    // until a read has actually happened (automatic or manual).
+    Object.assign(t, { ocrOpenBtn });
+  },
+
+  ocr(t) {
+    this.ocrField(t);
+    this.ocrEdit(t);
+  },
+
+  visionOcrField(t) {
+    const { image, syncProvenance } = t;
+    const visionOcrBtn = document.createElement("button");
+    visionOcrBtn.type = "button";
+    visionOcrBtn.className = "ghost small icon-button library-image-vision-ocr-btn";
+    setLabel(visionOcrBtn, "ph:sparkle");
+
+    const visionOcrText = document.createElement("p");
+    // Not `hidden` any more, and it is the class that had to go rather than
+    // the toggle: `setVisionOcrState` stopped hiding this paragraph when the
+    // field became always-editable, but the element was still *born* hidden,
+    // so a tile for an image nothing had read rendered the label with nothing
+    // under it. Measured, not reasoned about, the field came back 17px tall.
+    visionOcrText.className = "library-image-vision-ocr muted text-sm";
+    // Editable for the same reason `ocrText` is, and it took a user report to
+    // notice this one was not: a vision model transcribing a picture with no
+    // text in it does not return nothing, it returns its best guess, the
+    // report was four hallucinated Pokémon names under a picture of one, with
+    // "no text in it and I cant remove or edit the text??". A *reading* the
+    // app cannot correct is worse than no reading, because it is then filed
+    // and searched as if it were what the page said.
+    visionOcrText.tabIndex = 0;
+    visionOcrText.setAttribute("role", "button");
+
+
+    // Same clamp/toggle shape as captionText's/ocrText's above.
+    const VISION_OCR_CLAMP_CHARS = 90;
+    const visionOcrToggle = document.createElement("button");
+    visionOcrToggle.type = "button";
+    visionOcrToggle.className = "entry-more library-image-vision-ocr-more hidden";
+    const visionOcrClamped = () =>
+      !libraryExpandedVisionOcr.has(mediaRowKey(image)) &&
+      (image.vision_ocr_text || "").length > VISION_OCR_CLAMP_CHARS;
+    const syncVisionOcrClamp = () => {
+      visionOcrText.classList.toggle("library-image-vision-ocr-clamped", visionOcrClamped());
+      const needsToggle = (image.vision_ocr_text || "").length > VISION_OCR_CLAMP_CHARS;
+      visionOcrToggle.classList.toggle("hidden", !needsToggle);
+      visionOcrToggle.textContent = libraryExpandedVisionOcr.has(mediaRowKey(image))
+        ? "Show less"
+        : "Show more";
+    };
+    visionOcrToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (libraryExpandedVisionOcr.has(mediaRowKey(image))) libraryExpandedVisionOcr.delete(mediaRowKey(image));
+      else libraryExpandedVisionOcr.add(mediaRowKey(image));
+      syncVisionOcrClamp();
+    });
+
+    const setVisionOcrState = (text, model) => {
+      image.vision_ocr_text = text || "";
+      image.vision_ocr_model = model || "";
+      const hasRun = Boolean(model);
+      // Always visible, never hidden-until-run: it is the one field on this
+      // tile that can be typed into for an image no model has read, and a
+      // field you cannot see is a field you cannot use. (It used to hide
+      // itself until a read had happened, which left the *offline* OCR
+      // empty-state as the only visible "text" box: the mix-up above.)
+      visionOcrText.textContent =
+        text || (hasRun ? "No legible text found, click to edit" : "No text yet, click to add");
+      visionOcrText.classList.toggle("library-image-ocr-empty", !text);
+      visionOcrText.title = text ? "Click to edit or clear this reading" : "Click to add text";
+      visionOcrBtn.title = hasRun
+        ? `Read the text in “${image.original_name}” again`
+        : `Read any text in “${image.original_name}” with AI`;
+      visionOcrBtn.setAttribute("aria-label", visionOcrBtn.title);
+      syncVisionOcrClamp();
+      //: "Read by X" used to be a pill of its own here; it is half of the
+      //: card's one provenance line now.
+      syncProvenance();
+      //: The fold's summary line says whether this picture has any text in
+      //: it at all, and that line is built further down, after every handler
+      //: here has closed over its own state. Announced rather than called,
+      //: for the reason `setOcrState`'s own `mm:changed` records.
+      visionOcrText.dispatchEvent(new CustomEvent("mm:changed"));
+    };
+    setVisionOcrState(image.vision_ocr_text, image.vision_ocr_model);
+    Object.assign(t, { setVisionOcrState, visionOcrBtn, visionOcrText, visionOcrToggle });
+  },
+
+  visionOcrEdit(t) {
+    const { image, setVisionOcrState, visionOcrText } = t;
+    // Click-to-edit, mirroring `startEditingOcr` above. Clearing the box is
+    // the case that matters most and is why the empty string is sent rather
+    // than skipped: an empty save clears the model badge too, server-side, so
+    // a wrong reading can be deleted outright instead of only overwritten.
+    const startEditingVisionOcr = () => {
+      if (visionOcrText.querySelector("textarea")) return; // already editing
+      visionOcrText.classList.remove("library-image-vision-ocr-clamped");
+      const box = document.createElement("textarea");
+      box.className = "library-image-ocr-input";
+      box.value = image.vision_ocr_text || "";
+      box.setAttribute("aria-label", `Text read from “${image.original_name}”`);
+      box.maxLength = 10000;
+      visionOcrText.replaceChildren(box);
+      box.focus();
+      box.select();
+      autoGrow(box);
+      box.addEventListener("input", () => autoGrow(box));
+
+      let settled = false;
+      const finish = (text, model) => {
+        if (settled) return;
+        settled = true;
+        setVisionOcrState(text, model);
+      };
+      const cancel = () => finish(image.vision_ocr_text, image.vision_ocr_model);
+      const save = async () => {
+        const next = box.value.trim();
+        if (next === (image.vision_ocr_text || "")) return cancel();
+        const previousText = image.vision_ocr_text;
+        const previousModel = image.vision_ocr_model;
+        // Emptying it drops the badge with it: "read by <model>" is a claim
+        // about text that no longer exists.
+        finish(next, next ? previousModel : "");
+        try {
+          if (!next) {
+            const binned = await ocrBinField(image, "vision-ocr");
+            ocrOfferBinUndo(image, "Delete the reading", "Reading moved to the bin.", binned, () => ocrBinField(image, "vision-ocr"));
+            return;
+          }
+          const updated = await analyseMediaRow(image, "vision-ocr", { text: next });
+          setVisionOcrState(updated.vision_ocr_text, updated.vision_ocr_model);
+        } catch (error) {
+          setVisionOcrState(previousText, previousModel);
+          toast(error.message || voiceLine("failed", "save that text"), true);
+        }
+      };
+      box.addEventListener("keydown", (keyEvent) => {
+        if (keyEvent.key === "Enter" && !keyEvent.shiftKey) {
+          keyEvent.preventDefault();
+          save();
+        } else if (keyEvent.key === "Escape") {
+          keyEvent.preventDefault();
+          cancel();
+        }
+      });
+      box.addEventListener("blur", save);
+    };
+    visionOcrText.addEventListener("click", startEditingVisionOcr);
+    visionOcrText.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        startEditingVisionOcr();
+      }
+    });
+    Object.assign(t, { startEditingVisionOcr });
+  },
+
+  visionOcrRun(t) {
+    const { image, setVisionOcrState, visionOcrBtn, visionOcrText } = t;
+    visionOcrBtn.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      //: Same reason as `ocrBtn`'s: the spinner has to be somewhere visible.
+      t.revealReading();
+      visionOcrBtn.disabled = true;
+      setLabel(visionOcrText, "ph:spin Reading text…");
+      try {
+        // force: true: a manual click always re-reads, the same "the user
+        // pressed the button" reasoning captionBtn's own force:true uses.
+        const updated = await analyseMediaRow(image, "vision-ocr", { force: true });
+        setVisionOcrState(updated.vision_ocr_text, updated.vision_ocr_model);
+      } catch (error) {
+        // Restores whatever was there before this click, including
+        // re-hiding the box if this was the first-ever attempt and it
+        // failed, rather than leaving an empty line visible forever.
+        setVisionOcrState(image.vision_ocr_text, image.vision_ocr_model);
+        toast(error.message || voiceLine("failed", "read the text in that image"), true);
+      } finally {
+        visionOcrBtn.disabled = false;
+      }
+    });
+
+    // **One kebab, not five icons.** Reported directly: "it also seems like
+    // there are two popup buttons on the images in the image library which do
+    // the same thing??", and they nearly did. `ocrBtn` (ph:scan) and
+    // `visionOcrBtn` (once ph:text-aa) are both "read the text in this image",
+    // differing only in *which* reader, which an icon cannot say and a
+    // tooltip only says once you have hovered both. A menu row has room for
+    // words, so the two readers are told apart by name rather than by glyph.
+    //
+    //: **And it is the app's own kebab now, not a second implementation of
+    //: one.** Reported three times, most recently with two screenshots side
+    //: by side: "the images subtab dropdown menus are still different from the
+    //: ones in the documents and all subtabs". They were: this menu was a
+    //: `<details>` with its own list class, its own outside-click listener,
+    //: its own reparent-to-body escape and its own 40-line placement
+    //: function, while every other menu in the app is `kebabMenu()`. Two
+    //: implementations of one control is exactly how two controls end up
+    //: looking different, and no amount of matching the CSS by hand fixes the
+    //: next difference. All of that is deleted; the five buttons keep their
+    //: handlers and are driven from the shared menu's rows.
+    //: **A copy of the file itself.** Asked for as "better function" on the
+    //: Files rows (INBOX 115), and it was the one verb a file list has to
+    //: have that this one did not: nothing in the Library could get a file
+    //: back out of the notebook. The row already knows how to *read* a
+    //: document and where it is *used*; it could not hand you the bytes.
+    //:
+    //: An `<a download>` clicked from script rather than a fetch: the two
+    //: routes that serve these bytes already exist and already carry the
+    //: right filename (`/files/{id}` answers with
+    //: `Content-Disposition: attachment`), and `mediaSrc` puts the token on
+    //: the url, which is how every other direct link to media in this app is
+    //: authorised. `download` is what makes a `/media/{name}` row (served
+    //: `inline`) save rather than open, and it is same-origin, so it is
+    //: honoured.
+  },
+
+  visionOcr(t) {
+    this.visionOcrField(t);
+    this.visionOcrEdit(t);
+    this.visionOcrRun(t);
+  },
+};
