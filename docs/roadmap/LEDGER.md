@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 113 | 4 | 4 | 20 | 213 |
+| ui-modernisation | 96 | 113 | 4 | 4 | 21 | 213 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 123 | 7 | 4 | 28 | 226 |
+| all | 96 | 123 | 7 | 4 | 29 | 226 |
 
 ## graph
 
@@ -211,6 +211,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-32** `ui-modernisation` blocked-hardware, M: Owner's graph redraw, Notes frame and drag forced-layout lag lines (1643, 1698-lag) need a trace from the owner's notebook. From UI_MODERNISATION_PLAN 1643, 1698-lag (INBOX). Evidence: Not reproduced at 1,500 notes and 4x CPU (2026-12-05): Library, Dashboard and Graph presses force no layout of 20 ms or more; graph idle 0 draws/s; the Notes press forces 47 ms in the deferred renderEntries (23 ms fitNoteMetas checkVisibility). Needs a lag log from the owner's own notebook and an hour of real use counting elements per minute. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
 - [ ] **L-ui-modernisation-33** `ui-modernisation` blocked-hardware, S: Windows Snap (Win+Left or Right) sometimes reverts the app window (1671). From UI_MODERNISATION_PLAN 1671 (INBOX). Evidence: Windows Snap reverts the maximised window; not reproducible off Windows. min_size is below any half screen and only _bring_forward calls restore(); lead is a busy UI thread. Recommendation: recheck after 1667's layout fix; if it recurs, log WM_SIZE handling time in the desktop log. Text in HISTORY.md ("What 1698 left, placed as rows, 2026-12-05").
 - [ ] **L-ui-modernisation-36** `ui-modernisation` blocked-hardware, M: Owner's real-Windows check of the desk companion items 1645, 1670, 1683, 1696, 1719 and 1721. From UI_MODERNISATION_PLAN 1645, 1670, 1683, 1696, 1719, 1721 (INBOX). Evidence: Every lettered sub-item was classified 2026-12-05 (wc-lane-d): 67 built with tests or CHANGELOG lines, (q) of 1696 met (the editor bundle loads in 78 to 86 ms at 4x with no forced layout; the graph is not drawn on a hidden tab), 1696(aa) is L-ui-modernisation-10, 1696(kk) is BACKLOG L255. Left for the owner's real Windows desktop: 1645 O5, the 1670 taskbar perch gap and idle feel, the 1683 check of everything built, 1696(j) screen-event reactions, and the 1721(c) corner vanish loop (B66, logged by test_desk_away_log_1721). Text in HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
+- [ ] **L-ui-modernisation-38** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
 
 ## Plan session briefs
 
