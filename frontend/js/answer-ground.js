@@ -25,6 +25,9 @@
       return;
     }
     Kit.renderAnswerSupport(answerEl, support);
+    //: A model's answer sends the threads of the notes it cited too (L-chat-277, decision 75); the chips filter the
+    //: same Matching records column, and the row clears when the next question is asked.
+    if (support.threads?.length) ensureModule("askCompose").then(() => digestMore.threads?.(support.threads)).catch(() => {});
     // The markers go in the answer itself; the chip row below is their key.
     // Both are built from the same `sentences` and the same numbering
     // (`citationNumbers`), so they cannot disagree about which note is number 2,
