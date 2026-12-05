@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The literal 44px hit targets (lock Forgot link, phone entry buttons, thumb bar, graph popup thumb, diagram handles and versions row, code search close) now read `--target-min`, which is 44px under touch and below 820px: at 390 touch the token resolves to max(2.75rem, 44px) and the entry list's wide buttons measure 44px; four tests pin the token instead of the number (L-ui-modernisation-15).
 - Dashboard day digest links (`.digest-day-open`) take the 28px target floor: 28px tall, were 18px; the sentence row is unchanged at 30px (L-ui-modernisation-29).
 - A Library card that arrives after the first paint fades in (L462, `windowRows.keyed(true)`: ids only, cards are still rebuilt); never on first render, a search, a kind chip or a page change.
 - The saved chats list keys its rows by id (L462): a refresh re-creates 0 of 8 rows (was 8); a chat that arrives or goes after first paint fades, never on first render or a search.
