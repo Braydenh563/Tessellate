@@ -8470,4 +8470,4 @@ def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_neve
     reminders = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
     assert "windowRows.keyed" in reminders and "reminderRows.row(" in reminders, "Reminders keys its rows by id"
     chats = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
-    assert "windowRows.keyed" in chats and "convRows.row(" in chats, "the chat list keys its rows by id"
+    assert "windowRows.keyed" in chats and "loadConversationList.rows.row(" in chats, "the chat list keys its rows by id"

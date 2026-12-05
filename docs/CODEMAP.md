@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9364, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3479, tests 26023, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9363, frontend ids 2900, CSS sections 532, backend routes 786, backend modules 12724, test files 3479, tests 26023, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9364)
+## Frontend functions (9363)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -608,7 +608,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `webPanelMaxWidth` | frontend/js/sidebar-resize.js:522 |
 | `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:264 |
 
-### frontend/js/sheets-selects.js (36)
+### frontend/js/sheets-selects.js (35)
 
 | Name | File:line |
 |---|---|
@@ -619,7 +619,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatListEmptyState` | frontend/js/sheets-selects.js:1202 |
 | `clampToolbarMenu` | frontend/js/sheets-selects.js:922 |
 | `conversationMenuItems` | frontend/js/sheets-selects.js:1224 |
-| `conversationRow` | frontend/js/sheets-selects.js:1357 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:494 |
 | `editedMarker` | frontend/js/sheets-selects.js:1431 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:475 |

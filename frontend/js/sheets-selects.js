@@ -1321,7 +1321,7 @@ async function loadConversationList() {
   const conversations = view ? ChatOrder.rows(loaded, view, ChatOrder.limit(term)) : loaded.slice(0, RECENT_CHATS_SHOWN);
   //: Rows keyed by id (L462): an unchanged chat is the node already drawn; one that arrives or goes after the first paint fades.
   list.dataset.group = "chats";
-  convRows.begin(term, list);
+  loadConversationList.rows.begin(term, list);
   list.replaceChildren();
   const empty = $("conv-empty");
   empty.classList.toggle("hidden", conversations.length > 0);
@@ -1344,17 +1344,17 @@ async function loadConversationList() {
     if (!conversation.pinned) sawUnpinned = true;
 
     const sig = `${conversation.id === chatConv.id}|${relativeTime(conversation.last_at)}|${JSON.stringify(conversation)}`;
-    list.appendChild(convRows.row(conversation.id, sig, () => conversationRow(conversation)));
+    list.appendChild(loadConversationList.rows.row(conversation.id, sig, () => loadConversationList.row(conversation)));
   }
-  convRows.end(list);
+  loadConversationList.rows.end(list);
   //: The Group by control and the section headings (lazy, chat-groups.js).
   lazyScript("/js/chat-groups.js").then((ok) => ok && chatGroups(list));
 }
 
-const convRows = windowRows.keyed();
+loadConversationList.rows = windowRows.keyed();
 
 //: One saved chat's row (`loadConversationList`).
-function conversationRow(conversation) {
+loadConversationList.row = function (conversation) {
   const li = document.createElement("li");
   if (conversation.id === chatConv.id) li.classList.add("active-conv");
   if (conversation.pinned) li.classList.add("pinned-conv");
@@ -1424,7 +1424,7 @@ function conversationRow(conversation) {
   actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));
   li.append(title, actions);
   return li;
-}
+};
 
 // An edited answer is labelled, always. A transcript that silently presents
 // your words as the model's is worse than no transcript.
