@@ -5,7 +5,7 @@ new text and a renamed tag showed a label alone, so what changed was not on the 
 The old value is the Undo's argument (the same tool, back to before), so each diff is
 read from the call's own arguments and its Undo, with no second read of the database."""
 import tessellate.ai.plan_writes  # noqa: F401  (the leaf the agent reaches edit_diff through)
-from tessellate.ai.agent import _change_diff
+from tessellate.ai.plan_writes import change_diff as _change_diff
 
 
 def _undo(tool, **arguments):
