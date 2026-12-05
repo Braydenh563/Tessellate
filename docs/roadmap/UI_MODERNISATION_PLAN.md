@@ -1161,12 +1161,7 @@ Built (V1 to V8), moved to HISTORY.md ("Bars, notifications, tours and voiceup c
 
 ## Placed from INBOX, 2026-10-11 (Tidy, undoing a pattern, menu gaps)
 
-- INBOX 830, the owner 2026-10-11, verbatim (Tidy's "Category names" review, empty; Patterns rows with Confirm and Not right; "Recent runs (3)"): "this tidy panel is poorly designed and needs a ui/ux fix, redesign and/or restructure. also if I have confirmed a pattern then I cant undo it. also some dropdown menus across the app have wierd gaps at the start and end"
-
-Decisions made:
-- T3. A confirmed or rejected pattern keeps an Undo on its row and in "What it learned" (owner: learnaudit, with decision 68).
-
-Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plans, 2026-11-02 (a30b)").
+Built: moved to HISTORY.md ("830 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-19 (mobile1314)
 

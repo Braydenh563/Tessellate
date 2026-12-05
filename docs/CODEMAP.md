@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9363, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12720, test files 3467, tests 25989, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9365, frontend ids 2899, CSS sections 532, backend routes 786, backend modules 12720, test files 3468, tests 25992, plan headings 696, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9363)
+## Frontend functions (9365)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9465,30 +9465,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `taskRunLinesText` | frontend/js/task-steps.js:44 |
 | `taskSteps` | frontend/js/task-steps.js:17 |
 
-### frontend/js/tidy.js (21)
+### frontend/js/tidy.js (23)
 
 | Name | File:line |
 |---|---|
 | `openTidySheet` | frontend/js/tidy.js:85 |
-| `tidyAfterChange` | frontend/js/tidy.js:614 |
-| `tidyApply` | frontend/js/tidy.js:575 |
-| `tidyApplyWords` | frontend/js/tidy.js:562 |
+| `tidyAfterChange` | frontend/js/tidy.js:664 |
+| `tidyApply` | frontend/js/tidy.js:625 |
+| `tidyApplyWords` | frontend/js/tidy.js:612 |
 | `tidyBadge` | frontend/js/tidy.js:36 |
-| `tidyCounts` | frontend/js/tidy.js:238 |
-| `tidyDismiss` | frontend/js/tidy.js:488 |
-| `tidyFoot` | frontend/js/tidy.js:508 |
-| `tidyHead` | frontend/js/tidy.js:201 |
-| `tidyHistory` | frontend/js/tidy.js:632 |
-| `tidyOverview` | frontend/js/tidy.js:308 |
-| `tidyOverviewDraw` | frontend/js/tidy.js:257 |
-| `tidyOverviewRow` | frontend/js/tidy.js:266 |
-| `tidyPatterns` | frontend/js/tidy.js:166 |
-| `tidyRow` | frontend/js/tidy.js:434 |
-| `tidyRows` | frontend/js/tidy.js:421 |
-| `tidyRunLinkReasons` | frontend/js/tidy.js:623 |
-| `tidyShow` | frontend/js/tidy.js:320 |
-| `tidyTitle` | frontend/js/tidy.js:247 |
-| `tidyTools` | frontend/js/tidy.js:352 |
+| `tidyCounts` | frontend/js/tidy.js:288 |
+| `tidyDismiss` | frontend/js/tidy.js:538 |
+| `tidyFoot` | frontend/js/tidy.js:558 |
+| `tidyHead` | frontend/js/tidy.js:251 |
+| `tidyHistory` | frontend/js/tidy.js:682 |
+| `tidyOverview` | frontend/js/tidy.js:358 |
+| `tidyOverviewDraw` | frontend/js/tidy.js:307 |
+| `tidyOverviewRow` | frontend/js/tidy.js:316 |
+| `tidyPatternSettled` | frontend/js/tidy.js:187 |
+| `tidyPatternUndo` | frontend/js/tidy.js:168 |
+| `tidyPatterns` | frontend/js/tidy.js:204 |
+| `tidyRow` | frontend/js/tidy.js:484 |
+| `tidyRows` | frontend/js/tidy.js:471 |
+| `tidyRunLinkReasons` | frontend/js/tidy.js:673 |
+| `tidyShow` | frontend/js/tidy.js:370 |
+| `tidyTitle` | frontend/js/tidy.js:297 |
+| `tidyTools` | frontend/js/tidy.js:402 |
 | `tidyWatchList` | frontend/js/tidy.js:60 |
 
 ### frontend/js/timeline-cal-add.js (9)
@@ -21116,7 +21118,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Insight` | src/tessellate/ai/insights.py:71 |
 | `Memory` | src/tessellate/ai/insights.py:436 |
 | `_capital` | src/tessellate/ai/insights.py:92 |
-| `_confirmed_on` | src/tessellate/ai/insights.py:671 |
+| `_confirmed_on` | src/tessellate/ai/insights.py:672 |
 | `_confirmed_rows` | src/tessellate/ai/insights.py:475 |
 | `_count_word` | src/tessellate/ai/insights.py:87 |
 | `_day` | src/tessellate/ai/insights.py:81 |
@@ -21126,11 +21128,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_holds` | src/tessellate/ai/insights.py:105 |
 | `_keys` | src/tessellate/ai/insights.py:470 |
 | `_leisure` | src/tessellate/ai/insights.py:164 |
-| `_notes_behind` | src/tessellate/ai/insights.py:679 |
+| `_notes_behind` | src/tessellate/ai/insights.py:680 |
 | `_own_plan` | src/tessellate/ai/insights.py:216 |
-| `_payload` | src/tessellate/ai/insights.py:620 |
+| `_payload` | src/tessellate/ai/insights.py:621 |
 | `_plan_phrase` | src/tessellate/ai/insights.py:120 |
-| `_retire` | src/tessellate/ai/insights.py:545 |
+| `_retire` | src/tessellate/ai/insights.py:546 |
 | `_said` | src/tessellate/ai/insights.py:400 |
 | `_said_now` | src/tessellate/ai/insights.py:428 |
 | `_shown` | src/tessellate/ai/insights.py:127 |
@@ -21138,30 +21140,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_week` | src/tessellate/ai/insights.py:111 |
 | `_written` | src/tessellate/ai/insights.py:97 |
 | `after_lead` | src/tessellate/ai/insights.py:339 |
-| `as_row` | src/tessellate/ai/insights.py:596 |
+| `as_row` | src/tessellate/ai/insights.py:597 |
 | `confirm` | src/tessellate/ai/insights.py:501 |
-| `confirmed_json` | src/tessellate/ai/insights.py:655 |
+| `confirmed_json` | src/tessellate/ai/insights.py:656 |
 | `confirmed_line` | src/tessellate/ai/insights.py:417 |
 | `contrast` | src/tessellate/ai/insights.py:259 |
 | `dismiss` | src/tessellate/ai/insights.py:533 |
-| `dismiss_confirmed` | src/tessellate/ai/insights.py:723 |
-| `done` | src/tessellate/ai/insights.py:565 |
+| `dismiss_confirmed` | src/tessellate/ai/insights.py:724 |
+| `done` | src/tessellate/ai/insights.py:566 |
 | `drift` | src/tessellate/ai/insights.py:236 |
-| `edit_confirmed` | src/tessellate/ai/insights.py:694 |
+| `edit_confirmed` | src/tessellate/ai/insights.py:695 |
 | `for_subject` | src/tessellate/ai/insights.py:310 |
 | `from_session` | src/tessellate/ai/insights.py:357 |
 | `key` | src/tessellate/ai/insights.py:389 |
 | `listed` | src/tessellate/ai/insights.py:147 |
 | `load` | src/tessellate/ai/insights.py:284 |
 | `memory` | src/tessellate/ai/insights.py:451 |
-| `notebook` | src/tessellate/ai/insights.py:737 |
+| `notebook` | src/tessellate/ai/insights.py:738 |
 | `recurrence` | src/tessellate/ai/insights.py:171 |
-| `removed_confirmed` | src/tessellate/ai/insights.py:634 |
-| `restore_confirmed` | src/tessellate/ai/insights.py:640 |
-| `retire_followed` | src/tessellate/ai/insights.py:580 |
+| `removed_confirmed` | src/tessellate/ai/insights.py:635 |
+| `restore_confirmed` | src/tessellate/ai/insights.py:641 |
+| `retire_followed` | src/tessellate/ai/insights.py:581 |
 | `short` | src/tessellate/ai/insights.py:325 |
 | `shown` | src/tessellate/ai/insights.py:142 |
-| `shown_confirmed` | src/tessellate/ai/insights.py:629 |
+| `shown_confirmed` | src/tessellate/ai/insights.py:630 |
 | `streak` | src/tessellate/ai/insights.py:189 |
 
 ### src/tessellate/ai/insights_more.py (7)
@@ -33221,7 +33223,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (25989)
+## Tests (25992)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35653,6 +35655,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_paste_null_file_1031.py | 1 |
 | tests/test_path_alternatives.py | 7 |
 | tests/test_path_explain_kg8.py | 4 |
+| tests/test_pattern_undo_830.py | 3 |
 | tests/test_patterns_g12_1110.py | 4 |
 | tests/test_pdf_first_page_only_when_renderable.py | 3 |
 | tests/test_pdf_password_133.py | 7 |
@@ -36695,7 +36698,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (697)
+## Plan headings (696)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -37064,7 +37067,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Decisions made, 2026-10-05: draw.io phase 2 (wb-phase2) | docs/roadmap/WHITEBOARD_PLAN.md:368 |
 | Decisions made, 2026-10-05: the draw.io pass (INBOX 557, 558) | docs/roadmap/WHITEBOARD_PLAN.md:297 |
 | Decisions made, 2026-11-12 (graph-plan session) | docs/roadmap/GRAPH_PLAN.md:589 |
-| Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11) | docs/roadmap/UI_MODERNISATION_PLAN.md:1250 |
+| Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11) | docs/roadmap/UI_MODERNISATION_PLAN.md:1227 |
 | Decisions, 2026-10-10 | docs/roadmap/WHITEBOARD_PLAN.md:1106 |
 | Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/UI_MODERNISATION_PLAN.md:713 |
 | Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/WORLD_CLASS_PLAN.md:1413 |
@@ -37221,25 +37224,24 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-10 (the owner's afternoon reports) | docs/roadmap/UI_MODERNISATION_PLAN.md:1146 |
 | Placed from INBOX, 2026-10-10 and 2026-10-11 (the owner on the graph's motion and drag) | docs/roadmap/GRAPH_PLAN.md:581 |
 | Placed from INBOX, 2026-10-11 (Files, Recordings and Links; libraryup) | docs/roadmap/DOCUMENTS_PLAN.md:1254 |
-| Placed from INBOX, 2026-10-11 (Tidy, undoing a pattern, menu gaps) | docs/roadmap/UI_MODERNISATION_PLAN.md:1180 |
-| Placed from INBOX, 2026-10-11 (bars, notifications and tours; grammar57) | docs/roadmap/UI_MODERNISATION_PLAN.md:1172 |
+| Placed from INBOX, 2026-10-11 (Tidy, undoing a pattern, menu gaps) | docs/roadmap/UI_MODERNISATION_PLAN.md:1162 |
+| Placed from INBOX, 2026-10-11 (bars, notifications and tours; grammar57) | docs/roadmap/UI_MODERNISATION_PLAN.md:1154 |
 | Placed from INBOX, 2026-10-11 (board and map previews) | docs/roadmap/WHITEBOARD_PLAN.md:1314 |
 | Placed from INBOX, 2026-10-11 (ends, edge arrows, guides while drawing; canvasdepth3) | docs/roadmap/WHITEBOARD_PLAN.md:1297 |
 | Placed from INBOX, 2026-10-11 (fit a frame to its contents) | docs/roadmap/WHITEBOARD_PLAN.md:1293 |
 | Placed from INBOX, 2026-10-11 (one export panel for the whole app) | docs/roadmap/WHITEBOARD_PLAN.md:1252 |
-| Placed from INBOX, 2026-10-11 (the owner on buttons, OCR and the constellation) | docs/roadmap/UI_MODERNISATION_PLAN.md:1166 |
-| Placed from INBOX, 2026-10-11 (the owner's sweep request) | docs/roadmap/UI_MODERNISATION_PLAN.md:1160 |
+| Placed from INBOX, 2026-10-11 (the owner's sweep request; buttons, OCR and the constellation) | docs/roadmap/UI_MODERNISATION_PLAN.md:1150 |
 | Placed from INBOX, 2026-10-11 (the owner: Atlas as the app's assistant) | docs/roadmap/CHAT_PLAN.md:1701 |
 | Placed from INBOX, 2026-10-11 (the topic's tools) | docs/roadmap/MINDMAP_PLAN.md:1755 |
-| Placed from INBOX, 2026-10-11 (voice notes, live captions, the focus timer; voiceup) | docs/roadmap/UI_MODERNISATION_PLAN.md:1176 |
+| Placed from INBOX, 2026-10-11 (voice notes, live captions, the focus timer; voiceup) | docs/roadmap/UI_MODERNISATION_PLAN.md:1158 |
 | Placed from INBOX, 2026-10-12 (grammar in digest answers) | docs/roadmap/BACKLOG.md:4024 |
 | Placed from INBOX, 2026-10-19 | docs/roadmap/DOCUMENTS_PLAN.md:1282 |
 | Placed from INBOX, 2026-10-19 (INBOX 1307, 1308: elements, templates, the W/H link; the gap audit) | docs/roadmap/WHITEBOARD_PLAN.md:1325 |
 | Placed from INBOX, 2026-10-19 (INBOX 1308: the gap audit) | docs/roadmap/DOCUMENTS_PLAN.md:1258 |
 | Placed from INBOX, 2026-10-19 (INBOX 1308: the gap audit) | docs/roadmap/MINDMAP_PLAN.md:1759 |
 | Placed from INBOX, 2026-10-19 (edge sides) | docs/roadmap/MINDMAP_PLAN.md:1779 |
-| Placed from INBOX, 2026-10-19 (mobile1314) | docs/roadmap/UI_MODERNISATION_PLAN.md:1189 |
-| Placed from INBOX, 2026-10-19 (peek sidebar header, split button; next PR) | docs/roadmap/UI_MODERNISATION_PLAN.md:1197 |
+| Placed from INBOX, 2026-10-19 (mobile1314) | docs/roadmap/UI_MODERNISATION_PLAN.md:1166 |
+| Placed from INBOX, 2026-10-19 (peek sidebar header, split button; next PR) | docs/roadmap/UI_MODERNISATION_PLAN.md:1174 |
 | Placed from INBOX, 2026-10-19 (per-board view, Format on a map; next PR) | docs/roadmap/WHITEBOARD_PLAN.md:1337 |
 | Placed from INBOX, 2026-10-19 (wb1327) | docs/roadmap/WHITEBOARD_PLAN.md:1331 |
 | Placed from INBOX, 2026-10-26 | docs/roadmap/WHITEBOARD_PLAN.md:1355 |
@@ -37248,36 +37250,36 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-26b | docs/roadmap/WHITEBOARD_PLAN.md:1368 |
 | Placed from INBOX, 2026-10-26b | docs/roadmap/WORLD_CLASS_PLAN.md:3165 |
 | Placed from INBOX, 2026-10-27 | docs/roadmap/DOCUMENTS_PLAN.md:1287 |
-| Placed from INBOX, 2026-10-27 | docs/roadmap/UI_MODERNISATION_PLAN.md:1199 |
+| Placed from INBOX, 2026-10-27 | docs/roadmap/UI_MODERNISATION_PLAN.md:1176 |
 | Placed from INBOX, 2026-10-27 | docs/roadmap/WHITEBOARD_PLAN.md:1372 |
 | Placed from INBOX, 2026-10-27 (next PR) | docs/roadmap/BACKLOG.md:4152 |
-| Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1201 |
-| Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1205 |
+| Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1178 |
+| Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1182 |
 | Placed from INBOX, 2026-10-30 | docs/roadmap/WHITEBOARD_PLAN.md:1378 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:617 |
-| Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1211 |
+| Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1188 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/WHITEBOARD_PLAN.md:1382 |
 | Placed from INBOX, 2026-11-01 (1510(a), the draw.io Format panel gap list; board-1101) | docs/roadmap/WHITEBOARD_PLAN.md:1386 |
 | Placed from INBOX, 2026-11-02 (the owner: the calculator, equations, insert panels and a diagram builder) | docs/roadmap/DOCUMENTS_PLAN.md:295 |
-| Placed from INBOX, 2026-11-03 | docs/roadmap/UI_MODERNISATION_PLAN.md:1215 |
+| Placed from INBOX, 2026-11-03 | docs/roadmap/UI_MODERNISATION_PLAN.md:1192 |
 | Placed from INBOX, 2026-11-03 (chat; CHAT_PLAN is at its cap) | docs/roadmap/BACKLOG.md:4161 |
 | Placed from INBOX, 2026-11-03b | docs/roadmap/BACKLOG.md:4171 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/BACKLOG.md:4199 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/DOCUMENTS_PLAN.md:1424 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/MINDMAP_PLAN.md:1793 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/WHITEBOARD_PLAN.md:1402 |
-| Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1218 |
+| Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1195 |
 | Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:621 |
 | Placed from INBOX, 2026-11-05 (the Ask columns and folds) | docs/roadmap/CHAT_PLAN.md:1858 |
 | Placed from INBOX, 2026-11-07 (room for 1694) | docs/roadmap/CHAT_PLAN.md:1869 |
-| Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1226 |
+| Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1203 |
 | Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/CHAT_PLAN.md:1873 |
-| Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:1230 |
-| Placed from INBOX, 2026-11-09 (what 1698 left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1222 |
+| Placed from INBOX, 2026-11-09 (the tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:1207 |
+| Placed from INBOX, 2026-11-09 (what 1698 left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1199 |
 | Placed from INBOX, 2026-11-10 (libraries for the composer) | docs/roadmap/CHAT_PLAN.md:561 |
 | Placed from INBOX, 2026-11-10 (selection to a note) | docs/roadmap/DOCUMENTS_PLAN.md:287 |
 | Placed from INBOX, 2026-11-11 (1743: the Ask sub-tab as a smart browser; design; the build is LEDGER L-chat-58) | docs/roadmap/CHAT_PLAN.md:566 |
-| Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows) | docs/roadmap/UI_MODERNISATION_PLAN.md:1245 |
+| Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows) | docs/roadmap/UI_MODERNISATION_PLAN.md:1222 |
 | Placed from INBOX, 2026-11-11 (tray at its cap) | docs/roadmap/UI_MODERNISATION_PLAN.md:860 |
 | Placed from INBOX, built (pointers) | docs/roadmap/UI_MODERNISATION_PLAN.md:776 |
 | Placed from INBOX: 107d, the segmented mini bars | docs/roadmap/DOCUMENTS_PLAN.md:336 |
@@ -37285,7 +37287,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from L746, 2026-11-14: Atlas-only and generated-only acts, for the owner's review | docs/roadmap/WORLD_CLASS_PLAN.md:3168 |
 | Placed from W34, 2026-11-11 (gap5: model-facts rows, sized) | docs/roadmap/CHAT_PLAN.md:1879 |
 | Placed from W34, 2026-11-11 (gap5: open board rows, sized) | docs/roadmap/WHITEBOARD_PLAN.md:1408 |
-| Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1234 |
+| Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1211 |
 | Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:626 |
 | Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:4137 |
 | Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:4143 |

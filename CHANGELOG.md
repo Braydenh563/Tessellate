@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
 - The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.
 - Back off the manual or Statistics no longer redraws the page under it.
 - The palette works out an answer once you stop typing, keeps it steady meanwhile, and reads it out.

@@ -59831,6 +59831,21 @@ Each lettered sub-item was classified against the tests, CHANGELOG and plan stat
    **(b) part built (life-1109, 42c6b44ed):** the design pass is `life-1109.md` (git history) (15 checklist rows, in-app and desk); blinks by mood and tiredness on the desk (seeded: sleepy 23.9 a minute for 0.63 s, curious 12.6, startled 12.1, happy 16.5 for 0.28 s; all were 16.5 for 0.28 s) and breath by exertion and mood on both (desk sit after a walk 1.5x quicker, eased within a minute; in-app playback rate 1.5 on a walk, under 1.05 in 50 s; both were fixed), one `vitals` table in companion-catalogue.json. Remains: the ranked list in life-1109.md (vertical follow-through, settle after a startle, micro-saccades, the stand loop's drift, media).
 1721. **Owner, 2026-11-10 ~09:50 local, real Windows, verbatim:** "when I pat the desktop companion when it is hanging it doesnt react. also I still dont see really any biological movement or positioning or subtle animation or anything that looks realistic or any changes for the lower body whisp on atlas and the purple ribbon nebular flow that surrounds it. also I dont see the desktop companion doing many activities, it just stands there or teleports occasionally or switches the direction it is facing, also when I is in the bottom corner, it tends to just stay there and periodically vanish and reappear in the exact same spot. also it doesnt hang from the exact top of browser tabs". Log: "standable top edges 0, worth the trip 0, hang spots 1" with a maximised browser; drops onto Shell_TrayWnd counted as tool window; typing_burst unanswered while hanging. In-app lag: avatars.js ondblclick 127 ms (forced layout 104 ms), nameMarkBuddyTempo forced layout 25 ms, an avatars.js setTimeout 190 ms (forced layout 133 ms). Screenshots: hanging about 30 px below the tab strip top; resting at the taskbar corner. Placed: (a) pat while hanging, (b) hang height on browser tabs, (c) corner loop with no standable tops, lag in avatars.js: agents deskfix-1110 and lagav-1110; (d) activity variety and (e) visible lower-body and ribbon motion: an Opus design pass next. Desk half w15-1111: (a) to (c) are built and measured (test_overlay_deskfix_1110); the vanish-and-reappear loop in the corner is tracked as B66, and every away/back flip of the app window now logs its source and interval (5dceb54f8); the next Windows log decides it. (d) and (e) stay with the Opus design pass.
 
+### 830 closed, 2026-12-05 (UI_MODERNISATION_PLAN, wc-lane-d)
+
+- T3 built: a pattern answered in Tidy keeps its row and an Undo on it while Tidy is open (`tidyPatternUndo`, `tidyPatternSettled`, `frontend/js/tidy.js`). Not right leaves "Marked not right." with Undo, which deletes the correction it recorded (`/insights/dismiss` now answers `correction_ids`); Confirm's row keeps Undo, which removes the confirmed fact. Both bring the pattern back as asked (`tests/test_pattern_undo_830.py`).
+- The "What it learned" half was already there: Settings, What it learned lists every confirmed pattern (`/learned?kind=confirmed`, Edit, Reset, Delete), and Settings, Data's dismissed list restores any Not right one (kind "Insight"). Recommendation taken (standing order 3): no second list.
+- The plan text, moved verbatim:
+
+## Placed from INBOX, 2026-10-11 (Tidy, undoing a pattern, menu gaps)
+
+- INBOX 830, the owner 2026-10-11, verbatim (Tidy's "Category names" review, empty; Patterns rows with Confirm and Not right; "Recent runs (3)"): "this tidy panel is poorly designed and needs a ui/ux fix, redesign and/or restructure. also if I have confirmed a pattern then I cant undo it. also some dropdown menus across the app have wierd gaps at the start and end"
+
+Decisions made:
+- T3. A confirmed or rejected pattern keeps an Undo on its row and in "What it learned" (owner: learnaudit, with decision 68).
+
+Rows: T3 (learnaudit); T1, T2 and T4 are built (HISTORY.md, "Moved from the plans, 2026-11-02 (a30b)").
+
 ### 788 to 795 closed, 2026-12-05 (UI_MODERNISATION_PLAN, wc-lane-d)
 
 - 788: the features were found built by the 2026-11-14 audit (code templates, the snippets library, the assistant panel); the design fixes went with polish2. 789: one hover and one press per button family (`tests/test_hover_focus_pairs.py`). 790 to 793: canvasui-1010. 794: the Library's shape previews draw with the board's colour, line and fill.
