@@ -28,7 +28,8 @@ def test_the_header_squares_take_the_touch_floor_on_width():
 
 def test_the_local_chip_icon_takes_the_floor_on_both_sides():
     text = (CSS / "06-timeline-dialogs.css").read_text(encoding="utf-8")
-    chip = re.search(r"#top-bar \.header-cluster > \.privacy-chip \{\s*width: var\(--header-control-h\);(.*?)\}", text, re.S)
+    # The other branch's width already takes the floor (`max(..., --target-min)`); either form passes.
+    chip = re.search(r"#top-bar \.header-cluster > \.privacy-chip \{\s*width: (?:var\(--header-control-h\)|max\(var\(--header-control-h\), var\(--target-min\)\));(.*?)\}", text, re.S)
     assert chip and "min-width: var(--target-min)" in chip.group(1) and "min-height: var(--target-min)" in chip.group(1)
 
 
