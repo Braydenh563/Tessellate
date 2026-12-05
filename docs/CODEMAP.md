@@ -1411,66 +1411,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDashDensity` | frontend/js/dashboard.js:1323 |
-| `cachedGreetingPhrase` | frontend/js/dashboard.js:333 |
-| `closeFeatures` | frontend/js/dashboard.js:1644 |
-| `dashContinueNote` | frontend/js/dashboard.js:1472 |
-| `dashCustomiseItems` | frontend/js/dashboard.js:1539 |
-| `dashDensity` | frontend/js/dashboard.js:1191 |
-| `dashDensityChosen` | frontend/js/dashboard.js:1197 |
+| `applyDashDensity` | frontend/js/dashboard.js:1324 |
+| `cachedGreetingPhrase` | frontend/js/dashboard.js:334 |
+| `closeFeatures` | frontend/js/dashboard.js:1645 |
+| `dashContinueNote` | frontend/js/dashboard.js:1473 |
+| `dashCustomiseItems` | frontend/js/dashboard.js:1540 |
+| `dashDensity` | frontend/js/dashboard.js:1192 |
+| `dashDensityChosen` | frontend/js/dashboard.js:1198 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
-| `dashEntries` | frontend/js/dashboard.js:495 |
-| `dashGlanceFacts` | frontend/js/dashboard.js:635 |
-| `dashGridShape` | frontend/js/dashboard.js:1868 |
-| `dashLayout` | frontend/js/dashboard.js:192 |
-| `dashLineDraw` | frontend/js/dashboard.js:509 |
-| `dashMarkMenu` | frontend/js/dashboard.js:1291 |
-| `dashMeetingWhen` | frontend/js/dashboard.js:729 |
-| `dashMoreItems` | frontend/js/dashboard.js:1498 |
-| `dashboardGreetingText` | frontend/js/dashboard.js:313 |
-| `dashboardMarkSeed` | frontend/js/dashboard.js:1227 |
-| `fallbackGreetingPhrase` | frontend/js/dashboard.js:281 |
-| `featureRow` | frontend/js/dashboard.js:1656 |
-| `featuresPaint` | frontend/js/dashboard.js:1674 |
-| `fetchDashGraph` | frontend/js/dashboard.js:472 |
-| `fetchDashStats` | frontend/js/dashboard.js:447 |
-| `greetingBlock` | frontend/js/dashboard.js:272 |
-| `greetingCacheSlot` | frontend/js/dashboard.js:320 |
-| `mountWidgetBody` | frontend/js/dashboard.js:1780 |
-| `noteSkillRun` | frontend/js/dashboard.js:1055 |
-| `openAskFromDashboard` | frontend/js/dashboard.js:959 |
-| `openFeatures` | frontend/js/dashboard.js:1629 |
-| `paintDashClock` | frontend/js/dashboard.js:413 |
-| `paintDashEmblem` | frontend/js/dashboard.js:1253 |
-| `paintDashFace` | frontend/js/dashboard.js:1240 |
-| `quickLinkButton` | frontend/js/dashboard.js:1391 |
-| `quickTintColours` | frontend/js/dashboard.js:1385 |
-| `quickTintKey` | frontend/js/dashboard.js:1374 |
-| `quickTints` | frontend/js/dashboard.js:1441 |
-| `recentSkillLinks` | frontend/js/dashboard.js:1126 |
-| `refreshAiGreeting` | frontend/js/dashboard.js:356 |
-| `refreshDashWidgets` | frontend/js/dashboard.js:1843 |
-| `renderDashGlance` | frontend/js/dashboard.js:746 |
-| `renderDashMore` | frontend/js/dashboard.js:1599 |
-| `renderDashSubmessage` | frontend/js/dashboard.js:511 |
-| `renderDashboardGreeting` | frontend/js/dashboard.js:588 |
-| `renderFeatures` | frontend/js/dashboard.js:1708 |
-| `renderFirstStepsLazy` | frontend/js/dashboard.js:1762 |
-| `renderNameNudge` | frontend/js/dashboard.js:810 |
-| `saveDashLayout` | frontend/js/dashboard.js:225 |
-| `saveQuickAccess` | frontend/js/dashboard.js:1429 |
-| `saveQuickTints` | frontend/js/dashboard.js:1446 |
-| `sizeDashWidgetSpan` | frontend/js/dashboard.js:866 |
-| `sizeDashWidgets` | frontend/js/dashboard.js:870 |
-| `skillRunTimes` | frontend/js/dashboard.js:1046 |
-| `startDashClock` | frontend/js/dashboard.js:386 |
-| `stopDashClock` | frontend/js/dashboard.js:381 |
-| `toggleDashWidgetHidden` | frontend/js/dashboard.js:246 |
-| `toggleDashWidgetWide` | frontend/js/dashboard.js:254 |
-| `watchDashWidgets` | frontend/js/dashboard.js:907 |
-| `wireDashDensity` | frontend/js/dashboard.js:1359 |
-| `withDisplayName` | frontend/js/dashboard.js:296 |
-| `withoutLeadingEmoji` | frontend/js/dashboard.js:1112 |
+| `dashEntries` | frontend/js/dashboard.js:496 |
+| `dashGlanceFacts` | frontend/js/dashboard.js:636 |
+| `dashGridShape` | frontend/js/dashboard.js:1869 |
+| `dashLayout` | frontend/js/dashboard.js:190 |
+| `dashLineDraw` | frontend/js/dashboard.js:510 |
+| `dashMarkMenu` | frontend/js/dashboard.js:1292 |
+| `dashMeetingWhen` | frontend/js/dashboard.js:730 |
+| `dashMoreItems` | frontend/js/dashboard.js:1499 |
+| `dashboardGreetingText` | frontend/js/dashboard.js:314 |
+| `dashboardMarkSeed` | frontend/js/dashboard.js:1228 |
+| `fallbackGreetingPhrase` | frontend/js/dashboard.js:282 |
+| `featureRow` | frontend/js/dashboard.js:1657 |
+| `featuresPaint` | frontend/js/dashboard.js:1675 |
+| `fetchDashGraph` | frontend/js/dashboard.js:473 |
+| `fetchDashStats` | frontend/js/dashboard.js:448 |
+| `greetingBlock` | frontend/js/dashboard.js:273 |
+| `greetingCacheSlot` | frontend/js/dashboard.js:321 |
+| `mountWidgetBody` | frontend/js/dashboard.js:1781 |
+| `noteSkillRun` | frontend/js/dashboard.js:1056 |
+| `openAskFromDashboard` | frontend/js/dashboard.js:960 |
+| `openFeatures` | frontend/js/dashboard.js:1630 |
+| `paintDashClock` | frontend/js/dashboard.js:414 |
+| `paintDashEmblem` | frontend/js/dashboard.js:1254 |
+| `paintDashFace` | frontend/js/dashboard.js:1241 |
+| `quickLinkButton` | frontend/js/dashboard.js:1392 |
+| `quickTintColours` | frontend/js/dashboard.js:1386 |
+| `quickTintKey` | frontend/js/dashboard.js:1375 |
+| `quickTints` | frontend/js/dashboard.js:1442 |
+| `recentSkillLinks` | frontend/js/dashboard.js:1127 |
+| `refreshAiGreeting` | frontend/js/dashboard.js:357 |
+| `refreshDashWidgets` | frontend/js/dashboard.js:1844 |
+| `renderDashGlance` | frontend/js/dashboard.js:747 |
+| `renderDashMore` | frontend/js/dashboard.js:1600 |
+| `renderDashSubmessage` | frontend/js/dashboard.js:512 |
+| `renderDashboardGreeting` | frontend/js/dashboard.js:589 |
+| `renderFeatures` | frontend/js/dashboard.js:1709 |
+| `renderFirstStepsLazy` | frontend/js/dashboard.js:1763 |
+| `renderNameNudge` | frontend/js/dashboard.js:811 |
+| `saveDashLayout` | frontend/js/dashboard.js:226 |
+| `saveQuickAccess` | frontend/js/dashboard.js:1430 |
+| `saveQuickTints` | frontend/js/dashboard.js:1447 |
+| `sizeDashWidgetSpan` | frontend/js/dashboard.js:867 |
+| `sizeDashWidgets` | frontend/js/dashboard.js:871 |
+| `skillRunTimes` | frontend/js/dashboard.js:1047 |
+| `startDashClock` | frontend/js/dashboard.js:387 |
+| `stopDashClock` | frontend/js/dashboard.js:382 |
+| `toggleDashWidgetHidden` | frontend/js/dashboard.js:247 |
+| `toggleDashWidgetWide` | frontend/js/dashboard.js:255 |
+| `watchDashWidgets` | frontend/js/dashboard.js:908 |
+| `wireDashDensity` | frontend/js/dashboard.js:1360 |
+| `withDisplayName` | frontend/js/dashboard.js:297 |
+| `withoutLeadingEmoji` | frontend/js/dashboard.js:1113 |
 
 ### frontend/js/dashboard-widgets.js (13)
 
@@ -1556,7 +1556,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBookmarksWidget` | frontend/js/dashboard-activity.js:332 |
 | `renderDocumentsWidget` | frontend/js/dashboard-activity.js:295 |
 | `renderOnThisDayWidget` | frontend/js/dashboard-activity.js:526 |
-| `renderPaceWidget` | frontend/js/dashboard-activity.js:669 |
+| `renderPaceWidget` | frontend/js/dashboard-activity.js:601 |
 | `renderTensionsWidget` | frontend/js/dashboard-activity.js:406 |
 | `renderUnfinishedWidget` | frontend/js/dashboard-activity.js:358 |
 | `undoActorFrom` | frontend/js/dashboard-activity.js:191 |
@@ -34615,8 +34615,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dash_fill_tasks.py | 5 |
 | tests/test_dash_map_feature.py | 4 |
 | tests/test_dash_more_preview_l84.py | 1 |
+| tests/test_dash_one_category_pie_l_ui_267.py | 2 |
 | tests/test_dash_pie_179.py | 4 |
-| tests/test_dash_pie_widget_l_ui_68.py | 2 |
 | tests/test_dash_widget_markdown_178.py | 2 |
 | tests/test_dash_widget_markdown_l_ui_67.py | 2 |
 | tests/test_dash_widget_stall.py | 3 |
@@ -37918,7 +37918,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:92 |
+| Plan session briefs | docs/roadmap/LEDGER.md:90 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -37980,25 +37980,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:108 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:192 |
+| chat | docs/roadmap/LEDGER.md:106 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:190 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:132 |
+| documents | docs/roadmap/LEDGER.md:130 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:96 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:204 |
+| graph | docs/roadmap/LEDGER.md:94 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:202 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:144 |
+| mindmap | docs/roadmap/LEDGER.md:142 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:168 |
+| timeline | docs/roadmap/LEDGER.md:166 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:156 |
+| ui-modernisation | docs/roadmap/LEDGER.md:154 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:120 |
+| whiteboard | docs/roadmap/LEDGER.md:118 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:180 |
+| world-class | docs/roadmap/LEDGER.md:178 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
