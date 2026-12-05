@@ -166,7 +166,7 @@
   translate: -50% calc(-1 * var(--space-2));
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
-  /* The opaque card colour, not the page's `--bg`, which some looks make
+  /* The opaque card colour, not the page's `--page`, which some looks make
      transparent or a gradient: the bubble came out blank on the owner's
      screen, its text the same colour as nothing. */
   background: var(--modal-bg-opaque);

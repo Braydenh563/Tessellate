@@ -457,7 +457,7 @@ function playReminderChime() {
 //: until dismissed by hand. The web platform has no `timeout` option, so the
 //: only way to auto-close one is to close it.
 //:
-//: Longer than a toast's 5.5s because a system notification is for the case
+//: Longer than a toast's 6 s because a system notification is for the case
 //: where the app is not the window you are looking at.
 const NOTIFICATION_AUTOCLOSE_MS = 12000;
 
@@ -971,7 +971,7 @@ function toastHold(event, on) {
   if (!note?.toastTimer || note.classList.contains("is-leaving")) return;
   if (!on && note.contains(event.relatedTarget)) return;
   clearTimeout(note.toastTimer);
-  if (!on && !note.matches(":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || 5500);
+  if (!on && !note.matches(":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || TOAST_LIFE_MS);
 }
 for (const [kind, on] of [["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) {
   document.addEventListener(kind, (event) => toastHold(event, on));
@@ -1189,6 +1189,10 @@ function voiceLine(key, what = "", why = "") {
   return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
+//: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,
+//: six seconds). An error keeps 9 s; a kept toast (the server-down banner) none.
+const TOAST_LIFE_MS = 6000;
+
 function toast(message, isError = false, { exempt = false, retry, action = retry && ["Try again", retry] } = {}) {
   //: A read dropped by a space switch (app.js, the request helper) is nothing to report.
   if (isError && String(message).endsWith("Space changed.")) return;
@@ -1240,8 +1244,8 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
     });
     note.appendChild(toastActions(act, help));
   }
-  const timer = setTimeout(() => dismissToast(note), isError ? 9000 : 5500);
-  toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : 5500, text: String(message) });
+  const timer = setTimeout(() => dismissToast(note), isError ? 9000 : TOAST_LIFE_MS);
+  toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : TOAST_LIFE_MS, text: String(message) });
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
   //: A tap on the words dismisses it, the way a phone's own banners go
@@ -1265,7 +1269,7 @@ toast.refused = new Set();
 //: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
 //: stops and I have to restart it again. also ocr generation is slow and i
 //: dont even know if it is working."* The second half is this function's job.
-//: Every other toast in the app is a 5.5-second notice about something that
+//: Every other toast in the app is a six-second notice about something that
 //: already happened; a job that takes thirty seconds needs the opposite, a
 //: notice that persists *while* it happens and then reports what it found.
 //:
@@ -1286,7 +1290,7 @@ function toastProgress(message) {
       setLabel(text, `ph:spin ${next}`);
     },
     //: `done` swaps the spinner for the outcome and starts the ordinary
-    //: 5.5-second life every other toast has, so a finished job does not
+    //: six-second life every other toast has, so a finished job does not
     //: leave a permanent line on screen.
     //: Its action is the toast recipe's button and is kept in the bell like
     //: any other (INBOX 584: a bare link here read "this file.Show it").
@@ -1296,7 +1300,7 @@ function toastProgress(message) {
       if (actionLabel && onAction) {
         note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
       }
-      note.toastTimer = setTimeout(() => dismissToast(note), 5500);
+      note.toastTimer = setTimeout(() => dismissToast(note), TOAST_LIFE_MS);
       note.appendChild(toastCloseButton(note, note.toastTimer));
     },
   };

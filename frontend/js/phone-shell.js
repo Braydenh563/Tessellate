@@ -1046,7 +1046,9 @@ initOcrPhonePage();
 const PHONE_SHEET_DIALOGS = ["extract-panel", "history-overlay", "connections-overlay", "binned-overlay",
   "skill-run-overlay", "wb-help-overlay", "meeting-overlay", "features-overlay"];
 
-function phoneSheetDialogs(phone) {
+//: Also called by `surfaceBuild` (settings-body.js): the meeting dialog's card
+//: arrives after boot, so the boot pass found nothing to stamp.
+function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
   for (const id of PHONE_SHEET_DIALOGS) {
     const overlay = $(id);
     overlay?.classList.toggle("sheet-overlay", phone);

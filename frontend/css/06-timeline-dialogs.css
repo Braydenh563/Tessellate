@@ -184,7 +184,7 @@
   width: var(--timeline-mark);
   height: var(--timeline-mark);
   border-radius: var(--radius-pill);
-  background: var(--bg);
+  background: var(--page);
   box-shadow: 0 0 0 1px var(--divider) inset;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -2514,7 +2514,7 @@
   height: 100vh;
   margin: 0;
   border-radius: 0;
-  background: var(--bg);
+  background: var(--page);
 }
 /* `#wb-canvas-view`'s own back button, top-centre, since every other
    corner is already a floating panel (board picker top-left, library

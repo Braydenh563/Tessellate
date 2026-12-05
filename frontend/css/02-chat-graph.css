@@ -1048,7 +1048,7 @@ details.tool-chip[open] > .tool-chip-body {
      screen 11.2px. `.card` already sets the user's corner setting and that is
      the one to keep (00-tokens-shell.css says why the two sizes exist), so
      this rule now sets no radius at all. */
-  background: var(--bg);
+  background: var(--page);
   display: flex;
   flex-direction: column;
   /* **Measured, and the reason full screen was not full screen.** `.card`
@@ -1077,7 +1077,7 @@ details.tool-chip[open] > .tool-chip-body {
    the tab (app.js). */
 /* **Full screen keeps the glass, when there is something to see through it.**
    INBOX 88: "fullscreen graph has no glass opacity", with a screenshot of a
-   flat panel. The rule above forces `--bg`, an opaque page colour, so the
+   flat panel. The rule above forces `--page`, an opaque page colour, so the
    card's translucency had nothing behind it: entering full screen turned the
    app's own surface into a plain rectangle.
    Only with the animated background on, and only when glass is not switched

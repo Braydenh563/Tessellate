@@ -458,6 +458,13 @@ the edge it lives on, and nothing moves to decorate.
   "+N more" card that opens the bell, and a folded notice is filed there.
   Reduced motion never slides the stack (`toastReduced`); the fades are the
   polish set's and follow Interface animations (the owner, 2026-10-11).
+- **Three notification channels** (UI_MODERNISATION decision 21,
+  `tests/test_notification_channels.py`): the toast is transient and lives
+  `TOAST_LIFE_MS`, 6 s (an error 9 s); the undo bar (`renderUndoBar`) is the
+  actionable one; the bell's panel (`#notif-panel`) is the history. The
+  server-down banner is a toast kept until the server answers. The "No model
+  connected" lines are not a channel: each is a surface's own state row (the
+  `.notice` recipe), drawn where the missing model is felt.
 - **Never:** a width, height, margin or padding in motion; a page's own
   scroll; anything on first paint (a transition needs a before, and a strip
   or panel drawn for the first time has none); a loop.
@@ -1322,8 +1329,7 @@ whose lint has landed moves to its own section and leaves this list.
   keeps only the shell bands, the tab strip, the phone's tab bar and More
   sheet and the status bar, decision 19). A phone or band rule goes in a
   media block beside its component.
-- One primary action per surface. Three notification channels: toast, the
-  undo bar, the panel.
+- One primary action per surface.
 
 ## The stylesheet's grammar (Phase 13a, Brief 57, 2026-10-11)
 

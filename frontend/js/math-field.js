@@ -245,7 +245,7 @@
     "--placeholder-color": "var(--accent)",
     "--placeholder-opacity": "0.75",
     "--smart-fence-color": "var(--muted)",
-    "--text-font-family": "var(--font-sans, system-ui, sans-serif)",
+    "--text-font-family": "var(--ui-font, system-ui, sans-serif)",
   };
 
   function mathFieldCreate(label) {

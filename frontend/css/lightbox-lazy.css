@@ -19,7 +19,7 @@
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
   font-family: var(--mono, ui-monospace, monospace);
   font-size: var(--text-sm);
