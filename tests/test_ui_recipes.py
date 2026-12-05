@@ -8473,3 +8473,6 @@ def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_neve
     assert "windowRows.keyed" in chats and "loadConversationList.rows.row(" in chats, "the chat list keys its rows by id"
     library = (ROOT / "frontend" / "js" / "library-render.js").read_text(encoding="utf-8")
     assert "windowRows.keyed(true)" in library and "renderLibrary.rows.row(" in library, "the Library fades a new card in (ids only, no node reuse)"
+    timeline = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed(true)" in timeline and "timelineWindow.rows.row(" in timeline, "the Timeline feed fades a new row in"
+    assert "timelineWindow.rows.end(feed, [...visible], true)" in timeline, "a later page is marked seen, never new"
