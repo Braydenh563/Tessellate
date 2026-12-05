@@ -82,6 +82,7 @@ class Ctx:
     said: str = ""
     asked: str = ""
     reminders: list[dict] = field(default_factory=list)
+    goals: list[dict] = field(default_factory=list)
     ask: bool = False
     prefer_numbers: bool = True
     voice: str = "natural"

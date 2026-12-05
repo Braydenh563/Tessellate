@@ -5,6 +5,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat answers "what goals do I have" and "what's left on <goal>" from the Goals tab, with a model or without; the Dashboard has an opt-in Goals widget.
+- A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
+- The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.
 - A Timeline feed row that arrives after the first paint fades in (L462, `windowRows.keyed(true)`): 0 of 61 rows fade on first paint, an unchanged refresh, a scale flip or a next page; 1 when a note is added.
 - Toolbar and menu rows read the control height tokens: 16 literal 1.75rem, 2rem and 32px heights (whiteboard bar, board menu, map strip, help toggles, table menu, lock-screen link, agent ask field) are `--control-h-dense` and `--control-h-lg`, same measured heights (28 and 32px); the literal-heights ratchet fell 8 files, 7 caps lowered by their slack (L-ui-modernisation-3).
 - Whiteboard help card: its section heads sat under `.card h3` (one class lost to 0,1,1), so they read 600 weight with an 8px gap; the rule now takes two classes and measures 700 weight with a 4px gap. The skill card title was already fixed (L418).

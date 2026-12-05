@@ -1164,11 +1164,7 @@ Built: moved to HISTORY.md ("830 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-19 (mobile1314)
 
-- INBOX 1314, the owner 2026-10-19, verbatim: "the mobile view needs a bit of redesign and layout/nav reworking because it is annoing to use and the bottom nav bar just doesnt make sense with how it works and is layed out and is annoying to use."
-- Measured before (390x844 and 360x740, light and dark, a touch context; `phonemore.js`, `phonetabs.js`, `phonechrome.js`, `phone.js`): More drew as the bar's first column (x=0), not its last: `#tab-bar { order: 3 }`, two header-era rules in 02 and 05, still applied inside `#phone-tab-dock`. Columns Notes, Chat, Graph, Library and More, 78x57 at 390 and 72x57 at 360; Dashboard (home, one of Simple mode's four) behind More while Graph held a column. More's sheet: seven rows, three pages and four tools, undivided. Two buttons called More (the header's menu and the bar's). Pressing the tab you are on did nothing. A reminder's +1h was 39.6x44 (a coarse-pointer floor of 38px against the 44 decision); at 360 the timeline's seven days were 41.8px and its head 322px in a 300px card. No sideways scroll on any tab; every page ends at the bar's top (786/786) and every last control scrolls clear of it.
-- Decision (taken per standing order 3): the bar is Dashboard, Notes, Chat, Library, More, left to right; Graph, Timeline and Reminders are More's first group.
-- Built 2026-10-19: the order rules gone; the four columns; More's sheet in a lazy file (`phone-more.js`) with pages, a hairline, then tools, the page in hand `aria-current`; the header menu named "App menu"; the active tab pressed again scrolls its page to the top (`tabPageScroller`); the coarse-pointer floor 44; the timeline under 380 (the existing 380 block in 10-responsive.css) wraps its year menu and lets the day well take the card's padding (44.5px days). Guide topic `phone-nav`. After: `phonemore.js`, `phonetabs.js`, `phone.js` (390, 360, dark) 0 findings.
-- Not verified: a real phone (safe-area insets resolve to 0 in headless Chromium); the smooth scroll-to-top under reduced motion on a device.
+1314: built; the real-phone check is L-ui-modernisation-38; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-19 (peek sidebar header, split button; next PR)
 
@@ -1186,7 +1182,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-10-31
 
-- 1351 (the owner, 2026-10-25, verbatim in HISTORY): usable daily for life and uni, fast, reliable, accurate, no bug found in five minutes of use; standing, served by every polish and speed agent.
+1351: the standing bar, not an item; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-11-03
 

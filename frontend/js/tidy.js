@@ -165,7 +165,9 @@
   //: it while Tidy is open. Not right's Undo deletes the correction it
   //: recorded; Confirm's removes the confirmed fact. The lasting ways back are
   //: in Settings: What it learned lists the confirmed ones, Data the dismissed.
-  function tidyPatternUndo(run, redraw) {
+  //: `key` is the pattern's: after the redraw, focus goes to that row's
+  //: first button, never to the page (the ux-auditor found it on BODY).
+  function tidyPatternUndo(run, redraw, host, key) {
     const button = document.createElement("button");
     button.type = "button";
     //: The verdict pair's own compact recipe, so the row keeps its height.
@@ -176,6 +178,7 @@
       button.disabled = true;
       run()
         .then(redraw)
+        .then(() => [...host.querySelectorAll(".insight-line")].find((line) => line.dataset.key === key)?.querySelector("button")?.focus())
         .catch((error) => {
           button.disabled = false;
           toast(error.message, true);
@@ -187,6 +190,7 @@
   function tidyPatternSettled(pattern, result, undoButton) {
     const line = document.createElement("p");
     line.className = "insight-line";
+    line.dataset.key = pattern.key || "";
     const words = line.appendChild(document.createElement("span"));
     words.className = "insight-text";
     words.textContent = `Patterns: ${pattern.text}`;
@@ -194,7 +198,7 @@
     said.className = "muted text-sm";
     said.textContent = "Marked not right.";
     const ids = result?.correction_ids || [];
-    if (ids.length) line.append(undoButton(() => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" })))));
+    if (ids.length) line.append(undoButton(() => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" }))), pattern.key));
     return line;
   }
 
@@ -212,7 +216,7 @@
     //: A confirmed plan's Done is in that same menu, as on the dashboard.
     const redraw = () => tidyPatterns(state);
     state.answered ??= new Set();
-    const undoButton = (run) => tidyPatternUndo(run, redraw);
+    const undoButton = (run, key) => tidyPatternUndo(run, redraw, state.patterns, key);
     state.patterns.replaceChildren(
       ...body.patterns.map((pattern) => {
         if (!pattern.confirmed_id)
@@ -238,12 +242,13 @@
               .catch((error) => toast(error.message, true)),
         }));
         const id = pattern.confirmed_id;
-        if (state.answered.has(id)) line.append(undoButton(() => apiJson(`/insights/confirmed/${id}`, { method: "DELETE" }).then(() => state.answered.delete(id))));
+        if (state.answered.has(id)) line.append(undoButton(() => apiJson(`/insights/confirmed/${id}`, { method: "DELETE" }).then(() => state.answered.delete(id)), pattern.key));
         if (pattern.confirmed_id && managed) line.append(kebabMenu([...done, ...confirmedPatternItems(pattern, redraw)], "Manage this pattern"));
         else if (done.length) line.append(kebabMenu(done, "Manage this pattern"));
         return line;
       })
     );
+    [...state.patterns.children].forEach((row, i) => (row.dataset.key = body.patterns[i]?.key || ""));
     state.patterns.hidden = state.view !== "overview";
   }
 

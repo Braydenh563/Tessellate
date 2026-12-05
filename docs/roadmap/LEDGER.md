@@ -9,20 +9,20 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 9 | 0 | 0 | 0 | 9 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 24 | 2 | 4 | 19 | 122 |
+| ui-modernisation | 96 | 24 | 2 | 4 | 20 | 122 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 29 | 5 | 4 | 27 | 130 |
+| all | 96 | 37 | 5 | 4 | 28 | 138 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-278** `chat` open, M: Composer honours the answer settings: concise and detailed change its length and shape, and Playful and Plain read differently from Natural and Professional. From owner 2026-12-05 (hub). Evidence: communication_style (friendly, concise, detailed; routes_settings.py:318) reaches only the model (librarian.build_facts_messages style=); composer.compose takes voice and register but no style; _composer_voice (chat_service_assist.py:59) folds Playful into Natural and Plain into Professional, so four answer voices give two composer registers
+- [ ] **L-chat-278** `chat` open, M: A goal and its steps can link to notes: the card lists linked notes, and 'what notes are on <goal>' answers (composer and agent). From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 
 ## whiteboard
 
@@ -114,6 +114,15 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-32** `ui-modernisation` open, M: Note list icon-only small buttons stay 32px tall at 390 (min-height 0 overrides the phone floor). From A6 row 15 measure 2026-12-05. Evidence: 390 touch: 7 .ghost.small.icon-only buttons in #entry-list measure 32px tall, computed min-height 0px, under the 44px phone floor
 - [ ] **L-ui-modernisation-33** `ui-modernisation` open, M: Welcome footer wraps to two rows at 360 and 320 on the last slide (Skip the tour alone on the first). From A6 row 5 measure 2026-12-05. Evidence: welcome last slide, #onboarding-skip 111 + back 60 + next 112 + gaps 302px in a 278px footer at 360 (card 310): Skip tops 633.8 vs 687.4; at 320 657.9 vs 711.5
 - [ ] **L-ui-modernisation-36** `ui-modernisation` blocked-hardware, M: Owner's real-Windows check of the desk companion items 1645, 1670, 1683, 1696, 1719 and 1721. From UI_MODERNISATION_PLAN 1645, 1670, 1683, 1696, 1719, 1721 (INBOX). Evidence: Every lettered sub-item was classified 2026-12-05 (wc-lane-d): 67 built with tests or CHANGELOG lines, (q) of 1696 met (the editor bundle loads in 78 to 86 ms at 4x with no forced layout; the graph is not drawn on a hidden tab), 1696(aa) is L-ui-modernisation-10, 1696(kk) is BACKLOG L255. Left for the owner's real Windows desktop: 1645 O5, the 1670 taskbar perch gap and idle feel, the 1683 check of everything built, 1696(j) screen-event reactions, and the 1721(c) corner vanish loop (B66, logged by test_desk_away_log_1721). Text in HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
+- [ ] **L-chat-279** `chat` open, M: A goal step with a day becomes a reminder ('remind me about <step> friday'); ticking the reminder ticks the step. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
+- [ ] **L-chat-280** `chat` open, M: Goal target days join the agenda: composer_plan 'what's due this week', the Timeline and the Dashboard due count. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
+- [ ] **L-chat-281** `chat` open, M: No-model goal acts: 'add <step> to <goal>', 'tick <step>', 'make a goal called X' in Chat with Undo (decision 38), parity with edit_goals. From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
+- [ ] **L-chat-282** `chat` open, M: Quiz act moves from Ask to Chat: 'quiz me' in Chat starts it, Ask points to Chat; model-on and model-off parity (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; in Chat "quiz me" and "quiz" were answered "Counted your notes" (42 notes and a category table) plus a "quiz" checklist step, though the owner meant the quiz feature. The Chat intent router sends "quiz", "quiz me", "quiz me on X", "make flashcards" and "test me" to the quiz flow, ahead of count and list and before note search; with no topic it asks which topic, category, tags or notes
+- [ ] **L-chat-283** `chat` open, M: Quiz source picker: topic, category, note group, selected notes or tags, asked for in Chat when the ask is vague, with chips (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
+- [ ] **L-chat-284** `chat` open, M: Quizzes and flashcard decks as a stored Library kind (library kind recipe): reopen, retake, delete, last score (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
+- [ ] **L-chat-285** `chat` open, M: Answer a quiz in Chat one question at a time: mark each, score at the end, offer a retry of the wrong ones (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
+- [ ] **L-chat-286** `chat` open, M: Flashcards in Chat and the Library: flip, got it or again, the again pile repeats (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
+- [ ] **L-ui-modernisation-38** `ui-modernisation` blocked-hardware, S: Phone bar and More sheet on a real phone: safe-area insets and the smooth scroll-to-top under reduced motion. From UI_MODERNISATION_PLAN, INBOX 1314. Evidence: headless Chromium resolves safe-area insets to 0; built 2026-10-19 (phone-more.js, the five-column bar)
 
 ## Plan session briefs
 

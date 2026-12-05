@@ -512,6 +512,42 @@ async function renderRemindersWidget(body) {
   body.appendChild(ul);
 }
 
+//: Open goals (kind "goal", not lists), newest first, each a button to the
+//: Goals section with "X of Y done" and the bar the Goals tab draws.
+DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
+  const data = await apiJson("/goals?kind=goal&state=open").catch(() => null);
+  const goals = (data?.goals || []).slice(0, 4);
+  if (!goals.length) {
+    dashEmpty(body, data ? "No open goals." : "Couldn't load your goals.", { label: "ph:plus Add a goal", run: "goals", tab: "notes" });
+    return;
+  }
+  const ul = document.createElement("ul");
+  ul.className = "dash-list dash-goals";
+  for (const goal of goals) {
+    const { total, done, percent } = goal.progress;
+    const li = document.createElement("li");
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ghost dash-goal";
+    const what = document.createElement("span");
+    what.className = "dash-reminder-text";
+    what.textContent = goal.title;
+    const facts = document.createElement("span");
+    facts.className = "dash-reminder-when muted";
+    facts.textContent = total ? `${done} of ${total} done` : "No steps yet";
+    const bar = document.createElement("progress");
+    bar.className = "dash-goal-bar";
+    bar.max = 100;
+    bar.value = percent;
+    bar.setAttribute("aria-hidden", "true");
+    open.append(what, facts, bar);
+    open.addEventListener("click", () => switchTab("notes").then(() => showNotesSection("goals")));
+    li.append(open);
+    ul.append(li);
+  }
+  body.append(ul);
+};
+
 // --- activity heatmap (a year of capture activity, GitHub-style) ------------
 
 async function renderHeatmapWidget(body) {
