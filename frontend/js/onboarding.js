@@ -70,7 +70,7 @@
   const RECOVERY_SLIDE = {
     icon: "ph:key",
     title: "A recovery key",
-    text: "If you forget your password, a recovery key gets you back in. It is shown once, so keep it somewhere safe. You can also make one later in Settings, Account and security.",
+    text: "If you forget your password, a recovery key gets you back in. It is shown once, so keep it somewhere safe. You can also make one later in Settings, Account & security.",
     recovery: true,
   };
   const onboardingRun = { index: 0, diagnosticsToken: 0 };
