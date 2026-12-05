@@ -3,16 +3,14 @@
 No clock, no randomness of its own (the engine passes `now` and its seeded `rng`), no Win32.
 
 **Mind.** Three needs rise with time (`rest`, `curiosity`, `play`), a mood follows them and the
-last event (`happy`, `curious`, `sleepy`, `startled`, `proud`, `bored`), and the next thing it
-does is a weighted choice: an activity is likelier when it feeds a high need, is vetoed for
-`NO_REPEAT` seconds after it was done, and costs less the closer the mood is to it. Doing an
-activity lowers the needs it feeds, so a figure that just played wants quiet.
+last event, and the next thing it does is a weighted choice: an activity is likelier when it feeds
+a high need, is vetoed for `NO_REPEAT` seconds after it was done, and costs less the closer the
+mood is to it. Doing an activity lowers the needs it feeds.
 
 **Body language.** There are only the shipped frames, so every activity is a base frame plus a
-`Pose` over it: a bottom-anchored squash and stretch (`sy`), a turn-about squeeze (`sx`), a lean
-(`lean`, the head moves by that share of the figure's height) and a `drag` (how far the lower
-wisp and tail lag, from `Trail`). `sprites.SpriteSet.posed` draws a pose by a mesh warp, cached by
-the quantised pose, so a stretch, a breath or a turn needs no new picture.
+`Pose` over it: a squash and stretch (`sy`), a turn-about squeeze (`sx`), a lean (`lean`) and a
+`drag` (how far the lower wisp and tail lag, from `Trail`). `sprites.SpriteSet.posed` draws a
+pose by a mesh warp, cached by the quantised pose, so no new picture is needed.
 """
 
 from __future__ import annotations
@@ -35,14 +33,13 @@ NEED_FULL = {
 MOODS = ("happy", "curious", "sleepy", "startled", "proud", "bored")
 #: How long an event keeps a mood in front (seconds).
 MOOD_FOR = 25.0
-#: The lively ones (a bounce, a wiggle, a sway, a loop, a dance, a wave) are chosen acts, rare (INBOX
-#: 1670, 13:15Z: "it can't sit still, it has like ADHD"): the first one comes no sooner than
-#: `FIDGET_FIRST` seconds in, then one at most every `FIDGET_GAP`, so about two an hour at most.
+#: The lively ones are chosen acts, rare (INBOX 1670): the first comes no sooner than
+#: `FIDGET_FIRST` seconds in, then one at most every `FIDGET_GAP`, about two an hour at most.
 FIDGETS = frozenset({"bounce", "wiggle", "sway", "float_loop", "little_dance", "wave_idle", "shake_off"})
 FIDGET_FIRST = 600.0
 FIDGET_GAP = 1800.0
-#: How long a hang lasts by mood (INBOX 1670, 13:28Z: "it doesn't hang for a while"; INBOX 1696 b: minutes, not
-#: tens of seconds): one to five minutes (longer took a third of an evening's spells). A tired one lets go sooner, a curious or bored one stays and looks about.
+#: How long a hang lasts by mood (INBOX 1670, 1696 b): one to five minutes. A tired one lets
+#: go sooner, a curious or bored one stays and looks about.
 HANG_BY_MOOD = {
     "sleepy": (60.0, 120.0), "startled": (60.0, 90.0), "happy": (90.0, 240.0), "proud": (90.0, 180.0),
     "curious": (120.0, 300.0), "bored": (150.0, 300.0),
@@ -79,8 +76,7 @@ class SecondOrder:
         xd = (x - self.xp) / dt
         self.xp = x
         k2 = max(self.k2, dt * dt / 2.0 + dt * self.k1 / 2.0, dt * self.k1)  # stable for a long frame
-        # velocity first, then position from the new velocity (symplectic Euler): moving by the old velocity made the first
-        # step after a rest move nothing at all, a draw's worth of lag on every new target
+        # velocity first, then position from the new velocity (symplectic Euler): the old velocity made the first step after a rest move nothing
         self.yd += dt * (x + self.k3 * xd - self.y - self.k1 * self.yd) / k2
         self.y += dt * self.yd
         return self.y
@@ -126,8 +122,7 @@ def sine_ease(u: float) -> float:
 
 #: The easings a play can draw (research V3): the same keyframes, a slightly different feel each time.
 EASES = (smooth, smoother, sine_ease)
-VARY_AMP = (0.85, 1.15)
-VARY_DUR = (0.85, 1.15)
+VARY_AMP = VARY_DUR = (0.85, 1.15)
 
 
 class Variation(NamedTuple):
@@ -196,8 +191,7 @@ def _k(*rows: tuple[float, float, float, float]) -> Keys:
     return rows
 
 
-#: At least twenty things to do in place (INBOX 1670: "a lot of actions and activities it can
-#: perform or do while idle"). Each is a base frame, a pose over it, and what it feeds.
+#: At least twenty things to do in place (INBOX 1670): each a base frame, a pose over it, and what it feeds.
 ACTIVITIES: dict[str, Activity] = {
     "breathe": Activity("stand", (4.0, 6.0), _k((0, 1, 1, 0), (0.5, 1, 1.018, 0), (1, 1, 1, 0)), (("rest", -0.05),)),
     "shift_weight": Activity("stand", (2.0, 3.0), _k((0, 1, 1, 0), (0.4, 1, 0.99, 0.05), (0.8, 1, 0.99, -0.04), (1, 1, 1, 0)), ()),
@@ -238,9 +232,9 @@ ACTIVITIES.update({
     "tinker": Activity("look", (3.0, 5.0), _k((0, 1, 1, 0), (0.2, 0.98, 0.99, -0.04), (0.5, 0.98, 0.99, 0.04), (0.8, 0.98, 0.99, -0.03), (1, 1, 1, 0)), (("novelty", -0.35), ("curiosity", -0.1)), likes="curious"),
     "dust_off": Activity("stand", (1.0, 1.5), _k((0, 1, 1, 0), (0.15, 1, 1, 0.06), (0.3, 1, 1, -0.06), (0.5, 1, 1, 0.04), (1, 1, 1, 0)), (("comfort", -0.2),)),
 })
-#: INBOX 1710 (the owner: "they need to be just as good as each other"): eleven of the in-app companion's own acts, each a
-#: pose of its own over a frame the desk already has; their lengths and weights come from the shared catalogue (`_from_catalogue`). The long sitting ones
-#: (meditate, lounge, rest head: up to 80 s on the sit frame) are `YIELD_TO_SIT`: at ten minutes idle the engine ends them so its own sit is not held off.
+#: INBOX 1710: eleven of the in-app companion's own acts, each a pose over a frame the desk already
+#: has; lengths and weights come from the shared catalogue (`_from_catalogue`). The long sitting
+#: ones (up to 80 s) are `YIELD_TO_SIT`: at ten minutes idle the engine ends them.
 ACTIVITIES.update({
     "sigh": Activity("stand", (1.7, 2.8), _k((0, 1, 1, 0), (0.3, 1.01, 1.05, 0), (0.55, 1.01, 1.05, 0), (0.85, 1, 0.95, 0.01), (1, 1, 1, 0)), (("rest", -0.05),)),
     "head_tilt": Activity("look", (1.0, 2.0), _k((0, 1, 1, 0), (0.3, 1, 1, 0.09), (0.75, 1, 1, 0.09), (1, 1, 1, 0)), (("curiosity", -0.1),), likes="curious"),
@@ -272,10 +266,9 @@ ACTIVITIES.update({
 for _n, _extra in {"wave_idle": (("social", -0.3),), "little_dance": (("social", -0.1), ("novelty", -0.1)), "glance_pointer": (("social", -0.1),),
                    "look_around": (("novelty", -0.1),), "stretch": (("comfort", -0.2),), "sit_down": (("comfort", -0.25),)}.items():
     ACTIVITIES[_n] = ACTIVITIES[_n]._replace(feeds=ACTIVITIES[_n].feeds + _extra)
-#: The long sitting acts: the engine ends them at `IDLE_SIT` so the sit comes on time (they run up to 80 s on the sit frame).
-#: W31 E2 (INBOX 1710): the app's legs over an edge and the let-go hand, now with a picture each. `dangle` and `kick_legs` are
-#: `where="perch"`: only on a window's top (the edge the legs go over); `hang_one_hand` is `where="hang"`, so the table never picks it:
-#: the engine plays it inside a hang (`Engine._let_one_go`) and feeds the mind. Lengths and weights come from the catalogue.
+#: W31 E2 (INBOX 1710): legs over an edge and the let-go hand. `dangle` and `kick_legs` are `where="perch"`
+#: (a window's top only); `hang_one_hand` is `where="hang"`, so the table never picks it: the engine
+#: plays it inside a hang (`Engine._let_one_go`). Lengths and weights come from the catalogue.
 ACTIVITIES.update({
     "dangle": Activity("dangle", (6.0, 40.0), _k((0, 1, 1, 0), (0.12, 1, 1.01, 0.02), (0.5, 1, 1.01, -0.02), (0.88, 1, 1.01, 0.02), (1, 1, 1, 0)), (("comfort", -0.2), ("play", -0.05)), where="perch"),
     "kick_legs": Activity(
@@ -306,8 +299,7 @@ BASE_WEIGHT = {
 
 #: The acts `_from_catalogue` set from the table (props and extras register more later, with lengths of their own).
 CATALOGUED: set[str] = set()
-#: Acts that register later (the props', `props.register`) and still take the catalogue's mood, energy and day weights, so
-#: tea is for the morning and supper for the evening on the desk as it is in the app (E5 c, INBOX 1692 d).
+#: Acts that register later (the props', `props.register`) and still take the catalogue's mood, energy and day weights (E5 c, INBOX 1692 d).
 FACTORED: set[str] = set()
 
 
@@ -697,6 +689,14 @@ class Trail:
     def reset(self) -> None:
         self.pos, self.vel, self.last_v = [0.0] * self.LINKS, [0.0] * self.LINKS, 0.0
         self.lift_pos, self.lift_vel, self.last_vy = [0.0] * self.LINKS, [0.0] * self.LINKS, 0.0
+
+
+def _amplitude(keys: Keys) -> float:
+    return max(max(abs(k[1] - 1), abs(k[2] - 1), abs(k[3]) * 0.8) for k in keys)
+
+
+#: How much each activity moves the body (the engine redraws a calm one less often).
+AMPLITUDE = {name: _amplitude(a.keys) for name, a in ACTIVITIES.items()}
 
 
 def __getattr__(name: str) -> Any:
