@@ -8,7 +8,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _readable, _require_note, _since_clause, _since_days, _span_not_category, _visible
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _readable, _require_note, _since_clause, _since_days, _since_said, _span_not_category, _visible
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func, or_, select
 from tessellate.core import deps, mcp_scope
@@ -18,7 +18,7 @@ from tessellate.repo import memberships
 from tessellate.search import search_manager
 from tessellate.entry.properties import strip as strip_properties
 from datetime import timedelta
-from tessellate.ai.tools.tool_list_page import describe_filters, page_of_notes, unknown_category_hint
+from tessellate.ai.tools.tool_list_page import describe_filters, page_of_notes, span_facts, unknown_category_hint
 
 # --- handlers (session, args) -> result dict -----------------------------------
 # Results always include a human "label" on success; the UI shows it
@@ -541,9 +541,8 @@ def _scope_label(args: dict) -> str:
     category = str(args.get("category") or "").strip()
     if category:
         parts.append(f"in {category}")
-    days = _since_days(args.get("since"))
-    if days is not None:
-        parts.append(f"from the last {days} days")
+    if _since_days(args.get("since")) is not None:
+        parts.append(_since_said(args.get("since")))
     return " ".join(parts)
 
 
@@ -567,15 +566,21 @@ def _list_notes(session: Session, args: dict) -> dict:
         # Tags are stored as a delimited string, so this over-matches
         # ("work" would hit "homework"); the exact check happens below.
         filters.append(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE))
-    since_days = _since_days(args.get("since"))
+    base = [*filters, *_scope_filters({**args, "since": None})]
     filters.extend(_scope_filters(args))
 
     rows, total, has_more = page_of_notes(session, filters, tag, offset, limit)
-    described = describe_filters(category, tag, since_days)
     dates_by_id = manager.entry_dates_bulk(session, [e.id for e in rows])
     also_by_id = memberships.also_in_bulk(session, rows)
+    notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows]
+    span = span_facts(session, base, tag, args.get("since"), list(zip(notes, rows)), total)
+    described = describe_filters(category, tag, span.get("span", ""))
     result = {
-        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows],
+        "notes": notes,
+        #: The category filtered on, after a span in it moved to `since`: the
+        #: answer reads this, not the call's "this week" (L-chat-299).
+        "category": category,
+        **span,
         "returned": len(rows),
         "total_matching": total,
         "offset": offset,

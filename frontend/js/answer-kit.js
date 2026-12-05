@@ -1123,7 +1123,11 @@
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
     }).filter(Boolean);
     const mode = input.meta?.search_mode;
-    const how = mode && mode !== "none" ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
+    //: How the search found them, said only when a source came from it: notes a
+    //: tool listed were not found "written then" (L-chat-299).
+    const searched = new Set((input.meta?.raw_results || []).map((r) => r.id));
+    const fromSearch = sources.some((s) => ["note", "board", "map"].includes(s.kind) && searched.has(s.id));
+    const how = mode && mode !== "none" && fromSearch ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
     setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
     summary.title = "What this answer drew on, click to see each source";
     details.appendChild(summary);

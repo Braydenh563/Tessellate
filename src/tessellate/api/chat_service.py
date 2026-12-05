@@ -366,6 +366,10 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     words, not the model's."""
     if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text:
         return
+    #: No model and no tool fallback ran: the words are the engine's ("The last
+    #: thing you wrote was 3 October" read its date from the row, in no note).
+    if not t.ollama_running and not t.tools_only:
+        return
     if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
     t.model_checks = validate.check_model_answer(

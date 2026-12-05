@@ -95,12 +95,52 @@ def _category_named(notes: list[dict], filed: str) -> str:
     return next((str(n["category"]) for n in notes if str(n.get("category") or "").lower() == filed.lower()), filed)
 
 
+def _written_rows(notes: list[dict]) -> str:
+    """Rows that end with the day each note was written ("· written 3 October")."""
+    return "\n".join(_note_row(n, f" · written {n['written']}" if n.get("written") else "") for n in notes)
+
+
+def _span_list(result: dict, notes: list[dict], filed: str, tag: str) -> Said:
+    """A listing over a window (L-chat-299): what was written in it, said as
+    that; a note only edited in it is listed apart with the day it was
+    written; none written is said plainly, with the newest notes and their
+    real dates. "Your seven this week notes" was the span read as a category."""
+    span = str(result["span"])
+    what = f"{filed} note" if filed else "note"
+    written = [n for n in notes if not n.get("written_earlier")][:8]
+    earlier = [n for n in notes if n.get("written_earlier")][:8]
+    count = int(result.get("written_matching") or len(written))
+    tagged = f" tagged #{tag}" if tag else ""
+    parts, chips = [], [("Open your notes", NOTES)]
+    if count:
+        said = count_noun(count, what)
+        lead = f"You wrote {said}{tagged} {span}" + (", newest first." if count > 1 else ".")
+        if count > len(written):
+            lead += f" Here are the newest {count_noun(len(written), 'note').split(' ', 1)[0]}."
+        parts.append(_written_rows(written))
+    else:
+        lead = f"You have written no {what}s{tagged} {span}."
+    if earlier:
+        parts.append(f"Written earlier and edited {span}:\n{_written_rows(earlier)}")
+    newest = [n for n in result.get("newest_before") or [] if isinstance(n, dict)]
+    if not count and not earlier and newest:
+        parts.append(("Your most recent notes:" if len(newest) > 1 else "Your most recent note:") + "\n" + _written_rows(newest))
+    first = (written or earlier or newest or [{}])[0]
+    if first.get("id"):
+        chips.insert(0, ("Open the first one", note_at(first["id"])))
+    return lead, "\n\n".join(parts), _chips(*chips)
+
+
 def _list_notes(result: dict, args: dict) -> Said:
     notes = [n for n in result.get("notes") or [] if isinstance(n, dict)]
     total = int(result.get("total_matching") or result.get("total") or len(notes))
     shown = count_noun(min(len(notes), 8), "note").split(" ", 1)[0]
-    filed = _category_named(notes, str(args.get("category") or result.get("category") or "").strip())
+    #: The tool's own `category` when it says one: a span the model put there ("this week") is not one.
+    asked = result["category"] if "category" in result else args.get("category")
+    filed = _category_named(notes, str(asked or "").strip())
     tag = str(args.get("tag") or "").strip().lstrip("#")
+    if result.get("span"):
+        return _span_list(result, notes, filed, tag)
     if filed or tag:
         lead = _filed_lead(notes, shown, filed, tag)
     else:

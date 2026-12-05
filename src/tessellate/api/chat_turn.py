@@ -501,7 +501,20 @@ def _engine_answers(req: _StreamRequest, prepared: dict) -> bool:
         or prepared["intent"] in (intent.UTILITY, intent.ACT)
         or bool(prepared["notes"])
         or _starter_read(req, False) is not None
+        or _empty_recall(req, prepared)
     )
+
+
+def _empty_recall(req: _StreamRequest, prepared: dict) -> bool:
+    """"What did I write this week" whose window holds no note: the engine says
+    nothing was written then (L-chat-299). Handed to needle, it called
+    list_notes with category "this week" and listed seven old notes."""
+    if prepared.get("search_mode") != "window" or prepared["notes"]:
+        return False
+    from tessellate.ai import composer
+
+    planned = composer.plan(req.question or "")
+    return bool(planned.window and planned.window_phrase and not planned.terms and planned.kind == "recall")
 
 
 def _is_composing(prepared: dict, composed: bool, ollama_running: bool, tools_only: bool) -> bool:

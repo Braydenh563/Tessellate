@@ -61,9 +61,22 @@ def _gist(text: object, size: int = 90) -> str:
     """A note's first line after its heading: what a list row says of it."""
     lines = [ln.strip() for ln in str(text or "").splitlines() if ln.strip()]
     body = [ln for ln in lines[1:] if not ln.startswith(("#", "!["))]
-    first = re.sub(r"^(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)", "", body[0]) if body else ""
-    first = re.sub(r"[*_`]", "", first).strip()
+    #: The first line a reader would see: one that renders as nothing (a
+    #: "&nbsp;", a "<br>", a comment, an empty link, a rule) left a row reading
+    #: "Note 64: · Hobbies" (L-chat-299).
+    first = next((said for ln in body if (said := _seen(ln))), "")
     return cut_title(first, size) if first else ""
+
+
+_INVISIBLE = re.compile(r"<!--.*?-->|<[^>]*>|&[a-z]+;|&#\d+;|\[\]\([^)]*\)|[​-‏⁠﻿]")
+
+
+def _seen(line: str) -> str:
+    """A body line as it reads once rendered, "" when nothing of it shows (no letter or digit)."""
+    line = re.sub(r"^(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|>\s*)", "", line)
+    line = re.sub(r"[*_`]", "", _INVISIBLE.sub(" ", line))
+    line = " ".join(line.split())
+    return line if re.search(r"\w", line) else ""
 
 
 def _note_row(note: dict, extra: str = "") -> str:

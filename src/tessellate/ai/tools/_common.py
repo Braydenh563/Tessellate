@@ -51,6 +51,9 @@ __all__ = [
     "_category_clause",
     "_since_days",
     "_since_clause",
+    "_since_said",
+    "_since_window",
+    "written_on",
     "_span_not_category",
     "_refresh_embedding",
     "_keyword_context",
@@ -453,11 +456,12 @@ def _since_days(value) -> int | None:
     return max(0, days)
 
 
-def _since_clause(value):
-    """The date filter for a `since` value, or None: made or edited inside the
-    window, on the user's calendar (a "this week" note from Monday morning is in
-    when it is Wednesday afternoon). A closed phrase ("last week") also stops at
-    its end; "since ..." and a bare number run to now (INBOX 1778 b)."""
+def _since_window(value) -> tuple[datetime, datetime | None] | None:
+    """The stored (naive UTC) bounds a `since` value names, the end None when it
+    runs to now; None for no window. On the user's calendar (a "this week" note
+    from Monday morning is in when it is Wednesday afternoon). A closed phrase
+    ("last week") also stops at its end; "since ..." and a bare number run to
+    now (INBOX 1778 b)."""
     days = _since_days(value)
     if days is None:
         return None
@@ -473,8 +477,56 @@ def _since_clause(value):
     def stored(at: datetime) -> datetime:
         return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
 
-    low, high = stored(first), (stored(ends[0]) if ends else None)
-    return or_(*(and_(col >= low, col <= high) if high else col >= low for col in (Entry.created_at, Entry.updated_at)))
+    return stored(first), (stored(ends[0]) if ends else None)
+
+
+#: **Written, or edited by a person; never `updated_at`** (L-chat-299): that
+#: column moves on any UPDATE (an open bumps `access_count`, filing stamps
+#: `filing_state`, a re-index), so "what did I write this week" listed seven
+#: notes written months back and only opened or re-filed that week.
+WRITTEN_OR_EDITED = (Entry.created_at, Entry.edited_at)
+
+
+def _since_clause(value, columns: tuple = WRITTEN_OR_EDITED):
+    """The date filter for a `since` value, or None: written (`created_at`) or
+    edited by a person (`edited_at`) inside the window; `columns` narrows it
+    (`(Entry.created_at,)` is written only)."""
+    bounds = _since_window(value)
+    if bounds is None:
+        return None
+    low, high = bounds
+    return or_(*(and_(col >= low, col <= high) if high else col >= low for col in columns))
+
+
+def _since_said(value) -> str:
+    """The window a `since` value names, as words after "You wrote two notes":
+    "this week", "since Friday", "in the last 7 days", "since 1 July"."""
+    text = " ".join(str(value or "").split())
+    if text.isdigit():
+        return f"in the last {text} days"
+    try:
+        day = datetime.fromisoformat(text).date()
+    except ValueError:
+        lowered = text.lower()
+        starts = ("this ", "last ", "since ", "in ", "on ", "during ", "over ", "from ", "after ", "between ", "today", "yesterday", "tonight")
+        return lowered if lowered.startswith(starts) else f"in {lowered}"
+    return f"since {_day_said(day)}"
+
+
+def _day_said(day) -> str:
+    """"3 October", with the year when it is not this one ("1 August 2025")."""
+    this_year = user_now(deps.get_config()).year
+    return f"{day.day} {day:%B}" + (f" {day.year}" if day.year != this_year else "")
+
+
+def written_on(entry: Entry) -> str:
+    """The day a note was written, on the user's calendar, said as `_day_said` says it."""
+    made = entry.created_at
+    if made is None:
+        return ""
+    if made.tzinfo is None:
+        made = made.replace(tzinfo=timezone.utc)
+    return _day_said(made.astimezone(user_now(deps.get_config()).tzinfo).date())
 
 
 def _span_not_category(session: Session, args: dict) -> dict:

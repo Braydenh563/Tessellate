@@ -66,7 +66,9 @@ def test_an_edit_inside_the_window_counts(session, clock, week):
 
     entry = manager.create_entry(session, "# Autumn plans two\n\nBody.")
     entry.created_at = datetime(2026, 10, 1, 9)
-    entry.updated_at = datetime(2026, 11, 9, 8)
+    #: A person's edit is `edited_at`: `updated_at` also moves on an open or a
+    #: re-file, which is not an edit (L-chat-299, test_written_this_week_l299.py).
+    entry.edited_at = datetime(2026, 11, 9, 8)
     session.commit()
     assert "Autumn plans two" in _titles(_list_notes(session, {"since": "this week"}))
 
