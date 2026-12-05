@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9421, frontend ids 2918, CSS sections 557, backend routes 785, backend modules 12932, test files 3732, tests 27005, plan headings 700, app scripts 42, boot scripts 58, script files 604.
+Counts: frontend functions 9422, frontend ids 2918, CSS sections 557, backend routes 785, backend modules 12932, test files 3734, tests 27008, plan headings 700, app scripts 42, boot scripts 58, script files 604.
 
-## Frontend functions (9421)
+## Frontend functions (9422)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2612,16 +2612,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:455 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:464 |
 | `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:150 |
 | `nameMarkBuddyCheck` | frontend/js/avatars-place.js:280 |
 | `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:128 |
 | `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:153 |
 | `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:258 |
 | `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:120 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:451 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:388 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:440 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:460 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:397 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:449 |
 | `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:244 |
 | `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:80 |
 | `nameMarkBuddySupported` | frontend/js/avatars-place.js:30 |
@@ -2629,7 +2629,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmbTick` | frontend/js/avatars-place.js:227 |
 | `nmbTickArm` | frontend/js/avatars-place.js:206 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:410 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:419 |
 
 ### frontend/js/avatars-ride.js (14)
 
@@ -2737,20 +2737,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyWay` | frontend/js/avatars-travel.js:579 |
 | `nmbArmKeys` | frontend/js/avatars-travel.js:526 |
 
-### frontend/js/avatars-views.js (10)
+### frontend/js/avatars-views.js (11)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:170 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:157 |
-| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:382 |
-| `nameMarkBuddyMind` | frontend/js/avatars-views.js:225 |
-| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:133 |
-| `nameMarkBuddySettle` | frontend/js/avatars-views.js:310 |
-| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:57 |
-| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:123 |
+| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:185 |
+| `nameMarkBuddyContentLook` | frontend/js/avatars-views.js:24 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:172 |
+| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:397 |
+| `nameMarkBuddyMind` | frontend/js/avatars-views.js:240 |
+| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:148 |
+| `nameMarkBuddySettle` | frontend/js/avatars-views.js:325 |
+| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:72 |
+| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:138 |
 | `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:15 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:209 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:224 |
 
 ### frontend/js/avatars-work.js (18)
 
@@ -15325,7 +15326,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17301 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17157 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2809 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4085 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4087 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14757 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5537 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6354 |
@@ -15501,11 +15502,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13543 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3484 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3047 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1469 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1471 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3015 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:749 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15299 |
-| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1362 |
+| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1364 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15192 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11345 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4367 |
@@ -15881,7 +15882,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 204 |
-| frontend/css/characters-lazy.css | 4512 |
+| frontend/css/characters-lazy.css | 4514 |
 | frontend/css/chat-groups-lazy.css | 21 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -31365,12 +31366,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_text` | src/tessellate/core/webclip.py:376 |
 | `check_status` | src/tessellate/core/webclip.py:124 |
 | `clean_url` | src/tessellate/core/webclip.py:82 |
-| `extract` | src/tessellate/core/webclip.py:577 |
+| `extract` | src/tessellate/core/webclip.py:576 |
 | `fetch_icon` | src/tessellate/core/webclip.py:212 |
 | `fetch_page` | src/tessellate/core/webclip.py:162 |
-| `note_content` | src/tessellate/core/webclip.py:633 |
-| `note_properties` | src/tessellate/core/webclip.py:618 |
-| `page_facts` | src/tessellate/core/webclip.py:605 |
+| `note_content` | src/tessellate/core/webclip.py:632 |
+| `note_properties` | src/tessellate/core/webclip.py:617 |
+| `page_facts` | src/tessellate/core/webclip.py:604 |
 | `page_icon_href` | src/tessellate/core/webclip.py:194 |
 
 ### src/tessellate/core/webimage.py (4)
@@ -33738,7 +33739,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27005)
+## Tests (27008)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34331,6 +34332,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_catalogue_1108.py | 9 |
 | tests/test_companion_catalogue_reader_1108.py | 4 |
 | tests/test_companion_chrome_clear_1109.py | 5 |
+| tests/test_companion_content_look.py | 2 |
 | tests/test_companion_corner_wedge_l92.py | 3 |
 | tests/test_companion_cover_1632.py | 2 |
 | tests/test_companion_curve_table_l183.py | 3 |
@@ -34407,6 +34409,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_vitals_1719.py | 6 |
 | tests/test_companion_weights_1108.py | 3 |
 | tests/test_companion_x8_1112.py | 3 |
+| tests/test_companion_z_drift_keyframes.py | 1 |
 | tests/test_complexity.py | 5 |
 | tests/test_complexity_ratchet.py | 1 |
 | tests/test_composed_draft_chatplan59.py | 2 |

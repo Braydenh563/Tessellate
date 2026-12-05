@@ -19,13 +19,28 @@
     queueNameMarkBuddyCheck();
     nameMarkBuddyQueuePlace();
   }
+  let nmbContentLook = 0;
+  let nmbContentLookAt = 0;
+  function nameMarkBuddyContentLook() {
+    if (nmbContentLook || !document.getElementById("nm-buddy") || nmb.pinned) return;
+    nmbContentLook = setTimeout(() => {
+      nmbContentLook = 0;
+      nmbContentLookAt = Date.now();
+      queueNameMarkBuddyCheck();
+    }, Math.max(0, nmbContentLookAt + 300 - Date.now()));
+  }
   if (globalThis.MutationObserver) {
-    const views = new MutationObserver((records) => {
+    const views =new MutationObserver((records) => {
       //: The tab's controls are measured again on the next look (`nmb.covers`),
       //: after a frame that has drawn this change (`nmb.afterClean`).
       nmb.covers = null;
       if (nmb.flight) nmb.warmCovers();
       nmb.pageAt = performance.now();
+      //: **Content added or removed moves controls under a perched figure** (perchall.js "content grew": a list filled a
+      //: scrolling section, so no size changed and no size observer fired; a card title slid under the companion on the status
+      //: bar and was found only on the next beat, 5s later). A look is queued for it, at most one in 300 ms (the throttle
+      //: keeps a streaming list to a few looks a second); the figure's own nodes are not content.
+      if (records.some((r) => r.type === "childList" && !r.target.closest?.("#nm-buddy"))) nameMarkBuddyContentLook();
       for (const r of records) {
         const el = r.target;
         //: A typed character (INBOX 1766) dirties the page like a node does; it is not a view changing.
