@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9367, frontend ids 2906, CSS sections 538, backend routes 786, backend modules 12735, test files 3489, tests 26062, plan headings 697, app scripts 41, boot scripts 57, script files 590.
+Counts: frontend functions 9368, frontend ids 2906, CSS sections 538, backend routes 786, backend modules 12735, test files 3490, tests 26066, plan headings 697, app scripts 41, boot scripts 57, script files 590.
 
-## Frontend functions (9367)
+## Frontend functions (9368)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3421,45 +3421,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dateFieldShift` | frontend/js/date-field.js:12 |
 | `dateFieldWire` | frontend/js/date-field.js:14 |
 
-### frontend/js/desk-companion.js (36)
+### frontend/js/desk-companion.js (37)
 
 | Name | File:line |
 |---|---|
 | `$` | frontend/js/desk-companion.js:20 |
-| `announceSaved` | frontend/js/desk-companion.js:413 |
+| `announceSaved` | frontend/js/desk-companion.js:431 |
 | `ask` | frontend/js/desk-companion.js:58 |
 | `call` | frontend/js/desk-companion.js:48 |
 | `cardHeight` | frontend/js/desk-companion.js:166 |
-| `companionRows` | frontend/js/desk-companion.js:227 |
-| `createNote` | frontend/js/desk-companion.js:403 |
-| `deskApiJson` | frontend/js/desk-companion.js:393 |
-| `deskClip` | frontend/js/desk-companion.js:432 |
+| `companionRows` | frontend/js/desk-companion.js:238 |
+| `createNote` | frontend/js/desk-companion.js:421 |
+| `deskApiJson` | frontend/js/desk-companion.js:411 |
+| `deskClip` | frontend/js/desk-companion.js:450 |
+| `doFigure` | frontend/js/desk-companion.js:210 |
 | `draw` | frontend/js/desk-companion.js:76 |
-| `figure` | frontend/js/desk-companion.js:208 |
+| `figure` | frontend/js/desk-companion.js:219 |
 | `fit` | frontend/js/desk-companion.js:126 |
-| `groups` | frontend/js/desk-companion.js:224 |
-| `hideRow` | frontend/js/desk-companion.js:244 |
-| `hitRow` | frontend/js/desk-companion.js:448 |
+| `groups` | frontend/js/desk-companion.js:235 |
+| `hideRow` | frontend/js/desk-companion.js:258 |
+| `hitRow` | frontend/js/desk-companion.js:466 |
 | `host` | frontend/js/desk-companion.js:57 |
 | `item` | frontend/js/desk-companion.js:181 |
-| `keepOpen` | frontend/js/desk-companion.js:335 |
-| `leave` | frontend/js/desk-companion.js:349 |
+| `keepOpen` | frontend/js/desk-companion.js:353 |
+| `leave` | frontend/js/desk-companion.js:367 |
 | `note` | frontend/js/desk-companion.js:201 |
-| `noteStatus` | frontend/js/desk-companion.js:376 |
-| `openCompanion` | frontend/js/desk-companion.js:309 |
-| `openMenu` | frontend/js/desk-companion.js:248 |
-| `openNoteCard` | frontend/js/desk-companion.js:381 |
-| `openPanel` | frontend/js/desk-companion.js:358 |
+| `noteStatus` | frontend/js/desk-companion.js:394 |
+| `openCompanion` | frontend/js/desk-companion.js:327 |
+| `openMenu` | frontend/js/desk-companion.js:262 |
+| `openNoteCard` | frontend/js/desk-companion.js:399 |
+| `openPanel` | frontend/js/desk-companion.js:376 |
 | `panelHeight` | frontend/js/desk-companion.js:145 |
-| `plain` | frontend/js/desk-companion.js:441 |
+| `plain` | frontend/js/desk-companion.js:459 |
 | `probe` | frontend/js/desk-companion.js:89 |
-| `rest` | frontend/js/desk-companion.js:365 |
-| `runSearch` | frontend/js/desk-companion.js:487 |
-| `searchEmpty` | frontend/js/desk-companion.js:475 |
+| `rest` | frontend/js/desk-companion.js:383 |
+| `runSearch` | frontend/js/desk-companion.js:505 |
+| `searchEmpty` | frontend/js/desk-companion.js:493 |
 | `seed` | frontend/js/desk-companion.js:68 |
 | `separator` | frontend/js/desk-companion.js:195 |
 | `show` | frontend/js/desk-companion.js:106 |
-| `toggle` | frontend/js/desk-companion.js:217 |
+| `toggle` | frontend/js/desk-companion.js:228 |
 | `token` | frontend/js/desk-companion.js:45 |
 
 ### frontend/js/desk-frames.js (12)
@@ -28464,11 +28465,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `DeskApi` | src/tessellate/core/desk_companion.py:666 |
 | `DeskCompanion` | src/tessellate/core/desk_companion.py:739 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1890 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1896 |
 | `_config` | src/tessellate/core/desk_companion.py:229 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1782 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1788 |
 | `_figure_unsettled` | src/tessellate/core/desk_companion.py:279 |
-| `_follow` | src/tessellate/core/desk_companion.py:1832 |
+| `_follow` | src/tessellate/core/desk_companion.py:1838 |
 | `_linux_areas` | src/tessellate/core/desk_companion.py:337 |
 | `_lively_pref` | src/tessellate/core/desk_companion.py:660 |
 | `_log_placed` | src/tessellate/core/desk_companion.py:610 |
@@ -28480,21 +28481,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_back` | src/tessellate/core/desk_companion.py:598 |
 | `_screen_area` | src/tessellate/core/desk_companion.py:429 |
 | `_set_pref` | src/tessellate/core/desk_companion.py:254 |
-| `attach` | src/tessellate/core/desk_companion.py:1797 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1869 |
+| `attach` | src/tessellate/core/desk_companion.py:1803 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1875 |
 | `clean_size` | src/tessellate/core/desk_companion.py:628 |
 | `companion_options` | src/tessellate/core/desk_companion.py:203 |
 | `enabled` | src/tessellate/core/desk_companion.py:250 |
 | `figure_key` | src/tessellate/core/desk_companion.py:270 |
 | `monitor_areas` | src/tessellate/core/desk_companion.py:381 |
 | `mouse_down` | src/tessellate/core/desk_companion.py:461 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1765 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1771 |
 | `place_on_screen` | src/tessellate/core/desk_companion.py:541 |
 | `place_physical` | src/tessellate/core/desk_companion.py:567 |
 | `press_outside` | src/tessellate/core/desk_companion.py:465 |
 | `raise_on_desktop` | src/tessellate/core/desk_companion.py:481 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1906 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1914 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1912 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1920 |
 | `work_area` | src/tessellate/core/desk_companion.py:359 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
@@ -33268,7 +33269,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26062)
+## Tests (26066)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34273,6 +34274,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_look_1107.py | 11 |
 | tests/test_desk_look_locked_1670.py | 5 |
 | tests/test_desk_menu_1670.py | 24 |
+| tests/test_desk_menu_feedback_l22.py | 4 |
 | tests/test_desk_menu_first_open_1683.py | 4 |
 | tests/test_desk_menu_keep_1696.py | 6 |
 | tests/test_desk_note_card_1688.py | 5 |

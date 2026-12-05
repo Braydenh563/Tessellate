@@ -59,7 +59,7 @@ def _compile_convert() -> tuple:
 
 # --- currency (decision 43: a dated table, never fetched) ----------------------------
 
-from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported)
+from tessellate.ai.currency_rates import (  # noqa: F401, E402 (re-exported)
     RATES, RATES_DATE, RATES_PREFERENCE, configure_rates, current_rates, saved_rates,
 )
 _CURRENCY_NAMES = recognise_units.CURRENCY_NAMES

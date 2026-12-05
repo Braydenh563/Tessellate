@@ -1216,6 +1216,12 @@ class DeskCompanion:
             "still": still, "reason": str(reason or ""), "roam": bool(_pref(ROAM_PREF, True)), "stay": bool(_pref(STAY_PREF, False)),
             "lively": _lively_pref(), "size": self.size_pref, "asleep": getattr(engine, "state", "") == "sleep", "figure": runner is not None and hasattr(runner, "command"),
         }
+        sit = getattr(engine, "can_sit_on_window", None)
+        if callable(sit):
+            out["perch"] = bool(sit())  # the menu greys "Sit on a window" when the last scan found none
+        left = int(self.snooze_until - self._now())
+        if left > 0:
+            out["snooze_left"] = left  # seconds; the menu says how long the figure is still away
         doing = getattr(engine, "doing", None)
         if callable(doing) and (said := doing()):
             out["doing"] = said  # the menu's first line while a prop or spell is in hand (INBOX 1718 b)

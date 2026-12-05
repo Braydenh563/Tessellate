@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The desk companion menu says what it could not do: a refused request keeps the menu open with one line, Sit on a window is greyed when no window is there, and the menu shows how long a hide has left (L-ui-modernisation-22).
 - Chat answers "what goals do I have" and "what's left on <goal>" from the Goals tab, with a model or without; the Dashboard has an opt-in Goals widget.
 - A pattern you confirm or mark not right in Tidy keeps an Undo on its row.
 - The app starts about 200 ms lighter on a slow machine: the companion picks its first perch after the page has drawn.
