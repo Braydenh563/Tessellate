@@ -19,6 +19,9 @@ const SIZES = (process.env.SIZES ?? '1440x900@1,1024x700@1.25,800x600@1.5,390x84
     await page.evaluate(async (k) => { await ensureModule('settingsControls'); const b = $('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, process.env.KIND || 'atlas');
     await page.evaluate(() => revealTab('dashboard'));
     await page.waitForTimeout(3000);
+    // A tab switch hushes the companion (no pointer) until it has settled clear of the page's controls, 6 s at
+    // most (`data-nmb-hush`, avatars-views.js); this sweep is about its menu, so it starts once that has lifted.
+    await page.waitForFunction(() => !document.getElementById('nm-buddy')?.hasAttribute('data-nmb-hush'), null, { timeout: 8000 });
     // What a missed click saw, for its failure line: the page's contextmenu events and every menu close, with times.
     await page.evaluate(() => {
       window.__menuCloses = [];
@@ -150,6 +153,9 @@ const SIZES = (process.env.SIZES ?? '1440x900@1,1024x700@1.25,800x600@1.5,390x84
     await page.evaluate(() => { localStorage.removeItem('nm-buddy-spots'); document.documentElement.dataset.theme = 'dark'; });
     await page.evaluate(() => revealTab('dashboard'));
     await page.waitForTimeout(3000);
+    // A tab switch hushes the companion (no pointer) until it has settled clear of the page's controls, 6 s at
+    // most (`data-nmb-hush`, avatars-views.js); this sweep is about its menu, so it starts once that has lifted.
+    await page.waitForFunction(() => !document.getElementById('nm-buddy')?.hasAttribute('data-nmb-hush'), null, { timeout: 8000 });
     const cdp = await page.context().newCDPSession(page);
     await page.evaluate(() => {
       window.__menuCloses = [];
