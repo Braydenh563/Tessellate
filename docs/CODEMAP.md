@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3711, tests 26934, plan headings 700, app scripts 41, boot scripts 57, script files 595.
+Counts: frontend functions 9418, frontend ids 2918, CSS sections 557, backend routes 786, backend modules 12923, test files 3711, tests 26935, plan headings 700, app scripts 41, boot scripts 57, script files 595.
 
 ## Frontend functions (9418)
 
@@ -1039,26 +1039,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `agentModeAvailable` | frontend/js/status-bar.js:237 |
-| `aiIsOff` | frontend/js/status-bar.js:523 |
-| `aiOfflineDismissed` | frontend/js/status-bar.js:698 |
-| `aiOfflineNoticeHidden` | frontend/js/status-bar.js:694 |
-| `closeModelGate` | frontend/js/status-bar.js:543 |
-| `dismissAiOffline` | frontend/js/status-bar.js:706 |
-| `kickBackgroundTaskPoll` | frontend/js/status-bar.js:325 |
-| `openModelGate` | frontend/js/status-bar.js:553 |
+| `agentModeAvailable` | frontend/js/status-bar.js:239 |
+| `aiIsOff` | frontend/js/status-bar.js:525 |
+| `aiOfflineDismissed` | frontend/js/status-bar.js:700 |
+| `aiOfflineNoticeHidden` | frontend/js/status-bar.js:696 |
+| `closeModelGate` | frontend/js/status-bar.js:545 |
+| `dismissAiOffline` | frontend/js/status-bar.js:708 |
+| `kickBackgroundTaskPoll` | frontend/js/status-bar.js:327 |
+| `openModelGate` | frontend/js/status-bar.js:555 |
 | `paintStatusItem` | frontend/js/status-bar.js:19 |
-| `refreshBackgroundTasks` | frontend/js/status-bar.js:344 |
-| `refreshModelStatus` | frontend/js/status-bar.js:389 |
-| `renderAiOfflineNotice` | frontend/js/status-bar.js:721 |
-| `renderChatModeSeg` | frontend/js/status-bar.js:241 |
+| `refreshBackgroundTasks` | frontend/js/status-bar.js:346 |
+| `refreshModelStatus` | frontend/js/status-bar.js:391 |
+| `renderAiOfflineNotice` | frontend/js/status-bar.js:723 |
+| `renderChatModeSeg` | frontend/js/status-bar.js:243 |
 | `renderStatusBar` | frontend/js/status-bar.js:68 |
-| `setChatMode` | frontend/js/status-bar.js:287 |
-| `showAgentNoModelHint` | frontend/js/status-bar.js:282 |
-| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:765 |
-| `syncModelGatedControls` | frontend/js/status-bar.js:579 |
-| `toggleAiStatusPopup` | frontend/js/status-bar.js:211 |
-| `withoutEndStop` | frontend/js/status-bar.js:777 |
+| `setChatMode` | frontend/js/status-bar.js:289 |
+| `showAgentNoModelHint` | frontend/js/status-bar.js:284 |
+| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:767 |
+| `syncModelGatedControls` | frontend/js/status-bar.js:581 |
+| `toggleAiStatusPopup` | frontend/js/status-bar.js:213 |
+| `withoutEndStop` | frontend/js/status-bar.js:779 |
 
 ### frontend/js/ai-tools.js (30)
 
@@ -15494,7 +15494,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | assistant message layout | frontend/css/05-sidebars-themes.css:4302 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2964 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18124 |
-| back / forward through pages | frontend/css/00-tokens-shell.css:3293 |
+| back / forward through pages | frontend/css/00-tokens-shell.css:3302 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2756 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:86 |
 | band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:9691 |
@@ -15506,7 +15506,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:242 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1342 |
 | board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19256 |
-| boot splash | frontend/css/00-tokens-shell.css:3315 |
+| boot splash | frontend/css/00-tokens-shell.css:3324 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1317 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2842 |
 | chat dock density pass (§37C) | frontend/css/04-chat-dock-appearance.css:1332 |
@@ -15615,7 +15615,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15902 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:4972 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2234 |
-| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3470 |
+| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3479 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1797 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2146 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10669 |
@@ -15647,7 +15647,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:1993 |
 | status and foot | frontend/css/sketch-pad.css:520 |
 | sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19120 |
-| tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2716 |
+| tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2725 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:225 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:896 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5536 |
@@ -15728,7 +15728,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:15359 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:13357 |
 | the formatting strip says what the caret is already in | frontend/css/09-editor.css:1108 |
-| the glass card | frontend/css/00-tokens-shell.css:2995 |
+| the glass card | frontend/css/00-tokens-shell.css:3004 |
 | the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:10281 |
 | the graph's floating controls clear its New note (INBOX 430) | frontend/css/03-dashboard-widgets.css:3818 |
 | the graph's legend: one container, not a pill in a box | frontend/css/03-dashboard-widgets.css:3803 |
@@ -15755,7 +15755,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the overview strip | frontend/css/library-lazy.css:48 |
 | the pad | frontend/css/sketch-pad.css:42 |
 | the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:11704 |
-| the page shell (§35L) | frontend/css/00-tokens-shell.css:2811 |
+| the page shell (§35L) | frontend/css/00-tokens-shell.css:2820 |
 | the palette on a touch screen (INBOX 464) | frontend/css/05-sidebars-themes.css:1216 |
 | the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5230 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3608 |
@@ -15775,7 +15775,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the spine on the other edge (MINDMAP_PLAN.md §13e) | frontend/css/07-whiteboard-misc.css:8370 |
 | the status bar (§36D) | frontend/css/00-tokens-shell.css:2350 |
 | the status bar from 820 to 959: one item fewer | frontend/css/10-responsive.css:479 |
-| the status bar on a small phone | frontend/css/00-tokens-shell.css:2668 |
+| the status bar on a small phone | frontend/css/00-tokens-shell.css:2677 |
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1147 |
 | the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4274 |
@@ -15805,7 +15805,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:17380 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1953 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:983 |
-| what a wide screen is for | frontend/css/00-tokens-shell.css:2821 |
+| what a wide screen is for | frontend/css/00-tokens-shell.css:2830 |
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:375 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1409 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5425 |
@@ -15819,7 +15819,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
 | File | Lines |
 |---|---|
-| frontend/css/00-tokens-shell.css | 3500 |
+| frontend/css/00-tokens-shell.css | 3509 |
 | frontend/css/01-forms-settings.css | 6761 |
 | frontend/css/02-chat-graph.css | 5500 |
 | frontend/css/03-dashboard-widgets.css | 5262 |
@@ -33637,7 +33637,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (26934)
+## Tests (26935)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36768,7 +36768,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_stats_weekly_offer.py | 4 |
 | tests/test_status_bar_fit.py | 4 |
 | tests/test_status_bar_fit_1672.py | 4 |
-| tests/test_status_bar_grammar.py | 5 |
+| tests/test_status_bar_grammar.py | 6 |
 | tests/test_status_chips_say_what_they_mean.py | 4 |
 | tests/test_status_item_repaint_1112.py | 2 |
 | tests/test_status_ring_motion_l415.py | 1 |
@@ -37964,7 +37964,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:83 |
+| Plan session briefs | docs/roadmap/LEDGER.md:82 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38026,25 +38026,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:99 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:183 |
+| chat | docs/roadmap/LEDGER.md:98 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:182 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:123 |
+| documents | docs/roadmap/LEDGER.md:122 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:87 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:195 |
+| graph | docs/roadmap/LEDGER.md:86 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:194 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:135 |
+| mindmap | docs/roadmap/LEDGER.md:134 |
 | timeline | docs/roadmap/LEDGER.md:36 |
-| timeline | docs/roadmap/LEDGER.md:159 |
+| timeline | docs/roadmap/LEDGER.md:158 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:147 |
+| ui-modernisation | docs/roadmap/LEDGER.md:146 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:111 |
+| whiteboard | docs/roadmap/LEDGER.md:110 |
 | world-class | docs/roadmap/LEDGER.md:38 |
-| world-class | docs/roadmap/LEDGER.md:171 |
+| world-class | docs/roadmap/LEDGER.md:170 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

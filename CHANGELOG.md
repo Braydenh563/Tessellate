@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Status bar: the state zone shows one of three states, at rest the note count and open reminders, while a job or timer runs just that, and when something needs you (reminders due, offline, battery saver) just that; no reminders open shows nothing (L-ui-modernisation-295: 3 items in each state, the bar 13 to 12 at rest).
 - Capture: the card's order (title, words, tags, then colours and the adders in its foot) is guarded by a test; measured at 1440 it already put the words first (L-ui-modernisation-297).
 - Ask, Chat and the popup agent: an answer's foot is two chips, the sources then one Evidence chip (with the trust count) that opens the sentence-by-sentence evidence and the folds under it, patterns, elsewhere and Why this answer, each with its own head (UI_MODERNISATION decision 22, L-ui-modernisation-298: Ask 4 chips to 2, the row 70 to 36 px).
 - Fixed: three scripts read a name at load that a later script declares, so Atlas sweeps threw `NMB_COVERS_MAX_MS is not defined` and the graph threw `GRAPH_MINIMAP_FOLD_KEY is not defined` on every open; each name is now declared where it is first read, and two tests pin the order (`tests/test_avatar_free_names.py`).
