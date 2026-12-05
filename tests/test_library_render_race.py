@@ -78,6 +78,9 @@ function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
         + "\n"
         + render
         + """
+// The keyed fade (L462) passes each card through; it is not what is tested.
+renderLibrary.rows = { begin() {}, row(key, side, make) { return make(); }, end() {} };
+function libraryKeyOf(item) { return `${item.kind}:${item.id}`; }
 // The reveal's tick: a render with the fade, before the list has loaded.
 renderLibrary();
 // The load answers: a quiet render draws at once.

@@ -104,6 +104,9 @@ class Reply:
     text: str
     offer: dict | None = None
     asks: list[str] = field(default_factory=list)
+    #: What the Library keeps of this turn (L-chat-285): a quiz or deck with
+    #: its cards, or a finished quiz's score; `api/study_sets` writes it.
+    study: dict | None = None
 
 
 def pick(seed: str, key: str, options: tuple | list) -> str:
@@ -486,6 +489,11 @@ def _terms(ctx: Ctx, topic: str, *, more: bool = False) -> Reply | None:
     return Reply("\n".join(lines), asks=[f"Quiz me on {composer_frame.note_title(note)}"])
 
 
+def _kept(kind: str, name: str, retake: str, deck: list[study.Card]) -> dict:
+    """The Library's record of a quiz or deck made this turn (L-chat-285)."""
+    return {"kind": kind, "name": name, "retake": retake.strip(), "cards": [(c.q, c.a) for c in deck]}
+
+
 def deck_text(note: dict, deck: list[study.Card]) -> str:
     return deck_text_titled(composer_frame.note_title(note), deck)
 
@@ -527,7 +535,7 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | Non
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
     lines += [f"From: {sources}.", "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
-                 asks=[f"Quiz me on {composer_frame.note_title(group[0])}"])
+                 asks=[f"Quiz me on {composer_frame.note_title(group[0])}"], study=_kept("deck", f"{name} notes", f"Make flashcards from {topic}", deck))
 
 
 def _flashcards(ctx: Ctx, topic: str) -> Reply:
@@ -558,7 +566,7 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
     lines += ["Save them as a note and I can quiz you from them any time.", "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
-                 asks=[f"Quiz me on {composer_frame.note_title(note)}"])
+                 asks=[f"Quiz me on {composer_frame.note_title(note)}"], study=_kept("deck", composer_frame.note_title(note), f"Make flashcards from {topic}", deck))
 
 
 # --- the quiz ----------------------------------------------------------------------
@@ -667,7 +675,8 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
         f"Round {rounds} on {where}: {len(deck)} questions." if rounds > 1 else f"First round on {where}: {len(deck)} questions.",
     ))
     tip = "_Answer in your own words. Say “hint”, “skip” or “stop” at any time._"
-    return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS)
+    return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS,
+                 study=_kept("quiz", name, f"Quiz me on {topic}", deck))
 
 
 _STOP = lazy_compile(r"^(?:stop|quit|end|exit|finish|enough|done|cancel|that'?s enough|i'?m done|no more|stop the quiz|end quiz|end the quiz|that will do)\W*$", re.I)
@@ -770,7 +779,8 @@ def _finish(ctx: Ctx, topic: str, note: dict, deck: list[study.Card], score: int
         lines.append("Stopped before any answer, so no score.")
     else:
         lines.append(f"Quiz finished on {_link(note) if composer_frame.note_title(note) == topic else '**' + topic + '**'}: you got {score} of {answered} ({pct} percent). {verdict}".strip())
-    return Reply("\n".join(lines), asks=[f"Quiz me on {topic}", f"Make flashcards from {topic}"])
+    return Reply("\n".join(lines), asks=[f"Quiz me on {topic}", f"Make flashcards from {topic}"],
+                 study={"kind": "quiz", "name": topic, "score": score, "answered": answered} if answered else None)
 
 
 _OPEN = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?P<verb>open|show me|show|go to|take me to|pull up|bring up|jump to|find and open)\s+(?:my |the |all my |all the )?(?P<t>.+?)\W*$", re.I)

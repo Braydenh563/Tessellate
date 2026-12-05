@@ -19,7 +19,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_extra
+from tessellate.api import chat_extra, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -232,12 +232,14 @@ def _this_note_said(req: _StreamRequest) -> str | None:
 
 def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
     """`chat_extra`'s readers (a study, a plan, a sum) on this turn."""
-    return chat_extra.events(
+    found = chat_extra.events(
         req.session, follow.question if follow else req.question, req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None),
         seed=_reply_seed(req)[1], open_ids=[i for i in [req.body.open_note_id, *req.body.note_ids] if i],
         follow_kind=follow.kind if follow else "", said=follow.said if follow else "", asked=req.body.question, ask=bool(req.body.notes_only),
         voice=_cs()._chat_voice(req),
     )
+    #: A quiz or deck made this turn is kept in the Library (L-chat-285).
+    return study_sets.keep(req.session, found) if found else found
 
 
 def _this_note_events(req: _StreamRequest) -> list[dict] | None:

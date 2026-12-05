@@ -186,6 +186,8 @@ def _extra_events(ctx: Ctx) -> list[dict] | None:
         out.append({"type": "offer", "offer": reply.offer})
     elif reply.asks:
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
+    if getattr(reply, "study", None):
+        out.append({"type": "study", "study": reply.study})
     return out
 
 

@@ -670,10 +670,9 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "With no model running, Ask and Chat still help you study from your own notes. "
             "Quizzes run in Chat, model or none (Ask points there): “quiz me on lecture 5” asks from its definitions, bold terms and lists, "
-            "and “quiz me” alone asks which topic, category, tag or note (a request that is not an answer, or the Stop the quiz chip, ends it): "
-            "answer in your own words, and “hint”, “skip” or “stop” work at any time; the score is kept in the "
-            "conversation. “Make flashcards from this note” (or from a category such as “Uni”) writes question and answer cards and offers to save "
-            "them as a note. “What are the key terms in lecture 5” lists them with the note's own definitions, and "
+            "and “quiz me” alone asks which topic, category, tag or note (another request or the Stop the quiz chip ends it): "
+            "answer in your own words; “hint”, “skip” and “stop” work at any time. Each quiz and deck "
+            "is kept in the Library (Quizzes, Flashcards) with its last score, and opens in Chat again. “Make flashcards from this note” (or from a category such as “Uni”) writes question and answer cards. “What are the key terms in lecture 5” lists them with the note's own definitions, and "
             "“summarise lecture 5” gives a short section-by-section version (say “more” or “shorter”). "
             "“What's due this week”, “what's left to do”, “plan my week”, “when is my exam” and “how long until the exam” read your reminders, the dates "
             "your notes give and your open checklist items. It also works out percentages, marks needed, dates "

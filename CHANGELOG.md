@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Quizzes and flashcards in the Library (L-chat-285): a quiz started in Chat and a deck made there are kept under Quizzes and Flashcards, one per source with the last score; the card lists the questions only, and opening one takes it again in Chat.
+- Test fix: the Library render-race test gives the keyed fade (L462) a stand-in, so it runs again.
 - Quiz sources (L-chat-284): a Chat quiz draws from a topic, a note, a category ("quiz me on my Uni notes"), a tag ("#exam") or several notes named together, keeps its place across turns, and the bare ask offers a chip per kind of source.
 - Quiz in Chat (L-chat-283): "quiz", "quiz me", "test me", "quiz me on X" and "make flashcards" start the quiz flow with a model or none (a model once answered "Counted your notes"); with no topic Chat asks which topic, category, tag or note, and the Ask box points a quiz to Chat with a button that sends it there.
 - Chat answers "what goals do I have" and "what's left on <goal>" from the Goals tab, with a model or without; the Dashboard has an opt-in Goals widget.
