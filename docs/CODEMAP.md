@@ -20352,6 +20352,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `plan` | src/tessellate/ai/context.py:143 |
 | `weighted_len` | src/tessellate/ai/context.py:64 |
 
+### src/tessellate/ai/currency_rates.py (3)
+
+| Name | File:line |
+|---|---|
+| `configure_rates` | src/tessellate/ai/currency_rates.py:47 |
+| `current_rates` | src/tessellate/ai/currency_rates.py:54 |
+| `saved_rates` | src/tessellate/ai/currency_rates.py:24 |
+
 ### src/tessellate/ai/day_digest.py (14)
 
 | Name | File:line |
@@ -24321,85 +24329,82 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `server_unreachable` | src/tessellate/ai/unreachable.py:10 |
 
-### src/tessellate/ai/utilities.py (75)
+### src/tessellate/ai/utilities.py (72)
 
 | Name | File:line |
 |---|---|
-| `_Ask` | src/tessellate/ai/utilities.py:933 |
-| `_age_of` | src/tessellate/ai/utilities.py:349 |
-| `_answer_age` | src/tessellate/ai/utilities.py:974 |
-| `_answer_chance` | src/tessellate/ai/utilities.py:1006 |
-| `_answer_factorial` | src/tessellate/ai/utilities.py:969 |
-| `_answer_percent` | src/tessellate/ai/utilities.py:983 |
-| `_answer_root` | src/tessellate/ai/utilities.py:953 |
-| `_answer_sum` | src/tessellate/ai/utilities.py:944 |
-| `_between` | src/tessellate/ai/utilities.py:376 |
-| `_between_answer` | src/tessellate/ai/utilities.py:385 |
-| `_calculation_kind` | src/tessellate/ai/utilities.py:588 |
-| `_clean` | src/tessellate/ai/utilities.py:189 |
-| `_clock` | src/tessellate/ai/utilities.py:861 |
-| `_clock_swap` | src/tessellate/ai/utilities.py:507 |
+| `_Ask` | src/tessellate/ai/utilities.py:888 |
+| `_age_of` | src/tessellate/ai/utilities.py:304 |
+| `_answer_age` | src/tessellate/ai/utilities.py:929 |
+| `_answer_chance` | src/tessellate/ai/utilities.py:961 |
+| `_answer_factorial` | src/tessellate/ai/utilities.py:924 |
+| `_answer_percent` | src/tessellate/ai/utilities.py:938 |
+| `_answer_root` | src/tessellate/ai/utilities.py:908 |
+| `_answer_sum` | src/tessellate/ai/utilities.py:899 |
+| `_between` | src/tessellate/ai/utilities.py:331 |
+| `_between_answer` | src/tessellate/ai/utilities.py:340 |
+| `_calculation_kind` | src/tessellate/ai/utilities.py:543 |
+| `_clean` | src/tessellate/ai/utilities.py:144 |
+| `_clock` | src/tessellate/ai/utilities.py:816 |
+| `_clock_swap` | src/tessellate/ai/utilities.py:462 |
 | `_compile_convert` | src/tessellate/ai/utilities.py:53 |
-| `_compile_money` | src/tessellate/ai/utilities.py:112 |
-| `_convert` | src/tessellate/ai/utilities.py:240 |
-| `_currency` | src/tessellate/ai/utilities.py:263 |
-| `_date_kind` | src/tessellate/ai/utilities.py:625 |
-| `_dates` | src/tessellate/ai/utilities.py:361 |
-| `_day_words` | src/tessellate/ai/utilities.py:210 |
-| `_days_to_or_from` | src/tessellate/ai/utilities.py:301 |
-| `_edits` | src/tessellate/ai/utilities.py:784 |
-| `_factorial_of` | src/tessellate/ai/utilities.py:963 |
-| `_function_kind` | src/tessellate/ai/utilities.py:618 |
-| `_generative` | src/tessellate/ai/utilities.py:641 |
-| `_heading_at` | src/tessellate/ai/utilities.py:1147 |
-| `_heard` | src/tessellate/ai/utilities.py:518 |
-| `_hm` | src/tessellate/ai/utilities.py:820 |
-| `_in_symbols` | src/tessellate/ai/utilities.py:449 |
-| `_is_clock` | src/tessellate/ai/utilities.py:824 |
-| `_is_percent` | src/tessellate/ai/utilities.py:613 |
-| `_kind_of` | src/tessellate/ai/utilities.py:581 |
-| `_kind_of_cached` | src/tessellate/ai/utilities.py:577 |
-| `_list_answer` | src/tessellate/ai/utilities.py:1057 |
-| `_list_of` | src/tessellate/ai/utilities.py:498 |
-| `_month_days` | src/tessellate/ai/utilities.py:1070 |
-| `_nearest_place` | src/tessellate/ai/utilities.py:771 |
-| `_number` | src/tessellate/ai/utilities.py:197 |
-| `_numbers` | src/tessellate/ai/utilities.py:489 |
-| `_offset_day` | src/tessellate/ai/utilities.py:318 |
-| `_one` | src/tessellate/ai/utilities.py:221 |
-| `_other_day` | src/tessellate/ai/utilities.py:856 |
-| `_other_kind` | src/tessellate/ai/utilities.py:648 |
-| `_patterns` | src/tessellate/ai/utilities.py:123 |
-| `_place_said` | src/tessellate/ai/utilities.py:832 |
-| `_plural` | src/tessellate/ai/utilities.py:214 |
-| `_said` | src/tessellate/ai/utilities.py:201 |
-| `_salted` | src/tessellate/ai/utilities.py:285 |
-| `_span_words` | src/tessellate/ai/utilities.py:339 |
-| `_sum_of` | src/tessellate/ai/utilities.py:458 |
-| `_swap_answer` | src/tessellate/ai/utilities.py:1079 |
-| `_temperature` | src/tessellate/ai/utilities.py:235 |
-| `_twelve` | src/tessellate/ai/utilities.py:811 |
-| `_utility_words` | src/tessellate/ai/utilities.py:550 |
-| `_web_capability` | src/tessellate/ai/utilities.py:918 |
-| `_weekday_of` | src/tessellate/ai/utilities.py:328 |
-| `_weeks_and_days` | src/tessellate/ai/utilities.py:290 |
-| `_where` | src/tessellate/ai/utilities.py:848 |
-| `_word_number` | src/tessellate/ai/utilities.py:434 |
-| `_zone_cities` | src/tessellate/ai/utilities.py:740 |
-| `_zone_said` | src/tessellate/ai/utilities.py:838 |
-| `answer` | src/tessellate/ai/utilities.py:1046 |
-| `configure_rates` | src/tessellate/ai/utilities.py:100 |
-| `counts` | src/tessellate/ai/utilities.py:1120 |
-| `current_rates` | src/tessellate/ai/utilities.py:107 |
-| `kind_of` | src/tessellate/ai/utilities.py:567 |
-| `now_day` | src/tessellate/ai/utilities.py:396 |
-| `outline` | src/tessellate/ai/utilities.py:1163 |
-| `place_name_for` | src/tessellate/ai/utilities.py:753 |
-| `reading_time` | src/tessellate/ai/utilities.py:1135 |
-| `saved_rates` | src/tessellate/ai/utilities.py:77 |
-| `until_subject` | src/tessellate/ai/utilities.py:405 |
-| `web_on` | src/tessellate/ai/utilities.py:903 |
-| `zone_for` | src/tessellate/ai/utilities.py:797 |
+| `_compile_money` | src/tessellate/ai/utilities.py:67 |
+| `_convert` | src/tessellate/ai/utilities.py:195 |
+| `_currency` | src/tessellate/ai/utilities.py:218 |
+| `_date_kind` | src/tessellate/ai/utilities.py:580 |
+| `_dates` | src/tessellate/ai/utilities.py:316 |
+| `_day_words` | src/tessellate/ai/utilities.py:165 |
+| `_days_to_or_from` | src/tessellate/ai/utilities.py:256 |
+| `_edits` | src/tessellate/ai/utilities.py:739 |
+| `_factorial_of` | src/tessellate/ai/utilities.py:918 |
+| `_function_kind` | src/tessellate/ai/utilities.py:573 |
+| `_generative` | src/tessellate/ai/utilities.py:596 |
+| `_heading_at` | src/tessellate/ai/utilities.py:1102 |
+| `_heard` | src/tessellate/ai/utilities.py:473 |
+| `_hm` | src/tessellate/ai/utilities.py:775 |
+| `_in_symbols` | src/tessellate/ai/utilities.py:404 |
+| `_is_clock` | src/tessellate/ai/utilities.py:779 |
+| `_is_percent` | src/tessellate/ai/utilities.py:568 |
+| `_kind_of` | src/tessellate/ai/utilities.py:536 |
+| `_kind_of_cached` | src/tessellate/ai/utilities.py:532 |
+| `_list_answer` | src/tessellate/ai/utilities.py:1012 |
+| `_list_of` | src/tessellate/ai/utilities.py:453 |
+| `_month_days` | src/tessellate/ai/utilities.py:1025 |
+| `_nearest_place` | src/tessellate/ai/utilities.py:726 |
+| `_number` | src/tessellate/ai/utilities.py:152 |
+| `_numbers` | src/tessellate/ai/utilities.py:444 |
+| `_offset_day` | src/tessellate/ai/utilities.py:273 |
+| `_one` | src/tessellate/ai/utilities.py:176 |
+| `_other_day` | src/tessellate/ai/utilities.py:811 |
+| `_other_kind` | src/tessellate/ai/utilities.py:603 |
+| `_patterns` | src/tessellate/ai/utilities.py:78 |
+| `_place_said` | src/tessellate/ai/utilities.py:787 |
+| `_plural` | src/tessellate/ai/utilities.py:169 |
+| `_said` | src/tessellate/ai/utilities.py:156 |
+| `_salted` | src/tessellate/ai/utilities.py:240 |
+| `_span_words` | src/tessellate/ai/utilities.py:294 |
+| `_sum_of` | src/tessellate/ai/utilities.py:413 |
+| `_swap_answer` | src/tessellate/ai/utilities.py:1034 |
+| `_temperature` | src/tessellate/ai/utilities.py:190 |
+| `_twelve` | src/tessellate/ai/utilities.py:766 |
+| `_utility_words` | src/tessellate/ai/utilities.py:505 |
+| `_web_capability` | src/tessellate/ai/utilities.py:873 |
+| `_weekday_of` | src/tessellate/ai/utilities.py:283 |
+| `_weeks_and_days` | src/tessellate/ai/utilities.py:245 |
+| `_where` | src/tessellate/ai/utilities.py:803 |
+| `_word_number` | src/tessellate/ai/utilities.py:389 |
+| `_zone_cities` | src/tessellate/ai/utilities.py:695 |
+| `_zone_said` | src/tessellate/ai/utilities.py:793 |
+| `answer` | src/tessellate/ai/utilities.py:1001 |
+| `counts` | src/tessellate/ai/utilities.py:1075 |
+| `kind_of` | src/tessellate/ai/utilities.py:522 |
+| `now_day` | src/tessellate/ai/utilities.py:351 |
+| `outline` | src/tessellate/ai/utilities.py:1118 |
+| `place_name_for` | src/tessellate/ai/utilities.py:708 |
+| `reading_time` | src/tessellate/ai/utilities.py:1090 |
+| `until_subject` | src/tessellate/ai/utilities.py:360 |
+| `web_on` | src/tessellate/ai/utilities.py:858 |
+| `zone_for` | src/tessellate/ai/utilities.py:752 |
 
 ### src/tessellate/ai/vad.py (9)
 
