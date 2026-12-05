@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 9 | 0 | 0 | 0 | 9 |
+| chat | 0 | 10 | 0 | 0 | 0 | 10 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 38 | 5 | 4 | 27 | 139 |
+| all | 96 | 39 | 5 | 4 | 27 | 140 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-278** `chat` open, M: A goal and its steps can link to notes: the card lists linked notes, and 'what notes are on <goal>' answers (composer and agent). From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
+- [ ] **L-chat-287** `chat` open, M: Composer honours the answer settings: concise and detailed change its length and shape; Playful and Plain read differently from Natural and Professional. From owner 2026-12-05 (hub). Evidence: chat_service_assist.py:59 _composer_voice; routes_settings.py:318 communication_style reaches only librarian.build_facts_messages
 
 ## whiteboard
 
