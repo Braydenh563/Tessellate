@@ -2,6 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
+  const NMB_FACE_BOXES_MS = 20000;
   const { NMB_CURVE, NMB_H, NMB_LOUD_GAP_MS, NMB_W, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyAloft, nameMarkBuddyBehindCover, nameMarkBuddyBurst, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyFollow, nameMarkBuddyIndexReset, nameMarkBuddyKeepUp, nameMarkBuddyLimbs, nameMarkBuddyMenuOpen, nameMarkBuddyMotion, nameMarkBuddyMoveTo, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyOverhang, nameMarkBuddyQueuePlace, nameMarkBuddyRestore, nameMarkBuddyRide, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyTravel, nameMarkBuddyWay, nameMarkBuddyYoursObstacles, nmb, nmbFollow, queueNameMarkBuddyCheck } = K;
   //: **Another view in the same tab** (INBOX 521, the owner: "the companion
   //: perching needs fixing for many of the library tabs as well as for the
@@ -178,7 +179,17 @@
     //: dropped from there to the perch under or near it, never restored as a float (INBOX 1640).
     let restored = spots[tab] ? nameMarkBuddyRestore(spots[tab]) : null;
     if (restored && restored.pose === "float") restored = nameMarkBuddyDrop(restored.x, restored.y);
-    return restored ? nameMarkBuddyStepAside(restored, nameMarkBuddyYoursObstacles(obstacles, restored)) : nameMarkBuddyChoose(tab, obstacles, near);
+    if (!restored) return nameMarkBuddyChoose(tab, obstacles, near);
+    //: **Your spot is judged by what the look judges** (L-general-113, the owner: the companion "stuck moving a little left to right ... getting larger
+    //: and then smaller"). The look (`nameMarkBuddyCheck`) also counts a control found under the drawn face (the chat box under a seated figure) and
+    //: keeps its box in `nmb.faceBoxes`; the beat judged the spot by the kept boxes alone, called it clear, put it back where the look had just
+    //: moved it from, and the two went on for ever (28 to 33ms a look, 5 looks a second). The kept boxes count here too, and a spot with no
+    //: clear place along its edge is not rested on over a control: it is kept (it comes back when the page lets it) and the chooser takes the cat.
+    const fb = nmb.faceBoxes;
+    const extra = fb && fb.tab === tab && fb.key === `${innerWidth}x${innerHeight}` && performance.now() - fb.at < NMB_FACE_BOXES_MS ? fb.boxes : [];
+    const yours = [...nameMarkBuddyYoursObstacles(obstacles, restored), ...extra];
+    const aside = nameMarkBuddyStepAside(restored, yours);
+    return K.nameMarkBuddyHits(aside.x, aside.y, aside.pose, yours, aside.legs) ? nameMarkBuddyChoose(tab, [...obstacles, ...extra], near) : aside;
   }
 
   //: The person has stayed: it takes its place on this tab out of sight and
