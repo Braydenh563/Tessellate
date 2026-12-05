@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 103 | 4 | 0 | 16 | 203 |
+| ui-modernisation | 96 | 102 | 4 | 0 | 16 | 202 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 113 | 7 | 0 | 24 | 216 |
+| all | 96 | 112 | 7 | 0 | 24 | 215 |
 
 ## graph
 
@@ -93,7 +93,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L442** `ui-modernisation` open, M: Decide and build a non-modal Guide sheet so the scrim stops dimming the app. From OPEN.md:973; OPEN.md:3016. Evidence: Only appearance-panel is non-modal (appearance-panel-own-lazy.css:3); Guide sheet scrim unchanged, no commit found
 - [ ] **L443** `ui-modernisation` open, M: Decide and fix the Notes dock wrapping to two rows at 1280-1500 with the rail open. From OPEN.md:1486; OPEN.md:1830. Evidence: Row calls it a judgement vs DESIGN.md seven-at-most; needs owner decision
 - [ ] **L444** `ui-modernisation` open, M: Align opened row first line with the chevron (2.6px offset, use 1lh line box). From OPEN.md:1951; OPEN.md:3546. Evidence: 2.6px offset, no fix recorded
-- [ ] **L445** `ui-modernisation` open, M: Fix entry-meta.note-meta and entry-list li overflow at 320/390. From OPEN.md:3698. Evidence: 08-consistency.css:2724 .entry-meta.note-meta; no fix commit found
 - [ ] **L446** `ui-modernisation` open, M: Drive the phone More-sheet paths (agent, Guide, timeline, reminders) at 390. From OPEN.md:746; OPEN.md:3573. Evidence: Touch phone walkthrough; headless drive left toggleAgentPalette hidden at 390
 - [ ] **L447** `ui-modernisation` open, M: Fix Settings scrollToId and notice go:{settings,focus} not scrolling to the control at 390. From OPEN.md:749; OPEN.md:3796. Evidence: Row measured y 1527 of 900 at 390; no fix commit found
 - [ ] **L448** `ui-modernisation` open, M: Rework Band 3 (600-820) header, two rows and 128px at 819. From OPEN.md:1451. Evidence: No change to the band design found in CHANGELOG/HISTORY; design call recorded in row
