@@ -1,8 +1,8 @@
-"""L-chat-279: the Skills tab's Run follows the chat picker's no-model predicate.
+"""L-chat-294: the Skills tab's Run follows the chat picker's no-model predicate.
 
 The owner: with no model the Skills tab kept every skill enabled while the chat picker greyed the ones that write in
-their own words. the card's `syncGate` closure is run for real under node with stubbed globals; the What may run lines are read
-from source, each checked against the code it describes (see the comment above `LEARNED_SWITCH_COPY`).
+their own words. the card's `syncGate` closure is run for real under node with stubbed globals; the What may run lines: reads source text because
+each line is copy that must match the code it describes, so it is read from source and each checked against the code it describes (see the comment above `LEARNED_SWITCH_COPY`).
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """About reads as one lead paragraph and a grid of fact tiles (L-ui-modernisation-36).
 
-Source-text test: the owner found About a wall of muted lines (version, build, address, motion and licence run
+Reads source text because the layout is markup and CSS (a lead, a tile grid) that a unit test cannot render; the owner found About a wall of muted lines (version, build, address, motion and licence run
 together, "Formerly MemoryMap AI." on a line of its own). Now one lead, a tile per fact, one Copy details action.
 """
 

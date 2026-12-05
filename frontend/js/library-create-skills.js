@@ -618,7 +618,7 @@ function skillCard(skill, lastRun) {
   footer.appendChild(run);
   //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
   //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason on the card and not
-  //: only in a tooltip (L-chat-279).
+  //: only in a tooltip (L-chat-294).
   const gate = document.createElement("p");
   gate.className = "skill-card-gate muted text-xs";
   gate.textContent = "Needs a model: it writes in its own words. Connect one in Settings, Models.";

@@ -9,20 +9,20 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 14 | 0 | 0 | 0 | 14 |
+| chat | 0 | 13 | 0 | 0 | 0 | 13 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 25 | 2 | 4 | 19 | 123 |
+| ui-modernisation | 96 | 24 | 2 | 4 | 19 | 122 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 43 | 5 | 4 | 27 | 144 |
+| all | 96 | 41 | 5 | 4 | 27 | 142 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-293** `chat` open, M: Composer honours the answer settings: concise and detailed change its length and shape, and Playful and Plain read differently from Natural and Professional. From owner 2026-12-05 (hub). Evidence: communication_style (friendly, concise, detailed; routes_settings.py:318) reaches only the model (librarian.build_facts_messages style=); composer.compose takes voice and register but no style; _composer_voice (chat_service_assist.py:59) folds Playful into Natural and Plain into Professional, so four answer voices give two composer registers
+- [ ] **L-chat-293** `chat` open, M: Composer voices: Playful and Plain read differently from Natural and Professional (concise and detailed were built in L-chat-295). From owner 2026-12-05 (hub). Evidence: communication_style (friendly, concise, detailed; routes_settings.py:318) reaches only the model (librarian.build_facts_messages style=); composer.compose takes voice and register but no style; _composer_voice (chat_service_assist.py:59) folds Playful into Natural and Plain into Professional, so four answer voices give two composer registers
 - [ ] **L-chat-287** `chat` open, M: Flashcards in Chat and the Library: flip, got it or again, the again pile repeats (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 
 ## whiteboard
