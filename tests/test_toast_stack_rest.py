@@ -1,4 +1,6 @@
-"""Stacked notifications: one card at rest, the rest counted (INBOX 1300 C33).
+"""Source text: the one-card-at-rest stack is a CSS rule, and pytest has no layout engine.
+
+Stacked notifications: one card at rest, the rest counted (INBOX 1300 C33).
 
 The owner: "stacking notifications need to be cleaned up and not as intrusive
 and obscuring". Four toasts stood 186x205 px. Now the newest shows, the ones

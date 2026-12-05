@@ -11,23 +11,18 @@
 //
 // Reported: "reminders when they go off aren't really noticeable and need to be
 // more evident, maybe through a browser or system/app notification?"
+// **Nothing checked.** A reminder's only surface was a small badge on the
+// Reminders tab, painted by `updateReminderBadge`, which only ran when
+// something called `loadReminders()`: unless you reloaded or visited that tab,
+// a reminder came due and the interface said nothing, forever.
 //
-// The reason they were unnoticeable is simpler than it sounds: **nothing
-// checked.** A reminder's only surface was a small badge on the Reminders tab
-// button, painted by `updateReminderBadge`, which only ran when something
-// happened to call `loadReminders()`. So unless you reloaded, or visited that
-// tab, a reminder came due and the interface said nothing at all, forever.
-//
-// Three surfaces now, in increasing order of how much they interrupt:
+// Three surfaces now, in increasing order of interruption:
 //   · the tab badge, as before;
-//   · a count in the document title, which is visible from another tab or a
-//     taskbar without the app being focused;
+//   · a count in the document title, visible from another tab or a taskbar;
 //   · a system notification and a toast, once per reminder.
 //
-// The honest limit, stated because the alternative is implying otherwise:
-// none of this fires while the app is closed. A local-first app with no
-// background service cannot wake itself up, and pretending it can would be
-// worse than the gap.
+// The honest limit: none of this fires while the app is closed. A local-first
+// app with no background service cannot wake itself up.
 
 //: 60s, was 30. A reminder is due to the minute, so once a minute is the
 //: granularity the data has; the second poll a minute bought nothing and was
@@ -56,13 +51,12 @@ function rememberAnnounced(ids) {
 
 // --- the notifications centre (§36E) ----------------------------------------
 //
-// Tessellate already *produces* all of these events, a reminder comes due, a
-// background task finishes, a skill run stalls, and shows each of them in its
-// own way: a system notification, a toast, a status pill, a step timeline.
-// Every one of those is a moment. Miss the moment and the event is gone.
-//
-// This is the place they persist after their moment has passed, which is the
-// whole of what §36E asks for. Three things it is deliberately *not*:
+// Tessellate already *produces* all of these events (a reminder comes due, a
+// background task finishes, a skill run stalls) and shows each in its own
+// way: a system notification, a toast, a status pill, a step timeline. Miss
+// the moment and the event is gone. This is the place they persist after it
+// has passed, which is the whole of what §36E asks for. Three things it is
+// deliberately *not*:
 //
 // - **Not a second source of truth.** A fired reminder is still a row in the
 //   reminders table; this records that it was announced, and the panel folds
@@ -140,17 +134,12 @@ function notificationsReadAt() {
 }
 
 //: **Read state is a watermark, and "mark this one unread" is not.**
-//:
 //: Asked for directly: "also allow marking notifications as unread as well."
-//: Opening the panel stamps `notificationsReadAt` with the current time, and
-//: everything older than the stamp is read, which is the right model for
-//: "I've seen the list" and cannot express "…except that one, I want to come
-//: back to it." Rewinding the watermark to just before that item would mark
-//: everything after it unread too.
-//:
-//: So a small set of ids sits alongside the watermark and overrides it. It
-//: holds only the exceptions, which is a handful at most, and "mark all read"
-//: empties it: that action means the same thing either way.
+//: Opening the panel stamps `notificationsReadAt` with the current time and
+//: everything older is read, which cannot express "except that one, I want to
+//: come back to it": rewinding the watermark would mark everything after it
+//: unread too. So a small set of ids sits alongside the watermark and
+//: overrides it: only the exceptions, and "mark all read" empties it.
 const NOTIFICATIONS_UNREAD_KEY = "notificationsForcedUnread";
 
 function forcedUnreadIds() {
@@ -321,16 +310,14 @@ const NOTIFICATION_ICONS = {
 //: (INBOX 585, the owner: "all notifiactions that contain links or buttons
 //: need to show and be accessible in the notifications panel"). A toast's
 //: button lived for eight seconds and was gone.
-//:
 //: Two halves, because a closure cannot go into localStorage. The row stores
 //: plain data: the label, and `go`, a target the app can find again by id
 //: after a reload (`runNotificationGo`). This session also keeps the toast's
-//: own closure (`noticeLive`), so the row does exactly what the toast did.
-//: An action with no `go` (an Undo, an offer, a restart) is one-shot: pressed
-//: once, from the toast or the row, it reads "Done"; after a reload it reads
-//: "Expired". An Undo is valid only while it can still be undone: while its
-//: action is on the app's own stack when it has one (Ctrl+Z or the toast may
-//: have taken it already), otherwise for `NOTICE_UNDO_MS`.
+//: own closure (`noticeLive`), so the row does what the toast did. An action
+//: with no `go` (an Undo, an offer, a restart) is one-shot: pressed once it
+//: reads "Done"; after a reload "Expired". An Undo is valid only while it can
+//: still be undone: while its action is on the app's own stack when it has
+//: one, otherwise for `NOTICE_UNDO_MS`.
 const noticeLive = new Map();
 const NOTICE_UNDO_MS = 5 * 60 * 1000;
 

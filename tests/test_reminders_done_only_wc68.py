@@ -1,4 +1,6 @@
-"""L-world-class-68: `GET /reminders?only_done=true` is the Done section's pager.
+"""Source text: the Done section's pager is app JS that pytest cannot run; the only_done route is run in Python.
+
+L-world-class-68: `GET /reminders?only_done=true` is the Done section's pager.
 
 The open set stays loaded whole (badge, status bar, due timer read it); the
 done rows page by cursor on scroll, and the total counts the same filter."""

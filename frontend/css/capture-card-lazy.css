@@ -73,13 +73,10 @@
   scrollbar-width: thin;
 }
 /* 24px dots (the WCAG 2.2 floor, 2.5.8) so the nine fit the dashboard's 306px card without scrolling. */
-.capture-card-colours {
-  --swatch-dot: 1.5rem;
-}
 .capture-card-colours .swatch-option:not(.swatch-auto) {
   flex: 0 0 auto;
-  width: var(--swatch-dot);
-  height: var(--swatch-dot);
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
 }
 /* In the dashboard's Quick capture card the composer is the card's content: no second frame, and in the card's flow.
    The desktop companion's Quick note panel (desk-companion.js) takes the same card the same way (INBOX 1688). */

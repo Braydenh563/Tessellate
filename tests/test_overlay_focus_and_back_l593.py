@@ -1,4 +1,6 @@
-"""L593: the image viewer hands the focus back on close, and Back closes the
+"""Source text: focus handback and the Back button are browser behaviour that pytest cannot run, so the test holds the handlers in the JS.
+
+L593: the image viewer hands the focus back on close, and Back closes the
 graph's note panel (it stayed open on the hidden map, 1440 and 390).
 
 Driven in Chromium before the fix: Escape closed the viewer with the focus on

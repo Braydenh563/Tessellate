@@ -1,4 +1,6 @@
-"""The prose metric re-run (L-world-class-64): a line the app prints in a
+"""Source text: the rule is the length of the lines the app prints, and they are string literals in frontend and Python source.
+
+The prose metric re-run (L-world-class-64): a line the app prints in a
 panel is at most 120 characters, and the longer words sit in a tooltip or a
 `data-help-for` popover.
 

@@ -12,8 +12,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped, unwrapped_copy
-from tests._js_scope import unwrapped_whole
+
+from tests._js_scope import unwrapped_copy, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -84,6 +84,6 @@ def test_before_the_catalogue_arrives_nothing_changes():
 
 def test_the_beat_sets_the_rate_and_the_blink_clock_reads_the_gap():
     life = unwrapped_whole(JS / "atlas-life.js")
-    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(JS / "atlas-motion.js")
     assert re.search(r"atlasBreathFrame\(box, live\);\n\s*atlasBreathFrame\.rate\(box\.atlasBreath,", life)
     assert "4200 * gap);" in motion and "atlasBlink.vitals(" in motion

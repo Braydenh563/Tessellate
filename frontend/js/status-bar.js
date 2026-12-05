@@ -275,6 +275,9 @@ function renderChatModeSeg() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", active ? "true" : "false");
   }
+  const seg = document.getElementById("chat-mode-seg");
+  if (seg) seg.dataset.lineMode = agent ? (modelStatus?.model_ready === true ? "agent" : "appTools") : "chat";
+  syncChatModeLine();
 }
 
 //: Agent with no model (INBOX 840, CHAT_PLAN 22a): the first choice of it says

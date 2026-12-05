@@ -1,4 +1,6 @@
-"""One windowed list serves the Notes list and the Timeline feed (audit 1028 S16, S53).
+"""Source text: windowRows is frontend JS with no module to import, so the test unwraps row-window.js and checks the source it holds.
+
+One windowed list serves the Notes list and the Timeline feed (audit 1028 S16, S53).
 
 `windowRows` (row-window.js) holds every row as a one-element shell and builds
 only the ones near the reader. These tests run it under node against a small

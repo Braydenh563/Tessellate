@@ -1,4 +1,6 @@
-"""L-general-83: a menu opened by a touch hold ignores the lift that opened it.
+"""Source text: the touch-hold menu is a pointer-event handler in markdown.js that pytest cannot run, so the test holds that it ignores the opening lift.
+
+L-general-83: a menu opened by a touch hold ignores the lift that opened it.
 
 The companion menu (and every `openMenuAtPoint` menu) opens under the finger on a hold; the release then clicked the row
 beneath it, ran it and closed the menu (companionmenu sweep, 1280x800@1.5 long-press, both runs). A pointer's click is

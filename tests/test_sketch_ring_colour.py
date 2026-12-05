@@ -1,4 +1,6 @@
-"""The Quick sketch's brush ring follows the ink colour (owner bug).
+"""Source text: the brush ring's colour comes from sketch-pad.js and its CSS in the browser, which pytest cannot run.
+
+The Quick sketch's brush ring follows the ink colour (owner bug).
 
 Measured before (1440x900, scratchpad/ui-sweeps/sketchring.js): the ring's
 border computed to the theme's ink (rgb(31, 36, 48) light, rgb(231, 233, 238)

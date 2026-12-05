@@ -1,4 +1,6 @@
-"""Tab labels hold down to 820px and every tab's tooltip names its chord
+"""Source text: the tab labels' breakpoint and tooltips are CSS and markup, and pytest has no layout engine.
+
+Tab labels hold down to 820px and every tab's tooltip names its chord
 (22.1.3, L-world-class-96).
 
 Measured 2026-11-14 with getBoundingClientRect on `.tab-label` at 1024, 1100

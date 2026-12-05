@@ -1,4 +1,6 @@
-"""The browser tools: open, read, follow, find and go back, beside web search.
+"""Source text: the panel opening the page a tool asked for is frontend JS that pytest cannot run; the tools themselves are run in the other tests.
+
+The browser tools: open, read, follow, find and go back, beside web search.
 
 They run through the one fetch path (`websearch.fetch_readable`), the same
 web switch, and the same park-when-tainted rule as `read_url`. Every fetch

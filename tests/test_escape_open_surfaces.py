@@ -1,4 +1,6 @@
-"""Escape on the surfaces the 2026-10-18 audit listed as open (L-world-class-94).
+"""Source text: the Escape handlers are frontend JS that pytest cannot run, so the test holds the handlers each surface needs.
+
+Escape on the surfaces the 2026-10-18 audit listed as open (L-world-class-94).
 
 Driven in the app (2026-11-14): the image lightbox, the graph node popup and
 the reminders add form closed or cleared on Escape; the note edit form closed

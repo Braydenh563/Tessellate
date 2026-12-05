@@ -10,7 +10,6 @@
    (head and two rows) and an hour (two rows). */
 .timeline-calendar {
   --cal-row: 1.25rem;
-  --cal-head: 1.5rem;
   --cal-month-cell: 8rem;
   --cal-allday: 5rem;
   --cal-hour: 3rem;
@@ -123,10 +122,10 @@
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
-  min-height: var(--cal-head);
+  min-height: var(--control-h-hit);
 }
 .timeline-cal-num {
-  min-width: var(--cal-head);
+  min-width: var(--control-h-hit);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   text-align: center;

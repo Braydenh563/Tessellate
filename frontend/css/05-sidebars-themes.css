@@ -1366,8 +1366,8 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--callout-accent) 18%, transparent);
   color: var(--callout-accent);

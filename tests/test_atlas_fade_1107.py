@@ -14,7 +14,6 @@ sheet keeps every animation name off its boxes.
 
 from __future__ import annotations
 
-from tests._app_js import raw_with_pieces
 import json
 import re
 import shutil
@@ -22,7 +21,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import raw_with_pieces
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The sheet that loads with the figure's code (the `characters` bundle lists it before atlas.js; it left the
@@ -120,7 +121,7 @@ process.stdout.write(JSON.stringify({ early, queued, mid, stillWaiting, late, af
 
 
 def test_the_rig_wake_looks_again_for_a_figure_that_waits() -> None:
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     wake = re.search(r"^function atlasRigWake\(.*?^\}", motion, re.S | re.M)
     assert wake and "if (box?.atlasShow) atlasRigWake.after(box.atlasShow, 3);" in wake.group(0)
     # and no new observer or frame loop of atlas.js's own for it (test_frontend_wake_sources)

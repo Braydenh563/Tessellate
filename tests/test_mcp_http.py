@@ -1,4 +1,6 @@
-"""The tool server over streamable HTTP at `/mcp` (INBOX 1860, L687, B52).
+"""Source text: the preferences file is read as text to show the plain token was never written to disk; every other check runs the endpoint.
+
+The tool server over streamable HTTP at `/mcp` (INBOX 1860, L687, B52).
 
 Each outside client has its own token, made in Settings and shown once; only
 its hash is kept. A request without a live token is refused, a revoked token

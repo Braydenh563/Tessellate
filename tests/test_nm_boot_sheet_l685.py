@@ -1,4 +1,6 @@
-"""L685 B: the companion's registered properties and the Atlas one-off plays
+"""Source text: which stylesheet holds a rule (the lazy characters sheet, not the boot sheet) is a fact about the CSS files.
+
+L685 B: the companion's registered properties and the Atlas one-off plays
 live in the lazy characters sheet, at its top, and not in the boot sheet.
 
 Moving a rule to a sheet that loads later changes which equal-specificity

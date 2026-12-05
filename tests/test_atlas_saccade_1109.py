@@ -9,9 +9,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped, unwrapped_copy
-from tests._js_scope import raw_whole
+
 from tests._app_js import frontend_text
+from tests._js_scope import raw_whole, unwrapped_copy, unwrapped_whole
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -58,7 +58,7 @@ def test_the_aim_arms_the_saccade_and_nothing_runs_without_a_look() -> None:
     avatars = frontend_text("avatars.js")
     i = avatars.index('buddy.classList.add("nmb-attend");')
     assert "atlasBlink.saccade?.()" in avatars[i : i + 200]
-    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(JS / "atlas-motion.js")
     assert "if (!buddy?.classList.contains(\"nmb-attend\")) return false;" in motion  # released: the loop ends
 
 
@@ -126,6 +126,6 @@ def test_the_morph_tick_paces_the_saccade_on_the_companion_only() -> None:
     i = life.index("atlasRigLower.morph.run = (rig, buddy) => {")
     body = life[i : life.index("atlasTailCalm.rest.wake.add(m.wake);", i)]
     assert body.count("atlasBlink.saccade.pace") >= 3  # live, not live, at rest
-    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since the merge of #230
+    motion = unwrapped_whole(JS / "atlas-motion.js")  # one scope since the merge of #230
     j = motion.index("atlasBlink.saccade.step = ")
     assert "atlasBlink.saccade.hold(irises)" in motion[j : motion.index("\n};", j)]

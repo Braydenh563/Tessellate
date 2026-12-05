@@ -39,7 +39,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import hashlib
 import json
 import logging
 import os
@@ -48,6 +47,7 @@ import time
 from pathlib import Path
 
 from tessellate.core import netid
+from tessellate.core.lantrust_names import device_hash, device_name, plain_address  # noqa: F401  # re-exported
 
 log = logging.getLogger(__name__)
 
@@ -652,21 +652,9 @@ def set_flag(data_dir: Path, name: str, value: bool) -> None:
 # --- devices -------------------------------------------------------------------
 
 
-def device_hash(raw: str | None) -> str:
-    if not raw:
-        return ""
-    return hashlib.sha256(raw.encode("utf-8", "replace")).hexdigest()[:32]
-
-
 def device_known(data_dir: Path, raw: str | None) -> bool:
     found = device_hash(raw)
     return bool(found) and any(d["id"] == found for d in load(data_dir)["devices"])
-
-
-def plain_address(address: str) -> str:
-    """An IPv4 client on a dual-stack socket arrives as ::ffff:10.1.0.15; the
-    person reads, and the lists keep, 10.1.0.15."""
-    return address[7:] if address[:7].lower() == "::ffff:" and "." in address else address
 
 
 def touch_device(data_dir: Path, raw: str | None, address: str) -> None:
@@ -698,29 +686,6 @@ def remember_device(data_dir: Path, raw: str, name: str, address: str) -> str:
             save(data_dir, state)
             _bump()
     return found
-
-
-def device_name(user_agent: str | None) -> str:
-    """"iPhone, Safari": enough to tell which device is asking."""
-    ua = user_agent or ""
-    kind = "A device"
-    for needle, name in (
-        ("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android device"),
-        ("Macintosh", "Mac"), ("Windows", "Windows computer"), ("CrOS", "Chromebook"),
-        ("Linux", "Linux computer"),
-    ):
-        if needle in ua:
-            kind = name
-            break
-    browser = ""
-    for needle, name in (
-        ("Edg/", "Edge"), ("Firefox/", "Firefox"), ("FxiOS", "Firefox"), ("CriOS", "Chrome"),
-        ("Chrome/", "Chrome"), ("Safari/", "Safari"),
-    ):
-        if needle in ua:
-            browser = name
-            break
-    return f"{kind}, {browser}" if browser else kind
 
 
 def _write_pending() -> None:

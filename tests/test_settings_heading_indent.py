@@ -1,4 +1,6 @@
-"""Settings has one heading indent (L-world-class-84).
+"""Source text: the heading indent is a CSS rule, measured in a browser sweep; pytest has no layout engine, so the test holds the rule.
+
+Settings has one heading indent (L-world-class-84).
 
 Measured 2026-11-14 at 1440px over every pane (Playwright, getBoundingClientRect):
 a pane's title in its dock sat 11px in from the pane edge (9.6px padding and a

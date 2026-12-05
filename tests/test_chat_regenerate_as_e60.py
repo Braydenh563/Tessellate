@@ -1,4 +1,6 @@
-"""Regenerate in another persona, and every regenerate sends `attempt` (audit 1028 E60, E62).
+"""Source text: the answer menu's rows and the attempt counter are frontend JS that pytest cannot run.
+
+Regenerate in another persona, and every regenerate sends `attempt` (audit 1028 E60, E62).
 
 The answer's ⋯ menu offers "Regenerate as…" with one row per persona the
 picker lists. It rides the same path as "Regenerate from here": the question

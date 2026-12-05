@@ -20,8 +20,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped_whole
-from tests._app_js import with_pieces, frontend_text
+
+from tests._app_js import frontend_text, with_pieces
+from tests._js_scope import raw_whole, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -269,7 +270,7 @@ def test_asleep_the_rings_dim_the_nebula_draws_in_and_the_pose_says_so():
     neb = re.search(r"#nm-buddy\.nmb-act-blanket :is\(\.atl-lw-neb, \.atl-lw-neb-front\) \{([^}]*)\}", LAZY).group(1)
     assert float(re.search(r"scale:\s*([\d.]+)", neb).group(1)) < 0.7
     # The tail is the lower body's calm "lie" one (a curl), not the idle sway, flick and loop.
-    motion = (JS / "atlas-motion.js").read_text(encoding="utf-8")
+    motion = raw_whole(JS / "atlas-motion.js")
     assert 'has("nmb-act-nap") || has("nmb-act-lie") || has("nmb-act-blanket")) return "lie"' in motion
 
 

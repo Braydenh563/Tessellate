@@ -1,4 +1,7 @@
-"""L-ui-modernisation-19: a setting the popped-out Appearance panel holds is found, linked and shown there."""
+"""Source text: the deep link, the panel and the Settings pointer are wired in `appearance-panel.js` and `settings-controls*.js`, which need a browser and the Settings surface to run; the text pins the wiring a sweep verified.
+
+L-ui-modernisation-19: a setting the popped-out Appearance panel holds is found, linked and shown there.
+"""
 from pathlib import Path
 
 JS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "js"

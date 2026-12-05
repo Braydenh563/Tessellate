@@ -1,4 +1,6 @@
-"""L461: the feminine Atlas's right arm was drawn behind her hair.
+"""Source text: the arm and hair layer order is how `atlas.js` draws the SVG; paint order is a drawing fact no unit can run without a browser, so the text pins the order a sweep measured.
+
+L461: the feminine Atlas's right arm was drawn behind her hair.
 
 The hair is its own layer, placed inside the body's breathing box before the
 body drawing (which holds both arms), so every arm paints over the hair; and
@@ -21,7 +23,7 @@ def test_hair_layer_is_built_before_the_body_layer():
 
 def test_hair_goes_into_the_breathing_box_ahead_of_the_body_drawing():
     body = ATLAS[ATLAS.index('if (name === "body") {'):]
-    assert body.index("into.appendChild(hairBox)") < body.index("into.appendChild(svg);")
+    assert body.index("into.appendChild(hairBox)") < body.index("into.appendChild(loopBox(name, svg))")
 
 
 def test_the_right_arm_hangs_below_the_shoulder():

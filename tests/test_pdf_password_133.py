@@ -1,4 +1,6 @@
-"""L-world-class-133 (WORLD_CLASS 28.4 row 8): a locked PDF asks once, and
+"""Source text: the password prompt and the outline panel are frontend JS (lightbox.js and the library) that pytest cannot run; the pdf-info route is run in Python.
+
+L-world-class-133 (WORLD_CLASS 28.4 row 8): a locked PDF asks once, and
 the outline panel has the PDF's own bookmarks.
 
 `pdf-info` used to answer a password-protected PDF with "couldn't be opened",

@@ -1,4 +1,6 @@
-"""setDocView is called from other files (print, commands, diagrams), so documents-surface.js must put it on window.
+"""Source text: a file's global scope is only visible in a browser, so the check is that documents-surface.js assigns setDocView to window in its raw text.
+
+setDocView is called from other files (print, commands, diagrams), so documents-surface.js must put it on window.
 
 Why: timeline found a base where it was not, and every document file threw at load (hub, 2026-11-22).
 """

@@ -1,9 +1,7 @@
-// settings-data.js: Settings' Privacy record and its Backups and Import
-// panes. A lazy piece (app.js LAZY_MODULES), moved out of settings-panes.js on
-// 2026-10-03 (INBOX 432) to keep the boot scripts under their gzip total:
-// nothing here runs until one of those panes is opened or one of its buttons
-// pressed. Their state and their button wiring stay at boot, and reach these
-// through LAZY_ENTRY_POINTS.
+// settings-data.js: Settings' Privacy record and its Backups and Import panes.
+// A lazy piece (app.js LAZY_MODULES), moved out of settings-panes.js (INBOX 432):
+// nothing runs until one of those panes is opened. State and button wiring stay
+// at boot and reach these through LAZY_ENTRY_POINTS.
 
 (() => {
   let privacyReceipt = null;
@@ -13,12 +11,10 @@
     return relativeTime(iso);
   }
 
-  //: **One row per place, saying what it was for** (INBOX 807, the owner: "it
-  //: isnt really clear exactly what these were for"). A name lookup and the
-  //: connects to the addresses it returned are one place, grouped under the
-  //: name a person recognises; the purposes the code named as it reached out
-  //: ("Downloading the English OCR data", "Web search for 'gaming mouse'")
-  //: lead, and the raw addresses sit behind the `.task-log` fold.
+  //: **One row per place, saying what it was for** (INBOX 807). A name lookup and the
+  //: connects to the addresses it returned are one place, grouped under the name a
+  //: person recognises; the purposes the code named ("Downloading the English OCR
+  //: data") lead, and the raw addresses sit behind the `.task-log` fold.
   const PRIVACY_SCOPE_ORDER = ["internet", "local_network", "this_computer"];
 
   function privacyGroups(rows) {
@@ -457,11 +453,7 @@
     }
   }
 
-  // The retention setting itself, separate fetch from renderBackups() (which
-  // only ever hits GET /backups) because the count/bounds live on GET
-  // /storage, so this app's own tests that treat GET /backups as a plain list
-  // of backups don't have to change shape for a control that isn't about any
-  // one backup.
+  // Retention: fetched apart from renderBackups(); its bounds live on GET /storage.
   //: "4.2 MB", for a line a person reads rather than a byte count. The server
   //: has the same function (`core/diskspace.human_bytes`), because the notice
   //: below is drawn from raw bytes and the toast is built server-side.
@@ -477,13 +469,10 @@
     return "";
   }
 
-  //: **Say it before a save is the thing that says it** (INBOX 266, item 6).
-  //: Measured on a data dir filled to 100%: `data_dir_writable` stayed `true`
-  //: throughout, so the one signal this panel had was a reassurance the app
-  //: could not keep. The threshold is the server's (`low_space_bytes`), so
-  //: there is one answer to "is this getting tight" rather than one per
-  //: screen, and the line names the folder and what is worth deleting rather
-  //: than only the number.
+  //: **Say it before a save is the thing that says it** (INBOX 266, item 6). On a
+  //: data dir filled to 100%, `data_dir_writable` stayed `true`, a reassurance the
+  //: app could not keep. The threshold is the server's (`low_space_bytes`), and the
+  //: line names the folder and what is worth deleting, not only the number.
   function renderStorageSpaceNotice(storage) {
     const line = $("storage-space-notice");
     if (!line) return;
@@ -642,15 +631,11 @@
           : "Choose one or more .md files first.";
       return;
     }
-    //: The third argument is the filename the server sees, and `webkitRelativePath`
-    //: is the only place a folder picker puts the path, `file.name` is the bare
-    //: name even when the file came from three folders down. Sending the path is
-    //: what lets an imported vault keep its tree (`Entry.source_path`) and its
-    //: `[[wiki links]]`, which name the file rather than its opening words.
-    //: A vault folder holds far more than markdown (`.obsidian/`, images,
-    //: PDFs), and the picker hands over every one of them, filtering here
-    //: keeps the request from being mostly files the endpoint would reject one
-    //: at a time and report as "skipped".
+    //: The third argument is the filename the server sees; `webkitRelativePath` is the
+    //: only place a folder picker puts the path (`file.name` is the bare name), and
+    //: sending it lets an imported vault keep its tree (`Entry.source_path`) and its
+    //: `[[wiki links]]`. A vault holds far more than markdown (`.obsidian/`, images,
+    //: PDFs); filtering here keeps the request from being mostly "skipped" files.
     const chosen = [...input.files].filter((file) =>
       /\.(md|markdown|txt)$/i.test(file.webkitRelativePath || file.name),
     );
@@ -745,24 +730,13 @@
   };
 
   // --- Settings, Data: "Clear and forget" (Brief 86, decision b) ---------------
-  //
-  // The owner, 2026-10-11: "should the user be able to clear their cache and
-  // recent searches in individual and all places and clear other things". Four
-  // rows, each saying what it removes and how much, each undoable from its toast
-  // for ten seconds (rule 1.8: `offerUndo`):
-  //
-  // - Recent searches, everywhere: every box's list (prefs.js `searchRecent`).
-  // - Cached previews and thumbnails: the pictures, attachment facts and map
-  //   previews this window holds (no file on disk: they are drawn again when
-  //   needed, so that clear has nothing to put back).
-  // - The Guide's conversation: what was asked in this window (the Guide keeps
-  //   no answer cache; its memory is this transcript).
-  // - Dismissed suggestions: what the person said no to (merges, link types,
-  //   links, contradictions, resurfaced notes, insights); the server marks them
-  //   forgotten and can mark them remembered again (`/suggestions/dismissed`).
-  //
-  // Lives here, in the Data pane's own lazy piece: app.js is at its gzip cap, and the
-  // pane that opens this file is the one that shows these rows.
+  // Four rows (owner, 2026-10-11), each saying what it removes and how much, each
+  // undoable from its toast for ten seconds (rule 1.8: `offerUndo`): recent
+  // searches in every box (prefs.js `searchRecent`); cached previews and thumbnails
+  // (nothing on disk, drawn again, so nothing to put back); the Guide's conversation
+  // (its only memory); dismissed suggestions (the server marks them forgotten and
+  // can mark them remembered, `/suggestions/dismissed`). Lives in the Data pane's
+  // own lazy piece: app.js is at its gzip cap.
 
   function settingsClearCount(n, one, many) {
     return `${n} ${n === 1 ? one : many}`;
@@ -844,12 +818,10 @@
     if ($("dismissed-toggle")?.getAttribute("aria-expanded") === "true") $("dismissed-toggle").dispatchEvent(new Event("dismissed-refresh"));
   }
 
-  //: **The dismissed suggestions, one row each** (wc3-1110): the words of what
-  //: was said no to over its kind, and Restore (the row-actions recipe), which
-  //: offers just that one again. Its Undo is the Clear all route's, so the toast,
-  //: the status bar and Recent changes agree. A long list filters by typing.
-  //: Wrapped whole: the open list repaints on the toggle's own `dismissed-refresh`,
-  //: so nothing here joins the shared scope.
+  //: **The dismissed suggestions, one row each** (wc3-1110): what was said no to, and
+  //: Restore (the row-actions recipe), which offers just that one again. Its Undo is
+  //: the Clear all route's, so toast, status bar and Recent changes agree. A long
+  //: list filters by typing. Wrapped whole: nothing here joins the shared scope.
   (() => {
     async function renderDismissedList() {
       const list = $("dismissed-list");
@@ -1006,22 +978,14 @@
 
 
   // --- Settings, Data: "Recent changes" (Brief 86, decision c) -------------------
-  //
-  // Every Settings change and clear is kept with its way back (the owner,
-  // 2026-10-11: "undo thing in settings??"). What is kept: the last twenty
-  // (`SETTINGS_HISTORY_MAX`), newest first, on this device, each `{id, at, kind,
-  // label, changes, data, undone}`. The eager half is status.js
-  // (`noteSettingChange` and the two choke points that call it: every
-  // `/preferences` answer, and every look key in ai-tools.js), because it has to
-  // see a change the moment it is made; this half keeps the list, paints it, and
-  // applies an Undo or a Redo.
-  //
-  // Kinds: "prefs" (the notebook's settings, PUT /preferences), "look" (a
-  // browser-side appearance key, mirrored to the notebook by ai-tools.js),
-  // "recents" (the search boxes' remembered searches), "dismissed" (suggestions
-  // said no to), "guide" (the Guide's transcript). A change that cannot be
-  // reversed (a value that was never set, a size the list will not hold) is
-  // listed without a button and says so.
+  // Every Settings change and clear is kept with its way back (owner, 2026-10-11).
+  // The last twenty (`SETTINGS_HISTORY_MAX`), newest first, on this device, each
+  // `{id, at, kind, label, changes, data, undone}`. The eager half is status.js
+  // (`noteSettingChange`, called from every `/preferences` answer and every look
+  // key in ai-tools.js); this half keeps the list, paints it, applies Undo or Redo.
+  // Kinds: "prefs" (PUT /preferences), "look" (browser-side appearance key),
+  // "recents", "dismissed", "guide". A change that cannot be reversed is listed
+  // without a button and says so.
 
   //: Not a change the person made (a mirrored copy, a counter), or not one to keep.
   const SETTINGS_HISTORY_SKIP = new Set(["ui_state", "settings_history"]);
@@ -1425,12 +1389,10 @@
     list.replaceChildren(...entries.map(settingsHistoryRow));
   }
 
-  //: **The exports folder, as a list in Settings** (INBOX 159: "an area
-  //: somewhere maybe in settings to open the exports folder location and access
-  //: exported or downloaded files and images"). Fed by `GET /files/exports`,
-  //: newest first; each row downloads its file through `GET
-  //: /files/exports/{name}`, fetched with the app's own auth header and handed
-  //: to the browser as a download, since a bare link cannot carry the token.
+  //: **The exports folder, as a list in Settings** (INBOX 159). Fed by `GET
+  //: /files/exports`, newest first; each row downloads through `GET
+  //: /files/exports/{name}` with the app's own auth header, since a bare link
+  //: cannot carry the token.
   async function renderExportsList() {
     const list = $("exports-list");
     const empty = $("exports-empty");

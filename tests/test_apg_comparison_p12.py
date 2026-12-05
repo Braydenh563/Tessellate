@@ -1,4 +1,6 @@
-"""Sh1 P12: the Radix, shadcn and WAI-ARIA APG comparison, held as tests.
+"""Source text: the roles, names and key handlers sit in frontend JS and CSS that no browser runs in pytest, so the comparison holds their words.
+
+Sh1 P12: the Radix, shadcn and WAI-ARIA APG comparison, held as tests.
 
 Brief 92 (b) asked for an element-by-element comparison of menu, select,
 dialog, tabs, switch, slider, tooltip, popover and toast against the free
