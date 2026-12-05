@@ -131,7 +131,15 @@
     const list = document.createElement("ul");
     list.className = "goal-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
-    li.append(head, evidenceSpan("goal-facts muted", facts), bar, list, addLine(goal));
+    //: The notes this goal or a step points to (L-chat-279): each a link, never a private one (the server leaves those out).
+    const notes = evidenceSpan("goal-notes muted", goal.notes?.length ? "Notes: " : "", "p");
+    (goal.notes || []).forEach((note, at) => {
+      const link = document.createElement("a");
+      link.href = `#/notes/${note.id}`;
+      link.textContent = note.title || "Untitled";
+      notes.append(...(at ? [", "] : []), link);
+    });
+    li.append(head, evidenceSpan("goal-facts muted", facts), bar, ...(goal.notes?.length ? [notes] : []), list, addLine(goal));
     return li;
   }
 

@@ -1415,6 +1415,18 @@ class GoalItem(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class GoalNote(Base):
+    """A note a goal, or one of its steps (`item_id`, null for the goal), points to (L-chat-279)."""
+
+    __tablename__ = "goal_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id", ondelete="CASCADE"), index=True)
+    item_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class EntryBookmark(Base):
     """A note referencing a saved bookmark, so it shows up in that note's
     own References alongside its [[wiki links]] to other notes (asked for

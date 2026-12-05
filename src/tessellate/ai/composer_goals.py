@@ -26,6 +26,8 @@ _ONE = re.compile(
     rf"^{_LEAD}(?:what(?:['’]?s| is) left (?:on|for|in|to do (?:on|for))|what(?:['’]?s| is) next (?:on|for)|"
     r"how far (?:am i|along am i|have i got|have i gotten) (?:with|on)|what are the (?:open )?steps (?:for|on|in)|(?:any )?progress (?:on|for|with))"
     r"\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
+_NOTES = re.compile(
+    rf"^{_LEAD}(?:what|which)\s+notes\s+(?:are|do i have|have i got)\s+(?:on|for|in|linked to|attached to)\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
 #: Steps listed for one goal; more are counted.
 _STEPS = 12
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
@@ -90,4 +92,16 @@ def answer(ctx: Ctx) -> Reply | None:
     found = _ONE.match(text)
     if found and (goal := _named(ctx, found.group("name"))):
         return _one(goal, ctx.now.date())
+    if (found := _NOTES.match(text)) and (goal := _named(ctx, found.group("name"))):
+        return _notes_on(goal)
     return None
+
+
+def _notes_on(goal: dict) -> Reply:
+    """The notes a goal points to, each a link, with the step it hangs on when it hangs on one (L-chat-279)."""
+    notes = goal.get("notes") or []
+    if not notes:
+        return Reply(f"**{goal['title']}** has no notes linked. Say “link the <note title> note to the {goal['title']} goal”.")
+    steps = {i["id"]: i["text"] for i in goal.get("items", [])}
+    lines = [f"- [{n['title']}](#/notes/{n['id']})" + (f" (on {steps[n['item_id']]})" if n.get("item_id") in steps else "") for n in notes[:_STEPS]]
+    return Reply("\n".join([f"**{goal['title']}** has {realise.count_noun(len(notes), 'note')} linked:", "", *lines]))

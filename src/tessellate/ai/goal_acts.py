@@ -17,7 +17,7 @@ import re
 
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"})
+INTENTS = frozenset({"goal_link", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"})
 
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _Q = "[“\"]?"
@@ -35,6 +35,19 @@ _FINISH_MARK = lazy_compile(rf"{_LEAD}mark\s+{_G}\s+(?:as\s+)?(?P<state>done|com
 _DELETE = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+{_G}\W*$", re.I)
 
 
+_LINK = lazy_compile(
+    rf"{_LEAD}(?P<verb>link|attach|connect|tie|unlink|detach)\s+(?:the\s+|my\s+)?{_Q}(?P<note>.+?){_QE}\s+note\s+(?:to|onto|from)\s+(?:{_Q}(?P<step>.+?){_QE}\s+on\s+)?{_G}\W*$", re.I)
+
+
+def _read_link(said: str) -> dict | None:
+    """"link the Harbor report note to vocab on the Learn Spanish goal" (the step is optional), or "unlink ... from"."""
+    found = _LINK.match(said)
+    if not found:
+        return None
+    off = found.group("verb").lower() in ("unlink", "detach")
+    return {"intent": "goal_link", "note": found.group("note").strip(), "goal": found.group("g").strip(), "step": (found.group("step") or "").strip(), "on": not off}
+
+
 def _steps(text: str) -> list[str]:
     parts = re.split(r"\s*(?:,|;|\band\b)\s*", text or "", flags=re.I)
     return [p.strip(" .“”\"") for p in parts if p.strip(" .“”\"")][:20]
@@ -43,6 +56,8 @@ def _steps(text: str) -> list[str]:
 def read(text: str) -> dict | None:
     """The goal act `text` is, or None."""
     said = " ".join((text or "").split())
+    if linked := _read_link(said):
+        return linked
     if found := _MAKE.match(said):
         return {"intent": "make_goal", "name": found.group("name").strip()[:120], "steps": _steps(found.group("steps") or "")}
     if found := _ADD.match(said):
@@ -110,9 +125,43 @@ def _plan_tick(session, goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     return _card(c, f"{'Tick off' if parsed['done'] else 'Untick'} “{item.text[:50]}” on the goal “{title}”", {"action": "tick" if parsed["done"] else "untick", "goal": str(goal.id), "item": item.text})
 
 
+def _link_target(session, parsed: dict):  # noqa: ANN001
+    """`(note, goal, item, refusal)` for a link phrase: the note by its title (never a private one), the goal, the step."""
+    from tessellate.ai import open_acts
+
+    goal, refusal = _goal(session, parsed["goal"])
+    if refusal:
+        return None, None, None, refusal
+    name = parsed["note"][:50]
+    found = open_acts._matches(open_acts._candidates(session, "note"), parsed["note"])  # noqa: SLF001
+    if len(found) != 1:
+        return None, None, None, {"line": f"I found no note called “{name}”." if not found else f"{len(found)} notes match “{name}”: " + "; ".join(r["title"][:40] for r in found[:5]) + ". Say more of the title."}
+    item = None
+    if parsed["step"]:
+        item, refusal = _step_of(session, goal, parsed["step"])
+    return found[0], goal, item, refusal
+
+
+def _plan_link(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
+    """Link a note to a goal or one of its steps, or take it off."""
+    from tessellate.repo import goal_notes
+
+    note, goal, item, refusal = _link_target(session, parsed)
+    if refusal:
+        return refusal
+    held = any(n["id"] == note["id"] and n["item_id"] == (item.id if item else None) for n in goal_notes.notes_of(session, goal.id))
+    where = f"“{item.text[:50]}” on the goal “{goal.title[:50]}”" if item else f"the goal “{goal.title[:50]}”"
+    if held == parsed["on"]:
+        return {"line": f"The note “{note['title'][:50]}” is {'already linked to' if held else 'not linked to'} {where}."}
+    label = f"{'Link' if parsed['on'] else 'Unlink'} the note “{note['title'][:50]}” {'to' if parsed['on'] else 'from'} {where}"
+    return _card(c, label, {"action": "link_note" if parsed["on"] else "unlink_note", "goal": str(goal.id), "note_id": note["id"], **({"item": item.text} if item else {})})
+
+
 def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     """The line and card for one of `INTENTS`. `c` is `commands`' lending."""
     intent = parsed["intent"]
+    if intent == "goal_link":
+        return _plan_link(session, parsed, c)
     if intent == "make_goal":
         return _plan_make(parsed, c)
     goal, refusal = _goal(session, parsed["goal"])
@@ -128,13 +177,13 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     return _plan_tick(session, goal, parsed, c)
 
 
-def reminder_step(session, text: str, due_iso: str, label: str) -> tuple[str, list[dict]] | None:  # noqa: ANN001
+def reminder_step(session, text: str, due_iso: str, label: str, steps: list[dict]) -> tuple[str, list[dict]]:  # noqa: ANN001
     """`remind me about <step> friday` when the words are exactly one open goal step: the label and the
-    `edit_goals` step that makes the reminder and links it (L-chat-292), or None for an ordinary reminder."""
+    `edit_goals` step that makes the reminder and links it (L-chat-292); the given ones for an ordinary reminder."""
     from tessellate.repo import goal_reminders
 
     found = goal_reminders.open_step(session, text)
     if found is None:
-        return None
+        return label, steps
     goal, item = found
     return f"{label} (a step of the goal “{goal.title[:40]}”)", [{"name": "edit_goals", "arguments": {"action": "remind", "goal": str(goal.id), "item": item.text, "due_at": due_iso}}]

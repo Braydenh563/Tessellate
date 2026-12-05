@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 8 | 0 | 0 | 0 | 8 |
+| chat | 0 | 7 | 0 | 0 | 0 | 7 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 2 | 1 | 0 | 8 | 3 |
-| all | 96 | 26 | 2 | 5 | 27 | 124 |
+| all | 96 | 25 | 2 | 5 | 27 | 123 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-279** `chat` open, M: A goal and its steps can link to notes: the card lists linked notes, and 'what notes are on <goal>' answers (composer and agent). From owner 2026-12-05 goals integration. Evidence: composer_goals reads goals; writes are agent-only (tool_goals.edit_goals)
 
 ## whiteboard
 
