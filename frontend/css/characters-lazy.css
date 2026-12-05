@@ -979,6 +979,8 @@
 @keyframes nmb-z {
   0% { opacity: 0; transform: translate(0, 4px) scale(0.7); }
 
+  30% { opacity: 1; }
+
   100% { opacity: 0; transform: translate(8px, -14px) scale(1.2); }
 }
 

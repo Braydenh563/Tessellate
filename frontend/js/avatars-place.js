@@ -290,6 +290,15 @@
     //: Its landing places it; the look runs again after.
     //: Not while the size grip is held either (`nmb-sizing`): stepping aside moves the figure out from under the pointer
     //: mid-pull, so the pull sized against a moving origin (L-general-106: companionlife read 1.24 against 1.3).
+    //: **A look dropped on a walk is asked again** (perchall.js "content grew", 1 run in 3 on a slow runner: a list grew under
+    //: the figure while it was still walking to its perch, the look was dropped here, and nothing asked again until the next
+    //: beat, 5s on). The walk's end is not a hook every walker shares, so the look comes back on a timer, as the two gates
+    //: below do; while it still walks, this line drops it again.
+    if (buddy?.classList.contains("nmb-walking") && !nmb.pinned && !nmb.away && !nmb.visit && !nameMarkBuddyBehindCover()) {
+      clearTimeout(nmbFollow.recheck);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
+      return;
+    }
     if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.classList.contains("nmb-sizing") || nmb.flight) return;
     //: Not while an answer is being written: its transcript dirties the layout
     //: every frame and the sweep reads every control (the lag log: 94 to 160ms).
