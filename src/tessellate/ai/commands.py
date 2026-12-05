@@ -966,18 +966,18 @@ def _plan_intent(session: Session, parsed: dict, note_ids: list[int] | None) -> 
         return _plan_untag(session, parsed, note_ids)
     if intent == "navigate":
         return _plan_navigate(parsed)
-    if intent == "open_object":
-        return open_acts.plan(session, parsed)
     if intent in READ_INTENTS:
         return _plan_read(session, parsed)
     raise ValueError(intent)
 
 
-_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | parity_acts.INTENTS | surface_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS
+_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | parity_acts.INTENTS | surface_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS
 
 
 def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
     """The acts on a kind of thing (a tag, a category, a note's text): `object_acts` and `parity_acts`."""
+    if parsed["intent"] in open_acts.INTENTS:
+        return open_acts.plan(session, parsed)
     if parsed["intent"] in board_acts.INTENTS:
         return board_acts.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in chat_acts.INTENTS:

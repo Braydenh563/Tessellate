@@ -46,13 +46,34 @@ def _surfaces() -> set[str]:
     return set(_SURFACES)
 
 
+def _split_kind(rest: str) -> tuple[str | None, str]:
+    """("document", "Test") for "document Test" or "Test document"; (None, rest) when no kind word frames it."""
+    for form in (_KIND_FIRST, _KIND_LAST):
+        shaped = form.match(rest)
+        if shaped:
+            return _KINDS[re.sub(r"\s+", " ", shaped.group("kind").lower())], shaped.group("name").strip(_QUOTES)
+    return None, rest
+
+
+def _unarticled(text: str) -> str:
+    return re.sub(r"^(?:the|my|a|an)\s+", "", text, flags=re.I)
+
+
+def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool) -> bool:
+    """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
+    if kind == "note" and re.match(r"about\b", rest, re.I):
+        return True  # "open the note about the boiler": the note search's
+    if kind is not None or quoted:
+        return not rest
+    return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
+
+
 def read(text: str) -> dict | None:
-    """{"intent": "open_object", "verb", "name", "kind"} for "open the document Test Document", else None.
+    """{"intent": "open_object", "verb", "name", "kind", "full"} for "open the document Test Document", else None.
 
     "find" and "show me" read only with a kind word or a quoted name (a bare "find passport" stays the note
     search, a bare "show me my tasks" stays a question for the composer); "open" and "go to" read bare too."""
-    said = " ".join((text or "").split())
-    found = _ASK.match(said)
+    found = _ASK.match(" ".join((text or "").split()))
     if not found:
         return None
     verb = found.group("verb").lower()
@@ -61,22 +82,10 @@ def read(text: str) -> dict | None:
     rest = rest.strip(_QUOTES)
     if not rest or rest.lower().removesuffix(" tab").removesuffix(" page").removesuffix(" view") in _surfaces():
         return None
-    kind = None
-    full = rest
-    for form in (_KIND_FIRST, _KIND_LAST):
-        shaped = form.match(rest)
-        if shaped:
-            kind, rest = _KINDS[re.sub(r"\s+", " ", shaped.group("kind").lower())], shaped.group("name").strip(_QUOTES)
-            break
-    if kind == "note" and re.match(r"about\b", rest, re.I):
-        return None  # "open the note about the boiler": the note search's
-    bare = kind is None and not quoted
-    if bare and (verb in ("find", "show me") or _TOPIC.match(rest)):
+    kind, name = _split_kind(rest)
+    if _is_a_topic(verb, name, kind, quoted):
         return None
-    if not rest or (kind is None and _TOPIC.match(rest) and not quoted):
-        return None
-    rest = re.sub(r"^(?:the|my|a|an)\s+", "", rest, flags=re.I)
-    return {"intent": "open_object", "verb": verb, "name": rest, "kind": kind, "full": re.sub(r"^(?:the|my|a|an)\s+", "", full, flags=re.I)}
+    return {"intent": "open_object", "verb": verb, "name": _unarticled(name), "kind": kind, "full": _unarticled(rest)}
 
 
 def _words(text: str) -> list[str]:
@@ -102,33 +111,42 @@ def _matches(rows: list[dict], name: str) -> list[dict]:
     return near or [r for r in rows if low and low in " ".join(_words(r["title"]))]
 
 
-def _candidates(session: Session, kind: str | None) -> list[dict]:
-    """Every openable thing of the kind said (every kind when none), private and binned ones left out."""
-    from tessellate.core.database import Document, Entry
+def _document_rows(session: Session) -> list[dict]:
+    from tessellate.core.database import Document
+
+    rows = session.execute(select(Document.id, Document.title).where(Document.is_private.is_(False))).all()
+    return [{"kind": "document", "id": doc_id, "title": title or "Untitled"} for doc_id, title in rows]
+
+
+def _board_rows(session: Session) -> list[dict]:
+    """Boards and mind maps, with private and binned ones left out."""
+    from fastapi import Response
+
+    from tessellate.api import wb_boards
+    from tessellate.core.database import Entry
 
     rows: list[dict] = []
-    if kind in (None, "document"):
-        for doc_id, title in session.execute(select(Document.id, Document.title).where(Document.is_private.is_(False))).all():
-            rows.append({"kind": "document", "id": doc_id, "title": title or "Untitled"})
+    for board in wb_boards.list_boards(Response(), type=None, limit=wb_boards.BOARDS_PAGE_SIZE, offset=0, cursor=None, db=session):
+        entry = session.get(Entry, board.id) if board.id is not None else None
+        if entry is not None and not entry.is_private and not entry.is_deleted:
+            rows.append({"kind": "map" if board.type == "map" else "board", "id": board.id, "title": board.title or "Untitled"})
+    return rows
+
+
+def _note_rows(session: Session, board_ids: set[int]) -> list[dict]:
+    from tessellate.core.database import Entry
+
+    entries = session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000))
+    return [{"kind": "note", "id": e.id, "title": _title(e.content)} for e in entries if e.id not in board_ids and not getattr(e, "board_settings", None)]
+
+
+def _candidates(session: Session, kind: str | None) -> list[dict]:
+    """Every openable thing of the kind said (every kind when none), private and binned ones left out."""
+    rows = _document_rows(session) if kind in (None, "document") else []
     if kind in (None, "board", "map"):
-        from fastapi import Response
-
-        from tessellate.api import wb_boards
-
-        for board in wb_boards.list_boards(Response(), type=None, limit=wb_boards.BOARDS_PAGE_SIZE, offset=0, cursor=None, db=session):
-            if board.id is None:
-                continue
-            entry = session.get(Entry, board.id)
-            if entry is None or entry.is_private or entry.is_deleted:
-                continue
-            what = "map" if board.type == "map" else "board"
-            if kind in (None, what):
-                rows.append({"kind": what, "id": board.id, "title": board.title or "Untitled"})
+        rows += [r for r in _board_rows(session) if kind in (None, r["kind"])]
     if kind in (None, "note"):
-        board_ids = {r["id"] for r in rows if r["kind"] in ("board", "map")}
-        for entry in session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000)):
-            if entry.id not in board_ids and not getattr(entry, "board_settings", None):
-                rows.append({"kind": "note", "id": entry.id, "title": _title(entry.content)})
+        rows += _note_rows(session, {r["id"] for r in rows if r["kind"] in ("board", "map")})
     return rows
 
 

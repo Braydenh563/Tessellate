@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9371, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12758, test files 3498, tests 26111, plan headings 694, app scripts 41, boot scripts 57, script files 591.
+Counts: frontend functions 9371, frontend ids 2907, CSS sections 538, backend routes 786, backend modules 12764, test files 3498, tests 26111, plan headings 694, app scripts 41, boot scripts 57, script files 591.
 
 ## Frontend functions (9371)
 
@@ -16619,7 +16619,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12758)
+## Backend modules (12764)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17322,7 +17322,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_plan_intent` | src/tessellate/ai/commands.py:943 |
 | `_plan_meeting` | src/tessellate/ai/commands.py:890 |
 | `_plan_new_note` | src/tessellate/ai/commands.py:871 |
-| `_plan_object` | src/tessellate/ai/commands.py:979 |
+| `_plan_object` | src/tessellate/ai/commands.py:977 |
 | `_plan_one` | src/tessellate/ai/commands.py:1179 |
 | `_plan_read` | src/tessellate/ai/commands.py:1290 |
 | `_plan_reminder` | src/tessellate/ai/commands.py:765 |
@@ -22058,17 +22058,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `recently_up` | src/tessellate/ai/ollama_client.py:230 |
 | `remember_up` | src/tessellate/ai/ollama_client.py:225 |
 
-### src/tessellate/ai/open_acts.py (7)
+### src/tessellate/ai/open_acts.py (13)
 
 | Name | File:line |
 |---|---|
-| `_candidates` | src/tessellate/ai/open_acts.py:105 |
-| `_matches` | src/tessellate/ai/open_acts.py:94 |
+| `_board_rows` | src/tessellate/ai/open_acts.py:121 |
+| `_candidates` | src/tessellate/ai/open_acts.py:143 |
+| `_document_rows` | src/tessellate/ai/open_acts.py:114 |
+| `_is_a_topic` | src/tessellate/ai/open_acts.py:62 |
+| `_matches` | src/tessellate/ai/open_acts.py:103 |
+| `_note_rows` | src/tessellate/ai/open_acts.py:136 |
+| `_split_kind` | src/tessellate/ai/open_acts.py:49 |
 | `_surfaces` | src/tessellate/ai/open_acts.py:43 |
-| `_title` | src/tessellate/ai/open_acts.py:86 |
-| `_words` | src/tessellate/ai/open_acts.py:82 |
-| `plan` | src/tessellate/ai/open_acts.py:138 |
-| `read` | src/tessellate/ai/open_acts.py:49 |
+| `_title` | src/tessellate/ai/open_acts.py:95 |
+| `_unarticled` | src/tessellate/ai/open_acts.py:58 |
+| `_words` | src/tessellate/ai/open_acts.py:91 |
+| `plan` | src/tessellate/ai/open_acts.py:156 |
+| `read` | src/tessellate/ai/open_acts.py:71 |
 
 ### src/tessellate/ai/openai_client.py (4)
 
