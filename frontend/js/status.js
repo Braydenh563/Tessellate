@@ -1187,7 +1187,7 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   }
   if (!exempt && !isError && notificationsMuted()) return;
   //: C35: a "Settings, Packages" notice gets an Open button.
-  if (!action && /[,→] Packages/.test(message)) return toastAction(message, "Open Packages", () => packagesNoticeOpen(message));
+  if (!action && /[,→] Packages/.test(message)) return toastAction(message, "Open packages", () => packagesNoticeOpen(message));
   const key = `${isError ? "1" : "0"}:${message}`;
   if (key === lastToastKey) return;
   lastToastKey = key;

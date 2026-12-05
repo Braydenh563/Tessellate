@@ -2293,15 +2293,11 @@ body.resizing-sidebar {
 .doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools {
   display: contents;
 }
-.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) {
-  --folded-tools-order: 3;
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > :is(.doc-toolbar-more, .doc-toolbar-layout, .doc-toolbar-gutter, .doc-toolbar-collapse) {
+  order: 3;
 }
-/* A `:has()` anchor must not end in a universal child (tests/test_tab_entry_cost.py:
-   every insert under it restyles every descendant), so the anchor sets the
-   order as a property and the children read it. */
-.doc-toolbar.is-collapsed > .doc-toolbar-tools > * {
-  order: var(--folded-tools-order);
-}
+/* The controls are named, not `> *`: a `:has()` anchor ending in a universal
+   child restyles every descendant on each insert (tests/test_tab_entry_cost.py). */
 .doc-toolbar.is-collapsed > .doc-toolbar-tools > .doc-toolbar-collapsed-name {
   order: 0;
 }

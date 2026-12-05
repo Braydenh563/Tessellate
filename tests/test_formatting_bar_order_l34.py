@@ -28,9 +28,7 @@ def test_folded_bar_lays_the_cluster_out_with_the_switch():
 
 def test_folded_order_is_word_then_switch_then_cluster_controls():
     word = int(re.search(r"\.doc-toolbar\.is-collapsed > \.doc-toolbar-tools > \.doc-toolbar-collapsed-name \{\s*order:\s*(\d+)", CSS).group(1))
-    anchor = re.search(r"\.doc-toolbar\.is-collapsed" + HAS + r"\s*\{\s*--folded-tools-order:\s*(\d+)", CSS)
-    assert anchor, "the has() anchor sets the order; its children read it (no universal child under :has)"
-    assert "order: var(--folded-tools-order)" in CSS
-    rest = int(anchor.group(1))
+    named = r" > .doc-toolbar-tools > :is(.doc-toolbar-more, .doc-toolbar-layout, .doc-toolbar-gutter, .doc-toolbar-collapse)"
+    rest = int(re.search(r"order:\s*(\d+)", _body(named)).group(1))
     switch = int(re.search(r"\.doc-toolbar\.is-collapsed > #entry-view-seg \{\s*order:\s*(\d+)", CSS).group(1))
     assert word < switch < rest, "folded: word, then the mode switch, then the cluster (outline, chevron last)"

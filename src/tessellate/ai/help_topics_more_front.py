@@ -777,7 +777,7 @@ FRONT_TOPICS: list[dict] = [
             "pip installs show a moving bar, as pip does not say how far it is. Closing the notice does "
             "not stop the install: Activity keeps showing it. A feature that needs a missing "
             "package shows a notice with Install; once pressed the button turns to Undo, which stops the download or removes the package again; its x hides it until that package changes. A notice that names Settings, Packages "
-            "(a feature that is not installed) has an Open Packages button that scrolls to "
+            "(a feature that is not installed) has an Open packages button that scrolls to "
             "that package's row. An installed package's ⋮ has Reinstall "
             "(for a feature that is on but not working) and Remove (the "
             "packaged app keeps its Desktop window, so that row has Reinstall "
