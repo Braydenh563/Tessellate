@@ -17,6 +17,9 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Goal, GoalItem, utcnow
 from tessellate.repo import Invalid, NotFound, goal_notes, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
 
+# Imported for its side effect (the Reminder.done listener), so it is named here as kept.
+__all__ = ["goal_reminders"]
+
 KINDS = ("goal", "list")
 MISSING = "That goal or list could not be found."
 MISSING_ITEM = "That item could not be found."

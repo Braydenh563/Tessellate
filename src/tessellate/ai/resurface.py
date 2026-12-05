@@ -397,7 +397,8 @@ def for_context(
 
     Never the context note itself, whatever it scores.
     """
-    from tessellate.ai.embeddings import bytes_to_vector, cosine_similarity
+    from tessellate.ai.embeddings import bytes_to_vector
+    from tessellate.ai.embeddings_pairs import cosine_similarity
 
     #: Deeper than the vector path once needed, because relatedness now
     #: filters: the most faded 24 of a notebook may hold nothing joined to

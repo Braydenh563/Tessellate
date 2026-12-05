@@ -94,7 +94,7 @@ def _best_snippets(text: str, query: str) -> str | None:
     # already knows what it's looking for, rank paragraph chunks by
     # similarity to the query and hand back only the best few instead
     # of a plain head-of-document truncation.
-    from tessellate.ai.embeddings import cosine_similarity
+    from tessellate.ai.embeddings_pairs import cosine_similarity
     from tessellate.core import deps
 
     embeddings = deps.get_embeddings()

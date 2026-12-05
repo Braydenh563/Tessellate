@@ -25,7 +25,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs, similar_pairs
+from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
+from tessellate.ai.embeddings_pairs import similar_pairs
 from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
 from tessellate.core.database import (

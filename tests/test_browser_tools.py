@@ -194,11 +194,11 @@ def test_the_agent_says_what_it_did_in_words(web, session):
 
 
 def test_the_chat_event_names_the_page_for_the_panel_only_for_browser_tools():
-    from tessellate.ai import agent_turn
+    from tessellate.ai import agent_events
 
-    shown = agent_turn._tool_event("browser_open", {"url": "https://a.example/"}, {"panel_url": "https://a.example/", "title": "Start", "url": "https://a.example/", "text": "x", "label": "l"})
+    shown = agent_events._tool_event("browser_open", {"url": "https://a.example/"}, {"panel_url": "https://a.example/", "title": "Start", "url": "https://a.example/", "text": "x", "label": "l"})
     assert shown["panel_url"] == "https://a.example/"
-    assert "panel_url" not in agent_turn._tool_event("read_url", {}, {"panel_url": "https://a.example/", "label": "l"})
+    assert "panel_url" not in agent_events._tool_event("read_url", {}, {"panel_url": "https://a.example/", "label": "l"})
 
 
 def test_a_tainted_turn_opens_a_page_its_search_found_but_parks_an_invented_one(monkeypatch, session):

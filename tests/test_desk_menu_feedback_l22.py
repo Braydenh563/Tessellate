@@ -10,7 +10,7 @@ from pathlib import Path
 
 from tessellate.core import desk_companion as dc
 from tests.test_desk_companion import prefs  # noqa: F401
-from tests.test_desk_overlay_wiring import FakeRunner, over  # noqa: F401, F811
+from tests.test_desk_overlay_wiring import over  # noqa: F401, F811
 
 JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
 

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from tessellate.ai.embeddings import derived_pairs, vector_to_bytes
+from tessellate.ai.embeddings import vector_to_bytes
+from tessellate.ai.embeddings_pairs import derived_pairs
 from tessellate.core import deps
 from tessellate.core.database import DocumentLink, EmbeddingRecord, Entity, EntityMention, Entry
 

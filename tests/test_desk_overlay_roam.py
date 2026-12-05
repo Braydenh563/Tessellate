@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from tessellate.core import desk_companion as dc
+from tessellate.core import desk_companion_screen
 from tessellate.core.desk_companion_screen import PANEL_GAP
 from tests.test_desk_companion import prefs  # noqa: F401
 from tests.test_desk_overlay_wiring import FakeRunner, over  # noqa: F401
@@ -40,8 +41,8 @@ def test_the_panel_is_kept_inside_the_monitor_it_is_on_at_the_negative_edge() ->
 
 
 def test_a_point_off_every_monitor_takes_the_nearest() -> None:
-    assert dc.monitor_for((-5000, 400), MONITORS) == LEFT
-    assert dc.monitor_for((9000, 400), MONITORS) == PRIMARY
+    assert desk_companion_screen.monitor_for((-5000, 400), MONITORS) == LEFT
+    assert desk_companion_screen.monitor_for((9000, 400), MONITORS) == PRIMARY
 
 
 # --- wired ---------------------------------------------------------------------------------------

@@ -18,9 +18,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, greeting_voice, librarian, presets
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
-    NAME_SIMILARITY,
     _greets_a_stranger,
-    _name_like_words,
     _name_mentions,
     _repair_misspelt_name,
 )

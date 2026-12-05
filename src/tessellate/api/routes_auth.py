@@ -42,6 +42,7 @@ from tessellate.core import (
     security,
     vault,
 )
+from tessellate.core import lantrust_names
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
@@ -964,7 +965,7 @@ def _hold_new_device(request: Request, device: str, config: ConfigManager) -> JS
     """Hold this sign-in until this computer answers; None once allowed."""
     minted = "" if device else secrets.token_urlsafe(32)
     raw = device or minted
-    lantrust.hold(raw, lantrust.device_name(request.headers.get("user-agent")), _client_key(request), config.data_dir)
+    lantrust.hold(raw, lantrust_names.device_name(request.headers.get("user-agent")), _client_key(request), config.data_dir)
     decision = None
     if _device_waits.acquire(blocking=False):
         try:

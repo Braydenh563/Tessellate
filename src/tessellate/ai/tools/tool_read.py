@@ -248,7 +248,8 @@ def _suggested_neighbours(session: Session, entry: Entry, exclude: set[int]) -> 
     than always-on: an ordinary "what connects to this" question should not pay
     for a similarity sweep it did not ask for.
     """
-    from tessellate.ai.embeddings import bytes_to_vector, cosine_similarity
+    from tessellate.ai.embeddings import bytes_to_vector
+    from tessellate.ai.embeddings_pairs import cosine_similarity
     from tessellate.core.database import EmbeddingRecord
     from tessellate.core import deps
 

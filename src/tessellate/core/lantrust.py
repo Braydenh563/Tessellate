@@ -47,7 +47,7 @@ import time
 from pathlib import Path
 
 from tessellate.core import netid
-from tessellate.core.lantrust_names import device_hash, device_name, plain_address  # noqa: F401  # re-exported
+from tessellate.core.lantrust_names import device_hash, plain_address  # noqa: F401  # re-exported
 
 log = logging.getLogger(__name__)
 

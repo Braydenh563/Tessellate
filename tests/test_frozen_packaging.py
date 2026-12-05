@@ -85,15 +85,15 @@ def test_the_bootloader_splash_is_asked_for_only_when_the_bootloader_made_one(mo
     import sys
     import types
 
-    from tessellate import __main__ as launcher
+    from tessellate import launcher_tools
 
     fake = types.ModuleType("pyi_splash")
     monkeypatch.setitem(sys.modules, "pyi_splash", fake)
     monkeypatch.delenv("_PYI_SPLASH_IPC", raising=False)
-    without = launcher._bootloader_splash()
+    without = launcher_tools._bootloader_splash()
     assert without is None
     monkeypatch.setenv("_PYI_SPLASH_IPC", "1")
-    with_ipc = launcher._bootloader_splash()
+    with_ipc = launcher_tools._bootloader_splash()
     assert with_ipc is fake
 
 

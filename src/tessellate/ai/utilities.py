@@ -28,7 +28,7 @@ import math
 import re
 
 from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
-    RATES, RATES_DATE, RATES_PREFERENCE, configure_rates, current_rates, saved_rates,
+    current_rates,
 )
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile

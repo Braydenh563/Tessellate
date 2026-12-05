@@ -1472,4 +1472,4 @@ act_registry.READER = read  # for the composer (act_registry.READER)
 
 
 #: Names other modules and tests read through this one (a re-export is not an unused import).
-__all__ = ['_ahead', '_clock', '_how_soon', '_when_words', 'reminder_when']
+__all__ = ['VERBS', '_ahead', '_clock', '_how_soon', '_when_words', 'reminder_when']

@@ -15,24 +15,11 @@ from tessellate.ai.composer_digest_sentences import (
     _ASKED_AS, _NAMES, _Out, _REMINDABLE, _VIEWS, _dictionary, _spans, _unlinked,
 )
 from tessellate.ai.composer_digest_lines import (
-    _CJK_ENDS, _CJK_STOP, _DAY_NAME, _WEEKDAYS, _WEEKDAY_WORDS, _topic,
+    _CJK_ENDS, _CJK_STOP, _topic,
 )
+from tessellate.ai.composer_digest_tense import _DAY_NAME, _WEEKDAYS, _WEEKDAY_WORDS
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _REVIEWED,
-    _REVIEW_VERB,
-    _TO_TRY,
-    _count_offer,
-    _fact_offer,
-    _kind_offer,
-    _left,
-    _lift_table,
-    _likes_offer,
     _more,
-    _note_offer,
-    _opinion_offer,
-    _overview_offer,
-    _reviewed_word,
-    _still_open,
 )
 
 

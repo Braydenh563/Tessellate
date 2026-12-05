@@ -710,4 +710,4 @@ def asks_written_when(question: str) -> bool:
 
 
 #: Names other modules and tests read through this one (a re-export is not an unused import).
-__all__ = ['IRREGULAR_PAST', '_NOT_PLURAL', '_stem', '_stem_plain', '_unaccented']
+__all__ = ['SHAPES', 'SYNONYM_WEIGHT', 'IRREGULAR_PAST', '_NOT_PLURAL', '_stem', '_stem_plain', '_unaccented']

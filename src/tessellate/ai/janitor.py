@@ -35,7 +35,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import fence, filing_certainty, learning, lexical_filing, librarian
-from tessellate.ai.embeddings import EmbeddingService, cosine_similarity
+from tessellate.ai.embeddings import EmbeddingService
+from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 

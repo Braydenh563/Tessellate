@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import tessellate.__main__ as entry
+from tessellate import launcher_relaunch
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -52,10 +53,10 @@ def test_the_relaunch_argv_goes_through_start_bat_and_drops_unknown_flags(monkey
 def test_the_packaged_exe_and_other_systems_do_not_use_a_bat(monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(sys, "frozen", True, raising=False)
-    assert entry._launcher_bat() is None
+    assert launcher_relaunch._launcher_bat() is None
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(sys, "frozen", False, raising=False)
-    assert entry._launcher_bat() is None
+    assert launcher_relaunch._launcher_bat() is None
 
 
 def test_start_bat_forwards_the_restart_pid_to_the_app():

@@ -383,6 +383,7 @@ def _missed(ctx: Ctx, topic: str, rounds: int, history: list[dict]) -> list[int]
 
 
 _RETRY = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+)*(?:retry|redo|try again|go over|quiz me (?:again )?on|ask me)\b.*\b(?:missed|wrong)\b", re.I)
+__all__ = ["_RETRY"]  # composer_study reads it
 
 
 def _retry_quiz(ctx: Ctx) -> Reply:

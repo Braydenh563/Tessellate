@@ -67,13 +67,7 @@ from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noq
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,
     SpaceGuard,
-    _STATUS_CODES,
-    _code_for_status,
-    _content_length,
-    _register_client_error_handlers,
     _register_error_handlers,
-    _register_server_error_handlers,
-    out_of_space_body,
 )
 
 wiring.register()
@@ -977,9 +971,9 @@ def _start_services() -> Path:
     from tessellate.search import query as search_query
 
     recognise.configure_date_order(deps.get_config().get_preference("date_order", "auto"))
-    from tessellate.ai import utilities
+    from tessellate.ai import currency_rates
 
-    utilities.configure_rates(deps.get_config().get_preference("currency_rates", {}))
+    currency_rates.configure_rates(deps.get_config().get_preference("currency_rates", {}))
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)

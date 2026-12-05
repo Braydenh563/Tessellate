@@ -384,7 +384,26 @@ def concepts(terms: list[str], vocabulary: set[str], stem) -> list[str]:
 
 
 #: Names other modules and tests read through this one (a re-export is not an unused import).
-__all__ = []
-
-#: Re-exported for tests and callers that read these through this module.
-__all__ = ["INSIGHT_HEDGES", "INSIGHT_SLOTS", "INSIGHT_TEMPLATES"]
+__all__ = [
+    "INSIGHT_HEDGES",
+    "INSIGHT_SLOTS",
+    "INSIGHT_TEMPLATES",
+    "BARE_COMPARE_SIDES",
+    "CANON",
+    "COMPARE_SHAPE_EXTRA",
+    "EXTRA_ASKING_WORDS",
+    "EXTRA_COMPARE_SIDES",
+    "EXTRA_CONTRACTIONS",
+    "EXTRA_LEAD_INS",
+    "EXTRA_PHRASES",
+    "EXTRA_SYNONYM_GROUPS",
+    "EXTRA_TRAILERS",
+    "EXTRA_WRAPPERS",
+    "LOWER_PAIR",
+    "NEXT_STEPS_EXTRA",
+    "NEXT_STEPS_PROFESSIONAL",
+    "OVERVIEW_PHRASES",
+    "PAIRED",
+    "SHAPE_WORDS",
+    "VOICE_VARIANTS",
+]

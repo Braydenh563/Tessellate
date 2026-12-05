@@ -67,7 +67,7 @@ def test_the_route_sends_the_reason_as_a_code_and_keeps_the_words(client, monkey
 
 
 def test_a_tool_failure_carries_the_reason_to_the_chip(client, session, monkeypatch):
-    from tessellate.ai.agent_turn import _tool_event
+    from tessellate.ai.agent_events import _tool_event
     from tessellate.core import deps
 
     deps.get_config().set_preference("web_search_enabled", True)

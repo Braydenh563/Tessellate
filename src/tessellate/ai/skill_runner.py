@@ -57,16 +57,8 @@ from tessellate.ai import budget as run_budget, plan_writes, skills, tools
 from tessellate.ai import skill_scan as scan_steps
 from tessellate.ai.skill_state import (  # noqa: F401  (re-exported: callers and tests read them here)
     MAX_PAGES_PER_STEP,
-    MAX_SEEN_TRACKED,
-    MAX_STATE_TRACKED,
-    STATE_RESULT_CHARS,
     _absorb,
     _absorb_change,
-    _absorb_seen,
-    _absorb_tags,
-    _absorb_touched,
-    _remember,
-    _tag_arguments,
 )
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient

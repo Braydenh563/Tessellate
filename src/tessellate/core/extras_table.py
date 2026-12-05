@@ -15,7 +15,6 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     VAD_MODEL_VERSION,
     _spell_pack_extras,
     _translate_language_extras,
-    _translate_megabytes,
     _translate_pair_downloads,
 )
 
