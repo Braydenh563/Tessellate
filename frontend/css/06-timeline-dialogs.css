@@ -1263,30 +1263,7 @@
   background: color-mix(in oklab, var(--error) 86%, #000);
   border-color: color-mix(in oklab, var(--error) 86%, #000);
 }
-/* The picker is five short rows and one line of help, and `.modal-card`'s
-   880px is for surfaces with columns; at that width the rows sat in the
-   left third of an empty card (the owner: "this create panel popup in the
-   library is overly wide", a 1910px screenshot). Sized to its content. */
-.library-create-picker {
-  width: min(30rem, 96vw);
-}
-/* The sentence under the head, at the secondary size: it was the body's
-   16px under a 13px title. */
-.library-create-sub {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
-}
-/* The kinds, as rich picker rows (rich-picker.js): the list's own inset is
-   the card's padding already, so the rows sit flush with the title. */
-.library-create-list {
-  margin: var(--space-3) calc(var(--space-2) * -1) 0;
-  padding: 0;
-}
-/* A choice is read in full: at 390 five of the seven descriptions ended in
-   an ellipsis (dog3-1026 row 22), so here they wrap to a second line. */
-.library-create-list .rich-picker-about {
-  white-space: normal;
-}
+
 /* --- the Ask box explaining itself (§35A) ----------------------------------
    Shown when someone types a greeting into a box that searches notes. It is
    styled as a prompt, NOT as an answer or an error: the first version put a
@@ -1689,12 +1666,7 @@
      button (40; INBOX 583, measured with menuovertop.js). */
   z-index: 45;
 }
-/* And the Library's cards, for the same reason with a different cause: each
-   card carries `backdrop-filter`, which creates a stacking context of its own,
-   so a menu inside one can never rise above the card that comes after it. */
-.library-card.menu-open {
-  z-index: 45;
-}
+
 #entry-list>li:hover .entry-actions,
 #entry-list>li:focus-within .entry-actions {
   opacity: 1;
@@ -2384,46 +2356,7 @@
 .settings-section label:has(> input[type="checkbox"]) {
   align-items: center;
 }
-/* ======================= WHITEBOARD TAB ======================= */
-#library-view-whiteboard {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  flex: 1;
-  /* `clip`, not `hidden` (INBOX 421 a): a `hidden` box is still a scroll
-     container, and focusing a map ring's sector (a button the size of the
-     whole ring, so partly past the canvas on a short window) scrolled it by
-     46px at 947x608. The board jumped, and the scroll event that followed a
-     frame later closed the menu More had just opened (every action menu
-     closes on scroll), so Enter on More opened nothing about one run in
-     three. A canvas never scrolls; the board pans. */
-  overflow: clip;
-  overscroll-behavior: none;
-  touch-action: none;
-}
-/* Full screen. Mirrors `.graph-fullscreen` deliberately: the graph and the
-   board are the app's two canvases and a user who learns one should not
-   have to learn the other. See `toggleWhiteboardFullscreen` in
-   whiteboard.js for why the class lands on this element and not on
-   `#wb-canvas-view`.
-   The sizing needs no `!important`: id plus class outranks the id-only rule
-   above that sets the width and height. */
-#library-view-whiteboard.wb-fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  width: 100vw;
-  height: 100vh;
-  margin: 0;
-  border-radius: 0;
-  background: var(--bg);
-}
-/* The board's own rounded corners are a nice touch inside a card and are
-   wrong edge-to-edge: a 14px radius against the window reads as a
-   rendering fault, not a style. */
-#library-view-whiteboard.wb-fullscreen .whiteboard-container {
-  border-radius: 0;
-}
+
 /* `#wb-canvas-view`'s own back button, top-centre, since every other
    corner is already a floating panel (board picker top-left, library
    top-right, tools bottom-centre, zoom bottom-right)
@@ -2607,21 +2540,7 @@
 .wb-empty-hint p {
   margin: var(--space-2) 0;
 }
-/* **The measured sizes the floating panels clear each other by.**
-   Declared here with sensible defaults and overwritten at runtime by the
-   ResizeObserver in whiteboard.js, which publishes each panel's real height
-   and width. Declaring them rather than writing `var(--wb-h-library)`
-   at each use is what `tests/test_style_scale.py` asks for, and it is the
-   better shape anyway: the defaults live in one place instead of being
-   restated, slightly differently, at every site that reads them. */
-#library-view-whiteboard {
-  --wb-h-tools: 4rem;
-  --wb-w-tools: 11rem;
-  --wb-w-zoom: 18rem;
-  /* The top bar and the zoom cluster: the two panels the library sidebar,
-     the board search and the overview all clear top and bottom. */
-  --wb-h-topbar: 3rem;
-}
+
 .whiteboard-floating-panel {
   position: absolute;
   z-index: 10;
@@ -3655,7 +3574,6 @@ aside[data-resizable="1"] {
 .timeline-monthday:disabled {
   opacity: 0.35;
 }
-
 
 /* The journal streak (L495): quiet text at the end of the strip's head. */
 .timeline-streak {

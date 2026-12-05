@@ -1277,11 +1277,7 @@ summary > .ph-lead,
   font-weight: 500;
   box-shadow: none;
 }
-.library-image-usage-chip:hover,
-.library-image-usage-chip:focus-visible {
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
-}
+
 /* ---------------------------------------------------------------------------
    5. The Write-with-AI footers are one row, primary on the right
    ---------------------------------------------------------------------------
@@ -3045,46 +3041,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .library-chip.is-empty {
   display: none;
 }
-@media (hover: hover) {
-  /* Out of the row, into the corner: a hidden tick that kept its 28px left
-     every title indented beside a hole. */
-  .library-card {
-    position: relative;
-  }
-  /* **On the left, over the icon, where Tab meets it first** (L-world-class-896).
-     The tick is first in the card's Tab order but sat at its right, ahead of a
-     title at the left (measured at 1093: tick x 293, title x 48). It now takes
-     the icon's place on the left, in Cards and in Rows, and the icon steps
-     aside while the tick shows, so nothing moves and the ⋯ keeps its corner. */
-  .library-card .library-card-tick {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    margin: 0;
-    z-index: 1;
-    opacity: 0;
-    transition: opacity var(--ui-fast) var(--ease-out);
-  }
-  .library-card:is(:hover, :focus-within) .library-card-tick ~ .library-card-icon,
-  .library-card .library-card-tick:checked ~ .library-card-icon,
-  .library-grid.is-choosing .library-card-tick ~ .library-card-icon {
-    opacity: 0;
-  }
-  /* `.is-choosing` rather than a `:has()` on a checked tick
-     (libtl-0926): with the `:has()`, every card that landed while scrolling
-     inserted a tick, and inserting a tick re-asked the question for the whole
-     grid, which restyled every card already there (10 cards restyled 1,270
-     elements; a chunk mid-scroll took 45 to 88ms). The selection code says
-     when something is ticked; library.js toggles the class. */
-  .library-card:is(:hover, :focus-within) .library-card-tick,
-  .library-card .library-card-tick:checked,
-  .library-grid.is-choosing .library-card-tick {
-    opacity: 1;
-  }
-}
-.library-card-title {
-  font-weight: 600;
-}
+
 /* --- the accessible card: the title opens it (INBOX 433) -------------------
    axe-core's nested-interactive (WCAG 4.1.2): a Library card, a board card
    and a Documents row were each a control by role holding a tick and a ⋯,
@@ -3143,14 +3100,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-note,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-document,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chat,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-file,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-tag,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-archived {
-  box-shadow: none;
-}
+
 /* --- the dashboard and the labels, de-vibecoded ------------------------------
    Measured at 1440 in Quiet (the stat tiles this block also tuned left the
    page with INBOX 436):
@@ -3967,82 +3917,7 @@ body .chip.item-label,
      the lock screen's one action gets a finger's floor like every other. */
   min-height: var(--target-min);
 }
-#library-grid.library-columns > .library-col > .library-card {
-  margin-bottom: 0;
-}
-.library-grid:not(.library-list) .library-card > .library-card-thumb {
-  width: calc(100% + var(--space-6) * 2);
-  max-width: none;
-  height: 8rem;
-  margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0;
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
-  border-bottom: 1px solid var(--border);
-}
-.library-card-meta > .library-card-category {
-  --category-dot: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  color: var(--ink);
-}
-.library-card-meta > .library-card-category::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
-}
-.library-grid:not(.library-list) .library-board-card > .library-card-top {
-  padding-right: 0;
-}
-.library-grid:not(.library-list) .library-board-card > .library-card-title {
-  padding-right: var(--space-8);
-  /* One line that ends in an ellipsis, so a long name never pushes the grid. */
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* The picture is an `<svg>` or, once the board has a stored thumbnail, an
-   `<img>` (INBOX 1317): both carry `.board-minimap`. Naming only `svg` left
-   the image in the title's track (INBOX 1331). */
-.library-grid:not(.library-list) .library-board-card > :is(.board-minimap, .library-card-meta) {
-  grid-column: 1 / -1;
-}
-/* The footer is one line: the count truncates, the time never wraps. */
-.library-grid:not(.library-list) .library-board-card > .library-card-meta {
-  min-width: 0;
-  white-space: nowrap;
-}
-.library-grid:not(.library-list) .library-board-card > .library-card-meta > :first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.library-grid:not(.library-list) .library-board-card > .library-card-meta > .library-card-when {
-  flex: 0 0 auto;
-}
-/* 5. The boards grid is the same reading order by the simpler means: its
-      cards are one height (a picture of fixed size and a line of facts), so
-      a row-major grid packs them as tightly as the masonry did. */
-#library-boards-grid:not(.library-list) {
-  columns: unset;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-6);
-}
-#library-boards-grid:not(.library-list) > .library-card {
-  margin-bottom: 0;
-}
-/* 6. A note whose words are all in its title (a one-sentence note with no
-      heading) has no preview under it, so its title may take the room the
-      preview would have: four lines rather than two. */
-.library-card-whole .library-card-title {
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-}
+
 /* 7. One selection grammar in every sub-tab (finding 6). The All view's
       cards learned it in the first pass: a tick shows when its row is
       pointed at or focused, when it is ticked, and on every row once any
@@ -4102,13 +3977,7 @@ body .chip.item-label,
     opacity: 0;
   }
 }
-/* 8. A sub-tab's one line of description (Documents, Links) was body size,
-      a step larger than the rows it introduces; it is a lede, one step
-      down, with the dock's own gap under it. */
-.library-lede {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-sm);
-}
+
 @media (hover: hover) {
   .bookmark-row > .bookmark-actions {
     opacity: 0;
@@ -4253,22 +4122,7 @@ body .chip.item-label,
   content: "#";
   opacity: 0.6;
 }
-/* 16. The Files and Images dock at a phone's width (finding 14): three rows,
-       166px, where every other Library dock is two. It has an overflow menu
-       now, for `foldDockArrange` to move sort and view into, and that menu
-       holds nothing else, so it is not drawn while it is empty. The Library's
-       floating Create belongs to the All view: every other sub-tab has its
-       own filled action in its own dock (Upload, New board, New skill, Add
-       link), so a second one floating over it was two primaries on one
-       screen. Hidden, like the Boards sub-tab already hid it. */
-#library-media-more-menu:not(:has(.dock-menu-list > *)) {
-  display: none;
-}
-@media (max-width: 599.98px) {
-  .tab-page:has(> #library-view-documents.hidden) > #library-new-doc.dock-fab {
-    display: none;
-  }
-}
+
 /* 17. The Boards & maps dock at a phone's width was four rows (198px): the
        title, then New board and New mind map, then refresh, help and the
        menu, then search. It is now one New split button (INBOX 1520: a press
@@ -5625,14 +5479,7 @@ input[type="file"]:active::file-selector-button {
 #settings-modal .settings-section .prefs-save-row:not(:has(> :not(.hidden):not(:empty))) {
   margin-top: 0;
 }
-/* --- the selection tick in Rows (INBOX 426 z, image 91) ---------------------
-   Centred on the row, at the left over the icon (L-world-class-896). */
-@media (hover: hover) {
-  .library-list .library-card .library-card-tick {
-    top: 50%;
-    translate: 0 -50%;
-  }
-}
+
 /* **Atlas in the guide's head is an avatar, sized to the title beside it**
    (INBOX 426 z, image 86). The head clones the Help page's 32px mark, and
    the bust atlas.js draws in it paints past its own box (the rings and the
@@ -7250,14 +7097,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 #reminder-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
-/* Three chips, "All 4", "Maps 1" and "Boards 3", ran 3px past the strip at
-   360 (311 of 308), so a row that has nothing to scroll to scrolled. A
-   tighter gap on a phone gives it 5px back; a longer row still scrolls. */
-@media (max-width: 599.98px) {
-  #library-boards-filter {
-    gap: var(--space-1);
-  }
-}
+
 /* The chat's suggestions fill the page's width (`max-width: 100%`), so the
    room is padding inside it. */
 #chat-suggest {
