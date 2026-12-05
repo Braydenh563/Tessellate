@@ -2902,6 +2902,11 @@ button.answer-figure-open {
 }
 
 /* Group headings read as section labels with their count beside them. */
+/* L462: a row that arrives after the first paint fades in, one that goes fades out (windowRows.keyed). Opacity only. */
+@keyframes row-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes row-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.row-enter { animation: row-fade-in var(--ui-fast) var(--ease-out); }
+.row-leave { animation: row-fade-out var(--ui-fast) var(--ease-out) forwards; pointer-events: none; }
 .reminder-group-head {
   display: flex;
   align-items: center;

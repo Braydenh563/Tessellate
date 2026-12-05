@@ -8448,3 +8448,24 @@ def test_a_muted_empty_line_built_in_js_is_the_recipe():
             if re.search(rf'\b{made.group(1)}\.textContent = [`"\'](No |Nothing )', "\n".join(lines[i + 1 : i + 5])):
                 off.append(f"{path.name}:{i + 1}")
     assert not off, f"an empty line off the recipe: {off}"
+
+
+def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_never_does():
+    """L462: lists key their rows (`windowRows.keyed`, row-window.js) so a refresh reuses the nodes it
+    already drew; only a row that arrives after the first paint wears `.row-enter`, a row that goes
+    wears `.row-leave` for a beat, and both are opacity only, on `--ui-fast`, off under reduced motion."""
+    css = {p.name: re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S) for p in CSS}
+    rules = "".join(b for n, b in css.items() if n != "motion-still.css")
+    for name in ("row-enter", "row-leave"):
+        assert re.search(rf"\.{name}\s*\{{[^}}]*animation:\s*row-fade-(?:in|out) var\(--ui-fast\) var\(--ease-out\)", rules), f".{name} is one opacity fade on --ui-fast"
+    for frames in ("row-fade-in", "row-fade-out"):
+        body = re.search(rf"@keyframes {frames}\s*\{{(.*?)\}}\s*\}}", rules, re.S).group(1)
+        assert set(re.findall(r"([a-z-]+)\s*:", body)) == {"opacity"}, f"{frames} moves only opacity"
+    assert re.search(r'data-motion="reduced"\][^{]*\.row-enter[^{]*\{\s*animation:\s*none;', css["motion-still.css"])
+    assert re.search(r'data-motion="reduced"\][^{]*\.row-leave', css["motion-still.css"])
+    keyed = (ROOT / "frontend" / "js" / "row-window.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed" in keyed, "the keyed-rows helper lives on windowRows (no new global name)"
+    # Never on the first render: the class is added only once something was painted and the list is on screen.
+    assert re.search(r"live = painted &&", keyed) and re.search(r"if \(live && !old\)[^\n]*row-enter", keyed), "row-enter waits for the first paint"
+    reminders = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    assert "windowRows.keyed" in reminders and "reminderRows.row(" in reminders, "Reminders keys its rows by id"

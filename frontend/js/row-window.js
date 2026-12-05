@@ -371,5 +371,59 @@
     return { add, fill, rowFor, keys, stop };
   }
 
+  //: **Keyed rows** (L462: a refresh redrew every row, so nothing could fade in or out). A list calls
+  //: `begin(scope)` before it clears its box, `row(id, sig, make)` for each row it draws and `end(box)`
+  //: after: a row whose `sig` is unchanged is the same node put back (nothing is rebuilt); a row new
+  //: since the last pass wears `.row-enter`, and one that is gone stays a beat as `.row-leave` at its old
+  //: place. **Never on the first render**: nothing fades until a pass has painted, after a change of
+  //: `scope` (a filter flip is another list, not rows arriving) or while the box is not on screen.
+  windowRows.keyed = function keyed() {
+    const seen = new Map();
+    let used = new Set();
+    let painted = false;
+    let scope = null;
+    let live = false;
+    return {
+      begin(next, box) {
+        live = painted && next === scope && box.offsetParent !== null;
+        if (next !== scope) { seen.clear(); painted = false; }
+        scope = next;
+        used = new Set();
+        for (const [, e] of seen) {
+          const ul = e.node.parentNode;
+          e.at = ul ? { group: ul.dataset.group, index: [...ul.children].indexOf(e.node) } : null;
+        }
+      },
+      row(id, sig, make) {
+        const old = seen.get(id);
+        used.add(id);
+        if (old && old.sig === sig) {
+          old.node.classList.remove("row-enter");
+          return old.node;
+        }
+        const node = make();
+        if (live && !old) node.classList.add("row-enter");
+        seen.set(id, { node, sig, at: null });
+        return node;
+      },
+      end(box) {
+        for (const [id, e] of [...seen]) {
+          if (used.has(id)) continue;
+          seen.delete(id);
+          const ul = live && e.at && box.querySelector(`ul[data-group="${e.at.group}"]`);
+          if (!ul) continue;
+          e.node.classList.remove("row-enter");
+          e.node.classList.add("row-leave");
+          e.node.setAttribute("aria-hidden", "true");
+          ul.insertBefore(e.node, ul.children[e.at.index] || null);
+          //: A timer, not `animationend` (under reduced motion the animation is `none` and never ends), and no
+          //: computed-style read here: a read after a class write is a layout per row (test_css_invalidation).
+          setTimeout(() => e.node.remove(), 200);
+        }
+        painted = true;
+      },
+    };
+  };
+
   Object.assign(window, { windowRows });
 })();
