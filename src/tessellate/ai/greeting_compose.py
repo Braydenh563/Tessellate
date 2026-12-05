@@ -71,6 +71,9 @@ class NotebookFacts:
     days_since_last: int | None = None
     streak: int = 0
     recent_category: str = ""
+    #: Open reminders due by the end of today, and goals not yet achieved.
+    due: int = 0
+    goals_open: int = 0
 
 
 #: A phrase that says something about the notebook is only said when it is
@@ -169,6 +172,18 @@ def _recent_category(session, live, midnight: datetime) -> str:  # noqa: ANN001
     return name[:1].upper() + name[1:] if len(name.split()) <= 3 else ""
 
 
+def _owed(session, end_of_today: datetime) -> tuple[int, int]:  # noqa: ANN001
+    """(open reminders due by the end of today, goals not yet achieved): counts only,
+    since a reminder or a goal may be a private one."""
+    from sqlalchemy import func, select
+
+    from tessellate.core.database import Goal, Reminder
+
+    due = session.scalar(select(func.count(Reminder.id)).where(Reminder.done.is_(False), Reminder.due_at < end_of_today)) or 0
+    goals = session.scalar(select(func.count(Goal.id)).where(Goal.kind == "goal", Goal.done_at.is_(None))) or 0
+    return due, goals
+
+
 def gather(session, now: datetime) -> NotebookFacts:  # noqa: ANN001  # a Session
     """The few numbers `compose` reads, from the notes themselves (drafts and
     boards left out, as the dashboard's count does)."""
@@ -195,5 +210,6 @@ def gather(session, now: datetime) -> NotebookFacts:  # noqa: ANN001  # a Sessio
     days_since = None if last is None else max(0, (midnight - last).days + (0 if last >= midnight else 1))
     streak = _streak(days)
     category = _recent_category(session, live, midnight)
+    due, goals = _owed(session, midnight + timedelta(days=1))
     return NotebookFacts(total=total, today=today, this_week=week, days_since_last=days_since,
-                         streak=streak, recent_category=category)
+                         streak=streak, recent_category=category, due=due, goals_open=goals)

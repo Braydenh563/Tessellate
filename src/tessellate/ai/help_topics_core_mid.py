@@ -307,13 +307,19 @@ MID_TOPICS: list[dict] = [
             "analyst",
             "voice of atlas",
             "change atlas",
+            "greeting voice",
+            "regenerate greeting",
         ),
         "body": (
             "A persona changes how Atlas talks, not what it knows: answers stay "
             "grounded in your notes whichever one is active. Pick one in the "
             "Chat tab; edit the built-ins or write your own in Settings, "
             "Personas (New persona in the pane's bar), where {ai_name} in "
-            "your text becomes Atlas's name."
+            "your text becomes Atlas's name. The dashboard greeting follows the "
+            "words of the persona's text, not its name: with no model running, "
+            "a pirate, a coach, a dry or a cheerful prompt greets you in that "
+            "voice, from your day (reminders due, goals, notes written), and "
+            "Regenerate greeting in Settings, Personas picks another line."
         ),
         "badge": {"label": "Personas", "section": "personas"},
     },
