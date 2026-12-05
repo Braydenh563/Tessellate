@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,11 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 29 | 5 | 4 | 27 | 130 |
+| all | 96 | 30 | 5 | 4 | 27 | 131 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-278** `chat` open, M: Composer honours the answer settings: concise and detailed change its length and shape, and Playful and Plain read differently from Natural and Professional. From owner 2026-12-05 (hub). Evidence: communication_style (friendly, concise, detailed; routes_settings.py:318) reaches only the model (librarian.build_facts_messages style=); composer.compose takes voice and register but no style; _composer_voice (chat_service_assist.py:59) folds Playful into Natural and Plain into Professional, so four answer voices give two composer registers
 
 ## whiteboard
 
