@@ -42,7 +42,7 @@ BOARD_FILES = [
     "whiteboard-shapes-js.js", "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-ink-more.js",
     "whiteboard-ink-recognise.js", "whiteboard-ink-replay.js", "whiteboard-pdf.js", "whiteboard-gif.js",
     "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
-    "whiteboard-plantuml.js", "whiteboard-config.js", "whiteboard-history.js",
+    "whiteboard-config.js", "whiteboard-history.js",  # whiteboard-plantuml.js folded into whiteboard-convert.js
 ]
 
 #: The window before a call in which an `ensureModule("boards")` counts as its door.

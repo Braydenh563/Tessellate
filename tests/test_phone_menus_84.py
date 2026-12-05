@@ -31,4 +31,6 @@ def test_an_escaped_menu_too_tall_for_either_side_scrolls_beside_its_opener() ->
     js = (ROOT / "frontend" / "js" / "menus.js").read_text(encoding="utf-8")
     body = js[js.index("function placeEscapedMenu(menu, opener) {") : js.index("function escapeMenuIfClipped(")]
     assert "menuSidePlan(box.height, anchor, 4, margin)" in body, body[-900:]
-    assert 'menu.style.overflowY = plan.cap === null ? "" : "auto";' in body
+    # The merge kept L-general-72's shape: this branch only runs when neither side fits, so it always scrolls
+    # (tests/test_escaped_menu_side_1122.py reads the same line).
+    assert 'menu.style.overflowY = "auto";' in body

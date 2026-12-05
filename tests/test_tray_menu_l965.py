@@ -10,8 +10,9 @@ from tessellate import __main__ as launcher
 
 
 class _Item:
-    def __init__(self, text, action=None, default=False, checked=None):
-        self.text, self.action, self.default, self.checked = text, action, default, checked
+    # pystray's own keywords, `visible` included (the companion's snooze row passes it).
+    def __init__(self, text, action=None, default=False, checked=None, visible=True):
+        self.text, self.action, self.default, self.checked, self.visible = text, action, default, checked, visible
 
 
 class _Menu:
@@ -54,7 +55,8 @@ def test_the_menu_lists_the_features_then_hide_then_restart_and_quit():
 
 def test_the_companion_item_sits_between_hide_and_restart():
     labels = _labels(launcher._tray_menu_items(_pystray(), _Window(), None, False))
-    assert 11 < len(labels) - 2 and len(labels) - 2 - 11 == 2  # Hide to tray, the companion tick
+    # Hide to tray, the companion tick, and its snooze row (shown only while snoozed: `visible`).
+    assert 11 < len(labels) - 2 and len(labels) - 2 - 11 == 3
 
 
 def test_hide_to_tray_hides_the_window():

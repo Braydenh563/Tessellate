@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = (ROOT / "frontend" / "js" / "settings-models.js").read_text(encoding="utf-8")
-SETTINGS = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+SETTINGS = (ROOT / "frontend" / "js" / "settings-sections.js").read_text(encoding="utf-8")  # wireSettingsFolds moved out of settings.js
 
 
 def _body(source: str, name: str) -> str:

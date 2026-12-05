@@ -51,7 +51,7 @@ def test_show_more_the_rail_menus_and_the_board_grips_meet_the_floor():
     grips = next(b for b in lazy.split("@media (pointer: coarse)")[1:] if b.lstrip(" {\n").startswith(".wb-resize-handle"))
     assert "border: var(--space-3) solid transparent" in grips.split("\n}\n")[0]
     # Where they are declared: the rail's link menus and a card's task boxes.
-    assert re.search(r"@media \(pointer: fine\) \{\s*#entry-list \.link-connection > \.menu-wrap \{[^}]*\}\s*#entry-list \.link-connection > \.menu-wrap > button \{\s*width: 1\.5rem;\s*height: 1\.5rem;", CSS)
+    assert re.search(r"@media \(pointer: fine\) \{\s*#entry-list \.link-connection > \.menu-wrap \{[^}]*\}\s*#entry-list \.link-connection > \.menu-wrap > button \{\s*width: var\(--control-h-hit\);\s*height: var\(--control-h-hit\);", CSS)  # 1.5rem, the hit-square token (L-ui-modernisation-282)
     forms = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
     assert re.search(r'entry-task > input\[type="checkbox"\]:disabled \{\s*width: 1\.125rem;\s*height: 1\.125rem;', forms)
 

@@ -1056,7 +1056,7 @@
       menu.style.maxHeight = "none";
       sizeEscapedSelect(menu, opener, anchor, margin);
       const box = menu.getBoundingClientRect();
-      let left = anchor.right - box.width;
+      let left = menuLeftFor(opener, anchor, box);
       let top = anchor.bottom + 4;
       if (left < margin) left = margin;
       if (left + box.width > window.innerWidth - margin) {

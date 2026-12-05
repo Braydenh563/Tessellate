@@ -128,8 +128,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",
     "/js/whiteboard-interchange-drawio.js", //: The draw.io reader and writer, out of whiteboard-interchange.js (L-world-class-914 size cap), sharing `WbInterchangeKit`.
-    "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
-    "/js/whiteboard-plantuml.js", //: The board as PlantUML text; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
+    "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server, and the board as PlantUML text out; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
     "/js/whiteboard-config.js", //: A board's defaults, palettes and library switches as a checked JSON file; joins `wbFmtState`.
     "/js/whiteboard-history.js",
   ],

@@ -16,7 +16,7 @@ def _body(text: str, head: str) -> str:
 
 
 def test_render_entries_defers_while_a_row_menu_is_open():
-    body = _body(frontend_text("js/notes-list.js"), "function renderEntries(appendOnly = false) {")
+    body = _body(frontend_text("notes-list.js"), "function renderEntries(appendOnly = false) {")
     guard = body.index('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]')
     assert "return renderEntries.afterMenu(heldMenu, appendOnly);" in body
     # Before the list is touched, so nothing of the open row is replaced.
@@ -24,7 +24,7 @@ def test_render_entries_defers_while_a_row_menu_is_open():
 
 
 def test_the_owed_draw_runs_once_when_the_menu_closes_or_its_row_goes():
-    body = _body(frontend_text("js/notes-list.js"), "renderEntries.afterMenu = function (opener, appendOnly) {")
+    body = _body(frontend_text("notes-list.js"), "renderEntries.afterMenu = function (opener, appendOnly) {")
     assert "renderEntries.afterMenu.owed" in body  # one owed draw, however many were asked
     assert 'document.addEventListener(kind, look, true)' in body
     assert 'document.removeEventListener(kind, look, true)' in body

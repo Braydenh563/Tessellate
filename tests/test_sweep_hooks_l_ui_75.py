@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_companion_internals_the_sweeps_call_are_on_nmb_sweep():
     """One handle object since the base's `nmb.sweep` (merged 2026-11-22): the tick and the pat ride on it."""
-    text = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    text = (ROOT / "frontend" / "js" / "avatars-sync.js").read_text(encoding="utf-8")  # moved out of avatars.js in its split
     line = next(row for row in text.splitlines() if row.startswith("  nmb.sweep = {"))
     for name in (
         "nameMarkBuddyTick",
@@ -32,7 +32,7 @@ def test_phone_sidebar_openers_mount_as_each_surface_is_built():
 
 
 def test_notes_sidebar_is_wired_when_its_surface_is_built():
-    text = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    text = (ROOT / "frontend" / "js" / "sidebar-resize.js").read_text(encoding="utf-8")  # moved out of sheets-selects.js
     assert (
         'for (const name of ["notes", "documents", "chat", "library"]) onSurface(name, wire);'
         in text
@@ -48,7 +48,7 @@ def test_floating_new_buttons_follow_their_surfaces_for_notes_and_library():
 
 
 def test_graph_hit_testing_is_reachable_for_the_sweeps():
-    text = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    text = (ROOT / "frontend" / "js" / "graph-canvas-pane.js").read_text(encoding="utf-8")  # moved out of graph-canvas.js in its split
     # The hook is a multi-line object keyed by short names since the sweeps were repointed (L-world-class-412).
     start = text.index("  renderGraphCanvas.sweep = {")
     block = text[start : text.index("\n  };", start)]
@@ -65,4 +65,5 @@ def test_graph_hit_testing_is_reachable_for_the_sweeps():
 
 def test_editor_hint_is_applied_as_each_surface_is_built():
     text = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
-    assert 'onSurface(surface, editorHintAllPlaceholders);' in text
+    # The loop names its variable `name` now; the call per built surface is the same.
+    assert 'onSurface(name, editorHintAllPlaceholders);' in text

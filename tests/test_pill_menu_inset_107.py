@@ -15,6 +15,7 @@ CSS = css08_text()
 def test_the_pill_menu_button_is_concentric_with_a_mouse():
     fine = CSS[CSS.index("@media (pointer: fine) {\n  #entry-list .link-connection > .menu-wrap {") :]
     rule = re.search(r"#entry-list \.link-connection > \.menu-wrap > button \{([^}]*)\}", fine).group(1)
-    assert "width: 1.5rem" in rule and "height: 1.5rem" in rule
+    # 24px through the hit-square token (1.5rem, L-ui-modernisation-282; tests/test_ux_1031_strips.py pins its value).
+    assert "width: var(--control-h-hit)" in rule and "height: var(--control-h-hit)" in rule
     assert "margin-inline-end: 0" in rule
     assert "padding: 2px" in rule and "background-clip: content-box" in rule
