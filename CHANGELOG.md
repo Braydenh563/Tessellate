@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Toggles can swap their glyph with the state: a documented recipe (data-glyph-on and data-glyph-off) with a lint, used by Answer as of a date and the OCR Fit the page button.
 - Notes list: a long unbroken string in a note row no longer widens the row at phone width (it ran 526px in a 358px row at 390).
 - Measured the dashboard text contrast over the Wander and Drift backgrounds: no element falls under AA because of the art (3 under AA in both, the same as with the art off).
 - Confirm and prompt dialogs opened from a native dialog (the recovery key) now appear above it instead of beneath.

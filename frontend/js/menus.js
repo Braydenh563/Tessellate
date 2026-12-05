@@ -1616,5 +1616,18 @@
     }
     return actor;
   }
+  //: A toggle's pressed state also changes its glyph (DESIGN.md, "A toggle that
+  //: swaps its glyph"): `data-glyph-on` and `data-glyph-off` name the two
+  //: Phosphor classes, and one observer follows `aria-pressed` for every such
+  //: button, so no toggle repaints its own icon (L457).
+  new MutationObserver((records) => {
+    for (const { target: btn } of records) {
+      const on = btn.dataset?.glyphOn, off = btn.dataset?.glyphOff, icon = btn.querySelector?.("i.ph");
+      if (!on || !icon) continue;
+      const pressed = btn.getAttribute("aria-pressed") === "true";
+      icon.classList.remove(pressed ? off : on);
+      icon.classList.add(pressed ? on : off);
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
   Object.assign(window, { HISTORY_ACTION_WORDS, buildMenuGroupButton, buildMenuItemButton, cardOpener, closeActionMenus, closeHelpPopovers, docBacklinkContext, dragFlag, escapeAndCapMenu, escapeMenuToBody, focusMenuItem, historyActorLabel, isEditConflict, menuSidePlan, nearestScrollParent, openActionMenu, openHelpPopovers, placeEscapedMenu, placeHelpPopover, restoreEscapedMenu, wireEscapedActionMenu, wireHelpPopover, wireMenuKeyboard });
 })();
