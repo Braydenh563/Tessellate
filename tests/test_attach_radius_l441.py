@@ -1,5 +1,8 @@
 """L441: the attach-image button wears the control radius, not the 999px pill
-that the chat tool-group rule gives its buttons (measured 999px vs 4.8px at 390)."""
+that the chat tool-group rule gives its buttons (measured 999px vs 4.8px at 390).
+
+Reads source text because the radius is a CSS rule that only a browser cascade resolves.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,7 @@
-"""L445: an unbroken string in a note row's gist wraps instead of widening the row."""
+"""L445: an unbroken string in a note row's gist wraps instead of widening the row.
+
+Reads source text because the wrap is a CSS rule that only a browser layout resolves.
+"""
 
 from __future__ import annotations
 

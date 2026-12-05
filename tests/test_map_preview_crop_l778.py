@@ -1,4 +1,7 @@
-"""L778: a tall map in the dashboard widget is cropped to a readable window around its root."""
+"""L778: a tall map in the dashboard widget is cropped to a readable window around its root.
+
+Reads source text because the crop is computed in browser script against a laid-out widget.
+"""
 
 import json
 import shutil
