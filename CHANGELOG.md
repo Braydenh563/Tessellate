@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Graph: an arc opens no smaller than 0.5 zoom, so a large notebook's arc stays readable at 1024x768 and pans from its start (L770).
 - Empty lines a script draws (22 sites: dashboard, library, graph, whiteboard, quick access and others) now use the `.empty-line` recipe; a lint holds the rule (L765).
 - Notes and Library: the Notes card view and the Library cards share one fill, hairline and corner (`--card`, `--glass-border`, `--radius-lg`) (L767).
 - Notes: the card menu's Atlas group holds every act the AI does; Similar notes, Add context and Continue thought moved into it from Connect and Add (L763).

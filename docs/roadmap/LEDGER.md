@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 105 | 4 | 0 | 16 | 205 |
+| ui-modernisation | 96 | 104 | 4 | 0 | 16 | 204 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 5 | 0 | 0 | 0 | 5 |
 | general | 0 | 4 | 3 | 0 | 8 | 7 |
-| all | 96 | 114 | 7 | 0 | 24 | 217 |
+| all | 96 | 113 | 7 | 0 | 24 | 216 |
 
 ## graph
 
@@ -120,8 +120,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L466** `ui-modernisation` partly, M: C4 Connect words on sideways phone (no 480 step) and door dialog repeat (design); Versions 'Named only' filter. From ledger-1112 O19.
 - [ ] **L469** `ui-modernisation` partly, L: Finish the uipolish-0924 surface-by-surface pass (item D). From OPEN.md:1914; OPEN.md:2314. Evidence: Icon-only floor done (iconfloor.js); the per-surface pass not recorded done
 - [ ] **L-ui-modernisation-1** `ui-modernisation` open, M: Adopt CSS cascade layers (@layer tokens, base, components, surfaces, overrides) so 08-consistency.css stops winning by specificity. From ANALYSIS.md:3680. Evidence: grep @layer frontend/css returns 0; UI_MODERNISATION_PLAN item 18 dissolves 08 into components but never names layers or the 'only shrinks' lint
-- [ ] **L770** `ui-modernisation` open, M: Tablet layouts: decide on Documents dock two rows at 1024, arc framing and Notes sub-tabs. From OPEN.md:1233; OPEN.md:3223. Evidence: No tablet-specific fix found; 07-whiteboard-misc.css:9656 only notes 1024 measurement for notes dock. Owner decided 2026-11-12: Fix the arc zoom only (The arc opens no smaller than a readable zoom, like the mind map; the two toolbars stay as they are). Build: graph arc layout: minimum readable zoom on first frame (reuse the mind map fit-floor); sweep at 1024x768.
-- [ ] **L773** `ui-modernisation` open, M: Rethink Notes dock wrapping (nine controls at 1440, two rows at 1280-1500 with rail open). From OPEN.md:3480; OPEN.md:3559. Evidence: Judgement for the dock grammar's owner; same dock as 3559. Owner decided 2026-11-12: Fewer worded buttons (Some buttons show icons only above 1400px or move into the menu, so the bar keeps one row). Build: Notes .dock: fold two worded controls to icon-only or the dock kebab; sweep docks.js at 1280, 1440, 1500 with rail open.
+- [ ] **L773** `ui-modernisation` open, M: Rethink Notes dock wrapping (nine controls at 1440, two rows at 1280-1500 with rail open). From OPEN.md:3480; OPEN.md:3559. Evidence: Judgement for the dock grammar's owner; same dock as 3559. Owner decided 2026-11-12: Fewer worded buttons (Some buttons show icons only above 1400px or move into the menu, so the bar keeps one row). Build: Notes .dock: fold two worded controls to icon-only or the dock kebab; sweep docks.js at 1280, 1440, 1500 with rail open. Measured 2026-12-05 (scratchpad dock probe, 8 notes, rail open): the dock is one row, 46px, at 1280, 1440, 1500 and 1700; Select already shrinks to its icon (28px at 1280); the two-row wrap does not reproduce here. Stays open: needs the owner's window width and note state to reproduce.
 - [ ] **L-ui-modernisation-3** `ui-modernisation` open, M: Sweep every toolbar onto the control height tokens and drain the literal heights ratchet. From open-work sweep 2026-11-12, docs/DESIGN.md:1584. Evidence: The doc admits toolbars that do not use --control-h yet and calls them gaps. No row lists or tracks the sweep to find and convert them.
 - [ ] **L-ui-modernisation-4** `ui-modernisation` open, S: Shorten the lock setup note and rename its button. From open-work sweep 2026-11-12, scratchpad/first-run-472.md:32. Evidence: index.html:346 #lock-setup-note is still 58 words and app.js:723 still reads "Set password & start"; there is no LEDGER row or plan item for it
 - [ ] **L-ui-modernisation-5** `ui-modernisation` open, S: Keep the welcome footer buttons on one row at 390 px. From open-work sweep 2026-11-12, scratchpad/first-run-472.md:36. Evidence: no change to the welcome slide footer layout at narrow width was found and nothing tracks it
