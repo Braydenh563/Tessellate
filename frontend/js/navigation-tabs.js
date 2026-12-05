@@ -474,7 +474,10 @@ function showNotesSection(name, { focus = false } = {}) {
     arriving.classList.remove("section-arriving");
     void arriving.offsetWidth;
     arriving.classList.add("section-arriving");
-    arriving.addEventListener("animationend", () => arriving.classList.remove("section-arriving"), { once: true });
+    //: Reduced motion runs no animation, so nothing would fire animationend; settle at once then.
+    const settle = () => arriving.classList.remove("section-arriving");
+    arriving.addEventListener("animationend", settle, { once: true });
+    if (!arriving.getAnimations().length) settle();
   }
   for (const button of document.querySelectorAll("#notes-subtabs button")) {
     const active = button.dataset.section === wanted;

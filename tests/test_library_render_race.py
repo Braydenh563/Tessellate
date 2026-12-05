@@ -72,12 +72,16 @@ function librarySorted(items) { return items; }
 function renderLibraryContextBars() {}
 function ensureLibraryGridStop() {}
 function libraryCard(item) { return item.id; }
+// The keyed rows (L462) only mark which cards are new; here every row is simply made.
+const libraryKeyOf = (item) => item.id;
+const windowRowsStandIn = { begin() {}, row(key, html, make) { return make(); }, end() {} };
 function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
 """
         + declarations
         + "\n"
         + render
         + """
+renderLibrary.rows = windowRowsStandIn;
 // The reveal's tick: a render with the fade, before the list has loaded.
 renderLibrary();
 // The load answers: a quiet render draws at once.

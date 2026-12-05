@@ -616,28 +616,6 @@ function skillCard(skill, lastRun) {
   // string where a skill object was expected, and no `values` at all.)
   run.addEventListener("click", () => runSkill(skill));
   footer.appendChild(run);
-  //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
-  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason on the card and not
-  //: only in a tooltip (L-chat-294).
-  const gate = document.createElement("p");
-  gate.className = "skill-card-gate muted text-xs";
-  gate.textContent = "Needs a model: it writes in its own words. Connect one in Settings, Models.";
-  //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
-  //: closure keeps this a card-local rule, not another name in the shared scope.
-  const syncGate = () => {
-    const off = aiIsOff() && !skill.composer;
-    run.disabled = off;
-    run.title = off ? runSkill.why : `Run “${skill.name}” in the chat`;
-    gate.hidden = !off;
-  };
-  syncGate();
-  let onPage = false;
-  const onGate = () => {
-    if (run.isConnected) onPage = true;
-    else if (onPage) return document.removeEventListener("mm-model-gate", onGate);
-    syncGate();
-  };
-  document.addEventListener("mm-model-gate", onGate);
 
   // A built-in has nothing to edit, it is defined in the app, not in your
   // preferences: so offering Edit on one would open a form that cannot save.
@@ -670,9 +648,35 @@ function skillCard(skill, lastRun) {
 
   card.append(header, desc);
   if (facts.children.length) card.append(facts, ...panels);
-  card.append(when, gate, footer);
+  card.append(when, skillCard.gate(skill, run), footer);
   return card;
 }
+//: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
+skillCard.gate = function skillCardGate(skill, run) {
+  //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
+  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason on the card and not
+  //: only in a tooltip (L-chat-294).
+  const gate = document.createElement("p");
+  gate.className = "skill-card-gate muted text-xs";
+  gate.textContent = "Needs a model: it writes in its own words. Connect one in Settings, Models.";
+  //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
+  //: closure keeps this a card-local rule, not another name in the shared scope.
+  const syncGate = () => {
+    const off = aiIsOff() && !skill.composer;
+    run.disabled = off;
+    run.title = off ? runSkill.why : `Run “${skill.name}” in the chat`;
+    gate.hidden = !off;
+  };
+  syncGate();
+  let onPage = false;
+  const onGate = () => {
+    if (run.isConnected) onPage = true;
+    else if (onPage) return document.removeEventListener("mm-model-gate", onGate);
+    syncGate();
+  };
+  document.addEventListener("mm-model-gate", onGate);
+  return gate;
+};
 
 //: Which kind of skill the segment shows, and the order. Both are the page's
 //: own state for this visit; the order is remembered like the Bookmarks sort.

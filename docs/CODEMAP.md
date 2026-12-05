@@ -5933,13 +5933,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutNote` | frontend/js/entry-menu.js:479 |
+| `askAtlasAboutNote` | frontend/js/entry-menu.js:477 |
 | `fillEntryMenu` | frontend/js/entry-menu.js:9 |
-| `generateEntryTitle` | frontend/js/entry-menu.js:527 |
-| `inlineActionIs` | frontend/js/entry-menu.js:567 |
-| `removeEntryTitle` | frontend/js/entry-menu.js:552 |
-| `toggleEntryPrivacy` | frontend/js/entry-menu.js:484 |
-| `translateNoteInDesk` | frontend/js/entry-menu.js:577 |
+| `generateEntryTitle` | frontend/js/entry-menu.js:525 |
+| `inlineActionIs` | frontend/js/entry-menu.js:565 |
+| `removeEntryTitle` | frontend/js/entry-menu.js:550 |
+| `toggleEntryPrivacy` | frontend/js/entry-menu.js:482 |
+| `translateNoteInDesk` | frontend/js/entry-menu.js:575 |
 
 ### frontend/js/extra-notice.js (14)
 
@@ -6929,15 +6929,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `deleteSkillWithUndo` | frontend/js/library-create-skills.js:737 |
-| `duplicateSkill` | frontend/js/library-create-skills.js:709 |
+| `deleteSkillWithUndo` | frontend/js/library-create-skills.js:741 |
+| `duplicateSkill` | frontend/js/library-create-skills.js:713 |
 | `openLibraryCreatePicker` | frontend/js/library-create-skills.js:323 |
 | `skillCard` | frontend/js/library-create-skills.js:478 |
-| `skillColumnCount` | frontend/js/library-create-skills.js:763 |
+| `skillColumnCount` | frontend/js/library-create-skills.js:767 |
 | `skillLastRunIndex` | frontend/js/library-create-skills.js:467 |
-| `skillSort` | frontend/js/library-create-skills.js:696 |
+| `skillSort` | frontend/js/library-create-skills.js:700 |
 | `updateLibraryCreateButton` | frontend/js/library-create-skills.js:416 |
-| `watchSkillColumns` | frontend/js/library-create-skills.js:774 |
+| `watchSkillColumns` | frontend/js/library-create-skills.js:778 |
 
 ### frontend/js/library-doc-types.js (20)
 
@@ -7226,16 +7226,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `binRoutes` | frontend/js/library-render.js:585 |
-| `keepLibraryScroll` | frontend/js/library-render.js:715 |
-| `libraryActions` | frontend/js/library-render.js:290 |
-| `libraryCopyActions` | frontend/js/library-render.js:248 |
-| `librarySelectedItems` | frontend/js/library-render.js:673 |
-| `linkNoteFromLibrary` | frontend/js/library-render.js:603 |
+| `binRoutes` | frontend/js/library-render.js:583 |
+| `keepLibraryScroll` | frontend/js/library-render.js:713 |
+| `libraryActions` | frontend/js/library-render.js:288 |
+| `libraryCopyActions` | frontend/js/library-render.js:246 |
+| `librarySelectedItems` | frontend/js/library-render.js:671 |
+| `linkNoteFromLibrary` | frontend/js/library-render.js:601 |
 | `renderLibrary` | frontend/js/library-render.js:4 |
-| `renderLibraryContextBars` | frontend/js/library-render.js:622 |
-| `toggleLibrarySelection` | frontend/js/library-render.js:677 |
-| `withLibraryCopyActions` | frontend/js/library-render.js:268 |
+| `renderLibraryContextBars` | frontend/js/library-render.js:620 |
+| `toggleLibrarySelection` | frontend/js/library-render.js:675 |
+| `withLibraryCopyActions` | frontend/js/library-render.js:266 |
 
 ### frontend/js/library-selectbars.js (13)
 
