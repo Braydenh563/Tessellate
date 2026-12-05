@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 96 | 30 | 2 | 1 | 18 | 128 |
+| ui-modernisation | 96 | 29 | 2 | 1 | 18 | 127 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 34 | 5 | 1 | 26 | 135 |
+| all | 96 | 33 | 5 | 1 | 26 | 134 |
 
 ## graph
 
@@ -43,7 +43,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-9** `ui-modernisation` open, S: Remove the empty Odysseus bullets in Phase 12 and BACKLOG. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:714. Evidence: Open line in the plan's prose a session could miss. An orphaned empty bullet in Phase 12. Either content was lost or it is debris that must be removed.
 - [ ] **L-ui-modernisation-10** `ui-modernisation` open, M: Draw the missing desk frames: hang by feet, sloth, chair, lean, tail-curl pot. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:873. Evidence: Open line in the plan's prose a session could miss. compalive-1109.md (git history) still lists missing desk frames with no LEDGER row: hang_by_feet, sloth, chair, lean, back_float, the pot in the tail curl, and a card box for the card nap. dangle and kick were built in W31.
 - [ ] **L-ui-modernisation-11** `ui-modernisation` open, S: Bring desk note and search reactions to app parity: glasses, shy hands, bubble. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:873. Evidence: Open line in the plan's prose a session could miss. The events feed is built, but compalive-1109 says the desk reactions fall short of the app: no reading glasses, no hands over the eyes, no remark bubble. There is no row.
-- [ ] **L-ui-modernisation-12** `ui-modernisation` open, S: Close the px spacing-literal escape in test_style_scale. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1004. Evidence: Open line in the plan's prose a session could miss. A 13.1 table judgement with no numbered decision, so the 13a list does not carry it.
 - [ ] **L-ui-modernisation-13** `ui-modernisation` open, S: Label note card task checkboxes and make the heatmap scroller focusable. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1007. Evidence: Open line in the plan's prose a session could miss. Axe findings in the 13.1 table with no row.
 - [ ] **L-ui-modernisation-14** `ui-modernisation` open, M: Bring hidden key handlers into the shortcut table and palette. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1008. Evidence: Open line in the plan's prose a session could miss. A 13.1 recognition-over-recall finding with no decision or row.
 - [ ] **L-ui-modernisation-16** `ui-modernisation` open, M: Show query help in the notes search box and fold editor bars into two. From open-work sweep 2026-11-12, docs/roadmap/UI_MODERNISATION_PLAN.md:1025. Evidence: Open line in the plan's prose a session could miss. 13c lists only some 13.2 rows. The Notes list query help and the editor's four-surfaces-to-two are not in it.

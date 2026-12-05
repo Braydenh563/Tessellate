@@ -88,6 +88,44 @@ def test_every_spacing_value_is_on_the_scale():
     )
 
 
+#: A px length in a spacing property. `-` before the number is excluded, so a
+#: negative pull-back that centres a sized element on its anchor (`margin:
+#: -22px 0 0 -22px`) is not a gap and is not read. The property name must start
+#: a word (`overflow-clip-margin` is not a margin).
+PX_SPACING = re.compile(
+    r"(?<![\w-])(?:margin|padding|gap|row-gap|column-gap)"
+    r"(?:-top|-right|-bottom|-left|-inline|-block)?\s*:\s*([^;{}]+);"
+)
+PX_VALUE = re.compile(r"(?<![\w.-])([0-9]*\.?[0-9]+)px\b")
+#: 1px and 2px are the hairline and ring compensations (a border or focus ring
+#: that sits inside the padding); every other px gap is a --space-* step.
+PX_HAIRLINE = {0.0, 1.0, 2.0}
+
+
+def _px_offenders() -> Counter:
+    found: Counter = Counter()
+    for declaration in PX_SPACING.findall(_stylesheet()):
+        # calc/min/max/clamp mix a token with a px measurement (a target floor,
+        # a viewport share): the px there is a size, not a gap.
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in PX_VALUE.findall(declaration):
+            if float(raw) not in PX_HAIRLINE:
+                found[f"{raw}px"] += 1
+    return found
+
+
+def test_no_gap_is_a_positive_px_literal():
+    """The rem scale above never read px, so `gap: 3px` and `padding-left:
+    8px` sat beside the tokens unseen (UI_MODERNISATION_PLAN 13.1 row 3). A
+    gap is a `--space-*` step so the density setting moves it."""
+    offenders = _px_offenders()
+    assert not offenders, (
+        "These margin/padding/gap values are px literals, not --space-* steps:\n  "
+        + "\n  ".join(f"{size}: used {n}×" for size, n in sorted(offenders.items()))
+    )
+
+
 def test_the_scale_is_actually_declared():
     """The test and the stylesheet must agree, or this passes while the
     properties it is protecting have been renamed out from under it."""

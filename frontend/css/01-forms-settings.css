@@ -3429,7 +3429,7 @@ mark.global-find-hit.global-find-current {
      §3), so with zero horizontal padding the focus ring's own
      `outline-offset` (2px, on top of a 2px outline) was clipped flat
      against the left edge on the active/focused section button. */
-  padding: 2px 4px;
+  padding: 2px var(--space-1);
 }
 .modal-nav>div {
   display: flex;
@@ -4091,7 +4091,7 @@ html.modal-open body {
 }
 .activity-strip {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
   align-items: flex-end;
   height: 38px;
   margin-bottom: 0.6rem;
