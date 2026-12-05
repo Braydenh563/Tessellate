@@ -1590,6 +1590,24 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   100% { opacity: 0; transform: scale(1.25); }
 }
 
+/* The face is the companion's handle: `#nm-buddy` keeps the pointer off
+   its band, so the face takes it back (click, drag, right-click menu). */
+#nm-buddy .nm-buddy-face {
+  position: relative;
+  display: block;
+  /* The figure's 64 by 92, which `#nm-buddy` already is. */
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: var(--radius);
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+}
+
 /* **The whole of it is the handle** (the owner: "I can only drag atlas
    around by the head, not the body"): the button's own box, the figure's
    64 by 92, and a transparent margin round it (more below when it hangs,
