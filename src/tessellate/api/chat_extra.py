@@ -38,6 +38,13 @@ def _tags(raw: str | None) -> list[str]:
     return [str(t) for t in got] if isinstance(got, list) else []
 
 
+def _goals(session: Session) -> list[dict]:
+    """Every goal and list, open and achieved, shaped as the Goals tab reads them (`repo.goals.shape`)."""
+    from tessellate.repo import goals as goals_repo
+
+    return goals_repo.page(session, state="all")["goals"]
+
+
 def _reminders(session: Session) -> list[dict]:
     rows = reminder_repo.every(session, include_done=True, limit=300)
     return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority} for r in rows]
@@ -153,7 +160,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     ctx = Ctx(question=question, notes=_notes(session), now=now, history=history, seed=seed, open_ids=open_ids,
-              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), voice=voice)
+              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice)
     return _extra_events(ctx)
 
 
@@ -262,7 +269,22 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
     """What the app knows that a model is handed as facts: the reminders'
     answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
     tool for (`ai/parity_reads`)."""
-    return reminder_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+
+
+def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """What the Goals table answers to `question` ("what goals do I have",
+    "what's left on X"), as an answer event, or None: the composer's answer
+    with no model, the model's facts with one (decision 75 parity)."""
+    from tessellate.ai import composer_goals
+    from tessellate.ai.composer_study import Ctx
+
+    try:
+        reply = composer_goals.answer(Ctx(question=" ".join((question or "").split()), notes=[], now=now, goals=_goals(session)))
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the goals reader failed")
+        return None
+    return [{"type": "answer", "delta": reply.text}] if reply else None
 
 
 def read_events(session: Session, question: str, *, model: bool = False) -> list[dict] | None:

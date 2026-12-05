@@ -70,7 +70,7 @@ def test_find_panel_is_tokened_with_a_tappable_close_button():
     close = _rule(LAZY_CSS, f'{scope} .cm-search button[name="close"]')
     assert "min-width: 24px" in close and "min-block-size: 24px" in close
     coarse = LAZY_CSS[LAZY_CSS.index(f'{scope} .cm-search button[name="close"] {{') :]
-    assert re.search(r"@media \(pointer: coarse\) \{[^@]*cm-search button\[name=\"close\"\][^}]*min-block-size: 44px", coarse)
+    assert re.search(r"@media \(pointer: coarse\) \{[^@]*cm-search button\[name=\"close\"\][^}]*min-block-size: var\(--target-min\)", coarse)
 
 
 def test_d7_large_documents_check_a_window_not_the_whole_text():

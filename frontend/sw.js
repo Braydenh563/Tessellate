@@ -116,8 +116,42 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+//: **A share with an image in it (L-ui-modernisation-7).** The manifest's share
+//: target is the POST form, the only one that carries a file. The share sheet
+//: posts here, and the worker answers it without the server (which holds no
+//: session for the share sheet): images wait in their own cache, which
+//: activate leaves alone as it is not an asset cache, and the page opens at `/`
+//: with the query the GET form used to send (shared-intake.js reads it), plus
+//: `share_files`, the count waiting. Anything that is not an image is dropped:
+//: the manifest accepts only images.
+const SHARE_PATH = "/share-target";
+const SHARE_CACHE = "tessellate-shared";
+
+async function takeShare(request) {
+  const form = await request.formData();
+  const query = new URLSearchParams();
+  for (const name of ["share_title", "share_text", "share_url"]) {
+    const value = String(form.get(name) || "").trim();
+    if (value) query.set(name, value);
+  }
+  const files = form.getAll("share_files").filter((file) => typeof file !== "string" && String(file.type).startsWith("image/"));
+  if (files.length) {
+    const cache = await caches.open(SHARE_CACHE);
+    const stamp = Date.now();
+    const at = (i, file) => new URL(`/shared/${stamp}-${i}?name=${encodeURIComponent(file.name || "shared image")}`, self.location.origin).href;
+    await Promise.all(files.map((file, i) => cache.put(at(i, file), new Response(file, { headers: { "content-type": file.type } }))));
+    query.set("share_files", String(files.length));
+  }
+  const rest = query.toString();
+  return Response.redirect(new URL(rest ? `/?${rest}` : "/", self.location.origin).href, 303);
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
+  if (request.method === "POST" && new URL(request.url).pathname === SHARE_PATH) {
+    event.respondWith(takeShare(request));
+    return;
+  }
   if (request.method !== "GET") return;
 
   // A top-level page load: network-first. If the server answers, the worker

@@ -2264,6 +2264,24 @@ body.resizing-sidebar {
   background: none;
   padding-left: 0;
 }
+/* **One control order, folded or open (owner, 2026-12-05).** Open, the strip
+   reads mode switch, then the tools' own controls with the fold chevron last at
+   the far right. Folded, the cluster was one flex item and the switch was
+   pushed after it, so the chevron jumped to the left of the switch. The
+   cluster steps out of the layout (`display: contents`) so its controls and
+   the switch order together: the word, the switch, then the cluster's controls
+   in their own order, the chevron last. */
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools {
+  display: contents;
+}
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > :is(.doc-toolbar-more, .doc-toolbar-layout, .doc-toolbar-gutter, .doc-toolbar-collapse) {
+  order: 3;
+}
+/* The controls are named, not `> *`: a `:has()` anchor ending in a universal
+   child restyles every descendant on each insert (tests/test_tab_entry_cost.py). */
+.doc-toolbar.is-collapsed > .doc-toolbar-tools > .doc-toolbar-collapsed-name {
+  order: 0;
+}
 /* (The open menu's own positioning now lives with the row-mode rule above,
    which takes it out of the strip's flow entirely. A `position: absolute`
    here would put it straight back into the scroller it needs to escape.) */
@@ -4237,7 +4255,7 @@ textarea.autogrow {
      `min-height`, so the two sat on one row at two heights. This was the only
      mixed-height button row left in the app (312 visible buttons walked
      across seven tabs). */
-  height: 1.75rem;
+  height: var(--control-h-dense);
   padding-block: 0;
   padding-inline: 0.6rem;
 }

@@ -351,8 +351,11 @@
       nmb.settleFrame = requestAnimationFrame(look);
     };
     //: The faces' letters are part of what it measures around.
-    if (document.fonts?.status === "loading") document.fonts.ready.then(begin, begin);
-    else begin();
+    //: **After a paint, not inside the caller's task** (INBOX 1657): at boot the first cover-box read paid the
+    //: whole page's first layout (97 to 112 ms of a 241 to 315 ms build at 4x CPU); a frame later the paint has laid it out.
+    const later = () => afterFrames(() => setTimeout(begin), 1);
+    if (document.fonts?.status === "loading") document.fonts.ready.then(later, later);
+    else later();
   }
 
   //: **In by the way that suits where it is going, never a pop** (INBOX

@@ -114,6 +114,8 @@ function renderLibrary(options) {
     //: the top every time (traced: the offset was still 400 when the tab
     //: showed, then 0 on the re-render's first layout).
     const cols = libraryColumnCount(grid);
+    //: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
+    renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
     grid.classList.toggle("library-list", libraryView() === "list");
     libraryColumnsShown = cols;
@@ -132,7 +134,7 @@ function renderLibrary(options) {
     //: empty fragment for it, so a chunk that lands later still deals its
     //: cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
-      const card = libraryCard(item);
+      const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => libraryCard(item));
       if (!columns.length) return card;
       columns[i % columns.length].appendChild(card);
       return document.createDocumentFragment();
@@ -148,6 +150,7 @@ function renderLibrary(options) {
       },
     });
 
+    renderLibrary.rows.end(grid, items.map(libraryKeyOf));
     const empty = $("library-empty");
     empty.classList.toggle("hidden", items.length > 0);
     $("library-empty-clear")?.classList.toggle("hidden", !(query && !items.length));
@@ -223,6 +226,8 @@ function renderLibrary(options) {
     document.startViewTransition(() => updateDOM());
   }
 }
+
+renderLibrary.rows = windowRows.keyed(true);
 
 // What you can do to a thing without leaving the surface you found it on. A
 // library that could only *show* you a document would send you to the Documents

@@ -932,8 +932,8 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About, Install as an app gives Tessellate its own window "
-            "and icon, and adds it to your phone's share sheet, so a page or a "
-            "selection shared to it lands in Capture. The button appears only "
+            "and icon, and adds it to your phone's share sheet, so a page, a "
+            "selection or a photo shared to it lands in Capture. The button appears only "
             "when your browser offers the install and the app is not installed "
             "yet; on an iPhone, tap Share, then Add to Home Screen. It is the "
             "same app, still served by the copy running on this computer. When "
@@ -1458,7 +1458,7 @@ MORE_TOPICS.append({
         "pattern on the dashboard's line to see the notes behind it; Notes, Tidy "
         "lists every pattern whole. Its ... menu has Confirm, which says it as a "
         "fact from then on, and Not right, which never shows it or anything like "
-        "it again. A plan still open also has Done: it removes your Confirm and "
+        "it again. In Tidy, a pattern you answered keeps an Undo on its row. A plan still open also has Done: it removes your Confirm and "
         "never shows that plan again, and a later note that shares the plan's "
         "words does the same on its own. A confirmed pattern's ... menu has Edit "
         "(your own words, or what it is about; its tag still reaches it), Not right "

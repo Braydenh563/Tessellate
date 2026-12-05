@@ -76,6 +76,8 @@ const DASH_WIDGETS = {
   "on-this-day": { title: "ph:calendar-blank On this day", description: "What you wrote on this date in earlier months and years.", render: (...args) => renderOnThisDayWidget(...args) },
   digest: { title: "ph:newspaper Digest", description: "Your day from the notes: what is due, open questions, what changed and quiet topics; Atlas writes the week on request.", render: (...args) => renderDigestWidget(...args) },
   capture: { title: "ph:pencil-simple Quick capture", description: "The Notes tab's take-a-note bar: a note, a to-do list or a drawing, without leaving the dashboard.", render: (...args) => renderQuickCaptureWidget(...args) },
+  //: The owner, 2026-12-05: goals "could maybe do with a dashboard widget". Open goals with their progress.
+  goals: { title: "ph:target Goals", description: "Your open goals, each with how many steps are done.", render: null }, // drawn by dashboard-cards.js, no new global name
   reminders: { title: "ph:alarm Reminders", description: "Upcoming and overdue reminders, soonest first.", render: (...args) => renderRemindersWidget(...args) },
   focus: { title: "ph:timer Focus timer", description: "A focus timer with breaks, a chime at the end and today's minutes.", render: (...args) => renderFocusTimerWidget(...args) },
   heatmap: { title: "ph:calendar-check Activity heatmap", description: "A calendar-style heatmap of note activity over the past months.", render: (...args) => renderHeatmapWidget(...args) },
@@ -162,7 +164,7 @@ const DASH_DEFAULT_SHOWN = [
 //: offered in the picker rather than appended to every existing dashboard.
 //: Applied only while a saved layout has never seen the widget: once anybody
 //: adds it, or saves a layout with it hidden, the saved layout decides.
-const DASH_OPT_IN = ["activity", "night", "week", "backups"];
+const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals"];
 
 //: **The popup tools as widgets** (INBOX 1558, the owner: "cant add the timer,
 //: calculator, converter, stopwatch etc"). A widget draws the tool itself, not

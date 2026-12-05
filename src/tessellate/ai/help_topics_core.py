@@ -85,7 +85,7 @@ HELP_TOPICS: list[dict] = [
             "it is there; "
             "Enter asks and Escape clears the question, and the clock button "
             "answers from your notes as they were on a day you pick. Its AI switch "
-            "picks who answers: off, the answer is marked Atlas's assistant, from your notes, quoted from your "
+            "picks who answers: off, the answer is marked Composer, from your notes, quoted from your "
             "notes' own sentences with no AI, and it is the answer when no model runs, "
             "in Ask and in Chat. "
             "They also see your tab and last actions, locally. "
@@ -128,7 +128,7 @@ HELP_TOPICS: list[dict] = [
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
             "Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
-            "The others are greyed and marked (needs a model) in the Skills menu: they are unavailable while no model is connected."
+            "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed with the reason on the card: they are unavailable while no model is connected."
         ),
         "badge": {"label": "Skills", "section": "skills"},
     },
@@ -669,7 +669,8 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "With no model running, Ask and Chat still help you study from your own notes. "
-            "Say “quiz me on lecture 5” for questions built from its definitions, bold terms and lists (a request that is not an answer, or the Stop the quiz chip, ends it): "
+            "Quizzes run in Chat, model or none (Ask points there): “quiz me on lecture 5” asks from its definitions, bold terms and lists, "
+            "and “quiz me” alone asks which topic, category, tag or note (a request that is not an answer, or the Stop the quiz chip, ends it): "
             "answer in your own words, and “hint”, “skip” or “stop” work at any time; the score is kept in the "
             "conversation. “Make flashcards from this note” (or from a category such as “Uni”) writes question and answer cards and offers to save "
             "them as a note. “What are the key terms in lecture 5” lists them with the note's own definitions, and "

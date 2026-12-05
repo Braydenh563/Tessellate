@@ -37,3 +37,18 @@ def test_guide_topic_names_the_row():
     topic = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "health")
     assert "Speed" in topic["body"]
     assert "speed" in topic["keywords"] and "slow" in topic["keywords"]
+
+
+def test_every_budget_is_listed_with_its_limit_and_test_time_878():
+    """L-world-class-878: all six budgets, each with its cap and the time on
+    the test notebook, the server part added where it was timed here."""
+    body = JS[JS.index("function speedRow()"):]
+    loop = body[body.index("for (const budget of budgets) {"):][:600]
+    assert "continue;" not in loop, "no budget is skipped"
+    assert "budget.cap_ms" in loop and "budget.measured_ms" in loop and "budget.live_ms != null" in loop
+
+
+def test_the_row_has_its_help_popover_878():
+    body = JS[JS.index("function speedRow()"):JS.index("async function renderHealthBlock()")]
+    assert 'help.dataset.helpFor = helpId' in body and 'const helpId = "health-speed-help"' in body
+    assert 'className: "help-body hidden", id: helpId' in body and "initHelpToggles(row)" in body

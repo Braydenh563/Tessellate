@@ -88,6 +88,44 @@ def test_every_spacing_value_is_on_the_scale():
     )
 
 
+#: A px length in a spacing property. `-` before the number is excluded, so a
+#: negative pull-back that centres a sized element on its anchor (`margin:
+#: -22px 0 0 -22px`) is not a gap and is not read. The property name must start
+#: a word (`overflow-clip-margin` is not a margin).
+PX_SPACING = re.compile(
+    r"(?<![\w-])(?:margin|padding|gap|row-gap|column-gap)"
+    r"(?:-top|-right|-bottom|-left|-inline|-block)?\s*:\s*([^;{}]+);"
+)
+PX_VALUE = re.compile(r"(?<![\w.-])([0-9]*\.?[0-9]+)px\b")
+#: 1px and 2px are the hairline and ring compensations (a border or focus ring
+#: that sits inside the padding); every other px gap is a --space-* step.
+PX_HAIRLINE = {0.0, 1.0, 2.0}
+
+
+def _px_offenders() -> Counter:
+    found: Counter = Counter()
+    for declaration in PX_SPACING.findall(_stylesheet()):
+        # calc/min/max/clamp mix a token with a px measurement (a target floor,
+        # a viewport share): the px there is a size, not a gap.
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in PX_VALUE.findall(declaration):
+            if float(raw) not in PX_HAIRLINE:
+                found[f"{raw}px"] += 1
+    return found
+
+
+def test_no_gap_is_a_positive_px_literal():
+    """The rem scale above never read px, so `gap: 3px` and `padding-left:
+    8px` sat beside the tokens unseen (UI_MODERNISATION_PLAN 13.1 row 3). A
+    gap is a `--space-*` step so the density setting moves it."""
+    offenders = _px_offenders()
+    assert not offenders, (
+        "These margin/padding/gap values are px literals, not --space-* steps:\n  "
+        + "\n  ".join(f"{size}: used {n}×" for size, n in sorted(offenders.items()))
+    )
+
+
 def test_the_scale_is_actually_declared():
     """The test and the stylesheet must agree, or this passes while the
     properties it is protecting have been renamed out from under it."""
@@ -790,13 +828,15 @@ def test_the_nested_surfaces_are_concentric():
 #: 2026-11-21 (L-world-class-364): the node radial block went from 07 to library-lazy.css: 07 is 40 to 39, the new home 25 to 26. The total did not move.
 #: 2026-11-14 (L-world-class-350): three of the whiteboard blocks went from 07 to library-lazy.css (22 to 25) and one
 #: of the run list to agent-runs-lazy.css; 07 is 44 to 40. The total did not move.
-#: 2026-12-05 (L459): Library-only rules went from 07 and 08 to library-lazy.css: 07 is 39 to 36, 08 23 to 22, the new home 26 to 30.
+#: 2026-12-05 (L-ui-modernisation-3): toolbar and menu rows on --control-h-dense and -lg (whiteboard
+#: bar, board menu, map strip, help toggles, table menu); caps lowered to the counts.
+#: 2026-12-05 (L459): Library-only rules went from 07 and 08 to library-lazy.css: after L-ui-modernisation-3, 07 is 31 to 28, 08 22 to 21, the new home 24 to 28.
 #: The total did not move; rules holding a literal height in 00 or 05 (which this ratchet does not count) stayed where they were.
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 22, "02-chat-graph.css": 34, "03-dashboard-widgets.css": 19,
-    "04-chat-dock-appearance.css": 25, "05-sidebars-themes.css": 34, "06-timeline-dialogs.css": 24,
-    "07-whiteboard-misc.css": 36, "08-consistency.css": 22, "09-editor.css": 6, "10-responsive.css": 6,
-    "library-lazy.css": 30, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1, "reply-kit-lazy.css": 1,
+    "01-forms-settings.css": 20, "02-chat-graph.css": 30, "03-dashboard-widgets.css": 17,
+    "04-chat-dock-appearance.css": 23, "05-sidebars-themes.css": 32, "06-timeline-dialogs.css": 22,
+    "07-whiteboard-misc.css": 28, "08-consistency.css": 21, "09-editor.css": 5, "10-responsive.css": 6,
+    "library-lazy.css": 28, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1, "reply-kit-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 20,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")

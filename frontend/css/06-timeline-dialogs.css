@@ -1045,7 +1045,7 @@
 .agent-ask-other-input {
   flex: 1 1 10rem;
   min-width: 0;
-  height: 1.75rem;
+  height: var(--control-h-dense);
   padding-block: 0;
   margin: 0;
   font-size: var(--text-sm);
@@ -2980,7 +2980,7 @@
   cursor: pointer;
   overflow: hidden;
   flex-shrink: 0;
-  margin: 0 4px;
+  margin: 0 var(--space-1);
 }
 #wb-color-picker:hover,
 #wb-bg-color-picker:hover,

@@ -23,6 +23,10 @@
 // run when the file loads, which is before `openPalette` shows the overlay.
 
 (() => {
+  //: The note, category and tag rows live in palette-notes.js, which the
+  //: appPalette bundle loads first (the file size ratchet, L624).
+  const kit = window.PaletteKit;
+  const { chatPaletteRows, notesPaletteCommands } = kit;
   let paletteIndex = 0;
 
   //: **The notes that match what is typed** (audit 1018, item 10): typing a
@@ -378,28 +382,46 @@
   //: Each phrase asked once a palette session: its answer, null for none, or the promise in flight.
   const paletteWorked = new Map();
 
+  //: Asked once the words settle (ux-auditor 2026-12-05: 16 requests for 19 keys, and the row flickered between each).
+  const PALETTE_WORK_WAIT = 150;
+  let paletteWorkTimer = 0;
+  let paletteWorkedLast = null;
   function paletteUtilityAnswer(lowered) {
     const asked = lowered.trim();
-    if (!asked || asked.length > 120 || !PALETTE_WORKABLE.test(asked) || PALETTE_TIMER.test(asked)) return null;
-    const got = paletteWorked.get(asked);
-    if (got === undefined) {
-      paletteWorked.set(asked, apiJson(`/utilities/work?q=${encodeURIComponent(asked)}`)
-        .then((reply) => {
-          paletteWorked.set(asked, reply && reply.answer ? reply : null);
-          //: Redraw only while the same words are in the box; a later keystroke has its own call.
-          if ($("palette-input").value.trim().toLowerCase() === asked) renderPalette($("palette-input").value);
-        })
-        .catch(() => paletteWorked.set(asked, null)));
+    if (!asked || asked.length > 120 || !PALETTE_WORKABLE.test(asked) || PALETTE_TIMER.test(asked)) {
+      paletteWorkedLast = null;
       return null;
     }
-    if (!got || got instanceof Promise) return null;
-    return {
-      group: "Answer",
-      label: `ph:calculator ${got.answer}`,
-      about: `Read as ${got.read_as}. Enter copies it.`,
-      run: () => copyToClipboard(got.answer.replace(/\.$/, "")).then((ok) => ok && toast("Copied the answer.")),
-    };
+    const got = paletteWorked.get(asked);
+    if (got === undefined) {
+      clearTimeout(paletteWorkTimer);
+      paletteWorkTimer = setTimeout(() => {
+        if ($("palette-input").value.trim().toLowerCase() !== asked || paletteWorked.has(asked)) return;
+        paletteWorked.set(asked, apiJson(`/utilities/work?q=${encodeURIComponent(asked)}`)
+          .then((reply) => {
+            paletteWorked.set(asked, reply && reply.answer ? reply : null);
+            if ($("palette-input").value.trim().toLowerCase() === asked) renderPalette($("palette-input").value);
+          })
+          .catch(() => paletteWorked.set(asked, null)));
+      }, PALETTE_WORK_WAIT);
+    }
+    //: While the new words are asked, the last answer holds the row so nothing under it jumps; Enter on it waits for the new one.
+    if (got === undefined || got instanceof Promise) return paletteWorkedLast && paletteAnswerRow(paletteWorkedLast, asked, true);
+    paletteWorkedLast = got;
+    return got && paletteAnswerRow(got, asked, false);
   }
+  function paletteAnswerRow(got, asked, pending) {
+    const answer = got.answer.replace(/\.$/, "");
+    //: "Read as" only when it is not the words typed; the preview says what Enter does.
+    const readAs = paletteText(got.read_as) === paletteText(asked) ? "" : `Read as ${got.read_as}.`;
+    return { group: "Answer", label: `ph:calculator ${got.answer.replace(/\.$/, "")}`, about: readAs, why: readAs ? `${answer}. ${readAs}` : answer,
+      run: () => {
+        const now = paletteWorked.get(asked);
+        if (pending && !(now && now.answer)) return toast("Still working that out.");
+        copyToClipboard((pending ? now : got).answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer")));
+      } };
+  }
+
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
   // Measured before: 11 of 18 words typed here found no command ("statistics",
@@ -871,7 +893,9 @@
     }
     //: Only when it changes: arrowing re-renders the list and must not re-announce.
     const count = $("palette-count");
-    const said = matches.length === 1 ? "1 result" : `${matches.length} results`;
+    const counted = matches.length === 1 ? "1 result" : `${matches.length} results`;
+    //: The answer is said when it arrives (the count line is aria-live), not only "2 results".
+    const said = matches[0]?.group === "Answer" ? `Answer: ${matches[0].why.replace(/\.$/, "")}. ${counted}` : counted;
     if (count.textContent !== said) count.textContent = said;
     paletteLight();
   }
@@ -959,134 +983,6 @@
   });
   $("palette-input").addEventListener("keydown", paletteKeydown);
   wireBackdropClose($("palette-overlay"), () => closePalette(), "#palette-close, #palette-close *");
-
-  // ---- from palette.js (search-boot-1005): notesPaletteCommands ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  //: The chat menu's Rename had no palette command (L-world-class-876): offered while Chat is the tab.
-  function chatPaletteRows() {
-    if (prefs.get("activeTab", null) !== "chat" || !chatConv) return [];
-    return [{
-      group: "This chat",
-      label: "ph:pencil-simple Rename this chat",
-      about: "Give the chat a title of your own.",
-      keywords: "rename title name conversation",
-      run: paletteLater(() => renameCurrentConversation()),
-    }];
-  }
-
-  function notesPaletteCommands(query = "") {
-    const rows = [];
-    const ids = paletteNotesInHand();
-    if (ids.length) {
-      const one = ids.length === 1 ? allEntries.find((e) => e.id === ids[0]) : null;
-      rows.push({
-        group: "This note",
-        label: `ph:folder-open Move ${one ? "note" : "notes"} to category`,
-        about: one ? `Now in ${one.category}.` : `${ids.length} selected notes.`,
-        run: paletteLater(() => chooseNoteCategory(ids, one?.category || "")),
-      });
-      rows.push({
-        group: "This note",
-        label: `ph:tag Add or remove tags on ${one ? "this note" : "these notes"}`,
-        about: one ? `${one.tags.length ? one.tags.map((t) => `#${t}`).join(" ") : "No tags yet."}` : `${ids.length} selected notes.`,
-        run: paletteLater(() => openBulkTags(ids)),
-      });
-    }
-    //: The two note menu rows the palette lacked (L693): a note in hand, and
-    //: not a private one, can be chatted about or filed by Atlas from here.
-    const held = ids.length === 1 ? allEntries.find((e) => e.id === ids[0]) : null;
-    if (held) {
-      rows.push({
-        group: "This note",
-        label: "ph:chat-circle Ask Atlas about this note",
-        about: "Start a chat about this note and what it connects to.",
-        keywords: "chat about talk discuss",
-        run: paletteLater(() => ensureModule("entryMenu").then((ok) => ok && askAtlasAboutNote(held))),
-      });
-      if (!held.is_private) {
-        rows.push({
-          group: "This note",
-          label: "ph:sparkle Tag and file with Atlas",
-          about: "Atlas re-reads the note, suggests tags and links, and may refile it.",
-          keywords: "file it refile tag atlas",
-          run: paletteLater(() => reevaluateEntry(held)),
-        });
-      }
-    }
-    //: Tidy (INBOX 691): the reviews, and two of them by name.
-    rows.push({
-      group: "Notes",
-      label: "ph:broom Tidy notes, links and tags",
-      about: "Weak links, stray tags, notes without a category, duplicates, old reminders. No AI needed.",
-      run: paletteLater(() => openTidySheet()),
-    });
-    rows.push({
-      group: "Notes",
-      label: "ph:link Name link reasons",
-      about: "Say what two linked notes share instead of “similar in meaning”.",
-      run: paletteLater(() => openTidySheet("link-reasons")),
-    });
-    rows.push({
-      group: "Notes",
-      label: "ph:copy-simple Find duplicate notes",
-      about: "Notes that say much the same thing, merged into one.",
-      run: paletteLater(() => openTidySheet("duplicates")),
-    });
-    rows.push({
-      group: "Tags",
-      label: "ph:hash Manage tags",
-      about: "Rename, merge or remove tags across every note.",
-      run: paletteLater(() => openTagsSheet()),
-    });
-    rows.push({
-      group: "Categories",
-      label: "ph:sliders-horizontal Manage categories",
-      about: "Rename, merge, split or delete categories.",
-      run: paletteLater(() => openManageCategories()),
-    });
-    if (!query) return rows;
-    const counts = new Map();
-    for (const e of allEntries) if (!e.is_draft) counts.set(e.category, (counts.get(e.category) || 0) + 1);
-    for (const [name, n] of [...counts].sort((a, b) => a[0].localeCompare(b[0]))) {
-      rows.push({
-        group: "Categories",
-        label: `ph:folder Go to category: ${name}`,
-        about: `${n} ${n === 1 ? "note" : "notes"}`,
-        run: paletteLater(() => paletteGoToCategory(name)),
-      });
-    }
-    if (query.startsWith("#")) {
-      const typed = query.slice(1).trim();
-      const tags = [...new Set(allEntries.flatMap((e) => e.tags || []))]
-        .filter((t) => !/\s/.test(t) && t.toLowerCase().startsWith(typed))
-        .sort()
-        .slice(0, 6);
-      if (typed && !/\s/.test(typed) && !tags.some((t) => t.toLowerCase() === typed)) tags.push(typed);
-      for (const tag of tags) {
-        rows.push({ group: "Tags", label: `ph:tag Show notes tagged #${tag}`, run: paletteLater(() => filterNotesByTag(tag)) });
-      }
-    }
-    return rows;
-  }
-
-  //: The note the palette was opened over: the phone's note page, the inline
-  //: edit, the batch selection, or the row that had the focus.
-  function paletteNotesInHand() {
-    if (selectMode && selectedIds.size) return [...selectedIds];
-    const row = overlayReturnFocus?.closest?.("#entry-list li[data-id]");
-    const id = notePageOpenId || appState.get("note") || Number(row?.dataset.id);
-    return id ? [Number(id)] : [];
-  }
-
-  //: The sidebar's own row is pressed, so the filter is the one a tap on it
-  //: sets (and on a phone the drawer stays shut). The last match, since "All"
-  //: comes first and a category may share its name.
-  async function paletteGoToCategory(name) {
-    await switchTab("notes");
-    const rows = [...$("category-list").children].filter((li) => li.querySelector(".category-name")?.title === name);
-    rows.pop()?.click();
-  }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { closePalette, openPalette, paletteCaught, paletteFind, paletteNearestCommand, renderPalette });

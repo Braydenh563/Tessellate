@@ -2342,8 +2342,8 @@ kbd {
   .entry-actions button,
   .entry-actions .unlink,
   button.small {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: var(--target-min);
+    min-width: var(--target-min);
   }
   .entry-actions {
     gap: 0.4rem;
@@ -2904,7 +2904,7 @@ html {
   /* A sketch canvas is 820x480, so it scales down to about 205x120. The
      minimum is for anything unusually small, an image a few pixels across
      would otherwise be an unclickable speck rather than a preview. */
-  min-height: 44px;
+  min-height: var(--target-min);
   object-fit: contain;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);

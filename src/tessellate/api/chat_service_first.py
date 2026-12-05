@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_dialogue
+from tessellate.ai import composer_dialogue, composer_study
 from tessellate.ai import (
     acts,
     intent,
@@ -252,13 +252,35 @@ def _this_note_events(req: _StreamRequest) -> list[dict] | None:
     return [{"type": "answer", "delta": said}] if said else None
 
 
+def _quiz_said(events: list[dict]) -> bool:
+    """Whether the study reader's events are the quiz flow's (a question, a
+    score, an ask for a source or a deck), not an older reader's answer to a
+    message that only looked like a reply."""
+    said = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
+    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "quiz yet", "to study from", "run in Chat now"))
+
+
+def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
+    """A quiz is the app's own flow with a model up too (decision 82): its
+    deck comes from the notes and its state rides in the dialogue, so a model
+    never counts notes for "quiz me" (L-chat-283)."""
+    if req.skill or not composer_study.owns(req.question or "", req.history or []):
+        return None
+    found = _extra_events(req, follow)
+    return found if found is not None and (not ollama_running or _quiz_said(found)) else None
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
     reader, a pasted link, an open-ended ask. None leaves the turn to the rest."""
-    if req.images_raw or not _app_answers(req, ollama_running):
+    if req.images_raw:
         return None
     question = req.question or ""
+    if (quiz := _quiz_events(req, follow, ollama_running)) is not None:
+        return quiz
+    if not _app_answers(req, ollama_running):
+        return None
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:

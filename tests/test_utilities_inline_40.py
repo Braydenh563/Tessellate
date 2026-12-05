@@ -78,7 +78,7 @@ def test_the_palette_reads_the_same_route_and_puts_the_answer_first():
     answer = _block("paletteUtilityAnswer")
     assert "/utilities/work?q=" in answer
     #: Enter copies: the row's run copies the answer, said once.
-    assert "copyToClipboard(" in answer and 'toast("Copied' in answer
+    assert "copyToClipboard(" in answer and 'toast(voiceLine("done", "Copied the answer"))' in answer
     #: The answer arrives after the keystroke: the palette redraws only while the words are the same.
     assert 'renderPalette($("palette-input").value)' in answer
 
@@ -87,3 +87,24 @@ def test_the_palette_asks_only_for_words_that_can_be_worked_out():
     answer = _block("paletteUtilityAnswer")
     assert "PALETTE_WORKABLE.test(" in answer
     assert "const PALETTE_WORKABLE" in PALETTE
+
+
+def test_typing_asks_once_the_words_settle_and_keeps_the_last_answer_meanwhile():
+    """ux-auditor 2026-12-05: "3pm Tokyo in London" sent 16 requests, one a key, and the Answer header
+    flipped five times in 0.2 s (a 28 px jump of every row under it) while each prefix was in flight."""
+    answer = _block("paletteUtilityAnswer")
+    assert "setTimeout(" in answer and "PALETTE_WORK_WAIT" in PALETTE
+    #: While the new words are asked, the last answer holds the row; Enter waits for the new one.
+    assert "paletteWorkedLast" in answer
+
+
+def test_the_answer_row_reads_whole_and_names_itself_once():
+    answer = _block("paletteUtilityAnswer")
+    #: A clipped answer on a phone (no preview pane there) is read whole from the row's title.
+    assert "why:" in answer
+    #: The label's own full stop doubled the join comma in the row's aria-label.
+    assert 'got.answer.replace(/\\.$/, "")' in answer.split("label:")[1].split("\n")[0]
+    #: "Read as" is said only when it differs from the words typed; the preview says Enter.
+    assert "Enter copies it." not in answer
+    #: The count line says the answer when it arrives (aria-live), not only "2 results".
+    assert "Answer: " in _block("renderPalette")

@@ -385,9 +385,9 @@ function showAskAsOf(on) {
   }
 }
 
-const MIN_DICTATION_MS = 500;
-
 async function toggleDictation(button, targetInput) {
+  //: Inside the function: a top-level name would join the shared scope (the global names ratchet).
+  const MIN_DICTATION_MS = 500;
   if (recorder) {
     recorder.stop(); // second press = stop → transcribe
     return;

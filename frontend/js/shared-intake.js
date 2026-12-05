@@ -13,10 +13,31 @@
 // which is after the unlock). The pieces become one capture: the title as
 // a heading, the text, the link on its own line, so the link stays a link.
 // The query is then cleared from the address bar, or a reload would share
-// it again. Files (an image shared from the camera roll) need the POST form
-// and a service worker and are not taken here.
+// it again. The manifest now declares the POST form (L-ui-modernisation-7),
+// the one that carries an image from the camera roll: the service worker
+// (sw.js `takeShare`) turns the post into this same query, and keeps the
+// images in a cache of their own; `share_files` says how many wait there, and
+// they are staged in Capture as a dropped image is.
 (() => {
   const SHARE_PARAMS = ["share_title", "share_text", "share_url"];
+  const SHARE_FILES = "share_files";
+  const SHARE_CACHE = "tessellate-shared";
+
+  //: The images the worker kept, as files, each taken out of the cache as it is read.
+  async function sharedFiles() {
+    if (!("caches" in window)) return [];
+    const cache = await caches.open(SHARE_CACHE);
+    const files = [];
+    for (const request of await cache.keys()) {
+      const response = await cache.match(request);
+      await cache.delete(request);
+      if (!response) continue;
+      const blob = await response.blob();
+      const name = new URL(request.url).searchParams.get("name") || "shared image";
+      files.push(new File([blob], name, { type: blob.type || response.headers.get("content-type") || "" }));
+    }
+    return files;
+  }
 
   function sharedCaptureText(params) {
     const title = (params.get("share_title") || "").trim();
@@ -31,19 +52,27 @@
 
   function takeSharedIntake() {
     const params = new URLSearchParams(window.location.search);
-    if (!SHARE_PARAMS.some((key) => params.has(key))) return;
+    const withFiles = params.has(SHARE_FILES);
+    if (!withFiles && !SHARE_PARAMS.some((key) => params.has(key))) return;
     const content = sharedCaptureText(params);
-    for (const key of SHARE_PARAMS) params.delete(key);
+    for (const key of [...SHARE_PARAMS, SHARE_FILES]) params.delete(key);
     const rest = params.toString();
     history.replaceState(null, "", `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`);
-    if (!content) return;
+    if (!content && !withFiles) return;
     const box = $("entry-content");
     if (!box) return;
     switchTab("notes");
     showNotesSection("capture");
-    box.value = box.value ? `${box.value}\n\n${content}` : content;
-    box.dispatchEvent(new Event("input", { bubbles: true }));
+    if (content) {
+      box.value = box.value ? `${box.value}\n\n${content}` : content;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
     box.focus();
+    if (withFiles) {
+      sharedFiles()
+        .then((files) => files.length && handleFileUpload(box, files))
+        .catch(() => toast(voiceLine("failed", "take the shared image", "share it again"), "error"));
+    }
     //: app.js's door fetches the library bundle first; a bare mountNoteSurface is documents.js's, which may not be in yet.
     mountNoteSurfaceNow(box).then((surface) => surface?.focus()).catch(() => {});
     toast(voiceLine("done", "Shared to your notebook. Save it when it reads right"));

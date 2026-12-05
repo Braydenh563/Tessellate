@@ -2020,21 +2020,29 @@ body.scroll-top-visible #library-view-skills {
    does not pull the words off centre. The cell keeps its fixed width, so the
    arrows keep their x; the menu escapes to the body and opens upward. */
 .wb-present-count.wb-present-pick-slot {
+  /* One compact control, "1 of 4 · title" (the owner, "this looks awkward"): it sizes to its words, up to the old cell's width. */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  max-width: min(20rem, 50vw);
   overflow: visible;
 }
 
 .wb-present-pick-slot > .menu-wrap {
   display: block;
-  width: 100%;
+  min-width: 0;
 }
 
-.wb-present-pick {
-  position: relative;
-  display: block;
+.wb-present-bar .wb-present-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
-  padding-inline: var(--space-7);
-  text-align: center;
+  padding-inline: 0 var(--space-3);
+  color: var(--text);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -2047,10 +2055,12 @@ body.scroll-top-visible #library-view-skills {
 }
 
 .wb-present-pick-caret {
-  position: absolute;
-  inset-inline-end: var(--space-4);
-  top: 50%;
-  transform: translateY(-50%);
+  flex: none;
+}
+
+/* The number leans on the words: "1" then "of 4 · title" read as one phrase. */
+.wb-present-pick-slot .wb-present-page .value-field-input {
+  text-align: end;
 }
 
 .wb-present-pick-check {
@@ -2556,7 +2566,8 @@ body.scroll-top-visible #library-view-skills {
    could see. The footer keeps its own hairline and the space above it. */
 .skill-card .skill-card-header > .skill-card-title,
 .skill-card > .skill-card-desc,
-.skill-card > .skill-card-when {
+.skill-card > .skill-card-when,
+.skill-card > .skill-card-gate {
   margin: 0;
 }
 
@@ -5636,7 +5647,7 @@ body.printing-doc #doc-preview p,
 }
 
 .wb-map-theme-check {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
 }
 
 /* The rows the scope select swaps in are their own column: without its own
@@ -6316,7 +6327,9 @@ body.printing-doc #doc-preview p,
   margin: 0 0 var(--space-4);
 }
 
-.wb-help-section-head {
+/* Two classes: `.card h3` (0,1,1) outranked one, so the section heads read
+   at the card's margin and size, not these (L418). */
+.wb-help-section .wb-help-section-head {
   margin: 0 0 var(--space-1);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -11602,7 +11615,7 @@ input[type="color"].wb-mixed {
 .cm-editor .cm-md-table-menu > button,
 .cm-editor .cm-md-table-menu > summary {
   width: 1.75rem;
-  height: 1.75rem;
+  height: var(--control-h-dense);
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -12340,8 +12353,8 @@ input[type="color"].wb-mixed {
 
 @media (pointer: coarse) {
   :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
-    min-width: 44px;
-    min-block-size: 44px;
+    min-width: var(--target-min);
+    min-block-size: var(--target-min);
   }
 }
 

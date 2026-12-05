@@ -718,6 +718,8 @@ EXEMPT: dict[str, str] = {
     "suggestions-inbox.js:run": "read: reads or asks the model; shows a result, writes nothing",
     "tag-manager.js:drawTurnedDown": "settings: turned-down tag suggestions list, a preference",
     "tidy.js:tidyHistory": "inverse: undoes a past tidy run from the history list",
+    "tidy.js:tidyPatternSettled": "inverse: the row's Undo of Not right (INBOX 830, T3); the pattern comes back with its pair, so Not right again is the redo",
+    "tidy.js:tidyPatterns": "inverse: the row's Undo of Confirm (INBOX 830, T3); the pattern comes back with its pair, so Confirm again is the redo",
     "tidy.js:tidyTools": "settings: a setting with its own Reset or the settings history",
     "update-dialogs.js:applyUpdateNow": "job: installs an update, with its own confirm",
     "update-dialogs.js:askUpdateChoiceOnce": "settings: a setting with its own Reset or the settings history",

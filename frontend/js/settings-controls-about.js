@@ -213,11 +213,34 @@
   // Each reads what can change while the window is closed. `openSettingsModal.refresh` runs it now for a pane
   // that is built and at the build for one that is not, so an open builds only the pane it shows (reading
   // these there built About, Data and Appearance on every first open). `onSurface` queues a function once.
-  //: The build stamp (L-general-6): the commit this server runs, when it started, and a read-only data folder said plainly.
-  function aboutBuildStamp(health) {
-    const build = health?.source_commit ? ` Build ${health.source_commit.slice(0, 7)}, started ${new Date(health.started_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}.` : "";
-    return build + (health && health.data_dir_writable === false ? " The data folder is read-only." : "");
+  //: The build stamp (L-general-6), as the facts grid's values (L-ui-modernisation-36): the commit this server runs,
+  //: when it started, and a read-only data folder said plainly. One object feeds the tiles and the copied text.
+  let aboutFactsNow = [];
+
+  function aboutFacts(health) {
+    const started = health?.started_at ? new Date(health.started_at) : null;
+    const startedText = started && !Number.isNaN(started.getTime())
+      ? started.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...clockOptions() })
+      : "Not available right now";
+    const motion = aboutMotionText();
+    return [
+      ["Version", health?.version ? String(health.version) : "Not available right now"],
+      ["Address", `${location.host}${location.port ? "" : " (the default port)"}`],
+      ["Build", health?.source_commit ? health.source_commit.slice(0, 7) : "Not available right now"],
+      ["Running since", startedText],
+      ["Data folder", health ? (health.data_dir_writable === false ? "Read-only" : "Writable") : "Not available right now"],
+      ["Companion motion", motion],
+    ];
   }
+
+  function aboutMotionText() {
+    if (typeof nameMarkBuddyMotion !== "function") return "Not available right now";
+    const { mode, reason } = nameMarkBuddyMotion();
+    const word = { full: "Moves freely", fades: "Fades only", still: "Stays still" }[mode];
+    return `${word}${reason && NMB_MOTION_WHY[reason] ? `. ${NMB_MOTION_WHY[reason]}` : ""}`;
+  }
+
+  const ABOUT_FACT_IDS = { Version: "about-version", Address: "about-address", Build: "about-build", "Running since": "about-started", "Data folder": "about-data", "Companion motion": "about-motion" };
 
   async function refreshAboutPane() {
     //: The version alone: "46 entries loaded" was a debugging line (the
@@ -225,14 +248,14 @@
     //: section's own count of the same thing, and the two disagreed.
     const aboutHealth = await apiJson("/health").catch(() => null);
     //: Where it is served from, read from the page itself so it is the address in use (the owner, 2026-11-07).
-    const served = `Running at ${location.host}${location.port ? "" : " (the default port)"}.`;
-    $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."}${aboutBuildStamp(aboutHealth)} ${served}`;
-    //: The line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
-    afterCharacters(() => {
-      const { mode, reason } = nameMarkBuddyMotion();
-      const word = { full: "moves freely", fades: "fades only", still: "stays still" }[mode];
-      $("about-motion").textContent = `Companion motion: ${word}${reason && NMB_MOTION_WHY[reason] ? `. ${NMB_MOTION_WHY[reason]}` : "."}`;
-    });
+    const fill = () => {
+      const facts = aboutFacts(aboutHealth);
+      aboutFactsNow = facts;
+      for (const [name, value] of facts) $(ABOUT_FACT_IDS[name]).textContent = value;
+    };
+    fill();
+    //: The motion line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
+    afterCharacters(fill);
     $("pref-update-check").checked = Boolean(prefsCache?.update_check_enabled);
     $("pref-auto-update").checked = Boolean(prefsCache?.auto_update_enabled);
     $("pref-update-bar").checked = prefsCache?.show_update_bar !== false;
@@ -296,6 +319,13 @@
     renderExportsList();
     if (isDesktop) $("pref-export-dir").value = prefsCache?.export_save_dir || "";
   }
+
+  //: Copy details: the same facts the tiles show, one per line, for a bug report (L-ui-modernisation-36).
+  wire("about-copy-details").addEventListener("click", async (event) => {
+    const lines = ["Tessellate", ...aboutFactsNow.map(([name, value]) => `${name}: ${value}`), "Licence: GNU Affero General Public License v3"];
+    if (await copyToClipboard(lines.join("\n"), event.currentTarget)) toast(voiceLine("done", "Copied the details"));
+    else toast(voiceLine("failed", "copy the details", "select the tiles and copy them by hand"), "info");
+  });
 
   const OPEN_REFRESH = [
     ["settings-about", refreshAboutPane],

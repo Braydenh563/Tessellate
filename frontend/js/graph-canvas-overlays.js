@@ -476,6 +476,35 @@
         }
       }
       if (!isArc) ctx.stroke();
+      //: The way along the route: a head at each step's middle, in screen pixels
+      //: (so it reads at any zoom), skipped where the step is too short to hold one.
+      const size = (selected ? 6 : 4.5) / k;
+      ctx.fillStyle = colours[index % 3];
+      ctx.setLineDash([]);
+      for (const step of route.steps || []) {
+        const from = s.byId.get(step.source);
+        const to = s.byId.get(step.target);
+        if (!from || !to || !Number.isFinite(from.x) || !Number.isFinite(to.x)) continue;
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
+        if (length < size * 4 || (isArc && Math.abs(to.x - from.x) < 0.5)) continue;
+        //: An arc layout draws the step as `tracePath`'s ellipse: its top (or bottom)
+        //: is level, so the head sits there pointing along the way.
+        const right = to.x >= from.x;
+        const rise = Math.abs(to.x - from.x) < 0.5 ? 0 : Math.abs(to.x - from.x) * 0.45;
+        const angle = isArc ? (right ? 0 : Math.PI) : Math.atan2(to.y - from.y, to.x - from.x);
+        const mx = (from.x + to.x) / 2;
+        const my = (from.y + to.y) / 2 + (isArc ? (right ? -rise : rise) : 0);
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(size, 0);
+        ctx.lineTo(-size, size * 0.8);
+        ctx.lineTo(-size, -size * 0.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
     };
     routes.forEach((route, index) => {
       if (index === graphTraceIndex) return; // drawn last so it wins the overlap
@@ -486,5 +515,33 @@
     ctx.setLineDash([]);
   }
 
-  Object.assign(GC, { gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+  //: The alternate route whose line is under a world point (6px either side on screen),
+  //: so a dashed path can be clicked to become the one read. The chosen route is not
+  //: offered: its line belongs to the link peek like any other. Straight lines only;
+  //: an arc layout is picked by its chip.
+  function gcTraceRouteAt(x, y, s = gcTab) {
+    if (s.size !== "full" || s.tree?.arc || graphTraceRoutes.length < 2 || !s.byId) return -1;
+    const tolerance = 6 / ((s.transform && s.transform.k) || 1);
+    let best = -1;
+    let bestDistance = tolerance;
+    graphTraceRoutes.forEach((route, index) => {
+      if (index === graphTraceIndex) return;
+      for (const step of route.steps || []) {
+        const a = s.byId.get(step.source);
+        const b = s.byId.get(step.target);
+        if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const u = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+        const distance = Math.hypot(a.x + u * dx - x, a.y + u * dy - y);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      }
+    });
+    return best;
+  }
+
+  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
 })();
