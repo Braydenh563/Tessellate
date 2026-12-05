@@ -24,7 +24,6 @@ from sqlalchemy import (
     Boolean,
     or_,
     true,
-    DateTime as SaDateTime,
     ForeignKey,
     Integer,
     JSON,

@@ -461,3 +461,10 @@ def threads_of(notes: list[dict], only: set | None = None) -> list[dict]:
         ids = [n.get("source_id", n["id"]) for n in held]
         out.append({"label": base if seen[base] == 1 else f"{base} {seen[base]}", "note_ids": ids})
     return out
+
+
+def thread_chips(candidates: list[dict], grounding: list[dict]) -> dict:
+    """The cited notes' threads for the Matching records column, as the composer's overview sends them (L-chat-277)."""
+    cited = {row["note_id"] for row in grounding}
+    threads = threads_of(candidates, cited)
+    return {"threads": threads} if threads else {}

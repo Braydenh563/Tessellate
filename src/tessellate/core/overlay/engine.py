@@ -1343,13 +1343,9 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         frame = self._frame(now)
         x, y, _clip = self._display(frame)
         boxes = [self._box(frame, False), self._box(frame, True)]  # both facings: a turn to leave (L173's trails) stays clear
-        if frame.startswith("idle"):
-            # the idle cycle sways through the stand's reach at its wrap and leaves on a trip from the stand: a figure an idle
-            # frame keeps 1 px clear was over the caret's margin as it set off (L-ui-modernisation-152, the pose-arranged
-            # idle sways 9 px at 96 dpi)
+        if frame.startswith("idle"):  # it sways 9 px through the stand's reach and sets off from the stand (L-ui-modernisation-152)
             boxes += [self._box("stand", False), self._box("stand", True)]
-        left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
-        right, bottom = max(b[2] for b in boxes), max(b[3] for b in boxes)
+        left, top, right, bottom = (f(b[i] for b in boxes) for i, f in enumerate((min, min, max, max)))
         room = SPELL_ROOM * self.size[1] if self.state == "act" and extras.props.spec_of(self.act) is not None else 0.0
         keep = tv.padded(self.caret, tv.CARET_MARGIN * k + room)
         if not tv.overlaps((x + left, y + top, x + right, y + bottom), keep):

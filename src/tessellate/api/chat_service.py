@@ -410,16 +410,9 @@ def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     return grounding, {
         "type": "grounding",
         "sentences": grounding,
-        "support": {**grounding_support(t.answer_text, grounding), **_thread_chips(candidates, grounding)},
+        "support": {**grounding_support(t.answer_text, grounding), **composer_story.thread_chips(candidates, grounding)},
         **({"checks": t.model_checks["findings"]} if t.model_checks else {}),
     }
-
-
-def _thread_chips(candidates: list[dict], grounding: list[dict]) -> dict:
-    """The cited notes' threads for the Matching records column, as the composer's overview sends them (L-chat-277)."""
-    cited = {row["note_id"] for row in grounding}
-    threads = composer_story.threads_of(candidates, cited)
-    return {"threads": threads} if threads else {}
 
 
 def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
