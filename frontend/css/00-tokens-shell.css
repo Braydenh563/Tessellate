@@ -1,3 +1,4 @@
+@layer tokens, base, components, surfaces, overrides;
 /* Tessellate: glassmorphism aesthetic, still deliberately simple.
    Cards are translucent and blur whatever is behind them; a fixed
    gradient + two soft colour blobs behind the page give the glass
@@ -51,8 +52,12 @@
 }
 /* Settings, Line width: the document's measure (Live and Read) at 0.85 and 1.2 of
    its 50em. No new custom property: the count only falls (test_style_scale). */
+@layer tokens {
 :root[data-read-measure="narrow"] { --doc-measure: calc(42.5em - 2 * var(--doc-gutter)); }
+}
+@layer tokens {
 :root[data-read-measure="wide"] { --doc-measure: calc(60em - 2 * var(--doc-gutter)); }
+}
 :root[data-mode="dark"] {
   color-scheme: dark;
 }
@@ -77,8 +82,10 @@
    The fallback is the accent itself, for an engine without relative colour
    syntax: a `var()` of a colour it could not parse would be invalid where
    it is used and paint nothing at all (CLAUDE.md section 5's trap). */
+@layer tokens {
 :root {
   --accent-text: var(--accent);
+}
 }
 @supports (color: oklch(from red l c h)) {
   :root {
@@ -93,6 +100,7 @@ select optgroup {
   background-color: var(--modal-bg);
   color: var(--ink);
 }
+@layer tokens {
 :root {
   /* --- the spacing scale (§35L) --------------------------------------------
      Extracted, not invented. This file had 667 margin/padding/gap
@@ -846,13 +854,16 @@ select optgroup {
      backgrounds and borders with solid colours so contrast holds up without
      the blur behind it. */
 }
+}
 /* Interface animations off: the polish is instant (the tokens above). */
+@layer tokens {
 :root[data-ui-motion="off"] {
   --ui-fast: 0s;
   --ui-base: 0s;
   --ui-slow: 0s;
   --ui-exit: 0s;
   --ui-step: 0s;
+}
 }
 /* Base application of Appearance settings.
    **`file` and `hidden` are excluded, and this rule is why a borderless
@@ -889,6 +900,7 @@ select,
 }
 /* Dark palette. CSS has no variables-for-variables, so the block
    appears twice: once for the manual toggle, once for the OS default. */
+@layer tokens {
 :root[data-mode="dark"] {
   --page: linear-gradient(135deg, #0e1017 0%, #171a26 45%, #0f1720 100%);
   --blob-a: rgba(123, 144, 247, 0.24);
@@ -964,6 +976,7 @@ select,
   --surface-2: rgba(255, 255, 255, 0.045);
   --surface-3: rgba(255, 255, 255, 0.09);
   --divider: rgba(255, 255, 255, 0.08);
+}
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1189,12 +1202,16 @@ body {
   font-display: swap;
   src: url("../vendor/atkinson/atkinson-hyperlegible-latin-700-italic.woff2") format("woff2");
 }
+@layer tokens {
 :root[data-font="readable"] {
   --ui-font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+}
 /* Appearance → Font. Default (system) leaves --ui-font unset → the fallback. */
+@layer tokens {
 :root[data-font="serif"] {
   --ui-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
 }
 /* `monospace` (the final fallback) resolves to whatever the OS/browser
    picks when none of the named fonts above it are installed, in one
@@ -1204,34 +1221,52 @@ body {
    pre-installed fonts, ahead of the bare generic keyword, give the browser
    an earlier real match instead of falling all the way through to that
    platform guess on more systems. */
+@layer tokens {
 :root[data-font="mono"] {
   --ui-font: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
+}
+@layer tokens {
 :root[data-font="arial"] {
   --ui-font: Arial, Helvetica, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="georgia"] {
   --ui-font: Georgia, serif;
 }
+}
+@layer tokens {
 :root[data-font="times"] {
   --ui-font: "Times New Roman", Times, serif;
 }
+}
+@layer tokens {
 :root[data-font="verdana"] {
   --ui-font: Verdana, Geneva, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="tahoma"] {
   --ui-font: Tahoma, Geneva, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="trebuchet"] {
   --ui-font: "Trebuchet MS", Helvetica, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="helvetica"] {
   --ui-font: Helvetica, Arial, sans-serif;
 }
+}
 /* --- Sans-serif system font override (macOS fix) --- */
 /* Force a sans-serif font on the entire page to fix the “italic bug” on macOS */
+@layer tokens {
 :root {
   --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 }
 /* Ambient background art: behind everything, ignores clicks (Wave J). */
 .bg-art-canvas {
@@ -1941,11 +1976,13 @@ button.scroll-row-arrow[hidden] {
    sets it to the strip height `initNotesSubtabHeightToken` already measures.
    The z-index is one below the sub-tab strips' 20 for the same reason the
    formatting bar is: the strip is navigation and belongs on top. */
+@layer tokens {
 :root {
   /* Zero is right for every scroller whose own top edge is already below its
      sub-tab strip, which is all of them except Notes: the Library's sections
      are each their own scroller and the strip is a sibling above them. */
   --selectbar-top: 0px;
+}
 }
 .selectbar {
   position: sticky;
