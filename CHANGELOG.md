@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Goals from Chat (L-chat-290, L-chat-282): "make a goal called Learn Spanish with steps vocab and verbs", "add grammar to the Learn Spanish goal", "tick vocab on the Learn Spanish goal", "finish" or "delete the Learn Spanish goal" are cards that wait for Confirm with Undo, with or without a model, on the agent's edit_goals (new ai/goal_acts.py, five acts, tests/test_chat_goals_l290.py); the act audit has no write tool left without an act except the two rows L-chat-296 and L-chat-297.
 - composer_study split (L624): the base (Ctx, Reply, topic lookups, the router) is in composer_study_base and the quiz and flashcard decks in composer_decks, each under 800 lines (933 to 304, 296, 405); callers import from composer_study unchanged.
 - Templates from Chat (L-chat-289): "make a template called Lab report with sections Aim, Method and Results", "add a section called Discussion to the Lab report template", "show" and "delete" it, each after Confirm with Undo, model or none; the capture picker sees it at once.
 - Act audit (L-chat-288): every write tool the agent has maps to a Chat act or a ledger row; gaps are rows L-chat-290, 293 and 294.

@@ -77,6 +77,7 @@ CONFIRM_INTENTS = frozenset({
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
     "make_template", "template_section", "delete_template",
+    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete",
 })
 
 
@@ -233,6 +234,16 @@ _ACTS = (
     Act("delete_template", "delete", "delete a template", "Names a saved template; it goes after you confirm, and Undo saves it again.",
         "delete the Lab report template", ("name",), "save_template"),
     Act("show_template", "open", "show a template", "Shows a saved template's text, to read before you change it.", "show the Lab report template", (), writes=False),
+    Act("make_goal", "create", "make a goal", "Say its name and, after with steps, its steps; it is made after you confirm, and Undo deletes it.",
+        "make a goal called Learn Spanish with steps vocab and verbs", ("name",), "edit_goals"),
+    Act("goal_step", "add", "add a step to a goal", "Names the step and the goal; it is added after you confirm, and Undo takes it off.",
+        "add grammar to the Learn Spanish goal", ("step", "goal"), "edit_goals"),
+    Act("goal_tick", "change", "tick off a goal's step", "Names a step and its goal (untick to undo one); it changes after you confirm, and Undo puts it back.",
+        "tick vocab on the Learn Spanish goal", ("step", "goal"), "edit_goals"),
+    Act("goal_finish", "change", "finish or reopen a goal", "Names a goal; it is marked achieved (or open again) after you confirm, and Undo reverses it.",
+        "finish the Learn Spanish goal", ("goal",), "edit_goals"),
+    Act("goal_delete", "delete", "delete a goal", "Names a goal; it goes with its steps after you confirm, and Undo makes it again.",
+        "delete the Learn Spanish goal", ("goal",), "edit_goals"),
     Act("find", "find", "find a note", "Lists the notes that match.", "find my note about the passport", (), writes=False),
     Act("similar", "find", "find similar notes", "Lists the notes closest in meaning to the one named, from the notes.", "find notes similar to the boiler note", (), writes=False),
     Act("open", "open", "open a note", "Opens the one note named.", "open the note about the boiler", (), writes=False),
@@ -257,7 +268,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_document": "L-chat-296", "edit_goals": "L-chat-290", "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "edit_document": "L-chat-296", "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
     "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
     "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
@@ -350,14 +361,14 @@ _BOARD_INTENTS = frozenset({
 })
 
 
-_TEMPLATE_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template"})
+_OWN_TOPIC_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"})
 
 
 def guide_topic() -> dict:
     """The Guide's topic on acts, generated from the registry."""
     #: The examples alone: each says what it does, and the labelled list outgrew the Guide's reply budget.
-    #: Template acts are named in the Guide's templates topic instead (L-chat-289).
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS | _TEMPLATE_INTENTS and not a.intent.startswith("chat_")]
+    #: Template and goal acts are named in the Guide's templates and goals topics instead (L-chat-289, L-chat-290).
+    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith("chat_")]
     return {
         "id": "chat-acts",
         "title": "Things Chat does for you",
@@ -533,6 +544,7 @@ ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
     "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),
     "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
+    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",),
     "delete_document": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
     #: Not pin: Favourites says what a pinned note is, not how to pin one, so
     #: the act's line leads "how do I pin a note" and Favourites follows.

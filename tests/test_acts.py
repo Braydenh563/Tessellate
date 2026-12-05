@@ -16,6 +16,7 @@ from tessellate.ai import acts, board_acts, commands, help_chat
 from tessellate.core import chat_view
 from tessellate.core.database import Conversation, Document, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import manager
+from tessellate.repo import goals
 from tests._clock import pin_clock
 
 NOW = datetime(2026, 10, 10, 12, 0)
@@ -75,6 +76,8 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         tuple(sorted(p.content for p in session.scalars(select(UserPreference)))),
         #: Saved templates (L-chat-289), a preference list like the skills.
         tuple(sorted((str(t.get("name")), str(t.get("content"))) for t in deps.get_config().get_preference("custom_templates", []) or [])),
+        #: Goals and their steps (L-chat-290).
+        tuple(sorted((g["title"], g["kind"], bool(g["done_at"]), tuple((i["text"], i["done"]) for i in g["items"])) for g in goals.page(session, None, "all")["goals"])),
     )
     #: The chat acts (L-world-class-180): each chat's name, pin and folder, and the sidebar's stored view.
     chats = tuple((c.id, c.title, c.pinned, c.folder or "") for c in session.scalars(select(Conversation).order_by(Conversation.id)))
@@ -108,6 +111,9 @@ _BEFORE = {
     #: Template acts (L-chat-289): a saved template to change or delete.
     "template_section": ("make a template called Lab report with sections Aim, Method and Results",),
     "delete_template": ("make a template called Lab report with sections Aim, Method and Results",),
+    #: Goal acts (L-chat-290): a goal and a step to change.
+    "goal_step": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_tick": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "goal_finish": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_delete": ("make a goal called Learn Spanish with steps vocab and verbs",),
 }
 #: A check of what it learned retires only what no longer holds, and a fresh seed holds nothing stale (tests/test_board_acts_1114.py runs it on a stale claim).
 _PAGE_SIDE = frozenset({"set_theme", "check_learned"})
@@ -199,8 +205,8 @@ def test_the_capability_line_is_the_registry_said():
 
 def test_the_guide_topic_is_generated_from_the_registry():
     #: The chat-list sentences are in the "chat-list" topic beside the sort menu they drive (L-world-class-180).
-    #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), which kept chat-acts in the reply budget.
-    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "templates"))
+    #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), and the goal sentences in "goals-lists" (L-chat-290), which kept chat-acts in the reply budget.
+    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "templates", "goals-lists"))
     for act in acts.ACTS.values():
         assert act.example in body
     assert help_chat.topics_for("what can chat do with no model")[0]["id"] == "chat-acts"
