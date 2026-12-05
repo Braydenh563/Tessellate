@@ -18,6 +18,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Guide (owner report 2026-12-01): "How do I link two notes?" lists all seven ways, one line each, the asking tab's way first; on the Graph it leads with Link and Alt-drop, and its button, Start a link, starts the graph's link mode (the next two notes clicked).
 - Native dialogs (recovery key, delete space) are bottom sheets under 600px (L454); lane B overflow rows L446 to L449, L458 measured clean and closed.
 - Notes sub-tab panels fade in on a switch (opacity only, `--ui-base`); 33 ui-modernisation ledger rows closed with 390/1440 measurements, 8 stay with reasons.
+- Internal: L-world-class-904 and 894 closed (both built earlier, now with their tests named); 920 carries its measured state.
 - Internal: ledger rows L787, L-general-11, L-general-70 and L-general-78 closed after audit (already built or not applicable); L773 and others carry their measured reasons.
 - Graph: an arc opens no smaller than 0.5 zoom, so a large notebook's arc stays readable at 1024x768 and pans from its start (L770).
 - Empty lines a script draws (22 sites: dashboard, library, graph, whiteboard, quick access and others) now use the `.empty-line` recipe; a lint holds the rule (L765).
