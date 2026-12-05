@@ -30,6 +30,7 @@ def test_the_route_arrow_is_visible_and_the_reason_is_not_a_line_of_text():
 
 
 def test_the_story_opener_rests_as_the_filled_button_with_token_gaps():
+    """Reads CSS because a resting recipe (fill, gap tokens) is a stylesheet fact; the contrast is measured in test_trace_story_contrast_h."""
     # Intent moved with L-graph-22 (owner bug H, tests/test_trace_story_contrast_h.py): it is the trace card's one
     # action, so it is the filled recipe, not the secondary ghost; it stays enabled-looking and keeps the token gap.
     css = (CSS / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
