@@ -59673,3 +59673,22 @@ BACKLOG with the reason it waits.
   edited, switched off or forgotten.
 - **Whiteboard cards should die with their note.** Built: they are swept with the
   orphaned vectors on the background pass.
+
+## Moved from the plans, 2026-12-05 (wc-lane-d: UI_MODERNISATION)
+
+- **VC9, one icon picker** (S, rank 9). `pickIconOrEmoji` (all 1,530 Phosphor glyphs and the emoji groups) has 3 call sites (`editor.js`, `whiteboard-library.js`, `whiteboard-map.js`); Spaces choose their icon through their own `spaceIconPicker` (`spaces-find.js` lines 424 and 434). Measure: Spaces create and edit open the shared picker, `spaceIconPicker` is deleted, and the Space icon still validates server-side (`_validate_icon`).
+
+Built 2026-12-05 (wc-lane-d): `spaceIconChoice` (spaces-find.js) is one button into `pickIconOrEmoji` with `modes: ["icon"]`; `spaceIconPicker` and `SPACE_ICONS` are deleted. Measured at 1440: New space shows 1 button (151x32, inside the 544px sheet), the picker opens with 432 tiles in its first slice and no tabs, a pick stores `ph-check-square` and `/spaces` answers 200; a non-`ph-` icon is still refused (`tests/test_space_icon_one_picker.py`).
+
+Open: the selection ticks on Library cards and reminder
+    rows draw a 44px box at rest, where a smaller drawn box in a 44px target
+    would read lighter; Settings scrolls sideways in two sections at 768.
+    The list, with ids, is `phone.md` (git history).
+
+Closed 2026-12-05 (wc-lane-d), measured, no change needed: both were built since (08-consistency.css "A 44px target, a lighter box"). A coarse-pointer `.library-card-tick` at 768 is a 44px target with a transparent frame and a 22px drawn `::before`; a reminder row's tick at 390 the same (44 and 22). Settings at 768 with touch: 21 sections opened, 0 scrollers wider than their box, page overflow 0 (probe `p11.js`, not committed).
+
+Phase 12, the three items left open after Brief 41:
+- 5b, the calendar mode (decision 6): TIMELINE_PLAN section 9, Brief 55.
+- 7 on chat bubbles and library cards; 1's panel padding 12 and sidebar gutter 8, not yet measured.
+
+Closed 2026-12-05 (wc-lane-d). 5b: the calendar is built (TIMELINE_PLAN Phase 5, Brief 55, above). 7: measured, already true: library cards at 1440, 40 of 40 metas one muted line, time last at the corner (1px from the padding edge), 0 chips, the kind icon in the card's top (390: 12 of 12); a saved chat turn's two `.msg-meta` rows one line, 12px muted, the time last and flush right, 0 chips. 1, built: `--card-pad-y` and `--card-pad-x` are `--space-5` (12.8px, was 16/20; the compact card's own 16/16 override removed) and `--page-gutter` is `--space-3` (8px at every desktop width, was 16 at 1440; the phone keeps its 12.8). Measured at 1440 on Notes: window to sidebar 16 to 8px, layout column gap 16 to 8, sidebar padding 16 to 12.8. `errors.js` at 1440, 1024, 820 and 390: 0 errors, 0 layout findings. `tests/test_density_panel_gutter.py`.

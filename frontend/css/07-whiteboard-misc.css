@@ -1992,39 +1992,17 @@ dialog::backdrop {
 .space-dialog-actions > .quiet:first-child {
   margin-inline-end: auto;
 }
-/* Picking an icon from a grid rather than typing "ph-briefcase" into a text
-   box, which is what the first version asked for and which nobody outside
-   this repo could possibly know how to fill in. */
-/* The track is never narrower than a button's touch floor: at 768 the floor
-   is 44px and the 2.25rem tracks were 39.8px, so the square buttons ran 4px
-   out of the picker (wrapzoom 2026-11-11). */
+/* A space's icon is one button that opens the shared icon picker (VC9); the
+   eighteen-square grid it replaced is gone, and with it the 768 overflow its
+   tracks had (wrapzoom 2026-11-11). */
 .space-icon-picker {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(2.25rem, var(--target-min)), 1fr));
-  gap: var(--space-2);
+  display: flex;
   margin-top: var(--space-2);
 }
 /* The Private switch card sat flush on the picker grid (0px, owner 2026-11-22 on #257): the same
    section gap as a Settings group's. */
 .space-icon-picker + input[type="hidden"] + .space-private-row {
   margin-top: var(--space-6);
-}
-.space-icon-picker button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--inner);
-  color: var(--ink);
-  cursor: pointer;
-}
-.space-icon-picker button[aria-checked="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
 }
 /* **The card is bounded, so the feed scrolls inside it** (TIMELINE_PLAN Phase
    1). `flex: 1 0 auto` let the card grow to its content, which was correct

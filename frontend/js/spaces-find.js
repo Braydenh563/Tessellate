@@ -178,17 +178,6 @@ document.addEventListener("keydown", (e) => {
 // `SPACE_ALL` itself is declared up near `api()`, not here: see the comment
 // there for why.
 
-// The icons a space may be given. A closed set, because the value is
-// interpolated into a class name, an arbitrary string there is CSS class
-// injection, and it is also how you end up with a space whose icon is a
-// typo that renders as an empty box.
-const SPACE_ICONS = [
-  "ph-folder", "ph-briefcase", "ph-house", "ph-user", "ph-kanban",
-  "ph-code", "ph-flask", "ph-heart", "ph-book-open", "ph-graduation-cap",
-  "ph-game-controller", "ph-terminal-window", "ph-camera", "ph-music-notes",
-  "ph-airplane", "ph-shopping-cart", "ph-tree", "ph-lightbulb",
-];
-
 let spacesCache = [];
 
 //: The two headers every hand-built request needs, for a call that has to
@@ -210,26 +199,31 @@ function setActiveSpace(id) {
   return swapSpace(id);
 }
 
-function spaceIconPicker(container, hiddenInput) {
-  container.replaceChildren();
-  for (const name of SPACE_ICONS) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute("role", "radio");
-    button.setAttribute("aria-checked", hiddenInput.value === name);
-    button.setAttribute("aria-label", name.replace("ph-", "").replace(/-/g, " "));
-    const icon = document.createElement("i");
-    icon.className = `ph ${name}`;
-    icon.setAttribute("aria-hidden", "true");
-    button.appendChild(icon);
-    button.addEventListener("click", () => {
-      hiddenInput.value = name;
-      for (const sibling of container.children) {
-        sibling.setAttribute("aria-checked", sibling === button);
-      }
+//: A space's icon comes from the one picker (VC9): every Phosphor glyph, not an
+//: eighteen-glyph grid of its own. The server keeps the closed shape (`ph-` and
+//: a name, `_validate_icon`), because the value is interpolated into a class name.
+function spaceIconChoice(container, hiddenInput) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ghost small space-icon-choice";
+  button.setAttribute("aria-describedby", container.id.replace(/-picker$/, "-label"));
+  const paint = () => {
+    setLabel(button, `ph:${hiddenInput.value.replace(/^ph-/, "") || "folder"} Choose an icon`);
+    button.title = `Icon: ${hiddenInput.value.replace(/^ph-/, "").replace(/-/g, " ")}`;
+  };
+  button.addEventListener("click", () => {
+    pickIconOrEmoji({
+      anchor: button,
+      title: "Space icon",
+      modes: ["icon"],
+      onPick: ({ value }) => {
+        hiddenInput.value = `ph-${value}`;
+        paint();
+      },
     });
-    container.appendChild(button);
-  }
+  });
+  paint();
+  container.replaceChildren(button);
 }
 
 //: A menu of spaces (audit 1029 X4): `role="menu"`, each row a wrapper holding
@@ -420,7 +414,7 @@ function openSpaceCreate() {
   $("space-create-icon").value = "ph-folder";
   $("space-create-error").textContent = "";
   privateSpaces("mount", "space-create");
-  spaceIconPicker($("space-create-icon-picker"), $("space-create-icon"));
+  spaceIconChoice($("space-create-icon-picker"), $("space-create-icon"));
   $("space-create-dialog").showModal();
   $("space-create-name").focus();
 }

@@ -203,7 +203,7 @@
         `<button type="button" class="ghost small" id="space-edit-export" title="Download this space's notes, documents and boards as a zip"><i class="ph ph-export ph-lead" aria-hidden="true"></i>Export this space</button>`);
     }
     $("space-edit-export").onclick = () => exportSpace(id);
-    spaceIconPicker($("space-edit-icon-picker"), $("space-edit-icon"));
+    spaceIconChoice($("space-edit-icon-picker"), $("space-edit-icon"));
     $("space-edit-dialog").showModal();
     $("space-edit-name").focus();
   }
