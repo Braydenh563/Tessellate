@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 9 | 0 | 0 | 0 | 9 |
+| chat | 0 | 6 | 0 | 0 | 0 | 6 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 0 | 2 |
 | general | 0 | 1 | 1 | 0 | 8 | 2 |
-| all | 96 | 21 | 2 | 5 | 27 | 119 |
+| all | 96 | 18 | 2 | 5 | 27 | 116 |
 
 ## graph
 
