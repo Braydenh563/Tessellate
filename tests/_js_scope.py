@@ -224,13 +224,44 @@ def _without_sc_kit(body: list[str]) -> list[str]:
 SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js"), "atlas-motion.js": ("atlas-toss.js",), "menus.js": ("menus-help.js",), "app-palette.js": ("palette-utility.js",), "atlas.js": ("atlas-classic.js",), "whiteboard-view.js": ("whiteboard-cull.js",), "whiteboard-map-more.js": ("whiteboard-map-grammar.js",), "whiteboard-map-radial.js": ("whiteboard-map-chrome.js",), "whiteboard-map-edges.js": ("whiteboard-map-ribbons.js",), "whiteboard-handles.js": ("whiteboard-path-move.js",), "whiteboard-map-strip.js": ("whiteboard-map-multi.js",), "whiteboard-map-record.js": ("whiteboard-map-crosslink.js",), "whiteboard-ctxmenu.js": ("whiteboard-ctxmenu-wire.js",), "documents-commands.js": ("documents-block-move.js",), "documents-wiring.js": ("documents-format-bar.js",), "reveal-targets.js": ("shortcut-sheet.js",), "help-chat.js": ("help-chat-stream.js",), "whiteboard-commands.js": ("whiteboard-help-sheet.js",), "whiteboard-export.js": ("whiteboard-map-propose.js",), "library.js": ("library-media-select.js",), "library-ocr-readers.js": ("library-ocr-dock.js",), "panel-movable.js": ("panel-stacking.js",)}
 
 
+
+#: L-general-111 folded fourteen L624 siblings whole into small files of the same lazy pack (the boards
+#: pack's request count): each sits after a `// Folded in whole from NAME.js` line in its host. `js_text`
+#: reads a script as its own file again: a host without the sections folded into it, a folded name as its
+#: section, so the tests and harnesses written for one file still read one file.
+FOLDED = {"whiteboard-map-chrome.js": "whiteboard-map-waypoints.js", "whiteboard-map-multi.js": "whiteboard-map-waypoints.js",
+          "whiteboard-map-ribbons.js": "whiteboard-map-notes.js", "whiteboard-map-crosslink.js": "whiteboard-map-stamps.js",
+          "whiteboard-map-grammar.js": "whiteboard-map-stamps.js", "whiteboard-cull.js": "whiteboard-render.js",
+          "whiteboard-path-move.js": "whiteboard-items-drag.js", "whiteboard-map-propose.js": "whiteboard-present.js",
+          "whiteboard-ctxmenu-wire.js": "whiteboard-place.js", "whiteboard-help-sheet.js": "whiteboard-keys.js",
+          "library-ocr-dock.js": "library-ocr-tools.js", "library-media-select.js": "library-readings.js",
+          "documents-block-move.js": "documents-tablemenu.js", "documents-format-bar.js": "documents-callouts.js"}
+_FOLD_LINE = re.compile(r"^// Folded in whole from ([\w.-]+\.js) .*\n", re.M)
+
+
+def js_text(path) -> str:
+    """A frontend script's text as its own file (see `FOLDED`)."""
+    path = Path(path)
+    if not path.exists() and path.name in FOLDED:
+        text = (path.parent / FOLDED[path.name]).read_text(encoding="utf-8")
+        marks = list(_FOLD_LINE.finditer(text))
+        for i, m in enumerate(marks):
+            if m.group(1) == path.name:
+                end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+                return text[m.end() : end]
+        raise FileNotFoundError(path)
+    text = path.read_text(encoding="utf-8")
+    first = _FOLD_LINE.search(text)
+    return text[: first.start()].rstrip("\n") + "\n" if first else text
+
+
 def unwrapped_whole(path) -> str:
     """`unwrapped` of a script, then of each sibling carved out of it (`SPLIT_SIBLINGS`)."""
     from pathlib import Path
 
     path = Path(path)
-    parts = [unwrapped(path.read_text(encoding="utf-8"))]
-    parts += [unwrapped((path.parent / name).read_text(encoding="utf-8")) for name in SPLIT_SIBLINGS.get(path.name, ())]
+    parts = [unwrapped(js_text(path))]
+    parts += [unwrapped(js_text(path.parent / name)) for name in SPLIT_SIBLINGS.get(path.name, ())]
     return "\n".join(parts)
 
 
@@ -239,8 +270,8 @@ def raw_whole(path) -> str:
     from pathlib import Path
 
     path = Path(path)
-    parts = [path.read_text(encoding="utf-8")]
-    parts += [(path.parent / name).read_text(encoding="utf-8") for name in SPLIT_SIBLINGS.get(path.name, ())]
+    parts = [js_text(path)]
+    parts += [js_text(path.parent / name) for name in SPLIT_SIBLINGS.get(path.name, ())]
     return "\n".join(parts)
 
 

@@ -6641,7 +6641,7 @@ PANEL_FIXED_JS = {
     "tag-suggest.js": "an anchored suggestion panel",
     "update-dialogs.js": "update prompts: small, blocking",
     "whiteboard-export.js": "the export dialog, moved from whiteboard.js with its anchored panel",
-    "whiteboard-map-propose.js": "the map proposal's review dialog, moved from whiteboard-export.js with it (L624)",
+    "whiteboard-present.js": "the map proposal's review dialog, moved from whiteboard-export.js with it (L624; folded in, L-general-111)",
     "whiteboard-map-marks.js": "the marker and filter popovers, moved from whiteboard-map.js",
     "whiteboard-format-colour.js": "the colour popover, an anchored panel moved from whiteboard-format.js",
     "whiteboard-map-dialogs.js": "anchored map panels",
