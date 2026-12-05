@@ -1121,10 +1121,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if self.come is not None and self.come["phase"] != "wait":  # keeping company: small things, not a stroll
             self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour), now)
             return
-        if self._gap_or_home(now):
-            return
-        if self._afield_ok(now, idle):
-            self._go_afield(now)
+        if self._gap_or_home(now) or self._went_afield(now, idle):
             return
         self._tell_mind(now, idle)
         self._perform(self._pick_act(now, idle), now)

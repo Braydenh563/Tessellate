@@ -38,6 +38,13 @@ class AfieldMixin:
             and self.spell is None and self.follow_until <= now and self.home_x is not None
         )
 
+    def _went_afield(self, now: float, idle: float) -> bool:
+        """Off afield when the moment allows; whether it went."""
+        if not self._afield_ok(now, idle):
+            return False
+        self._go_afield(now)
+        return True
+
     def _go_afield(self, now: float) -> None:
         """On foot to the nearer side; `_afield_out` slips it off there."""
         self.last_afield, self.afields = now, self.afields + 1
