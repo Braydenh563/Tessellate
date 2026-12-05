@@ -95,7 +95,8 @@
     nmb.ly = r ? y - r.top + nmb.place.client(r.el).st : y;
     buddy.style.transform = `translate(${nmb.lx}px, ${nmb.ly}px)`;
     if (nmb.menuPlace && nameMarkBuddyMenuOpen()) nmb.menuPlace();
-    nameMarkBuddyPointer.mark();
+    //: Read at call time: avatars-notice.js, which owns the pointer watch, loads after this file.
+    K.nameMarkBuddyPointer?.mark();
   }
 
   //: The lean of a carried or flying companion, against the pull: the body by

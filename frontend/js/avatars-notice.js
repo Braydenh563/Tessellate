@@ -475,6 +475,6 @@
     if (aside.x !== here.x) nameMarkBuddyMoveTo(buddy, aside);
     else nameMarkBuddyQueuePlace();
   }
-  Object.assign(K, { NMB_PROPS_DRAWN, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyContext, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyNameProps, nameMarkBuddyNotice });
+  Object.assign(K, { NMB_PROPS_DRAWN, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyContext, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyNameProps, nameMarkBuddyNotice, nameMarkBuddyPointer });
   Object.assign(window, { nameMarkBuddySound });
 })();

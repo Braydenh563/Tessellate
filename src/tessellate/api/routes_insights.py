@@ -16,7 +16,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, librarian, presets
+from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, greeting_voice, librarian, presets
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
@@ -157,15 +157,22 @@ def _sentence_case(text: str) -> str:
     return text[0].upper() + text[1:] if text else text
 
 
-def _composed_greeting(session, config, block: str) -> tuple[str, str, str]:  # noqa: ANN001
-    """(phrase, mark, source). Without a model the composer writes it (INBOX 876):
-    seven times of day, the weekday and the notebook's own numbers."""
+def _greeting_voice(config) -> greeting_voice.Voice:  # noqa: ANN001
+    """The voice of the persona the banner speaks as: read from its prompt text, not its name."""
+    asked = str(config.get_preference("dashboard_persona", "") or "").strip() or None
+    return greeting_voice.voice_of(librarian.resolve_persona_prompt(asked, config), asked or str(config.get_preference("active_persona", "Atlas")))
+
+
+def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[str, str, str, bool]:  # noqa: ANN001
+    """(phrase, mark, source, names_you): the composer's, in the persona's voice (INBOX 876, L-chat-291);
+    `rotate` is the Regenerate step."""
     try:
         now = user_now(config)
-        phrase, mark = greeting_compose.compose(now, greeting_compose.gather(session, now))
-        return phrase, mark, "composed"
+        voice = _greeting_voice(config)
+        phrase, mark = greeting_voice.compose(now, greeting_compose.gather(session, now), voice, rotate)
+        return phrase, mark, "composed", voice.names_you
     except Exception:  # noqa: BLE001  # the banner never fails over a count
-        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback"
+        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False
 
 
 def _personal(config) -> bool:  # noqa: ANN001
@@ -174,7 +181,7 @@ def _personal(config) -> bool:  # noqa: ANN001
 
 
 @router.get("/greeting")
-def greeting(block: str = "morning", session: Session = Depends(get_session)) -> dict:
+def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), session: Session = Depends(get_session)) -> dict:
     """A short greeting phrase for the dashboard banner.
 
     AI-written when the local model is up, otherwise a handwritten fallback, 
@@ -186,13 +193,13 @@ def greeting(block: str = "morning", session: Session = Depends(get_session)) ->
         #: Off: a plain hello, from no note and no model.
         phrase = random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"])
         return {"greeting": phrase, "punctuation": ".", "append_name": address.dashboard_append(address.name_of(config), ".", user_now(config).date(), block), "source": "plain"}
-    phrase, mark, source = _composed_greeting(session, config, block)
+    phrase, mark, source, names_you = _composed_greeting(session, config, block, rotate)
     fallback = {
         "greeting": phrase,
         "punctuation": mark,
         #: Composed phrases are name-free; the server decides which take the
         #: name (`ai/address.py`: the first of the day, about one in three, never a question).
-        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block),
+        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block) or (names_you and mark != "?"),
         "source": source,
     }
 

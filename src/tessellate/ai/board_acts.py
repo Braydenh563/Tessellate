@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 INTENTS = frozenset({
-    "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "map_node", "map_link",
+    "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link",
     "make_diagram", "make_document", "make_skill", "check_learned",
 })
 def words() -> frozenset[str]:
@@ -42,6 +42,7 @@ _SHAPE = re.compile(
 _LIBRARY = re.compile(rf"{_LEAD}(?:put|place|add|drop)\s+(?:a |an |the )?(?P<q>.+?)\s+(?:shape |symbol |item |frame )?from the (?:shape )?library\s+{_ON}$", re.I)
 _LINK = re.compile(rf"{_LEAD}(?:connect|link|join)\s+(?:the )?(?P<a>.+?)\s+card\s+(?:to|with|and)\s+(?:the )?(?P<b>.+?)\s+card(?:\s+on\s+(?:the |my )?(?:white)?board)?$", re.I)
 _REMOVE = re.compile(rf"{_LEAD}(?:take|remove|delete|clear|get)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+{_OFF}$", re.I)
+_RESTORE = re.compile(rf"{_LEAD}(?:put|bring|get)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+back\s+(?:on|onto|to)\s+(?:the |my )?(?:white)?board$", re.I)
 _MOVE = re.compile(rf"{_LEAD}move\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+(?:on|in)\s+(?:the |my )?(?:white)?board\s+(?:to the |a bit |further |towards the )?(?P<d>left|right|up|down)$", re.I)
 _WORDS = re.compile(rf"{_LEAD}(?:change|set|reword|rename)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+(?:on|in)\s+(?:the |my )?(?:white)?board\s+to\s+(?:say\s+)?(?P<t>.+)$", re.I)
 _MAP = r"(?:the |my )?(?P<m>.+?)\s+mind ?map"
@@ -92,6 +93,7 @@ _READERS = (
     (_MOVE, "board_move", lambda f: {**_aimed(f), "direction": f.group("d").lower()}),
     (_WORDS, "board_words", lambda f: {**_aimed(f), "text": _name(f.group("t"))}),
     (_REMOVE, "board_remove", _aimed),
+    (_RESTORE, "board_restore", _aimed),
     (_LINK, "board_link", lambda f: {"a": _name(f.group("a")), "b": _name(f.group("b"))}),
     (_DIAGRAM, "make_diagram", _tree),
     (_NODE_UNDER, "map_node", _node),
@@ -261,6 +263,10 @@ def _plan_diagram(parsed: dict, c: dict) -> dict:
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
+    if intent == "board_restore":
+        from tessellate.ai import board_restore
+
+        return board_restore.plan(session, parsed, c)
     if intent in ("board_move", "board_words", "board_remove"):
         return _plan_item(session, parsed, c)
     if intent == "board_shape":

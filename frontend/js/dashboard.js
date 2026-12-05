@@ -350,11 +350,15 @@ function cachedGreetingPhrase(now = new Date()) {
 // leaves the handwritten fallback on screen. `forced` skips the cache check, 
 // used by the Settings "Regenerate" button (asked for directly) so a click
 // gets a genuinely new line instead of the one already cached for this hour.
+//: Regenerate steps along the composer's frames for the day (L-chat-291): each press asks for
+//: the next one, so with no model two presses never show the same line. Kept on the
+//: function, not as a new shared global name.
 async function refreshAiGreeting(forced = false) {
   const now = new Date();
   if (!forced && cachedGreetingPhrase(now)) return; // still fresh for this block
   const block = greetingBlock(now.getHours());
-  const body = await apiJson(`/insights/greeting?block=${block}`, { silent: true }).catch(
+  const rotate = forced ? (refreshAiGreeting.rotation = (refreshAiGreeting.rotation || 0) + 1) : 0;
+  const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
     () => null
   );
   const phrase = body && body.greeting;

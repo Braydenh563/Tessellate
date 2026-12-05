@@ -14,7 +14,7 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_flavor, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_ask import _MONTHS, _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
@@ -120,6 +120,7 @@ class _Answer:
         by_voice = composer_tables.VOICE_VARIANTS[self.voice]
         lead = composer_tables.PAIRED.get(name, name)
         leads, mine = by_voice.get(lead), by_voice.get(name)
+        leads, mine = composer_flavor.swap(lead, name, leads, mine)  # Playful or Plain (L-chat-293)
         if not leads or not mine:
             return name
         usable = [i for i, key in enumerate(leads) if not self.opened_lately(PHRASES[key])] or list(range(len(leads)))

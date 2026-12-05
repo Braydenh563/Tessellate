@@ -46,9 +46,11 @@ def _make(client, session):
     manager.create_entry(session, "# Dentist visit\n\nTuesday at 4.")
     session.commit()
     for title in ("Test Document", "Budget 2026", "Budget 2027"):
-        assert client.post("/documents", json={"title": title, "content": "x"}).status_code == 201
-    assert client.post("/whiteboard/boards", json={"name": "Test Board", "type": "board"}).status_code == 201
-    assert client.post("/whiteboard/boards", json={"name": "Roadmap", "type": "map"}).status_code == 201
+        made = client.post("/documents", json={"title": title, "content": "x"})
+        assert made.status_code == 201
+    for name, kind in (("Test Board", "board"), ("Roadmap", "map")):
+        made = client.post("/whiteboard/boards", json={"name": name, "type": kind})
+        assert made.status_code == 201
 
 
 def _ask(client, text, **body):

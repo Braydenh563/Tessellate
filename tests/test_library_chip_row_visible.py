@@ -16,7 +16,8 @@ from tests._app_js import FRONTEND_DIR
 
 def test_the_empty_chip_force_is_a_boolean():
     """Source text: classList.toggle's force argument misbehaves only in a DOM; this pins that a boolean is passed."""
-    js = (FRONTEND_DIR / "js" / "library.js").read_text(encoding="utf-8")
+    # The chip row moved to library-doc-types.js in the PR 227 merge.
+    js = "".join((FRONTEND_DIR / "js" / f).read_text(encoding="utf-8") for f in ("library.js", "library-doc-types.js"))
     match = re.search(r'classList\.toggle\(\s*"is-empty",\s*(.+?),?\s*\);', js, re.S)
     assert match, "the library chip's is-empty toggle moved"
     assert match.group(1).strip().startswith("Boolean("), match.group(1)

@@ -358,9 +358,8 @@ function paletteCommands() {
   const [editor, board] = paletteCommands.groups();
   //: And an open map's (whiteboard-map.js, lazy for the same reason).
   if (typeof mapPaletteCommands === "function") editor.push(...mapPaletteCommands());
-  //: Every row below declares where it goes (tests/test_catalogue_reveal.py)
-  //: and `catalogueRun` makes its `run`; the editor's rows are commands on
-  //: the document already open, so they keep their own.
+  //: Every row below declares where it goes (tests/test_catalogue_reveal.py) and `catalogueRun` makes its `run`;
+  //: the editor's rows are commands on the document already open, so they keep their own.
   return [
     ...editor,
     ...board,

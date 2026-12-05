@@ -17,7 +17,7 @@
 //   BASE=http://127.0.0.1:8810 WIDTH=1024 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     node scratchpad/ui-sweeps/iconfloor.js
 //
-// Exits non-zero when any is found.
+// A size is the hit span (the painted box or the wider area a finger reaches); exits non-zero when any is found.
 const { boot } = require('./lib.js');
 const W = Number(process.env.WIDTH || 1024);
 const H = Number(process.env.HEIGHT || (W < 600 ? 844 : 768));
@@ -42,8 +42,25 @@ const H = Number(process.env.HEIGHT || (W < 600 ? 844 : 768));
         if ((b.innerText || '').trim()) continue;
         out.push({ ok: true });
         if (r.width >= 43.5 && r.height >= 43.5) continue;
+        //: The target is what a finger lands on, not what is painted: a `::after` overhang (DESIGN.md, "Hit targets",
+        //: the note row's ⋯) makes a short button a 44px target. Walk out from the centre in 2px steps along each axis
+        //: and count the span where this button (or a part of it) is the element hit.
+        const reach = (dx, dy) => {
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          let n = 0;
+          while (n < 30) {
+            const e = document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1));
+            if (!e || !(e === b || b.contains(e))) break;
+            n += 1;
+          }
+          return n;
+        };
+        const spanX = reach(-1, 0) + reach(1, 0);
+        const spanY = reach(0, -1) + reach(0, 1);
+        if (spanX >= 42 && spanY >= 42) continue;
         const cls = [...b.classList].filter((c) => !/^(active|open|on|hidden)$/.test(c)).sort().join('.');
-        out.push({ key: `${b.tagName.toLowerCase()}${cls ? '.' + cls : ''}`, id: b.id, w: Math.round(r.width), h: Math.round(r.height) });
+        out.push({ key: `${b.tagName.toLowerCase()}${cls ? '.' + cls : ''}`, id: b.id, w: Math.round(Math.max(r.width, spanX)), h: Math.round(Math.max(r.height, spanY)) });
       }
       return out;
     });

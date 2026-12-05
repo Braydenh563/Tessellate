@@ -331,9 +331,10 @@ function renderEntries(appendOnly = false) {
   //: field and the buttons are put back by `restoreNoteControl`, and a late re-focus of the tag field
   //: reopened its list (notes.spec.js:132).
   const held = document.activeElement;
-  if (!grown && editingId !== null && held?.closest?.(`#entry-list > li[data-id="${editingId}"]`)
+  const editing = appState.get("note"); // the note slice replaced the `editingId` global (store.js)
+  if (!grown && editing !== null && held?.closest?.(`#entry-list > li[data-id="${editing}"]`)
       && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
-    focusBodyAfterRender = editingId;
+    focusBodyAfterRender = editing;
   }
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`

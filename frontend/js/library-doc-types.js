@@ -622,10 +622,10 @@ function renderLibraryFilters() {
     //: and whichever chip is selected always show.
     //: Nor is a record of what was done beside nothing made: "Activity 2"
     //: by "Everything 0" on a new notebook (L-ui-modernisation-6).
+    //: A real boolean: `classList.toggle(name, undefined)` flips instead of forcing, and
+    //: `kind.subtab` is undefined on a plain kind, so every chip with items was hidden.
     button.classList.toggle(
       "is-empty",
-      //: A real boolean: `classList.toggle(name, undefined)` flips instead of forcing, and
-      //: `kind.subtab` is undefined on a plain kind, so every chip with items was hidden.
       Boolean(((count === 0 || kind.subtab) || (kind.key === "activity" && !everything)) && kind.key !== "all" && libraryKind !== kind.key),
     );
     button.addEventListener("click", () => {
