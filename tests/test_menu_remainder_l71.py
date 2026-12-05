@@ -58,11 +58,12 @@ def test_the_zoom_list_is_as_wide_as_its_numbers() -> None:
     js = (JS / "value-field.js").read_text(encoding="utf-8")
     assert '.classList.add("value-field-list")' in js
     assert 'group: p.run ? "act" : "value"' in js
-    assert "min-width: 0" in _rule((CSS / "value-field.css").read_text(encoding="utf-8"), ".action-menu.value-field-list")
+    assert "min-width: 0" in _rule((CSS / "07-whiteboard-misc.css").read_text(encoding="utf-8"), ".action-menu.value-field-list")
 
 
 def test_a_sheet_row_wraps_instead_of_ending_in_an_ellipsis() -> None:
-    css = (CSS / "10-responsive.css").read_text(encoding="utf-8")
+    #: The sheet rules sit with the editor's popup menus now (09-editor.css), not the responsive sheet.
+    css = (CSS / "09-editor.css").read_text(encoding="utf-8")
     rule = _rule(css, ".action-menu-card .action-menu .menu-item .ph-text")
     assert "white-space: normal" in rule and "text-overflow: clip" in rule
 
