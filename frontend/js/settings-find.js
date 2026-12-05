@@ -287,6 +287,7 @@
         fold.open = true;
       }
       if (!el.getClientRects().length) return;
+      const panel = el.closest(".appearance-panel-body");
       //: The panel scrolls inside the window, so "in the window" is not "in view" there.
       if (panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
       flashRevealed(el);

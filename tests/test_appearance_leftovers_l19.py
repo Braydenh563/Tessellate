@@ -36,3 +36,11 @@ def test_the_index_reads_the_panel_body_as_appearance():
 
 def test_the_theme_button_names_its_door():
     assert "Right-click for Appearance" in read("settings.js")
+
+
+def test_the_scroll_container_of_a_setting_row_is_declared():
+    #: `panel` was read in the row's rAF with no declaration: a ReferenceError after every
+    #: palette or Settings-search landing on a setting (found by reach.js's palette probe).
+    find = read("settings-find.js")
+    assert 'const panel = el.closest(".appearance-panel-body");' in find
+    assert find.index('const panel = el.closest(".appearance-panel-body");') < find.index("if (panel) panel.scrollTop")
