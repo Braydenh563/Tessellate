@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 9 | 0 | 0 | 0 | 9 |
+| chat | 0 | 13 | 0 | 0 | 0 | 13 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 0 | 3 |
 | general | 0 | 1 | 3 | 0 | 8 | 4 |
-| all | 96 | 44 | 5 | 4 | 30 | 145 |
+| all | 96 | 48 | 5 | 4 | 30 | 149 |
 
 ## graph
 
@@ -31,6 +31,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-284** `chat` open, M: Quizzes and flashcard decks as a stored Library kind (library kind recipe): reopen, retake, delete, last score (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-chat-285** `chat` open, M: Answer a quiz in Chat one question at a time: mark each, score at the end, offer a retry of the wrong ones (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
 - [ ] **L-chat-286** `chat` open, M: Flashcards in Chat and the Library: flip, got it or again, the again pile repeats (decision 82). From owner 2026-12-05 quiz and flashcards, CHAT_PLAN decision 82. Evidence: composer_study quiz lives in Ask; no stored kind
+- [ ] **L-chat-287** `chat` open, L: Chat acts over notebook features, step 1: audit which features Chat can act on (agent tools in ai/tools, composer acts) and list each gap as a row; one act registry shared by composer and agent. From owner 2026-12-05 smart assistant over the notebook, via hub. Evidence: no template act in Chat; acts are split between composer and agent tools
+- [ ] **L-chat-288** `chat` open, L: Templates from Chat: create, edit and preview a template by chat, with or without a model, through the shared act registry (owner 2026-12-05: 'workshop them with the chat'). From owner 2026-12-05 smart assistant over the notebook, via hub. Evidence: no template act in Chat; acts are split between composer and agent tools
+- [ ] **L-chat-289** `chat` open, L: Chat acts for goals, quizzes, reminders and boards on the same registry as templates, the highest-value gaps from the audit first. From owner 2026-12-05 smart assistant over the notebook, via hub. Evidence: no template act in Chat; acts are split between composer and agent tools
+- [ ] **L-chat-290** `chat` open, M: Composer writes persona greetings with no model: per-persona voice tables (frames plus the day's facts: reminders due, recent notes, goals); Regenerate rotates frames and stays enabled, its tooltip says a model would write it; a custom persona gets the nearest built-in voice with its own name; test_voice_tables covers every built-in persona. From owner 2026-12-05 persona greetings with no model, hub call. Evidence: Dashboard greeting needs a model; persona picker has 7 built-ins
 
 ## whiteboard
 
