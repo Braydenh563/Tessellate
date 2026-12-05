@@ -53,15 +53,8 @@ from tessellate.core.extras_translate_data import (
 from tessellate.core import extra_downloads, jobs, ocr, parse_guard
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
-    CAPTIONS_MODEL_VERSION,
     EXTRAS,
     Extra,
-    NATURAL_VOICE_VERSION,
-    VAD_MODEL_VERSION,
-    _spell_pack_extras,
-    _translate_language_extras,
-    _translate_megabytes,
-    _translate_pair_downloads,
 )
 
 #: Reported: a failed install showed "pip exited with code 1. The log above

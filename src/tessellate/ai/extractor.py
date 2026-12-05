@@ -44,7 +44,8 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from tessellate.ai import janitor, librarian, no_model_text, offline, tagging
-from tessellate.ai.embeddings import EmbeddingService, cosine_similarity
+from tessellate.ai.embeddings import EmbeddingService
+from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.links import _clean_reason, _is_vague_reason
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError

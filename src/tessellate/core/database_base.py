@@ -87,6 +87,7 @@ _SEALED_COLUMNS: dict[type, tuple[str, ...]] = {}
 #: Rows a space owns outright: sealed while their space is private. Filled
 #: once the classes exist (end of module); one list, never reassigned.
 _SPACE_SEALED: list[type] = []
+__all__ = ["_SEALED_COLUMNS", "_SPACE_SEALED"]  # database.py imports both
 
 
 #: Markdown a model puts in a link reason ("The packing list is for the

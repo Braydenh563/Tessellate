@@ -23,20 +23,18 @@ from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.embeddings_pairs import (  # noqa: F401  # re-exported: callers and tests import these from embeddings
-    SIMILARITY_BLOCK,
-    _keep_best,
-    _same_width,
-    cosine_similarity,
-    derived_pairs,
-    similar_pairs,
-)
+from tessellate.ai.embeddings_pairs import cosine_similarity, derived_pairs, similar_pairs
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import jobs
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.search import matrix_hooks
+
+# Read from here, not from embeddings_pairs: manager_links and the search engine reach this module through
+# importlib (to dodge an import cycle), routes_graph aliases `derived_pairs`, and
+# tests/test_lazy_heavy_imports.py runs `from tessellate.ai.embeddings import ...` in a subprocess.
+__all__ = ["cosine_similarity", "derived_pairs", "similar_pairs"]
 
 if TYPE_CHECKING:
     # Only for the annotations below, which `from __future__ import

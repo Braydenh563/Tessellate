@@ -41,7 +41,6 @@ from tessellate.ai.agent_policy import (
     TURN_ROW_ANSWER,
     TURN_ROW_RECHECK,
     TURN_ROW_RUNNING,
-    TURN_ROW_WRAP_UP,  # noqa: F401 (re-exported: tests read agent.TURN_ROW_WRAP_UP)
     UNACTED_INTENT_NUDGE,
     _change_category_name,
     _change_document_id,
@@ -78,12 +77,11 @@ from tessellate.ai.agent_turn import (
     _wrap_up_round,
     settle_round,
     stuck_answer,
-    _tool_event,
-    _tool_events,
     _TurnPlan,
     _TurnState,
     recovery_for,
 )
+from tessellate.ai.agent_events import _tool_event, _tool_events
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import (
     OllamaClient,

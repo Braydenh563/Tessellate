@@ -20,7 +20,7 @@ import re
 from collections.abc import Iterator
 
 from tessellate.ai import tools
-from tessellate.ai.agent_turn import _tool_event
+from tessellate.ai.agent_events import _tool_event
 from tessellate.ai.tools._common import _readable
 from tessellate.core.database import Entry
 

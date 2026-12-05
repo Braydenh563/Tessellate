@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 _ENTITY = {"card": "whiteboard_node", "shape": "whiteboard_sketch", "text": "whiteboard_object", "frame": "whiteboard_object"}
 _TOOL_KIND = {"card": "card", "shape": "shape", "text": "object", "frame": "object"}
+__all__ = ["_TOOL_KIND"]  # read as `board_restore._TOOL_KIND` by board_acts
 _SEEN = 60
 
 

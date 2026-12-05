@@ -57,8 +57,6 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     SealedText,
     SealedTitle,
     WorkspaceMixin,
-    _REASON_LINK,
-    _REASON_MARKS,
     _SEALED_COLUMNS,
     _SPACE_SEALED,
     plain_reason,
@@ -1818,6 +1816,19 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     WhiteboardObject,
     WhiteboardSketch,
 )
+
+# The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
+__all__ = [
+    "BinnedReading",
+    "DocumentLink",
+    "DurableJob",
+    "JobRun",
+    "JobRunLog",
+    "PageRead",
+    "UserPreference",
+    "WhiteboardNode",
+    "plain_reason",
+]
 
 
 _SEALED_COLUMNS.update(

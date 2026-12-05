@@ -11,23 +11,6 @@ import sys
 import time
 from pathlib import Path
 from tessellate.core import launch_status
-from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _NOT_CARRIED,
-    _app_icon_path,
-    _launcher_argv,
-    _launcher_bat,
-    _maybe_relaunch_hidden,
-    _pythonw_path,
-    _relaunch_argv,
-    _set_windows_app_id,
-    _spawn_desktop,
-    _spawn_detached,
-    _stop_background_work,
-    _wait_for_exit,
-    _warn_webview2_missing,
-    _webview2_runtime_missing,
-    restart_in_console_mode,
-)
 
 
 

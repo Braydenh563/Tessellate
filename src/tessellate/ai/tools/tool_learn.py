@@ -176,7 +176,7 @@ def _find_contradictions(session: Session, args: dict) -> dict:
     `override_ai(...)` fake reaches this tool the same way.
     """
     from tessellate.ai import tensions
-    from tessellate.ai.embeddings import similar_pairs
+    from tessellate.ai.embeddings_pairs import similar_pairs
 
     ollama = deps.get_ollama()
     if not ollama.is_running():

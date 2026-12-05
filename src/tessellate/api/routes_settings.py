@@ -1139,7 +1139,7 @@ def _validated_currency_rates(value: object) -> dict:
         when = date.fromisoformat(str(value.get("date")))
     except ValueError:
         return {}
-    from tessellate.ai import utilities as _utilities
+    from tessellate.ai import currency_rates
 
     rates: dict[str, float] = {}
     for code, rate in value["rates"].items():
@@ -1149,7 +1149,7 @@ def _validated_currency_rates(value: object) -> dict:
         except (TypeError, ValueError, OverflowError):
             continue
         #: Only codes the recogniser can name: a rate for any other could never be asked for.
-        if key in _utilities.RATES and key != "USD" and 0 < number < 1e9:
+        if key in currency_rates.RATES and key != "USD" and 0 < number < 1e9:
             rates[key] = number
     return {"date": when.isoformat(), "rates": rates} if rates else {}
 
@@ -1259,9 +1259,9 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
             config.get_preference("season_hemisphere", "auto"), config.get_preference("season_locale", "")
         )
     if key == "currency_rates":
-        from tessellate.ai import utilities
+        from tessellate.ai import currency_rates
 
-        utilities.configure_rates(value)
+        currency_rates.configure_rates(value)
     if key == "date_order":
         from tessellate.ai import recognise
 
@@ -1344,9 +1344,9 @@ def update_preferences(
             continue
         config.unset_preference(key)
         if key == "currency_rates":
-            from tessellate.ai import utilities
+            from tessellate.ai import currency_rates
 
-            utilities.configure_rates(None)
+            currency_rates.configure_rates(None)
         changed_keys.add(key)
     for key, value in values.items():
         _apply_preference(config, session, key, value)

@@ -56,6 +56,7 @@ router = APIRouter(prefix="/entries", tags=["entries"])
 #: Read by tests/test_connection_labels_1442.py, which names the label by its
 #: old home; the one definition is `entry_service.connection_label`.
 _connection_label = entry_service.connection_label
+__all__ = ["_connection_label"]
 
 logger = logging.getLogger("tessellate.api.entries")
 

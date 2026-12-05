@@ -58,9 +58,10 @@ class RatesBody(BaseModel):
 
 def _rates_out() -> dict:
     from tessellate.ai import utilities
+    from tessellate.ai import currency_rates
 
     rates, when = utilities.current_rates()
-    saved = deps.get_config().get_preference(utilities.RATES_PREFERENCE, None)
+    saved = deps.get_config().get_preference(currency_rates.RATES_PREFERENCE, None)
     return {"date": when.isoformat(), "rates": rates, "built_in": not isinstance(saved, dict)}
 
 
@@ -71,9 +72,9 @@ def get_rates() -> dict:
 
 @router.put("/utilities/rates")
 def put_rates(body: RatesBody) -> dict:
-    from tessellate.ai import utilities
+    from tessellate.ai import currency_rates
 
-    unknown = sorted(code for code in body.rates if code not in utilities.RATES)
+    unknown = sorted(code for code in body.rates if code not in currency_rates.RATES)
     if unknown:
         raise HTTPException(422, f"Not a currency this table has: {', '.join(unknown)}.")
     bad = sorted(code for code, value in body.rates.items() if not 0 < value < 1e9)
@@ -81,15 +82,15 @@ def put_rates(body: RatesBody) -> dict:
         raise HTTPException(422, f"A rate must be a number above 0: {', '.join(bad)}.")
     rates = {code: value for code, value in body.rates.items() if code != "USD"}
     saved = {"date": body.date.isoformat(), "rates": rates}
-    deps.get_config().set_preference(utilities.RATES_PREFERENCE, saved)
-    utilities.configure_rates(saved)
+    deps.get_config().set_preference(currency_rates.RATES_PREFERENCE, saved)
+    currency_rates.configure_rates(saved)
     return _rates_out()
 
 
 @router.delete("/utilities/rates")
 def reset_rates() -> dict:
-    from tessellate.ai import utilities
+    from tessellate.ai import currency_rates
 
-    deps.get_config().unset_preference(utilities.RATES_PREFERENCE)
-    utilities.configure_rates(None)
+    deps.get_config().unset_preference(currency_rates.RATES_PREFERENCE)
+    currency_rates.configure_rates(None)
     return _rates_out()

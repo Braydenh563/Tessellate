@@ -27,12 +27,8 @@ from tessellate.launcher_loading import (
     _recolour_loading_page,
 )
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _NOT_CARRIED,
     _app_icon_path,
-    _launcher_argv,
-    _launcher_bat,
     _maybe_relaunch_hidden,
-    _pythonw_path,
     _relaunch_argv,
     _set_windows_app_id,
     _spawn_desktop,
@@ -45,12 +41,10 @@ from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers 
 )
 from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and tests read them here)
     _apply_console_visibility,
-    _bootloader_splash,
     _close_bootloader_splash,
     _close_launch_splash,
     _console_window_targets,
     _export_markdown,
-    _finish_splash_start_step,
     _password_exists,
     _repair_install,
     _reset_password,

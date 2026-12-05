@@ -37,7 +37,6 @@ from tessellate.ai.agent_policy import (
     unsupported_claims,
     tools_guide,
 )
-from tessellate.ai.agent_events import _tool_event, _tool_events  # noqa: F401  # re-exported: agent.py and skill_scan import them from here
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError, ToolsUnsupportedError
 
