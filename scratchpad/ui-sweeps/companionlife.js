@@ -49,7 +49,9 @@ const { boot } = require('./lib.js');
     nameMarkBuddySchedule(); clearTimeout(nmb.timer); nmb.timer = 0;
     window.__timerFns.nameMarkBuddyTick(true);
     const sleepy = document.getElementById('nm-buddy').dataset.expr || '';
-    if (nmb.act) nameMarkBuddyAct('');
+    // Cleared to rest: a peek the tick chose ends in `emerge` (out from behind the panel first, avatars-act.js), and
+    // an act in flight is never interrupted by a wave, so that is cleared too (CI on #222: act emerge, no wave).
+    for (let i = 0; nmb.act && i < 3; i++) nameMarkBuddyAct('');
     // The tick itself may have done something loud (and so set the gap a wave waits out).
     nmb.loudAt = 0;
     nmb.lastInput = Date.now() - 4 * 60 * 1000;

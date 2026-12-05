@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- companionlife sweep: the away step clears a peek's hand-over emerge too, so the wave check no longer fails on a random peek.
 - Fixed: three merge losses: Settings > Tools reads `/preferences` through `setPreference.read` again (a press inside the read is not lost, L-general-73), a stub ⋯ (`kebabMenu(null)`) has no press handler of its own again (it opened an empty menu before its card built the real one), and an escaped select list starts where its opener asks (`menuLeftFor`, L-general-84) instead of always right-aligned; seventeen source-text tests read the split files their code moved to.
 - Fixed: the boards pack is back to 186 files (its ratchet) after the map drag split: the PlantUML writer folds into whiteboard-convert.js; the tray menu test's pystray stand-in takes `visible`, and counts the companion's snooze row.
 - Fixed: the Guide no longer reads "how do I go to a definition in code" as the open-by-name act (a how-to about opening is the topic's, as for open and navigate), the first-run recovery-key slide names the Settings pane as the nav does ("Account & security"), and the Timeline help topic stays under its length budget.
