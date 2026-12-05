@@ -813,7 +813,9 @@ function timelineCountLine(shown, loaded, tail, rows = []) {
 //: shell's height until its row has drawn once (`heights`, by key).
 const TIMELINE_ROW_GUESS = { full: 64, compact: 44, dense: 42, table: 34 };
 const TIMELINE_ROWS_BUILT_FIRST = 40;
-const timelineWindow = { win: null, heights: new Map(), density: "", left: 0 };
+//: `rows` is the L462 enter-only keyed list: a row that arrives after the first paint (same scale, filter and
+//: search) fades in; the first paint and any scope change never do.
+const timelineWindow = { win: null, heights: new Map(), density: "", left: 0, rows: windowRows.keyed(true) };
 
 //: The table is windowed the same way (L491): 1,214 rows were 13,375 nodes and
 //: a 246ms sort; its shells are `<tr>`s, its density "table".
@@ -829,7 +831,7 @@ function newTimelineWindow(density) {
     shell: table ? "tr" : "li",
     keyOf: (row) => row.key,
     tag: (li, row) => { li.dataset.key = row.key; },
-    build: table ? timelineTableRow : (row) => timelineRowElement(row, density),
+    build: table ? timelineTableRow : (row) => timelineWindow.rows.row(row.key, "", () => timelineRowElement(row, density)),
     stays: (li) => li.contains(document.activeElement) || li.getAttribute("aria-expanded") === "true",
   });
   return timelineWindow.win;
@@ -863,6 +865,8 @@ function appendTimelineRows(fresh) {
   const shownRows = timelineVisibleRows();
   const visible = new Set(shownRows.map((row) => row.key));
   const win = timelineWindow.win || newTimelineWindow(feed.dataset.density || "full");
+  //: A later page is not "arriving": its rows are seen before they build, so none fades (L462).
+  timelineWindow.rows.end(feed, [...visible], true);
   const runs = [];
   for (const row of fresh) {
     if (!visible.has(row.key)) continue;
@@ -1029,6 +1033,7 @@ function paintTimelineFeed(rows) {
   $("timeline-scale").options[0].textContent = `Auto (${scale} now)`;
   feed.dataset.scale = scale;
   feed.dataset.density = density;
+  timelineWindow.rows.begin(`${scale}|${timelineFilter}|${$("timeline-search").value}`, feed);
   feed.replaceChildren();
   newTimelineWindow(density);
 
@@ -1070,6 +1075,7 @@ function paintTimelineFeed(rows) {
     newer = bucket.key;
   }
   feed.appendChild(fragment);
+  timelineWindow.rows.end(feed, rows.map((row) => row.key));
   applyTimelineRowTabOrder();
 }
 
