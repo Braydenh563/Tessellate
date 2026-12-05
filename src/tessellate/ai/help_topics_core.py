@@ -1203,12 +1203,10 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "You can ask about the notebook itself, not just what is in it: "
-            '"what are my most common tags", "which categories have the most '
-            'notes", "how many notes do I have", "how many notes have no '
-            'tags", "how many pinned notes", "how many open tasks", "how many '
-            'reminders this week", "which are my most linked notes", "when do I write '
-            'most", notes from a season, which follows your hemisphere ("last summer" is December to February in en-AU, en-NZ and en-ZA; Settings, General, Seasons overrides it), or part of a month ("the first week of '
-            'October", "the second half of March"), a weekend ("last weekend"), and notes by the order you made them: "the first note I ever wrote", "my 5th note", "my newest note". "What is new" and "my longest streak" too. These are counted from your data, so '
+            '"what are my most common tags", "how many notes do I have", "how many notes have no '
+            'tags", "how many open tasks", "which are my most linked notes", "when do I write '
+            'most", notes from a season (it follows your hemisphere; Settings, General, Seasons overrides it), part of a month ("the first week of '
+            'October"), a weekend, and notes by the order you made them: "the first note I ever wrote", "my 5th note", "my newest note". "What is new" and "my longest streak" too. These are counted from your data, so '
             "they are exact with no AI model; a model says the counted answer "
             "in its own words, never a new figure or date. Private and binned notes are never "
             "counted. Your abbreviations are learned the same way: when a "
@@ -1220,15 +1218,14 @@ HELP_TOPICS: list[dict] = [
             'do?", "when is the deadline?" and "who is involved?" are '
             "answered from that note alone. "
             'Naming a thing opens it: "open Test Document", "go to the budget board", "find the mind map Roadmap" '
-            "answers with a button that opens the note, document, board or mind map (several matches get one button each), "
-            "in Ask and in Chat, with no model. Private notes and documents are never offered. "
+            "gives a button for each match, in Ask and Chat, with no model; private notes and documents are never offered. "
             'A request with no direction ("do something cool", "open a note") '
             "gets a question back with choices you can press; an instruction "
             "the app does not understand is matched to the closest things it can do. "
             "With no model running, an answer ends with a line pointing at what to do next, "
             "from your newest note; the Length picker applies (Short keeps the first line only, "
-            "Detailed keeps everything). A persona is an instruction for a model, so with no "
-            "model it changes nothing: the app answers in its own voice."
+            "Detailed keeps everything). With no model, a persona sets only the dashboard "
+            "greeting; answers stay in the app's own voice."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
