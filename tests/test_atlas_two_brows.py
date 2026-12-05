@@ -9,10 +9,10 @@ loop makes the drawn lines.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import re
-from pathlib import Path
 
-ATLAS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+ATLAS = raw_with_pieces("atlas.js")
 
 
 def test_the_geometry_lists_two_brows():

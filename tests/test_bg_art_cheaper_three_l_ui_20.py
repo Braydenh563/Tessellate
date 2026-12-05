@@ -8,10 +8,12 @@ pixels in both themes)."""
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
-BG_ART = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "bg-art.js").read_text()
+import re
+
+#: bg-art.js and the pieces its styles moved to (tests/_app_js.py MOVED_OUT), raw: the style slicer reads their indentation.
+BG_ART = "\n".join((Path(__file__).resolve().parents[1] / "frontend" / "js" / name).read_text(encoding="utf-8") for name in ("bg-art.js", "bg-art-microbes.js", "bg-art-webs.js"))
 OLD_FRAMES = "Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate())"
 
 

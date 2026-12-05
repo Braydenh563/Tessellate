@@ -14,15 +14,15 @@ written into the act's transform about the resting origin
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import json
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 
-SRC = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+SRC = raw_with_pieces("avatars.js")
 
 
 def _fn(name: str) -> str:

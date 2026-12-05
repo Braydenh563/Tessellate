@@ -14,6 +14,7 @@ a board gesture now counts as rest, and its start and end run the rest's wakers.
 attribute, not a class: a class on `#nm-buddy` restyled the whole figure (15 to 28ms a toggle, measured
 against 2ms for an unused class and 0ms for the attribute), since many rules key on its classes.
 """
+from tests._app_js import raw_with_pieces
 import re
 
 from tests._css_paths import FORMER_08, sheets  # 08-consistency.css was dissolved (UI plan 13b)
@@ -96,7 +97,8 @@ def test_the_press_that_starts_a_pan_marks_it_too():
     zoom = _head(frontend_text("avatars.js"), "function nameMarkBuddyCanvasZoom(", 8)
     assert "nameMarkBuddyBoardMoves();" in zoom
     #: avatars.js is a lazy bundle: what whiteboard.js calls must be on `window`, or the typeof guard skips it silently.
-    exported = re.search(r"Object\.assign\(window, \{([^}]*)\}\);", (JS_DIR / "avatars.js").read_text(encoding="utf-8")).group(1)
+    #: Each piece of the split bundle exports its own names; any of them may hold it.
+    exported = " ".join(re.findall(r"Object\.assign\(window, \{([^}]*)\}\);", raw_with_pieces("avatars.js")))
     assert re.search(r"\bnameMarkBuddyBoardMoves\b", exported)
 
 

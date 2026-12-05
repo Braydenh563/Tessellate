@@ -621,11 +621,13 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   const fit = radial || arc || whole || both >= 0.4 ? both : (width - 20) / spanX;
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
-  //: **An arc opens no smaller than a readable zoom** (L770, owner 2026-11-12, like the mind map): below
-  //: `arcFitFloor` a big notebook's arc was a hairline at 1024x768, so it pans from its start
-  //: instead of fitting whole.
-  const arcFitFloor = 0.5;
-  const scale = arc ? Math.max(arcFitFloor, Math.min(1, fit)) : radial || whole ? Math.min(1, fit) : Math.max(0.35, Math.min(1, fit));
+  //: **An arc opens no smaller than a readable zoom** (L770, the owner
+  //: 2026-11-12: like the mind map). Framed whole, a long line opened at
+  //: 0.26 at 1024x768, its dots specks; the floor is the mind map's open
+  //: floor (`WB_MAP_OPEN_MIN_SCALE`, 0.45), and a line still too long is
+  //: centred and panned along.
+  const floor = arc ? 0.45 : radial || whole ? 0 : 0.35;
+  const scale = Math.max(floor, Math.min(1, fit));
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put

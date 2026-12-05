@@ -8,11 +8,12 @@ really sets on both is the wiggle act and its class on the figure.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SWEEP = (ROOT / "scratchpad" / "ui-sweeps" / "companioninteract.js").read_text(encoding="utf-8")
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = raw_with_pieces("avatars.js")
 
 
 def test_pet_check_reads_the_wiggle_and_only_asks_a_named_face_for_happy():

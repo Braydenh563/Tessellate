@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import json
 import shutil
 import subprocess
@@ -10,8 +11,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
-CANVAS = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+GRAPH = raw_with_pieces("graph.js")
+CANVAS = raw_with_pieces("graph-canvas.js")
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 SCRIPT = r"""

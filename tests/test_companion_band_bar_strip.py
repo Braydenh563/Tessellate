@@ -9,12 +9,12 @@ clipped on an invisible line 45px above the bar (measured by
 that thin holds nothing to hide behind, so the line is the bar's top.
 """
 
+from tests._app_js import frontend_text
 import re
 from pathlib import Path
-from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+SOURCE = frontend_text("avatars.js")
 
 
 def _band() -> str:

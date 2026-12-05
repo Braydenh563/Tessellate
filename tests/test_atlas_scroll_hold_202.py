@@ -11,6 +11,7 @@ plays back exactly the ones the hold paused. Fixed clock, fakes.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import json
 import re
 import shutil
@@ -214,8 +215,8 @@ def test_nothing_new_starts_on_the_companion_while_the_page_scrolls() -> None:
     the saccade stepped the irises, a blink, a micro act (head lag, crest) and a one-off play (the nod, on the SVG
     head: each frame re-laid out the head's skin, edge, catch and hair paths) all started mid-hold. Each waits now."""
     motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since #230
-    micro = (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    micro = unwrapped((ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8"))  # one scope too
+    atlas = raw_with_pieces("atlas.js")
     # The idle variant waits out the hold and tries again; it never re-poses mid-scroll.
     nxt = _block(LIFE, "const next = () => {", "};")
     assert "atlasTailCalm.scroll.on" in nxt and "setTimeout(next" in nxt[nxt.index("atlasTailCalm.scroll.on") :]

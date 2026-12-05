@@ -12,6 +12,7 @@ written only on a change. Fakes, no clock.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import json
 import re
 import shutil
@@ -21,7 +22,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = raw_with_pieces("avatars.js")
 CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

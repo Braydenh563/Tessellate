@@ -13,12 +13,13 @@ app's:
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MICRO = (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = raw_with_pieces("avatars.js")
 SWEEP = (ROOT / "scratchpad" / "ui-sweeps" / "companioninteract.js").read_text(encoding="utf-8")
 
 

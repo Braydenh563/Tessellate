@@ -598,5 +598,5 @@
     if (at) nmb.travelTimer = setTimeout(() => set(then), at);
   }
   Object.assign(K, { NMB_BOARD_WANDER, NMB_FAR_SIZES, NMB_GAIT_PACE, NMB_WANDER_FAR_IDLE_MS, NMB_WANDER_ODDS, nameMarkBuddyAloft, nameMarkBuddyCrossfade, nameMarkBuddyFlies, nameMarkBuddyLimbs, nameMarkBuddyMoveTo, nameMarkBuddyOnBoard, nameMarkBuddyRoute, nameMarkBuddyTravel, nameMarkBuddyWatch, nameMarkBuddyWay });
-  Object.assign(window, { NMB_LIMB_MOVES, nameMarkBuddyAloft, nameMarkBuddyCanvasZoom, nameMarkBuddyLimbs, nameMarkBuddyMoveTo, nameMarkBuddyTravel, nameMarkBuddyWatch, nameMarkBuddyWay });
+  Object.assign(window, { NMB_LIMB_MOVES, nameMarkBuddyAloft, nameMarkBuddyBoardMoves, nameMarkBuddyCanvasZoom, nameMarkBuddyLimbs, nameMarkBuddyMoveTo, nameMarkBuddyTravel, nameMarkBuddyWatch, nameMarkBuddyWay });
 })();
