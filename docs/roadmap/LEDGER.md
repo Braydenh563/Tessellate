@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 5 | 1 |
-| all | 0 | 4 | 1 | 2 | 8 | 5 |
+| all | 0 | 3 | 1 | 2 | 8 | 4 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-299** `chat` open, M: What did I write this week lists old notes as written this week. From owner 2026-12-05 screenshot. Evidence: Owner: 'I wrote these notes ages ago and I dont think I have written a single note in the last week.' 'What did I write this week?' listed Notes 102, 78, 65, 64, 28, 25, 19 as 'your seven this week notes, newest first, of twelve in all'; step 'Listed notes (last 6 days)'. Also: 'seven this week notes' reads badly, 'Note 64:· Hobbies' has a stray separator, Sources footer reads '6 notes · window'.
 - [ ] **L-chat-300** `chat` open, M: Chat sidebar folders: drag a session onto another to group, + new folder, rename, delete folder only or with its sessions, Manage folders. From owner 2026-12-05. Evidence: Owner: 'I should be able to drag and drop chat sessions in the chat sidebar together to make a group. I think the move to folder should be changed to manage folders/groups or should be accompanied with more options. there should be a + button to make a new folder and folders should be renamable and deletable (with the choice to delete just the folder itself or the folder and the sessions inside it as well).'
 
 ## whiteboard
