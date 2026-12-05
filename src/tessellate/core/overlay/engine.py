@@ -1124,7 +1124,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if self._gap_or_home(now):
             return
         if self._afield_ok(now, idle):
-            return self._go_afield(now)
+            self._go_afield(now)
+            return
         self._tell_mind(now, idle)
         self._perform(self._pick_act(now, idle), now)
 

@@ -56,7 +56,7 @@ def test_every_kit_name_used_is_taken_or_declared():
             have |= _names(m.group(1))
         have |= set(_DECL.findall(src))
         body = _EXPORT.sub("", _TAKE.sub("", src))
-        body = re.sub(r"(['\"`])(?:\\.|(?!\1).)*\1", "''", body)
+        body = re.sub(r"(['\"`])(?:\\.|(?!\1)[^\\\n])*\1", "''", body)
         used = {n for n in kit if re.search(rf"(?<![\w$.]){re.escape(n)}(?![\w$])", body)}
         missing += [f"{p.name}: {n}" for n in sorted(used - have) if not re.search(rf"K\.{re.escape(n)}\b", src)]
     assert not missing, missing

@@ -9,7 +9,7 @@ SHARED = ("var(--card)", "var(--glass-border)", "var(--radius-lg)")
 
 def test_both_cards_read_the_same_three_variables():
     css = css_text()
-    lib = re.search(r"\n\.library-card \{\n(?:[^}]*\n)*?  padding: var\(--space-6\);(.*?)\n\}", css, re.S).group(1)
+    lib = re.search(r"\n\.library-card \{\n(?:[^}\n]*\n)*?  padding: var\(--space-6\);(.*?)\n\}", css, re.S).group(1)
     notes = css[css.index(":where(#entry-list):not(.is-rows) li:not(:has(textarea)) {") :]
     notes = notes[: notes.index("}")]
     for variable in SHARED:

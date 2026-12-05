@@ -568,7 +568,6 @@ def _read(page: str, url: str, junk: bool) -> tuple[_Tree, str]:
         tree.close()
     except Exception:  # noqa: BLE001  # a malformed page is still a page
         logger.debug("_read: a malformed page is still a page", exc_info=True)
-        pass
     md = _Markdown(url)
     md.block(_main(tree))
     return tree, "\n\n".join(md.blocks).strip()
