@@ -57,7 +57,7 @@
  "library-render.js::libraryActions": 241,
  "library-render.js::renderLibrary": 222,
  "library-selectbars.js::arrow": 353,
- "library.js::filterLibraryImagesGallery": 1568,
+ "library.js::filterLibraryImagesGallery": 1217,
  "map-preview.js::mapPreviewDraw": 474,
  "math-editor.js::mathEditorMount": 207,
  "math-field.js::mathFieldPane": 152,

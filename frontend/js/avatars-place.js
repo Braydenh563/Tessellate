@@ -279,7 +279,12 @@
   //: next beat (`nameMarkBuddyQueuePlace`).
   function nameMarkBuddyCheck() {
     const buddy = document.getElementById("nm-buddy");
-    if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking")) return;
+    //: Nor in flight (`nmb.flight`, a toss): the look found its perch gone while it flew and `nameMarkBuddyMoveTo` ends a
+    //: flight where it is, so a toss ended mid-air with no landing and no kept spot (L-general-83: companioninteract, 2 of 3 runs).
+    //: Its landing places it; the look runs again after.
+    //: Not while the size grip is held either (`nmb-sizing`): stepping aside moves the figure out from under the pointer
+    //: mid-pull, so the pull sized against a moving origin (L-general-83: companionlife read 1.24 against 1.3).
+    if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.classList.contains("nmb-sizing") || nmb.flight) return;
     //: Not while an answer is being written: its transcript dirties the layout
     //: every frame and the sweep reads every control (the lag log: 94 to 160ms).
     const thinking = buddy.classList.contains("nmb-think");

@@ -1450,6 +1450,9 @@ customElements.define("sheet-host", class extends HTMLElement {
     if (this._close) return;
     const panel = this.dataset.sheetKind === "panel";
     this._home ??= this.parentNode;
+    //: Closed and opened again inside the exit fade: the old sheet's `onGone` must not hide or send home the host
+    //: the new sheet now holds (L-ui-modernisation-30: the quick note opened blank, display none, when reopened at once).
+    const mine = (this._sheet = {});
     this._close = openSheet({
       label: this.querySelector(".dialog-head-title")?.textContent.trim() || "Dialog",
       name: this.id,
@@ -1466,6 +1469,7 @@ customElements.define("sheet-host", class extends HTMLElement {
         this.dispatchEvent(new Event("close"));
       },
       onGone: () => {
+        if (this._sheet !== mine) return;
         this.hidden = true;
         this._home.append(this);
       },
