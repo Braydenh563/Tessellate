@@ -1,8 +1,10 @@
-"""The editor's Edit | Read switch and its chevron are one inline group at every width (the
+"""Source text: the fault is where a CSS rule sits (inside or outside an at-rule), which only a browser renders, so this pins the rule's place.
+
+The editor's Edit | Read switch and its chevron are one inline group at every width (the
 owner, 2026-12-01: in a 930px pane the chevron sat on a second line under Edit). The base
 `.doc-view-cluster` rule had been carried into `@media (max-width: 819.98px)` with balanced
-braces, so above 820 the group was a block and the dock 64px tall (44 with the fix; measured
-by scratchpad/ui-sweeps/dochead.js at 768, 960, 1280 and 1440)."""
+braces, so above 820 the group was a block and the dock 64px tall (44 with the fix, measured
+with getBoundingClientRect at 768, 960, 1280 and 1440)."""
 import re
 from pathlib import Path
 
