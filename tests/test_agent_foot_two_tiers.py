@@ -27,7 +27,7 @@ def test_the_toggle_takes_its_own_tier() -> None:
 def test_the_status_wraps_and_is_never_cut() -> None:
     rule = _rule(".command-palette-foot > #command-palette-status")
     assert "flex: 1 1 0;" in rule
-    assert "text-overflow" not in CSS[CSS.rindex("Two tiers") :][:3000] and "white-space: nowrap;" not in rule
+    assert "text-overflow" not in rule and "nowrap" not in rule
 
 
 def test_the_ask_in_the_status_is_held_to_36_characters() -> None:
