@@ -1202,11 +1202,11 @@ Built: moved to HISTORY.md ("830 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-19 (mobile1314)
 
-1314: built; the real-phone check is L-ui-modernisation-38; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
+1314: built; the real-phone check is L-ui-modernisation-280; moved to HISTORY.md ("1314 and 1351 closed, 2026-12-05").
 
 ## Placed from INBOX, 2026-10-27 (speed and smoothness, 1415)
 
-Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the Windows-only lines are L-ui-modernisation-31.
+Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the Windows-only lines are L-ui-modernisation-273.
 
 ## Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art)
 
@@ -1232,7 +1232,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-11-09 (the tray at its cap)
 
-1671: Windows only; placed as L-ui-modernisation-33, text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1645: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-36 (Windows check) and 37 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
+1671: Windows only; placed as L-ui-modernisation-33, text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1645: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-279 (Windows check) and 276 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
 
 ## Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized)
 
@@ -1247,7 +1247,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 ## Placed from INBOX, 2026-11-11 (the tray at its cap: companion motion items and the chat Sources rows)
 
-1606 and 1712: not reproduced, owner calls L-ui-modernisation-34 and 35; text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1670, 1683, 1696, 1719 and 1721: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-36 (Windows check) and 37 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
+1606 and 1712: not reproduced, owner calls L-ui-modernisation-274 and 275; text moved to HISTORY.md ("What 1698 left, placed as rows, 2026-12-05"). 1670, 1683, 1696, 1719 and 1721: Desk companion items: 67 sub-items built and the rest placed as L-ui-modernisation-279 (Windows check) and 276 (composer examples); text moved to HISTORY.md ("Desk companion items, placed as rows, 2026-12-05").
 
 ### Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11)
 

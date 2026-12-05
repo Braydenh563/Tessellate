@@ -92,7 +92,7 @@ The tool server answers at `http://localhost:8000/mcp` on the same port, so an M
 
 Revoke ends a link or a sign-in at once. A remote client such as claude.ai has to reach the address itself, so it needs the reverse proxy above (with the name in `TESSELLATE_ALLOWED_HOSTS`); the sign-in is still approved in Settings on this computer. The full security model is in [MCP.md](MCP.md#over-http).
 
-## Check a build on your machine (L-general-76)
+## Check a build on your machine (L-general-104)
 
 The agents' container has no Docker daemon, so this runs on a machine that has one. About ten minutes; paste the outputs into the row or a session.
 

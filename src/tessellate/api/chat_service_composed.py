@@ -130,11 +130,11 @@ def _path_walk(req: _StreamRequest, current: list, today) -> dict | None:  # noq
     steps = req.body.path_steps
     if steps is None or not req.body.note_ids:
         return None
-    from tessellate.ai import composer_walk
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
 
     by_id = {n.get("id"): n for n in current}
     ordered = [by_id[i] for i in req.body.note_ids if i in by_id]
-    return composer_walk.walk(ordered, steps, today=today)
+    return composer_extra.composer_walk.walk(ordered, steps, today=today)
 
 
 def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
