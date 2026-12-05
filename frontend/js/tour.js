@@ -1317,6 +1317,9 @@
     //: Inline rather than a class: the boot CSS budget (test_boot_budget.py).
     document.getElementById("tour-card").style.visibility = "hidden";
     for (const id of TOUR_LAYERS) document.getElementById(id).classList.remove("hidden");
+    //: The companion takes no pointer while the tour is up (characters-lazy.css, `data-touring`): its handle
+    //: sat over a ringed control at 390 and was what a step's cover check and a tap found there.
+    document.documentElement.toggleAttribute("data-touring", true);
     tourStep();
   }
 
@@ -1327,6 +1330,7 @@
     tourBusy(run, false);
     tourReveal(null);
     for (const id of TOUR_LAYERS) document.getElementById(id).classList.add("hidden");
+    document.documentElement.toggleAttribute("data-touring", false);
     //: The first-run queue's cue that the screen is the next surface's.
     document.dispatchEvent(new Event("tour-closed"));
     // Finished or skipped, the answer is the same: this person has been offered

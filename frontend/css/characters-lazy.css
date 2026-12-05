@@ -1658,6 +1658,20 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy[data-nmb-far]:is([data-pose]) .nmb-size-grip,
 #nm-buddy[data-nmb-far]:is([data-pose]) .nm-buddy-face::after { pointer-events: none; }
 
+/* **The tour's ring is a hole in its dim, and the companion's handle was in it.** A companion resting over a
+   ringed control (the phone's Save, 390 wide) answered every hit there: the tour's cover check dropped the
+   step ("4 cards walked of 5") and a tap on the control landed on the companion. Out of hit testing while
+   a tour is up (tour.js sets `data-touring`); the dodge still fades it off the ring, and the handle is
+   back the moment the tour closes. */
+:root[data-touring] #nm-buddy,
+:root[data-touring] #nm-buddy *,
+:root[data-touring] #nm-buddy .nm-buddy-face::after,
+:root[data-touring] #nm-buddy .nmb-size-grip,
+#nm-buddy[data-nmb-hush],
+#nm-buddy[data-nmb-hush] *,
+#nm-buddy[data-nmb-hush] .nm-buddy-face::after,
+#nm-buddy[data-nmb-hush] .nmb-size-grip { pointer-events: none !important; }
+
 #nm-buddy .nm-buddy-face:active { cursor: grabbing; }
 
 /* **Its focus is a glow and a ring round the figure, not a box** (the owner, 2026-10-11: a blue

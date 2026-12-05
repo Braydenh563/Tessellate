@@ -84,3 +84,22 @@ def test_the_companion_face_takes_the_pointer_back():
     css = (JS.parent / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     m = re.search(r"\n#nm-buddy \.nm-buddy-face \{([^}]*)\}", css)
     assert m and "pointer-events: auto" in m.group(1)
+
+
+def test_the_companion_takes_no_pointer_over_a_tour_or_a_tab_it_is_still_settling_on():
+    """With the face's pointer back, a resting companion answered every tap over
+    a control it sat on: the tour's cover check dropped the ringed step ("4 cards
+    walked of 5") and its hit test named `nm-buddy` at "Save it"; and after a tab
+    switch at 390 the hang covered Ask, Capture and Agent mode for 1.2 to 4 s
+    (deepflows SHARD 6: note, private, link, picker, find). Measured: the
+    companion at 314,714 (64x92) over More actions 312,712 and New note 267,729."""
+    css = (JS.parent / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+    m = re.search(r"\n:root\[data-touring\] #nm-buddy,([^{]*)\{([^}]*)\}", css)
+    assert m and "pointer-events: none !important" in m.group(2)
+    for sel in ("#nm-buddy[data-nmb-hush] .nm-buddy-face::after", ":root[data-touring] #nm-buddy .nm-buddy-face::after"):
+        assert sel in m.group(0)
+    tour = (JS / "tour.js").read_text(encoding="utf-8")
+    assert tour.count('toggleAttribute("data-touring"') == 2  # on in openTour, off in tourClose
+    views = strip_js_comments((JS / "avatars-views.js").read_text(encoding="utf-8"))
+    assert 'setAttribute("data-nmb-hush"' in views and 'removeAttribute("data-nmb-hush")' in views
+    assert "if (!nmb.pinned) nameMarkBuddyHush(buddy);" in views

@@ -69,10 +69,31 @@
   //: (`NMB_MIND.move`, from the tick), minutes later, and walks in
   //: (`nameMarkBuddyWalkEnter`). A bar or a hang is the window's, so a cat on
   //: one is on every page. Pinned on every page, it is on every tab, and stays.
+  //: **No pointer while it finds its place on the new page** (deepflows SHARD 6 at 390: the hang over the top bar
+  //: sat on Ask, Capture and Agent mode for 1.2 to 4 s after a switch, and its handle, back since the face took the
+  //: pointer again, answered every tap there). `data-nmb-hush` (characters-lazy.css) is set on the switch and lifted
+  //: once nothing is walking, poofing or fading in and its box clears the page's controls: at least 1 s on, 6 s at most.
+  function nameMarkBuddyHush(buddy) {
+    buddy.setAttribute("data-nmb-hush", "");
+    const t0 = performance.now();
+    const moving = () => buddy.matches(".nmb-poofing, .nmb-walking, .nmb-easing, .nmb-fitting, .nmb-away") || ["running", "paused"].includes(nmb.anim?.playState);
+    const covers = () => Number.isFinite(nmb.x) && K.nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, K.nameMarkBuddyObstacles(K.nameMarkBuddyTab()), nmb.legs);
+    clearTimeout(nmb.hushTimer);
+    const poll = () => {
+      const age = performance.now() - t0;
+      if (age < 6000 && (age < 1000 || moving() || nmb.checkFrame || covers())) {
+        nmb.hushTimer = setTimeout(poll, 400);
+        return;
+      }
+      buddy.removeAttribute("data-nmb-hush");
+    };
+    nmb.hushTimer = setTimeout(poll, 400);
+  }
   function nameMarkBuddyTabChanged() {
     nameMarkBuddyIndexReset();
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nmb.visit) return;
+    if (!nmb.pinned) nameMarkBuddyHush(buddy);
     for (const timer of nmb.settle) clearTimeout(timer);
     //: Any change of page is you moving about: it is never followed for 45 seconds after.
     nmb.userMovedAt = Date.now();
