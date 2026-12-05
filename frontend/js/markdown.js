@@ -945,6 +945,18 @@ function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null) {
   pointerMenuHost.appendChild(wrap);
   const menu = wrap.querySelector(".action-menu");
   openActionMenu(menu, opener);
+  //: **A pointer click needs a press that began on the menu** (L-general-83: companionmenu, a touch long-press at
+  //: 1280x800@1.5). A hold opens this menu under the finger, and the lift then arrived as a click on the row beneath
+  //: it, which ran it and closed the menu 200ms after it opened. A click with `detail` 0 (Enter, Space, a script) is
+  //: not a pointer's and passes; a pointer's counts only once a `pointerdown` landed on the menu itself.
+  let pressedOnMenu = false;
+  menu.addEventListener("pointerdown", () => { pressedOnMenu = true; }, true);
+  menu.addEventListener("click", (event) => {
+    if (event.detail > 0 && !pressedOnMenu) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }, true);
   //: **The focus is asked for again on the next frame**, and only when it did
   //: not stay. Measured on the graph at 390 with a real hold (CDP touch,
   //: `scratchpad/ui-sweeps/graphphone.js`): `openActionMenu` focuses the
