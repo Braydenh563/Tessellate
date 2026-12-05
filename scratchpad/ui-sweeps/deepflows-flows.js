@@ -872,6 +872,7 @@ async function settingsBody(env, toggled) {
     if (!mine.length) continue;
     if (!env.phone && !(await sectionShown(env, section))) { skipped.push(`${section}: hidden by Simple mode after reload`); continue; }
     await goSettings(env, section);
+    const here = await switchesHere(env);
     for (const t of mine) {
       const sw = await findSwSoon(env, t, here);
       //: A switch another pressed switch withdraws (Pause all learning takes the memory tools out of
@@ -892,6 +893,7 @@ async function settingsBody(env, toggled) {
     if (!mine.length) continue;
     if (!env.phone && !(await sectionShown(env, section))) continue;
     await goSettings(env, section);
+    const here = await switchesHere(env);
     for (const t of mine) {
       const sw = await findSwSoon(env, t, here);
       if (!sw || sw.on !== t.was) {
