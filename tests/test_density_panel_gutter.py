@@ -2,7 +2,10 @@
 spacing and margins around them and gaps around panels ... like the vs code
 ui"): panel padding 12px and the sidebar gutter 8px. Measured before at 1440:
 a panel 16/20px, the gutter (window to sidebar, sidebar to content) 16px.
-On the scale those are `--space-5` (0.8rem) and `--space-3` (0.5rem)."""
+On the scale those are `--space-5` (0.8rem) and `--space-3` (0.5rem).
+
+Reads source text because the spacing lives in CSS tokens that no Python
+route renders."""
 
 import re
 from pathlib import Path
