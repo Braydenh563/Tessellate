@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 0 | 1 | 0 | 0 | 1 |
-| whiteboard | 0 | 2 | 0 | 0 | 0 | 2 |
+| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 1 | 1 | 2 | 3 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 1 | 1 | 0 | 6 | 2 |
-| all | 0 | 5 | 3 | 2 | 9 | 8 |
+| all | 0 | 3 | 3 | 2 | 9 | 6 |
 
 ## graph
 
@@ -66,8 +66,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-294** `ui-modernisation` owner-call, S: Decision 24 against INBOX 904: the About heading reads Tessellate Notes. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: Decision 24 (2026-10-27) says the word notes is gone from the About group; frontend/surfaces/settings.html:5365 still has <h3>Tessellate Notes</h3> and tests/test_about_name_904.py pins it (INBOX 904 B15: 'Tessellate Notes, Tessellate for short'). Two owner calls disagree; the newer date wins, and neither is dated against the other here. Either drop the word and that test's heading, or amend decision 24.
 - [ ] **L-general-108** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-107** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: src/tessellate/core/ocr.py: theirs' _rapidocr_prepared kept, ours' _rapidocr_input removed; corners no longer divided by scale
-- [ ] **L-whiteboard-81** `whiteboard` open, S: Map branch pickup test harness: load the files the L624 map drag split now needs. From wc-lane-s3 (L624 leftover from S1). Evidence: tests/test_lag_map_branch_pickup.py: harness needs whiteboard-map-link.js, then wbMapCache (whiteboard-map-drag.js:260); also red on base
-- [ ] **L-whiteboard-82** `whiteboard` open, S: Lazy order 1530: whiteboard.js reads wbGroupSelection before its bundle loads. From wc-lane-s3 (L624 leftover from S1). Evidence: tests/test_lazy_order_1530.py: whiteboard.js reads wbGroupSelection (whiteboard-groups.js) in a soon callback without ensureModule("boards"); also red on base
 
 ## Plan session briefs
 
