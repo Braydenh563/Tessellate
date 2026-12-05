@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 0 | 1 | 0 | 0 | 1 |
-| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
+| whiteboard | 0 | 2 | 0 | 0 | 0 | 2 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 1 | 2 | 2 | 3 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 3 | 1 | 0 | 6 | 4 |
-| all | 0 | 5 | 4 | 2 | 9 | 9 |
+| all | 0 | 7 | 4 | 2 | 9 | 11 |
 
 ## graph
 
