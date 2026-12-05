@@ -1611,6 +1611,7 @@ function bgArtOn() {
 function stopBgArt() {
   //: Nothing to halt until bg-art.js has been fetched.
   if (typeof bgArtHalt === "function") bgArtHalt();
+  startBgArt.drawn = null;
 }
 
 // Which generative background to paint. Persisted like the other
@@ -1677,7 +1678,7 @@ function startBgArt() {
   //: arrive before p5 had loaded and wait for it.
   // Intensity drives how much is on screen, not just the CSS opacity.
   const intensity = Number(appearancePref("bg-intensity")) || 90;
-  bgArtRun({
+  const run = {
     style: bgStyle,
     dark: document.documentElement.dataset.mode === "dark",
     // Whatever colour the app is wearing, accent picker or curated palette.
@@ -1690,7 +1691,16 @@ function startBgArt() {
     still: reduceMotion,
     requested: bgMotion === "moving",
     restart: () => { if (bgArtOn()) startBgArt(); },
-  });
+  };
+  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider
+  //: rebuilt the background, 11 rebuilds for an 11-step drag). Every appearance change re-applies the palette, which
+  //: asks for the art again; it is drawn anew only when what it is drawn from differs from what is on screen.
+  //: Density is left out of what counts: it follows the intensity slider, whose release rebuilds on purpose (settings-controls-appearance.js).
+  const { restart, density, ...drawnFrom } = run;
+  const key = JSON.stringify(drawnFrom);
+  if (key === startBgArt.drawn && document.querySelector(".bg-art-canvas")) return;
+  startBgArt.drawn = key;
+  bgArtRun(run);
 }
 
 

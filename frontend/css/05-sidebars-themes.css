@@ -3607,6 +3607,39 @@ button.outline-twist:focus-visible {
   --border: rgba(230, 234, 238, 0.11);
   --chip-bg: rgba(230, 234, 238, 0.06);
 }
+/* The solid palettes keep their panel colours, and with the glass on the Glass opacity slider thins them: at 100% each
+   token is the palette's own solid (so the look is unchanged), lower mixes it toward clear, as the glass palettes' tokens
+   do. Without this the slider changed `--glass-opacity` and nothing read it (measured: a panel's alpha 1 at 5% and at 100%). */
+:root[data-palette="utilitarian"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f7f6f4 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="utilitarian"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #1e1e1c calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #242422 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #1a1a19 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="paper"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #faf9f6 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f3f1ec calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="paper"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #141312 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #1c1b19 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #1a1917 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="mono"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #f8f9fa calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f0f2f4 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="mono"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #161a1f calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #1c2127 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #12161a calc(var(--glass-opacity) * 100%), transparent);
+}
 /* **Every palette's opaque surface is its own.** `--modal-bg-opaque` (menus,
    docks, popovers, the graph toolbar) was only ever set by the base theme, so
    under any palette it stayed the Classic navy, rgb(24, 27, 37) measured in

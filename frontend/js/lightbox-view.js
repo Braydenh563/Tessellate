@@ -419,7 +419,7 @@
     //: Copy has to hand over what is on screen: copying every page while the
     //: panel shows page 4 is the app disagreeing with itself about "this text".
     lb.lightboxShownText = "";
-    lb.copyBtn = lb.actionBtn("ph:copy", "Copy the text read from this image", async (b) => {
+    lb.copyBtn = lb.actionBtn("ph:text-aa", "Copy the text read from this image", async (b) => {
       const value = (lb.lightboxShownText || lb.items[lb.index].text || "").trim();
       if (!value) return;
       await copyToClipboard(value, b);
@@ -431,7 +431,7 @@
       if (lb.img.classList.contains("hidden") || item.kind) return;
       attachmentAction("copy-image", { src: lb.img.currentSrc || lb.img.src, name: item.filename });
     };
-    lb.copyPictureBtn = lb.actionBtn("ph:image", "Copy image (Ctrl+C)", lb.copyPictureNow, lb.topActions);
+    lb.copyPictureBtn = lb.actionBtn("ph:copy", "Copy image (Ctrl+C)", lb.copyPictureNow, lb.topActions);
 
     // Save the original file. `download` needs a same-origin href to name the
     // file, which `mediaSrc()` gives us: it is this app's own /media route.

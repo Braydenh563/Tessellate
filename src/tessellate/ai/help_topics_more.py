@@ -242,7 +242,7 @@ MORE_TOPICS: list[dict] = [
             "Zoom, Border style and Shadow intensity (Text size, Density and Zoom "
             "are marked On this device: a phone and a computer each keep their "
             "own, while colours and fonts follow you). Effects & accessibility: "
-            "Performance mode, the glass's sheen, blur and opacity, Progress "
+            "Performance mode, the glass's sheen, blur (higher is more frosted) and opacity (higher is more solid; the ? beside it says more), Progress "
             "indicators, Motion (Follow the system, Always on or Off: it stills "
             "Atlas, the background art, the graph and the whiteboard when your "
             "browser asks for reduced motion, and Always on keeps them moving "
