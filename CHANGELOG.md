@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed as already met (L-ui-modernisation-5): the welcome footer is one row at 390 on all three slides (button tops equal). It still wraps at 360 and 320 on the last slide, now its own row (L-ui-modernisation-33).
 - Lock screen setup: the note under the password field is 25 words (was 54), 54px tall at 1440 and 390 (was 90 and 108), and the button reads "Set password" (was "Set password & start") (L-ui-modernisation-4).
 - Closed as already built (L-ui-modernisation-13): note card task checkboxes carry their state and words as a name (3 of 3 named) and the dashboard heatmap scroller has tabindex 0, role img and a label.
 - The spacing lint now reads px: a margin, padding or gap of more than 2px must be a `--space-*` step (calc, min and negative centring offsets are not gaps). It found and fixed four: the modal nav padding, the activity strip gap (3px to 4px), the whiteboard background picker margin and the monitor log item indent (L-ui-modernisation-12).
