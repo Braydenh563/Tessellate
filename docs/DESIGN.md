@@ -1264,6 +1264,52 @@ scale has ten steps because an interface needs ten *sizes*, not ten *levels*.
 
 ---
 
+## The references (decision 23)
+
+13.R, UI_MODERNISATION_PLAN decision 23: six products the owner's users
+already know, read for the pattern taken and the number it sets. Nothing is
+copied from a screenshot; a 13.2 row cites the reference its target comes
+from. Where the vendored design skill disagrees, the reference wins.
+
+**A notes app** (Apple Notes, Bear, Obsidian). The pattern: the text is the
+page; a list row is a title over one muted line of facts; actions live in
+one menu, not on the row. Sets: one metadata line per card, at most 2
+visible buttons on a card at rest (the rest behind its kebab), the editor's
+chrome to 2 surfaces (bar and slash).
+
+**A task app** (Things, Todoist, Reminders). The pattern: one primary action
+per screen, an undo bar instead of a confirm for anything reversible, and a
+quiet list of what happened. Sets: 1 visible `.primary` per page at rest
+(decision 20), an undo bar that lives 6 s, 3 notification channels
+(decision 21: toast, undo bar, panel).
+
+**A browser** (Safari, Chrome, Firefox). The pattern: a thin chrome with
+one row of tabs, a status that speaks only when something is wrong, and
+pages that hold their own tools. Sets: the header at 1 row of 32 px controls
+(the dock grammar), the status bar in 3 states (quiet, busy, wrong), 0
+status items at 390.
+
+**A code editor** (VS Code, Zed). The pattern: one command palette that
+reaches everything, panels that fold, and a status line that is a fact list,
+never a second toolbar. Sets: every command in 1 palette, sections folded to
+1 line at rest, keyboard reach for 100% of tab actions.
+
+**A whiteboard** (Excalidraw, tldraw, draw.io). The pattern: one tool
+palette, one format panel for the selection, the canvas edge to edge. Sets:
+1 format panel (draw.io's), 1 tool palette, the radial as a toolbar, the
+canvas at 100% of the page box.
+
+**HIG and Material 3.** The pattern: sheets rise from the bottom edge on a
+phone, dialogs are for a decision, motion is short and eases out, the type
+ramp is few sizes told apart by weight. Sets: a dialog under 600 px tall
+opens as a bottom sheet at 390 (8 of them, 13.2 Dialogs), 2 centred dialogs
+(confirm, welcome), motion 120, 180 and 240 ms (`--motion-fast`, `-base`,
+`-slow`; Material's short and medium 1 to 2 bands), targets 44 px on touch
+and `--target-min` 28 px with a pointer (WCAG 2.2's 24 px floor), a toast
+of 6 s with one action.
+
+---
+
 ## Decided 2026-10-10, lints pending (UI_MODERNISATION_PLAN Phase 13)
 
 New UI follows these now; the ratchets land with Briefs 57 and 58. A rule

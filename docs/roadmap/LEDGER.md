@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 12 | 2 | 2 | 3 | 14 |
+| ui-modernisation | 0 | 11 | 2 | 2 | 3 | 13 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 2 | 1 | 0 | 0 | 3 |
 | general | 0 | 3 | 1 | 0 | 4 | 4 |
-| all | 0 | 18 | 5 | 2 | 7 | 23 |
+| all | 0 | 17 | 5 | 2 | 7 | 22 |
 
 ## graph
 
@@ -79,7 +79,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-299** `ui-modernisation` open, M: 13c chat bubble recipe with one meta line and one explanation line per mode. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Chat row; sendChatMessage and the Ask/Chat/Agent segment explain nothing at rest; CHAT_PLAN owns the bubbles.
 - [ ] **L-ui-modernisation-300** `ui-modernisation` open, M: 13c three notification channels (decision 21): toast, undo bar, panel. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: toast status.js:1181, undo bar renderUndoBar status.js:1752 and #notif-panel exist; server-down banner is a toast class (status.js:1398); the AI-offline notice as a toast with Keep and the six-second life are unverified.
 - [ ] **L-ui-modernisation-301** `ui-modernisation` open, M: 13c eight dialogs become bottom sheets at 390. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: 13.2 Dialogs row: extract 218 px, history 97, connections 126, binned 196, run a skill 155, board keys 168, meeting 294, features 157; openSheet() phone-shell.js:1217 is the recipe; none converted (scout 2026-12-05).
-- [ ] **L-ui-modernisation-302** `ui-modernisation` open, S: 13.R the six reference reads (decision 23) and a reference per 13.2 row. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: The retired analysis doc is gone from the repo; no 13.R paragraph in HISTORY or LEDGER. Write six short paragraphs (notes app, task app, browser, code editor, whiteboard, HIG and Material 3) into docs/DESIGN.md with the number each sets.
 - [ ] **L-ui-modernisation-294** `ui-modernisation` owner-call, S: Decision 24 against INBOX 904: the About heading reads Tessellate Notes. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: Decision 24 (2026-10-27) says the word notes is gone from the About group; frontend/surfaces/settings.html:5365 still has <h3>Tessellate Notes</h3> and tests/test_about_name_904.py pins it (INBOX 904 B15: 'Tessellate Notes, Tessellate for short'). Two owner calls disagree; the newer date wins, and neither is dated against the other here. Either drop the word and that test's heading, or amend decision 24.
 
 ## Plan session briefs
