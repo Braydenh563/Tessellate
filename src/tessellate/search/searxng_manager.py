@@ -463,6 +463,7 @@ _FACADE_NAMES: dict[str, tuple[str, ...]] = {
         "_terminate",
         "log_path",
         "recent_output",
+        "current_output",
     ),
 }
 

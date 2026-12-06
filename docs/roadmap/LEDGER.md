@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 0 | 0 | 0 | 3 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 3 | 0 | 0 | 0 | 3 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 5 | 1 | 2 | 3 | 6 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 16 | 1 | 2 | 8 | 17 |
+| general | 0 | 3 | 0 | 0 | 5 | 3 |
+| all | 0 | 17 | 1 | 2 | 8 | 18 |
 
 ## graph
 - [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
@@ -26,6 +26,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## chat
 - [ ] **L-chat-301** `chat` open, M: Quiz me: a bare request picks one thin note, explains parser formats, and a following sure is read as a search. From owner 2026-12-06 screenshot. Evidence: Owner: 'the quizes are unintuitive to use'. 'quiz me' picked one 23-word note (IT and Design subjects) and replied it 'has too little I can ask about: I look for definitions (X is Y, Term: meaning), bold terms, lists under headings and Q: / A: pairs. Add a few and ask again.' The owner then said 'sure' and got 'Understood. Just say what you want to look up. Say more if you want to see other notes on quiz.' Expected: a bare quiz me offers subjects or quizzes across notes with enough material; no format jargon; a yes after an offer continues the quiz.
+- [ ] **L-chat-303** `chat` open, M: Lists that roll over every day, week or month (repeating to-do lists). From owner 2026-12-06 (their mum's suggestion). Evidence: Owner verbatim: 'my mum just recommended having to do lists that roll over each specified time period like every day, week, month, etc.' Today Goal (kind goal or list, database.py:1391) has title, kind, target_date, done_at; GoalItem has text, done_at, reminder_id: no repeat. Wanted: a list set to repeat daily, weekly, monthly (and so on) that rolls over at each period: ticks clear for the new period, unfinished items carry over, past periods kept as history; the composer reads and acts on it like other lists.
+- [ ] **L-chat-304** `chat` open, M: Goals have a term: short, long and more. From owner 2026-12-06. Evidence: Owner verbatim: 'goals can have long term and short term and more.' Goal has no horizon field (database.py:1391). Wanted: a goal's term (short, long, and more, e.g. this week, this year, someday) set and shown on the Goals surface, filterable, and read by the composer ('what are my long term goals').
 
 ## whiteboard
 - [ ] **L-whiteboard-83** `whiteboard` open, S: Whiteboard: resetting a rotated frame (double-click the rotate handle) leaves its stickies rotated. From owner 2026-12-05 screenshot. Evidence: Owner: 'I rotated the whole frame but when I double click reset the rotation, the sticky notes didnt change back with the rest'. Screenshot: Frame 1 back at 0 degrees with its cards, but the sticky 'test note' (and its handles) still tilted about 10 degrees and nudged out of the frame top-left.
@@ -49,7 +51,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## general
 - [ ] **L-general-113** `general` open, M: In-app companion jitters and rescales in the chat corner; avatars-state.js timers burn 665 ms/s idle. From owner 2026-12-05 screenshot + log. Evidence: Owner: in-app companion is stuck moving a little left to right in the bottom corner getting larger and then smaller and looks like it is jumping. Screenshot: it sits on the chat dock over the Ask/Agent pill. Log: idle 665ms on chat: main thread 665 ms/s for 10 s with no input; timers: avatars-state.js 1759ms x53, avatars-follow.js nameMarkBuddyTempo 7ms x8, avatars-place.js nameMarkBuddyCheck 3ms x26; animations: #nm-buddy 11.
 - [ ] **L-general-114** `general` open, M: Desk companion overlay ready after a start timeout trips an assertion; the desk companion falls back to Atlas instead of the owner look. From owner 2026-12-05 log. Evidence: Log: overlay: the window thread did not start within 10.0 s; overlay: setup failed; runner.py _apply line 802 assert engine is not None and spr is not None and host is not None AssertionError (from _ready on the ready event); fell back to the card window. Also: the app window gave no look, keeping an Atlas look (the owner earlier: the desktop companion cant be my custom one, it goes to atlas).
-- [ ] **L-general-115** `general` open, S: SearXNG: an enabled engine still answers 403 and suspends for 180 s; full traceback in the app log. From owner 2026-12-05 log. Evidence: Owner's log: SearXNG traceback ending searx.exceptions.SearxEngineAccessDeniedException: HTTP error 403 (suspended_time=180) from searx/network/raise_for_httperror.py. searxng_settings.py already drops google, bing and brave for exactly this; another enabled engine still 403s on a home IP (engine name is on the log line above the traceback). Find which default engines 403 without a key or from home IPs (startpage, qwant, duckduckgo candidates), drop them in searxng_settings.py with the reason, and log an engine suspension as one line, not a traceback. Owner follow-up: 'I havent even run it yet': Settings reads 'Installed and ready: press Start SearXNG' with auto-start off, yet 'What SearXNG reported' shows this traceback. So the panel shows a stale report from an earlier run (or the install check makes a live search): it must show only the current run's output, labelled with when it ran, and clear on install.
 
 ## Owner calls
 

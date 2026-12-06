@@ -421,6 +421,11 @@ def install_source(data_dir: Path, on_ready=None) -> None:
                 "auto_start": on_ready is not None,
             }
         )
+    #: A fresh install has said nothing yet: the old run's report goes with the old copy (L-general-115).
+    try:
+        (Path(data_dir) / "searxng" / "searxng.log").unlink(missing_ok=True)
+    except OSError:  # held open on Windows by a run still going: its next start truncates it
+        pass
     _install_stage(1, "Creating a virtualenv…")
     install_started = time.monotonic()
 

@@ -141,9 +141,10 @@ def _status_probe_for(data_dir):  # noqa: ANN001
     def probe() -> dict:
         return {
             **searxng_manager.status(data_dir),
-            # What the instance itself last said. Its output used to go to
-            # DEVNULL, which is why a failed start could only ever be guessed at.
-            "output": searxng_manager.recent_output(data_dir),
+            # What the instance itself said in this session's run, and when.
+            # Its output used to go to DEVNULL, which is why a failed start
+            # could only ever be guessed at (L-general-115: never an older run's).
+            **searxng_manager.current_output(data_dir),
         }
 
     with _status_lock:

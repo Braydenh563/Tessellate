@@ -1397,12 +1397,12 @@
       clearTimeout(refreshSearxngHost.timer);
       refreshSearxngHost.timer = setTimeout(refreshSearxngHost, 3000);
     }
-    // What the instance itself printed. Only worth showing when it is not
-    // running happily: when it is, its own log is just noise.
+    // What this session's run printed, and when (L-general-115); not while it runs happily (noise).
     const fold = $("searxng-output-fold");
     const said = (info.output || "").trim();
     fold.classList.toggle("hidden", !said || running);
     if (said) $("searxng-output").textContent = said;
+    fold.querySelector("summary").textContent = info.output_at ? `What SearXNG reported at ${new Date(info.output_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}` : "What SearXNG reported";
 
     const portLine = $("searxng-port");
     portLine.textContent = view.port;

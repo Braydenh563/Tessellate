@@ -14,6 +14,7 @@ import ctypes
 import json
 import logging
 import os
+import re
 import signal
 import subprocess
 import time
@@ -128,6 +129,38 @@ def log_path(data_dir: Path) -> Path:
     return Path(data_dir) / "searxng" / "searxng.log"
 
 
+#: When this app started: a log older than that is from an earlier session's
+#: run, and Settings showed it under "What SearXNG reported" to someone who had
+#: not started SearXNG yet (L-general-115, the owner 2026-12-05).
+_LAUNCHED = time.time()
+_ENGINE = re.compile(r"searx\.engines\.([\w .-]+?):")
+_REFUSED = re.compile(r"SearxEngine(?:AccessDenied|Captcha|TooManyRequests)Exception: (.*)")
+
+
+def _collapsed(lines: list[str]) -> list[str]:
+    """Each Python traceback as one line: its exception, and for an engine
+    that refused the search, which engine and for how long it is paused."""
+    out: list[str] = []
+    engine = ""
+    in_trace = False
+    for line in lines:
+        named = _ENGINE.search(line)
+        if named:
+            engine = named.group(1).strip()
+        if line.startswith("Traceback (most recent call last)"):
+            in_trace = True
+            continue
+        if in_trace and (line[:1].isspace() or not line.strip()):
+            continue
+        if in_trace:
+            in_trace = False
+            refused = _REFUSED.search(line)
+            if refused:
+                line = f"{engine or 'An engine'} refused the search and is paused: {refused.group(1)}"
+        out.append(line)
+    return out
+
+
 def recent_output(data_dir: Path, lines: int = 12) -> str:
     """The tail of that log, for a failure message and the Logs screen."""
     path = log_path(data_dir)
@@ -135,8 +168,20 @@ def recent_output(data_dir: Path, lines: int = 12) -> str:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
-    tail = [line for line in text.strip().splitlines() if line.strip()][-lines:]
+    tail = [line for line in _collapsed(text.strip().splitlines()) if line.strip()][-lines:]
     return "\n".join(tail)
+
+
+def current_output(data_dir: Path) -> dict:
+    """What this session's run said, and when ({"output", "output_at"}): an
+    earlier session's log is not shown at all."""
+    try:
+        written = log_path(data_dir).stat().st_mtime
+    except OSError:
+        return {"output": "", "output_at": None}
+    if written < _LAUNCHED:
+        return {"output": "", "output_at": None}
+    return {"output": recent_output(data_dir), "output_at": int(written * 1000)}
 
 
 def _start_source(data_dir: Path) -> dict:
