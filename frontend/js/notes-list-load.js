@@ -42,7 +42,7 @@ function clearSkeletons(container) {
 }
 
 // A page of the plain list. Smaller than the backend's own default
-// (`ENTRIES_PAGE_SIZE = 1000` in routes_entries.py, still the cap a caller
+// (`ENTRIES_PAGE_SIZE = 200` in routes_entries.py, still the cap a caller
 // gets by asking for nothing) on purpose, WORLD_CLASS_PLAN A2: the boot
 // request for the whole notebook was the slowest fetch a cold start made, 258
 // ms measured, and everything it carried past the first screenful was paid for

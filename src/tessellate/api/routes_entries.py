@@ -377,7 +377,7 @@ def improve_writing(body: ImproveBody) -> dict:
 #: everything (loadEntries in app.js). Bounds each individual request so a
 #: notebook that has grown for years can't make one response unbounded; the
 #: max just stops a client from asking for one absurdly large page.
-ENTRIES_PAGE_SIZE = 1000
+ENTRIES_PAGE_SIZE = 200
 LINKS_PER_ENTRY = 100
 ENTRIES_PAGE_SIZE_MAX = 5000
 
