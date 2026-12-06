@@ -266,6 +266,8 @@ Object.assign(LAZY_MODULES, {
   palette: ["/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
   editor: ["/js/editor.js"],
+  //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
+  captureSave: ["/js/capture-save.js"],
 });
 //: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never
 //: opened has nothing to do, so that call does not fetch the file; every other call to it does (the stand-in).
@@ -282,6 +284,8 @@ installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
   //: Nobody reads its return value.
   editor: ["editorPickGlyph"],
+  //: saveEntry and saveEntryAsDraft are bound as click handlers, watchFiling is fire and forget: nobody reads a return value.
+  captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],
   palette: ["toggleAgentPalette", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
