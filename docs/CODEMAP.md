@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9575, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27866, plan headings 702, app scripts 43, boot scripts 58, script files 631.
+Counts: frontend functions 9575, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27869, plan headings 702, app scripts 43, boot scripts 58, script files 631.
 
 ## Frontend functions (9575)
 
@@ -6080,19 +6080,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `gcCardBridge` | frontend/js/graph-canvas-card.js:71 |
 | `gcCardRested` | frontend/js/graph-canvas-card.js:151 |
-| `gcClickNode` | frontend/js/graph-canvas-card.js:384 |
-| `gcCompleteClickLink` | frontend/js/graph-canvas-card.js:444 |
-| `gcDropTargetFor` | frontend/js/graph-canvas-card.js:379 |
+| `gcClickNode` | frontend/js/graph-canvas-card.js:391 |
+| `gcCompleteClickLink` | frontend/js/graph-canvas-card.js:451 |
+| `gcDropTargetFor` | frontend/js/graph-canvas-card.js:386 |
 | `gcHoverCardDismiss` | frontend/js/graph-canvas-card.js:90 |
 | `gcHoverCardEl` | frontend/js/graph-canvas-card.js:102 |
 | `gcHoverCardFacts` | frontend/js/graph-canvas-card.js:24 |
 | `gcHoverCardFill` | frontend/js/graph-canvas-card.js:164 |
 | `gcHoverCardFrame` | frontend/js/graph-canvas-card.js:230 |
 | `gcHoverCardOn` | frontend/js/graph-canvas-card.js:59 |
-| `gcOpenNodeTarget` | frontend/js/graph-canvas-card.js:460 |
-| `gcTooltip` | frontend/js/graph-canvas-card.js:330 |
-| `gcTooltipMatches` | frontend/js/graph-canvas-card.js:356 |
-| `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:475 |
+| `gcOpenNodeTarget` | frontend/js/graph-canvas-card.js:467 |
+| `gcTooltip` | frontend/js/graph-canvas-card.js:337 |
+| `gcTooltipMatches` | frontend/js/graph-canvas-card.js:363 |
+| `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:482 |
 
 ### frontend/js/graph-canvas-frame-more.js (9)
 
@@ -6874,27 +6874,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `lagApi` | frontend/js/lag-watch.js:101 |
 | `lagApiWho` | frontend/js/lag-watch.js:112 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:494 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:497 |
 | `lagFile` | frontend/js/lag-watch.js:68 |
 | `lagFlush` | frontend/js/lag-watch.js:177 |
 | `lagFrame` | frontend/js/lag-watch.js:184 |
 | `lagFrameWhy` | frontend/js/lag-watch.js:194 |
 | `lagInput` | frontend/js/lag-watch.js:221 |
 | `lagNote` | frontend/js/lag-watch.js:118 |
-| `lagNoteError` | frontend/js/lag-watch.js:481 |
+| `lagNoteError` | frontend/js/lag-watch.js:484 |
 | `lagObserve` | frontend/js/lag-watch.js:244 |
-| `lagRafClose` | frontend/js/lag-watch.js:305 |
-| `lagRafInstall` | frontend/js/lag-watch.js:324 |
-| `lagRafOwner` | frontend/js/lag-watch.js:265 |
-| `lagRafTop` | frontend/js/lag-watch.js:298 |
+| `lagRafClose` | frontend/js/lag-watch.js:308 |
+| `lagRafInstall` | frontend/js/lag-watch.js:327 |
+| `lagRafOwner` | frontend/js/lag-watch.js:267 |
+| `lagRafTop` | frontend/js/lag-watch.js:301 |
 | `lagRequest` | frontend/js/lag-watch.js:231 |
 | `lagScriptCause` | frontend/js/lag-watch.js:74 |
-| `lagSnapshot` | frontend/js/lag-watch.js:512 |
+| `lagSnapshot` | frontend/js/lag-watch.js:515 |
 | `lagStackOwner` | frontend/js/lag-watch.js:251 |
-| `lagStart` | frontend/js/lag-watch.js:547 |
+| `lagStart` | frontend/js/lag-watch.js:550 |
 | `lagTarget` | frontend/js/lag-watch.js:60 |
 | `lagView` | frontend/js/lag-watch.js:53 |
-| `lagWireSettings` | frontend/js/lag-watch.js:534 |
+| `lagWireSettings` | frontend/js/lag-watch.js:537 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -34551,7 +34551,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27866)
+## Tests (27869)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35930,7 +35930,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_translate_engine.py | 1 |
 | tests/test_doc_type_fields.py | 2 |
 | tests/test_doc_type_picker.py | 6 |
-| tests/test_doc_typing_dx1.py | 15 |
+| tests/test_doc_typing_dx1.py | 16 |
 | tests/test_doc_typing_l342.py | 14 |
 | tests/test_doc_video.py | 7 |
 | tests/test_doc_view_cluster_row.py | 2 |
@@ -36324,7 +36324,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_keyboard_follow.py | 2 |
 | tests/test_graph_label_clarity.py | 10 |
 | tests/test_graph_label_frame_pf10.py | 7 |
-| tests/test_graph_landmark_order.py | 1 |
+| tests/test_graph_landmark_order.py | 2 |
 | tests/test_graph_layer_similarity.py | 6 |
 | tests/test_graph_layers_paths.py | 11 |
 | tests/test_graph_layers_ui.py | 3 |
@@ -36359,7 +36359,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_pin_save_said.py | 1 |
 | tests/test_graph_pins_1026.py | 4 |
 | tests/test_graph_plate_seats.py | 5 |
-| tests/test_graph_popup_1630.py | 9 |
+| tests/test_graph_popup_1630.py | 10 |
 | tests/test_graph_popup_conflict.py | 3 |
 | tests/test_graph_popup_edit_kept.py | 5 |
 | tests/test_graph_popup_follow.py | 5 |
