@@ -261,12 +261,15 @@
   //: with a new arrow on every key, and a stack per arrow was 14 us at 1x, 1.3 ms of a key at
   //: 4x in the long-document probe. A short source seen before takes its owner; one call in 32
   //: still takes the stack, and a source two files share (the owners differ) is marked "" and
-  //: takes the stack every time from then on.
+  //: takes the stack every time from then on. A long source is keyed by its length, head and
+  //: tail (L-graph-37: the graph's draw and the avatars' eye-follow took a stack a move, 46 ms
+  //: self of the 2,000-note hover profile at 4x).
   function lagRafOwner(fn) {
     let owner = LAG_RAF.fns.get(fn);
     if (owner) return owner;
-    const src = fn instanceof Function ? Function.prototype.toString.call(fn) : "";
-    const kept = src && src.length <= 160 ? LAG_RAF.src.get(src) : "";
+    let src = fn instanceof Function ? Function.prototype.toString.call(fn) : "";
+    if (src.length > 160) src = `${src.length}:${src.slice(0, 80)}${src.slice(-80)}`;
+    const kept = src ? LAG_RAF.src.get(src) : "";
     LAG_RAF.srcN = (LAG_RAF.srcN + 1) % 32;
     if (kept && LAG_RAF.srcN) owner = kept;
     else {
