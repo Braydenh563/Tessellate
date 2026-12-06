@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "When did I write about X" answers with the day the note was written, not its content. L-chat-375.
 - The palette's usage answer redraws only when it moves a row. L-ui-modernisation-384.
 - Timeline scroll builds rows in batches and holds its restyles. L-general-160.
 - The lazy bundle route serves only files its own folder listing names (CodeQL path injection); dead re-exports dropped.
