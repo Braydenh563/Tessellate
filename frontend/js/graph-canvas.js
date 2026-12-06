@@ -545,7 +545,7 @@
   //: dot. The dots go into a grid so a big map costs a few cell reads per
   //: label rather than a scan of every note. `blocked` are boxes no label may
   //: take at all (the topic plates, KG6), forced ones included where they can.
-  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity) {
+  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, far = null) {
     let cell = 0;
     for (const item of items) cell = Math.max(cell, item.bottom - item.top, 1);
     cell = Math.max(cell * 4, 1);
@@ -688,9 +688,9 @@
         );
         continue;
       }
-      //: A landmark takes the least-crossed clear place; any other name only a place that crosses no line.
-      //: A landmark with no free place beside its dot takes the ring (`gcLabelRing`, L-general-88).
-      const pick = best(spots, clear) || (box.landmark ? best(gcLabelRing(box, own.get(box.id)), clear) : null);
+      //: A landmark takes the least-crossed clear place, else the ring (`gcLabelRing`, L-general-88), else `far`
+      //: (`gcLabelFar`, L-general-170); any other name only a place that crosses no line.
+      const pick = best(spots, clear) || (box.landmark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
       if (pick && (box.landmark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
         placed.push(pick);
         if (box.cand) candPlaced += 1;

@@ -301,18 +301,26 @@
     //: made, 2026-09-26"); since INBOX 693 they are not ("labels never over
     //: dots or lines", the owner), and only keep the right to the place
     //: crossing the fewest lines when none crosses none (`gcPlaceLabels`).
-    const landmarkIds = new Set(
-      drawn
-        .filter((node) => !node._dim && (s.adj.get(node.id) || { size: 0 }).size >= 2)
-        .sort((a, b) => (s.adj.get(b.id) || { size: 0 }).size - (s.adj.get(a.id) || { size: 0 }).size)
-        .slice(0, GC_LABEL_LANDMARK_HUBS)
-        .map((node) => node.id)
-    );
+    //: In view, not map-wide (L-general-170): zoomed in, the map's hubs are mostly off the canvas.
+    const { t } = f;
+    const seen = (node) => {
+      const x = node.x * k + t.x;
+      const y = node.y * k + t.y;
+      return x >= 0 && x <= s.dims.w && y >= 0 && y <= s.dims.h;
+    };
+    const links = (node) => (s.adj.get(node.id) || { size: 0 }).size;
+    const ranked = drawn.filter((node) => !node._dim && links(node) >= 2 && seen(node)).sort((a, b) => links(b) - links(a));
+    //: A note as well linked as the tenth is a landmark too: which of a tie is "the tenth" is only the order.
+    const floor = ranked.length > GC_LABEL_LANDMARK_HUBS ? links(ranked[GC_LABEL_LANDMARK_HUBS - 1]) : 0;
+    const landmarkIds = new Set(ranked.filter((node, i) => i < GC_LABEL_LANDMARK_HUBS || links(node) >= floor).map((node) => node.id));
     const hits = labelled.reduce((n, node) => n + (labelRank(node) === 1 ? 1 : 0), 0);
     const forceHits = hits <= GC_LABEL_FORCE_MAX;
     labelled.sort((a, b) => {
       const rank = labelRank(a) - labelRank(b);
       if (rank) return rank;
+      //: The landmarks in view claim their space first (L-general-170).
+      const mark = Number(landmarkIds.has(b.id)) - Number(landmarkIds.has(a.id));
+      if (mark) return mark;
       const degreeA = (s.adj.get(a.id) || { size: 0 }).size;
       const degreeB = (s.adj.get(b.id) || { size: 0 }).size;
       return degreeB - degreeA;
@@ -447,7 +455,7 @@
       //: (INBOX 1744: dot names ran under the hover card).
       GC.gcHoverCardFrame(s);
       const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
-      const placed = gcPlaceLabels(items, discs, lines ? (box, limit) => gcBoxLineCount(lines, box, limit) : null, blocked, frame, f.candCap);
+      const placed = gcPlaceLabels(items, discs, lines ? (box, limit) => gcBoxLineCount(lines, box, limit) : null, blocked, frame, f.candCap, GC.gcLabelFar);
       placedLabels = placed;
       book.labelBoxes = placed;
       book.labelsDrawn = placed.length;

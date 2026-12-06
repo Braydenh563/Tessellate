@@ -253,7 +253,7 @@
       const node = s.byId.get(item.id);
       if (!node) continue;
       const dy = item.y - node.y;
-      const key = `${item.align}|${Math.abs(dy) < 1e-6 ? 0 : Math.sign(dy)}|${item.text}`;
+      const key = `${item.align}|${Math.abs(dy) < 1e-6 ? 0 : Math.sign(dy)}|${item.lead ? Math.sign(item.x - node.x) : ""}|${item.text}`;
       if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== key) {
         s.labelGhosts.push({ node, spot: node._labelSpot, a: node._labelA });
         node._labelA = 0;
@@ -265,6 +265,7 @@
         align: item.align,
         text: item.text,
         box: { l: item.left - node.x, t: item.top - node.y, w: item.right - item.left, h: item.bottom - item.top },
+        lead: item.lead ? item.lead.map((v, i) => v - (i % 2 ? node.y : node.x)) : null,
       };
       node._labelA = gcFadeToward(node._labelA || 0, 1, fadeStep);
       if (node._labelA < 1) fading = true;
@@ -336,6 +337,7 @@
       const y = draw.y ?? draw.node.y + draw.spot.dy;
       const box = draw.spot.box;
       const a = gcSmooth(draw.a) * (s.paintMode === "over" ? gcSmooth(draw.node._lit ?? 1) : 1);
+      if (draw.spot.lead) gcDrawLead(ctx, draw.spot.lead, x - draw.spot.dx, y - draw.spot.dy, a, k);
       if (!plates) {
         ctx.globalAlpha = a;
         ctx.textAlign = draw.spot.align;
@@ -354,6 +356,22 @@
     }
     ctx.globalAlpha = 1;
     return fading;
+  }
+
+  //: A name set out on a leader (L-general-170) is tied to its dot by a thin line in the muted colour;
+  //: `lead` is relative to the dot at (`nx`, `ny`), so the line follows the dot while the name fades.
+  function gcDrawLead(ctx, lead, nx, ny, a, k) {
+    ctx.globalAlpha = 0.7 * a;
+    ctx.strokeStyle = GC.s.gcTokens.muted;
+    ctx.lineWidth = 1 / k;
+    ctx.beginPath();
+    ctx.moveTo(nx + lead[0], ny + lead[1]);
+    ctx.lineTo(nx + lead[2], ny + lead[3]);
+    //: A ring round the named dot, so the leader reads as a name's and not as one more link.
+    const ring = Math.hypot(lead[0], lead[1]) + 2 / k;
+    ctx.moveTo(nx + ring, ny);
+    ctx.arc(nx, ny, ring, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   //: **A label's width, measured once per text, not once per zoom step**
@@ -464,11 +482,15 @@
     //: **At the overview of a big map the names are short too** (L-graph-20 G7: 500 notes, 2 of 12 hubs named
     //: because a 26 to 36 character name is 170 to 230 px and every place was under a dot): the same cut as a phone's.
     const overview = !s.tree && Boolean(s.transform && s.nodes) && s.nodes.length > GC_LABEL_ALL_MAX && s.transform.k <= GC_LABEL_ZOOM;
+    //: **Just past the gate a big map is still a crowd** (L-general-170: at 2x on 417 notes most notes
+    //: have four links, so most names were 36 characters, 230 px, and few had room): the hub's ten more
+    //: wait for twice the name zoom.
+    const crowd = () => s.nodes.length > GC_LABEL_ALL_MAX && s.transform.k < GC_LABEL_ZOOM * 2;
     const limit = s.tree
       ? s.tree.arc ? 12 : s.tree.radial ? 16 : 30
       : narrow || overview
         ? GC_LABEL_NARROW_CUT + (hub ? 6 : 0)
-        : hub ? 36 : 26;
+        : hub && !(s.transform && s.nodes && crowd()) ? 36 : 26;
     const text = node.preview || "";
     const pointed = !s.tree && (node.id === s.hoveredId || node.id === gcKeyboardId(s));
     const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
@@ -580,5 +602,86 @@
     return best;
   }
 
-  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+  //: **Where a landmark goes when nothing beside its dot or on its ring is free** (L-general-170): out
+  //: to a place up to 60px off on a leader that crosses no dot, then called out of the crowd. `p` is
+  //: `gcPlaceLabels`' own `clashes`, `coversDisc`, dot-grid `scan` and `discs`; the first free place wins.
+  function gcLabelFar(box, mine, p) {
+    if (!mine) return null;
+    const off = (spot) => !p.clashes(spot) && !p.coversDisc(spot);
+    return (
+      gcLabelLeads(box, mine, (spot) => off(spot) && !gcLeadHits(spot.lead, p.scan, box.id)) ||
+      gcLabelCallouts(box, mine, gcDiscMiddle(p.discs), off)
+    );
+  }
+  //: The first place `ok` takes further out on a leader (L-general-170): sixteen bearings at 2, 2.75 and
+  //: 3.5 label heights past the dot (32 to 56 screen px), nearest first; built one at a time, as most
+  //: landmarks take an early one and the frame budget is spent by the ones that take none.
+  function gcLabelLeads(box, mine, ok) {
+    for (const gap of [2, 2.75, 3.5]) {
+      for (let i = 0; i < 16; i++) {
+        const spot = gcLeadSpot(box, mine, gap, (i * Math.PI) / 8, 0);
+        if (ok(spot)) return spot;
+      }
+    }
+    return null;
+  }
+  //: The box `gap` label heights past the rim of `mine` on bearing `a`, slid along its own width by
+  //: `slide` of it; `lead` is the line from the dot's rim to the box's nearest point.
+  function gcLeadSpot(box, mine, gap, a, slide) {
+    const w = box.right - box.left;
+    const h = box.bottom - box.top;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const d = mine.r + gap * h + Math.abs(ux) * (w / 2) + Math.abs(uy) * (h / 2);
+    const left = mine.x + ux * d - w / 2 + slide * w;
+    const top = mine.y + uy * d - h / 2;
+    const ex = Math.max(left, Math.min(mine.x, left + w));
+    const ey = Math.max(top, Math.min(mine.y, top + h));
+    const len = Math.hypot(ex - mine.x, ey - mine.y) || 1;
+    const lead = [mine.x + ((ex - mine.x) * mine.r) / len, mine.y + ((ey - mine.y) * mine.r) / len, ex, ey];
+    return { ...box, x: box.x + left - box.left, y: box.y + top - box.top, left, right: left + w, top, bottom: top + h, alts: undefined, lead };
+  }
+  //: **A hub deep in a crowd is named outside it** (L-general-170: at the overview of 417 notes the
+  //: middle is dots 30 px apart and a 110 px name has no free place within 60 px of any hub there).
+  //: Its name goes out along the line from the map's middle through its dot, up to 16 label heights,
+  //: swung either way and slid along its width when that is taken (zoomed in, "out" is often past
+  //: the canvas or under the legend), on a leader that may cross the crowd but never a name.
+  function gcLabelCallouts(box, mine, middle, ok) {
+    const turns = [0, 0.2, -0.2, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, Math.PI];
+    const base = Math.atan2(mine.y - middle.y, mine.x - middle.x);
+    for (let gap = 2; gap <= 16; gap += 1) {
+      for (const turn of turns) {
+        for (const slide of [0, 0.4, -0.4]) {
+          const spot = gcLeadSpot(box, mine, gap, base + turn, slide);
+          if (ok(spot)) return spot;
+        }
+      }
+    }
+    return null;
+  }
+  //: The middle of the drawn dots, which `gcLabelCallouts` names outward from.
+  function gcDiscMiddle(discs) {
+    let x = 0;
+    let y = 0;
+    for (const disc of discs) {
+      x += disc.x;
+      y += disc.y;
+    }
+    return { x: x / (discs.length || 1), y: y / (discs.length || 1) };
+  }
+  //: Whether a leader `[x1, y1, x2, y2]` passes through a dot other than its own `id` (`scan` walks the dot grid).
+  function gcLeadHits(lead, scan, id) {
+    const [x1, y1, x2, y2] = lead;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const span = dx * dx + dy * dy || 1;
+    const box = { left: Math.min(x1, x2), right: Math.max(x1, x2), top: Math.min(y1, y2), bottom: Math.max(y1, y2) };
+    return scan(box, 0, 1, (disc) => {
+      if (disc.id === id) return false;
+      const u = Math.max(0, Math.min(1, ((disc.x - x1) * dx + (disc.y - y1) * dy) / span));
+      return (x1 + u * dx - disc.x) ** 2 + (y1 + u * dy - disc.y) ** 2 < disc.r * disc.r;
+    });
+  }
+
+  Object.assign(GC, { gcLabelFar, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
 })();
