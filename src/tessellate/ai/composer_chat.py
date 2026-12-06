@@ -148,7 +148,8 @@ _COMPARE = re.compile(rf"^{_POLITE}(?:and )?(?:which|what)(?: one| is| was| one 
 _NUM = r"[£$€]?\d[\d,]*(?:\.\d+)?%?"
 _STOP = {"this", "that", "and", "but", "so", "then", "in", "on", "at", "for", "to", "of", "the", "a", "an"}
 _AFTER = re.compile(rf"(?P<n>{_NUM})(?P<unit> [a-z]+)? (?:on|for|in|at|to|from) (?:the |a |an |my |your )?(?P<label>[a-z][a-z']*(?: [a-z][a-z']*)?)")
-_BEFORE = re.compile(rf"(?P<label>[A-Z][\w' ]{{0,28}}?)\s*(?::|-|is|was|are|were|costs|cost|at|=)\s*(?P<n>{_NUM})(?P<unit> [a-z]+)?")
+#: "Rent $280" names its figure with no verb between, when the figure carries its currency.
+_BEFORE = re.compile(rf"(?P<label>[A-Z][\w' ]{{0,28}}?)\s*(?:(?::|-|is|was|are|were|costs|cost|at|=)\s*|(?=[£$€]))(?P<n>{_NUM})(?P<unit> [a-z]+)?")
 
 
 def _value(raw: str) -> float:
@@ -172,6 +173,10 @@ def _pairs(answer: str) -> list[tuple[str, str, float]]:
         for m in pattern.finditer(text):
             unit = (m.group("unit") or "").strip()
             label = _label(m.group("label"))
+            #: "$340 spent on rent and groceries" is the sum of both, not a figure for rent (L-chat-320).
+            #: "Your notes record $340" is the answer speaking, not a labelled figure.
+            if (pattern is _AFTER and re.search(r"^\S+ and (?![£$€]?\d)", text[m.start("label"):])) or label.split()[:1] in (["you"], ["your"], ["i"]):
+                continue
             if label and label not in {"november", "december"}:
                 found.append((m.start(), label, f"{m.group('n')}{' ' + unit if unit and unit not in _STOP else ''}", _value(m.group("n"))))
     seen: set[str] = set()
@@ -193,6 +198,11 @@ _NO_PAIR = [
     "I do not see two numbers in my last answer to compare. Which ones do you mean?",
     "My last answer has no pair of figures to weigh up. Tell me which two and I will compare them.",
 ]
+
+
+def comparable(answer: str) -> bool:
+    """Whether an answer holds two labelled figures that "Which is higher?" can weigh."""
+    return len(_pairs(answer)) >= 2
 
 
 def compare(question: str, history: list[dict] | None, seed: str = "") -> str | None:

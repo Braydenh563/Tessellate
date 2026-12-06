@@ -1239,7 +1239,9 @@ def _said_gone(text: str, gone: list[str]) -> str:
         return text
     text = re.sub(r"\b(is|are|am)\b", lambda m: _COPULA_PAST[m.group(1).lower()], text)
     phrase = gone[0]
-    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text:
+    #: Only a day of the first clause leads: "you skipped gym, knee hurts after the run yesterday" keeps the
+    #: run's day where it is, never as the day of the skip (L-chat-321).
+    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text and not re.search(r"[,;]", text[: text.index(phrase)]):
         rest = re.sub(r"\s{2,}", " ", text.replace(f" {phrase}", "", 1)).strip(" ,")
         return f"{phrase}, {rest[:1].lower()}{rest[1:]}"
     for phrase in gone:

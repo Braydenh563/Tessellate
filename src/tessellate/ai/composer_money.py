@@ -135,7 +135,8 @@ def _what(clause: str, at: int, end: int, last: str) -> str:
     while words and words[-1].lower() in _LABEL_TAIL:
         words.pop()
     if words:
-        return " ".join(words[-3:])
+        #: "Paid rent: rent $280" is rent, said once.
+        return " ".join(dict.fromkeys(words[-3:]))
     after = _after_what(clause[end:])
     #: "$112 on the 17th" is when, not what: it keeps the clause before's label.
     #: "$84 on groceries this week" is groceries: a window after the thing is dropped, not the label.
@@ -411,10 +412,13 @@ def _listed(parts: list[str]) -> str:
 
 
 def _one_of_several(items: list, views: list, win: _Win | None, subject: list[str]) -> bool:
-    """One amount in a note of several, with no refund or balance beside it:
-    nothing to add up, so the digest says it with its week and what sits
-    beside it (gold answer 15)."""
+    """One amount in a note of several, with no refund or balance beside it: nothing to add up, so the digest says it
+    with its week and what sits beside it (gold answer 15). Another sentence's spend makes it a sum of one (L-chat-320)."""
     if len(items) != 1 or len(_read(" ".join(s.text for s in items[0].view.sentences))) <= 1:
+        return False
+    #: "Rent is $300 a week" beside "Paid rent $280": the sum says both, the paid and the standing amount.
+    view, said = items[0].view, items[0].sentence
+    if any(not _a_rate(i) for s in view.sentences if s is not said for i in _clause_items(view, s, False)) or any(r[1].sentence is not said for r in _rates([view], subject)):
         return False
     return not _items(views, win, subject, refunds=True) and not _still_due(views, win, subject)
 
@@ -524,16 +528,26 @@ _RATE_FILLER = lazy_compile(r"\b(?:is|are|was|were|cost|costs|runs|about|around|
 _PERIOD_ASKED = lazy_compile(r"\b(?:(?:a|per|each|every) (?:day|week|fortnight|month|quarter|year)|daily|weekly|monthly|yearly|annually)\b", re.I)
 
 
+def _a_rate(item: Item) -> bool:
+    """"Rent is $300 a week": a standing amount, never added to what was paid (L-chat-320)."""
+    return any(float(m["n"].replace(",", "")) == item.value for m in _RATE.finditer(item.sentence.text))
+
+
+def _clause_at(text: str, hit: re.Match) -> str:
+    """The clause before a standing amount: "Rent is $300 a week and I earn $420 a week" is two (L-chat-320)."""
+    return re.split(r"[;,]|\band\b", text[: hit.start()])[-1]
+
+
 def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     """The standing amounts the notes give about the subject, each as the
     words to say it and its Item (for the citation)."""
     found: list[tuple[str, Item]] = []
     for view in views:
         for sentence in view.sentences:
-            hit = _RATE.search(sentence.text)
-            if not hit or not _about(view, sentence, subject) or _NOT_SPENT.search(sentence.text):
+            hit = next((h for h in _RATE.finditer(sentence.text) if not _NOT_SPENT.search(_clause_at(sentence.text, h) + h[0])), None)
+            if not hit or not _about(view, sentence, subject):
                 continue
-            before = sentence.text[: hit.start()]
+            before = _clause_at(sentence.text, hit)
             label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view)  # noqa: SLF001
             said = f"{label.lower()} {'about ' if _APPROX.search(before) else ''}{hit['sign']}{hit['n']} a {hit['per'].lower()}"
             found.append((said, Item(label, hit["sign"], float(hit["n"].replace(",", "")), view, sentence)))
@@ -582,7 +596,7 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
     every = _items(views, win, subject)
-    items = spent_only(every, today)
+    items = [i for i in spent_only(every, today) if not _a_rate(i)]
     on = f" on {said}" if said else ""
     when = f" {win.said}" if win else ""
     if not items:
@@ -591,7 +605,7 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)
     #: A budget note's "rent $1,200 a month" is spending the sum above leaves out (audit 1031 C30).
-    if not win and (rates := [r for r in _rates(views, subject) if all(r[1].view is not i.view for i in items)]):
+    if not win and (rates := [r for r in _rates(views, subject) if all(r[1].sentence is not i.sentence for i in items)]):
         _say_rates(out, rates, "Your notes also give a regular amount:")
     return True
 
