@@ -272,6 +272,44 @@ def where_written(question: str, notes: list[dict], *, today: date | None = None
     return _result(out.parts, "where", out.rows)
 
 
+_WHEN_ABOUT = lazy_compile(
+    r"^when (?:did|have|had) (?:i|we) (?:write|wrote|written|jot|jotted|note|noted|mention|mentioned|save|saved|record|recorded)"
+    r"(?: down)? (?:about|on) (?P<rest>\S.*)$",
+    re.I,
+)
+
+
+def when_written_about(question: str, notes: list[dict], *, today: date | None = None) -> dict | None:
+    """"When did I write about Harbor pricing" leads with the day the best-matching
+    note was written, and edited when it was (L-chat-375); None when no note holds every word."""
+    found = _WHEN_ABOUT.match(_plain(question))
+    if not found:
+        return None
+    words = [w for w in re.findall(r"[\w'-]+", _FILLER.sub("", found.group("rest"))) if w.lower() not in _ASKED_STOP and len(w) > 1]
+    if not words:
+        return None
+    stems = {_stem(w) for w in words}
+    today = today or user_today()
+    views = _views(notes)
+    held = [v for v in views if v.written and all(_holds(st, v.words) for st in stems)]
+    if not held:
+        return None
+    view = min(held, key=lambda v: _where_rank(v, stems))
+    out = _Answer({v.id: v for v in views}, today)
+    out.parts.append(("template", "You wrote about it in "))
+    out.name(view)
+    out.listed(view)  # the note is the source: a row by its name, so the answer is grounded and cited
+    out.parts.append(("template", ", "))
+    out.m(ago((today - view.written).days))
+    out.parts.append(("template", f", on {realise.say_day(view.written, today)}"))
+    if (edited := _edited_day(view.note)) and edited != view.written:
+        out.parts.append(("template", ", and last edited it "))
+        out.m(ago((today - edited).days))
+        out.parts.append(("template", f", on {realise.say_day(edited, today)}"))
+    out.parts.append(("template", "."))
+    return _result(out.parts, "when", out.rows)
+
+
 # --- R3-4: the first or last note about a subject ---------------------------------------
 
 #: "What is the first note I wrote about Sara", "the latest note about the dentist":
@@ -375,7 +413,7 @@ def something_old(question: str, notes: list[dict], *, today: date | None = None
 
 def answer(question: str, notes: list[dict], *, today: date | None = None, salt: str = "", turn: int | None = None) -> dict | None:
     """The first of the three that the question is."""
-    return what_if(question, notes, today=today) or where_written(question, notes, today=today) or something_old(question, notes, today=today, salt=salt, turn=turn)
+    return what_if(question, notes, today=today) or when_written_about(question, notes, today=today) or where_written(question, notes, today=today) or something_old(question, notes, today=today, salt=salt, turn=turn)
 
 
 # --- "what is on my list" when one note is the only list ------------------------------

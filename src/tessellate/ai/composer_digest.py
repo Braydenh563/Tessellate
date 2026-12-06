@@ -1468,6 +1468,9 @@ def _routed_away(question: str, notes: list[dict], today: date) -> tuple:
     #: "The first note I wrote about Sara" ranks that subject's notes by day (R3-4).
     if ranked := composer_small.ordinal_about(question, notes, today=today):
         return ranked, question, None
+    #: "When did I write about Harbor pricing" leads with the day that note was written (L-chat-375).
+    if dated := composer_small.when_written_about(question, notes, today=today):
+        return dated, question, None
     #: "Where did I write about squats" is a sentence naming the note (A22), not a digest of what it says.
     if located := composer_small.where_written(question, notes, today=today):
         return located, question, None
