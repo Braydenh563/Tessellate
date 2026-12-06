@@ -885,14 +885,14 @@ def title_for(content: str) -> str:
     if not text or text.lstrip().startswith("#"):
         return ""
     view = read_note({"id": 0, "content": text}, 0)
-    first = None
-    for s in view.sentences if view else []:
-        if s.kind in ("prose", "item", "task") and len(s.text.split()) >= 2:
-            first = s
-            break
+    #: **The note's own first sentence comes first** (L-general-128). A first line that stands alone ahead of a blank
+    #: line is read as the note's name (`view.titled`), not as a sentence, so "first body sentence about violins.\n\nlast
+    #: line here" was titled "Last line here": the title came from the end of the note, not its opening.
+    pieces = ([view.title] if view and view.titled else []) + [s.text for s in (view.sentences if view else []) if s.kind in ("prose", "item", "task")]
+    first = next((piece for piece in pieces if len(piece.split()) >= 2), None)
     if first is None:
         return ""
-    words = _TITLE_LEAD.sub("", first.text.rstrip("…").rstrip(".!?")).split()
+    words = _TITLE_LEAD.sub("", first.rstrip("…").rstrip(".!?")).split()
     words = words[:TITLE_WORDS]
     stop = query_understanding.STOPWORDS
     while words and (words[-1].lower().strip(",;:") in stop | TITLE_DANGLING or words[-1].endswith((",", ";", ":"))):

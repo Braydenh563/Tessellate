@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 0 | 21 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
-| general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 44 | 0 | 0 | 0 | 44 |
+| general | 0 | 8 | 0 | 0 | 0 | 8 |
+| all | 0 | 42 | 0 | 0 | 0 | 42 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -76,8 +76,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-122** `general` open, S: Five small wrong answers in auth recovery, logs folder, scope logging, idle TTL bound, origin hand-off. From Fable backend audit 2026-12-06. Evidence: routes_auth_recovery.py:392-413 names desktop-stdio.log when the code went to server.log; /system/open-logs-folder 500 with full data path (sibling 503); loopback refusals logged as scope internet; session_idle_ttl_minutes accepts 100000000; /origin-handoff/take with Origin null and no session cleared a held hand-off
 - [ ] **L-general-123** `general` open, S: Optional pip extras install unpinned and without hashes; pin and --require-hashes. From Fable backend audit 2026-12-06. Evidence: core/extras_table.py:44-633: only pywhispercpp==1.5.1 and piper-tts==1.8.0 pinned
 - [ ] **L-general-125** `general` open, S: LAN: set_flag and remember_current skip the missed-read hold and second look. From carets agent 2026-12-06, found not fixed. Evidence: lantrust.py set_flag and remember_current call refresh with a network they read themselves, skipping the missed-read hold and the second look (8029766e0); a None reading when the owner turns LAN mode on reads as unknown_network
-- [ ] **L-general-128** `general` open, S: 'Title from its words' overwrites a typed title with the wrong line: offer only where no title, show before and after, pick the first sentence. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: entry-menu.js:148 offers Title from its words on titled notes; routes_entries.py:977-988 replaces without confirm; composer_voice.py:878-903 title_for('first body sentence about violins.\n\nlast line here') gives 'Last line here'
-- [ ] **L-general-129** `general` open, S: Every started AI job ends with one line (done, nothing to change, no model connected) from one helper; Tag and file is silent with no model. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: entry-menu.js:127-155, POST /entries/{id}/filing: toast 'Atlas is reading this note…' then nothing after 10 s with no model
 - [ ] **L-general-130** `general` open, S: Private notes: one statement of what private means and every surface matches it (Notes filter, exports name how many private notes go out). From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: Notes filter (client-side) finds sealed private note by a body word; /search, finder and /entries?q= return 0; /export/json and /export/markdown include private notes in plain text with no parameter
 - [ ] **L-general-132** `general` open, S: Notes polish: bidi controls isolated in one-line previews, export.md title-less double line, NUL refused, search counts at zero, unknown fields and long tags answered. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: /search returns whole-index counts with no hits; U+202E reverses a row's visible text in list, timeline, finder; export.md of a title-less note writes its first line twice; NUL accepted and stored; POST /entries drops unknown title silently and cuts tags over 60 chars silently
 

@@ -987,7 +987,12 @@ def _composed_title(session: Session, entry, content: str) -> EntryOut:  # noqa:
     hold. The client says it was taken, not written."""
     from tessellate.ai import composer_voice
 
-    title = composer_voice.title_for(manager_text.remove_title(content) or content)
+    #: A title the person wrote is theirs (L-general-128): this took the first line of the body and wrote it over
+    #: the heading, with no question asked. The menu offers it only where there is no title; this is the same rule
+    #: for a stale menu or a script.
+    if manager_text.remove_title(content) != content:
+        raise HTTPException(status_code=409, detail="This note has a title already. Take it out first to have one made from its words.")
+    title = composer_voice.title_for(content)
     if not title:
         raise HTTPException(status_code=422, detail="There's no sentence here to take a title from yet.")
     entry_service.retitle(session, entry, content, title, f"title from its own words: {title}")

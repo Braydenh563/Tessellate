@@ -34,6 +34,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the note menu offers "Title from its words" only on a note that has no title yet, and a title made from a note's words is its first sentence, not the last line (L-general-128); the route refuses with 409 when a title is already written.
 - Fixed: every AI job that starts ends with one line from one helper (L-general-129): re-reading a photo or page says what it found, that it found nothing, or that no model is connected, where it used to leave "Reading..." with no end (ai/job_line.py).
 - Fixed: with no model running, a link reason answers 503 with a plain line and no traceback, the Generate button is off with "No model is connected", and Settings, Templates, Draft says the same instead of showing the provider's own error text (L-general-124 and L-general-131): one mapping (ai/model_errors.py) turns a provider failure into a line of the app's own, for the logs and the UI.
 - Fixed: the note named exactly what was typed is the first hit in search, the palette, the finder, chat's note retrieval and the [[ picker (L-general-127): one title reading (search/title_rank.py) ranks exact title, then a title that starts with the words, then the rest; in a notebook of sixty numbered titles the exact one was at 18 of 39.
