@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: switching theme with a board open repaints the default ink, so a white shape no longer vanishes on a white board (L-whiteboard-86).
 - Fixed: Bring forward and Send backward on several items keep their order as a block, and one undo restores it (L-whiteboard-85).
 - Fixed: one Ctrl+Z on a new board no longer bins the board you are on; making a board is not an undo step on its own stack (L-whiteboard-84).
 - Fixed: command palette: a bare > lists commands, Ctrl+K a second time closes it, and word-start matches outrank mid-word ones (L-ui-modernisation-364).
