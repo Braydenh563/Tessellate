@@ -2574,15 +2574,17 @@ dialog[data-panel-moved]::backdrop {
   outline: none;
   background: transparent;
   box-shadow: none;
-  /* `!important` here is not a shortcut, and it is the only way this rule
-     wins. The Appearance system sets `border-style: var(--border-style)
-     !important` on every input in the app (01-forms-settings.css) so a
-     user's chosen border style cannot be defeated by a stray local rule, 
-     which is right everywhere except here, where the input is deliberately
-     not a field of its own but the interior of one. An `!important` can
-     only be answered by another; a plain `border: none` measured as a 3px
-     border still sitting there, which is exactly what was reported. */
-  border: none !important;
+  /* The Appearance system sets `border-style: var(--border-style)
+     !important` on every input in the app (00-tokens-shell.css) so a user's
+     chosen border style cannot be defeated by a stray local rule, which is
+     right everywhere except here, where the input is deliberately not a
+     field of its own but the interior of one. A plain `border: none`
+     measured as a 3px border still sitting there, which is exactly what was
+     reported. The answer is the token that rule reads: `--border-style:
+     none` on this element makes its own `!important` rule compute `none`,
+     with no second `!important` (L-ui-modernisation-266). */
+  border: none;
+  --border-style: none;
   padding-inline: var(--space-3);
   margin-bottom: 0;
 }
@@ -5647,7 +5649,8 @@ body.library-media-selecting
      (00-tokens-shell.css) so a user's chosen border style cannot be defeated
      by a stray local rule, and forcing the style back to `solid` restores the
      initial `medium` width, 3px, on a control every stylesheet involved
-     believes has no border. An `!important` can only be answered by another.
+     believes has no border. The id rule below answers it with
+     `--border-style: none`, the token that `!important` rule reads.
      Right everywhere else; wrong here, where the input is the *interior* of
      the `.ocr-find` field rather than a field of its own, so the ring drew
      inside the wrapper's own border and read as a hard second box.
@@ -5655,17 +5658,18 @@ body.library-media-selecting
      and the wrapper is already saying that. */
   box-shadow: none;
 }
-/* **The id is load-bearing, and `!important` alone was not enough.** Two
-   `!important` declarations are settled by specificity, and the Appearance
-   rule's selector, `input` plus five `:not([type=…])`, is (0,5,1), which
-   beats `.ocr-find .ocr-find-input` at (0,2,0). Measured: `border: none
-   !important` at the class selector still computed as `3px solid
-   rgb(240,242,245)`. `#ocr-find` is (1,0,0) and wins outright, which is the
-   same reason `.ask-composer > #question` had to be written with its id.
-   This repo has now paid for the enumerated-`:not()`-chain specificity trap
-   three times; if a fourth borderless input appears, give it an id. */
+/* **The id is load-bearing.** The border *width* is settled by specificity:
+   the Appearance rule's selector, `input` plus five `:not([type=…])`, is
+   (0,5,1), and the `border` shorthand at the class selector
+   (`.ocr-find .ocr-find-input`, 0,2,0) lost to the 1px input rule and
+   computed `3px solid rgb(240,242,245)`. `#ocr-find` is (1,0,0) and wins
+   outright, the same reason `.ask-composer > #question` is written with its
+   id. The style is settled by `--border-style: none`, the token the
+   Appearance `!important` rule reads, so no second `!important` is needed
+   (L-ui-modernisation-266). */
 .ocr-find #ocr-find {
-  border: none !important;
+  border: none;
+  --border-style: none;
 }
 .ocr-find-input:focus {
   outline: none;

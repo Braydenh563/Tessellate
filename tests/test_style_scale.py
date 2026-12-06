@@ -1219,8 +1219,11 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: motion-still), the Appearance border-style and the `.hidden` utility they
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
-#: specificity, and the count only falls.
-IMPORTANT_LEFT = 12
+#: specificity, and the count only falls. 9 (L-ui-modernisation-266): the OCR
+#: menu-held buttons won by `button.ghost` at (0,3,1), and the two borderless
+#: interiors (`#question`, `#ocr-find`) by `--border-style: none`, the token the
+#: Appearance rule reads, instead of a second `!important`.
+IMPORTANT_LEFT = 9
 
 #: `!important` that is the right tool, by name, each with its reason and the
 #: number of declarations it covers (L-ui-modernisation-226). The pattern is read

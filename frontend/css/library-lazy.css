@@ -13652,10 +13652,11 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 
 /* Wherever they are: below 600 the foot's buttons move to the thumb bar.
-   `!important` measured load-bearing: without it #ocr-delete-reading, shown,
-   computes flex, not none (L-ui-modernisation-242). */
-:is(.ocr-regions-foot, .ocr-phone-bar) > .ocr-in-menu {
-  display: none !important;
+   `button.ghost` is there because `button.ghost.danger` and `button.icon-only`
+   (both 0,2,1) outranked the bare class and showed #ocr-delete-reading as
+   flex; at (0,3,1) the rule wins without `!important` (L-ui-modernisation-266). */
+:is(.ocr-regions-foot, .ocr-phone-bar) > button.ghost.ocr-in-menu {
+  display: none;
 }
 
 .ocr-regions-foot > #ocr-to-note {
