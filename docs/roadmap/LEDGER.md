@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
-| chat | 0 | 7 | 0 | 0 | 0 | 7 |
+| chat | 0 | 8 | 0 | 0 | 0 | 8 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 28 | 0 | 0 | 0 | 28 |
+| all | 0 | 29 | 0 | 0 | 0 | 29 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -31,6 +31,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-312** `chat` open, S: Companion remark counts come from a capped scan; every number shown comes from a COUNT query. From Fable backend audit 2026-12-06. Evidence: ai/composer_voice.py:546-554, api/remarks_proactive.py:18,77: remark said 121 notes this week with 642 written that day (scan capped at 300)
 - [ ] **L-chat-313** `chat` open, S: Follow-up 'Open “title”' is sent as a chat question and finds nothing; it must open the note (an act), as every Open chip does. From owner log paste 2026-12-06 ~18:00 local. Evidence: chat_turn.py:558 and chat_service_composed.py:215 offer the follow-up 'Open “title”'; clicking it sent 'Open “I had three lectures for my…”' as a question: 0 notes via none search, 13 words
 - [ ] **L-chat-314** `chat` open, S: Chat list Group by: 'No grouping' reads wrong when folders still group; name what it does (folders stay on top, the rest in one list) and keep one MODES list. From owner 2026-12-06 screenshot: "so Im selected on no grouping but I have notes in a folder, is that accurate?". Evidence: chat-groups.js:8 and chat-order.js:19 both name 'No grouping' while folders (and Pinned) still show as sections; two lists of the same modes
+- [ ] **L-chat-315** `chat` open, M: Composer: 'during the week of november 11' answers about one day and quotes 'during the week' as a subject; window phrases resolve to spans. From owner 2026-12-06 screenshots: asked "what did I write during the week of november 11"; Timeline shows Week of 9 Nov with 2 items (a gym note, Diagram 2026-11-11). Evidence: answer: 'I looked, and during the week is not in anything you wrote on November 11.' The date reader took 'november 11' as one day and 'during the week' as a subject to find. Class: every window phrase (week of D, the week before D, that week, weekend of D, fortnight, between D and E, the month of M) resolves to its span, never leaves words as a subject; and the no-match line never quotes a leftover phrase as if it were a subject
 
 ## whiteboard
 
