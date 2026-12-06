@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 4 | 0 | 0 | 0 | 4 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
+| ui-modernisation | 0 | 11 | 0 | 0 | 0 | 11 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 19 | 0 | 0 | 0 | 19 |
-| all | 0 | 60 | 0 | 0 | 0 | 60 |
+| all | 0 | 58 | 0 | 0 | 0 | 58 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -59,7 +59,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-320** `ui-modernisation` open, L: Undo and redo for every action: census the gaps, fix them, lint new call sites. From owner 2026-12-06: "everything should be undo or redoable and all navigation should be able to go forward or backward on and viewable in history". Evidence: status.js:1504 offerUndo; Goals Finish lacked Undo until 8fd278a30. Census every state-changing action (create, edit, move, tag, pin, archive, bin, delete, settings, board/doc/mindmap ops) for an Undo toast plus Ctrl+Z and Ctrl+Shift+Z/Ctrl+Y redo; fix gaps; a lint that a new mutating call site offers undo
-- [ ] **L-ui-modernisation-326** `ui-modernisation` open, M: Phone and small hit targets under 44 px (chips, swatches, wiki links): a hit-area token on the chip and icon-button recipes. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: 390x844 touch: chips 24 px high; .suggested-tag-take 75x24; More actions 44x32; colour swatches 24x24; .capture-card-tags 41; #phone-more-btn 78x43; .wiki-link 95x23 on desktop (WCAG 2.5.8)
 - [ ] **L-ui-modernisation-332** `ui-modernisation` open, S: Note menu wording: one verb per action across single and batch; regroup Share and export. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: 'Share and export' holds Duplicate, Make private and History; batch bar says Delete where one note says Move to bin; Move up at the top says 'X cannot move there.'
 - [ ] **L-ui-modernisation-334** `ui-modernisation` open, M: Notes list scroll jank: measure a row once when built, scroll listeners behind one rAF with no layout reads. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: 4x CPU: ten wheel steps at 221 notes 42 long tasks, max 208 ms, 4,898 ms; fitNoteMetas note-cards.js:415 846 ms (checkVisibility, scrollWidth per row), markScrollEdge shell-reminders.js:534 275 ms, closeActionMenusOnScroll menus.js:54 102 ms, formPrimaryButtons navigation-scroll.js:207 88 ms
 - [ ] **L-ui-modernisation-335** `ui-modernisation` open, M: Editing cost grows with the notebook: edit swaps one row, per-keystroke work debounced and scoped to the edited note. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: 4x CPU: inline edit open 1,187 ms at 221, 1,538 ms at 500 (whole list re-rendered; renderEditForm forced layout 136 ms); typing 23 chars 897 ms of long tasks at 221, 2,406 ms at 500 (note-edit-panels.js:559, documents-wiring.js mirror)
@@ -70,7 +69,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-368** `ui-modernisation` open, M: Desktop companion idle: smoother, more biological, flowy not framey (frame rate or interpolation). From agent atlas-1206 2026-12-06. Evidence: arms are calm and deterministic (arm band 553/1308 to 67/124); the owner also asked flowy not framey: idle is 24 frames at 6 fps, so smoothness needs more frames or interpolation between frames in the overlay
 - [ ] **L-ui-modernisation-372** `ui-modernisation` open, M: Settings on a phone is a narrow floating card with very long single sections and one select for navigation. From deep audit 2026-12-06 ux #4 (med, ux (phone)). Evidence: At 360x740: overlay padding 24 px, card spans 24..336, content 42..316 (274 px of 360). Section scroll heights: Extras 13,684 px, Tools 13,151, Account 9,711, Tasks 5,609. The only way between sections is `select#settings-jump`.
 - [ ] **L-ui-modernisation-376** `ui-modernisation` open, S: Page structure. From deep audit 2026-12-06 ux #8 (low, a11y). Evidence: no visible `h1` on any tab, and the heading order varies by tab. Headings start at h2; Timeline starts at h3; Graph has none. `main#app-main` is `display: contents`. axe `region` flags `#tab-bar` and both skip links as outside landmarks. Timeline day headings contain their buttons, so the heading names read "Wed, Dec 9Add" and "Today90Start today".
-- [ ] **L-ui-modernisation-380** `ui-modernisation` open, S: Reading measure is unbounded on wide screens. From deep audit 2026-12-06 ux #12 (low, ux). Evidence: At 2560 the content column caps at 1,800 px and note body text runs 1,118 px wide at 14.7 px (about 150 characters a line); at 1440 it is 804 px (about 110). Chat message column 1,464 px, chat input 1,244 px at 2560.
 
 ## timeline
 
