@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13101, test files 3875, tests 27586, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13101, test files 3879, tests 27593, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -265,62 +265,62 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendInline` | frontend/js/notes-list.js:1212 |
-| `appendInlineRun` | frontend/js/notes-list.js:975 |
-| `appendPictureBox` | frontend/js/notes-list.js:905 |
-| `appendPlainText` | frontend/js/notes-list.js:1689 |
-| `attachmentCard` | frontend/js/notes-list.js:643 |
-| `attachmentFacts` | frontend/js/notes-list.js:612 |
-| `attachmentKind` | frontend/js/notes-list.js:603 |
-| `boardEmbedRef` | frontend/js/notes-list.js:1292 |
-| `boardEmbedTarget` | frontend/js/notes-list.js:1312 |
-| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1229 |
+| `appendInline` | frontend/js/notes-list.js:1213 |
+| `appendInlineRun` | frontend/js/notes-list.js:976 |
+| `appendPictureBox` | frontend/js/notes-list.js:906 |
+| `appendPlainText` | frontend/js/notes-list.js:1690 |
+| `attachmentCard` | frontend/js/notes-list.js:644 |
+| `attachmentFacts` | frontend/js/notes-list.js:613 |
+| `attachmentKind` | frontend/js/notes-list.js:604 |
+| `boardEmbedRef` | frontend/js/notes-list.js:1293 |
+| `boardEmbedTarget` | frontend/js/notes-list.js:1313 |
+| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1230 |
 | `engineQueryIds` | frontend/js/notes-list.js:254 |
 | `entryNeedsReview` | frontend/js/notes-list.js:277 |
-| `expandAngleAutolinks` | frontend/js/notes-list.js:851 |
-| `fileCard` | frontend/js/notes-list.js:717 |
+| `expandAngleAutolinks` | frontend/js/notes-list.js:852 |
+| `fileCard` | frontend/js/notes-list.js:718 |
 | `fillCategoryOptions` | frontend/js/notes-list.js:141 |
 | `focusNoteRow` | frontend/js/notes-list.js:67 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
 | `heldNoteControl` | frontend/js/notes-list.js:99 |
-| `highlightIconsInto` | frontend/js/notes-list.js:1710 |
-| `highlightInto` | frontend/js/notes-list.js:1737 |
-| `isRemoteImage` | frontend/js/notes-list.js:911 |
-| `isRenderableUrl` | frontend/js/notes-list.js:563 |
-| `linkAppAddresses` | frontend/js/notes-list.js:865 |
+| `highlightIconsInto` | frontend/js/notes-list.js:1711 |
+| `highlightInto` | frontend/js/notes-list.js:1738 |
+| `isRemoteImage` | frontend/js/notes-list.js:912 |
+| `isRenderableUrl` | frontend/js/notes-list.js:564 |
+| `linkAppAddresses` | frontend/js/notes-list.js:866 |
 | `liveQueryIds` | frontend/js/notes-list.js:205 |
-| `loadEmbedDocuments` | frontend/js/notes-list.js:1425 |
+| `loadEmbedDocuments` | frontend/js/notes-list.js:1426 |
 | `matchesSearch` | frontend/js/notes-list.js:444 |
 | `matchesTagCount` | frontend/js/notes-list.js:423 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:301 |
-| `noteEditedTime` | frontend/js/notes-list.js:1792 |
+| `noteEditedTime` | frontend/js/notes-list.js:1793 |
 | `noteFormMayClose` | frontend/js/notes-list.js:61 |
 | `noteQueryIsEmpty` | frontend/js/notes-list.js:405 |
-| `noteRowFor` | frontend/js/notes-list.js:1858 |
+| `noteRowFor` | frontend/js/notes-list.js:1859 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:440 |
-| `noteSortName` | frontend/js/notes-list.js:1796 |
-| `notesScroller` | frontend/js/notes-list.js:1839 |
+| `noteSortName` | frontend/js/notes-list.js:1797 |
+| `notesScroller` | frontend/js/notes-list.js:1840 |
 | `openNoteEditor` | frontend/js/notes-list.js:117 |
-| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1953 |
-| `paginateNotesForDisplay` | frontend/js/notes-list.js:1919 |
+| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1954 |
+| `paginateNotesForDisplay` | frontend/js/notes-list.js:1920 |
 | `parseNoteQuery` | frontend/js/notes-list.js:311 |
-| `readableUrl` | frontend/js/notes-list.js:881 |
-| `remoteImageNote` | frontend/js/notes-list.js:915 |
-| `renderInlineMarkdown` | frontend/js/notes-list.js:931 |
-| `renderNoteInline` | frontend/js/notes-list.js:1601 |
-| `renderNoteText` | frontend/js/notes-list.js:1440 |
-| `renderWindowed` | frontend/js/notes-list.js:1866 |
+| `readableUrl` | frontend/js/notes-list.js:882 |
+| `remoteImageNote` | frontend/js/notes-list.js:916 |
+| `renderInlineMarkdown` | frontend/js/notes-list.js:932 |
+| `renderNoteInline` | frontend/js/notes-list.js:1602 |
+| `renderNoteText` | frontend/js/notes-list.js:1441 |
+| `renderWindowed` | frontend/js/notes-list.js:1867 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:169 |
-| `resolveWikiTarget` | frontend/js/notes-list.js:1320 |
+| `resolveWikiTarget` | frontend/js/notes-list.js:1321 |
 | `restoreFocusTo` | frontend/js/notes-list.js:83 |
 | `restoreNoteControl` | frontend/js/notes-list.js:105 |
-| `safeHref` | frontend/js/notes-list.js:826 |
+| `safeHref` | frontend/js/notes-list.js:827 |
 | `showNotesFilter` | frontend/js/notes-list.js:288 |
-| `sortEntries` | frontend/js/notes-list.js:1800 |
-| `unlatex` | frontend/js/notes-list.js:761 |
-| `whyThisResultChip` | frontend/js/notes-list.js:1777 |
-| `wikiForms` | frontend/js/notes-list.js:1258 |
-| `wikiStem` | frontend/js/notes-list.js:1276 |
+| `sortEntries` | frontend/js/notes-list.js:1801 |
+| `unlatex` | frontend/js/notes-list.js:762 |
+| `whyThisResultChip` | frontend/js/notes-list.js:1778 |
+| `wikiForms` | frontend/js/notes-list.js:1259 |
+| `wikiStem` | frontend/js/notes-list.js:1277 |
 
 ### frontend/js/notes-list-view.js (33)
 
@@ -16308,11 +16308,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/export` | GET | `export_learned` | src/tessellate/api/routes_learned.py:237 |
 | `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:414 |
 | `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:55 |
-| `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:339 |
-| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:848 |
+| `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:342 |
+| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:851 |
 | `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:298 |
 | `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:79 |
-| `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:222 |
+| `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:223 |
 | `/extract/commit` | POST | `extract_commit` | src/tessellate/api/routes_entries.py:1091 |
 | `/extract/preview` | POST | `extract_preview` | src/tessellate/api/routes_entries.py:1045 |
 | `/extras` | GET | `list_extras` | src/tessellate/api/routes_settings_extras.py:19 |
@@ -16402,9 +16402,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import/app/batches` | POST | `open_batch` | src/tessellate/api/routes_import.py:111 |
 | `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:148 |
 | `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:126 |
-| `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:614 |
-| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:741 |
-| `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:634 |
+| `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:617 |
+| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:744 |
+| `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:637 |
 | `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:289 |
 | `/improve` | POST | `improve_writing` | src/tessellate/api/routes_entries.py:362 |
 | `/inspect` | POST | `inspect_model` | src/tessellate/api/routes_models.py:1080 |
@@ -27952,37 +27952,37 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:443 |
-| `_check_upload` | src/tessellate/api/routes_settings_transfer.py:261 |
-| `_copy_into` | src/tessellate/api/routes_settings_transfer.py:291 |
-| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:823 |
+| `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:446 |
+| `_check_upload` | src/tessellate/api/routes_settings_transfer.py:264 |
+| `_copy_into` | src/tessellate/api/routes_settings_transfer.py:294 |
+| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:826 |
 | `_export_rows` | src/tessellate/api/routes_settings_transfer.py:44 |
-| `_exported_created` | src/tessellate/api/routes_settings_transfer.py:386 |
-| `_finish_directory_import` | src/tessellate/api/routes_settings_transfer.py:542 |
-| `_import_directory_files` | src/tessellate/api/routes_settings_transfer.py:565 |
-| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:669 |
-| `_is_png` | src/tessellate/api/routes_settings_transfer.py:287 |
-| `_is_svg` | src/tessellate/api/routes_settings_transfer.py:279 |
-| `_keep_exported_state` | src/tessellate/api/routes_settings_transfer.py:403 |
-| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:655 |
-| `_note_from_vault_file` | src/tessellate/api/routes_settings_transfer.py:516 |
-| `_parse_frontmatter` | src/tessellate/api/routes_settings_transfer.py:409 |
-| `_run_directory_import` | src/tessellate/api/routes_settings_transfer.py:490 |
-| `_stream_and_close` | src/tessellate/api/routes_settings_transfer.py:331 |
-| `_upload_size` | src/tessellate/api/routes_settings_transfer.py:254 |
-| `_validated_import_directory` | src/tessellate/api/routes_settings_transfer.py:446 |
-| `_vault_file` | src/tessellate/api/routes_settings_transfer.py:498 |
-| `build_board_folder` | src/tessellate/api/routes_settings_transfer.py:312 |
-| `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:153 |
+| `_exported_created` | src/tessellate/api/routes_settings_transfer.py:389 |
+| `_finish_directory_import` | src/tessellate/api/routes_settings_transfer.py:545 |
+| `_import_directory_files` | src/tessellate/api/routes_settings_transfer.py:568 |
+| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:672 |
+| `_is_png` | src/tessellate/api/routes_settings_transfer.py:290 |
+| `_is_svg` | src/tessellate/api/routes_settings_transfer.py:282 |
+| `_keep_exported_state` | src/tessellate/api/routes_settings_transfer.py:406 |
+| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:658 |
+| `_note_from_vault_file` | src/tessellate/api/routes_settings_transfer.py:519 |
+| `_parse_frontmatter` | src/tessellate/api/routes_settings_transfer.py:412 |
+| `_run_directory_import` | src/tessellate/api/routes_settings_transfer.py:493 |
+| `_stream_and_close` | src/tessellate/api/routes_settings_transfer.py:334 |
+| `_upload_size` | src/tessellate/api/routes_settings_transfer.py:257 |
+| `_validated_import_directory` | src/tessellate/api/routes_settings_transfer.py:449 |
+| `_vault_file` | src/tessellate/api/routes_settings_transfer.py:501 |
+| `build_board_folder` | src/tessellate/api/routes_settings_transfer.py:315 |
+| `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:154 |
 | `export_backup` | src/tessellate/api/routes_settings_transfer.py:56 |
-| `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:340 |
-| `export_csv` | src/tessellate/api/routes_settings_transfer.py:849 |
+| `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:343 |
+| `export_csv` | src/tessellate/api/routes_settings_transfer.py:852 |
 | `export_json` | src/tessellate/api/routes_settings_transfer.py:81 |
-| `export_markdown` | src/tessellate/api/routes_settings_transfer.py:223 |
-| `import_directory` | src/tessellate/api/routes_settings_transfer.py:615 |
-| `import_document` | src/tessellate/api/routes_settings_transfer.py:742 |
-| `import_markdown` | src/tessellate/api/routes_settings_transfer.py:636 |
-| `write_markdown_notes` | src/tessellate/api/routes_settings_transfer.py:173 |
+| `export_markdown` | src/tessellate/api/routes_settings_transfer.py:224 |
+| `import_directory` | src/tessellate/api/routes_settings_transfer.py:618 |
+| `import_document` | src/tessellate/api/routes_settings_transfer.py:745 |
+| `import_markdown` | src/tessellate/api/routes_settings_transfer.py:639 |
+| `write_markdown_notes` | src/tessellate/api/routes_settings_transfer.py:174 |
 
 ### src/tessellate/api/routes_spaces.py (24)
 
@@ -28407,9 +28407,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_bands` | src/tessellate/api/timeline_bands.py:32 |
-| `_clip` | src/tessellate/api/timeline_bands.py:23 |
-| `_thread_bands` | src/tessellate/api/timeline_bands.py:61 |
+| `_bands` | src/tessellate/api/timeline_bands.py:38 |
+| `_clip` | src/tessellate/api/timeline_bands.py:28 |
+| `_thread_bands` | src/tessellate/api/timeline_bands.py:67 |
 
 ### src/tessellate/api/timeline_span.py (4)
 
@@ -29391,37 +29391,37 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_add_purpose` | src/tessellate/core/egress.py:187 |
-| `_caller` | src/tessellate/core/egress.py:233 |
+| `_caller` | src/tessellate/core/egress.py:234 |
 | `_current_purpose` | src/tessellate/core/egress.py:179 |
-| `_flush_job` | src/tessellate/core/egress.py:492 |
-| `_flush_locked` | src/tessellate/core/egress.py:557 |
-| `_hook` | src/tessellate/core/egress.py:344 |
-| `_is_address` | src/tessellate/core/egress.py:225 |
+| `_flush_job` | src/tessellate/core/egress.py:493 |
+| `_flush_locked` | src/tessellate/core/egress.py:558 |
+| `_hook` | src/tessellate/core/egress.py:345 |
+| `_is_address` | src/tessellate/core/egress.py:226 |
 | `_now_iso` | src/tessellate/core/egress.py:194 |
-| `_on_connect` | src/tessellate/core/egress.py:316 |
-| `_on_lookup` | src/tessellate/core/egress.py:330 |
-| `_read_ledger` | src/tessellate/core/egress.py:447 |
-| `_record` | src/tessellate/core/egress.py:275 |
-| `_row_out` | src/tessellate/core/egress.py:404 |
-| `_row_with_history` | src/tessellate/core/egress.py:541 |
-| `_schedule_flush` | src/tessellate/core/egress.py:471 |
-| `_stored_rows` | src/tessellate/core/egress.py:533 |
-| `_take_unflushed` | src/tessellate/core/egress.py:512 |
-| `configure` | src/tessellate/core/egress.py:458 |
-| `destinations` | src/tessellate/core/egress.py:422 |
-| `flush` | src/tessellate/core/egress.py:500 |
-| `install` | src/tessellate/core/egress.py:359 |
-| `installed` | src/tessellate/core/egress.py:378 |
+| `_on_connect` | src/tessellate/core/egress.py:317 |
+| `_on_lookup` | src/tessellate/core/egress.py:331 |
+| `_read_ledger` | src/tessellate/core/egress.py:448 |
+| `_record` | src/tessellate/core/egress.py:276 |
+| `_row_out` | src/tessellate/core/egress.py:405 |
+| `_row_with_history` | src/tessellate/core/egress.py:542 |
+| `_schedule_flush` | src/tessellate/core/egress.py:472 |
+| `_stored_rows` | src/tessellate/core/egress.py:534 |
+| `_take_unflushed` | src/tessellate/core/egress.py:513 |
+| `configure` | src/tessellate/core/egress.py:459 |
+| `destinations` | src/tessellate/core/egress.py:423 |
+| `flush` | src/tessellate/core/egress.py:501 |
+| `install` | src/tessellate/core/egress.py:360 |
+| `installed` | src/tessellate/core/egress.py:379 |
 | `labelled` | src/tessellate/core/egress.py:154 |
 | `purpose` | src/tessellate/core/egress.py:138 |
-| `recent` | src/tessellate/core/egress.py:429 |
-| `record_incoming` | src/tessellate/core/egress.py:252 |
-| `reset` | src/tessellate/core/egress.py:382 |
+| `recent` | src/tessellate/core/egress.py:430 |
+| `record_incoming` | src/tessellate/core/egress.py:253 |
+| `reset` | src/tessellate/core/egress.py:383 |
 | `scope_of` | src/tessellate/core/egress.py:198 |
 | `short` | src/tessellate/core/egress.py:173 |
-| `since` | src/tessellate/core/egress.py:395 |
-| `totals` | src/tessellate/core/egress.py:399 |
-| `verdict` | src/tessellate/core/egress.py:438 |
+| `since` | src/tessellate/core/egress.py:396 |
+| `totals` | src/tessellate/core/egress.py:400 |
+| `verdict` | src/tessellate/core/egress.py:439 |
 
 ### src/tessellate/core/embedfind.py (17)
 
@@ -33727,78 +33727,78 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Hit` | src/tessellate/search/engine.py:109 |
-| `_Matrix` | src/tessellate/search/engine.py:156 |
-| `_backend_id` | src/tessellate/search/engine.py:533 |
-| `_by_category` | src/tessellate/search/engine.py:1266 |
-| `_by_flags_and_title` | src/tessellate/search/engine.py:1360 |
-| `_by_group` | src/tessellate/search/engine.py:1277 |
-| `_by_tag_count` | src/tessellate/search/engine.py:1297 |
-| `_by_tags` | src/tessellate/search/engine.py:1372 |
-| `_candidate_rows` | src/tessellate/search/engine.py:1316 |
-| `_candidates` | src/tessellate/search/engine.py:871 |
-| `_compact` | src/tessellate/search/engine.py:700 |
-| `_cosine_scores` | src/tessellate/search/engine.py:1683 |
-| `_explain` | src/tessellate/search/engine.py:1074 |
-| `_explain_words` | src/tessellate/search/engine.py:1046 |
-| `_filter_only` | src/tessellate/search/engine.py:902 |
-| `_filter_rows` | src/tessellate/search/engine.py:1382 |
-| `_flag_filters` | src/tessellate/search/engine.py:1125 |
-| `_forget` | src/tessellate/search/engine.py:662 |
-| `_forget_from` | src/tessellate/search/engine.py:671 |
-| `_has_attachment_ids` | src/tessellate/search/engine.py:1132 |
-| `_has_ids` | src/tessellate/search/engine.py:1162 |
-| `_having` | src/tessellate/search/engine.py:1353 |
-| `_hit_for` | src/tessellate/search/engine.py:1409 |
-| `_hops_from` | src/tessellate/search/engine.py:986 |
-| `_in_scope` | src/tessellate/search/engine.py:1237 |
-| `_keep_matrix_in_step` | src/tessellate/search/engine.py:572 |
-| `_keyword_pass` | src/tessellate/search/engine.py:940 |
-| `_like` | src/tessellate/search/engine.py:1478 |
-| `_literal_terms` | src/tessellate/search/engine.py:1466 |
-| `_live_matrix` | src/tessellate/search/engine.py:557 |
-| `_load_all_vectors` | src/tessellate/search/engine.py:284 |
-| `_match_expression` | src/tessellate/search/engine.py:741 |
-| `_matrix_key` | src/tessellate/search/engine.py:254 |
-| `_meaning_rows` | src/tessellate/search/engine.py:1659 |
-| `_mentions` | src/tessellate/search/engine.py:932 |
-| `_narrow` | src/tessellate/search/engine.py:817 |
-| `_nearest_by_meaning` | src/tessellate/search/engine.py:1625 |
-| `_normalised_bm25` | src/tessellate/search/engine.py:1030 |
-| `_plan_terms` | src/tessellate/search/engine.py:1222 |
-| `_put` | src/tessellate/search/engine.py:616 |
-| `_rank_rows` | src/tessellate/search/engine.py:1443 |
-| `_readable` | src/tessellate/search/engine.py:353 |
-| `_reconcile` | src/tessellate/search/engine.py:463 |
-| `_remember` | src/tessellate/search/engine.py:594 |
-| `_row_has` | src/tessellate/search/engine.py:1198 |
-| `_row_ids` | src/tessellate/search/engine.py:274 |
-| `_search_space` | src/tessellate/search/engine.py:1262 |
-| `_session_space` | src/tessellate/search/engine.py:797 |
-| `_snippet` | src/tessellate/search/engine.py:1106 |
-| `_space_clause` | src/tessellate/search/engine.py:777 |
-| `_substring_rows` | src/tessellate/search/engine.py:976 |
-| `_table_fingerprint` | src/tessellate/search/engine.py:259 |
-| `_term_groups` | src/tessellate/search/engine.py:718 |
-| `_title_terms` | src/tessellate/search/engine.py:733 |
-| `_unit` | src/tessellate/search/engine.py:373 |
-| `_warm_matrix` | src/tessellate/search/engine.py:1608 |
-| `_where_in_body` | src/tessellate/search/engine.py:1062 |
-| `_with_meaning` | src/tessellate/search/engine.py:1571 |
-| `_without` | src/tessellate/search/engine.py:1402 |
-| `_without_categories` | src/tessellate/search/engine.py:1305 |
-| `cached_similar_pairs` | src/tessellate/search/engine.py:1788 |
-| `current_matrix` | src/tessellate/search/engine.py:402 |
-| `forget_vector` | src/tessellate/search/engine.py:648 |
-| `index_counts` | src/tessellate/search/engine.py:713 |
-| `match_ids` | src/tessellate/search/engine.py:1482 |
-| `related` | src/tessellate/search/engine.py:1718 |
-| `rows_for` | src/tessellate/search/engine.py:437 |
-| `search` | src/tessellate/search/engine.py:1519 |
-| `stats` | src/tessellate/search/engine.py:1834 |
-| `vector_view` | src/tessellate/search/engine.py:513 |
-| `vectors_by_id` | src/tessellate/search/engine.py:1742 |
-| `warm_vectors` | src/tessellate/search/engine.py:380 |
+| `Hit` | src/tessellate/search/engine.py:110 |
+| `_Matrix` | src/tessellate/search/engine.py:157 |
+| `_backend_id` | src/tessellate/search/engine.py:534 |
+| `_by_category` | src/tessellate/search/engine.py:1267 |
+| `_by_flags_and_title` | src/tessellate/search/engine.py:1361 |
+| `_by_group` | src/tessellate/search/engine.py:1278 |
+| `_by_tag_count` | src/tessellate/search/engine.py:1298 |
+| `_by_tags` | src/tessellate/search/engine.py:1373 |
+| `_candidate_rows` | src/tessellate/search/engine.py:1317 |
+| `_candidates` | src/tessellate/search/engine.py:872 |
+| `_compact` | src/tessellate/search/engine.py:701 |
+| `_cosine_scores` | src/tessellate/search/engine.py:1684 |
+| `_explain` | src/tessellate/search/engine.py:1075 |
+| `_explain_words` | src/tessellate/search/engine.py:1047 |
+| `_filter_only` | src/tessellate/search/engine.py:903 |
+| `_filter_rows` | src/tessellate/search/engine.py:1383 |
+| `_flag_filters` | src/tessellate/search/engine.py:1126 |
+| `_forget` | src/tessellate/search/engine.py:663 |
+| `_forget_from` | src/tessellate/search/engine.py:672 |
+| `_has_attachment_ids` | src/tessellate/search/engine.py:1133 |
+| `_has_ids` | src/tessellate/search/engine.py:1163 |
+| `_having` | src/tessellate/search/engine.py:1354 |
+| `_hit_for` | src/tessellate/search/engine.py:1410 |
+| `_hops_from` | src/tessellate/search/engine.py:987 |
+| `_in_scope` | src/tessellate/search/engine.py:1238 |
+| `_keep_matrix_in_step` | src/tessellate/search/engine.py:573 |
+| `_keyword_pass` | src/tessellate/search/engine.py:941 |
+| `_like` | src/tessellate/search/engine.py:1479 |
+| `_literal_terms` | src/tessellate/search/engine.py:1467 |
+| `_live_matrix` | src/tessellate/search/engine.py:558 |
+| `_load_all_vectors` | src/tessellate/search/engine.py:285 |
+| `_match_expression` | src/tessellate/search/engine.py:742 |
+| `_matrix_key` | src/tessellate/search/engine.py:255 |
+| `_meaning_rows` | src/tessellate/search/engine.py:1660 |
+| `_mentions` | src/tessellate/search/engine.py:933 |
+| `_narrow` | src/tessellate/search/engine.py:818 |
+| `_nearest_by_meaning` | src/tessellate/search/engine.py:1626 |
+| `_normalised_bm25` | src/tessellate/search/engine.py:1031 |
+| `_plan_terms` | src/tessellate/search/engine.py:1223 |
+| `_put` | src/tessellate/search/engine.py:617 |
+| `_rank_rows` | src/tessellate/search/engine.py:1444 |
+| `_readable` | src/tessellate/search/engine.py:354 |
+| `_reconcile` | src/tessellate/search/engine.py:464 |
+| `_remember` | src/tessellate/search/engine.py:595 |
+| `_row_has` | src/tessellate/search/engine.py:1199 |
+| `_row_ids` | src/tessellate/search/engine.py:275 |
+| `_search_space` | src/tessellate/search/engine.py:1263 |
+| `_session_space` | src/tessellate/search/engine.py:798 |
+| `_snippet` | src/tessellate/search/engine.py:1107 |
+| `_space_clause` | src/tessellate/search/engine.py:778 |
+| `_substring_rows` | src/tessellate/search/engine.py:977 |
+| `_table_fingerprint` | src/tessellate/search/engine.py:260 |
+| `_term_groups` | src/tessellate/search/engine.py:719 |
+| `_title_terms` | src/tessellate/search/engine.py:734 |
+| `_unit` | src/tessellate/search/engine.py:374 |
+| `_warm_matrix` | src/tessellate/search/engine.py:1609 |
+| `_where_in_body` | src/tessellate/search/engine.py:1063 |
+| `_with_meaning` | src/tessellate/search/engine.py:1572 |
+| `_without` | src/tessellate/search/engine.py:1403 |
+| `_without_categories` | src/tessellate/search/engine.py:1306 |
+| `cached_similar_pairs` | src/tessellate/search/engine.py:1789 |
+| `current_matrix` | src/tessellate/search/engine.py:403 |
+| `forget_vector` | src/tessellate/search/engine.py:649 |
+| `index_counts` | src/tessellate/search/engine.py:714 |
+| `match_ids` | src/tessellate/search/engine.py:1483 |
+| `related` | src/tessellate/search/engine.py:1719 |
+| `rows_for` | src/tessellate/search/engine.py:438 |
+| `search` | src/tessellate/search/engine.py:1520 |
+| `stats` | src/tessellate/search/engine.py:1835 |
+| `vector_view` | src/tessellate/search/engine.py:514 |
+| `vectors_by_id` | src/tessellate/search/engine.py:1743 |
+| `warm_vectors` | src/tessellate/search/engine.py:381 |
 
 ### src/tessellate/search/index.py (45)
 
@@ -34147,7 +34147,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27586)
+## Tests (27593)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34414,6 +34414,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bg_slider_restyles_only.py | 2 |
 | tests/test_bgtasks.py | 23 |
 | tests/test_bidi_controls_n20.py | 2 |
+| tests/test_bidi_previews_132.py | 1 |
 | tests/test_bin_documents_reminders_row30.py | 6 |
 | tests/test_bin_guard_1031.py | 8 |
 | tests/test_bin_keeps_focus_w34.py | 5 |
@@ -35599,6 +35600,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_editor_hint_surfaces.py | 1 |
 | tests/test_egress_call_sites.py | 2 |
 | tests/test_egress_ledger_writes.py | 7 |
+| tests/test_egress_loopback_forms.py | 2 |
 | tests/test_egress_purposes.py | 9 |
 | tests/test_egress_sites.py | 2 |
 | tests/test_embedder_idle_unload.py | 3 |
@@ -35677,6 +35679,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_export_backup_whole.py | 1 |
 | tests/test_export_folder.py | 7 |
 | tests/test_export_paint.py | 4 |
+| tests/test_export_private_count_130.py | 3 |
 | tests/test_export_spaces_private.py | 9 |
 | tests/test_exports_list.py | 5 |
 | tests/test_extra_bounds_320.py | 3 |
@@ -36613,6 +36616,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_extras_api.py | 26 |
 | tests/test_notes_filter_day_words_p16.py | 2 |
 | tests/test_notes_filter_on_s83.py | 1 |
+| tests/test_notes_filter_private_130.py | 1 |
 | tests/test_notes_last_card_open.py | 2 |
 | tests/test_notes_live_sync_l585.py | 5 |
 | tests/test_notes_menu_1518.py | 4 |
@@ -38454,12 +38458,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:116 |
+| Needs hardware | docs/roadmap/LEDGER.md:114 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:112 |
+| Owner calls | docs/roadmap/LEDGER.md:110 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38640,7 +38644,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:121 |
+| Plan session briefs | docs/roadmap/LEDGER.md:119 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38702,25 +38706,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:30 |
-| chat | docs/roadmap/LEDGER.md:137 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:221 |
+| chat | docs/roadmap/LEDGER.md:135 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:219 |
 | documents | docs/roadmap/LEDGER.md:61 |
-| documents | docs/roadmap/LEDGER.md:161 |
+| documents | docs/roadmap/LEDGER.md:159 |
 | general | docs/roadmap/LEDGER.md:88 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:125 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:233 |
+| graph | docs/roadmap/LEDGER.md:123 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:231 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:67 |
-| mindmap | docs/roadmap/LEDGER.md:173 |
+| mindmap | docs/roadmap/LEDGER.md:171 |
 | timeline | docs/roadmap/LEDGER.md:84 |
-| timeline | docs/roadmap/LEDGER.md:197 |
+| timeline | docs/roadmap/LEDGER.md:195 |
 | ui-modernisation | docs/roadmap/LEDGER.md:69 |
-| ui-modernisation | docs/roadmap/LEDGER.md:185 |
+| ui-modernisation | docs/roadmap/LEDGER.md:183 |
 | whiteboard | docs/roadmap/LEDGER.md:56 |
-| whiteboard | docs/roadmap/LEDGER.md:149 |
+| whiteboard | docs/roadmap/LEDGER.md:147 |
 | world-class | docs/roadmap/LEDGER.md:86 |
-| world-class | docs/roadmap/LEDGER.md:209 |
+| world-class | docs/roadmap/LEDGER.md:207 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

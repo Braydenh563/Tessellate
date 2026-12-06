@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 22 | 0 | 0 | 0 | 22 |
-| all | 0 | 72 | 0 | 0 | 0 | 72 |
+| general | 0 | 20 | 0 | 0 | 0 | 20 |
+| all | 0 | 70 | 0 | 0 | 0 | 70 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -87,8 +87,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-120** `general` open, M: Slow or oversized routes at 650 notes: cache remarks until the notebook changes, page backlinks and connections, cap default list sizes. From Fable backend audit 2026-12-06. Evidence: routes_insights.py:457-472: /insights/remarks 646-780 ms warm every call; /entries/1/connections 274-698 ms 190 KB; /entries/1 137 KB with 602 unpaged backlinks; /changelog 2.86 MB; /entries default 1.39 MB; /help/topics 445 KB at ~650 notes
-- [ ] **L-general-122** `general` open, S: Five small wrong answers in auth recovery, logs folder, scope logging, idle TTL bound, origin hand-off. From Fable backend audit 2026-12-06. Evidence: routes_auth_recovery.py:392-413 names desktop-stdio.log when the code went to server.log; /system/open-logs-folder 500 with full data path (sibling 503); loopback refusals logged as scope internet; session_idle_ttl_minutes accepts 100000000; /origin-handoff/take with Origin null and no session cleared a held hand-off (that item fixed in 66a80002f, tests/test_origin_null_everywhere.py; idle TTL bounded to a week in 2026-12-06 hub commit, tests/test_preferences_api.py; open-logs-folder is a 503 like its sibling (tests/test_maintenance.py); two left: the reset-code log file name and loopback refusals logged as scope internet)
-- [ ] **L-general-130** `general` open, S: Private notes: one statement of what private means and every surface matches it (Notes filter, exports name how many private notes go out). From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: Notes filter (client-side) finds sealed private note by a body word; /search, finder and /entries?q= return 0; /export/json and /export/markdown include private notes in plain text with no parameter
 - [ ] **L-general-132** `general` open, S: Notes polish: bidi controls isolated in one-line previews, export.md title-less double line, NUL refused, search counts at zero, unknown fields and long tags answered. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: /search returns whole-index counts with no hits; U+202E reverses a row's visible text in list, timeline, finder; export.md of a title-less note writes its first line twice; NUL accepted and stored; POST /entries drops unknown title silently and cuts tags over 60 chars silently
 - [ ] **L-general-139** `general` open, S: Field names and preference keys pass through a label map; a missing label fails a test (with L-ui-modernisation-347). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #15: toast 'Web search enabled: off to on'; error 'Check the up to and try again.' (validation_copy.py:104)
 - [ ] **L-general-143** `general` open, M: First Library open loads its lazy scripts in one batch, not 176 requests. From Fable shell audit 2026-12-06. Evidence: row 6: first Library open requests 176 lazy JS files at 200 notes
