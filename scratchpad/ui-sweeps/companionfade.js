@@ -15,7 +15,25 @@ const { boot, setBuddy } = require("./lib.js");
   //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
   await setBuddy(page, process.env.KIND || "atlas");
   // The companion's code is a lazy bundle: on a loaded CI runner it can arrive after a fixed wait (nm-buddy null on ddf0bda96).
-  await page.waitForFunction(() => document.getElementById("nm-buddy") && typeof nmb !== "undefined", null, { timeout: 20000 });
+  const errs = [];
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errs.push(m.text().slice(0, 200)); });
+  page.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
+  page.on("requestfailed", (q) => errs.push(`failed ${q.url().slice(-80)}`));
+  try {
+    await page.waitForFunction(() => document.getElementById("nm-buddy") && typeof nmb !== "undefined", null, { timeout: 20000 });
+  } catch (e) {
+    //: CI-only timeout (5 of 5 on the stable list, never locally): say what the page held, so the cause is read, not guessed.
+    const why = await page.evaluate(() => ({
+      pref: prefs.get("avatar-buddy", null), look: typeof appearancePref === "function" ? appearancePref("avatar-buddy") : "?",
+      nmb: typeof nmb, seed: typeof nameMarkBuddySeed, buddyEl: !!document.getElementById("nm-buddy"),
+      vis: document.visibilityState, body: document.body.className.slice(0, 200),
+      tab: document.querySelector(".tab-btn.active, [aria-selected=true]")?.id || "",
+      scripts: [...document.scripts].map((x) => x.src.split("/").pop()).filter((x) => /avatar|atlas|buddy|compan/.test(x)),
+      modal: !!document.querySelector(".modal.open, dialog[open]"),
+    })).catch((x) => String(x));
+    console.log(JSON.stringify({ why, errs: errs.slice(-15) }));
+    throw e;
+  }
   await page.waitForTimeout(3500);
   const r = await page.evaluate(async () => {
     const buddy = document.getElementById("nm-buddy");
