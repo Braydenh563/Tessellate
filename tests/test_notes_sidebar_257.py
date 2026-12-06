@@ -65,6 +65,15 @@ def test_a_settings_group_keeps_a_gap_above_it():
     assert re.search(r"\.settings-section > :not\(\.settings-group\) \+ \.settings-group \{\s*margin-top: var\(--space-6\)", _css())
 
 
+def test_a_settings_group_gap_is_one_token_below_and_above():
+    """L-ui-modernisation-290, Settings, What it learned / What it remembers: the list-to-next-group gap is
+    --space-6 on both sides (measured 16px, no 0px, 1440 and 390, light and dark), never a literal."""
+    css = _css()
+    rule = re.search(r"\n\.settings-group \{(?:[^{}])*\}", css).group(0)
+    assert re.search(r"margin-bottom: var\(--space-6\);", rule)
+    assert "margin-bottom: 1rem" not in rule and "!important" not in rule
+
+
 # The Documents sidebar (owner 2026-11-22 on #257), measured by owner257.js at 1440, the 136px
 # floor and 2560: New had a blank 26px face, the list scrolled sideways (176 in 144), card meta
 # wrapped (55 to 73px) and All in Library had no icon gap.
