@@ -26,4 +26,4 @@ def test_idle_blink_act_drives_the_lid_for_atlas():
     act = LINES[LINES.index('act === "blink"'):]
     act = act[: act.index('act === "look"')]
     assert 'classList.contains("atl-blink")' in act
-    assert '.atl-lid")?.animate(' in act
+    assert 'grp.querySelector(".atl-lid")' in act

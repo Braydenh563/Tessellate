@@ -139,18 +139,11 @@
     } else if (act === "blink") {
       //: Every `.nm-blinks` group, not the first: Atlas draws one per eye (INBOX 1644,
       //: the owner: only one eye blinks), the generated faces one group for both.
-      //: Atlas closes by its own lid (`.atl-lid`, translated down over the eye), never by squashing the
-      //: group: a scaled open eye left a sliver showing under the lid (L-ui-modernisation-315).
-      for (const grp of el.querySelectorAll(".nm-blinks")) if (grp.classList.contains("atl-blink")) {
-        grp.querySelector(".atl-lid")?.animate([
-          { translate: "0 0" }, { translate: "0 8px", offset: 0.12 }, { translate: "0 0", offset: 0.3 },
-          { translate: "0 8px", offset: 0.45 }, { translate: "0 0", offset: 0.62 }, { translate: "0 0" },
-        ], { duration: 800, easing: NMB_CURVE.linear });
+      //: Atlas closes by its lid (`.atl-lid` down), never by squashing the group: that left a sliver of open eye (L-ui-modernisation-315).
+      for (const grp of el.querySelectorAll(".nm-blinks")) {
+        const atl = grp.classList.contains("atl-blink"), k = atl ? "translate" : "transform", [o, c] = atl ? ["0 0", "0 8px"] : ["scaleY(1)", "scaleY(0.1)"];
+        (atl ? grp.querySelector(".atl-lid") : grp)?.animate([{ [k]: o }, { [k]: c, offset: 0.12 }, { [k]: o, offset: 0.3 }, { [k]: c, offset: 0.45 }, { [k]: o, offset: 0.62 }, { [k]: o }], { duration: 800, easing: NMB_CURVE.linear });
       }
-      else grp.animate([
-        { transform: "scaleY(1)" }, { transform: "scaleY(0.1)", offset: 0.12 }, { transform: "scaleY(1)", offset: 0.3 },
-        { transform: "scaleY(0.1)", offset: 0.45 }, { transform: "scaleY(1)", offset: 0.62 }, { transform: "scaleY(1)" },
-      ], { duration: 800, easing: NMB_CURVE.linear });
     } else if (act === "look") {
       part(".nm-eyes")?.animate([
         { translate: "0 0" }, { translate: "-2.4px 0", offset: 0.22 }, { translate: "-2.4px 0", offset: 0.4 },
