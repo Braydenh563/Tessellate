@@ -56,6 +56,7 @@
       s.labelFrame = null;
       s.selfFrames = 0;
       s.sceneStale = false;
+      GC.gcSceneWarm(s);
       return true;
     }
     s.selfFrames = 1 + (s.selfFrames || 0);

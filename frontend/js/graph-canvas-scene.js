@@ -219,6 +219,65 @@
     return (s.scene = { t, w: b.w, h: b.h, dpr: b.dpr, tokens: b.tokens, dim: null, spare: scene.dim || scene.spare, rest: { canvas: b.canvas, pad: b.pad } });
   }
 
+  //: **A big map's scene layers are painted in bands while it rests** (L-graph-37). Painted
+  //: whole at the first hover, rest and dimmed layers were one 230 to 310 ms frame at 4x CPU on
+  //: 2,000 notes; a band is about 30. A hover that lands mid-way finishes the bands left
+  //: (`gcWarmFinish`); anything that repaints the frame, or moves the camera, drops the warm.
+  function gcLayerBand(s, b, mode) {
+    const pad = { x: Math.round(s.dims.w * GC_SCENE_PAD), y: Math.round(s.dims.h * GC_SCENE_PAD) };
+    const rows = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
+    const edge = (i) => Math.round((rows * i) / GC_SLICE_BANDS) / s.dpr - pad.y;
+    const layer = gcPaintLayer(s, mode, b.canvas ? { canvas: b.canvas } : null, { y0: edge(b.i), y1: edge(b.i + 1) });
+    b.canvas = layer.canvas;
+    b.pad = layer.pad;
+    gcFlushPixel ||= document.createElement("canvas").getContext("2d");
+    gcFlushPixel.drawImage(b.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
+    return ++b.i >= GC_SLICE_BANDS;
+  }
+
+  function gcWarmCurrent(s, w) {
+    const t = s.transform || d3.zoomIdentity;
+    const same = t.k === w.t.k && t.x === w.t.x && t.y === w.t.y && s.dims.w === w.w && s.dims.h === w.h && s.dpr === w.dpr && GC.s.gcTokens === w.tokens;
+    return Boolean(w) && s.sceneWarm === w && same && !s.restBuild && !s.layoutRunning && !s.dragNode && (w.scene ? s.scene === w.scene && !w.scene.dim : !s.scene);
+  }
+
+  //: One band of the warm; true once both layers are whole and the scene is in place.
+  function gcWarmStep(s, w) {
+    if (!gcLayerBand(s, w.b, w.mode)) return false;
+    if (w.mode === "rest") {
+      w.rest = { canvas: w.b.canvas, pad: w.b.pad };
+      w.mode = "dim";
+      w.b = { i: 0, canvas: null, pad: null };
+      return false;
+    }
+    const dim = { canvas: w.b.canvas, pad: w.b.pad };
+    s.sceneWarm = null;
+    if (w.scene) w.scene.dim = dim;
+    else s.scene = { t: w.t, w: w.w, h: w.h, dpr: w.dpr, tokens: w.tokens, rest: w.rest, dim, spare: null };
+    return true;
+  }
+
+  function gcSceneWarm(s) {
+    if (s.size !== "full" || s.nodes.length < GC_SLICE_NODES || s.layoutRunning || s.dragNode || s.sceneStale) return;
+    if ((s.scene && s.scene.dim) || (s.sceneWarm && gcWarmCurrent(s, s.sceneWarm))) return;
+    const scene = s.scene || null;
+    const w = (s.sceneWarm = {
+      t: s.transform || d3.zoomIdentity, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, scene, rest: null,
+      mode: scene ? "dim" : "rest", b: { i: 0, canvas: scene && scene.spare ? scene.spare.canvas : null, pad: null },
+    });
+    const next = () => {
+      if (gcWarmCurrent(s, w) && !gcWarmStep(s, w)) setTimeout(next, 32);
+    };
+    setTimeout(next, 200);
+  }
+
+  function gcWarmFinish(s) {
+    const w = s.sceneWarm;
+    if (!w || !gcWarmCurrent(s, w)) return (s.sceneWarm = null), false;
+    while (!gcWarmStep(s, w));
+    return true;
+  }
+
   function gcDrawComposed(s) {
     if (s.sceneStale || s.ctx.canvas !== s.canvas || !s.dims.w || !s.nodes.length) return false;
     const t = s.transform || d3.zoomIdentity;
@@ -235,8 +294,12 @@
       const top = t.y - r * (scene.t.y + pad.y);
       const covers = left <= 0 && top <= 0 && left + r * (s.dims.w + 2 * pad.x) >= s.dims.w && top + r * (s.dims.h + 2 * pad.y) >= s.dims.h;
       const still = performance.now() - (s.cameraAt || 0) >= GC_SCENE_SETTLE_MS;
-      const sliced = still && covers && r <= 2 && r >= 0.5 && s.size === "full" && s.nodes.length >= GC_SLICE_NODES && !s.layoutRunning && !s.dragNode;
-      if (sliced) {
+      //: A big map is never repainted whole inside a camera move (L-graph-37): out of range it shows
+      //: the last scene scaled (soft, or with bare margins) and rebuilds it in bands once still.
+      //: Repainting at each 2x of a wheel zoom was a 400 to 500 ms frame at 4x CPU on 2,000 notes.
+      const big = s.size === "full" && s.nodes.length >= GC_SLICE_NODES && !s.layoutRunning && !s.dragNode;
+      const near = covers && r <= 2 && r >= 0.5;
+      if (still && big) {
         const building = scene;
         scene = gcRestBuild(s, scene);
         //: The screen already shows this camera and nothing is dimmed or lit: a
@@ -246,7 +309,7 @@
           settle(0);
           return true;
         }
-      } else if (still || !covers || r > 2 || r < 0.5) {
+      } else if (still || (!near && !big)) {
         s.restBuild = null;
         scene = null;
       } else {
@@ -254,6 +317,7 @@
         settle(GC_SCENE_SETTLE_MS);
       }
     }
+    if (!scene && gcWarmFinish(s)) scene = s.scene;
     if (!scene) {
       const old = s.scene;
       scene = s.scene = { t, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, dim: null, spare: old && (old.dim || old.spare) };
@@ -283,7 +347,7 @@
     }
     //: `warmDim`: the search box was just focused, so the dimmed layer is painted
     //: now, while nobody is typing, and the first key draws only its matches.
-    if ((s.dimA > 0 || s.warmDim) && !scene.dim) scene.dim = gcPaintLayer(s, "dim", scene.spare);
+    if ((s.dimA > 0 || s.warmDim) && !scene.dim) scene.dim = (gcWarmFinish(s) && scene.dim) || gcPaintLayer(s, "dim", scene.spare);
     s.warmDim = false;
     const ctx = s.ctx;
     const r = t.k / scene.t.k;
@@ -334,6 +398,7 @@
       }
     } else if (!moving) {
       s.selfFrames = 0;
+      gcSceneWarm(s);
     }
     return true;
   }
@@ -442,6 +507,6 @@
     ctx.globalAlpha = 1;
   }
 
-  Object.assign(GC, { gcDrawComposed, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
+  Object.assign(GC, { gcDrawComposed, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
   Object.assign(window, { gcExportPng, gcVisibleAtTime });
 })();

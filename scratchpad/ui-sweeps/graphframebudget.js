@@ -2,10 +2,10 @@
 
 const {boot}=require('./lib.js');
 (async()=>{
-  const {browser,page}=await boot({viewport:{width:1440,height:900}});
+  const {browser,page}=await boot({viewport:{width:1440,height:900},...(process.env.GPU?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-gpu-rasterization']}:{})});
   const c=await page.context().newCDPSession(page);
   await c.send('Emulation.setCPUThrottlingRate',{rate:4});
-  await page.evaluate(()=>switchTab('graph'));
+  await page.evaluate(async()=>{await whenScriptsLoaded();await ensureModule('graph');switchTab('graph')});
   await page.waitForTimeout(25000);
   const box=await page.evaluate(()=>{const r=gcTab.canvas.getBoundingClientRect();return {x:r.x,y:r.y}});
   const run=async(name,fn)=>{

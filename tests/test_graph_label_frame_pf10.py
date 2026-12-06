@@ -47,6 +47,7 @@ def _run(body: str) -> dict:
             "gcRequestDraw.selfCap = 300;",
             "const gcFadeStep = () => 0.25;",
             "const gcStill = () => false;",
+            "const gcSceneWarm = () => {};",  # L-graph-37: a finished label fade warms the scene layers
             "let labelResult = true;",
             "const gcDrawLabels = (ctx, s, placed, step, k) => { calls.push(['labels', placed.length, step, k]); return labelResult; };",
             _method("frame"),

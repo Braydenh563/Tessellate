@@ -77,7 +77,7 @@
     const over = s.paintMode === "over";
     const layer = s.paintMode === "rest" || s.paintMode === "dim";
     if (!over) s.hairDrawn = false;
-    if (!s.paintMode) s.scene = null;
+    if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
     //: Advanced once, before anything is measured, so every radius in this frame
     //: agrees, and another frame is asked for only while it is still moving.
@@ -205,6 +205,26 @@
 
   //: The pieces of one `gcDraw` frame, in the order it paints them. `f` is the frame's
   //: state (`s`, the context, the camera, the cull box, what is lit, what is still fading).
+  //: The hover strokes only the lines of the notes it lights, in the map's order: walking every
+  //: edge for them was the largest script cost of a hover frame on 2,000 notes (L-graph-37).
+  function gcOverEdges(s) {
+    let ix = s.edgeIndex;
+    if (!ix || ix.edges !== s.edges || ix.n !== s.edges.length) {
+      const by = new Map();
+      s.edges.forEach((e, i) => {
+        for (const end of [e.source, e.target]) {
+          const id = end && typeof end === "object" ? end.id : end;
+          if (!by.has(id)) by.set(id, []);
+          by.get(id).push(i);
+        }
+      });
+      ix = s.edgeIndex = { edges: s.edges, n: s.edges.length, by };
+    }
+    const at = new Set();
+    for (const id of s.overCentres.keys()) for (const i of ix.by.get(id) || []) at.add(i);
+    return [...at].sort((x, y) => x - y).map((i) => s.edges[i]);
+  }
+
   function gcDrawEdges(f) {
     const { s, ctx, k, over, layer, hl, view, fadeStep, curvedLinks, scoreFor } = f;
     // --- edges -------------------------------------------------------------
@@ -233,7 +253,7 @@
     const widthScale = gcLinkWidth();
     const simLo = s.simRange ? s.simRange[0] : GC_SIM_FLOOR;
     const simHi = s.simRange ? s.simRange[1] : 1;
-    for (const edge of s.edges) {
+    for (const edge of over && !s.searchOver ? gcOverEdges(s) : s.edges) {
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
