@@ -22,3 +22,20 @@ def test_the_breakpoint_lane_meets_the_24_px_target():
     rules = frontend_text("documents-cm-theme-rules.js")
     lane = rules.split('".cm-debug-gutter .cm-gutterElement": {', 1)[1].split("},", 1)[0]
     assert 'width: "1.5rem"' in lane
+
+
+def test_the_run_prelude_removes_frames_as_they_are_added():
+    # L-documents-172: a nested frame had RTCPeerConnection back; 5 STUN packets left the sandbox.
+    from tessellate.api import run_sandbox
+
+    html = run_sandbox.RUN_SANDBOX_HTML
+    assert "new MutationObserver(function(rs)" in html and "iframe,frame,object,embed" in html
+    assert "typeof document!=='undefined'" in html  # the worker shares the prelude and has no document
+
+
+def test_a_rejected_promise_is_formatted_by_the_console_shim():
+    # `F` lives inside the shim's closure: the handler outside it threw "F is not defined" (code-run tla, p5-error).
+    from tessellate.api import run_sandbox
+
+    html = run_sandbox.RUN_SANDBOX_HTML
+    assert "'Uncaught (in promise) '+C.fmt([r])" in html and "+F(r)" not in html
