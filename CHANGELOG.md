@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tighten the complexity ratchet to the measured count. L-general-167.
+- Bound the surface templates' bytes. L-general-159.
+- Ratchet the count of JS functions over 100 lines. L-general-168.
+- Hold the ui_state backup 15 s, flush on hide. L-general-164.
+- Skip suggestion placement while the box is empty. L-general-157.
 - Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-41.
 - Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-42.
 - Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-43.

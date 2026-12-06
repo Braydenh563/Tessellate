@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9516, frontend ids 2922, CSS sections 557, backend routes 795, backend modules 13082, test files 3841, tests 27486, plan headings 702, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9517, frontend ids 2922, CSS sections 557, backend routes 795, backend modules 13082, test files 3845, tests 27494, plan headings 702, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9516)
+## Frontend functions (9517)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1072,22 +1072,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:213 |
 | `withoutEndStop` | frontend/js/status-bar.js:705 |
 
-### frontend/js/ai-tools.js (29)
+### frontend/js/ai-tools.js (30)
 
 | Name | File:line |
 |---|---|
 | `applyFeatureModel` | frontend/js/ai-tools.js:309 |
-| `applyPalette` | frontend/js/ai-tools.js:945 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:879 |
+| `applyPalette` | frontend/js/ai-tools.js:955 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:889 |
 | `featureModelChoiceLabel` | frontend/js/ai-tools.js:303 |
 | `featureModelMenuItem` | frontend/js/ai-tools.js:346 |
 | `featureModelRow` | frontend/js/ai-tools.js:285 |
 | `featureModelState` | frontend/js/ai-tools.js:293 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:914 |
+| `flushUiState` | frontend/js/ai-tools.js:756 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:924 |
 | `mirroredUiKeys` | frontend/js/ai-tools.js:692 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:900 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:910 |
 | `renderAutonomousModelPicker` | frontend/js/ai-tools.js:482 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
 | `renderFeatureModels` | frontend/js/ai-tools.js:332 |
@@ -1095,14 +1096,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderReindex` | frontend/js/ai-tools.js:525 |
 | `renderUtilityModelPicker` | frontend/js/ai-tools.js:210 |
 | `renderVisionModelPicker` | frontend/js/ai-tools.js:233 |
-| `saveUiState` | frontend/js/ai-tools.js:750 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:827 |
+| `saveUiState` | frontend/js/ai-tools.js:752 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:837 |
 | `syncFeatureModelSelects` | frontend/js/ai-tools.js:380 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
 | `uiStateFingerprint` | frontend/js/ai-tools.js:739 |
 | `uiStatePayload` | frontend/js/ai-tools.js:726 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:868 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:795 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:878 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:805 |
 | `wireFeatureModelSelects` | frontend/js/ai-tools.js:445 |
 | `wireReindexButton` | frontend/js/ai-tools.js:504 |
 
@@ -8686,15 +8687,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearRecentSearches` | frontend/js/search-suggest.js:434 |
-| `clearSearchSuggestRecents` | frontend/js/search-suggest.js:449 |
+| `clearRecentSearches` | frontend/js/search-suggest.js:437 |
+| `clearSearchSuggestRecents` | frontend/js/search-suggest.js:452 |
 | `closeSearchSuggest` | frontend/js/search-suggest.js:245 |
 | `fillSearchSuggest` | frontend/js/search-suggest.js:316 |
-| `openSearchSuggest` | frontend/js/search-suggest.js:466 |
+| `openSearchSuggest` | frontend/js/search-suggest.js:469 |
 | `placeSearchGhost` | frontend/js/search-suggest.js:287 |
 | `placeSearchSuggest` | frontend/js/search-suggest.js:262 |
-| `placeSearchSuggestSoon` | frontend/js/search-suggest.js:398 |
-| `removeSearchSuggest` | frontend/js/search-suggest.js:421 |
+| `placeSearchSuggestSoon` | frontend/js/search-suggest.js:400 |
+| `removeSearchSuggest` | frontend/js/search-suggest.js:424 |
 | `searchSuggestAcceptRate` | frontend/js/search-suggest.js:69 |
 | `searchSuggestEnabled` | frontend/js/search-suggest.js:75 |
 | `searchSuggestHold` | frontend/js/search-suggest.js:58 |
@@ -8703,13 +8704,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `searchSuggestMeant` | frontend/js/search-suggest.js:114 |
 | `searchSuggestRank` | frontend/js/search-suggest.js:103 |
 | `searchSuggestRankMeant` | frontend/js/search-suggest.js:121 |
-| `searchSuggestRemember` | frontend/js/search-suggest.js:458 |
+| `searchSuggestRemember` | frontend/js/search-suggest.js:461 |
 | `searchSuggestScopeOf` | frontend/js/search-suggest.js:79 |
 | `searchSuggestTally` | frontend/js/search-suggest.js:65 |
 | `searchSuggestTitleHits` | frontend/js/search-suggest.js:166 |
 | `searchSuggestToken` | frontend/js/search-suggest.js:129 |
 | `searchSuggestWords` | frontend/js/search-suggest.js:85 |
-| `takeSearchSuggest` | frontend/js/search-suggest.js:405 |
+| `takeSearchSuggest` | frontend/js/search-suggest.js:408 |
 
 ### frontend/js/search.js (30)
 
@@ -32674,84 +32675,84 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Review` | src/tessellate/entry/tidy.py:82 |
 | `_actor_words` | src/tessellate/entry/tidy.py:327 |
-| `_apply_bin` | src/tessellate/entry/tidy.py:947 |
-| `_apply_done` | src/tessellate/entry/tidy.py:958 |
-| `_apply_link_reasons` | src/tessellate/entry/tidy.py:791 |
-| `_apply_merge_categories` | src/tessellate/entry/tidy.py:903 |
-| `_apply_merge_notes` | src/tessellate/entry/tidy.py:874 |
-| `_apply_merge_tags` | src/tessellate/entry/tidy.py:828 |
-| `_apply_move` | src/tessellate/entry/tidy.py:844 |
-| `_apply_remove_tags` | src/tessellate/entry/tidy.py:818 |
-| `_apply_rename_categories` | src/tessellate/entry/tidy.py:932 |
-| `_apply_unlink` | src/tessellate/entry/tidy.py:803 |
+| `_apply_bin` | src/tessellate/entry/tidy.py:955 |
+| `_apply_done` | src/tessellate/entry/tidy.py:966 |
+| `_apply_link_reasons` | src/tessellate/entry/tidy.py:799 |
+| `_apply_merge_categories` | src/tessellate/entry/tidy.py:911 |
+| `_apply_merge_notes` | src/tessellate/entry/tidy.py:882 |
+| `_apply_merge_tags` | src/tessellate/entry/tidy.py:836 |
+| `_apply_move` | src/tessellate/entry/tidy.py:852 |
+| `_apply_remove_tags` | src/tessellate/entry/tidy.py:826 |
+| `_apply_rename_categories` | src/tessellate/entry/tidy.py:940 |
+| `_apply_unlink` | src/tessellate/entry/tidy.py:811 |
 | `_auto_added` | src/tessellate/entry/tidy.py:300 |
-| `_category_ids` | src/tessellate/entry/tidy.py:442 |
-| `_count_duplicates` | src/tessellate/entry/tidy.py:722 |
-| `_count_uncategorised` | src/tessellate/entry/tidy.py:619 |
+| `_category_ids` | src/tessellate/entry/tidy.py:450 |
+| `_count_duplicates` | src/tessellate/entry/tidy.py:730 |
+| `_count_uncategorised` | src/tessellate/entry/tidy.py:627 |
 | `_generic_links` | src/tessellate/entry/tidy.py:240 |
-| `_id_number` | src/tessellate/entry/tidy.py:787 |
+| `_id_number` | src/tessellate/entry/tidy.py:795 |
 | `_live_entries` | src/tessellate/entry/tidy.py:221 |
-| `_log` | src/tessellate/entry/tidy.py:999 |
-| `_meaning_centroids` | src/tessellate/entry/tidy.py:448 |
-| `_merge_groups` | src/tessellate/entry/tidy.py:496 |
-| `_merge_row` | src/tessellate/entry/tidy.py:518 |
-| `_merged_content` | src/tessellate/entry/tidy.py:864 |
-| `_merged_tags` | src/tessellate/entry/tidy.py:855 |
+| `_log` | src/tessellate/entry/tidy.py:1007 |
+| `_meaning_centroids` | src/tessellate/entry/tidy.py:456 |
+| `_merge_groups` | src/tessellate/entry/tidy.py:504 |
+| `_merge_row` | src/tessellate/entry/tidy.py:526 |
+| `_merged_content` | src/tessellate/entry/tidy.py:872 |
+| `_merged_tags` | src/tessellate/entry/tidy.py:863 |
 | `_new_tags` | src/tessellate/entry/tidy.py:296 |
-| `_pair_measure` | src/tessellate/entry/tidy.py:483 |
+| `_pair_measure` | src/tessellate/entry/tidy.py:491 |
 | `_percent` | src/tessellate/entry/tidy.py:232 |
-| `_restore_binned` | src/tessellate/entry/tidy.py:1101 |
+| `_restore_binned` | src/tessellate/entry/tidy.py:1109 |
 | `_row` | src/tessellate/entry/tidy.py:236 |
 | `_rows_auto_tags` | src/tessellate/entry/tidy.py:337 |
-| `_rows_category_names` | src/tessellate/entry/tidy.py:553 |
-| `_rows_duplicates` | src/tessellate/entry/tidy.py:632 |
+| `_rows_category_names` | src/tessellate/entry/tidy.py:561 |
+| `_rows_duplicates` | src/tessellate/entry/tidy.py:640 |
 | `_rows_link_reasons` | src/tessellate/entry/tidy.py:262 |
-| `_rows_lookalike_tags` | src/tessellate/entry/tidy.py:388 |
-| `_rows_own_titles` | src/tessellate/entry/tidy.py:579 |
-| `_rows_rare_tags` | src/tessellate/entry/tidy.py:378 |
-| `_rows_short_notes` | src/tessellate/entry/tidy.py:662 |
-| `_rows_similar_categories` | src/tessellate/entry/tidy.py:541 |
-| `_rows_stale_reminders` | src/tessellate/entry/tidy.py:678 |
-| `_rows_uncategorised` | src/tessellate/entry/tidy.py:404 |
+| `_rows_lookalike_tags` | src/tessellate/entry/tidy.py:396 |
+| `_rows_own_titles` | src/tessellate/entry/tidy.py:587 |
+| `_rows_rare_tags` | src/tessellate/entry/tidy.py:386 |
+| `_rows_short_notes` | src/tessellate/entry/tidy.py:670 |
+| `_rows_similar_categories` | src/tessellate/entry/tidy.py:549 |
+| `_rows_stale_reminders` | src/tessellate/entry/tidy.py:686 |
+| `_rows_uncategorised` | src/tessellate/entry/tidy.py:412 |
 | `_rows_weak_links` | src/tessellate/entry/tidy.py:278 |
 | `_strength_detail` | src/tessellate/entry/tidy.py:254 |
-| `_tag_counts` | src/tessellate/entry/tidy.py:368 |
+| `_tag_counts` | src/tessellate/entry/tidy.py:376 |
 | `_tag_states` | src/tessellate/entry/tidy.py:288 |
 | `_tags` | src/tessellate/entry/tidy.py:211 |
-| `_tied_ids` | src/tessellate/entry/tidy.py:650 |
+| `_tied_ids` | src/tessellate/entry/tidy.py:658 |
 | `_title` | src/tessellate/entry/tidy.py:215 |
-| `_top_topics` | src/tessellate/entry/tidy.py:478 |
-| `_touched_entry_ids` | src/tessellate/entry/tidy.py:1007 |
-| `_undo_aliases` | src/tessellate/entry/tidy.py:1138 |
-| `_undo_binned` | src/tessellate/entry/tidy.py:1122 |
-| `_undo_done` | src/tessellate/entry/tidy.py:1147 |
-| `_undo_links` | src/tessellate/entry/tidy.py:1057 |
-| `_undo_merged` | src/tessellate/entry/tidy.py:1110 |
-| `_undo_moved` | src/tessellate/entry/tidy.py:1089 |
-| `_undo_payload` | src/tessellate/entry/tidy.py:1164 |
-| `_undo_renamed` | src/tessellate/entry/tidy.py:1126 |
-| `_undo_tags` | src/tessellate/entry/tidy.py:1081 |
-| `_undo_unlinked` | src/tessellate/entry/tidy.py:1067 |
-| `apply` | src/tessellate/entry/tidy.py:1030 |
-| `auto_settings` | src/tessellate/entry/tidy.py:1212 |
-| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1341 |
-| `dismiss` | src/tessellate/entry/tidy.py:761 |
-| `dismissed_ids` | src/tessellate/entry/tidy.py:755 |
-| `history` | src/tessellate/entry/tidy.py:1187 |
-| `is_running` | src/tessellate/entry/tidy.py:1295 |
+| `_top_topics` | src/tessellate/entry/tidy.py:486 |
+| `_touched_entry_ids` | src/tessellate/entry/tidy.py:1015 |
+| `_undo_aliases` | src/tessellate/entry/tidy.py:1146 |
+| `_undo_binned` | src/tessellate/entry/tidy.py:1130 |
+| `_undo_done` | src/tessellate/entry/tidy.py:1155 |
+| `_undo_links` | src/tessellate/entry/tidy.py:1065 |
+| `_undo_merged` | src/tessellate/entry/tidy.py:1118 |
+| `_undo_moved` | src/tessellate/entry/tidy.py:1097 |
+| `_undo_payload` | src/tessellate/entry/tidy.py:1172 |
+| `_undo_renamed` | src/tessellate/entry/tidy.py:1134 |
+| `_undo_tags` | src/tessellate/entry/tidy.py:1089 |
+| `_undo_unlinked` | src/tessellate/entry/tidy.py:1075 |
+| `apply` | src/tessellate/entry/tidy.py:1038 |
+| `auto_settings` | src/tessellate/entry/tidy.py:1220 |
+| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1349 |
+| `dismiss` | src/tessellate/entry/tidy.py:769 |
+| `dismissed_ids` | src/tessellate/entry/tidy.py:763 |
+| `history` | src/tessellate/entry/tidy.py:1195 |
+| `is_running` | src/tessellate/entry/tidy.py:1303 |
 | `is_short` | src/tessellate/entry/tidy.py:189 |
 | `lookalike_groups` | src/tessellate/entry/tidy.py:175 |
 | `lookalike_key` | src/tessellate/entry/tidy.py:163 |
-| `merge_pair` | src/tessellate/entry/tidy.py:891 |
-| `request_stop` | src/tessellate/entry/tidy.py:1288 |
-| `respecify_all` | src/tessellate/entry/tidy.py:1299 |
-| `rows` | src/tessellate/entry/tidy.py:742 |
-| `run_automatic` | src/tessellate/entry/tidy.py:1255 |
-| `set_auto` | src/tessellate/entry/tidy.py:1217 |
-| `summary` | src/tessellate/entry/tidy.py:1229 |
+| `merge_pair` | src/tessellate/entry/tidy.py:899 |
+| `request_stop` | src/tessellate/entry/tidy.py:1296 |
+| `respecify_all` | src/tessellate/entry/tidy.py:1307 |
+| `rows` | src/tessellate/entry/tidy.py:750 |
+| `run_automatic` | src/tessellate/entry/tidy.py:1263 |
+| `set_auto` | src/tessellate/entry/tidy.py:1225 |
+| `summary` | src/tessellate/entry/tidy.py:1237 |
 | `tag_fit` | src/tessellate/entry/tidy.py:198 |
-| `undismiss` | src/tessellate/entry/tidy.py:775 |
-| `undo` | src/tessellate/entry/tidy.py:1168 |
+| `undismiss` | src/tessellate/entry/tidy.py:783 |
+| `undo` | src/tessellate/entry/tidy.py:1176 |
 
 ### src/tessellate/entry/timewords.py (18)
 
@@ -34087,7 +34088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27486)
+## Tests (27494)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36053,7 +36054,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_joke_about_nothing.py | 2 |
 | tests/test_joke_note_names_l236.py | 2 |
 | tests/test_joke_source_1114.py | 3 |
-| tests/test_js_function_size.py | 3 |
+| tests/test_js_function_size.py | 4 |
 | tests/test_js_link_regex_redos.py | 3 |
 | tests/test_js_link_strip_redos.py | 2 |
 | tests/test_json_schema_js.py | 12 |
@@ -37132,6 +37133,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_search_suggest_close.py | 4 |
 | tests/test_search_suggest_lists.py | 9 |
 | tests/test_search_suggest_meaning_l199.py | 2 |
+| tests/test_search_suggest_place_idle.py | 2 |
 | tests/test_search_surfaces.py | 15 |
 | tests/test_search_typo_wordlist.py | 5 |
 | tests/test_search_wordlist.py | 2 |
@@ -37365,6 +37367,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_support_email.py | 5 |
 | tests/test_surface_fill_nested.py | 1 |
 | tests/test_surface_scripts.py | 12 |
+| tests/test_surface_template_budget.py | 3 |
 | tests/test_surface_templates.py | 11 |
 | tests/test_svg_paint_attributes.py | 2 |
 | tests/test_swatch_picker_ring_room.py | 1 |
@@ -37438,6 +37441,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tidy_auto_after_save_l392.py | 2 |
 | tests/test_tidy_categories.py | 5 |
 | tests/test_tidy_own_titles.py | 2 |
+| tests/test_tidy_peer_count.py | 1 |
 | tests/test_tidy_ui.py | 14 |
 | tests/test_tie_chip_b9.py | 5 |
 | tests/test_time_format.py | 4 |
@@ -37566,6 +37570,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ui_recipes.py | 334 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
+| tests/test_ui_state_hold.py | 1 |
 | tests/test_ui_targets_1029b.py | 9 |
 | tests/test_undo_bin.py | 24 |
 | tests/test_undo_contract.py | 3 |
@@ -38360,12 +38365,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:160 |
+| Needs hardware | docs/roadmap/LEDGER.md:155 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:156 |
+| Owner calls | docs/roadmap/LEDGER.md:151 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38546,7 +38551,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:165 |
+| Plan session briefs | docs/roadmap/LEDGER.md:160 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38608,25 +38613,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:30 |
-| chat | docs/roadmap/LEDGER.md:181 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:265 |
+| chat | docs/roadmap/LEDGER.md:176 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:260 |
 | documents | docs/roadmap/LEDGER.md:67 |
-| documents | docs/roadmap/LEDGER.md:205 |
+| documents | docs/roadmap/LEDGER.md:200 |
 | general | docs/roadmap/LEDGER.md:126 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:169 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:277 |
+| graph | docs/roadmap/LEDGER.md:164 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:272 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
-| mindmap | docs/roadmap/LEDGER.md:217 |
+| mindmap | docs/roadmap/LEDGER.md:212 |
 | timeline | docs/roadmap/LEDGER.md:122 |
-| timeline | docs/roadmap/LEDGER.md:241 |
+| timeline | docs/roadmap/LEDGER.md:236 |
 | ui-modernisation | docs/roadmap/LEDGER.md:85 |
-| ui-modernisation | docs/roadmap/LEDGER.md:229 |
+| ui-modernisation | docs/roadmap/LEDGER.md:224 |
 | whiteboard | docs/roadmap/LEDGER.md:61 |
-| whiteboard | docs/roadmap/LEDGER.md:193 |
+| whiteboard | docs/roadmap/LEDGER.md:188 |
 | world-class | docs/roadmap/LEDGER.md:124 |
-| world-class | docs/roadmap/LEDGER.md:253 |
+| world-class | docs/roadmap/LEDGER.md:248 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
