@@ -23,11 +23,32 @@
     const name = await promptDialog("Name the new group", "", { confirmLabel: "Create" });
     if (!name || !name.trim()) return null;
     try {
-      return await apiJson("/groups", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
+      const made = await apiJson("/groups", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
+      offerGroupUndo(`Made the group “${made.name}”`, made, { name: made.name, ids: [] }, true);
+      return made;
     } catch (error) {
       toast(error.message, true);
       return null;
     }
+  }
+
+  //: **A group made or deleted is a step** (L-ui-modernisation-320: "everything
+  //: should be undo or redoable"). `live` holds the group's id, which changes
+  //: each time it is made again; `kept` is its name and members, which a
+  //: delete answers with, so the way back is the same group with the same notes.
+  function offerGroupUndo(message, live, kept, made) {
+    const make = async () => {
+      const again = await apiJson("/groups", { method: "POST", body: JSON.stringify({ name: kept.name }) });
+      live.id = again.id;
+      if (kept.ids.length) await apiJson(`/groups/${again.id}/notes`, { method: "POST", body: JSON.stringify({ ids: kept.ids }) });
+      await afterChange();
+    };
+    const drop = async () => {
+      const gone = await apiJson(`/groups/${live.id}`, { method: "DELETE" });
+      kept.ids = gone.ids || [];
+      await afterChange();
+    };
+    offerUndo(message, message, made ? drop : make, made ? make : drop);
   }
 
   //: Every group; a press opens that group's own sheet.
@@ -73,8 +94,13 @@
             const name = await promptDialog("Rename the group", group.name, { confirmLabel: "Rename", required: true });
             if (!name || !name.trim() || name.trim() === group.name) return;
             try {
-              await apiJson(`/groups/${group.id}`, { method: "PATCH", body: JSON.stringify({ name: name.trim() }) });
-              await afterChange();
+              const before = group.name;
+              const rename = (to) => async () => {
+                await apiJson(`/groups/${group.id}`, { method: "PATCH", body: JSON.stringify({ name: to }) });
+                await afterChange();
+              };
+              await rename(name.trim())();
+              offerUndo("Renamed a group", `Renamed the group to “${name.trim()}”`, rename(before), rename(name.trim()));
             } catch (error) {
               toast(error.message, true);
             }
@@ -82,8 +108,9 @@
           sheetRow("ph ph-trash", "Delete the group", async () => {
             close();
             if (!(await confirmDialog(`Delete the group “${group.name}”? Its notes are kept.`, { confirmLabel: "Delete" }))) return;
-            await apiJson(`/groups/${group.id}`, { method: "DELETE" }).catch((error) => toast(error.message, true));
+            const gone = await apiJson(`/groups/${group.id}`, { method: "DELETE" }).catch((error) => toast(error.message, true));
             await afterChange();
+            if (gone) offerGroupUndo(`Deleted the group “${group.name}”`, { id: group.id }, { name: group.name, ids: gone.ids || [] }, false);
           })
         );
         card.appendChild(list);

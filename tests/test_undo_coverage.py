@@ -470,10 +470,8 @@ EXEMPT: dict[str, str] = {
     "whiteboard-library.js:wbLibNewBoardFrom": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
     "whiteboard-map-marks.js:wbMapFromDocument": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
     "whiteboard-present.js:wbGenerateMapFromNotes": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
-    "note-groups.js:newGroup": "job: makes an empty group; the group's own Delete removes it and no note is changed",
     "note-groups.js:toggle": "settings: a check row that is its own undo (press again) and no note text is changed",
     "note-groups.js:save": "settings: a check row that is its own undo (press again) and no note text is changed",
-    "note-groups.js:build": "job: renames or deletes a group after its own prompt or confirm; the notes are kept",
     "whiteboard-convert.js:cvKeepEmf": "inverse: files the original EMF on a new note of its own; the note is an ordinary one and deleting it goes to the Recycle bin",
     "whiteboard-config.js:cfgImportText": "read: the POST only checks the file and stores nothing; what it applies goes through wbSetBackground (one Undo) and wbLibCreate (a bin call)",
     "whiteboard-convert.js:cvRun": "read: the POST only reads the file into a graph and stores nothing; the placing goes through wbImportMermaid, which is one Undo",
@@ -610,7 +608,6 @@ EXEMPT: dict[str, str] = {
     "activity-panel.js:stopActivityModel": "job: starts or stops work or a model; deletes no user data",
     "activity-panel.js:stopAllActivity": "job: starts or stops work or a model; deletes no user data",
     "settings-controls-about.js:applyEmbeddingBackend": "settings: a setting with its own Reset or the settings history",
-    "ai-tools.js:applyFeatureModel": "settings: a setting with its own Reset or the settings history",
     "chat-tasks.js:renderTasks": "job: starts or stops work or a model; deletes no user data",
     "improve-panel.js:runImprove": "read: reads or asks the model; shows a result, writes nothing",
     "ai-tools.js:wireReindexButton": "job: starts or stops work or a model; deletes no user data",
@@ -692,12 +689,7 @@ EXEMPT: dict[str, str] = {
     "quickadd.js:noteOffersFetch": "read: reads or asks the model; shows a result, writes nothing",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
     "settings-controls.js:applyBackendChoice": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyChatModel": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyOcrModel": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyUtilityModel": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyVisionModel": "settings: a setting with its own Reset or the settings history",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:resetAllFeatureModels": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:restartMemoryMap": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:runEmbeddingFallback": "job: starts or stops work or a model; deletes no user data",
     "settings-controls-lan.js:submit": "auth: sign-in, recovery or lock; no user data",
@@ -711,7 +703,6 @@ EXEMPT: dict[str, str] = {
     "settings-models.js:modelDownload": "job: starts or stops work or a model; deletes no user data",
     "settings-models.js:modelRemove": "job: starts or stops work or a model; deletes no user data",
     "settings-packages.js:voiceModelsWire": "job: removes a downloaded dictation model behind a confirm that names the size freed; deletes no user data and it downloads again on the next dictation",
-    "settings-models.js:modelUse": "settings: picks the active model",
     "settings-models.js:run": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:changePassword": "auth: sign-in, recovery or lock; no user data",
     "settings-wiring.js:lockRequest": "auth: sign-in, recovery or lock; no user data",
@@ -777,6 +768,22 @@ def test_exempt_only_shrinks():
     now = uncovered()
     stale = sorted(k for k in EXEMPT if k not in now)
     assert not stale, "Remove from EXEMPT, they now offer undo or are gone:\n  " + "\n  ".join(stale)
+
+
+#: **A new write offers Undo, it does not join EXEMPT** (L-ui-modernisation-320,
+#: the owner 2026-12-06: "everything should be undo or redoable"). The counts
+#: as measured when the row was worked; each may only go down. A write whose
+#: undo is meaningless takes the place of one that gained an Undo.
+EXEMPT_CAPS = {"job": 72, "settings": 23, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+
+
+def test_exempt_does_not_grow():
+    counts = collections.Counter(v.split(":", 1)[0] for v in EXEMPT.values())
+    over = {k: (counts[k], cap) for k, cap in EXEMPT_CAPS.items() if counts[k] > cap}
+    assert not over, (
+        "EXEMPT grew (class: (now, cap)). A new write offers Undo and Redo "
+        f"(offerUndo or pushUndo, status.js) instead of an exemption: {over}"
+    )
 
 
 def test_exempt_reasons_are_classed():
@@ -906,3 +913,11 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
     assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
+
+
+def test_the_feature_model_reset_reads_its_count_and_can_be_undone():
+    """`api()` answers a Response, so `body.cleared` was always 0 and every reset said "Nothing to reset" (L-ui-modernisation-320)."""
+    text = frontend_text("settings-controls.js")
+    body = text[text.index("async function resetAllFeatureModels()"):][:1800]
+    assert 'apiJson("/models/feature-models/reset"' in body
+    assert 'offerUndo("Reset the feature models"' in body
