@@ -430,6 +430,10 @@ function showNotesSection(name, { focus = false } = {}) {
   if (name === "capture") {
     loadCaptureDocuments();
     extraNoticeMount($("xn-voice"), "voice");
+    //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which
+    //: waited for the box's first focus, so they were missing until the owner clicked in
+    //: (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest.
+    ensureModule("library");
   }
   if (name === "writing-room") draftSaveMenuInit();
   //: Questions (row 7) re-reads its list each time it is shown.

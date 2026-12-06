@@ -506,12 +506,32 @@
   //: `/diagram`, the board's Insert and the builder's "Open an existing diagram" ask here first: the diagrams already made
   //: (documents of type mmd) and, when `fresh`, "New diagram" first. Answers the document row, `true` for New, or null. The
   //: dialog of choices (DESIGN.md): a click chooses, Enter, a double click or the one filled button takes it.
-  async function choose({ fresh = true, verb = "Open" } = {}) {
+  //: Documents (not .mmd ones) that hold mermaid blocks, with how many: a diagram written inside a page is a diagram too (L-documents-122).
+  function embeddedDiagrams(contents) {
+    const out = [];
+    for (const d of contents || []) {
+      if (d.file_type === "mmd") continue;
+      const count = (String(d.content || "").match(/^[ \t]*(?:```|~~~)[ \t]*mermaid\b/gim) || []).length;
+      if (count) out.push({ id: d.id, title: d.title, count });
+    }
+    return out;
+  }
+
+  async function choose({ fresh = true, verb = "Open", embedded = false } = {}) {
     let all = typeof docs !== "undefined" && Array.isArray(docs) && docs.length ? docs : null;
     //: A list that failed to load says so; it is never shown as "No diagrams yet" (test_load_failed_1028b).
     if (!all) all = await apiPagedList("/documents", 200).catch((error) => (toast(voiceLine("failed", "load your diagrams", error?.message || error), "info"), null));
     if (!all) return null;
     const rows = [...(fresh ? [{ id: "new", title: "New diagram", hint: "Start with an empty builder", pick: true }] : []), ...all.filter((d) => d.file_type === "mmd").map((d) => ({ id: String(d.id), title: d.title || "Untitled", hint: d.updated_at ? `Changed ${relativeTime(d.updated_at)}` : "", pick: d }))];
+    //: The builder's Open also lists documents that hold diagrams as mermaid blocks; each opens in the Documents editor.
+    if (embedded) {
+      const contents = await apiJson("/documents/contents").catch(() => null);
+      const byId = new Map(all.map((d) => [d.id, d]));
+      for (const found of embeddedDiagrams(contents)) {
+        const doc = byId.get(found.id) || { id: found.id, title: found.title };
+        rows.push({ id: String(found.id), title: found.title || "Untitled", hint: `${found.count === 1 ? "A diagram" : `${found.count} diagrams`} inside this document`, pick: doc });
+      }
+    }
     if (!rows.length) return toast("No diagrams yet. Make one with the blocks and it will be listed here.", "info");
     return new Promise((resolve) => {
       const dialog = el("dialog", "card space-dialog doc-ai-history-dialog doc-template-dialog dgm-choose-dialog");

@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9441, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12962, test files 3744, tests 27055, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9443, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12963, test files 3744, tests 27064, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
-## Frontend functions (9441)
+## Frontend functions (9443)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4075,11 +4075,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `shortcuts` | frontend/js/diagram-style.js:157 |
 | `targets` | frontend/js/diagram-style.js:30 |
 
-### frontend/js/diagram-suggest.js (21)
+### frontend/js/diagram-suggest.js (22)
 
 | Name | File:line |
 |---|---|
-| `choose` | frontend/js/diagram-suggest.js:509 |
+| `choose` | frontend/js/diagram-suggest.js:520 |
 | `compose` | frontend/js/diagram-suggest.js:464 |
 | `count` | frontend/js/diagram-suggest.js:87 |
 | `describe` | frontend/js/diagram-suggest.js:492 |
@@ -4088,6 +4088,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dgsMerge` | frontend/js/diagram-suggest.js:25 |
 | `dgsSubtree` | frontend/js/diagram-suggest.js:62 |
 | `el` | frontend/js/diagram-suggest.js:498 |
+| `embeddedDiagrams` | frontend/js/diagram-suggest.js:510 |
 | `firstKey` | frontend/js/diagram-suggest.js:97 |
 | `flowSpec` | frontend/js/diagram-suggest.js:170 |
 | `ghosts` | frontend/js/diagram-suggest.js:203 |
@@ -10451,9 +10452,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `wbOpenColourMenu` | frontend/js/whiteboard-format-colour-menu.js:10 |
 | `wbOpenPaperMenu` | frontend/js/whiteboard-format-colour-menu.js:183 |
-| `wbSampleColour` | frontend/js/whiteboard-format-colour-menu.js:249 |
+| `wbSampleColour` | frontend/js/whiteboard-format-colour-menu.js:251 |
 | `wbStartEyedrop` | frontend/js/whiteboard-format-colour-menu.js:225 |
-| `wbStopEyedrop` | frontend/js/whiteboard-format-colour-menu.js:238 |
+| `wbStopEyedrop` | frontend/js/whiteboard-format-colour-menu.js:240 |
 
 ### frontend/js/whiteboard-format-colour.js (12)
 
@@ -10560,26 +10561,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1484 |
 | `wbTurnSelection` | frontend/js/whiteboard-format.js:1512 |
 
-### frontend/js/whiteboard-frames.js (16)
+### frontend/js/whiteboard-frames.js (17)
 
 | Name | File:line |
 |---|---|
-| `wbApplyFrameTurn` | frontend/js/whiteboard-frames.js:174 |
-| `wbBuildFrame` | frontend/js/whiteboard-frames.js:277 |
+| `wbApplyFrameTurn` | frontend/js/whiteboard-frames.js:187 |
+| `wbBuildFrame` | frontend/js/whiteboard-frames.js:290 |
 | `wbCreateFrame` | frontend/js/whiteboard-frames.js:24 |
-| `wbEditFrameTitle` | frontend/js/whiteboard-frames.js:238 |
-| `wbFrameContents` | frontend/js/whiteboard-frames.js:44 |
-| `wbFrameDragOrigin` | frontend/js/whiteboard-frames.js:137 |
-| `wbFrameFit` | frontend/js/whiteboard-frames.js:72 |
+| `wbEditFrameTitle` | frontend/js/whiteboard-frames.js:251 |
+| `wbFrameContents` | frontend/js/whiteboard-frames.js:57 |
+| `wbFrameDragOrigin` | frontend/js/whiteboard-frames.js:150 |
+| `wbFrameFit` | frontend/js/whiteboard-frames.js:85 |
+| `wbFrameHolds` | frontend/js/whiteboard-frames.js:48 |
 | `wbFrameTitle` | frontend/js/whiteboard-frames.js:20 |
-| `wbFrameTurnEnd` | frontend/js/whiteboard-frames.js:205 |
-| `wbFrameTurnLive` | frontend/js/whiteboard-frames.js:194 |
-| `wbFrameTurnOrigin` | frontend/js/whiteboard-frames.js:157 |
-| `wbFrameTurnRevert` | frontend/js/whiteboard-frames.js:198 |
-| `wbPaintFrame` | frontend/js/whiteboard-frames.js:306 |
-| `wbRotateGripTitle` | frontend/js/whiteboard-frames.js:228 |
-| `wbSelectFrameAt` | frontend/js/whiteboard-frames.js:326 |
-| `wbTurnAbout` | frontend/js/whiteboard-frames.js:151 |
+| `wbFrameTurnEnd` | frontend/js/whiteboard-frames.js:218 |
+| `wbFrameTurnLive` | frontend/js/whiteboard-frames.js:207 |
+| `wbFrameTurnOrigin` | frontend/js/whiteboard-frames.js:170 |
+| `wbFrameTurnRevert` | frontend/js/whiteboard-frames.js:211 |
+| `wbPaintFrame` | frontend/js/whiteboard-frames.js:319 |
+| `wbRotateGripTitle` | frontend/js/whiteboard-frames.js:241 |
+| `wbSelectFrameAt` | frontend/js/whiteboard-frames.js:339 |
+| `wbTurnAbout` | frontend/js/whiteboard-frames.js:164 |
 
 ### frontend/js/whiteboard-gesture.js (23)
 
@@ -15960,7 +15962,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/reveal-lazy.css | 10 |
 | frontend/css/search-lazy.css | 153 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 487 |
+| frontend/css/settings-controls-lazy.css | 501 |
 | frontend/css/settings-data-lazy.css | 60 |
 | frontend/css/sidebar-folds-lazy.css | 28 |
 | frontend/css/sketch-pad.css | 793 |
@@ -16772,7 +16774,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12962)
+## Backend modules (12963)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21467,60 +21469,61 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_top_tags` | src/tessellate/ai/insight_asks.py:36 |
 | `answer` | src/tessellate/ai/insight_asks.py:112 |
 
-### src/tessellate/ai/insights.py (50)
+### src/tessellate/ai/insights.py (51)
 
 | Name | File:line |
 |---|---|
-| `Insight` | src/tessellate/ai/insights.py:71 |
-| `Memory` | src/tessellate/ai/insights.py:436 |
-| `_capital` | src/tessellate/ai/insights.py:92 |
-| `_confirmed_on` | src/tessellate/ai/insights.py:672 |
-| `_confirmed_rows` | src/tessellate/ai/insights.py:475 |
-| `_count_word` | src/tessellate/ai/insights.py:87 |
-| `_day` | src/tessellate/ai/insights.py:81 |
-| `_fill` | src/tessellate/ai/insights.py:138 |
-| `_followed_up` | src/tessellate/ai/insights.py:224 |
-| `_from_payload` | src/tessellate/ai/insights.py:497 |
-| `_holds` | src/tessellate/ai/insights.py:105 |
-| `_keys` | src/tessellate/ai/insights.py:470 |
-| `_leisure` | src/tessellate/ai/insights.py:164 |
-| `_notes_behind` | src/tessellate/ai/insights.py:680 |
-| `_own_plan` | src/tessellate/ai/insights.py:216 |
-| `_payload` | src/tessellate/ai/insights.py:621 |
-| `_plan_phrase` | src/tessellate/ai/insights.py:120 |
-| `_retire` | src/tessellate/ai/insights.py:546 |
-| `_said` | src/tessellate/ai/insights.py:400 |
-| `_said_now` | src/tessellate/ai/insights.py:428 |
-| `_shown` | src/tessellate/ai/insights.py:127 |
-| `_stems` | src/tessellate/ai/insights.py:384 |
-| `_week` | src/tessellate/ai/insights.py:111 |
-| `_written` | src/tessellate/ai/insights.py:97 |
-| `after_lead` | src/tessellate/ai/insights.py:339 |
-| `as_row` | src/tessellate/ai/insights.py:597 |
-| `confirm` | src/tessellate/ai/insights.py:501 |
-| `confirmed_json` | src/tessellate/ai/insights.py:656 |
-| `confirmed_line` | src/tessellate/ai/insights.py:417 |
-| `contrast` | src/tessellate/ai/insights.py:259 |
-| `dismiss` | src/tessellate/ai/insights.py:533 |
-| `dismiss_confirmed` | src/tessellate/ai/insights.py:724 |
-| `done` | src/tessellate/ai/insights.py:566 |
-| `drift` | src/tessellate/ai/insights.py:236 |
-| `edit_confirmed` | src/tessellate/ai/insights.py:695 |
-| `for_subject` | src/tessellate/ai/insights.py:310 |
-| `from_session` | src/tessellate/ai/insights.py:357 |
-| `key` | src/tessellate/ai/insights.py:389 |
-| `listed` | src/tessellate/ai/insights.py:147 |
-| `load` | src/tessellate/ai/insights.py:284 |
-| `memory` | src/tessellate/ai/insights.py:451 |
-| `notebook` | src/tessellate/ai/insights.py:738 |
-| `recurrence` | src/tessellate/ai/insights.py:171 |
-| `removed_confirmed` | src/tessellate/ai/insights.py:635 |
-| `restore_confirmed` | src/tessellate/ai/insights.py:641 |
-| `retire_followed` | src/tessellate/ai/insights.py:581 |
-| `short` | src/tessellate/ai/insights.py:325 |
-| `shown` | src/tessellate/ai/insights.py:142 |
-| `shown_confirmed` | src/tessellate/ai/insights.py:630 |
-| `streak` | src/tessellate/ai/insights.py:189 |
+| `Insight` | src/tessellate/ai/insights.py:73 |
+| `Memory` | src/tessellate/ai/insights.py:446 |
+| `_capital` | src/tessellate/ai/insights.py:94 |
+| `_confirmed_on` | src/tessellate/ai/insights.py:693 |
+| `_confirmed_rows` | src/tessellate/ai/insights.py:485 |
+| `_count_word` | src/tessellate/ai/insights.py:89 |
+| `_day` | src/tessellate/ai/insights.py:83 |
+| `_fill` | src/tessellate/ai/insights.py:140 |
+| `_followed_up` | src/tessellate/ai/insights.py:234 |
+| `_from_payload` | src/tessellate/ai/insights.py:507 |
+| `_holds` | src/tessellate/ai/insights.py:107 |
+| `_keys` | src/tessellate/ai/insights.py:480 |
+| `_leisure` | src/tessellate/ai/insights.py:174 |
+| `_notes_behind` | src/tessellate/ai/insights.py:701 |
+| `_own_plan` | src/tessellate/ai/insights.py:226 |
+| `_payload` | src/tessellate/ai/insights.py:642 |
+| `_plan_phrase` | src/tessellate/ai/insights.py:122 |
+| `_retire` | src/tessellate/ai/insights.py:567 |
+| `_said` | src/tessellate/ai/insights.py:410 |
+| `_said_now` | src/tessellate/ai/insights.py:438 |
+| `_shown` | src/tessellate/ai/insights.py:129 |
+| `_stems` | src/tessellate/ai/insights.py:394 |
+| `_week` | src/tessellate/ai/insights.py:113 |
+| `_written` | src/tessellate/ai/insights.py:99 |
+| `after_lead` | src/tessellate/ai/insights.py:349 |
+| `as_row` | src/tessellate/ai/insights.py:618 |
+| `confirm` | src/tessellate/ai/insights.py:511 |
+| `confirmed_json` | src/tessellate/ai/insights.py:677 |
+| `confirmed_line` | src/tessellate/ai/insights.py:427 |
+| `contrast` | src/tessellate/ai/insights.py:269 |
+| `dismiss` | src/tessellate/ai/insights.py:554 |
+| `dismiss_confirmed` | src/tessellate/ai/insights.py:745 |
+| `done` | src/tessellate/ai/insights.py:587 |
+| `drift` | src/tessellate/ai/insights.py:246 |
+| `edit_confirmed` | src/tessellate/ai/insights.py:716 |
+| `for_subject` | src/tessellate/ai/insights.py:320 |
+| `from_session` | src/tessellate/ai/insights.py:367 |
+| `key` | src/tessellate/ai/insights.py:399 |
+| `listed` | src/tessellate/ai/insights.py:149 |
+| `load` | src/tessellate/ai/insights.py:294 |
+| `memory` | src/tessellate/ai/insights.py:461 |
+| `notebook` | src/tessellate/ai/insights.py:759 |
+| `recurrence` | src/tessellate/ai/insights.py:181 |
+| `removed_confirmed` | src/tessellate/ai/insights.py:656 |
+| `restore_confirmed` | src/tessellate/ai/insights.py:662 |
+| `retire_followed` | src/tessellate/ai/insights.py:602 |
+| `same_habit` | src/tessellate/ai/insights.py:166 |
+| `short` | src/tessellate/ai/insights.py:335 |
+| `shown` | src/tessellate/ai/insights.py:144 |
+| `shown_confirmed` | src/tessellate/ai/insights.py:651 |
+| `streak` | src/tessellate/ai/insights.py:199 |
 
 ### src/tessellate/ai/insights_more.py (7)
 
@@ -33808,7 +33811,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27055)
+## Tests (27064)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34173,7 +34176,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_capture_offline_files_l115.py | 3 |
 | tests/test_capture_private_early.py | 1 |
 | tests/test_capture_stage_files.py | 11 |
-| tests/test_capture_strip_first_paint.py | 6 |
+| tests/test_capture_strip_first_paint.py | 7 |
 | tests/test_capture_strip_folds_back.py | 4 |
 | tests/test_capture_tools_row_1024.py | 1 |
 | tests/test_capture_undo_order.py | 1 |
@@ -34772,7 +34775,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_concurrency_sizing_1031.py | 6 |
 | tests/test_confirm_above_modal_l453.py | 1 |
 | tests/test_confirm_binds_to_card_e43.py | 3 |
-| tests/test_confirmed_patterns_b9.py | 18 |
+| tests/test_confirmed_patterns_b9.py | 20 |
 | tests/test_confirmed_patterns_review_216.py | 3 |
 | tests/test_connected_results.py | 9 |
 | tests/test_connection_labels_1442.py | 2 |
@@ -34988,7 +34991,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_diagram_panzoom.py | 9 |
 | tests/test_diagram_phone_targets_l15.py | 2 |
 | tests/test_diagram_r10.py | 6 |
-| tests/test_diagram_r12_1112.py | 6 |
+| tests/test_diagram_r12_1112.py | 7 |
 | tests/test_diagram_r6.py | 13 |
 | tests/test_diagram_r7.py | 5 |
 | tests/test_diagram_r8a.py | 6 |
@@ -35690,7 +35693,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_insert_catalogue_1102.py | 6 |
 | tests/test_insight_b11.py | 8 |
 | tests/test_insight_verdicts.py | 14 |
-| tests/test_insights.py | 15 |
+| tests/test_insights.py | 18 |
 | tests/test_insights_api.py | 31 |
 | tests/test_install_doc_setup_file.py | 1 |
 | tests/test_installer_progress_l587.py | 9 |
@@ -37304,7 +37307,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_board_to_client.py | 4 |
 | tests/test_wb_clone_grips_follow.py | 8 |
 | tests/test_wb_colour.py | 6 |
-| tests/test_wb_colour_palettes.py | 3 |
+| tests/test_wb_colour_palettes.py | 4 |
 | tests/test_wb_colour_popover_1685.py | 11 |
 | tests/test_wb_commands.py | 9 |
 | tests/test_wb_config.py | 6 |
@@ -37500,7 +37503,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_when_realise_properties.py | 9 |
 | tests/test_when_windows.py | 7 |
 | tests/test_whiteboard.py | 51 |
-| tests/test_whiteboard_frame_turn.py | 7 |
+| tests/test_whiteboard_frame_turn.py | 8 |
 | tests/test_whiteboard_plan_open.py | 2 |
 | tests/test_whiteboard_selection.py | 11 |
 | tests/test_why_b30.py | 8 |
@@ -37983,12 +37986,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:60 |
+| Needs hardware | docs/roadmap/LEDGER.md:56 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:56 |
+| Owner calls | docs/roadmap/LEDGER.md:52 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38168,7 +38171,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:78 |
+| Plan session briefs | docs/roadmap/LEDGER.md:74 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38230,25 +38233,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:94 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:178 |
-| documents | docs/roadmap/LEDGER.md:36 |
-| documents | docs/roadmap/LEDGER.md:118 |
-| general | docs/roadmap/LEDGER.md:52 |
+| chat | docs/roadmap/LEDGER.md:90 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:174 |
+| documents | docs/roadmap/LEDGER.md:35 |
+| documents | docs/roadmap/LEDGER.md:114 |
+| general | docs/roadmap/LEDGER.md:48 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:82 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:190 |
+| graph | docs/roadmap/LEDGER.md:78 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:186 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:39 |
-| mindmap | docs/roadmap/LEDGER.md:130 |
-| timeline | docs/roadmap/LEDGER.md:48 |
-| timeline | docs/roadmap/LEDGER.md:154 |
-| ui-modernisation | docs/roadmap/LEDGER.md:42 |
-| ui-modernisation | docs/roadmap/LEDGER.md:142 |
+| mindmap | docs/roadmap/LEDGER.md:37 |
+| mindmap | docs/roadmap/LEDGER.md:126 |
+| timeline | docs/roadmap/LEDGER.md:44 |
+| timeline | docs/roadmap/LEDGER.md:150 |
+| ui-modernisation | docs/roadmap/LEDGER.md:39 |
+| ui-modernisation | docs/roadmap/LEDGER.md:138 |
 | whiteboard | docs/roadmap/LEDGER.md:33 |
-| whiteboard | docs/roadmap/LEDGER.md:106 |
-| world-class | docs/roadmap/LEDGER.md:50 |
-| world-class | docs/roadmap/LEDGER.md:166 |
+| whiteboard | docs/roadmap/LEDGER.md:102 |
+| world-class | docs/roadmap/LEDGER.md:46 |
+| world-class | docs/roadmap/LEDGER.md:162 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 0 | 4 |
 | chat | 0 | 3 | 0 | 0 | 0 | 3 |
-| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
-| documents | 0 | 1 | 0 | 0 | 0 | 1 |
-| mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
-| ui-modernisation | 0 | 5 | 1 | 2 | 3 | 6 |
+| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
+| mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 4 | 1 | 2 | 3 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 18 | 1 | 2 | 8 | 19 |
+| all | 0 | 14 | 1 | 2 | 8 | 15 |
 
 ## graph
 - [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
@@ -31,19 +31,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-304** `chat` open, M: Goals have a term: short, long and more. From owner 2026-12-06. Evidence: Owner verbatim: 'goals can have long term and short term and more.' Goal has no horizon field (database.py:1391). Wanted: a goal's term (short, long, and more, e.g. this week, this year, someday) set and shown on the Goals surface, filterable, and read by the composer ('what are my long term goals').
 
 ## whiteboard
-- [ ] **L-whiteboard-83** `whiteboard` open, S: Whiteboard: resetting a rotated frame (double-click the rotate handle) leaves its stickies rotated. From owner 2026-12-05 screenshot. Evidence: Owner: 'I rotated the whole frame but when I double click reset the rotation, the sticky notes didnt change back with the rest'. Screenshot: Frame 1 back at 0 degrees with its cards, but the sticky 'test note' (and its handles) still tilted about 10 degrees and nudged out of the frame top-left.
 
 ## documents
-- [ ] **L-documents-122** `documents` open, S: Diagram builder's Open an existing diagram misses diagrams saved in documents. From owner 2026-12-05 screenshot. Evidence: Owner: 'I have at least one other diagram saved in my documents editor but it isnt showing here'. Diagram builder, Open an existing diagram, Choose a diagram lists only 'Diagram 2026-11-11 07:10 l0xb, Changed 3 weeks ago'. A diagram (mermaid block or .mmd/diagram document) saved inside the documents editor is missing: the picker likely lists only standalone diagram files, not diagrams embedded in documents.
 
 ## mindmap
-- [ ] **L-mindmap-30** `mindmap` open, S: Mind map topic colour popover overflows the bottom of the window. From owner 2026-12-05 screenshot. Evidence: Owner: 'the menu went off the screen for colour picking on the mind map'. Topic colour popover (Recent, Colours, Preset colours, More colours, Custom hex/RGB, Pick from the board, From screen, Take a shape's border) runs past the window bottom at about 1280x752 logical: the toggle row is cut off under the taskbar.
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-305** `ui-modernisation` open, S: Capture format bar: right-hand More, line numbers and collapse buttons start invisible until the box is focused; bar position question. From owner 2026-12-05 screenshot. Evidence: Owner: on the capture a thought page, should the formatting bar be at the top? also the three buttons on the right for the line numbers collapsing and more button only appeared and became visible after I clicked in the textbox but they started invisible.
-- [ ] **L-ui-modernisation-306** `ui-modernisation` open, S: Confirmed patterns cards: empty left action column pushes the text right; Exercise and Gym duplicate patterns. From owner 2026-12-05 screenshot. Evidence: Owner: 'the confirmed patterns look wierd and there is massive blank space on the left'. Confirmed patterns cards: a ~360px empty left column where the actions sit (Edit and the more menu show on the hovered card only, at its top left), text starts far right; Exercise and Gym are near-duplicates with the same four notes.
 - [ ] **L-ui-modernisation-308** `ui-modernisation` open, M: Owner lag log 12-05: forced layouts and slow /jobs/last-runs. From owner 2026-12-05 lag log. Evidence: Owner log forced layouts: phone-shell tab click 129 ms, router popstate 172 ms, ocrScheduleFitDock 169 ms, ocr-regions json 371 ms, diagram-suggest onload/onclick ~190 ms, settings-btn 107 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlasRigWakeFirstLook 52 ms, avatars-notice onpointermove 62 ms, atlas-motion idle 838 ms/s on reminders, /jobs/last-runs 3025 ms.
 - [ ] **L-ui-modernisation-309** `ui-modernisation` open, S: Ask: the caret can sit after the placeholder (ghost) text in #question. From owner 2026-12-06 (screenshot). Evidence: Owner verbatim: 'I can sometimes manage to put my typing carete after the ghost text in the ask tab search bar'. Screenshot: Ask your notebook, #question shows 'e.g. What jokes have I saved?' with the caret drawn after the question mark. #question is a native input placeholder (index.html:2316, data-autocorrect); a native placeholder takes no caret position, so either the value holds the example text or an overlay draws it.
+- [ ] **L-ui-modernisation-311** `ui-modernisation` open, M: Existing doubled confirmed patterns are not merged: offer a one-press merge of cards resting on the same notes. From L-ui-modernisation-306 follow-up. Evidence: src/tessellate/ai/insights.py same_habit; confirmed rows made before this fix stay doubled (Exercise and Gym)
 
 ## timeline
 

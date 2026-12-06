@@ -641,7 +641,7 @@
         title: "Diagram builder",
         named: true,
         draft: "new",
-        existing: { pick: () => chooseDiagram({ fresh: false }), open: async (row) => (await ensureModule("library"), switchTab("documents"), loadDocuments(row.id)) },
+        existing: { pick: () => chooseDiagram({ fresh: false, embedded: true }), open: async (row) => (await ensureModule("library"), switchTab("documents"), loadDocuments(row.id)) },
         //: The window's title names the document and the exports; blank is dated, so two Done presses are two names (DD-12, 1107).
         onDone: async (next, _changed, name) => {
           const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: name || `Diagram ${new Date().toISOString().slice(0, 16).replace("T", " ")}`, content: next, file_type: "mmd" }) }).catch(() => (toast("The diagram was not saved. Try Done again.", "info"), null));
