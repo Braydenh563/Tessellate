@@ -20,6 +20,7 @@ def _body(name: str) -> str:
 
 
 def test_more_menu_sets_a_property_through_one_undo():
+    """More menu sets a property through one undo: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     assert '"ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection())' in JS.split("fillBatchMore.run = ", 1)[1]
     start = TAGS.index("async function openBulkProperty(ids)")
     body = TAGS[start : TAGS.index("\n}\n", start)]

@@ -112,6 +112,7 @@ def test_restore_puts_cleared_counts_back_and_summary_names_its_start(client):
 
 
 def test_the_unused_line_claims_ninety_days_only_for_a_notebook_that_old():
+    """The unused line claims ninety days only for a notebook that old: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     text = (ROOT / "frontend" / "js" / "usage-ledger.js").read_text(encoding="utf-8")
     assert "summary.since" in text and '"Not used yet"' in text
     assert '"/usage/restore"' in text and 'offerUndo("Clear usage counts"' in text

@@ -66,6 +66,7 @@ BLOCK = (JS_DIR / "tool-consent.js").read_text(encoding="utf-8").split("// TOOL-
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_page_offers_and_presses_always_only_for_a_clean_change():
+    """The page offers and presses always only for a clean change: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     cards = [
         {"name": "create_note"},
         {"name": "create_note", "tainted": True, "outbound": False},
@@ -79,6 +80,7 @@ def test_the_page_offers_and_presses_always_only_for_a_clean_change():
 
 
 def test_the_page_asks_the_one_rule_for_both_the_button_and_the_auto_press():
+    """The page asks the one rule for both the button and the auto press: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     source = (JS_DIR / "tool-consent.js").read_text(encoding="utf-8")
     assert source.count("if (toolConsentRemembers(event)") == 2
 
@@ -180,6 +182,7 @@ def test_a_turn_that_read_outside_text_marks_its_proposal(monkeypatch, session):
 
 
 def test_the_confirm_card_is_a_named_group_with_one_live_region_and_gives_focus_back():
+    """The confirm card is a named group with one live region and gives focus back: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     source = (JS_DIR / "tool-consent.js").read_text(encoding="utf-8")
     assert 'card.setAttribute("role", "group")' in source and 'card.setAttribute("aria-label"' in source
     assert source.count('setAttribute("role", "status")') == 1

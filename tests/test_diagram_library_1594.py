@@ -46,6 +46,7 @@ def test_the_add_library_is_grouped_by_meaning_and_every_tile_has_a_hint():
 
 def test_the_kinds_add_menu_lists_the_same_groups_with_a_hint_on_every_row():
     # Intent moved (L-documents-137): the kinds' Add was a modal sheet at every width; it is the flowchart's dropdown recipe now.
+    """The kinds add menu lists the same groups with a hint on every row: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     touch = _read("diagram-touch.js")
     assert '.dgm-palette .dgm-lib-group' in touch and "title: tile.dataset.hint" in touch and "openMenuAtPoint(rows" in touch
     assert "openSheet" not in touch[touch.index("function addMenu") : touch.index("function listSheet")]

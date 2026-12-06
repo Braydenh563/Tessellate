@@ -17,5 +17,6 @@ def test_focus_mode_toasts_are_sentence_case():
 
 
 def test_no_us_neighborhood_in_the_frontend_words():
+    """No us neighborhood in the frontend words: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     hits = [p.name for p in sorted(JS_DIR.glob("*.js")) if re.search(r"\bneighborhoods?\b", p.read_text(encoding="utf-8"))]
     assert hits == []

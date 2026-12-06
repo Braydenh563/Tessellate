@@ -10,6 +10,7 @@ JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def test_no_made_the_board_undo_step():
+    """No made the board undo step: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     hits = []
     for p in JS.glob("*.js"):
         if p.name == "app.js":

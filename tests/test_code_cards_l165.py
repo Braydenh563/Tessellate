@@ -37,6 +37,7 @@ def test_the_all_view_card_says_lines_and_type(client):
 
 
 def test_the_cards_draw_the_code_glyph_and_monospace():
+    """The cards draw the code glyph and monospace: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     cards = frontend_text("library-cards.js")
     assert "loadDocTypeTable.codeKind(item)" in cards and "library-card-preview-code" in cards
     rows = frontend_text("library-docs-images.js")

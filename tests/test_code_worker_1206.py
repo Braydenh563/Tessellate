@@ -57,6 +57,7 @@ def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
 
 
 def test_the_phone_lane_hides_until_used_167():
+    """The phone lane hides until used 167: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     block = css.split("L-documents-167", 1)[1].split("}\n}", 1)[0]
     assert "max-width: 599.98px" in block and ":has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)" in block
@@ -64,6 +65,7 @@ def test_the_phone_lane_hides_until_used_167():
 
 
 def test_a_clean_document_reloads_when_another_window_saved_164():
+    """A clean document reloads when another window saved 164: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = (ROOT / "frontend" / "js" / "documents-save.js").read_text(encoding="utf-8")
     body = js.split("async function docRefreshIfMoved()", 1)[1].split("\n  }\n", 1)[0]
     assert "docDirty" in body and "fresh.content_hash === currentDoc.content_hash" in body
@@ -72,6 +74,7 @@ def test_a_clean_document_reloads_when_another_window_saved_164():
 
 
 def test_a_big_file_waits_longer_for_its_facts_173():
+    """A big file waits longer for its facts 173: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = (ROOT / "frontend" / "js" / "documents-scroll-status.js").read_text(encoding="utf-8")
     assert "len > 300000 ? 1500" in js.split("function docFactsDelay()", 1)[1].split("}", 1)[0]
     wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
@@ -85,5 +88,6 @@ def test_a_type_change_keeps_the_title_175(client):
 
 
 def test_the_type_change_is_on_the_undo_stack_175():
+    """The type change is on the undo stack 175: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
     assert "offerUndo(`Changed the file type to" in js and "docTypeChoose(before, true)" in js

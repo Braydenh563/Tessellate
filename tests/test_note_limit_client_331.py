@@ -9,6 +9,7 @@ from tests._app_js import frontend_text
 
 
 def test_client_limit_matches_the_server() -> None:
+    """Client limit matches the server: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     schemas = (Path(__file__).parents[1] / "src/tessellate/api/schemas.py").read_text()
     server = int(re.search(r"MAX_NOTE_CONTENT = ([\d_]+)", schemas).group(1).replace("_", ""))
     js = frontend_text("capture-ask.js")

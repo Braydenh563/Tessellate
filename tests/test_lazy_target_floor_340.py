@@ -29,6 +29,7 @@ def _block(text: str, selector: str) -> str:
 
 
 def test_lazy_controls_reference_the_target_floor():
+    """Lazy controls reference the target floor: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     for name, selector, prop in FLOORED:
         block = _block((CSS / name).read_text(encoding="utf-8"), selector)
         assert re.search(prop + r": var\(--target-min\)", block), (name, selector)

@@ -34,6 +34,7 @@ def test_find_is_debounced_and_the_rail_park_is_once_per_frame():
 
 
 def test_toasts_stand_above_the_board_zoom_cluster():
+    """Toasts stand above the board zoom cluster: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     from pathlib import Path
 
     text = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text()

@@ -128,6 +128,7 @@ def test_r6_10_the_phone_controls_are_44_px_and_a_row_names_its_connect_button()
 
 def test_r6_11_the_add_menu_gives_every_glyph_the_same_slot():
     # Intent moved (L-documents-137): the sheet's `.dgm-add-glyph` slot is the menu's `.dgm-menu-glyph` (1.25rem), the shelf menu's own.
+    """The add menu gives every glyph the same slot: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     assert "dgm-menu-glyph" in TOUCH
     rule = _rule(".dgm-menu-glyph")
     assert "inline-size: 1.25rem" in rule and "place-items: center" in rule

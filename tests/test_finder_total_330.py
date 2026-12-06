@@ -13,6 +13,7 @@ def test_summary_says_n_of_total_and_nothing_matched() -> None:
 
 
 def test_route_reports_total_on_the_first_page(tmp_path) -> None:
+    """Route reports total on the first page: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     src = (__import__("pathlib").Path(__file__).parents[1] / "src/tessellate/api/routes_search.py").read_text()
     assert '"total": len(hits) if not more else _deep_total(' in src
 

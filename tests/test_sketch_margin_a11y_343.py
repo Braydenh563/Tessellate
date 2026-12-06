@@ -17,6 +17,7 @@ def test_sketch_layers_named_or_hidden():
 
 
 def test_margin_reader_landmark_and_plain_text():
+    """Margin reader landmark and plain text: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     from pathlib import Path
 
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text()

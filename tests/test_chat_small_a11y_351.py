@@ -15,6 +15,7 @@ def _text(name: str) -> str:
 
 
 def test_every_copy_ends_in_the_one_helper_that_restores_focus_and_says_copied() -> None:
+    """Every copy ends in the one helper that restores focus and says copied: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     chat = _text("chat.js")
     done = chat[chat.index("function copyDone(") : chat.index("async function copyToClipboard")]
     assert "from.focus(" in done and 'announce("Copied")' in done
@@ -24,12 +25,14 @@ def test_every_copy_ends_in_the_one_helper_that_restores_focus_and_says_copied()
 
 
 def test_the_sidebar_fold_button_reports_open_or_folded() -> None:
+    """The sidebar fold button reports open or folded: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     text = _text("sidebar-resize.js")
     assert 'collapseBtn.setAttribute("aria-expanded", String(!folded));' in text
     assert 'collapseBtn.setAttribute("aria-controls", aside.id);' in text
 
 
 def test_the_guide_new_chat_offers_undo_and_puts_the_turns_back() -> None:
+    """The guide new chat offers undo and puts the turns back: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     text = _text("help-chat.js")
     body = text[text.index("function helpChatNewChat()") : text.index("function renderHelpChatMenu")]
     assert '["Undo"' in body and "helpChatHistory = keptHistory;" in body

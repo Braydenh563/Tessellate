@@ -63,6 +63,7 @@ async function api() { sealed = null; }
 
 @needs_node
 def test_a_lock_takes_the_document_copy_off_the_device_and_unlock_brings_it_back():
+    """A lock takes the document copy off the device and unlock brings it back: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     draft = json.dumps({"7": {"id": 7, "title": "T", "content": PROBE, "at": 1}})
     got = _run(
         f"""

@@ -14,6 +14,7 @@ CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 
 
 def test_calendar_row_is_24px_at_every_pointer():
+    """Calendar row is 24px at every pointer: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     text = (CSS / "timeline-calendar-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"--cal-row:\s*1\.5rem;", text)
     assert "1.25rem" not in text.split(".timeline-cal-head")[0]
@@ -21,5 +22,6 @@ def test_calendar_row_is_24px_at_every_pointer():
 
 
 def test_table_cells_carry_the_row_step():
+    """Table cells carry the row step: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     text = (CSS / "06-timeline-dialogs.css").read_text(encoding="utf-8")
     assert re.search(r"\.timeline-row > td \{\s*height: var\(--row-h\);", text)

@@ -17,6 +17,7 @@ def _read(rel: str) -> str:
 
 
 def test_list_on_a_phone_opens_the_blocks_sheet_and_focus_comes_back():
+    """List on a phone opens the blocks sheet and focus comes back: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     seg = _read("js/documents-file-kind.js")
     click = seg[seg.index("syncDocFileType.diagramSeg = function") :]
     click = click[: click.index("seg.append(button);")]
@@ -28,6 +29,7 @@ def test_list_on_a_phone_opens_the_blocks_sheet_and_focus_comes_back():
 
 
 def test_the_diagram_view_buttons_take_the_phone_target():
+    """The diagram view buttons take the phone target: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     misc = _read("css/07-whiteboard-misc.css")
     phone = misc[misc.index("A diagram's Picture, List and Source are the same well (L-documents-138") :]
     phone = phone[: phone.index("\n}\n")]

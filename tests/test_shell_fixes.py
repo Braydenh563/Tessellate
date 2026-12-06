@@ -141,6 +141,7 @@ def test_palette_is_a_combobox_with_a_live_count():
 
 
 def test_onboarding_dialog_is_named_by_its_slide_heading():
+    """Onboarding dialog is named by its slide heading: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     tag = html[html.index('id="onboarding-overlay"') :].split(">", 1)[0]
     assert 'aria-labelledby="onboarding-title"' in tag and "aria-label=" not in tag

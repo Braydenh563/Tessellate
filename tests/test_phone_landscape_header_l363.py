@@ -10,6 +10,7 @@ from tests._app_js import app_js_text
 
 
 def test_short_coarse_viewport_never_wraps_the_tab_strip():
+    """Short coarse viewport never wraps the tab strip: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = app_js_text()
     body = js[js.index("function syncTabOverflowFade(") :].split("\n}\n", 1)[0]
     assert 'window.innerHeight < 500 && window.matchMedia("(pointer: coarse)").matches' in body

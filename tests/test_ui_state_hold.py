@@ -10,6 +10,7 @@ JS = app_js_text()
 
 
 def test_hold_is_long_and_a_hidden_page_flushes():
+    """Hold is long and a hidden page flushes: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     assert "setTimeout(flushUiState, 15000)" in JS
     assert "if (document.hidden && uiStateSaveTimer)" in JS
     assert "}, 800);" not in JS.split("function saveUiState()", 1)[1][:400]

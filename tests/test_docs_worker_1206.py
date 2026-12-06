@@ -51,6 +51,7 @@ console.log(JSON.stringify([w("n:A", -1), w("n:C", 1), w("n:B", -1), w("n:B", 1)
 
 
 def test_the_block_menu_dims_rows_that_cannot_act():
+    """The block menu dims rows that cannot act: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     outline = (JS / "diagram-outline.js").read_text(encoding="utf-8")
     assert "disabled: Boolean(why), title: why || undefined" in outline
     assert "There is no group just above to nest into." in outline and "It is not inside a group." in outline

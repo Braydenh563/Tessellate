@@ -11,6 +11,7 @@ from tests._app_js import all_js_text as app_js_text
 
 
 def test_view_buttons_record_and_history_restores():
+    """View buttons record and history restores: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = app_js_text()
     click = js[js.index("function onTimelineViewPress(") :][:900]
     assert 'recordTabVisit("timeline", `view:${mode}`)' in click
@@ -20,6 +21,7 @@ def test_view_buttons_record_and_history_restores():
 
 
 def test_label_names_the_view():
+    """Label names the view: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = app_js_text()
     label = js[js.index("function entryLabel(") :][:2200]
     assert 'entry.section.startsWith("view:")' in label
