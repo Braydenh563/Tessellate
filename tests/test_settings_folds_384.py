@@ -54,3 +54,15 @@ def test_panel_push_writes_the_root_only_when_a_value_moves():
     assert 'px ? `${px}px` : ""' in body and "root.style.removeProperty(name)" in body
     assert 'panelSetIfChanged(st.push, "aria-pressed"' in body
     assert "var(--dock-push-left, 0px)" in read("frontend/css/panel-movable-lazy.css")
+
+
+def test_palette_keys_match_in_their_own_task_and_draw_in_the_next_frame():
+    # Matching and drawing 24 rows inside the key came to 49 to 123 ms per key at 4x CPU; split into a
+    # ranking task and a frame, no key task passes 50 ms (median of 5 runs, six keys each).
+    src = read("frontend/js/app-palette.js")
+    wiring = src[src.index("let paletteRank = 0") :][:1200]
+    assert "paletteRank = setTimeout(" in wiring and "paletteMatches(query)" in wiring
+    assert "requestAnimationFrame(() => paletteRenderNow(ranked))" in wiring
+    assert "function renderPalette(query, matches = paletteMatches(query))" in src
+    # An arrow before the frame draws what is typed first; Enter reads it through paletteShown.
+    assert "if (paletteFrame || paletteRank) paletteRenderNow();" in src

@@ -836,9 +836,8 @@
     }
   }
 
-  function renderPalette(query) {
+  function renderPalette(query, matches = paletteMatches(query)) {
     const list = $("palette-list");
-    const matches = paletteMatches(query);
     paletteIndex = Math.min(paletteIndex, Math.max(0, matches.length - 1));
     list.replaceChildren();
     Object.assign(paletteView, { query, matches, abouts: paletteAbouts(), rows: [], lastGroup: null, needle: query.trim().toLowerCase() });
@@ -900,6 +899,7 @@
   }
 
   function paletteArrow(step) {
+    if (paletteFrame || paletteRank) paletteRenderNow();
     const last = paletteShown().length - 1;
     paletteIndex = Math.min(Math.max(paletteIndex + step, 0), Math.max(last, 0));
     //: Rows beyond the window are drawn as the lit one nears the end of it.
@@ -934,9 +934,30 @@
   }
 
   // Wired here, not at boot: see the header.
+  //: **Matched in a task of its own and drawn in the next frame, not inside the key** (L-ui-modernisation-384):
+  //: the key's own task (text insertion, 20 ms at 4x CPU) plus matching and drawing 24 rows came to 49 to
+  //: 123 ms per key, and matching plus drawing inside one frame still 54 to 58 ms. Keys typed faster than
+  //: that are matched and drawn once; an arrow or Enter before the frame reads what is typed.
+  let paletteFrame = 0;
+  let paletteRank = 0;
+  function paletteRenderNow(ranked = null) {
+    cancelAnimationFrame(paletteFrame);
+    clearTimeout(paletteRank);
+    paletteFrame = paletteRank = 0;
+    if ($("palette-overlay").classList.contains("hidden")) return;
+    const typed = $("palette-input").value;
+    renderPalette(typed, ranked?.query === typed ? ranked.matches : paletteMatches(typed));
+  }
   $("palette-input").addEventListener("input", () => {
     paletteIndex = 0;
-    renderPalette($("palette-input").value);
+    if (!paletteRank && !paletteFrame) {
+      paletteRank = setTimeout(() => {
+        paletteRank = 0;
+        const query = $("palette-input").value;
+        const ranked = { query, matches: paletteMatches(query) };
+        paletteFrame = requestAnimationFrame(() => paletteRenderNow(ranked));
+      });
+    }
     paletteAskNotes($("palette-input").value);
   });
   $("palette-input").addEventListener("keydown", paletteKeydown);
