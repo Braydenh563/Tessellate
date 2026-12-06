@@ -121,7 +121,8 @@ def test_lock_seals_the_typed_fields_before_it_locks_and_every_listed_id_exists(
     panels = (root / "js" / "note-edit-panels.js").read_text(encoding="utf-8")
     assert panels.count('.dataset.holdsNotebook = ""') == 2
     assert '"dash-glance"' in app and '"dash-more"' in app
-    assert 'prefs.remove(EDIT_DRAFT)' in unlock
+    # The kept copies are one list since L-documents-125 (document drafts joined the note's).
+    assert "const KEPT_TEXT_KEYS = [EDIT_DRAFT," in unlock and "for (const key of kept) prefs.remove(key);" in unlock
     # Row 19: the lock stops a running stream and drops the open conversation's turns from memory.
     purge = app[app.index("function purgeLockedContent()"):app.index("async function lockNow()")]
     assert "chatController?.abort()" in purge and "chatConv = { id: null, turns: [] }" in purge

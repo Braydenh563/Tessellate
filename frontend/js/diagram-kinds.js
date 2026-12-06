@@ -618,14 +618,14 @@
       { id: "participant", group: "Who", name: "Participant", icon: "user-circle", key: "p", type: "a", fields: {}, about: "a participant, a system or a service" },
       { id: "message", group: "Messages", name: "Message", icon: "arrow-right", key: "m", type: "m", fields: { arrow: "->>", text: "Message" }, about: "a message between two participants" },
       { id: "reply", group: "Messages", name: "Reply", icon: "arrow-bend-up-left", key: "r", type: "m", fields: { arrow: "-->>", text: "Reply" }, about: "a dashed reply, back the other way" },
-      { id: "async", group: "Messages", name: "Async", icon: "lightning", key: "y", type: "m", fields: { arrow: "-)", text: "Async" }, about: "an async message, sent without waiting" },
-      { id: "lost", group: "Messages", name: "Lost", icon: "x-circle", key: "x", type: "m", fields: { arrow: "-x", text: "Lost" }, about: "a message that never arrives" },
+      { id: "async", group: "Messages", name: "Async", said: "an async message", icon: "lightning", key: "y", type: "m", fields: { arrow: "-)", text: "Async" }, about: "an async message, sent without waiting" },
+      { id: "lost", group: "Messages", name: "Lost", said: "a lost message", icon: "x-circle", key: "x", type: "m", fields: { arrow: "-x", text: "Lost" }, about: "a message that never arrives" },
       { id: "note", group: "Notes and boxes", name: "Note", icon: "note-pencil", key: "t", type: "t", fields: { text: "Note" }, about: "a note beside a participant" },
       { id: "loop", group: "Notes and boxes", name: "Loop", icon: "repeat", key: "l", type: "b", fields: { kw: "loop", text: "Repeat" }, about: "a loop around steps" },
-      { id: "alt", group: "Notes and boxes", name: "Alt", icon: "shuffle", key: "g", type: "b", fields: { kw: "alt", text: "Condition" }, about: "an alt, one way or the other" },
-      { id: "opt", group: "Notes and boxes", name: "Opt", icon: "question", key: "o", type: "b", fields: { kw: "opt", text: "Optional" }, about: "an optional step" },
-      { id: "par", group: "Notes and boxes", name: "Parallel", icon: "arrows-split", key: "u", type: "b", fields: { kw: "par", text: "At the same time" }, about: "a parallel box, two lanes at once" },
-      { id: "critical", group: "Notes and boxes", name: "Critical", icon: "warning", key: "c", type: "b", fields: { kw: "critical", text: "Must happen" }, about: "a critical step that must happen" },
+      { id: "alt", group: "Notes and boxes", name: "Alt", said: "an alt box", icon: "shuffle", key: "g", type: "b", fields: { kw: "alt", text: "Condition" }, about: "an alt, one way or the other" },
+      { id: "opt", group: "Notes and boxes", name: "Opt", said: "an optional box", icon: "question", key: "o", type: "b", fields: { kw: "opt", text: "Optional" }, about: "an optional step" },
+      { id: "par", group: "Notes and boxes", name: "Parallel", said: "a parallel box", icon: "arrows-split", key: "u", type: "b", fields: { kw: "par", text: "At the same time" }, about: "a parallel box, two lanes at once" },
+      { id: "critical", group: "Notes and boxes", name: "Critical", said: "a critical box", icon: "warning", key: "c", type: "b", fields: { kw: "critical", text: "Must happen" }, about: "a critical step that must happen" },
       { id: "break", group: "Notes and boxes", name: "Break", icon: "hand-palm", key: "b", type: "b", fields: { kw: "break", text: "Stop here" }, about: "a break, where the flow stops" },
     ],
     primary: "message",
@@ -935,7 +935,9 @@
     S.sel = ops.key(node);
     S.fresh = tile.into && !spot ? S.sel : null;
     const where = A.name === "mindmap" && place.parent ? ` ${tile.into ? "under" : "next to"} ${A.text(place.parent)}` : "";
-    kit.commit(S, `Added ${tile.name.toLowerCase()}${where}${made ? ` and ${made} ${(A.made || ["participant", "participants"])[made === 1 ? 0 : 1]}` : ""}.`);
+    //: The item in words, as a sentence says it ("Added a lost message.", audit 1206 row 20; was "Added lost.").
+    const said = tile.said || `${/^[aeiou]/i.test(tile.name) ? "an" : "a"} ${tile.name.toLowerCase()}`;
+    kit.commit(S, `Added ${said}${where}${made ? ` and ${made} ${(A.made || ["participant", "participants"])[made === 1 ? 0 : 1]}` : ""}.`);
     name();
     return S.sel;
   }

@@ -225,5 +225,42 @@
     return { rows, key };
   }
 
-  diagramModel.kindbar = { mount, fresh, historyKey, expand, fold, more, KINDS, SAMPLE };
+  //: **Seen as well as heard** (L-documents-126): every `say` (diagram-builder.js) went only to the visually hidden
+  //: `.dgm-live`, so a refusal changed nothing on screen. The same words in `.dgm-said`, a line under the dock over
+  //: the panes (out of the flow: nothing moves), gone after five seconds; hidden from readers, `.dgm-live` speaks.
+  //: Here, not in diagram-bar.js: that loads for flowcharts only, and the other kinds say things too.
+  function said(S, text) {
+    if (!S.said) {
+      S.said = document.createElement("p");
+      S.said.className = "dgm-said";
+      S.said.setAttribute("aria-hidden", "true");
+      S.root.append(S.said);
+    }
+    //: An absolute box in a flex column sits at the column's top, over the dock: placed under it by its measure.
+    const dock = S.root.querySelector(".dgm-dock");
+    S.said.style.insetBlockStart = `${dock ? dock.offsetTop + dock.offsetHeight : 0}px`;
+    S.said.textContent = text;
+    S.said.hidden = !text;
+    clearTimeout(S.saidTimer);
+    S.saidTimer = setTimeout(() => (S.said.hidden = true), 5000);
+  }
+
+
+  //: Undo and Redo say what they did (L-documents-132: `.dgm-live` kept "Renamed to Second." through four undos and
+  //: four redos). Wrapped on the host's io, once per io, so every button, key and menu row that steps the history says it.
+  function hist(S, say) {
+    const io = S.io;
+    if (!io || io.heard) return;
+    io.heard = true;
+    for (const [way, done, none] of [["undo", "Undone.", "Nothing to undo."], ["redo", "Redone.", "Nothing to redo."]]) {
+      const run = io[way];
+      io[way] = (...args) => {
+        const ok = run(...args);
+        say(S, ok ? done : none);
+        return ok;
+      };
+    }
+  }
+
+  diagramModel.kindbar = { mount, fresh, historyKey, expand, fold, more, said, hist, KINDS, SAMPLE };
 })();

@@ -191,6 +191,28 @@
   position: relative;
 }
 
+/* What the builder says (diagram-builder.js `say`, L-documents-126): every refusal and change was spoken only, into the
+   visually hidden `.dgm-live`. Out of the flow, under the dock by its measure, so nothing moves when it comes or goes. */
+.dgm-said {
+  position: absolute;
+  inset-inline: 0;
+  z-index: var(--layer-raised);
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--space-5));
+  margin: var(--space-2) auto 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.dgm-said[hidden] {
+  display: none;
+}
+
 .dgm-sideways {
   /* A row under the picture in its stage, not over it: it lay on the last block (blind test, dgbt-1109 2: 5106 px of a
      five-box chart under it at 1440 by 900), so the picture is the stage less this row and fits to what is left. */
@@ -1032,6 +1054,16 @@
   .dgm-dock > :has(~ .dgm-addsplit) {
     flex: none;
   }
+
+  /* The menu is the only way to Suggest, Redo, Ask, Versions and Copy as: it stays at the bar's end while the rest
+     scrolls under it (L-documents-128: 31 px of it lay past the bar at 390, its icon unseen). The bar's own wash
+     over an opaque ground, so nothing scrolled under it shows through on a glass look. */
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
+    position: sticky;
+    inset-inline-end: 0;
+    border-radius: var(--radius-md);
+    background: linear-gradient(var(--card), var(--card)), var(--modal-bg-opaque);
+  }
 }
 
 @media (max-width: 599.98px) {
@@ -1039,6 +1071,13 @@
     overflow-x: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
+  }
+
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
+    position: sticky;
+    inset-inline-end: 0;
+    border-radius: var(--radius-md);
+    background: linear-gradient(var(--card), var(--card)), var(--modal-bg-opaque);
   }
 
   .dgm-dock > .dgm-addsplit,
@@ -2191,6 +2230,8 @@
   box-sizing: border-box;
   inline-size: 120px;
   pointer-events: auto;
+  /* A bare input takes the browser's 13.33 px Arial (L-documents-139); the builder's own words instead. */
+  font: inherit;
 }
 
 /* A sequence picture while a part is dragged (diagram-seq-canvas.js): one mark in the overlay, a 2 px accent line in a gap

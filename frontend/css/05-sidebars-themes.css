@@ -404,6 +404,11 @@ select.ai-unavailable,
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* The "/" menu's "No command matches" row: words, not a choice. */
+.editor-menu-empty {
+  color: var(--muted);
+  pointer-events: none;
+}
 /* --- search match highlighting ------------------------------------------------ */
 /* Shows why a note matched. Uses the accent tint rather than the browser's
    default yellow, which fights every theme and is unreadable in dark mode. */

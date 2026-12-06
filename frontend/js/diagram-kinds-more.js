@@ -328,8 +328,13 @@
     words(m, n) {
       if (n.type === "p") return { meta: "", kind: KM_PROPS[n.key.toLowerCase()] };
       if (n.type === "s") return { meta: "", kind: "section" };
+      //: Heard once each (audit 1206 row 20: "Milestone, task, milestone, milestone, 0d"): the kind
+      //: names the flags, the timing follows without them; the card still shows the line as written.
       const on = kmFlags(n.spec).filter((p) => KM_GANTT_FLAGS.includes(p));
-      return { meta: n.spec, kind: on.length ? `task, ${on.join(", ")}` : "task" };
+      const mile = on.includes("milestone");
+      const when = n.spec.split(/\s*,\s*/).filter((p) => p && !KM_GANTT_FLAGS.includes(p) && !(mile && p === "0d")).join(", ");
+      const kind = [mile ? "milestone" : "task", ...on.filter((p) => p !== "milestone").map((p) => (p === "crit" ? "critical" : p))].join(", ");
+      return { meta: when || (mile ? "no length" : n.spec), show: n.spec, kind };
     },
     keptWords: (line) => {
       const hit = /^(axisFormat|excludes|todayMarker|tickInterval)\s+(\S.*)$/i.exec(line);

@@ -1008,11 +1008,8 @@
   //: The text is kept on this device at that moment, dropped by the next save
   //: that lands, and offered back the next time that document opens, the same
   //: shape as the note form's kept edit (note-edit-panels.js).
-  //: One kept copy per document (audit 1028 D5): a single slot let a failed
-  //: save of one document be overwritten by the next. At most five, each for
-  //: two weeks and 2 MB (D4): documents carry no private flag and sit as plain
-  //: text on this computer's disk already, so a lock keeps them rather than
-  //: losing the words it exists to keep.
+  //: One kept copy per document (audit 1028 D5), at most five, each for two weeks
+  //: and 2 MB (D4); a lock seals them (vault-unlock.js, L-documents-125).
   const DOC_EDIT_KEPT = "doc-edit-drafts";
   const DOC_KEPT_MAX = 5;
   const DOC_KEPT_DAYS = 14;
@@ -1038,6 +1035,8 @@
   //: was opened for; the first create that lands forgets it.
   function keepDocEditLocally() {
     if (!currentDoc ? false : !docDirty) return;
+    //: Behind the lock the editor is emptied: a failed save kept "" over the sealed copy (L-documents-125).
+    if ($("lock-overlay")?.matches(':not(.hidden):not([data-mode="prompt"])')) return;
     const content = docText();
     if (content.length > 2e6) return;
     try {

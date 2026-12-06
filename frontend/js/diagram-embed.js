@@ -7,12 +7,7 @@
 // source to `onDone`; `out` is the builder's export menu (SVG, PNG, Copy as Mermaid, Copy as SVG).
 // A diagram embedded with `![[name]]` and a reply's "Open as a diagram" are in mermaid-draw.js.
 (() => {
-  const el = (tag, cls, text) => {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text != null) node.textContent = text;
-    return node;
-  };
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
 
   // --- export (D7) ---------------------------------------------------------------------
   //: The frame's SVG text for a source, or "" with a toast saying why.
@@ -59,16 +54,18 @@
     }
   }
 
+  //: Every copy says so, as Copy as picture did (L-documents-134: Mermaid and SVG reached the clipboard in silence).
+  const copyText = async (text, what) => (await copyToClipboard(text)) && toast(voiceLine("done", `Copied the ${what}. Paste it into a note, a document or a chat`));
   //: `how`: "svg" and "png" save a file, "picture", "mermaid" and "svgtext" copy.
   async function out(how, source, name = "diagram") {
     const text = String(source || "").trim();
     if (!text) return toast("Add a block first. There is nothing to export yet.");
     const file = (String(name).trim() || "diagram").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80);
-    if (how === "mermaid") return void (await copyToClipboard(source));
+    if (how === "mermaid") return void (await copyText(source, "Mermaid source"));
     const svg = await svgOf(source);
     if (!svg) return;
     if (how === "picture") return void (await copyPicture(svg, file));
-    if (how === "svgtext") return void (await copyToClipboard(svg));
+    if (how === "svgtext") return void (await copyText(svg, "SVG"));
     if (how === "svg") return void (await saveFile(`${file}.svg`, new Blob([svg], { type: "image/svg+xml" })));
     const png = await pngOf(svg).catch(() => null);
     if (!png) return toast("This diagram could not be saved as a picture. Save it as SVG.", "info");

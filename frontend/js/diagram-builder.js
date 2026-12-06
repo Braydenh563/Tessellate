@@ -30,6 +30,7 @@
     S.live.textContent = "";
     //: A second message in the same turn still reads: the region is emptied, then filled a tick later.
     setTimeout(() => (S.live.textContent = text), 20);
+    diagramModel.kindbar?.said(S, text); //: Seen too (diagram-kindbar.js, L-documents-126).
   };
 
   const titleOf = (S, id) => diagramOps.node(S.m, id)?.text ?? diagramOps.group(S.m, id)?.title ?? id;
@@ -440,7 +441,7 @@
     const gone = diagramOps.remove(S.m, key);
     if (!gone) return;
     S.sel = near && near !== key ? near : null;
-    const extra = [gone.joins ? `${gone.joins} ${gone.joins === 1 ? "join" : "joins"}` : "", gone.lifted ? `${gone.lifted} ${gone.lifted === 1 ? "block" : "blocks"} stayed` : ""].filter(Boolean);
+    const extra = [gone.joins ? `${gone.joins} ${gone.joins === 1 ? "connector" : "connectors"}` : "", gone.lifted ? `${gone.lifted} ${gone.lifted === 1 ? "block" : "blocks"} stayed` : ""].filter(Boolean);
     commit(S, `Deleted ${name}${extra.length ? ` with ${extra.join(", ")}` : ""}.`);
   }
 
@@ -688,6 +689,7 @@
     }
     if (S && (await ensureModule("diagramAi"))) diagramModel.ai.wire(S, helpers);
     if (S) refreshMore(S);
+    if (S) diagramModel.kindbar.hist(S, say);
     //: A diagram page (its io has a key; the dialog's has none) gets Export in its head.
     if (S && io.key && (await ensureModule("diagramEmbed"))) diagramModel.embed.headExport();
     //: The phone's palette sheet and pinch (diagram-touch.js).

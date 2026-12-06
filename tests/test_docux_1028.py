@@ -68,9 +68,9 @@ def test_find_panel_is_tokened_with_a_tappable_close_button():
     for selector in (f"{scope} .cm-search .cm-textfield", f"{scope} .cm-search .cm-button"):
         assert "border-radius: var(--radius-md)" in _rule(LAZY_CSS, selector)
     close = _rule(LAZY_CSS, f'{scope} .cm-search button[name="close"]')
-    assert "min-width: 24px" in close and "min-block-size: 24px" in close
-    coarse = LAZY_CSS[LAZY_CSS.index(f'{scope} .cm-search button[name="close"] {{') :]
-    assert re.search(r"@media \(pointer: coarse\) \{[^@]*cm-search button\[name=\"close\"\][^}]*min-block-size: var\(--target-min\)", coarse)
+    #: One rule on the target token (44 on a phone, 10-responsive.css), which the two coarse copies also read; it replaced a 24px
+    #: desktop floor plus two coarse copies (L-documents-140 measured 28x28 at 1440).
+    assert "min-width: var(--target-min)" in close and "min-block-size: var(--target-min)" in close
 
 
 def test_d7_large_documents_check_a_window_not_the_whole_text():

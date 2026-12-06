@@ -8663,3 +8663,40 @@ def test_the_sidebar_is_a_hierarchy_of_two() -> None:
     folds = frontend_text("categories-panel.js")
     assert 'head: () => document.querySelector("#most-used-box h2")' in folds
     assert 'head: () => document.querySelector("#saved-finds-box h2")' in folds
+
+
+def test_a_diagram_builder_message_is_seen_as_well_as_heard():
+    """L-documents-126 (audit 2026-12-06 row 2): all 89 `say(` calls wrote only to the visually hidden
+    `.dgm-live`, so a refusal ("No block in the diagram has those words.") changed nothing on screen.
+    One `say` writes both; only the arrow walk and a pane's fold may speak alone (each shows itself)."""
+    js = ROOT / "frontend" / "js"
+    builder = (js / "diagram-builder.js").read_text(encoding="utf-8")
+    say = builder[builder.index("const say = (S, text) =>") :]
+    say = say[: say.index("\n  };\n")]
+    assert "S.live.textContent = text" in say and "diagramModel.kindbar?.said(S, text)" in say
+    bar = (js / "diagram-kindbar.js").read_text(encoding="utf-8")
+    said = bar[bar.index("function said(S, text)") :]
+    said = said[: said.index("\n  }\n")]
+    assert "S.said.textContent = text" in said and 'setAttribute("aria-hidden", "true")' in said
+    speakers = sorted(p.name for p in js.glob("diagram-*.js") if "S.live.textContent =" in p.read_text(encoding="utf-8"))
+    assert speakers == ["diagram-builder.js", "diagram-split.js", "diagram-view.js"], speakers
+    rule = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    rule = rule[rule.index(".dgm-said {") :]
+    rule = rule[: rule.index("}")]
+    for decl in ("position: absolute;", "pointer-events: none;", "z-index: var(--layer-raised);"):
+        assert decl in rule
+
+
+def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
+    """L-documents-128 (audit 2026-12-06 row 4): at 390 the flowchart dock scrolled 341 px of controls in 300
+    and its menu, the only way to Suggest, Redo, Ask and Copy as, lay 31 px past the bar. Every rule that lets a
+    diagram dock scroll pins the menu at its end, on a ground nothing shows through."""
+    css = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    blocks = [b for b in re.split(r"\n(?=@)", css) if ".dgm-dock:has(> .dgm-addsplit) {\n    flex-shrink: 0;\n    overflow-x: auto;" in b
+              or ".dgm-dock:has(> .dgm-addsplit) {\n    overflow-x: auto;" in b]
+    assert len(blocks) == 2, len(blocks)
+    for block in blocks:
+        menu = block[block.index(".dgm-dock:has(> .dgm-addsplit) .dgm-more {") :]
+        menu = menu[: menu.index("}")]
+        for decl in ("position: sticky;", "inset-inline-end: 0;", "var(--modal-bg-opaque)"):
+            assert decl in menu

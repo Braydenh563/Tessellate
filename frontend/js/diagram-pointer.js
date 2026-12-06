@@ -136,7 +136,7 @@
       if (set) {
         if (target.op === "join") return h.say(S, "Drop between blocks to move them together.");
         if (!h.ops.moveMany(m, set, target.group, target.before)) return h.say(S, "A group cannot go inside itself.");
-        return h.commit(S, `Moved ${set.length} blocks.`);
+        return h.commit(S, `Moved ${nounCount(set.length, "block")}.`);
       }
       S.picked?.clear();
       if (target.op === "join") {

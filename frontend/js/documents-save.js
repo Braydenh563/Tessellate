@@ -7,6 +7,8 @@
   //: while it was in flight (those keep the document dirty).
   let docEditSeq = 0;
   function markDocDirty() {
+    //: Behind a lock the editor is emptied (`docWatchLock`): nothing it holds is a change to save.
+    if (docSaveQueue.purged) return;
     docEditSeq += 1;
     // Read off the surface, so they are right even before the save lands: the
     // point of them is live feedback while writing. Scheduled rather than run
@@ -46,10 +48,12 @@
   //: One save at a time: a second PUT in flight carried the old base_hash (a
   //: false 409). One asked for meanwhile runs once after (audit 1028 D1).
   //: `newRetry`: the pause timer after a failed first save (`markDocDirty`); `newOffered`: the kept new document was offered.
-  const docSaveQueue = { inFlight: null, again: null, newRetry: null, newOffered: false };
+  //: `purged`: from a lock's purge until unlock (L-documents-146): the save pending at a lock sent
+  //: the emptied editor, and after unlock leaving the document wrote "" over the server copy.
+  const docSaveQueue = { inFlight: null, again: null, newRetry: null, newOffered: false, purged: false };
   async function saveDocument({ silent = false } = {}) {
     if (docConflictPending && docConflictPending.id !== currentDoc?.id) docConflictPending = null;
-    if (!currentDoc || docConflictOpen) return;
+    if (!currentDoc || docConflictOpen || docSaveQueue.purged) return;
     //: A save asked for by hand is the answer the banner waits for: it opens the
     //: dialog. The autosave stays quiet.
     if (docConflictPending) {
@@ -135,6 +139,9 @@
         await docResolveConflict(error.detail.current, content, silent);
         return;
       }
+      //: A save in flight at the lock carried the real words; its refusal is no news, and the
+      //: sealed copy (vault-unlock.js) holds them, not the emptied editor.
+      if (docSaveQueue.purged) return;
       $("doc-saved").textContent = "Not saved";
       keepDocEditLocally();
       $("doc-status").classList.add("error");

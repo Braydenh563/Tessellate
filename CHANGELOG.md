@@ -68,6 +68,21 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: in Agent mode a model that is down, or one that writes nothing, now answers from your notes under the usual "model stopped" line, the way Ask does; the bubble no longer ends on a bare error (L-chat-354).
 - Fixed: a confirm card parked after the turn read outside text, and every online tool's card, no longer offers "Allow always for this chat" and is never pressed by an earlier one (L-chat-352).
 - Fixed: the confirm card's "Because you asked" quotes only what the person typed, trimmed, never note or page text from the prompt (L-chat-353).
+- Fixed: Focus goes back where it came from after naming a box on the picture, a text copy and Replace in every document; it fell to the page (L-documents-133).
+- Fixed: Writing suggestions: a finding with one answer offers Change beside Ignore, and the fix button says how many of the listed it covers ("Fix 2 of 5") (L-documents-143).
+- Fixed: Diagram announcements name the item ("Added a lost message."), say connector rather than join, and a Gantt row is read once per fact (L-documents-144).
+- Fixed: A diagram's hint line names the builder's keys (Enter, Insert, Delete, Ctrl+Z) instead of the code file's Ctrl+J and Ctrl+Shift+Enter (L-documents-136).
+- Fixed: Locking with a document open no longer empties it: the lock stops every save of the emptied editor, and unlock opens the document again with its unsaved words (L-documents-146).
+- Fixed: Typing a "/" word that matches no block shows "No command matches" until Escape or a space, instead of closing without a word (L-documents-145).
+- Fixed: Replace in every document asks "This changes 4 matches in 2 documents. Press again to replace." in plain sentences (L-documents-142).
+- Fixed: a document's find panel reads in sentence case with the every-document dialog's words, its close button is named and full size, and a regular expression that does not parse says "Not a valid pattern" (L-documents-140, 141).
+- Fixed: renaming a diagram block on the picture uses the app's font, not the browser's small default (L-documents-139).
+- Fixed: Copy as Mermaid and Copy as SVG on a diagram say they copied, as Copy as picture does (L-documents-134).
+- Fixed: diagram Undo and Redo (buttons, keys and menu) say "Undone." or "Nothing to undo.", and every diagram kind, not only flowcharts, shows its messages under the toolbar (L-documents-132).
+- Fixed: deleting, moving, grouping or reshaping one picked diagram block says "1 block", not "1 blocks" (L-documents-135).
+- Fixed: on a phone, a diagram's List button opens the blocks sheet, the toolbar's More menu stays at the bar's end while the rest scrolls, and Picture, List and Source are 44 px targets (L-documents-127, 128, 138).
+- Fixed: diagram builder messages (refusals, moves, saves) now show on screen under the toolbar for five seconds, as well as to a screen reader (L-documents-126).
+- Fixed: Lock seals the unsaved document copies (`doc-edit-drafts`) with the typed boxes and clears the stored undo histories even when no editor loaded; unlock puts them back and the document reopens with its words. Locking mid-edit no longer saves the emptied editor over the document after unlock (L-documents-125).
 - Fixed: command palette: a bare > lists commands, Ctrl+K a second time closes it, and word-start matches outrank mid-word ones (L-ui-modernisation-364).
 - Fixed: light Settings contrast: Packages unavailable cards, the SearXNG state chip and the tour blurbs now reach 4.5:1 (L-ui-modernisation-362).
 - Fixed: the History menu names a tab without its count badge, a reminder's time reads the same in its row and its toasts, and the palette asks "what time?" when it understood the day (L-ui-modernisation-361).
