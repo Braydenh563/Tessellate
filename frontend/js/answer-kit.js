@@ -158,6 +158,8 @@
     if (notesOnly) Object.assign(body, { notes_only: true, peek, answer_from: prefs.get("ask-answer-from") });
     // The closed-set case (Trace's "Generate story from path"): retrieval adds no notes beyond the attached ones.
     if (attachedNotesOnly) body.attached_notes_only = true;
+    //: The open saved chat, so "rename this chat to X" names it (L-chat-346).
+    if (Number.isInteger(chatConv?.id)) body.chat_id = chatConv.id;
     //: Trace's walk: note_ids are the route in order, these the person's reason for each link (`ai/composer_walk.py`).
     if (Array.isArray(pathSteps)) body.path_steps = pathSteps;
     //: Row 7: the notes holding open questions only (`_apply_scope`).

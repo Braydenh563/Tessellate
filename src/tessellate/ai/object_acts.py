@@ -168,9 +168,9 @@ def read_make(text: str) -> dict | None:
 
 
 #: Verbs that bring a binned note back; the note is named like any other.
-_RESTORE_HEADS = ("restore ", "undelete ", "un-delete ", "bring back ", "get back ", "recover ")
+_RESTORE_HEADS = ("restore ", "undelete ", "un-delete ", "bring back ", "get back ", "recover ", "put back ", "undo deleting ")
 #: These two heads are ordinary English, so they restore only with the bin said.
-_BIN_ONLY_HEADS = ("get back ", "recover ")
+_BIN_ONLY_HEADS = ("get back ", "recover ", "put back ")
 #: "restore the last deleted note", "bring back the note I just deleted", "undelete the last one": the newest in the bin.
 _LATEST = re.compile(
     r"(?:the |my )?(?:(?:last|latest|most recent|newest|previous)(?: (?:deleted|binned))?(?: one| note| thing)?|(?:note|one|thing) i (?:just |last |recently )?(?:deleted|binned|threw away)|deleted note|one i just deleted)",

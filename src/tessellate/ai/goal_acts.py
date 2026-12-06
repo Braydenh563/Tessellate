@@ -25,7 +25,7 @@ _Q = "[“\"]?"
 _QE = "[”\"]?"
 _G = r"(?:my\s+|the\s+)?(?P<g>.+?)\s+goal"
 _MAKE = lazy_compile(
-    rf"{_LEAD}(?:make|create|start|set up)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?goal\s+(?:called|named)\s+{_Q}(?P<name>.+?){_QE}"
+    rf"{_LEAD}(?:(?:make|create|start|set up|add|set|i want|i need)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?goal(?:\s+(?:called|named|to|for))?|new goal:?)\s+{_Q}(?P<name>.+?){_QE}"
     r"(?:\s+(?:with|having)\s+(?:the\s+)?(?:steps?|items?|tasks?)\s+(?P<steps>.+?))?\W*$", re.I)
 _ADD = lazy_compile(rf"{_LEAD}add\s+(?:a\s+|the\s+)?(?:(?:step|item)\s+)?(?:called\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:to|onto|on)\s+{_G}\W*$", re.I)
 _TICK = lazy_compile(
