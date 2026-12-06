@@ -179,7 +179,7 @@ def ask9(client, session, monkeypatch):
 @pytest.mark.parametrize("question", ["what do I know about my cat", "what do I know about the cat", "tell me about the cat"])
 def test_cat_is_not_the_fish_note(ask9, question):
     text = ask9(question)
-    assert "Pickle is our cat" in text and "fish" not in text.replace("Felix", ""), text
+    assert "Pickle is your cat" in text and "fish" not in text.replace("Felix", ""), text
 
 
 @pytest.mark.parametrize("question", ["what do I know about the boiler", "anything about the boiler?"])

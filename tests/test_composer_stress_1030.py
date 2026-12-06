@@ -202,7 +202,7 @@ def test_an_overview_landing_that_is_already_a_sentence_is_not_given_a_second_su
     ]
     for turn in (0, 1):
         said = composer_digest.answer("what do I know about the composer", notes, today=datetime(2026, 10, 30).date(), turn=turn)["text"]
-        assert "you picked token-based retrieval" in said or "we have not decided" in said, said
+        assert "you picked token-based retrieval" in said or "you have not decided" in said, said  # "we" said as "you" (L-chat-331)
         assert "you're you" not in said and "you're we" not in said.lower() and "We picked" not in said, said
 
 

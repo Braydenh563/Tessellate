@@ -1,5 +1,5 @@
 {
- "about": "CHAT_PLAN Phase 10 person_shift_1010: a note sentence said back to its writer (realise.shift_person). Sentence case is the caller's, so a leading \"I\" gives \"you\"; \"we\" stays unless one companion is named.",
+ "about": "CHAT_PLAN Phase 10 person_shift_1010: a note sentence said back to its writer (realise.shift_person). Sentence case is the caller's, so a leading \"I\" gives \"you\"; \"we\", \"our\" and \"us\" are said as \"you\", \"your\" and \"you\" (L-chat-331), and one companion named before \"we\" is \"the two of you\".",
  "rows": [
   {
    "text": "I am tired after the run.",
@@ -207,55 +207,55 @@
   },
   {
    "text": "We are flying to Rome in May.",
-   "expected": "We are flying to Rome in May.",
+   "expected": "You are flying to Rome in May.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "Our flat needs painting.",
-   "expected": "Our flat needs painting.",
+   "expected": "Your flat needs painting.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "Sam told us about the delay.",
-   "expected": "Sam told us about the delay.",
+   "expected": "Sam told you about the delay.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "We were stuck in traffic.",
-   "expected": "We were stuck in traffic.",
+   "expected": "You were stuck in traffic.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "The house is ours from June.",
-   "expected": "The house is ours from June.",
+   "expected": "The house is yours from June.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "We've booked the hotel.",
-   "expected": "We've booked the hotel.",
+   "expected": "You've booked the hotel.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "Our team won the quiz.",
-   "expected": "Our team won the quiz.",
+   "expected": "Your team won the quiz.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "We'll meet at the station.",
-   "expected": "We'll meet at the station.",
+   "expected": "You'll meet at the station.",
    "quoted": false,
    "kind": "we"
   },
   {
    "text": "We had pizza after the match.",
-   "expected": "We had pizza after the match.",
+   "expected": "You had pizza after the match.",
    "quoted": false,
    "kind": "we"
   },
@@ -489,7 +489,7 @@
   },
   {
    "text": "Were we meant to tip?",
-   "expected": "Were we meant to tip?",
+   "expected": "Were you meant to tip?",
    "quoted": false,
    "kind": "question"
   },
@@ -591,7 +591,7 @@
   },
   {
    "text": "Met the kids and their dad and we went to the park.",
-   "expected": "Met the kids and their dad and we went to the park.",
+   "expected": "Met the kids and their dad and you went to the park.",
    "quoted": false,
    "kind": "we"
   },
