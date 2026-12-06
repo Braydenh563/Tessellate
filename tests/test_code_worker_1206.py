@@ -67,3 +67,10 @@ def test_a_clean_document_reloads_when_another_window_saved_164():
     assert "docDirty" in body and "fresh.content_hash === currentDoc.content_hash" in body
     assert 'document.addEventListener("visibilitychange", docRefreshIfMoved)' in js
     assert "docTakeTheirs(fresh)" in body
+
+
+def test_a_big_file_waits_longer_for_its_facts_173():
+    js = (ROOT / "frontend" / "js" / "documents-scroll-status.js").read_text(encoding="utf-8")
+    assert "len > 300000 ? 1500" in js.split("function docFactsDelay()", 1)[1].split("}", 1)[0]
+    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    assert "for (const _ of value) chars" not in wiring
