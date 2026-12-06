@@ -48,3 +48,33 @@ def fallback_events(prepared: dict, stats: dict | None, composition: dict, strea
     said = f"{prepared['preview']['text']}\n\n{note}"
     yield {"type": "answer_final", "text": said} if streamed_any else {"type": "answer", "delta": said}
     yield {"type": "stats", **(stats or {}), "composition": {**composition, "fallback": True}}
+
+
+#: Agent events that are not a hand-over: anything else (a card that waits, a question, a run) is the turn's answer.
+_NOT_A_HANDOVER = frozenset({"answer", "answer_final", "thinking", "tool", "plan", "step", "stats", "status"})
+
+
+def agent_or_notes(agent_events: Iterator[dict], notes_events) -> Iterator[dict]:  # noqa: ANN001
+    """The agent's events, with the notes answer in place of a turn that gave the person nothing (L-chat-354).
+
+    A model that died before it wrote a word (its one plain line is held back) or finished with no words
+    and no card leaves the answer the engine composes from the notes, under MODEL_STOPPED_NOTE: the same
+    exit the plain path takes. Words that already reached the person, a card or a question stay as they are.
+    `notes_events` is called only then."""
+    spoke = handed = died = False
+    for event in agent_events:
+        kind = event.get("type")
+        if kind == "answer" and event.get("offline") and not spoke:
+            died = True  # the failure line; the notes answer follows the rest of the turn's own events
+            continue
+        if kind in ("answer", "answer_final") and str(event.get("delta") or event.get("text") or "").strip():
+            spoke = True
+        elif kind not in _NOT_A_HANDOVER:
+            handed = True
+        yield event
+    if spoke or handed:
+        return
+    for event in notes_events():
+        yield event
+    if died:
+        yield {"type": "answer", "delta": f"\n\n{MODEL_STOPPED_NOTE}"}

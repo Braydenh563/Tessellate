@@ -97,3 +97,45 @@ def test_a_turn_with_no_typed_message_says_no_reason(monkeypatch, session):
 def test_a_long_message_is_trimmed(monkeypatch, session):
     _ran, cards = _run(monkeypatch, session, "x", [[{"name": "create_note", "arguments": {"content": "milk"}}], []], why="word " * 100)
     assert len(cards[0]["why"]) <= 160
+
+
+# --- L-chat-354: the agent path answers from the notes when the model cannot ---
+
+
+def _ask(client, **body):
+    with client.stream("POST", "/chat/stream", json={"question": "how heavy is a walrus", **body}) as response:
+        return [json.loads(line) for line in response.iter_lines() if line]
+
+
+def _said(events):
+    return "".join(e.get("delta") or e.get("text") or "" for e in events if e["type"] in ("answer", "answer_final"))
+
+
+def _notes(client):
+    for text in ("Walruses weigh a tonne and live in the Arctic.", "Buy oat milk on Friday"):
+        made = client.post("/entries", json={"content": text})
+        assert made.status_code in (200, 201)
+
+
+@pytest.mark.parametrize("use_tools", [True, None])
+def test_a_model_that_dies_on_the_agent_path_still_answers_from_the_notes(ai_client, fake_ollama, use_tools):
+    _notes(ai_client)
+    fake_ollama.unload_after = 0
+    body = {} if use_tools is None else {"use_tools": use_tools}
+    said = _said(_ask(ai_client, **body))
+    assert "a tonne" in said, said
+    assert "ProviderError" not in said and "couldn't finish" not in said
+
+
+def test_an_empty_agent_reply_answers_from_the_notes(ai_client, fake_ollama):
+    _notes(ai_client)
+    fake_ollama.librarian_reply = ""
+    said = _said(_ask(ai_client, use_tools=True))
+    assert "a tonne" in said, said
+    assert "wrote nothing" not in said
+
+
+def test_a_reply_that_reached_the_person_is_left_alone(ai_client, fake_ollama):
+    _notes(ai_client)
+    fake_ollama.librarian_reply = "Walruses weigh about a tonne."
+    assert _said(_ask(ai_client, use_tools=True)).count("a tonne") == 1
