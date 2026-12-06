@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13060, test files 3794, tests 27312, plan headings 701, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9479, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13060, test files 3794, tests 27315, plan headings 701, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9478)
+## Frontend functions (9479)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4444,12 +4444,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docRunPanel` | frontend/js/documents-code-debug.js:423 |
 | `docRunShowTab` | frontend/js/documents-code-debug.js:701 |
 
-### frontend/js/documents-code-emmet.js (22)
+### frontend/js/documents-code-emmet.js (23)
 
 | Name | File:line |
 |---|---|
-| `docBracketColours` | frontend/js/documents-code-emmet.js:681 |
-| `docBracketDepths` | frontend/js/documents-code-emmet.js:666 |
+| `docBracketColours` | frontend/js/documents-code-emmet.js:709 |
+| `docBracketDepths` | frontend/js/documents-code-emmet.js:677 |
+| `docBracketScan` | frontend/js/documents-code-emmet.js:698 |
 | `docColorAt` | frontend/js/documents-code-emmet.js:341 |
 | `docColorSwatches` | frontend/js/documents-code-emmet.js:379 |
 | `docCompleteTab` | frontend/js/documents-code-emmet.js:189 |
@@ -5314,44 +5315,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeDocProsePanel` | frontend/js/documents-prose-check.js:990 |
-| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1417 |
-| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1409 |
+| `closeDocProsePanel` | frontend/js/documents-prose-check.js:991 |
+| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1418 |
+| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1410 |
 | `docCodeProseMask` | frontend/js/documents-prose-check.js:390 |
 | `docCodeSpellFindings` | frontend/js/documents-prose-check.js:426 |
-| `docCodeWindow` | frontend/js/documents-prose-check.js:672 |
-| `docFindingKind` | frontend/js/documents-prose-check.js:810 |
-| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1001 |
-| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1218 |
+| `docCodeWindow` | frontend/js/documents-prose-check.js:673 |
+| `docFindingKind` | frontend/js/documents-prose-check.js:811 |
+| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1002 |
+| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1219 |
 | `docLongSentences` | frontend/js/documents-prose-check.js:183 |
-| `docProseApply` | frontend/js/documents-prose-check.js:1364 |
-| `docProseDismissed` | frontend/js/documents-prose-check.js:924 |
+| `docProseApply` | frontend/js/documents-prose-check.js:1365 |
+| `docProseDismissed` | frontend/js/documents-prose-check.js:925 |
 | `docProseFindings` | frontend/js/documents-prose-check.js:231 |
-| `docProseFix` | frontend/js/documents-prose-check.js:1367 |
-| `docProseFixAll` | frontend/js/documents-prose-check.js:1386 |
-| `docProseGroupList` | frontend/js/documents-prose-check.js:1247 |
-| `docProseHeader` | frontend/js/documents-prose-check.js:833 |
-| `docProseIgnore` | frontend/js/documents-prose-check.js:1222 |
-| `docProseJump` | frontend/js/documents-prose-check.js:1333 |
-| `docProsePanelSoon` | frontend/js/documents-prose-check.js:785 |
-| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1140 |
-| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1132 |
-| `docProseRowKeys` | frontend/js/documents-prose-check.js:1238 |
-| `docProseScrolled` | frontend/js/documents-prose-check.js:718 |
-| `docProseSetHidden` | frontend/js/documents-prose-check.js:916 |
-| `docProseSideView` | frontend/js/documents-prose-check.js:938 |
+| `docProseFix` | frontend/js/documents-prose-check.js:1368 |
+| `docProseFixAll` | frontend/js/documents-prose-check.js:1387 |
+| `docProseGroupList` | frontend/js/documents-prose-check.js:1248 |
+| `docProseHeader` | frontend/js/documents-prose-check.js:834 |
+| `docProseIgnore` | frontend/js/documents-prose-check.js:1223 |
+| `docProseJump` | frontend/js/documents-prose-check.js:1334 |
+| `docProsePanelSoon` | frontend/js/documents-prose-check.js:786 |
+| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1141 |
+| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1133 |
+| `docProseRowKeys` | frontend/js/documents-prose-check.js:1239 |
+| `docProseScrolled` | frontend/js/documents-prose-check.js:719 |
+| `docProseSetHidden` | frontend/js/documents-prose-check.js:917 |
+| `docProseSideView` | frontend/js/documents-prose-check.js:939 |
 | `docProseSkipMask` | frontend/js/documents-prose-check.js:154 |
-| `docProseWindow` | frontend/js/documents-prose-check.js:686 |
-| `docSaveToolPref` | frontend/js/documents-prose-check.js:1507 |
+| `docProseWindow` | frontend/js/documents-prose-check.js:687 |
+| `docSaveToolPref` | frontend/js/documents-prose-check.js:1508 |
 | `docSpellConfident` | frontend/js/documents-prose-check.js:41 |
 | `docSpellContraction` | frontend/js/documents-prose-check.js:22 |
 | `docSpellLookup` | frontend/js/documents-prose-check.js:73 |
 | `docSpellTransposed` | frontend/js/documents-prose-check.js:63 |
-| `docToolPref` | frontend/js/documents-prose-check.js:1499 |
-| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1588 |
-| `docToolsOnInput` | frontend/js/documents-prose-check.js:1517 |
-| `renderDocProse` | frontend/js/documents-prose-check.js:728 |
-| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1014 |
+| `docToolPref` | frontend/js/documents-prose-check.js:1500 |
+| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1589 |
+| `docToolsOnInput` | frontend/js/documents-prose-check.js:1518 |
+| `renderDocProse` | frontend/js/documents-prose-check.js:729 |
+| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1015 |
 
 ### frontend/js/documents-prose-fill.js (19)
 
@@ -34026,7 +34027,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27312)
+## Tests (27315)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34590,7 +34591,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_cm_measure_loop_1031.py | 5 |
 | tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |
-| tests/test_code_audit_1206.py | 3 |
+| tests/test_code_audit_1206.py | 5 |
 | tests/test_code_colour.py | 5 |
 | tests/test_code_completion.py | 29 |
 | tests/test_code_documents.py | 53 |
@@ -34601,7 +34602,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_ide_b42.py | 10 |
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_type_1101.py | 5 |
-| tests/test_code_vscode.py | 25 |
+| tests/test_code_vscode.py | 26 |
 | tests/test_codemap_closure_z10.py | 3 |
 | tests/test_codemap_fresh.py | 1 |
 | tests/test_codemap_routes.py | 1 |

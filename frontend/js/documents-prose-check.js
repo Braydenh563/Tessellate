@@ -530,7 +530,8 @@
     paintLang() {
       const dom = docCmView && docCmView.contentDOM;
       if (!dom) return;
-      const tag = this.tagOf(docText());
+      //: A code file has no front matter: the whole text was copied out and scanned on every key (99 ms of a 26-key run at 4x in a 20,000-line file, audit 1206 row 7).
+      const tag = docIsCodeFile() ? "" : this.tagOf(docText());
       if ((dom.getAttribute("lang") || "") !== tag) tag ? dom.setAttribute("lang", tag) : dom.removeAttribute("lang");
     },
     //: Why the checker is quiet for a non-English document: the English list would

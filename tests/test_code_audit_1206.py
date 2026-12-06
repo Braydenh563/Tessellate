@@ -40,3 +40,18 @@ def test_the_run_prelude_removes_the_webrtc_constructors():
 
     prelude_line = next(ln for ln in run_sandbox.RUN_SANDBOX_HTML.splitlines() if "'RTCPeerConnection'" in ln)
     assert "'webkitRTCPeerConnection'" in prelude_line and "value:undefined" in prelude_line
+
+
+def test_a_code_file_is_not_scanned_for_front_matter_on_each_key():
+    """L-documents-152: `paintLang` copied the whole text and ran a regex over it on every change."""
+    prose = frontend_text("documents-prose-check.js")
+    body = prose[prose.index("paintLang() {") :][:700]
+    assert 'const tag = docIsCodeFile() ? "" : this.tagOf(docText());' in body
+
+
+def test_the_bracket_colours_count_only_new_text_and_the_space_width_is_not_read_on_a_scroll():
+    """L-documents-152: a scroll rescanned from offset 0 and forced a style read per frame."""
+    emmet = frontend_text("documents-code-emmet.js")
+    assert "docBracketScan(cache, view.state, ranges[0].from, end, CM.language.syntaxTree(view.state))" in emmet
+    assert "docBracketDepths(view.state.sliceDoc(0, end)" not in emmet
+    assert "const faceKey = (view) =>" in emmet and "keys.get(view.contentDOM) === key" in emmet
