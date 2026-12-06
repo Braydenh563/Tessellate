@@ -320,7 +320,6 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_bench.py", "NOT_RUNNING"): "a constant in routes_bench.py, checked below",
     ("routes_bench.py", "NO_MODELS"): "a constant in routes_bench.py, checked below",
     ("routes_bench.py", "OFF"): "a constant in routes_bench.py, checked below",
-    ("routes_bench.py", "short"): "bench.too_few in ai/bench.py: one sentence of counts, checked in SOURCES",
     ("routes_entries.py", "private_space.MOVE_OUT_TO_SHARE"): "a constant in entry/private_space.py, checked in SOURCES",
     ("routes_private_spaces.py", "LOCKED_DETAIL"): "a constant in routes_private_spaces.py, checked below",
     ("routes_hello.py", "NOT_UNLOCKED"): "a constant in routes_hello.py, checked below",

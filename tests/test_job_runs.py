@@ -589,12 +589,17 @@ def test_1424_the_jobs_poll_stops_when_signed_out():
     assert "if (running && authToken()) jobRunsTimer = setTimeout(refreshJobRuns, 2000);" in body
 
 
-def test_a_job_run_writes_its_lines_to_the_app_log_under_its_run_id(caplog):
+def test_a_job_run_writes_its_lines_to_the_app_log_under_its_run_id(caplog, monkeypatch):
     """The history row's Logs button filters on "[run-N]" (owner 2026-10-11)."""
     import logging
 
+    from tessellate.core import jobrun_log
 
-    with caplog.at_level(logging.INFO, logger="memorymap.jobruns"):
+    #: A first run: earlier tests' reindex runs would make this a repeat, whose
+    #: start and finish lines are DEBUG by design (jobrun_log.level, audit 1206 #7).
+    monkeypatch.setattr(jobrun_log, "_last", {})
+
+    with caplog.at_level(logging.INFO, logger="tessellate.jobruns"):
         with jobruns.job_run("reindex", origin="you") as run:
             run.say("Reading notes")
     lines = [r.getMessage() for r in caplog.records]
