@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9493, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13073, test files 3817, tests 27421, plan headings 702, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9500, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13073, test files 3818, tests 27428, plan headings 702, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9493)
+## Frontend functions (9500)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2932,7 +2932,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `redrawLibraryBoardsGallery` | frontend/js/boards-gallery.js:156 |
 | `renderBoardTypeFilter` | frontend/js/boards-gallery.js:117 |
 | `renderLibraryBoardsGallery` | frontend/js/boards-gallery.js:161 |
-| `wbNewMenuMount` | frontend/js/boards-gallery.js:415 |
+| `wbNewMenuMount` | frontend/js/boards-gallery.js:424 |
 
 ### frontend/js/captions.js (15)
 
@@ -10117,7 +10117,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:395 |
 | `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:273 |
 
-### frontend/js/whiteboard-caps.js (14)
+### frontend/js/whiteboard-caps.js (15)
 
 | Name | File:line |
 |---|---|
@@ -10132,6 +10132,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbEllipseDrawD` | frontend/js/whiteboard-caps.js:66 |
 | `wbFilledTriangle` | frontend/js/whiteboard-caps.js:250 |
 | `wbHollowInset` | frontend/js/whiteboard-caps.js:120 |
+| `wbPlaceShapeAtCentre` | frontend/js/whiteboard-caps.js:380 |
 | `wbShaftEnd` | frontend/js/whiteboard-caps.js:126 |
 | `wbShowCapSizes` | frontend/js/whiteboard-caps.js:233 |
 | `wbSnap45` | frontend/js/whiteboard-caps.js:74 |
@@ -10466,7 +10467,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stop` | frontend/js/whiteboard-export-more.js:150 |
 | `textChunk` | frontend/js/whiteboard-export-more.js:52 |
 
-### frontend/js/whiteboard-export.js (35)
+### frontend/js/whiteboard-export.js (36)
 
 | Name | File:line |
 |---|---|
@@ -10477,7 +10478,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbClippedCardCount` | frontend/js/whiteboard-export.js:1413 |
 | `wbCopyAsImage` | frontend/js/whiteboard-export.js:1187 |
 | `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1199 |
-| `wbExportBoard` | frontend/js/whiteboard-export.js:1438 |
+| `wbExportBoard` | frontend/js/whiteboard-export.js:1445 |
 | `wbExportColour` | frontend/js/whiteboard-export.js:134 |
 | `wbExportCopyImage` | frontend/js/whiteboard-export.js:1169 |
 | `wbExportDescription` | frontend/js/whiteboard-export.js:1043 |
@@ -10490,6 +10491,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbExportPicture` | frontend/js/whiteboard-export.js:1153 |
 | `wbExportPng` | frontend/js/whiteboard-export.js:1101 |
 | `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1018 |
+| `wbExportReturnFocus` | frontend/js/whiteboard-export.js:1439 |
 | `wbExportSegment` | frontend/js/whiteboard-export.js:1375 |
 | `wbExportSvg` | frontend/js/whiteboard-export.js:966 |
 | `wbExportTopicEffect` | frontend/js/whiteboard-export.js:189 |
@@ -10776,12 +10778,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbToolCaps` | frontend/js/whiteboard-handles.js:131 |
 | `wbWaypointAddSpots` | frontend/js/whiteboard-handles.js:549 |
 
-### frontend/js/whiteboard-hints.js (3)
+### frontend/js/whiteboard-hints.js (4)
 
 | Name | File:line |
 |---|---|
-| `hintFor` | frontend/js/whiteboard-hints.js:52 |
-| `toolHint` | frontend/js/whiteboard-hints.js:54 |
+| `announceTool` | frontend/js/whiteboard-hints.js:57 |
+| `hintFor` | frontend/js/whiteboard-hints.js:54 |
+| `toolHint` | frontend/js/whiteboard-hints.js:66 |
 | `wire` | frontend/js/whiteboard-hints.js:12 |
 
 ### frontend/js/whiteboard-history.js (19)
@@ -10901,29 +10904,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:503 |
 | `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:304 |
 | `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:36 |
-| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1149 |
+| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1156 |
 | `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:750 |
-| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1144 |
-| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1132 |
-| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1138 |
-| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1121 |
-| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1193 |
-| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1257 |
-| `wbDrawioBox` | frontend/js/whiteboard-interchange.js:858 |
-| `wbDrawioCells` | frontend/js/whiteboard-interchange.js:813 |
-| `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:835 |
-| `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:865 |
-| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1215 |
-| `wbExportDrawio` | frontend/js/whiteboard-interchange.js:779 |
+| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1151 |
+| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1139 |
+| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1145 |
+| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1128 |
+| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1200 |
+| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1264 |
+| `wbDrawioBox` | frontend/js/whiteboard-interchange.js:865 |
+| `wbDrawioCells` | frontend/js/whiteboard-interchange.js:820 |
+| `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:842 |
+| `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:872 |
+| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1222 |
+| `wbExportDrawio` | frontend/js/whiteboard-interchange.js:786 |
 | `wbExportMermaid` | frontend/js/whiteboard-interchange.js:769 |
-| `wbExportOutline` | frontend/js/whiteboard-interchange.js:790 |
+| `wbExportOutline` | frontend/js/whiteboard-interchange.js:797 |
 | `wbExportRows` | frontend/js/whiteboard-interchange.js:519 |
 | `wbImportBoardRows` | frontend/js/whiteboard-interchange.js:547 |
-| `wbImportDrawio` | frontend/js/whiteboard-interchange.js:915 |
+| `wbImportDrawio` | frontend/js/whiteboard-interchange.js:922 |
 | `wbImportMermaid` | frontend/js/whiteboard-interchange.js:595 |
 | `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:697 |
-| `wbImportText` | frontend/js/whiteboard-interchange.js:963 |
-| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1202 |
+| `wbImportText` | frontend/js/whiteboard-interchange.js:970 |
+| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1209 |
 | `wbMermaidCap` | frontend/js/whiteboard-interchange.js:661 |
 | `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:396 |
 | `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:757 |
@@ -10933,13 +10936,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMermaidPlaceNode` | frontend/js/whiteboard-interchange.js:668 |
 | `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:456 |
 | `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:331 |
-| `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:797 |
-| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1158 |
-| `wbPdf` | frontend/js/whiteboard-interchange.js:1274 |
-| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1237 |
-| `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1039 |
-| `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1049 |
-| `wbThumbMark` | frontend/js/whiteboard-interchange.js:1043 |
+| `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:804 |
+| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1165 |
+| `wbPdf` | frontend/js/whiteboard-interchange.js:1281 |
+| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1244 |
+| `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1046 |
+| `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1056 |
+| `wbThumbMark` | frontend/js/whiteboard-interchange.js:1050 |
 
 ### frontend/js/whiteboard-items-drag.js (5)
 
@@ -11467,18 +11470,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbBuildMapNode` | frontend/js/whiteboard-map-node.js:85 |
-| `wbColourChannels` | frontend/js/whiteboard-map-node.js:276 |
-| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:323 |
-| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:312 |
+| `wbColourChannels` | frontend/js/whiteboard-map-node.js:281 |
+| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:328 |
+| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:317 |
 | `wbMapInlineText` | frontend/js/whiteboard-map-node.js:4 |
 | `wbMapLiveDatum` | frontend/js/whiteboard-map-node.js:71 |
-| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:512 |
-| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:490 |
-| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:517 |
-| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:452 |
-| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:344 |
-| `wbReadableInk` | frontend/js/whiteboard-map-node.js:333 |
-| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:292 |
+| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:517 |
+| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:495 |
+| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:522 |
+| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:457 |
+| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:349 |
+| `wbReadableInk` | frontend/js/whiteboard-map-node.js:338 |
+| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:297 |
 
 ### frontend/js/whiteboard-map-notes.js (13)
 
@@ -11772,25 +11775,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbOutlineToggle` | frontend/js/whiteboard-map.js:915 |
 | `wbRenderMapStructure` | frontend/js/whiteboard-map.js:367 |
 
-### frontend/js/whiteboard-menus-keys.js (2)
+### frontend/js/whiteboard-menus-keys.js (3)
 
 | Name | File:line |
 |---|---|
 | `wbMenusKeydownPart3` | frontend/js/whiteboard-menus-keys.js:5 |
-| `wbMenusKeydownPart4` | frontend/js/whiteboard-menus-keys.js:137 |
+| `wbMenusKeydownPart4` | frontend/js/whiteboard-menus-keys.js:147 |
+| `wbOpenItemMenuByKey` | frontend/js/whiteboard-menus-keys.js:138 |
 
-### frontend/js/whiteboard-menus.js (8)
+### frontend/js/whiteboard-menus.js (10)
 
 | Name | File:line |
 |---|---|
-| `wbInitMenus` | frontend/js/whiteboard-menus.js:768 |
-| `wbInitMenusPart1` | frontend/js/whiteboard-menus.js:4 |
-| `wbInitMenusPart2` | frontend/js/whiteboard-menus.js:148 |
-| `wbInitMenusPart3` | frontend/js/whiteboard-menus.js:283 |
-| `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:429 |
-| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:751 |
-| `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:469 |
-| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:619 |
+| `wbFocusMenuFirst` | frontend/js/whiteboard-menus.js:5 |
+| `wbInitMenus` | frontend/js/whiteboard-menus.js:783 |
+| `wbInitMenusPart1` | frontend/js/whiteboard-menus.js:17 |
+| `wbInitMenusPart2` | frontend/js/whiteboard-menus.js:163 |
+| `wbInitMenusPart3` | frontend/js/whiteboard-menus.js:298 |
+| `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:444 |
+| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:766 |
+| `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:484 |
+| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:634 |
+| `wbOpenMenuByArrow` | frontend/js/whiteboard-menus.js:8 |
 
 ### frontend/js/whiteboard-navigator.js (15)
 
@@ -11875,13 +11881,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbInitPan` | frontend/js/whiteboard-pan.js:740 |
+| `wbInitPan` | frontend/js/whiteboard-pan.js:751 |
 | `wbInitPanPart1` | frontend/js/whiteboard-pan.js:4 |
 | `wbInitPanPart2` | frontend/js/whiteboard-pan.js:147 |
-| `wbInitPanPart5` | frontend/js/whiteboard-pan.js:284 |
-| `wbInitPanPart6` | frontend/js/whiteboard-pan.js:426 |
-| `wbInitPanPart7` | frontend/js/whiteboard-pan.js:549 |
-| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:687 |
+| `wbInitPanPart5` | frontend/js/whiteboard-pan.js:295 |
+| `wbInitPanPart6` | frontend/js/whiteboard-pan.js:437 |
+| `wbInitPanPart7` | frontend/js/whiteboard-pan.js:560 |
+| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:698 |
 
 ### frontend/js/whiteboard-pdf.js (11)
 
@@ -12193,7 +12199,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tagsOf` | frontend/js/whiteboard-structure-more.js:16 |
 | `unionOf` | frontend/js/whiteboard-structure-more.js:36 |
 
-### frontend/js/whiteboard-style.js (16)
+### frontend/js/whiteboard-style.js (17)
 
 | Name | File:line |
 |---|---|
@@ -12201,10 +12207,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbContextKindOf` | frontend/js/whiteboard-style.js:175 |
 | `wbContextMoreWrap` | frontend/js/whiteboard-style.js:235 |
 | `wbCopySelectedStyle` | frontend/js/whiteboard-style.js:41 |
-| `wbFillContextBar` | frontend/js/whiteboard-style.js:293 |
+| `wbFillContextBar` | frontend/js/whiteboard-style.js:303 |
 | `wbHideSelectionActions` | frontend/js/whiteboard-style.js:239 |
 | `wbObjectStyleReset` | frontend/js/whiteboard-style.js:125 |
 | `wbParkContextOnRail` | frontend/js/whiteboard-style.js:250 |
+| `wbParkContextSoon` | frontend/js/whiteboard-style.js:292 |
 | `wbPickStyle` | frontend/js/whiteboard-style.js:30 |
 | `wbResetSelectedStyle` | frontend/js/whiteboard-style.js:133 |
 | `wbSelectedSketchOrNull` | frontend/js/whiteboard-style.js:19 |
@@ -12261,34 +12268,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoardPutStep` | frontend/js/whiteboard-textedit.js:752 |
 | `wbBulletTextLines` | frontend/js/whiteboard-textedit.js:265 |
 | `wbCommitOpenEdit` | frontend/js/whiteboard-textedit.js:1013 |
-| `wbCreateObject` | frontend/js/whiteboard-textedit.js:1080 |
-| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1168 |
-| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1239 |
+| `wbCreateObject` | frontend/js/whiteboard-textedit.js:1082 |
+| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1171 |
+| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1242 |
 | `wbDetachEditorMenu` | frontend/js/whiteboard-textedit.js:377 |
 | `wbEditableSurface` | frontend/js/whiteboard-textedit.js:383 |
 | `wbEditedText` | frontend/js/whiteboard-textedit.js:605 |
 | `wbEditorSurfaceById` | frontend/js/whiteboard-textedit.js:527 |
 | `wbEndTextEdit` | frontend/js/whiteboard-textedit.js:696 |
-| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1190 |
+| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1193 |
 | `wbGrowBoxToWords` | frontend/js/whiteboard-textedit.js:683 |
 | `wbIndentEditableLines` | frontend/js/whiteboard-textedit.js:616 |
-| `wbIsSticky` | frontend/js/whiteboard-textedit.js:1132 |
+| `wbIsSticky` | frontend/js/whiteboard-textedit.js:1134 |
 | `wbItemTransform` | frontend/js/whiteboard-textedit.js:703 |
-| `wbKeyboardEnter` | frontend/js/whiteboard-textedit.js:1146 |
+| `wbKeyboardEnter` | frontend/js/whiteboard-textedit.js:1148 |
 | `wbOpenRunMenu` | frontend/js/whiteboard-textedit.js:170 |
 | `wbPaintTextContent` | frontend/js/whiteboard-textedit.js:21 |
 | `wbPushCall` | frontend/js/whiteboard-textedit.js:763 |
-| `wbRedo` | frontend/js/whiteboard-textedit.js:1059 |
+| `wbRedo` | frontend/js/whiteboard-textedit.js:1060 |
 | `wbRegisterEditorContexts` | frontend/js/whiteboard-textedit.js:359 |
 | `wbRunApply` | frontend/js/whiteboard-textedit.js:110 |
 | `wbRunChars` | frontend/js/whiteboard-textedit.js:85 |
 | `wbSelectionBarFit` | frontend/js/whiteboard-textedit.js:556 |
-| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1220 |
+| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1223 |
 | `wbSketchAngleFromCenterDeg` | frontend/js/whiteboard-textedit.js:721 |
-| `wbSketchData` | frontend/js/whiteboard-textedit.js:1259 |
+| `wbSketchData` | frontend/js/whiteboard-textedit.js:1262 |
 | `wbSketchLiveEls` | frontend/js/whiteboard-textedit.js:730 |
 | `wbSpliceEditable` | frontend/js/whiteboard-textedit.js:507 |
-| `wbStickyFolds` | frontend/js/whiteboard-textedit.js:1128 |
+| `wbStickyFolds` | frontend/js/whiteboard-textedit.js:1130 |
 | `wbTextFitHeight` | frontend/js/whiteboard-textedit.js:674 |
 | `wbTextFormatKey` | frontend/js/whiteboard-textedit.js:538 |
 | `wbUndo` | frontend/js/whiteboard-textedit.js:1034 |
@@ -15960,7 +15967,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/04-chat-dock-appearance.css | 6695 |
 | frontend/css/05-sidebars-themes.css | 6112 |
 | frontend/css/06-timeline-dialogs.css | 3754 |
-| frontend/css/07-whiteboard-misc.css | 17917 |
+| frontend/css/07-whiteboard-misc.css | 17932 |
 | frontend/css/09-editor.css | 1691 |
 | frontend/css/10-responsive.css | 629 |
 | frontend/css/agent-runs-lazy.css | 223 |
@@ -34054,7 +34061,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27421)
+## Tests (27428)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37617,6 +37624,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_bar_1025.py | 6 |
 | tests/test_wb_board_1028.py | 14 |
 | tests/test_wb_board_1030.py | 8 |
+| tests/test_wb_board_1206.py | 7 |
 | tests/test_wb_board_style.py | 3 |
 | tests/test_wb_board_to_client.py | 4 |
 | tests/test_wb_clone_grips_follow.py | 8 |
@@ -38303,12 +38311,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:201 |
+| Needs hardware | docs/roadmap/LEDGER.md:196 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:197 |
+| Owner calls | docs/roadmap/LEDGER.md:192 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38489,7 +38497,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:206 |
+| Plan session briefs | docs/roadmap/LEDGER.md:201 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38551,25 +38559,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:37 |
-| chat | docs/roadmap/LEDGER.md:222 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:306 |
-| documents | docs/roadmap/LEDGER.md:90 |
-| documents | docs/roadmap/LEDGER.md:246 |
-| general | docs/roadmap/LEDGER.md:167 |
+| chat | docs/roadmap/LEDGER.md:217 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:301 |
+| documents | docs/roadmap/LEDGER.md:85 |
+| documents | docs/roadmap/LEDGER.md:241 |
+| general | docs/roadmap/LEDGER.md:162 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:210 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:318 |
+| graph | docs/roadmap/LEDGER.md:205 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:313 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:106 |
-| mindmap | docs/roadmap/LEDGER.md:258 |
-| timeline | docs/roadmap/LEDGER.md:163 |
-| timeline | docs/roadmap/LEDGER.md:282 |
-| ui-modernisation | docs/roadmap/LEDGER.md:108 |
-| ui-modernisation | docs/roadmap/LEDGER.md:270 |
+| mindmap | docs/roadmap/LEDGER.md:101 |
+| mindmap | docs/roadmap/LEDGER.md:253 |
+| timeline | docs/roadmap/LEDGER.md:158 |
+| timeline | docs/roadmap/LEDGER.md:277 |
+| ui-modernisation | docs/roadmap/LEDGER.md:103 |
+| ui-modernisation | docs/roadmap/LEDGER.md:265 |
 | whiteboard | docs/roadmap/LEDGER.md:77 |
-| whiteboard | docs/roadmap/LEDGER.md:234 |
-| world-class | docs/roadmap/LEDGER.md:165 |
-| world-class | docs/roadmap/LEDGER.md:294 |
+| whiteboard | docs/roadmap/LEDGER.md:229 |
+| world-class | docs/roadmap/LEDGER.md:160 |
+| world-class | docs/roadmap/LEDGER.md:289 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

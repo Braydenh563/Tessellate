@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Focus lands on a control after menu, export and gallery actions. L-whiteboard-100.
+- Gallery empty copy, touch select hint, named undo toast, shorter edit row. L-whiteboard-99.
+- Toasts stand above the board's zoom cluster. L-whiteboard-98.
+- Shift+F10 opens a board item's menu; a shape tool's Enter places the shape. L-whiteboard-96.
+- Ctrl+Enter inserts a parent while typing too. L-whiteboard-95.
 - A kind's Add is the same dropdown menu as the flowchart's, not a modal sheet. L-documents-137.
 - The move rows live in diagram-outline.js (builder back under its 12 KB gzip budget). L-documents-170.
 - Block menu dims rows that cannot act; undo and redo name the change. L-documents-171.

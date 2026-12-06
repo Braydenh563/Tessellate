@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 13 | 0 | 0 | 0 | 13 |
 | chat | 0 | 38 | 0 | 0 | 0 | 38 |
-| whiteboard | 0 | 11 | 0 | 0 | 0 | 11 |
+| whiteboard | 0 | 6 | 0 | 0 | 0 | 6 |
 | documents | 0 | 14 | 0 | 0 | 0 | 14 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 53 | 0 | 0 | 0 | 53 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 28 | 0 | 0 | 0 | 28 |
-| all | 0 | 157 | 0 | 0 | 0 | 157 |
+| all | 0 | 152 | 0 | 0 | 0 | 152 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -75,12 +75,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-369** `chat` open, S: Composer follow-on chips never repeat the question just asked. From split from L-chat-345 at merge 2026-12-06. Evidence: 345 closed the co-occurrence part only
 
 ## whiteboard
-- [ ] **L-whiteboard-95** `whiteboard` open, S: Mind map keys disagree with themselves. From deep audit 2026-12-06 board #12 (low, ux). Evidence: While typing in a topic, Ctrl+Enter adds a sibling; with the topic selected and not being typed in, Ctrl+Enter inserts a parent (tree after Tab "A", Escape, Ctrl+Enter "B": `Map3(B(A))`). Plain Enter while typing adds a line break (topic text became "Child A\n\nChild B"), where XMind, MindNode and Freeplane finish the topic.
-- [ ] **L-whiteboard-96** `whiteboard` open, S: No keyboard context menu for a board item (Shift+F10 opens nothing on a sticky; it is handled for map topics only), and shapes cannot be placed by key. From deep audit 2026-12-06 board #13 (low, a11y 2.1.1). Evidence: R then Enter places 0 shapes, while N, T and F place with Enter.
 - [ ] **L-whiteboard-97** `whiteboard` open, S: Other per-action costs on the 500-item board (CPU, unthrottled). From deep audit 2026-12-06 board #14 (low, performance). Evidence: Find runs a full search on every keystroke, 80 to 100 ms per key (551 to 701 ms for 7 keys), no debounce; the Layers tab builds all 500 rows, 756 ms to open and 200 ms per selection while open; each tool switch 36 to 43 ms, 146 of 181 sampled ms in `getBoundingClientRect < wbParkContextOnRail`; typing a tool letter 42 ms per key; pan 11 to 14 ms per move.
-- [ ] **L-whiteboard-98** `whiteboard` open, S: Toasts sit on controls. From deep audit 2026-12-06 board #15 (low, ui). Evidence: Desktop: the "Board created" toast (x 1167 to 1423, y 808 to 855) covers the zoom cluster. Phone: toasts cover the zoom row (y 662 to 706) and take touches meant for the canvas bottom for about 4 s; a fresh board stacks up to "+3 more".
-- [ ] **L-whiteboard-99** `whiteboard` open, S: (a) Gallery search with no match shows the first-run empty state. From deep audit 2026-12-06 board #16 (low, copy). Evidence: "No boards yet. A board is a canvas for notes, sketches and images..." with 36 boards present. (b) Phone shows "Click to select, drag on empty space to box-select, and Shift-click to add more." (c) Every undo toast is "Undone: last change on this board", never the step's name, though steps are labelled. (d) Edit menu row "Write in the shape or label the connector" wraps to 44 px beside 36 px rows.
-- [ ] **L-whiteboard-100** `whiteboard` open, S: Focus falls to `body` after. From deep audit 2026-12-06 board #17 (low, a11y 2.4.3). Evidence: deleting a board from its card menu, closing the Export dialog with Escape, and opening a board from the gallery (Enter on the title). Top-bar menus open on Enter with focus left on the button (ArrowDown then enters; ArrowDown on a closed button does not open).
 - [ ] **L-whiteboard-102** `whiteboard` open, S: Phone gallery has none of the desktop list controls (Sort, Rows or Cards, Reload. From deep audit 2026-12-06 board #19 (low, ux). Evidence: 13 controls on desktop), and cards are about 318 px tall, so two fit a screen. The phone "More board commands" sheet is 4,510 px tall with 98 rows and no search field at the top.
 - [ ] **L-whiteboard-103** `whiteboard` open, S: Dark theme. From deep audit 2026-12-06 board #20 (low, ui). Evidence: the sticky's drag grip is `rgb(181,179,173)` on `rgb(255,244,163)`, 1.87:1 (needs 3:1 as a control glyph). Everything else measured in the board view and its five menus passed (0 other failures; disabled shortcut hints 3.75:1 are exempt).
 - [ ] **L-whiteboard-104** `whiteboard` open, S: Mermaid export drops a shape that has no connector without saying so. From deep audit 2026-12-06 board #21 (low, missing). Evidence: a board with 2 stickies, 1 frame and 1 labelled rectangle exported 2 nodes and 1 subgraph, toast "Board exported as a Mermaid flowchart." (draw.io export of the same board: "4 shapes and 1 connector").
