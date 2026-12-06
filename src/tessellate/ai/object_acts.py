@@ -177,8 +177,17 @@ _LATEST = re.compile(
     re.IGNORECASE,
 )
 _ALL_NOTES = re.compile(r"(?:all|every|everything)(?: of)?(?: (?:my|the))?(?: notes?)?", re.IGNORECASE)
+#: "put the passport note back", "get the passport note back from the bin": the object sits between the verb and "back".
+_BACK_MIDDLE = re.compile(r"^(?:put|get|bring) ((?:the |my )?\S.*?) back((?: (?:from|out of|in) .*)?)\s*$", re.IGNORECASE)
+#: A named note ("recover the passport note") is not a sentence about a person or a flu, so the bin need not be said.
+_NOTE_END = re.compile(r"\bnotes?$", re.IGNORECASE)
 _BIN_TAIL = re.compile(r"\s+(?:from|out of|in) (?:the |my )?(?:bin|trash|rubbish(?: bin)?|recycle bin|deleted(?: notes)?)$", re.IGNORECASE)
 _OTHER_THING = re.compile(r"(?:the |a |my )?(?:tags?|labels?|reminders?|categor(?:y|ies)|boards?|maps?|documents?|settings?|defaults?)\b", re.IGNORECASE)
+
+
+def _names_a_note(rest: str) -> bool:
+    """"recover the passport note" names one; "get back to John about the boiler note" does not."""
+    return bool(_NOTE_END.search(rest)) and not rest.lower().startswith(("to ", "from ", "with ", "in ", "on "))
 
 
 def read_restore(text: str, one_target) -> dict | None:  # noqa: ANN001
@@ -186,6 +195,7 @@ def read_restore(text: str, one_target) -> dict | None:  # noqa: ANN001
     "undelete note 12". A title alone is read only with "from the bin" after
     it, so "restore the default settings" stays a sentence for the app-verb
     line (`act_registry.app_verb`)."""
+    text = _BACK_MIDDLE.sub(r"restore \1\2", text.strip(), count=1)
     low = text.lower()
     head = next((h for h in _RESTORE_HEADS if low.startswith(h)), None)
     if head is None:
@@ -194,7 +204,7 @@ def read_restore(text: str, one_target) -> dict | None:  # noqa: ANN001
     binned = _BIN_TAIL.search(rest)
     if binned:
         rest = rest[: binned.start()].strip()
-    if head in _BIN_ONLY_HEADS and binned is None:
+    if head in _BIN_ONLY_HEADS and binned is None and not _names_a_note(rest):
         #: "get back to John about the boiler note" and "recover from the flu" are sentences.
         return None
     if not rest or _OTHER_THING.match(rest):

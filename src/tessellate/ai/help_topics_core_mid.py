@@ -309,6 +309,7 @@ MID_TOPICS: list[dict] = [
             "change atlas",
             "greeting voice",
             "regenerate greeting",
+            "thinking words",
         ),
         "body": (
             "A persona changes how Atlas talks, not what it knows: answers stay "
@@ -319,7 +320,9 @@ MID_TOPICS: list[dict] = [
             "words of the persona's text, not its name: with no model running, "
             "a pirate, a coach, a dry or a cheerful prompt greets you in that "
             "voice, from your day (reminders due, goals, notes written), and "
-            "Regenerate greeting in Settings, Personas picks another line."
+            "Regenerate greeting in Settings, Personas picks another line. "
+            "Each persona also has thinking words, one per line, shown while an "
+            "answer runs; change them in the persona's editor."
         ),
         "badge": {"label": "Personas", "section": "personas"},
     },
