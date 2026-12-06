@@ -142,6 +142,9 @@ const CODE = "function alpha(n) {\n  if (n) {\n    return n + 1;\n  }\n  return 
     "paste-plain": { on: "prose", line: 3, paste: "PASTED", check: (a, b) => b.text.includes("PASTED") },
     "replace-here": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["panels", "shown", "active"]) },
     "goto-line-text": { on: "prose", line: 3, check: (a, b) => changed(a, b, ["panels", "shown", "active"]) },
+    //: F8 and Shift+F8 step through the writing suggestions: a text with two misspellings gives them something to move to.
+    "finding-next": { on: "prose", before: PROSE + "\nteh wrold\n", line: 1, check: (a, b) => b.head !== a.head },
+    "finding-previous": { on: "prose", before: PROSE + "\nteh wrold\n", line: 15, check: (a, b) => b.head !== a.head },
     "find-next": { on: "prose", line: 1, query: "text", check: (a, b) => b.head !== a.head },
     save: { on: "prose", line: 3, edit: true, check: (a, b) => saves.n > a.saves },
     find: { on: "prose", line: 3, check: (a, b) => changed(a, b, ["panels", "shown", "active"]) },
