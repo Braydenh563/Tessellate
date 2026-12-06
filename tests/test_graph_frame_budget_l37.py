@@ -11,6 +11,7 @@ repainted whole at each 2x of a wheel zoom). After: hover max 67 to 83, zoom max
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import shutil
 import subprocess
 
@@ -20,6 +21,7 @@ from tests._app_js import app_js_text
 from tests._js_scope import canvas_text
 
 JS = canvas_text()
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -94,3 +96,36 @@ def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
     )
     assert s2 == [1]
     assert "over && !s.searchOver ? gcOverEdges(s) : s.edges" in JS
+
+
+def test_a_layer_at_its_own_scale_is_placed_by_an_offset_not_a_source_rectangle():
+    #: Measured at 4x CPU on 2,000 notes (1422x801 canvas, 1848x1041 layers): copy 11.5 ms with a
+    #: source rectangle, 4.5 ms with `drawImage(layer, -sx, -sy)`; blended at alpha 21.4 against 10.8.
+    body = _between(JS, "function gcDrawComposed", "//: The hover's labels fade")
+    assert "if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);" in body
+    assert "ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);" in body
+
+
+def test_a_big_maps_scaled_layer_is_sampled_by_nearest_neighbour_until_it_is_rebuilt():
+    #: 11.3 ms of raster against 23.5 for the bilinear copy (4x CPU, 2,000 notes, a 1.05 scale).
+    body = _between(JS, "function gcDrawComposed", "//: The hover's labels fade")
+    assert 'ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);' in body
+    assert "ctx.imageSmoothingEnabled = true;" in body
+    assert "const GC_NEAREST_NODES = 1000;" in JS
+
+
+def test_the_over_frame_asks_the_lit_set_before_the_view_tests():
+    body = _between(JS, "function gcCollectNodes", "node._lit = over")
+    assert body.index("s.overLit.get(node.id)") < body.index("Number.isFinite(node.x)") < body.index("inView(node)")
+
+
+def test_a_fade_the_frames_cannot_play_is_landed_on_a_big_map():
+    #: Hover p95 50 ms at 4x CPU on 2,000 notes: four 45 ms frames of two full-canvas blends each.
+    body = _between(JS, "function gcFadeStep", "// --- the draw")
+    assert "dt >= 45 && (s.nodes ? s.nodes.length : 0) >= 1000" in body
+
+
+def test_the_line_hit_grid_is_built_when_the_map_rests_not_by_the_first_pointer_move():
+    body = _between(JS, "function gcSceneWarm", "const scene = s.scene || null;")
+    assert "s.edgeGridAsked !== s.edges" in body and "gcEdgeGrid(s), 250" in body
+    assert "gcEdgeAtWorld, gcEdgeGrid," in (ROOT / "frontend/js/graph-canvas-pointer.js").read_text()

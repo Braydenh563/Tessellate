@@ -405,6 +405,7 @@
   //: every one of them on the first frame.
   const GC_FADE_MS = 180;
 
+
   function gcSmooth(t) {
     const c = Math.min(1, Math.max(0, t));
     return c * c * (3 - 2 * c);
@@ -434,6 +435,13 @@
       return 1;
     }
     const dt = now - last > 100 ? 16.7 : Math.min(now - last, 64);
+    //: **A fade the frames cannot play is landed, not dragged** (L-graph-37): on a big map each fade
+    //: frame is two full-canvas blends, and at 45 ms a frame the 200 ms fade was four slow frames
+    //: in a row (hover p95 50 at 4x CPU on 2,000 notes). The frame that sees the gap lands it.
+    if (dt >= 45 && (s.nodes ? s.nodes.length : 0) >= 1000) {
+      s.hoverEase = 1;
+      return 1;
+    }
     return dt / ms;
   }
 

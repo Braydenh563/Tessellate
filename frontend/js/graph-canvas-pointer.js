@@ -730,6 +730,6 @@
     });
   }
 
-  Object.assign(GC, { GC_PEEK_KINDS, gcEdgeAtWorld, gcNodeAtWorld, gcTogglePin, gcWireInteraction, gcWorldPoint });
+  Object.assign(GC, { GC_PEEK_KINDS, gcEdgeAtWorld, gcEdgeGrid, gcNodeAtWorld, gcTogglePin, gcWireInteraction, gcWorldPoint });
   Object.assign(window, { gcTogglePin });
 })();

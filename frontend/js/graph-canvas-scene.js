@@ -259,6 +259,12 @@
 
   function gcSceneWarm(s) {
     if (s.size !== "full" || s.nodes.length < GC_SLICE_NODES || s.layoutRunning || s.dragNode || s.sceneStale) return;
+    //: The line-hit grid is built once the map rests, not by the first pointer move over it: that move
+    //: was a 39 ms handler (26 ms of it the grid) in a 4x CPU hover on 2,000 notes (L-graph-37).
+    if (s.edgeGridAsked !== s.edges) {
+      s.edgeGridAsked = s.edges;
+      setTimeout(() => !s.layoutRunning && !s.dragNode && GC.gcEdgeGrid(s), 250);
+    }
     if ((s.scene && s.scene.dim) || (s.sceneWarm && gcWarmCurrent(s, s.sceneWarm))) return;
     const scene = s.scene || null;
     const w = (s.sceneWarm = {
@@ -277,6 +283,9 @@
     while (!gcWarmStep(s, w));
     return true;
   }
+
+  //: From this many notes a scaled layer is sampled by nearest neighbour while the camera moves.
+  const GC_NEAREST_NODES = 1000;
 
   function gcDrawComposed(s) {
     if (s.sceneStale || s.ctx.canvas !== s.canvas || !s.dims.w || !s.nodes.length) return false;
@@ -365,9 +374,20 @@
       ctx.globalAlpha = alpha;
       ctx.globalCompositeOperation = first && alpha >= 1 ? "copy" : "source-over";
       if (first && alpha < 1) ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
+      //: At the layer's own scale the frame is a shifted copy, not a resample: `drawImage` with a source
+      //: rectangle took 11.5 ms (copy) and 21.4 ms (alpha) of raster at 4x CPU on 2,000 notes, the same
+      //: pixels placed by an offset 4.5 and 10.8 (L-graph-37), and a hover or a pan is always at scale 1.
+      if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);
+      else {
+        //: A big map's scaled layer is sampled by nearest neighbour: 11.3 ms of raster against 23.5 for
+        //: the bilinear copy at 4x CPU on 2,000 notes. It is on screen only until the camera is still
+        //: and the layer is rebuilt sharp in bands (L-graph-37).
+        ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);
+        ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
+      }
       first = false;
     }
+    ctx.imageSmoothingEnabled = true;
     if (first) ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
