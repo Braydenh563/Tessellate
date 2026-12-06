@@ -444,7 +444,7 @@ function noteAnyImage(entry) {
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
   (window.requestIdleCallback || setTimeout)(() => {
     //: One bundle url, the one `ensureModule` asks for (L-general-143), so the first open is a cache hit and no file is asked twice.
-    const bytes = [lazyBundleUrl(LAZY_MODULES.library), "/vendor/codemirror/codemirror.min.js"].filter(Boolean);
+    const bytes = [...lazyBundleRuns(LAZY_MODULES.library).map((run) => run.url), "/vendor/codemirror/codemirror.min.js"];
     //: Then, once every file has settled, the evaluation in a later idle slot: the editor's 80 ms and the documents file's 130 ms
     //: stop landing on the first open (documents.js `warmDocumentEngine` keeps its own phone and data-saving guard).
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.

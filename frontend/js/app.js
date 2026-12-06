@@ -1637,21 +1637,33 @@ function lazyScript(file, bare) {
 }
 
 //: **A bundle's scripts in one request** (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
-//: The url names the files and a hash of their stamps (the cache key); one already loaded (d3) stays out of it.
-function lazyBundleUrl(files) {
-  const js = files.filter((f) => f.endsWith(".js") && !lazyFileLoads.has(f));
-  let h = 0;
-  for (const c of js.map(lazyAssetStamp).join()) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-  return js.length < 4 ? "" : `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}`;
-}
-function lazyFiles(files) {
-  const url = lazyBundleUrl(files);
-  if (url) {
-    const one = lazyScript(url, 1);
-    for (const f of files) if (f.endsWith(".js") && !lazyFileLoads.has(f)) lazyFileLoads.set(f, one);
-    one.then((ok) => ok || files.forEach((f) => lazyFileLoads.get(f) == one && lazyFileLoads.delete(f)));
+//: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the
+//: run) naming the files and a hash of their stamps (the cache key); one already loaded stays out of it.
+function lazyBundleRuns(files) {
+  const runs = [];
+  let cur = [];
+  for (const f of [...files, ""]) {
+    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) cur.push(f);
+    else if (cur.length) (runs.push(cur), (cur = []));
   }
-  return files.map((f) => lazyScript(f));
+  return runs.filter((js) => js.length >= 4).map((js) => {
+    let h = 0;
+    for (const c of js.map(lazyAssetStamp).join()) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+    return { js, url: `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}` };
+  });
+}
+
+function lazyFiles(files) {
+  const first = new Map(lazyBundleRuns(files).map((run) => [run.js[0], run]));
+  return files.map((f) => {
+    const run = first.get(f);
+    if (run) {
+      const one = lazyScript(run.url, 1);
+      for (const g of run.js) lazyFileLoads.set(g, one);
+      one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
+    }
+    return lazyScript(f);
+  });
 }
 
 //: Bundles whose every file has run. A bundle's real functions replace their stand-ins file by file,
