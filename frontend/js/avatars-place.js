@@ -421,7 +421,18 @@
     if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
     nmb.lastClear = { same, at: performance.now() };
     //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
+    //: **A page being written is not scanned** (L-ui-modernisation-367: three scans in the half second after a Library press, 12 to 16
+    //: hit tests, the first of each laid out a page still being drawn: 52 to 76ms of forced layout at 4x). Written to in the last 100ms
+    //: and the last scan of this place, tab and window found nothing: it stands, and the look comes again 150ms on, so a control that
+    //: comes up under the face is found once the page is still, never lost. Keyed by where it is put, not by a box read (the read is the layout).
+    const scanned = `${tab}|${same}|${nmb.scale}|${cut}`;
+    if (nmb.faceScan === scanned && nmb.pageAt > 0 && performance.now() - nmb.pageAt < 100) {
+      clearTimeout(nmb.lookAgain);
+      nmb.lookAgain = setTimeout(queueNameMarkBuddyCheck, 150);
+      return;
+    }
     const under = nameMarkBuddyFaceControls(buddy, cut);
+    nmb.faceScan = under.length ? "" : scanned;
     //: Kept for `nameMarkBuddyNextSpot`, so the beat does not put it back where this look just moved it from (L-general-113).
     if (under.length) nmb.faceBoxes = { tab, key: `${innerWidth}x${innerHeight}`, at: performance.now(), boxes: under };
     if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) {

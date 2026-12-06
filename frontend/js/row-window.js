@@ -355,7 +355,9 @@
       const { drawn, cut } = rowWindowGather(o, { items, from, more, now, fragment, make, spacers, shell: (i) => observed(shellFor(items, i)) });
       const before = guess();
       list.appendChild(fragment);
-      if (heights.n() < 3) rowWindowRetune(o, { info, runs, heights }, items, drawn, cut, before);
+      //: Read after the frame that draws the rows, not in the call that appended them: the height read of a row just added laid the page out
+      //: inside the handler that added it (L-ui-modernisation-367). The spacers below the screen are re-cut a frame later, nothing on screen moves.
+      if (heights.n() < 3) afterFrames(() => { if (!off) rowWindowRetune(o, { info, runs, heights }, items, drawn, cut, before); }, 1);
     }
     const observed = (el) => (observer.observe(el), el);
     function stop() {
