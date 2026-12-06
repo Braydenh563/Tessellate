@@ -62,7 +62,8 @@ def test_palette_keys_match_in_their_own_task_and_draw_in_the_next_frame():
     src = read("frontend/js/app-palette.js")
     wiring = src[src.index("let paletteRank = 0") :][:1200]
     assert "paletteRank = setTimeout(" in wiring and "paletteMatches(query)" in wiring
-    assert "requestAnimationFrame(() => paletteRenderNow(ranked))" in wiring
+    # The frame is the shared loop's (prefs.js afterFrames; the wake-source ratchet holds this file at none of its own).
+    assert "afterFrames(() => paletteFrame === frame && paletteRenderNow(ranked), 1)" in wiring
     assert "function renderPalette(query, matches = paletteMatches(query))" in src
     # An arrow before the frame draws what is typed first; Enter reads it through paletteShown.
     assert "if (paletteFrame || paletteRank) paletteRenderNow();" in src

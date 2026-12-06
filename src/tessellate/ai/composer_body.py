@@ -254,15 +254,20 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
         for g, unit in enumerate(group):
             #: Two notes to a paragraph at most: a topic's paragraph that runs
             #: on through five notes reads as a wall.
-            view = out.views[unit[0].note_id]
-            relation = _relation(out, meaning, unit[0], said or [lead], lead)
-            #: Another subject starts its own paragraph, no connector; its citation names it (L-chat-332).
-            out.t("space" if g % 2 and relation != "separately" else "para")
-            dated = relation == "separately" and _day_first(out, unit, f"{question}:{view.id}", view.written)
-            _other(out, unit, relation, used, terms, f"{question}:{view.id}", view.written)
-            #: No connector before another subject, so its citation is what Ask again varies; a day said first is enough.
-            out.cite(view, opening="cite_apart" if relation == "separately" and not dated else "cite_from")
+            _other_paragraph(out, meaning, unit, g, said, lead, used, terms, question)
             said.extend(unit)
+
+
+def _other_paragraph(out: _Answer, meaning: _Meaning, unit: list[Sentence], g: int, said: list[Sentence], lead: Sentence, used: set[str], terms: list[str], question: str) -> None:
+    """One other note in `_others`: its paragraph break, its words and its citation."""
+    view = out.views[unit[0].note_id]
+    relation = _relation(out, meaning, unit[0], said or [lead], lead)
+    #: Another subject starts its own paragraph, no connector; its citation names it (L-chat-332).
+    out.t("space" if g % 2 and relation != "separately" else "para")
+    dated = relation == "separately" and _day_first(out, unit, f"{question}:{view.id}", view.written)
+    _other(out, unit, relation, used, terms, f"{question}:{view.id}", view.written)
+    #: No connector before another subject, so its citation is what Ask again varies; a day said first is enough.
+    out.cite(view, opening="cite_apart" if relation == "separately" and not dated else "cite_from")
 
 
 def _day_first(out: _Answer, unit: list[Sentence], salt: str, written: date | None) -> bool:
