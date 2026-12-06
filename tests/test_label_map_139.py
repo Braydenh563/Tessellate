@@ -1,4 +1,4 @@
-"""Field names and preference keys reach people through a label map (L-general-139)."""
+"""Source text: the JS label map has no server-side behaviour to assert; field names and preference keys reach people through a label map (L-general-139)."""
 import re
 from pathlib import Path
 
