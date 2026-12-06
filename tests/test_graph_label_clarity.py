@@ -187,3 +187,13 @@ def test_an_ordinary_name_does_not_use_the_ring() -> None:
     discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
     out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([plain])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
     assert out == []
+
+
+def test_the_dim_layer_does_not_clear_the_scenes_label_boxes() -> None:
+    """L-general-170: the layered paint ran the label seating once per layer; the dim layer places no
+    names and used to reset `labelBoxes` and `labelsWanted`, so a map read 0 drawn of 0 wanted."""
+    seat = (ROOT / "frontend/js/graph-canvas-frame-more.js").read_text()
+    start = seat.index("function gcSeatLabels(")
+    body = seat[start : start + 1500]
+    assert re.search(r'if \(s\.paintMode !== "dim"\) \{\s*book\.labelsWanted = 0;', body)
+    assert body.index('s.paintMode !== "dim"') < body.index("book.labelBoxes = []")
