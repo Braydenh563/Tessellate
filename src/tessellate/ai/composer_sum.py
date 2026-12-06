@@ -100,7 +100,9 @@ def _items_for(views: list, name: list[str]) -> tuple[list, bool]:
     if not stems:
         return [], False
     if noted := _by_note(views, stems):
-        return _items_in(noted[0]), True
+        #: The first named note that holds an amount: a heading note named for the
+        #: subject now ranks first (L-chat-318) and may hold none ("# Dentist", a booking).
+        return next((items for view in noted if (items := _items_in(view))), []), True
     for view in sorted(views, key=lambda v: v.rank):
         for sentence in view.sentences:
             if composer_money._about(view, sentence, sorted(stems)):  # noqa: SLF001
