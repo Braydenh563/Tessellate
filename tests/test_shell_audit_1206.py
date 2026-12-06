@@ -63,7 +63,7 @@ def test_notification_done_and_clear_all_offer_undo_and_place_focus():
     done = notif[notif.index("function reminderDoneButton"):]
     assert 'toastAction(`${said}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
     assert "meta.focus()" not in done
-    clear = frontend_text("status.js")
+    clear = frontend_text("gesture-kit.js")
     clear = clear[clear.index("function clearNotifications"):][:1500]
     assert 'toastAction("Notifications cleared."' in clear and "pushUndo(" in clear
     assert '$("notif-clear").addEventListener("click", clearNotifications)' in (JS / "phone-shell.js").read_text(encoding="utf-8")
@@ -110,8 +110,8 @@ def test_backup_retention_out_of_range_is_said_and_never_sent():
     start = text.index('wire("backup-retention")')
     end = text.index("renderBackups();\n    } catch", start)
     body = text[start:end]
-    status_js = frontend_text("status.js")
-    helper = status_js[status_js.index("function numberFieldFine"):]
+    prefs_js = frontend_text("settings-prefs.js")
+    helper = prefs_js[prefs_js.index("function numberFieldFine"):]
     helper = helper[: helper.index("\n}\n") + 3]
     script = (
         helper

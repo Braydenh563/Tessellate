@@ -1425,7 +1425,8 @@
       field.appendChild(label);
     }
     const row = document.createElement("div");
-    row.className = "seg seg-compact confirm-seg seg-fill";
+    row.className = "seg seg-compact confirm-seg";
+    row.classList.add("seg-fill");
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", segment.label || message);
     field.appendChild(row);

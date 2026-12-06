@@ -4,7 +4,8 @@
 // sheets-selects.js), a note's "Explain this note" menu row (from menus.js),
 // the extract preview's Save (from chat-attach.js), the chat's Copy message
 // (`chatTurnTranscript`, awaited by its button), dictation (from media.js,
-// 2026-11-11) and the phone ⋯ sheet (from sheets-selects.js, 2026-11-22).
+// 2026-11-11), the phone ⋯ sheet (from sheets-selects.js, 2026-11-22) and the
+// notifications' Clear all (from status.js, 2026-12-06).
 // Each is reached only by a click, and no caller reads a return value, so
 // `LAZY_ENTRY_POINTS`-style stand-ins (`gestureKit`, lazy-entries.js) fetch
 // this file on first use and then call the real function.
@@ -519,4 +520,30 @@ function openKebabSheet(menu, opener, label) {
     },
   });
   opener.setAttribute("aria-expanded", "true");
+}
+
+//: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js, and a
+//: click is the only way here (stand-in `gestureKit`), so it left the boot's status.js.
+function clearNotifications() {
+  const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null)];
+  prefs.remove(NOTIFICATIONS_KEY);
+  prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
+  //: Clearing is undoable, as every other clearing act here is (L-ui-modernisation-355); focus
+  //: goes to Close, since the Clear button has nothing left to act on.
+  const back = async () => {
+    if (kept[0] !== null) prefs.set(NOTIFICATIONS_KEY, kept[0]);
+    if (kept[1] !== null) prefs.set(NOTIFICATIONS_READ_KEY, kept[1]);
+    await openNotifications();
+  };
+  const action = pushUndo("Cleared the notifications", back, async () => {
+    prefs.remove(NOTIFICATIONS_KEY);
+    await openNotifications();
+  });
+  if (kept[0] !== null) {
+    toastAction("Notifications cleared.", "Undo", async () => {
+      settleUndoFromToast(action);
+      await back();
+    });
+  }
+  openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
 }

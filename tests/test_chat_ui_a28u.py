@@ -81,7 +81,7 @@ def test_e71_read_aloud_stops_and_has_a_remembered_speed():
 
 
 def test_e41_the_models_pane_speaks_plainly():
-    tools = (JS_DIR / "ai-tools.js").read_text(encoding="utf-8")
+    tools = (JS_DIR / "status-settings.js").read_text(encoding="utf-8")
     picker = tools[tools.index("function renderChatModelPicker") :][:4200]
     # One installed model, already the one in use: Use this model would do nothing.
     assert 'classList.toggle("hidden", names.length === 1 && names[0] === status.chat_model)' in picker

@@ -284,3 +284,16 @@ function updateProfileCount() {
     ? `${used} characters; Atlas reads the first ${PROFILE_ABOUT_CAP}.`
     : `${used} of ${PROFILE_ABOUT_CAP} characters.`;
 }
+
+//: A number field's range check, said beside it with the bounds and aria-invalid; false means do not send
+//: (0, empty and out-of-range included; L-ui-modernisation-360). Its one caller is settings-controls.js,
+//: in the same lazy bundle, so it is not in the boot's status.js.
+function numberFieldFine(input, status, name) {
+  const low = Number(input.min) || 1;
+  const high = Number(input.max) || 100;
+  const value = Number(input.value);
+  const fine = input.value.trim() !== "" && Number.isInteger(value) && value >= low && value <= high;
+  input.setAttribute("aria-invalid", String(!fine));
+  if (!fine) status.textContent = `${name} a whole number from ${low} to ${high}.`;
+  return fine;
+}

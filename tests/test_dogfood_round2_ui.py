@@ -23,8 +23,10 @@ def test_month_calendar_scrolls_today_into_view():
 def test_reminder_rows_show_the_day_and_the_relative_time():
     # 8: "in 5 days" alone said nothing about which day.
     src = (JS / "shell-reminders.js").read_text()
-    assert 'weekday: "short"' in src.split("due.textContent")[1][:300]
-    assert "relativeWhen(reminder.due_at)" in src.split("due.textContent")[1][:300]
+    row = src.split("due.textContent")[1][:300]
+    #: The day is `reminderDueText`'s, the one reminder date format (L-ui-modernisation-361).
+    assert "reminderDueText(reminder.due_at)" in row and "relativeWhen(reminder.due_at)" in row
+    assert 'weekday: "short"' in src.split("function reminderDueText")[1][:300]
 
 
 def test_a_title_ending_in_due_keeps_its_day_word():
@@ -53,7 +55,11 @@ def test_create_with_an_empty_title_is_answered_and_the_h1_is_not_doubled():
     # 15: promptDialog's Create closed silently on an empty name, and a new
     # document began with a "# Title" line under its own title field.
     app = (JS / "app.js").read_text()
-    assert app.count("input.reportValidity() && close(input.value.trim())") == 2
+    dialog = app[app.index("function promptDialog"):]
+    dialog = dialog[: dialog.index("\n}\n")]
+    #: Save and Enter share one `accept`, which validates before it closes (L-general-135).
+    assert "if (input.reportValidity()) close(input.value.trim());" in dialog
+    assert "accept();" in dialog and "smallButton(confirmLabel, confirmLabel, accept," in dialog
     assert "required = true" in with_pieces("capture-ask.js")
     for name in ("capture-ask.js", "editor.js"):
         assert "content: `# ${" not in frontend_text(name).split("apiJson(\"/documents\"")[1][:200]
