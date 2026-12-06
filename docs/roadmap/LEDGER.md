@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 11 | 0 | 0 | 0 | 11 |
+| chat | 0 | 9 | 0 | 0 | 0 | 9 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 6 | 0 | 0 | 0 | 6 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,14 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 34 | 0 | 0 | 0 | 34 |
+| all | 0 | 32 | 0 | 0 | 0 | 32 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
 
 ## chat
-- [ ] **L-chat-326** `chat` open, M: Window grammar parsed before topic words; leftover is a topic only if a content word; topic filter reads title, tag and category (the audit's matrix as fixtures; extends L-chat-315). From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #10: 14 of 40 window forms fail after the matrix in the audit; leftover words quoted as topic; topic in a window ignores tags (composer_calendar.py, composer_frame.py, entry/timewords.py)
-- [ ] **L-chat-327** `chat` open, M: Chip round-trip contract: every chip template sent with the turn's frame returns what it promises; the frame carries window and subject; no reminder chip for a past date. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #11: 'that week' 0 of 5; 'Remind me the day before' chip 0 of 4 (offered on past days); at least 20 of 84 chip round-trips wrong (follow_dates.py:86-99, composer_chips.py)
 - [ ] **L-chat-329** `chat` open, L: Follow-ons keep one subject and shape in the frame; pronouns re-ask it; 'shorter, more, the first one' act on the last answer; a pronoun question never hits the general-knowledge refusal. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #13: about 30 of 53 follow-on turns wrong ('when did I last feed him', 'open it', 'shorter', 'which is due first' sent to general knowledge) (composer_dialogue.py, composer_refer.py, composer_ood.py:52)
 - [ ] **L-chat-330** `chat` open, M: Quoted spans are byte-for-byte from the cited note (fixture lint); shifting only in reported speech; code never quoted as prose. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #14: at least 11 answers quote text the note does not contain, code quoted as a note (composer_shift.py, composer_quote.py, composer_digest_gist.py)
 - [ ] **L-chat-331** `chat` open, M: One person shifter (I, my, me, we, our, us, verb agreement); unshiftable sentences quoted whole; salutations and repeated punctuation stripped; stale deictics become the date. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #15: about 25 sentences half-shifted ('You said that we agreed', comma splices, stale 'yesterday', 'Dear diary,') (composer_shift.py, composer_clean.py, composer_tidy.py)

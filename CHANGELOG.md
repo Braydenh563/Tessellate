@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Frame carries the window; "that week" reads the coming date; no chip repeats the ask; "9 Nov to 14 Nov" keeps one year. L-chat-327.
+- Window grammar reads lead-ins and open "from" forms; "during last week" is the calendar week. L-chat-326.
 - "when did I last" reads done lines only; a later clause's day stays in its clause. L-chat-321.
 - Money sums add only the asked item's paid amounts; one Which is higher rule. L-chat-320.
 - Tests updated where their stated intent moved. L-chat-333.
