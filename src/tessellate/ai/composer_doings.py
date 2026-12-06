@@ -285,6 +285,19 @@ def _bare(verb: str, started: bool) -> str:
     return stem[:-1] if len(stem) > 2 and stem[-1] == stem[-2] and stem[-1] not in "aeiou" else stem
 
 
+#: "when did I last go to the gym": the newest line that says it was done, never a skipped one (L-chat-321).
+_LAST = re.compile(r"^when did i last (?P<v>[a-z]+)(?P<r>.*)$")
+
+
+def last(text: str, views: list, today: date) -> Done | None:
+    """The newest line that says the doing was done, for "when did I last go to the gym"; None for another ask."""
+    found = _LAST.match(" ".join(text.lower().replace("?", " ").split()))
+    if not found or _ABOUT.match(found.group("v")):
+        return None
+    done = doings(views, _forms(found.group("v"))[2], _object(found.group("r")), today)
+    return max(done, key=lambda d: d.day) if done else None
+
+
 def first(text: str, views: list, today: date) -> tuple[str, Done] | None:
     """(the line, the doing) for "when did I start running": the oldest day a
     line says it was done, said as that day. None for a question of another
