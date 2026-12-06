@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A plan's spread line places tasks, not a note's title. L-chat-340.
+- Diagram asks read the Diagrams store; a link with no reason is still the link's answer. L-chat-339.
 - Bare 'every Sunday feed mossy' finds the existing weekly reminder; undo log counts as pending. L-chat-342.
 - Remember, counter and complete phrasings read; table 25 acts. L-chat-346.
 - 'N more' under a dated list is a chip that lists the rest. L-chat-368.

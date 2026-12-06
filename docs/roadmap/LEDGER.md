@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 0 | 4 |
-| chat | 0 | 16 | 0 | 0 | 0 | 16 |
+| chat | 0 | 14 | 0 | 0 | 0 | 14 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 3 | 0 | 0 | 0 | 3 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 15 | 0 | 0 | 0 | 15 |
-| all | 0 | 44 | 0 | 0 | 0 | 44 |
+| all | 0 | 42 | 0 | 0 | 0 | 42 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -40,8 +40,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-336** `chat` open, M: One Monday to Sunday week function; merge reminder and note lines sharing a date and head noun; due lines carry their subject; Overdue only on today, this week, due. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #20: reminder and note for one due thing are two lines; Overdue on every single-day answer; three week definitions in one session (composer_ahead.py, composer_plan.py, composer_reminders.py)
 - [ ] **L-chat-337** `chat` open, M: Period summaries group a window by theme; a comparison of two named notes compares them; longer or newer from metadata; every offered ask has a fixture. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #21: 'sum up my november' answers one note; comparisons count mentions; offered 'busiest month' ask fails; 6 of 12 (composer_versus.py, composer_sides.py, composer_overview.py, composer_suggest.py)
 - [ ] **L-chat-338** `chat` open, M: Property lookups read label: value lines of X's note; no 'nothing answers' on a found answer; capability boilerplate only when nothing found, once; stems never cross a title's proper noun. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #22: Dr Chen's email missed; found answer prefixed 'Nothing in these notes answers that' plus capability boilerplate; think matches Thinking (composer_ood.py:52, composer_property.py, composer_stem.py)
-- [ ] **L-chat-339** `chat` open, M: Route by object kind before note search (goal, list, board, document, diagram); 'create a goal' is an act; 'connected' counts a mention by name. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #23: Goals list, goal create, diagrams and link reasons answered from note text; 7 of 11 (composer_goals.py, composer_mermaid.py, composer_links.py, act_registry.py)
-- [ ] **L-chat-340** `chat` open, M: Planning questions: free on D lists what is dated on D or says free; plan lines place tasks; 'what first' orders by due date. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #24: 'am I free on Wednesday' answers a gym line; 'what should I study first' answers Priya; 5 of 6 (composer_plan.py:675, composer_ahead.py, composer_sum.py)
 
 ## whiteboard
 
