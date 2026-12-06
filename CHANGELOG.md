@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notes scroll stops re-measuring rows, menus and spacing per event. L-general-163.
 - Map options panel first screen is the View, six folds behind one More. L-graph-50.
 - Phone fit frames the densest window past 150 notes and says so. L-graph-52.
 - Slot answers bind the figure to what was asked. L-chat-319.
