@@ -410,6 +410,13 @@ def _stderr_log_name() -> str:
     name = Path(str(getattr(sys.stderr, "name", ""))).name
     if name.endswith(".log"):
         return name
+    # A shell redirect (`2> server.log`) leaves the stream named "<stderr>"; the descriptor knows the file.
+    try:
+        name = Path(os.readlink("/proc/self/fd/2")).name
+    except OSError:
+        name = ""
+    if name.endswith(".log"):
+        return name
     from tessellate.core import maintenance
 
     logs = sorted(maintenance.logs_dir(get_config().data_dir).glob("launcher-*.log"), key=lambda f: f.stat().st_mtime)

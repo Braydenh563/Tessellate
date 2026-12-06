@@ -227,3 +227,14 @@ def test_open_logs_failure_never_names_the_path(client, monkeypatch):
     # 503 since audit 1030 Y13: no file manager is the environment, not a server fault.
     assert bad.status_code == 503
     assert "/" not in bad.json()["detail"] and "\\" not in bad.json()["detail"]
+
+
+def test_the_log_name_follows_a_shell_redirect(client, monkeypatch, tmp_path):
+    from tessellate.api import routes_auth_recovery as rar
+
+    class _Stream:  # a redirected stderr keeps the name "<stderr>"
+        name = "<stderr>"
+
+    monkeypatch.setattr(rar.sys, "stderr", _Stream())
+    monkeypatch.setattr(rar.os, "readlink", lambda _p: str(tmp_path / "server.log"))
+    assert rar._stderr_log_name() == "server.log"
