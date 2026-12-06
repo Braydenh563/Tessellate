@@ -234,11 +234,11 @@ _RECAP_PERIOD = lazy_compile(
 
 
 def recap_as_recall(text: str) -> str:
-    """"sum up my november" asks what the month held, as "what did I write in November" does (L-chat-337)."""
+    """"sum up my november" asks what the month held, by theme, as "what did I do in November" does (L-chat-337)."""
     found = _RECAP_PERIOD.match(text.strip())
     if not found:
         return text
-    return f"what did I write in {found.group('m')}"
+    return f"what did I do in {found.group('m')}"
 
 
 _OWNED = lazy_compile(r"\b(?:the|a|an|my|our|your|his|her|their|this|that)$", re.I)

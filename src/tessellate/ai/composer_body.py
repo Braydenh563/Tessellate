@@ -610,8 +610,8 @@ def _compare_grid(out: _Answer, sides: tuple[str, ...], own: list[list[NoteView]
 
 
 def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sides: tuple[str, ...], views: list[NoteView], stems: list[set[str]]) -> None:
-    """The lead: both lengths, figures or days; else how many found notes name each side (a note about both is a mention of each), none when each side is one note's whole title (L-chat-337)."""
-    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.whole_titles(own, sides, question)):
+    """The lead: both lengths, figures or days; two named notes compared; else how many found notes name each side (L-chat-337)."""
+    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.two_notes(out, own, sides, question)):
         _compare_lead(out, sides, [sum(1 for v in views if any(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
 
 
