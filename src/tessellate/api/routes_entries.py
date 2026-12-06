@@ -680,8 +680,15 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
         raise HTTPException(status_code=404, detail="That note could not be found.")
     _refuse_while_sealed(entry)
     content = manager_text.readable_content(entry)
-    title = manager_text.extract_title(content) or content.strip()[:60] or "Untitled note"
-    body = content if manager_text.extract_title(content) else f"# {title}\n\n{content}"
+    found = manager_text.extract_title(content)
+    first, _, rest = content.strip().partition("\n")
+    title = found or first.strip()[:60] or "Untitled note"
+    if found:
+        body = content
+    else:  # the first line becomes the heading and is not repeated under it
+        body = f"# {title}" + (f"\n\n{rest.strip()}" if rest.strip() else "")
+        if len(first.strip()) > 60:
+            body = f"# {title}\n\n{content.strip()}"
     return Response(
         content=body,
         media_type="text/markdown; charset=utf-8",
