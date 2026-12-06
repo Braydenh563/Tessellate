@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, consent_store, librarian, tools
 from tessellate.ai import budget as run_budget
+from tessellate.ai.tools import _common as tools_common
 from tessellate.ai.agent_policy import (
     _CLAIMED_ACTIONS,
     _WRITE_TOOLS,
@@ -242,9 +243,10 @@ def _run_and_record(
         result = {"error": over}
     else:
         yield from _query_said(name, arguments)
-        result = tools.execute_tool(
-            session, name, arguments, context_tokens=plan.window, model=plan.agent_model
-        )
+        with tools_common.tainted_turn(state.outside):
+            result = tools.execute_tool(
+                session, name, arguments, context_tokens=plan.window, model=plan.agent_model
+            )
     _count_call()
     # SEC-02: the result carries a clipped or imported note's words (or an
     # imported document's): from here on the turn is tainted, exactly as

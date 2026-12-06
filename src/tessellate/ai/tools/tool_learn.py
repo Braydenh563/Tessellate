@@ -8,8 +8,9 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from sqlalchemy.orm import Session
+from tessellate.ai.tools import _common
 from tessellate.ai.tools._common import ToolError, ToolSpec
-from tessellate.core import deps, private_turn
+from tessellate.core import deps, events, private_turn
 from tessellate.ai import memory
 from sqlalchemy import select
 
@@ -21,6 +22,14 @@ from sqlalchemy import select
 #: `content` is a String(500) column and SQLite will not enforce that for us.
 MAX_PREFERENCE_CHARS = memory.MAX_PREFERENCE_CHARS
 MAX_ACTIVE_PREFERENCES = 40
+
+
+def _proposer() -> str:
+    """Who is proposing this preference: an outside client by name, a turn that read outside text, or Atlas."""
+    actor = events.current_actor()
+    if actor.startswith(events.ACTOR_AGENT_PREFIX) and "@" in actor:
+        return f"mcp:{actor.split('@', 1)[1]}"[:60]
+    return "outside" if _common.turn_tainted() else ""
 
 
 def _save_user_preference(session: Session, args: dict) -> dict:
@@ -77,7 +86,7 @@ def _save_user_preference(session: Session, args: dict) -> dict:
     # the prompt, and the chat and Settings both show it as waiting for an
     # answer. The model is told plainly that it is not in force yet, so it does
     # not go on to behave as though it were.
-    row = UserPreference(content=pref, active=False, proposed=True)
+    row = UserPreference(content=pref, active=False, proposed=True, source=_proposer())
     session.add(row)
     session.commit()
     session.refresh(row)

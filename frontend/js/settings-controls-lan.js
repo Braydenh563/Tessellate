@@ -589,7 +589,8 @@
         if (pref.proposed) {
           const tag = document.createElement("span");
           tag.className = "memory-proposed-tag";
-          setLabel(tag, "ph:sparkle Suggested by Atlas");
+          //: The server says who proposed it (an outside program, or a turn that read outside text), L-chat-355.
+          setLabel(tag, `ph:sparkle ${pref.source_label || "Suggested by Atlas"}`);
 
           const answer = async (accept) => {
             await apiJson(`/memory/${pref.id}/answer`, {

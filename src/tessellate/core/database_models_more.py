@@ -695,6 +695,9 @@ class UserPreference(Base):
     #: auto-migrator backfills every preference that existed before proposals
     #: did as already-accepted, which is what they are.
     proposed: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: Who proposed it (L-chat-355): "" for Atlas in a chat, "mcp:<client>" for an outside program,
+    #: "outside" for a turn that had read outside text. Settings, Memory names it beside the question.
+    source: Mapped[str] = mapped_column(String(60), default="")
 
 
 class AuditLog(Base):

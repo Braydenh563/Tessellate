@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Settings, Memory names who suggested a preference: an outside program by its name, or "after Atlas read outside text", instead of "Suggested by Atlas" for all (L-chat-355).
 - Fixed: in Agent mode a model that is down, or one that writes nothing, now answers from your notes under the usual "model stopped" line, the way Ask does; the bubble no longer ends on a bare error (L-chat-354).
 - Fixed: a confirm card parked after the turn read outside text, and every online tool's card, no longer offers "Allow always for this chat" and is never pressed by an earlier one (L-chat-352).
 - Fixed: the confirm card's "Because you asked" quotes only what the person typed, trimmed, never note or page text from the prompt (L-chat-353).
