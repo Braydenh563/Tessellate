@@ -155,7 +155,8 @@ async function openGraphPopup(event, node) {
   }
   $("graph-popup-content").value = entry.content;
   $("graph-popup-tags").value = (entry.tags || []).join(", ");
-  graphPopupClean = { content: entry.content, tags: (entry.tags || []).join(", ") };
+  //: `hash`: the text this popup opened on, sent back as `base_hash` on Save (L-graph-33).
+  graphPopupClean = { content: entry.content, tags: (entry.tags || []).join(", "), hash: entry.content_hash };
   syncGraphPopupSave();
   renderGraphPopupHeader(entry, node);
   renderGraphPopupInfo(entry);

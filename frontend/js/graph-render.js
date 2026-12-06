@@ -103,7 +103,7 @@ function graphExitFocus() {
   recordTabVisit("graph", null);
   graphSyncFocusChip();
   renderGraph();
-  toast(voiceLine("done", "Exited Focus Mode"));
+  toast(voiceLine("done", "Left focus mode"));
 }
 
 function graphSyncFocusChip() {
@@ -285,6 +285,17 @@ function focusGraphNode(node, { announceIt = true } = {}) {
   // The canvas renderer rings `graphKeyboardId` in the same pass as the hover
   // ring, so moving the keyboard focus is one more frame.
   gcRequestDraw();
+  //: **The camera follows the keyboard** (L-graph-39, WCAG 2.4.11): zoomed in,
+  //: six of six arrow moves left the focused note off the canvas. The least
+  //: pan that brings it a margin inside the edge, and none while it is in view.
+  const t = graphSvg && graphZoom && Number.isFinite(node.x) ? d3.zoomTransform(graphSvg.node()) : null;
+  if (t) {
+    const m = 48;
+    const inside = (v, size) => (v < m ? m - v : v > size - m ? size - m - v : 0);
+    const dx = inside(node.x * t.k + t.x, graphDims.w);
+    const dy = inside(node.y * t.k + t.y, graphDims.h);
+    if (dx || dy) graphGlide(graphSvg, graphZoom, "translateBy", [dx / t.k, dy / t.k], 150);
+  }
   if (announceIt) {
     const links = graphAdjacency?.get(node.id)?.size || 0;
     announce(

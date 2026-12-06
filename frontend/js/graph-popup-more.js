@@ -471,7 +471,7 @@ function graphPopupActionList(entry) {
         recordTabVisit("graph", `focus:${entry.id}`);
         graphSyncFocusChip();
         renderGraph();
-        toast("Focus Mode active. Showing local neighborhood.");
+        toast("Focus mode on. Showing this note and its neighbours.");
       },
     });
   }
@@ -642,7 +642,11 @@ async function closeGraphPopup(returnFocus = false) {
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
   $("graph-popup").classList.add("hidden");
   $("graph-popup").classList.remove("graph-popup-away");
+  //: A popup opened from the keyboard hands the keyboard back to its note (L-graph-40):
+  //: cleared first, the map's focus handler fell back to the first note in the payload.
+  const resume = graphKeyboardId;
   clearGraphKeyboardFocus();
+  if (held && resume !== null) graphKeyboardId = resume;
   if (held) $("graph-box")?.focus({ preventScroll: true });
   return true;
 }
@@ -710,10 +714,37 @@ async function saveGraphPopup() {
   status.textContent = "Saving…";
   try {
     const wasTags = String(was.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
-    const saved = await apiJson(`/entries/${id}`, {
-      method: "PUT",
-      body: JSON.stringify({ content, tags }),
-    });
+    //: **A save over a newer save asks first** (L-graph-33, deep audit
+    //: 2026-12-06 graph #1): without `base_hash` the server could not tell,
+    //: and another window's line was silently replaced. Same prompt as the
+    //: note form: keep mine saves again over theirs, take theirs puts their
+    //: text in the popup, Not now leaves the edit unsaved.
+    let base = was.hash;
+    let saved = null;
+    for (;;) {
+      try {
+        saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content, tags, base_hash: base }) });
+        break;
+      } catch (error) {
+        if (!isEditConflict(error)) throw error;
+        const current = error.detail.current;
+        const answer = await editConflictPrompt({ noun: "note", mine: content, theirs: current.content || "" });
+        if (answer === "mine") {
+          base = current.content_hash;
+          continue;
+        }
+        if (graphPopupId === id) {
+          status.textContent = "Not saved.";
+          if (answer === "theirs") {
+            $("graph-popup-content").value = current.content || "";
+            graphPopupClean = { ...was, content: current.content || "", hash: current.content_hash };
+            status.textContent = "Showing the other window's version.";
+            syncGraphPopupSave();
+          }
+        }
+        return;
+      }
+    }
     pushEntryPutUndo(id, "Edited a note on the map", { content: was.content, tags: wasTags }, { content, tags });
     if (typeof offerWikiRename === "function") offerWikiRename(id, saved);
     //: The popup may have moved on to another note while the request ran.
@@ -721,7 +752,7 @@ async function saveGraphPopup() {
       status.textContent = "Saved.";
       //: What was just written is the new clean state, so the button puts
       //: itself away for the 600ms the panel stays up.
-      graphPopupClean = { content, tags: tagsText };
+      graphPopupClean = { content, tags: tagsText, hash: saved.content_hash };
       syncGraphPopupSave();
     }
     await loadEntries().catch(() => {});

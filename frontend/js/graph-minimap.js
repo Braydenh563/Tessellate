@@ -666,6 +666,8 @@ function initGraphToastClearance() {
     const lift = at.height > 0 ? Math.max(0, Math.round(window.innerHeight - at.top)) : 0;
     box.style.bottom = lift > 0 ? `${lift + 8}px` : "";
   };
+  //: `toastLift` clears the box's bottom on every toast; it runs this right after (L-graph-34).
+  box._keepClear = write;
   //: The popups' observer (`watchGraphPopupSize`) calls `graphPlace` on any element it watches,
   //: so the legend row rides it rather than owning a second observer.
   watchGraphPopupSize(row, write);
