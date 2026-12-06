@@ -159,7 +159,15 @@
       //: features looked like a bug in this file rather than a parser that had
       //: never been told about them. `markdownLanguage` is the GitHub dialect,
       //: which is the one this app's own renderer and its toolbar both speak.
-      case "md": return CM.markdown.markdown({ base: CM.markdown.markdownLanguage, codeLanguages: (info) => docPairInput.fenceLanguage(CM, info) });
+      //: `extensions`: past a paragraph's first 10,000 characters its text is left plain. A
+      //: paragraph is re-parsed inline whole on every key, and one 90,000-character paragraph
+      //: made that a long task per key at 4x CPU (L-documents-131); paragraphs that long are
+      //: pasted text, not writing, and lose only the marks drawn past that point.
+      case "md": return CM.markdown.markdown({
+        base: CM.markdown.markdownLanguage,
+        codeLanguages: (info) => docPairInput.fenceLanguage(CM, info),
+        extensions: [{ parseInline: [{ name: "LongParagraphTail", before: "Escape", parse: (cx, next, pos) => (pos - cx.offset >= 10000 ? cx.end : -1) }] }],
+      });
       //: `jsx: true` because a React file is a `.js` file as often as not,
       //: and without it every `<div>` in one was an error node, underlined as
       //: a syntax error in code that runs. TypeScript stays without it: TSX

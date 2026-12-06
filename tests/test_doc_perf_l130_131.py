@@ -15,7 +15,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import FRONTEND_DIR, frontend_text
 
 DRAW = frontend_text("mermaid-draw.js")
 
@@ -71,3 +71,48 @@ def test_the_scroll_lock_observer_skips_the_editor():
     panes = frontend_text("settings-panes.js")
     touches = panes[panes.index("const touchesOverlay") : panes.index("const observer = new MutationObserver")]
     assert touches.index('closest(".cm-editor")') < touches.index("OVERLAY_SELECTOR")
+
+
+def _node(body):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    out = subprocess.run([node, "-e", body], capture_output=True, text=True, check=True, timeout=60)
+    return json.loads(out.stdout)
+
+
+def test_a_very_long_paragraph_is_parsed_inline_only_at_its_start():
+    """A 90,000-character paragraph was re-parsed inline whole on every key (33 long tasks in
+    31 keys at 4x); past 10,000 characters its text is plain, and short paragraphs are untouched."""
+    load = frontend_text("documents-cm-load.js")
+    start = load.index("extensions: [{ parseInline:")
+    ext = load[start + len("extensions: ") : load.index("\n", start)].rstrip().rstrip(",")
+    vendor = json.dumps(str(FRONTEND_DIR / "vendor/codemirror/codemirror.min.js"))
+    body = f"""
+const src = require("fs").readFileSync({vendor}, "utf8");
+global.window = global; global.self = global;
+const CM = new Function(src + ";return CM6;")();
+const lang = CM.markdown.markdown({{ base: CM.markdown.markdownLanguage, extensions: {ext} }}).language;
+const strong = (t) => {{ let n = 0; lang.parser.parse(t).iterate({{ enter: (x) => {{ if (x.name === "StrongEmphasis") n++; }} }}); return n; }};
+console.log(JSON.stringify([strong("a **bold** word\\n\\nand **two** here"), strong("**early** " + "word ".repeat(4000) + "**late** end")]));
+"""
+    assert _node(body) == [2, 1]
+
+
+def test_trigger_and_completion_reads_only_the_tail_of_a_long_line():
+    fill = frontend_text("documents-prose-fill.js")
+    fn = fill[fill.index("const DOC_FILL_LINE_WORDS") : fill.index("return null;\n}", fill.index("function docFillToken")) + 14]
+    long = "w " * 50000
+    body = f"""{fn}
+const long = "w ".repeat(50000);
+console.log(JSON.stringify([docFillToken(long + ":smi", ""), docFillToken(":smi", ""), docFillToken(long + "lorem3", ""), docFillToken("today", "")]));
+"""
+    emoji, short, lorem, today = _node(body)
+    assert emoji == {"kind": "emoji", "start": len(long), "query": "smi"}
+    assert short["start"] == 0 and lorem["count"] == 3 and today["kind"] == "today"
+    complete = frontend_text("documents-complete.js")
+    frag = complete[complete.index("function docWordFragment(") : complete.index("return { start: line.from + skip")]
+    assert "upto.slice(skip)" in frag and "upto.lastIndexOf(\"[[\")" in frag
+    tables = frontend_text("documents-tables.js")
+    row = tables[tables.index("function docTableRowLike(") :]
+    assert row.index('text.includes("|")') < row.index("docTableSplitRow(text)")
