@@ -308,16 +308,22 @@
   //: only while the panel is open and only when the text or the query changed,
   //: and stopped at 1,000 so a one-letter query in a long file stays cheap.
   const DOC_SEARCH_COUNT_CAP = 1000;
+  //: CodeMirror's find panel in the app's words and case (L-documents-140: "next", "match case" and a bare "×"
+  //: sat beside "All documents"), the every-document dialog's words. Keys are the library's own phrases; "Replace" is the field, "replace" the button.
+  const DOC_CM_PHRASES = { next: "Next", previous: "Previous", all: "All", "match case": "Match case", regexp: "Regular expression", "by word": "Whole word", Replace: "Replace with", replace: "Replace", "replace all": "Replace all", close: "Close find", go: "Go" };
   function docSearchCountText(state, CM) {
     const query = CM.search.getSearchQuery(state);
-    if (!query.search || !query.valid) return "";
+    if (!query.search) return "";
+    //: A pattern that does not parse says so (L-documents-141: "(alpha" with Regexp said nothing).
+    if (!query.valid) return "Not a valid pattern";
     let n = 0;
     for (const cursor = query.getCursor(state); n < DOC_SEARCH_COUNT_CAP && !cursor.next().done;) n += 1;
     if (!n) return "No matches";
     return n >= DOC_SEARCH_COUNT_CAP ? "1,000+ matches" : `${n} match${n === 1 ? "" : "es"}`;
   }
+  //: The panel's words come with its count: one extension the editor already takes (documents-view.js).
   function docCmSearchCount(CM) {
-    return CM.view.ViewPlugin.fromClass(class {
+    return [CM.state.EditorState.phrases.of(DOC_CM_PHRASES), CM.view.ViewPlugin.fromClass(class {
       constructor(view) { this.query = null; this.update({ view, docChanged: true, state: view.state }); }
       update(update) {
         const { view } = update;
@@ -348,8 +354,11 @@
           else panel.append(out, all);
         }
         out.textContent = docSearchCountText(view.state, CM);
+        const field = panel.querySelector("input[name=search]");
+        if (query.search && !query.valid) field?.setAttribute("aria-invalid", "true");
+        else field?.removeAttribute("aria-invalid");
       }
-    });
+    })];
   }
   //: **Code colours from the app's own palette, and the reason this is not
   //: optional.** The owner: "for code files, include code syntax and make it a

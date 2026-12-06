@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: a document's find panel reads in sentence case with the every-document dialog's words, its close button is named and full size, and a regular expression that does not parse says "Not a valid pattern" (L-documents-140, 141).
 - Fixed: renaming a diagram block on the picture uses the app's font, not the browser's small default (L-documents-139).
 - Fixed: Copy as Mermaid and Copy as SVG on a diagram say they copied, as Copy as picture does (L-documents-134).
 - Fixed: diagram Undo and Redo (buttons, keys and menu) say "Undone." or "Nothing to undo.", and every diagram kind, not only flowcharts, shows its messages under the toolbar (L-documents-132).

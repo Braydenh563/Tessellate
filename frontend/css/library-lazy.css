@@ -17531,15 +17531,9 @@ input[type="color"].wb-mixed {
   border: 0;
   cursor: pointer;
   padding: var(--space-1);
-  min-width: 24px;
-  min-block-size: 24px;
-}
-
-@media (pointer: coarse) {
-  :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
-    min-width: var(--target-min);
-    min-block-size: var(--target-min);
-  }
+  /* The target token: 28 here, 44 on a phone (10-responsive.css); it was 24x24 at 1440 (L-documents-140). */
+  min-width: var(--target-min);
+  min-block-size: var(--target-min);
 }
 
 /* Find and replace, restyled onto the app's own field recipe rather than
@@ -17548,14 +17542,6 @@ input[type="color"].wb-mixed {
    and button *shapes* come from the app's existing rules by reusing their
    selectors here rather than by re-describing them. A note's edit box carries
    the same panel (L-world-class-127). */
-
-@media (pointer: coarse) {
-  .note-surface .cm-search button[name="close"],
-  .doc-editor .cm-search button[name="close"] {
-    min-width: var(--target-min);
-    min-block-size: var(--target-min);
-  }
-}
 
 /* A code file is monospace (audit 1028 U7: the editor drew 14.72px system-ui
    in .cm-content and the gutter). `--mono` is not a defined token, every other

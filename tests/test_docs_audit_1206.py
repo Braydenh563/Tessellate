@@ -65,3 +65,26 @@ def test_the_rename_field_takes_the_builders_font():
     css = (JS.parent / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index(".dgm-rename {") :]
     assert "font: inherit;" in rule[: rule.index("}")]
+
+
+def test_the_find_panel_speaks_the_apps_words_and_refuses_a_bad_pattern():
+    """L-documents-140 and 141 (rows 16, 17): CodeMirror's panel said "next", "match case", "regexp", "by word"
+    and a bare 24x24 "×"; "(alpha" with Regexp said nothing and set no aria-invalid. findprobe.js at 1440 after:
+    "Next | Previous | All | Match case | Regular expression | Whole word | ... | Replace all", the close button
+    "Close find" 28x28, and "Not a valid pattern" with aria-invalid="true" until the pattern parses."""
+    cm = _read("documents-cm-load.js")
+    phrases = cm[cm.index("const DOC_CM_PHRASES = {") :]
+    phrases = phrases[: phrases.index("};")]
+    for word in ('"match case": "Match case"', 'regexp: "Regular expression"', '"by word": "Whole word"', 'close: "Close find"'):
+        assert word in phrases
+    replace = (JS.parent / "index.html").read_text(encoding="utf-8")
+    for label in ("Regular expression", "Match case", "Whole word"):
+        assert f"<span>{label}</span>" in replace  # the every-document dialog uses the same words
+    count = cm[cm.index("function docCmSearchCount(CM)") :]
+    assert count.index("CM.state.EditorState.phrases.of(DOC_CM_PHRASES)") < count.index("ViewPlugin.fromClass")
+    assert 'if (!query.valid) return "Not a valid pattern";' in cm
+    assert 'field?.setAttribute("aria-invalid", "true")' in count and 'field?.removeAttribute("aria-invalid")' in count
+    css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    close = css[css.index(':is(.doc-editor, .note-surface) .cm-search button[name="close"] {') :]
+    close = close[: close.index("}")]
+    assert "min-width: var(--target-min);" in close and "24px" not in close
