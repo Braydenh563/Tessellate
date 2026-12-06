@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the finder's search box tells a screen reader which result is chosen (aria-activedescendant), as the command palette does (L-ui-modernisation-357).
 - Fixed: the Library's title count reads "12 of 238 items" while a search filters, and the total again when it is cleared (L-ui-modernisation-356).
 - Fixed: the notification panel's Done on a reminder and Clear all show an Undo toast, and focus lands on the next control instead of a plain text line (L-ui-modernisation-355).
 - Fixed: Reminders, Add pressed twice quickly makes one reminder (it made two; L-ui-modernisation-354).

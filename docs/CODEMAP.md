@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9473, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3782, tests 27253, plan headings 701, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9474, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3782, tests 27254, plan headings 701, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9473)
+## Frontend functions (9474)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7068,7 +7068,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `updateLibraryCreateButton` | frontend/js/library-create-skills.js:416 |
 | `watchSkillColumns` | frontend/js/library-create-skills.js:778 |
 
-### frontend/js/library-doc-types.js (21)
+### frontend/js/library-doc-types.js (22)
 
 | Name | File:line |
 |---|---|
@@ -7079,20 +7079,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTypeHeadingsFit` | frontend/js/library-doc-types.js:155 |
 | `docTypeItems` | frontend/js/library-doc-types.js:120 |
 | `docTypeMenu` | frontend/js/library-doc-types.js:194 |
-| `libraryColumnCount` | frontend/js/library-doc-types.js:742 |
-| `libraryCustomCmp` | frontend/js/library-doc-types.js:650 |
+| `libraryColumnCount` | frontend/js/library-doc-types.js:750 |
+| `libraryCustomCmp` | frontend/js/library-doc-types.js:658 |
+| `libraryDockCount` | frontend/js/library-doc-types.js:539 |
 | `libraryIsDoc` | frontend/js/library-doc-types.js:361 |
 | `libraryKeyOf` | frontend/js/library-doc-types.js:454 |
-| `librarySorted` | frontend/js/library-doc-types.js:654 |
+| `librarySorted` | frontend/js/library-doc-types.js:662 |
 | `libraryView` | frontend/js/library-doc-types.js:450 |
 | `loadDocTypeTable` | frontend/js/library-doc-types.js:103 |
 | `loadLibrary` | frontend/js/library-doc-types.js:470 |
-| `refreshLibrarySemantic` | frontend/js/library-doc-types.js:701 |
+| `refreshLibrarySemantic` | frontend/js/library-doc-types.js:709 |
 | `renderIncrementally` | frontend/js/library-doc-types.js:248 |
-| `renderLibraryFilters` | frontend/js/library-doc-types.js:560 |
-| `renderLibraryOverview` | frontend/js/library-doc-types.js:538 |
+| `renderLibraryFilters` | frontend/js/library-doc-types.js:568 |
+| `renderLibraryOverview` | frontend/js/library-doc-types.js:546 |
 | `renderLibraryView` | frontend/js/library-doc-types.js:458 |
-| `watchLibraryColumns` | frontend/js/library-doc-types.js:761 |
+| `watchLibraryColumns` | frontend/js/library-doc-types.js:769 |
 
 ### frontend/js/library-docs-images.js (16)
 
@@ -7363,15 +7364,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `binRoutes` | frontend/js/library-render.js:592 |
-| `keepLibraryScroll` | frontend/js/library-render.js:722 |
-| `libraryActions` | frontend/js/library-render.js:297 |
-| `librarySelectedItems` | frontend/js/library-render.js:680 |
-| `linkNoteFromLibrary` | frontend/js/library-render.js:610 |
+| `binRoutes` | frontend/js/library-render.js:588 |
+| `keepLibraryScroll` | frontend/js/library-render.js:718 |
+| `libraryActions` | frontend/js/library-render.js:293 |
+| `librarySelectedItems` | frontend/js/library-render.js:676 |
+| `linkNoteFromLibrary` | frontend/js/library-render.js:606 |
 | `renderLibrary` | frontend/js/library-render.js:4 |
-| `renderLibraryContextBars` | frontend/js/library-render.js:629 |
-| `toggleLibrarySelection` | frontend/js/library-render.js:684 |
-| `withLibraryCopyActions` | frontend/js/library-render.js:275 |
+| `renderLibraryContextBars` | frontend/js/library-render.js:625 |
+| `toggleLibrarySelection` | frontend/js/library-render.js:680 |
+| `withLibraryCopyActions` | frontend/js/library-render.js:271 |
 
 ### frontend/js/library-selectbars.js (13)
 
@@ -8685,12 +8686,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeFinder` | frontend/js/search.js:717 |
+| `closeFinder` | frontend/js/search.js:720 |
 | `finderActions` | frontend/js/search.js:125 |
 | `finderFeatureOffer` | frontend/js/search.js:405 |
 | `finderGroupAt` | frontend/js/search.js:483 |
 | `finderKindOffer` | frontend/js/search.js:348 |
-| `finderMove` | frontend/js/search.js:671 |
+| `finderMove` | frontend/js/search.js:673 |
 | `finderOffer` | frontend/js/search.js:339 |
 | `finderOverlay` | frontend/js/search.js:120 |
 | `finderRender` | frontend/js/search.js:489 |
@@ -8698,7 +8699,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `finderRenderFilters` | frontend/js/search.js:425 |
 | `finderRenderNothing` | frontend/js/search.js:313 |
 | `finderResultsRole` | frontend/js/search.js:281 |
-| `finderSavedAs` | frontend/js/search.js:730 |
+| `finderSavedAs` | frontend/js/search.js:733 |
 | `finderSearch` | frontend/js/search.js:150 |
 | `finderSorted` | frontend/js/search.js:263 |
 | `finderSpellingOffer` | frontend/js/search.js:392 |
@@ -8706,15 +8707,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `finderUse` | frontend/js/search.js:359 |
 | `finderWhyNothing` | frontend/js/search.js:331 |
 | `finderWordlist` | frontend/js/search.js:369 |
-| `forgetSavedFind` | frontend/js/search.js:845 |
-| `openFinder` | frontend/js/search.js:698 |
-| `persistSavedFinds` | frontend/js/search.js:806 |
-| `renameSavedFind` | frontend/js/search.js:836 |
-| `renderSavedFinds` | frontend/js/search.js:854 |
-| `saveFinderSearch` | frontend/js/search.js:815 |
-| `savedFinds` | frontend/js/search.js:802 |
-| `syncFinderStar` | frontend/js/search.js:734 |
-| `wireFinder` | frontend/js/search.js:744 |
+| `forgetSavedFind` | frontend/js/search.js:848 |
+| `openFinder` | frontend/js/search.js:701 |
+| `persistSavedFinds` | frontend/js/search.js:809 |
+| `renameSavedFind` | frontend/js/search.js:839 |
+| `renderSavedFinds` | frontend/js/search.js:857 |
+| `saveFinderSearch` | frontend/js/search.js:818 |
+| `savedFinds` | frontend/js/search.js:805 |
+| `syncFinderStar` | frontend/js/search.js:737 |
+| `wireFinder` | frontend/js/search.js:747 |
 
 ### frontend/js/semantic-notice.js (5)
 
@@ -33979,7 +33980,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27253)
+## Tests (27254)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37062,7 +37063,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sheet_host_reopen.py | 1 |
 | tests/test_sheet_modeless_resize.py | 2 |
 | tests/test_sheet_rows_1661.py | 1 |
-| tests/test_shell_audit_1206.py | 5 |
+| tests/test_shell_audit_1206.py | 6 |
 | tests/test_shell_fixes.py | 8 |
 | tests/test_shell_halfwindow.py | 9 |
 | tests/test_shell_ux_1030.py | 2 |
@@ -38193,12 +38194,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:162 |
+| Needs hardware | docs/roadmap/LEDGER.md:161 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:158 |
+| Owner calls | docs/roadmap/LEDGER.md:157 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38378,7 +38379,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:167 |
+| Plan session briefs | docs/roadmap/LEDGER.md:166 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38440,25 +38441,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:183 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:267 |
+| chat | docs/roadmap/LEDGER.md:182 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:266 |
 | documents | docs/roadmap/LEDGER.md:72 |
-| documents | docs/roadmap/LEDGER.md:207 |
-| general | docs/roadmap/LEDGER.md:148 |
+| documents | docs/roadmap/LEDGER.md:206 |
+| general | docs/roadmap/LEDGER.md:147 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:171 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:279 |
+| graph | docs/roadmap/LEDGER.md:170 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:278 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:97 |
-| mindmap | docs/roadmap/LEDGER.md:219 |
-| timeline | docs/roadmap/LEDGER.md:144 |
-| timeline | docs/roadmap/LEDGER.md:243 |
+| mindmap | docs/roadmap/LEDGER.md:218 |
+| timeline | docs/roadmap/LEDGER.md:143 |
+| timeline | docs/roadmap/LEDGER.md:242 |
 | ui-modernisation | docs/roadmap/LEDGER.md:99 |
-| ui-modernisation | docs/roadmap/LEDGER.md:231 |
+| ui-modernisation | docs/roadmap/LEDGER.md:230 |
 | whiteboard | docs/roadmap/LEDGER.md:70 |
-| whiteboard | docs/roadmap/LEDGER.md:195 |
-| world-class | docs/roadmap/LEDGER.md:146 |
-| world-class | docs/roadmap/LEDGER.md:255 |
+| whiteboard | docs/roadmap/LEDGER.md:194 |
+| world-class | docs/roadmap/LEDGER.md:145 |
+| world-class | docs/roadmap/LEDGER.md:254 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

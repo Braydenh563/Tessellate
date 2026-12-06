@@ -494,6 +494,7 @@ function finderRender() {
   let rows = finderSorted();
   results.replaceChildren();
   finderState.active = -1;
+  document.getElementById("finder-input")?.removeAttribute("aria-activedescendant");
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
     finderRenderNothing(results);
@@ -567,6 +568,7 @@ function finderRender() {
     row.className = "finder-row";
     row.setAttribute("role", "option");
     row.setAttribute("aria-selected", "false");
+    row.id = `finder-option-${index}`; // the input's aria-activedescendant names it (L-ui-modernisation-357)
     row.dataset.index = String(index);
     //: What a drag or a copy reads the row as (obj-ref.js); a kind that is not an object is skipped there.
     if (hit.id != null) Object.assign(row.dataset, { obj: `${hit.kind}:${hit.id}`, objTitle: hit.title || "" });
@@ -686,6 +688,7 @@ function finderMove(step) {
   finderState.active = next;
   row.setAttribute("aria-selected", "true");
   row.classList.add("is-active");
+  document.getElementById("finder-input")?.setAttribute("aria-activedescendant", row.id);
   //: The list's own `scrollTop`, never `scrollIntoView`, which walks every
   //: scrolling ancestor including the page (DESIGN.md, the recipe index).
   if (top < seen.top) box.scrollTop = top;

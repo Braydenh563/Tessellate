@@ -73,3 +73,10 @@ def test_library_count_says_n_of_m_while_a_search_filters():
     types = (JS / "library-doc-types.js").read_text(encoding="utf-8")
     assert "`${shown} of ${nounCount(libraryEverything, \"item\")}`" in types
     assert "libraryEverything = count;" in types
+
+
+def test_finder_names_the_chosen_row_in_aria_activedescendant():
+    text = (JS / "search.js").read_text(encoding="utf-8")
+    assert "row.id = `finder-option-${index}`" in text
+    assert 'setAttribute("aria-activedescendant", row.id)' in text
+    assert 'removeAttribute("aria-activedescendant")' in text
