@@ -34,6 +34,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: `POST /sync/pass` asks for the password again, checked and throttled like `/auth/recovery-key`, before it hands out a sync pass or the data key; a password change, Re-encrypt, a restore, a reset and Lock everywhere now end every sync pass, so the paired computer pairs again (L-world-class-929)
 - Fixed: Goals: Finish and Reopen take Undo (the toast and Ctrl+Z) and the toast says a finished goal is under Show, Finished; a new "Use again" menu item makes an open copy with every step unticked (a finished goal as a template); Target day opens the date field (a month grid, a typed day like "next Friday", Today and Clear) in place of a year-month-day text box.
 - Changed: three more `!important` declarations won by specificity (L-ui-modernisation-266): the OCR menu-held buttons by `button.ghost` at (0,3,1), and the Ask and find inputs by `--border-style: none`, the token the Appearance rule reads; `!important` outside the allowlist 12 to 9, computed styles of 8,700 to 10,700 id-keyed elements unchanged at 1440 and 390, light and dark.
 - Changed: LEDGER row L-ui-modernisation-266 closed at its floors (2026-12-06): !important 9, literal z-index 16, colour literals 0, tokens 407; each remaining item and its reason is on the row in HISTORY.

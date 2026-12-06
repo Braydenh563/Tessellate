@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api.routes_auth import require_unlock
+from tessellate.api.routes_auth import MAX_PASSWORD_CHARS, _check_current_password, require_unlock
 from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.core import deps, lantrust, sync_state
 from tessellate.core import lantrust_names
@@ -97,16 +97,20 @@ def sync_status() -> dict:
 class PassBody(BaseModel):
     peer: str = Field(min_length=1, max_length=40)
     want_key: bool = False
+    #: The password again (L-world-class-929): a session is not proof of knowing it, and this hands out the
+    #: data key and a pass that outlives the session, so it is checked and throttled like `/auth/recovery-key`.
+    password: str = Field(min_length=1, max_length=MAX_PASSWORD_CHARS)
 
 
 @router.post("/sync/pass")
-def sync_pass(body: PassBody, request: Request) -> dict:
+def sync_pass(body: PassBody, request: Request, session: Session = Depends(get_session)) -> dict:
     """The other computer, signed in, asks for its pass (decision 11).
 
-    It must carry a device cookie. A device from the network that had to wait
+    It must carry a device cookie and the password. A device from the network that had to wait
     for Allow is listed already; one that did not have to (asking off, or
     this computer itself) is listed now, so Remove can always end the pass."""
     data_dir = deps.get_config().data_dir
+    _check_current_password(request, session, body.password)
     raw = request.cookies.get(lantrust.DEVICE_COOKIE, "")
     if not 20 <= len(raw) <= 100:
         raise HTTPException(status_code=403, detail=NO_DEVICE)

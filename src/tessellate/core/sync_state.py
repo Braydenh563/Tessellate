@@ -139,6 +139,16 @@ def issue_pass(data_dir: Path, device: str) -> str:
     return raw
 
 
+@_locked
+def revoke_passes(data_dir: Path) -> None:
+    """End every pass this computer issued (L-world-class-929): a password change, a re-key, a restore and
+    Lock everywhere end every session, and a pass is a session that outlives restarts, so it ends with them."""
+    state = _read(data_dir)
+    if state.get("passes"):
+        state["passes"] = {}
+        _write(data_dir, state)
+
+
 def pass_device(data_dir: Path, raw: str | None) -> str:
     """The device a pass was issued to, or '' for no such pass."""
     if not raw or len(raw) > 100:

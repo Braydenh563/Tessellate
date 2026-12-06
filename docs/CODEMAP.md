@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3763, tests 27153, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12998, test files 3763, tests 27161, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9463)
 
@@ -16055,7 +16055,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/.well-known/oauth-authorization-server` | GET | `server_metadata` | src/tessellate/api/routes_mcp_oauth.py:69 |
 | `/.well-known/oauth-protected-resource` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:53 |
 | `/.well-known/oauth-protected-resource/mcp` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:54 |
-| `/account` | GET | `account` | src/tessellate/api/routes_auth.py:1325 |
+| `/account` | GET | `account` | src/tessellate/api/routes_auth.py:1327 |
 | `/activity` | GET | `list_activity` | src/tessellate/api/routes_tasks.py:1033 |
 | `/activity/history` | GET | `activity_history` | src/tessellate/api/routes_tasks.py:1040 |
 | `/activity/{job_id:path}/stop` | POST | `stop_activity` | src/tessellate/api/routes_tasks.py:1144 |
@@ -16072,7 +16072,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/audit` | GET | `audit_log` | src/tessellate/api/routes_settings_audit.py:40 |
 | `/audit/export.csv` | GET | `audit_export_csv` | src/tessellate/api/routes_settings_audit.py:100 |
 | `/auto` | PUT | `tidy_auto` | src/tessellate/api/routes_tidy.py:60 |
-| `/auto-session` | POST | `auto_session` | src/tessellate/api/routes_auth.py:1149 |
+| `/auto-session` | POST | `auto_session` | src/tessellate/api/routes_auth.py:1151 |
 | `/backups` | GET | `list_backups` | src/tessellate/api/routes_backups.py:124 |
 | `/backups` | POST | `backup_now` | src/tessellate/api/routes_backups.py:133 |
 | `/backups/bundle` | POST | `export_bundle` | src/tessellate/api/routes_backups.py:281 |
@@ -16127,7 +16127,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/bulk` | POST | `bulk_action` | src/tessellate/api/routes_learned.py:343 |
 | `/bulk` | POST | `bulk_edit_tags` | src/tessellate/api/routes_tags.py:106 |
 | `/capabilities` | GET | `capabilities` | src/tessellate/api/routes_capabilities.py:95 |
-| `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1371 |
+| `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1373 |
 | `/changelog` | GET | `changelog` | src/tessellate/api/app.py:1386 |
 | `/changes` | GET | `entry_changes` | src/tessellate/api/routes_entries.py:479 |
 | `/charts/question` | POST | `chart_for_question` | src/tessellate/api/routes_vision.py:402 |
@@ -16352,8 +16352,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/link-suggestions` | GET | `link_suggestions` | src/tessellate/api/routes_entries_relations.py:95 |
 | `/link-suggestions/reasons` | POST | `link_suggestion_reasons` | src/tessellate/api/routes_entries_relations.py:514 |
 | `/links/backfill-reasons` | POST | `backfill_link_reasons` | src/tessellate/api/routes_entries_relations.py:568 |
-| `/lock` | POST | `lock` | src/tessellate/api/routes_auth.py:1287 |
-| `/lock-all` | POST | `lock_all` | src/tessellate/api/routes_auth.py:1562 |
+| `/lock` | POST | `lock` | src/tessellate/api/routes_auth.py:1289 |
+| `/lock-all` | POST | `lock_all` | src/tessellate/api/routes_auth.py:1565 |
 | `/logs` | DELETE | `clear_server_logs` | src/tessellate/api/routes_settings_logs.py:132 |
 | `/logs` | GET | `server_logs` | src/tessellate/api/routes_settings_logs.py:29 |
 | `/logs/client` | POST | `record_client_error` | src/tessellate/api/routes_settings_logs.py:65 |
@@ -16376,8 +16376,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/mcp-oauth/requests/{request_id}/approve` | POST | `approve_request` | src/tessellate/api/routes_mcp_oauth.py:183 |
 | `/mcp-oauth/requests/{request_id}/deny` | POST | `deny_request` | src/tessellate/api/routes_mcp_oauth.py:195 |
 | `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1370 |
-| `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1135 |
-| `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1118 |
+| `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1137 |
+| `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1120 |
 | `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:919 |
 | `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1518 |
 | `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1493 |
@@ -16445,11 +16445,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:519 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
 | `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:640 |
-| `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1237 |
+| `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1239 |
 | `/patterns` | GET | `patterns` | src/tessellate/api/routes_insights.py:445 |
 | `/personas/suggest-thinking-words` | POST | `suggest_persona_thinking_words` | src/tessellate/api/routes_settings.py:176 |
-| `/pin` | POST | `set_pin` | src/tessellate/api/routes_auth.py:1481 |
-| `/pin/forget` | POST | `forget_pin` | src/tessellate/api/routes_auth.py:1524 |
+| `/pin` | POST | `set_pin` | src/tessellate/api/routes_auth.py:1484 |
+| `/pin/forget` | POST | `forget_pin` | src/tessellate/api/routes_auth.py:1527 |
 | `/preferences` | GET | `get_preferences` | src/tessellate/api/routes_settings.py:808 |
 | `/preferences` | PUT | `update_preferences` | src/tessellate/api/routes_settings.py:1332 |
 | `/preferences/defaults` | GET | `get_preference_defaults` | src/tessellate/api/routes_settings.py:1360 |
@@ -16508,9 +16508,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/recordings/{recording_id}/transcript.srt` | GET | `transcript_srt` | src/tessellate/api/routes_recordings.py:725 |
 | `/recordings/{recording_id}/transcript.vtt` | GET | `transcript_vtt` | src/tessellate/api/routes_recordings.py:730 |
 | `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:262 |
-| `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:325 |
-| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:248 |
-| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:295 |
+| `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:328 |
+| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:251 |
+| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:298 |
 | `/recycle-bin/empty` | POST | `empty_recycle_bin` | src/tessellate/api/routes_settings_audit.py:313 |
 | `/redo` | POST | `redo` | src/tessellate/api/routes_learned_audit.py:82 |
 | `/reference-counts` | GET | `entry_reference_counts` | src/tessellate/api/routes_entries.py:528 |
@@ -16519,16 +16519,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/remarks` | GET | `remarks` | src/tessellate/api/routes_insights.py:457 |
 | `/rename` | POST | `rename_folder` | src/tessellate/api/routes_chat_folders.py:85 |
 | `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:72 |
-| `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:441 |
-| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:380 |
-| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:416 |
+| `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:444 |
+| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:383 |
+| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:419 |
 | `/restore` | POST | `restore` | src/tessellate/api/routes_library_meta.py:52 |
 | `/restore` | POST | `restore_ask_turns` | src/tessellate/api/routes_ask_history.py:216 |
 | `/restore` | POST | `restore_conversation` | src/tessellate/api/routes_conversations.py:1305 |
 | `/restore` | POST | `restore_tags` | src/tessellate/api/routes_tags.py:114 |
 | `/review-queue` | GET | `review_queue` | src/tessellate/api/routes_vision.py:89 |
 | `/review-queue/{entry_id}/accept` | POST | `accept_filing` | src/tessellate/api/routes_vision.py:98 |
-| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:60 |
+| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:61 |
 | `/run` | POST | `run_check` | src/tessellate/api/routes_learned_audit.py:23 |
 | `/run` | POST | `run_now` | src/tessellate/api/routes_night.py:50 |
 | `/running-copies` | GET | `running_copies_list` | src/tessellate/api/routes_tasks.py:935 |
@@ -16542,7 +16542,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sampling` | GET | `sampling_settings` | src/tessellate/api/routes_models.py:866 |
 | `/sampling` | PUT | `save_sampling_settings` | src/tessellate/api/routes_models.py:914 |
 | `/seed-examples` | POST | `seed_example_entries` | src/tessellate/api/routes_entries.py:513 |
-| `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:867 |
+| `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:869 |
 | `/shutdown` | POST | `shutdown` | src/tessellate/api/routes_tasks.py:887 |
 | `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:135 |
 | `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:194 |
@@ -16571,7 +16571,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/stats` | GET | `ask_history_stats` | src/tessellate/api/routes_ask_history.py:72 |
 | `/stats` | GET | `stats` | src/tessellate/api/routes_insights.py:43 |
 | `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:191 |
-| `/status` | GET | `status` | src/tessellate/api/routes_auth.py:826 |
+| `/status` | GET | `status` | src/tessellate/api/routes_auth.py:828 |
 | `/status` | GET | `status` | src/tessellate/api/routes_models.py:720 |
 | `/status` | GET | `status` | src/tessellate/api/routes_translate.py:22 |
 | `/status` | GET | `status` | src/tessellate/api/routes_voice.py:27 |
@@ -16591,11 +16591,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sync/file` | GET | `sync_file` | src/tessellate/api/routes_sync.py:77 |
 | `/sync/items` | GET | `sync_items` | src/tessellate/api/routes_sync.py:65 |
 | `/sync/manifest` | GET | `sync_manifest` | src/tessellate/api/routes_sync.py:58 |
-| `/sync/now` | POST | `sync_now` | src/tessellate/api/routes_sync.py:155 |
-| `/sync/pair` | DELETE | `sync_unpair` | src/tessellate/api/routes_sync.py:147 |
-| `/sync/pair` | POST | `sync_pair` | src/tessellate/api/routes_sync.py:134 |
-| `/sync/pass` | POST | `sync_pass` | src/tessellate/api/routes_sync.py:102 |
-| `/sync/reset` | POST | `sync_reset` | src/tessellate/api/routes_sync.py:167 |
+| `/sync/now` | POST | `sync_now` | src/tessellate/api/routes_sync.py:159 |
+| `/sync/pair` | DELETE | `sync_unpair` | src/tessellate/api/routes_sync.py:151 |
+| `/sync/pair` | POST | `sync_pair` | src/tessellate/api/routes_sync.py:138 |
+| `/sync/pass` | POST | `sync_pass` | src/tessellate/api/routes_sync.py:105 |
+| `/sync/reset` | POST | `sync_reset` | src/tessellate/api/routes_sync.py:171 |
 | `/sync/segment` | GET | `sync_segment` | src/tessellate/api/routes_sync.py:47 |
 | `/sync/status` | GET | `sync_status` | src/tessellate/api/routes_sync.py:91 |
 | `/system/clear-static-cache` | POST | `system_clear_static_cache` | src/tessellate/api/app.py:1307 |
@@ -16636,9 +16636,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/undo/{undo_id}` | POST | `tidy_undo` | src/tessellate/api/routes_tidy.py:70 |
 | `/unforget` | POST | `unforget_everything` | src/tessellate/api/routes_learned.py:325 |
 | `/unkeep` | POST | `unkeep` | src/tessellate/api/routes_learned_audit.py:73 |
-| `/unlock` | POST | `unlock` | src/tessellate/api/routes_auth.py:1032 |
+| `/unlock` | POST | `unlock` | src/tessellate/api/routes_auth.py:1034 |
 | `/unlock` | POST | `unlock` | src/tessellate/api/routes_hello.py:285 |
-| `/unlock-vault` | POST | `unlock_vault` | src/tessellate/api/routes_auth.py:1188 |
+| `/unlock-vault` | POST | `unlock_vault` | src/tessellate/api/routes_auth.py:1190 |
 | `/utilities/rates` | DELETE | `reset_rates` | src/tessellate/api/routes_utilities.py:90 |
 | `/utilities/rates` | GET | `get_rates` | src/tessellate/api/routes_utilities.py:68 |
 | `/utilities/rates` | PUT | `put_rates` | src/tessellate/api/routes_utilities.py:73 |
@@ -16804,7 +16804,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12997)
+## Backend modules (12998)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21468,9 +21468,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1319 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1313 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1477 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1320 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1314 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1478 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -25697,81 +25697,81 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `ChangePasswordBody` | src/tessellate/api/routes_auth.py:1318 |
-| `ForgetPinBody` | src/tessellate/api/routes_auth.py:1463 |
-| `GuardedTable` | src/tessellate/api/routes_auth.py:88 |
-| `MediaLinkIn` | src/tessellate/api/routes_auth.py:1131 |
-| `PasswordBody` | src/tessellate/api/routes_auth.py:664 |
-| `PasswordOnOpenBody` | src/tessellate/api/routes_auth.py:1232 |
-| `PinBody` | src/tessellate/api/routes_auth.py:1458 |
-| `VaultScope` | src/tessellate/api/routes_auth.py:180 |
-| `_GuardedDict` | src/tessellate/api/routes_auth.py:103 |
-| `_GuardedSet` | src/tessellate/api/routes_auth.py:107 |
-| `_HideTickets` | src/tessellate/api/routes_auth.py:157 |
-| `_answered` | src/tessellate/api/routes_auth.py:447 |
-| `_auto_session_allowed` | src/tessellate/api/routes_auth.py:320 |
-| `_bcrypt_input` | src/tessellate/api/routes_auth.py:584 |
-| `_bucket` | src/tessellate/api/routes_auth.py:472 |
-| `_check_current_password` | src/tessellate/api/routes_auth.py:1467 |
-| `_clear_unlock_failures` | src/tessellate/api/routes_auth.py:441 |
-| `_client_key` | src/tessellate/api/routes_auth.py:459 |
-| `_cookie_secure` | src/tessellate/api/routes_auth.py:242 |
-| `_device_cookie` | src/tessellate/api/routes_auth.py:921 |
-| `_device_must_wait` | src/tessellate/api/routes_auth.py:953 |
-| `_drop_stale_pending` | src/tessellate/api/routes_auth.py:501 |
-| `_end_network_sessions` | src/tessellate/api/routes_auth.py:907 |
-| `_finish_unlock` | src/tessellate/api/routes_auth.py:1059 |
-| `_forget_dead_tickets` | src/tessellate/api/routes_auth.py:235 |
-| `_from_the_network` | src/tessellate/api/routes_auth.py:942 |
-| `_from_this_computer` | src/tessellate/api/routes_auth.py:296 |
-| `_get_user` | src/tessellate/api/routes_auth.py:672 |
-| `_grant_media` | src/tessellate/api/routes_auth.py:328 |
-| `_hash_password` | src/tessellate/api/routes_auth.py:597 |
-| `_hold_new_device` | src/tessellate/api/routes_auth.py:964 |
-| `_is_loopback_address` | src/tessellate/api/routes_auth.py:285 |
-| `_iso` | src/tessellate/api/routes_auth.py:1367 |
-| `_issue_token` | src/tessellate/api/routes_auth.py:816 |
-| `_locked` | src/tessellate/api/routes_auth.py:94 |
-| `_new_password_problem` | src/tessellate/api/routes_auth.py:626 |
-| `_no_password_yet` | src/tessellate/api/routes_auth.py:715 |
-| `_no_password_yet_now` | src/tessellate/api/routes_auth.py:737 |
-| `_notebook_has_password_now` | src/tessellate/api/routes_auth.py:1575 |
-| `_password_matches` | src/tessellate/api/routes_auth.py:601 |
-| `_password_set` | src/tessellate/api/routes_auth.py:691 |
-| `_pin_binding` | src/tessellate/api/routes_auth.py:993 |
-| `_record_failure` | src/tessellate/api/routes_auth.py:549 |
-| `_refuse_if_throttled` | src/tessellate/api/routes_auth.py:511 |
-| `_require_this_computer` | src/tessellate/api/routes_auth.py:1277 |
-| `_restore_offer` | src/tessellate/api/routes_auth.py:859 |
-| `_revoke_media` | src/tessellate/api/routes_auth.py:356 |
-| `_set_device_cookie` | src/tessellate/api/routes_auth.py:926 |
-| `_sweep_expired` | src/tessellate/api/routes_auth.py:207 |
-| `_token_valid` | src/tessellate/api/routes_auth.py:374 |
-| `_unlock_failed` | src/tessellate/api/routes_auth.py:542 |
-| `_unlock_succeeded` | src/tessellate/api/routes_auth.py:558 |
-| `_unlock_with_pin` | src/tessellate/api/routes_auth.py:1000 |
-| `_wait_left` | src/tessellate/api/routes_auth.py:490 |
-| `account` | src/tessellate/api/routes_auth.py:1326 |
-| `auto_session` | src/tessellate/api/routes_auth.py:1150 |
-| `change_password` | src/tessellate/api/routes_auth.py:1372 |
-| `end_every_session` | src/tessellate/api/routes_auth.py:791 |
-| `forget_pin` | src/tessellate/api/routes_auth.py:1525 |
-| `lock` | src/tessellate/api/routes_auth.py:1288 |
-| `lock_all` | src/tessellate/api/routes_auth.py:1563 |
-| `media_link` | src/tessellate/api/routes_auth.py:1136 |
-| `media_session` | src/tessellate/api/routes_auth.py:1119 |
-| `notebook_open` | src/tessellate/api/routes_auth.py:704 |
-| `password_on_open` | src/tessellate/api/routes_auth.py:280 |
-| `password_warning` | src/tessellate/api/routes_auth.py:633 |
-| `require_unlock` | src/tessellate/api/routes_auth.py:742 |
-| `require_unlock_media` | src/tessellate/api/routes_auth.py:760 |
-| `session_still_open` | src/tessellate/api/routes_auth.py:390 |
-| `set_password_on_open` | src/tessellate/api/routes_auth.py:1238 |
-| `set_pin` | src/tessellate/api/routes_auth.py:1482 |
-| `setup` | src/tessellate/api/routes_auth.py:868 |
-| `status` | src/tessellate/api/routes_auth.py:827 |
-| `unlock` | src/tessellate/api/routes_auth.py:1033 |
-| `unlock_vault` | src/tessellate/api/routes_auth.py:1189 |
+| `ChangePasswordBody` | src/tessellate/api/routes_auth.py:1320 |
+| `ForgetPinBody` | src/tessellate/api/routes_auth.py:1466 |
+| `GuardedTable` | src/tessellate/api/routes_auth.py:89 |
+| `MediaLinkIn` | src/tessellate/api/routes_auth.py:1133 |
+| `PasswordBody` | src/tessellate/api/routes_auth.py:665 |
+| `PasswordOnOpenBody` | src/tessellate/api/routes_auth.py:1234 |
+| `PinBody` | src/tessellate/api/routes_auth.py:1461 |
+| `VaultScope` | src/tessellate/api/routes_auth.py:181 |
+| `_GuardedDict` | src/tessellate/api/routes_auth.py:104 |
+| `_GuardedSet` | src/tessellate/api/routes_auth.py:108 |
+| `_HideTickets` | src/tessellate/api/routes_auth.py:158 |
+| `_answered` | src/tessellate/api/routes_auth.py:448 |
+| `_auto_session_allowed` | src/tessellate/api/routes_auth.py:321 |
+| `_bcrypt_input` | src/tessellate/api/routes_auth.py:585 |
+| `_bucket` | src/tessellate/api/routes_auth.py:473 |
+| `_check_current_password` | src/tessellate/api/routes_auth.py:1470 |
+| `_clear_unlock_failures` | src/tessellate/api/routes_auth.py:442 |
+| `_client_key` | src/tessellate/api/routes_auth.py:460 |
+| `_cookie_secure` | src/tessellate/api/routes_auth.py:243 |
+| `_device_cookie` | src/tessellate/api/routes_auth.py:923 |
+| `_device_must_wait` | src/tessellate/api/routes_auth.py:955 |
+| `_drop_stale_pending` | src/tessellate/api/routes_auth.py:502 |
+| `_end_network_sessions` | src/tessellate/api/routes_auth.py:909 |
+| `_finish_unlock` | src/tessellate/api/routes_auth.py:1061 |
+| `_forget_dead_tickets` | src/tessellate/api/routes_auth.py:236 |
+| `_from_the_network` | src/tessellate/api/routes_auth.py:944 |
+| `_from_this_computer` | src/tessellate/api/routes_auth.py:297 |
+| `_get_user` | src/tessellate/api/routes_auth.py:673 |
+| `_grant_media` | src/tessellate/api/routes_auth.py:329 |
+| `_hash_password` | src/tessellate/api/routes_auth.py:598 |
+| `_hold_new_device` | src/tessellate/api/routes_auth.py:966 |
+| `_is_loopback_address` | src/tessellate/api/routes_auth.py:286 |
+| `_iso` | src/tessellate/api/routes_auth.py:1369 |
+| `_issue_token` | src/tessellate/api/routes_auth.py:818 |
+| `_locked` | src/tessellate/api/routes_auth.py:95 |
+| `_new_password_problem` | src/tessellate/api/routes_auth.py:627 |
+| `_no_password_yet` | src/tessellate/api/routes_auth.py:716 |
+| `_no_password_yet_now` | src/tessellate/api/routes_auth.py:738 |
+| `_notebook_has_password_now` | src/tessellate/api/routes_auth.py:1579 |
+| `_password_matches` | src/tessellate/api/routes_auth.py:602 |
+| `_password_set` | src/tessellate/api/routes_auth.py:692 |
+| `_pin_binding` | src/tessellate/api/routes_auth.py:995 |
+| `_record_failure` | src/tessellate/api/routes_auth.py:550 |
+| `_refuse_if_throttled` | src/tessellate/api/routes_auth.py:512 |
+| `_require_this_computer` | src/tessellate/api/routes_auth.py:1279 |
+| `_restore_offer` | src/tessellate/api/routes_auth.py:861 |
+| `_revoke_media` | src/tessellate/api/routes_auth.py:357 |
+| `_set_device_cookie` | src/tessellate/api/routes_auth.py:928 |
+| `_sweep_expired` | src/tessellate/api/routes_auth.py:208 |
+| `_token_valid` | src/tessellate/api/routes_auth.py:375 |
+| `_unlock_failed` | src/tessellate/api/routes_auth.py:543 |
+| `_unlock_succeeded` | src/tessellate/api/routes_auth.py:559 |
+| `_unlock_with_pin` | src/tessellate/api/routes_auth.py:1002 |
+| `_wait_left` | src/tessellate/api/routes_auth.py:491 |
+| `account` | src/tessellate/api/routes_auth.py:1328 |
+| `auto_session` | src/tessellate/api/routes_auth.py:1152 |
+| `change_password` | src/tessellate/api/routes_auth.py:1374 |
+| `end_every_session` | src/tessellate/api/routes_auth.py:792 |
+| `forget_pin` | src/tessellate/api/routes_auth.py:1528 |
+| `lock` | src/tessellate/api/routes_auth.py:1290 |
+| `lock_all` | src/tessellate/api/routes_auth.py:1566 |
+| `media_link` | src/tessellate/api/routes_auth.py:1138 |
+| `media_session` | src/tessellate/api/routes_auth.py:1121 |
+| `notebook_open` | src/tessellate/api/routes_auth.py:705 |
+| `password_on_open` | src/tessellate/api/routes_auth.py:281 |
+| `password_warning` | src/tessellate/api/routes_auth.py:634 |
+| `require_unlock` | src/tessellate/api/routes_auth.py:743 |
+| `require_unlock_media` | src/tessellate/api/routes_auth.py:761 |
+| `session_still_open` | src/tessellate/api/routes_auth.py:391 |
+| `set_password_on_open` | src/tessellate/api/routes_auth.py:1240 |
+| `set_pin` | src/tessellate/api/routes_auth.py:1485 |
+| `setup` | src/tessellate/api/routes_auth.py:870 |
+| `status` | src/tessellate/api/routes_auth.py:829 |
+| `unlock` | src/tessellate/api/routes_auth.py:1035 |
+| `unlock_vault` | src/tessellate/api/routes_auth.py:1191 |
 
 ### src/tessellate/api/routes_auth_lan.py (22)
 
@@ -25804,21 +25804,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `RecoverBody` | src/tessellate/api/routes_auth_recovery.py:218 |
-| `RecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:214 |
-| `ResetBody` | src/tessellate/api/routes_auth_recovery.py:223 |
-| `RotateVaultKeyBody` | src/tessellate/api/routes_auth_recovery.py:56 |
-| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:286 |
-| `_end_sessions_and_issue` | src/tessellate/api/routes_auth_recovery.py:237 |
-| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth_recovery.py:229 |
-| `_stderr_log_name` | src/tessellate/api/routes_auth_recovery.py:405 |
-| `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:249 |
-| `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:417 |
-| `recover` | src/tessellate/api/routes_auth_recovery.py:326 |
-| `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:381 |
-| `reset` | src/tessellate/api/routes_auth_recovery.py:442 |
-| `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:61 |
-| `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:296 |
+| `RecoverBody` | src/tessellate/api/routes_auth_recovery.py:220 |
+| `RecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:216 |
+| `ResetBody` | src/tessellate/api/routes_auth_recovery.py:225 |
+| `RotateVaultKeyBody` | src/tessellate/api/routes_auth_recovery.py:57 |
+| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:289 |
+| `_end_sessions_and_issue` | src/tessellate/api/routes_auth_recovery.py:239 |
+| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth_recovery.py:231 |
+| `_stderr_log_name` | src/tessellate/api/routes_auth_recovery.py:408 |
+| `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:252 |
+| `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:420 |
+| `recover` | src/tessellate/api/routes_auth_recovery.py:329 |
+| `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:384 |
+| `reset` | src/tessellate/api/routes_auth_recovery.py:445 |
+| `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:62 |
+| `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:299 |
 
 ### src/tessellate/api/routes_backups.py (17)
 
@@ -27843,19 +27843,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `PairBody` | src/tessellate/api/routes_sync.py:129 |
+| `PairBody` | src/tessellate/api/routes_sync.py:133 |
 | `PassBody` | src/tessellate/api/routes_sync.py:97 |
 | `require_unlock_or_pass` | src/tessellate/api/routes_sync.py:31 |
 | `sync_file` | src/tessellate/api/routes_sync.py:78 |
 | `sync_items` | src/tessellate/api/routes_sync.py:66 |
 | `sync_manifest` | src/tessellate/api/routes_sync.py:59 |
-| `sync_now` | src/tessellate/api/routes_sync.py:156 |
-| `sync_pair` | src/tessellate/api/routes_sync.py:135 |
-| `sync_pass` | src/tessellate/api/routes_sync.py:103 |
-| `sync_reset` | src/tessellate/api/routes_sync.py:168 |
+| `sync_now` | src/tessellate/api/routes_sync.py:160 |
+| `sync_pair` | src/tessellate/api/routes_sync.py:139 |
+| `sync_pass` | src/tessellate/api/routes_sync.py:106 |
+| `sync_reset` | src/tessellate/api/routes_sync.py:172 |
 | `sync_segment` | src/tessellate/api/routes_sync.py:48 |
 | `sync_status` | src/tessellate/api/routes_sync.py:92 |
-| `sync_unpair` | src/tessellate/api/routes_sync.py:148 |
+| `sync_unpair` | src/tessellate/api/routes_sync.py:152 |
 
 ### src/tessellate/api/routes_tags.py (15)
 
@@ -31311,28 +31311,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `in_flight` | src/tessellate/core/stream_steps.py:41 |
 | `running` | src/tessellate/core/stream_steps.py:27 |
 
-### src/tessellate/core/sync_state.py (19)
+### src/tessellate/core/sync_state.py (20)
 
 | Name | File:line |
 |---|---|
-| `_landed` | src/tessellate/core/sync_state.py:178 |
+| `_landed` | src/tessellate/core/sync_state.py:188 |
 | `_locked` | src/tessellate/core/sync_state.py:35 |
 | `_pass_hash` | src/tessellate/core/sync_state.py:124 |
 | `_path` | src/tessellate/core/sync_state.py:44 |
 | `_read` | src/tessellate/core/sync_state.py:48 |
 | `_write` | src/tessellate/core/sync_state.py:56 |
-| `arrived` | src/tessellate/core/sync_state.py:185 |
+| `arrived` | src/tessellate/core/sync_state.py:195 |
 | `device_id` | src/tessellate/core/sync_state.py:66 |
-| `forget_link` | src/tessellate/core/sync_state.py:169 |
+| `forget_link` | src/tessellate/core/sync_state.py:179 |
 | `issue_pass` | src/tessellate/core/sync_state.py:129 |
 | `last_peer` | src/tessellate/core/sync_state.py:109 |
-| `link` | src/tessellate/core/sync_state.py:154 |
-| `pass_device` | src/tessellate/core/sync_state.py:142 |
+| `link` | src/tessellate/core/sync_state.py:164 |
+| `pass_device` | src/tessellate/core/sync_state.py:152 |
 | `peer` | src/tessellate/core/sync_state.py:90 |
 | `reset_device` | src/tessellate/core/sync_state.py:78 |
-| `save_arrived` | src/tessellate/core/sync_state.py:197 |
-| `save_arrived_many` | src/tessellate/core/sync_state.py:209 |
-| `save_link` | src/tessellate/core/sync_state.py:161 |
+| `revoke_passes` | src/tessellate/core/sync_state.py:143 |
+| `save_arrived` | src/tessellate/core/sync_state.py:207 |
+| `save_arrived_many` | src/tessellate/core/sync_state.py:219 |
+| `save_link` | src/tessellate/core/sync_state.py:171 |
 | `save_peer` | src/tessellate/core/sync_state.py:99 |
 
 ### src/tessellate/core/syntaxcheck.py (8)
@@ -32397,7 +32398,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `LanLink` | src/tessellate/entry/sync_link.py:200 |
+| `LanLink` | src/tessellate/entry/sync_link.py:202 |
 | `PairError` | src/tessellate/entry/sync_link.py:60 |
 | `_Wire` | src/tessellate/entry/sync_link.py:90 |
 | `_authority` | src/tessellate/entry/sync_link.py:127 |
@@ -32407,7 +32408,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `confirm_sentence` | src/tessellate/entry/sync_link.py:49 |
 | `fingerprint` | src/tessellate/entry/sync_link.py:83 |
 | `last_problem` | src/tessellate/entry/sync_link.py:68 |
-| `load` | src/tessellate/entry/sync_link.py:235 |
+| `load` | src/tessellate/entry/sync_link.py:237 |
 | `pair` | src/tessellate/entry/sync_link.py:173 |
 | `parse_address` | src/tessellate/entry/sync_link.py:73 |
 
@@ -33890,7 +33891,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27153)
+## Tests (27161)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37110,7 +37111,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sweep_boot_quiet_look.py | 1 |
 | tests/test_sweep_hooks_l_ui_75.py | 6 |
 | tests/test_sync_extras.py | 13 |
-| tests/test_sync_lan.py | 15 |
+| tests/test_sync_lan.py | 23 |
 | tests/test_sync_segments.py | 11 |
 | tests/test_sync_settings_group.py | 5 |
 | tests/test_sync_state_threads.py | 5 |

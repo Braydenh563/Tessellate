@@ -40,6 +40,7 @@ from tessellate.core import (
     pinstore,
     reminder_token,
     security,
+    sync_state,
     vault,
 )
 from tessellate.core import lantrust_names
@@ -805,6 +806,7 @@ def end_every_session() -> int:
     _owner_seen.clear()
     vault.revoke_all()
     vault.close()
+    sync_state.revoke_passes(get_config().data_dir)  # a pass is a lasting session (L-world-class-929)
     # The PIN is bound to the vault row being replaced (`pinstore.binding`):
     # it could open nothing now, so it goes rather than lingering as five
     # strikes' worth of guesses at a record that is already dead.
@@ -1439,6 +1441,7 @@ def change_password(
     _active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
+    sync_state.revoke_passes(get_config().data_dir)  # a paired computer pairs again with the new password
     token = _issue_token()
     vault.grant(token)
     _grant_media(request, response, token)
@@ -1569,6 +1572,7 @@ def lock_all(request: Request, response: Response) -> dict:
     _media_tickets.clear()
     _revoke_media(request, response)
     vault.close()
+    sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
     return {"locked": True, "sessions_ended": ended}
 
 

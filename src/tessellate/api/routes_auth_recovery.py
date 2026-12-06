@@ -19,6 +19,7 @@ from tessellate.core import (
     password_reset,
     reset_code,
     pinstore,
+    sync_state,
     vault,
 )
 from tessellate.core.config import ConfigManager
@@ -192,6 +193,7 @@ def rotate_vault_key(
     _base._active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
+    sync_state.revoke_passes(get_config().data_dir)  # L-world-class-929: a pass is a session too
     token = _issue_token()
     vault.grant(token)
     _grant_media(request, response, token)
@@ -235,10 +237,11 @@ def _refuse_unless_this_computer(request: Request) -> None:
 
 
 def _end_sessions_and_issue(request: Request, response: Response) -> str:
-    """Every session and every vault grant ends; the caller gets a new one."""
+    """Every session, every vault grant and every sync pass ends; the caller gets a new one."""
     _base._active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
+    sync_state.revoke_passes(get_config().data_dir)
     token = _issue_token()
     vault.grant(token)
     _grant_media(request, response, token)
