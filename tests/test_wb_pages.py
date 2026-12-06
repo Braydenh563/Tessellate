@@ -18,7 +18,7 @@ from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARD = frontend_text("whiteboard.js")
-LIBRARY = (ROOT / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("whiteboard-library.js")
 INDEX = index_html_text()
 
 

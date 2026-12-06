@@ -18,10 +18,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import gc_frame, unwrapped
+from tests._js_scope import gc_frame, canvas_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -145,7 +146,7 @@ def test_a_line_answers_the_pointer_and_a_click_opens_its_peek():
     assert "openGraphLinkPeek(edge, event, s.nodes);" in CANVAS
     assert 's.canvas.classList.toggle("graph-edge-hover", Boolean(edge));' in CANVAS
     assert "if (gcDrawEdgeHover(ctx, s, k, fadeStep, curvedLinks)) f.fading = true;" in CANVAS
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     peek = graph[graph.index("function openGraphLinkPeek") :]
     peek = peek[: peek.index("\n}\n")]
     assert 'panel.className = "help-popover graph-link-peek";' in peek

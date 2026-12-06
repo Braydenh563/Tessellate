@@ -253,7 +253,7 @@ def test_a_card_the_live_editor_drops_takes_its_instance_without_a_save():
 def test_the_live_editors_embed_widget_says_when_a_board_card_goes():
     """The widget half of the hook above: DocEmbedWidget's `destroy` dispatches `doc-embed-gone` only for a card holding
     a live board, so other embeds cost nothing."""
-    cm = (ROOT / "frontend/js/documents-cm.js").read_text(encoding="utf-8")
+    cm = (ROOT / "frontend/js/documents-cm-widgets.js").read_text(encoding="utf-8")
     widget = cm[cm.index("class DocEmbedWidget extends WidgetType") :]
     widget = widget[: widget.index("\n    }\n")]
     body = widget[widget.index("destroy(dom) {") :]

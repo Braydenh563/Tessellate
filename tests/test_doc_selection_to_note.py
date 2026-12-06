@@ -7,13 +7,14 @@ measured the menu rows and the saved note."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
-from tests._app_js import documents_text
+from tests._app_js import documents_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-PROSE = (ROOT / "frontend/js/documents-prose.js").read_text(encoding="utf-8")
+PROSE = unwrapped((ROOT / "frontend/js/documents-prose.js").read_text(encoding="utf-8"))
 DOCUMENTS = documents_text()
-EDITOR = (ROOT / "frontend/js/editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 
 
 def _fn(text: str, name: str) -> str:

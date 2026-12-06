@@ -21,13 +21,14 @@ import re
 from pathlib import Path
 from tests import _js_scope
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-LIBRARY = (FRONTEND / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 WHITEBOARD = (FRONTEND / "js" / "boards-gallery.js").read_text(encoding="utf-8")
 MENUS = (FRONTEND / "js" / "menus.js").read_text(encoding="utf-8")
-NAVIGATION = (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8")
+NAVIGATION = frontend_text("navigation.js")
 CSS = "\n".join(
     re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
     for p in sorted((FRONTEND / "css").glob("*.css"))
@@ -122,7 +123,7 @@ def test_the_overlay_covers_the_card_and_the_controls_sit_above_it():
 # identical to the tenth of a pixel to the old positions.
 
 INDEX = index_html_text()
-SETTINGS = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8")
+SETTINGS = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-sections.js").read_text(encoding="utf-8")
 
 # A summary that carries its one action (DESIGN.md's fold recipe allowed it)
 # is still a control inside a control; this is the one left, a ratchet that

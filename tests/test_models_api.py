@@ -13,6 +13,7 @@ from tessellate.ai.embeddings import EmbeddingService
 from tessellate.core import deps
 from tessellate.core.database import EmbeddingRecord
 from tests.fakes import FakeOllama
+from tests._app_js import frontend_text
 
 
 def _wait_for(client, check, timeout: float = 5.0) -> dict:
@@ -496,9 +497,9 @@ def test_a_launch_with_a_stand_in_note_retries_its_filing(client, monkeypatch):
 
     queued: list[str] = []
     monkeypatch.setattr(jobs, "enqueue", lambda kind, *a, **k: queued.append(kind))
-    from tessellate.api import routes_entries
+    from tessellate.entry import filing_background
 
-    monkeypatch.setattr(routes_entries, "stand_ins_waiting", lambda: 2)
+    monkeypatch.setattr(filing_background, "stand_ins_waiting", lambda: 2)
     monkeypatch.setattr(deps.get_ollama().__class__, "is_running", lambda self: True, raising=False)
     client.post("/models/warm-filing")
     assert queued == ["warm-filing", "file-entry"]
@@ -600,8 +601,15 @@ def test_a_start_up_choice_is_said_with_its_reason_until_one_is_picked(client, m
     response = client.post("/models/chat-model", json={"name": "granite4.1:3b"})
     assert response.status_code == 200
     assert client.get("/models/status").json()["chat_model_chosen_why"] == ""
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
-    assert "sayChatModelChosen(modelStatus);" in js and '"Change"' in js.split("function sayChatModelChosen", 1)[1][:900]
+    js = frontend_text("status.js")
+    assert "sayChatModelChosen(modelStatus);" in js and 'ensureModule("modelChosen")' in js
+    #: L671: the one line names the background and picture models too, from
+    #: fields the status already carries, and is shown once per browser. It
+    #: lives in a lazy file so the boot scripts stay under the gzip ratchet.
+    lazy = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "model-chosen.js").read_text(encoding="utf-8")
+    assert '"Change"' in lazy and "utility_model_resolved" in lazy and "vision_model_resolved" in lazy
+    assert "prefs.get(key)" in lazy and "!" not in lazy.split("toastAction(")[1].split("`")[1].replace("${", "")
+    assert "utility_model_resolved" in client.get("/models/status").json()
 
 
 def test_suggested_shares_the_status_polls_model_list(client, monkeypatch, route_waits):
@@ -895,20 +903,36 @@ def test_a_finished_download_is_in_the_installed_list_of_the_poll_that_reports_i
     """CI on PR 212 (3.12): the poll that said a pull succeeded still listed the models from before it. A poll
     waits `INSTALLED_REFRESH_BUDGET` for the runner's list and otherwise serves the last one, so on a loaded
     machine "Downloaded" arrived beside a list without the model. A runner that answers its list in 0.12 s
-    (over the 0.05 s budget, under the cold 0.2 s) makes that certain."""
-    real = fake_ollama.list_models
+    (over the 0.05 s budget, under the cold 0.2 s) made that certain, but against a wall clock: a stalled
+    worker could fall either side of those budgets. Budgets of zero make it certain without one: no poll
+    waits for any list, so every poll is offered the one it knew before."""
+    from tessellate.api import routes_models
 
-    def slow_list():
-        answer = real()  # as of when it was asked, like a runner's own list
-        time.sleep(0.12)
-        return answer
-
-    monkeypatch.setattr(fake_ollama, "list_models", slow_list)
+    monkeypatch.setattr(routes_models, "INSTALLED_REFRESH_BUDGET", 0.0)
+    monkeypatch.setattr(routes_models, "INSTALLED_COLD_BUDGET", 0.0)
     _wait_for(ai_client, lambda b: any(m["name"] == "llama3.2:latest" for m in b["installed_models"]))
     started = ai_client.post("/models/pull", json={"name": "nomic-embed-text"})
     assert started.status_code == 200
     body = _wait_for(ai_client, lambda b: b["pulls"].get("nomic-embed-text", {}).get("status") == "success")
     assert any(m["name"] == "nomic-embed-text" for m in body["installed_models"]), body["installed_models"]
+
+
+def test_a_finished_download_reads_as_running_until_the_runner_lists_it(ai_client, fake_ollama, monkeypatch):
+    """The flake above, made certain: a runner whose list lags the pull. "Done" must mean "listed" in the
+    same poll, so until the list has the model the poll still reports the download running, all of it done."""
+    real = fake_ollama.list_models
+    hide = {"on": True}
+    monkeypatch.setattr(
+        fake_ollama, "list_models", lambda: [m for m in real() if not (hide["on"] and m["name"].startswith("nomic-embed-text"))]
+    )
+    _wait_for(ai_client, lambda b: any(m["name"] == "llama3.2:latest" for m in b["installed_models"]))
+    started = ai_client.post("/models/pull", json={"name": "nomic-embed-text"})
+    assert started.status_code == 200
+    body = _wait_for(ai_client, lambda b: b["pulls"].get("nomic-embed-text", {}).get("done", 0) > 0 and b["pulls"]["nomic-embed-text"]["done"] == b["pulls"]["nomic-embed-text"]["total"])
+    assert body["pulls"]["nomic-embed-text"]["status"] == "running"
+    hide["on"] = False
+    body = _wait_for(ai_client, lambda b: b["pulls"].get("nomic-embed-text", {}).get("status") == "success")
+    assert any(m["name"] == "nomic-embed-text" for m in body["installed_models"])
 
 
 def test_a_list_slower_than_every_budget_never_shows_downloaded_beside_the_old_list(ai_client, fake_ollama, monkeypatch):
@@ -937,3 +961,19 @@ def test_a_list_slower_than_every_budget_never_shows_downloaded_beside_the_old_l
     for earlier in seen:
         if earlier["pulls"].get("nomic-embed-text", {}).get("status") == "success":
             assert any(m["name"] == "nomic-embed-text" for m in earlier["installed_models"])
+
+
+def test_a_failing_model_list_does_not_hold_a_finished_download(ai_client, fake_ollama, monkeypatch):
+    """Review of PR 253: a list that errors after the download finished is its answer, so the download is
+    reported as it is, not held at "running" for PULL_LIST_RETRY_SECONDS (10 s, past this wait)."""
+    from tessellate.ai.ollama_client import OllamaError
+
+    def refused():
+        raise OllamaError("refused")
+
+    _wait_for(ai_client, lambda b: any(m["name"] == "llama3.2:latest" for m in b["installed_models"]))
+    monkeypatch.setattr(fake_ollama, "list_models", refused)
+    started = ai_client.post("/models/pull", json={"name": "nomic-embed-text"})
+    assert started.status_code == 200
+    _wait_for(ai_client, lambda b: b["pulls"].get("nomic-embed-text", {}).get("status") == "success", timeout=4.0)
+

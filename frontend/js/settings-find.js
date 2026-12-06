@@ -6,27 +6,25 @@
 // so a page that never loaded this file still has the nav, the section filter
 // and the arrow keys.
 //
-// Two things, both measured against a pane that is 4,700px long at 1440x900
-// with nothing to say where you are in it (scratchpad/ui-sweeps/settingsia.js):
+// Two things, both measured against a pane 4,700px long at 1440x900 with
+// nothing to say where you are in it (scratchpad/ui-sweeps/settingsia.js):
 //
 // 1. **A setting is found, not only the section that mentions it.** The nav
-//    search already hid the sections whose text did not contain the word.
-//    Typing "similarity" then left one section and a person reading it for
-//    the field. The results list below the search field names each matching
-//    setting (a group head or a control's label) with the section and group
-//    it is in, and a press opens the section, scrolls to the setting and
-//    rings it the way a catalogue row's deep link does (`flashRevealed`).
+//    search hid the sections whose text did not contain the word, leaving one
+//    long section to read for the field. The results list below the search
+//    field names each matching setting (a group head or a control's label)
+//    with its section and group; a press opens the section, scrolls to the
+//    setting and rings it the way a catalogue row's deep link does.
 //
 // 2. **A long section has an index.** A strip of the section's own group
 //    heads, sticky at the top of the pane, the one you are in marked from
-//    `aria-current` (DESIGN.md, "A list that says where you are"). It exists
-//    only where it earns its place: four group heads or more and a pane at
-//    least one and a half windows tall.
+//    `aria-current` (DESIGN.md, "A list that says where you are"), only where
+//    it earns its place: four group heads or more and a pane at least one and
+//    a half windows tall.
 
 //: The elements a person would call "a setting": a group head, or the label of
 //: a control. The outermost match wins (a `label.setting-check` contains its
-//: own `span`), and a label inside a help popover, the nav or a hidden group is
-//: not one.
+//: own `span`); a label inside a help popover, the nav or a hidden group is not one.
 (() => {
   const SETTING_ROW_SELECTOR = "h3, h4, label, .setting-check, .check-row, .checkbox-label, legend, .setting-label, #help-topics summary";
 
@@ -40,14 +38,12 @@
   }
 
   //: Every findable setting in the Settings panes, read live from the DOM (the
-  //: panes are filled by JS after their first paint, so an index built at start
-  //: would be searching empty panes) and skipping what a person cannot see:
-  //: a pane's own hidden state does not count, a hidden group inside it does.
+  //: panes are filled by JS after their first paint) and skipping what a person
+  //: cannot see: a pane's own hidden state does not count, a hidden group inside it does.
   //: **Scanned once per open of the palette, not once per key** (audit 1031 PF3:
-  //: it cloned every label in the Settings panes on each letter, 49 ms of a key at
-  //: 4x). While the palette is open nothing edits the panes, so its rows are kept
-  //: under the open's own stamp (`data-opened`, set by `openPalette`); every other
-  //: asker (the Settings search, Help) still reads the live panes.
+  //: it cloned every label on each letter, 49 ms of a key at 4x). While the palette
+  //: is open nothing edits the panes, so its rows are kept under the open's own
+  //: stamp (`data-opened`, set by `openPalette`); every other asker still reads the live panes.
   function settingRows() {
     //: Asked before the first query, so the first word typed is read by meaning.
     meaningAsk();
@@ -61,32 +57,39 @@
   }
 
   //: **A pane is scanned again only when it changed** (INBOX 1620: `settingRowsScan` 452ms over six
-  //: keys at 4x CPU, a clone of every label in every pane on each letter). A pane's rows are kept
-  //: until a mutation inside it (not its own hidden flip, which the search makes on every key)
-  //: marks it stale (the observer is `settingsSectionText`'s, in settings.js).
+  //: keys at 4x CPU). A pane's rows are kept until a mutation inside it (not its own hidden flip,
+  //: which the search makes on every key) marks it stale (the observer is `settingsSectionText`'s).
   function settingRowsScan() {
     //: Asked for its side effect: the observer that marks a pane stale (settings.js).
     settingsSectionText(null);
     const rows = [];
-    //: Popped out, Appearance's rows sit in its panel (L-ui-modernisation-19), outside
-    //: the window the observer watches, so they are read fresh on each scan.
-    for (const pane of document.querySelectorAll("#settings-modal .settings-section, .appearance-panel-body")) {
-      const loose = pane.matches(".appearance-panel-body");
-      let part = loose ? null : settingRowsScan.panes.get(pane);
-      if (!part) part = settingRowsScan.pane(pane);
-      if (!loose) settingRowsScan.panes.set(pane, part);
+    //: The Appearance panel's body counts as the Appearance pane while it hosts the page (empty otherwise; L-ui-modernisation-19).
+    for (const pane of document.querySelectorAll("#settings-modal .settings-section, #appearance-panel .appearance-panel-body")) {
+      let part = settingRowsScan.panes.get(pane);
+      if (!part) settingRowsScan.panes.set(pane, (part = settingRowsScan.pane(pane)));
       rows.push(...part);
     }
     return rows;
   }
 
   settingRowsScan.panes = new WeakMap();
-  settingRowsScan.pane = function (pane) {
-    const rows = [];
-    const name = pane.matches(".appearance-panel-body") ? "appearance" : pane.id.slice("settings-".length);
+  //: A pane read in slices (`settingRowsWarm`): the elements still to read and the rows so far. A pane that
+  //: changes is dropped from here by settings.js's observer, and the warm starts it again.
+  settingRowsScan.partial = new WeakMap();
+  //: `until` (a `performance.now()` time) makes the read stop there and answer null; the next call goes on.
+  settingRowsScan.pane = function (pane, until = 0) {
+    let run = until && settingRowsScan.partial.get(pane);
+    if (!run) {
+      run = { rows: [], list: [...pane.querySelectorAll(SETTING_ROW_SELECTOR)], at: 0 };
+      if (until) settingRowsScan.partial.set(pane, run);
+    }
+    const { rows, list } = run;
+    const name = pane.dataset.rowsAs || pane.id.slice("settings-".length);
     const nav = document.querySelector(`#settings-nav [data-section="${name}"]`);
     const sectionLabel = nav ? nav.textContent.trim() : name;
-    for (const el of pane.querySelectorAll(SETTING_ROW_SELECTOR)) {
+    while (run.at < list.length) {
+      if (until && performance.now() > until) return null;
+      const el = list[run.at++];
       if (el.closest(".help-body, .settings-pane-title, [aria-hidden='true'], .skeleton")) continue;
       //: Outermost only: a label inside a `.setting-check` is the same row.
       const outer = el.parentElement?.closest(SETTING_ROW_SELECTOR);
@@ -107,19 +110,70 @@
       //: The row's whole text too, its helper copy included: a setting is
       //: found by what it does ("battery"), not only by its label.
       const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""}`.toLowerCase();
-      rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
+      rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", find: (el.dataset.find || "").toLowerCase(), synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
+    settingRowsScan.partial.delete(pane);
     return rows;
   };
 
   //: Matching settings for a typed query: every thing it names must appear, a row that
   //: starts with the word or has it at a word start ranks above one that merely
-  //: contains it, and a group head above a control. Capped, because a list of
-  //: forty is the section filter over again.
+  //: contains it, and a group head above a control. Capped at a short list.
   //: **Words that mean one thing** (CHAT_PLAN section 2, Brief 94): "night",
   //: "dark" and "theme" find the same setting, "chnage pasword" finds the
   //: password. The rule is meaning.js's (`meaningAlts`, in this bundle); the
   //: rows' own words are its vocabulary, so a slip of a label reads as it.
+  //: **The index is read before the first key, a pane per idle slot.** The first letter typed in the search box
+  //: scanned all twenty-two panes and tokenized their text in one go (172 ms of 763 over nine keys at 4x CPU,
+  //: scratchpad/ui-sweeps/handlerlag.js). Focusing the box starts the same reading, one pane at a time; a pane that
+  //: changes is dropped from the cache by `settingsSectionText`'s observer and read again as before.
+  function settingRowsWarm() {
+    //: The topics are drawn here, not by the first query: that draw changed the Help pane under the first key (14 of 83 ms at 4x).
+    const topics = document.getElementById("help-topics");
+    if (topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
+    //: A pane not yet in the page is built first, one a slot (L-world-class-355): `filterSettings` builds every pane on
+    //: the first query, and with twenty-two to build that key was 400 ms at 4x CPU even after a pause on the box.
+    const settingIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 50));
+    if (typeof SETTINGS_SECTIONS !== "undefined" && SETTINGS_SECTIONS.some((name) => surfaceBuild(`settings-${name}`))) {
+      settingIdle(settingRowsWarm);
+      return;
+    }
+    const words = settingRowsWarm.words;
+    if (words) {
+      settingRowsWarm.words = null;
+      //: The vocabulary too (`settingVocab`): left to the first key it was 15 to 20 ms of that key at 4x.
+      settingVocab(words.rows);
+      for (const row of words.rows) meaningMissing([], row.haystack);
+      meaningMissing([], settingsSectionText(words.pane));
+      settingIdle(settingRowsWarm);
+      return;
+    }
+    //: A pane with an entry in the scan map is warm; the observer in settings.js drops the entry when the pane changes.
+    const pane = [...document.querySelectorAll("#settings-modal .settings-section")].find((p) => !settingRowsScan.panes.has(p));
+    if (!pane) return;
+    //: A slice of a few ms; the vocabulary and meanings are the next (`settingRowsWarm.words`). Appearance read whole
+    //: was 118 ms at 4x CPU, on the arrow key after the pane's first visit (ui-sweeps/handlerlag.js, L-world-class-621).
+    const rows = settingRowsScan.pane(pane, performance.now() + 6);
+    //: The vocabulary and meanings are the next slice (`settingRowsWarm.words`), not this one.
+    if (rows) { settingRowsScan.panes.set(pane, rows); settingRowsWarm.words = { pane, rows }; }
+    settingIdle(settingRowsWarm);
+  }
+  //: Started when Settings opens and when the box is focused, and again (`settingRowsWarmSoon`, called by the
+  //: pane observer in settings.js) a moment after a pane changes, so a key after a visit to a pane finds the rows
+  //: read (L-world-class-359: the first key scanned the panes the visits had changed, 63 of 133 ms at 4x CPU).
+  function settingRowsWarmSoon(wait = 150) {
+    //: Not pushed back by each change: a pane that keeps changing would never be read.
+    if (settingRowsWarmSoon.timer && wait) return;
+    clearTimeout(settingRowsWarmSoon.timer);
+    settingRowsWarmSoon.timer = setTimeout(() => {
+      settingRowsWarmSoon.timer = 0;
+      settingRowsWarm();
+    }, wait);
+  }
+  //: Delegated, not bound: the Settings body may be parsed after this file
+  //: loads (idle parse), so the box need not exist yet.
+  document.addEventListener("focusin", (e) => e.target?.id === "settings-search" && settingRowsWarmSoon(0));
+
   let settingVocabCache = null;
   //: Each row's words are added once, not on every key (perf audit 1108 P4: `meaningWords` over every row was
   //: 37 to 63 ms a key at 4x); a row that is gone leaves its words, which only widens a typo's reach a little.
@@ -163,9 +217,9 @@
     const alts = meaningAlts(query, settingVocab(rows));
     //: Every thing named, or, when no row holds them all, all but one of two
     //: or more ("what the ai remembers about me" is a memory question first).
-    //: A help topic is held by meaning in its title and keywords only: its
-    //: body names half the app. The words as typed still reach the body.
-    const said = (row) => (row.keys ? `${row.text} ${row.keys}` : row.haystack);
+    //: A help topic is held by meaning in its title and keywords only (its body
+    //: names half the app); the words as typed still reach the body.
+    const said = (row) => (row.keys ? (row.said ??= `${row.text} ${row.keys}`) : row.haystack);
     const plain = (row) => words.every((w) => row.haystack.includes(w));
     const pick = (miss) => rows.filter((row) => meaningMissing(alts, said(row)) <= miss);
     let found = pick(0);
@@ -188,17 +242,15 @@
       //: A row whose own name holds a thing ranks above one that holds it only
       //: in its helper copy, and the thing's own name above another word for it.
       score += 4 * meaningCloseness(alts, lower);
-      //: Among help topics, one whose keywords hold the words as typed
-      //: outranks one whose text merely contains them somewhere ("suggested
-      //: downloads" is the model topic's phrase, and only scattered words in the
-      //: editor's). Settings rows have no keywords, and are listed first anyway.
+      //: Among help topics, one whose keywords hold the words as typed outranks
+      //: one whose text merely contains them ("suggested downloads" is the model
+      //: topic's phrase). Settings rows have no keywords, and are listed first anyway.
       const phrase = words.join(" ");
       if (row.keys.includes(phrase)) score += 3;
       else if (row.haystack.includes(phrase)) score += 1;
-      //: `data-synonyms` on a setting is the word people use for it ("phone"
-      //: for Other devices). A whole-word hit there outranks a query that only
-      //: sits inside another word ("phone" in "Microphone"). Not `data-keys`,
-      //: which would file the row among the help topics.
+      //: `data-synonyms` on a setting is the word people use for it ("phone" for
+      //: Other devices): a whole-word hit there outranks one inside another word
+      //: ("phone" in "Microphone"). Not `data-keys`, which files the row among help topics.
       if (words.some((w) => row.synonyms.includes(w))) score += 5;
       scored.push({ row, score });
     }
@@ -214,11 +266,9 @@
       seen.add(key);
       (settingRowIsTopic(row) ? topics : settings).push(row);
     }
-    //: **Settings first, then help topics** (INBOX 448): "password" is a
-    //: question about the password settings before it is one about the help
-    //: entry on passwords, so a topic never outranks a setting. Two places are
-    //: kept for topics when both match, so a word that names a setting still
-    //: shows where its help is.
+    //: **Settings first, then help topics** (INBOX 448): "password" is a question
+    //: about the password settings before the help entry on passwords, so a topic
+    //: never outranks a setting. Two places are kept for topics when both match.
     const room = topics.length ? Math.max(limit - 2, limit - topics.length) : limit;
     const out = settings.slice(0, room);
     return out.concat(topics.slice(0, limit - out.length));
@@ -228,10 +278,8 @@
   //: only when it is not already in the window and draws the same ring every
   //: catalogue deep link draws.
   function openSettingRow(row) {
-    //: Popped out, the row is in the Appearance panel: the window steps aside for it.
-    const panel = row.el.closest(".appearance-panel-body");
-    if (!panel) showSettingsSection(row.section);
-    else if (settingsModalOpen()) closeSettingsModal();
+    if (row.el.isConnected && window.openAppearancePanel?.reveal?.(row.el)) return;
+    showSettingsSection(row.section);
     requestAnimationFrame(() => {
       const el = row.el;
       if (!el.isConnected) return;
@@ -239,14 +287,14 @@
         fold.open = true;
       }
       if (!el.getClientRects().length) return;
+      const panel = el.closest(".appearance-panel-body");
       //: The panel scrolls inside the window, so "in the window" is not "in view" there.
       if (panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
       flashRevealed(el);
-      //: The row's control, not its words (OPEN, a11y: "Accent colour" landed
-      //: on its DIV at both widths): a `.setting-label` stands beside its
-      //: control inside `.setting-row`, and a control can be a button group
-      //: (the swatches), whose chosen button is the one to land on. A head
-      //: (h3, h4, legend) names a group and keeps the focus itself.
+      //: The row's control, not its words (OPEN, a11y: "Accent colour" landed on its
+      //: DIV): a `.setting-label` stands beside its control inside `.setting-row`, and
+      //: a control can be a button group (the swatches), whose chosen button is the
+      //: one to land on. A head (h3, h4, legend) names a group and keeps the focus.
       const FIELD = "input:not([type=hidden]), select, textarea";
       const pick = (root) => root?.querySelector?.(FIELD) ||
         root?.querySelector?.('[aria-checked="true"], [aria-pressed="true"], button:not([disabled])');
@@ -284,16 +332,17 @@
     if (!list) return 0;
     list.replaceChildren();
     const found = query.trim().length >= 2 ? findSettings(query) : [];
+    //: filterSettings opens the first one's pane from this list rather than searching again.
+    renderSettingResults.found = found;
     for (const row of found) list.appendChild(settingResultItem(row));
     list.classList.toggle("hidden", !found.length);
     settingNearAdd(query, found);
     return found.length;
   }
 
-  //: **Close in meaning** (Brief 94): with an embedding model on, up to three
-  //: settings nearest the words by meaning that the words themselves did not
-  //: reach, under their own head, once the server has answered and only if the
-  //: box still says the same.
+  //: **Close in meaning** (Brief 94): with an embedding model on, up to three settings
+  //: nearest the words by meaning that the words did not reach, under their own head,
+  //: once the server has answered and only if the box still says the same.
   function settingNearAdd(query, found) {
     if (query.trim().length < 3) return;
     const rows = settingRows().filter((row) => !row.keys);
@@ -333,23 +382,20 @@
   // --- the index of one section: its groups, nested in the sidebar (INBOX 622) -------
   //
   // The owner, of the strip this replaced: "in settings idk if this navigation
-  // is the right way to go about it". It was a row of the pane's group heads
-  // in the pane's dock that scrolled sideways, with a scrollbar and the last
-  // label clipped (Tools it can use). The groups are the sidebar's second level
-  // now, under the pane they belong to, as VS Code and Linear draw settings: a
-  // press scrolls the pane to the group, and the group you are reading is
-  // marked as you scroll. On a phone the sidebar is the jump list, which gains
-  // the same groups under its pane's option.
+  // is the right way to go about it". It scrolled sideways, with a scrollbar and
+  // the last label clipped. The groups are the sidebar's second level now, under
+  // their pane, as VS Code and Linear draw settings: a press scrolls the pane to
+  // the group, and the group you are reading is marked as you scroll. On a phone
+  // the sidebar is the jump list, which gains the same groups under its pane.
 
   const settingsIndexScrollers = new WeakSet();
   let settingsIndexWatch = null;
 
   //: Whether `el` is drawn, read from the tree and not from layout (INBOX laglist
-  //: 1108, item 1): `getClientRects` made the first read of a section settle the
-  //: whole pane's pending style, 70 to 103 ms at 4x CPU on Help. A node is out
-  //: when it or an ancestor under the pane is `hidden` or has the `hidden` class
-  //: (display: none, the app's one way to hide a block), or sits in a closed
-  //: `details` other than its summary.
+  //: 1108, item 1): `getClientRects` settled the whole pane's pending style, 70 to
+  //: 103 ms at 4x CPU on Help. A node is out when it or an ancestor under the pane
+  //: is `hidden` or has the `hidden` class, or sits in a closed `details` other
+  //: than its summary.
   settingsIndexHeads.shown = (el, pane) => {
     for (let n = el; n; n = n.parentElement) {
       if (n.hidden || n.classList.contains("hidden")) return false;
@@ -375,10 +421,9 @@
     return heads;
   }
 
-  //: The pane's own title: a `.settings-pane-title`, or a `.help-head` only
-  //: when it opens the pane. A `.help-head` further down is a group's head
-  //: (Tasks ends with "Quit Tessellate" as one), and anchoring the strip after
-  //: it put the strip at the bottom of the pane (INBOX 541).
+  //: The pane's own title: a `.settings-pane-title`, or a `.help-head` only when it
+  //: opens the pane. One further down is a group's head (Tasks ends with "Quit
+  //: Tessellate" as one); anchoring the strip after it put it at the bottom (INBOX 541).
   function settingsPaneTitleHead(pane) {
     const title = pane.querySelector(":scope > .settings-pane-title");
     if (title) return title;
@@ -405,11 +450,10 @@
     const scroller = settingsScroller(name);
     if (!scroller) return;
     const delta = head.getBoundingClientRect().top - scroller.getBoundingClientRect().top - settingsIndexOffset($(`settings-${name}`));
-    //: **The head clicked is the head marked** (INBOX 459, the owner: on
-    //: Personas the strip "only goes on the first or last one"). Heads near a
-    //: short pane's end can never reach the line, so the scroll position
-    //: alone marked the last; the choice holds until the reader scrolls by
-    //: hand (wheel, touch, keys), which `_indexUnpin` listens for.
+    //: **The head clicked is the head marked** (INBOX 459, the owner: on Personas
+    //: the strip "only goes on the first or last one"). Heads near a short pane's end
+    //: never reach the line, so the choice holds until the reader scrolls by hand
+    //: (wheel, touch, keys), which `_indexUnpin` listens for.
     scroller._indexPinned = head;
     if (!scroller._indexUnpin) {
       scroller._indexUnpin = () => { scroller._indexPinned = null; };
@@ -422,13 +466,11 @@
   }
 
   //: **The sidebar follows the page** (INBOX 680, the owner: should it "scroll a
-  //: little to show the quick access in page sections"). When the marked link
-  //: changes it is scrolled into the sidebar's view, to the nearest edge rather
-  //: than the centre, with the sidebar's own `scrollTop` (never `scrollIntoView`,
-  //: which walks every ancestor, and never `focus`). It leaves the sidebar alone
-  //: while the pointer is over it or the person scrolled it in the last 600ms;
-  //: its own scroll is not counted as theirs. Smooth only under the motion
-  //: switches (reduced motion, Interface animations).
+  //: little to show the quick access in page sections"). The marked link is scrolled
+  //: into the sidebar's view, to the nearest edge, with the sidebar's own `scrollTop`
+  //: (never `scrollIntoView`, which walks every ancestor, and never `focus`). It
+  //: leaves the sidebar alone while the pointer is over it or the person scrolled it
+  //: in the last 600ms. Smooth only under the motion switches.
   function settingsNavFollow(link) {
     //: Found once: the marker changes many times in one scroll of Help, and
     //: each walk asked a computed style of every ancestor (12-15ms of a
@@ -493,9 +535,8 @@
   }
 
   //: The jump list's group options (a native `<select>` on a phone, built by
-  //: phone-shell.js): indented under their pane's option, `pane#index`. The
-  //: jump list's own handler clicks `button[data-section="pane#index"]`, which
-  //: matches nothing, so a group is this file's to answer.
+  //: phone-shell.js): indented under their pane's option, `pane#index`. Its own
+  //: handler clicks `button[data-section="pane#index"]`, which matches nothing.
   function settingsIndexJump(name, heads) {
     const jump = document.querySelector(".settings-jump");
     const option = jump?.querySelector(`option[value="${CSS.escape(name)}"]`);
@@ -527,10 +568,9 @@
     const scroller = settingsScroller(name);
     const existing = settingsIndexList(name);
     const heads = settingsIndexHeads(pane);
-    //: **Every section with three or more groups has one** (INBOX 541, the
-    //: owner: "some dont have any at all"). It used to need four heads and a
-    //: pane half again as tall as the window, so whether a section had a strip
-    //: changed with the window's height.
+    //: **Every section with three or more groups has one** (INBOX 541, the owner:
+    //: "some dont have any at all"). It used to need four heads and a tall pane, so
+    //: whether a section had a strip changed with the window's height.
     if (heads.length < 3 || !scroller) {
       settingsIndexClear();
       return;
@@ -641,6 +681,16 @@
   //: Called when a section opens: build now, again once its async content has
   //: arrived, and keep it current while the pane changes.
   function settingsIndexWatchSection(name) {
+    //: Leaving Help drops its 1,770 topic nodes; the next Help view or search draws them again (L676). Not while
+    //: a search is typed: its results point at those rows.
+    //: `getElementById`, not `$`: an unbuilt Help has no topics to drop, and `$` built the pane at every first open (L675).
+    const help = document.getElementById("help-topics");
+    if (name !== "help" && helpTopicsLoad && help && !$("settings-search").value) {
+      helpTopicsLoad = null;
+      //: Empty, or still emptying (`data-dropping`), is the "not drawn" mark; renderHelpTopics fills it. Not a
+      //: hand-set aria-busy (test_spinner_recipe): the static one is only for the first load.
+      helpTopicsDrop(help);
+    }
     //: Each row's changed marker and reset (WORLD_CLASS_PLAN 25f), a file of its own.
     lazyScript("/js/settings-rows.js").then((ok) => ok && settingRowsWatch(name));
     settingsIndexWatch?.disconnect();
@@ -668,14 +718,25 @@
   //
   // Settings, Help lists every entry the Guide reads (`GET /help/topics`, from
   // `help_chat.HELP_TOPICS`), grouped, instead of thirteen hand-copied topics
-  // that had drifted from it. Each group is a head and a `.help-accordion`, the
-  // recipe the page already used; a topic is a `details` whose summary carries
-  // the entry's keywords in `data-keys` and its text in `data-find`, so the
-  // search above finds "percentage"
-  // or "bookmarks" as a row and a press opens that topic. Fetched once per page
-  // load; a failed fetch is tried again on the next open.
+  // that had drifted from it. Each group is a head and a `.help-accordion`; a
+  // topic is a `details` whose summary carries the entry's keywords in
+  // `data-keys` and its text in `data-find`, so the search above finds
+  // "percentage" or "bookmarks" as a row and a press opens that topic. Fetched
+  // once per page load; a failed fetch is tried again on the next open.
 
   let helpTopicsLoad = null;
+
+  //: Leaving Help empties its topics in one `replaceChildren`, in a timer after the next pane's first frame,
+  //: so the drop never shares that frame's task: 1,722 hidden nodes are 8 to 22 ms at 4x CPU.
+  //: A visit back before the timer (`helpTopicsLoad` set again) keeps the rows.
+  function helpTopicsDrop(box) {
+    box.dataset.dropping = "1";
+    afterFrames(() => setTimeout(() => {
+      if (helpTopicsLoad) return;
+      box.replaceChildren();
+      delete box.dataset.dropping;
+    }), 1);
+  }
 
   function helpTopicLink(link) {
     const button = document.createElement("button");
@@ -693,9 +754,8 @@
   // --- emphasis (INBOX 520) -----------------------------------------------------------
   //
   // The topics are the Guide's facts, so they stay plain text; the page decorates
-  // its own copy: a hotkey is a `kbd`, a place (`Settings, Models`, `Library tab,
-  // Contents`) a `strong`, a control or a quoted phrase a `code` chip. Names come
-  // from the page's own nav and tabs, so a rename cannot leave this behind.
+  // its own copy: a hotkey is a `kbd`, a place (`Settings, Models`) a `strong`, a
+  // control or a quoted phrase a `code` chip. Names come from the page's own nav.
 
   const HELP_NAME_ESCAPE = /[.*+?^${}()|[\]\\]/g;
   const HELP_NAMED_KEYS = String.raw`Ctrl|Alt|Shift|Enter|Esc|Tab|Space|Delete|F\d{1,2}|Up|Down|Left|Right|Home|End|PageUp|PageDown`;
@@ -774,6 +834,11 @@
     helpMarks(lead, topic.lead, rx);
     body.replaceChildren();
     helpFill(body, topic.body, rx);
+    //: Drawn with the text, so a closed topic fetches nothing (`help_images.py`, L-world-class-785).
+    if (topic.image && !details.querySelector(".help-picture")) {
+      const { src, alt, width, height } = topic.image;
+      details.append(Object.assign(document.createElement("img"), { className: "help-picture", src, alt, width, height, loading: "lazy", decoding: "async" }));
+    }
     const path = where?.firstChild;
     if (topic.path && path) {
       path.replaceChildren("Where: ");
@@ -819,10 +884,9 @@
     return meaningNamed(query);
   }
 
-  //: How a topic holds the query: above 1 by its name and keywords (`named`),
-  //: the words or the things they name (meaning.js, Brief 94: "trash" is "Undo
-  //: and the bin"), more the nearer the words typed; 1 by its body's words
-  //: only; 0 not at all.
+  //: How a topic holds the query: above 1 by its name and keywords (`named`), the words
+  //: or the things they name (meaning.js: "trash" is "Undo and the bin"), more the
+  //: nearer the words typed; 1 by its body's words only; 0 not at all.
   function helpMatches(terms, text, things = null, named = text) {
     const whole = terms.every((term) => named.includes(term));
     if (whole || (things && meaningHolds(things, named))) return 2 + (whole ? 1 : 0) + (things ? meaningCloseness(things, named) : 0);
@@ -914,10 +978,9 @@
   }
 
   //: **Settings, Help, Credits**: every library the app is built on, from
-  //: frontend/credits.json (scripts/build_credits.py writes it from
-  //: docs/THIRD_PARTY.md; tests/test_credits.py holds the two equal). Drawn the
-  //: first time the fold opens: a group head per part, then a row per library
-  //: with its licence and a link to where it came from.
+  //: frontend/credits.json (scripts/build_credits.py writes it from docs/THIRD_PARTY.md;
+  //: tests/test_credits.py holds the two equal). Drawn the first time the fold opens:
+  //: a group head per part, then a row per library with its licence and source link.
   let creditsLoad = null;
   function renderCredits() {
     const fold = $("credits-fold");
@@ -985,6 +1048,7 @@
         }
         box.replaceChildren(...parts);
         box.removeAttribute("aria-busy");
+        delete box.dataset.dropping;
         //: One capture listener for the hundred folds: `toggle` does not bubble.
         box.addEventListener("toggle", (event) => {
           const topic = event.target;
@@ -1005,5 +1069,7 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsIndexWatchSection });
+  //: One property of the scan object, not a global of its own (the global-name cap).
+  settingRowsScan.warmSoon = settingRowsWarmSoon;
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsIndexWatchSection });
 })();

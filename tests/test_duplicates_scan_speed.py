@@ -124,3 +124,119 @@ def test_a_long_tail_vocabulary_keeps_the_prefix_filter():
     prepared = [duplicates._prepare(" ".join(rng.choice(vocab) for _ in range(40))) for _ in range(500)]
     work, words = duplicates._prefix_work(prepared, duplicates.DEFAULT_THRESHOLD)
     assert len(prepared) ** 2 * words / 2 >= work * duplicates.DENSE_PER_CANDIDATE
+
+
+#: L-world-class-410 (2026-11-21): a note's own word, one no other note holds
+#: ("Note 4123"), can never be shared, yet it counted in the dense scan's
+#: vocabulary. Each note's number put 5,000 notes over 25 common words past
+#: the dense budget, so the prefix filter compared nearly every pair in
+#: Python: `GET /tidy` (the dashboard's Tidy badge) took 70 s and the
+#: server's memory climbed to 2.1 GB. The matrix is built over shared words.
+def _numbered(count: int, seed: int) -> list[str]:
+    rng = random.Random(seed)
+    vocab = "harbor launch plan garden bread river budget meeting travel recipe draft notes ideas".split()
+    return [f"note{n} " + " ".join(rng.choice(vocab) for _ in range(rng.randint(3, 30))) for n in range(count)]
+
+
+@pytest.mark.parametrize("threshold", [0.4, 0.72, 0.9, 1.0])
+def test_words_held_by_one_note_change_no_dense_answer(threshold):
+    texts = _numbered(160, 11) + ["solo", "solo", "", "alone words here"]
+    assert _dense(texts, threshold) == pytest.approx(_brute(texts, threshold))
+
+
+def test_a_word_of_its_own_on_every_note_keeps_the_dense_scan():
+    prepared = [duplicates._prepare(t) for t in _numbered(1500, 13)]
+    work, words = duplicates._prefix_work(prepared, duplicates.DEFAULT_THRESHOLD)
+    #: Only the 13 shared words make columns; the 1,500 numbers do not.
+    assert words == 13
+    with cpu_time() as cpu:  # CPU, not wall: a busy runner must not fail it (L-general-70)
+        list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
+    assert cpu.took < 4.0
+
+
+def _reference_groups(prepared, threshold):
+    """The old grouping: a union-find over every pair, best score per group."""
+    parent = list(range(len(prepared)))
+
+    def root(node):
+        while parent[node] != node:
+            node = parent[node]
+        return node
+
+    pairs = list(duplicates._scan(prepared, threshold))
+    for i, j, _score in pairs:
+        parent[root(i)] = root(j)
+    members, top = {}, {}
+    for index in range(len(prepared)):
+        members.setdefault(root(index), []).append(index)
+    for i, _j, score in pairs:
+        top[root(i)] = max(top.get(root(i), 0.0), score)
+    return sorted((group, top[root(group[0])]) for group in members.values() if len(group) > 1)
+
+
+def _grouped(prepared, threshold):
+    """The groups (member indexes) of two or more and each one's best score,
+    from `_groups` over `_scan_blocks`, as `find_duplicates` reads them."""
+    roots, top = duplicates._groups(len(prepared), duplicates._scan_blocks(prepared, threshold))
+    members = {}
+    for index, root in enumerate(roots):
+        members.setdefault(root, []).append(index)
+    return [(group, top[root]) for root, group in members.items() if len(group) > 1]
+
+
+@pytest.mark.parametrize("threshold", [0.4, 0.72, 1.0])
+@pytest.mark.parametrize("texts", ["numbered", "mixed"])
+def test_groups_match_a_union_find_over_every_pair(threshold, texts):
+    """L-world-class-410: groups and their best score are the old answer on
+    both the dense path (numbered) and the prefix filter (mixed)."""
+    if texts == "numbered":
+        sample = _numbered(300, 5) + ["solo", "solo", ""]
+    else:
+        rng = random.Random(9)
+        words = [f"w{n}" for n in range(400)]
+        sample = [" ".join(rng.sample(words, rng.randint(2, 6))) for _ in range(300)] + ["x y", "x y z"]
+    prepared = [duplicates._prepare(t) for t in sample]
+    got = sorted(_grouped(prepared, threshold))
+    assert [g for g, _s in got] == [g for g, _s in _reference_groups(prepared, threshold)]
+    assert [s for _g, s in got] == pytest.approx([s for _g, s in _reference_groups(prepared, threshold)])
+
+
+def test_millions_of_alike_pairs_group_in_seconds():
+    """5,000 notes over 25 shared words had 11.5 million qualifying pairs and
+    a 51 s `/tidy`; 2,500 such notes must group well inside 10 s."""
+    rng = random.Random(3)
+    words = [f"w{n}" for n in range(25)]
+    sample = [f"note{n} " + " ".join(rng.sample(words, rng.randint(8, 14))) for n in range(2500)]
+    prepared = [duplicates._prepare(t) for t in sample]
+    with cpu_time() as cpu:  # CPU, not wall: a busy runner must not fail it (L-general-70)
+        groups = _grouped(prepared, 0.4)
+    assert cpu.took < 10.0
+    assert sum(len(g) for g, _s in groups) > 2000
+
+
+def test_a_notebook_where_every_note_matches_holds_no_pair_list():
+    """L-world-class-410: 5,000 templated notes (one shared vocabulary, so nearly
+    every pair is a match) took the server from 339 MB to 1,685 MB during one
+    `GET /tidy`, because `find_duplicates` kept every one of the 12 million
+    pairs only to read each group's strongest. The group's best is now kept as
+    the pairs arrive; the pairs never pile up."""
+    import tracemalloc
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from tessellate.core.database import Base, Entry
+
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    rng = random.Random(11)
+    words = "garden dentist budget recipe travel project meeting reading health idea invoice plan".split()
+    with Session(engine) as session:
+        session.add_all(Entry(content=f"Note {i}: " + " ".join(rng.choice(words) for _ in range(30))) for i in range(1200))
+        session.commit()
+        tracemalloc.start()
+        groups = duplicates.find_duplicates(session)
+        _cur, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+    assert len(groups) == 1 and len(groups[0]["entries"]) > 1150
+    assert peak < 40e6, f"{peak / 1e6:.0f} MB"

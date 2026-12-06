@@ -2,23 +2,26 @@
 
 from __future__ import annotations
 
-import difflib
 import json
 import random
 import re
 from collections.abc import Iterator
 from concurrent.futures import Future
 from concurrent.futures import TimeoutError as FutureTimeout
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
-from sqlalchemy import func, select
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, librarian, presets
+from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, greeting_voice, librarian, presets
 from tessellate.ai.answer_trim import trim_assistant_padding
+from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
+    _greets_a_stranger,
+    _name_mentions,
+    _repair_misspelt_name,
+)
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
@@ -27,6 +30,7 @@ from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import insights as insights_repo
 from tessellate.entry import manager, paths
 from tessellate.repo import tags as tags_repo
 
@@ -42,9 +46,10 @@ def stats(session: Session = Depends(get_session)) -> dict:
     # both out (a board is an Entry row, MINDMAP_PLAN §2), and the owner asked
     # "do I have 29, 30 or 31 notes?" when this said one number and the list
     # another. Measured again after boards: dashboard 75, list 40.
-    total = session.scalar(
-        select(func.count(Entry.id)).where(Entry.is_deleted == False, Entry.is_draft == False, Entry.is_board == False)  # noqa: E712
-    )
+    #: The count and the oldest day in one statement (same filter): Ask's as-of
+    #: slider spans from the oldest note (L-world-class-352), inside the route's
+    #: statement budget (tests/test_perf_budget.py).
+    total, oldest = insights_repo.total_and_oldest(session)
     by_category = categories_repo.note_counts(
         session, Entry.is_deleted == False, Entry.is_draft == False, Entry.is_board == False  # noqa: E712
     )
@@ -54,14 +59,7 @@ def stats(session: Session = Depends(get_session)) -> dict:
     #: The day is all this reads, so it asks for the day: loading each note
     #: whole (its text and every other column, as an object) was 204 ms on
     #: 5,000 recent notes and is nothing as a bare column.
-    recent = session.scalars(
-        select(Entry.created_at).where(
-            Entry.is_deleted == False,  # noqa: E712
-            Entry.is_draft == False,  # noqa: E712
-            Entry.is_board == False,  # noqa: E712
-            Entry.created_at >= start.replace(hour=0, minute=0, second=0),
-        )
-    )
+    recent = insights_repo.created_since(session, start.replace(hour=0, minute=0, second=0))
     per_day = [0] * ACTIVITY_DAYS
     today = utcnow().date()
     for created_at in recent:
@@ -71,6 +69,7 @@ def stats(session: Session = Depends(get_session)) -> dict:
 
     return {
         "total_entries": total or 0,
+        "oldest_day": oldest.date().isoformat() if oldest else None,
         "categories": [{"name": name, "count": count} for name, count in by_category],
         "per_day": per_day,
         "days": ACTIVITY_DAYS,
@@ -162,15 +161,22 @@ def _sentence_case(text: str) -> str:
     return text[0].upper() + text[1:] if text else text
 
 
-def _composed_greeting(session, config, block: str) -> tuple[str, str, str]:  # noqa: ANN001
-    """(phrase, mark, source). Without a model the composer writes it (INBOX 876):
-    seven times of day, the weekday and the notebook's own numbers."""
+def _greeting_voice(config) -> greeting_voice.Voice:  # noqa: ANN001
+    """The voice of the persona the banner speaks as: read from its prompt text, not its name."""
+    asked = str(config.get_preference("dashboard_persona", "") or "").strip() or None
+    return greeting_voice.voice_of(librarian.resolve_persona_prompt(asked, config), asked or str(config.get_preference("active_persona", "Atlas")))
+
+
+def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[str, str, str, bool]:  # noqa: ANN001
+    """(phrase, mark, source, names_you): the composer's, in the persona's voice (INBOX 876, L-chat-291);
+    `rotate` is the Regenerate step."""
     try:
         now = user_now(config)
-        phrase, mark = greeting_compose.compose(now, greeting_compose.gather(session, now))
-        return phrase, mark, "composed"
+        voice = _greeting_voice(config)
+        phrase, mark = greeting_voice.compose(now, greeting_compose.gather(session, now), voice, rotate)
+        return phrase, mark, "composed", voice.names_you
     except Exception:  # noqa: BLE001  # the banner never fails over a count
-        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback"
+        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False
 
 
 def _personal(config) -> bool:  # noqa: ANN001
@@ -179,7 +185,7 @@ def _personal(config) -> bool:  # noqa: ANN001
 
 
 @router.get("/greeting")
-def greeting(block: str = "morning", session: Session = Depends(get_session)) -> dict:
+def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), session: Session = Depends(get_session)) -> dict:
     """A short greeting phrase for the dashboard banner.
 
     AI-written when the local model is up, otherwise a handwritten fallback, 
@@ -191,13 +197,13 @@ def greeting(block: str = "morning", session: Session = Depends(get_session)) ->
         #: Off: a plain hello, from no note and no model.
         phrase = random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"])
         return {"greeting": phrase, "punctuation": ".", "append_name": address.dashboard_append(address.name_of(config), ".", user_now(config).date(), block), "source": "plain"}
-    phrase, mark, source = _composed_greeting(session, config, block)
+    phrase, mark, source, names_you = _composed_greeting(session, config, block, rotate)
     fallback = {
         "greeting": phrase,
         "punctuation": mark,
         #: Composed phrases are name-free; the server decides which take the
         #: name (`ai/address.py`: the first of the day, about one in three, never a question).
-        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block),
+        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block) or (names_you and mark != "?"),
         "source": source,
     }
 
@@ -247,13 +253,8 @@ def _true_fact(fallback: dict) -> str:
     return f" If it fits, let the greeting carry this true fact from their notebook: {fallback['greeting']}."
 
 
-def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
-    # The name is read from preferences here rather than trusted from the
-    # client, so there is exactly one source of truth for it.
-    name = str(config.get_preference("display_name", "") or "").strip()
-    # Most greetings use the name, but not all, variety matters more than
-    # rigid consistency here.
-    use_name = bool(name) and random.random() < NAME_USE_CHANCE
+def _greeting_prompts(config, block: str, name: str, use_name: bool, fallback: dict) -> tuple[str, str]:  # noqa: ANN001
+    """The system prompt (flavour, composed fact, persona) and the user line for one greeting."""
     flavour = random.choice(GREETING_FLAVOURS)
     # dashboard_persona is an independent override (asked for directly: the
     # dashboard greeting shouldn't have to match whichever persona is active
@@ -271,22 +272,12 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     if persona:
         system = f"{persona.strip()} {system}"
     ask = f"It is {block}. Greet {name}." if use_name else f"It is {block}. Greet me."
-    try:
-        reply = ollama.chat(
-            deps.get_model_manager().utility_model(),
-            [
-                {"role": "system", "content": system},
-                {"role": "user", "content": ask},
-            ],
-        )
-    except Exception:  # noqa: BLE001  # any model failure degrades to fallback
-        return fallback
+    return system, ask
 
-    cleaned = _clean_greeting(reply.get("content", "") if isinstance(reply, dict) else "")
-    if not cleaned:
-        return fallback
-    phrase, mark = cleaned
 
+def _settle_name(phrase: str, name: str, use_name: bool) -> tuple[str, bool] | None:
+    """The phrase with the saved name spelt as saved and whether the frontend must append it, or None when
+    the greeting names the wrong person (or the right one twice) and the handwritten one is used instead."""
     # **The name at most once, wherever it falls.** Reported with a screenshot
     # (granite4.1:3b): "Braiden, nice to meet you under the stars, Brayden!".
     # The model spelt it right once and wrong once, as the *first* word, which
@@ -297,7 +288,7 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     if name:
         mentions = _name_mentions(phrase, name)
         if len(mentions) > 1:
-            return fallback
+            return None
         if mentions and mentions[0].lower() != name.lower():
             phrase = re.sub(rf"\b{re.escape(mentions[0])}\b", name, phrase, count=1)
 
@@ -321,7 +312,7 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     # **A greeting must never call the user by a name they did not save.**
     # Reported: "the model spelt my name wrong in the dashboard welcome
     # message." The exact-match normalisation above is the only thing that ever
-    # touched the model's spelling, so a near miss, "Braden" for "Brayden" , 
+    # touched the model's spelling, so a near miss, "Braden" for "Brayden" ,
     # sailed straight through it, and `append_name` stayed True on top, which
     # is how the banner ends up greeting two people.
     #
@@ -332,80 +323,42 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     # being greeted by the wrong name is the kind of small wrongness that makes
     # a person stop trusting everything else the app says.
     if _greets_a_stranger(phrase, name):
+        return None
+    return phrase, append_name
+
+
+def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
+    # The name is read from preferences here rather than trusted from the
+    # client, so there is exactly one source of truth for it.
+    name = str(config.get_preference("display_name", "") or "").strip()
+    # Most greetings use the name, but not all, variety matters more than
+    # rigid consistency here.
+    use_name = bool(name) and random.random() < NAME_USE_CHANCE
+    system, ask = _greeting_prompts(config, block, name, use_name, fallback)
+    try:
+        reply = ollama.chat(
+            deps.get_model_manager().utility_model(),
+            [
+                {"role": "system", "content": system},
+                {"role": "user", "content": ask},
+            ],
+        )
+    except Exception:  # noqa: BLE001  # any model failure degrades to fallback
         return fallback
 
+    cleaned = _clean_greeting(reply.get("content", "") if isinstance(reply, dict) else "")
+    if not cleaned:
+        return fallback
+    phrase, mark = cleaned
+    settled = _settle_name(phrase, name, use_name)
+    if settled is None:
+        return fallback
     return {
-        "greeting": phrase,
+        "greeting": settled[0],
         "punctuation": mark,
-        "append_name": append_name,
+        "append_name": settled[1],
         "source": "ai",
     }
-
-
-#: How close a word has to be to the saved name before it is treated as the
-#: model's attempt at it rather than as a different word. 0.72 accepts
-#: "Braden"/"Brayden" (0.77) and "Sammy"/"Sam" (0.75) while refusing ordinary
-#: words that merely share letters, "Sunday"/"Sam" scores 0.44.
-NAME_SIMILARITY = 0.72
-
-
-def _name_like_words(phrase: str) -> list[str]:
-    """The capitalised words in a greeting that could be someone's name.
-
-    The first word is skipped: every greeting starts with one ("Morning",
-    "Welcome") and it is capitalised because it opens the sentence, not because
-    it is a name.
-    """
-    words = re.findall(r"[A-Za-z][A-Za-z'\-]*", phrase)
-    return [word for word in words[1:] if word[:1].isupper()]
-
-
-def _name_mentions(phrase: str, name: str) -> list[str]:
-    """Every word in the greeting that is the saved name or a near miss of it,
-    the opening word included (unlike `_name_like_words`, which is about what
-    *could* be a name; this is about what is an attempt at this one)."""
-    target = name.lower()
-    return [
-        word
-        for word in re.findall(r"[A-Za-z][A-Za-z'\-]*", phrase)
-        if difflib.SequenceMatcher(None, word.lower(), target).ratio() >= NAME_SIMILARITY
-    ]
-
-
-def _repair_misspelt_name(phrase: str, name: str) -> tuple[str, bool]:
-    """Put the saved spelling back where the model got it nearly right.
-
-    Returns the phrase and whether anything was replaced. Only the *closest*
-    candidate is replaced, and only one: a greeting with two near-miss names in
-    it is not a spelling slip, it is a greeting for somebody else.
-    """
-    best: tuple[float, str] | None = None
-    for word in _name_like_words(phrase):
-        if word.lower() == name.lower():
-            continue
-        score = difflib.SequenceMatcher(None, word.lower(), name.lower()).ratio()
-        if score >= NAME_SIMILARITY and (best is None or score > best[0]):
-            best = (score, word)
-    if best is None:
-        return phrase, False
-    return re.sub(rf"\b{re.escape(best[1])}\b", name, phrase, count=1), True
-
-
-def _greets_a_stranger(phrase: str, name: str) -> bool:
-    """True when the greeting addresses a name that is not the saved one.
-
-    A vocative only: "Hello, Dave" and "Welcome back, Dave!" address someone,
-    while "Time to write" and "Morning: Tuesday already" do not. Matching on
-    the comma is what keeps ordinary capitalised words (a weekday, a place a
-    persona mentions) from being read as names.
-    """
-    vocative = re.search(r",\s*([A-Z][A-Za-z'\-]*)\s*[.!?]?\s*$", phrase.strip())
-    if not vocative:
-        return False
-    spoken = vocative.group(1)
-    if not name:
-        return True  # nobody to greet, so any name here is invented
-    return spoken.lower() != name.lower()
 
 
 @router.get("/heatmap")
@@ -420,16 +373,9 @@ def heatmap(session: Session = Depends(get_session)) -> dict:
     counts = [0] * HEATMAP_DAYS
     #: Only the day, as a column (see `stats`): 208 ms became a few on 5,000
     #: notes created within the year.
-    rows = session.scalars(
-        select(Entry.created_at).where(
-            Entry.is_deleted == False,  # noqa: E712
-            # Notes only, the one count the rest of the app shows (boards
-            # and drafts are Entry rows too: the heatmap said 77 beside 40).
-            Entry.is_draft == False,  # noqa: E712
-            Entry.is_board == False,  # noqa: E712
-            Entry.created_at >= utcnow() - timedelta(days=HEATMAP_DAYS),
-        )
-    )
+    #: Notes only, the one count the rest of the app shows (boards and drafts
+    #: are Entry rows too: the heatmap said 77 beside 40).
+    rows = insights_repo.created_since(session, utcnow() - timedelta(days=HEATMAP_DAYS))
     for created_at in rows:
         offset = (created_at.date() - start).days
         if 0 <= offset < HEATMAP_DAYS:
@@ -539,18 +485,13 @@ def today_line(seed: int = 0, session: Session = Depends(get_session)) -> dict:
     if not _personal(deps.get_config()):
         #: Off: the page shows its counts, as for a line with nothing to say.
         return {"text": "", "kind": "none", "sources": []}
-    shown = voice.SHOWN
     rows = voice.recent(session)
     #: The 120 rows are the sample the line names notes from; how many were
     #: written today and yesterday is counted in SQL, so a bulk import is not
     #: capped at the sample's size (audit 1028 S8).
     today = user_now(deps.get_config()).date()
-    day = func.date(Entry.created_at)
     asked = [today.isoformat(), (today - timedelta(days=1)).isoformat()]
-    counts = {
-        date.fromisoformat(d): n
-        for d, n in session.execute(select(day, func.count()).where(*shown, day.in_(asked)).group_by(day)).all()
-    }
+    counts = voice.written_on(session, today, asked)
     notes = voice.as_notes(session, rows)
     line = composer_voice.today_line(notes, today=today, seed=seed, counts=counts)
     #: Every other draw says what was written on this day in an earlier year,
@@ -662,13 +603,14 @@ def list_confirmed(
 ) -> dict:
     """The confirmed patterns the person can open, newest first, a page at a
     time; `X-Total-Count` says how many there are, `X-Next-Cursor` where the next page starts."""
-    from tessellate.ai import insights
+    from tessellate.ai import insights, insights_twins
 
     offset = paging.start(cursor, offset)
     rows = insights.shown_confirmed(session)
     response.headers["X-Total-Count"] = str(len(rows))
     paging.finish(response, offset, limit, len(rows))
-    return {"items": [insights.confirmed_json(session, row) for row in rows[offset : offset + limit]], "total": len(rows)}
+    items = [{**insights.confirmed_json(session, row), "twins": insights_twins.twins_of(row, rows)} for row in rows[offset : offset + limit]]
+    return {"items": items, "total": len(rows)}
 
 
 @router.patch("/confirmed/{fact_id}")
@@ -754,20 +696,9 @@ def on_this_day(session: Session = Depends(get_session)) -> list[dict]:
     private note, not the private-note placeholder every other surface uses.
     """
     now = utcnow()
-    matched_entries = list(
-        session.scalars(
-            select(Entry).where(
-                Entry.is_deleted == False,  # noqa: E712
-                Entry.is_private == False,  # noqa: E712
-                Entry.created_at <= now - timedelta(days=28),
-                func.strftime("%d", Entry.created_at) == f"{now.day:02d}",
-            )
-            #: The five it answers with, read as five (ARCH-13): every match
-            #: was hydrated, about a thirtieth of the notebook, to keep five.
-            .order_by(Entry.id)
-            .limit(5)
-        )
-    )
+    #: The five it answers with, read as five (ARCH-13): every match was
+    #: hydrated, about a thirtieth of the notebook, to keep five.
+    matched_entries = insights_repo.on_this_day(session, now, limit=5)
     category_names = manager.bulk_category_names(session, matched_entries)
 
     matches = [
@@ -836,9 +767,10 @@ def digest_question(session: Session) -> str:
 
 
 def _digest_notes(session: Session) -> list[dict]:
-    #: The user's clock, as the review it gates (`review_digest.week`) reads:
-    #: on the server's own clock the two disagreed about which week it was,
-    #: and "Nothing was saved" stood in for a week that had notes.
+    # The user's clock, not `utcnow()`: the digest's other halves (the
+    # question's date, the composed week) read `user_now`, and a cutoff on a
+    # second clock disagreed with them (CI went red once the fixed test clock
+    # was more than 7 days behind the real one).
     now = user_now(deps.get_config())
     cutoff = (now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)) - timedelta(days=7)
     # `is_private == False`: this content is handed straight to the AI, and a
@@ -848,18 +780,7 @@ def _digest_notes(session: Session) -> list[dict]:
     # other surface that feeds the AI already excludes private notes;
     # `digest_structure_note` below does too for its own sentence, this was
     # the one place a private note's row still reached the model.
-    entries = list(
-        session.scalars(
-            select(Entry)
-            .where(
-                Entry.is_deleted == False,  # noqa: E712
-                Entry.is_private == False,  # noqa: E712
-                Entry.created_at >= cutoff,
-            )
-            .order_by(Entry.created_at)
-            .limit(30)
-        )
-    )
+    entries = insights_repo.shared_since(session, cutoff, limit=30)
     category_names = manager.bulk_category_names(session, entries)
     zone = now.tzinfo
     time_words = manager.entry_dates_bulk(session, [e.id for e in entries])
@@ -893,15 +814,7 @@ def digest_structure_note(session: Session) -> str:
     as anywhere.
     """
     cutoff = utcnow() - timedelta(days=7)
-    fresh = list(
-        session.scalars(
-            select(Entry).where(
-                Entry.is_deleted == False,  # noqa: E712
-                Entry.is_private == False,  # noqa: E712
-                Entry.created_at >= cutoff,
-            )
-        )
-    )
+    fresh = insights_repo.shared_since(session, cutoff)
     if not fresh:
         return ""
     index = paths.build(session, include_private=False)

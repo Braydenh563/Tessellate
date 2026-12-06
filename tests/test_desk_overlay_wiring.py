@@ -11,7 +11,9 @@ from types import SimpleNamespace
 import pytest
 
 from tessellate.core import desk_companion as dc
+from tessellate.core.desk_companion_screen import PANEL_GAP
 from tests.test_desk_companion import FakeWebview, FakeWindow, prefs  # noqa: F401
+from tests._app_js import frontend_text
 
 
 class FakeRunner:
@@ -85,9 +87,9 @@ def over(prefs, monkeypatch):  # noqa: F811
 def test_panel_corner_is_left_of_the_figure_when_it_fits_else_right_and_always_inside():
     area = (0, 0, 1920, 1040)
     left = dc.panel_corner((1000, 800, 100, 120), (208, 160), area)
-    assert left == (1000 - dc.PANEL_GAP, 920)
+    assert left == (1000 - PANEL_GAP, 920)
     right = dc.panel_corner((20, 800, 100, 120), (208, 160), area)
-    assert right == (20 + 100 + dc.PANEL_GAP + 208, 920)
+    assert right == (20 + 100 + PANEL_GAP + 208, 920)
     low = dc.panel_corner((1000, 1000, 100, 120), (208, 160), area)
     assert low[1] == 1040 and low[0] - 208 >= 0
 
@@ -148,14 +150,14 @@ def test_the_panel_is_placed_in_logical_pixels_on_a_scaled_screen(over):
     over.set_main_hidden(True)
     FakeRunner.started[0].on_click("left", (1500, 1200, 300, 360), 192)
     assert over.pet_rect == (750, 600, 150, 180)
-    assert over.corner[0] == 750 - dc.PANEL_GAP
+    assert over.corner[0] == 750 - PANEL_GAP
 
 
 def test_the_page_asking_for_a_size_keeps_the_panel_beside_the_figure(over):
     over.set_main_hidden(True)
     FakeRunner.started[0].on_click("left", (1000, 800, 200, 240), 96)
     over.resize(320, 216)
-    assert over.corner == (1000 - dc.PANEL_GAP, 1040)
+    assert over.corner == (1000 - PANEL_GAP, 1040)
     assert dc.DeskApi(over).hide_panel() is True and not over.panel_shown
 
 
@@ -403,9 +405,16 @@ def test_an_unanswered_read_keeps_the_last_motion_answer(over):
 def test_hiding_the_panel_never_waits_on_its_page(over):
     import threading
 
+    # Held by an event, not timed (L-general-70): the hide came back while the
+    # page's script was still held.
     release, ran = threading.Event(), threading.Event()
     over.window = FakeWindow()
-    over.window.evaluate_js = lambda script: (release.wait(5), ran.set())
+
+    def held_script(script):  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 1ef1937ef)
+        release.wait(30)
+        ran.set()
+
+    over.window.evaluate_js = held_script
     over.panel_shown = True
     over._hide_panel_window()  # noqa: SLF001
     # Held, not timed (L-general-70): the page was still waiting when the hide returned.
@@ -557,7 +566,9 @@ def test_1666_a_click_whose_panel_is_overtaken_by_quit_shows_nothing_and_keeps_n
 def test_1666_the_close_x_quit_closes_the_companion_on_the_same_teardown():
     from pathlib import Path
 
-    src = (Path(dc.__file__).resolve().parents[1] / "__main__.py").read_text(encoding="utf-8")
+    pkg = Path(dc.__file__).resolve().parents[1]
+    src = (pkg / "__main__.py").read_text(encoding="utf-8")
+    src += "\n" + (pkg / "launcher_relaunch.py").read_text(encoding="utf-8")  # _stop_background_work moved here
     teardown = src.split("def _stop_background_work", 1)[1].split("\ndef ", 1)[0]
     assert "desk_companion.shutdown()" in teardown
     closing = src.split("def _close_to_tray", 1)[1].split("return True", 1)[0]  # the handler moved to module level; same assertion
@@ -674,10 +685,9 @@ def test_the_menu_sizes_are_the_apps_three_steps_and_set_the_figure_and_the_page
 
 
 def test_the_size_script_and_look_script_use_the_names_the_page_really_has():
-    from pathlib import Path
     import re
 
-    js = (Path(dc.__file__).resolve().parents[3] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     setter = re.search(r"function nameMarkBuddySetSize\((\w+), (\w+) = true\)", js)
     assert setter and "nameMarkBuddySetSize(v,true)" in dc.SIZE_SCRIPT and "%s" in dc.SIZE_SCRIPT
     assert "function nameMarkBuddyScaleSaved()" in js and "nameMarkBuddyScaleSaved()" in dc.LOOK_SCRIPT

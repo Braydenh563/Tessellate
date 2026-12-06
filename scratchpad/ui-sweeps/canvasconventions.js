@@ -587,13 +587,14 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     const taught = await page.evaluate(() => {
       //: The board's keys are its help sheet now (INBOX 566), drawn from the
       //: command table; " + " and "+" read the same.
-      wbRenderHelpSheet("");
+      wbOpenHelpSheet();
       const flat = (t) => t.replace(/\s+/g, " ").replace(/ ?\+ ?/g, "+");
       const help = flat(document.getElementById("wb-help-sections")?.textContent || "");
       const wanted = ["Alt + drag", "Shift + drag", "Shift + corner", "Ctrl+0", "Shift+1", "Shift + arrows",
         "Ctrl + Shift + G", "paste at the pointer", "Cancel a drag", "upright again", "Label a line"].map(flat);
       const grip = document.querySelector(".wb-rotate-handle")?.title || "";
       const resize = document.querySelector(".wb-resize-handle")?.title || "";
+      document.getElementById('wb-help-overlay')?.classList.add('hidden');
       return { missing: wanted.filter((w) => !help.includes(w)), grip, resize };
     });
     check("the board's help names every convention", taught.missing.length === 0, taught.missing.join(", ") || "all named");

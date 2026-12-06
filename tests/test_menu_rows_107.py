@@ -26,7 +26,7 @@ def test_the_pill_menu_button_has_no_end_margin_with_a_mouse():
     block = re.search(r"@media \(pointer: fine\) \{\s*#entry-list \.link-connection > \.menu-wrap \{.*?\n\}", CSS, re.S)
     assert block, "the pointer-fine pill menu block moved"
     rule = _rule("#entry-list .link-connection > .menu-wrap > button", block.group(0))
-    assert re.search(r"height:\s*1\.5rem", rule), "the button is the pill's inner height"
+    assert re.search(r"height:\s*(1\.5rem|var\(--control-h-hit\))", rule), "the button is the pill's inner height (the 1.5rem hit token)"
     assert re.search(r"margin-inline-end:\s*0;", rule), "an end margin puts the round fill off the pill's end"
 
 

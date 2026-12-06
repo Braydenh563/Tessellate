@@ -17,6 +17,7 @@ from tessellate.search import engine
 from tests import _js_scope
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text, with_pieces
 
 
 @pytest.fixture(autouse=True)
@@ -121,9 +122,9 @@ def test_the_frontends_raw_content_clips_read_past_the_block():
     # it to that).
     #: The re-evaluate card moved from lightbox.js to entry-card.js (unslop 15, boot bytes).
     for name in ("categories-panel", "graph", "entry-card", "notes-list"):
-        text = (root / f"{name}.js").read_text(encoding="utf-8")
+        text = frontend_text(f"{name}.js")
         assert "stripFrontmatter(" in text, name
-    assert "entry.content.slice(0, 60)" not in (root / "graph.js").read_text(encoding="utf-8")
+    assert "entry.content.slice(0, 60)" not in with_pieces("graph.js")
     assert "e.content.slice(0, 55)" not in _js_scope.unwrapped((root / "app-palette.js").read_text(encoding="utf-8"))
 
 
@@ -140,7 +141,7 @@ def test_the_dashboards_note_widgets_read_past_the_block():
     which opened the dashboard on a notebook with properties)."""
     from pathlib import Path
 
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    text = frontend_text("dashboard.js")
     assert "const raw = stripFrontmatter(entry.content || \"\")" in text
     #: L-ui-modernisation-67 unwraps `[[links]]` between the strip and the cut; the strip still comes first.
     assert "truncateMarkdownSafe(stripFrontmatter(note.content).replace(" in text

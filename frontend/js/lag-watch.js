@@ -364,17 +364,34 @@
     LAG_IDLE.free += Math.min(50, deadline.timeRemaining());
     requestIdleCallback(LAG_IDLE.loop);
   };
+  //: **A second cross-check** (L463 report: 986 to 1000 ms a second every time, while the same page measured 4 to 30 ms of
+  //: real task time under DevTools): idle callbacks that a browser withholds (an occluded or unfocused window, a throttled
+  //: renderer) read as a saturated main thread. A 50 ms timer chain tells the two apart, because a thread that is really
+  //: busy runs it late: its summed lateness is the blocked time it could see. A second counts as busy only when both agree.
+  LAG_IDLE.late = 0;
+  LAG_IDLE.beat = (due) => {
+    const I = LAG_IDLE;
+    if (!I.on) return;
+    const now = performance.now();
+    if (due) I.late += Math.max(0, now - due);
+    const next = now + 50;
+    (I.timers?.st || setTimeout)(() => I.beat(next), 50);
+  };
   //: Each second, from the sampler's tick: start or stop the idle loop, and count the seconds over budget.
   LAG_IDLE.second = (bucket) => {
     const I = LAG_IDLE;
     const idle = !document.hidden && Date.now() - I.inputAt >= I.quiet && "requestIdleCallback" in globalThis;
     if (!idle || !I.on) {
       I.end();
-      if (idle) (I.on = true), (I.free = 0), requestIdleCallback(I.loop);
+      if (idle) (I.on = true), (I.free = 0), (I.late = 0), requestIdleCallback(I.loop), I.beat(0);
       return;
     }
-    const busy = Math.max(0, 1000 - I.free);
+    let busy = Math.max(0, 1000 - I.free);
+    const late = I.late;
     I.free = 0;
+    I.late = 0;
+    // The timers ran on time, so the thread was free and the missing idle callbacks were withheld, not spent.
+    if (busy >= 5 * I.budget && late < I.budget) busy = 0;
     if (busy < I.budget) return void I.end(true);
     I.busy.push(busy);
     for (const [owner, s] of bucket) I.raf.set(owner, (I.raf.get(owner) || 0) + s.ms);
@@ -414,7 +431,7 @@
       const wrap = (native) => (fn, ms, ...rest) => {
         if (typeof fn !== "function") return native(fn, ms, ...rest);
         const owner = lagRafOwner(fn);
-        return native((...args) => {
+        const timed = (...args) => {
           const t0 = performance.now();
           try {
             return fn(...args);
@@ -424,13 +441,17 @@
             s.ms += performance.now() - t0;
             by.set(owner, s);
           }
-        }, ms, ...rest);
+        };
+        //: Keeps the callback's name, which a wrapper under this one reads to know whose timer it is.
+        Object.defineProperty(timed, "name", { value: fn.name });
+        return native(timed, ms, ...rest);
       };
-      window.setTimeout = wrap(I.timers.st);
-      window.setInterval = wrap(I.timers.si);
+      I.timers.wst = window.setTimeout = wrap(I.timers.st);
+      I.timers.wsi = window.setInterval = wrap(I.timers.si);
     } else if (!on && I.timers) {
-      window.setTimeout = I.timers.st;
-      window.setInterval = I.timers.si;
+      //: Only its own wrapper is taken off: a wrapper put on over it since (a measure's spy) stays, and so does this one under it.
+      if (window.setTimeout === I.timers.wst) window.setTimeout = I.timers.st;
+      if (window.setInterval === I.timers.wsi) window.setInterval = I.timers.si;
       I.timers = null;
     }
   };

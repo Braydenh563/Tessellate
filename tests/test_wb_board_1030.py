@@ -4,7 +4,7 @@ Source-shape checks, each naming the row; the browser numbers are in
 `scratchpad/ui-sweeps/wb1030-board.js`.
 """
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, with_pieces
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ def test_b7_deletes_are_top_level_functions_with_no_render_refs() -> None:
         # Declared at column 0: not a closure re-made by each render.
         assert f"\nasync function {name}(d) {{" in BOARD, name
     assert "DeleteSketchRef" not in BOARD and "DeleteNodeRef" not in BOARD and "DeleteObjectRef" not in BOARD
-    interchange = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    interchange = frontend_text("whiteboard-interchange.js")
     assert "DeleteObjectRef" not in interchange
     render = _function(BOARD, "renderWhiteboard")
     assert "async function wbDelete" not in render and "async function delete" not in render
@@ -83,7 +83,7 @@ def test_l267_a_branch_export_says_export_this_branch() -> None:
     dialog for that one opening; every other way in keeps the board's."""
     # Merged with the whiteboard branch's own L267 fix (2026-11-14): the branch passes `{ branch: true }`
     # and the dialog picks its heading from it, so this reads that shape. The intent is unchanged.
-    mapjs = (ROOT / "frontend" / "js" / "whiteboard-map.js").read_text(encoding="utf-8")
+    mapjs = with_pieces("whiteboard-map.js")
     branch = _function(mapjs, "wbMapExportBranch")
     assert "wbExportBoard({ branch: true });" in branch
     dialog = (ROOT / "frontend" / "js" / "whiteboard-export.js").read_text(encoding="utf-8")

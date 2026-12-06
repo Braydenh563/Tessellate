@@ -224,6 +224,12 @@ class OverlayHost:
     def _run(self) -> None:
         try:
             self._setup()
+            if self._stopping:
+                #: Given up on before the window was made (L-general-114): its owner is gone, so the ready path is not run.
+                logger.warning("overlay: the window came up after it was given up on, closing it")
+                self._ready.set()
+                self._teardown()
+                return
             if self.on_event is not None:
                 #: Once, on this thread, with the window made: the owner builds what
                 #: needs this thread's dpi awareness. An exception is a failed start.

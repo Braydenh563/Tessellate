@@ -21,7 +21,7 @@ measurement.
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 import re
 from pathlib import Path
 
@@ -73,7 +73,7 @@ def test_pan_frame_moves_the_rectangle_and_does_not_redraw() -> None:
 
 
 def test_a_render_marks_the_overview_stale() -> None:
-    assert "wbNavState.stale = true" in code(function_text("renderWhiteboard"))
+    assert "wbNavState.stale = true" in code(carved_body(WB_JS, "renderWhiteboard"))
 
 
 def test_frame_reads_the_canvas_size_before_it_writes() -> None:

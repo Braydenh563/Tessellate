@@ -27,9 +27,10 @@ from pathlib import Path
 from tessellate.core import deps
 from tessellate.core.database import PageRead
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 from tests._css_unwrap import unwrap_all
 
-LIBRARY = Path("frontend/js/library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 APP = app_js_text()
 #: library-lazy.css too: the rule moved there with the Library-only boot rules (L-ui-modernisation-47).
 CSS = unwrap_all("\n".join(Path(f"frontend/css/{n}").read_text(encoding="utf-8") for n in ("07-whiteboard-misc.css", "library-lazy.css")))
@@ -154,7 +155,7 @@ def test_open_reading_opens_the_lightbox_at_the_reading():
     assert "infoText.focus();" in lightbox
     #: Page 1 of a scan is often a cover, opening "the reading" on a page with
     #: none is the same disappointment as not opening it at all.
-    assert "Math.min(...docPagesRead)" in lightbox
+    assert "Math.min(...lb.docPagesRead)" in lightbox  # state moved onto `lb` by the lightbox-view carve
 
 
 def test_every_door_into_the_lightbox_builds_the_same_items():

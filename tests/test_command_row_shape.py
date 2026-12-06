@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -73,7 +74,7 @@ def _editor_command_rows() -> list[str]:
     are found by shape: an object with an `id:` and a `run:`, which is what a
     command is.
     """
-    source = (FRONTEND / "js" / "editor.js").read_text(encoding="utf-8")
+    source = frontend_text("editor.js")
     rows = []
     for match in re.finditer(r"\{[^{}]*\bid:[^{}]*\brun:", source):
         depth = 0

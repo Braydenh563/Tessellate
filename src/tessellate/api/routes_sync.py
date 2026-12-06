@@ -16,12 +16,13 @@ from sqlalchemy.orm import Session
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.core import deps, lantrust, sync_state
+from tessellate.core import lantrust_names
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
 from tessellate.entry import sync_extras, sync_keys, sync_link, sync_pull, sync_segments
 
 router = APIRouter(tags=["sync"])
-#: Registered open in `app.ROUTERS`: its own gate takes a session or a sync pass.
+#: Registered open in `app.ROUTER_ROWS`: its own gate takes a session or a sync pass.
 open_router = APIRouter(tags=["sync"])
 
 NO_DEVICE = "Allow this computer in Other devices on the other computer first."
@@ -115,7 +116,7 @@ def sync_pass(body: PassBody, request: Request) -> dict:
     if must_wait and not lantrust.device_known(data_dir, raw):
         raise HTTPException(status_code=403, detail=NO_DEVICE)
     address = request.client.host if request.client else ""
-    name = f"Paired notebook, {lantrust.device_name(request.headers.get('user-agent'))}"
+    name = f"Paired notebook, {lantrust_names.device_name(request.headers.get('user-agent'))}"
     device = lantrust.remember_device(data_dir, raw, name, address)
     answer = {"pass": sync_state.issue_pass(data_dir, device), "device": sync_state.device_id(data_dir)}
     if body.want_key:

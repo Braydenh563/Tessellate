@@ -2,9 +2,9 @@
 
 L-documents-106: a resize grip's setup must not read a box (a forced layout of
 the whole page at the Documents reveal, 110 ms); the observer reports it."""
-from pathlib import Path
+from tests._app_js import frontend_text
 
-SRC = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+SRC = frontend_text("sheets-selects.js")
 
 
 def _body() -> str:

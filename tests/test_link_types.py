@@ -13,7 +13,7 @@ This is the failure that would otherwise be silent.
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text, documents_text
+from tests._app_js import frontend_text, documents_text, with_pieces
 import re
 from pathlib import Path
 
@@ -23,7 +23,7 @@ GRAPH = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph.js"
 
 
 def _frontend_types() -> list[str]:
-    source = GRAPH.read_text(encoding="utf-8")
+    source = with_pieces("graph.js")
     block = re.search(r"const GRAPH_LINK_TYPES = \[(.*?)\];", source, re.S)
     assert block, "GRAPH_LINK_TYPES not found in graph.js"
     return re.findall(r'\[\s*"([a-z_]+)"', block.group(1))

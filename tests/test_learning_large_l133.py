@@ -67,7 +67,7 @@ def test_filing_accuracy_reads_the_refiled_ids_without_loading_audit_rows(sessio
     #222 at ae1ad8ff). The id column alone builds none."""
     from sqlalchemy import event
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     _seed(session)
     session.expunge_all()

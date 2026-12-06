@@ -158,7 +158,7 @@ def test_the_wiring_is_in_the_source():
     for needle in ("wbFmtState.isolate?.depth()", "wbFmtState.isolate?.enter(chain.slice(0, depth))", "wbFmtState.isolate?.paint()", "!wbFmtState.isolate?.outside(kind, item)"):
         assert needle in board, needle
     assert board.count('wbFmtState.isolate?.outside("node", node)') == 2 and board.count('wbFmtState.isolate?.outside("sketch", sketch)') == 2
-    cmds = script_file_text("whiteboard-commands.js")
+    cmds = frontend_text("whiteboard-commands.js")
     for ident in ("enter-group", "leave-group", "save-workspace"):
         assert f'id: "{ident}"' in cmds
     assert "/js/whiteboard-workspace.js" in frontend_text("lazy-entries.js")

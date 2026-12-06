@@ -9,7 +9,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped, unwrapped_copy
+
+from tests._app_js import frontend_text
+from tests._js_scope import raw_whole, unwrapped_copy, unwrapped_whole
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -26,7 +28,7 @@ const buddy = { classList: { contains: (c) => c === "nmb-attend" && attend }, qu
 const ctx = {
   Math: Object.assign(Object.create(Math), { random: rnd }), Number,
   nmb: { ex: 0.4, ey: -0.2 }, document: { hidden: false, getElementById: () => buddy },
-  atlasMotionOK: () => true, atlasBlink: () => {}, atlasRigFrame: { held: false },
+  atlasMotionOK: () => true, atlasBlink: () => {}, nameMarkBuddyBehindCover: () => false, atlasRigFrame: { held: false },
   setTimeout: (fn, ms) => { queue.push([clock + ms, fn]); return queue.length; },
 };
 vm.createContext(ctx);
@@ -53,10 +55,10 @@ def test_a_held_gaze_has_a_step_of_the_eyes_every_point_six_to_one_point_eight_s
 
 
 def test_the_aim_arms_the_saccade_and_nothing_runs_without_a_look() -> None:
-    avatars = (JS / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     i = avatars.index('buddy.classList.add("nmb-attend");')
     assert "atlasBlink.saccade?.()" in avatars[i : i + 200]
-    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(JS / "atlas-motion.js")
     assert "if (!buddy?.classList.contains(\"nmb-attend\")) return false;" in motion  # released: the loop ends
 
 
@@ -120,10 +122,10 @@ def test_a_companion_saccade_steps_with_the_dress_tick_not_every_frame() -> None
 
 
 def test_the_morph_tick_paces_the_saccade_on_the_companion_only() -> None:
-    life = (JS / "atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(JS / "atlas-life.js")
     i = life.index("atlasRigLower.morph.run = (rig, buddy) => {")
     body = life[i : life.index("atlasTailCalm.rest.wake.add(m.wake);", i)]
     assert body.count("atlasBlink.saccade.pace") >= 3  # live, not live, at rest
-    motion = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since the merge of #230
+    motion = unwrapped_whole(JS / "atlas-motion.js")  # one scope since the merge of #230
     j = motion.index("atlasBlink.saccade.step = ")
     assert "atlasBlink.saccade.hold(irises)" in motion[j : motion.index("\n};", j)]

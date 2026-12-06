@@ -57,7 +57,8 @@ def test_the_diagram_menus_past_five_rows_carry_groups():
     assert 'group: i < 2 ? "flow"' in _js("diagram-kindbar.js")
     builder = _js("diagram-builder.js")
     assert "group: diagramOps.FAMILY[shape]" in builder and "openMenuAtPoint(items, `Shape of ${text}`" in builder
-    assert 'to("export", makeMenuItem' in builder
+    # The export rows are the Save as and Copy as submenus now (diagram-kindbar.js `more`, the owner's five submenus), one group.
+    assert _js("diagram-kindbar.js").count('group: "out", items: [item(') == 2
 
 
 def test_a_row_menu_fills_the_opener_it_has_so_escape_has_somewhere_to_go():

@@ -44,6 +44,7 @@ import json
 import logging
 import math
 import re
+import sys
 import threading
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -57,9 +58,11 @@ from tessellate.core.database import LIKE_ESCAPE, Attachment, EmbeddingRecord, E
 from tessellate.entry.highlights import has_highlight
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks
+from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search import query as query_understanding
 from tessellate.search import search_manager
+from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, window_words
 
 if TYPE_CHECKING:
@@ -547,6 +550,7 @@ def _backend_id() -> str | None:
         embeddings = deps.get_embeddings()
         return embeddings.backend_id() if embeddings.is_ready() else None
     except Exception:  # noqa: BLE001  # a bare-session script with no app state
+        logger.debug("_backend_id: a bare-session script with no app state", exc_info=True)
         return None
 
 
@@ -1264,18 +1268,21 @@ def _by_category(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     wanted = {name.casefold() for name in _in_scope(session, asked)[1]}
     if not wanted:
         return rows
-    from tessellate.core.database import Category, Entry
 
     ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
-    filed = {}
-    if ids:
-        filed = {
-            entry_id: str(name).casefold()
-            for entry_id, name in session.execute(
-                select(Entry.id, Category.name).join(Category, Category.id == Entry.category_id).where(Entry.id.in_(ids))
-            )
-        }
-    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS and filed.get(row["ref_id"]) in wanted]
+    filed = memberships.folded_names(session, ids)
+    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS and filed.get(row["ref_id"], set()) & wanted]
+
+
+def _by_group(session: Session, rows: list, asked) -> list:  # noqa: ANN001
+    """Only the notes in every group `group:` named (L-world-class-693)."""
+    wanted = {name.casefold() for name in asked.groups}
+    if not wanted:
+        return rows
+    ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    held = memberships.groups_bulk(session, ids)
+    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS
+            and wanted <= {n.casefold() for n in held.get(row["ref_id"], [])}]
 
 
 _COUNTED = {
@@ -1300,18 +1307,10 @@ def _without_categories(session: Session, rows: list, asked) -> list:  # noqa: A
     ruled_out = {name.casefold() for name in asked.without_categories}
     if not ruled_out:
         return rows
-    from tessellate.core.database import Category, Entry
 
     ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
-    filed = {}
-    if ids:
-        filed = {
-            entry_id: str(name).casefold()
-            for entry_id, name in session.execute(
-                select(Entry.id, Category.name).join(Category, Category.id == Entry.category_id).where(Entry.id.in_(ids))
-            )
-        }
-    return [row for row in rows if filed.get(row["ref_id"]) not in ruled_out]
+    filed = memberships.folded_names(session, ids)
+    return [row for row in rows if not filed.get(row["ref_id"], set()) & ruled_out]
 
 
 def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, wanted_kinds: list, space, hybrid: bool, limit: int, depth: int, strict: bool = False) -> tuple:  # noqa: ANN001
@@ -1387,7 +1386,7 @@ def _filter_rows(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     rows = _by_flags_and_title(rows, asked, wanted_is)
     if wanted_has:
         rows = _having(session, rows, wanted_has)
-    rows = _without_categories(session, _by_tag_count(_by_category(session, rows, asked), asked), asked)
+    rows = _without_categories(session, _by_tag_count(_by_group(session, _by_category(session, rows, asked), asked), asked), asked)
     return _without(_by_tags(rows, asked), asked)
 
 
@@ -1549,7 +1548,7 @@ def search(
     # be the search box answering a question nobody put. The Notes list is
     # already showing every note when the box is empty; a search that also
     # returns every note is not an answer, it is noise with a scrollbar.
-    if not (terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.tag_count is not None or asked.has_range):
+    if not (terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.groups or asked.tag_count is not None or asked.has_range):
         return []
     rows, terms = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
     rows = _filter_rows(session, rows, asked) if rows else rows
@@ -1697,6 +1696,7 @@ def _cosine_scores(session: Session, subject: str, rows: list[dict]) -> dict[int
 
         vector = deps.get_embeddings().embed_text(subject)
     except Exception:  # noqa: BLE001  # an embedding failure must not fail a search
+        logger.debug("_cosine_scores: an embedding failure must not fail a search", exc_info=True)
         return {}
     if vector is None:
         return {}
@@ -1843,3 +1843,6 @@ def stats(session: Session) -> dict:
         #: Beside `index` so a drift is readable: rows now against rows then.
         "last_rebuild": search_index.last_rebuild(),
     }
+
+
+matrix_hooks.register(sys.modules[__name__])

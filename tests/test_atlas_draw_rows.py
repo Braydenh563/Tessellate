@@ -4,15 +4,29 @@ Atlas look, rig and drawing ledger rows (agent atlas-draw)."""
 import json
 import re
 import shutil
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
 
+from tests._js_scope import unwrapped, unwrapped_copy
+from tests._js_scope import raw_whole
+from tests._css_paths import css08_text
+from tests._app_js import with_pieces, frontend_text
 from tests._css_paths import FORMER_08, sheets
-from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _atlas_joined() -> Path:
+    """atlas.js and its geometry, look and drawing pieces as one file, for the
+    node harnesses that load the character source from a path."""
+    handle, name = tempfile.mkstemp(suffix=".js")
+    with os.fdopen(handle, "w", encoding="utf-8") as out:
+        out.write(with_pieces("atlas.js"))
+    return Path(name)
 
 
 def test_atlasrest1402_setup_uses_prefs_not_removed_selects():
@@ -60,8 +74,8 @@ console.log(JSON.stringify(r));""")
     assert out["masculine"]["el"][1] <= 5.5
 
 
-CSS = sheets(*FORMER_08)
-AVATARS = (ROOT / "frontend/js/avatars.js").read_text(encoding="utf-8")
+CSS = css08_text()
+AVATARS = frontend_text("avatars.js")
 #: The Atlas rig's cap is 200 degrees a second at its fastest (`ATLAS_RIG_MAX_SPEED`); an ease-in-out
 #: curve's fastest moment is 1.55 times its mean over a segment, so a generic face's arm keyframes
 #: stay under 200 / 1.55 = 129 a second between frames (5 percent slack for the rounded offsets).
@@ -114,7 +128,7 @@ def test_viewer_wave_obeys_the_cap_l83():
 @needs_node
 def test_limb_gesture_arm_frames_obey_the_cap_l83():
     """Leap, glide, float and cue arm frames, at the durations the callers pass, are clamped to the cap."""
-    fn = re.search(r"^  function nmbArmKeys\(.*?^  \}", AVATARS, re.S | re.M)
+    fn = re.search(r"^function nmbArmKeys\(.*?^\}", AVATARS, re.S | re.M)
     assert fn, "nmbArmKeys is the clamp"
     out = _node("const NMB_ARM_MEAN_SPEED = %s;\n%s\nconsole.log(JSON.stringify(nmbArmKeys([[0.14, -16], [0.5, 52], [0.84, 16]], 700)))" % (
         re.search(r"const NMB_ARM_MEAN_SPEED = ([\d.]+);", AVATARS).group(1), fn.group(0)))
@@ -124,7 +138,7 @@ def test_limb_gesture_arm_frames_obey_the_cap_l83():
     assert max(abs(d) for _, d in out) >= 10, "it still moves"
 
 
-REVEAL = (ROOT / "frontend/js/reveal-targets.js").read_text(encoding="utf-8")
+REVEAL = unwrapped((ROOT / "frontend/js/reveal-targets.js").read_text(encoding="utf-8"))
 
 
 @needs_node
@@ -167,11 +181,10 @@ def test_atlas_lids_hide_runs_with_the_arms_l175():
 
 def test_every_endless_atlas_loop_holds_at_rest_l742():
     """L742 (owner: motion still pauses at rest): `.atl-lw-wisps`, `-wisps-back` and the two glints loop
-    forever (atl-wisp-drift) but were missing from the is-calm hold, so her wisps drifted on at rest.
-    Intent unchanged, mechanism moved: 08-consistency.css's `.is-calm :is(...)` hold became `.atl-calm` on
-    each part `NMB_CALM_PARTS` lists (avatars.js), so the hold is read from that list."""
-    css = sheets(*FORMER_08) + (ROOT / "frontend/css/atlas-lazy.css").read_text(encoding="utf-8")
-    hold = re.search(r"const NMB_CALM_PARTS = ([^;]*);", AVATARS, re.S).group(1)
+    forever (atl-wisp-drift) but were missing from the is-calm hold, so her wisps drifted on at rest."""
+    css = sheets(*FORMER_08) + (ROOT / "frontend/css/atlas-lazy.css").read_text(encoding="utf-8") + (ROOT / "frontend/css/characters-lazy.css").read_text(encoding="utf-8")
+    #: The hold is the list avatars.js pauses a quarter at a time (`NMB_CALM_LOOPS`, L-world-class-390), not a CSS rule.
+    hold = re.search(r"const NMB_CALM_LOOPS = '(.*?)';", AVATARS).group(1)
     #: The rules that run the drift list one class each (a list `:is()` at the right is in Blink's slow bucket,
     #: tests/test_css_rule_buckets.py), a rule may sit over several lines of `& .x,` selectors.
     heads = re.findall(r"((?:&\s*\.[\w-]+,\s*)*&\s*\.[\w-]+)\s*\{ animation: atl-wisp-drift", css)
@@ -184,7 +197,7 @@ def test_every_endless_atlas_loop_holds_at_rest_l742():
 def test_animal_only_acts_stay_off_atlas_l746():
     """L746: the table (WORLD_CLASS_PLAN.md) names groom, sniff and shake as the generated faces' own (a coat and
     a nose); the picker, the mind's next act and the viewer's chips all read `generated` as they read `atlas`."""
-    avatars = (ROOT / "frontend/js/avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     menu = (ROOT / "frontend/js/companion-menu.js").read_text(encoding="utf-8")
     for act in ("shake", "groom", "sniff"):
         assert re.search(rf"^\s+{act}: \{{[^}}\n]*generated: true", avatars, re.M), act
@@ -220,7 +233,7 @@ console.log(JSON.stringify({ on, again, off: { groups: arm.groups.length, copies
 def test_lower_body_weave_adds_texture_to_both_looks_l742():
     """L742: the dress and the trail each carry the same 18 fine specks on top of their dust (a speck's radius
     0.07 to 0.11, inside the stem's width), and both looks read it."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert atlas.count("...atlasSpecks.weave()") == 2
     line = re.search(r"^atlasSpecks\.weave = .*;$", atlas, re.M).group(0)
     out = _node("const atlasSpecks = () => 0;\n" + line + "\nconsole.log(JSON.stringify(atlasSpecks.weave()))")
@@ -242,21 +255,21 @@ def test_desk_renderer_captures_every_frame_at_full_size_l150():
     js = (ROOT / "scripts/render_desk_frames.js").read_text(encoding="utf-8")
     assert 'name: "tumble"' in js and "spin: 115" in js
     assert '#nm-buddy .nm-buddy-face { scale: 1 !important; transition: none !important; }' in js
-    life = (ROOT / "frontend/js/atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(ROOT / "frontend/js/atlas-life.js")
     assert "atlasTailFrame.kit = {" in life and "if (atlasTailFrame.kit.hold === tail) return;" in life
 
 
 def test_the_bust_carries_the_mood_cue_so_close_moods_read_apart_l135():
     """At 104 px smirk and worried differed by 0.0 and sad and shy by 0.09 (mean RGB difference of the two avatars;
     median pair 29.8), at 28 px curious and thinking by 0.59: the bust drew no cue (only the head and tiny levels did)."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert re.search(r'if \(tiny \|\| level === "head" \|\| level === "bust"\) atlasCue\(sway, tiny\);', atlas)
 
 
 def test_masculine_trail_has_a_back_wisp_pair_behind_the_body_l742():
     """L742: his trail gets two wisps drawn wholly behind the body (`back: [[0, 1]]`, low so they take the cloak's pose),
     the gradients read the look's own list, and the layer list builds the wisp layers for any look with wisps."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     male = atlas.split("  masculine: {", 1)[1].split("  feminine: {", 1)[0]
     block = male.split("    wisps: [", 1)[1].split("\n    ],", 1)[0]
     assert block.count("back: [[0, 1]]") == 2 and block.count("low: true") == 2
@@ -309,7 +322,7 @@ def test_hands_and_feet_are_part_of_each_limb_outline_and_atl_hand_is_only_an_an
     (1x, both looks): each arm group draws one skin path plus its rim shade (the hand is that path's tip, y 40 to 61 with the
     wrist at 54) and its `atl-hand` holds no shape of its own at rest; Atlas has no separate leg shapes (the lower body
     is the dress or the trail), and the leg tables take a foot in the same stem."""
-    atlas = (ROOT / "frontend/js/atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     for name, tip in (("ATLAS_ARM_R", "atlasHand"), ("ATLAS_HOLD_R", "atlasHand"), ("ATLAS_LEG_L", "atlasFoot"), ("ATLAS_LEG_R", "atlasFoot")):
         assert re.search(rf"^const {name} = atlasStem\(.*tip: {tip}\(", atlas, re.M), name
     assert "hand: atlasHand(thumbL, k)" in atlas and "atlasArmPath(spec.armRig[side], 0, 0)" in atlas
@@ -362,8 +375,8 @@ def test_a_figure_at_rest_changes_its_face_three_or_more_times_a_minute_l180():
     """L180 (decided order: the mood rate first): measured in the app on 60 s of idle, 2 changes (a determined at 8.1 s, back to
     calm at 10.6 s). The same clocks, simulated for 20 minutes on six seeds in each part of the day with nobody typing,
     gave 1.75 to 2.3 a minute before (the old gates and weights), 3.3 to 4.1 now, and must never give under 3 on any seed."""
-    micro = ROOT / "frontend/js/atlas-micro.js"
-    run = subprocess.run(["node", "-e", MOOD_SIM, str(micro), str(ROOT / "frontend/js/atlas.js")], capture_output=True, text=True)
+    micro = unwrapped_copy(ROOT / "frontend/js/atlas-micro.js")
+    run = subprocess.run(["node", "-e", MOOD_SIM, str(micro), str(_atlas_joined())], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
     got = json.loads(run.stdout)
     print(got)

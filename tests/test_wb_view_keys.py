@@ -125,7 +125,7 @@ def test_a_plain_delete_is_not_this_modules():
 
 
 def test_the_rows_the_help_and_the_bundle_agree():
-    commands = script_file_text("whiteboard-commands.js")
+    commands = frontend_text("whiteboard-commands.js")
     for ident, keys in (("view-home", '"Home"'), ("view-reset", '"Shift+Home"'), ("clear-labels", '"Shift+Del"')):
         row = commands[commands.index(f'id: "{ident}"') :].split("\n", 1)[0]
         assert f"keys: {keys}" in row and "wbFmtState.keys." in row

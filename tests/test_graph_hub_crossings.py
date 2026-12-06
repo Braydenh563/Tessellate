@@ -24,6 +24,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._js_scope import worker_text
+
 ROOT = Path(__file__).resolve().parent.parent
 HARNESS = ROOT / "tests" / "_graph_worker_harness.js"
 WORKER = ROOT / "frontend" / "js" / "graph-worker.js"
@@ -82,6 +84,6 @@ def test_hub_crossings_fall_by_a_third_with_no_overlaps(mixed: bool, before: int
 
 
 def test_the_passes_keep_their_least_crossed_layout_and_order_the_fans() -> None:
-    worker = WORKER.read_text(encoding="utf-8")
+    worker = worker_text()
     assert "function untangleKeepBest()" in worker and "function untangleTakeBest()" in worker
     assert "gained += yield* untangleOrderSteps(i, still, until);" in worker

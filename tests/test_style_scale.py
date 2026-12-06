@@ -88,6 +88,44 @@ def test_every_spacing_value_is_on_the_scale():
     )
 
 
+#: A px length in a spacing property. `-` before the number is excluded, so a
+#: negative pull-back that centres a sized element on its anchor (`margin:
+#: -22px 0 0 -22px`) is not a gap and is not read. The property name must start
+#: a word (`overflow-clip-margin` is not a margin).
+PX_SPACING = re.compile(
+    r"(?<![\w-])(?:margin|padding|gap|row-gap|column-gap)"
+    r"(?:-top|-right|-bottom|-left|-inline|-block)?\s*:\s*([^;{}]+);"
+)
+PX_VALUE = re.compile(r"(?<![\w.-])([0-9]*\.?[0-9]+)px\b")
+#: 1px and 2px are the hairline and ring compensations (a border or focus ring
+#: that sits inside the padding); every other px gap is a --space-* step.
+PX_HAIRLINE = {0.0, 1.0, 2.0}
+
+
+def _px_offenders() -> Counter:
+    found: Counter = Counter()
+    for declaration in PX_SPACING.findall(_stylesheet()):
+        # calc/min/max/clamp mix a token with a px measurement (a target floor,
+        # a viewport share): the px there is a size, not a gap.
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in PX_VALUE.findall(declaration):
+            if float(raw) not in PX_HAIRLINE:
+                found[f"{raw}px"] += 1
+    return found
+
+
+def test_no_gap_is_a_positive_px_literal():
+    """The rem scale above never read px, so `gap: 3px` and `padding-left:
+    8px` sat beside the tokens unseen (UI_MODERNISATION_PLAN 13.1 row 3). A
+    gap is a `--space-*` step so the density setting moves it."""
+    offenders = _px_offenders()
+    assert not offenders, (
+        "These margin/padding/gap values are px literals, not --space-* steps:\n  "
+        + "\n  ".join(f"{size}: used {n}×" for size, n in sorted(offenders.items()))
+    )
+
+
 def test_the_scale_is_actually_declared():
     """The test and the stylesheet must agree, or this passes while the
     properties it is protecting have been renamed out from under it."""
@@ -786,6 +824,10 @@ def test_the_nested_surfaces_are_concentric():
 #: 1.75rem went to --control-h-dense or away: 22 to 19, 0 to 1.
 #: 2026-11-03: the m guide's rules moved from 08 to chord-guide-lazy.css (the
 #: boot CSS cap, unslop 1103): its three keycap heights moved, 46 to 43 and 0 to 3.
+#: 2026-11-21 (L-world-class-364): the Atlas and companion rules went from 08 to characters-lazy.css; 08 is 43 to 23, the new file 20. The total did not move.
+#: 2026-11-21 (L-world-class-364): the node radial block went from 07 to library-lazy.css: 07 is 40 to 39, the new home 25 to 26. The total did not move.
+#: 2026-11-14 (L-world-class-350): three of the whiteboard blocks went from 07 to library-lazy.css (22 to 25) and one
+#: of the run list to agent-runs-lazy.css; 07 is 44 to 40. The total did not move.
 #: 2026-11-12: 08 dissolved (UI plan 13b); its 43 moved with their rules, none
 #: added: 01 21 to 26, 02 32 to 36, 03 19 to 20, 06 23 to 24, 07 44 to 64,
 #: characters-lazy.css 0 to 12 (296 in all before and after).
@@ -800,12 +842,18 @@ def test_the_nested_surfaces_are_concentric():
 #: 13b, L-ui-modernisation-31) and their literals went with them: 02 34 to 33,
 #: 06 23 to 22, 07 62 to 57, 09 7 to 3, library-lazy 22 to 30 (264 to 261; the
 #: rules from 00, which this count skips, stayed in boot).
+#: 2026-12-05, the two branches merged: each sheet set to what it serves, 261 to 250;
+#: the companion rules the other branch had moved went back to characters-lazy (07 57 to 43, characters 12 to 20).
+#: 2026-12-05, the second merge (L-ui-modernisation-3, the other branch's token pass ported onto the split sheets): each
+#: sheet set to what it serves, 250 to 240.
+#: 2026-12-05 (L-ui-modernisation-282): eight 1.5rem hit squares read `--control-h-hit` (which replaced `--cal-head` and
+#: `--swatch-dot`, both 1.5rem): 04 22 to 21, 05 28 to 27, 06 21 to 19, 07 40 to 38, library 31 to 29.
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 25, "02-chat-graph.css": 33, "03-dashboard-widgets.css": 18,
-    "04-chat-dock-appearance.css": 23, "05-sidebars-themes.css": 32, "06-timeline-dialogs.css": 22,
-    "07-whiteboard-misc.css": 57, "09-editor.css": 3,
-    "library-lazy.css": 30, "nav-history-lazy.css": 1, "reply-kit-lazy.css": 1,
-    "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 12,
+    "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
+    "04-chat-dock-appearance.css": 21, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
+    "07-whiteboard-misc.css": 38, "09-editor.css": 3,
+    "library-lazy.css": 29, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
 
@@ -919,7 +967,8 @@ COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?)\(")
 def test_colour_literals_live_in_the_two_colour_files():
     """240 hex and rgb literals sat in component files, where a theme or a
     palette cannot reach them. The accent presets moved to the themes file
-    (42); the 198 left are counted here and may only fall."""
+    (42); the 198 left are counted here and may only fall. Recounted 2026-11-22
+    (L533): 156, each file's cap set to its count."""
     from tests._css_paths import CSS_FILES
 
     counts = {}
@@ -953,7 +1002,9 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: the element and are read twice or more, 251 already; the rest are recipe
 #: tokens a test pins, state a selector sets, or values a literal ratchet
 #: keeps out of the rules. A merge that lowers it lowers this too.
-TOKEN_BUDGET = 411
+#: 408 (L-ui-modernisation-266): `--bg` and `--font-sans`, root-only aliases of
+#: `--page` and `--ui-font`, gave their sites to the tokens they named.
+TOKEN_BUDGET = 407
 
 
 def test_the_token_count_only_falls():
@@ -1179,7 +1230,7 @@ IMPORTANT_LEFT = 12
 IMPORTANT_ALLOWED = [
     ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion|theme-switching", 50,
      "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
-    ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 7,
+    ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 6,
      "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
     ("print", r"printing-doc|printing-code|manual-print|^@media print", 9,
      "print hides the app around the page and must beat every screen rule"),
@@ -1240,14 +1291,11 @@ PX_FILES_DRAWN = {
     "diagram-lazy.css",
 }
 PX_ALLOWED = {
-    # The activity strip's bars: a chart's bar spacing, fixed against the
-    # bars' own px widths.
-    ("01-forms-settings.css", "gap: 3px"),
     # The help popover's caret: minus half its 10px square.
     ("03-dashboard-widgets.css", "margin-left: -5px"),
     # The companion's burst ring and dots: minus half their 56px and 9px.
-    ("07-whiteboard-misc.css", "margin: -28px"),
-    ("07-whiteboard-misc.css", "margin: -4.5px"),
+    ("characters-lazy.css", "margin: -28px"),
+    ("characters-lazy.css", "margin: -4.5px"),
     # The phone document bar's own height: a 44px touch target, its padding
     # and its rule, which the card's margin has to equal.
     ("07-whiteboard-misc.css", "margin-bottom: calc(44px + 2 * var(--space-1) + 1px)"),

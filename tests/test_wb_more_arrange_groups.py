@@ -9,8 +9,10 @@ the desktop Arrange menu's own `data-wb-submenu` sections, so the two cannot dri
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parents[1]
-COMMANDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+COMMANDS = frontend_text("whiteboard-commands.js")
 INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 

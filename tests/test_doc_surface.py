@@ -28,10 +28,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
-EDITOR_JS = FRONTEND / "js" / "editor.js"
 INDEX = FRONTEND / "index.html"
 CSS_DIR = FRONTEND / "css"
 
@@ -102,7 +102,7 @@ def test_documents_js_does_not_stash_the_element_outside_the_adapter():
 
 
 def test_editor_js_never_touches_the_document_textarea():
-    body = EDITOR_JS.read_text(encoding="utf-8")
+    body = frontend_text("editor.js")
     bad = _offences(body, DIRECT_ACCESS, None) + _offences(body, ELEMENT_BINDING, None)
     assert not bad, (
         "editor.js reaches into the document's textarea:\n  "

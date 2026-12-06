@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from tests._help_text import help_chat_text
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -51,7 +51,7 @@ def test_toggle_fold_and_the_inline_problems_list_are_commands_with_keys() -> No
         assert row and row.group(1) == keys, cid
     ide = (JS / "documents-ide.js").read_text(encoding="utf-8")
     assert "CM.language.toggleFold(view)" in ide and "CM.lint.openLintPanel(view)" in ide
-    code = (JS / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     assert "...CM.lint.lintKeymap" in code and '{ key: "Mod-Alt-.", run: CM.language.toggleFold }' in code
 
 
@@ -63,7 +63,7 @@ def test_the_guide_names_the_new_keys() -> None:
 def test_the_prose_panel_lists_harper_findings_with_the_rest() -> None:
     """L316: a prose document's Problems list is the Writing suggestions panel, and
     Harper's findings (source "harper") are in the list it draws from."""
-    prose = (JS / "documents-prose.js").read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     assert 'source: "harper"' in prose
     docs = documents_text()
     assert "docGrammarFindings" in prose and "docProseFound" in docs

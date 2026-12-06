@@ -7,7 +7,9 @@
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 
 (() => {
-  const goalsView = { kind: "", state: "open", ready: false, seq: 0 };
+  const goalsView = { kind: "", state: "open", term: "", history: new Map(), ready: false, seq: 0 };
+  const TERMS = [["short", "Short term"], ["medium", "Medium term"], ["long", "Long term"], ["someday", "Someday"]];
+  const REPEATS = [["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
 
   const EMPTY = {
     "": ["ph-target", "No goals or lists yet", "A goal has steps you tick off and a progress bar; a list is for shopping, packing or anything you cross off."],
@@ -35,6 +37,35 @@
     return loadGoals();
   }
 
+  //: A fixed set of choices for a goal's term or a list's repeat (L-chat-304, L-chat-303); "none" clears it.
+  async function pickSetting(goal, field, message, set, noneLabel) {
+    const picked = await editorChoiceDialog(message, [...set.map(([value, label]) => ({ value, label })), { value: "none", label: noneLabel }]);
+    if (picked) await change(() => send(`/${goal.id}`, "PATCH", { [field]: picked === "none" ? "" : picked }), `set that ${field}`);
+  }
+
+  //: A repeating list's past periods (`/goals/<id>/history`), shown under its card and hidden by the same menu line.
+  async function toggleHistory(goal) {
+    if (goalsView.history.has(goal.id)) goalsView.history.delete(goal.id);
+    else {
+      const body = await send(`/${goal.id}/history`, "GET").catch(() => null);
+      if (!body) return toast(voiceLine("failed", "load that history"), true, { action: ["Try again", () => toggleHistory(goal)] });
+      goalsView.history.set(goal.id, body.periods);
+    }
+    return loadGoals();
+  }
+
+  function historyBlock(periods) {
+    const box = evidenceSpan("goal-history", "", "div");
+    if (!periods.length) box.append(evidenceSpan("muted", "Nothing kept yet. A period is kept when the list rolls over.", "p"));
+    for (const past of periods) {
+      const list = document.createElement("ul");
+      list.className = "goal-history-items";
+      for (const line of past.items) list.append(evidenceSpan(line.done ? "" : "muted", `${line.done ? "Done" : "Left"}: ${line.text}`, "li"));
+      box.append(evidenceSpan("goal-history-head", `${targetWords(past.start)}: ${past.done} of ${past.total} done`, "p"), list);
+    }
+    return box;
+  }
+
   function goalMenu(goal) {
     const pct = goal.progress;
     return kebabMenu(
@@ -47,6 +78,9 @@
           const target = await promptDialog("Target day, as year-month-day (empty for none)", goal.target_date);
           if (target !== null && target !== undefined) await change(() => send(`/${goal.id}`, "PATCH", { target_date: target.trim() }), "set that day");
         } }] : []),
+        ...(goal.kind === "goal" ? [{ label: "ph:flag Term", title: "Short, medium, long or someday", run: () => pickSetting(goal, "term", `Term of “${goal.title}”`, TERMS, "No term") }] : []),
+        ...(goal.kind === "list" ? [{ label: "ph:repeat Repeat", title: "Roll over every day, week or month", run: () => pickSetting(goal, "repeat", `Repeat “${goal.title}”: ticks clear at each period and every line stays`, REPEATS, "Do not repeat") }] : []),
+        ...(goal.repeat ? [{ label: `ph:clock-counter-clockwise ${goalsView.history.has(goal.id) ? "Hide history" : "History"}`, title: `${goal.periods} past ${goal.periods === 1 ? "period" : "periods"}`, run: () => toggleHistory(goal) }] : []),
         goal.done_at
           ? { label: "ph:arrow-counter-clockwise Reopen", run: () => change(() => send(`/${goal.id}`, "PATCH", { done: false }), "reopen that") }
           : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => change(() => send(`/${goal.id}`, "PATCH", { done: true }), "finish that") },
@@ -65,7 +99,7 @@
     //: Undo makes it again (a new id), so Redo deletes that one.
     let current = null;
     const again = async () => {
-      current = await send("", "POST", { title: gone.title, kind: gone.kind, target_date: gone.target_date, items: gone.items });
+      current = await send("", "POST", { title: gone.title, kind: gone.kind, target_date: gone.target_date, items: gone.items, term: gone.term, repeat: gone.repeat, period_start: gone.period_start, history: gone.history });
       await loadGoals();
     };
     const redo = async () => {
@@ -121,7 +155,7 @@
     icon.setAttribute("aria-hidden", "true");
     const title = evidenceSpan("goal-title", goal.title, "h3");
     const { total, done, percent } = goal.progress;
-    const facts = [total ? `${done} of ${total} done` : "No items yet", goal.target_date && `by ${targetWords(goal.target_date)}`, goal.done_at && "finished"].filter(Boolean).join(", ");
+    const facts = [total ? `${done} of ${total} done` : "No items yet", goal.target_date && `by ${targetWords(goal.target_date)}`, goal.term && `${goal.term === "someday" ? "someday" : `${goal.term} term`}`, goal.repeat && `repeats ${goal.repeat}`, goal.done_at && "finished"].filter(Boolean).join(", ");
     head.append(icon, title, goalMenu(goal));
     const bar = document.createElement("progress");
     bar.className = "goal-bar";
@@ -131,7 +165,15 @@
     const list = document.createElement("ul");
     list.className = "goal-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
-    li.append(head, evidenceSpan("goal-facts muted", facts), bar, list, addLine(goal));
+    //: The notes this goal or a step points to (L-chat-279): each a link, never a private one (the server leaves those out).
+    const notes = evidenceSpan("goal-notes muted", goal.notes?.length ? "Notes: " : "", "p");
+    (goal.notes || []).forEach((note, at) => {
+      const link = document.createElement("a");
+      link.href = `#/notes/${note.id}`;
+      link.textContent = note.title || "Untitled";
+      notes.append(...(at ? [", "] : []), link);
+    });
+    li.append(head, evidenceSpan("goal-facts muted", facts), bar, ...(goal.notes?.length ? [notes] : []), list, addLine(goal), ...(goalsView.history.has(goal.id) ? [historyBlock(goalsView.history.get(goal.id))] : []));
     return li;
   }
 
@@ -155,7 +197,7 @@
     const finished = goalsView.state === "done";
     let reply;
     try {
-      reply = await apiJson(`/goals?state=${goalsView.state}${goalsView.kind ? `&kind=${goalsView.kind}` : ""}`, { silent: true });
+      reply = await apiJson(`/goals?state=${goalsView.state}${goalsView.kind ? `&kind=${goalsView.kind}` : ""}${goalsView.term ? `&term=${goalsView.term}` : ""}`, { silent: true });
     } catch {
       surfaceFailed(list, "your goals", () => loadGoals());
       return;
@@ -192,6 +234,10 @@
     show.addEventListener("change", () => {
       goalsView.state = show.value === "done" ? "done" : "open";
       goalsView.kind = show.value === "goal" || show.value === "list" ? show.value : "";
+      loadGoals();
+    });
+    $("goals-term").addEventListener("change", () => {
+      goalsView.term = $("goals-term").value;
       loadGoals();
     });
     $("goals-new-goal").addEventListener("click", () => makeOne("goal"));

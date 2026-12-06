@@ -44,10 +44,11 @@ VERTICAL_KEBABS = {
     "link-types.js": 1,  # the relation types list
     "entry-card.js": 1,  # a note's connection rows (moved out of note-cards.js, boot diet 3)
     "note-properties.js": 1,  # the note types list
-    "notes-list.js": 1,  # the Notes categories rail
+    "notes-sidebar.js": 1,  # the Notes categories rail
     "search.js": 1,  # the saved searches under the Notes categories rail (Brief 47)
     "settings-packages.js": 2,  # a package row, a bundle row
     "chat-list.js": 1,  # the Chats rail (moved out of sheets-selects.js, the gzip budget)
+    "chat-folders.js": 1,  # a folder head row in the same Chats rail (L-chat-300)
     "shell-reminders.js": 1,  # a reminder row
     "tag-manager.js": 1,  # Manage tags, one row per tag
 }
@@ -94,7 +95,7 @@ def test_in_script_the_overflow_glyph_belongs_to_the_menu_builders_alone() -> No
         "menus.js",  # the note row's own builder, a card (meatball)
         "entry-card.js",  # that builder (`entryOverflowMenu`), moved here from menus.js for the boot gzip budget
         "documents-toolbar.js",  # the dock's More toggle label (moved out of documents.js, L-documents-116)
-        "whiteboard-commands.js",  # the legend naming the menu key
+        "whiteboard-keys.js",  # the help sheet's legend naming the menu key (moved out of whiteboard-commands.js, L624; folded in, L-general-111)
         "editor.js",  # (comment on the section break: not a glyph)
     }
     users = {
@@ -168,14 +169,15 @@ AGENT_ICON = "strategy"
 AGENT_ICON_PLACES = {
     "index.html": 7,  # the popup agent's head and input, Agent mode (toggle, segment), the Activity popup's Agent runs tab and its This session card (INBOX 1478); Activity wears ph-activity (decision 70)
     "agent-activity.js": 1,  # the status bar's runs
-    "chat-turn.js": 1,  # an agent turn's run in the activity panel
+    "chat-turn-stream.js": 1,  # an agent turn's run in the activity panel
     "answer-kit.js": 1,  # a past turn answered in Agent mode (chat.js's bubble meta line, moved)
     "editor.js": 1,  # the chat palette's Agent mode row
     "phone-more.js": 2,  # More sheet: Ask the agent, Agent activity (moved out of phone-shell.js, INBOX 1314)
     "app-features.js": 1,  # the command palette's Ask the agent anything (paletteCommands moved here, boot diet 3)
     "settings-wiring.js": 1,  # the tools popup's Popup agent
     "skills.js": 1,  # the nudge to switch to Agent mode
-    "status.js": 2,  # the status bar's agent button, a run's notification
+    "status.js": 1,  # a run's notification
+    "status-bar.js": 1,  # the status bar's agent button
 }
 
 #: Words one of which sits on or near every line that draws the agent glyph.

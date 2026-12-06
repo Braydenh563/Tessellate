@@ -1,0 +1,563 @@
+// editor-selection-bar.js: editor selection bar, out of editor.js (L-world-class-914 size cap).
+// Classic script, loaded right after editor.js, so top-level order is unchanged.
+
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (!editorMenuState.open) return;
+    //: Compared as *surfaces*: the event target inside CodeMirror is whichever
+    //: line element the caret is in, never the object the menu was opened on.
+    const surface = editorSurfaceFor(event.target);
+    if (surface !== editorMenuState.textarea) {
+      //: **The same box under a new engine.** The note capture box is a
+      //: textarea until the note engine mounts over it, which happens when
+      //: the bundle lands after the first focus: a "/" typed in that gap
+      //: opened the menu on the textarea, and every key after the mount came
+      //: from the engine and was ignored here (measured: Tab wrote two
+      //: spaces into the note with the menu still showing). Same id, same box:
+      //: the menu follows it.
+      if (!surface || !editorMenuState.textarea || !surface.id || surface.id !== editorMenuState.textarea.id) return;
+      editorMenuState.textarea = surface;
+    }
+    const { items } = editorMenuState;
+
+    //: Arrows walk the rows (wrapping), Home and End jump to the ends, Tab
+    //: and Shift+Tab jump to the first row of the next or previous group
+    //: (Coda's gesture, and the only fast way through a menu of sixty rows),
+    //: Enter chooses, Escape closes. Tab chooses instead in a list with one
+    //: group, where there is nowhere to jump, which is what it always did in
+    //: the `[[` picker.
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      if (!items.length) return;
+      event.preventDefault();
+      const last = items.length - 1;
+      const next =
+        event.key === "Home" ? 0
+          : event.key === "End" ? last
+            : (editorMenuState.index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      editorSetActive(next, true);
+      return;
+    }
+    if (event.key === "Tab" && editorGroupStarts().length > 1) {
+      event.preventDefault();
+      event.stopPropagation();
+      editorSetActive(editorNextGroupStart(event.shiftKey ? -1 : 1), true);
+      return;
+    }
+    if (event.key === "Enter" || event.key === "Tab") {
+      if (!items.length) return;
+      event.preventDefault();
+      // stopPropagation as well as preventDefault: the capture box submits on
+      // Ctrl+Enter and the document editor has its own Enter handling, and
+      // choosing from a menu must not also trigger the surface behind it.
+      event.stopPropagation();
+      editorRunItem(editorMenuState.index);
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      editorCloseMenu("escape");
+    }
+  },
+  true // capture phase, so the menu answers before the surface's own handlers
+);
+
+// Clicking anywhere else, or moving the caret with the mouse, dismisses it.
+document.addEventListener("mousedown", (event) => {
+  if (!editorMenuState.open) return;
+  if ($("editor-menu")?.contains(event.target)) return;
+  editorCloseMenu();
+});
+
+// Scrolling the *page* moves the caret out from under a menu anchored to it,
+// so the menu closes. Scrolling *inside the menu itself* must not, reported
+// directly: "the popup options for commands aren't scrollable and disappear
+// when I try to scroll them". This listener is on the capture phase, so it saw
+// the menu's own wheel-scroll before it reached the menu and shut it every
+// time, which is exactly the shape of bug that makes a list look un-scrollable
+// rather than merely short.
+//:
+//: **And it follows the caret rather than closing on every scroll** (INBOX
+//: 421 c: "sometimes it doesnt open at all"). Typing the "/" that opens the
+//: menu can itself scroll: the editor keeps the caret in view, so a "/" on
+//: the last visible line scrolls the editor by a line, and that scroll closed
+//: the menu the keystroke had just opened (measured at 390 wide: a "/" at the
+//: end of a document opened nothing). The menu is re-placed at the caret on
+//: the next frame, and closes only when the caret has left the window.
+let editorFollowFrame = 0;
+document.addEventListener(
+  "scroll",
+  (event) => {
+    if (!editorMenuState.open) return;
+    const menu = $("editor-menu");
+    if (menu && (event.target === menu || menu.contains(event.target))) return;
+    if (editorFollowFrame) return;
+    editorFollowFrame = requestAnimationFrame(() => {
+      editorFollowFrame = 0;
+      const { textarea } = editorMenuState;
+      if (!editorMenuState.open || !textarea) return;
+      const at = editorCaretPoint(textarea);
+      const gone = at.offscreen || at.top + at.lineHeight < 0 || at.top > window.innerHeight;
+      if (gone) editorCloseMenu();
+      else editorPositionMenu(textarea, true);
+    });
+  },
+  true
+);
+
+window.addEventListener("resize", () => editorMenuState.open && editorCloseMenu());
+
+// ---------------------------------------------------------------------------
+// The selection toolbar
+// ---------------------------------------------------------------------------
+//
+// Asked for with a link to Obsidian's editing-toolbar plugin: *"pease upgrade
+// the way the toolbar works in everything to be like this obsidian toolbar
+// plugin. Ive used it and it is great."*
+//
+// The thing that plugin actually changes is **where the buttons are**, not
+// which ones exist: this app's fixed toolbar already has more of them. A bar
+// that follows the text you selected puts formatting where you are looking,
+// instead of at the top of a panel you may have scrolled a screen away from.
+//
+// Built on the two pieces that were already here: `editorCaretPoint` (a
+// textarea has no Range, so the caret is measured with a mirror element) and
+// `applyMarkdown` (documents.js), so this adds a *place*, not a second opinion
+// about what `**` means. Nothing here knows any markdown.
+const SELECTION_BAR_ACTIONS = [
+  { md: "bold", label: "ph:text-b", title: "Bold (Ctrl+B)" },
+  { md: "italic", label: "ph:text-italic", title: "Italic (Ctrl+I)" },
+  { md: "strike", label: "ph:text-strikethrough", title: "Strikethrough" },
+  { md: "highlight", label: "ph:highlighter", title: "Highlight" },
+  { md: "code", label: "ph:code", title: "Inline code" },
+  { md: "link", label: "ph:link", title: "Link" },
+  { md: "h2", label: "ph:text-h", title: "Heading" },
+  { md: "quote", label: "ph:quotes", title: "Quote" },
+  { turn: true, label: "ph:swap", title: "Turn into" },
+  //: INBOX 1728: documents only (hidden elsewhere in `selectionBarShow`); opens the two note rows.
+  { note: true, label: "ph:note-pencil", title: "Selection to a note" },
+  //: **Not a formatting action, and it says so with a rule beside it.**
+  //: REDESIGN.md §R7.1 item 1, quoted from the request: *"able to highlight
+  //: text and say something in the chat and the agent gets the context of
+  //: what is highlighted and cursor position."* It is the highest ratio of
+  //: "feels capable" to work in that whole section, and this bar is already
+  //: the thing on screen the moment a selection exists, a second control
+  //: somewhere else would be a second thing to find.
+  { ask: true, label: "ph:chat-teardrop-text", title: "Ask Atlas about this selection" },
+  //: **The second half of that pair: change it here, rather than talk about
+  //: it there.** Asking sends the selection to the chat and leaves the text
+  //: alone; this rewrites the selection in place. They belong next to each
+  //: other because the choice between them is the whole decision, and a
+  //: selection is the moment it gets made. Document surfaces only: see
+  //: `inlineAiAvailable`, so the button is skipped where it could not work.
+  { inlineAi: true, label: "ph:sparkle", title: "Rewrite this with AI (Ctrl+J)" },
+];
+
+const selectionBarState = { textarea: null };
+
+function selectionBarElement() {
+  let bar = document.getElementById("selection-bar");
+  if (bar) return bar;
+  //: Built once, lazily, rather than sitting in index.html: it belongs to this
+  //: file's behaviour, and a hidden bar in the markup would be one more thing
+  //: for the id/duplicate-listener lints to police for no gain.
+  bar = document.createElement("div");
+  bar.id = "selection-bar";
+  bar.className = "selection-bar hidden";
+  bar.setAttribute("role", "toolbar");
+  bar.setAttribute("aria-label", "Format the selection");
+  for (const action of SELECTION_BAR_ACTIONS) {
+    if (action.ask) {
+      //: A hairline, so "ask about this" does not read as a ninth way to
+      //: change the text. Same separator the chat dock's control strip uses
+      //: between its own groups.
+      const rule = document.createElement("span");
+      rule.className = "selection-bar-rule";
+      rule.setAttribute("aria-hidden", "true");
+      bar.appendChild(rule);
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost small icon-button";
+    if (action.inlineAi) {
+      button.dataset.inlineAi = "1";
+      button.dataset.needsModel = "Rewriting with Atlas needs a model";
+      button.dataset.modelOffer = "Ask Atlas about this selection, beside it, answers from your notes without one.";
+    }
+    if (action.md) button.dataset.md = action.md;
+    if (action.turn) button.dataset.turn = "1";
+    if (action.note) button.dataset.note = "1";
+    button.title = action.title;
+    button.setAttribute("aria-label", action.title);
+    setLabel(button, action.label);
+    //: `mousedown`, not `click`, and prevented: a click would first move focus
+    //: out of the textarea, and the browser drops the selection on the way, 
+    //: so by the time the handler ran there would be nothing selected to wrap.
+    button.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      const textarea = selectionBarState.textarea;
+      if (!textarea) return;
+      if (action.turn) {
+        if (typeof docTurnIntoMenu === "function") docTurnIntoMenu(textarea.id, button);
+        return;
+      }
+      if (action.note) {
+        docSelectionNoteMenu(textarea, button);
+        return;
+      }
+      if (action.ask) {
+        askAboutSelection(textarea);
+        selectionBarHide();
+        return;
+      }
+      if (action.inlineAi) {
+        //: With no model this is the gate's offer (`data-model-offer`): the
+        //: press says why, rather than opening a bar that cannot answer.
+        if (button.getAttribute("aria-disabled") === "true") {
+          openModelOffer(button);
+          return;
+        }
+        //: The selection is read from the textarea *before* the bar takes
+        //: focus, which `inlineAiOpen` does on its first two lines, the same
+        //: reason this whole handler is on `mousedown`.
+        inlineAiOpen(textarea);
+        return;
+      }
+      applyMarkdown(action.md, textarea.id);
+      //: Deliberately *not* hidden here. `applyMarkdown` leaves the text it
+      //: wrapped selected, so the bar re-anchors to it on the next
+      //: `selectionchange`, which is what lets bold-then-italic be two
+      //: presses rather than a re-selection between them. Hiding it made the
+      //: bar blink out and straight back in.
+    });
+    bar.appendChild(button);
+  }
+  document.body.appendChild(bar);
+  return bar;
+}
+
+function selectionBarHide() {
+  //: The AI row is inside this bar (L-ui-modernisation-283), so hiding the bar
+  //: while it is open closes it properly: its request, its state, the focus.
+  if (typeof inlineAiState === "object" && inlineAiState.phase !== "idle") return inlineAiClose();
+  selectionBarState.textarea = null;
+  document.getElementById("selection-bar")?.classList.add("hidden");
+}
+
+function selectionBarShow(textarea) {
+  //: **A note box with its own bar gets no second one** (UI_MODERNISATION 13.2,
+  //: L-ui-modernisation-39: the bar, the selection bar, the inline AI and the
+  //: slash menu were four surfaces for one task). Capture's strip and the edit
+  //: form's clone carry every action this bar had (Turn into holds Heading and
+  //: Quote, Ask is the strip's own button); a note box with no strip (the quick
+  //: note, the capture card) keeps this one. False tells a caller it stood down.
+  if (editorSurfaceKind(textarea) === "note" && document.querySelector(`[data-md-target="${textarea.id}"]`)?.getClientRects().length) {
+    selectionBarHide();
+    return false;
+  }
+  const bar = selectionBarElement();
+  selectionBarState.textarea = textarea;
+  //: Shown only where it can run. A control that is present and refuses is
+  //: worse than one that is absent: the first teaches that the feature is
+  //: broken, the second that it belongs to documents.
+  const magic = bar.querySelector("[data-inline-ai]");
+  if (magic) magic.hidden = !inlineAiAvailable(textarea);
+  //: **No prose formatting over code** (the owner, 2026-09-24, INBOX 409:
+  //: bold, italic, highlight, heading and quote drawn over a .json file,
+  //: where every one of them would write markdown into the code). A code
+  //: document keeps the two actions that mean something there, ask Atlas and
+  //: rewrite in place; the formatting eight and their rule are hidden.
+  const code = editorSurfaceKind(textarea) === "document" && editorDocIsCode();
+  for (const button of bar.querySelectorAll("[data-md], [data-turn], .selection-bar-rule")) button.hidden = code;
+  const note = bar.querySelector("[data-note]");
+  if (note) note.hidden = editorSurfaceKind(textarea) !== "document" || typeof docSelectionNoteItems !== "function";
+  const turn = bar.querySelector("[data-turn]");
+  if (turn && !code) turn.hidden = typeof docTurnIntoMenu !== "function";
+  //: **Never a second copy of the phone's formatting bar.** Below 600 the
+  //: document has its own bar at the foot (`#doc-phone-bar`, a `.thumb-bar`),
+  //: and this one drew the same Bold, Italic, Heading and Link again over the
+  //: text, ten 44px targets in a 499px pill that ran 117px past a 390px
+  //: window with Ask and Rewrite off its edge (measured, docphonebar.js).
+  //: What the foot already carries is read off the foot itself, so the two
+  //: cannot drift; what is left (strike, highlight, code, quote, ask,
+  //: rewrite) fits the window.
+  const foot = editorSurfaceKind(textarea) === "document" ? $("doc-phone-bar") : null;
+  if (!code && foot && getComputedStyle(foot).display !== "none") {
+    const onFoot = new Set([...foot.querySelectorAll("[data-md]")].map((b) => b.dataset.md));
+    //: The foot's Turn into holds Quote among its rows, so with it there the
+    //: bar's Turn into and Quote are copies too: eight 44px buttons ran 403px
+    //: in a 377px cap and wrapped to two rows, 102px over the text
+    //: (L-ui-modernisation-303); six fit one row.
+    const footTurn = foot.querySelector("#doc-phone-turn");
+    if (footTurn && getComputedStyle(footTurn).display !== "none") {
+      onFoot.add("quote");
+      if (turn) turn.hidden = true;
+    }
+    for (const button of bar.querySelectorAll("[data-md]")) button.hidden = onFoot.has(button.dataset.md);
+  }
+  if (typeof wbSelectionBarFit === "function") wbSelectionBarFit(bar, textarea);
+  bar.classList.remove("hidden");
+  //: Anchored to the *start* of the selection, which is where the eye is when
+  //: a selection is made left-to-right, and measured after the bar is visible
+  //: so its size is real rather than zero.
+  const { top, left, lineHeight } = editorCaretPoint(textarea);
+  //: A bar that wrapped (CSS caps it at the window's width) is two rows, and
+  //: a pill's round ends do not fit two rows of round buttons.
+  const shown = [...bar.querySelectorAll(":scope > button")].filter((b) => !b.hidden);
+  bar.classList.toggle("is-wrapped", shown.length > 1 && shown.at(-1).offsetTop > shown[0].offsetTop);
+  const size = bar.getBoundingClientRect();
+  const margin = 8;
+  //: **The boundary is the editing pane, and now that is the surface itself.**
+  //: This used to need a special case: the Live view gave every paragraph its
+  //: own box, so the caret's box was the top of *that paragraph*, and the rule
+  //: below read every selection in Live as "on the first line, flip the bar
+  //: below it". Measured at the time: selecting inside the third paragraph put
+  //: the bar at y=358 against a selection at y=328, under the words instead of
+  //: above them. With one editor in every view the surface's own rectangle is
+  //: the pane's, and the special case goes.
+  const boxTop = textarea.getBoundingClientRect().top;
+  let y = top - size.height - 6;
+  //: **Above the line, unless that means on top of the fixed toolbar.** Every
+  //: editing surface in this app has its own formatting row immediately above
+  //: the textarea, so a selection on the *first* line put this bar straight
+  //: over it: measured, and it read as two toolbars stacked rather than as a
+  //: bar belonging to the selection. Below the line in that case: it covers
+  //: the next line of the note instead, which is text you can scroll to and
+  //: not a control you might press by mistake.
+  if (y < Math.max(margin, boxTop)) y = top + (lineHeight || 20) + 6;
+  let x = Math.max(margin, Math.min(left, window.innerWidth - size.width - margin));
+  //: **A board's text is placed against the selection itself** (INBOX 817,
+  //: the owner: the bar "stays where it opened" when the map pans, and can
+  //: sit across the topic). The caret line above is right for a page that
+  //: scrolls, where a line is a line; on a board the box moves under the bar
+  //: with every pan and zoom frame (`wbZoomFrameWork` calls `selectionBarSync`
+  //: once a frame), and a multi-line selection's first line is not its edge.
+  //: Above the selection with an 8px gap, below it when there is no room
+  //: above, so the bar never lies on the text being formatted.
+  const onBoard = textarea.id === "wb-topic-edit" || textarea.id === "wb-text-edit";
+  const live = onBoard && textarea.el?.isContentEditable ? window.getSelection() : null;
+  const range = live?.rangeCount ? live.getRangeAt(0).getBoundingClientRect() : null;
+  if (range && (range.width || range.height)) {
+    const gap = 8;
+    y = range.top - size.height - gap;
+    if (y < margin) y = range.bottom + gap;
+    if (y + size.height > window.innerHeight - margin) y = Math.max(margin, range.top - size.height - gap);
+    x = Math.max(margin, Math.min(range.left, window.innerWidth - size.width - margin));
+  }
+  bar.style.top = `${Math.round(y)}px`;
+  bar.style.left = `${Math.round(x)}px`;
+}
+
+//: One predicate, so the selection bar and the "/" menu cannot disagree about
+//: what an editing surface is. They did: this used to be its own class check
+//: while the "/" menu gated on `EDITOR_SURFACES` alone, which is how the live
+//: view ended up with a selection bar and no slash menu.
+function isEditorSurface(node) {
+  return editorSurfaceKind(node) !== null;
+}
+
+function selectionBarSync() {
+  //: While the AI row is open the bar is that row (L-ui-modernisation-283):
+  //: its answer lands *selected* on purpose, and that must not swap the row
+  //: with Keep and Undo for the formatting one. It re-anchors instead, so a
+  //: scroll carries it with the text. `selectionchange` can fire before
+  //: editor-inline-ai.js has run, hence the guard.
+  if (typeof inlineAiState === "object" && inlineAiState.phase !== "idle") return inlineAiPosition();
+  //: **A caret in a plain box asks nothing of the adapters.** `selectionchange`
+  //: fires when a composer takes focus, and resolving the surface fetched the
+  //: whole Library bundle there (`editorSurfaceFor`) just to find that nothing
+  //: was selected: the same long task `editorWarmSurfaceModule` waits out.
+  const raw = document.activeElement;
+  if (typeof asSurface !== "function" && raw && raw.selectionStart !== undefined && raw.selectionStart === raw.selectionEnd) {
+    return selectionBarHide();
+  }
+  const active = editorSurfaceFor(document.activeElement);
+  if (!isEditorSurface(active)) {
+    return selectionBarHide();
+  }
+  //: A caret is not a selection. Nothing appears until there is text to act
+  //: on, which is what keeps this from being a bar that hovers over the note
+  //: while you type.
+  if (active.selectionStart === active.selectionEnd) return selectionBarHide();
+  selectionBarShow(active);
+}
+
+//: **A bar or menu whose text has left the page closes with it** (the owner,
+//: 2026-11-01, INBOX 1510(b): "I used these arrows to make another text box
+//: from a note but then deleted the new one but now this floating popup
+//: toolbar is not going away"). Removing a focused editor with text selected
+//: fires no `selectionchange` in Chromium, so `selectionBarSync` never ran
+//: and the bar kept its last place over an empty board. A surface whose
+//: element is detached can format nothing; a caller that removes editors
+//: (the board, after every render) asks here.
+function editorSurfaceGone(surface) {
+  return Boolean(surface?.el) && !surface.el.isConnected;
+}
+
+function editorCloseOrphans() {
+  if (editorSurfaceGone(selectionBarState.textarea)) selectionBarHide();
+  if (editorMenuState.open && editorSurfaceGone(editorMenuState.textarea)) editorCloseMenu();
+  if (typeof selectionPopupField !== "undefined" && selectionPopupField?.el && !selectionPopupField.el.isConnected) {
+    selectionPopupField = null;
+    hideSelectionPopup();
+  }
+}
+
+//: `selectionchange` is the one event that fires for *every* way a selection
+//: can change, drag, shift+arrow, double-click, select-all, undo, where
+//: mouseup/keyup each miss several. It fires on `document`, not the element.
+document.addEventListener("selectionchange", selectionBarSync);
+//: The bar is positioned in viewport coordinates against a caret that moves
+//: when anything scrolls, so it re-anchors rather than drifting away from the
+//: text it belongs to. Capture, because the scroller is usually a descendant.
+document.addEventListener("scroll", () => selectionBarState.textarea && selectionBarSync(), true);
+window.addEventListener("resize", () => selectionBarState.textarea && selectionBarSync());
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && selectionBarState.textarea) selectionBarHide();
+});
+
+//: How much text either side of the selection travels with it. Enough that a
+//: pronoun in the selection ("why does *it* do that?") has an antecedent, and
+//: small enough that a selection made in a 40,000-character document does not
+//: quietly become the whole document, the harness budgets tool *results*
+//: (§R5 item 4) but the question itself is not a tool result, so nothing else
+//: would bound this.
+const SELECTION_CONTEXT_MARGIN = 240;
+
+//: Where the selection sits, in a form the model can be told about and the
+//: app can re-check later. `line`/`column` are 1-based because that is what
+//: every editor in the world shows the user, and the number is going into a
+//: chip they read.
+function selectionContextFrom(textarea) {
+  //: **One set of coordinates.** This used to translate a live-view
+  //: paragraph's own offsets into the document's, because Live gave every
+  //: paragraph its own box and left alone this would have told the model
+  //: "line 2" for the last paragraph of a long document. DOCUMENTS_PLAN
+  //: Phase 2 made Live and Source one editor, so a selection is already in
+  //: the document's coordinates wherever it was made.
+  return selectionOffsets(textarea, textarea.selectionStart, textarea.selectionEnd);
+}
+
+function selectionOffsets(textarea, start, end) {
+  const value = textarea.value;
+  const text = value.slice(start, end);
+  const upToCaret = value.slice(0, end);
+  const line = upToCaret.split("\n").length;
+  const column = end - (upToCaret.lastIndexOf("\n") + 1) + 1;
+  return {
+    surfaceId: textarea.id,
+    kind: editorSurfaceKind(textarea) || "note",
+    start,
+    end,
+    text,
+    line,
+    column,
+    before: value.slice(Math.max(0, start - SELECTION_CONTEXT_MARGIN), start),
+    after: value.slice(end, end + SELECTION_CONTEXT_MARGIN),
+  };
+}
+
+//: The label on the chip, and the only place that knows which surface belongs
+//: to which thing. `entry-content` deliberately has no id: it is a note being
+//: written that does not exist yet, and a selection from it is still worth
+//: asking about: the text is what matters, not a row in the database.
+function selectionContextSource(surfaceId) {
+  if (surfaceId === "doc-content") {
+    const doc = typeof currentDoc !== "undefined" ? currentDoc : null;
+    return { title: doc?.title || "this document", entityKind: "document", entityId: doc?.id ?? null };
+  }
+  if (surfaceId === "entry-edit-content") {
+    const entry =
+      typeof allEntries !== "undefined" && typeof editingId !== "undefined"
+        ? allEntries.find((e) => e.id === editingId)
+        : null;
+    return {
+      title: entry ? noteLabel(entry, 40) : "this note",
+      entityKind: "note",
+      entityId: entry?.id ?? null,
+    };
+  }
+  return { title: "the note you're writing", entityKind: "note", entityId: null };
+}
+
+function askAboutSelection(textarea) {
+  //: The *resolved* surface, not the textarea that was focused: a live-view
+  //: block reports itself as `doc-content` (see `selectionContextFrom`), and
+  //: looking the label up by the block's own id would call a document "the
+  //: note you're writing".
+  const where = selectionContextFrom(textarea);
+  const context = { ...where, ...selectionContextSource(where.surfaceId) };
+  if (!context.text.trim()) return;
+  attachSelectionContext(context);
+}
+
+// ---------------------------------------------------------------------------
+// Create-on-miss: a link to something that does not exist yet
+// ---------------------------------------------------------------------------
+
+// confirmDialog's three-way sibling. Built here rather than generalising
+// confirmDialog because that function's contract is a boolean, and widening it
+// to return a string would mean auditing all of its call sites for a truthy
+// check that now passes on "cancel".
+//
+// The DOM shape, the captured Escape handler, the backdrop click and the
+// "focus the safe option, not the committing one" rule are all copied from
+// confirmDialog deliberately: a second dialog that behaves differently from
+// the app's own is worse than no dialog.
+function editorChoiceDialog(message, choices) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay confirm-overlay";
+    overlay.setAttribute("role", "dialog");
+    // aria-modal, because this one genuinely is: the page behind it is inert
+    // until it is answered. (The focus trap keys off exactly this attribute, 
+    // see HANDOVER.md on the 13 anchored popovers that must NOT carry it.)
+    overlay.setAttribute("aria-modal", "true");
+
+    const card = document.createElement("div");
+    card.className = "card modal-card confirm-card";
+    const text = document.createElement("p");
+    text.className = "confirm-text";
+    for (const part of String(message).split(/\n{2,}/)) {
+      const line = document.createElement("span");
+      line.textContent = part;
+      text.append(line, document.createElement("br"));
+    }
+    const row = document.createElement("div");
+    row.className = "row confirm-actions";
+
+    let settled = false;
+    const close = (answer) => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener("keydown", onKey, true);
+      overlay.remove();
+      returnFocus?.focus?.();
+      resolve(answer);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        close(null);
+      }
+    };
+
+    const returnFocus = document.activeElement;
+    const cancel = smallButton("Cancel", "Leave the link unresolved", () => close(null));
+    row.appendChild(cancel);
+    for (const choice of choices) {
+      row.appendChild(
+        smallButton(choice.label, choice.title || choice.label, () => close(choice.value), false)
+      );
+    }
+    card.append(text, row);
+    overlay.appendChild(card);
+    wireBackdropClose(overlay, () => close(null));
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(overlay);
+    // Cancel takes focus: a stray Enter must not be the thing that creates a
+    // note, the same reasoning confirmDialog uses for its destructive button.
+    cancel.focus();
+  });
+}

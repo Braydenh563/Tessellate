@@ -29,6 +29,8 @@ const PW = 'testpassword123';
     : await j('/auth/unlock', 'POST', { password: PW });
   const t = auth.token;
   const post = (p, b) => j(p, 'POST', b, t);
+  //: A fresh notebook asks "Check for updates automatically?" over the first screen, and the first click of the first flow lands on it. Answered here, as a person would.
+  await post('/update/choice', { check: false });
   //: Answer the ask-once "Download search by meaning?" question (No thanks): its toast
   //: stays up until answered and, on a phone, sits over the middle of Settings.
   await j('/preferences', 'PUT', { semantic_auto_install: false }, t);
@@ -46,7 +48,7 @@ const PW = 'testpassword123';
   for (let i = 0; i < 40; i++) {
     const name = i < titles.length ? titles[i] : `Plain note ${i}`;
     let content = `# ${name}\n\nBody text for ${name}, about topic ${i % 5}. Remember to follow up.`;
-    if (i >= 1 && i < 12) content += `\n\nSee also [[${titles[i - 1]}]] and [[${titles[(i + 3) % 10]}|a friendly alias]].`;
+    if (i >= 1 && i < 12) content += `\n\nSee also [[${i - 1 < titles.length ? titles[i - 1] : `Plain note ${i - 1}`}]] and [[${titles[(i + 3) % 10]}|a friendly alias]].`;
     if (i % 7 === 3) content = `---\nstatus: active\npriority: ${i}\n---\n${content}`;
     const tags = [`topic${i % 5}`, ...(i % 3 === 0 ? ['work'] : []), ...(i % 4 === 0 ? ['personal'] : [])];
     const e = await post('/entries', { content, tags });

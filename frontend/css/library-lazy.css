@@ -13,6 +13,1141 @@
    with belong here: new surfaces (a map's outline and markers, a picture's
    grip in Live, the print step), not overrides of boot rules. */
 
+/* --- Library rules moved from 00-tokens-shell.css (L459), in their original order --- */
+
+/* --- the Library (§4, §36F) --------------------------------------------------
+   §36F set this tab a test as well as a job: *"the test of whether §35L
+   actually holds: if a new tab built from the tokens still needs its own
+   gutter, its own heading sizes and its own spacing, the system has not
+   worked."* So every value below is a token, there is no `--page-gutter` here
+   (`.tab-page` owns the inset), and the two control strips declare one height
+   each the way DESIGN.md's control-strip rule requires. The one number that is
+   not a token is the card grid's minimum column, which is a *layout* decision
+   about how much text a card must fit rather than a step on a spacing scale.
+   A library is for **finding something you made**, which is a different job
+   from the Notes tab's "work with what I have", hence bigger units, more
+   metadata on each, and the controls at the top instead of down the side. */
+.library-controls {
+  /* **Whole pixels, deliberately.** Reported twice as "weird flickering lines
+     on buttons": 2.2rem is 35.2px, and a control whose height lands on a
+     fraction paints its 1px border across two device pixels, which shimmers
+     as the page scrolls, and shimmers *worse* on a display at 125% or 150%
+     scaling, where 35.2 becomes 44 and 52.8. Measured here at DPR 1: the
+     row's pixels are byte-identical across four frames a second apart while
+     the timer runs, so the flicker is not in the app's own repainting. Whole
+     multiples (2.25rem = 36px, and 36 × 1.25 = 45, × 1.5 = 54, × 2 = 72) take
+     the fractional case away entirely. */
+  --control-h: var(--control-h-lg);
+}
+
+/* The sizing rule that used to sit here moved to 07-whiteboard-misc.css. It is
+   the same selector, and it had to move for cascade order: this is the *first*
+   stylesheet, so `.library-head button` at (0,1,1) tied with every
+   `button.small` / `button.ghost.graph-help-toggle` rule in the later files and
+   lost the tie to source order, measured, four controls stayed at 32px. */
+/* --- the overview strip ------------------------------------------------------
+   A management screen opens with the state of the thing it manages. Each tile
+   is a filter, which is what keeps it from being decoration, the same test
+   the status bar had to pass. */
+.library-overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.library-overview-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* A label and the control it names are one thing, so they sit closer to each
+   other than to anything else in the row. */
+.library-sort {
+  margin: 0;
+}
+
+.library-search {
+  flex: 1 1 16rem;
+  /* `min-width: 0` let this shrink to a sliver with no visible placeholder
+     text, a bare, unreadable outline, at exactly the width where the row
+     is too tight for its 16rem basis but not yet tight enough to wrap the
+     controls after it to a second line (reported as "a weird gap and a
+     stray cut-off element" to the left of Semantic: the collapsed search
+     box's own border, mistaken for an unrelated fragment). A real floor
+     keeps the placeholder legible; the row wraps below it the same way it
+     already does once the *other* controls run out of room. */
+  min-width: 8rem;
+  /* Height declared, vertical padding given up, margin zeroed, an input's
+     base rule carries a bottom margin, and on a centred flex row those become
+     an offset rather than a gap. */
+  height: var(--control-h);
+  margin: 0;
+  padding-block: 0;
+}
+
+.library-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
+
+.library-sort select {
+  height: var(--control-h);
+  margin: 0;
+  padding-block: 0;
+}
+
+.library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  /* A chip strip in a column (the timeline's recall row, Brief 85) keeps its
+     height rather than shrinking to nothing under the list. */
+  flex-shrink: 0;
+}
+
+/* Activity answers "what did I do", not "what kind of thing is this", the
+   other ten chips all filter by kind, so it sat among them looking like an
+   eleventh kind rather than the different question it actually is. Set
+   apart with a divider ahead of it, the way the reminder view-toggle
+   already sits apart from the reminder filter beside it, rather than moved
+   to a second surface (a second place to remember is not a better one, 
+   reported live: "can the activity button be moved somewhere better").
+   It's still last in DOM order (renderLibraryFilters appends it after every
+   kind chip), so the divider alone reads as "separate from the row before
+   it" without needing to be pushed anywhere.
+   **No `margin-left: auto`.** `.library-filters` wraps (flex-wrap), and an
+   auto-margin item in a wrapping flex row gets shoved onto a lonely row of
+   its own the moment the chips before it don't all fit on one line, a
+   full-width row with one small pill on it, which is the exact "ugly,
+   taking up a whole row" reported live. Auto-margins and wrapping don't mix
+   in flexbox; dropping the margin is what lets it wrap in-line like every
+   chip beside it, divider and all. */
+.library-chip-activity {
+  padding-left: calc(var(--space-5) + var(--space-2));
+  border-left: 1px solid var(--border);
+}
+
+.library-grid {
+  /* How wide a card's spine is. One value, so the seven kind-colours below
+     cannot drift apart: see the note on the spine. */
+  /* Masonry layout (columns) so cards pack tightly regardless of their height.
+     This replaces the rigid CSS Grid which forced ragged rows. */
+  column-width: 17rem;
+  column-gap: var(--space-6);
+}
+
+.library-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-bottom: var(--space-6);
+  break-inside: avoid;
+  padding: var(--space-6);
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.library-card:hover,
+.library-card:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.library-card {
+  position: relative;
+}
+
+/* The ⋯, top-right, revealed on hover or focus the way the note cards' actions
+   are: a permanent one on every card in a grid is a column of dots down the
+   page competing with the titles beside them. `focus-within` rather than
+   `:focus` so it survives the menu opening, and `hover: none` keeps it visible
+   on touch, where there is nothing to hover with.
+   `.menu-wrap.library-card-menu`, not `.library-card-menu` alone: this
+   element already carries `.menu-wrap` (`02-chat-graph.css`), which sets
+   `position: relative`, same specificity as a plain `.library-card-menu`,
+   so which one wins for `position` came down to file load order, and
+   `.menu-wrap` loads later. Losing that tie left the wrap `position:
+   relative`, an ordinary block flex child of the card's column layout: 
+   `align-items: normal` stretched it to the card's full width and its
+   `top`/`right` (meant as an absolute offset from the corner) instead
+   nudged it up-and-left from wherever it landed in the stack, opening the
+   dropdown "randomly floating in the middle bottom of the card" instead of
+   pinned below the ⋯ button, reported directly, with a screenshot,
+   across every Library chip. The compound selector wins outright,
+   regardless of file order. */
+.menu-wrap.library-card-menu {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+
+.library-card:hover .library-card-menu,
+.library-card:focus-visible .library-card-menu,
+.library-card:focus-within .library-card-menu,
+.library-card.tour-reveal .library-card-menu {
+  opacity: 1;
+}
+
+@media (hover: none) {
+.menu-wrap.library-card-menu {
+    opacity: 1;
+  }
+}
+
+.library-card-icon {
+  flex: 0 0 auto;
+  font-size: var(--text-lg);
+}
+
+.library-card-title {
+  /* Two lines, then ellipsis. One line loses too many document titles; three
+     makes the cards ragged, and a grid whose rows are different heights is the
+     thing that reads as unconsidered. text-overflow is set explicitly to
+     match every other truncated element in this app, even though Chromium's
+     -webkit-line-clamp already ellipsizes without it, reported live as
+     missing, not reproduced here, cheap enough to harden regardless. */
+  font-size: var(--text-lg);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Markdown rendered inline inside a preview must not change the line height, 
+   a clamp counts lines, and a card whose emphasis made it taller would break
+   the row it sits in. */
+.library-card-preview code {
+  font-size: 0.92em;
+  padding: 0 0.2em;
+  border-radius: var(--radius-sm);
+  background: var(--chip-bg);
+}
+
+/* --- the spine ---------------------------------------------------------------
+   Asked for directly: *"I want the library to have a library bookshelf kinda
+   theme."* This is that idea taken literally and kept useful, every card wears
+   a coloured **spine** down its left edge, the way a book on a shelf shows you
+   its spine and nothing else. The colour is the kind, so a shelf of mixed
+   things is scannable by edge alone before you read a single title.
+   It is `inset box-shadow` rather than `border-left` because a border changes
+   the box and would shift every title by 4px relative to a card that has no
+   spine. And it is a shape *plus* a colour, the icon beside the title carries
+   the same meaning: because colour alone is never the signal (DESIGN.md). */
+.library-note {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.library-document {
+  box-shadow: inset 4px 0 0 var(--ok);
+}
+
+.library-chat {
+  box-shadow: inset 4px 0 0 var(--warn);
+}
+
+.library-file {
+  box-shadow: inset 4px 0 0 var(--error);
+}
+
+.library-tag {
+  box-shadow: inset 4px 0 0 var(--muted);
+}
+
+.library-archived {
+  box-shadow: inset 4px 0 0 var(--border);
+}
+
+.library-archived .library-card-title {
+  text-decoration: line-through;
+}
+
+/* A private note shows that it is one and nothing else. */
+.library-card.library-private .library-card-title {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.library-card-tick {
+  align-self: center;
+}
+
+/* --- rows instead of cards ---------------------------------------------------
+   Cards to browse, rows to manage: a list shows forty things at once with
+   their metadata lined up in columns, which is what you want when the job is
+   tidying rather than finding. One class on the container, every card is
+   already a flex column, so this turns it on its side rather than re-styling
+   it. */
+/* `.library-grid`'s own layout moved from CSS Grid to a multi-column
+   masonry (`column-width`, above) at some point, but this override was
+   left targeting the old `grid-template-columns` - a property that does
+   nothing on a multi-column container, so Rows view kept the ~17rem
+   masonry columns instead of becoming single-width rows. Cards ended up
+   squeezed to column-width and their text wrapped to one character per
+   line. `columns: unset` undoes the multi-column layout entirely. */
+.library-grid.library-list {
+  columns: unset;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.library-list .library-card {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
+}
+
+/* **A Rows line starts with its kind icon, whatever else the list holds**
+   (INBOX 722: "theres a wierd gap at the start of the library all tab lines
+   view"). This used to reserve a 3rem `::before` slot on every row without a
+   picture (and `.has-thumbs` made it conditional) so the thumbnails would line
+   up; with one picture in the list that pushed every other row's icon 63px
+   in (measured at 1440: icon at x 75 against a 14px row padding). A leading
+   column is the wrong shape for something only some rows have. The thumbnail
+   now sits after the title and the preview, before the date, in a slot only
+   the row that has one pays for, so the icon is at the row's own padding on
+   every row and the date and the ⋯ still end at one x. `order` puts it there
+   without touching the DOM order the grid view's picture-on-top relies on. */
+.library-list .library-card-meta {
+  order: 2;
+}
+
+.library-list .library-card-menu {
+  order: 3;
+}
+
+.library-empty {
+  margin: var(--space-6) 0 0;
+}
+
+/* The Boards & Images gallery (HANDOVER.md §53/§56). A board card is now the
+   same `<article role="button">` shape `.library-card` already is (it grew
+   a kebab menu of its own, rename/delete, which can't live inside a plain
+   `<button>`), so this only needs the one thing that shape doesn't give for
+   free. */
+.library-board-card {
+  cursor: pointer;
+}
+
+/* **Visible before you hover it.** Reported: "there is no elipse button on
+   files in the files library subtab", there is, on every tile, and it was at
+   `opacity: 0` until the pointer happened to land on the tile. A control
+   nobody can see is a control nobody has: the whole point of a kebab is that
+   it *says* there is more here. Faded rather than full strength so a wall of
+   thumbnails is still thumbnails, and full on hover/focus as before.
+   (`:has(...[open])` went with the `<details>` menu it was written for, the
+   gallery uses the app's own `kebabMenu` now, whose open state lives on a
+   `.action-menu` sibling, and the row no longer fades at all.) The 0.6 is
+   set in the row's main rule above. */
+/* **The row is a container, so only its buttons may take a click.** Reported:
+   "I cant click the select radio buttons in any of the images in the library
+   images subtab." Measured with `elementFromPoint` at the centre of each
+   tick: every one returned `DIV.library-image-actions`, not the checkbox.
+   The cause is the `left` that was added to this row (see its main rule
+   above) so the buttons could wrap instead of running off the tile's edge on
+   a narrow window. `left` *and* `right` stretch the box across the full width
+   of the tile, and the tick sits at the tile's top-left: under a transparent
+   part of a box at `z-index: 2` that still takes every pointer event landing
+   on it.
+   Raising the tick's own z-index would fix this one control and leave the
+   rest of that strip of thumbnail dead to clicks. `pointer-events` fixes the
+   class: the row itself stops being a target, each control inside it goes
+   back to being one, and the thumbnail underneath is clickable again along
+   its whole top edge. */
+.library-image-actions {
+  pointer-events: none;
+}
+
+.library-image-actions > * {
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+.library-image-actions {
+    opacity: 1;
+  }
+}
+
+/* Filling a frame whose height its siblings decide. `inset: 0` against the
+   frame's own positioning context resolves at whatever height flex ends up
+   giving it; `height: 100%` would need that height to be definite before
+   layout, which a growing flex item's is not. */
+.library-image-frame > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* With every field in it hidden (an image with no description asked for),
+   the box was its bottom padding alone: a 10px blank band under each
+   picture's caption (INBOX 437 (4)). */
+.library-image-fields:not(:has(> :not(.hidden))) {
+  display: none;
+}
+
+/* **One disclosure, on the app's own <details> recipe** (details.tool-chip,
+   02-chat-graph.css): the marker is replaced by a caret that turns, and the
+   body is hidden by an author rule when closed rather than by trusting the
+   user-agent one (the bug that comment records). Two clamped transcriptions,
+   each with a label and a Show more, were four of the card's six ranks of
+   information; folded away they are one row. */
+.library-image-reading > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  /* The resting tonal fill and hairline come from the app's own
+     `summary:not(.icon-only):not(.icon-button)` rule (07-whiteboard-misc.css)
+     and are deliberately left alone: that rule exists because a disclosure
+     that looks like a line of text is a control nobody finds, and this is the
+     same object in a different place. Overriding it here would need a
+     two-class selector to beat that one, which is the shape of a decision
+     being quietly remade. */
+}
+
+/* **The count is a line you read, not a control you press** (INBOX 118: the
+   fold "sets two unrelated facts in one control"). Where a picture is used
+   and whether anything has read it were one summary line for one revision,
+   `.library-image-facts`, whose rules stood here; the two facts have two
+   shapes now, and this is the first of them. Nothing opens, nothing toggles,
+   so there is no ground, no border and no caret.
+   Measured before this rule existed, at 1440 dark on the seeded row: the
+   paragraph rendered at 16px with 16px of user-agent margin above and below
+   it, against 12px for the description it sits under and 12px for the fold
+   under that. The least important line on the card was its largest type and
+   cost 56px of the card's height. The utilities on the element
+   (`muted text-xs`) set the type and the colour; this kills the margin and
+   holds it to one line, so a card used in nine places is the same height as
+   one used in two. */
+.library-image-uses {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.library-image-reading-body > .library-image-provenance {
+  padding: 0;
+}
+
+.library-image-reading > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* **The caret leads the label, it does not trail the row.** Reported on
+   2026-09-09: "the text extracted from this file dropdown doesnt even have a
+   dropdown arrow and make sure it is aligned with the text". It had one, as
+   `::after` with `margin-left: auto`: on an image tile that put it a few
+   pixels past a short label, but a Files row's summary is the full width of
+   the row, so the caret sat about 300px away from the words it belongs to,
+   with nothing between them. A marker that far from its label is not a marker.
+   Leading, which is also what every other disclosure in this app does (the
+   chat's `.agent-step` and `details.tool-chip` both draw theirs before the
+   text) and therefore what DESIGN.md's <details> recipe means. */
+.library-image-reading > summary::before {
+  content: "\e13a"; /* ph-caret-right */
+  font-family: Phosphor, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  flex: 0 0 auto;
+  opacity: 0.7;
+  transition: transform var(--ui-base) var(--ease-out);
+}
+
+/* **Two lines, and the same two on every card** (INBOX 118: "no two cards are
+   the same height and their bottoms do not align"). It was three for one
+   revision, on the reading that the paragraph is the card's one piece of
+   prose; three is what a card *can* hold rather than what a gallery wants,
+   and the cost is paid by the card beside it. Measured at 1440 on the six
+   seeded cards, the descriptions ran 3, 3, 3, 2, 1 and 0 lines: the tallest
+   foot stood 176.1px against 9.6px on the emptiest, and the grid pays that
+   difference out as a hole under the short cards (54.5px on the emptiest,
+   because the picture that absorbs the slack has a ceiling). Two lines is a
+   caption, the shape the rest of this card is built as, and the whole
+   description is one hover away in the element's own title, one click away
+   in the editor it opens, and in the lightbox.
+   **And no bottom padding while it is clamped.** `overflow: hidden` clips at
+   the *padding* box, not the content box, so the paragraph's own 8px of
+   bottom padding showed 8px of the next line under the ellipsis: a sliced
+   strip of letters, which is the "cut off half way through the letters"
+   report this rule's neighbour already records, arriving by a second route.
+   Measured when the clamp was three lines: box 65.6px against 3 x 19.2 =
+   57.6px of text, and the same 8px sits under two. The gap below is
+   the More button's own margin when there is one, and there always is one
+   when this class is present. */
+/* **Two lines, reserved, not just capped.** The clamp stops a long
+   description at two lines; a one-line description still left the card an
+   21.8px line shorter inside than the card beside it, and the grid pays that
+   out as a taller photograph on one of the two, which is the unevenness the
+   owner has now reported twice. Measured at 1440 on the seeded gallery: the
+   six feet ran 10.6, 54.1, 54.1, 73.9, 95.7 and 95.7px before this line and
+   the pictures 144 to 229.1px; with the second line held open, every card
+   carrying a description and a facts line is the same height inside and its
+   picture is the same size.
+   `lh` is the line box of this element, so it tracks the clamped line-height
+   above rather than restating it: two lines of whatever the description is set
+   in. Where the unit is not supported the declaration is dropped and the card
+   behaves as it did, capped but not reserved.
+   Picture cards only (`:has(> .library-image-frame)`, the same test the tile's
+   own layout uses): a Files row is full width, stands on its own, and has no
+   neighbour whose height it has to agree with, so reserving a line there would
+   buy nothing and cost every row 21.8px. */
+.library-image-caption.library-image-caption-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+/* The same clip, the same cause, on the two readings inside the fold. */
+.library-image-ocr.library-image-ocr-clamped,
+.library-image-vision-ocr.library-image-vision-ocr-clamped {
+  padding-bottom: 0;
+}
+
+.library-image-caption-empty {
+  font-style: italic;
+}
+
+.library-image-ocr-empty {
+  font-style: italic;
+}
+
+/* Same clamp/toggle shape as .library-image-caption above, asked for
+   directly ("make the ocr extracted text in the image gallery collapsible
+   and expandable like the image captions as well"), since a long
+   transcription previously grew the tile with no way to collapse it back. */
+.library-image-ocr.library-image-ocr-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 599.98px) {
+.library-grid {
+    gap: var(--space-4);
+  }
+}
+
+/* --- Library rules moved from 05-sidebars-themes.css (L459), in their original order --- */
+
+/* Third report of the same thing ("still doesn't float and stay 100% the
+   height of the screen"), and the sticking was never the part that was
+   broken: measured, not guessed: with the log list open, scrolling the
+   container left the sidebar pinned at y=197 exactly, so `position: sticky`
+   was doing its job. The height was wrong. `--page-sticky-h` is
+   viewport-minus-app-chrome (655px here), which is the right figure only for
+   a sidebar whose scrolling ancestor IS the page, `.doc-sidebar`'s case,
+   which is where that pattern was copied from. This sidebar's scrolling
+   ancestor is `#library-view-skills`, a *nested* scroller only 534px tall,
+   so the cap overshot by 121px and the card ran 52px past the bottom of an
+   800px screen: its end was below the fold, which is what "not the height of
+   the screen" was describing. `cqh` resolves against that real scroller
+   instead of the page. `container-type: size` is safe on it specifically
+   because its height is already externally determined (a flex child with a
+   definite height), so declaring it changes no layout, it only makes the
+   height nameable. The `--page-sticky-h` line above stays as the fallback
+   for anything without container-query support. */
+#library-view-skills {
+  container-type: size;
+}
+
+/* A Files row already names the kind first on its facts line, beside a
+   glyph that spells it (PDF, CSV, DOC): the label under the glyph made it
+   three times on one row (INBOX 437 (4)). The grid tile, which has no facts
+   line, keeps it. */
+.library-file-rows .library-file-thumb-kind {
+  display: none;
+}
+
+/* --- Library rules moved from 06-timeline-dialogs.css (L459), in their original order --- */
+
+/* The picker is five short rows and one line of help, and `.modal-card`'s
+   880px is for surfaces with columns; at that width the rows sat in the
+   left third of an empty card (the owner: "this create panel popup in the
+   library is overly wide", a 1910px screenshot). Sized to its content. */
+.library-create-picker {
+  width: min(30rem, 96vw);
+}
+
+/* The sentence under the head, at the secondary size: it was the body's
+   16px under a 13px title. */
+.library-create-sub {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+/* A choice is read in full: at 390 five of the seven descriptions ended in
+   an ellipsis (dog3-1026 row 22), so here they wrap to a second line. */
+.library-create-list .rich-picker-about {
+  white-space: normal;
+}
+
+/* The board's own rounded corners are a nice touch inside a card and are
+   wrong edge-to-edge: a 14px radius against the window reads as a
+   rendering fault, not a style. */
+#library-view-whiteboard.wb-fullscreen .whiteboard-container {
+  border-radius: 0;
+}
+
+/* **The measured sizes the floating panels clear each other by.**
+   Declared here with sensible defaults and overwritten at runtime by the
+   ResizeObserver in whiteboard.js, which publishes each panel's real height
+   and width. Declaring them rather than writing `var(--wb-h-library)`
+   at each use is what `tests/test_style_scale.py` asks for, and it is the
+   better shape anyway: the defaults live in one place instead of being
+   restated, slightly differently, at every site that reads them. */
+#library-view-whiteboard {
+  --wb-h-tools: 4rem;
+  --wb-w-tools: 11rem;
+  --wb-w-zoom: 18rem;
+  /* The top bar and the zoom cluster: the two panels the library sidebar,
+     the board search and the overview all clear top and bottom. */
+  --wb-h-topbar: 3rem;
+}
+
+/* --- Library rules moved from 07-whiteboard-misc.css (L459), in their original order --- */
+
+/* **The Notes list's rows do not lock either** (L-general-34; they did, INBOX 400).
+   `content-visibility: auto` skipped style, layout and paint for a row off
+   screen, which was worth 61 to 31ms on entering the tab at 500 notes. But
+   `windowRows` already keeps only rows near the window, so the rule's saving
+   went and its cost stayed: scrolling 500 notes at 4x CPU (`scrolltrace.js`
+   SCENE=notes, five runs each) layout took 478 to 575ms with it and 216 to
+   262ms without, raster 1.1 to 1.6s against 0.8 to 1.0s, the layouts a
+   second the same (12 to 23 either way); entering the tab took 977ms of
+   layout and style with it and 818ms without (seven runs). The Timeline's
+   feed was dropped the same way (L492: 38 to 44 layouts a second against
+   6 to 10). The Library's cards keep the rule (`library-lazy.css`): they
+   are not windowed. */
+/* Each list's placeholders are its own rows' shape (`showSkeletons`,
+   app.js; the look is `.skeleton`, 02-chat-graph.css): a Library card's
+   height in the grid's columns, a Timeline row's in the feed. */
+.library-grid > .skeleton {
+  height: 6.5rem;
+  break-inside: avoid;
+  margin-bottom: var(--space-6);
+}
+
+/* A Library card names itself at its foot, under the preview: so do its
+   placeholder's lines. */
+.library-grid > .skeleton::before {
+  top: auto;
+  bottom: 1.7rem;
+}
+
+.library-grid > .skeleton::after {
+  top: auto;
+  bottom: 0.9rem;
+}
+
+/* The Library strip is `.tabs-line` (05-sidebars-themes.css), the recipe the
+   Notes strip and the document sidebar share (INBOX 522): content-sized tabs
+   with one padding either side of the word, so the space between two labels
+   is the same everywhere and "All" is no wider than its neighbours (it had a
+   6.5rem floor once, and the gaps came out uneven). Its own scroll container
+   is the same shape as Notes', so the sticky strip behaves the same here. */
+.library-subtabs {
+  /* The same gap below as Notes. */
+  margin: 0 0 var(--space-4);
+}
+
+.library-view-section {
+  flex: 1;
+  overflow-y: auto;
+  /* See `--scroll-top-clearance`'s own comment (00-tokens-shell.css): the
+     same shape as `#tab-notes .layout > .tab-main` (04-chat-dock-appearance.css),
+     a card's own kebab scrolled flush to the bottom edge sits directly
+     under the fixed back-to-top button here too. INBOX 33: the padding
+     itself now lives on `body.scroll-top-visible .library-view-section`
+     below, active only while that button is actually on screen. */
+}
+
+body.scroll-top-visible .library-view-section {
+  padding-bottom: var(--scroll-top-clearance);
+}
+
+/* The ring room (08-consistency.css) is padding with the same negative
+   margin, which only cancels when the box grows into the margin. A page's
+   children are `width: 100%` and centred (`.tab-page > *`), so the margin
+   never widened the section and every card in it sat `--ring-room` in from
+   the sub-tabs above (unslop 1103, 8: L20 / R1420 against L16 / R1424). The
+   width takes the room back; the ceiling grows with it. */
+.tab-page > .library-view-section,
+.tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
+  width: calc(100% + 2 * var(--ring-room));
+  max-width: calc(var(--content-max) + 2 * var(--ring-room));
+}
+
+/* AI skills overrides the rule above rather than using it: reported "the ai
+   skill sidebar isnt 100% height", and it measured true, but only once
+   scrolled. `#library-view-skills` is `#skills-sidebar`'s own `100cqh`
+   ancestor (05-sidebars-themes.css), and container-query length units
+   follow the queried element's CONTENT box, which is the border box minus
+   its own padding -- so giving `#library-view-skills` itself the clearance
+   above shrinks the very size `100cqh` reads, while the sidebar's sticky
+   `top: 0` does not move. Measured at 1440x900: sidebar 711.4px tall with
+   the button hidden, 657.8px with it visible, a 53.6px gap opening under
+   its rounded bottom corner while the visible scroll area stayed 711.4px
+   -- exactly `--scroll-top-clearance`. The clearance is for the *list*, not
+   the sidebar, so it moves to the scrolling column alone, the same split
+   `#tab-notes .layout > .tab-main` already uses (04-chat-dock-appearance.css). */
+body.scroll-top-visible #library-view-skills {
+  padding-bottom: 0;
+}
+
+/* The whiteboard is the one sub-view that must NOT scroll: it pans instead,
+   and its two layers are absolutely positioned inside it. */
+.library-view-whiteboard {
+  height: 100%;
+  overflow: hidden;
+}
+
+.library-controls {
+  /* Part of the same "too large of gaps between some of the floating ui
+     panels" report: --space-9 is 2rem, so the controls panel sat a full
+     32px clear of the results it filters, which reads as two unrelated
+     screens rather than a toolbar over its list. One step down keeps them
+     visibly separate without the chasm. */
+  margin-bottom: var(--space-7);
+}
+
+/* No margin of its own: the grid is the last thing in its card, so its
+   32px stood on top of the card's padding as a 48px band under the last
+   row of boards, where every other Library list ends on the padding alone
+   (INBOX 437 (4)). The pagination under the All grid brings its own. */
+.library-grid {
+  margin-bottom: 0;
+}
+
+/* --- a file tile shows what it has, not what it lacks ---------------------
+   Every card in Files & Images rendered four lines of chrome before it
+   rendered anything about the file: an uppercase "DESCRIPTION" over "Add a
+   caption…", then an uppercase "TEXT IN THIS IMAGE" over "No text yet: 
+   click to add". On a fresh library, where nothing has been captioned or
+   read yet, a screen of files is a screen of identical placeholders shouting
+   about what is missing, which is most of why the gallery read as unfinished.
+   Both fields must stay *present*: library.js records the reason on the
+   vision field ("a field you cannot see is a field you cannot use"), and
+   clicking either placeholder is how you add one. So this changes weight,
+   not behaviour: while a field is in its empty state its uppercase label is
+   dropped and the placeholder recedes to a quiet single line. The moment
+   either has real content, the label comes back and the field reads as
+   normal. `:has()` is already used in this codebase, and the empty state is
+   already announced by a class, so nothing new has to be tracked in JS. */
+.library-image-field:has(.library-image-caption-empty) .library-image-field-label,
+.library-image-field:has(.library-image-ocr-empty) .library-image-field-label {
+  display: none;
+}
+
+.library-list .library-board-card .library-card-menu {
+  margin-left: auto;
+}
+
+/* The paper is excluded: it is the board's frame, and lifting its opacity on
+   hover made the card look selected rather than pointed at; the empty
+   board's ghost is not lifted either. Pointer and keyboard name the same
+   marks by class, in one rule: a `:has(:focus-visible)` before a bare `rect`
+   or `path` is an unkeyed rule (tests/test_has_invalidation.py). */
+.library-board-card:hover rect.board-minimap-card,
+.library-board-card:hover .board-minimap-object,
+.library-board-card:hover .board-minimap-image,
+.library-board-card:hover .board-minimap-image-mark,
+.library-board-card:hover .board-minimap-edge,
+.library-board-card:hover .board-minimap-sketch,
+.library-board-card:is(:focus-visible, :has(:focus-visible)) rect.board-minimap-card,
+.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-object,
+.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image,
+.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image-mark,
+.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-edge,
+.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-sketch {
+  opacity: 0.8;
+}
+
+/* A chip that goes somewhere. Capped so one long note title cannot push the
+   rest of the row out of the card, with the full text still in the title. */
+/* The tile's own tick. Top-left, over the thumbnail, the same corner (and
+   the same control) the Documents list puts its own on, asked for directly:
+   "in many of the library subtabs… there is no way to multi select". It sits
+   above the image rather than beside the filename so a wall of thumbnails
+   can be swept through without the eye leaving the grid. */
+.library-tile-tick {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  cursor: pointer;
+}
+
+.library-image-usage-chip > .ph-lead {
+  flex: 0 0 auto;
+}
+
+/* **One line of facts.** Reported (INBOX 115): "the files rows in files
+   still needs some ui improvement and redesign, and better function", with a
+   screenshot of a row holding a name, a meta strip, a reading pill and a lot
+   of empty space. Measured at 1440: the text column is 1218px wide and held
+   five full-width blocks, each carrying one short string, so one row stood
+   257px tall and four files filled the window.
+   What the file is, whether it has been read and where it is used are three
+   statements of fact about one file at one rank, so they sit on one wrapping
+   line. The name above them and the description below keep their own lines,
+   which is the difference the old stack could not express: five blocks at one
+   rank say nothing about what matters most. `flex-wrap` gives the stack back
+   on a narrow window rather than clipping the line. */
+.library-file-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+}
+
+/* The three children size to their own content inside that line: the rows
+   layout stretches every direct child of a tile to the full column, and a
+   `width: 100%` fact would put each one back on its own line. */
+.library-file-facts > * {
+  width: auto;
+  max-width: 100%;
+}
+
+/* **The fold opens downwards, not sideways.** Closed, the disclosure is a chip
+   sized to its words and sits on the facts line beside the count. Open, its
+   body is a transcription, which wants the card's full width: a flex item
+   cannot both hug its summary and hold a paragraph, so an open one takes a
+   line of its own (`flex-basis: 100%` wraps it under the count) and the card
+   grows by the reading rather than by the layout. */
+.library-image-meta > .library-image-reading[open] {
+  flex: 1 1 100%;
+}
+
+/* The chip that replaced that fold (INBOX 279): it opens the picture rather
+   than the card, so it never has to hold a paragraph. It takes the step down
+   the type scale and the quiet padding the fold's summary took before it, for
+   the same reason, a 180px card cannot carry a control at the prose's own
+   rank; `min-height` rather than `height` so the 44px touch floor below 820
+   (10-responsive.css) still raises it.
+   On the chip's own class rather than on `.library-image-meta > ...`: a rule
+   led by a facts line's handle may not carry a `font-size`, because the rank
+   of a facts line comes from `.library-file-meta` alone
+   (`tests/test_ui_recipes.py`), and this is the control's size, not the
+   line's. */
+.library-image-text-chip {
+  height: auto;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.library-file-summary {
+  margin: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+}
+
+/* Tonal, like every other row action in the app, the row already has one
+   filled control (the reading strip's own), and two would be two answers to
+   "what is this row for". */
+.library-file-open-reading {
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 819.98px) {
+.library-subtabs,
+  .library-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+.library-subtabs {
+    scrollbar-width: none;
+  }
+.library-subtabs::-webkit-scrollbar {
+    display: none;
+  }
+.library-filters > * {
+    flex: 0 0 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 819.98px) {
+.library-grid:not(.library-list) {
+    columns: 2;
+  }
+}
+
+@media (max-width: 599.98px) {
+/* --- one column of full-width cards ------------------------------------
+     The card grids are `column-width` masonry. At 390 that gives two columns
+     of 164px, which is a card too narrow for its own title, and the masonry
+     puts the second column's first card level with the first column's
+     second: a phone reading order that goes down, then up, then down.
+     One column, full width, top to bottom. */
+  .library-grid:not(.library-list) {
+    columns: unset;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}
+
+/* **The map's font** (MINDMAP_PLAN.md §13e's remainder). One face for every
+   topic and line label on a map, picked in View, How this map looks, and set
+   by `wbApplyMapFont` as an inline `--wb-map-font` on the view. Declared here
+   as the app's own face, so a map that picked none, and every whiteboard,
+   draws exactly what it drew before; the image export reads the same stack
+   from `WB_MAP_FONTS` (whiteboard-map.js). */
+#library-view-whiteboard {
+  --wb-map-font: var(--ui-font);
+}
+
+@media (hover: hover) {
+/* Out of the row, into the corner: a hidden tick that kept its 28px left
+     every title indented beside a hole. */
+  .library-card {
+    position: relative;
+  }
+/* **On the left, over the icon, where Tab meets it first** (L-world-class-896).
+     The tick is first in the card's Tab order but sat at its right, ahead of a
+     title at the left (measured at 1093: tick x 293, title x 48). It now takes
+     the icon's place on the left, in Cards and in Rows, and the icon steps
+     aside while the tick shows, so nothing moves and the ⋯ keeps its corner. */
+  .library-card .library-card-tick {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    margin: 0;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
+.library-card:is(:hover, :focus-within) .library-card-tick ~ .library-card-icon,
+  .library-card .library-card-tick:checked ~ .library-card-icon,
+  .library-grid.is-choosing .library-card-tick ~ .library-card-icon {
+    opacity: 0;
+  }
+/* `.is-choosing` rather than a `:has()` on a checked tick
+     (libtl-0926): with the `:has()`, every card that landed while scrolling
+     inserted a tick, and inserting a tick re-asked the question for the whole
+     grid, which restyled every card already there (10 cards restyled 1,270
+     elements; a chunk mid-scroll took 45 to 88ms). The selection code says
+     when something is ticked; library.js toggles the class. */
+  .library-card:is(:hover, :focus-within) .library-card-tick,
+  .library-card .library-card-tick:checked,
+  .library-grid.is-choosing .library-card-tick {
+    opacity: 1;
+  }
+}
+
+.library-card-title {
+  font-weight: 600;
+}
+
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-note,
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-document,
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chat,
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-file,
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-tag,
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-archived {
+  box-shadow: none;
+}
+
+#library-grid.library-columns > .library-col > .library-card {
+  margin-bottom: 0;
+}
+
+.library-grid:not(.library-list) .library-card > .library-card-thumb {
+  width: calc(100% + var(--space-6) * 2);
+  max-width: none;
+  height: 8rem;
+  margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0;
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.library-card-meta > .library-card-category::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: var(--radius-pill);
+  background: var(--category-dot);
+}
+
+.library-grid:not(.library-list) .library-board-card > .library-card-top {
+  padding-right: 0;
+}
+
+.library-grid:not(.library-list) .library-board-card > .library-card-title {
+  padding-right: var(--space-8);
+  /* One line that ends in an ellipsis, so a long name never pushes the grid. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The picture is an `<svg>` or, once the board has a stored thumbnail, an
+   `<img>` (INBOX 1317): both carry `.board-minimap`. Naming only `svg` left
+   the image in the title's track (INBOX 1331). */
+.library-grid:not(.library-list) .library-board-card > :is(.board-minimap, .library-card-meta) {
+  grid-column: 1 / -1;
+}
+
+/* The footer is one line: the count truncates, the time never wraps. */
+.library-grid:not(.library-list) .library-board-card > .library-card-meta {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.library-grid:not(.library-list) .library-board-card > .library-card-meta > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.library-grid:not(.library-list) .library-board-card > .library-card-meta > .library-card-when {
+  flex: 0 0 auto;
+}
+
+/* 5. The boards grid is the same reading order by the simpler means: its
+      cards are one height (a picture of fixed size and a line of facts), so
+      a row-major grid packs them as tightly as the masonry did. */
+#library-boards-grid:not(.library-list) {
+  columns: unset;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-6);
+}
+
+#library-boards-grid:not(.library-list) > .library-card {
+  margin-bottom: 0;
+}
+
+/* 6. A note whose words are all in its title (a one-sentence note with no
+      heading) has no preview under it, so its title may take the room the
+      preview would have: four lines rather than two. */
+.library-card-whole .library-card-title {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* 8. A sub-tab's one line of description (Documents, Links) was body size,
+      a step larger than the rows it introduces; it is a lede, one step
+      down, with the dock's own gap under it. */
+.library-lede {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* 16. The Files and Images dock at a phone's width (finding 14): three rows,
+       166px, where every other Library dock is two. It has an overflow menu
+       now, for `foldDockArrange` to move sort and view into, and that menu
+       holds nothing else, so it is not drawn while it is empty. The Library's
+       floating Create belongs to the All view: every other sub-tab has its
+       own filled action in its own dock (Upload, New board, New skill, Add
+       link), so a second one floating over it was two primaries on one
+       screen. Hidden, like the Boards sub-tab already hid it. */
+#library-media-more-menu:not(:has(.dock-menu-list > *)) {
+  display: none;
+}
+
+@media (max-width: 599.98px) {
+.tab-page:has(> #library-view-documents.hidden) > #library-new-doc.dock-fab {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+.library-list .library-card .library-card-tick {
+    top: 50%;
+    translate: 0 -50%;
+  }
+}
+
+@media (max-width: 599.98px) {
+#library-boards-filter {
+    gap: var(--space-1);
+  }
+}
+
+/* --- Library rules moved from 10-responsive.css (L459), in their original order --- */
+
+/* **An open board or map is a full editor, like a document: the Library's
+   sub-tab strip goes** (INBOX 476: "the library submenu bar shows on the
+   whiteboard and mindmap but not on the documents editor"). The document
+   editor is its own page and never showed the strip; a board lives inside the
+   Library, so the strip is hidden while the canvas view (not the list of
+   boards) is open, at every width. "Boards", the bar's own button, is the way
+   back, and it brings the strip with it. It was phone-only first (52px of a
+   604px canvas); a desktop board takes the same row for itself now. The
+   map's gesture hint names two keys a phone does not have; there the +
+   handles on a selected node are the gesture, and they are already 44px. */
+#tab-library > #library-subtabs:has(~ #library-view-whiteboard:not(.hidden) > #wb-canvas-view:not(.hidden)) {
+  display: none;
+}
+
+@media (max-width: 1099.98px) {
+#tab-library .library-controls {
+    padding-inline: 0;
+    padding-top: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+#tab-library .library-overview {
+    display: none;
+  }
+/* The kind chips are one sideways row, as they already are below 820
+     (07-whiteboard-misc.css): at 1024 thirteen of them wrapped to two rows,
+     48px of the first screen spent on a filter. */
+  #tab-library .library-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+#tab-library .library-filters > * {
+    flex: 0 0 auto;
+  }
+}
+
+
+/* Moved here by the other branch (L-world-class-364 and the lazy moves since): first, so they cascade as they did from the boot sheet that held them before this file. */
+/* --- moved from the boot sheets (L308): document rules no later boot or lazy rule competes with at equal
+   specificity, in their old order, ahead of the blocks below as they were ahead of them in the cascade --- */
+
+/* From 06-timeline-dialogs.css */
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 .library-card-preview {
@@ -51,7 +1186,8 @@
 .library-card-meta {
   display: flex;
   justify-content: space-between;
-  column-gap: var(--space-3);
+  /* The note line's gaps (L456). */
+  gap: var(--space-1) var(--space-6);
   /* Pinned to the bottom of the card, so the metadata line agrees across a row
      whose previews are different lengths. */
   margin-top: auto;
@@ -1067,7 +2203,8 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 .skill-card > .skill-card-desc:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
-.skill-card > .skill-card-when:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.skill-card > .skill-card-when:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
+.skill-card > .skill-card-gate:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-top: 0;
   margin-right: 0;
   margin-bottom: 0;
@@ -4350,42 +5487,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 }
 
-/* --- moved from the boot sheets (Brief 101a and UI plan 13b's L459, room under the boot CSS cap): rules whose selectors
-   name only the Library bundle's own classes (in no other script, page or server file), in their old order, ahead of the blocks below as they were ahead of them in the cascade --- */
-/* --- moved from the boot sheets for L-ui-modernisation-47 (the same test as L459, boot order kept) --- */
-/* from 00-tokens-shell.css */
-.library-overview-note {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: var(--text-sm);
-}
-
-.library-card-icon {
-  flex: 0 0 auto;
-  font-size: var(--text-lg);
-}
-
-/* **The count is a line you read, not a control you press** (INBOX 118: the
-   fold "sets two unrelated facts in one control"). Where a picture is used
-   and whether anything has read it were one summary line for one revision,
-   `.library-image-facts`, whose rules stood here; the two facts have two
-   shapes now, and this is the first of them. Nothing opens, nothing toggles,
-   so there is no ground, no border and no caret.
-   Measured before this rule existed, at 1440 dark on the seeded row: the
-   paragraph rendered at 16px with 16px of user-agent margin above and below
-   it, against 12px for the description it sits under and 12px for the fold
-   under that. The least important line on the card was its largest type and
-   cost 56px of the card's height. The utilities on the element
-   (`muted text-xs`) set the type and the colour; this kills the margin and
-   holds it to one line, so a card used in nine places is the same height as
-   one used in two. */
-.library-image-uses {
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 /* The description's More/Less toggle is a real tonal button now, not
    `.entry-more`'s accent-coloured link (INBOX 56: three accent links stacked
    down a card read as its three actions). It sits at the paragraph's own
@@ -4847,13 +5948,15 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   color: var(--text);
 }
 
-.wb-present-pick {
-  position: relative;
-  display: block;
+.wb-present-bar .wb-present-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
-  padding-inline: var(--space-7);
-  text-align: center;
+  padding-inline: 0 var(--space-3);
+  color: var(--text);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -5035,6 +6138,52 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   background: var(--muted);
 }
 
+.doc-finding-dot[data-kind="spelling"] {
+  background: var(--error);
+}
+
+.doc-finding-dot[data-kind="style"] {
+  background: var(--accent);
+}
+
+.doc-finding-dot[data-kind="repeat"] {
+  background: var(--muted);
+}
+
+.doc-finding-dot[data-kind="grammar"] {
+  background: var(--warn);
+}
+
+/* Accessibility: the accent as a ring, so it is not read as a style note's
+   filled accent dot. */
+.doc-finding-dot[data-kind="access"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Check with AI: the accent at half strength, the dotted underline's own ink,
+   so it is neither a style note's solid accent nor accessibility's ring. */
+.doc-finding-dot[data-kind="ai"] {
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* Claim check: the warning ink for a claim no note backs; one a note supports
+   gets a quiet one. */
+.doc-finding-dot[data-kind="claim"] {
+  background: var(--warn);
+}
+
+.doc-finding-dot[data-kind="backed"] {
+  background: var(--muted);
+}
+
+/* A link offer: the accent as a short bar, the thin underline's own shape. */
+.doc-finding-dot[data-kind="link"] {
+  border-radius: 0;
+  height: var(--space-1);
+  background: var(--accent);
+}
+
 .cm-suggest-marker {
   color: var(--muted);
 }
@@ -5127,13 +6276,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   max-height: 60vh;
   overflow-y: auto;
   white-space: pre-wrap;
-}
-
-/* The sentence under the head, at the secondary size: it was the body's
-   16px under a 13px title. */
-.library-create-sub {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
 }
 
 /* from 06-timeline-dialogs.css (L-ui-modernisation-51) */
@@ -5288,40 +6430,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 }
 
-/* A choice is read in full: at 390 five of the seven descriptions ended in
-   an ellipsis (dog3-1026 row 22), so here they wrap to a second line. */
-.library-create-list .rich-picker-about {
-  white-space: normal;
-}
-
-/* from 07-whiteboard-misc.css */
-/* The chip that replaced that fold (INBOX 279): it opens the picture rather
-   than the card, so it never has to hold a paragraph. It takes the step down
-   the type scale and the quiet padding the fold's summary took before it, for
-   the same reason, a 180px card cannot carry a control at the prose's own
-   rank; `min-height` rather than `height` so the 44px touch floor below 820
-   (10-responsive.css) still raises it.
-   On the chip's own class rather than on `.library-image-meta > ...`: a rule
-   led by a facts line's handle may not carry a `font-size`, because the rank
-   of a facts line comes from `.library-file-meta` alone
-   (`tests/test_ui_recipes.py`), and this is the control's size, not the
-   line's. */
-.library-image-text-chip {
-  height: auto;
-  min-height: var(--target-min);
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-xs);
-}
-
-.library-file-summary {
-  margin: 0;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--text-sm);
-}
-
 /* from 09-editor.css */
 .doc-prop-value {
   display: flex;
@@ -5359,123 +6467,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   margin: 0;
   font-size: var(--text-xs);
   color: var(--muted);
-}
-
-/* --- moved from the boot sheets for L-ui-modernisation-31 (the same test as L459 plus a cascade check against every later boot rule and every lazy sheet; boot order kept) --- */
-/* from 00-tokens-shell.css */
-/* Markdown rendered inline inside a preview must not change the line height, 
-   a clamp counts lines, and a card whose emphasis made it taller would break
-   the row it sits in. */
-.library-card-preview code {
-  font-size: 0.92em;
-  padding: 0 0.2em;
-  border-radius: var(--radius-sm);
-  background: var(--chip-bg);
-}
-
-/* **The row is a container, so only its buttons may take a click.** Reported:
-   "I cant click the select radio buttons in any of the images in the library
-   images subtab." Measured with `elementFromPoint` at the centre of each
-   tick: every one returned `DIV.library-image-actions`, not the checkbox.
-   The cause is the `left` that was added to this row (see its main rule
-   above) so the buttons could wrap instead of running off the tile's edge on
-   a narrow window. `left` *and* `right` stretch the box across the full width
-   of the tile, and the tick sits at the tile's top-left: under a transparent
-   part of a box at `z-index: 2` that still takes every pointer event landing
-   on it.
-   Raising the tick's own z-index would fix this one control and leave the
-   rest of that strip of thumbnail dead to clicks. `pointer-events` fixes the
-   class: the row itself stops being a target, each control inside it goes
-   back to being one, and the thumbnail underneath is clickable again along
-   its whole top edge. */
-.library-image-actions {
-  pointer-events: none;
-}
-
-.library-image-actions > * {
-  pointer-events: auto;
-}
-
-/* A device with no hover has no way to trigger the reveal above at all, 
-   touch is binary (tap = click), it never sends the hover a mouse would.
-   Left at opacity:0 there, rename/delete were unreachable except by
-   tabbing to them with a keyboard, which is exactly what got reported as
-   "broken" rather than "hidden". Always visible where hovering isn't a
-   thing; unchanged, hover-revealed behaviour everywhere a mouse is. */
-@media (hover: none) {
-  .library-image-actions {
-    opacity: 1;
-  }
-}
-
-/* Filling a frame whose height its siblings decide. `inset: 0` against the
-   frame's own positioning context resolves at whatever height flex ends up
-   giving it; `height: 100%` would need that height to be definite before
-   layout, which a growing flex item's is not. */
-.library-image-frame > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* **One disclosure, on the app's own <details> recipe** (details.tool-chip,
-   02-chat-graph.css): the marker is replaced by a caret that turns, and the
-   body is hidden by an author rule when closed rather than by trusting the
-   user-agent one (the bug that comment records). Two clamped transcriptions,
-   each with a label and a Show more, were four of the card's six ranks of
-   information; folded away they are one row. */
-.library-image-reading > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: pointer;
-  list-style: none;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  /* The resting tonal fill and hairline come from the app's own
-     `summary:not(.icon-only):not(.icon-button)` rule (07-whiteboard-misc.css)
-     and are deliberately left alone: that rule exists because a disclosure
-     that looks like a line of text is a control nobody finds, and this is the
-     same object in a different place. Overriding it here would need a
-     two-class selector to beat that one, which is the shape of a decision
-     being quietly remade. */
-}
-
-.library-image-reading > summary::-webkit-details-marker {
-  display: none;
-}
-
-/* **The caret leads the label, it does not trail the row.** Reported on
-   2026-09-09: "the text extracted from this file dropdown doesnt even have a
-   dropdown arrow and make sure it is aligned with the text". It had one, as
-   `::after` with `margin-left: auto`: on an image tile that put it a few
-   pixels past a short label, but a Files row's summary is the full width of
-   the row, so the caret sat about 300px away from the words it belongs to,
-   with nothing between them. A marker that far from its label is not a marker.
-   Leading, which is also what every other disclosure in this app does (the
-   chat's `.agent-step` and `details.tool-chip` both draw theirs before the
-   text) and therefore what DESIGN.md's <details> recipe means. */
-.library-image-reading > summary::before {
-  content: "\e13a"; /* ph-caret-right */
-  font-family: Phosphor, sans-serif;
-  font-style: normal;
-  font-weight: normal;
-  line-height: 1;
-  flex: 0 0 auto;
-  opacity: 0.7;
-  transition: transform var(--ui-base) var(--ease-out);
-}
-
-.library-image-caption-empty {
-  font-style: italic;
-}
-
-.library-image-ocr-empty {
-  font-style: italic;
 }
 
 /* from 01-forms-settings.css */
@@ -5532,16 +6523,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* from 02-chat-graph.css */
-.library-grid:not(.library-list) .library-card > .library-card-thumb {
-  width: calc(100% + var(--space-6) * 2);
-  max-width: none;
-  height: 8rem;
-  margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0;
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
-  border-bottom: 1px solid var(--border);
 }
 
 /* from 04-chat-dock-appearance.css */
@@ -5764,12 +6745,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   }
 }
 
-.library-grid:not(.library-list) .library-board-card > .library-card-meta > :first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .doc-prose-empty p {
   margin: 0;
 }
@@ -5871,7 +6846,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 .wb-crop-rect {
   position: absolute;
   border: 1.5px solid var(--accent);
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 55%, transparent);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--page) 55%, transparent);
 }
 
 .wb-crop-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -5893,10 +6868,12 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 .wb-present-pick-caret {
-  position: absolute;
-  inset-inline-end: var(--space-4);
-  top: 50%;
-  transform: translateY(-50%);
+  flex: none;
+}
+
+/* The number leans on the words: "1" then "of 4 · title" read as one phrase. */
+.wb-present-pick-slot .wb-present-page .value-field-input {
+  text-align: end;
 }
 
 .wb-present-pick-check {
@@ -5965,15 +6942,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   gap: var(--space-6);
 }
 
-.library-image-field:has(.library-image-caption-empty) .library-image-field-label,
-.library-image-field:has(.library-image-ocr-empty) .library-image-field-label {
-  display: none;
-}
-
-.library-list .library-board-card .library-card-menu {
-  margin-left: auto;
-}
-
 .whiteboard-container.wb-space-pan > .wb-pan-shield {
   display: block;
   cursor: grab;
@@ -6037,34 +7005,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   margin: var(--space-1);
 }
 
-/* **One line of facts.** Reported (INBOX 115): "the files rows in files
-   still needs some ui improvement and redesign, and better function", with a
-   screenshot of a row holding a name, a meta strip, a reading pill and a lot
-   of empty space. Measured at 1440: the text column is 1218px wide and held
-   five full-width blocks, each carrying one short string, so one row stood
-   257px tall and four files filled the window.
-   What the file is, whether it has been read and where it is used are three
-   statements of fact about one file at one rank, so they sit on one wrapping
-   line. The name above them and the description below keep their own lines,
-   which is the difference the old stack could not express: five blocks at one
-   rank say nothing about what matters most. `flex-wrap` gives the stack back
-   on a narrow window rather than clipping the line. */
-.library-file-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-4);
-  row-gap: var(--space-2);
-}
-
-/* The three children size to their own content inside that line: the rows
-   layout stretches every direct child of a tile to the full column, and a
-   `width: 100%` fact would put each one back on its own line. */
-.library-file-facts > * {
-  width: auto;
-  max-width: 100%;
-}
-
 /* **One height for the facts line, chip or no chip.** The count is a 16.8px
    line of text and the fold is a 31.6px chip, so a card with a reading stood
    14.8px taller inside than the card beside it without one, and the grid paid
@@ -6075,16 +7015,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    its own height already. */
 .library-image-meta {
   min-height: var(--control-h-lg);
-}
-
-/* **The fold opens downwards, not sideways.** Closed, the disclosure is a chip
-   sized to its words and sits on the facts line beside the count. Open, its
-   body is a transcription, which wants the card's full width: a flex item
-   cannot both hug its summary and hold a paragraph, so an open one takes a
-   line of its own (`flex-basis: 100%` wraps it under the count) and the card
-   grows by the reading rather than by the layout. */
-.library-image-meta > .library-image-reading[open] {
-  flex: 1 1 100%;
 }
 
 /* The stroke takes the accent, the same answer the cards' outline gives; a
@@ -6537,7 +7467,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   }
 }
 
-
 .wb-clone-grip:hover,
 .wb-clone-grip:is(:focus-visible, :has(:focus-visible)) {
   fill-opacity: 1;
@@ -6639,7 +7568,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   box-shadow: var(--shadow-sm);
 }
 
-
 /* --- rows instead of cards (from 00-tokens-shell.css, L767: the class is set only by library.js and boards-gallery.js, both of whose bundles load this file first) ---------------------------------------------------
    Cards to browse, rows to manage: a list shows forty things at once with
    their metadata lined up in columns, which is what you want when the job is
@@ -6725,19 +7653,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    say: search takes the leftover width, the same as every other dock's. */
 .skills-search {
   margin: 0;
-}
-
-.library-grid.library-list {
-  columns: unset;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.library-list .library-card {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-5);
-  padding: var(--space-3) var(--space-5);
 }
 
 .library-image-reading[open] > summary::before {
@@ -7041,164 +7956,8 @@ textarea.has-gutter {
   border-color: var(--ghost-btn-border-hover);
 }
 
-/* Activity answers "what did I do", not "what kind of thing is this", the
-   other ten chips all filter by kind, so it sat among them looking like an
-   eleventh kind rather than the different question it actually is. Set
-   apart with a divider ahead of it, the way the reminder view-toggle
-   already sits apart from the reminder filter beside it, rather than moved
-   to a second surface (a second place to remember is not a better one, 
-   reported live: "can the activity button be moved somewhere better").
-   It's still last in DOM order (renderLibraryFilters appends it after every
-   kind chip), so the divider alone reads as "separate from the row before
-   it" without needing to be pushed anywhere.
-   **No `margin-left: auto`.** `.library-filters` wraps (flex-wrap), and an
-   auto-margin item in a wrapping flex row gets shoved onto a lonely row of
-   its own the moment the chips before it don't all fit on one line, a
-   full-width row with one small pill on it, which is the exact "ugly,
-   taking up a whole row" reported live. Auto-margins and wrapping don't mix
-   in flexbox; dropping the margin is what lets it wrap in-line like every
-   chip beside it, divider and all. */
-.library-chip-activity {
-  padding-left: calc(var(--space-5) + var(--space-2));
-  border-left: 1px solid var(--border);
-}
-
-/* A private note shows that it is one and nothing else. */
-.library-card.library-private .library-card-title {
-  color: var(--muted);
-  font-style: italic;
-}
-
-/* 6. A note whose words are all in its title (a one-sentence note with no
-      heading) has no preview under it, so its title may take the room the
-      preview would have: four lines rather than two. */
-.library-card-whole .library-card-title {
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-}
-
-#library-grid.library-columns > .library-col > .library-card {
-  margin-bottom: 0;
-}
-
-.library-grid:not(.library-list) .library-board-card > .library-card-top {
-  padding-right: 0;
-}
-
-/* **A Rows line starts with its kind icon, whatever else the list holds**
-   (INBOX 722: "theres a wierd gap at the start of the library all tab lines
-   view"). This used to reserve a 3rem `::before` slot on every row without a
-   picture (and `.has-thumbs` made it conditional) so the thumbnails would line
-   up; with one picture in the list that pushed every other row's icon 63px
-   in (measured at 1440: icon at x 75 against a 14px row padding). A leading
-   column is the wrong shape for something only some rows have. The thumbnail
-   now sits after the title and the preview, before the date, in a slot only
-   the row that has one pays for, so the icon is at the row's own padding on
-   every row and the date and the ⋯ still end at one x. `order` puts it there
-   without touching the DOM order the grid view's picture-on-top relies on. */
-.library-list .library-card-meta {
-  order: 2;
-}
-
-.library-card-meta > .library-card-category::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
-}
-
-/* The footer is one line: the count truncates, the time never wraps. */
-.library-grid:not(.library-list) .library-board-card > .library-card-meta {
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.library-list .library-card-menu {
-  order: 3;
-}
-
-/* With every field in it hidden (an image with no description asked for),
-   the box was its bottom padding alone: a 10px blank band under each
-   picture's caption (INBOX 437 (4)). */
-.library-image-fields:not(:has(> :not(.hidden))) {
-  display: none;
-}
-
-.library-image-reading-body > .library-image-provenance {
-  padding: 0;
-}
-
-/* **Two lines, and the same two on every card** (INBOX 118: "no two cards are
-   the same height and their bottoms do not align"). It was three for one
-   revision, on the reading that the paragraph is the card's one piece of
-   prose; three is what a card *can* hold rather than what a gallery wants,
-   and the cost is paid by the card beside it. Measured at 1440 on the six
-   seeded cards, the descriptions ran 3, 3, 3, 2, 1 and 0 lines: the tallest
-   foot stood 176.1px against 9.6px on the emptiest, and the grid pays that
-   difference out as a hole under the short cards (54.5px on the emptiest,
-   because the picture that absorbs the slack has a ceiling). Two lines is a
-   caption, the shape the rest of this card is built as, and the whole
-   description is one hover away in the element's own title, one click away
-   in the editor it opens, and in the lightbox.
-   **And no bottom padding while it is clamped.** `overflow: hidden` clips at
-   the *padding* box, not the content box, so the paragraph's own 8px of
-   bottom padding showed 8px of the next line under the ellipsis: a sliced
-   strip of letters, which is the "cut off half way through the letters"
-   report this rule's neighbour already records, arriving by a second route.
-   Measured when the clamp was three lines: box 65.6px against 3 x 19.2 =
-   57.6px of text, and the same 8px sits under two. The gap below is
-   the More button's own margin when there is one, and there always is one
-   when this class is present. */
-/* **Two lines, reserved, not just capped.** The clamp stops a long
-   description at two lines; a one-line description still left the card an
-   21.8px line shorter inside than the card beside it, and the grid pays that
-   out as a taller photograph on one of the two, which is the unevenness the
-   owner has now reported twice. Measured at 1440 on the seeded gallery: the
-   six feet ran 10.6, 54.1, 54.1, 73.9, 95.7 and 95.7px before this line and
-   the pictures 144 to 229.1px; with the second line held open, every card
-   carrying a description and a facts line is the same height inside and its
-   picture is the same size.
-   `lh` is the line box of this element, so it tracks the clamped line-height
-   above rather than restating it: two lines of whatever the description is set
-   in. Where the unit is not supported the declaration is dropped and the card
-   behaves as it did, capped but not reserved.
-   Picture cards only (`:has(> .library-image-frame)`, the same test the tile's
-   own layout uses): a Files row is full width, stands on its own, and has no
-   neighbour whose height it has to agree with, so reserving a line there would
-   buy nothing and cost every row 21.8px. */
-.library-image-caption.library-image-caption-clamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  padding-bottom: 0;
-}
-
 .library-image-tile:has(> .library-image-frame) .library-image-caption.library-image-caption-clamped {
   min-height: 2lh;
-}
-
-/* The same clip, the same cause, on the two readings inside the fold. */
-.library-image-ocr.library-image-ocr-clamped,
-.library-image-vision-ocr.library-image-vision-ocr-clamped {
-  padding-bottom: 0;
-}
-
-/* Same clamp/toggle shape as .library-image-caption above, asked for
-   directly ("make the ocr extracted text in the image gallery collapsible
-   and expandable like the image captions as well"), since a long
-   transcription previously grew the tile with no way to collapse it back. */
-.library-image-ocr.library-image-ocr-clamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.library-grid:not(.library-list) .library-board-card > .library-card-meta > .library-card-when {
-  flex: 0 0 auto;
 }
 
 /* **Read state.** Unread is the shelf's reading list, so it is drawn three
@@ -7293,6 +8052,10 @@ textarea.has-gutter {
 
 .doc-item-meta {
   font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 /* The file type, first in the meta line because it is the one fact that says
@@ -7416,6 +8179,14 @@ textarea.has-gutter {
   font-weight: 600;
   border: 1px solid transparent;
   background: none;
+}
+
+/* The title keeps its heading size inside the dock recipe, whose field rule
+   (`.dock input:not(...)`, 07-whiteboard-misc.css) sets every input to the
+   control size: the name of the document is the dock's identity, not a field
+   among the controls (L-world-class-351). */
+.dock #doc-title {
+  font-size: var(--text-h3);
 }
 /* --- the code editor: gutter + monospace ------------------------------------ */
 
@@ -7588,6 +8359,39 @@ input.doc-title-input::placeholder {
 }
 #doc-counts {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The caret position and the two buttons whose words are labels give way
+   after the counts do, each with an ellipsis, so the file type slot keeps
+   its place and the bar never reaches past its box (L-world-class-36:
+   80px over at 320 to 820). */
+.doc-statusbar > #doc-caret,
+.doc-statusbar > .doc-statusbar-button {
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.doc-statusbar > #doc-caret {
+  flex-shrink: 8;
+  text-overflow: ellipsis;
+}
+
+#doc-counts {
+  flex-shrink: 4;
+}
+
+@media (max-width: 599.98px) {
+  .doc-statusbar > .doc-statusbar-button {
+    flex-shrink: 1;
+  }
+}
+
+.doc-statusbar-button > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7816,6 +8620,9 @@ input.doc-title-input::placeholder {
 .doc-layout > :not(.sidebar-panel) {
     grid-column: 1;
   }
+}
+/* Edit | Read and its chevron are one group at every width: carried inside the 820 query
+   above, the group was a block over 820 and the chevron took a line under Edit (2026-12-01). */
 .doc-view-cluster {
   display: inline-flex;
   align-items: center;
@@ -7823,7 +8630,6 @@ input.doc-title-input::placeholder {
 }
 .doc-view-menu > .doc-dock-menu-list {
   min-width: 10rem;
-}
 }
 .doc-prop-row:hover > .doc-prop-btn,
 .doc-prop-row:focus-within > .doc-prop-btn {
@@ -8034,14 +8840,6 @@ input.doc-title-input::placeholder {
   gap: var(--space-2);
 }
 
-/* A Files row already names the kind first on its facts line, beside a
-   glyph that spells it (PDF, CSV, DOC): the label under the glyph made it
-   three times on one row (INBOX 437 (4)). The grid tile, which has no facts
-   line, keeps it. */
-.library-file-rows .library-file-thumb-kind {
-  display: none;
-}
-
 /* Only when there is something to look at. A count that is always coloured is
    a count nobody reads, and a count that is always a chip is a chip nobody
    presses: "No suggestions" is a statement and stays flat, while a real count
@@ -8218,16 +9016,6 @@ input.doc-title-input::placeholder {
    right-aligned before it, so the tick landed on "2 weeks ago" and against
    the ⋯ with no gap. In Rows it is centred on the row, a `--space-2` gap
    before the ⋯, and the date track leaves it the room. */
-@media (hover: hover) {
-  .library-list .library-card .library-card-tick {
-    top: 50%;
-    translate: 0 -50%;
-    right: calc(var(--space-5) + var(--target-min) + var(--space-2));
-  }
-  .library-list .library-card:has(.library-card-tick) > .library-card-meta {
-    padding-right: calc(1.5rem + var(--space-2));
-  }
-}
 
 /* And its counterpart on the picture: a box whose row the filter dropped
    fades rather than disappearing, because a page with half its boxes missing
@@ -8263,13 +9051,6 @@ input.doc-title-input::placeholder {
 .doc-selection-flash::selection {
   background: var(--accent);
   color: var(--on-accent);
-}
-
-/* Tonal, like every other row action in the app, the row already has one
-   filled control (the reading strip's own), and two would be two answers to
-   "what is this row for". */
-.library-file-open-reading {
-  margin-top: var(--space-1);
 }
 
 /* The sections belonging to the page on screen, in the reading panel beside
@@ -10078,6 +10859,27 @@ body.printing-doc #doc-preview p,
 .wb-map-theme-row > select {
   width: min(11rem, 45vw);
 }
+
+/* L-general-82: thirteen selects and five switches ran 1002px in one column
+   and scrolled inside the card at a 900px window. Wide enough, the group rows
+   flow in two balanced columns; a head stays with the row under it. */
+@media (min-width: 820px) {
+  .wb-info-card:has(.wb-map-theme) {
+    width: min(44rem, calc(100vw - var(--space-8) * 2));
+  }
+  .wb-map-theme-rows {
+    display: block;
+    column-count: 2;
+    column-gap: var(--space-6);
+  }
+  .wb-map-theme-rows > * {
+    break-inside: avoid;
+    margin-bottom: var(--space-2);
+  }
+  .wb-map-theme-rows > .setting-subhead {
+    break-after: avoid;
+  }
+}
 .wb-map-theme-looks {
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -10280,6 +11082,13 @@ body.printing-doc #doc-preview p,
   border-radius: var(--radius-sm);
   background: var(--chip-bg);
 }
+
+/* The outline panel (L-world-class-133): a heading's depth as its indent. */
+.ocr-outline-item[data-level="1"] { padding-inline-start: var(--space-4); }
+
+.ocr-outline-item[data-level="2"] { padding-inline-start: var(--space-6); }
+
+.ocr-outline-item[data-level="3"] { padding-inline-start: var(--space-8); }
 
 .ocr-rail-name {
   max-width: 100%;
@@ -10711,7 +11520,9 @@ body.printing-doc #doc-preview p,
   margin: 0 0 var(--space-4);
 }
 
-.wb-help-section-head {
+/* Two classes: `.card h3` (0,1,1) outranked one, so the section heads read
+   at the card's margin and size, not these (L418). */
+.wb-help-section .wb-help-section-head {
   margin: 0 0 var(--space-1);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -10903,6 +11714,7 @@ body.printing-doc #doc-preview p,
    core or filled topic's ground too. */
 .wb-map-note,
 .wb-map-audio {
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -10938,6 +11750,7 @@ body.printing-doc #doc-preview p,
 /* A task's box (MINDMAP_PLAN.md decision 15): the link marker's recipe, in
    the label's own ink so it reads on a core topic's filled ground too. */
 .wb-map-task {
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -10952,6 +11765,17 @@ body.printing-doc #doc-preview p,
 .wb-map-task:hover,
 .wb-map-task:focus-visible {
   color: var(--accent-text);
+}
+
+/* **A 24px target on a 16px mark** (L-world-class-899: the task box measured
+   17px, the note mark 16px). A transparent `::after` 4px past every side, so
+   the target is 25px and 24px (the reach cap is 6) and stops short of the
+   topic's text, 8px (`--space-3`) away: a press on the words still edits them. */
+.wb-map-task::after,
+.wb-map-note::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 /* "1.2": a topic's place in the outline on a numbered map (MINDMAP_PLAN.md
@@ -11048,8 +11872,8 @@ body.printing-doc #doc-preview p,
 
 .wb-map-edge-plus {
   position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-width: 0;
   border-radius: var(--radius-md);
   /* Under the nodes: a line's middle can pass behind a node on a dense map,
@@ -11337,7 +12161,7 @@ body.printing-doc #doc-preview p,
    the JS so an export carries it. */
 .sketch-label {
   fill: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-body);
   user-select: none;
 }
@@ -11348,7 +12172,7 @@ body.printing-doc #doc-preview p,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   line-height: 1.2;
 }
 
@@ -11360,7 +12184,7 @@ body.printing-doc #doc-preview p,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   line-height: 1.2;
 }
 
@@ -11394,7 +12218,7 @@ body.printing-doc #doc-preview p,
   flex-direction: column;
   justify-content: center;
   box-sizing: border-box;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-body);
   line-height: 1.25;
   text-align: center;
@@ -11592,15 +12416,14 @@ body.printing-doc #doc-preview p,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   border-radius: var(--radius-md);
   background: var(--card);
   color: var(--muted);
   border: 1px solid var(--divider);
   opacity: 0.9;
 }
-
 
 /* --- the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) -- */
 
@@ -11692,7 +12515,6 @@ body.printing-doc #doc-preview p,
     opacity: 1;
   }
 }
-
 
 /* A topic's markers (MINDMAP_PLAN decision 34): a row before the label, in
    the branch's ink, each mark one em square so the row lines up with the
@@ -11788,7 +12610,6 @@ body.printing-doc #doc-preview p,
   flex-direction: column;
   gap: var(--space-1);
 }
-
 
 .wb-map-marker-icons {
   display: grid;
@@ -12115,7 +12936,7 @@ body.printing-doc #doc-preview p,
 /* A topic's icon slot holding an emoji (MINDMAP_PLAN decision 45): the
    system's colour face, upright, at the size the Phosphor glyph takes. */
 .wb-map-node-icon.wb-map-node-emoji {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-sans);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--ui-font);
   font-style: normal;
   line-height: 1;
 }
@@ -12141,7 +12962,7 @@ body.printing-doc #doc-preview p,
   height: 100%;
   padding: 0;
   overflow: visible;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-sans);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--ui-font);
   line-height: 1;
 }
 
@@ -12204,7 +13025,6 @@ body.printing-doc #doc-preview p,
 }
 
 /* The seven hues are fixed colours in 05-sidebars-themes.css. */
-
 
 .wb-object-frame.wb-frame-panel {
   border: 1px solid color-mix(in srgb, var(--wb-tint) 32%, transparent);
@@ -12699,6 +13519,8 @@ button.ghost.doc-template-choice.wb-template-choice {
 .split-button > .split-button-main,
 .split-button .split-button-caret {
   height: var(--control-h);
+  /* A half that shows only an icon still has the finger floor on its width. */
+  min-width: var(--target-min);
   margin: 0;
   padding-block: 0;
 }
@@ -13147,6 +13969,14 @@ button.ghost.doc-template-choice.wb-template-choice {
   inset: calc((var(--space-2) - 24px) / 2) 0;
 }
 
+/* Under touch the hit area takes the floor (44px, `--target-min`): the 24px
+   for a hand was measured at 390 as half of what a thumb needs (L430). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .cm-run-panel > .doc-run-resize.sidebar-resize::before {
+    inset: calc((var(--space-2) - var(--target-min)) / 2) 0;
+  }
+}
+
 /* The board's snapshots sheet (whiteboard-history.js, Brief 77): each row is
    the Library card's picture, the name and when, then Restore and Delete. */
 .wb-snapshots-card #wb-snapshot-save {
@@ -13474,9 +14304,12 @@ button.ghost.doc-template-choice.wb-template-choice {
 
 /* Room for the pair: the history is wider than the AI log it shares a class
    with, and a row lets its diff wrap onto a line of its own. */
-#doc-history-dialog {
+sheet-host.doc-history-dialog {
   width: min(56rem, calc(100vw - var(--space-8)));
 }
+
+/* Room for the pair: the history is wider than the AI log it shares a class
+   with, and a row lets its diff wrap onto a line of its own. */
 
 #doc-history-list .doc-ai-history-entry {
   flex-wrap: wrap;
@@ -13640,7 +14473,7 @@ button.ghost.doc-template-choice.wb-template-choice {
   display: block;
   padding: var(--space-3) var(--space-3);
   color: var(--muted);
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-sm);
 }
 .cm-run-panel .cm-run-stdin-wrap {
@@ -13735,7 +14568,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 .wb-align-guide-spacing { stroke: var(--warn); }
 /* Distance badge on an equal-gap guide: the kind's ink as the plate, --on-error as
    the digits (it reads on --warn in both themes), a constant screen size.
-   Digits in `var(--bg)` were black: that token is a gradient, no SVG fill. */
+   Digits in `var(--page)` were black: that token is a gradient, no SVG fill. */
 .wb-align-guide-label rect { fill: var(--warn); }
 .wb-align-guide-label text {
   fill: var(--on-error);
@@ -13754,7 +14587,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 .wb-measuring .wb-rotate-handle-stem {
   visibility: hidden;
 }
-/* --bg is a gradient, not a valid SVG fill (it drew black): the distance
+/* --page is a gradient, not a valid SVG fill (it drew black): the distance
    badge's measured pair instead, 4.5:1 or more in both themes. */
 .wb-size-readout text {
   fill: var(--on-error);
@@ -14133,7 +14966,6 @@ button.ghost.doc-template-choice.wb-template-choice {
 .wb-object-text.wb-sticky.wb-no-fold > .wb-sticky-date {
   max-width: calc(100% - var(--space-4));
 }
-
 
 /* **The board menus' rows are one shape** (INBOX 793, the owner: the View and
    Board menus "need a bit of a redesign and/or restyle"). An action is a row
@@ -15252,6 +16084,15 @@ input[type="color"].wb-mixed {
   flex-direction: column;
   gap: var(--space-4);
 }
+/* On a phone the reader is the page variant of the sheet recipe, the whole screen; this file loads
+   after 10-responsive.css, so the card's own size above would otherwise win. */
+@media (max-width: 599.98px) {
+  .ocr-card.sheet-card-page {
+    width: 100%;
+    height: 100dvh;
+  }
+}
+
 .ocr-head-right {
   flex: none;
   align-items: center;
@@ -15290,12 +16131,26 @@ input[type="color"].wb-mixed {
 .ocr-box-heading {
   border-style: dashed;
 }
+/* Scrolls as one when the caption and the other readings above the list
+   leave it less than its floor (L806: the list was 0px at 1366x768). */
+.ocr-regions {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overscroll-behavior: contain;
+}
+.ocr-card .ocr-regions-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
 /* A floor of the column's own height: the caption and the other readings
    above crushed it to 0px at 1366x768 (L806); past it the column scrolls. */
 .ocr-region-list {
-  flex: 1 1 auto;
+  flex: none;
   min-height: 40%;
-  overflow-y: auto;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -15698,6 +16553,13 @@ input[type="color"].wb-mixed {
   font-size: var(--text-sm);
 }
 
+/* Named by id since the dock joined `.dock` (L-world-class-351): the recipe's
+   `.dock:has(.toolbar-word)` names its own container `dock` and beat the bare
+   class, so every `docdock` query below stopped matching. */
+#tab-documents .doc-dock {
+  container: docdock / inline-size;
+}
+
 /* A task box in the Read view is pressable now (`docWireReadTasks`): it is
    wrapped in the Live view's own press strip and drawn by its rule
    (`.cm-md-task-hit`, 09-editor.css), so the two views have one box and a
@@ -15711,21 +16573,20 @@ input[type="color"].wb-mixed {
    The dock is the container; under 820px the actions drop their words (each
    keeps its title and aria-label), the save state and its rule leave the row,
    and the row stays one line. */
-.doc-dock {
-  container: docdock / inline-size;
-}
+
 @container docdock (max-width: 819.98px) {
-  .doc-ai-label,
-  .doc-actions > .doc-toolbar-sep {
+  
+  .doc-ai-label {
     display: none;
   }
-  #doc-format-show > span {
+
+#doc-format-show > span {
     display: none;
   }
   #doc-ai,
   #doc-format-show,
   #doc-code-snippets-open {
-    flex: 0 0 var(--target-min);
+    flex: 0 0 max(var(--control-h), var(--target-min));
     justify-content: center;
     padding-inline: 0;
   }
@@ -15817,7 +16678,7 @@ input[type="color"].wb-mixed {
   #doc-code-snippets-open,
   #tab-documents.doc-is-code #doc-code-assist-open,
   #tab-documents.doc-is-code #doc-code-format {
-    flex: 0 0 var(--target-min);
+    flex: 0 0 max(var(--control-h), var(--target-min));
     justify-content: center;
     padding-inline: 0;
   }
@@ -15851,7 +16712,7 @@ input[type="color"].wb-mixed {
 #tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-snippets-open,
 #tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-assist-open,
 #tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-format {
-  flex: 0 0 var(--target-min);
+  flex: 0 0 max(var(--control-h), var(--target-min));
   justify-content: center;
   padding-inline: 0;
 }
@@ -15880,7 +16741,7 @@ input[type="color"].wb-mixed {
    a selection's bar was hit-tested as the heading line below it). Raised
    only while the mode is on. Equal to the page's 1000 and later in the DOM,
    so they paint over it. */
-:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .inline-ai, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
+:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
   z-index: var(--layer-sheet);
 }
 
@@ -15912,7 +16773,7 @@ input[type="color"].wb-mixed {
 .cm-editor .cm-md-table-menu > button,
 .cm-editor .cm-md-table-menu > summary {
   width: 1.75rem;
-  height: 1.75rem;
+  height: var(--control-h-dense);
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -16600,27 +17461,22 @@ input[type="color"].wb-mixed {
    left with the library's defaults (DOCUMENTS_PLAN Phase 2 decision 7; lazy since audit 1028, fields on the md radius like every other input). The
    panel is CodeMirror's own DOM, so this is layout and chrome only: the input
    and button *shapes* come from the app's existing rules by reusing their
-   selectors here rather than by re-describing them. A note's edit box carries
-   the same panel (L-world-class-127). */
-.note-surface .cm-panels,
-.doc-editor .cm-panels {
+   selectors here rather than by re-describing them. */
+:is(.doc-editor, .note-surface) .cm-panels {
   background: var(--card);
   border-color: var(--border);
   color: var(--text);
 }
 
-.note-surface .cm-panels.cm-panels-top,
-.doc-editor .cm-panels.cm-panels-top {
+:is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
   border-bottom: 1px solid var(--border);
 }
 
-.note-surface .cm-panels.cm-panels-bottom,
-.doc-editor .cm-panels.cm-panels-bottom {
+:is(.doc-editor, .note-surface) .cm-panels.cm-panels-bottom {
   border-top: 1px solid var(--border);
 }
 
-.note-surface .cm-search,
-.doc-editor .cm-search {
+:is(.doc-editor, .note-surface) .cm-search {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -16628,8 +17484,7 @@ input[type="color"].wb-mixed {
   padding: var(--space-3) var(--space-4);
 }
 
-.note-surface .cm-search .cm-textfield,
-.doc-editor .cm-search .cm-textfield {
+:is(.doc-editor, .note-surface) .cm-search .cm-textfield {
   background: var(--input-bg);
   color: var(--text);
   border: 1px solid var(--border);
@@ -16639,14 +17494,12 @@ input[type="color"].wb-mixed {
   min-width: 12ch;
 }
 
-.note-surface .cm-search .cm-textfield:focus-visible,
-.doc-editor .cm-search .cm-textfield:focus-visible {
+:is(.doc-editor, .note-surface) .cm-search .cm-textfield:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-.note-surface .cm-search .cm-button,
-.doc-editor .cm-search .cm-button {
+:is(.doc-editor, .note-surface) .cm-search .cm-button {
   background: var(--ghost-btn-bg);
   color: var(--text);
   border: 1px solid var(--border);
@@ -16656,15 +17509,12 @@ input[type="color"].wb-mixed {
   cursor: pointer;
 }
 
-.note-surface .cm-search .cm-button:hover,
-.doc-editor .cm-search .cm-button:hover,
-.note-surface .cm-search .cm-button:is(:focus-visible, :has(:focus-visible)),
-.doc-editor .cm-search .cm-button:is(:focus-visible, :has(:focus-visible)) {
+:is(.doc-editor, .note-surface) .cm-search .cm-button:hover,
+:is(.doc-editor, .note-surface) .cm-search .cm-button:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
 }
 
-.note-surface .cm-editor .cm-panel.cm-search label,
-.doc-editor .cm-editor .cm-panel.cm-search label {
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search label {
   color: var(--muted);
   /* CodeMirror's own 80% put these at 11.776px, off the type scale (audit
      1028 U44). */
@@ -16674,8 +17524,7 @@ input[type="color"].wb-mixed {
   gap: var(--space-1);
 }
 
-.note-surface .cm-search button[name="close"],
-.doc-editor .cm-search button[name="close"] {
+:is(.doc-editor, .note-surface) .cm-search button[name="close"] {
   color: var(--muted);
   background: none;
   border: 0;
@@ -16684,6 +17533,20 @@ input[type="color"].wb-mixed {
   min-width: 24px;
   min-block-size: 24px;
 }
+
+@media (pointer: coarse) {
+  :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
+    min-width: var(--target-min);
+    min-block-size: var(--target-min);
+  }
+}
+
+/* Find and replace, restyled onto the app's own field recipe rather than
+   left with the library's defaults (DOCUMENTS_PLAN Phase 2 decision 7; lazy since audit 1028, fields on the md radius like every other input). The
+   panel is CodeMirror's own DOM, so this is layout and chrome only: the input
+   and button *shapes* come from the app's existing rules by reusing their
+   selectors here rather than by re-describing them. A note's edit box carries
+   the same panel (L-world-class-127). */
 
 @media (pointer: coarse) {
   .note-surface .cm-search button[name="close"],
@@ -16863,9 +17726,7 @@ input[type="color"].wb-mixed {
 }
 /* New's split button gives up its plus glyph: with the caret and the template
    button beside it the sidebar head (240px) squeezed "Recent" to "Rec...". */
-.doc-new-split #doc-new .ph-lead {
-  display: none;
-}
+
 /* Board grips on a touch screen (audit 1031 BD6): drawn at 10px, grabbed at 24+. */
 @media (pointer: coarse) {
   .wb-resize-handle,
@@ -17257,6 +18118,9 @@ input[type="color"].wb-mixed {
   #tab-documents .doc-dock-identity > .doc-title-input {
     flex: 1 1 0;
     min-width: 0;
+    /* At 320 the identity is 73px wide: the back square, a gap and the title, whose own side padding and margin (25.6px) were wider than the 21px left, so the row ran 7px past its box (overlap.js). */
+    margin-inline: 0;
+    padding-inline: var(--space-1);
   }
   /* A diagram's three views keep their row to themselves: beside them the title was 21px wide on a new diagram, no room to read or name it (measured at 390), so the back and the title take a row under the toggle and the views. */
   #tab-documents.doc-is-diagram .doc-dock {
@@ -18119,6 +18983,13 @@ input[type="color"].wb-mixed {
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+
+/* The View menu's background reset and image buttons stood 32px tall on a touch screen (wbmenus5.js: 65 of 66, then 66 of 66). Lazy on purpose: the boot stylesheets are at their gzip cap. */
+@media (pointer: coarse) {
+  .wb-board-menu .wb-menu-controls > button {
+    min-height: var(--target-min);
+  }
+}
 .contents-heading {
   display: flex;
   align-items: center;
@@ -18204,9 +19075,6 @@ input[type="color"].wb-mixed {
   .doc-prose-tools > .doc-prose-fix-all > .ph-lead {
     margin-inline-end: 0;
   }
-}
-.library-image-usage-chip > .ph-lead {
-  flex: 0 0 auto;
 }
 
 /* A dragged branch, carried as one (`wbMapDragLayer.open`, L-mindmap-17): at
@@ -18425,4 +19293,269 @@ input[type="color"].wb-mixed {
   text-overflow: ellipsis;
   opacity: 0.75;
   pointer-events: none;
+}
+
+/* --- the node radial (MINDMAP_PLAN.md §12.1 item 3) -------------------------
+   The actions for a topic, in a ring around it: Coggle's idiom and the point
+   of the whole section, the controls appear on the thing you picked.
+   **One ring, cut into sectors: a pie menu, not buttons on a band** (the
+   owner, 2026-09-24: "the radial buttons are still clearly separate, I want
+   them to be part of the radial, not just buttons sitting ontop of it"). The
+   ring used to be a band with six tiles laid on it, and a tile on a band
+   reads as a button on a tray however well it is fitted (INBOX 410 fitted
+   them: every tile inside the band, evenly spaced, and still six things).
+   Now each action *is* a sector of the ring: a button the size of the whole
+   ring, clipped to its own wedge by a `clip-path: path()` that
+   `wbFitMapRadialBand` writes from the ring's measured inner and outer
+   radius. Clipping also clips hit-testing, so a sector takes the pointer
+   exactly where it is drawn and the hole takes none. The band under them
+   (`::before`) shows through a 1.5px gap between neighbours and a 1px rim,
+   which is what draws the hairline dividers: one surface, cut. The ring's
+   own boundary is a stronger line round both rims (ink 55% into the surface),
+   because a hairline that quiet is not an edge a canvas can see.
+   **The hole shows the node.** The ring is centred on the topic and
+   `wbSizeMapRadial` sets its inner radius from the topic's own box (half its
+   diagonal plus a little), so the topic is inside the hole, whole, rather
+   than under a band that covered its ends (the band's hole was 56px on a
+   200px topic).
+   **Placed with `left`/`top`, never `translate`.** The app's press cue is
+   `translate` plus `scale` (01-forms-settings.css, pinned by
+   tests/test_ui_recipes.py). A sector is a square the size of the ring,
+   centred on it, so the cue's scale presses the sector a hair towards the
+   middle of the ring, which is the right feel for a pie; placing it with
+   `translate` would throw it back to the ring's centre on every press. */
+.wb-map-radial {
+  /* How thick the ring is: an icon over one line of word, with room. The two
+     edges below are the frame before `wbSizeMapRadial` writes the measured
+     ones (the link ring keeps them: it opens at the pointer, not round a
+     topic). */
+  --wb-radial-band: 4.5rem;
+  --wb-radial-inner: 2.75rem;
+  --wb-radial-outer: calc(var(--wb-radial-inner) + var(--wb-radial-band));
+  /* The ring's boundary, outer and inner: the line that says where the
+     control is, so it owes 3:1 against the canvas (WCAG 1.4.11), which the
+     dividers' 16% ground does not reach (1.39:1 light, 1.58:1 dark,
+     measured). The same ink-into-surface mix as that ground, one step to
+     where every palette clears 3:1 with room: across all eleven palettes,
+     55% measured 3.52 to 4.11:1 light and 5.12 to 5.68:1 dark, where 50%
+     fell to 3.07:1 on parchment. `--muted` would pass too, at 5.6 to 8.5:1,
+     which is a heavier line than a boundary needs. */
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+/* The ring's own ground, which is also the colour of every divider: an
+   annulus in one element (a thick border with a 50% radius, the hole exactly
+   where the node is), one step towards the ink from the sectors' surface so
+   the 1.5px gaps between them read as hairlines. Opaque, never `--card`
+   (measured, `--card` is 0.55 alpha: a band in it was two levels off the
+   canvas and no ground at all, INBOX 191). */
+.wb-map-radial::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--wb-radial-outer) * 2);
+  height: calc(var(--wb-radial-outer) * 2);
+  margin-left: calc(var(--wb-radial-outer) * -1);
+  margin-top: calc(var(--wb-radial-outer) * -1);
+  border: calc(var(--wb-radial-outer) - var(--wb-radial-inner)) solid
+    color-mix(in srgb, var(--ink) 16%, var(--modal-bg-opaque));
+  border-radius: 50%;
+  /* The edge is two 1px circles, drawn as shadows so the dividers keep the
+     band's quiet colour: the spread one just outside the outer rim, the
+     inset one just inside the hole (an inset shadow paints the padding box,
+     which on an annulus is the hole). The sectors are clipped to the band,
+     so neither line is ever under one. */
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 55%, var(--modal-bg-opaque)),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 55%, var(--modal-bg-opaque)),
+    var(--shadow-md);
+  pointer-events: none;
+}
+/* **A sector.** The whole ring's square, centred on the ring, cut to its
+   wedge by the clip path `wbFitMapRadialBand` writes. Every property a
+   button recipe would otherwise bring (the tonal fill, the hairline, the
+   radius, the small button's height and padding) is set here, because the
+   slot is also `.ghost.small` and a sector with a pill's radius or a 32px
+   min-height is a different shape from the one it is clipped to. Written as
+   two classes so it outranks `.ghost.small`. */
+.wb-map-radial .wb-map-radial-slot {
+  /* The face's point before the fit writes the real one: the middle. */
+  --wb-sector-x: 50%;
+  --wb-sector-y: 50%;
+  position: absolute;
+  left: calc(var(--wb-radial-outer) * -1);
+  top: calc(var(--wb-radial-outer) * -1);
+  display: block;
+  width: calc(var(--wb-radial-outer) * 2);
+  height: calc(var(--wb-radial-outer) * 2);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--modal-bg-opaque);
+  box-shadow: none;
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out);
+}
+/* The icon and the word, at the sector's middle: `--wb-sector-x` and
+   `--wb-sector-y` are that point in the sector's own square, written with
+   its clip path. A fixed box centred on it by half its own size, because the
+   point is the whole placement and a percentage of an auto box is not. */
+.wb-map-radial-face {
+  position: absolute;
+  left: calc(var(--wb-sector-x) - 2.625rem);
+  top: calc(var(--wb-sector-y) - 1.375rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5.25rem;
+  height: 2.75rem;
+  pointer-events: none;
+}
+/* The pointer's sector, and the keyboard's, filled: the one this click or
+   this Enter will run. Opaque, mixed on the surface, so the band under it
+   cannot tint it. */
+@media (hover: hover) {
+  .wb-map-radial .wb-map-radial-slot:hover {
+    background: color-mix(in srgb, var(--accent) 16%, var(--modal-bg-opaque));
+    color: var(--accent-text);
+  }
+}
+.wb-map-radial .wb-map-radial-slot:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--accent) 22%, var(--modal-bg-opaque));
+  color: var(--accent-text);
+}
+/* A sector with nothing to do (Fold on a leaf) stays where it is, so the
+   ring is the same ring on every topic, and says so by fading its face and
+   flattening its ground. */
+.wb-map-radial .wb-map-radial-slot[disabled] {
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ink) 4%, var(--modal-bg-opaque));
+}
+.wb-map-radial-slot[disabled] .wb-map-radial-face {
+  opacity: 0.38;
+}
+/* **The word, drawn, not hovered for** (MINDMAP_PLAN §12.5, INBOX 200). The
+   caption under the ring still carries the long sentence and the keys; this
+   is the name, at rest, in the sector. */
+.wb-map-radial-name {
+  max-width: 100%;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  overflow: hidden;
+}
+.wb-map-radial-face i {
+  flex-shrink: 0;
+  font-size: var(--text-h3);
+}
+/* **The ring says what its sectors do** (INBOX 180). The sector under the
+   pointer or the focus, in one line under the ring, where it cannot cover
+   the node or the ring; at rest, the keys. `display: none` while empty,
+   which also keeps it out of the ring's measured overhang. */
+.wb-map-radial-caption {
+  position: absolute;
+  left: 50%;
+  /* The caption's *top* edge, a gap below the ring's outer edge (INBOX 410),
+     rather than its centre: it is one line or two depending on the sector,
+     and centring it on a fixed point put its top edge over the ring as soon
+     as it wrapped. */
+  top: calc(50% + var(--wb-radial-outer) + var(--space-2));
+  transform: translateX(-50%);
+  /* `max-content` first, then the cap. The ring is a zero-width point, so an
+     absolutely positioned child shrinks to fit *that* (measured: 60px wide,
+     one word per line); the intrinsic width has to be asked for. */
+  width: max-content;
+  max-width: min(20rem, 60vw);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.wb-map-radial-caption:empty {
+  display: none;
+}
+
+/* Presenting the frames (WHITEBOARD_PLAN decision 16): every control but
+   the presentation's own bar steps aside, and the board is a view. A
+   board's History (decision 33) is this mode with its own `.wb-present-bar`. */
+#library-view-whiteboard.wb-presenting .wb-topbar,
+#library-view-whiteboard.wb-presenting .whiteboard-floating-panel:not(.wb-present-bar),
+#library-view-whiteboard.wb-presenting .wb-context,
+#library-view-whiteboard.wb-presenting .wb-map-strip,
+#library-view-whiteboard.wb-presenting .wb-navigator,
+#library-view-whiteboard.wb-presenting .wb-tools-opener {
+  display: none;
+}
+/* The cursor while presenting (the owner, 2026-11-22): over the slide the plain
+   arrow, never an item's hover cursor, and none once the mouse rests or the
+   laser is on (whiteboard-present.js, which lifts the tool's inline cursor for
+   the length of it). The bar sits outside the canvas, so it keeps its own.
+   The container alone is enough: presenting stops pointer events on both
+   layers, so no item is ever under the pointer to show its own. */
+#library-view-whiteboard.wb-presenting .whiteboard-container {
+  cursor: default;
+}
+#library-view-whiteboard.wb-presenting.wb-cursor-rest .whiteboard-container,
+#library-view-whiteboard.wb-presenting .whiteboard-container.wb-laser-on {
+  cursor: none;
+}
+/* The folded bar's handle: one small caret where the bar was. */
+.wb-present-handle {
+  padding: var(--space-1);
+}
+.wb-present-bar {
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--space-4));
+}
+.wb-present-count {
+  /* Fixed, so the arrows beside it never move between pages (INBOX K32). */
+  flex: none;
+  width: min(20rem, 50vw);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+/* The page picker (INBOX 1425): the count cell holds a kebabMenu whose opener
+   fills it, text centred between the arrows, the caret pinned right so it
+   does not pull the words off centre. The cell keeps its fixed width, so the
+   arrows keep their x; the menu escapes to the body and opens upward. */
+.wb-present-count.wb-present-pick-slot {
+  /* One compact control, "1 of 4 · title" (the owner, "this looks awkward"): it sizes to its words, up to the old cell's width. */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  max-width: min(20rem, 50vw);
+  overflow: visible;
+}
+.wb-present-pick-slot > .menu-wrap {
+  display: block;
+  min-width: 0;
 }

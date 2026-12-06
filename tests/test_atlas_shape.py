@@ -8,18 +8,31 @@ away from coming back, and nothing else in the suite draws Atlas.
 """
 
 import re
+import os
+import tempfile
 from pathlib import Path
+from tests._app_js import with_pieces, frontend_text
 from tests._js_scope import unwrapped
-from tests._css_paths import FORMER_08, sheets
+from tests._js_scope import raw_whole, unwrapped_whole
+from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parent.parent
 #: atlas.js and its lazy halves, atlas-motion.js (the blink clock and the arm
 #: rig) and atlas-life.js (the living tail and the rings' loops), read as one.
-ATLAS = "\n".join(unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas.js", "atlas-motion.js", "atlas-life.js"))
-CSS = sheets(*FORMER_08)
-AVATARS = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+ATLAS = "\n".join([with_pieces("atlas.js")] + [unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas-motion.js", "atlas-life.js")])
+CSS = css08_text()
+AVATARS = frontend_text("avatars.js")
 #: The large view's visit and home moved to companion-menu.js (boot budget).
 MENU = unwrapped((ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8"))
+
+
+def _atlas_joined() -> Path:
+    """atlas.js and its geometry, look and drawing pieces as one file, for the
+    node harnesses that load the character source from a path."""
+    handle, name = tempfile.mkstemp(suffix=".js")
+    with os.fdopen(handle, "w", encoding="utf-8") as out:
+        out.write(with_pieces("atlas.js"))
+    return Path(name)
 
 
 def _look(name: str) -> str:
@@ -133,7 +146,8 @@ def test_round_8_hands_feet_hair_waist_and_nebula():
     assert 'if (spec.lowers) torso.setAttribute("mask", `url(#${id}-waist)`);' in ATLAS
     # INBOX 535: the tail is the hips (its width read off the torso's flank).
     assert 'lowerTaper: "sower",' in _look("feminine")
-    assert "const torso = spec.torsoNow.match(" in ATLAS and "hipAt(atlasSegsAt(seg, t)[1])" in ATLAS
+    # (L-world-class-873: the flank is read by the shared `atlasTorsoFlank`.)
+    assert "atlasTorsoFlank(spec.torsoNow);" in ATLAS and "hipAt(atlasSegsAt(seg, t)[1])" in ATLAS
     # Round 8's wider ribbon (8.8 across), kept by round 9's orbit.
     assert "const base = 0.5 + 8.4 * Math.sin(" in ATLAS
 
@@ -693,7 +707,7 @@ def test_the_masculine_wisps_measure_as_drawn(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "wisps.js"
     script.write_text(_WISPS_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
 
@@ -778,6 +792,96 @@ def test_the_masculine_wisps_measure_as_drawn(tmp_path):
 
     # Hers is one tail (INBOX 535), measured in its own test.
     assert len(got["feminine"]) == 1 and not got["feminine"][0]["main"]
+
+
+def _torso_width(d, y):
+    # The torso's width at height `y`: its left flank (every cubic drawn
+    # wholly left of the centre line x 31), sampled finely, mirrored.
+    nums = [float(n) for n in re.findall(r"-?[0-9.]+", d)]
+    at, pts = nums[:2], []
+    for i in range(2, len(nums) - 5, 6):
+        seg = [at, nums[i : i + 2], nums[i + 2 : i + 4], nums[i + 4 : i + 6]]
+        at = nums[i + 4 : i + 6]
+        if max(p[0] for p in seg) < 31:
+            for k in range(241):
+                u = k / 240
+                c = [(1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u * u, u**3]
+                pts.append((sum(c[j] * seg[j][1] for j in range(4)), sum(c[j] * seg[j][0] for j in range(4))))
+    pts.sort()
+    for (y0, x0), (y1, x1) in zip(pts, pts[1:]):
+        if y0 <= y <= y1:
+            return 2 * (31 - (x0 + (x1 - x0) * (y - y0) / max(1e-9, y1 - y0)))
+    raise AssertionError(y)
+
+
+def test_the_lower_fill_takes_the_torsos_width_at_the_join(tmp_path):
+    """L-world-class-873: at the join (y 54 to 56, the torso's fade into the
+    lower body) the lower fill stood up to 0.5 units inside the torso's
+    flank (1.12px at 2.2x, atlas615-join.js), because his cloak's root was
+    a fixed 9.4 across while the torso there is 9.7 to 10. Both looks now
+    read the lower body's root width off the torso's own taper, at the
+    torso's own width (`atlasTorsoFlank`), so the outline carries on."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    script = tmp_path / "wisps.js"
+    script.write_text(_WISPS_JS, encoding="utf-8")
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
+    assert run.returncode == 0, run.stderr
+    got = json.loads(run.stdout)
+    for look, top in (("masculine", 50.5), ("feminine", 51.2)):
+        main = got[look][0] if look == "feminine" else next(p for p in got[look] if p["main"])
+        for x, y, w in main["built"]:
+            if top <= y <= 56 and abs(x - 31) < 0.05:
+                want = _torso_width(got[f"{look}Torso"], y)
+                assert abs(w - want) <= 0.05, (look, y, w, want)
+    assert "atlasTorsoFlank(spec.torsoNow)" in ATLAS
+
+
+def test_the_lower_body_moves_about_the_join_and_never_slides_there():
+    """L-world-class-873, the rig half: the join is one shared point
+    (`atlasRigLower.join`). Weighed from the box's top, the hem's 10 Hz
+    morph slid the torso's rows 54 to 56 by up to 4.7 units (10.8 px idle);
+    the flow and the follow chain slid the whole box up to 0.77 units; and
+    the chest swelled 0.19 units a side past a lower body that did not."""
+    life = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
+    assert "atlasRigLower.join = [31, 55.5];" in life
+    assert "y0: Math.max(b.y0, atlasRigLower.join[1])," in life
+    parts = re.search(r"atlasRigLower\.flowParts = \{([^}]*)\}", life).group(1)
+    assert "boxes" not in parts, "no translate drift on the lower body's box"
+    assert "put(low.boxes" not in life, "the follow chain does not slide it either"
+    assert 'box.atlasJoins ||= [...box.querySelectorAll(".atl-lw-join")];' in life
+    assert "...box.atlasJoins.map((el) => start(el, frames))" in life, "her chest's swell, on the lower body's own box about the join"
+    assert 'wrap.className = "atl-lw-join";' in ATLAS
+
+
+def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
+    """L-world-class-873, the bend: every pose and loop on the lower body is a
+    rigid shear, stretch or turn about the join, so rows 54 to 56 moved by
+    the shear times 1.5 (sit, float, hang, lie 0.8 to 1.2 px at 2.2x). The
+    mechanism moved from a JS morph that took the box's transform back out
+    (and a timer that trailed the spring by a frame, 1.3 px worst) to the
+    drawing split at the join: the dress's top is drawn again in the body's
+    layer (`.atl-lower-band`), which takes the torso's transform on the
+    torso's own timeline, and fades out over 56.5 to 59 as the lower body's
+    drawing (`lowerrest`) fades in. The intent, no shear at the join, stands; the fade
+    was 56.5 to 66 until L-world-class-880 measured a 6.45px double edge in its rows."""
+    life = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
+    for gone in ("morph.unbend", "morph.bend", "MutationObserver", "transitionrun", "setTimeout(frame"):
+        assert gone not in life, f"{gone}: the follow is the browser's own timeline now"
+    assert "atl-lower-band" in ATLAS and "-bandin" in ATLAS and "-lowerrest" in ATLAS
+    assert 'fade("bandin", 56.5, 59);' in ATLAS and 'fade("lowerrest", 59, 56.5);' in ATLAS
+    assert ".atl-lw-torso { transform-origin: 31px 60px;" in CSS, "the band swells and turns about the torso's own origin"
+    # The band is drawn before the torso, in the torso's layer (its box takes every pose, loop and swell), so it sits under it.
+    #: The band's drawing is its own function since the merge's size cap (`atlasLowerBand`), called on the torso's layer first.
+    assert ATLAS.index("atlasLowerBand(spec, torsoAt[kind], id)") < ATLAS.index('atlasGroup(torsoAt[kind], "nmb-torso")')
+    assert 'const band = atlasGroup(parent, "atl-lower-band");' in ATLAS
 
 
 def test_a_sleeping_atlas_keeps_its_arms_off_the_rings():
@@ -912,7 +1016,7 @@ def test_the_feminine_body_is_an_hourglass_that_flows_into_one_wide_tail(tmp_pat
         pytest.skip("node is not available")
     script = tmp_path / "wisps.js"
     script.write_text(_WISPS_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     built = got["feminine"][0]["built"]
@@ -1103,7 +1207,7 @@ def test_a_capped_stem_ends_in_a_round_tip_not_a_notch(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "cap.js"
     script.write_text(_CAP_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     for name, axis in (("down", 1), ("right", 0)):
@@ -1167,7 +1271,7 @@ def test_the_arm_is_a_jointed_chain_that_the_rig_eases(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "rig.js"
     script.write_text(_RIG_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     for look, arm in got.items():
@@ -1381,7 +1485,7 @@ def test_the_living_tail_varies_each_behaviour_and_is_never_held_still():
     taken up jitters its swing, speed, curl and wave count about the table,
     and a third ripple on its own clock (1.73s) keeps the two main waves
     from reaching their turning points with nothing else moving."""
-    life = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     pick = life[life.index("function atlasTailPick"):life.index("function atlasTailFrame")]
     for k in ("curl:", "amp:", "period:", "k:"):
         assert k in pick.split("tail.goal = {")[1].split("};")[0]

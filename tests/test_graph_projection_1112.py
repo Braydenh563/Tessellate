@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from tessellate.api import routes_graph_projection as proj
+from tests._app_js import with_pieces
 
 
 def test_pca_puts_alike_vectors_together_and_fits_the_unit_square():
@@ -50,7 +51,7 @@ def test_the_graph_offers_the_map_layout_and_places_notes_by_the_endpoint():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / "frontend"
-    graph = (root / "js" / "graph.js").read_text()
+    graph = with_pieces("graph.js")
     assert '<option value="map">Map of meaning</option>' in (root / "index.html").read_text()
     assert '"arc", "map", "treemap"' in graph
     assert 'apiJson("/graph/projection")' in graph and "graphLate.layoutMap(" in graph
@@ -121,15 +122,15 @@ def test_vectors_of_another_width_are_logged_when_left_out(caplog):
     the minority is dropped from the lines, and the log says so."""
     import logging
 
-    from tessellate.ai import embeddings
+    from tessellate.ai import embeddings_pairs
 
     notes = {1: np.ones(4), 2: np.ones(4), 3: np.ones(8)}
     derived = {"document:1": np.ones(4), "entity:1": np.ones(8)}
     with caplog.at_level(logging.INFO, logger="tessellate.embeddings"):
-        ids, keys = embeddings._same_width(derived, notes)
+        ids, keys = embeddings_pairs._same_width(derived, notes)
     assert ids == [1, 2] and keys == ["document:1"]
     assert "left out 2 vectors not 4 wide" in caplog.text
     caplog.clear()
     with caplog.at_level(logging.INFO, logger="tessellate.embeddings"):
-        embeddings._same_width({}, {1: np.ones(4)})
+        embeddings_pairs._same_width({}, {1: np.ones(4)})
     assert "left out" not in caplog.text

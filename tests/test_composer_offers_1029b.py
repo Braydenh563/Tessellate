@@ -20,8 +20,10 @@ from datetime import date
 
 import pytest
 
+from tests._app_js import frontend_text
+
 from tessellate.ai import composer_compose, composer_digest, realise
-from tessellate.ai import composer_digest_lines
+from tessellate.ai import composer_digest_members
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai import recognise as rec
 
@@ -81,10 +83,10 @@ def test_an_offer_only_comes_from_a_note_the_answer_cites():
 
     facts = [Fact(views[1]), Fact(views[2])]
     out.rows.append({"note_id": 2})
-    kept = composer_digest_lines._answered(out, facts)
+    kept = composer_digest_members._answered(out, facts)
     assert [f.view.id for f in kept] == [2]
     out.rows.clear()
-    assert composer_digest_lines._answered(out, facts) == facts
+    assert composer_digest_members._answered(out, facts) == facts
 
 
 @pytest.mark.parametrize("question", [
@@ -150,12 +152,11 @@ def _citation_names(contents: list[str]) -> list[str]:
     import json
     import shutil
     import subprocess
-    from pathlib import Path
 
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
+    text = frontend_text("answer-kit.js")
     start = text.index("function citationName(")
     body = text[start : text.index("\n}\n", start) + 2]
     script = (

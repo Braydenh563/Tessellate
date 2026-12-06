@@ -1,0 +1,547 @@
+// Tessellate: the graph canvas, hover and label overlays (graph-canvas.js and its siblings).
+//
+// Link sparks, drift, the hovered edge and its pill, the label layer and its width
+// cache, and the trace.
+
+(() => {
+  const GC = window.GraphCanvasKit;
+  const { GC_LABEL_ALL_MAX, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_ZOOM, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, gcBowPoint, gcEdgeStyle, gcFadeStep, gcFadeToward, gcKeyboardId, gcLabelPlates, gcRequestDraw, gcSmooth, gcStill, gcTab } = GC;
+
+  //: A copy of the visible canvas as it is now, for `gcDrawLabels.frame`.
+  gcDrawLabels.keep = function (s) {
+    const base = s.labelBaseCanvas || (s.labelBaseCanvas = document.createElement("canvas"));
+    if (base.width !== s.canvas.width) base.width = s.canvas.width;
+    if (base.height !== s.canvas.height) base.height = s.canvas.height;
+    const ctx = base.getContext("2d");
+    ctx.globalCompositeOperation = "copy";
+    ctx.drawImage(s.canvas, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    return base;
+  };
+
+  //: **A name fading in or out repaints the names, not the map** (PF10, audit
+  //: 1031: the label fades asked for a whole frame per display frame, 6 to 29 a
+  //: second at 6 to 28 ms each). The whole frame that starts a label-only fade
+  //: keeps the canvas as it stood before the names (`s.labelFrame.base`, taken
+  //: in `gcDraw` between the names' update and their paint); each frame after it
+  //: copies that back and paints the names alone. Every other request for a draw
+  //: drops the copy (`gcRequestDraw`), and a camera, size, theme or hover change
+  //: is refused here, so the copy is never shown for a map that has moved on.
+  gcDrawLabels.frame = function (s) {
+    const f = s.labelFrame;
+    const t = s.transform || d3.zoomIdentity;
+    if (
+      !f || !s.ctx || s.ctx.canvas !== s.canvas || s.hoveredId != null || s.dragNode || s.layoutRunning ||
+      f.k !== t.k || f.x !== t.x || f.y !== t.y || f.w !== s.dims.w || f.h !== s.dims.h || f.dpr !== s.dpr ||
+      f.tokens !== GC.s.gcTokens || (s.selfFrames || 0) + 1 >= gcRequestDraw.selfCap
+    ) {
+      return false;
+    }
+    const started = performance.now();
+    const ctx = s.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "copy";
+    ctx.drawImage(f.base, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.scale(t.k, t.k);
+    const fading = gcDrawLabels(ctx, s, f.placed, gcFadeStep(s, gcStill()), t.k);
+    ctx.restore();
+    s.timing.lastFrame = performance.now() - started;
+    s.timing.frames += 1;
+    if (!fading) {
+      s.labelFrame = null;
+      s.selfFrames = 0;
+      s.sceneStale = false;
+      return true;
+    }
+    s.selfFrames = 1 + (s.selfFrames || 0);
+    s.labelAsking = true;
+    try {
+      gcRequestDraw(s, true);
+    } finally {
+      s.labelAsking = false;
+    }
+    return true;
+  };
+
+  //: The line under the pointer, drawn again over the rest, wider and in its
+  //: own colour, at its own lit-ness (GC_FADE_MS), so pointing at a line lights
+  //: it the way pointing at a note lights the note; the one just left fades out.
+  //: **Arrows are sparks, not triangles** (the owner: "make the graph arrows
+  //: impressive and styled in a way unique to the app"). A four-point star,
+  //: its tail long like a comet's, 70% of the way along the link where no dot
+  //: covers it, in the link's own colour on a soft two-step glow; the line is
+  //: wider on its source half than its target half, so the direction reads even
+  //: zoomed out. All batched per bucket: one more stroke and four fills per
+  //: colour, whatever the number of links.
+  function gcQuadAt(a, c, b, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+      y: u * u * a.y + 2 * u * t * c.y + t * t * b.y,
+      dx: 2 * u * (c.x - a.x) + 2 * t * (b.x - c.x),
+      dy: 2 * u * (c.y - a.y) + 2 * t * (b.y - c.y),
+    };
+  }
+
+  function gcLinkSpark(bucket, a, bow, b, k, rich = true) {
+    const c = bow || { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    // The two halves (de Casteljau at 0.5): wide from the source, thin to the target.
+    const m1x = (a.x + c.x) / 2, m1y = (a.y + c.y) / 2;
+    const m2x = (c.x + b.x) / 2, m2y = (c.y + b.y) / 2;
+    const mx = (m1x + m2x) / 2, my = (m1y + m2y) / 2;
+    if (!bucket.wide) {
+      bucket.wide = new Path2D();
+      bucket.sparks = new Path2D();
+      bucket.glows = new Path2D();
+      bucket.cores = new Path2D();
+      bucket.halos = new Path2D();
+    }
+    bucket.wide.moveTo(a.x, a.y);
+    bucket.wide.quadraticCurveTo(m1x, m1y, mx, my);
+    bucket.path.moveTo(mx, my);
+    bucket.path.quadraticCurveTo(m2x, m2y, b.x, b.y);
+    const p = gcQuadAt(a, c, b, 0.7);
+    const len = Math.hypot(p.dx, p.dy) || 1;
+    const ux = p.dx / len, uy = p.dy / len;
+    const tips = [
+      [p.x + (ux * 7) / k, p.y + (uy * 7) / k],
+      [p.x - (uy * 4.5) / k, p.y + (ux * 4.5) / k],
+      [p.x - (ux * 18) / k, p.y - (uy * 18) / k],
+      [p.x + (uy * 4.5) / k, p.y - (ux * 4.5) / k],
+    ];
+    bucket.sparks.moveTo(tips[0][0], tips[0][1]);
+    for (let i = 1; i <= 4; i++) {
+      const from = tips[i - 1], to = tips[i % 4];
+      // Pulled in towards the centre: concave sides, a spark rather than a kite.
+      bucket.sparks.quadraticCurveTo(
+        p.x + 0.2 * (from[0] + to[0] - 2 * p.x), p.y + 0.2 * (from[1] + to[1] - 2 * p.y), to[0], to[1]);
+    }
+    if (!rich) return;
+    bucket.rich = true;
+    // Two discs, wide and faint then close and brighter: a soft glow for the
+    // price of two fills, where a canvas blur would be one per spark.
+    bucket.glows.moveTo(p.x + 8 / k, p.y);
+    bucket.glows.arc(p.x, p.y, 8 / k, 0, Math.PI * 2);
+    bucket.halos.moveTo(p.x + 4.5 / k, p.y);
+    bucket.halos.arc(p.x, p.y, 4.5 / k, 0, Math.PI * 2);
+    bucket.cores.moveTo(p.x + 1.4 / k, p.y);
+    bucket.cores.arc(p.x, p.y, 1.4 / k, 0, Math.PI * 2);
+  }
+
+  function gcFillSparks(ctx, bucket, alpha) {
+    ctx.setLineDash([]);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.globalAlpha = Math.min(1, alpha * 2.4);
+    if (bucket.rich) {
+      ctx.globalAlpha = Math.min(1, alpha * 0.22);
+      ctx.fill(bucket.glows);
+      ctx.fill(bucket.halos);
+      ctx.globalAlpha = Math.min(1, alpha * 2.4);
+    }
+    ctx.fill(bucket.sparks);
+    if (!bucket.rich) return;
+    //: A white core is what makes it a spark rather than a mark, on either
+    //: theme (the card's colour read as a hole in the dark graphspark.js shot).
+    ctx.fillStyle = "#ffffff";
+    ctx.fill(bucket.cores);
+  }
+
+  //: The pointed-at note's arrowed links carry a drifting spark, source to
+  //: target, one lap in 2.4s; only while pointed at, so an idle map stays idle.
+  function gcDrawDrift(ctx, drift, k) {
+    const now = performance.now();
+    for (const item of drift) {
+      const c = item.bow || { x: (item.a.x + item.b.x) / 2, y: (item.a.y + item.b.y) / 2 };
+      const p = gcQuadAt(item.a, c, item.b, (now / 2400) % 1);
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = item.bucket.tint || GC.s.gcTokens[item.bucket.style.colour] || GC.s.gcTokens.muted;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.4 / k, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function gcDrawEdgeHover(ctx, s, k, fadeStep, curved) {
+    const hot = (s.edgeHot || []).filter((item) => item.edge !== s.hoverEdge);
+    const current = (s.edgeHot || []).find((item) => item.edge === s.hoverEdge);
+    if (s.hoverEdge) hot.push(current || { edge: s.hoverEdge, a: 0 });
+    let fading = false;
+    s.edgeHot = hot.filter((item) => {
+      item.a = gcFadeToward(item.a, item.edge === s.hoverEdge ? 1 : 0, fadeStep);
+      if (item.a > 0 && item.a < 1) fading = true;
+      return item.a > 0;
+    });
+    for (const { edge, a: lit } of s.edgeHot) {
+      const a = edge.source;
+      const b = edge.target;
+      if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
+      const style = edge.kind === "similar" ? GC_SIMILAR_BANDS[2] : gcEdgeStyle(edge);
+      const tint = edge.kind !== "similar" && a.colour && a.colour === b.colour ? a.colour : null;
+      ctx.strokeStyle = tint || GC.s.gcTokens[style.colour] || GC.s.gcTokens.muted;
+      ctx.globalAlpha = 0.9 * gcSmooth(lit);
+      ctx.lineWidth = (style.width + 2) / k;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      if (s.tree && !s.tree.map && edge._path2d) {
+        ctx.stroke(edge._path2d);
+        continue;
+      }
+      //: The lit line is drawn over the dots, so it starts and ends at each dot's
+      //: rim, not its centre (the owner, 2026-11-03: "the links visible go to the
+      //: centre and not the edge of the nodes"). Each end is pulled in toward the
+      //: curve's control point, which is the curve's own direction at that end.
+      const bow = curved && !s.tree ? gcBowPoint(a, b) : null;
+      const from = gcDrawEdgeHover.rim(a, bow || b, k);
+      const to = gcDrawEdgeHover.rim(b, bow || a, k);
+      ctx.moveTo(from.x, from.y);
+      if (bow) ctx.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
+      else ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    return fading;
+  }
+
+  //: Where a line leaving `node` toward `toward` crosses the dot's drawn rim
+  //: (its radius with the hover growth, never under the minimum dot size).
+  gcDrawEdgeHover.rim = function gcEdgeRim(node, toward, k) {
+    const r = Math.max(node.r + (node._grow || 0), GC_MIN_DOT_PX / k) + 1 / k;
+    const dx = toward.x - node.x;
+    const dy = toward.y - node.y;
+    const len = Math.hypot(dx, dy);
+    if (!(len > r)) return node;
+    return { x: node.x + (dx / len) * r, y: node.y + (dy / len) * r };
+  };
+
+  //: One similarity score pill, at `alpha` of its full strength.
+  function gcDrawPill(ctx, pill, k, alpha) {
+    const { spot, w, h, text } = pill;
+    ctx.globalAlpha = 0.94 * alpha;
+    ctx.fillStyle = GC.s.gcTokens.card;
+    ctx.beginPath();
+    ctx.roundRect(spot.left, spot.top, w, h, h / 2);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = 1 / k;
+    ctx.strokeStyle = GC.s.gcTokens.accent;
+    ctx.stroke();
+    ctx.fillStyle = GC.s.gcTokens.accent;
+    ctx.fillText(text, spot.x, spot.y);
+    ctx.globalAlpha = 1;
+  }
+
+  //: Paints the labels, each at its own lit-ness (see GC_FADE_MS): the ones
+  //: placed this frame fade toward full, the ones placed last frame and not now
+  //: fade out where they were (held as an offset from their dot, so a settling
+  //: layout carries them), and a label that changed place or words leaves a
+  //: ghost of its old self fading out. The collision pass only ever sees this
+  //: frame's labels: a name on its way out holds no space. Says whether
+  //: anything is still mid-fade.
+  function gcDrawLabels(ctx, s, placed, fadeStep, k, beforePaint = null) {
+    const lit = s.labelLit || new Map();
+    if (!s.labelGhosts) s.labelGhosts = [];
+    const next = new Map();
+    let fading = false;
+    const draws = [];
+    for (const item of placed) {
+      const node = s.byId.get(item.id);
+      if (!node) continue;
+      const dy = item.y - node.y;
+      const key = `${item.align}|${Math.abs(dy) < 1e-6 ? 0 : Math.sign(dy)}|${item.text}`;
+      if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== key) {
+        s.labelGhosts.push({ node, spot: node._labelSpot, a: node._labelA });
+        node._labelA = 0;
+      }
+      node._labelSpot = {
+        key,
+        dx: item.x - node.x,
+        dy,
+        align: item.align,
+        text: item.text,
+        box: { l: item.left - node.x, t: item.top - node.y, w: item.right - item.left, h: item.bottom - item.top },
+      };
+      node._labelA = gcFadeToward(node._labelA || 0, 1, fadeStep);
+      if (node._labelA < 1) fading = true;
+      next.set(node.id, node);
+      draws.push({ node, spot: node._labelSpot, a: node._labelA, x: item.x, y: item.y });
+    }
+    const leaving = [];
+    for (const [id, node] of lit) {
+      if (next.has(id) || !node._labelSpot || !Number.isFinite(node.x)) continue;
+      node._labelA = gcFadeToward(node._labelA || 0, 0, fadeStep);
+      if (node._labelA <= 0) continue;
+      fading = true;
+      next.set(id, node);
+      leaving.push({ node, spot: node._labelSpot, a: node._labelA });
+    }
+    s.labelGhosts = (s.labelGhosts || []).filter((ghost) => {
+      ghost.a = gcFadeToward(ghost.a, 0, fadeStep);
+      if (ghost.a <= 0 || !Number.isFinite(ghost.node.x)) return false;
+      fading = true;
+      leaving.push(ghost);
+      return true;
+    });
+    s.labelLit = next;
+    if (fading && beforePaint) beforePaint();
+    if (!draws.length && !leaving.length) return fading;
+    //: **The name's glyphs are set at 12 screen pixels, not `12 / k` world
+    //: pixels under the zoom.** Zoomed in, `12 / k` is a 1 to 2px font, and the
+    //: browser snaps each glyph's advance at that size before the transform
+    //: scales it up: the owner, 2026-11-10, "those note titles are screwed up
+    //: visually" ("I' m taking one I nformation"). The plate and the placement
+    //: stay in world units; only the text is drawn unscaled (`say` below).
+    //: No save and restore per name: they reset the font, which the canvas
+    //: parses again each time (the owner's lag log, 2026-11-10: 4 to 7 ms a
+    //: draw). The font is set once; each name moves to its spot in screen
+    //: units, then the world transform comes straight back.
+    const fontPx = 12;
+    ctx.textBaseline = "middle";
+    ctx.font = `500 ${fontPx}px ${GC.s.gcTokens.font}`;
+    const world = ctx.getTransform();
+    const r = world.a / k;
+    const say = (text, x, y, stroke) => {
+      ctx.setTransform(r, 0, 0, r, world.a * x + world.c * y + world.e, world.b * x + world.d * y + world.f);
+      if (stroke) {
+        ctx.lineWidth = 3;
+        ctx.strokeText(text, 0, 0);
+      } else ctx.fillText(text, 0, 0);
+      ctx.setTransform(world);
+    };
+    //: **A name stands on a plate, not a halo** (INBOX 493: "labels in white
+    //: over the lines"). The 3px card-coloured stroke around each glyph left
+    //: every line that ran under a name showing between the letters, chopped
+    //: into a white outline of the word. The plate is the label's own box in
+    //: the card's colour, nearly opaque and rounded, so a line that has to run
+    //: under a name (one with no clear place, see `gcPlaceLabels`) stops at the
+    //: plate's edge and the word reads on a clean ground. On the map's own
+    //: ground the plate is the ground, so it is invisible except where it is
+    //: doing that job. The ones leaving go down first, under the ones arriving.
+    //: Off (Label backgrounds), the name is drawn on the old 3px card-coloured
+    //: halo instead; the placement still keeps it clear of lines.
+    const radius = 4 / k;
+    const plates = gcLabelPlates(s);
+    if (!plates) {
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3 / k;
+      ctx.strokeStyle = GC.s.gcTokens.card;
+    }
+    for (const draw of leaving.concat(draws)) {
+      const x = draw.x ?? draw.node.x + draw.spot.dx;
+      const y = draw.y ?? draw.node.y + draw.spot.dy;
+      const box = draw.spot.box;
+      const a = gcSmooth(draw.a) * (s.paintMode === "over" ? gcSmooth(draw.node._lit ?? 1) : 1);
+      if (!plates) {
+        ctx.globalAlpha = a;
+        ctx.textAlign = draw.spot.align;
+        say(draw.spot.text, x, y, true);
+      } else if (box) {
+        ctx.globalAlpha = 0.88 * a;
+        ctx.fillStyle = GC.s.gcTokens.card;
+        ctx.beginPath();
+        ctx.roundRect(x - draw.spot.dx + box.l, y - draw.spot.dy + box.t, box.w, box.h, radius);
+        ctx.fill();
+      }
+      ctx.globalAlpha = a;
+      ctx.fillStyle = GC.s.gcTokens.ink;
+      ctx.textAlign = draw.spot.align;
+      say(draw.spot.text, x, y, false);
+    }
+    ctx.globalAlpha = 1;
+    return fading;
+  }
+
+  //: **A label's width, measured once per text, not once per zoom step**
+  //: (INBOX 424c). The label font is `12 / k` px so a label keeps its size on
+  //: screen, which made every frame of a wheel zoom a new font size, and the
+  //: per-node cache beside the call (text and size) a miss for every label:
+  //: measured at 4x CPU, sixteen wheel steps on a 400-note graph spent 152ms in
+  //: `measureText` alone. A glyph advance is proportional to the font size, so
+  //: the width is measured once at a fixed reference size and scaled. Keyed by
+  //: the text, and dropped whenever the font the tokens name changes (a theme
+  //: with its own typeface), so a width can never be for another font.
+  const GC_LABEL_REF_PX = 100;
+
+  const gcLabelWidths = new Map();
+
+  let gcLabelWidthFont = "";
+
+  let gcLabelMeasureCtx = null;
+
+  function gcLabelWidth(text, size) {
+    const font = `500 ${GC_LABEL_REF_PX}px ${GC.s.gcTokens.font}`;
+    if (font !== gcLabelWidthFont || !gcLabelMeasureCtx) {
+      gcLabelWidths.clear();
+      gcLabelWidthFont = font;
+      if (!gcLabelMeasureCtx) gcLabelMeasureCtx = document.createElement("canvas").getContext("2d");
+      gcLabelMeasureCtx.font = font;
+    }
+    let width = gcLabelWidths.get(text);
+    if (width === undefined) {
+      width = gcLabelMeasureCtx.measureText(text).width;
+      //: A bound, not an eviction policy: a notebook's labels are a few
+      //: thousand strings at most, and this only stops a pathological one
+      //: (labels that change on every frame) from growing without end.
+      if (gcLabelWidths.size > 20000) gcLabelWidths.clear();
+      gcLabelWidths.set(text, width);
+    }
+    return (width * size) / GC_LABEL_REF_PX;
+  }
+
+  //: **A name is cut at a word, and the pointed-at one is whole** (INBOX 443
+  //: (1), "labels truncated with ..."): every label was the first 21 characters
+  //: and an ellipsis, so "Fitness plan and the ..." and "Quarterly planning wi..."
+  //: stopped mid-word or on a dangling "the". Now the cut falls on a space (when
+  //: one is past the middle of the limit), a trailing small word or mark is
+  //: dropped, and the note under the pointer or the keyboard is shown in full
+  //: (up to GC_LABEL_FULL), which is where the full name is wanted.
+  const GC_LABEL_FULL = 56;
+
+  const GC_LABEL_SMALL_WORDS = new Set([
+    "a", "an", "the", "and", "or", "of", "in", "on", "at", "to", "for", "with", "from", "by", "is", "are", "how", "what", "why",
+  ]);
+
+  function gcLabelCut(text, limit) {
+    //: The word cut is the app's own `clipText` (shell-reminders.js); this only
+    //: adds the small-word rule on top of it.
+    const clipped = clipText(text, limit);
+    if (!clipped.endsWith("…") || clipped === String(text).trim()) return clipped;
+    const words = clipped.slice(0, -1).split(" ");
+    while (words.length > 2 && GC_LABEL_SMALL_WORDS.has(words[words.length - 1].toLowerCase())) words.pop();
+    return `${words.join(" ")}…`;
+  }
+
+  function gcLabelText(node, s = gcTab) {
+    //: A hub (four links or more) has the room of its own halo and is the name
+    //: the map is read by, so it keeps ten characters more than the crowd.
+    const hub = (s.adj.get(node.id) || { size: 0 }).size >= 4;
+    //: **A phone's names are shorter** (INBOX 1400: at the fit a 390 px map
+    //: named 2 of 36 notes, `gm.js`): a 26-character name is 170 px there, near
+    //: half the map's width, and the room pass turned nearly all of them away.
+    //: Below `GC_LABEL_NARROW_W` the cut is `GC_LABEL_NARROW_CUT` characters
+    //: (a hub's a few more); the whole name is on hover and in the panel.
+    const narrow = !s.tree && s.dims && s.dims.w < GC_LABEL_NARROW_W;
+    //: **At the overview of a big map the names are short too** (L-graph-20 G7: 500 notes, 2 of 12 hubs named
+    //: because a 26 to 36 character name is 170 to 230 px and every place was under a dot): the same cut as a phone's.
+    const overview = !s.tree && Boolean(s.transform && s.nodes) && s.nodes.length > GC_LABEL_ALL_MAX && s.transform.k <= GC_LABEL_ZOOM;
+    const limit = s.tree
+      ? s.tree.arc ? 12 : s.tree.radial ? 16 : 30
+      : narrow || overview
+        ? GC_LABEL_NARROW_CUT + (hub ? 6 : 0)
+        : hub ? 36 : 26;
+    const text = node.preview || "";
+    const pointed = !s.tree && (node.id === s.hoveredId || node.id === gcKeyboardId(s));
+    const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
+    //: A title another note shares says where this one is filed, or, filed
+    //: together, when it was written (INBOX 1300 C41).
+    if (!s.dupTitles || !s.dupTitles.has(text)) return cut;
+    const twin = (s.nodes || []).some((n) => n !== node && n.preview === text && (n.category || "") === (node.category || ""));
+    const at = Date.parse(node.created_at || "");
+    const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
+    return `${cut} (${where})`;
+  }
+
+  //: The trace overlay. Drawn from the `graphTrace`/`graphTraceRoutes` state
+  //: that trace mode, the route chips and the readout (graph.js) fill in.
+  function gcDrawTrace(ctx, k, s = gcTab) {
+    if (s.size !== "full") return;
+    const routes = graphTraceRoutes.length
+      ? graphTraceRoutes
+      : graphTrace
+        ? [{ steps: graphTrace.steps }]
+        : [];
+    if (!routes.length || !s.byId) return;
+    const colours = [GC.s.gcTokens.accent, GC.s.gcTokens.ok, GC.s.gcTokens.warn];
+    const isArc = s.tree && s.tree.arc;
+    const drawRoute = (route, index, selected) => {
+      ctx.strokeStyle = colours[index % 3];
+      ctx.globalAlpha = selected ? 0.85 : 0.42;
+      ctx.lineWidth = (selected ? 4 : 2) / k;
+      ctx.setLineDash(selected ? [] : [6 / k, 5 / k]);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (const step of route.steps || []) {
+        const from = s.byId.get(step.source);
+        const to = s.byId.get(step.target);
+        if (!from || !to || !Number.isFinite(from.x) || !Number.isFinite(to.x)) continue;
+        if (isArc) {
+          ctx.stroke(new Path2D(tracePath(from, to)));
+        } else {
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+        }
+      }
+      if (!isArc) ctx.stroke();
+      //: The way along the route: a head at each step's middle, in screen pixels
+      //: (so it reads at any zoom), skipped where the step is too short to hold one.
+      const size = (selected ? 6 : 4.5) / k;
+      ctx.fillStyle = colours[index % 3];
+      ctx.setLineDash([]);
+      for (const step of route.steps || []) {
+        const from = s.byId.get(step.source);
+        const to = s.byId.get(step.target);
+        if (!from || !to || !Number.isFinite(from.x) || !Number.isFinite(to.x)) continue;
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
+        if (length < size * 4 || (isArc && Math.abs(to.x - from.x) < 0.5)) continue;
+        //: An arc layout draws the step as `tracePath`'s ellipse: its top (or bottom)
+        //: is level, so the head sits there pointing along the way.
+        const right = to.x >= from.x;
+        const rise = Math.abs(to.x - from.x) < 0.5 ? 0 : Math.abs(to.x - from.x) * 0.45;
+        const angle = isArc ? (right ? 0 : Math.PI) : Math.atan2(to.y - from.y, to.x - from.x);
+        const mx = (from.x + to.x) / 2;
+        const my = (from.y + to.y) / 2 + (isArc ? (right ? -rise : rise) : 0);
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(size, 0);
+        ctx.lineTo(-size, size * 0.8);
+        ctx.lineTo(-size, -size * 0.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+    routes.forEach((route, index) => {
+      if (index === graphTraceIndex) return; // drawn last so it wins the overlap
+      drawRoute(route, index, false);
+    });
+    if (routes[graphTraceIndex]) drawRoute(routes[graphTraceIndex], graphTraceIndex, true);
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+  }
+
+  //: The alternate route whose line is under a world point (6px either side on screen),
+  //: so a dashed path can be clicked to become the one read. The chosen route is not
+  //: offered: its line belongs to the link peek like any other. Straight lines only;
+  //: an arc layout is picked by its chip.
+  function gcTraceRouteAt(x, y, s = gcTab) {
+    if (s.size !== "full" || s.tree?.arc || graphTraceRoutes.length < 2 || !s.byId) return -1;
+    const tolerance = 6 / ((s.transform && s.transform.k) || 1);
+    let best = -1;
+    let bestDistance = tolerance;
+    graphTraceRoutes.forEach((route, index) => {
+      if (index === graphTraceIndex) return;
+      for (const step of route.steps || []) {
+        const a = s.byId.get(step.source);
+        const b = s.byId.get(step.target);
+        if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const u = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+        const distance = Math.hypot(a.x + u * dx - x, a.y + u * dy - y);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      }
+    });
+    return best;
+  }
+
+  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+})();

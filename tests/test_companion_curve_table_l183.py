@@ -14,24 +14,26 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
+from tests._js_scope import raw_whole
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 FILES = ("avatars", "atlas-life", "atlas-micro", "atlas-motion", "companion-menu", "companion-settings", "companion-throw", "companion-travel")
-AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 
 
 def _table() -> dict[str, str]:
-    body = re.search(r"const NMB_CURVE = \{(.*?)\n  \};", AVATARS, re.S).group(1)
+    body = re.search(r"const NMB_CURVE = \{(.*?)\n\};", AVATARS, re.S).group(1)
     return dict(re.findall(r"^\s*(\w+): (.+?),$", body, re.M))
 
 
 def test_every_companion_ease_names_the_one_table() -> None:
     used = set()
     for name in FILES:
-        src = (JS / f"{name}.js").read_text(encoding="utf-8")
+        src = frontend_text(f"{name}.js")
         assert not re.findall(r"easing: *[\"'`]", src), f"{name}.js eases through a literal, not NMB_CURVE"
         used |= set(re.findall(r"NMB_CURVE\.(\w+)", src))
-    life = (JS / "atlas-life.js").read_text(encoding="utf-8")
+    life = raw_whole(JS / "atlas-life.js")
     lower = life[life.index("const ATLAS_LOWER_STATES = {") : life.index("const ATLAS_HAIR_STATES")]
     poses = re.findall(r'^    \w+: \{ ms: \d+, ease: "(\w+)"', lower, re.M)
     assert len(poses) >= 30 and "cubic-bezier" not in lower, "every lower-body pose names its curve (L-chat-273)"

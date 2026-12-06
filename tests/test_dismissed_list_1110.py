@@ -14,11 +14,11 @@ from pathlib import Path
 from tessellate.ai import learning
 from tessellate.core import deps
 from tests.test_suggestions_inbox_kg9 import _entity, _note
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = index_html_text()
-DATA = (ROOT / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+DATA = frontend_text("settings-data.js")
 
 
 def _items(client) -> list[dict]:
@@ -30,7 +30,7 @@ def test_every_kind_of_no_is_listed_once_with_words_not_ids(client, session):
     b = _note(client, "Boiler service history")
     sam = _entity(session, "Sam", a["id"])
     lee = _entity(session, "Sam Lee", a["id"])
-    client.post("/suggestions/merges/dismiss", json={"a": sam, "b": lee, "signals": ["part_name"]})
+    client.post("/learned/corrections", json={"kind": "dismiss_merge", "subject": {"a": sam, "b": lee, "signals": ["part_name"]}})
     client.post("/entries/tensions/dismiss", json={"earlier_id": a["id"], "later_id": b["id"]})
     client.post(f"/entries/{a['id']}/suggested-tags", json={"discard": ["Study", "uni"]})
     learning.record(session, kind="dismiss_resurface", subject={"entry_id": b["id"]})
@@ -56,7 +56,7 @@ def test_restoring_one_row_offers_that_suggestion_again_and_leaves_the_rest(clie
     a = _note(client, "one")
     sam = _entity(session, "Sam", a["id"])
     lee = _entity(session, "Sam Lee", a["id"])
-    client.post("/suggestions/merges/dismiss", json={"a": sam, "b": lee, "signals": ["part_name"]})
+    client.post("/learned/corrections", json={"kind": "dismiss_merge", "subject": {"a": sam, "b": lee, "signals": ["part_name"]}})
     learning.record(session, kind="dismiss_resurface", subject={"entry_id": a["id"]})
     session.commit()
     assert client.get("/suggestions").json()["merges"] == []

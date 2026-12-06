@@ -43,6 +43,9 @@ CSS_FILES = [
     #: Not linked by index.html: loaded with the Library bundle (app.js
     #: `LAZY_MODULES.library`), and so after every file above.
     CSS_DIR / "library-lazy.css",
+    #: The Activity panel's run list and the Connections sheet, moved out of 07 (L-world-class-350); each loads with its bundle.
+    CSS_DIR / "agent-runs-lazy.css",
+    CSS_DIR / "connections-lazy.css",
     #: Loaded with the boards bundle, after the Library's (`LAZY_MODULES.boards`).
     CSS_DIR / "board-lazy.css",
     #: Loaded with the back/forward list's rows (`LAZY_MODULES.navHistory`).
@@ -94,6 +97,8 @@ CSS_FILES = [
     CSS_DIR / "chip-bar-lazy.css",
     #: The sidebar's group headings (chat-order.js, L-world-class-180).
     CSS_DIR / "chat-order-lazy.css",
+    #: The sidebar's folders (chat-folders.js, L-chat-300).
+    CSS_DIR / "chat-folders-lazy.css",
     #: An agent edit marked in the open document (doc-agent-review.js, L-documents-41).
     CSS_DIR / "doc-agent-review-lazy.css",
     #: The composer's model picker (`LAZY_MODULES.modelMenu`, INBOX 1477).
@@ -148,6 +153,7 @@ CSS_FILES = [
     CSS_DIR / "sketch-pad.css",
     #: A private chat's empty pane (chat-private.js, `LAZY_MODULES.chatPrivate`, INBOX 1481).
     CSS_DIR / "chat-private-lazy.css",
+    CSS_DIR / "chat-groups-lazy.css",
     #: The Notes sidebar's folds (C43).
     CSS_DIR / "sidebar-folds-lazy.css",
     #: The thrown companion's fates (companion-throw.js loads it, D6).
@@ -225,6 +231,13 @@ def sheets(*names: str) -> str:
     """
     order = [p.name for p in CSS_FILES]
     return "\n".join((CSS_DIR / n).read_text(encoding="utf-8") for n in sorted(names, key=order.index))
+
+
+def css08_text() -> str:
+    """Every sheet 08-consistency.css's rules went to (UI plan 13b), the Atlas and companion ones included (L-world-class-364)."""
+    return sheets(*FORMER_08)
+
+
 @lru_cache(maxsize=1)
 def css_glob_text() -> str:
     """Every CSS file joined by newlines in name order (not load order), as the modules that scan

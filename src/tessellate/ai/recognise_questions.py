@@ -82,7 +82,22 @@ def days_since(phrase: str, now: datetime) -> int | None:
         return int(text)
     today = now.date()
     text = re.sub(r"^(?:since|from|after)\s+", "", text)
-    fixed = {
+    fixed = _fixed_windows(today)
+    if text in fixed:
+        return fixed[text]
+    found = _SPAN.match(text) or _AGO.match(text)
+    if found:
+        amount = _count(found.group(1))
+        return None if amount is None else _span_days(amount, found.group(2), today)
+    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(_WEEKDAYS) + r")", text)
+    if found:
+        back = (today.weekday() - _WEEKDAYS[found.group(1)]) % 7
+        return back or 7
+    return _days_since_date(text, today)
+
+
+def _fixed_windows(today: date) -> dict[str, int]:
+    return {
         "today": 0,
         "yesterday": 1,
         "this week": today.weekday(),
@@ -95,16 +110,10 @@ def days_since(phrase: str, now: datetime) -> int | None:
         "this year": (today - date(today.year, 1, 1)).days,
         "last year": (today - date(today.year - 1, 1, 1)).days,
     }
-    if text in fixed:
-        return fixed[text]
-    found = _SPAN.match(text) or _AGO.match(text)
-    if found:
-        amount = _count(found.group(1))
-        return None if amount is None else _span_days(amount, found.group(2), today)
-    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(_WEEKDAYS) + r")", text)
-    if found:
-        back = (today.weekday() - _WEEKDAYS[found.group(1)]) % 7
-        return back or 7
+
+
+def _days_since_date(text: str, today: date) -> int | None:
+    """Days back for an ISO date or a day and month ("1 September", "september 1")."""
     found = _ISO_DATE.fullmatch(text)
     if found:
         try:
@@ -313,8 +322,9 @@ _DAYS_SINCE = lazy_compile(_HOW_MANY + r"\s*(?:has it been |is it |ago was |have
 _N_UNIT = r"(\d{1,3}|a|an|" + NUMBER_WORD_PATTERN + r")\s+(days?|weeks?|months?|years?)"
 #: "what date is it in 3 weeks" and "what is the date in 10 days" (the prefix, the suffix optional), or the bare
 #: "10 days from today" (no prefix, so the suffix is required); a real model run found both read as other questions.
+#: "date in 30 days" (the palette's short form, Utilities row 1) needs its "in".
 _DATE_FROM_NOW = lazy_compile(
-    r"^(?:what (?:(?:day|date)(?: of the week)? (?:is|will it be|was|is it (?:gonna|going to) be)\s+(?:it\s+)?|(?:is|was) the (?:day|date)\s+)(?:in\s+)?" + _N_UNIT
+    r"^(?:(?:what (?:(?:day|date)(?: of the week)? (?:is|will it be|was|is it (?:gonna|going to) be)\s+(?:it\s+)?|(?:is|was) the (?:day|date)\s+)|(?:the )?(?:day|date)\s+(?=in\s))(?:in\s+)?" + _N_UNIT
     + r"(?:\s+(from now|from today|ago))?|" + _N_UNIT + r"\s+(from now|from today|ago))$",
     re.I,
 )

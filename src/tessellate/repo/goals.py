@@ -8,14 +8,17 @@ transaction), `NotFound` and `Invalid` for what cannot be. The listing, the rout
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
-from tessellate.repo import Invalid, NotFound
+from tessellate.repo import Invalid, NotFound, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
+
+# Imported for its side effect (the Reminder.done listener), so it is named here as kept.
+__all__ = ["goal_reminders"]
 
 KINDS = ("goal", "list")
 MISSING = "That goal or list could not be found."
@@ -98,18 +101,48 @@ def shape(goal: Goal, items: list[GoalItem]) -> dict:
         "kind": goal.kind,
         "target_date": goal.target_date,
         "done_at": goal.done_at.isoformat() if goal.done_at else None,
+        "term": goal.term,
+        "repeat": goal.repeat,
+        "period_start": goal.period_start,
+        "periods": len(goal_repeat.history_of(goal)),
         "created_at": goal.created_at.isoformat(),
         "items": [{"id": i.id, "text": i.text, "done": i.done_at is not None} for i in items],
         "progress": progress(items),
     }
 
 
-def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS) -> dict:
-    """`{goals, counts}`: every goal or list of a `kind` (both when None), `open`, `done` (achieved) or
-    `all`, newest first, each with its items and progress. `counts` is per kind over the open ones."""
+def targeted(session: Session) -> list[tuple[Goal, dict, date]]:
+    """Open goals with a target day, each with its progress and the day: what the timeline places by
+    that day (L-timeline-15). A list has no target; a goal marked achieved has left the timeline."""
+    rows = list(
+        session.scalars(
+            select(Goal).where(Goal.kind == "goal", Goal.done_at.is_(None), Goal.target_date != "").order_by(Goal.id.desc()).limit(MAX_GOALS)
+        )
+    )
+    by_goal: dict[int, list[GoalItem]] = {row.id: [] for row in rows}
+    if rows:
+        for item in session.scalars(select(GoalItem).where(GoalItem.goal_id.in_(by_goal))):
+            by_goal[item.goal_id].append(item)
+    placed = []
+    for row in rows:
+        try:
+            day = datetime.strptime(row.target_date, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        placed.append((row, progress(by_goal[row.id]), day))
+    return placed
+
+
+def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS, term: str | None = None) -> dict:
+    """`{goals, counts}`: every goal or list of a `kind` (both when None) and `term` ("none" for no term), `open`,
+    `done` (achieved) or `all`, newest first, each with its items and progress. `counts` is per kind over the open
+    ones. A repeating list whose period has ended rolls over first (L-chat-303), so the caller commits."""
+    goal_repeat.roll(session)
     query = select(Goal).order_by(Goal.id.desc()).limit(min(limit, MAX_GOALS))
     if kind:
         query = query.where(Goal.kind == _kind(kind))
+    if term:
+        query = query.where(Goal.term == ("" if term == "none" else goal_repeat.check_term(term)))
     if state == "open":
         query = query.where(Goal.done_at.is_(None))
     elif state == "done":
@@ -122,22 +155,27 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     counts = dict.fromkeys(KINDS, 0)
     for k, n in session.execute(select(Goal.kind, func.count(Goal.id)).where(Goal.done_at.is_(None)).group_by(Goal.kind)):
         counts[k] = n
-    return {"goals": [shape(row, by_goal[row.id]) for row in rows], "counts": counts}
+    noted = goal_notes.by_goal(session, list(by_goal))
+    return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, [])} for row in rows], "counts": counts}
 
 
-def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None) -> Goal:
-    """A goal or list with its items. `items` is `[{text, done}]`, so an Undo of a delete puts it back as it was."""
+def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "",
+           period_start: str = "", history: list | None = None) -> Goal:
+    """A goal or list with its items. `items` is `[{text, done}]`; with the period and history, an Undo of a delete puts it back as it was."""
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
         raise Invalid("There are too many goals and lists; delete some first.")
-    goal = Goal(title=_title(title), kind=_kind(kind), target_date=_target(target_date))
+    goal = Goal(title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term))
     session.add(goal)
     session.flush()
+    goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
+    goal_repeat.restore(goal, period_start, history)
     for row in (items or [])[:MAX_ITEMS]:
         add_item(session, goal, row.get("text", ""), bool(row.get("done")))
     return goal
 
 
-def update(session: Session, goal_id: int, title: str | None = None, kind: str | None = None, target_date: str | None = None, done: bool | None = None) -> Goal:
+def update(session: Session, goal_id: int, title: str | None = None, kind: str | None = None, target_date: str | None = None, done: bool | None = None,
+           term: str | None = None, repeat: str | None = None) -> Goal:
     goal = get(session, goal_id)
     if title is not None:
         goal.title = _title(title)
@@ -145,6 +183,12 @@ def update(session: Session, goal_id: int, title: str | None = None, kind: str |
         goal.kind = _kind(kind)
     if target_date is not None:
         goal.target_date = _target(target_date)
+    if term is not None:
+        goal.term = goal_repeat.check_term(term)
+    if goal.kind != "list" and repeat is None and goal.repeat:
+        repeat = ""
+    if repeat is not None:
+        goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
     if done is not None:
         goal.done_at = (goal.done_at or utcnow()) if done else None
     session.flush()
@@ -155,8 +199,9 @@ def delete(session: Session, goal_id: int) -> dict:
     """Delete it and its items; the answer is the whole thing as it was, so Undo can create it again."""
     goal = get(session, goal_id)
     items = items_of(session, goal_id)
-    before = shape(goal, items)
+    before = {**shape(goal, items), "history": goal_repeat.history_of(goal)}
     session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal_id))
+    goal_notes.drop_goal(session, goal_id)
     session.delete(goal)
     session.flush()
     return before
@@ -172,6 +217,7 @@ def add_item(session: Session, goal: Goal, text: str, done: bool = False) -> Goa
 
 
 def update_item(session: Session, goal_id: int, item_id: int, text: str | None = None, done: bool | None = None) -> GoalItem:
+    goal_repeat.roll(session, goal_id)
     item = get_item(session, goal_id, item_id)
     if text is not None:
         item.text = _text(text)
@@ -184,6 +230,7 @@ def update_item(session: Session, goal_id: int, item_id: int, text: str | None =
 def delete_item(session: Session, goal_id: int, item_id: int) -> dict:
     item = get_item(session, goal_id, item_id)
     gone = {"id": item.id, "text": item.text, "done": item.done_at is not None}
+    goal_notes.drop_item(session, goal_id, item_id)
     session.delete(item)
     session.flush()
     return gone

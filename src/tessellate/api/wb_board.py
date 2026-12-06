@@ -12,14 +12,14 @@ import json
 import re
 from typing import Literal
 
+from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from pydantic import BaseModel, Field, field_validator
 from fastapi import APIRouter, Depends, HTTPException
-from tessellate.core.database import Entry, LIKE_ESCAPE, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from sqlalchemy.orm import Session
 from datetime import datetime
 from tessellate.core.deps import get_session
-from sqlalchemy import or_, select
 from tessellate.api.wb_model import BOARD_LAYOUTS, BOARD_TYPES, DEFAULT_BOARD_LAYOUT, DEFAULT_BOARD_TYPE, MAP_APP_DEFAULT_PINS, MAP_LEVELS, MAP_LEVEL_FIELDS, MAP_LEVEL_THEME_FIELDS, MAP_THEME_FIELDS, MAP_THEME_FONT_RANGE, MEDIA_URL_RE, WhiteboardSketchOut, WhiteboardStateOut, _object_to_out
 
 router = APIRouter()
@@ -54,7 +54,7 @@ def _forget_links_to(
     (`WhiteboardSketchOut`) first. A branch deleted from a map hands those
     back with its topics, because a link to a topic is half of what a restore
     has to put back (INBOX 445, found by the second audit)."""
-    rows = db.scalars(select(WhiteboardSketch).where(_board_filter(WhiteboardSketch, board_id))).all()
+    rows = whiteboard_repo.rows_on(db, WhiteboardSketch, board_id)
     gone = 0
     for row in rows:
         try:
@@ -75,13 +75,13 @@ def _forget_links_to(
         if any(end_id == item_id and end_kind == kind for end_id, end_kind in ends):
             if into is not None and all(link["id"] != row.id for link in into):
                 into.append(WhiteboardSketchOut.model_validate(row).model_dump())
-            db.delete(row)
+            whiteboard_repo.delete_row(db, row)
             gone += 1
     return gone
 
 
 def _require_entry(session: Session, entry_id: int) -> Entry:
-    entry = session.get(Entry, entry_id)
+    entry = whiteboard_repo.entry(session, entry_id)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That note could not be found.")
     return entry
@@ -116,15 +116,9 @@ def _require_board(session: Session, board_id: int | None) -> None:
 def get_whiteboard_state(
     board_id: int | None = None, db: Session = Depends(get_session)
 ) -> WhiteboardStateOut:
-    nodes = db.scalars(
-        select(WhiteboardNode).where(_board_filter(WhiteboardNode, board_id))
-    ).all()
-    sketches = db.scalars(
-        select(WhiteboardSketch).where(_board_filter(WhiteboardSketch, board_id))
-    ).all()
-    objects = db.scalars(
-        select(WhiteboardObject).where(_board_filter(WhiteboardObject, board_id))
-    ).all()
+    nodes = whiteboard_repo.rows_on(db, WhiteboardNode, board_id)
+    sketches = whiteboard_repo.rows_on(db, WhiteboardSketch, board_id)
+    objects = whiteboard_repo.rows_on(db, WhiteboardObject, board_id)
     dropped = _drop_orphan_links(db, sketches, nodes, objects)
     if dropped:
         db.commit()
@@ -132,13 +126,13 @@ def get_whiteboard_state(
     #: A card whose note is in the bin is not drawn (it opened a note nobody could see); Restore
     #: brings it back, so the row and its links stay (the orphan pass above sees every card) and
     #: only the read leaves it out (INBOX 1747, row 10).
-    binned = set(db.scalars(select(Entry.id).where(Entry.id.in_([n.entry_id for n in nodes]), Entry.is_deleted.is_(True))))
+    binned = whiteboard_repo.binned_entry_ids(db, [n.entry_id for n in nodes])
     return WhiteboardStateOut(
         nodes=[n for n in nodes if n.entry_id not in binned],
         sketches=list(sketches),
         objects=[_object_to_out(o) for o in objects],
-        background=_board_background(db.get(Entry, board_id)) if board_id else {},
-        layers=_board_layers(db.get(Entry, board_id)) if board_id else [],
+        background=_board_background(whiteboard_repo.entry(db, board_id)) if board_id else {},
+        layers=_board_layers(whiteboard_repo.entry(db, board_id)) if board_id else [],
     )
 
 
@@ -187,7 +181,7 @@ def _drop_orphan_links(db: Session, sketches, nodes, objects) -> set[int]:
                 continue  # a free point, which is allowed
             if end_id not in known.get(end_kind, set()):
                 dropped.add(row.id)
-                db.delete(row)
+                whiteboard_repo.delete_row(db, row)
                 break
     return dropped
 
@@ -511,7 +505,7 @@ def current_layer(db: Session, board_id: int | None) -> str | None:
     cannot see or change would make the thing vanish as it is drawn."""
     if not board_id:
         return None
-    for layer in _board_layers(db.get(Entry, board_id)):
+    for layer in _board_layers(whiteboard_repo.entry(db, board_id)):
         if layer["current"] and not layer["hidden"] and not layer["locked"]:
             return layer["id"]
     return None
@@ -736,16 +730,6 @@ def _store_board_background(entry: Entry, patch: BoardBackground) -> dict:
     return merged
 
 
-def _is_link_sketch():
-    """A connector, read off the sketch's stored JSON without parsing it: the
-    client writes `{"type":"link-…"}` (`JSON.stringify`, no space) and the AI
-    tools `json.dumps` (a space), so both spellings are matched."""
-    return or_(
-        WhiteboardSketch.data.like('%"type":"link-%', escape=LIKE_ESCAPE),
-        WhiteboardSketch.data.like('%"type": "link-%', escape=LIKE_ESCAPE),
-    )
-
-
 class BoardOut(BaseModel):
     #: None is the one unnamed scratch board every notebook starts with.
     id: int | None
@@ -851,7 +835,7 @@ class BoardCreate(BoardTypeMixin):
 def _board_entry(db: Session, board_id: int) -> Entry:
     """The note behind a board, or the 404 `rename_board` already gives: 
     `board_id=0` and negative ids can't resolve to a real note either."""
-    entry = db.get(Entry, board_id) if board_id > 0 else None
+    entry = whiteboard_repo.entry(db, board_id) if board_id > 0 else None
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That board could not be found.")
     return entry

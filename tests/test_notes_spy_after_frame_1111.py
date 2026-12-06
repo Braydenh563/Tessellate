@@ -15,10 +15,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-SPY = (ROOT / "frontend" / "js" / "notes-rail-spy.js").read_text(encoding="utf-8")
+SPY = unwrapped((ROOT / "frontend" / "js" / "notes-rail-spy.js").read_text(encoding="utf-8"))
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 

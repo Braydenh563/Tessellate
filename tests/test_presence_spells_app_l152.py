@@ -9,11 +9,10 @@ import re
 import pytest
 
 from tessellate.core.overlay import presence as pr
-from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
-JS = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+JS = frontend_text("avatars.js")
 BLOCK = JS[JS.index("const NMB_SPELLS = {") : JS.index("function nameMarkBuddySpellFactor")]
 ROWS = {
     m.group(1): (m.group(2), (int(m.group(3)), int(m.group(4))), (int(m.group(5)), int(m.group(6))), re.findall(r'"(\w+)"', m.group(7)))

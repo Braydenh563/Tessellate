@@ -2,6 +2,13 @@
    ran out, loaded with the graph's own scripts (app.js `LAZY_MODULES.graph`)
    rather than at boot. Everything here is drawn only once the map is. */
 
+/* --- a traced path (§9) -----------------------------------------------------
+   Drawn as its own layer rather than by highlighting the edges underneath.
+   Two reasons, and the second is the one that decided it: a step may be a
+   *shared tag*, which the map draws no line for at all, so highlighting
+   existing edges would show a chain with gaps in it, in exactly the places the
+   explanation is most needed. And a path is a different kind of thing from a
+   connection: it is an answer to a question, so it sits on top. */
 /* **A topic's name plate is a handle** (the owner, 2026-10-10: "I want to be
    able to drag whole topics around on the graph"): the grab hand while the
    pointer is over one in the force layout (`gcPlateAtWorld`). */
@@ -292,7 +299,8 @@
   white-space: nowrap;
 }
 .graph-trace-arrow-icon {
-  color: var(--border);
+  color: var(--muted);
+  flex: none;
 }
 .graph-trace-step {
   color: var(--muted);
@@ -334,6 +342,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 14rem;
+}
+.trace-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.trace-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .trace-chip.is-set {
   border-color: var(--accent);
@@ -387,6 +405,14 @@
 }
 .graph-hovercard-head .legend-dot {
   flex: none;
+}
+
+/* The card's one live part: it takes the pointer while the card around it does not. */
+.graph-hovercard-close {
+  pointer-events: auto;
+  flex: none;
+  align-self: center;
+  margin-left: auto;
 }
 .graph-hovercard-sub,
 .graph-hovercard-hint {
@@ -528,6 +554,13 @@
   transform: rotate(180deg);
 }
 
+/* The standard chevron: the opener's own size and full ink, not the Library
+   toolbar's 0.7em at 70% that read as a speck. */
+.graph-trace-story > summary > .doc-toolbar-menu-caret {
+  font-size: 1em;
+  opacity: 1;
+}
+
 /* **A notebook with nothing to map has nothing to key or zoom** (unslop 1103,
    19): the legend said "Bigger dot, more links" and the zoom strip floated
    over "Nothing to map yet". `gcShowEmpty` sets the class for that case only;
@@ -576,4 +609,12 @@
 #graph-popup > .graph-popup-saverow,
 #graph-popup > .graph-popup-actions {
   flex: none;
+}
+
+/* **The old theme frame, fading out over the new one** (`gcThemeGhost`,
+   graph-canvas-select.js): a copy of the canvas laid exactly over it. The box
+   is set in JS; it must never take a pointer. */
+.graph-theme-ghost {
+  position: absolute;
+  pointer-events: none;
 }

@@ -5,9 +5,9 @@ An escaped menu now takes the one side rule, `menuSidePlan`, and scrolls inside 
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import raw_with_pieces
 
-MENUS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "menus.js").read_text(encoding="utf-8")
+MENUS = raw_with_pieces("menus.js")
 
 
 def _fn(name: str) -> str:
@@ -24,6 +24,9 @@ def _fn(name: str) -> str:
 def test_an_escaped_menu_that_fits_neither_side_is_capped_not_pushed_over_its_button() -> None:
     place = _fn("placeEscapedMenu")
     assert "menuSidePlan(box.height, anchor" in place
-    assert 'menu.style.overflowY = plan.cap === null ? "" : "auto";' in place
-    # The old fallback pinned the whole box inside the window, wherever its button was.
-    assert "window.innerHeight - margin - box.height)" not in place
+    assert 'menu.style.overflowY = "auto";' in place
+    # The old fallback pinned the whole box inside the window, wherever its button was: it is kept
+    # only for an opener off the window (L-general-72 fixed the same sweep finding; the merge kept its shape).
+    pin = place.index("} else top = Math.max(margin, window.innerHeight - margin - box.height)")
+    assert place.index("else if (onScreen) {") < pin
+    assert "const onScreen = anchor.top >= 0 && anchor.bottom <= window.innerHeight;" in place

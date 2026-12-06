@@ -72,7 +72,8 @@ def test_a_rename_is_bounded_and_a_blank_one_cannot_be_saved_a33():
     #: like a cancel and toast "Title kept." (so did Esc); the field is now
     #: required, so a blank cannot be saved and Esc says nothing.
     js = app_js_text()
-    assert js.count("await promptTitle(") == 3
+    #: 5 since L-chat-300: the folder rename and the new-folder name go through the same bounded helper (maxLength 120, required).
+    assert js.count("await promptTitle(") == 5
     assert ".maxLength = 120" in js and "field.required = true" in js and 'toast("Title kept.")' not in js
     assert RenameBody(title="  Trip  ").title == "Trip"
     with pytest.raises(ValidationError):

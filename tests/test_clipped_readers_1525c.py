@@ -7,7 +7,7 @@ picker's search, Copy. Each reads the whole note, or the server's answer about i
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import MOVED_OUT, frontend_text
 import json
 import re
 import shutil
@@ -16,12 +16,14 @@ from pathlib import Path
 
 import pytest
 
+from tests import _js_scope
+
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
 def _text(name: str) -> str:
-    return frontend_text(name) if name.startswith("whiteboard") else (JS / name).read_text(encoding="utf-8")
+    return _js_scope.unwrapped(frontend_text(name) if name.startswith("whiteboard") or name in MOVED_OUT else (JS / name).read_text(encoding="utf-8"))
 
 
 def _block(text: str, head: str, tail: str = "\n}\n") -> str:
@@ -40,7 +42,7 @@ def _node(script: str) -> dict:
 
 
 def test_the_embed_card_counts_the_servers_words_not_the_previews():
-    card = _block(_text("reply-kit.js"), "function replyNoteCard(")
+    card = _block(frontend_text("reply-kit.js"), "function replyNoteCard(")
     assert "entry?.word_count ?? (content ? wordCount(plainText(content)) : 0)" in card
 
 
@@ -66,7 +68,7 @@ const from = {{ closest: () => ({{ querySelector: () => marker }}) }};
 
 
 def test_an_evidence_card_and_the_reveal_open_the_card_to_find_a_passage_past_the_preview():
-    answer = _text("answer-kit.js")
+    answer = frontend_text("answer-kit.js")
     assert "if (entry?.content_truncated) fullEntry(g.note_id).then(" in answer
     reveal = _block(_text("reveal-targets.js"), "async function markNotePassage(")
     assert "await body.fillWhole?.()" in reveal
@@ -75,7 +77,7 @@ def test_an_evidence_card_and_the_reveal_open_the_card_to_find_a_passage_past_th
 @needs_node
 def test_a_picker_asks_the_server_for_a_word_and_a_failed_ask_leaves_the_local_match():
     """`noteEngine.literal` is the one ask the list, the `[[` menu and Attach notes share."""
-    engine = _block(_text("notes-list.js"), "const noteEngine = {", "\n};\n")
+    engine = _block(frontend_text("notes-list.js"), "const noteEngine = {", "\n};\n")
     script = f"""
 const calls = []; let answer = {{ ids: [7] }}; let redraws = 0;
 const clipFor = (kind, text) => text;
@@ -106,7 +108,7 @@ def test_both_pickers_match_a_word_on_the_row_or_the_servers_ids():
     attach = _block(_text("attach-to.js"), "async function renderNotePickerList(")
     assert 'source === "notes" && query ? noteEngine.literal(noteEngine.pick, query, renderNotePickerList) : null' in attach
     assert "|| served?.has(row.id)" in attach
-    editor = _text("editor.js")
+    editor = frontend_text("editor.js")
     assert "noteEngine.literal(noteEngine.pick, query," in editor and "|| served?.has(e.id)" in editor
     #: The chat's Attach notes shape has no filter of its own: it rides the picker above.
     chat = _text("chat-attach.js")
@@ -178,7 +180,7 @@ def test_copy_button_calls_the_one_copy_function():
 def test_the_choose_a_note_dialog_and_the_map_chips_read_what_the_server_says_of_the_whole_text():
     dialog = _block(_text("selection.js"), "function pickEntryDialog(")
     assert "noteEngine.literal(noteEngine.pick, needle, paint)" in dialog and "served?.has(e.id)" in dialog
-    chips = _block(_text("notes-list.js"), "function ensureMapChipsFor(")
+    chips = _block(frontend_text("notes-list.js"), "function ensureMapChipsFor(")
     assert 'entry.wiki_linked ?? String(entry.content || "").includes("[[")' in chips
 
 

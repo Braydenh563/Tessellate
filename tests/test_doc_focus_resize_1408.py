@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,7 +29,7 @@ def test_the_sidebar_grip_is_not_hidden_in_focus_mode() -> None:
 
 
 def test_the_sidebar_width_is_the_one_the_windowed_grip_sets() -> None:
-    js = _read("frontend", "js", "sheets-selects.js")
+    js = frontend_text("sheets-selects.js")
     assert '--doc-focus-sidebar-w' in js and 'aside.id === "doc-sidebar"' in js
 
 

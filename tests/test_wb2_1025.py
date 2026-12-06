@@ -74,7 +74,7 @@ def test_link_tool_draws_an_end_arrow_and_shows_its_ends():
 
 
 def test_zoom_to_the_selection_is_a_key_a_command_and_a_view_row():
-    cmds = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     zoom = _function(WB, "wbZoomToSelection")
     assert "wbSelectionBounds()" in zoom and "refit: false" in zoom and "maxScale: 2" in zoom
@@ -86,7 +86,7 @@ def test_zoom_to_the_selection_is_a_key_a_command_and_a_view_row():
 
 
 def test_tidy_as_a_tree_follows_the_connectors_and_shows_only_when_it_applies():
-    cmds = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     tidy = _function(WB, "wbTidySelection")
     # Laid out with d3.tree along the drawn direction, one move batch for Undo.
@@ -106,7 +106,7 @@ def test_tidy_as_a_tree_follows_the_connectors_and_shows_only_when_it_applies():
 
 
 def test_change_the_shape_keeps_the_box_and_shows_only_for_a_closed_shape():
-    cmds = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     change = _function(WB, "wbChangeShapeKind")
     # Drawn into the shape's present box, with the rest of its data spread in.
@@ -123,7 +123,7 @@ def test_change_the_shape_keeps_the_box_and_shows_only_for_a_closed_shape():
 
 
 def test_a_shape_link_is_a_web_page_or_an_app_view_and_opens_from_its_mark():
-    cmds = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     # Only http(s) or a route the app opens is ever read back as a link.
     read = _function(WB, "wbItemLink")
@@ -142,7 +142,7 @@ def test_a_shape_link_is_a_web_page_or_an_app_view_and_opens_from_its_mark():
 
 
 def test_text_shrinks_to_fit_a_shape_never_past_its_given_size():
-    fmt = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     fit = _function(WB, "wbFitShapeLabel")
     # It starts from the size given every time, so a bigger shape gives it back.
@@ -187,7 +187,7 @@ def test_one_branch_copies_as_an_outline_and_exports_alone():
     export = _function(MAP, "wbMapExportBranch")
     assert "wbMapSubtree(index, id)" in export and "!hidden.has(o.id)" in export and "wbExportBoard({ branch: true });" in export  # L267: the dialog says branch
     assert 'sub("Copy this branch as an outline"' in WB and 'sub("Export this branch…"' in WB
-    cmds = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     assert 'id: "copy-branch-outline"' in cmds and 'id: "export-branch"' in cmds
     from tessellate.ai import help_chat
 
@@ -209,7 +209,7 @@ def test_dim_all_but_the_selected_branch():
     # It follows the selection without a render.
     assert "wbMapDim.on) wbMapPaintMarkerFilter();" in _function(WB, "wbApplySelectionHighlight")
     assert '$("wb-map-dim")?.addEventListener("change"' in WB
-    cmds = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     assert 'id: "dim-branch"' in cmds
     from tessellate.ai import help_chat
 

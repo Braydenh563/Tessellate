@@ -37,7 +37,7 @@ from pathlib import Path
 
 import requests
 
-from tessellate.core import egress, extras, jobs
+from tessellate.core import egress, extras, extras_model, jobs
 from tessellate.core.subproc import NO_WINDOW
 
 logger = logging.getLogger("tessellate.captions")
@@ -77,7 +77,7 @@ starting = False
 def model_path() -> Path | None:
     """The installed model file, or None."""
     folder = extras.download_ready(MODEL_ID)
-    return folder / extras.CAPTIONS_MODEL_FILE if folder else None
+    return folder / extras_model.CAPTIONS_MODEL_FILE if folder else None
 
 
 def installed() -> bool:

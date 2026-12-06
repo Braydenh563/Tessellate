@@ -15,10 +15,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import gc_frame, unwrapped
+from tests._js_scope import gc_frame, canvas_text, worker_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -222,21 +223,24 @@ def test_the_note_whose_card_is_open_wears_the_focus_ring():
     draw = gc_frame(CANVAS)
     assert 'const openId = s.size === "full" && typeof graphPopupId !== "undefined" ? graphPopupId : null;' in draw
     assert "node.id === gcKeyboardId(s) || node.id === openId" in draw
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     for fn in ("openGraphPopup", "closeGraphPopup"):
         body = re.search(rf"(?:async )?function {fn}\(.*?\n}}\n", graph, re.S).group(0)
         assert "gcRequestDraw(gcTab)" in body
 
 
-GRAPH_JS = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH_JS = with_pieces("graph.js")
 
 
 def test_a_fit_centres_on_the_canvas_not_round_the_corner_widgets():
     # INBOX 802: "why's the graph so positioned to the right and not in the
     # middle??" Measured (scratchpad/g100 fitc.js): the minimap's corner box
     # reserved a 190px left column, margins 418 against 286; now 352 and 352.
+    # Intent moved (the owner, 2026-11-30: the minimap hid nodes): the fit now reserves the minimap's
+    # box, which folds to one button (`wireMinimapFold`), so the off-centre cost is a button wide when
+    # folded. The zoom strip stays corner furniture the fit centres past.
     overlays = _const_block("GC_FIT_OVERLAYS")
-    assert '"#graph-minimap"' not in overlays and '"#graph-zoom"' not in overlays
+    assert '"#graph-minimap"' in overlays and '"#graph-zoom"' not in overlays
     assert '"#graph-options"' in overlays
 
 
@@ -333,7 +337,7 @@ def test_a_dropped_note_settles_near_where_it_was_put_and_is_never_pinned():
     assert not out["midEnded"] and 0.5 < dist(out["mid"], out["drop"]) < 60, out
     assert out["ended"] and dist(out["end"], out["drop"]) < 60, out
     assert dist(out["freed"], out["end"]) > 0.5, out
-    worker = (ROOT / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+    worker = worker_text()
     release = worker[worker.index("if (!message.keep) {\n          node.fx = null;") :][:200]
     # The release heat is the drag's reach's share of it since INBOX 1531
     # (`nudgeHeat`, the whole of it from `DRAG_FULL_DISTANCE`, as this drop is).

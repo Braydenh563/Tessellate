@@ -4,6 +4,7 @@ Many notes become one draft document (L-graph-1): structure from the
 notes alone, no model."""
 
 from __future__ import annotations
+from tests._app_js import with_pieces
 
 
 def _note(client, content, **extra):
@@ -57,7 +58,7 @@ def test_the_graph_selection_menu_offers_it_and_the_document_path_takes_a_list()
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / "frontend"
-    graph = (root / "js" / "graph.js").read_text()
+    graph = with_pieces("graph.js")
     docs = (root / "js" / "documents.js").read_text()
     assert "Compose into a draft" in graph and "expandNoteIntoDocument(ids)" in graph
     assert 'id="graph-selection-more"' in (root / "index.html").read_text()

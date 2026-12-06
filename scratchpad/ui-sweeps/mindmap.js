@@ -928,7 +928,7 @@ function check(label, ok, detail) {
 
   await page.click("#wb-back-to-boards").catch(() => {});
   await page.waitForTimeout(500);
-  await page.click("#wb-boards-new-more");
+  await page.click("#wb-boards-new-template-more");
   await page.click("#wb-boards-new-template");
   await page.waitForSelector("#wb-template-name", { state: "visible", timeout: 10000 });
   await page.fill("#wb-template-name", "Edge drag check");

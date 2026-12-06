@@ -10,10 +10,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-CM = (JS / "documents-cm.js").read_text(encoding="utf-8")
-THEME = (JS / "documents-cm-theme.js").read_text(encoding="utf-8")
+CM = frontend_text("documents-cm.js")
+THEME = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("documents-cm-theme.js", "documents-cm-theme-rules.js"))
 
 
 def _plugin() -> str:

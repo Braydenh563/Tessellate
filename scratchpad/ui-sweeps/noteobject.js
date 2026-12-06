@@ -68,6 +68,7 @@ const PHONE = process.env.PHONE === '1';
   // each one is filled by a request for the boards index, and on a loaded
   // machine that took longer than three seconds, which read as cards stuck on
   // "loading" (a sweep measuring the load, not the app).
+  // A board with a stored thumbnail draws it as an <img> (mapRaster), else an svg.
   await page.waitForFunction((id) => {
     const cards = [...document.querySelectorAll(`#entry-list li[data-id="${id}"] .board-embed`)];
     return cards.length > 0 && cards.every((c) => previewDrawn(c) || c.classList.contains('board-embed-gone'));
@@ -212,6 +213,10 @@ const PHONE = process.env.PHONE === '1';
   await page.evaluate((id) => openWhiteboardBoard(id), ids.board);
   await page.waitForTimeout(2500);
   await page.click('button[aria-controls="wb-board-menu"]').catch(() => {});
+  await page.waitForTimeout(600);
+  // "Share and save" is a submenu now (INBOX 1627): open the group row that
+  // holds the row before measuring it.
+  await page.evaluate(() => document.getElementById('wb-add-to-note')?.closest('.submenu')?.parentElement?.firstElementChild?.click());
   await page.waitForTimeout(600);
   // The row now lives in the Board menu's "Share and save" submenu (INBOX 1627),
   // so the sweep opens that group first; the check on the row itself is unchanged.

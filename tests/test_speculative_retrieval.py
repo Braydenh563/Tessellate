@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tessellate.core import deps
 from tessellate.search import search_manager
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,7 +56,7 @@ def test_the_route_warms_and_never_fails(ai_client, monkeypatch):
 
 
 def test_the_boxes_send_their_words_on_a_pause():
-    js = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    js = frontend_text("navigation.js")
     assert '"/search/warm"' in js
     assert 'box?.id !== "question" && box?.id !== "chat-input"' in js
 
@@ -98,6 +99,9 @@ def test_a_model_not_yet_loaded_starts_loading_in_the_background(session, monkey
             release.wait(30)
             return None
 
+    # The load is held open until the request has returned, so "returns at
+    # once" is an ordering, not a wall-clock bound (a 50 ms bound failed on
+    # a slow CI runner at 74 ms, 2026-11-14).
     cold = Cold()
     try:
         assert search_manager.warm(session, "", cold) is False

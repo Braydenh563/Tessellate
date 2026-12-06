@@ -16,10 +16,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 DESK = (ROOT / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
 
 
@@ -51,7 +51,7 @@ def test_a_desk_state_change_stirs_the_rest() -> None:
 def test_the_chest_goes_on_from_its_held_phase_after_a_rest() -> None:
     # Intent kept, mechanism moved (merge of #230): the chest is a compositor loop on each `.atl-lw-torso`, not the
     # `atlasBreathFrame.put` writes, so the rest holds it with `pause()` (the phase stays) and plays it back, never a cancel.
-    start = LIFE.index("const anims = box.atlasTorsos.map((el) => {")
+    start = LIFE.index("const start = (el, keys) => {")
     breath = LIFE[start : LIFE.index("box.atlasBreath = { look, anims", start)]
     assert "iterations: Infinity" in breath, "the breath never ends, so the rest collects it"
     sync = LIFE[LIFE.index("atlasTailCalm.rest.sync = (box, state) => {") :]

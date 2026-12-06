@@ -164,7 +164,115 @@ def _unwrapped(source: str) -> str:
     body = [
         line for line in body if not re.match(r"Object\.assign\(window, \{ [\w$, ]+ \}\);$", line)
     ]
-    return "\n".join([*lines[:first], *body, *lines[last + 1 :]])
+    if _KIT_LINE in source:
+        body = _without_kit(body)
+    if _SC_LINE in source:
+        body = _without_sc_kit(body)
+    return _without_avatar_kit("\n".join([*lines[:first], *body, *lines[last + 1 :]]))
+
+
+#: The character files share one `window.AvatarKit` (L-world-class-914). Unwrapped, they read as the one closure they were
+#: carved from: the kit's plumbing lines go, `window.AvatarKit.st`'s entries become the `let`s they were, and `K.name` and
+#: `kst.name` are `name` again, so a test that slices a function or runs the joined files in a vm checks the same code.
+_AVATAR_KIT_LINES = re.compile(r"^(?:const K = window\.AvatarKit;|const kst = K\.st;|const \{[^}]*\} = K;|Object\.assign\(K, \{[^}]*\}\);)$", re.M)
+_AVATAR_KIT_STATE = re.compile(r"^window\.AvatarKit = \{\n  st: \{\n(.*?)\n  \},\n\};$", re.M | re.S)
+
+
+def _without_avatar_kit(text: str) -> str:
+    if "const K = window.AvatarKit;" not in text:
+        return text
+    text = _AVATAR_KIT_STATE.sub(
+        lambda m: "\n".join(re.sub(r"^\s+([\w$]+): (.*),$", r"let \1 = \2;", row) for row in m.group(1).split("\n")),
+        text,
+    )
+    text = _AVATAR_KIT_LINES.sub("", text)
+    return re.sub(r"\b(?:K|kst)\.(?=[A-Za-z_$])", "", text)
+
+
+#: The graph canvas is one kit shared by `graph-canvas*.js` (L-world-class-914): a sibling reaches
+#: another's function as `GC.name` (or destructures it from the kit at its top) and the three `let`s two
+#: files both write live on `GC.s`. Unwrapped, the text reads as the one closure it was, so a test that
+#: slices a function or asserts what a body does or does not call checks the same code.
+_KIT_LINE = "const GC = window.GraphCanvasKit;"
+_KIT_DECL = re.compile(r"^(?:window\.GraphCanvasKit = \{ s: \{\} \};|const GC = window\.GraphCanvasKit;|const \{ [\w$, ]+ \} = GC;|Object\.assign\(GC, \{ [\w$, ]+ \}\);)$")
+
+
+def _without_kit(body: list[str]) -> list[str]:
+    text = "\n".join(line for line in body if not _KIT_DECL.match(line))
+    text = re.sub(r"^GC\.s\.(gcTokens|graphPaneSurface|graphPaneShownId) = ", r"let \1 = ", text, flags=re.M)
+    text = re.sub(r"\bGC\.s\.", "", text)
+    text = re.sub(r"\b([\w$]+): GC\.\1\b", r"\1", text)
+    text = re.sub(r"\bGC\.(?=[A-Za-z_$])", "", text)
+    return text.split("\n")
+
+
+#: The Settings listeners are one kit too (`settings-controls*.js`, L-world-class-914): a sibling reaches
+#: another's function as `SC.name` or destructures it from `SettingsControlsKit` at its top.
+_SC_LINE = "const SC = window.SettingsControlsKit;"
+_SC_DECL = re.compile(r"^\s*(?:window\.SettingsControlsKit = \{\};|const SC = window\.SettingsControlsKit;|const \{ [\w$, ]+ \} = SC;|Object\.assign\(SC, \{ [\w$, ]+ \}\);)$")
+
+
+def _without_sc_kit(body: list[str]) -> list[str]:
+    text = "\n".join(line for line in body if not _SC_DECL.match(line))
+    text = re.sub(r"\b([\w$]+): SC\.\1\b", r"\1", text)
+    text = re.sub(r"\bSC\.(?=[A-Za-z_$])", "", text)
+    return text.split("\n")
+
+
+#: A script carved into sibling files that load right after it and attach to its names (LEDGER L624, the 800-line bar):
+#: a test that means "the file's code" reads the parent and its siblings joined, as it read the one file before the carve.
+SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js"), "atlas-motion.js": ("atlas-toss.js",), "menus.js": ("menus-help.js",), "app-palette.js": ("palette-utility.js",), "atlas.js": ("atlas-classic.js",), "whiteboard-view.js": ("whiteboard-cull.js",), "whiteboard-map-more.js": ("whiteboard-map-grammar.js",), "whiteboard-map-radial.js": ("whiteboard-map-chrome.js",), "whiteboard-map-edges.js": ("whiteboard-map-ribbons.js",), "whiteboard-handles.js": ("whiteboard-path-move.js",), "whiteboard-map-strip.js": ("whiteboard-map-multi.js",), "whiteboard-map-record.js": ("whiteboard-map-crosslink.js",), "whiteboard-ctxmenu.js": ("whiteboard-ctxmenu-wire.js",), "documents-commands.js": ("documents-block-move.js",), "documents-wiring.js": ("documents-format-bar.js",), "reveal-targets.js": ("shortcut-sheet.js",), "help-chat.js": ("help-chat-stream.js",), "whiteboard-commands.js": ("whiteboard-help-sheet.js",), "whiteboard-export.js": ("whiteboard-map-propose.js",), "library.js": ("library-media-select.js",), "library-ocr-readers.js": ("library-ocr-dock.js",), "panel-movable.js": ("panel-stacking.js",)}
+
+
+
+#: L-general-111 folded fourteen L624 siblings whole into small files of the same lazy pack (the boards
+#: pack's request count): each sits after a `// Folded in whole from NAME.js` line in its host. `js_text`
+#: reads a script as its own file again: a host without the sections folded into it, a folded name as its
+#: section, so the tests and harnesses written for one file still read one file.
+FOLDED = {"whiteboard-map-chrome.js": "whiteboard-map-waypoints.js", "whiteboard-map-multi.js": "whiteboard-map-waypoints.js",
+          "whiteboard-map-ribbons.js": "whiteboard-map-notes.js", "whiteboard-map-crosslink.js": "whiteboard-map-stamps.js",
+          "whiteboard-map-grammar.js": "whiteboard-map-stamps.js", "whiteboard-cull.js": "whiteboard-render.js",
+          "whiteboard-path-move.js": "whiteboard-items-drag.js", "whiteboard-map-propose.js": "whiteboard-present.js",
+          "whiteboard-ctxmenu-wire.js": "whiteboard-place.js", "whiteboard-help-sheet.js": "whiteboard-keys.js",
+          "library-ocr-dock.js": "library-ocr-tools.js", "library-media-select.js": "library-readings.js",
+          "documents-block-move.js": "documents-tablemenu.js", "documents-format-bar.js": "documents-callouts.js"}
+_FOLD_LINE = re.compile(r"^// Folded in whole from ([\w.-]+\.js) .*\n", re.M)
+
+
+def js_text(path) -> str:
+    """A frontend script's text as its own file (see `FOLDED`)."""
+    path = Path(path)
+    if not path.exists() and path.name in FOLDED:
+        text = (path.parent / FOLDED[path.name]).read_text(encoding="utf-8")
+        marks = list(_FOLD_LINE.finditer(text))
+        for i, m in enumerate(marks):
+            if m.group(1) == path.name:
+                end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+                return text[m.end() : end]
+        raise FileNotFoundError(path)
+    text = path.read_text(encoding="utf-8")
+    first = _FOLD_LINE.search(text)
+    return text[: first.start()].rstrip("\n") + "\n" if first else text
+
+
+def unwrapped_whole(path) -> str:
+    """`unwrapped` of a script, then of each sibling carved out of it (`SPLIT_SIBLINGS`)."""
+    from pathlib import Path
+
+    path = Path(path)
+    parts = [unwrapped(js_text(path))]
+    parts += [unwrapped(js_text(path.parent / name)) for name in SPLIT_SIBLINGS.get(path.name, ())]
+    return "\n".join(parts)
+
+
+def raw_whole(path) -> str:
+    """The script as written, then each sibling carved out of it as written."""
+    from pathlib import Path
+
+    path = Path(path)
+    parts = [js_text(path)]
+    parts += [js_text(path.parent / name) for name in SPLIT_SIBLINGS.get(path.name, ())]
+    return "\n".join(parts)
 
 
 _COPIES: dict = {}
@@ -181,7 +289,7 @@ def unwrapped_copy(path):
     if path not in _COPIES:
         folder = _COPIES.setdefault("dir", Path(tempfile.mkdtemp(prefix="unwrapped-")))
         copy = folder / path.name
-        copy.write_text(unwrapped(path.read_text(encoding="utf-8")), encoding="utf-8")
+        copy.write_text(unwrapped_whole(path), encoding="utf-8")
         _COPIES[path] = copy
     return _COPIES[path]
 
@@ -232,3 +340,42 @@ def nmb_curve_js() -> str:
     src = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
     start = src.index("const NMB_CURVE = {")
     return src[start : src.index("\n  };", start) + 5] + "\n"
+
+
+#: `graph-canvas.js` and the siblings it loads before they run, in the order `lazy-entries.js` lists them.
+GRAPH_CANVAS_FILES = (
+    "graph-canvas.js",
+    "graph-canvas-regions.js",
+    "graph-canvas-legend.js",
+    "graph-canvas-motion.js",
+    "graph-canvas-scene.js",
+    "graph-canvas-frame.js",
+    "graph-canvas-frame-more.js",
+    "graph-canvas-overlays.js",
+    "graph-canvas-pointer.js",
+    "graph-canvas-select.js",
+    "graph-canvas-card.js",
+    "graph-canvas-worker.js",
+    "graph-canvas-render.js",
+    "graph-canvas-pane.js",
+)
+
+
+def canvas_text() -> str:
+    """The graph canvas renderer's code (`graph-canvas.js` and its siblings) as one unwrapped text,
+    for the tests that read a function of it by name."""
+    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
+    return "\n".join(unwrapped((js / name).read_text(encoding="utf-8")) for name in GRAPH_CANVAS_FILES)
+
+
+def worker_text() -> str:
+    """`graph-worker.js` as the worker runs it: each `importScripts("/js/graph-*-worker.js")` line replaced by that
+    sibling's text, so a test that reads a function of the simulation by name finds it where it always was."""
+    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
+    text = (js / "graph-worker.js").read_text(encoding="utf-8")
+    return re.sub(
+        r'^importScripts\("/js/(graph-[\w-]+-worker\.js)"\);$',
+        lambda m: (js / m.group(1)).read_text(encoding="utf-8").rstrip("\n"),
+        text,
+        flags=re.M,
+    )

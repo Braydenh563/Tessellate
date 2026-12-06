@@ -9,6 +9,10 @@ async function createFromLibrary(page, row) {
   await openTab(page, "library");
   await page.click("#library-new-doc");
   await page.locator(".rich-picker-row", { hasText: row }).first().click();
+  // The row waits for the board code (`ensureModule("boards")`, about 150 files) before it makes the
+  // board; on a cold CI runner that fetch alone outlasted the poll below (PR 333 trace: 40 files still
+  // in flight 10s after the click, no POST). So the poll starts once the app's own load has settled.
+  expect(await page.evaluate(() => ensureModule("boards"))).toBe(true);
   // New makes the board at once, named "Untitled board N" or "Untitled map N",
   // and asks for the name in place (Brief 77 row 2, MINDMAP_PLAN 15 row 1);
   // the template gallery is one row away in the New menu, not in the way.

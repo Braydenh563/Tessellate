@@ -21,11 +21,11 @@ import re
 from pathlib import Path
 
 from tests._css_paths import CSS_DIR
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
-COMPOSE = (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+COMPOSE = frontend_text("ask-compose.js")
 
 
 def _css(name: str) -> str:
@@ -106,7 +106,7 @@ def test_the_switch_is_drawn_from_the_first_status_not_the_preload():
     # The owner, 2026-10-19: the switch was off in fact but drawn on until it
     # was clicked. The markup's "checked" stands only until ask-compose.js
     # loads, and that was a 3 s timer after boot; the status poll now loads it.
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert 'ensureModule("askCompose");' in status
     assert status.index('"No model connected. Ask shows the matching records below."') < status.index(
         'ensureModule("askCompose");'

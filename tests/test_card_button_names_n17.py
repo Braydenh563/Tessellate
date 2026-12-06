@@ -24,3 +24,12 @@ def test_card_actions_are_named_after_their_note():
 def test_the_edit_button_keeps_its_title():
     assert 'smallButton("ph:pencil-simple", "Edit this entry"' in JS
     assert "[title='Edit this entry']" in JS
+
+
+def test_small_button_names_only_a_glyph_by_its_tooltip():
+    # L452 (WCAG 2.5.3): a worded button's name is its words; the title would
+    # replace them and break voice control, so only icon-only buttons get it.
+    at = JS.index("function smallButton(")
+    body = JS[at : JS.index("\n}\n", at)]
+    assert 'title && button.classList.contains("icon-only")' in body
+    assert 'setAttribute("aria-label", title)' in body

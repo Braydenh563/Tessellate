@@ -1,0 +1,731 @@
+// settings-controls-lan.js: LAN access, the memory settings pane and the JSON file picker.
+// Split out of settings-controls.js (L-world-class-914): wrapped, sharing `window.SettingsControlsKit` (`SC`) with its siblings, loaded after it in the `settingsControls` bundle (lazy-entries.js), in the order that list gives.
+
+(() => {
+  const SC = window.SettingsControlsKit;
+  const { wire } = SC;
+  //: The network pane's state line and certificate facts, lazy with the listeners that
+  //: also call them (settings-panes.js reaches them through the settingsControls stubs).
+  function renderLanState(state) {
+    const box = $("account-allow-lan");
+    const line = $("account-lan-state");
+    if (!box || !line) return;
+    box.checked = !!state.allow_lan;
+    const addresses = (state.addresses || []).filter(Boolean);
+    let icon = "ph:info";
+    let words = "";
+    if (state.restart_required) {
+      icon = "ph:arrow-clockwise";
+      words = state.allow_lan
+        ? "Restart the app to let other devices in."
+        : "Restart the app to close it to other devices.";
+    } else if (state.other_devices) {
+      icon = "ph:wifi-high";
+      //: The address is its own block below (INBOX 867, the owner: "can this
+      //: be better styled and easier to read??"), not a run-on sentence.
+      words = addresses.length
+        ? "Other devices on this network can open it, with your password, at:"
+        : "Other devices can open the app at this computer's network address.";
+    } else if (!state.allow_lan && state.switched_off) {
+      //: The 14-day rule (lantrust.UNUSED_DAYS): said here as well as in the
+      //: bell, since this is where a person goes to turn it back on.
+      words = `Turned itself off on ${state.switched_off}: no other device opened the app for ${state.unused_days || 14} days.`;
+    }
+    line.classList.toggle("hidden", !words);
+    if (words) setLabel(line, `${icon} ${words}`);
+    renderLanTrust(state);
+    renderAddressNames(state);
+    $("account-lan-restart")?.classList.toggle("hidden", !state.restart_required);
+    //: The certificate the network is served with (core/lancert.py), shown
+    //: while the switch is on so a phone's one-time warning can be checked.
+    const cert = $("account-lan-cert");
+    if (cert) {
+      const shown = Boolean(state.allow_lan && state.certificate);
+      cert.classList.toggle("hidden", !shown);
+      $("account-lan-fingerprint").textContent = shown ? state.certificate.fingerprint : "";
+      //: The names it vouches for and when it ends: "wrong name" on a phone
+      //: is read off these against the address in the phone's bar.
+      $("account-lan-cert-names").textContent = shown
+        ? `Names on it: ${(state.certificate.names || []).join(", ")}`
+        : "";
+      $("account-lan-cert-expiry").textContent = shown ? `Expires ${state.certificate.expires}` : "";
+      $("account-lan-authority").textContent = shown ? state.certificate.authority_fingerprint || "" : "";
+    }
+  }
+
+  //: **The address as a QR code** (WORLD_CLASS_PLAN "Placed from Brief 40" fix
+  //: 2): typing `https://192.168.x.y:8443` on a phone is the step people get
+  //: wrong, and a phone's camera opens a QR code. Drawn by the server
+  //: (`GET /privacy/lan-qr.svg`, core/qrsvg.py, only for an address it shows),
+  //: fetched with the session header and shown from a blob. Which address is
+  //: open is kept, so a repaint of the block (a state refresh) draws it again.
+  const settingsControlState = {
+    lanQrShown: "",
+    themePreviewTimer: 0,
+    signInPoll: 0,
+  };
+  async function showLanQr(holder, address, button, open, caption = "Point the phone's camera at it to open this address.") {
+    holder.querySelector(".lan-qr")?.remove();
+    holder.querySelectorAll("[data-lan-qr]").forEach((other) => other.setAttribute("aria-expanded", "false"));
+    button.setAttribute("aria-expanded", String(open));
+    settingsControlState.lanQrShown = open ? address : "";
+    if (!open) return;
+    let blob;
+    try {
+      //: The trust page answers only while this window is open (core/lanserve.py).
+      if (address.startsWith("http://")) await api("/auth/lan-trust-page", { method: "POST", silent: true });
+      blob = await (await api(`/privacy/lan-qr.svg?address=${encodeURIComponent(address)}`, { silent: true })).blob();
+    } catch (error) {
+      toast(voiceLine("failed", "draw the QR code", error.message), true);
+      button.setAttribute("aria-expanded", "false");
+      settingsControlState.lanQrShown = "";
+      return;
+    }
+    if (!button.isConnected || button.getAttribute("aria-expanded") !== "true") return;
+    const figure = document.createElement("figure");
+    figure.className = "lan-qr";
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(blob);
+    img.alt = `QR code for ${address}`;
+    img.addEventListener("load", () => URL.revokeObjectURL(img.src), { once: true });
+    const note = document.createElement("figcaption");
+    note.className = "muted text-sm";
+    note.textContent = caption;
+    figure.append(img, note);
+    holder.querySelector(".lan-address-main")?.after(figure);
+  }
+
+  //: **Where a phone opens the notebook** (INBOX 867): one address, the one on
+  //: the network's own interface, large and monospaced with Copy, and the rest
+  //: folded under "Other addresses" (IPv6 last, virtual adapters already left
+  //: out by the server, `netbind.order_addresses`). Settings, Other devices and
+  //: the privacy receipt draw the same block from the same state.
+  function renderLanAddresses(holder, state) {
+    if (!holder) return;
+    lazyScript("/css/lan-lazy.css");
+    const addresses = (state.addresses || []).filter(Boolean);
+    holder.replaceChildren();
+    holder.classList.toggle("hidden", !addresses.length);
+    if (!addresses.length) return;
+    const [first, ...rest] = addresses;
+    const main = document.createElement("div");
+    main.className = "lan-address-main";
+    const value = document.createElement("code");
+    value.className = "lan-address";
+    value.textContent = first;
+    const copy = smallButton("ph:copy Copy", "Copy this address", () => copyToClipboard(first, copy));
+    const qr = smallButton("ph:qr-code QR code", "Show a QR code the phone's camera opens", () =>
+      showLanQr(holder, first, qr, qr.getAttribute("aria-expanded") !== "true"));
+    qr.setAttribute("aria-expanded", "false");
+    qr.dataset.lanQr = "address";
+    main.append(value, copy, qr);
+    //: Brief 40: a QR code to the plain-http `/lan/trust` page, where the phone
+    //: installs the certificate once and every later visit has no warning.
+    const trustUrl = (state.trust_urls || [])[0];
+    let trustQr = null;
+    if (trustUrl) {
+      trustQr = smallButton("ph:certificate Phone setup QR code", "Show a QR code to the page where a phone installs this notebook's certificate", () =>
+        showLanQr(holder, trustUrl, trustQr, trustQr.getAttribute("aria-expanded") !== "true",
+          "Point the phone's camera at it: the page has the certificate and the steps. It answers for fifteen minutes."));
+      trustQr.setAttribute("aria-expanded", "false");
+      trustQr.dataset.lanQr = "trust";
+      main.append(trustQr);
+    }
+    holder.appendChild(main);
+    if (settingsControlState.lanQrShown === first) showLanQr(holder, first, qr, true);
+    else if (trustQr && settingsControlState.lanQrShown === trustUrl) trustQr.click();
+    if (!rest.length) return;
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "ghost disclosure-row lan-address-more";
+    toggle.setAttribute("aria-expanded", "false");
+    setLabel(toggle, `ph:caret-right Other addresses (${rest.length})`);
+    const list = document.createElement("ul");
+    list.className = "lan-address-list hidden";
+    list.id = `${holder.id}-more`;
+    toggle.setAttribute("aria-controls", list.id);
+    for (const address of rest) {
+      const li = document.createElement("li");
+      const code = document.createElement("code");
+      code.className = "lan-address-small";
+      code.textContent = address;
+      li.appendChild(code);
+      list.appendChild(li);
+    }
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      list.classList.toggle("hidden", !open);
+    });
+    holder.append(toggle, list);
+  }
+
+  //: The Windows firewall line (OPEN ledger 315 and 316): the server sends it
+  //: only on Windows with the switch on, so everywhere else this stays hidden.
+  function renderLanFirewall(state) {
+    const holder = $("account-lan-firewall");
+    if (!holder) return;
+    const command = state.firewall?.command || "";
+    holder.classList.toggle("hidden", !command);
+    $("account-lan-firewall-command").textContent = command;
+    const copy = $("account-lan-firewall-copy");
+    copy.onclick = () => copyToClipboard(command, copy);
+  }
+
+  const LAN_HELD_REASONS = {
+    new_network: "it is not a network you allowed",
+    unknown_network: "this network could not be identified",
+    public_network: "Windows calls this network public",
+    untrusted_network: "you stopped trusting it",
+    no_network: "this computer is not on a network",
+  };
+
+  function lanListRow(title, facts, actions) {
+    const li = document.createElement("li");
+    //: Its actions stay on screen (lan-lazy.css): an `.entry-list` hides a
+    //: row's actions until hover, which left a blank where they wait and
+    //: nothing at all to a finger.
+    li.className = "lan-network-row";
+    const row = document.createElement("div");
+    row.className = "entry-meta";
+    const name = document.createElement("strong");
+    name.textContent = title;
+    row.append(name, rowActions(actions, `More for ${title}`));
+    const detail = document.createElement("p");
+    detail.className = "muted task-detail";
+    detail.textContent = facts.filter(Boolean).join(" · ");
+    li.append(row, detail);
+    return li;
+  }
+
+  function lanEmptyRow(words) {
+    const li = document.createElement("li");
+    li.className = "muted empty-line";
+    li.textContent = words;
+    return li;
+  }
+
+  async function lanCall(path, options) {
+    try {
+      renderLanState(await apiJson(path, options));
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
+
+  //: The held notice, the address block, the two overrides and the three lists.
+  function renderLanTrust(state) {
+    const held = $("account-lan-held");
+    if (!held) return;
+    held.classList.toggle("hidden", !state.held);
+    if (state.held) {
+      const where = state.network?.network?.label || "this network";
+      setLabel(
+        $("account-lan-held-text"),
+        `ph:shield-warning Other devices can't open the notebook on ${where}: ${LAN_HELD_REASONS[state.held] || "it is not allowed"}.`
+      );
+    }
+    renderLanAddresses($("account-lan-addresses"), state.other_devices ? state : { addresses: [] });
+    renderLanFirewall(state);
+    const trust = $("account-lan-trust");
+    trust.classList.toggle("hidden", !state.allow_lan);
+    $("account-lan-ask").checked = state.ask_new_devices !== false;
+    $("account-lan-any").checked = state.any_network === true;
+    $("account-lan-plain").checked = state.plain_http === true;
+    //: Brief 40: "connection was lost" with a number beside it.
+    const refused = state.failed_handshakes || 0;
+    $("account-lan-handshakes").textContent = refused
+      ? `${refused} secure connection${refused === 1 ? "" : "s"} refused by a device since the app started. A phone that has not installed the certificate does this.`
+      : "";
+    const pending = state.pending || [];
+    $("account-lan-pending-wrap").classList.toggle("hidden", !pending.length);
+    $("account-lan-pending").replaceChildren(
+      ...pending.map((device) =>
+        lanListRow(device.name, [device.address, "gave the right password"], [
+          { label: "Allow", title: "Let this device sign in", run: () => lanCall(`/auth/lan-devices/${encodeURIComponent(device.id)}/allow`, { method: "POST" }) },
+          { label: "Deny", title: "Do not let it in", danger: true, run: () => lanCall(`/auth/lan-devices/${encodeURIComponent(device.id)}/deny`, { method: "POST" }) },
+        ])
+      )
+    );
+    const devices = state.devices || [];
+    $("account-lan-devices").replaceChildren(
+      ...(devices.length
+        ? devices.map((device) =>
+            lanListRow(device.name, [device.address, device.last_seen && `last seen ${device.last_seen}`, device.added && `allowed ${device.added}`], [
+              { label: "Remove", title: "Sign it out; it asks again next time", danger: true, run: () => lanCall(`/auth/lan-devices/${encodeURIComponent(device.id)}`, { method: "DELETE" }) },
+            ])
+          )
+        : [lanEmptyRow("None yet. A phone is added when you allow its first sign-in.")])
+    );
+    const rows = lanNetworkRows(state, renderLanState);
+    $("account-lan-networks").replaceChildren(
+      ...(rows.trusted.length ? rows.trusted : [lanEmptyRow("None yet. Turning other devices on trusts the network you are on.")])
+    );
+    $("account-lan-untrusted-wrap").classList.toggle("hidden", !rows.untrusted.length);
+    $("account-lan-untrusted").replaceChildren(...rows.untrusted);
+  }
+
+  //: **Trusted and untrusted networks, as rows** (INBOX 896), for Settings and
+  //: the status bar's panel; `paint(state)` redraws whichever asked. Trust is
+  //: a loosening, so it asks for the password (the server also refuses it from
+  //: another device); Stop trusting and Forget only ever let fewer in.
+  function lanNetworkRows(state, paint) {
+    const send = async (path, options) => {
+      try {
+        paint(await apiJson(path, options));
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+    const here = state.current_network || "";
+    //: A row starts with a capital ("Network with router 192.168.0.1"); the
+    //: label itself stays lower case for the sentences it sits inside.
+    const name = (network) => {
+      const label = network.label.charAt(0).toUpperCase() + network.label.slice(1);
+      return network.key === here ? `${label} (this network)` : label;
+    };
+    const path = (network, verb = "") => `/auth/lan-networks/${encodeURIComponent(network.key)}${verb && `/${verb}`}`;
+    const forget = (network) => ({
+      label: "Forget",
+      title: "Forget: take it off both lists; it comes back untrusted if the app sees it again",
+      danger: true,
+      run: () => send(path(network), { method: "DELETE" }),
+    });
+    const trusted = (state.networks || []).map((network) =>
+      lanListRow(name(network), [network.subnet, network.added && `trusted ${network.added}`], [
+        { label: "Stop trusting", title: "Stop trusting: keep other devices out on this network", run: () => send(path(network, "untrust"), { method: "POST" }) },
+        forget(network),
+      ])
+    );
+    const untrusted = (state.untrusted || []).map((network) =>
+      lanListRow(name(network), [network.subnet, network.blocked ? "you stopped trusting it" : network.added && `seen ${network.added}`], [
+        { label: "Trust", title: "Trust: let other devices in on this network; asks for your password", run: () => lanTrustNetwork(network, paint) },
+        forget(network),
+      ])
+    );
+    return { trusted, untrusted };
+  }
+
+  async function lanTrustNetwork(network, paint) {
+    let reply = null;
+    const done = await askPasswordPrompt({
+      title: `Trust ${network.label}`,
+      message: "Enter your password to let devices on this network open the app. It is remembered for next time.",
+      submitLabel: "Trust",
+      submit: async (password) => {
+        reply = await apiJson(`/auth/lan-networks/${encodeURIComponent(network.key)}/trust`, {
+          method: "POST",
+          body: JSON.stringify({ current_password: password }),
+          ownsAuthErrors: true,
+        });
+        return reply;
+      },
+    });
+    if (done && reply) {
+      paint(reply);
+      toast(`${network.label} is trusted. Other devices there can open the app with your password.`);
+    }
+  }
+
+  //: A looser setting asks for the password, like the switch; a safer one
+  //: does not (routes_auth `set_lan_option`).
+  async function setLanOption(box, name, looser) {
+    const wanted = box.checked;
+    box.checked = !wanted;
+    if (!looser(wanted)) return lanCall("/auth/lan-options", { method: "POST", body: JSON.stringify({ name, enabled: wanted }) });
+    let reply = null;
+    const done = await askPasswordPrompt({
+      title: name === "any_network" ? "Allow on any network" : name === "plain_http" ? "Allow plain http" : "Stop asking about new devices",
+      message: "Enter your password to change how other devices get in.",
+      submitLabel: "Change",
+      submit: async (password) => {
+        reply = await apiJson("/auth/lan-options", {
+          method: "POST",
+          body: JSON.stringify({ name, enabled: wanted, current_password: password }),
+          ownsAuthErrors: true,
+        });
+        return reply;
+      },
+    });
+    if (done && reply) renderLanState(reply);
+  }
+
+  wire("account-lan-ask").addEventListener("change", (event) => setLanOption(event.target, "ask_new_devices", (on) => !on));
+  wire("account-lan-any").addEventListener("change", (event) => setLanOption(event.target, "any_network", (on) => on));
+  wire("account-lan-plain").addEventListener("change", (event) => setLanOption(event.target, "plain_http", (on) => on));
+
+  wire("account-lan-allow-here").addEventListener("click", () => lanAllowHere(renderLanState));
+
+  //: Allow on this network (`/auth/lan-networks/allow`), password first:
+  //: Settings' button, and the status bar panel's Trust this network for a
+  //: network the app has not listed yet (INBOX 896).
+  async function lanAllowHere(paint) {
+    let reply = null;
+    const done = await askPasswordPrompt({
+      title: "Trust this network",
+      message: "Enter your password to let devices on this network open the app. It is remembered for next time.",
+      submitLabel: "Trust",
+      submit: async (password) => {
+        reply = await apiJson("/auth/lan-networks/allow", {
+          method: "POST",
+          body: JSON.stringify({ current_password: password }),
+          ownsAuthErrors: true,
+        });
+        return reply;
+      },
+    });
+    if (done && reply) {
+      paint(reply);
+      toast("Other devices can open the app on this network now.");
+    }
+  }
+
+  //: **Address names** (the owner, "customise the domain name"): the short
+  //: `<name>.localhost` the window opens and the domains a reverse proxy uses.
+  //: Both live in the LAN reply (`names`); a new domain asks for the password.
+  function renderAddressNames(state) {
+    const names = state?.names;
+    const label = $("account-local-name");
+    const domains = $("account-domains");
+    if (!names || !label || !domains) return;
+    const envLabel = names.local_name_env || "";
+    label.value = envLabel || names.local_name || "";
+    label.disabled = !!envLabel;
+    const envNote = $("account-local-name-env");
+    envNote.classList.toggle("hidden", !envLabel);
+    envNote.textContent = envLabel ? `Set by TESSELLATE_LOCAL_NAME (${envLabel}); change it there.` : "";
+    domains.value = (names.allowed_hosts || []).join(", ");
+    domains.dataset.saved = (names.allowed_hosts || []).join(",");
+    const fromEnv = names.allowed_hosts_env || [];
+    const domainNote = $("account-domains-env");
+    domainNote.classList.toggle("hidden", !fromEnv.length);
+    domainNote.textContent = fromEnv.length ? `Also set by TESSELLATE_ALLOWED_HOSTS: ${fromEnv.join(", ")}.` : "";
+  }
+
+  async function saveAddressNames() {
+    const label = $("account-local-name");
+    const domains = $("account-domains");
+    const status = $("account-names-status");
+    const wanted = (domains.value || "").split(/[,;\s]+/).filter(Boolean);
+    const body = { local_name: label.disabled ? "" : label.value.trim(), allowed_hosts: wanted };
+    // A domain not already saved loosens the host guard, so it asks for the password.
+    const saved = (domains.dataset.saved || "").split(",");
+    const added = wanted.some((name) => !saved.includes(name.toLowerCase()));
+    const send = (extra) => apiJson("/auth/address-names", { method: "POST", body: JSON.stringify({ ...body, ...extra }), ownsAuthErrors: true, silent: true });
+    try {
+      let reply = null;
+      if (added) {
+        const done = await askPasswordPrompt({
+          title: "Add a domain name",
+          message: "Enter your password to let the app answer to this domain.",
+          submitLabel: "Add",
+          submit: async (password) => (reply = await send({ current_password: password })),
+        });
+        if (!done || !reply) return;
+      } else {
+        reply = await send({});
+      }
+      renderLanState(reply);
+      status.textContent = "Saved.";
+    } catch (error) {
+      status.textContent = "";
+      toast(error.message, true); // a 4xx (bad name, wrong password) shows plain; a fault gets Report this
+    }
+  }
+
+  wire("account-names-save").addEventListener("click", saveAddressNames);
+
+  async function renderLanAccess() {
+    if (!$("account-allow-lan")) return;
+    try {
+      renderLanState(await apiJson("/auth/lan-access", { silent: true }));
+    } catch {
+      $("account-lan-state").classList.add("hidden");
+    }
+  }
+
+  // Open a picker, parse the chosen file, hand the object to `apply`.
+  function pickJsonFile(inputId, apply) {
+    const input = $(inputId);
+    input.onchange = async () => {
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        return toast("That file isn't valid JSON.", "info");
+      }
+      //: The apply step is awaited: a refused save (a prompt over its limit)
+      //: used to be an unhandled rejection, so an import said nothing at all
+      //: (audit 1031 HR12).
+      try {
+        await apply(data);
+      } catch (error) {
+        toast(error?.message || voiceLine("failed", "import that file"), "info");
+      }
+    };
+    input.click();
+  }
+
+  function textToSteps(text) {
+    return text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }
+
+  function textToInputs(text) {
+    return textToSteps(text).map((line) => {
+      const [name, ...rest] = line.split(":");
+      return { name: name.trim(), label: rest.join(":").trim(), required: true };
+    });
+  }
+  //: Settings, General, Microphone (UI_MODERNISATION V2): drawn by the
+  //: recorder's bundle, so the two copies are one set of controls.
+  onSurface("settings-general", () => {
+    ensureModule("meetings").then((ok) => {
+      if (ok && $("mic-settings-controls")) micControlsInto($("mic-settings-controls"));
+    });
+  });
+
+  //: Moved from navigation.js (boot) on 2026-10-11 for the boot scripts' gzip
+  //: ratchet: Settings is its only door, and `renderMemorySettings` is a stand-in
+  //: (app.js `LAZY_ENTRY_POINTS.settingsControls`) until this file is in.
+  // --- what the AI remembers (ROADMAP §39B) ------------------------------------------
+  //
+  // The list `save_user_preference` writes into, and the only place the user can
+  // see it. Worth the screen: this tool's output becomes part of the model's own
+  // system prompt on every later turn, so without this the assistant's behaviour
+  // could change permanently for a reason nobody could look up, edit or undo.
+  //
+  // The budget line is not decoration. Only active preferences reach the model,
+  // newest first, and only until the character budget runs out, so a long list
+  // quietly stops including its oldest entries. Saying so beats letting someone
+  // wonder why the rule they saved first is being ignored.
+  async function renderMemorySettings() {
+    const list = $("memory-list");
+    const empty = $("memory-empty");
+    const budget = $("memory-budget");
+    if (!list) return;
+    drawConfirmed();
+
+    //: Placeholders while the first answer is on its way, so a slow disk never
+    //: reads as "nothing saved yet" (DESIGN.md's list recipe; only into an
+    //: empty list, so a refresh never covers rows already there).
+    showSkeletons(list, 3);
+    const data = await apiJson("/memory").catch(() => null);
+    clearSkeletons(list);
+    if (!data) {
+      list.replaceChildren();
+      budget.textContent = "Couldn't load what Atlas has remembered.";
+      return;
+    }
+
+    const active = data.preferences.filter((p) => p.active).length;
+    budget.textContent = active
+      ? `${active} in use, about ${data.in_prompt} of ${data.budget_chars} characters. ` +
+        "The newest are kept when this runs out."
+      : "";
+    empty.classList.toggle("hidden", data.preferences.length > 0);
+
+    // Pending suggestions first. They are the only rows that need an answer,
+    // and a proposal buried below thirty settled ones is a proposal nobody
+    // sees: which was the whole complaint about the silent version of this
+    // feature. Order is otherwise unchanged (newest first, from the API).
+    const ordered = [
+      ...data.preferences.filter((p) => p.proposed),
+      ...data.preferences.filter((p) => !p.proposed),
+    ];
+
+    list.replaceChildren(
+      ...ordered.map((pref) => {
+        const row = document.createElement("div");
+        row.className =
+          "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
+
+        const text = document.createElement("span");
+        text.className = "memory-text";
+        text.textContent = pref.content;
+        text.title = pref.created_at
+          ? `Saved ${whenText(new Date(pref.created_at))}`
+          : "";
+
+        // A suggestion is a question, not a switch someone flipped: it gets
+        // yes/no rather than on/off, and it is not in the prompt either way
+        // until it is answered.
+        if (pref.proposed) {
+          const tag = document.createElement("span");
+          tag.className = "memory-proposed-tag";
+          setLabel(tag, "ph:sparkle Suggested by Atlas");
+
+          const answer = async (accept) => {
+            await apiJson(`/memory/${pref.id}/answer`, {
+              method: "POST",
+              body: JSON.stringify({ accept }),
+            }).catch((error) => toast(error.message || voiceLine("failed", "save that answer"), true));
+            renderMemorySettings();
+          };
+          const yes = document.createElement("button");
+          yes.type = "button";
+          yes.className = "small";
+          yes.textContent = "Remember it";
+          yes.addEventListener("click", () => answer(true));
+
+          const no = document.createElement("button");
+          no.type = "button";
+          no.className = "ghost small";
+          no.textContent = "No thanks";
+          no.addEventListener("click", () => answer(false));
+
+          row.append(text, tag, yes, no);
+          return row;
+        }
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "ghost small";
+        toggle.textContent = pref.active ? "Turn off" : "Turn on";
+        toggle.addEventListener("click", async () => {
+          toggle.disabled = true;
+          const flipped = await apiJson(`/memory/${pref.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ active: !pref.active }),
+          }).catch((error) => toast(error.message || voiceLine("failed", "change that"), true));
+          if (flipped) {
+            pushRequestUndo(pref.active ? "Turned a memory off" : "Turned a memory on", `/memory/${pref.id}`, "PATCH", { active: pref.active }, { active: !pref.active }, () => renderMemorySettings());
+          }
+          renderMemorySettings();
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "ghost small danger";
+        remove.textContent = "Forget";
+        remove.addEventListener("click", async () => {
+          const ok = await confirmDialog(
+            `Forget this?\n\n“${pref.content}”\n\nThe AI will stop applying it.`,
+            { confirmLabel: "Forget it" }
+          );
+          if (!ok) return;
+          //: Said when it fails (audit 2026-10-05, FE-12): a silent catch
+          //: redrew the list with the memory still in it and no reason why.
+          try {
+            await apiJson(`/memory/${pref.id}`, { method: "DELETE" });
+            let liveId = null;
+            pushUndo(
+              "Forgot a memory",
+              async () => {
+                const again = await apiJson("/memory", { method: "POST", body: JSON.stringify({ content: pref.content }) });
+                liveId = again?.id ?? null;
+                if (liveId != null && !pref.active) await apiJson(`/memory/${liveId}`, { method: "PATCH", body: JSON.stringify({ active: false }) });
+                renderMemorySettings();
+              },
+              async () => {
+                if (liveId != null) await apiJson(`/memory/${liveId}`, { method: "DELETE" });
+                renderMemorySettings();
+              }
+            );
+          } catch (error) {
+            toast(error.message || voiceLine("failed", "forget that"), true);
+          }
+          renderMemorySettings();
+        });
+
+        row.append(text, toggle, remove);
+        return row;
+      })
+    );
+  }
+
+  //: **Confirmed patterns, their own group** (CHAT_PLAN B9, the owner: "also
+  //: is there a way to edit or managed confirmed patterns??"): each Patterns
+  //: line the person confirmed, its sentence, the day and the notes behind it
+  //: (each opens its note), with the Patterns line's own menu (`rowActions`).
+  //: Local, not a global: the shared scope only goes down (row 37a).
+  //: Confirmed patterns (CHAT_PLAN B9), built on first draw rather than shipped
+  //: in the page (the boot document's element cap, tests/test_boot_diet3.py).
+  function confirmedHost() {
+    const found = $("memory-confirmed-list");
+    const section = $("settings-memory");
+    if (found || !section) return found;
+    const group = section.appendChild(document.createElement("div"));
+    group.className = "settings-group";
+    const head = group.appendChild(document.createElement("h4"));
+    head.className = "setting-subhead";
+    head.textContent = "Confirmed patterns";
+    const host = group.appendChild(document.createElement("ul"));
+    host.id = "memory-confirmed-list";
+    host.className = "entry-list";
+    const empty = group.appendChild(document.createElement("p"));
+    empty.id = "memory-confirmed-empty";
+    empty.className = "muted empty-line hidden";
+    empty.textContent = "None yet. Confirm a line in Tidy's Patterns and it is listed here.";
+    return host;
+  }
+  //: The list is paged (200 a page); every page is read, so a long list is not cut at the first one without a word.
+  async function confirmedPages() {
+    const items = [];
+    let total = Infinity;
+    while (items.length < total) {
+      const page = await apiJson(`/insights/confirmed?limit=200&offset=${items.length}`);
+      if (!page?.items?.length) break;
+      items.push(...page.items);
+      total = Number.isFinite(page.total) ? page.total : items.length;
+    }
+    return { items, total: items.length };
+  }
+  async function drawConfirmed() {
+    const host = confirmedHost();
+    if (!host) return;
+    showSkeletons(host, 2, "li");
+    //: `lazyScript` answers false on a failed load; either failure is said,
+    //: never shown as "None yet" (the review).
+    const [data, ready] = await Promise.all([confirmedPages().catch(() => null), lazyScript("/js/confirmed-patterns.js")]);
+    clearSkeletons(host);
+    const empty = $("memory-confirmed-empty");
+    if (empty) {
+      empty.dataset.none ??= empty.textContent.trim();
+      empty.textContent = data && ready ? empty.dataset.none : "Couldn't load your confirmed patterns.";
+      empty.classList.toggle("hidden", Boolean(data && ready && data.items.length));
+    }
+    host.replaceChildren(
+      ...(ready ? data?.items || [] : []).map((item) => {
+        const li = document.createElement("li");
+        //: No kind chip, so no head column: `learned-row-solo` drops the 10rem the other rows give it (L-ui-modernisation-306).
+        li.className = "entry-item learned-row learned-row-solo";
+        const text = li.appendChild(document.createElement("p"));
+        text.className = "learned-text";
+        text.textContent = item.sentence;
+        const meta = li.appendChild(document.createElement("p"));
+        meta.className = "muted learned-meta";
+        const on = item.confirmed_on ? new Date(`${item.confirmed_on}T12:00:00`) : null;
+        //: Day then month, as the line itself says it ("as you told me on 5 November").
+        meta.append(on ? `Confirmed ${on.getDate()} ${on.toLocaleDateString(undefined, { month: "long" })}` : "Confirmed by you");
+        if (item.subject) meta.append(`, about ${item.subject}`);
+        const notes = item.notes || [];
+        notes.slice(0, 5).forEach((note, i) => {
+          meta.append(i ? ", " : `. From ${notes.length === 1 ? "a note" : `${notes.length} notes`}: `);
+          //: A word in a sentence that does something is a `.linklike` button, not an `<a href="#">` (DESIGN.md, Plain).
+          const open = meta.appendChild(document.createElement("button"));
+          open.type = "button";
+          open.className = "linklike";
+          open.textContent = noteNamePlain(note.title) || "Untitled note";
+          open.addEventListener("click", () => {
+            closeSettingsModal();
+            flashEntry(note.id);
+          });
+        });
+        if (notes.length > 5) meta.append(`, and ${notes.length - 5} more`);
+        const acts = rowActions(confirmedPatternItems(item, drawConfirmed), "More for this pattern");
+        acts.classList.add("learned-acts");
+        li.append(acts);
+        return li;
+      })
+    );
+  }
+
+  Object.assign(SC, { pickJsonFile, textToInputs, textToSteps });
+  Object.assign(window, { lanAllowHere, lanEmptyRow, lanNetworkRows, lanTrustNetwork, renderLanAccess, renderLanAddresses, renderLanState, renderMemorySettings, settingsControlState });
+})();

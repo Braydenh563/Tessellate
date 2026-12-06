@@ -18,10 +18,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import raw_with_pieces
+from tests._js_scope import unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -198,7 +200,7 @@ def test_the_morph_draws_nothing_while_the_page_scrolls() -> None:
 def test_the_tail_and_the_rig_frames_stop_while_the_companion_is_held() -> None:
     tail = _block(LIFE, "function atlasTailFrame(", "if (live) atlasFrameBudget(now);")
     assert 'atlasTailCalm.scroll.on && box.closest("#nm-buddy")' in tail and "tail.at = 0;" in tail
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since #230
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")  # one scope since #230
     rig = _block(motion, "function atlasRigFrame(", "const live = atlasMotionOK(box)")
     assert 'atlasRigFrame.held && rig.host?.id === "nm-buddy"' in rig and "rig.dirty = true" in rig
     hold = _block(LIFE, "atlasTailCalm.scroll = {", "//: End of the scroll hold.")
@@ -213,9 +215,9 @@ def test_nothing_new_starts_on_the_companion_while_the_page_scrolls() -> None:
     loops it found, but the lower body's idle-variant timer re-posed the boxes and started five new endless flow loops,
     the saccade stepped the irises, a blink, a micro act (head lag, crest) and a one-off play (the nod, on the SVG
     head: each frame re-laid out the head's skin, edge, catch and hair paths) all started mid-hold. Each waits now."""
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))  # one scope since #230
-    micro = (ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8")
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")  # one scope since #230
+    micro = unwrapped((ROOT / "frontend" / "js" / "atlas-micro.js").read_text(encoding="utf-8"))  # one scope too
+    atlas = raw_with_pieces("atlas.js")
     # The idle variant waits out the hold and tries again; it never re-poses mid-scroll.
     nxt = _block(LIFE, "const next = () => {", "};")
     assert "atlasTailCalm.scroll.on" in nxt and "setTimeout(next" in nxt[nxt.index("atlasTailCalm.scroll.on") :]

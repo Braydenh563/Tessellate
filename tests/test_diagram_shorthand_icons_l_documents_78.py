@@ -4,6 +4,8 @@ L-documents-78: `:::class` shorthand and `@{ icon }` nodes are the model's own; 
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 import json
 from pathlib import Path
 
@@ -66,7 +68,7 @@ def test_the_picture_gets_a_hit_layer_for_linked_nodes_through_the_document_link
 
 
 def test_the_help_says_icons_are_kept_not_drawn():
-    help_ = (ROOT / "src/tessellate/ai/help_topics_more.py").read_text(encoding="utf-8")
+    help_ = help_more_text()
     assert ":::" in help_ and "icon" in help_.lower()
 
 

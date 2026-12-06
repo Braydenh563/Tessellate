@@ -4,9 +4,9 @@
 // renderers ask for (tests/test_tools_benches.py checks it against app.js).
 const LAB_ROOT = location.protocol === "file:" ? "../frontend/" : "/";
 const LAB_MODULES = {
-  atlasMotion: ["/js/atlas-motion.js"],
+  atlasMotion: ["/js/atlas-motion.js", "/js/atlas-toss.js"],
   atlasFaces: ["/css/atlas-lazy.css"],
-  atlasLife: ["/js/atlas-motion.js", "/js/atlas-life.js"],
+  atlasLife: ["/js/atlas-motion.js", "/js/atlas-toss.js", "/js/atlas-life.js", "/js/atlas-flat.js", "/js/atlas-morph.js"],
   companionMenu: ["/js/companion-menu.js"],
   companionThrow: ["/css/companion-throw-lazy.css", "/js/companion-throw.js"],
 };

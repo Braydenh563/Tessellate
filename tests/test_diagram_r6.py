@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from tests.test_diagram_builder import NESTED, _script
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -22,7 +23,7 @@ SELECTS = (JS / "sheets-selects.js").read_text(encoding="utf-8") + (JS / "diagra
 TOUCH = (JS / "diagram-touch.js").read_text(encoding="utf-8")
 STEPS = (JS / "diagram-steps.js").read_text(encoding="utf-8")
 MERMAID_JS = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
-LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 
 
 def _rule(selector: str) -> str:

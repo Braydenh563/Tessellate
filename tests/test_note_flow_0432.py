@@ -16,10 +16,12 @@ Each test pins one defect measured in Chromium on 2026-10-03:
 import re
 import time
 from pathlib import Path
+from tests._js_scope import unwrapped
 
-from tessellate.api import routes_entries
+from tessellate.entry import filing_background
 from tests._app_js import documents_text, with_pieces
 from tests import _js_scope
+from tests._app_js import frontend_text
 from tests._css_paths import sheets
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +29,9 @@ FRONTEND = ROOT / "frontend"
 
 
 def _read(name: str) -> str:
-    return (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
+    text = (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
+    #: Only the files wrapped for L-world-class-921 are read as they were before the wrap.
+    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js", "note-edit-panels.js"} else text
 
 
 def _function(source: str, name: str) -> str:
@@ -49,7 +53,7 @@ def _wait_settled(client, entry_id, timeout=10.0):
 
 
 def test_a_note_nothing_could_file_says_so(client, monkeypatch):
-    monkeypatch.setattr(routes_entries, "_file_entry_now", lambda *a, **k: ("Uncategorised", 0, "none"))
+    monkeypatch.setattr(filing_background, "_file_entry_now", lambda *a, **k: ("Uncategorised", 0, "none"))
     created = client.post("/entries", json={"content": "buy milk", "defer_filing": True}).json()
     status = _wait_settled(client, created["id"])
     assert status["filed_by"] == "none"
@@ -57,7 +61,7 @@ def test_a_note_nothing_could_file_says_so(client, monkeypatch):
 
 
 def test_a_note_the_model_filed_says_ai(client, monkeypatch):
-    monkeypatch.setattr(routes_entries, "_file_entry_now", lambda *a, **k: ("Groceries", 82, "llm"))
+    monkeypatch.setattr(filing_background, "_file_entry_now", lambda *a, **k: ("Groceries", 82, "llm"))
     created = client.post("/entries", json={"content": "buy milk", "defer_filing": True}).json()
     status = _wait_settled(client, created["id"])
     assert status["filed_by"] == "ai"
@@ -116,7 +120,7 @@ def test_one_note_moves_from_its_chip_and_its_menu():
     assert "openCategoryChipMenu(categoryEl, entry)" in chip_block
     assert "chooseNoteCategory([entry.id], name)" in _read("chip-menus.js")
     assert 'setAttribute("role", "button")' in chip_block
-    assert "Move to category" in _read("entry-menu.js")
+    assert "Move to category" in unwrapped(_read("entry-menu.js"))
 
 
 def test_the_batch_move_lists_empty_categories():
@@ -141,7 +145,7 @@ def test_an_open_edit_keeps_its_text_through_a_redraw():
 
 
 def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     assert 'event.key !== "Escape"' in form and "noteFormMayClose()" in form
     assert "A note needs some text" in form
@@ -154,7 +158,7 @@ def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
 
 
 def test_a_selection_is_of_what_is_on_screen():
-    render = _function(_read("notes-list.js"), "renderEntries")
+    render = _function(frontend_text("notes-list.js"), "renderEntries")
     assert "selectedIds.delete(id)" in render
     assert 'prefs.get("activeTab", null) === "notes"' in render
 
@@ -170,19 +174,20 @@ def test_batch_tag_splits_on_commas_and_can_be_undone():
 
 
 def test_a_to_z_sorts_by_the_name_a_card_shows():
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "noteSortName(a).localeCompare(noteSortName(b), undefined, { numeric: true" in _function(notes, "sortEntries")
     wiring = _read("settings-wiring.js")
     assert 'prefs.set("notes-sort", noteSort)' in wiring
 
 
 def test_the_sidebar_lights_one_row_lists_every_category_and_takes_the_keyboard():
-    notes = _read("notes-list.js")
-    side = _function(notes, "renderSidebar")
+    notes = _read("notes-list.js") + _read("notes-list-view.js") + _read("notes-list-load.js") + _read("notes-sidebar.js")
+    side = _function(notes, "drawSidebar")
     assert "!draftsOnly && !favouritesOnly" in side
     assert "categoryMeta.keys()" in side
     assert "compareCategoryNames" in side and "].sort()" not in side
-    assert side.count("wireSidebarRowKeys(") >= 3
+    #: The row builders (`addRow` here, `filterRow` and `sheetRow` split out as `drawSidebar.*`) each wire the keys.
+    assert _read("notes-sidebar.js").count("wireSidebarRowKeys(") >= 3
     assert 'setAttribute("aria-current", "true")' in _function(notes, "markSidebarRowCurrent")
     assert "categoryMeta.keys()" in _function(notes, "fillCategoryOptions")
     # The bigger of two same-named categories (two spaces) is the one kept.
@@ -190,7 +195,7 @@ def test_the_sidebar_lights_one_row_lists_every_category_and_takes_the_keyboard(
 
 
 def test_tags_filter_from_a_chip_and_from_the_box():
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     parse = _function(notes, "parseNoteQuery")
     assert 'lower.startsWith("#")' in parse and "before|after" in parse and 'startsWith("title:")' in parse
     match = _function(notes, "matchesSearch")
@@ -198,7 +203,7 @@ def test_tags_filter_from_a_chip_and_from_the_box():
     assert 'flag === "draft"' in match
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     assert "filterNotesByTag(tag)" in cards
-    assert "filterNotesByTag(tag)" in _read("dashboard.js")
+    assert "filterNotesByTag(tag)" in frontend_text("dashboard.js")
 
 
 def test_the_rail_follows_the_note_being_read():
@@ -206,7 +211,7 @@ def test_the_rail_follows_the_note_being_read():
     owner: "what constitutes opening a note if I can see a whole note in the
     notes section") replaced that: a card chosen by hand is the subject, and
     otherwise the card in view as the list scrolls (notes-rail-spy.js)."""
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js") + _read("notes-wire.js")
     focus = notes[notes.index('list.addEventListener("focusin", (event) =>'):]
     focus = focus[: focus.index("\n  });\n")]
     assert "if (notesRailId == null) return;" not in focus
@@ -231,7 +236,7 @@ def test_category_rename_and_merge_can_be_undone_and_redraw_the_panel():
 
 
 def test_archive_and_duplicate_behave():
-    menus = _read("entry-menu.js")
+    menus = unwrapped(_read("entry-menu.js"))
     archive = menus[menus.index('label: "ph:archive Archive"'):][:1200]
     assert "pushUndo(" in archive
     duplicate = menus[menus.index('label: "ph:copy Duplicate"'):][:1500]
@@ -239,14 +244,14 @@ def test_archive_and_duplicate_behave():
 
 
 def test_recently_edited_sort_copy_link_and_list_keys():
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js") + _read("notes-wire.js")
     assert "edited: (a, b) => noteEditedTime(b) - noteEditedTime(a)" in _function(notes, "sortEntries")
     assert '<option value="edited">Recently edited</option>' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     keys = _function(notes, "initEntryListKeyboardNav")
     for key in ('"Home"', '"End"', '"Delete"', '"F2"'):
         assert key in keys, key
     assert "binNoteWithUndo(entry)" in keys
-    assert "Copy wiki link" in _read("entry-menu.js") and "appLinkMenuItem(\"note\"" in _read("entry-menu.js")
+    assert "Copy wiki link" in unwrapped(_read("entry-menu.js")) and "appLinkMenuItem(\"note\"" in unwrapped(_read("entry-menu.js"))
 
 
 def test_the_notes_chrome_says_less():
@@ -254,15 +259,15 @@ def test_the_notes_chrome_says_less():
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     assert "spacesCache.length > 1 && notesSpanSpaces()" in cards
     # Housekeeping does not open the activity panel or toast its finish.
-    status = _read("status.js")
+    status = frontend_text("status.js")
     assert 'const QUIET_TASK_KINDS = new Set([\n  "job-warm-filing", "job-file-entry", "filing-late",' in status
     # Start-up upkeep too: the search model's load opened the panel on every
     # login (INBOX 653).
     for kind in ("embeddings", "embedding-model", "reindex", "job-caption"):
         assert f'"{kind}"' in status.split("const QUIET_TASK_KINDS", 1)[1].split("]);", 1)[0], kind
-    assert "if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);" in status
+    assert "if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);" in _read("status-tasks.js")  # moved (L-world-class-571)
     # The sidebar fold is remembered and its peek icon is a pin.
-    sheets = _read("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     assert "sidebarCollapsed:${aside.id}" in sheets and "ph-push-pin icon-peek" in sheets
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     #: C43 moved the scroller: the list no longer scrolls inside the sidebar's
@@ -311,8 +316,9 @@ def test_note_boxes_are_live_with_a_source_switch_not_a_preview():
 
 
 def test_tags_have_a_place_in_the_notes_sidebar():
-    side = _function(_read("notes-list.js"), "renderSidebar")
-    assert 'setLabel(tagName, "ph:hash Tags")' in side and "openTagsSheet()" in side
+    side = _function(_read("notes-sidebar.js"), "drawSidebar")
+    # The Tags row is built by notes-list.js's `sheetRow` helper since the Groups row joined it (L-world-class-172).
+    assert 'sheetRow("ph:hash Tags"' in side and "openTagsSheet()" in side
     panel = _read("tag-manager.js")
     for name in ("openTagsSheet", "renameTagEverywhere", "removeTagsEverywhere", "mergeTagsInto"):
         assert f"function {name}(" in panel, name
@@ -332,7 +338,7 @@ def test_a_filter_still_being_typed_narrows_nothing():
     node = shutil.which("node")
     if not node:
         pytest.skip("node not installed")
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     regex = ""
     for name in ("const TAG_COUNT_RE", "const LIVE_QUERY_RE", "const ENGINE_QUERY_RE"):
         line = notes[notes.index(name):]

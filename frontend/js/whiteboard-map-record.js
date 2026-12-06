@@ -709,7 +709,6 @@
     await wbMapAddChild(null);
   }
 
-
   //: The chevron: fold a branch away, or bring it back. `collapsed` is per-node
   //: view state in the object's own JSON blob (§9.1), so it survives a reload
   //: and the tree endpoint hands it back, a fold you made yesterday is still
@@ -1067,109 +1066,6 @@
     toast(`Every one of ${WB_MAP_LEVEL_NAMES[level]} that was never given its own look now looks like this.`);
   });
 
-  // whiteboard-map-waypoints.js: whiteboard-map-waypoints.js: map line waypoints, cross-link handles and their me (moved out, L286).
-  //: Turn a cross-link around. The row's two ends swap, which is the whole of
-  //: it: a cross-link is not stored on either topic, so nothing in the tree
-  //: moves and nothing has to be tidied. The anchors swap with them, or a line
-  //: turned around would leave from the edge its far end used to arrive at.
-  //: One Undo step on the board's history (INBOX 898): the rows and the map's
-  //: settings are compared before and after, whatever the act wrote.
-  const wbMapReverseCrossLink = wbRecorded("wbMapReverseCrossLink",
-  function wbMapReverseCrossLink(...args) {
-    return wbMapReverseCrossLinkNow(...args);
-  });
-
-  async function wbMapReverseCrossLinkNow(sketchId) {
-    const info = wbMapCrossLinkInfo(sketchId);
-    if (!info) return;
-    const data = {
-      ...info.data,
-      sourceId: info.data.targetId,
-      targetId: info.data.sourceId,
-      sourceKind: info.data.targetKind,
-      targetKind: info.data.sourceKind,
-      sourceAnchor: info.data.targetAnchor,
-      targetAnchor: info.data.sourceAnchor,
-    };
-    const sketch = info.sketch;
-    try {
-      //: The whole row, not the one field: `PUT /sketches/{id}` takes a
-      //: `WhiteboardSketchBase`, so a body of `{data}` alone is a 422 rather
-      //: than a partial update.
-      const saved = await apiJson(`/whiteboard/sketches/${sketchId}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          data: JSON.stringify(data), board_id: sketch.board_id,
-          x: sketch.x, y: sketch.y, z: sketch.z, group_id: sketch.group_id ?? null,
-        }),
-      });
-      Object.assign(info.sketch, saved);
-    } catch (err) {
-      toast(err.message || voiceLine("failed", "turn that cross-link around"), true);
-      return;
-    }
-    renderWhiteboardNow();
-    toast(voiceLine("done", "Turned the cross-link around"));
-  }
-
-  //: **A cross-link promoted to a branch** (§13c). The one action that teaches
-  //: the difference between the map's two kinds of connection by undoing a
-  //: choice the gesture made for you: `wbMapJoinByLink` decides between the two
-  //: from whether the far end is already in the tree, which is invisible, so
-  //: this is the way back for the case it guessed wrong. The far end moves
-  //: under the near one, its own branch comes with it, and the cross-link row
-  //: goes: keeping it would draw a dashed line over the branch it just became.
-  //: One Undo step on the board's history (INBOX 898): the rows and the map's
-  //: settings are compared before and after, whatever the act wrote.
-  const wbMapCrossLinkToBranch = wbRecorded("wbMapCrossLinkToBranch",
-  function wbMapCrossLinkToBranch(...args) {
-    return wbMapCrossLinkToBranchNow(...args);
-  });
-
-  async function wbMapCrossLinkToBranchNow(sketchId) {
-    const info = wbMapCrossLinkInfo(sketchId);
-    if (!info) return;
-    const { source, target, index } = info;
-    const descendants = new Set(wbMapSubtree(index, target.id).map((o) => o.id));
-    if (descendants.has(source.id)) {
-      toast(`"${wbMapLabel(source)}" is already under "${wbMapLabel(target)}": turn the cross-link around first.`, "info");
-      return;
-    }
-    if (!(await wbMapTransplant(target, source.id, false, { via: "link" }))) return;
-    try {
-      await apiJson(`/whiteboard/sketches/${sketchId}`, { method: "DELETE" });
-      wbState.sketches = (wbState.sketches || []).filter((x) => x.id !== sketchId);
-    } catch (err) {
-      toast(err.message || "The branch was made, but the cross-link is still there.", true);
-    }
-    await wbRefreshMapState();
-    renderWhiteboardNow();
-  }
-
-  //: Cut a cross-link: the row goes and neither topic is touched, which is the
-  //: difference between this and cutting a branch (that one re-parents).
-  //: One Undo step on the board's history (INBOX 898): the rows and the map's
-  //: settings are compared before and after, whatever the act wrote.
-  const wbMapCutCrossLink = wbRecorded("wbMapCutCrossLink",
-  function wbMapCutCrossLink(...args) {
-    return wbMapCutCrossLinkNow(...args);
-  });
-
-  async function wbMapCutCrossLinkNow(sketchId) {
-    const info = wbMapCrossLinkInfo(sketchId);
-    if (!info) return;
-    try {
-      await apiJson(`/whiteboard/sketches/${sketchId}`, { method: "DELETE" });
-    } catch (err) {
-      toast(err.message || voiceLine("failed", "cut that cross-link"), true);
-      return;
-    }
-    wbState.sketches = (wbState.sketches || []).filter((x) => x.id !== sketchId);
-    await wbRefreshMapState();
-    renderWhiteboardNow();
-    toast(voiceLine("done", "Cut the cross-link. Both topics kept their branches"));
-  }
-
   //: Turn a line around: the topic below becomes the one above.
   //:
   //: Two moves, in this order, and the order is the whole of it. Moving the
@@ -1242,5 +1138,5 @@
   }
 
   //: The file's surface: what other files call (L-whiteboard-49).
-  Object.assign(window, { wbMapSetTheme, wbMapClearEveryTopic, wbMapMoveAmongSiblings, wbMapSortChildren, wbMapSetNumbered, wbMapExpandAll, wbMapFoldToLevel, wbMapInsertBetween, wbMapAddChild, wbMapAddRootAt, wbMapAddReference, wbMapDuplicateTopic, wbMapOutdent, wbMapClearToOneTopic, wbMapToggleCollapse, wbMapTidy, wbMapCopyBranch, wbMapRemoveKeepingBranch, wbMapSever, wbMapUseLookForLevel, wbMapReverseCrossLink, wbMapCrossLinkToBranch, wbMapCutCrossLink, wbMapReverseEdge, wbMapSetLayout });
+  Object.assign(window, { wbMapSetTheme, wbMapClearEveryTopic, wbMapMoveAmongSiblings, wbMapSortChildren, wbMapSetNumbered, wbMapExpandAll, wbMapFoldToLevel, wbMapInsertBetween, wbMapAddChild, wbMapAddRootAt, wbMapAddReference, wbMapDuplicateTopic, wbMapOutdent, wbMapClearToOneTopic, wbMapToggleCollapse, wbMapTidy, wbMapCopyBranch, wbMapRemoveKeepingBranch, wbMapSever, wbMapUseLookForLevel, wbMapReverseEdge, wbMapSetLayout });
 })();

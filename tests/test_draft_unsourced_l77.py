@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tessellate.ai.drafter import unsourced_specifics
 
@@ -42,5 +43,5 @@ def test_the_stream_carries_the_unsourced_specifics(ai_client, fake_ollama):
 
 
 def test_the_writing_room_shows_them_in_the_status_line():
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+    js = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8"))
     assert "done?.unsourced" in js and "not in your thoughts or notes" in js

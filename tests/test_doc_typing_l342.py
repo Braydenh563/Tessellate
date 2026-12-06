@@ -13,10 +13,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 LT = (JS / "documents-languagetool.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -234,7 +235,7 @@ def test_the_ghost_keeps_an_empty_slot_at_the_caret_while_typing_runs_on():
     DOM selection back with a forced layout (Selection.collapse, about 15 ms of a key at 4x CPU, 11
     of 44 keys in the gate's Source burst). While the person keeps typing, the ghost's place stays
     as an empty span, so only a new ghost's text changes; any other move drops it."""
-    code = (JS / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     start = code.index("docGhostPlugin.make = ")
     make = code[start:code.index("\n};\n", start) + 4]
     script = """
@@ -316,10 +317,12 @@ def test_the_document_card_is_not_a_has_subject_over_the_editor():
             break
     tags = re.findall(r"<details\b[^>]*>", main[:end])
     menus = [t for t in tags if "dock-menu" in (re.findall(r'class="([^"]*)"', t) or [""])[0].split()]
-    assert len(menus) == 1 and 'id="doc-view-menu"' in menus[0]
+    #: The View menu and the More menu (`#doc-dock-menu`, a dock-menu since the dock recipe) are the two.
+    assert len(menus) == 2 and 'id="doc-view-menu"' in menus[0] and 'id="doc-dock-menu"' in menus[1]
     docs = documents_text()
     assert not re.search(r"""["'\s]dock-menu["'\s]""", docs.replace("doc-dock-menu", ""))
-    assert 'viewMenu?.addEventListener("toggle", () => viewMenu.closest(".card")?.classList.toggle("doc-view-menu-open", viewMenu.open))' in docs
+    assert 'dockMenu?.addEventListener("toggle", () => {' in docs
+    assert 'classList.toggle("doc-view-menu-open", Boolean(card.querySelector("details.dock-menu[open]")))' in docs
 
 
 def test_the_grammar_worker_sends_spelling_lints_as_spans_only():
@@ -330,7 +333,7 @@ def test_the_grammar_worker_sends_spelling_lints_as_spans_only():
     worker = (ROOT / "frontend" / "js" / "harper-worker.js").read_text(encoding="utf-8")
     assert "bare.has(kept.kind) ? { start: kept.start, end: kept.end, kind: kept.kind } : kept" in worker
     assert "const bare = new Set(Array.isArray(event.data.bare) ? event.data.bare : []);" in worker
-    text = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+    text = with_pieces("documents-prose.js")
     assert "bare: [...DOC_GRAMMAR_SKIP_KINDS] });" in text
     assert 'const DOC_GRAMMAR_SKIP_KINDS = new Set(["Spelling"]);' in text
     findings = text[text.index("function docGrammarFindings(") :]
@@ -357,6 +360,7 @@ def _live_patch_harness(text: str, keys: list, at: int) -> dict:
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + stubs)}, ctx);\n"
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
+        + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)}; ctx.KEYS = {json.dumps(keys)}; ctx.AT = {at};\n"
         + """
 const out = vm.runInContext(`(() => {

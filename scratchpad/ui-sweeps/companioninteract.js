@@ -9,6 +9,8 @@ const { boot } = require('./lib.js');
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
   const fails = [];
   await page.evaluate(async (k) => { await ensureModule('settingsControls'); const b = $('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, process.env.KIND || 'me');
+  // Owner decision 55: the default rest is "mains" (it walks and acts on its own); this sweep reads a figure that stays where it was put, so it says "still".
+  await page.evaluate(() => { prefs.set('avatar-buddy-rest', 'still'); syncNameMarkBuddy(); });
   await page.evaluate(() => { localStorage.removeItem('nm-buddy-spots'); document.documentElement.dataset.avatarFollow = 'on'; });
   await page.evaluate(() => revealTab('notes'));
   await page.waitForTimeout(3000);

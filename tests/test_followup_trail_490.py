@@ -13,7 +13,7 @@ half of the client.
 from __future__ import annotations
 
 from pathlib import Path
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -49,5 +49,5 @@ def test_chat_sends_and_redraws_the_link():
 
 def test_ask_keeps_the_chain_its_chips_started():
     ask = with_pieces("capture-ask.js")
-    assert "askTrailPending = [...askTrail, conversation.length - 1]" in (JS / "ask-compose.js").read_text(encoding="utf-8")
+    assert "askTrailPending = [...askTrail, conversation.length - 1]" in frontend_text("ask-compose.js")
     assert "renderAskTrail()" in ask

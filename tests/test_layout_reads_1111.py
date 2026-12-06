@@ -77,7 +77,7 @@ def test_the_idle_warm_fetches_scripts_only_so_it_restyles_nothing():
     doing (125 to 159ms of style at 4x). Its first real ask (`ensureModule`) still brings every stylesheet."""
     entries = frontend_text("lazy-entries.js")
     assert "const files = all.filter((f) => f[1] > \"c\" || scripts.has(stem(f)));" in entries
-    lazy = APP_JS.read_text(encoding="utf-8")
+    lazy = APP_JS.read_text(encoding="utf-8") + entries
     for name in ("graph", "library"):
         assert re.search(rf"{name}: \[[^\]]*\"/css/\w+-lazy\.css\"", lazy), name
     # The same rule in Python: a stylesheet comes only with a script of its own name

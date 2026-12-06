@@ -18,7 +18,7 @@ html:has(> .desk-page) {
   color: var(--text);
 }
 .desk-card {
-  background: var(--bg);
+  background: var(--page);
 }
 .desk-root {
   position: fixed;
@@ -37,7 +37,7 @@ html:has(> .desk-page) {
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--bg);
+  background: var(--page);
   box-shadow: var(--shadow-md);
   min-height: 0;
   overflow: auto;

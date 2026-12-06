@@ -41,9 +41,22 @@
   //: Everything lying wholly inside a frame, as selection keys: what a drag of
   //: the frame carries. Read at the start of the drag, from where things are,
   //: so an item dragged out of a frame stops belonging to it with no bookkeeping.
+  //: Whether a frame holds an item's box. An upright frame holds what lies wholly inside it (the title-drag
+  //: rule). A turned frame holds what its own turned rectangle holds, judged by the item's centre carried
+  //: back by minus the frame's angle: the contents a turn carried round lie outside the upright rectangle,
+  //: so the upright rule dropped them from the reset (L-whiteboard-83). `fb` is the frame's foot.
+  function wbFrameHolds(frame, box, fb) {
+    if (!frame.rotation) return box.minX >= frame.x && box.minY >= frame.y && box.maxX <= frame.x + frame.width && box.maxY <= fb;
+    const t = (-frame.rotation * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+    const px = frame.x + frame.width / 2, py = frame.y + (fb - frame.y) / 2;
+    const rx = (box.minX + box.maxX) / 2 - px, ry = (box.minY + box.maxY) / 2 - py;
+    const x = px + rx * c - ry * s, y = py + rx * s + ry * c;
+    return x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= fb;
+  }
+
   function wbFrameContents(frame, { withLocked = false } = {}) {
     //: A folded frame holds what lay inside its full height (`data.collapsed`), so a drag of the bar still carries it.
-    const fx = frame.x, fy = frame.y, fr = frame.x + frame.width, fb = frame.y + ((frame.data?.collapsed && frame.data?.fold_h) || frame.height);
+    const fb = frame.y + ((frame.data?.collapsed && frame.data?.fold_h) || frame.height);
     const keys = [];
     for (const kind of ["node", "object", "sketch"]) {
       for (const item of wbState[WB_LIST_BY_KIND[kind]] || []) {
@@ -51,7 +64,7 @@
         //: A locked item stays where it was put, frame or no frame.
         if (!withLocked && wbIsLocked(kind, item)) continue;
         const box = wbItemBBox(kind, item);
-        if (box && box.minX >= fx && box.minY >= fy && box.maxX <= fr && box.maxY <= fb) keys.push(wbMultiKey(kind, item.id));
+        if (box && wbFrameHolds(frame, box, fb)) keys.push(wbMultiKey(kind, item.id));
       }
     }
     return keys;

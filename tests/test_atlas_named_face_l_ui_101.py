@@ -9,10 +9,11 @@ Atlas to calm.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = raw_with_pieces("avatars.js")
 
 
 def _atlas_branch() -> str:

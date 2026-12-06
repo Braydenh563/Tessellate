@@ -40,11 +40,13 @@ import logging
 import os
 import re
 import sys
+from contextvars import ContextVar
 from typing import TextIO
 
-from tessellate.ai import tools
+from tessellate.ai import tools, wiring
 from tessellate.core import deps
 
+wiring.register()
 logger = logging.getLogger(__name__)
 
 #: Newest first. `initialize` answers with the client's own version when it is
@@ -64,18 +66,71 @@ SERVER_VERSION = "0.1.0"
 CHAT_ONLY = frozenset({"get_app_navigation", "search_chat_history"})
 
 
+#: The HTTP client a request came from (`routes_mcp`, INBOX 1860): its name and
+#: whether its token may change notes. Per request, so two clients at once never
+#: see each other's; unset over stdio, where the Settings switch and
+#: `initialize`'s client name decide.
+_caller: ContextVar[dict | None] = ContextVar("mcp_caller", default=None)
+
+
 def writes_allowed() -> bool:
     """Whether an outside client may change notes. Off until the person turns
     it on (audit 1028 K13): a prompt-injected client could otherwise edit notes
-    silently, and the activity panel is the only trace."""
+    silently, and the activity panel is the only trace. Over HTTP the token
+    decides: it was made able to write, or it was not."""
+    caller = _caller.get()
+    if caller is not None:
+        return bool(caller.get("writes"))
     return bool(deps.get_config().get_preference("mcp_writes_enabled", False))
+
+
+def _who() -> str:
+    caller = _caller.get()
+    if caller is not None:
+        return caller.get("name") or "mcp client"
+    return _client["name"] or "mcp client"
+
+
+def _scope() -> dict | None:
+    """The HTTP client's note scope (core/mcp_scope.py), or None for the whole notebook."""
+    from tessellate.core import mcp_scope
+
+    caller = _caller.get()
+    scope = (caller or {}).get("scope")
+    return None if mcp_scope.is_whole(scope) else mcp_scope.clean(scope)
+
+
+def handle_as(caller: dict, message) -> dict | None:  # noqa: ANN001  # any JSON value
+    """`handle_request` for one HTTP client (`{"name", "writes", "scope"}`).
+
+    A scoped client's ids are worked out once per message and set where the
+    reading tools' one gate reads them (`mcp_scope.current`)."""
+    from tessellate.core import mcp_scope
+
+    mark = _caller.set(caller)
+    ids = None
+    try:
+        if (scope := _scope()) is not None:
+            with deps.get_db().session() as session:
+                ids = mcp_scope.note_ids(session, scope)
+        scoped = mcp_scope.current.set(ids)
+        try:
+            return handle_request(message)
+        finally:
+            mcp_scope.current.reset(scoped)
+    finally:
+        _caller.reset(mark)
 
 
 def offered_tools() -> list[tools.ToolSpec]:
     """Every tool this server will list and run: not destructive, not
     interactive, not turned off in Settings -> Tools, and, unless writes are
-    switched on, read-only."""
+    switched on, read-only. A scoped token gets only the tools its scope can
+    hold (`mcp_scope.SCOPED_TOOLS`)."""
+    from tessellate.core import mcp_scope
+
     writes = writes_allowed()
+    allowed = mcp_scope.SCOPED_TOOLS if _scope() is not None else None
     return [
         spec
         for spec in tools.TOOLS.values()
@@ -84,6 +139,7 @@ def offered_tools() -> list[tools.ToolSpec]:
         and spec.name not in CHAT_ONLY
         and tools.tool_enabled(spec.name)
         and (writes or _is_read_only(spec))
+        and (allowed is None or spec.name in allowed)
     ]
 
 
@@ -136,7 +192,7 @@ def _annotations(spec: tools.ToolSpec) -> dict:
     return {
         "readOnlyHint": _is_read_only(spec),
         "destructiveHint": bool(spec.destructive),
-        "openWorldHint": spec.name in ("web_search", "read_url"),
+        "openWorldHint": spec.name in tools.ONLINE_TOOLS,
     }
 
 
@@ -159,7 +215,7 @@ def _run_tool(name: str, arguments: dict) -> dict:
     """One offered tool, run against a fresh session, its plain result."""
     session = deps.get_db().session()
     try:
-        return tools.execute_tool(session, name, arguments, agent=_client["name"] or "mcp client")
+        return tools.execute_tool(session, name, arguments, agent=_who())
     finally:
         session.close()
 
@@ -316,11 +372,13 @@ def _call_tool(name: str, arguments: dict) -> dict:
             "content": [{"type": "text", "text": f"Unknown or unavailable tool '{name}'"}],
             "isError": True,
         }
+    from tessellate.core import mcp_scope
+
     session = deps.get_db().session()
     try:
-        result = tools.execute_tool(
-            session, name, arguments or {}, agent=_client["name"] or "mcp client"
-        )
+        scope = _scope()
+        why = mcp_scope.write_refusal(session, scope, name, arguments or {}) if scope is not None else ""
+        result = {"error": why} if why else tools.execute_tool(session, name, arguments or {}, agent=_who())
     finally:
         session.close()
     result = _clean_label(result)
@@ -340,7 +398,8 @@ class _Refused(Exception):
 def _initialize(message: dict) -> dict:
     params = message.get("params") or {}
     info = params.get("clientInfo") or {}
-    _client["name"] = str(info.get("name") or "") if isinstance(info, dict) else ""
+    if _caller.get() is None:  # an HTTP client is named by its token, not here
+        _client["name"] = str(info.get("name") or "") if isinstance(info, dict) else ""
     asked = params.get("protocolVersion")
     if asked in SUPPORTED_PROTOCOLS:
         version = asked
@@ -351,11 +410,16 @@ def _initialize(message: dict) -> dict:
     capabilities: dict = {"tools": {}, "prompts": {}}
     if _resources_offered():
         capabilities["resources"] = {}
-    return {
+    answer = {
         "protocolVersion": version,
         "capabilities": capabilities,
         "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
     }
+    if (scope := _scope()) is not None:
+        from tessellate.core import mcp_scope
+
+        answer["instructions"] = f"This link reaches only {mcp_scope.describe(scope)}. A new note must be filed inside that."
+    return answer
 
 
 def _tools_call(message: dict) -> dict:

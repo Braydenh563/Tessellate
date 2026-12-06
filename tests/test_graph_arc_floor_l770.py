@@ -3,10 +3,10 @@ zoom (L770, owner decided 2026-11-12). Measured at 1024x768 with 52 notes:
 framed whole it opened at 0.26; with the floor, 0.45, the baseline at y 490 of
 a 661px canvas and the line centred (-167 to 1164)."""
 
+from tests._app_js import raw_with_pieces
 import re
-from pathlib import Path
 
-SRC = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph.js").read_text()
+SRC = raw_with_pieces("graph.js")
 
 
 def _frame_tree():

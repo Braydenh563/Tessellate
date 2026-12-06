@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from tessellate.repo import bookmarks_html
+from tests._app_js import frontend_text
 
 #: What Chrome and Firefox write: nested DL lists, a folder as H3 then DL, tags never closed.
 CHROME = """<!DOCTYPE NETSCAPE-Bookmark-file-1>
@@ -86,7 +87,7 @@ def test_the_bookmarks_menu_has_import_and_export_wired() -> None:
 
     root = Path(__file__).resolve().parents[1] / "frontend"
     html = (root / "index.html").read_text(encoding="utf-8")
-    js = (root / "js" / "library.js").read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     for needle in ('id="bookmark-import"', 'id="bookmark-export"', 'id="bookmark-import-file"'):
         assert needle in html, needle
     assert 'renderBookmarks.file.load(input.files?.[0])' in js and "/bookmarks/import" in js and "/bookmarks/export" in js

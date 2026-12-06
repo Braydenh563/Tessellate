@@ -67,6 +67,22 @@ def test_a_private_cards_title_never_names_the_board(client, session):
     assert "Garden plan" in words and "Surprise" not in words
 
 
+def test_a_binned_cards_title_stays_out_of_the_name(client, session):
+    """A note in the bin is gone from the board's words, as a private one is (the dropped wb_make copy's rule)."""
+    from tessellate.api import wb_boards
+
+    board = client.post("/whiteboard/boards", json={"name": "Blank"}).json()
+    kept = client.post("/entries", json={"content": "# Garden plan\nBeds."}).json()["id"]
+    binned = client.post("/entries", json={"content": "# Old shed\nGone."}).json()["id"]
+    for eid in (kept, binned):
+        client.post("/whiteboard/nodes", json={"entry_id": eid, "board_id": board["id"], "x": 0, "y": 0})
+    gone = client.delete(f"/entries/{binned}")
+    assert gone.status_code in (200, 204)
+    session.expire_all()
+    words = wb_boards._board_words(session, board["id"])
+    assert "Garden plan" in words and "Old shed" not in words
+
+
 def test_a_slow_model_falls_back_to_the_boards_words(client, monkeypatch):
     """Item 4: the model runs on a job thread with a timeout, so a stalled model gives the composer's name."""
     import time

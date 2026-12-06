@@ -1,4 +1,6 @@
-"""A note's details line is one line (INBOX 455 (1)).
+"""Source text: the one-line details row is a CSS and JS layout rule, and pytest has no layout engine.
+
+A note's details line is one line (INBOX 455 (1)).
 
 The owner: "note metadata wraps now and needs a better redesign and
 structure. also I think the note date should be consistent in where it is on
@@ -16,6 +18,7 @@ from __future__ import annotations
 import re
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 from tests._css_paths import FORMER_10, sheets
 
 CSS_DIR = JS_DIR.parent / "css"
@@ -59,7 +62,7 @@ def test_what_does_not_fit_folds_into_one_more_chip():
     assert "const lines = drawn.filter(" in fit
     # A count chip patched in later is fitted again (INBOX 1446: once for the
     # batch, after every chip is in, not once per card).
-    assert "fitNoteMetas(fitted)" in _read("notes-list.js")
+    assert "fitNoteMetas(fitted)" in frontend_text("notes-list.js")
 
 
 def test_the_time_is_the_lines_last_fact_everywhere():

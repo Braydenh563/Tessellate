@@ -1,0 +1,425 @@
+"""Which notes a question is about, and the missing and offer lines (split out of composer_digest_lines, L-world-class-914)."""
+
+from __future__ import annotations
+
+import functools
+import re
+from datetime import date
+from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import (
+    composer,
+    composer_ask,
+    composer_likeness,
+    composer_slots, composer_verbuse,
+    realise,
+    recognise as recogniser, when as when_words,
+)
+from tessellate.ai.composer_lists import clean
+from tessellate.ai.composer_digest_sentences import (
+    CONTEXT_TAGS, FACETS, Fact, PHRASES, _ASKING, _NAMES, _Out, _STILL_TO,
+    _TODAY, _VERBS, _VIEWS, _dictionary, _fragment, _spans, _stems, _title_capitals, _titled_names, _verb_led,
+)
+from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _on_subject,
+)
+
+
+
+#: "when did I start learning Spanish": the start asks for a day, it is not a
+#: word the note must hold (a streak note says "42 days in a row").
+_BEGINNING = _stems("start begin first")
+
+
+def _subject(question: str) -> list[str]:
+    stems = [st for st in (composer._stem(t) for t in composer.subject_terms(clean(question))) if st not in _ASKING()]
+    return [st for st in stems if st not in _BEGINNING()] if _WHEN_DID.match(clean(question)) else stems
+
+
+def _pool(v: composer.NoteView) -> set[str]:
+    """Every word a note holds: its text, its title and where it is filed."""
+    return v.words | v.title_words | v.filed_words
+
+
+def _in_named(named: list[composer.NoteView], stems: list[str]) -> list[composer.NoteView]:
+    """"python in Pets": the category's notes that hold the subject, when
+    the subject is more than the category's own name (B9's chip)."""
+    rest = [st for st in stems if not composer._holds(st, set(composer._words(str(named[0].note.get("category") or ""))))]
+    held = [v for v in named if rest and any(composer._holds(st, _pool(v)) for st in rest)]
+    return held or named
+
+
+def _named_in(q: str, views: list[composer.NoteView]) -> list[composer.NoteView]:
+    """The notes whose category the (lower-cased) question names."""
+    return [v for v in views if str(v.note.get("category") or "").strip() and str(v.note.get("category")).lower() in q and not _used_as_verb(q, str(v.note.get("category")).lower())]
+
+
+#: "where does Tom work", "do I run": the category's word after an auxiliary,
+#: at most two words on, is the verb of the question, not the category (audit 1031 C1).
+_AUX_BEFORE = r"(?:does|do|did|doesn't|didn't|don't|can|could|will|would|should|to|might|must)\s+(?:\w+\s+){0,2}"
+
+
+def _used_as_verb(q: str, category: str) -> bool:
+    return " " not in category and bool(re.search(rf"\b{_AUX_BEFORE}{re.escape(category)}(?:\s+\w+){{0,2}}\s*[?.!]*$", q.strip()))
+
+
+def _unanswerable(stems: list[str], views: list[composer.NoteView]) -> bool:
+    """"the weather on Mars": a subject word no note holds is a question
+    the notes cannot answer, and the composer says which word is missing."""
+    everywhere = set().union(*(_pool(v) for v in views))
+    return any(st not in _VERBS() and not composer._holds(st, everywhere) for st in stems)
+
+
+def _said_as_typed(view: composer.NoteView, said: re.Pattern, stems: set[str]) -> bool:
+    """Whether a note says the plural noun as typed. A title that names the
+    activity ("Shopping") is "shops" as typed; "Booked flights" is not "books" (R3-9)."""
+    note = view.note
+    text = " ".join(str(note.get(k) or "") for k in ("content", "title", "category")) + " " + " ".join(map(str, note.get("tags") or []))
+    return bool(said.search(text)) or any(w.lower().endswith("ing") and composer._stem(w.lower()) in stems for w in re.findall(r"[A-Za-z]+", view.title))  # noqa: SLF001
+
+
+def _typed_first(members: list[composer.NoteView], question: str) -> list[composer.NoteView]:
+    """"books" is the notes that say "book" or "books", before the ones that
+    only say "booked" (the stemmer folds all three; audit 1031 C8). Only a
+    plural noun asks this, and only when some member says it as typed."""
+    plural = [t for t in composer.subject_terms(clean(question)) if len(t) > 3 and t.endswith("s") and not t.endswith(("ss", "us", "is"))]
+    if not plural or len(members) < 2:
+        return members
+    said = re.compile(r"\b(?:" + "|".join(re.escape(w) for t in plural for w in (t, t[:-1])) + r")\b", re.I)
+    stems = {composer._stem(t) for t in plural}  # noqa: SLF001
+    typed = [v for v in members if _said_as_typed(v, said, stems)]
+    return typed or members
+
+
+def _acting(members: list[composer.NoteView], question: str) -> list[composer.NoteView]:
+    """"When did I bake banana bread" is the note with a sentence that says the
+    whole doing, not the recipe that shares its words across sentences (audit
+    1031 C16); the members stay when no sentence says it all."""
+    if len(members) < 2 or not _WHEN_DID.match(clean(question)):
+        return members
+    stems = [st for st in _subject(question) if st not in _VERBS()] + [st for st in _subject(question) if st in _VERBS()]
+    if len(stems) < 2:
+        return members
+    said = [v for v in members if any(all(composer._holds(st, set(s.words)) for st in stems) for s in v.sentences)]
+    return said or members
+
+
+def _members(question: str, views: list[composer.NoteView]) -> list[composer.NoteView]:
+    """The notes the question is about: a category it names, else the notes
+    that hold most of its words (in the text, the title or the tags)."""
+    q = clean(question).lower()
+    stems = _subject(question)
+    named = _named_in(q, views)
+    if named:
+        return _in_named(named, stems)
+    if not stems:
+        return []
+    #: A doing word ("buy", "get") says what is wanted, not which note: "what
+    #: should I buy for my sister" is about the sister, not the note that has
+    #: "buy a capo" in it. A note must hold a word that names something (when
+    #: the question has one); the doing words then count with the rest.
+    scored = _scored_members(stems, views)
+    aside = composer_likeness.set_aside([v for _, v in scored], question)
+    scored = [(h, v) for h, v in scored if v.id not in aside] or scored
+    scored = composer_verbuse.drop(list(composer.subject_terms(clean(question))), scored, lambda v: str(v.note.get("content") or ""))
+    if not scored or _unanswerable(stems, views):
+        return []
+    best = max(h for h, _ in scored)
+    need = best if best >= 2 else 1
+    return _acting(_typed_first([v for h, v in scored if h >= need], question), question)
+
+
+@functools.lru_cache(maxsize=1)
+def _NEIGHBOURS() -> frozenset[str]:  # noqa: N802
+    """The stems whose synonym group is a set of different things of one kind, not one thing said twice."""
+    return frozenset(composer._stem(w) for w in ("cat", "dog", "bird", "fish", "kitten", "puppy", "pet", "animal", "boiler", "heater", "radiator"))  # noqa: SLF001
+
+
+def _spelled(named: list[str], views: list[composer.NoteView]) -> list[composer.NoteView]:
+    """The notes that write a naming word itself, for the groups of neighbours only: "shop" and "buy" are one thing."""
+    return [v for v in views if any(st in _pool(v) for st in named)] if any(st in _NEIGHBOURS() for st in named) else []
+
+
+def _scored_members(stems: list[str], views: list[composer.NoteView]) -> list[tuple[int, composer.NoteView]]:
+    """Each note holding a naming word of the question, with how many of its words it holds."""
+    named = [st for st in stems if st not in _VERBS()] or stems
+    #: A synonym is a neighbour, not the thing: with notes that write the word itself, a note that only
+    #: shares a synonym group with it ("cat" and "fish", "boiler" and "radiator") is not about it (W7 B6).
+    spelled = _spelled(named, views)
+    return [
+        (hits, v) for v in spelled or views
+        if any(composer._holds(st, _pool(v)) for st in named) and (hits := sum(1 for st in stems if composer._holds(st, _pool(v))))
+    ]
+
+
+def _shared_tags(members: list[composer.NoteView]) -> list[str]:
+    """The tags most of the notes carry, commonest first (a joke's or quote's own tag is not a topic)."""
+    tags: dict[str, int] = {}
+    for v in members:
+        for t in {str(t).lower().strip("#") for t in (v.note.get("tags") or [])}:
+            tags[t] = tags.get(t, 0) + 1
+    return [t for t, n in sorted(tags.items(), key=lambda kv: -kv[1]) if n >= max(2, len(members) * 3 // 4) and t not in CONTEXT_TAGS]
+
+
+def _named_category(q: str, members: list[composer.NoteView]) -> str:
+    """The first member's category that the question names, or empty. "&" and
+    "and" are one word: "courses and study" names "Courses & Study" (INBOX 1665)."""
+    def plain(text: str) -> str:
+        return " ".join(re.sub(r"\s*&\s*", " and ", text.lower()).split())
+
+    asked = plain(q)
+    return next((str(v.note.get("category")) for v in members if v.note.get("category") and plain(str(v.note["category"])) in asked), "")
+
+
+#: "the plan for December", "my gifts for Mum": a thing for something, both
+#: halves the topic (composer-subject-1029.md item 2: "about December" lost
+#: the plan). The determiner is needed: "what did I buy for Mum" is about Mum.
+_OWNED_FOR = lazy_compile(r"\b(the|my|our)\s+([a-z][\w'-]*)\s+for\s+(.+?)\s*\??$", re.I)
+
+
+def _topic_owned(q: str) -> str:
+    found = _OWNED_FOR.search(q)
+    if not found or found[2].lower() in composer_ask._ASKING_WORDS:  # noqa: SLF001
+        return ""
+    rest = recogniser.without_windows(found[3]).strip(" ,")
+    if not rest:
+        return ""
+    owner = "your" if found[1].lower() == "my" else found[1].lower()
+    rest = re.sub(r"^(?:my|the)\s+", "", rest)
+    return f"{owner} {found[2]} for {rest}"
+
+
+def _topic_typed(typed: "re.Match[str] | None") -> str:
+    """The subject after "about/on/for", as typed, without a time window."""
+    if not typed:
+        return ""
+    #: "for next month" is a time, not a topic (1324).
+    #: "my" goes; "the" stays, said as typed: "three notes about the Lisbon trip", not "about Lisbon trip".
+    said = re.sub(r"^my\s+", "", recogniser.without_windows(typed.group(1))).strip(" ,")
+    #: Fillers and asides off its end, and the person's "my" said back as "your" ("eating your homework", INBOX 1705).
+    return re.sub(r"\bmy\b", "your", composer_ask._TRAILERS.sub("", said)).strip(" ,")  # noqa: SLF001
+
+
+def _topic_sides(q: str) -> str:
+    """"compare the Porto and Lisbon notes": about Porto and Lisbon, as typed,
+    not "porto lisbon" (1324)."""
+    sides = composer.compare_sides(q)
+    return " and ".join(re.sub(r"^(?:my|the|our)\s+", "", side, flags=re.I) for side in sides) if sides else ""
+
+
+def _always_capital(word: str, text: str) -> bool:
+    """Every time the notes write `word` it has a capital, and more than once."""
+    found = re.findall(rf"\b{re.escape(word)}\b", text, re.I)
+    return len(found) > 1 and all(w[:1].isupper() for w in found)
+
+
+def _as_written(topic: str, members: list[composer.NoteView]) -> str:
+    """The topic with each name in the capitals the notes write it in:
+    "lisbon" typed small is "Lisbon" (C1: "two notes about lisbon")."""
+    #: A name: a word not in the dictionary ("lisbon") or one a title writes
+    #: with a capital ("atlas"); "social" in "Complete Social Skills" is neither.
+    text = " ".join(f"{v.title} " + " ".join(s.text for s in v.sentences) for v in members)
+    #: Or a dictionary word the notes write as a place ("moving to Lisbon"):
+    #: "what about lisbon" is answered as a topic, so it no longer takes the
+    #: who shape's capital (audit 1029 C15 residue).
+    placed = {w.lower() for w in re.findall(r"\b(?:to|in|from|at|near|visit|visiting|visited)\s+([A-Z][a-z'-]+)", text)}
+    #: A dictionary word capitalised inside a sentence ("Learn Portuguese
+    #: before Lisbon") is a name too when the notes never write it small;
+    #: `cased` checks that last part (2026-10-30: "three notes about lisbon").
+    names = {w for w in _NAMES.get() if w not in _dictionary() or w in placed or _always_capital(w, text)} | _title_capitals() | _titled_names()
+    whole = re.search(rf"\b{re.escape(topic)}\b", text, re.I) if " " in topic.strip() else None
+    if whole and topic.islower() and re.search(r"\s[A-Z]", whole.group(0)) and any(w in names for w in topic.split()):
+        #: "project atlas" is "Project Atlas", as the notes write it.
+        return whole.group(0)
+
+    def cased(m: re.Match) -> str:
+        word = m.group(0)
+        if not word.islower() or word not in names or re.search(rf"\b{re.escape(word)}\b", text):
+            #: A word the notes also write small ("social") is not a name.
+            return word
+        found = re.search(rf"\b{re.escape(word)}\b", text, re.I)
+        return found.group(0) if found and found.group(0)[:1].isupper() else word
+
+    return re.sub(r"[A-Za-z][\w'-]*", cased, topic)
+
+
+def _topic(question: str, members: list[composer.NoteView]) -> str:
+    """What the notes are about, in the person's word (a name in the notes'
+    capitals): the tag they share, or the subject as typed."""
+    return _as_written(_topic_said(question, members), members)
+
+
+def _topic_said(question: str, members: list[composer.NoteView]) -> str:
+    q = clean(question)
+    shared = _shared_tags(members)
+    typed = re.search(r"\b(?:about|on|for|regarding|in)\s+(.+?)\s*[?.!]*$", q, re.I)
+    category = _named_category(q, members)
+    if category and shared:
+        #: "social connections", tagged social: the category as typed, not
+        #: its first word (INBOX 1301 D5); "Courses & Study" tagged uni: uni.
+        return category.lower() if shared[0] in category.lower().split() else shared[0]
+    said = (not typed and _topic_sides(q)) or _topic_owned(q) or _topic_typed(typed)
+    if said:
+        return said
+    terms = composer.subject_terms(q)
+    if shared and (not terms or shared[0] in " ".join(terms)):
+        return shared[0]
+    return " ".join(terms) or (shared[0] if shared else "this")
+
+
+#: A note that is weighing a purchase, not one with a price in it (audit 1031 C20).
+_PLAN_ASK = lazy_compile(r"\b(?:plan|plans|planning|itinerary)\b", re.I)
+
+
+_WEIGHING = lazy_compile(r"\blooking at an? new\b|\bleaning towards\b|\bdeciding between\b", re.I)
+
+
+def _missing(members: list[composer.NoteView], asked: str | None = None) -> str:
+    """What a topic the person asked about lacks. Only a topic the question
+    itself names has gaps worth saying: rent in a budget note is no
+    "purchase" and a dentist note holding "essay" no "study" (audit 1031
+    C20). `asked` None is the open category, where the notes are the topic."""
+    text = " ".join(s.text for v in members for s in v.sentences)
+    for name, topic, facets in FACETS:
+        #: The question names the topic, asks for a plan ("what's the plan
+        #: for Lisbon": a plan has the gaps its topic lists), or (a purchase
+        #: only) the notes say they are weighing one: "what is there about a
+        #: gaming mouse" holds a note that is looking at a new one, and its
+        #: gap is where to buy it.
+        if asked is not None and not topic.search(asked) and not _PLAN_ASK.search(asked) and not (name == "purchase" and _WEIGHING.search(text)):
+            continue
+        if len(topic.findall(text)) >= 2 or (len(members) == 1 and topic.search(text)):
+            absent = [name for name, cue in facets if not cue.search(text)]
+            if absent:
+                return PHRASES["nothing_yet"].format(facets=" or ".join(absent[:2]))
+            return ""
+    return ""
+
+
+#: A question about what is open or due, where any to-do is on topic.
+_ABOUT_TASKS = lazy_compile(r"\b(?:to ?do|left|remaining|outstanding|need|should|must|due|deadline|homework|tasks?|remind\w*)\b", re.I)
+
+
+_ABOUT_TIME = lazy_compile(r"\b(?:when|what (?:day|time|date))\b", re.I)
+
+
+def _on_topic(action: str, asked: str) -> bool:
+    """Whether a to-do is what the question is about: it asks what is open or
+    due, or asks when something happens that the to-do names ("when is the
+    tutor meeting" offers "ask the tutor on Thursday"). A definition
+    ("what is the Krebs cycle") offers nothing, even beside a to-do on it."""
+    if _ABOUT_TASKS.search(asked):
+        return True
+    if not _ABOUT_TIME.search(asked):
+        return False
+    words = {composer._stem(w) for w in re.findall(r"[a-z]{4,}", action.lower())}
+    return bool(words & {composer._stem(w) for w in re.findall(r"[a-z]{4,}", asked.lower())})
+
+
+def _answered(out: _Out, facts: list[Fact]) -> list[Fact]:
+    """The facts from the notes the answer cites. An offer is a next step on
+    what was just said, so a to-do from a note that is not in the answer
+    ("Remind you to buy a capo?" under an answer about a sister, audit 1029
+    C4) is never a candidate. With no rows yet, every fact stands."""
+    cited = {r["note_id"] for r in out.rows}
+    if not cited:
+        return facts
+    return [f for f in facts if f.view.note.get("source_id", f.view.id) in cited]
+
+
+def _open_actions(facts: list[Fact]) -> list[str]:
+    """The to-dos the facts hold that are unticked: a checklist line a later
+    note records as done is not (second eye F15)."""
+    views = _VIEWS.get()
+    return [
+        _asked_about(_still_ahead(a, f.view.written), f.body)
+        for f in facts
+        if (a := _task_of(f)) and _on_subject(f.view, f.body) and not composer_slots.recorded_later(views, f.view, f.sentence)
+    ]
+
+
+def _offer(facts: list[Fact], asked: str | None = None) -> dict | None:
+    """One thing to do next, from the notes' own to-dos: the one with a day
+    first ("ask the tutor on Thursday"), then something still to book. With
+    `asked`, only a to-do the question is about (`_on_topic`)."""
+    #: A day in a to-do is the note's day ("ask the tutor on Thursday",
+    #: written 4 August, was 6 August): one gone by is not offered for this
+    #: Thursday (the owner, 2026-10-11: relative time resolved everywhere).
+    actions = _open_actions(facts)
+    if asked is not None:
+        actions = [a for a in actions if _on_topic(a, asked)]
+    actions.sort(key=lambda a: not any(s.kind in ("date", "datetime") for s in _spans(a, None)))
+    if not actions:
+        for f in facts:
+            still = _STILL_TO.search(f.sentence.text)
+            if still and (asked is None or _on_topic(f"{still.group(2)} {still.group(1)}", asked)):
+                actions.append(f"{still.group(2).lower()} the {still.group(1).lower()}")
+    #: "Remind you to passport?", "Remind you to tom to draft ...": an offer
+    #: is only for a to-do that starts with a verb (C3).
+    actions = [a for a in actions if _verb_led(a)]
+    if not actions:
+        return None
+    action = realise.shift_person(actions[0])
+    action = _fragment(action, _NAMES.get())
+    return {"kind": "reminder", "label": PHRASES["remind"].format(action=action), "text": action[0].upper() + action[1:]}
+
+
+#: With the date a weekday is pinned to, when it carries one ("on Thursday 6
+#: August", `_pin_weekdays`): the two go together.
+_ON_DAY = lazy_compile(r"(?<!\s)\s+on\s+((?:mon|tues|wednes|thurs|fri|satur|sun)day)\b(?:\s\d{1,2}\s[A-Za-z]+(?:\s\d{4})?)?", re.I)
+
+
+#: What makes an instruction a task rather than advice: a thing or person
+#: it is about ("the tutor", "my passport", "Daniel") or a day or number.
+_SPECIFIC_CASED = lazy_compile(r"(?<=\s)[A-Z][a-z]+")
+
+
+def _task_of(f: Fact) -> str:
+    """The to-do a fact states, or "". An open checkbox is one; an
+    instruction in prose is one only when it names what it is about: "ask
+    the tutor on Thursday" is a task, the advice sentence in the social-skills
+    guide of `tests/fixtures/gold_answers.json` is not (INBOX 1301 D5: it was
+    offered as a reminder)."""
+    if f.sentence.kind == "task":
+        return "" if f.sentence.done else f.body
+    if not f.action:
+        return ""
+    rest = f.action.split(" ", 1)[1] if " " in f.action else ""
+    #: A day is the recogniser's to read (tests/test_one_reader.py).
+    specific = re.search(r"\b(?:the|my|your|our|this|next)\b|\d", rest, re.I) or recogniser.looks_dated(rest)
+    return f.action if specific or _SPECIFIC_CASED.search(" " + rest) else ""
+
+
+def _still_ahead(action: str, written: date | None) -> str:
+    """`action` without its day when that day, read from the day the note
+    was written, has gone by."""
+    m = _ON_DAY.search(action)
+    today = _TODAY.get()
+    if not m or not written or not today:
+        return action
+    found = when_words.span(m.group(1).lower(), written, "future")
+    if found and found[0] < today:
+        return (action[: m.start()] + action[m.end():]).strip()
+    return action
+
+
+_STUCK = lazy_compile(r"\b(?:shaky|stuck|confused|unsure|lost) (?:on|with|about) ([^,;.]+)", re.I)
+
+
+def _asked_about(action: str, body: str) -> str:
+    """"ask the tutor", from a line "still shaky on big O", is "ask the
+    tutor about big O": what to ask is in the note beside it."""
+    stuck = _STUCK.search(body)
+    if not stuck or not re.match(r"ask\b", action, re.I) or " about " in action:
+        return action
+    m = _ON_DAY.search(action)
+    at = m.start() if m else len(action)
+    return f"{action[:at]} about {stuck.group(1).strip()}{action[at:]}"
+
+
+def _count(n: int, noun: str = "note") -> str:
+    return realise.count_noun(n, noun)
+
+
+#: "when did I buy that gaming mouse": one thing that happened, asked for
+#: its day, against "when are my uni days" (a habit, said as its days).
+_WHEN_DID = lazy_compile(r"^\s*when (?:did|was|were|have|had|do i|i)\b", re.I)

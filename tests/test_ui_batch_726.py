@@ -98,8 +98,8 @@ def test_every_full_screen_surface_is_watched():
     wiring = _js("wiring.js")
     for name, marker in FULLSCREEN_SURFACES.items():
         assert re.search(r'watchFullscreenSurface\("' + name + r'",[^\n]*' + re.escape(marker), wiring), name
-    assert 'setFullscreenSurface("lightbox", true)' in _js("lightbox-view.js")
-    assert 'setFullscreenSurface("lightbox", false)' in _js("lightbox-view.js")
+    assert 'setFullscreenSurface("lightbox", true)' in frontend_text("lightbox-view.js")
+    assert 'setFullscreenSurface("lightbox", false)' in frontend_text("lightbox-view.js")
 
 
 def test_a_new_full_screen_class_must_be_watched():

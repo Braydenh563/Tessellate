@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -104,7 +105,7 @@ def test_the_block_is_lazy_drawn_in_read_and_live_and_offered_in_the_menus() -> 
     assert 'module: "docSections"' in math
     assert "docMathRender.sectionsIn(preview);" in docs and "docMathRender.sectionsField(CM)" in docs
     # The "/" menu and the palette both insert it.
-    assert '{ id: "sections"' in (JS / "editor.js").read_text(encoding="utf-8")
+    assert '{ id: "sections"' in frontend_text("editor.js")
     assert '{ id: "insert-sections"' in docs and "```sections" in docs
     # The outline's facts pass asks for the Section links list, which loads the module only when a link is written.
     assert "docMathRender.sections.links(" in docs

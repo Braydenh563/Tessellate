@@ -19,11 +19,12 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MENU = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-AV = unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 MIND = MENU[MENU.index("const NMB_MIND_ACTS") :]
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -87,7 +88,7 @@ def test_leaving_during_a_visit_keeps_the_one_frame_cut() -> None:
     changed = _fn("nameMarkBuddyTabChanged")
     assert 'buddy.classList.add("nmb-away")' in changed and "nmb.absent = true" in changed
     assert "if (!nmb.absent) nmb.absentAt = Date.now()" in changed
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     assert ".nmb-away" in css and "transition: none" in css[css.index(".nmb-away") : css.index(".nmb-away") + 1500]
 
 

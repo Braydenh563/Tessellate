@@ -939,13 +939,15 @@ class Dialogue:
     def record(self, question: str, result: dict) -> None:
         """Add the turn `result` answered."""
         self.history.append({"question": question, "answer": result.get("text", "")})
-        for row in result.get("grounding") or []:
-            self.quoted.append(row["sentence"])
-            self.quoted_ids.add(row["note_id"])
+        self.quoted += [row["sentence"] for row in result.get("grounding") or []]
+        self.quoted_ids |= {row["note_id"] for row in result.get("grounding") or []}
         self.topic_stack += [t for t in subject_terms(question) if t not in self.topic_stack]
-        self.entities += [p[1] for p in result.get("parts") or [] if p[0] == "title" and p[1] not in self.entities]
-        self.last_measures = [p[1] for p in result.get("parts") or [] if p[0] == "measure"]
-        self.used |= {p[1] for p in result.get("parts") or [] if p[0] == "template" and _TEMPLATE_WORDS.search(p[1])}
+        self._remember_parts(result.get("parts") or [])
+
+    def _remember_parts(self, parts: list) -> None:
+        self.entities += [p[1] for p in parts if p[0] == "title" and p[1] not in self.entities]
+        self.last_measures = [p[1] for p in parts if p[0] == "measure"]
+        self.used |= {p[1] for p in parts if p[0] == "template" and _TEMPLATE_WORDS.search(p[1])}
 
 
 #: A joining or opening phrase (letters and length), as opposed to a stop or

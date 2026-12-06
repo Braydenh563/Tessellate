@@ -1,11 +1,14 @@
-"""The in-app companion shifts the pose of a long act by the catalogue's beats (atlascat-1108 A4). The desk side is
+"""Source text: the runner arming each act's beats is one line of the companion's own code that no node harness here drives.
+
+The in-app companion shifts the pose of a long act by the catalogue's beats (atlascat-1108 A4). The desk side is
 `tests/test_overlay_catalogue_1108.py`. Fixed seed, no wall time."""
 
 from __future__ import annotations
 
 import json
 
-from tests._cat_node import AVATARS, CATALOGUE, run
+from tests._app_js import frontend_text
+from tests._cat_node import CATALOGUE, run
 
 SHIFT_SIM = """
 nmb.cat.load(); await new Promise((r) => setTimeout(r, 20)); const gaps = {};
@@ -39,4 +42,4 @@ def test_an_act_without_a_shift_beat_plans_none() -> None:
 
 
 def test_the_runner_arms_the_beats_after_each_act_starts() -> None:
-    assert "nmb.cat.arm(act, ms || spec?.ms || 1200);" in AVATARS.read_text(encoding="utf-8")
+    assert "nmb.cat.arm(act, ms || spec?.ms || 1200);" in frontend_text("avatars.js")

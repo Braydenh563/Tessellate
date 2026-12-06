@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-COMMANDS = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+COMMANDS = frontend_text("whiteboard-commands.js")
 KEYS = (JS / "whiteboard-keys.js").read_text(encoding="utf-8")
 BOARD = frontend_text("whiteboard.js")
 WIRING = (JS / "settings-wiring.js").read_text(encoding="utf-8")
@@ -97,7 +97,8 @@ def test_no_new_board_key_takes_an_app_shortcut() -> None:
     #: F2 acts only with the focus on a list row (`closest(ROW_MENU_HOSTS)`), the board's only with the keys on a
     #: board, so the two never meet; any other shared key is still a theft.
     assert shared <= {"F2"}, shared
-    assert "document.activeElement.closest(ROW_MENU_HOSTS)" in WIRING
+    # The app's F2 runs in shortcut-run.js now (split out of settings-wiring.js).
+    assert "document.activeElement.closest(ROW_MENU_HOSTS)" in (JS / "shortcut-run.js").read_text(encoding="utf-8")
     # Taken in the capture phase, ahead of the app's document listener, and only while a board has the keys.
     assert "wbBoardHasFocus()" in KEYS and "e.stopImmediatePropagation()" in KEYS
 
@@ -122,7 +123,7 @@ def test_ctrl_arrow_resizes_by_one_and_a_burst_is_one_undo_step() -> None:
 
 
 def test_the_data_clip_is_one_undo_step_through_the_format_apply() -> None:
-    fmt = (JS / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     block = fmt[fmt.index("wbFmtState.dataKeys = (() => {") :]
     block = block[: block.index("})();")]
     assert 'wbFmtApply("props"' in block
@@ -169,7 +170,7 @@ def test_ctrl_k_and_the_app_keys_for_super_and_subscript_stay_the_apps() -> None
 def test_the_tooltip_key_opens_the_data_tab_on_the_tooltip_field() -> None:
     row = COMMANDS[COMMANDS.index('{ id: "edit-tooltip"') :]
     assert "run: () => wbFmtState.dataKeys.tooltip() }" in row[: row.index("\n")]
-    fmt = (JS / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     body = fmt[fmt.index("  function tooltip() {") :]
     body = body[: body.index("\n  }\n")]
     assert 'wbFormatOpen("data", { focus: false })' in body and '"wb-fmt-tip"' in body and "field.focus()" in body

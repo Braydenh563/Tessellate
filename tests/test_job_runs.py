@@ -518,7 +518,9 @@ def test_a_pass_run_through_the_pool_is_one_row_not_two(client, monkeypatch):
                 break
             time.sleep(0.02)
         assert len(rows) == 1 and rows[0]["progress"] == pytest.approx(0.5)
-        assert rows[0]["cancellable"] is False  # resurfacing has no step to stop at
+        #: Resurfacing gained a stop step (L658, `passes.STOPPABLE`), so its one
+        #: row now offers Stop; the test's intent (one row, its progress) holds.
+        assert rows[0]["cancellable"] is True
     finally:
         gate.set()
         passes.reset_for_tests()
@@ -636,3 +638,19 @@ def test_a_pressed_jobs_line_is_asked_again_until_it_changes():
     assert "const JOB_LINE_WATCH_MS = 30000;" in text
     assert "line.textContent === before && Date.now() < until) setTimeout(look, 1500);" in text
     assert "setTimeout(refreshJobRuns, 3000);" not in text
+
+
+def test_the_overview_reads_the_runs_in_flight_once_not_a_snapshot_per_kind(client, monkeypatch):
+    """L-ui-modernisation-308: /jobs/last-runs took 3025 ms in the owner's log.
+    The table is one row per kind (primary key), so row count is not the cost;
+    `passes.overview` built every live run's snapshot once per pass kind."""
+    from tessellate.core import passes
+
+    snapshots = []
+    monkeypatch.setattr(jobruns.Run, "snapshot", lambda self: snapshots.append(self) or {"kind": self.kind})
+    with jobruns.job_run("backup"):
+        out = passes.overview()
+        assert out["backup"]["running"] is True
+        assert out["maintenance"]["running"] is False
+    assert snapshots == []
+    assert _runs(client)["backup"]["ran"] is True

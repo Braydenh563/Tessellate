@@ -8,7 +8,7 @@ the reading list, and the dock fit measured three times where one fits a wide ro
 from __future__ import annotations
 
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -19,7 +19,7 @@ def _body(src: str, head: str) -> str:
 
 
 def test_the_reading_list_scrolls_in_the_next_frame_not_in_the_answer() -> None:
-    src = (JS / "library.js").read_text(encoding="utf-8")
+    src = frontend_text("library.js")
     reveal = _body(src, "function ocrRevealRegionsForPage(")
     assert "scrollIntoView" not in reveal, "a scroll right after the list was rebuilt lays the dialog out in the script"
     assert "ocrUi.revealPending = first;" in reveal
@@ -28,12 +28,12 @@ def test_the_reading_list_scrolls_in_the_next_frame_not_in_the_answer() -> None:
 
 
 def test_a_wide_dock_is_measured_once() -> None:
-    fit = _body((JS / "library.js").read_text(encoding="utf-8"), "function ocrFitDock(")
+    fit = _body(frontend_text("library.js"), "function ocrFitDock(")
     # The width is the ResizeObserver's (test_lag_owner_log_1122), so no `.width` read.
     assert "width >= 720 && fits(0)" in fit
 
 
 def test_the_perch_look_does_not_repeat_on_an_unchanged_page() -> None:
-    look = _body(unwrapped((JS / "avatars.js").read_text(encoding="utf-8")), "function nameMarkBuddyCheck(")
+    look = _body(frontend_text("avatars.js"), "function nameMarkBuddyCheck(")
     assert "nmb.lastClear" in look
     assert "nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at" in look

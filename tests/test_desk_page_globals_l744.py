@@ -25,6 +25,6 @@ def test_the_desk_page_defines_the_frame_helper_its_drawing_files_call() -> None
     files = _scripts("desktop-companion.html")
     text = {f.name: f.read_text(encoding="utf-8") for f in files}
     callers = [n for n, t in text.items() if re.search(r"\bafterFrames\(", t)]
-    assert {"avatars.js", "atlas.js"} <= set(callers), "the drawing files do call it"
+    assert "atlas.js" in callers and any(n.startswith("avatars") for n in callers), "the drawing files do call it"
     defined = [n for n, t in text.items() if re.search(r"(?:function afterFrames\b|window\.afterFrames\s*=)", t)]
     assert defined, "no script on the desk page defines afterFrames"

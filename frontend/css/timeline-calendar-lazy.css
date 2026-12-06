@@ -10,11 +10,9 @@
    (head and two rows) and an hour (two rows). */
 .timeline-calendar {
   --cal-row: 1.25rem;
-  --cal-head: 1.5rem;
   --cal-month-cell: 8rem;
   --cal-allday: 5rem;
   --cal-hour: 3rem;
-  --cal-hours-min: 12rem;
 }
 .timeline-cal-head {
   display: flex;
@@ -124,10 +122,10 @@
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
-  min-height: var(--cal-head);
+  min-height: var(--control-h-hit);
 }
 .timeline-cal-num {
-  min-width: var(--cal-head);
+  min-width: var(--control-h-hit);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -260,7 +258,7 @@
 }
 .timeline-cal-week.timeline-cal-hours {
   flex: 1 1 auto;
-  min-height: var(--cal-hours-min);
+  min-height: calc(var(--cal-hour) * 4); /* four hour rows */
   overflow-y: auto;
 }
 .timeline-cal-week .ghost.small.timeline-cal-dayhead {

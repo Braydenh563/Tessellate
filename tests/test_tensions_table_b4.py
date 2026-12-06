@@ -16,7 +16,8 @@ from datetime import timedelta
 from sqlalchemy import select
 
 from tessellate.ai import facts, tensions
-from tessellate.core.database import AuditLog, DerivedTension, Entry, EntryLink, utcnow
+from tessellate.core.database import DerivedTension, Entry, EntryLink, utcnow
+from tessellate.core.database_models_more import AuditLog
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
 

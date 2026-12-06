@@ -49,7 +49,9 @@ const { boot } = require('./lib.js');
     nameMarkBuddySchedule(); clearTimeout(nmb.timer); nmb.timer = 0;
     window.__timerFns.nameMarkBuddyTick(true);
     const sleepy = document.getElementById('nm-buddy').dataset.expr || '';
-    if (nmb.act) nameMarkBuddyAct('');
+    // Cleared to rest: a peek the tick chose ends in `emerge` (out from behind the panel first, avatars-act.js), and
+    // an act in flight is never interrupted by a wave, so that is cleared too (CI on #222: act emerge, no wave).
+    for (let i = 0; nmb.act && i < 3; i++) nameMarkBuddyAct('');
     // The tick itself may have done something loud (and so set the gap a wave waits out).
     nmb.loudAt = 0;
     nmb.lastInput = Date.now() - 4 * 60 * 1000;
@@ -59,7 +61,10 @@ const { boot } = require('./lib.js');
   });
   if (away.sleepy !== 'sleepy' || away.act !== 'wave' || away.after !== 'happy') fails.push(`away: ${JSON.stringify(away)}`);
   await page.waitForTimeout(2500);
-  // A drift at rest, and back.
+  // A drift at rest, and back. A reacting buddy's tick does nothing by design (a toast, the hour's chime or a window
+  // change lands a reaction of its own, and a slow runner delivers one late), so it is waited out by its state, not a sleep.
+  //: The state reader is on the companion's kit (window.AvatarKit), not a global.
+  await page.waitForFunction(() => window.AvatarKit.nameMarkBuddyState() !== 'reacting', null, { timeout: 8000 });
   const drift = await page.evaluate(async () => {
     nmb.exprHold = '';
     clearTimeout(nmb.exprTimer);
@@ -69,10 +74,13 @@ const { boot } = require('./lib.js');
     // remark's roll, under 0.05, comes first), so the roll is held at 0.1 for the one tick.
     const roll = Math.random;
     Math.random = () => 0.1;
+    const b = document.getElementById('nm-buddy');
+    //: What the tick saw, for a run where it did not drift (it returns early on each of these).
+    const saw = { state: b.dataset.state || '', anim: nmb.anim?.playState || '', glide: nmb.glideAnim?.playState || '', react: Date.now() - Math.max(nmb.reactAt || 0, nmb.lastPoke || 0), hour: new Date().getHours(), seed: b.dataset.seed || '', cls: b.className, act: nmb.act || '', away: !!nmb.away, cover: nameMarkBuddyBehindCover(), menu: nameMarkBuddyMenuOpen(), still: nameMarkBuddyStill(), hidden: document.hidden, pose: b.dataset.pose || '', idle: Date.now() - nmb.lastInput, hold: nmb.exprHold || '' };
     try { window.__timerFns.nameMarkBuddyTick(true); } finally { Math.random = roll; }
-    return document.getElementById('nm-buddy').dataset.expr || '';
+    return { expr: b.dataset.expr || '', saw, after: { cls: b.className, act: nmb.act || '', hold: nmb.exprHold || '', timer: !!nmb.exprTimer } };
   });
-  if (!drift) fails.push('drift: no change');
+  if (!drift.expr) fails.push(`drift: no change ${JSON.stringify(drift)}`);
   // Cost of a swap, uncached and cached.
   // Its event faces were drawn ahead in idle time: a swap to any of them is
   // a cached picture. A face never drawn (dramatic) is reported, not judged.

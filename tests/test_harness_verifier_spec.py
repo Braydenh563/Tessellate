@@ -48,7 +48,7 @@ def test_the_budget_stops_a_runaway_run(fake_model_that_loops):
 
 
 def test_a_moved_auto_filed_note_records_a_correction(session):
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
     from tessellate.entry import manager
     from tessellate.ai import librarian
 

@@ -17,6 +17,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import with_pieces
@@ -187,7 +188,7 @@ def test_the_client_places_figures_from_tokens():
     assert "placeAnswerFigures(answerBox, answerMeta, question)" in ask
     assert "placeAnswerFigures(" in with_pieces("chat-attach.js")
     assert "placeAnswerFigures(" in (JS / "chat-list.js").read_text(encoding="utf-8")
-    assert "placeAnswerFigures(" in (JS / "ask-history.js").read_text(encoding="utf-8")
+    assert "placeAnswerFigures(" in unwrapped((JS / "ask-history.js").read_text(encoding="utf-8"))
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+from tests._app_js import frontend_text
 from pathlib import Path
 
 import pytest
@@ -71,8 +72,8 @@ def test_a_stray_svg_in_the_media_folder_is_not_served(ai_client):
 
 def test_paste_and_drop_place_only_what_the_upload_returned():
     #: initWhiteboard and its pointer section, carved out of it (L634).
-    src = _js("whiteboard.js") + _js("whiteboard-pointer.js")
-    place = _between(src, "async function wbPlaceUploadedImage", "async function wbPlaceImageUrl")
+    src = _js("whiteboard.js") + _js("whiteboard-pointer.js") + _js("whiteboard-pointer-more.js")
+    place = _between(src, "async function wbPlaceUploadedImage", "async function wbPlacePastedAddress")
     assert '"/media/upload"' in place and "wbPlaceImageUrl(uploaded.url" in place
     # A pasted data: picture becomes a File for that upload; it is never an object's address.
     assert "wbPlaceUploadedImage(new File(" in src
@@ -124,7 +125,7 @@ def test_a_picture_fill_refuses_an_svg_address(ai_client, url, code):
 # --- 4: draw.io import ---------------------------------------------------------------------------------------
 
 def test_drawio_import_draws_an_svg_picture_to_a_png_before_the_upload():
-    src = _js("whiteboard-interchange.js")
+    src = frontend_text("whiteboard-interchange.js")
     pic = _between(src, "async picture({ mime, base64 }", "async svgToPng")
     assert pic.index('mime === "image/svg+xml"') < pic.index('"/media/upload"')
     assert "svgToPng(file, box)" in pic and "if (!file) return null;" in pic
@@ -134,7 +135,7 @@ def test_drawio_import_draws_an_svg_picture_to_a_png_before_the_upload():
 
 
 def test_drawio_import_keeps_only_a_media_address_or_an_inline_picture():
-    src = _js("whiteboard-interchange.js")
+    src = frontend_text("whiteboard-interchange.js")
     assert r"/^\/media\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(s.image" in src
     assert "an outside address would make the board call out" in src
     # An address the client kept still meets the server's suffix rule when the object is made (see test 3).
@@ -223,7 +224,7 @@ def test_the_link_fetch_keeps_no_svg_suffix():
 # --- 8: the board's own SVG coming back in -------------------------------------------------------------------
 
 def test_the_svg_reimport_makes_rows_only_through_the_validated_copy_route():
-    src = _js("whiteboard-interchange.js")
+    src = frontend_text("whiteboard-interchange.js")
     body = _between(src, "async function wbImportBoardRows", "//: A Mermaid flowchart")
     assert "wbCreateCopies(" in body and "<image" not in body and "data:image" not in body
     reader = _between(src, "function wbBoardRowsFromSvg", "//: The rows of what an export covers")
@@ -247,7 +248,7 @@ def test_an_export_inlines_pictures_for_the_file_only():
 # --- 9: anything else ----------------------------------------------------------------------------------------
 
 def test_the_one_svg_drawn_on_a_board_is_the_diagram_object_made_from_mermaid_source():
-    src = _js("whiteboard-interchange.js")
+    src = frontend_text("whiteboard-interchange.js")
     assert "data:image/svg+xml;charset=utf-8,${encodeURIComponent(known.svg)}" in _between(src, "function wbDiagramDataUrl", "function wbBuildDiagram")
 
 

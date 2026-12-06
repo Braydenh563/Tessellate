@@ -16,63 +16,7 @@
 /* A picture fills its box and keeps its aspect (K16/K19): without this it drew
    at its natural size, so a pasted image shrunk to the view overflowed a
    smaller selection box and a resize changed the box but not the picture. */
-/* Presenting the frames (WHITEBOARD_PLAN decision 16): every control but
-   the presentation's own bar steps aside, and the board is a view. A
-   board's History (decision 33) is this mode with its own `.wb-present-bar`. */
-#library-view-whiteboard.wb-presenting .wb-topbar,
-#library-view-whiteboard.wb-presenting .whiteboard-floating-panel:not(.wb-present-bar),
-#library-view-whiteboard.wb-presenting .wb-context,
-#library-view-whiteboard.wb-presenting .wb-map-strip,
-#library-view-whiteboard.wb-presenting .wb-navigator,
-#library-view-whiteboard.wb-presenting .wb-tools-opener {
-  display: none;
-}
-/* The cursor while presenting (the owner, 2026-11-22): over the slide the plain
-   arrow, never an item's hover cursor, and none once the mouse rests or the
-   laser is on (whiteboard-present.js, which lifts the tool's inline cursor for
-   the length of it). The bar sits outside the canvas, so it keeps its own.
-   The container alone is enough: presenting stops pointer events on both
-   layers, so no item is ever under the pointer to show its own. */
-#library-view-whiteboard.wb-presenting .whiteboard-container {
-  cursor: default;
-}
-#library-view-whiteboard.wb-presenting.wb-cursor-rest .whiteboard-container,
-#library-view-whiteboard.wb-presenting .whiteboard-container.wb-laser-on {
-  cursor: none;
-}
-/* The folded bar's handle: one small caret where the bar was. */
-.wb-present-handle {
-  padding: var(--space-1);
-}
-.wb-present-bar {
-  left: 50%;
-  bottom: var(--space-5);
-  transform: translateX(-50%);
-  max-width: calc(100% - 2 * var(--space-4));
-}
-.wb-present-count {
-  /* Fixed, so the arrows beside it never move between pages (INBOX K32). */
-  flex: none;
-  width: min(20rem, 50vw);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-sm);
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-/* The page picker (INBOX 1425): the count cell holds a kebabMenu whose opener
-   fills it, text centred between the arrows, the caret pinned right so it
-   does not pull the words off centre. The cell keeps its fixed width, so the
-   arrows keep their x; the menu escapes to the body and opens upward. */
-.wb-present-count.wb-present-pick-slot {
-  overflow: visible;
-}
-.wb-present-pick-slot > .menu-wrap {
-  display: block;
-  width: 100%;
-}
+/* Presenting (`.wb-presenting`, `.wb-present-*`): library-lazy.css (L-world-class-350). */
 
 /* `:not(.wb-in-group)` above because the reveal now sets `display`, and at
    this specificity it would beat the group rule that hides a member's own
@@ -195,6 +139,19 @@
 /* The peeked width, above the rail's (1,1,0) by the same id list. */
 .layout-sidebar-collapsed>:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar, .sidebar-collapsed).sidebar-collapsed:hover,
 .layout-sidebar-collapsed>:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar, .sidebar-collapsed).sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) {
+  width: var(--saved-width);
+  /* The rail's `nowrap` is for the 48px strip only: kept in the peek, Skill logs' "No skill runs
+     yet..." ran on one line and scrolled sideways (owner 2026-11-22 on #257). */
+  white-space: normal;
+}
+
+/* Notes' sidebar stays sticky while peeked (owner bug 5 on #257: the peek stayed 48px). Its own
+   `#tab-notes #sidebar` (2,0,0) and rail (2,1,0) rules outrank the peek above, so the hover set
+   `--sb-peek` and showed the list squeezed into the rail. Sticky, not absolute: the page is its
+   scroll container, and a sticky item wider than its 48px track overlays the content beside it
+   without moving it. */
+#tab-notes .layout-sidebar-collapsed > #sidebar.sidebar-collapsed:is(:hover, :focus-visible, :has(:focus-visible)) {
+  position: sticky;
   width: var(--saved-width);
 }
 /* `right: 1rem`, the pinned-open position, not the 1.25rem it had: the head's
@@ -367,26 +324,7 @@ aside[data-resizable].sidebar-collapsed {
 [data-wb-layer="wb-html-layer"] > .wb-card {
   contain-intrinsic-size: auto 250px auto 44px;
 }
-/* **The Notes list's rows do not lock either** (L-general-34; they did, INBOX 400).
-   `content-visibility: auto` skipped style, layout and paint for a row off
-   screen, which was worth 61 to 31ms on entering the tab at 500 notes. But
-   `windowRows` already keeps only rows near the window, so the rule's saving
-   went and its cost stayed: scrolling 500 notes at 4x CPU (`scrolltrace.js`
-   SCENE=notes, five runs each) layout took 478 to 575ms with it and 216 to
-   262ms without, raster 1.1 to 1.6s against 0.8 to 1.0s, the layouts a
-   second the same (12 to 23 either way); entering the tab took 977ms of
-   layout and style with it and 818ms without (seven runs). The Timeline's
-   feed was dropped the same way (L492: 38 to 44 layouts a second against
-   6 to 10). The Library's cards keep the rule (`library-lazy.css`): they
-   are not windowed. */
-/* Each list's placeholders are its own rows' shape (`showSkeletons`,
-   app.js; the look is `.skeleton`, 02-chat-graph.css): a Library card's
-   height in the grid's columns, a Timeline row's in the feed. */
-.library-grid > .skeleton {
-  height: 6.5rem;
-  break-inside: avoid;
-  margin-bottom: var(--space-6);
-}
+
 /* The Images and Files placeholders are their tiles' height (measured at 1440:
    an image tile 188px), so the swap to the real tiles moves
    nothing: the default 3.2rem bars were a layout shift of 0.226 on the first
@@ -399,16 +337,7 @@ aside[data-resizable].sidebar-collapsed {
   height: 2.6rem;
   margin-bottom: var(--row-gap);
 }
-/* A Library card names itself at its foot, under the preview: so do its
-   placeholder's lines. */
-.library-grid > .skeleton::before {
-  top: auto;
-  bottom: 1.7rem;
-}
-.library-grid > .skeleton::after {
-  top: auto;
-  bottom: 0.9rem;
-}
+
 /* One line fits a timeline row: the title bar, centred. */
 .timeline-feed > .skeleton::before {
   top: 50%;
@@ -867,20 +796,20 @@ textarea.drag-over {
      that reads as "not quite right" without ever being seen. */
   border-top: 1px solid var(--glass-border);
 }
-/* **Nothing in the foot is cut** (INBOX 1778 a; it supersedes INBOX 208's one
-   line). The toggle names the open note, which can be called anything, and the
-   status is a sentence the agent writes mid-run ("Done, 1 step, last: ..."): both
-   ellipsised, and the status measured 0px wide at every viewport, so it never
-   showed. Now the row wraps: a long toggle takes a line of its own and wraps its
-   caption, the status takes the rest of the second line, and Stop and the menu
-   keep their size. scrollWidth equals clientWidth on each, 360 to 2560 wide. */
+/* **Two tiers, nothing cut** (the owner, 2026-12-01: the foot was "unclean and
+   squashed"; INBOX 1778 a's rule that nothing in it is clipped stands, so no
+   ellipsis). Tier one is the toggle, the whole width, its caption free to wrap
+   because it names a note that can be called anything. Tier two is the status,
+   which wraps (at most two lines: `shortAsk` in palette.js holds the question
+   to 36 characters), with the menu and Stop at its right edge, centred on it.
+   It had been squeezed to 209px beside Stop and wrapped to three lines. */
 .command-palette-foot {
   flex-wrap: wrap;
+  row-gap: var(--space-2);
 }
 .command-palette-foot > #command-palette-use-note-label {
   min-width: 0;
-  flex: 0 1 auto;
-  max-width: 100%;
+  flex: 1 0 100%;
   flex-wrap: nowrap;
 }
 .command-palette-foot > #command-palette-use-note-label > #command-palette-use-note-text,
@@ -889,11 +818,18 @@ textarea.drag-over {
   overflow-wrap: anywhere;
 }
 .command-palette-foot > #command-palette-status {
-  flex: 1 1 8rem;
+  flex: 1 1 0;
 }
 .command-palette-foot > :is(#command-palette-stop, #command-palette-menu) {
   flex: none;
   white-space: nowrap;
+}
+/* Stop is the menu's height, not a taller control beside it (32 against 28
+   measured). */
+.command-palette-foot > #command-palette-stop {
+  height: var(--control-h-dense);
+  min-height: 0;
+  padding-block: 0;
 }
 /* The agent activity monitor. */
 /* The head is the handle (activity-drag.js); its buttons keep their own cursor. */
@@ -956,14 +892,7 @@ textarea.drag-over {
    the one state the chat did not have a colour for.
    Same max-height as the log it replaces on screen, for the same reason: this
    panel is a glance, and past eight rows it is a list to scroll. */
-.monitor-runs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  max-height: 12.5rem;
-  padding-top: var(--space-3);
-  overflow-y: auto;
-}
+
 /* **An empty line in a small panel** (DESIGN.md's recipe index, op4-1005):
    one sentence where a short list has nothing in it, in a glance panel, a
    Settings section or a sidebar group. `.empty-state` (a centred block with
@@ -989,125 +918,34 @@ textarea.drag-over {
    The marker column is kept on a row with nothing to fold too (its marker
    is `visibility: hidden`, below), because a row that closed the gap would
    put its icon one column left of its neighbours'. */
-.monitor-runs .agent-run-row > .agent-run-summary {
-  display: grid;
-  grid-template-columns: var(--space-3) 1rem minmax(0, 1fr) auto;
-  column-gap: var(--space-2);
-  row-gap: var(--space-1);
-  align-items: center;
-}
-.monitor-runs .agent-run-row > .agent-run-summary::before {
-  grid-column: 1;
-  justify-self: center;
-}
-.agent-run-icon {
-  grid-column: 2;
-  font-size: var(--text-body);
-  line-height: 1;
-  color: var(--muted);
-}
-.agent-run-name {
-  grid-column: 3;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
 /* The detail is one line: a background job's sentence is truncated here and
    whole on the element's `title` (renderAgentRunSummary), because a sentence
    wrapped to three lines beside a bar made the first row 96px against its
    neighbours' 60. A step counter ("Step 2 of 3") never shrinks: it is a
    label on the bar beside it. */
-.agent-run-meta {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.agent-run-meta.agent-run-count {
-  flex: 0 0 auto;
-}
-.agent-run-meta:empty {
-  display: none;
-}
+
 /* The state is a pill: tinted by what it says, in the last column. The word
    stays `--ink` on every tint, so its contrast does not depend on which state
    it is in; the glyph carries the state's own colour. */
-.monitor-runs .agent-run-state {
-  grid-column: 4;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.6;
-  white-space: nowrap;
-}
-.monitor-runs .agent-run-state.plan-step-running {
-  background: var(--accent-soft);
-}
-.monitor-runs .agent-run-state.plan-step-running > i {
-  color: var(--accent-text);
-}
-.monitor-runs .agent-run-state.plan-step-done > i {
-  color: var(--ok);
-}
-.monitor-runs .agent-run-state.plan-step-failed {
-  background: var(--error-soft);
-}
-.monitor-runs .agent-run-state.plan-step-failed > i {
-  color: var(--error);
-}
-.monitor-runs .agent-run-state.plan-step-stalled,
-.monitor-runs .agent-run-state.plan-step-paused {
-  background: var(--warn-soft);
-}
-.monitor-runs .agent-run-state.plan-step-stalled > i,
-.monitor-runs .agent-run-state.plan-step-paused > i {
-  color: var(--warn);
-}
-.agent-run-meta {
-  font-weight: 400;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
+
 /* Nested one level in, so a step's tool calls read as belonging to the step
    rather than to the run. `--space-5` is the same indent the plan card's own
    ordered list uses for exactly this. */
-.agent-run-step {
-  margin-left: var(--space-5);
-}
+
 /* In the panel a step starts in the run's icon column, so the fold marker of
    a step sits under the icon of the run it belongs to: the summary's own
    inset plus the marker column and its gap. */
-.monitor-runs .agent-run-step {
-  margin-left: calc(var(--space-3) * 2 + var(--space-2));
-}
+
 /* A step's own text is content, not a heading: the same normal weight the
    chat's plan card gives its `<li>`s. The summary rule it inherits from is
    written for a one-line label and puts 600 on it, which over three lines of
    wrapped step text reads as shouting. */
-.monitor-runs .agent-run-step > summary {
-  font-weight: 400;
-}
-.agent-run-tools {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding-top: var(--space-1);
-}
+
 /* A step with nothing under it must not pretend to be openable: an empty
    disclosure that a reader clicks twice is a control that reports as broken.
    `:not(.has-tools)` is set by the panel when a call is filed under it. */
-.agent-run-step:not(.has-tools) > summary::before {
-  visibility: hidden;
-}
+
 /* **The one state the chat's plan card never had a mark for.** Phase A
    re-prompts a step whose contract was not met, and the app now says so in
    both places it draws a run; `.plan-step-retrying` is what makes it look
@@ -1159,50 +997,22 @@ textarea.drag-over {
 /* A run row's own state word borrows the same colours (`plan-step-*` is set on
    it by `renderAgentRunSummary`), and the two that only a *run* can be need
    their own: a run has no ✓/✕ suffix, because the word is already there. */
-.agent-run-state.plan-step-done::after,
-.agent-run-state.plan-step-failed::after,
-.agent-run-state.plan-step-stalled::after,
-.agent-run-state.plan-step-retrying::after,
-.agent-run-state.plan-step-replanned::after,
-.agent-run-state.plan-step-paging::after,
-.agent-run-state.plan-step-running::after {
-  content: none;
-}
+
 /* The second line spans the name's column to the end: `minmax(0, 1fr)` on
    that column is what lets a long detail shrink rather than push the list
    wider than the panel (measured once at 501px inside 300, 2026-09-09). */
-.agent-run-progress {
-  grid-column: 3 / -1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.agent-run-row .task-progress {
-  flex: 1 1 auto;
-  height: var(--space-1);
-  margin: 0;
-}
+
 /* Beside a detail sentence the bar takes a fixed share, so the sentence and
    the bar each keep a readable width rather than the sentence's own length
    deciding the bar's. */
-.agent-run-meta:not(.agent-run-count):not(:empty) + .task-progress {
-  flex: 0 0 40%;
-}
+
 /* **A step's state has to beat the summary's own colour.** The step rows reuse
    `.agent-step.step-thinking summary`, which paints every summary `--muted` at
    (0,2,1): so a bare `.plan-step-retrying` (0,1,0) lost, and a retrying step
    was the same grey as a running one. Measured: `rgb(76,85,99)`, which is
    `--muted`, on a row that should have been `--warn`. Scoped through the
    container so it wins on specificity rather than on file order. */
-.monitor-runs .agent-run-step > summary[data-state="retrying"],
-.monitor-runs .agent-run-step > summary[data-state="replanned"],
-.monitor-runs .agent-run-step > summary[data-state="stalled"] {
-  color: var(--warn);
-}
-.monitor-runs .agent-run-step > summary[data-state="failed"] {
-  color: var(--error);
-}
+
 /* Notes list header and the semantic-search toggle beside the search box.
    Asked for directly, twice: first "move the ui controls at the top of the
    all notes subtab panel to the row below the all notes heading text" (the
@@ -1293,29 +1103,6 @@ textarea.drag-over {
   flex-direction: column;
   position: relative;
 }
-/* The Library strip is `.tabs-line` (05-sidebars-themes.css), the recipe the
-   Notes strip and the document sidebar share (INBOX 522): content-sized tabs
-   with one padding either side of the word, so the space between two labels
-   is the same everywhere and "All" is no wider than its neighbours (it had a
-   6.5rem floor once, and the gaps came out uneven). Its own scroll container
-   is the same shape as Notes', so the sticky strip behaves the same here. */
-.library-subtabs {
-  /* The same gap below as Notes. */
-  margin: 0 0 var(--space-4);
-}
-.library-view-section {
-  flex: 1;
-  overflow-y: auto;
-  /* See `--scroll-top-clearance`'s own comment (00-tokens-shell.css): the
-     same shape as `#tab-notes .layout > .tab-main` (04-chat-dock-appearance.css),
-     a card's own kebab scrolled flush to the bottom edge sits directly
-     under the fixed back-to-top button here too. INBOX 33: the padding
-     itself now lives on `body.scroll-top-visible .library-view-section`
-     below, active only while that button is actually on screen. */
-}
-body.scroll-top-visible .library-view-section {
-  padding-bottom: var(--scroll-top-clearance);
-}
 
 /* **A named item is two lines, not two lines and their margins**
    (uipolish-0924, item 5: "the Skills list rows are ~78px each", twenty
@@ -1331,33 +1118,6 @@ body.scroll-top-visible .library-view-section {
 .entry-list > li:where(:not(.row-shell)):has(> :is(.skill-row, .persona-row)) {
   padding-block: var(--space-3);
   margin-bottom: var(--space-2);
-}
-/* The ring room (07-whiteboard-misc.css) is padding with the same negative
-   margin, which only cancels when the box grows into the margin. A page's
-   children are `width: 100%` and centred (`.tab-page > *`), so the margin
-   never widened the section and every card in it sat `--ring-room` in from
-   the sub-tabs above (unslop 1103, 8: L20 / R1420 against L16 / R1424). The
-   width takes the room back; the ceiling grows with it. */
-.tab-page > .library-view-section,
-.tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
-  width: calc(100% + 2 * var(--ring-room));
-  max-width: calc(var(--content-max) + 2 * var(--ring-room));
-}
-/* AI skills overrides the rule above rather than using it: reported "the ai
-   skill sidebar isnt 100% height", and it measured true, but only once
-   scrolled. `#library-view-skills` is `#skills-sidebar`'s own `100cqh`
-   ancestor (05-sidebars-themes.css), and container-query length units
-   follow the queried element's CONTENT box, which is the border box minus
-   its own padding -- so giving `#library-view-skills` itself the clearance
-   above shrinks the very size `100cqh` reads, while the sidebar's sticky
-   `top: 0` does not move. Measured at 1440x900: sidebar 711.4px tall with
-   the button hidden, 657.8px with it visible, a 53.6px gap opening under
-   its rounded bottom corner while the visible scroll area stayed 711.4px
-   -- exactly `--scroll-top-clearance`. The clearance is for the *list*, not
-   the sidebar, so it moves to the scrolling column alone, the same split
-   `#tab-notes .layout > .tab-main` already uses (04-chat-dock-appearance.css). */
-body.scroll-top-visible #library-view-skills {
-  padding-bottom: 0;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1465,6 +1225,7 @@ body.scroll-top-visible #library-view-skills {
   }
   #reminder-groups .entry-meta > .entry-date {
     grid-area: when;
+    white-space: normal;
   }
   /* The repeat chip is a painted box on the time's line; the row centres it. */
   #reminder-groups .entry-meta > .chip {
@@ -1511,20 +1272,7 @@ body.scroll-top-visible #library-view-skills {
 body.scroll-top-visible .skills-split > .tab-main {
   padding-bottom: var(--scroll-top-clearance);
 }
-/* The whiteboard is the one sub-view that must NOT scroll: it pans instead,
-   and its two layers are absolutely positioned inside it. */
-.library-view-whiteboard {
-  height: 100%;
-  overflow: hidden;
-}
-.library-controls {
-  /* Part of the same "too large of gaps between some of the floating ui
-     panels" report: --space-9 is 2rem, so the controls panel sat a full
-     32px clear of the results it filters, which reads as two unrelated
-     screens rather than a toolbar over its list. One step down keeps them
-     visibly separate without the chasm. */
-  margin-bottom: var(--space-7);
-}
+
 
 /* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Learned
        switches (9px hover bleed) and the Library's filter row (4px focus bleed)
@@ -1539,13 +1287,7 @@ body.scroll-top-visible .skills-split > .tab-main {
 .accent-check {
   accent-color: var(--accent);
 }
-/* No margin of its own: the grid is the last thing in its card, so its
-   32px stood on top of the card's padding as a 48px band under the last
-   row of boards, where every other Library list ends on the padding alone
-   (INBOX 437 (4)). The pagination under the All grid brings its own. */
-.library-grid {
-  margin-bottom: 0;
-}
+
 .skills-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18.75rem;
@@ -1876,7 +1618,30 @@ body.scroll-top-visible .skills-split > .tab-main {
     /* At 192px even the whole width is 160px against the two tabs' 182: the
      tabs-line's --space-5 of side room drops to --space-2 here only. */
   .doc-sidebar-tabs > [role="tab"] {
-    padding-inline: var(--space-2);
+    padding-inline: var(--space-1);
+  }
+
+/* At the 170px floor the pair still ran 22px past the strip and "Outline" was cut at the edge
+     (owner bug on #257): each tab shrinks and ends in an ellipsis instead. The head wraps its tools
+     under "Recent" below 11rem (next rule), and All in Library keeps one line by dropping its
+     trailing arrow. */
+  .doc-sidebar-tabs > [role="tab"] {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+/* One line where it fits; in a wide-glyph font (mono at 1024: +3px) the words wrap inside the
+     button rather than run past the sidebar, so it never clips. */
+  #doc-browse-all {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+#doc-browse-all > .ph-trail {
+    display: none;
   }
 }
 /* **The strip is square, the paint on it is not.** Reported as "square tab
@@ -1904,6 +1669,17 @@ body.scroll-top-visible .skills-split > .tab-main {
    stopped 16px short of the card's real content edge with empty space past
    it, reported as sitting oddly off to the side rather than flush with
    anything. */
+/* The head's one row (library-lazy.css, the owner 2026-11-11) needs about 172px: "Recent" 53, the tools
+   111 after the help, template and diagram buttons went into the ⋯. Below that, at the 136px floor, the
+   tools ran 36px past the edge and the list scrolled sideways (176 in 144); the owner's 2026-11-22 report
+   allows a wrap, so the tools take a second row, right-aligned, as on a phone. */
+@container doc-sidebar (width < 11rem) {
+  #doc-sidebar #doc-sidebar-list > .sidebar-head {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+}
+
 #doc-sidebar-list .sidebar-head {
   margin-top: 0;
   padding-right: 0;
@@ -2337,28 +2113,16 @@ dialog[data-panel-moved]::backdrop {
    is 44px and the 2.25rem tracks were 39.8px, so the square buttons ran 4px
    out of the picker (wrapzoom 2026-11-11). */
 .space-icon-picker {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(2.25rem, var(--target-min)), 1fr));
-  gap: var(--space-2);
+  display: flex;
   margin-top: var(--space-2);
 }
-.space-icon-picker button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--inner);
-  color: var(--ink);
-  cursor: pointer;
+
+/* The Private switch card sat flush on the picker grid (0px, owner 2026-11-22 on #257): the same
+   section gap as a Settings group's. */
+.space-icon-picker + input[type="hidden"] + .space-private-row {
+  margin-top: var(--space-6);
 }
-.space-icon-picker button[aria-checked="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
+
 /* **The card is bounded, so the feed scrolls inside it** (TIMELINE_PLAN Phase
    1). `flex: 1 0 auto` let the card grow to its content, which was correct
    while the timeline was a horizontally scrolling grid: the *page* took the
@@ -3263,6 +3027,7 @@ button.setting-hint-toggle {
    either has real content, the label comes back and the field reads as
    normal. `:has()` is already used in this codebase, and the empty state is
    already announced by a class, so nothing new has to be tracked in JS. */
+
 /* **A composer's buttons sit on its bottom edge, however tall it grows.**
    Reported: "the chat controls go out of alignment when I extend the text
    bar". Reproduced by setting the textarea to 260px and reading every
@@ -3296,12 +3061,8 @@ summary:not(.icon-only):not(.icon-button) {
   transition: background var(--ui-fast) var(--ease-out), color var(--ui-fast) var(--ease-out),
     outline-color var(--ui-fast) var(--ease-out);
 }
-
-.nm-atlas :is(.atl-eye-open, .atl-e-happy, .atl-e-shut, .atl-e-doze, .atl-e-squeeze, .atl-iris, .atl-heart-eye, .atl-m, .atl-cheek, .atl-aura, .atl-fx > g, .atl-tail-core, .atl-core, .atl-ring) {
-  transition: opacity var(--motion-base) var(--ease-out);
-}
-summary:not(.icon-only):not(.icon-button):hover,
-summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
+summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):hover,
+summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -3911,8 +3672,9 @@ input[type="url"]:hover:not(:focus) {
 /* The warn ink on its own tint measured 4.29:1 in light ("Tight fit", contrast.js, 2026-11-14):
    the words take the ink as `.is-ok` does, and the icon keeps the warning colour. */
 :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label.is-warn {
-  background: color-mix(in srgb, var(--warn) 14%, transparent);
-  color: var(--ink);
+  /* 8%, not 14%: "Tight fit" on a model card was 4.29:1 in light (L-world-class-106 shell pass), 4.67 at 8%. */
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  color: var(--warn);
 }
 
 :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label.is-warn > i.ph {
@@ -4001,6 +3763,37 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
+
+/* The summary selectors below also carry the `.fold-summary` exclusion of the disclosure rule further
+   down (`summary:not(...):not(.fold-summary, ...)`): without it that rule ties them on weight, wins on
+   order and draws the strip's menu opener as a filled pill (Capture's "More", the owner: "looks out of
+   place"; at rest fill 0.10 and a 0.4 white rim beside buttons with neither). */
+.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool),
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool) {
+  padding: 0.25rem 0.4rem;
+  background: none;
+  border: 1px solid transparent;
+}
+
+/* The fill is `--ghost-btn-bg`, and the rim stays transparent: these are the
+   same selectors as the rest rule above, carrying the same `:not()` chains
+   for the same specificity reason, so they have to say the bar recipe's
+   hover as well or the strip's menu openers keep an accent tint its buttons
+   no longer have. The reasoning for the recipe itself, and the measurements
+   that found this the last surface off it, are on the matching rule in
+   05-sidebars-themes.css. */
+.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):hover,
+.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):focus-visible,
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
+.doc-toolbar .doc-toolbar-menu[open] > summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)),
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
+  border-color: transparent;
+  color: var(--ink);
+}
 /* **The formatting strip is another of those grouped sets, and it took a
    report to notice.** "the expand toolbar and hide formatting tools dont have
    curved corners like they look like when hovered over", a complaint about
@@ -4027,13 +3820,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    first attempt that read as correct and changed nothing on screen. Matching
    the chain and adding the ancestor is what actually wins, honestly, without
    an `!important`. */
-.doc-toolbar summary:not(.icon-only):not(.icon-button),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool) {
-  padding: 0.25rem 0.4rem;
-  background: none;
-  border: 1px solid transparent;
-}
+
 /* The fill is `--ghost-btn-bg`, and the rim stays transparent: these are the
    same selectors as the rest rule above, carrying the same `:not()` chains
    for the same specificity reason, so they have to say the bar recipe's
@@ -4041,17 +3828,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    no longer have. The reasoning for the recipe itself, and the measurements
    that found this the last surface off it, are on the matching rule in
    05-sidebars-themes.css. */
-.doc-toolbar summary:not(.icon-only):not(.icon-button):hover,
-.doc-toolbar summary:not(.icon-only):not(.icon-button):focus-visible,
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
-.doc-toolbar .doc-toolbar-menu[open] > summary:not(.icon-only):not(.icon-button),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg);
-  border-color: transparent;
-  color: var(--ink);
-}
 
 /* Hover is the only state that fills. Restated because the flat rule above
    outranks 07-whiteboard-misc.css's `summary:…:hover` and would otherwise
@@ -4109,7 +3885,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    Thinking; `.chat-sources-summary`: Sources), which sit in a card that
    already frames them and are flat: Sources was the one boxed pill among
    them (INBOX 1350, "feels out of place"). */
-summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {
+summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary, .story-mode-btn) {
   /* `button.ghost`'s quiet recipe (01-forms-settings.css): a faint tint and
      the measured hairline, grey only under the pointer. */
   background: var(--btn-quiet-bg);
@@ -4265,7 +4041,9 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    not a failure, it is an answer with less behind it than usual. */
 .notice {
   display: flex;
-  align-items: flex-start;
+  /* One row, every part on its centre line (the owner 2026-11-22: "the icon
+     and text sit at the top while the button and x sit in the middle"). */
+  align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
   padding: var(--space-2) var(--space-3);
@@ -4474,44 +4252,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-@media (hover: hover) {
-  /* Out of the row, into the corner: a hidden tick that kept its 28px left
-     every title indented beside a hole. */
-  .library-card {
-    position: relative;
-  }
-  /* **Beside the ⋯, never on it.** This corner was the ⋯ menu's corner too
-     (`.menu-wrap.library-card-menu`, the same `top` and `right`), so the
-     tick, at `z-index: 1`, sat exactly on the menu button: measured at 1440,
-     `elementsFromPoint` at the ⋯'s centre answered the tick first on every
-     card, a press on ⋯ ticked the card instead of opening its menu, and on
-     hover the two drew over each other. Found by the guided tour, whose
-     "a card's menu" step judged the button covered. The title keeps room for
-     both, reserved rather than taken. */
-  .library-card .library-card-top {
-    padding-right: calc(var(--space-8) + var(--target-min) + var(--space-2));
-  }
-  .library-card .library-card-tick {
-    position: absolute;
-    top: var(--space-3);
-    right: calc(var(--space-3) + var(--target-min) + var(--space-2));
-    margin: 0;
-    z-index: 1;
-    opacity: 0;
-    transition: opacity var(--ui-fast) var(--ease-out);
-  }
-  /* `.is-choosing` rather than a `:has()` on a checked tick
-     (libtl-0926): with the `:has()`, every card that landed while scrolling
-     inserted a tick, and inserting a tick re-asked the question for the whole
-     grid, which restyled every card already there (10 cards restyled 1,270
-     elements; a chunk mid-scroll took 45 to 88ms). The selection code says
-     when something is ticked; library.js toggles the class. */
-  .library-card:is(:hover, :focus-within) .library-card-tick,
-  .library-card .library-card-tick:checked,
-  .library-grid.is-choosing .library-card-tick {
-    opacity: 1;
-  }
-}
 
 /* The controls that are the card's own sit above the overlay. `:where()` for
    the position so a tick an earlier rule pins `absolute` keeps it; the
@@ -4940,13 +4680,6 @@ img.board-minimap {
   border-radius: var(--radius-sm);
   background: var(--chip-bg);
 }
-
-/* The picture is an `<svg>` or, once the board has a stored thumbnail, an
-   `<img>` (INBOX 1317): both carry `.board-minimap`. Naming only `svg` left
-   the image in the title's track (INBOX 1331). */
-.library-grid:not(.library-list) .library-board-card > :is(.board-minimap, .library-card-meta) {
-  grid-column: 1 / -1;
-}
 /* `rect.`: a stored thumbnail is an <img> carrying the size class
    `board-minimap-card` (pick-row.js `mapRaster`), and this rule faded the
    whole picture to 0.55, grey on the light theme (the owner, 2026-10-27). */
@@ -5031,25 +4764,7 @@ rect.board-minimap-card,
   opacity: 0.75;
   font-family: inherit;
 }
-/* The paper is excluded: it is the board's frame, and lifting its opacity on
-   hover made the card look selected rather than pointed at; the empty
-   board's ghost is not lifted either. Pointer and keyboard name the same
-   marks by class, in one rule: a `:has(:focus-visible)` before a bare `rect`
-   or `path` is an unkeyed rule (tests/test_has_invalidation.py). */
-.library-board-card:hover rect.board-minimap-card,
-.library-board-card:hover .board-minimap-object,
-.library-board-card:hover .board-minimap-image,
-.library-board-card:hover .board-minimap-image-mark,
-.library-board-card:hover .board-minimap-edge,
-.library-board-card:hover .board-minimap-sketch,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) rect.board-minimap-card,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-object,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image-mark,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-edge,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-sketch {
-  opacity: 0.8;
-}
+
 /* --- Capture: three families, three rows --------------------------------
    Asked for: "can you also reimagine and improve the ui and ux of the capture
    subtab?"
@@ -5129,12 +4844,6 @@ rect.board-minimap-card,
    with a Done button that had nothing to close (`.close()` on a dialog that
    was never opened is a no-op). Reported with a screenshot within an hour
    of merging. Any display rule on a <dialog> must be scoped to `[open]`. */
-.dash-widgets-dialog[open] {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  max-height: 85vh;
-}
 
 .dash-widgets-dialog > .modal-body {
   display: flex;
@@ -5502,29 +5211,6 @@ rect.board-minimap-card,
   width: 100%;
   justify-content: flex-start;
 }
-/* --- a file says what it is attached to ----------------------------------
-   The Files & Images gallery could not answer the one question anyone brings
-   to it: what is this file for? A thumbnail, a filename and two empty
-   prompts is a wall of anonymous rectangles at sixty uploads, and the only
-   route from a file back to its note was searching for the filename by hand.
-   The usage row is deliberately quiet, a lead-in and chips, not a second
-   caption competing with the real one. It wraps rather than scrolls, because
-   unlike the collapsed note row's chip lane this is the last row of a card
-   with room below it. */
-/* A chip that goes somewhere. Capped so one long note title cannot push the
-   rest of the row out of the card, with the full text still in the title. */
-/* The tile's own tick. Top-left, over the thumbnail, the same corner (and
-   the same control) the Documents list puts its own on, asked for directly:
-   "in many of the library subtabs… there is no way to multi select". It sits
-   above the image rather than beside the filename so a wall of thumbnails
-   can be swept through without the eye leaving the grid. */
-.library-tile-tick {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  z-index: 2;
-  cursor: pointer;
-}
 .library-image-tile {
   position: relative;
 }
@@ -5682,104 +5368,24 @@ body.library-media-selecting
    `button.small`'s centring rather than adding a new button class: a row of
    text that starts at a different x than the row above it is the single
    thing that made this dialog's first draft read as noise. */
-#connections-card {
-  max-width: 44rem;
-  width: min(44rem, 92vw);
-}
-.connection-group+.connection-group {
-  margin-top: var(--space-6);
-}
+
 /* **The list recipe** (INBOX 784, the owner: "redesign Connections in both
    forms ... rows with icon, title, a muted subline, hover background, no heavy
    borders per row; section headers with counts; the stats as chips at the
    top"). `connectionRowEl` (menus.js) draws every row, in the sheet and in the
    Notes rail, so there is one set of rules. */
-#connections-status:empty {
-  display: none;
-}
-.connection-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-}
-.connection-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-1);
-  padding-inline: var(--space-3);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
+
 /* The group's count, a quiet number at the end of the heading. */
-.connection-count {
-  margin-inline-start: auto;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.connection-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
+
 /* A backlink's sentence and an unlinked mention's Link (GRAPH_PLAN KG1) sit
    under their row, indented to its text, on the document panel's recipe. */
-.connection-rows > .doc-backlink-context,
-.connection-rows > .doc-backlink-foot {
-  padding-left: calc(var(--space-3) + 1.25rem + var(--space-3));
-}
-.connection-rows > .doc-backlink-foot {
-  margin-bottom: var(--space-2);
-}
-button.connection-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: var(--control-h-lg);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 400;
-  text-align: left;
-}
-button.connection-row:is(:hover, :focus-visible) {
-  background: var(--hover-veil);
-}
-.connection-row-icon {
-  flex: 0 0 1.25rem;
-  font-size: var(--text-lg);
-  color: var(--muted);
-}
-.connection-row-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-}
+
 /* A preview is a clip of another note's first line and can be long: it gives
    way with an ellipsis rather than wrapping, so the left edge stays one line. */
-.connection-row-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
 /* The subline: the kind, the category or day, the reason. Whole where it fits,
    an ellipsis where it does not. */
-.connection-row-cue {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
+
 /* --- the document toolbar's two folds ------------------------------------- */
 /* `.doc-dock-menu` already carries the popup's own positioning and list
    styling (it is the document ⋯ menu's class); these three rules only make
@@ -6178,16 +5784,6 @@ button.connection-row:is(:hover, :focus-visible) {
 /* A heading reads differently, so it is drawn differently, the one place
    the "kind" is more than a label. */
 
-/* Scrolls as one when the caption and the other readings above the list
-   leave it less than its floor (L806: the list was 0px at 1366x768). */
-.ocr-regions {
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
 @media (max-width: 599.98px) {
   /* The picture is allowed to be short; the reading needs somewhere to go.
      Without this the transcription's own scroller sits inside a row sized to
@@ -6540,7 +6136,7 @@ button.connection-row:is(:hover, :focus-visible) {
   height: 100dvh;
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background: var(--page);
 }
 /* The sidebar's width is an inline `grid-template-columns` on this grid (the
    resizer writes it, app.js), which no stylesheet track list beats without
@@ -6711,17 +6307,6 @@ button.connection-row:is(:hover, :focus-visible) {
     opacity: 0.7;
   }
 }
-
-/* Round 9: the chin hand is a variant's choice (`--atl-chin`, below):
-   thinking's first and third, laughing's second (a hand to the mouth).
-   **Never a third arm** (INBOX 1589, the owner: a cheer "spawns a 3rd arm"):
-   the mood's hand is the resting arm's, so it gives way to anything that
-   moves the arms: the raised arms of a hold (a cheer, a stretch, a carry)
-   and every act but the small ones that leave the arms be (`nmb-arms`,
-   avatars.js). This rule outranked the holds' `.nmb-arm { opacity: 0 }` and
-   kept the right arm hanging. */
-.nm-atlas.atl-full .atl-chin-hand,
-#nm-buddy:not([data-pose="hang"], [data-pose="sit"], [data-travel="climb"], .nm-buddy-dragging, .nmb-arms) .nm-atlas .atl-chin-hand { opacity: var(--atl-chin); }
 /* The phone's floating formatting bar (fixed, above the keyboard) is drawn
    over a panel that reaches the bottom of the window, cutting its last row;
    the panel is for finding a document, not for writing, so the bar waits. */
@@ -6861,94 +6446,83 @@ button.connection-row:is(:hover, :focus-visible) {
     max-width: calc(100vw - 2rem);
   }
 }
-/* --- Inline AI (editor.js) ------------------------------------------------
-   The AI at the caret. Positioned in viewport coordinates by
-   `inlineAiPosition`, so `fixed`, like `.editor-menu` and `.selection-bar`.
-   z-index 61, one above `.editor-menu`'s 60: the "/" menu is how this bar is
-   usually opened, and the bar has to draw over the menu's closing frame
-   rather than under it.
-   A card, not a pill: this one holds a text field, three buttons and a line of
-   prose, and the pill shape the selection bar uses reads as a toolbar, which
-   is the wrong promise for something you type a sentence into. */
-.inline-ai {
-  position: fixed;
+/* --- The selection bar's AI row (editor-inline-ai.js) ---------------------
+   L-ui-modernisation-283: the AI at the caret opens inside `.selection-bar`
+   rather than as a second positioned card. `is-ai` swaps the formatting row
+   for this one and gives the box a card's corner and width: it holds a text
+   field, three buttons and a line of prose, and a pill reads as a toolbar,
+   the wrong promise for something you type a sentence into. One layer above
+   `.editor-menu`, because the "/" menu is how this row is usually opened and
+   it has to draw over the menu's closing frame. */
+.selection-bar:not(.is-ai) > .selection-bar-ai,
+.selection-bar.is-ai > :not(.selection-bar-ai) {
+  display: none;
+}
+.selection-bar.is-ai {
   z-index: calc(var(--layer-panel) + 1);
   width: min(30rem, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+}
+.selection-bar-ai {
+  flex: 1 1 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--modal-bg);
-  box-shadow: var(--shadow-lg);
-  /* Same reason as `.selection-bar`: `--modal-bg` is 4% see-through by
-     design, and this sits over the densest text in the app. */
-  backdrop-filter: blur(8px);
 }
-.inline-ai-row {
+/* One row, one height (the owner: "the popup write with ai box panel elements
+   ... arent the same height arent aligned and need better padding"). The
+   field and both buttons take --control-h-lg, the close is square, the icon
+   sits in a fixed 1.25rem column and the scope line is indented by exactly
+   that column, so text starts on one edge. */
+.selection-bar-ai-row {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
 }
-.inline-ai-icon {
+.selection-bar-ai-icon {
   flex: 0 0 auto;
+  width: 1.25rem;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   color: var(--accent-text);
 }
-/* `min-width: 0` because a flex item's default `min-width: auto` refuses to
-   shrink below its content, which on a long placeholder pushed the Ask button
-   off the end of the bar. */
-.inline-ai-input {
+/* `min-width: 0`: a flex item's default `min-width: auto` refuses to shrink
+   below its content, which on a long placeholder pushed Ask off the end. */
+.selection-bar-ai-input {
   flex: 1 1 auto;
   min-width: 0;
 }
-/* The scope line: what this is about to change, and the two keys. Small and
-   muted because it is a statement of state, not a control. */
-.inline-ai-scope {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--muted);
-  /* No clamp and no ellipsis: this line carries the offline message and the
-     model's own error text, and a truncated error is the thing that makes a
-     failure unreadable. It wraps instead. */
-  line-height: 1.4;
-}
-/* One row, one height (the owner: "the popup write with ai box panel elements
-   ... arent the same height arent aligned and need better padding").
-   Measured before: the field 42px with its focus ring, Ask 33px, the close
-   36px, the scope line starting under the icon rather than under the field,
-   and 8px of padding round a panel that holds a text field (now 12px). The field and
-   both buttons take --control-h, the close is square, the icon sits in a
-   fixed 1.25rem column and the scope line is indented by exactly that
-   column, so text starts on one edge. */
-.inline-ai {
-  padding: var(--space-4);
-}
-.inline-ai-row {
-  gap: var(--space-3);
-}
-.inline-ai-icon {
-  width: 1.25rem;
-  justify-content: center;
-}
-.inline-ai-row > .inline-ai-input,
-.inline-ai-row > button {
+.selection-bar-ai-row > .selection-bar-ai-input,
+.selection-bar-ai-row > button {
   height: var(--control-h-lg);
   min-height: var(--control-h-lg);
   margin: 0;
   box-sizing: border-box;
 }
-.inline-ai-row > button.icon-button {
+.selection-bar .selection-bar-ai button {
+  border-radius: var(--radius-in-md);
+}
+.selection-bar-ai-row > button.icon-button {
   width: var(--control-h-lg);
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.inline-ai-scope {
+/* The scope line: what this is about to change, and the two keys. No clamp
+   and no ellipsis: it carries the offline message and the model's own error
+   text, and a truncated error is unreadable. */
+.selection-bar-ai-scope {
+  margin: 0;
   padding-inline-start: calc(1.25rem + var(--space-3));
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.4;
 }
-.inline-ai-review {
+.selection-bar-ai-review {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -7128,33 +6702,73 @@ button.connection-row:is(:hover, :focus-visible) {
    where the top bar's own button is hidden (below 820); beside that button
    it was a second copy and the twentieth row (467px, measured). */
 .wb-board-menu.wb-menu-two-col {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--space-4);
-  width: 38rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 var(--space-4);
+  width: 54rem;
   max-width: calc(100vw - var(--space-4) * 2);
 }
 .wb-menu-two-col > .wb-menu-col {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
+  display: contents;
+}
+
+.wb-menu-two-col .wb-menu-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wb-menu-two-col .wb-menu-section[aria-label="Panels"] {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.wb-menu-two-col .wb-menu-section[aria-label="Zoom"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.wb-menu-two-col .wb-menu-section[aria-label="Canvas"] {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.wb-menu-two-col .wb-menu-section[aria-label="Map"] {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.wb-menu-two-col:has(#wb-view-map-section:not([hidden])) .wb-menu-section[aria-label="Canvas"] {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
 }
 @media (min-width: 820px) {
   .wb-board-menu .wb-menu-item[data-wb-click="wb-fullscreen"] {
     display: none;
   }
 }
-@media (max-width: 599.98px) {
+
+@media (max-width: 819.98px) {
   .wb-board-menu.wb-menu-two-col {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     width: 19rem;
   }
-  .wb-menu-two-col > .wb-menu-col + .wb-menu-col {
-    border-top: 1px solid var(--divider);
+  .wb-menu-two-col > .wb-menu-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .wb-menu-two-col .wb-menu-section + .wb-menu-section,
+  .wb-menu-two-col .wb-menu-col + .wb-menu-col {
+    margin-top: var(--space-2);
     padding-top: var(--space-2);
+    border-top: 1px solid var(--divider);
   }
 }
 .wb-board-menu .wb-panel-group-label {
@@ -7555,41 +7169,7 @@ button.connection-row:is(:hover, :focus-visible) {
    could not show you which option you were already on once the pointer
    entered it - the chosen row and the hovered row were both `--accent-soft`.
    Two states need two tints. */
-:is(
-  .action-menu,
-  .select-menu,
-  .doc-dock-menu-list,
-  .nav-history-menu,
-  .library-image-menu-list,
-  .wb-board-menu
-) :is(
-  .menu-item,
-  .doc-dock-menu-item,
-  .nav-history-item,
-  .library-image-menu-item,
-  .action-menu-item,
-  .wb-menu-item,
-  .select-option
-):hover,
-:is(
-  .action-menu,
-  .select-menu,
-  .doc-dock-menu-list,
-  .nav-history-menu,
-  .library-image-menu-list,
-  .wb-board-menu
-) :is(
-  .menu-item,
-  .doc-dock-menu-item,
-  .nav-history-item,
-  .library-image-menu-item,
-  .action-menu-item,
-  .wb-menu-item,
-  .select-option
-):focus-visible {
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
-}
+
 /* **The bar gives up width in the order it can least afford to lose it**
    (INBOX 183: "the mindmap top bar controls breach the topbar and overflow
    off the edge on the right"). Measured on a map with the Layout controls
@@ -7886,11 +7466,28 @@ button.connection-row:is(:hover, :focus-visible) {
      bar in front of it already.
      Insert, Edit and View stay, because each of those is the only way to
      what it holds; Board leaves below 600 (the rule after this block). */
-  .wb-topbar #wb-fullscreen,
+  
+  /* **Two more leave on a phone, and neither is lost.** Measured at 320 with
+     the 44px touch floor on: the right half needs 5 menu toggles, a divider
+     and the Library button at 44px each in 260px of content box, which is
+     284px of demand, and the bar ran 75px past itself with the last two
+     controls unreachable. Both of the two that go are already somewhere a
+     finger can reach:
+     Full screen is the last button of the zoom pill (L-world-class-351), as
+     on the graph.
+     Arrange is the twelve alignment, distribution and order actions, every
+     one of which is on the **context bar** above a selection (WHITEBOARD_PLAN
+     decision 3, INBOX 12), which is the only time any of them can do
+     anything: the menu's own rows are labelled "2+ selected" and "3+
+     selected". A phone that has managed to select two objects has the context
+     bar in front of it already.
+     Insert, Edit and View stay, because each of those is the only way to
+     what it holds; Board leaves below 600 (the rule after this block). */
   .wb-topbar .wb-board-menu-wrap:has([aria-controls="wb-arrange-menu"]) {
     display: none;
   }
-  .wb-topbar .wb-more-wrap {
+
+.wb-topbar .wb-more-wrap {
     display: inline-flex;
   }
   /* One scrolling row of tools beats two wrapped rows on a short screen. */
@@ -8523,6 +8120,34 @@ header#top-bar > #tab-bar {
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* **A switch row in a dock menu is a menu row** (menus.js on the 5k showcase: the Timeline's and the Logs' ticks stood
+   on two x and two heights, 34.5px against the 32px of the buttons beside them). The row's height is the
+   row's own recipe (a button's), and the icon leads: the switch is drawn last, at the far end, as in the
+   documents' menu, whatever order the markup wrote them in. The words are the row's anonymous flex item. */
+.doc-dock-menu-list .dock-menu-check,
+.doc-dock-menu-list .doc-dock-menu-check {
+  /* A button's own height: 32 with a mouse, the 44px target under touch and at phone widths. */
+  min-height: max(var(--target-min), var(--button-min-h));
+}
+
+/* Settings sets its buttons to its own control height, so its switch rows stand on it too. */
+#settings-modal .settings-section .doc-dock-menu-list .dock-menu-check {
+  min-height: var(--settings-control-h);
+  padding-block: 0;
+}
+
+.doc-dock-menu-list .dock-menu-check > .ph-lead {
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  text-align: center;
+}
+
+.doc-dock-menu-list .dock-menu-check > input {
+  order: 1;
+  margin-inline-start: auto;
+}
 /* The empty state's one action sits under its sentence, centred like the
    rest of the block, with the block's own rhythm above it. */
 .empty-state > button {
@@ -8678,6 +8303,16 @@ input[type="file"] {
   margin: 0 0 0 var(--space-7);
   padding: 0 0 var(--space-3);
   border-top: 0;
+}
+
+/* A topic's picture in Settings, Help (L-world-class-785), as the manual's. */
+.help-accordion > details > img.help-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--space-2) 0;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
 }
 
 /* The topic's one line (INBOX 1612): first under its title, on the body's
@@ -9048,206 +8683,7 @@ input[type="file"] {
 .wb-board-menu .wb-menu-row {
   padding-inline: var(--space-5);
 }
-/* --- the node radial (MINDMAP_PLAN.md §12.1 item 3) -------------------------
-   The actions for a topic, in a ring around it: Coggle's idiom and the point
-   of the whole section, the controls appear on the thing you picked.
-   **One ring, cut into sectors: a pie menu, not buttons on a band** (the
-   owner, 2026-09-24: "the radial buttons are still clearly separate, I want
-   them to be part of the radial, not just buttons sitting ontop of it"). The
-   ring used to be a band with six tiles laid on it, and a tile on a band
-   reads as a button on a tray however well it is fitted (INBOX 410 fitted
-   them: every tile inside the band, evenly spaced, and still six things).
-   Now each action *is* a sector of the ring: a button the size of the whole
-   ring, clipped to its own wedge by a `clip-path: path()` that
-   `wbFitMapRadialBand` writes from the ring's measured inner and outer
-   radius. Clipping also clips hit-testing, so a sector takes the pointer
-   exactly where it is drawn and the hole takes none. The band under them
-   (`::before`) shows through a 1.5px gap between neighbours and a 1px rim,
-   which is what draws the hairline dividers: one surface, cut. The ring's
-   own boundary is a stronger line round both rims (ink 55% into the surface),
-   because a hairline that quiet is not an edge a canvas can see.
-   **The hole shows the node.** The ring is centred on the topic and
-   `wbSizeMapRadial` sets its inner radius from the topic's own box (half its
-   diagonal plus a little), so the topic is inside the hole, whole, rather
-   than under a band that covered its ends (the band's hole was 56px on a
-   200px topic).
-   **Placed with `left`/`top`, never `translate`.** The app's press cue is
-   `translate` plus `scale` (01-forms-settings.css, pinned by
-   tests/test_ui_recipes.py). A sector is a square the size of the ring,
-   centred on it, so the cue's scale presses the sector a hair towards the
-   middle of the ring, which is the right feel for a pie; placing it with
-   `translate` would throw it back to the ring's centre on every press. */
-.wb-map-radial {
-  /* How thick the ring is: an icon over one line of word, with room. The two
-     edges below are the frame before `wbSizeMapRadial` writes the measured
-     ones (the link ring keeps them: it opens at the pointer, not round a
-     topic). */
-  --wb-radial-band: 4.5rem;
-  --wb-radial-inner: 2.75rem;
-  --wb-radial-outer: calc(var(--wb-radial-inner) + var(--wb-radial-band));
-  /* The ring's boundary, outer and inner: the line that says where the
-     control is, so it owes 3:1 against the canvas (WCAG 1.4.11), which the
-     dividers' 16% ground does not reach (1.39:1 light, 1.58:1 dark,
-     measured). The same ink-into-surface mix as that ground, one step to
-     where every palette clears 3:1 with room: across all eleven palettes,
-     55% measured 3.52 to 4.11:1 light and 5.12 to 5.68:1 dark, where 50%
-     fell to 3.07:1 on parchment. `--muted` would pass too, at 5.6 to 8.5:1,
-     which is a heavier line than a boundary needs. */
-  position: absolute;
-  z-index: 2;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-/* The ring's own ground, which is also the colour of every divider: an
-   annulus in one element (a thick border with a 50% radius, the hole exactly
-   where the node is), one step towards the ink from the sectors' surface so
-   the 1.5px gaps between them read as hairlines. Opaque, never `--card`
-   (measured, `--card` is 0.55 alpha: a band in it was two levels off the
-   canvas and no ground at all, INBOX 191). */
-.wb-map-radial::before {
-  content: "";
-  position: absolute;
-  box-sizing: border-box;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--wb-radial-outer) * 2);
-  height: calc(var(--wb-radial-outer) * 2);
-  margin-left: calc(var(--wb-radial-outer) * -1);
-  margin-top: calc(var(--wb-radial-outer) * -1);
-  border: calc(var(--wb-radial-outer) - var(--wb-radial-inner)) solid
-    color-mix(in srgb, var(--ink) 16%, var(--modal-bg-opaque));
-  border-radius: 50%;
-  /* The edge is two 1px circles, drawn as shadows so the dividers keep the
-     band's quiet colour: the spread one just outside the outer rim, the
-     inset one just inside the hole (an inset shadow paints the padding box,
-     which on an annulus is the hole). The sectors are clipped to the band,
-     so neither line is ever under one. */
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ink) 55%, var(--modal-bg-opaque)),
-    inset 0 0 0 1px color-mix(in srgb, var(--ink) 55%, var(--modal-bg-opaque)),
-    var(--shadow-md);
-  pointer-events: none;
-}
-/* **A sector.** The whole ring's square, centred on the ring, cut to its
-   wedge by the clip path `wbFitMapRadialBand` writes. Every property a
-   button recipe would otherwise bring (the tonal fill, the hairline, the
-   radius, the small button's height and padding) is set here, because the
-   slot is also `.ghost.small` and a sector with a pill's radius or a 32px
-   min-height is a different shape from the one it is clipped to. Written as
-   two classes so it outranks `.ghost.small`. */
-.wb-map-radial .wb-map-radial-slot {
-  /* The face's point before the fit writes the real one: the middle. */
-  --wb-sector-x: 50%;
-  --wb-sector-y: 50%;
-  position: absolute;
-  left: calc(var(--wb-radial-outer) * -1);
-  top: calc(var(--wb-radial-outer) * -1);
-  display: block;
-  width: calc(var(--wb-radial-outer) * 2);
-  height: calc(var(--wb-radial-outer) * 2);
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--modal-bg-opaque);
-  box-shadow: none;
-  color: var(--ink);
-  pointer-events: auto;
-  cursor: pointer;
-  transition: background var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out);
-}
-/* The icon and the word, at the sector's middle: `--wb-sector-x` and
-   `--wb-sector-y` are that point in the sector's own square, written with
-   its clip path. A fixed box centred on it by half its own size, because the
-   point is the whole placement and a percentage of an auto box is not. */
-.wb-map-radial-face {
-  position: absolute;
-  left: calc(var(--wb-sector-x) - 2.625rem);
-  top: calc(var(--wb-sector-y) - 1.375rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 5.25rem;
-  height: 2.75rem;
-  pointer-events: none;
-}
-/* The pointer's sector, and the keyboard's, filled: the one this click or
-   this Enter will run. Opaque, mixed on the surface, so the band under it
-   cannot tint it. */
-@media (hover: hover) {
-  .wb-map-radial .wb-map-radial-slot:hover {
-    background: color-mix(in srgb, var(--accent) 16%, var(--modal-bg-opaque));
-    color: var(--accent-text);
-  }
-}
-.wb-map-radial .wb-map-radial-slot:focus-visible {
-  outline: none;
-  background: color-mix(in srgb, var(--accent) 22%, var(--modal-bg-opaque));
-  color: var(--accent-text);
-}
-/* A sector with nothing to do (Fold on a leaf) stays where it is, so the
-   ring is the same ring on every topic, and says so by fading its face and
-   flattening its ground. */
-.wb-map-radial .wb-map-radial-slot[disabled] {
-  pointer-events: none;
-  background: color-mix(in srgb, var(--ink) 4%, var(--modal-bg-opaque));
-}
-.wb-map-radial-slot[disabled] .wb-map-radial-face {
-  opacity: 0.38;
-}
-/* **The word, drawn, not hovered for** (MINDMAP_PLAN §12.5, INBOX 200). The
-   caption under the ring still carries the long sentence and the keys; this
-   is the name, at rest, in the sector. */
-.wb-map-radial-name {
-  max-width: 100%;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  line-height: 1.1;
-  text-align: center;
-  text-wrap: balance;
-  overflow: hidden;
-}
-.wb-map-radial-face i {
-  flex-shrink: 0;
-  font-size: var(--text-h3);
-}
-/* **The ring says what its sectors do** (INBOX 180). The sector under the
-   pointer or the focus, in one line under the ring, where it cannot cover
-   the node or the ring; at rest, the keys. `display: none` while empty,
-   which also keeps it out of the ring's measured overhang. */
-.wb-map-radial-caption {
-  position: absolute;
-  left: 50%;
-  /* The caption's *top* edge, a gap below the ring's outer edge (INBOX 410),
-     rather than its centre: it is one line or two depending on the sector,
-     and centring it on a fixed point put its top edge over the ring as soon
-     as it wrapped. */
-  top: calc(50% + var(--wb-radial-outer) + var(--space-2));
-  transform: translateX(-50%);
-  /* `max-content` first, then the cap. The ring is a zero-width point, so an
-     absolutely positioned child shrinks to fit *that* (measured: 60px wide,
-     one word per line); the intrinsic width has to be asked for. */
-  width: max-content;
-  max-width: min(20rem, 60vw);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  background: var(--modal-bg-opaque);
-  box-shadow: var(--shadow-sm);
-  color: var(--ink);
-  font-size: var(--text-sm);
-  line-height: 1.35;
-  text-align: center;
-  text-wrap: balance;
-  pointer-events: none;
-}
-.wb-map-radial-caption:empty {
-  display: none;
-}
+/* The radial map menu (`.wb-map-radial*`): library-lazy.css, for the boot budget. */
 
 /* The arrowhead takes the branch's own colour: `context-stroke` is what
    makes one marker serve every colour without a marker per branch. */
@@ -9290,22 +8726,10 @@ input[type="file"] {
    behind 600 in a block of its own: hiding a control is a phone decision,
    not a tablet one, and this block is now about strips that scroll. */
 @media (max-width: 819.98px) {
-  .library-subtabs,
-  .library-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
-  .library-subtabs {
-    scrollbar-width: none;
-  }
-  .library-subtabs::-webkit-scrollbar {
-    display: none;
-  }
-  .library-filters > * {
-    flex: 0 0 auto;
-    min-width: 0;
-    white-space: nowrap;
-  }
+  
+  
+  
+  
   /* The sub-tabs still on `.library-head`; the ones that have become docks
      take `.dock`'s own ≤600 rules instead (search on its own row, actions
      pushed right) and are dropped from these two selectors as they land. */
@@ -9830,6 +9254,9 @@ input[type="file"] {
 label.dock-menu-check {
   display: flex;
   align-items: center;
+  /* The menu row's floor: at less these rows stood 1.3px shorter than every
+     other row's, measured in Timeline, Options by menus.js (L-world-class-107). */
+  min-height: var(--control-h-lg);
   padding: var(--space-2) var(--space-5);
   border: 0;
   border-radius: var(--radius-md);
@@ -9843,6 +9270,19 @@ label.dock-menu-check {
 }
 .dock-menu-check > input {
   margin: 0;
+}
+
+/* The switch goes last, as in the `.doc-dock-menu-check` recipe (icon, word,
+   switch), so the icon starts on the column every other row's icon is on:
+   first in the markup, it put the icon 33.6px right of the rest. */
+.dock-menu-list > .dock-menu-check {
+  width: 100%;
+  line-height: 1.6;
+}
+
+.dock-menu-list > .dock-menu-check > input {
+  order: 1;
+  margin-inline-start: auto;
 }
 
 /* A `.chip` is deliberately not in that list. It already declares
@@ -10053,8 +9493,8 @@ summary > .ph-lead,
 }
 
 #entry-list .link-connection > .menu-wrap > button {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-height: 0;
   padding: 0;
   margin-inline-end: var(--space-1);
@@ -10111,11 +9551,13 @@ summary > .ph-lead,
     align-self: center;
   }
   #entry-list .link-connection > .menu-wrap > button {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--control-h-hit);
+    height: var(--control-h-hit);
     min-width: 0;
     min-height: 0;
     margin-inline-end: 0;
+    padding: 2px;
+    background-clip: content-box;
   }
 }
 
@@ -10356,18 +9798,6 @@ header#top-bar {
   opacity: 1;
   margin: 0;
   flex-wrap: nowrap;
-}
-
-/* 16. The Files and Images dock at a phone's width (finding 14): three rows,
-       166px, where every other Library dock is two. It has an overflow menu
-       now, for `foldDockArrange` to move sort and view into, and that menu
-       holds nothing else, so it is not drawn while it is empty. The Library's
-       floating Create belongs to the All view: every other sub-tab has its
-       own filled action in its own dock (Upload, New board, New skill, Add
-       link), so a second one floating over it was two primaries on one
-       screen. Hidden, like the Boards sub-tab already hid it. */
-#library-media-more-menu:not(:has(.dock-menu-list > *)) {
-  display: none;
 }
 
 /* A dock's controls folded into its ⋯ below 1100 ("Sort and view"): the
@@ -10719,9 +10149,7 @@ header#top-bar {
    squeezed rather than as a layout for this width. Two is the count that
    keeps a card wide enough to still be a card. */
 @media (min-width: 600px) and (max-width: 819.98px) {
-  .library-grid:not(.library-list) {
-    columns: 2;
-  }
+  
   #dash-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -11112,7 +10540,30 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    beside it. Seven icons at 45.7px is the better trade at that width, and 320 is
    the width the shell is held to rather than the width it is used at. */
 @media (max-width: 359.98px) {
-  .tab-label {
+  /* At 320 the documents dock's actions grew to 136px and left the title
+     10px of a 40px row (overlap.js, L-world-class-132): the back and the
+     title take a row of their own, as a diagram's do. The :not() outranks
+     the boards bundle's nowrap under 600; one width query (test_breakpoints). */
+  #tab-documents:not(.doc-is-diagram) .doc-dock {
+    flex-wrap: wrap;
+  }
+  #tab-documents:not(.doc-is-diagram) .doc-dock > .doc-dock-identity {
+    flex: 1 0 100%;
+    order: 1;
+  }
+  /* INBOX 1859: the Dashboard caption reads "Home" below 480: 62.6px of
+     "Dashboard" in a 64px column at 320, 33.9px of "Home". CSS, so the text
+     other code reads stays "Dashboard". */
+  #tab-btn-dashboard .tab-label {
+    font-size: 0;
+  }
+
+#tab-btn-dashboard .tab-label::after {
+    content: attr(data-short);
+    font-size: var(--text-xs);
+  }
+
+.tab-label {
     display: none;
   }
   /* **Below 360 the phone header's air gives, not its buttons.** The six targets
@@ -11141,6 +10592,15 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 @media (min-width: 360px) and (max-width: 479.98px) {
   #tab-bar button:not(.active) .tab-label {
     display: none;
+  }
+  /* INBOX 1859: the selected Dashboard tab reads "Home" here too; the full word
+     is 62.6px and the active column is the one that shows a caption. */
+  #tab-btn-dashboard .tab-label {
+    font-size: 0;
+  }
+  #tab-btn-dashboard .tab-label::after {
+    content: attr(data-short);
+    font-size: var(--text-xs);
   }
   /* `0 1 auto`, not `0 0 auto`: at 320 with the longest caption selected the
      strip is within a few pixels of the window, and a column that may not
@@ -11251,18 +10711,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   .tab-page:has(> .dock-fab) .tab-main {
     scroll-padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
   }
-  /* --- one column of full-width cards ------------------------------------
-     The card grids are `column-width` masonry. At 390 that gives two columns
-     of 164px, which is a card too narrow for its own title, and the masonry
-     puts the second column's first card level with the first column's
-     second: a phone reading order that goes down, then up, then down.
-     One column, full width, top to bottom. */
-  .library-grid:not(.library-list) {
-    columns: unset;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
+  
   #dash-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -11398,7 +10847,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .fold-help-slot {
   flex: 0 0 auto;
   width: 2rem;
-  height: 2rem;
+  height: var(--control-h-lg);
   min-width: var(--target-min);
   min-height: var(--target-min);
   margin-left: auto;
@@ -12232,11 +11681,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   }
 }
 
-@media (max-width: 599.98px) {
-  .tab-page:has(> #library-view-documents.hidden) > #library-new-doc.dock-fab {
-    display: none;
-  }
-}
 
 /* --- the page scrollers scroll on the compositor -----------------------------
    Traced (scratchpad/ui-sweeps/scrolltrace.js, a 30-step wheel scroll at
@@ -12324,7 +11768,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   stroke: var(--card);
   stroke-width: 4;
   paint-order: stroke;
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: var(--text-md);
   user-select: none;
 }
@@ -12613,6 +12057,22 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
 .confirm-card .seg > button {
   height: var(--control-h-lg);
   min-height: var(--control-h-lg);
+}
+
+/* The widgets dialog: head and foot hold still, the body is the only thing
+   that scrolls. Without this the heading and the filter field scrolled away
+   with the twenty-four rows they are there to control.
+   `:not([hidden])`, and this is the whole bug: a closed host (once a <dialog>) is display: none
+   only by the browser's own stylesheet, so an unconditional `display: flex`
+   here painted the closed dialog inline on the Dashboard, behind the hero,
+   with a Done button that had nothing to close (`.close()` on a dialog that
+   was never opened is a no-op). Reported with a screenshot within an hour
+   of merging. Any display rule on a <dialog> must be scoped to `[open]`. */
+.dash-widgets-dialog:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-height: 85vh;
 }
 
 .dash-widget-row-controls button:hover:not(:disabled),
@@ -12988,6 +12448,14 @@ body .chip.item-label,
   #tab-documents .doc-dock > .doc-dock-identity {
     flex: 1 1 0;
     min-width: 0;
+  }
+
+#tab-documents .doc-back-label,
+  #tab-documents .doc-ai-label,
+  #tab-documents .doc-dock-status,
+  #tab-documents .doc-hint,
+  #tab-documents #doc-caret {
+    display: none;
   }
   #tab-documents .doc-dock-identity > .doc-back {
     flex: 0 0 var(--target-min);
@@ -13367,8 +12835,16 @@ body .chip.item-label,
    still has its mark against the first, not floating in the middle. */
 .notice > .ph {
   flex: none;
-  line-height: 1.45;
   color: var(--muted);
+}
+
+/* The words: whatever is not the icon or a button grows to fill the row, so
+   the action and the close end on the right edge; 6rem is their floor before
+   the buttons wrap under them, so at 360 a package notice with a phone's 44px
+   close still fits one row. */
+.notice > :not(.ph, button, .notice-end) {
+  flex: 1 1 6rem;
+  min-width: 0;
 }
 
 .notice-warn > .ph {
@@ -13382,6 +12858,27 @@ body .chip.item-label,
    The words are the part that wraps. */
 .notice > button {
   flex: none;
+}
+
+.notice > :not(button) + button {
+  margin-inline-start: auto;
+}
+
+/* The optional-package notice (extra-notice.js) wraps: below the words' floor
+   its action group takes a row of its own, still at the right, so "Open
+   Packages" never runs past its button in a 320px Settings card (L-world-class-36). */
+.extra-notice {
+  flex-wrap: wrap;
+}
+
+/* A notice's action and close as one group (extra-notice.js): wrapped, they
+   move under the words together and stay at the right. */
+.notice > .notice-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
 }
 /* Narrow: one column, in reading order, the glance two by two under the
    action. */
@@ -13515,15 +13012,6 @@ summary,
   padding: var(--space-2) var(--space-4) var(--space-1);
   font-size: var(--text-h3);
   font-weight: 600;
-}
-/* **The map's font** (MINDMAP_PLAN.md §13e's remainder). One face for every
-   topic and line label on a map, picked in View, How this map looks, and set
-   by `wbApplyMapFont` as an inline `--wb-map-font` on the view. Declared here
-   as the app's own face, so a map that picked none, and every whiteboard,
-   draws exactly what it drew before; the image export reads the same stack
-   from `WB_MAP_FONTS` (whiteboard-map.js). */
-#library-view-whiteboard {
-  --wb-map-font: var(--ui-font);
 }
 
 /* **The board's sidebar** (WHITEBOARD_PLAN decision 26). A rail of tab
@@ -14072,6 +13560,46 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 #entry-list:not(.is-rows) > li:not(.list-window-sentinel) > :not(.entry-meta, .entry-title) {
   margin-bottom: 0;
+}
+
+/* **The link row shares the details line when both fit** (L-world-class-95,
+   the owner's "4 note cards above the fold" at 1093x614). A card with links
+   was 141px there: title, preview, a 26px row of link pills, then the
+   details line under it. The card wraps as rows instead of a column, every
+   part a full row of its own but these two: the links first, then the
+   details at their own max-content width, so when the pair is wider than
+   the card the details drop to the next row, as before, and nothing is
+   hidden or clipped. An open editor keeps the column. */
+#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  --card-part: 0 0 100%;
+}
+
+/* The parts read what the anchor set, so no `:has` rule ends in `*`
+   (tests/test_tab_entry_cost.py). Without links a part keeps the
+   `0 0 auto` it had (measured: every card's height unchanged); `min-width: 0` is the cross axis of the column, so it changes
+   nothing there. The token is paid for by inlining `--cal-hours-min`. */
+#entry-list:not(.is-rows) > li:not(.list-window-sentinel) {
+  --card-part: 0 0 auto;
+}
+
+#entry-list:not(.is-rows) > li:not(.list-window-sentinel) > * {
+  flex: var(--card-part);
+  min-width: 0;
+}
+
+#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)) > .entry-links {
+  flex: 0 1 auto;
+  order: 1;
+  margin-top: var(--space-3);
+}
+
+#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) > .entry-meta {
+  flex: 1 0 auto;
+  width: auto;
+  order: 2;
 }
 
 /* Help text emphasis (INBOX 520): a hotkey is the app's `kbd`, a place is
@@ -14726,7 +14254,9 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     flex: 0 0 auto;
     min-width: 0;
   }
-  .dock .dock-identity > :is(h1, h2, h3) {
+  .dock .dock-identity > h1,
+  .dock .dock-identity > h2,
+  .dock .dock-identity > h3 {
     flex: 0 1 auto;
   }
   .dock[data-dock-name="library-boards"] .dock-identity > h2 {
@@ -15026,6 +14556,49 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   }
 }
 
+/* Hover is a ghost tint; accent-soft is reserved for *selected*.
+   Before this they were the same colour, which is why an open select listbox
+   could not show you which option you were already on once the pointer
+   entered it - the chosen row and the hovered row were both `--accent-soft`.
+   Two states need two tints. */
+:is(
+  .action-menu,
+  .select-menu,
+  .doc-dock-menu-list,
+  .nav-history-menu,
+  .library-image-menu-list,
+  .wb-board-menu
+) :is(
+  .menu-item,
+  .doc-dock-menu-item,
+  .dock-menu-check,
+  .nav-history-item,
+  .library-image-menu-item,
+  .action-menu-item,
+  .wb-menu-item,
+  .select-option
+):hover,
+:is(
+  .action-menu,
+  .select-menu,
+  .doc-dock-menu-list,
+  .nav-history-menu,
+  .library-image-menu-list,
+  .wb-board-menu
+) :is(
+  .menu-item,
+  .doc-dock-menu-item,
+  .dock-menu-check,
+  .nav-history-item,
+  .library-image-menu-item,
+  .action-menu-item,
+  .wb-menu-item,
+  .select-option
+):focus-visible {
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
+
 .dgm-foot > .small {
   flex: 1 1 auto;
   min-width: 0;
@@ -15172,7 +14745,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .dash-widget-row-cluster button {
   width: var(--control-h-lg);
 }
-
 
 .doc-view-menu > summary {
   width: var(--control-h-lg);
@@ -15365,9 +14937,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   height: auto;
   min-height: var(--target-min);
   padding: var(--space-1) var(--space-4);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: transparent;
+  /* The chip's ground at rest and the chip's accent under the pointer, the
+     Chat strip's family (L-world-class-250): it was a hairline on nothing
+     that took the chip's ground only on hover, two grounds for one chip. */
+  background: var(--chip-bg);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-sm);
@@ -15378,7 +14953,8 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 .help-atlas > .atlas-suggest:hover,
 .help-atlas > .atlas-suggest:focus-visible {
-  background: var(--chip-bg);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 /* On a phone the offer takes a button's corner, not the pill (INBOX 464
@@ -15739,6 +15315,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   z-index: 1;
 }
 
+/* A '?' on the first fold of a Settings section sits on the scroller's top
+   edge, which clips the top of its focus ring (4px: 2px ring, 2px offset;
+   clip685.js at 1440 dark and 390, Settings, Extras). The fold starts one
+   space lower so the whole ring is painted (L436). */
+#settings-modal .settings-section > .fold-help-wrap:first-child {
+  margin-top: var(--space-1);
+}
+
 @media (max-width: 819.98px), (pointer: coarse) {
   .suggested-tag > .suggested-tag-dismiss::before,
   .suggested-tag > .suggested-tag-dismiss::after {
@@ -15775,13 +15359,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-size: var(--text-h3);
 }
 
-/* 8. A sub-tab's one line of description (Documents, Links) was body size,
-      a step larger than the rows it introduces; it is a lede, one step
-      down, with the dock's own gap under it. */
-.library-lede {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-sm);
-}
+
 
 .dash-reminder-text,
 .dash-reminder-when {
@@ -15790,6 +15368,20 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 .dash-reminder-when {
   font-size: var(--text-sm);
+}
+/* The Goals widget: each goal a full-width button (title, "X of Y done", the bar). */
+.dash-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: var(--space-1);
+  width: 100%;
+  text-align: start;
+}
+.dash-goal-bar {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--accent);
 }
 
 /* --- Capture: the add tools as a quiet toolbar (INBOX 395) --- */
@@ -15812,34 +15404,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   height: 1.25rem;
   margin-inline: var(--space-1);
   background: var(--divider);
-}
-
-.nm-cached .nmk,
-.nm-cached img {
-  position: absolute;
-  display: block;
-}
-
-.nm-cached img {
-  max-width: none;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-/* Where a drawing is measured before it is cut up: out of sight, and still,
-   so no animation moves a part while it is measured. */
-.nm-measure {
-  position: fixed;
-  left: -10000px;
-  top: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.nm-measure * {
-  animation: none;
-  transition: none;
 }
 
 .action-menu:not(.hidden),
@@ -15891,340 +15455,23 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   --menu-origin-x: var(--help-caret-x);
 }
 
-/* Its name is the dialog's head (the dialog-head recipe), the width of the
-   card, over the figure. */
-.nm-viewer-head { justify-self: stretch; }
-
-.nm-viewer-name { overflow-wrap: anywhere; }
-
-.nm-viewer-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: var(--space-3) 0 0; }
-
-/* The speech bubble a poked face says its line in. */
-.nm-say {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  translate: -50% calc(-1 * var(--space-2));
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  /* The opaque card colour, not the page's `--bg`, which some looks make
-     transparent or a gradient: the bubble came out blank on the owner's
-     screen, its text the same colour as nothing. */
-  background: var(--modal-bg-opaque);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  font-size: var(--text-sm);
-  line-height: 1.35;
-  /* Its width is its line's, never what its insets leave (INBOX 481): an
-     absolute box with `left` and `right` both set is the gap between them,
-     and in the large view that gap was 8px, so the background sat behind
-     the first letter and the rest of a `nowrap` line ran out over the art.
-     `max-content` sizes the box from the text whatever the insets say; the
-     cap wraps a long line inside the window rather than past it. */
-  width: max-content;
-  max-width: min(16rem, calc(100vw - 2 * var(--space-4)));
-  white-space: normal;
-  text-wrap: balance;
-  pointer-events: none;
-  box-shadow: var(--shadow-md);
+.action-menu > :nth-child(-n + 8) {
+  animation: ui-row var(--ui-base) var(--ease-out) backwards;
 }
 
-/* The band it is drawn in (avatars.js, `nameMarkBuddyRide`): the window,
-   a point at its corner with nothing clipped; riding a scroll area, that
-   area's visible box, clipped, so it goes out of sight with its panel.
-   `overflow: clip`, not `hidden`: a box that hides its overflow can itself
-   be scrolled (by a focus, a find), and this one must never move but by
-   its rider. The rider is what the area's scroll moves. */
-/* Over a popup (avatars.js, `nameMarkBuddyDodge`): faded out at once and
-   kept from the pointer, so the popup is readable and usable that frame;
-   it steps aside and fades back. Opacity only: the compositor's. */
-#nm-buddy { transition: opacity var(--motion-base) var(--ease-out); touch-action: none; }
+.action-menu > :nth-child(2){animation-delay:calc(var(--ui-step)*0.5)}
 
-#nm-buddy.nmb-dodge { opacity: 0.12; }
+.action-menu > :nth-child(3){animation-delay:calc(var(--ui-step)*1)}
 
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy.nmb-act-sway .atl-figure-box { animation: none; }
+.action-menu > :nth-child(4){animation-delay:calc(var(--ui-step)*1.5)}
 
-/* Away with the tab it lives on (avatars.js, `nameMarkBuddyTabChanged`):
-   gone in the same frame as its tab. A 200ms fade was tried (the owner,
-   2026-09-27, of the disappearing: "needs to be improved"), but the new tab
-   is drawn at once, so the fade was the companion standing on the new tab
-   for eleven frames before it went: the owner, later that day, "it stayed
-   visible on the new tab for a split second, vanished, then came back".
-   It leaves with its tab; its entrance on the new one is the animation
-   (`nameMarkBuddyEnter`). Built hidden (`syncNameMarkBuddy`), it starts in
-   this state, so it is never drawn before its first place is known. */
-#nm-buddy.nmb-away { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
+.action-menu > :nth-child(5){animation-delay:calc(var(--ui-step)*2)}
 
-/* The poof when it must jump (avatars.js, `nameMarkBuddyPoof`): a soft
-   ring and eight four-point stars flung out from the figure's middle, on
-   transforms and opacity only, 240ms. */
-.nmb-burst {
-  /* Set per burst and per star from avatars.js; these are the defaults. */
-  --nmb-burst-delay: 0ms;
-  --nmb-burst-a: 0deg;
-  --nmb-burst-r: 30px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 64px;
-  height: 92px;
-  pointer-events: none;
-}
+.action-menu > :nth-child(6){animation-delay:calc(var(--ui-step)*2.5)}
 
-.nmb-burst::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 56px;
-  height: 56px;
-  margin: -28px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 55%, color-mix(in srgb, var(--accent) 45%, transparent) 72%, transparent);
-  opacity: 0;
-  animation: nmb-burst-ring 240ms var(--nmb-burst-delay) ease-out;
-}
+.action-menu > :nth-child(7){animation-delay:calc(var(--ui-step)*3)}
 
-.nmb-burst i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px;
-  background: var(--accent);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  opacity: 0;
-  animation: nmb-burst-star 240ms var(--nmb-burst-delay) cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-
-@keyframes nmb-burst-star {
-  0% { opacity: 1; transform: rotate(var(--nmb-burst-a)) translateY(-6px) scale(1.2); }
-  100% { opacity: 0; transform: rotate(var(--nmb-burst-a)) translateY(calc(var(--nmb-burst-r) * -1)) scale(0.4); }
-}
-
-#nm-buddy .nm-buddy-face {
-  position: relative;
-  display: block;
-  width: 64px;
-  height: 92px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  border-radius: var(--radius);
-  cursor: grab;
-  touch-action: none;
-  pointer-events: auto;
-}
-
-/* The handle at its corner: shown when the pointer is over it or while it
-   is being sized, drawn the same size whatever its size. */
-#nm-buddy .nmb-size-grip {
-  position: absolute;
-  right: 2px;
-  top: -3px;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  background: var(--card);
-  cursor: nesw-resize;
-  opacity: 0;
-  visibility: hidden;
-  scale: calc(1 / var(--nmb-scale));
-  /* Over the face's own wider handle (its ::after), which is drawn later. */
-  z-index: 1;
-  transition: opacity var(--motion-fast) var(--ease-out), visibility 0s linear var(--motion-fast);
-}
-
-#nm-buddy:is([data-pose="hang"], [data-pose="float"], .nm-buddy-dragging)::before {
-  opacity: 0;
-}
-
-/* The head turns at the neck. */
-.nm-buddy-head {
-  position: absolute;
-  left: 6px;
-  top: 0;
-  line-height: 0;
-  transform-origin: 50% 92%;
-  transition: rotate var(--motion-slow) var(--ease-out);
-}
-
-/* The contact shadow is for standing on something; hanging, sitting over
-   an edge or floating, there is nothing under its feet to cast it on. */
-#nm-buddy .nmc-shadow { opacity: 0; }
-
-/* Its origin is its shoulder (`data-pivot`, set by avatars.js). */
-.nm-figure .nmb-arm-r.nmc-raised { rotate: -115deg; }
-
-/* INBOX 591: under the system's reduced-motion hint the large view holds
-   still but for its blink (the face's own reduce rules keep that), and the
-   pointer is not followed there (avatars.js attaches nothing). */
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-viewer-figure > .nm-figure :is(.nm-char, .nm-buddy-head, .nmb-arm-l, .nmb-arm-r) { animation: none !important; }
-
-/* **The companion visiting its large view** (avatars.js,
-   `nameMarkBuddyVisit`, INBOX 443): its own element, still doing what it
-   was doing, placed in the figure's box rather than on its perch and drawn
-   at the same 2.2 times, about the line it stands or sits on
-   (`--nmb-edge`), so its feet or seat land where the plain figure's feet
-   do, 224px down. Hanging, its hands hold nothing drawn; floating,
-   its middle is the box's. `!important` because its perch's place and its
-   own size are written on the element by avatars.js, and are kept there
-   for when it goes home. */
-.nm-viewer-figure > #nm-buddy {
-  --nmb-scale: 2.2 !important;
-  left: calc((141px - 64px) / 2);
-  top: calc(224px - var(--nmb-edge));
-  transform: none !important;
-  translate: none !important;
-}
-
-/* What it sits on in there: a quiet bar, only for that pose (standing, the
-   card is its floor). Hanging draws none: the bar was fixed at 24px, behind the
-   head, while the hands' height changes with each character and act, so it
-   read as a stray line (the owner, 2026-10-04: "a random highlight at the top
-   of the companion expanded popup"). */
-.nm-viewer-ledge {
-  position: absolute;
-  left: -24px;
-  right: -24px;
-  top: 224px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--border);
-  opacity: 0;
-  transition: opacity var(--motion-base) var(--ease-out);
-}
-
-/* `data-pose` on the figure is a copy of the companion's (`nameMarkBuddyVisit`
-   keeps it). It is not `.nm-viewer-figure:has(> #nm-buddy[data-pose])`:
-   that :has() made every change of the companion's `data-pose`, with the
-   view closed, restyle 968 elements (companiondepth2.js companioncost, 2026-10-04). */
-.nm-viewer-figure[data-pose="sit"] .nm-viewer-ledge { opacity: 1; }
-
-#nm-buddy .nmb-hold {
-  opacity: 0;
-  transition: opacity var(--motion-base) var(--ease-out);
-}
-
-/* Sitting with its legs tucked (where dangling ones would cover something):
-   folded out to the sides at the seat, cross-legged from the front. */
-#nm-buddy[data-pose="sit"][data-legs="tuck"] .nmb-leg-l { transform: rotate(62deg) scaleY(0.62); }
-
-#nm-buddy[data-pose="sit"][data-legs="tuck"] .nmb-leg-r { transform: rotate(-62deg) scaleY(0.62); }
-
-#nm-buddy[data-pose="lean"][data-side="left"] .nmb-arm-r { transform: rotate(-75deg); }
-
-#nm-buddy[data-pose="lean"][data-side="right"] .nmb-arm-l { transform: rotate(75deg); }
-
-#nm-buddy[data-pose="lie-1"] .atl-figure .nmb-arm-l { transform: rotate(24deg); }
-
-#nm-buddy[data-pose="lie-1"] .atl-figure .nmb-arm-r { transform: rotate(-24deg); }
-
-#nm-buddy[data-pose="lie-2"] .atl-figure .nmb-arm-l { transform: rotate(40deg); }
-
-#nm-buddy[data-pose="lie-2"] .atl-figure .nmb-arm-r { transform: rotate(-60deg); }
-
-/* Masculine, sprawled: an arm behind the head, the other loose, a knee up. */
-#nm-buddy[data-pose="lie"] .atl-figure:where([data-atlas-look="masculine"]) .nmb-arm-r { transform: rotate(-172deg); }
-
-#nm-buddy[data-pose="lie"] .atl-figure:where([data-atlas-look="masculine"]) .nmb-arm-l { transform: rotate(20deg); }
-
-/* Feminine, curled on her side: hands tucked together in front, the skirt
-   drawn up. They were raised "under her cheek" (132deg and 150deg), which
-   put the left hand past her head and 41% of the arm out along the rings
-   (atlasarms.js POSE=lie; the owner: "no arm resting on the orbit rings"). */
-#nm-buddy[data-pose="lie"] .atl-figure:where([data-atlas-look="feminine"]) .nmb-arm-l { transform: rotate(-30deg); }
-
-#nm-buddy[data-pose="lie"] .atl-figure:where([data-atlas-look="feminine"]) .nmb-arm-r { transform: rotate(20deg); }
-
-#nm-buddy[data-pose="curl-1"] .atl-figure .nmb-arm-l { transform: rotate(-30deg); }
-
-#nm-buddy[data-pose="curl-1"] .atl-figure .nmb-arm-r { transform: rotate(30deg); }
-
-#nm-buddy[data-pose="curl"] .atl-figure .nmb-arm-l { transform: rotate(-58deg); }
-
-#nm-buddy[data-pose="curl"] .atl-figure .nmb-arm-r { transform: rotate(58deg); }
-
-/* **Its props** (avatars.js, `nameMarkBuddyScene`): drawn once in its own
-   box, behind it (a beanbag, a chair, a pillow) or in front (a book), and
-   hidden until an act shows one. In, the prop comes first and the body
-   settles into it after; out (`nmb-unwind`, while the class is gone), the
-   body gets up first and the prop goes after. Opacity and `translate`
-   only: nothing here lays the page out, and nothing moves at rest. */
-#nm-buddy .nmb-scene {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-
-#nm-buddy .nms {
-  opacity: 0;
-  transition: opacity var(--motion-slow) var(--ease-in-out) calc(var(--motion-slow) * 2), translate calc(var(--motion-slow) * 3) var(--ease-in-out) calc(var(--motion-slow) * 2);
-}
-
-#nm-buddy:is(.nmb-act-beanbag) .nms-beanbag,
-#nm-buddy:is(.nmb-act-chair) .nms-chair,
-#nm-buddy:is(.nmb-act-lie) .nms-pillow,
-#nm-buddy:is(.nmb-act-read) .nms-book {
-  opacity: 1;
-  translate: 0 0;
-  transition: opacity var(--motion-slow) var(--ease-in-out), translate calc(var(--motion-slow) * 3) var(--ease-in-out);
-}
-
-#nm-buddy.nmb-act-lie[data-lie="r"] .nm-buddy-char { transform: translate(-34px, -30px) rotate(90deg); }
-
-/* Atlas lies down in its own drawing, on its nebula (the `data-pose` lie
-   frames, avatars.js `nameMarkBuddyLieDown`): its body is not turned over
-   as a whole, and the stream is its cushion, not a pillow. Its chair and
-   beanbag are its own drawing's (atlas.js, `atlasCoilProp.seats`), so none of
-   the generic props shows on it. */
-#nm-buddy.nmb-act-lie[data-atlas-figure] .nm-buddy-char { transform: none; }
-
-#nm-buddy[data-atlas-figure] .nms { opacity: 0; }
-
-/* Gestures are the arms' own, eased by the limbs' transition. */
-#nm-buddy.nmb-act-facepalm :is(.nm-figure, .atl-figure) .nmb-arm-r { transform: rotate(-150deg); }
-
-#nm-buddy.nmb-act-shrug :is(.nm-figure, .atl-figure) .nmb-arm-r { transform: rotate(-40deg); }
-
-#nm-buddy.nmb-act-shrug :is(.nm-figure, .atl-figure) .nmb-arm-l { transform: rotate(40deg); }
-
-/* Shy (the pointer came close and stayed a moment): it sinks a little more,
-   to its eyes, and never out of sight. A transition on `transform`, which
-   composes with the peek's own `translate`, so nothing restarts. */
-#nm-buddy .nm-buddy-char {
-  transition: transform var(--motion-slow) var(--ease-out), rotate calc(var(--motion-slow) * 2) var(--ease-in-out);
-}
-
-/* **`--nmb-tilt` and `--nmb-lean` do not inherit** (companiondepth2.js companionrecalcorder,
-   2026-10-04): avatars.js writes them inline on `#nm-buddy` when a walk
-   starts, and as inherited properties each write restyled all 528
-   descendants (28ms) though only `.nm-buddy-char` (both: the tilt's
-   `rotate`, the walk's bob and glide keyframes) and the skirt's root (the
-   lean: `atl-lower-trail`) read them. They pass down by `inherit` along
-   the one path to `.nm-buddy-char`, `.nm-buddy-face > .nm-buddy-char`; the
-   skirt's root is written to directly (`nameMarkBuddyWay`), because
-   `inherit` on the box between it and the figure (`.atl-lw-lower`, which
-   the limb loops animate) made an idle companion restyle every frame
-   (6 recalcs in 2s became 105). A new reader needs its own link. */
-@property --nmb-tilt { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-@property --nmb-lean { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-/* **The look does not inherit either** (the lag log: `input 384ms pointerout on div.modal-overlay.nm-viewer`):
-   `--nmb-ex`, `--nmb-ey` and `--nmb-hx` were inherited, so one write on `#nm-buddy` restyled all 647
-   descendants (113ms at 4x CPU) for the four elements that read them: the faces' `.nm-eyes` and
-   `.nm-buddy-head`, Atlas's `.atl-layer-lids` and `.atl-iris`. avatars.js `nameMarkBuddyAim.set`
-   writes them on those (0.6ms). A new reader is added to `nameMarkBuddyAim.readers` there. */
-@property --nmb-ex { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-@property --nmb-ey { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-@property --nmb-hx { syntax: "<number>"; inherits: false; initial-value: 0; }
+.action-menu > :nth-child(8){animation-delay:calc(var(--ui-step)*3.5)}
 
 /* **Atlas's face numbers are registered at boot** (L-whiteboard-79): atlas-lazy.css passes them
    down by `inherit` ("The face's numbers do not inherit either", INBOX 1591). Registered in that
@@ -16287,73 +15534,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 @property --atl-star { syntax: "*"; inherits: false; }
 @property --atl-tilt { syntax: "*"; inherits: false; }
 
-#nm-buddy:is(.nmb-act-onehand, [data-pose="hang"]:is(.nmb-act-scratch, .nmb-sleep)) .nmb-arm-r { opacity: 1; }
-
-/* The prop slots (avatars.js, the character interface): drawn hidden,
-   shown by what is going on around it. */
-.nm-figure .nmp {
-  opacity: 0;
-  transition: opacity var(--motion-base) var(--ease-out);
-}
-
-#nm-buddy .nmc-lids { opacity: 0; }
-
-/* Asleep hanging: by one hand, like a sloth (sway below). */
-#nm-buddy[data-pose="hang"].nmb-sleep .nm-buddy-char { transform-origin: 6px -6px; rotate: 3deg; }
-
-.nm-buddy-think,
-.nm-buddy-z {
-  position: absolute;
-  display: none;
-  pointer-events: none;
-}
-
-.nm-buddy-think i {
-  display: block;
-  width: 5px;
-  height: 5px;
-  border-radius: var(--radius-pill);
-  background: var(--muted);
-}
-
-.nm-buddy-z {
-  right: 0;
-  top: -8px;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* The three z's (avatars.js), each its own drift; the second and third
-   smaller and larger, so they read as a trail. */
-.nm-buddy-z i {
-  position: absolute;
-  right: 0;
-  top: 0;
-  font-style: normal;
-  opacity: 0;
-}
-
-.nm-buddy-z i:nth-child(2) { font-size: var(--text-xs); }
-
-/* Its emotes (avatars.js, `nameMarkBuddyEmote`): by its head, hidden until
-   one is played. */
-#nm-buddy .nmb-emote {
-  position: absolute;
-  right: -6px;
-  top: -4px;
-  width: 14px;
-  height: 16px;
-  pointer-events: none;
-}
-
-#nm-buddy .nmb-emote > * {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
 /* The chat's "How it answers" panel inside the sheet (`openChatDockMore`):
    the sheet is the surface, so the panel sheds the popover it is at every
    other width, and the model picker and the tool toggles `dockChatTools`
@@ -16387,7 +15567,10 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 /* And while the board under it pans or zooms (`nameMarkBuddyCanvasZoom`), so its idle loop does not restyle
    each frame of the gesture. Two ids: the motion rules' :is() carries #nm-buddy and five more, and outranked one. */
-#nm-buddy#nm-buddy:is(.nm-buddy-dragging, .nm-buddy-canvas-moving) .name-mark * {
+/* A board gesture's hold sits on the face itself: a mark on #nm-buddy under a `*` subject restyled the whole
+   figure each time (Atlas: 1,570 elements, 29ms in a pan's first frame). One selector for both, the list in
+   the middle: each `X *` is a rule Blink tries on every element (tests/test_css_rule_buckets.py). */
+#nm-buddy#nm-buddy :is(.nm-buddy-dragging .name-mark, .name-mark.nm-board-held) * {
   animation-play-state: paused;
 }
 
@@ -16395,151 +15578,8 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    on transforms only. Off and Reduce motion keep it still (avatars.js does
    not even run the timer then). `@media all` for the same reason as the
    faces above. */
-@media all {
-  :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
-    &[data-pose="float"] .nm-buddy-char { animation: nmb-float 4.2s ease-in-out infinite; }
-    &.nmb-walking .nm-buddy-char { animation: nmb-bob 0.34s ease-in-out infinite alternate; }
-    &.nm-buddy-dragging .nm-buddy-char { animation: none; }
-    &.nmb-walking .nmb-leg-l { animation: nmb-step 0.34s ease-in-out infinite alternate; }
-    &.nmb-walking .nmb-leg-r { animation: nmb-step 0.34s ease-in-out -0.34s infinite alternate; }
-    /* Its gait by look (avatars.js, `nameMarkBuddyGait`): heavier steps,
-       slower and deeper; lighter ones, quicker with a sway. */
-    &[data-gait="masculine"].nmb-walking .nm-buddy-char { animation: nmb-bob-heavy 0.4s ease-in-out infinite alternate; }
-    &[data-gait="masculine"].nmb-walking .nmb-leg-l,
-    &[data-gait="masculine"].nmb-walking .nmb-leg-r { animation-duration: 0.4s; }
-    &[data-gait="masculine"].nmb-walking .nmb-leg-r { animation-delay: -0.4s; }
-    &[data-gait="feminine"].nmb-walking .nm-buddy-char { animation: nmb-bob-light 0.3s ease-in-out infinite alternate; }
-    &[data-gait="feminine"].nmb-walking .nmb-leg-l,
-    &[data-gait="feminine"].nmb-walking .nmb-leg-r { animation-duration: 0.3s; }
-    &[data-gait="feminine"].nmb-walking .nmb-leg-r { animation-delay: -0.3s; }
-    &.nm-buddy-dragging .nmb-leg-l { animation: nmb-kick 0.42s ease-in-out infinite alternate; }
-    &.nm-buddy-dragging .nmb-leg-r { animation: nmb-kick 0.42s ease-in-out -0.42s infinite alternate; }
-    &.nmb-act-look .nm-buddy-head { animation: nmb-look 2.4s ease-in-out; }
-    &.nmb-act-look .name-mark .nm-eyes { animation: nmb-look-eyes 2.4s ease-in-out; }
-    &.nmb-act-blink .name-mark .nm-blinks { animation: nmb-blink-twice 0.7s linear; }
-    &:is(.nmb-act-hop, .nmb-act-startle) .nm-buddy-char { animation: nmb-hop 0.75s var(--ease-out); }
-    &.nmb-act-stretch .nm-buddy-char { animation: nmb-stretch 1.6s ease-in-out; }
-    &.nmb-act-yawn .nm-buddy-char { animation: nmb-stretch 2.2s ease-in-out; }
-    &.nmb-act-yawn .nm-buddy-head { animation: nmb-yawn 2.2s ease-in-out; }
-    &.nmb-act-yawn .name-mark .nm-blinks { animation: nmb-shut 2.2s ease-in-out; }
-    &.nmb-act-kick .nmb-leg-l { animation: nmb-kick 0.6s ease-in-out 4 alternate; }
-    &.nmb-act-kick .nmb-leg-r { animation: nmb-kick 0.6s ease-in-out -0.6s 4 alternate; }
-    &.nmb-act-cheer .nm-buddy-char { animation: nmb-hop 0.65s var(--ease-out) 2; }
-    &:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer) .nm-buddy-char { animation: nmb-swing 2.6s ease-in-out; }
-    &:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer) .nmb-leg-l { animation: nmb-kick 0.65s ease-in-out 4 alternate; }
-    &:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer) .nmb-leg-r { animation: nmb-kick 0.65s ease-in-out -0.65s 4 alternate; }
-    &.nmb-act-wave .nmb-arm-r { animation: nmb-wave 2.6s ease-in-out; }
-    /* Its variants (avatars.js, `NMB_VARIANTS`): a wave with both hands, or
-       with a little hop; a hop that is a skip to one side or a spin; a
-       stretch leaning over; a nap curled small or tipped on its side; a
-       shrug with a head tilt; a face palm with both hands. */
-    &.nmb-act-wave[data-variant="1"] .nm-figure .nmb-arm-l { animation: nmb-wave-l 2.6s ease-in-out; }
-    &.nmb-act-wave[data-variant="2"] .nm-buddy-char { animation: nmb-hop 0.75s var(--ease-out) 0.2s; }
-    /* Atlas's own wave, for its short arm (atl-buddy-wave), and hers beside
-       her head. Here rather than beside the arm's resting angle further
-       down: that rule set only `animation-name`, at (1,3,0), and the
-       generic `nmb-wave` above out-ranked it, so Atlas waved the generic
-       -98 to -128 degrees, which swung her level arm across her face. */
-    &.nmb-act-wave .atl-figure .nmb-arm-r { animation: atl-buddy-wave 1.5s ease-in-out; }
-    &.nmb-act-wave .atl-figure[data-atlas-look="feminine"] .nmb-arm-r { animation: atl-buddy-wave-f 1.5s ease-in-out; }
-    &.nmb-act-hop[data-variant="1"] .nm-buddy-char { animation: nmb-skip 0.8s var(--ease-out); }
-    &.nmb-act-hop[data-variant="2"] .nm-buddy-char { animation: nmb-spin-hop 0.9s var(--ease-out); }
-    &.nmb-act-stretch[data-variant="1"] .nm-buddy-char { animation: nmb-stretch-lean 1.6s ease-in-out; }
-    &.nmb-act-nap[data-variant="1"] .nm-buddy-char { transform: translateY(4px) scale(0.96); }
-    &.nmb-act-nap[data-variant="2"] .nm-buddy-char { transform: rotate(-9deg); }
-    &.nmb-act-shrug[data-variant="1"] .nm-buddy-head { rotate: -8deg; }
-    &.nmb-act-facepalm[data-variant="1"] .nm-figure .nmb-arm-l { transform: rotate(150deg); }
-    &.nmb-think .nm-buddy-think i { animation: nmb-dot 1.2s ease-in-out infinite; }
-    &.nmb-think .nm-buddy-think i:nth-child(2) { animation-delay: 0.2s; }
-    &.nmb-think .nm-buddy-think i:nth-child(3) { animation-delay: 0.4s; }
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i { animation: nmb-z 2.6s ease-out infinite; }
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:nth-child(2) { animation-delay: 0.87s; }
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:nth-child(3) { animation-delay: 1.73s; }
-    &.nmb-act-dangle .nmb-leg-l { animation: nmb-dangle 1.5s ease-in-out 4 alternate; }
-    &.nmb-act-dangle .nmb-leg-r { animation: nmb-dangle 1.5s ease-in-out -1.5s 4 alternate; }
-    &.nmb-act-scratch .nmb-arm-r { animation: nmb-scratch 3.2s ease-in-out; }
-    /* Atlas scratches with its own swing, for the same reason as its wave. */
-    &.nmb-act-scratch .atl-figure .nmb-arm-r { animation: atl-buddy-scratch 2.6s ease-in-out; }
-    /* Round 5. Covers its eyes (a private note opened): both arms up over
-       its face and the eyes shut behind them. Petted: a happy wiggle. */
-    /* Hanging, its hands hold on: only its eyes shut. */
-    &.nmb-act-hide:not([data-pose="hang"]) .nmb-arm-l { animation: nmb-hide-l 3.6s ease-in-out; }
-    &.nmb-act-hide:not([data-pose="hang"]) .nmb-arm-r { animation: nmb-hide-r 3.6s ease-in-out; }
-    &.nmb-act-hide .name-mark .nm-eyes { animation: nmb-hide-eyes 3.6s ease-in-out; }
-    &.nmb-act-wiggle .nm-buddy-char { animation: nmb-wiggle 1.2s ease-in-out; }
-    &.nmb-act-nod .nm-buddy-head { animation: nmb-nod-yes 0.3s ease-in-out 4 alternate; }
-    &.nmb-act-onehand .nm-buddy-char { animation: nmb-onehand 4.2s ease-in-out; }
-    &.nmb-act-onehand .nmb-arm-r { animation: nmb-wave 2.6s ease-in-out; }
-    &.nmb-act-feet .nm-buddy-char { animation: nmb-feet 7s ease-in-out; }
-    &.nmb-act-sloth .nm-buddy-char { animation: nmb-sloth 9s ease-in-out; }
-    &[data-pose="hang"].nmb-sleep .nm-buddy-char { animation: nmb-sloth 9s ease-in-out infinite; }
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-char .nm-buddy-head { animation: nm-breathe 6.4s ease-in-out infinite; }
-    &.nmb-act-sloth .name-mark .nm-blinks { animation: nmb-drowse 9s ease-in-out; }
-    &.nmb-act-land .nm-buddy-char { animation: nmb-land 0.45s var(--ease-out); }
-    &.nmb-act-peek .nm-buddy-char { animation: nmb-peek-in 1.1s ease-in-out forwards; }
-    &.nmb-act-emerge .nm-buddy-char { animation: nmb-emerge 0.8s var(--ease-out) both; }
-    /* Peeking down from under the bar it hangs from (avatars.js,
-       `peekdown`): cut off above the edge it grips (5px down its box), and
-       turned about its own top while out of sight, so its head comes under
-       the edge first. Here, under the motion gate, so a still companion is
-       never clipped. */
-    &:is(.nmb-act-peekdown, .nmb-act-peekback) .nm-buddy-face { clip-path: inset(5px -80px -80px -80px); }
-    &:is(.nmb-act-peekdown, .nmb-act-peekback) .nm-buddy-char { transform-origin: 50% 0; }
-    &.nmb-act-peekdown .nm-buddy-char { animation: nmb-peekdown 2.2s linear forwards; }
-    &.nmb-act-peekback .nm-buddy-char { animation: nmb-peekback 1.5s linear both; }
-    &.nmb-act-wake .nm-buddy-char { animation: nmb-stretch 0.9s ease-in-out, nmb-hop 0.6s var(--ease-out) 0.8s; }
-    &.nmb-stir .nm-buddy-char { animation: nmb-stir 0.7s ease-in-out; }
-    &.nmb-act-shift .nm-buddy-char { animation: nmb-shift 1.8s ease-in-out; }
-    &.nmb-watch.nmb-nod .nm-figure { animation: nmb-nod 0.45s ease-in-out infinite alternate; }
-    &.nmb-music .nm-char .nm-buddy-head { animation: nmb-groove 0.5s ease-in-out infinite alternate; }
-    &.nmb-act-carry .nm-buddy-char { animation: nmb-hop 0.75s var(--ease-out); }
-    &.nmb-act-bell .nmp-bell { animation: nmb-ring 0.18s ease-in-out 12 alternate; }
-    &.nmb-act-lantern .nmp-lantern-glow { animation: nmb-glow 1.2s ease-in-out infinite alternate; }
-  }
-}
-
-@keyframes nmb-stir {
-  0%, 100% { transform: none; }
-  20% { transform: rotate(-3deg) scale(1.02, 0.98); }
-  45% { transform: rotate(2deg); }
-  70% { transform: rotate(-1deg); }
-}
-
-@keyframes nmb-shift {
-  0%, 100% { transform: none; }
-  35%, 65% { transform: translateX(2px) rotate(2deg); }
-}
-
-@keyframes nmb-groove {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(5deg) translate(0, 1px); }
-}
-
-@keyframes nmb-ring {
-  from { transform: rotate(-14deg); }
-  to { transform: rotate(14deg); }
-}
-
-@keyframes nmb-glow {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
-}
 
 /* A nod: the head dips twice and comes back (avatars.js, the "nod" act). */
-@keyframes nmb-nod-yes {
-  from { translate: 0 0; rotate: 0deg; }
-  to { translate: 0 2px; rotate: 4deg; }
-}
-
-@keyframes nmb-nod {
-  from { translate: 0 0; }
-  to { translate: 0 1.5px; }
-}
-
-@keyframes nmb-dangle {
-  from { transform: rotate(calc(var(--nmb-side) * 8deg)) scaleY(0.9); }
-  to { transform: rotate(calc(var(--nmb-side) * -10deg)) scaleY(0.8); }
-}
 
 /* **An arm's gesture starts and ends where the arm is** (INBOX 669, the
    owner: "atlas's arm movements are jerky and not smooth"). The arm
@@ -16550,18 +15590,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    up, and at its end swung it past its rest to 0 and back (20 degrees a
    frame, atlas669-clicks.js). With no 0% or 100% the stylesheet starts
    and ends each from the arm's own transform, whatever the pose or mood. */
-@keyframes nmb-hide-l {
-  33%, 67% { transform: rotate(-152deg); }
-}
-
-@keyframes nmb-hide-r {
-  33%, 67% { transform: rotate(152deg); }
-}
-
-@keyframes nmb-hide-eyes {
-  0%, 100% { scale: 1 1; }
-  33%, 67% { scale: 1 0.12; }
-}
 
 /* **A poke's wiggle swings, it does not snap** (INBOX 669, the owner:
    "when I click atlas, it often starts tilting to the left then just snaps
@@ -16569,195 +15597,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    frame, which in the large view moved the head 4px a frame
    (atlas669-clicks.js). Now 9 degrees over 336ms, from and back to the
    body's own transform (a lean, a shy sink) rather than `none`. */
-@keyframes nmb-wiggle {
-  20% { transform: rotate(-5deg) scale(1.03, 0.97); }
-  48% { transform: rotate(4deg); }
-  74% { transform: rotate(-2deg); }
-}
-
-@keyframes nmb-scratch {
-  38%, 50%, 62% { transform: rotate(-150deg); }
-  44%, 56% { transform: rotate(-138deg); }
-}
-
-@keyframes nmb-onehand {
-  0%, 100% { rotate: 0deg; }
-  20%, 80% { rotate: 16deg; }
-  50% { rotate: 12deg; }
-}
-
-@keyframes nmb-feet {
-  0%, 100% { rotate: 0deg; }
-  12% { rotate: 196deg; }
-  18% { rotate: 172deg; }
-  24% { rotate: 184deg; }
-  30%, 84% { rotate: 180deg; }
-  50% { rotate: 176deg; }
-  70% { rotate: 183deg; }
-  94% { rotate: -6deg; }
-}
-
-@keyframes nmb-sloth {
-  0%, 100% { rotate: 0deg; }
-  25% { rotate: 3deg; }
-  75% { rotate: -3deg; }
-}
-
-@keyframes nmb-drowse {
-  0%, 100% { transform: scaleY(1); }
-  15%, 85% { transform: scaleY(0.45); }
-}
-
-@keyframes nmb-land {
-  0% { transform: scale(1.14, 0.84); }
-  60% { transform: scale(0.96, 1.05); }
-  100% { transform: none; }
-}
 
 /* Down behind the edge to eyes and nose, with a little dip below and back
    up, as something hiding does. */
-@keyframes nmb-peek-in {
-  0% { translate: 0 0; }
-  55% { translate: 0 calc(var(--nmb-edge) - 36px); }
-  100% { translate: 0 calc(var(--nmb-edge) - 44px); }
-}
 
 /* Up behind the bar (easing in, as a pull does), over while hidden, and
    down under the edge head first, a touch too far and back. */
-@keyframes nmb-peekdown {
-  0% { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
-  35% { translate: 0 -112px; rotate: 0deg; animation-timing-function: step-end; }
-  38% { translate: 0 -112px; rotate: 180deg; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
-  86% { translate: 0 18px; rotate: 180deg; animation-timing-function: ease-in-out; }
-  100% { translate: 0 14px; rotate: 180deg; }
-}
-
-@keyframes nmb-peekback {
-  0% { translate: 0 14px; rotate: 180deg; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
-  40% { translate: 0 -112px; rotate: 180deg; animation-timing-function: step-end; }
-  42% { translate: 0 -112px; rotate: 0deg; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
-  86% { translate: 0 4px; rotate: 0deg; animation-timing-function: ease-in-out; }
-  100% { translate: 0 0; rotate: 0deg; }
-}
-
-@keyframes nmb-emerge {
-  0% { translate: 0 calc(var(--nmb-edge) - 44px); }
-  70% { translate: 0 -4px; }
-  100% { translate: 0 0; }
-}
 
 /* Arriving: it fades in with a small drop onto its perch. */
-@keyframes nmb-bob {
-  from { transform: translateY(0) rotate(calc(var(--nmb-lean) * 3deg)); }
-  to { transform: translateY(-3px) rotate(calc(var(--nmb-lean) * 6deg)); }
-}
-
-@keyframes nmb-bob-heavy {
-  from { transform: translateY(0) rotate(calc(var(--nmb-lean) * 3deg)); }
-  to { transform: translateY(-4.5px) rotate(calc(var(--nmb-lean) * 5deg)) scale(1.02, 0.98); }
-}
-
-@keyframes nmb-bob-light {
-  from { transform: translateY(0) rotate(calc(var(--nmb-lean) * 2deg - 2deg)); }
-  to { transform: translateY(-2px) rotate(calc(var(--nmb-lean) * 4deg + 2deg)); }
-}
-
-@keyframes nmb-step {
-  from { transform: scaleY(1); }
-  to { transform: rotate(calc(var(--nmb-side) * 8deg)) scaleY(0.7); }
-}
-
-@keyframes nmb-float { 50% { transform: translateY(-3px); } }
-
-@keyframes nmb-kick {
-  from { transform: rotate(calc(var(--nmb-side) * 5deg)) scaleY(0.92); }
-  to { transform: rotate(calc(var(--nmb-side) * 12deg)) scaleY(0.5); }
-}
-
-@keyframes nmb-look {
-  0%, 100% { transform: rotate(0deg); }
-  18%, 40% { transform: rotate(-9deg); }
-  60%, 82% { transform: rotate(9deg); }
-}
-
-@keyframes nmb-look-eyes {
-  0%, 100% { transform: translate(0, 0); }
-  18%, 40% { transform: translate(-2.4px, 0); }
-  60%, 82% { transform: translate(2.4px, 0); }
-}
-
-@keyframes nmb-blink-twice {
-  0%, 38%, 78%, 100% { transform: scaleY(1); }
-  12%, 24%, 52%, 64% { transform: scaleY(0.1); }
-}
-
-@keyframes nmb-hop {
-  0%, 100% { transform: none; }
-  18% { transform: scale(1.1, 0.88); }
-  48% { transform: translateY(-14px) scale(0.94, 1.08); }
-  78% { transform: scale(1.06, 0.94); }
-}
-
-@keyframes nmb-stretch {
-  0%, 100% { transform: none; }
-  30%, 70% { transform: scale(0.95, 1.08); }
-}
-
-@keyframes nmb-yawn {
-  0%, 100% { transform: rotate(0deg); }
-  30%, 70% { transform: rotate(-10deg); }
-}
-
-@keyframes nmb-shut {
-  0%, 100% { transform: scaleY(1); }
-  30%, 70% { transform: scaleY(0.12); }
-}
-
-@keyframes nmb-swing {
-  0%, 100% { rotate: 0deg; }
-  25% { rotate: 6deg; }
-  50% { rotate: -5deg; }
-  75% { rotate: 3deg; }
-}
-
-@keyframes nmb-wave-l {
-  30%, 50%, 70% { transform: rotate(98deg); }
-  40%, 60% { transform: rotate(128deg); }
-}
-
-@keyframes nmb-skip {
-  0%, 100% { transform: translate(0, 0); }
-  40% { transform: translate(6px, -12px) rotate(4deg); }
-  70% { transform: translate(3px, 0) scale(1.04, 0.95); }
-}
-
-@keyframes nmb-spin-hop {
-  0% { transform: translateY(0) rotateY(0deg); }
-  45% { transform: translateY(-14px) rotateY(180deg); }
-  80% { transform: translateY(0) rotateY(360deg) scale(1.04, 0.95); }
-  100% { transform: none; }
-}
-
-@keyframes nmb-stretch-lean {
-  0%, 100% { transform: none; }
-  45%, 60% { transform: rotate(-7deg) scale(0.98, 1.05); }
-}
-
-@keyframes nmb-wave {
-  30%, 50%, 70% { transform: rotate(-98deg); }
-  40%, 60% { transform: rotate(-128deg); }
-}
-
-@keyframes nmb-dot {
-  0%, 100% { opacity: 0.35; transform: translateY(0); }
-  50% { opacity: 1; transform: translateY(-2px); }
-}
-
-@keyframes nmb-z {
-  0% { opacity: 0; transform: translate(0, 4px) scale(0.7); }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translate(8px, -14px) scale(1.2); }
-}
 
 /* The system's reduced-motion hint: the faces keep moving but every loop
    slows right down. A face keeps its expression either way.
@@ -16797,8 +15644,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   animation-duration: 6s !important;
 }
 
-@keyframes nm-breathe { 50% { transform: translateY(-0.6px) scale(1.015); } }
-
 /* The companion's box holds the drawing at 1:1; the glow and the halo may
    reach past it. The figure is five layers stacked in the box (atlas.js,
    `atlasDrawFigure`); each idle loop runs on one layer's root, on the
@@ -16818,240 +15663,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   overflow: visible;
 }
 
-/* **The lean** (round 9, the owner: "tilt their body that way while still
-   mostly facing forward"): `data-lean="l"` or `"r"` on `#nm-buddy`, on a
-   figure box or on a drawing turns the body a few degrees about the feet,
-   the head follows a little further with the face's features sliding
-   toward that side, and the tail and the nebula lag behind and settle
-   (an overshooting ease, a beat late). Every part eases over about 360ms
-   and nothing snaps; at rest it costs nothing, being a held transform.
-   `--atl-lean-dir` is -1, 0 or 1 (`--atl-lean` is the pose's own lean in
-   degrees); declared at the root and never again on `.nm-atlas` itself,
-   so an ancestor's value reaches every layer. */
-@property --atl-lean-dir { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-@property --nmb-lean-pose { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-
-@property --nmb-lie-shift { syntax: "<length>+"; inherits: false; initial-value: 0 0; }
-
-.atl-figure-box { rotate: calc(var(--atl-lean-dir) * 3.5deg); transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
-
-/* Round 7: the planets on the rings go round (atlas.js, `atlasOrbits`):
-   each one is a small disc outside the drawing's svg, on three nested
-   boxes at the figure's top left, so its turn is the compositor's. The
-   frame's transform (the ring's centre, tilt and flattening) is set
-   inline; each ring has its own slow period, the outer ones slower. */
-.atl-orbits, .atl-orbit, .atl-orbit-arm { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-
-/* A calm-down mood dims the rings (`--atl-halo-o`); the planets with them. */
-.atl-figure-box:is([data-atlas-mood="sleepy"], [data-atlas-mood="sad"]) > .atl-orbits { opacity: 0.6; }
-
-/* UX3: after 20 s without input (`nmbClock.setCalm`, avatars.js) the endless loops hold: the rings, hair, tail, hem, nebula and
-   lower wisps; by part, so an act started while calm still plays. The class is on each part (`NMB_CALM_PARTS`), not the figure,
-   so the pause restyles those parts alone (L-world-class-390: on the figure it was an 85 ms task at 4x CPU). */
-.atl-figure-box.atl-off .atl-orbits *, :root[data-atlas-hidden] .atl-orbits * { animation-play-state: paused !important; }
-.atl-calm { animation-play-state: paused !important; }
-
-/* And no loop is made under the entrance fade (atlas.js, `atlasWhenShown` adds atl-lit): the
-   compositor refuses for good an animation created while #nm-buddy is opacity 0. One rule, one !important. */
-.atl-figure-box:not(.atl-lit), .atl-figure-box:not(.atl-lit) *,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-live > .atl-orbits :is(.atl-orbit-arm, .atl-orbiter) { animation: none !important; }
-
-/* The shared defs (atlas.js, `atlasDefs`): present, unseen. */
-svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-
-.nm-atlas.atl-full .nmb-arm-r,
-#nm-buddy:not([data-pose="hang"], [data-pose="sit"], [data-travel="climb"], .nm-buddy-dragging, .nmb-arms) .nm-atlas .nmb-arm-r { opacity: calc(1 - var(--atl-chin)); }
-
-/* **The arms match the mood** (round 9, the owner: "make sure that the
-   positions of the limbs like the arm ... actually match the mood as well",
-   then "state variations, not the exact same animation or mood animation
-   each time"). Each mood gives each look's arms an angle about the
-   shoulder, in up to three drawn variants: open arms or one raised when
-   happy, a hand to the mouth when laughing, the chin hand or folded arms
-   when thinking, hands up when surprised, a scratch at the head when
-   confused, an eye rubbed when sleepy, hanging arms when sad, hands on the
-   hips when proud, clasped when shy or worried, to the chest in love. The
-   masculine arms hang and swing wide; the feminine right arm is held out
-   and her gestures come in closer and higher.
-   **Never crossed, never a T** (INBOX 1589, the owner: arms "going in like
-   opposite directions but like fully extended or ... inverted in front of
-   it like it is trying to cross its arms"): an arm turned in stops with its
-   hand at the body's middle (18 degrees for his shoulders, 12 for her
-   narrower ones; 40 to 76 crossed them), a hand to the mouth is the chin
-   hand rather than an arm swung up across the face, and no variant holds
-   both arms straight out to the sides (60 to 115 degrees): out wide is down
-   and open or up and raised (`test_atlas_acts_1589.py`).
-   **The hooks**: the mood is `data-atlas-mood` (as before); the variant is
-   `data-atlas-variant="0"|"1"|"2"` on `#nm-buddy`, a figure box or a
-   drawing (it inherits, so one attribute on the host reaches every
-   layer). The arms ease between moods and variants with the limbs' own
-   transition; a pose or an act that places the arms (sit, float, hang,
-   wave, the stances) outranks the mood, being more specific. */
-@property --atl-v1 { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-@property --atl-v2 { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-@property --atl-chin { syntax: "<number>"; inherits: false; initial-value: 0; }
-
-#nm-buddy[data-pose="sit"] .atl-figure.nmb-leg-l { transform: rotate(54deg) scaleY(0.7); }
-
-#nm-buddy[data-pose="sit"] .atl-figure.nmb-leg-r { transform: rotate(-54deg) scaleY(0.7); }
-
-/* The arms at rest, per pose (round 6, the owner: "improve the arms"):
-   seated, the hands come to rest on the ledge beside the hips, a little
-   out (they were thrown out at 24deg, as if bracing); floating they drift
-   out and a little up, as a swimmer's do, not flung wide. */
-#nm-buddy[data-pose="sit"] .atl-figure .nmb-arm-l { transform: rotate(13deg); }
-
-#nm-buddy[data-pose="sit"] .atl-figure .nmb-arm-r { transform: rotate(-13deg); }
-
-/* Dozing on the perch, her held-out arm comes down to her side instead of
-   lying out along the rings (69% of it was, measured). */
-#nm-buddy[data-pose="sit"] .atl-figure:where([data-atlas-look="feminine"][data-atlas-mood="sleepy"]) .nmb-arm-r { transform: rotate(-6deg); }
-
-#nm-buddy[data-pose="float"] .atl-figure.nmb-leg-l { transform: rotate(-9deg) scaleY(0.94); }
-
-#nm-buddy[data-pose="float"] .atl-figure.nmb-leg-r { transform: rotate(9deg) scaleY(0.94); }
-
-#nm-buddy[data-pose="float"] .atl-figure .nmb-arm-l { transform: rotate(28deg); }
-
-#nm-buddy[data-pose="float"] .atl-figure .nmb-arm-r { transform: rotate(-28deg); }
-
-/* Floating, her held-out arm drifts down and out like his, not up over
-   the rings (-28deg lifted a level arm to 38 degrees up). The look is in
-   `:where`, no weight, so an act's arms (after these) still outrank it: as
-   `[data-atlas-look]` it held her right arm at 57 degrees through a book, a
-   seat or a shrug in the large view (INBOX 1589). */
-#nm-buddy[data-pose="float"] .atl-figure:where([data-atlas-look="feminine"]) .nmb-arm-r { transform: rotate(-50deg); }
-
-/* Waking, the raised arms open into a wide V; at 52 degrees they were
-   straight out either side, a T with the hands 23 units past the frame. */
-#nm-buddy.nmb-act-wake .atl-figure .nmb-hold-l { transform: rotate(-20deg); }
-
-#nm-buddy.nmb-act-wake .atl-figure .nmb-hold-r { transform: rotate(20deg); }
-
-#nm-buddy.nmb-act-meditate .atl-figure.nmb-leg-l { transform: rotate(100deg) scaleY(0.5); }
-
-#nm-buddy.nmb-act-meditate .atl-figure.nmb-leg-r { transform: rotate(-100deg) scaleY(0.5); }
-
-#nm-buddy.nmb-act-meditate .atl-figure .atl-ring { transform: scaleY(0.42); }
-
-/* **Every act's arms outrank the pose's** (INBOX 1589). The pose rules above
-   are as specific as an act's and come later, so seated or floating (the large
-   view floats) a facepalm, a bell, a book or a stance kept the pose's resting
-   arms. Each act's arms are here, after the poses, one rule a side. Each turn
-   is outward from hanging (the left arm's positive, the right's negative); no
-   act turns a hand past the body's middle (`test_atlas_acts_1589.py`). */
-#nm-buddy.nmb-act-hips .atl-figure .nmb-arm-r { transform: rotate(-26deg); }
-
-#nm-buddy.nmb-act-hips .atl-figure .nmb-arm-l { transform: rotate(24deg); }
-
-#nm-buddy.nmb-act-hip .atl-figure .nmb-arm-r { transform: rotate(-24deg); }
-
-/* The hands clasped low in front meet at the middle; at 46 degrees in they
-   crossed, and the rig's elbow folds an arm turned in further in (16 crossed
-   them by 2.8 floating). */
-#nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-r { transform: rotate(10deg); }
-
-#nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-l { transform: rotate(-10deg); }
-
-/* Her drawn arms hang closer in: at 10 degrees her hands overlapped by 2.5. */
-#nm-buddy.nmb-act-clasp .atl-figure[data-atlas-look="feminine"] .nmb-arm-r { transform: rotate(6deg); }
-
-#nm-buddy.nmb-act-clasp .atl-figure[data-atlas-look="feminine"] .nmb-arm-l { transform: rotate(-6deg); }
-
-/* Atlas's arm is a short nub from a shoulder just under the chin, so the
-   companion's generic raise (-125deg, for a long arm from a low shoulder)
-   would put its hand over its own cheek; -70deg holds a bell or a lantern out
-   beside it, and the wave swings beside the head. Her right arm rests held
-   out level, so his wave's -78 to -102 degrees swung her hand across her own
-   face (atlasarms.js); hers waves from level to about 65 degrees up. */
-#nm-buddy:is(.nmb-act-bell, .nmb-act-lantern) .atl-figure .nmb-arm-r { transform: rotate(-70deg); }
-
-#nm-buddy.nmb-act-wave .atl-figure .nmb-arm-r { transform: rotate(-120deg); }
-
-#nm-buddy.nmb-act-wave .atl-figure[data-atlas-look="feminine"] .nmb-arm-r { transform: rotate(-130deg); }
-
-/* The desk's wave frame (scripts/render_desk_frames.js, INBOX 1688): the right arm's hand
-   vanishes into the hair of the same tint, so the frame waves the left, in the clear. */
-/* The wave cycle's frames set the angle (INBOX 1696: one raised arm held still read as a salute). */
-#nm-buddy.nmb-desk-wave .atl-figure .nmb-arm-l { transform: rotate(var(--desk-wave, 120deg)); }
-
-#nm-buddy.nmb-act-shrug .atl-figure .nmb-arm-r { transform: rotate(-40deg); }
-
-#nm-buddy.nmb-act-shrug .atl-figure .nmb-arm-l { transform: rotate(40deg); }
-
-/* The other hand stays down: the generic second facepalm (`data-variant="1"`)
-   throws the left arm up 150 degrees, over Atlas's head. */
-#nm-buddy.nmb-act-facepalm:is([data-variant], :not([data-variant])) .atl-figure .nmb-arm-l { transform: rotate(16deg); }
-
-/* Held props sit at the hands' height in front of the belly: the book, the
-   map. Each hand at a lower corner, just outward of hanging. */
-#nm-buddy:is(.nmb-act-read, .nmb-act-map) .atl-figure .nmb-arm-l { transform: rotate(13deg); }
-
-#nm-buddy:is(.nmb-act-read, .nmb-act-map) .atl-figure .nmb-arm-r { transform: rotate(-13deg); }
-
-/* Seated, the hands rest on the seat beside the hips. */
-#nm-buddy:is(.nmb-act-chair, .nmb-act-beanbag) .atl-figure .nmb-arm-l { transform: rotate(22deg); }
-
-#nm-buddy:is(.nmb-act-chair, .nmb-act-beanbag) .atl-figure .nmb-arm-r { transform: rotate(-22deg); }
-
-#nm-buddy.nmb-act-meditate .atl-figure .nmb-arm-l { transform: rotate(34deg) scaleY(0.8); }
-
-#nm-buddy.nmb-act-meditate .atl-figure .nmb-arm-r { transform: rotate(-34deg) scaleY(0.8); }
-
-/* Juggling, both hands up under the arc's two ends (10, 17 and 52, 17): at
-   64 degrees out the arms were straight out either side, a T. */
-#nm-buddy.nmb-act-juggle .atl-figure .nmb-arm-l { transform: rotate(130deg); }
-
-#nm-buddy.nmb-act-juggle .atl-figure .nmb-arm-r { transform: rotate(-130deg); }
-
-@property --atl-lean { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-
-@property --atl-sx { syntax: "<number>"; inherits: false; initial-value: 1; }
-
-@property --atl-sy { syntax: "<number>"; inherits: false; initial-value: 1; }
-
-@property --atl-tail { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-
-#nm-buddy[data-pose="sit"] .atl-figure .atl-lower { transform: scaleY(0.82); }
-
-#nm-buddy[data-pose="float"] .atl-figure .atl-lower { transform: skewX(-4deg) scaleY(0.96); }
-
-#nm-buddy[data-pose="hang"] .atl-figure .atl-lower { transform: scaleY(1.04); }
-
-#nm-buddy[data-pose="lean"] .atl-figure .atl-lower { transform: skewX(3deg); }
-
-#nm-buddy.nmb-act-meditate .atl-figure .atl-lower { transform: scaleY(0.8); }
-
-@media all {
-  :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
-    /* `.nm-live .nm-atlas` in each: the idle drift below is written in an
-       `:is()` whose most specific branch names #nm-buddy, (1,6,0), and it
-       out-ranked every one of these (1,5,0) rules, so the skirt never swung
-       in a walk, a carry or a kick (atlasdepth2.js atlasgait: the lower layer ran
-       atl-skirt-idle while walking). */
-    &.nmb-walking .nm-live .atl-lw-root-lower { animation: atl-lower-sway 0.68s ease-in-out infinite alternate; }
-    &.nm-buddy-dragging .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.42s ease-in-out infinite alternate; }
-    &.nmb-act-kick .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.6s ease-in-out 4 alternate; }
-    &:is(.nmb-act-swing, [data-pose="hang"].nmb-act-cheer) .nm-live .atl-lw-root-lower { animation: atl-lower-flick 0.65s ease-in-out 4 alternate; }
-    &.nmb-act-dangle .nm-live .atl-lw-root-lower { animation: atl-lower-sway 1.5s ease-in-out 4 alternate; }
-    /* His streams are heavier: a smaller swing at about half the pace
-       (atlas.js, the masculine `lowers`). */
-    &.nmb-walking .nm-live .atl-lw-root-lower[data-atlas-look="masculine"] { animation: atl-lower-trail 1.25s ease-in-out infinite alternate; }
-    &.nmb-act-dangle .nm-live .atl-lw-root-lower[data-atlas-look="masculine"] { animation: atl-lower-sway-heavy 2.4s ease-in-out 3 alternate; }
-    /* **Atlas glides; it has no legs to step with** (the wrap-up ledger:
-       idle, walk, float and wave per look). The companion's walk is a hop
-       per step (`nmb-bob`, 0.3 to 0.4s), which on a legless figure read as
-       bouncing along. His walk is a low, slow glide with his streams
-       trailing behind him (`atl-lower-trail`, leaning away from the way he
-       goes, `--nmb-lean`); hers is a lighter drift with a rock, her skirt
-       swinging as before. */
-    &[data-atlas-figure].nmb-walking .nm-buddy-char { animation: atl-glide 0.9s ease-in-out infinite alternate; }
-    &[data-atlas-figure="masculine"].nmb-walking .nm-buddy-char { animation: atl-glide-heavy 1.25s ease-in-out infinite alternate; }
-  }
-}
+/* The lower layer's gait rules: characters-lazy.css (L-world-class-350). */
 
 /* **Limbs in motion** (INBOX 469, the owner: "have the arms and legs be
    used a bit for various position, action etc changes and transitions").
@@ -17062,42 +15674,9 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
    adds to the pose's own transform. The one-shot gestures (a leap, a
    glide, a float, a new act) are avatars.js's `NMB_LIMB_MOVES`. Still
    under Off and Reduce motion. */
-@media all {
-  :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
-    &:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l { animation: nmb-arm-swing 0.34s ease-in-out -0.34s infinite alternate; }
-    &:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-r { animation: nmb-arm-swing 0.34s ease-in-out infinite alternate; }
-    &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) :is(.nmb-arm-l, .nmb-arm-r) { animation-duration: 0.4s; }
-    &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l { animation-delay: -0.4s; }
-    &[data-gait="feminine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) :is(.nmb-arm-l, .nmb-arm-r) { animation-duration: 0.3s; }
-    &[data-gait="feminine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l { animation-delay: -0.3s; }
-    &[data-travel="climb"] .nmb-hold { opacity: 1; }
-    &[data-travel="climb"] .nmb-arm { opacity: 0; }
-    &[data-travel="climb"] .nmb-hold-l { animation: nmb-reach 0.32s ease-in-out infinite alternate; }
-    &[data-travel="climb"] .nmb-hold-r { animation: nmb-reach 0.32s ease-in-out -0.32s infinite alternate; }
-    &[data-travel="climb"] .nmb-leg-l { animation: nmb-step 0.32s ease-in-out -0.32s infinite alternate; }
-    &[data-travel="climb"] .nmb-leg-r { animation: nmb-step 0.32s ease-in-out infinite alternate; }
-    &[data-travel="climb"] .nm-buddy-char { animation: nmb-climb 0.32s ease-in-out infinite alternate; }
-  }
-}
-
-.nm-atlas .nmp-bubble { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
-
-@keyframes atl-buddy-wave {
-  16%, 48%, 80% { transform: rotate(-78deg); }
-  32%, 64% { transform: rotate(-102deg); }
-}
 
 /* INBOX 568: her right arm hangs at rest, so the wave rises from there to
    the old wave's angles less a right angle, and settles back. */
-@keyframes atl-buddy-wave-f {
-  16%, 48%, 80% { transform: rotate(-122deg); }
-  32%, 64% { transform: rotate(-146deg); }
-}
-
-@keyframes atl-buddy-scratch {
-  15%, 35%, 55%, 75% { transform: rotate(-118deg); }
-  25%, 45%, 65% { transform: rotate(-106deg); }
-}
 
 /* The chat's persona picker: a native select cannot hold a picture, so the
    chosen persona's mark stands just before it (`fillPersonaMark`). */
@@ -17329,16 +15908,6 @@ input[type="file"]:active::file-selector-button {
    from Cancel and Use this template. */
 #note-template-manage {
   margin-inline-end: auto;
-}
-
-/* Hiding behind an edge (a peek, peeking down or back, emerging, or legs
-   tucked behind a bar), the character moves and the host does not, so its
-   glow and ground shadow, drawn on the host, stayed where it had been, a
-   halo over empty page (the owner at release). They fade with it. */
-#nm-buddy:is(.nmb-act-peek, .nmb-act-emerge, .nmb-act-peekdown, .nmb-act-peekback, [data-legs="peek"])::after,
-#nm-buddy:is(.nmb-act-peek, .nmb-act-emerge, .nmb-act-peekdown, .nmb-act-peekback, [data-legs="peek"])::before {
-  opacity: 0;
-  transition: opacity var(--motion-base) var(--ease-out);
 }
 
 /* Improve writing's two actions at one height (the owner at release: the
@@ -17596,9 +16165,7 @@ input[type="file"]:active::file-selector-button {
   #tab-documents {
     --sidebar-toggle-size: 2.75rem;
   }
-  #tab-documents #doc-view-seg button {
-    min-height: calc(2.75rem - 0.5rem);
-  }
+  
 }
 
 /* **The segment grows with its buttons, not past them** (INBOX 568, the
@@ -17641,8 +16208,15 @@ input[type="file"]:active::file-selector-button {
     justify-content: center;
     padding-inline: 0;
   }
+  /* Edit and Read are targets like the back and kebab beside them (measured
+     37.1x36 against 44x44): the well drops its padding so 44 fits inside it. */
+  #tab-documents #doc-view-seg {
+    padding: 0;
+  }
   #tab-documents #doc-view-seg > button {
     padding-inline: var(--space-1) var(--space-2);
+    min-height: var(--target-min);
+    min-width: var(--target-min);
   }
 }
 
@@ -17698,6 +16272,19 @@ input[type="file"]:active::file-selector-button {
   transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);
 }
 
+/* A sub-tab's panel fades in on a switch (L414): `showNotesSection` sets the
+   class only on a Notes page already shown, so an arrival never fades twice.
+   Opacity only, from 0.4 like the page, over `--ui-base` (0s when motion is off). */
+.section-arriving {
+  animation: section-in var(--ui-base) var(--ease-out);
+}
+
+@keyframes section-in {
+  from {
+    opacity: 0.4;
+  }
+}
+
 @starting-style {
   .tab-page:not(.hidden) {
     opacity: 0.4;
@@ -17746,12 +16333,12 @@ input[type="file"]:active::file-selector-button {
 :where(.lock-overlay:not(#lock-overlay)):not(.hidden),
 :where(#palette-overlay):not(.hidden) {
   transition: opacity var(--ui-base) var(--ease-out);
-  & > * {
+  & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) {
     transition: translate var(--ui-slow) var(--ease-out), scale var(--ui-slow) var(--ease-out);
   }
   @starting-style {
     opacity: 0;
-    & > * {
+    & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) {
       translate: 0 var(--space-2);
       scale: 0.985;
     }
@@ -17766,30 +16353,12 @@ input[type="file"]:active::file-selector-button {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ui-exit) var(--ease-out), display var(--ui-exit) allow-discrete;
-  & > * {
+  & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) {
     translate: 0 var(--space-2);
     scale: 0.985;
     transition: translate var(--ui-exit) var(--ease-out), scale var(--ui-exit) var(--ease-out);
   }
 }
-
-.action-menu:not(.hidden) > :nth-child(-n + 8) {
-  animation: ui-row var(--ui-base) var(--ease-out) backwards;
-}
-
-.action-menu:not(.hidden) > :nth-child(2){animation-delay:calc(var(--ui-step)*0.5)}
-
-.action-menu:not(.hidden) > :nth-child(3){animation-delay:calc(var(--ui-step)*1)}
-
-.action-menu:not(.hidden) > :nth-child(4){animation-delay:calc(var(--ui-step)*1.5)}
-
-.action-menu:not(.hidden) > :nth-child(5){animation-delay:calc(var(--ui-step)*2)}
-
-.action-menu:not(.hidden) > :nth-child(6){animation-delay:calc(var(--ui-step)*2.5)}
-
-.action-menu:not(.hidden) > :nth-child(7){animation-delay:calc(var(--ui-step)*3)}
-
-.action-menu:not(.hidden) > :nth-child(8){animation-delay:calc(var(--ui-step)*3.5)}
 
 /* --- motion: the floating panels join the menu's recipe (INBOX 1415) -------
    Panels that hang off an opener and show by `.hidden` took no part in the
@@ -17827,19 +16396,7 @@ input[type="file"]:active::file-selector-button {
 
 .sheet-overlay.sheet-leaving { opacity: 0; pointer-events: none; }
 
-/* **An open board or map is a full editor, like a document: the Library's
-   sub-tab strip goes** (INBOX 476: "the library submenu bar shows on the
-   whiteboard and mindmap but not on the documents editor"). The document
-   editor is its own page and never showed the strip; a board lives inside the
-   Library, so the strip is hidden while the canvas view (not the list of
-   boards) is open, at every width. "Boards", the bar's own button, is the way
-   back, and it brings the strip with it. It was phone-only first (52px of a
-   604px canvas); a desktop board takes the same row for itself now. The
-   map's gesture hint names two keys a phone does not have; there the +
-   handles on a selected node are the gesture, and they are already 44px. */
-#tab-library > #library-subtabs:has(~ #library-view-whiteboard:not(.hidden) > #wb-canvas-view:not(.hidden)) {
-  display: none;
-}
+
 
 /* --- motion: the opening curtain lifts (INBOX 577) --------------------------
    After the password, the lock screen stays up while the first tab draws
@@ -18426,18 +16983,6 @@ input[type="file"]:active::file-selector-button {
    first card began at y=371 of 768 in landscape); the clamp is the phone's,
    where the cards are one column. */
 @media (max-width: 1099.98px) {
-  #tab-library .library-controls {
-    padding-inline: 0;
-    padding-top: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  #tab-library .library-overview {
-    display: none;
-  }
   /* The kind chips are one sideways row, as they already are below 820
      (07-whiteboard-misc.css): at 1024 thirteen of them wrapped to two rows,
      48px of the first screen spent on a filter. */
@@ -18446,13 +16991,6 @@ input[type="file"]:active::file-selector-button {
      class ties it and this comes later. */
   #tab-library .library-filters.library-filters {
     margin-right: 0;
-  }
-  #tab-library .library-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
-  #tab-library .library-filters > * {
-    flex: 0 0 auto;
   }
 }
 
@@ -18495,14 +17033,7 @@ input[type="file"]:active::file-selector-button {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
 
-/* Three chips, "All 4", "Maps 1" and "Boards 3", ran 3px past the strip at
-   360 (311 of 308), so a row that has nothing to scroll to scrolled. A
-   tighter gap on a phone gives it 5px back; a longer row still scrolls. */
-@media (max-width: 599.98px) {
-  #library-boards-filter {
-    gap: var(--space-1);
-  }
-}
+
 
 /* The chat's suggestions fill the page's width (`max-width: 100%`), so the
    room is padding inside it. */
@@ -18906,14 +17437,14 @@ header#top-bar button.space-switcher-btn:focus-visible {
    and `box-shadow` replaces rather than adds. */
 header#top-bar[data-scrolled="1"],
 .dock[data-scrolled="1"] {
-  box-shadow: var(--shadow-scroll-edge);
+  box-shadow: var(--scroll-edge);
 }
 
 .notes-subtabs[data-scrolled="1"],
 .library-subtabs[data-scrolled="1"] {
   box-shadow:
     inset 0 -1px 0 var(--ghost-btn-border),
-    var(--shadow-scroll-edge);
+    var(--scroll-edge);
 }
 
 /* Card chrome is not copy (dogfood): a drag across a grid of cards selected
@@ -19007,6 +17538,7 @@ header#top-bar[data-scrolled="1"],
   .contents-heading,
   .timeline-bucket-head,
   .note-edit-foot,
+  .ocr-card .ocr-regions-foot,
   #capture .capture-commit-row,
   .agent-monitor > .monitor-header,
   .timeline-table thead th,
@@ -19018,6 +17550,7 @@ header#top-bar[data-scrolled="1"],
     .contents-heading::before,
     .timeline-bucket-head::before,
     .note-edit-foot::before,
+    .ocr-card .ocr-regions-foot::before,
     #capture .capture-commit-row::before,
     .agent-monitor > .monitor-header::before,
     .timeline-table thead th::before,
@@ -19040,6 +17573,7 @@ header#top-bar[data-scrolled="1"],
   .contents-heading,
   .timeline-bucket-head,
   .note-edit-foot,
+  .ocr-card .ocr-regions-foot,
   #capture .capture-commit-row,
   .agent-monitor > .monitor-header,
   .timeline-table thead th,
@@ -19111,8 +17645,6 @@ header#top-bar[data-scrolled="1"],
      its offset (07-whiteboard-misc.css's `.dock-fab`), its height, a step. */
   /* The five pages that own a floating button; it floats only at 421px tall
      and up (phone-shell.js PHONE_FAB), hence the height query. */
-  @media (min-height: 421px) {
-  }
 }
 
 /* 6. **A code document's tools keep one row under 1100.** Format, Run,

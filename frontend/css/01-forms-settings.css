@@ -65,10 +65,14 @@
    same job, two voices, and the second one fainter for no reason anyone
    could name. `.eyebrow` is the class for a new one; the two `p` labels
    are listed here so their own rules only have to say where they sit. */
+/* The sidebar's second level (L-ui-modernisation-296): Most used and Saved
+   searches label groups under the Categories title, so they are eyebrows,
+   not a second 16px title (all three drew at 16px/600 ink). */
 .card h3,
 .eyebrow,
 .nav-group-label,
-.launch-label {
+.launch-label,
+#sidebar :is(#most-used-box, #saved-finds-box) > h2 {
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
@@ -1534,6 +1538,14 @@ input.md-task-inline:disabled,
    `:has(textarea)` opts a row *out* while it is being edited in place, 
    an editor squeezed into a 24px-tall middle column would be unusable, and
    an inline edit is no longer a summary. */
+/* The card view wears the Library card's fill, hairline and corner, the same three variables (L767); `:where` keeps this under
+   the selected and flash rules, which only recolour the border. */
+:where(#entry-list):not(.is-rows) li:not(:has(textarea)) {
+  background: var(--card);
+  border-color: var(--glass-border);
+  border-radius: var(--radius-lg);
+}
+
 .entry-list.is-rows li:not(:has(textarea)) {
   display: grid;
   /* Third track: `fit-content(26rem)`, not `auto`. See `.entry-meta` below
@@ -1810,6 +1822,12 @@ input.md-task-inline:disabled,
 .entry-list li:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* L445: the gist is the first line of the note; an unbroken string (a URL, a
+   path) ran 526px in a 358px row at 390. It wraps anywhere instead. */
+.entry-gist {
+  overflow-wrap: anywhere;
 }
 /* A note's own leading `# Heading`, shown as what it is rather than as the
    first line of plain body text (asked for directly). `--text-lg`, not a
@@ -2249,7 +2267,7 @@ button:not(.ghost) > .spinner {
    loaded when it is pressed. */
 .lock-card .lock-forgot {
   display: block;
-  min-height: 32px;
+  min-height: var(--control-h-lg);
   margin: var(--space-2) auto 0;
   padding: 0 var(--space-2);
   font-size: var(--text-sm);
@@ -2465,7 +2483,7 @@ button:not(.ghost) > .spinner {
   z-index: 1;
 }
 .bookmark-row:not(.is-read) .bookmark-title {
-  font-weight: 650;
+  font-weight: 600;
 }
 .bookmark-count {
   margin: 0 0 var(--space-2);
@@ -2900,8 +2918,8 @@ li.link-source {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.7rem;
-  height: 1.7rem;
+  width: var(--control-h-dense);
+  height: var(--control-h-dense);
   padding: 0;
   background: none;
   border: none;
@@ -3804,12 +3822,6 @@ html.modal-open body {
    `rotate` properties, which compose with the looping `transform` rather
    than replacing it. */
 .name-mark { cursor: pointer; }
-
-#nm-buddy.nm-buddy-dragging .name-mark .nm-eyes {
-  scale: 1.2;
-  transform-box: fill-box;
-  transform-origin: center;
-}
 /* The emblem and the greeting are one unit, so the clock still pushes to the
    far end. */
 .dash-hero-text {
@@ -3951,6 +3963,24 @@ html.modal-open body {
   height: 1.75rem;
   white-space: nowrap;
 }
+
+/* The icon is the item's own ::before, not an <i> (boot element cap, tests/test_boot_diet3.py). */
+.dash-hint-item::before {
+  font-family: "Phosphor", "Phosphor Full";
+  font-style: normal;
+  font-weight: normal;
+  /* The `.ph` optical size and `.ph-lead` nudge the <i> icons had. */
+  font-size: 1.15em;
+  line-height: 1;
+  margin-inline-end: 0.35em;
+  translate: 0 calc(var(--ph-cap-dy) * 1em / 1.15 - var(--ph-ink-dy));
+}
+
+.dash-hint-drag::before { content: "\eae2"; }
+
+.dash-hint-wide::before { content: "\e534"; }
+
+.dash-hint-remove::before { content: "\e4f6"; }
 /* Masonry-style packing: a fine row unit plus a JS-measured row span per card
    means each widget takes only the height it needs, and short ones stack
    within a column instead of leaving dead space beside a tall neighbour.
@@ -4103,7 +4133,7 @@ html.modal-open body {
 }
 .activity-strip {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
   align-items: flex-end;
   height: 38px;
   margin-bottom: 0.6rem;
@@ -5411,7 +5441,7 @@ select {
 #settings-modal .settings-group h3:not(.flush),
 #settings-modal .settings-group h4:not(.flush) {
   font-size: var(--text-lg);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text);
   text-transform: none;
   letter-spacing: normal;
@@ -5618,8 +5648,8 @@ select {
 }
 
 .help-head .atlas-mark-agent {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--control-h-dense);
+  height: var(--control-h-dense);
   font-size: var(--text-base);
 }
 
@@ -5933,7 +5963,7 @@ select {
 #settings-nav .settings-nav-group[aria-current="location"] {
   box-shadow: inset 2px 0 0 var(--accent);
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 #settings-nav:has(.settings-search:not(:placeholder-shown)) .settings-nav-groups {
   display: none;
@@ -6046,7 +6076,7 @@ select {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--text-md);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--ink);
 }
 .model-card-purpose {
@@ -6329,6 +6359,16 @@ select {
     min-height: var(--target-min);
   }
 }
+
+/* The clipper's three steps (Settings, Import & export): a plain numbered list
+   on the muted ink, so the order is the first thing the section says. */
+.web-clip-steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--muted);
+  display: grid;
+  gap: var(--space-1);
+}
 /* The clip window (clip.html): one card, centred, on the app's tokens. */
 .clip-page {
   min-height: 100vh;
@@ -6336,7 +6376,7 @@ select {
   display: grid;
   place-items: start center;
   padding: var(--space-6) var(--space-4);
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
 }
 .clip-card {
@@ -6363,6 +6403,19 @@ select {
 .clip-source {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* What the window will keep: a short excerpt in a quiet box, so the person
+   sees the text before pressing Save. */
+.clip-excerpt {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  max-height: 9rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
 }
 /* Capture from anywhere (row 27): the command for this install, wrapping
    rather than widening the group when its path is long. */
@@ -6513,6 +6566,14 @@ select {
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
   min-width: 0;
+}
+
+/* The library name is a block link 22px tall (and "D3" 20px wide) at 1366x768; the floor makes it a target. */
+.credits-rows > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  min-width: var(--target-min);
 }
 
 /* A Settings section fades in when its nav button shows it (ledger 1420): the

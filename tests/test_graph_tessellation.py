@@ -15,16 +15,15 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._js_scope import canvas_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
-GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
-CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
+GRAPH = with_pieces("graph.js")
+CANVAS = canvas_text()
 TESS = (JS / "graph-tessellate.js").read_text(encoding="utf-8") if (JS / "graph-tessellate.js").exists() else ""
 HTML = index_html_text()
-APP = (JS / "app.js").read_text(encoding="utf-8")
 D3 = ROOT / "frontend" / "vendor" / "d3.v7.min.js"
 
 NODE = shutil.which("node")
@@ -239,7 +238,8 @@ console.log(JSON.stringify({
 
 def test_the_view_is_a_lazy_layout_beside_the_others():
     assert TESS, "frontend/js/graph-tessellate.js is the lazy module"
-    assert "/js/graph-tessellate.js" in APP[APP.index("graph: [") : APP.index("graph: [") + 400]
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert "/js/graph-tessellate.js" in entries[entries.index("graph: [") : entries.index("graph: [") + 600]
     assert "graph-tessellate.js" not in HTML  # not a boot script
     options = HTML[HTML.index('<select id="graph-layout"') :]
     options = options[: options.index("</select>")]
@@ -444,5 +444,6 @@ def test_tessellate_is_defined_before_the_canvas_can_draw() -> None:
     graph-tessellate.js last, a draw graph-canvas.js had scheduled ran first
     and threw "gcTess is not defined" in gcDraw (undo.js, 30 page errors).
     """
-    bundle = APP[APP.index("graph: [") : APP.index("]", APP.index("graph: ["))]
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")  # the bundle table left app.js
+    bundle = entries[entries.index("graph: [") : entries.index("]", entries.index("graph: ["))]
     assert bundle.index("/js/graph-tessellate.js") < bundle.index("/js/graph-canvas.js")

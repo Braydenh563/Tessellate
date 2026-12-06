@@ -1060,7 +1060,7 @@ clash is listed so the choice is made once.
 | SVG (re-editable, with the model embedded) | yes (`wbExportSvg`; `<metadata>` carries the board, `wbBoardSvgMetadata`) | `exportSvg` (diagramly/Menus.js 1101) with `content=` attribute | done | none |
 | PDF | yes (`wbExportPdf`) | `exportPdf` (692), server side | done (print path) | none |
 | VSDX import and export, Gliffy, Lucidchart | dropped by the owner, 2026-11-12 ("drop VSDX and Lucid"; Gliffy with them, "revisit on request"; section 18) | `vsdx/importer.js`, `exportVsdx`, `importFrom` | the owner's decision, above | none |
-| Mermaid in and out; PlantUML | yes for Mermaid flowcharts (`whiteboard-interchange.js`); no PlantUML | `mermaid`, `plantUml` actions (insertAdvanced menu) | Mermaid subset kept; PlantUML built 2026-11-14 (`wb_convert.py` reads class, sequence, activity and named boxes; `whiteboard-plantuml.js` writes; L-whiteboard-41) | none here |
+| Mermaid in and out; PlantUML | yes for Mermaid flowcharts (`whiteboard-interchange.js`); no PlantUML | `mermaid`, `plantUml` actions (insertAdvanced menu) | Mermaid subset kept; PlantUML built 2026-11-14 (`wb_convert.py` reads class, sequence, activity and named boxes; `whiteboard-convert.js` writes, folded in from whiteboard-plantuml.js; L-whiteboard-41) | none here |
 | Outline, Markdown, OPML, FreeMind, plain text | yes (for maps and outline) | no | Tessellate's own | none |
 | Export selection, visible area, whole board, one frame | yes | `selection only`, `crop`, page range | done | none |
 | Copy as image, copy as SVG | copy as image yes, 2026-10-18 (whiteboard-1018; HISTORY); copy as SVG yes, 2026-10-18 (fixes7-1018; HISTORY) | `copyAsImage`, `copyAsSvg` (diagramly/Menus.js 1186, 1194) | two commands that write to the clipboard | S |

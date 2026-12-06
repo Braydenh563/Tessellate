@@ -14,10 +14,10 @@ says so.
 from __future__ import annotations
 
 from pathlib import Path
-from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-TOUR = _js_scope.unwrapped((ROOT / "frontend" / "js" / "tour.js").read_text(encoding="utf-8"))
+TOUR = frontend_text("tour.js")
 
 
 def _body(name: str) -> str:
@@ -93,7 +93,7 @@ def test_a_hover_only_target_is_revealed_by_its_card_for_the_step() -> None:
     assert "tourReveal(null)" in _body("tourClose")
     assert "tourReveal(null)" in _body("tourShow")
     root = ROOT / "frontend" / "css"
-    shell = (root / "00-tokens-shell.css").read_text(encoding="utf-8")
+    shell = (root / "library-lazy.css").read_text(encoding="utf-8")
     assert ".library-card.tour-reveal .library-card-menu" in shell
 
 

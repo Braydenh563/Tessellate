@@ -12,6 +12,7 @@
 
 (() => {
   const reminderNotify = { launcher: null, listening: false };
+  const BRIEF_WAIT_MS = 1500;
 
   async function launcherNotifies() {
     if (reminderNotify.launcher === null) {
@@ -91,16 +92,50 @@
     //: reminder made from a note or a document says so under its words.
     const about = one && one.target_title ? `\nAbout ${toastName(one.target_title)}` : "";
     await showReminderNotification(one ? "Reminder" : "Tessellate", text + about, one && !one.early ? one.id : null);
-    const brief = one ? await apiJson(`/reminders/${one.id}/brief`, { silent: true }).catch(() => null) : null;
-    const notes = brief?.notes || [];
-    if (!notes.length) return toast(text, false, { exempt: true });
-    //: A meeting-prep brief (L-general-11): the last notes the reminder's
-    //: words point at, so "Meet Priya" opens with what was written last time.
-    const open = (note) => ({ label: `Open ${toastName(note.title)}`, run: () => openNoteEditor(note.id) });
-    const [first, second] = notes.map(open);
-    toastAction(`${text}\nLast notes: ${notes.map((n) => toastName(n.title)).join(", ")}`, first.label, first.run, {
-      ms: 15000,
-      ...(second ? { also: second } : {}),
+    //: The meeting-prep brief (L-general-11): a reminder that names a person
+    //: or topic offers the last notes about them, an early alert too (the
+    //: time to read up). A private space's reminder (its `notice`) asks nothing.
+    const brief = one && !one.notice ? await reminderBrief(String(one.id).replace(/^e/, "")) : null;
+    if (brief) toastAction(text, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
+    else toast(text, false, { exempt: true });
+  }
+
+  //: Null when the reminder names nobody the notebook knows, or the server did
+  //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
+  //: server (a model answering) must not hold it back (review of L-general-11).
+  async function reminderBrief(id) {
+    const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
+    const asked = apiJson(`/reminders/${id}/brief`, { silent: true }).catch(() => null);
+    const brief = await Promise.race([asked, late]);
+    return brief && brief.notes && brief.notes.length ? brief : null;
+  }
+
+  //: The span review's recipe (timeline.js): a sheet whose `sub` names who,
+  //: one Connections row per note (`connectionRowEl`, lazy), a row closes the
+  //: sheet and opens its note (DESIGN recipe index, "the last notes about the
+  //: people a reminder names").
+  async function reminderBriefSheet(reminder, brief) {
+    if (!(await ensureModule("connections"))) return lazyLoadFailed("The brief");
+    return openSheet({
+      label: reminder.text,
+      sub: `Last notes about ${brief.names.join(", ")}.`,
+      name: "reminder-brief",
+      build: (card, close) => {
+        const notes = document.createElement("div");
+        notes.className = "reminder-brief-notes";
+        notes.setAttribute("role", "list");
+        notes.setAttribute("aria-label", "Last notes");
+        for (const note of brief.notes) {
+          const title = note.title || "Untitled note";
+          const row = connectionRowEl("ph:note", title, `Open ${title}`, `Edited ${relativeWhen(note.updated_at)}`, () => {
+            close();
+            flashEntry(note.id);
+          });
+          row.setAttribute("role", "listitem");
+          notes.appendChild(row);
+        }
+        card.appendChild(notes);
+      },
     });
   }
 

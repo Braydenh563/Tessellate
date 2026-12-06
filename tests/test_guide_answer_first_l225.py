@@ -30,7 +30,8 @@ def _first_sentence(content: str) -> str:
     return re.split(r"(?<=[.?!])\s+|\n+", re.sub(r"[#*]", "", content).strip())[0]
 
 
-def test_the_preface_is_gone_and_the_first_sentence_answers():
+def test_the_preface_is_gone_and_the_first_sentence_answers(app_state):
+    #: `app_state`: a switch topic reads its saved state, which otherwise builds the config in the repo's `data/` folder.
     questions = _questions()
     assert len(questions) >= 60
     shared = 0

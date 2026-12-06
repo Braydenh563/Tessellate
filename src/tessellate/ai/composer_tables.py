@@ -27,7 +27,7 @@ from __future__ import annotations
 import re
 
 from tessellate import data
-from tessellate.ai import composer_replies
+from tessellate.ai import composer_replies, composer_social_added
 from tessellate.core.lazyre import lazy_compile
 
 VOICES = ("natural", "professional")
@@ -335,101 +335,13 @@ EXTRA_TRAILERS = EXTRA_TRAILERS + data.deep_tuple(data.table("composer_tables.js
 EXTRA_LEAD_INS = EXTRA_LEAD_INS + data.deep_tuple(data.table("composer_tables.json")["EXTRA_LEAD_INS.1"])
 NEXT_STEPS_EXTRA = NEXT_STEPS_EXTRA + data.deep_tuple(data.table("composer_tables.json")["NEXT_STEPS_EXTRA.1"])
 NEXT_STEPS_PROFESSIONAL = NEXT_STEPS_PROFESSIONAL + data.deep_tuple(data.table("composer_tables.json")["NEXT_STEPS_PROFESSIONAL.1"])
-for _kind, _lines in {
- 'morning': ['Good morning. Need to find anything today?'],
- 'compliment': ['I try my best. Anything else to check?',
-                "Thanks. Ask away when you're ready.",
-                "That's very kind. What's next on the agenda?",
-                'I appreciate it. Anything else I can find?',
-                'Glad I could help. Want me to dig up anything else?',
-                "You're too kind. What else can we find in your notes?",
-                'Thank you. Ready for the next question whenever you are.'],
- 'insult': ['Ouch, sorry about that. Try asking it another way?',
-            "My bad. I'll try to do better. What should we look up?",
-            "Sorry. Let's try again. What are we looking for?",
-            'Sorry to let you down. How about we try searching another way?',
-            "I'll take the hit. What should we look for instead?",
-            "My apologies. Let's see if we can get it right this time."],
- 'emotion': ['I hear you. Take your time. What can I help you find?',
-             "Got it. I'm here when you're ready to check your notes.",
-             "That's completely understandable. Let me know what you want to look up.",
-             "I'm sorry to hear that. Whenever you're ready, I'm here.",
-             'Take a breath. Let me know when you need to search for something.',
-             "I understand. Let's focus on what we can find in your notes.",
-             'It happens to the best of us. What can I look up for you?',
-             "I've got you covered. What do you need from your notes?"],
- 'how': ["I'm doing great, thanks for asking. What should we search for?",
-         "Everything's running smoothly here. What's on your mind?",
-         "I'm well. Let's dive into your notes.",
-         'Doing good. Ready to find whatever you need.'],
- 'sorry': ["It's all good. Let's try again.",
-           "Don't worry about it. What can I find for you?",
-           'No worries at all. What should we search for?',
-           "It's fine, really. Let me know what you need.",
-           "All good. Let's move on to the next search."],
- 'laugh': ["Haha, right? Anyway, what's next?",
-           "Glad you're amused. What should we look at now?",
-           'Heh. Let me know if you need me to find anything else.',
-           'Always good for a laugh. Ready for the next question?'],
- 'reaction': ['Indeed. Anything else you want me to search?',
-              'Totally. Want to check anything else?',
-              'Yep. What else can I dig up?',
-              'I know, right? What should we look for next?'],
- 'confused': ["I didn't quite catch that. Could you phrase it differently?",
-              "I'm a bit lost. Can you try asking in another way?",
-              "I'm not sure I understand. Could you rephrase?"],
- 'ack': ['Got it. What else?',
-         'Okay. Let me know what you need.',
-         'Acknowledged. Ready when you are.',
-         'Alright. What should we look for now?'],
- 'who': [("I'm your assistant for searching notes. Ask me a question and I'll find the answer in your "
-         'records.')],
- 'about_app': [("I'm designed to retrieve answers directly from your notes. Ask me anything you've recorded, "
-               "and I'll find it.")]}.items():
+for _kind, _lines in composer_social_added.NATURAL_ADDED.items():
     SOCIAL_NATURAL_EXTRA[_kind] = tuple(SOCIAL_NATURAL_EXTRA.get(_kind, ())) + tuple(_lines)
-for _kind, _lines in {
- 'morning': ['Good morning. What would you like to check first?',
-             'Good morning. Need to find anything today?'],
- 'compliment': ['Thank you. Is there anything else you would like to review?',
-                'I appreciate the feedback. What would you like to review next?'],
- 'insult': ['My apologies if the results were unhelpful. How may I improve the search?',
-            'I will strive to do better. Please rephrase the question and I will look again.'],
- 'emotion': ['Understood. How may I assist you with your notes?',
-             'Noted. What would you like to review today?']}.items():
+for _kind, _lines in composer_social_added.PROFESSIONAL_ADDED.items():
     SOCIAL_PROFESSIONAL[_kind] = tuple(SOCIAL_PROFESSIONAL.get(_kind, ())) + tuple(_lines)
 
 
-# --- insights (CHAT_PLAN Phase 6, decision 32) -------------------------------------
-#
-# Each line a measurement with one fixed hedge, never a claim. Every slot is
-# typed (`INSIGHT_SLOTS`): a count, a date, the subject asked about or tagged,
-# or the person's own words; `tests/test_insights.py` holds the slots to it.
-
-INSIGHT_TEMPLATES: dict[str, str] = {
-    "recurrence": "{subject} has come up {count} times since {since}{after}; {hedge}.",
-    "streak": "You have written about {subject} {weeks} weeks running.",
-    "drift": "Since {since}, no later note picks up {plan}. It may still be open.",
-    "contrast": "On {first} you wrote {before}; on {last}, {after_said}. You may have changed your mind.",
-    "load": "The week of {week} had {count} notes against a usual {usual}; a busy week.",
-    "time_of_day": "Of your {subject} notes, {count} of {total} say {when}.",
-    "span": "You first wrote about {subject} on {first} and last on {last}, {count} notes in all.",
-    "together": "Your notes about {subject} also name {other} in {count} of them.",
-    "silence": "Nothing about {subject} since {last}.",
-}
-INSIGHT_HEDGES: dict[str, str] = {
-    "hobby": "that may be a hobby forming",
-    "recurs": "that keeps coming up",
-}
-#: What each slot may hold: "count" (a whole number the rule counted),
-#: "date" (a day the notes were written), "subject" (the asked word or a tag),
-#: "span" (a note's own words, a fact's text), "clause" (a fixed clause with a
-#: count in it), "hedge" (one of `INSIGHT_HEDGES`).
-INSIGHT_SLOTS: dict[str, str] = {
-    "count": "count", "weeks": "count", "usual": "count",
-    "since": "date", "first": "date", "last": "date", "week": "date",
-    "subject": "subject", "plan": "span", "before": "span", "after_said": "span",
-    "after": "clause", "hedge": "hedge", "total": "count", "other": "subject", "when": "word",
-}
+from tessellate.ai.composer_insight_tables import INSIGHT_HEDGES, INSIGHT_SLOTS, INSIGHT_TEMPLATES  # noqa: E402,F401
 
 #: Who it is and what it does are said as Atlas's assistant (CHAT_PLAN decision 36,
 #: `composer.SOCIAL`): the unnamed lines added for these two kinds are retired.
@@ -469,3 +381,29 @@ def concepts(terms: list[str], vocabulary: set[str], stem) -> list[str]:
         return next((w for m in CONCEPTS.get(term, ()) for w in (m, stem(m)) if w in vocabulary), "")
 
     return [member(t) or t for t in terms]
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = [
+    "INSIGHT_HEDGES",
+    "INSIGHT_SLOTS",
+    "INSIGHT_TEMPLATES",
+    "BARE_COMPARE_SIDES",
+    "CANON",
+    "COMPARE_SHAPE_EXTRA",
+    "EXTRA_ASKING_WORDS",
+    "EXTRA_COMPARE_SIDES",
+    "EXTRA_CONTRACTIONS",
+    "EXTRA_LEAD_INS",
+    "EXTRA_PHRASES",
+    "EXTRA_SYNONYM_GROUPS",
+    "EXTRA_TRAILERS",
+    "EXTRA_WRAPPERS",
+    "LOWER_PAIR",
+    "NEXT_STEPS_EXTRA",
+    "NEXT_STEPS_PROFESSIONAL",
+    "OVERVIEW_PHRASES",
+    "PAIRED",
+    "SHAPE_WORDS",
+    "VOICE_VARIANTS",
+]

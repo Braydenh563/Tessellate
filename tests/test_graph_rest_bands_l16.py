@@ -10,9 +10,9 @@ their rest frame is the same pixels at the same moment.
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._js_scope import canvas_text
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+JS = canvas_text()
 
 
 def _between(start: str, end: str) -> str:

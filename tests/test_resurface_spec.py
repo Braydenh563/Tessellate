@@ -9,8 +9,8 @@ vector and drops anything marked "never again" (a correction, I7).
 from __future__ import annotations
 
 import pytest
-
-from tests._clock import SUITE_LOCAL, SUITE_NOW, cpu_seconds, pin_clock
+from tests._clock import SUITE_LOCAL, SUITE_NOW, pin_clock
+from tests._clock import cpu_seconds
 
 
 @pytest.fixture(autouse=True)

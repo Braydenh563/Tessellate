@@ -11,10 +11,9 @@ that tells the worker nothing (0 px after, the view unmoved).
 """
 
 import re
-from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 
-CANVAS = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def _handler(name: str) -> str:

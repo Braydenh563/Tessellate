@@ -8,9 +8,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import with_pieces
+
 ROOT = Path(__file__).resolve().parents[1]
 CLOCK = (ROOT / "frontend/js/utility-tools.js").read_text(encoding="utf-8")
-DASH = (ROOT / "frontend/js/dashboard.js").read_text(encoding="utf-8")
+DASH = with_pieces("dashboard.js")
 PANES = (ROOT / "frontend/js/settings-panes.js").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend/css/utilities-lazy.css").read_text(encoding="utf-8")
 

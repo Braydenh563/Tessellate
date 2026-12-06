@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 LIB = (JS / "whiteboard-library.js").read_text(encoding="utf-8")
@@ -44,7 +46,7 @@ def test_the_selection_popup_asks_where_the_focus_is_before_any_selection_getter
 def test_the_ocr_dock_fit_takes_its_width_from_its_resize_observer() -> None:
     # `ocrScheduleFitDock`: 21 to 41 ms of forced layout per frame. A repeat fit with the layout
     # dirty: 169 to 334 ms before, 0 to 1 after (4x CPU, n 3 each); it still folds to step 3 at 700.
-    library = (JS / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")  # the OCR dock split into library-ocr-*.js pieces
     fit = _fn(library, "ocrFitDock")
     assert "ocrUi.dockWidth ??" in fit and fit.count("getBoundingClientRect") == 1
     assert "ocrUi.dockWidth = entry.borderBoxSize" in _fn(library, "ocrWatchDock")

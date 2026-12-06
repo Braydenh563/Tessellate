@@ -22,6 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js" / "timeline.js"
 ANCHOR = date(2026, 10, 4)
@@ -87,7 +88,7 @@ EXPECTED = {
 
 
 def _run(shapes: dict[str, dict[str, int]]) -> dict[str, str]:
-    source = JS.read_text(encoding="utf-8")
+    source = frontend_text("timeline.js")
     key_fn = _between(source, "function timelineBucketKey", "// The header a bucket wears")
     auto = _between(source, "const TIMELINE_AUTO_MAX_HEADERS", "// Cached on the strip itself")
     script = (
@@ -146,6 +147,6 @@ def test_the_chosen_scale_always_meets_the_stated_done_when():
 
 
 def test_the_feed_asks_the_resolver_with_no_argument_and_caches_it_on_the_strip():
-    source = JS.read_text(encoding="utf-8")
+    source = frontend_text("timeline.js")
     assert "timelineResolvedScale()" in source
     assert "timelineAutoCache.density !== timelineDensity" in source

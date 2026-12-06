@@ -11,12 +11,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import gc_frame, unwrapped
-from tests._app_js import index_html_text
+from tests._js_scope import gc_frame, canvas_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+GRAPH = with_pieces("graph.js")
+CANVAS = canvas_text()
 HTML = index_html_text()
 
 

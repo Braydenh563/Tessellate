@@ -14,9 +14,10 @@ from __future__ import annotations
 import re
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 DOCS = (JS_DIR / "chat-docs.js").read_text(encoding="utf-8")
-TURN = (JS_DIR / "chat-turn.js").read_text(encoding="utf-8")
+TURN = frontend_text("chat-turn.js")
 
 
 def _body(source: str, name: str) -> str:

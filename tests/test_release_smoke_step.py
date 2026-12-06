@@ -277,13 +277,15 @@ def test_reinstall_is_wired_into_main_and_never_touches_notes():
     process this suite does not start."""
     import ast
 
-    tree = ast.parse(MAIN_PY.read_text(encoding="utf-8"))
+    # `_repair_install` moved to launcher_tools.py with the launcher split (L-world-class-914).
+    tools = MAIN_PY.with_name("launcher_tools.py")
     functions = {
         node.name: node
-        for node in ast.walk(tree)
+        for path in (MAIN_PY, tools)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     }
-    assert "_repair_install" in functions, "no _repair_install() in __main__.py"
+    assert "_repair_install" in functions, "no _repair_install() in launcher_tools.py"
     repair_fn = functions["_repair_install"]
     # The CODE, not the docstring explaining what it deliberately does not
     # touch: that sentence would otherwise fail this exact check for
@@ -296,7 +298,9 @@ def test_reinstall_is_wired_into_main_and_never_touches_notes():
         assert off_limits not in repair_code, (off_limits, repair_code)
     assert "webview" in repair_code  # the one thing it is allowed to clear
 
-    main_src = ast.get_source_segment(MAIN_PY.read_text(encoding="utf-8"), functions["main"])
+    main_text = MAIN_PY.read_text(encoding="utf-8")
+    main_node = next(n for n in ast.walk(ast.parse(main_text)) if isinstance(n, ast.FunctionDef) and n.name == "main")
+    main_src = ast.get_source_segment(main_text, main_node)
     assert "args.reinstall" in main_src
     assert "_repair_install()" in main_src
     # Falls through to the ordinary startup path: a repair that does not

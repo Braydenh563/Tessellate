@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 
 

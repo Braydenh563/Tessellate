@@ -12,15 +12,16 @@ import json
 import re
 import shutil
 import subprocess
-
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import frontend_text
 from tests._css_paths import sheets
+from tests._js_scope import unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+MOTION = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -57,7 +58,7 @@ console.log(JSON.stringify({
         assert el < 0 and 140 <= raise_ - el <= 176, (raise_, el)
 
 
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def test_the_large_view_opens_on_its_resting_limbs() -> None:
@@ -71,7 +72,7 @@ def test_the_large_view_opens_on_its_resting_limbs() -> None:
     assert "box.atlasRig.fresh = true;" in cut and "atlasRigWake(box);" in cut
 
 
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def test_a_walk_starts_and_stops_from_where_the_body_is() -> None:
@@ -240,7 +241,7 @@ def test_it_comes_in_three_ways_or_more_wherever_it_stands() -> None:
     `scratchpad/ui-sweeps/entries.js`: every way settles within 1px of the
     perch, no way twice running, both kinds). No squash on landing: DESIGN.md,
     "an entrance never squashes or grows it" (e9ee04b4a)."""
-    src = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    src = frontend_text("avatars.js")
     enter = _fn(src, "nameMarkBuddyEnter")
     lists = re.findall(r"ways = \[([^\]]*)\]", enter)
     assert len(lists) == 5
@@ -265,7 +266,7 @@ def test_atlas_takes_three_ways_per_pose_and_never_the_last() -> None:
     the hair and the nebula stream, and a state entered again takes a
     different one from the last time it was in it (it took the same one
     half the time for a two-variant state, and could at any return)."""
-    life = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     lower = life[life.index("const ATLAS_LOWER_STATES = {") : life.index("const ATLAS_HAIR_STATES")]
     for state, row in re.findall(r"  (\w+): \{ ms: [0-9]+, ease: \"[^\"]+\", v: (\[\[.*\]\]) \},", lower):
         assert row.count("], [") >= 2, state

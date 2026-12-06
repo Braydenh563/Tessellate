@@ -8,11 +8,12 @@ now says that plainly, as the Python interrupt already did, instead of only the 
 
 from __future__ import annotations
 
-from tests.test_code_documents import JS, _fn, _node
+from tests.test_code_documents import _fn, _node
+from tests._app_js import with_pieces
 
 
 def _overtime(lang: str, interrupted: int = 0):
-    code = (JS / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     prelude = (
         "const DOC_RUN_TIMEOUT_MS = 10000; const DOC_CONSOLE_INTERRUPT_MS = 3000;\n"
         "const out = { rows: [], stops: [], sent: [], cleared: 0 };\n"

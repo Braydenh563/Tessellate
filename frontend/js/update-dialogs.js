@@ -100,6 +100,7 @@ async function askUpdateChoiceOnce() {
     { confirmLabel: "Check automatically", cancelLabel: "Don't check", danger: false }
   );
   await ensureModule("onboarding").catch(() => {});
+  if (typeof firstRun !== "undefined" && firstRun.fresh) return;
   await untilNoDialogOpen();
   const yes = typeof firstRunTurn === "function" ? await firstRunTurn(ask, "updates") : await ask();
   //: Escape or the backdrop answers undefined (not a "no"): nothing stored,
@@ -197,7 +198,7 @@ async function showUpdateBar(result) {
     // success the app exits itself shortly after (routes_update.py).
     if (!ok) {
       update.disabled = false;
-      toast(text.textContent || voiceLine("failed", "apply the update"), true);
+      toast(text.textContent || voiceLine("failed", "apply the update"), true, { action: ["Try again", () => update.click()] });
     }
   }, false);
   // Closable notice recipe (DESIGN.md): the icon-only ghost button is the last child.

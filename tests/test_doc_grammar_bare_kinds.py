@@ -14,10 +14,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 WORKER = (JS / "harper-worker.js").read_text(encoding="utf-8")
 
 
@@ -62,7 +63,7 @@ def test_every_reader_of_the_asked_lints_goes_through_findings_or_the_span_only_
         name for name, text in readers.items() if re.search(r"(?<!function )docGrammarAsk\(", text)
     }
     # composer-lint.js (the chat box underlines, L-chat-227) reads the lints through `docGrammarFindings` too.
-    assert callers == {"composer-lint.js", "documents-prose.js", "whiteboard-map-more.js"}, callers
+    assert callers == {"composer-lint.js", "documents-prose-grammar.js", "whiteboard-map-stamps.js"}, callers
     merge = readers["documents-languagetool.js"]
     body = merge[
         merge.index("async function merge(") : merge.index("window.docSpell.languageTool = merge;")

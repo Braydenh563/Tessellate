@@ -57,14 +57,13 @@ def test_health_carries_the_stamp(client):
 
 
 def test_about_shows_the_build_and_a_folder_that_cannot_be_written():
-    from pathlib import Path
+    """The build line became the About facts grid (L-ui-modernisation-36); the facts still carry the commit, the
+    read-only folder and the notebook's id."""
+    from tests._app_js import with_pieces
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
-    fill = js[js.index('const aboutHealth = await apiJson("/health")') :][:1400]
-    assert "openSettingsModal.buildLine(aboutHealth)" in fill
-    # The #224 merge kept one build line (both sides had added one); it is written here.
-    line = js[js.index("openSettingsModal.buildLine = (h) =>") :][:600]
-    assert "source_commit" in line and "data_dir_writable" in line
+    js = with_pieces("settings-controls-about.js")
+    facts = js[js.index("function aboutFacts(health)") :][:1400]
+    assert "source_commit" in facts and "data_dir_writable" in facts and "data_dir_id" in facts
 
 
 _BUILD = {"source_commit", "started_at", "data_dir_id", "data_dir_writable"}

@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR
 from tests._css_paths import css_text
+from tests._app_js import frontend_text
 
 CSS = css_text()
 #: dashboard.js is lazy (not in the boot scripts `app_js_text()` reads).
-JS = (JS_DIR / "dashboard.js").read_text(encoding="utf-8")
+JS = frontend_text("dashboard.js")
 
 
 def _body(selector: str) -> str:

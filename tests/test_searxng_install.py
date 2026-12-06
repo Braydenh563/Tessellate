@@ -904,7 +904,7 @@ def test_run_streaming_hands_each_line_to_the_callback():
     assert result.stdout == "1\n2\n3\n"
 
 
-def test_run_streaming_times_out_on_a_child_that_goes_quiet_without_exiting():
+def test_run_streaming_times_out_on_a_child_that_goes_quiet_without_exiting(monkeypatch):
     """The actual bug: a child producing no output but still alive used to
     block here forever, because the old deadline check only ran *between*
     lines read from a blocking iterator. Must raise within roughly

@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
-ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+ATLAS = with_pieces("atlas.js")
 CSS = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
 
 
@@ -30,7 +31,9 @@ def test_one_tile_per_look_of_uneven_specks() -> None:
 
 def test_both_looks_lower_bodies_take_it() -> None:
     uses = re.findall(r'atlasMake\("path", \{ class: "atl-lower-stipple", d: ([\w.]+), fill: `url\(#\$\{id\}-stipple\)` \}', ATLAS)
-    assert sorted(uses) == ["part.fill", "spec.sower.fill"], "her dress and his trail (the ribbon)"
+    # her dress and his trail (the ribbon), each once in the lower body and once
+    # in the join band (L-world-class-873), which must look the same.
+    assert sorted(uses) == ["part.fill", "spec.sower.fill", "spec.sower.fill", "spec.trail.fill"]
 
 
 def test_it_is_painted_in_the_rig_and_kept_faint() -> None:

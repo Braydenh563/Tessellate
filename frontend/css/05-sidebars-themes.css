@@ -360,26 +360,6 @@
   transition: opacity var(--motion-base) var(--ease-out), visibility 0s linear 0s;
 }
 
-/* The shutter (avatars.js, `nameMarkBuddyRideFrames`): riding, a clipping
-   box the band's own size that the area's scroll slides down (or up), so a
-   head the band was widened for at its perch goes under the bar with the
-   perch rather than over it. Not riding, a point with nothing clipped. */
-#nm-buddy-band .nm-buddy-shutter {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-}
-
-#nm-buddy-band .nm-buddy-rider {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-}
-
 /* The one main landmark (INBOX 433, index.html): a box for the accessibility
    tree only. `contents` gives it no box of its own, so the tab pages lay out
    as the body's children exactly as they did before it existed, and every
@@ -1386,8 +1366,8 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--callout-accent) 18%, transparent);
   color: var(--callout-accent);
@@ -1957,26 +1937,7 @@ math .math-xcancel {
   min-height: 0;
   overflow: hidden;
 }
-/* Third report of the same thing ("still doesn't float and stay 100% the
-   height of the screen"), and the sticking was never the part that was
-   broken: measured, not guessed: with the log list open, scrolling the
-   container left the sidebar pinned at y=197 exactly, so `position: sticky`
-   was doing its job. The height was wrong. `--page-sticky-h` is
-   viewport-minus-app-chrome (655px here), which is the right figure only for
-   a sidebar whose scrolling ancestor IS the page, `.doc-sidebar`'s case,
-   which is where that pattern was copied from. This sidebar's scrolling
-   ancestor is `#library-view-skills`, a *nested* scroller only 534px tall,
-   so the cap overshot by 121px and the card ran 52px past the bottom of an
-   800px screen: its end was below the fold, which is what "not the height of
-   the screen" was describing. `cqh` resolves against that real scroller
-   instead of the page. `container-type: size` is safe on it specifically
-   because its height is already externally determined (a flex child with a
-   definite height), so declaring it changes no layout, it only makes the
-   height nameable. The `--page-sticky-h` line above stays as the fallback
-   for anything without container-query support. */
-#library-view-skills {
-  container-type: size;
-}
+
 #skills-sidebar {
   max-height: 100cqh;
 }
@@ -2337,6 +2298,27 @@ body.resizing-sidebar {
   background: none;
   padding-left: 0;
 }
+/* **One control order, folded or open (owner, 2026-12-05).** Open, the strip
+   reads mode switch, then the tools' own controls with the fold chevron last at
+   the far right. Folded, the cluster was one flex item and the switch was
+   pushed after it, so the chevron jumped to the left of the switch. The
+   cluster steps out of the layout (`display: contents`) so its controls and
+   the switch order together: the word, the switch, then the cluster's controls
+   in their own order, the chevron last. */
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools {
+  display: contents;
+}
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-more,
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-layout,
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-gutter,
+.doc-toolbar.is-collapsed:has(> :is(#entry-view-seg, #entry-preview-toggle, [data-note-preview])) > .doc-toolbar-tools > .doc-toolbar-collapse {
+  order: 3;
+}
+/* The controls are named, not `> *`: a `:has()` anchor ending in a universal
+   child restyles every descendant on each insert (tests/test_tab_entry_cost.py). */
+.doc-toolbar.is-collapsed > .doc-toolbar-tools > .doc-toolbar-collapsed-name {
+  order: 0;
+}
 /* (The open menu's own positioning now lives with the row-mode rule above,
    which takes it out of the strip's flow entirely. A `position: absolute`
    here would put it straight back into the scroller it needs to escape.) */
@@ -2442,9 +2424,23 @@ body.resizing-sidebar {
   margin: 0 var(--space-1);
   background: none;
 }
-.note-toolbar .doc-toolbar-collapse,
-.note-toolbar .doc-toolbar-layout {
+.note-toolbar .doc-toolbar-layout,
+.note-toolbar:not(#note-toolbar) .doc-toolbar-collapse {
   display: none;
+}
+/* The capture strip folds and unfolds (the owner, 2026-12-01: once open there
+   was no way back, and the folded bar was a grey band holding one word and
+   the view buttons). Folded it is a quiet row, not a bar: no fill, the word
+   with its caret as a button's reach, the Live/Source/Read switch at the right. */
+#note-toolbar.is-collapsed {
+  background: none;
+  cursor: pointer;
+}
+#note-toolbar.is-collapsed .doc-toolbar-collapsed-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text);
 }
 /* **One chrome for the whole strip, whatever element a control happens to be.**
    Reported: "the expand toolbar and hide formatting tools dont have curved
@@ -2535,17 +2531,6 @@ body.resizing-sidebar {
   background: var(--border);
 }
 
-@media (max-width: 599.98px) {
-  #tab-documents .doc-back-label,
-  #tab-documents .doc-ai-label,
-  #tab-documents .doc-dock-status,
-  #tab-documents .doc-actions > .doc-toolbar-sep,
-  #tab-documents .doc-hint,
-  #tab-documents #doc-caret {
-    display: none;
-  }
-}
-
 /* And on a touch-first tablet, the keyboard help too: the same Ctrl chords,
    on a screen that is held rather than typed at (INBOX 430, "rework its
    controls for phone and tablet"). A tablet with a keyboard attached reports
@@ -2598,6 +2583,18 @@ body.resizing-sidebar {
   text-align: center;
   justify-content: center;
 }
+
+/* The icons and the words spaced by the token, centred on one line (owner bug on #257: the icon
+   leaned on the text by a 0.35em margin, not a gap). */
+.conv-browse-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.conv-browse-all > .ph {
+  margin-inline: 0;
+}
 #conversation-list li {
   gap: 0.4rem;
   align-items: center;
@@ -2645,8 +2642,10 @@ body.resizing-sidebar {
 }
 /* One rule between the pinned block and the rest, so pinning reads as a
    section rather than an unexplained reordering. */
-.conv-divider {
+/* The id outranks `#conversation-list li`'s target height, which drew it as a 28px box (L-chat-305). */
+#conversation-list li.conv-divider {
   height: 1px;
+  min-height: 0;
   padding: 0;
   margin: 0.4rem 0.25rem;
   background: var(--border);
@@ -3512,6 +3511,45 @@ body.resizing-sidebar {
   --border: rgba(230, 234, 238, 0.11);
   --chip-bg: rgba(230, 234, 238, 0.06);
 }
+
+/* The solid palettes keep their panel colours, and with the glass on the Glass opacity slider thins them: at 100% each
+   token is the palette's own solid (so the look is unchanged), lower mixes it toward clear, as the glass palettes' tokens
+   do. Without this the slider changed `--glass-opacity` and nothing read it (measured: a panel's alpha 1 at 5% and at 100%). */
+:root[data-palette="utilitarian"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f7f6f4 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+
+:root[data-palette="utilitarian"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #1e1e1c calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #242422 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #1a1a19 calc(var(--glass-opacity) * 100%), transparent);
+}
+
+:root[data-palette="paper"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #faf9f6 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f3f1ec calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+
+:root[data-palette="paper"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #141312 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #1c1b19 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #1a1917 calc(var(--glass-opacity) * 100%), transparent);
+}
+
+:root[data-palette="mono"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #f8f9fa calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f0f2f4 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+
+:root[data-palette="mono"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #161a1f calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #1c2127 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #12161a calc(var(--glass-opacity) * 100%), transparent);
+}
 /* **Every palette's opaque surface is its own.** `--modal-bg-opaque` (menus,
    docks, popovers, the graph toolbar) was only ever set by the base theme, so
    under any palette it stayed the Classic navy, rgb(24, 27, 37) measured in
@@ -4059,6 +4097,27 @@ button.is-on {
 .tabs-line > button[aria-selected="true"]::after {
   transform: scaleX(1);
 }
+
+/* **The 4.5rem floor is the underline's, not the tab's** (L-world-class-902,
+   INBOX 605's "Ask" sliver). On the box it padded a short word ("Ask", "All",
+   "Capture") out to 4.5rem, so the gaps between words ran 24 to 78px; here the
+   box is the word plus its padding and every gap is the same, and the line
+   under a short word still reads as a tab of the set. */
+:is(.notes-subtabs, .library-subtabs) > button {
+  min-width: var(--target-min);
+}
+
+:is(.notes-subtabs, .library-subtabs) > button::after {
+  inset-inline: 50% auto;
+  translate: -50% 0;
+  width: max(100%, 4.5rem);
+}
+
+:is(.notes-subtabs, .library-subtabs) > button:first-child::after {
+  /* The strip clips at its start: the first line grows toward the next tab. */
+  inset-inline: 0 auto;
+  translate: none;
+}
 /* A sub-menu bar's hover is a grey underline, no box (Phase 12 decision 2,
    the owner's Teams reference); the chosen tab's line is the accent. */
 .tabs-line > button:not(.active):not([aria-selected="true"]):is(:hover, :focus-visible) {
@@ -4142,7 +4201,7 @@ textarea.autogrow {
      `min-height`, so the two sat on one row at two heights. This was the only
      mixed-height button row left in the app (312 visible buttons walked
      across seven tabs). */
-  height: 1.75rem;
+  height: var(--control-h-dense);
   padding-block: 0;
   padding-inline: 0.6rem;
 }
@@ -4224,8 +4283,8 @@ textarea.autogrow {
    instead of competing with them. */
 #top-bar #brand-logo {
   flex: 0 0 auto;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--control-h-dense);
+  height: var(--control-h-dense);
 }
 /* **In the desktop window the title bar is the icon** (INBOX 705, "the title
    bar's app icon and the header's logo clash"). The OS frame shows the app's
@@ -4600,43 +4659,16 @@ html[data-chrome="native"] #top-bar #brand-logo {
   row-gap: 2px;
 }
 
-.doc-finding-dot-spelling {
-  background: var(--error);
-}
-.doc-finding-dot-style {
-  background: var(--accent);
-}
-.doc-finding-dot-repeat {
-  background: var(--muted);
-}
-.doc-finding-dot-grammar {
-  background: var(--warn);
-}
 /* Accessibility: the accent as a ring, so it is not read as a style note's
    filled accent dot. */
-.doc-finding-dot-access {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
+
 /* Check with AI: the accent at half strength, the dotted underline's own ink,
    so it is neither a style note's solid accent nor accessibility's ring. */
-.doc-finding-dot-ai {
-  background: color-mix(in srgb, var(--accent) 50%, transparent);
-}
+
 /* Claim check: the warning ink for a claim no note backs; one a note supports
    gets a quiet one. */
-.doc-finding-dot-claim {
-  background: var(--warn);
-}
-.doc-finding-dot-backed {
-  background: var(--muted);
-}
+
 /* A link offer: the accent as a short bar, the thin underline's own shape. */
-.doc-finding-dot-link {
-  border-radius: 0;
-  height: var(--space-1);
-  background: var(--accent);
-}
 
 /* The completion popup. `position: fixed` because it is placed in viewport
    coordinates against the caret, an absolutely-positioned list would be
@@ -5630,138 +5662,44 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   overflow: visible;
 }
 
-@supports (color: oklch(from red 0.5 clamp(0.1, c, 0.2) h)) {
-  /* The accent's part: a tint on the light, its chroma capped so a warm
-     accent warms the glow a little and never turns it (an out-of-gamut
-     colour is clipped one way when painted directly and another inside an
-     opacity layer, and a ring's front half once came out olive while its
-     back half was blue). */
-  .nm-atlas, .atl-orbits {
-    --atl-glow-c: color-mix(in oklab, oklch(from var(--accent) 0.84 clamp(0.04, calc(c * 0.7), 0.09) h) 35%, #c3d8f8);
-    --atl-ring-c: color-mix(in oklab, oklch(from var(--accent) 0.78 clamp(0.04, calc(c * 0.7), 0.1) h) 25%, #c8d6ff);
-    --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
-  }
-}
-
-.nm-atlas:not(.atl-layer) .atl-pose { rotate: calc(var(--atl-lean-dir) * 3.5deg); transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
-
 .atl-lw-root:is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(var(--atl-lean-dir) * -1.6deg); transition: rotate calc(var(--motion-slow) * 4.5) var(--ease-spring) var(--motion-fast); }
-
-.nm-atlas.atl-layer-tail { translate: calc(var(--atl-lean-dir) * -1.4px) 0; transition: translate calc(var(--motion-slow) * 4.5) var(--ease-spring) var(--motion-fast); }
-
-/* The Zs and the hearts rise on their own two roots, about where they sit. */
-.nm-atlas.atl-layer-fx-1 { transform-origin: 51px 20px; will-change: transform; }
-
-.nm-atlas.atl-layer-fx-2 { transform-origin: 40px 14px; will-change: transform; }
-
-.nm-atlas.atl-layer-body { transform-origin: 31px 90px; will-change: transform; }
-
-.nm-atlas.atl-layer-tail { transform-origin: 34px 60px; will-change: transform; }
 
 .atl-lw-root-front { will-change: opacity; }
 
-.nm-atlas.atl-layer-lids { transform-origin: 31px 37px; opacity: 0; will-change: opacity; transform: translate(calc(var(--atl-lean-dir) * 0.9px), var(--atl-head-y)) rotate(calc(var(--atl-tilt) + var(--atl-lean-dir) * 4deg)) scale(calc(var(--atl-tune-head) * var(--atl-head-k))); scale: var(--atl-open); transition: rotate var(--motion-slow) var(--ease-out); }
-
-/* A blink (atlas.js, `atlasBlink`): each frame of the lid shown from when
-   the lid reaches it on the way down until it passes it on the way up,
-   in and out over 12ms; opacity alone, the compositor's. */
-.nm-atlas.atl-layer-lidf-1.atl-blinking { animation: atl-blink-f1 320ms linear; }
-
-.nm-atlas.atl-layer-lidf-2.atl-blinking { animation: atl-blink-f2 320ms linear; }
-
-.nm-atlas.atl-layer-lidf-1.atl-blinking-slow { animation: atl-blink-slow-f1 1420ms linear; }
-
-.nm-atlas.atl-layer-lidf-2.atl-blinking-slow { animation: atl-blink-slow-f2 1420ms linear; }
-
 /* Off screen or on a hidden tab, every loop stops. */
 .atl-figure-box.atl-off :is(.nm-atlas, .nm-atlas *, .atl-lw, .atl-lw-breathe, .atl-lw-root), .atl-figure-box.atl-off, :root[data-atlas-hidden] :is(.nm-atlas, .nm-atlas *, .atl-lw, .atl-lw-breathe, .atl-lw-root), :root[data-atlas-hidden] .atl-figure-box { animation-play-state: paused !important; }
-
-/* Thinking: a hand at the chin, as the reference sheet draws it. The
-   forearm is drawn in the head's layer (atlas.js), over the face, and the
-   resting right arm steps aside for it; not while the companion sits or
-   hangs, when its arms are busy. */
-.nm-atlas .atl-chin-hand { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
-
-.nm-atlas .nmb-arm-r { transition: opacity var(--motion-base) var(--ease-out); }
-
-.nm-atlas.atl-full :is(.nmb-arm-l, .nmb-arm-r) { transition: transform calc(var(--motion-slow) * 2) var(--ease-spring), opacity var(--motion-base) var(--ease-out); }
-
-/* Under 28px the miniature bust (INBOX 650): a fine line round the
-   silhouette in the figure's own line colour, so it holds its shape on any
-   ground without the sticker's heavy outline the old icon wore; the ear
-   tufts a little shorter so they do not crowd the crop. */
-.nm-atlas.atl-tiny .atl-edge { stroke: var(--atl-line); stroke-width: 1.6; opacity: 0.5; }
-
-.nm-atlas .atl-mane .atl-hair-neb { opacity: 0.22; }
-
-.nm-atlas[data-atlas-look="feminine"] .atl-tail-galaxy { opacity: 0.56; }
-
-/* Round 9: the hair's cap (atlas.js, `atlasHairCap`), fuller than a lock
-   so the crown reads as hair, not skin under a veil, and a faint parting. */
-.nm-atlas .atl-hair-cap .atl-cap-fill { opacity: 0.94; }
-
-.nm-atlas .nmp-coil .atl-band-fill { opacity: calc(0.92 * var(--atl-tune-strand)); }
-
-.nm-atlas .atl-band > .atl-band-fill { opacity: 0.58; }
-
-/* Round 9: the orbit's depth. The far half (under the figure) is quieter,
-   the near half (over the mane and the rings) a little brighter, its lit
-   edge and its stream stronger; they meet where the ribbon turns edge-on,
-   so the step is never seen. */
-.nm-atlas .atl-band-back > .atl-band-fill { opacity: 0.5; }
-
-.nm-atlas .atl-band-back > .atl-band-stream { opacity: 0.12; }
-
-.nm-atlas .atl-band-front > .atl-band-fill { opacity: 0.66; }
-
-.nm-atlas .atl-band-front > .atl-band-stream { opacity: 0.24; }
-
-.nm-atlas .atl-band-front > .atl-band-edge-soft { opacity: 0.34; }
-
-html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-star { display: none; }
-
-.nm-atlas .atl-astral-back .atl-astral-edge { opacity: 0.3; }
-
-/* (The waist and tail wisps turned 16 to 42 degrees lying and curled, with
-   the lower layer; both lie down with the torso now, INBOX 619. The pose
-   shapes, `.atl-lower`, still reach them by class.) */
-/* Each pose shapes the skirt from the group inside the layer, about the
-   waist (a static transform, which costs nothing): seated it pools and
-   spreads over the ledge; floating it trails behind the tilted body;
-   hanging it falls straight; leaning it swings the other way; sitting
-   cross-legged it spreads widest. Gently (INBOX 615, 619): a turn or a
-   spread here moves the outline where the torso fades into it, so each is
-   a few degrees or a few per cent, and the join stays one silhouette. */
-.nm-atlas .atl-lower { transition: transform var(--motion-slow) var(--ease-out); }
-
-/* The inline size has no heart eyes to swap in, so its eyes stay. */
-.nm-atlas.atl-tiny .atl-iris { opacity: 1; }
-
-/* Round 9: the doze's night cap (atlas.js, `atlasNightcap`): night sky
-   with a pale brim and a star at the tip, faded in with the mood. */
-.nm-atlas .atl-nightcap { opacity: var(--atl-nightcap); transition: opacity var(--motion-slow) var(--ease-out); }
-
-/* Between expressions every part eases; nothing here moves a layout box. */
-.nm-atlas .atl-eye,
-.nm-atlas .atl-pupil,
-.nm-atlas .atl-lid,
-.nm-atlas .atl-lid-low,
-.nm-atlas .atl-brow,
-.nm-atlas .atl-head,
-.nm-atlas .atl-pose,
-.nm-atlas .atl-crest,
-.nm-atlas .atl-tail,
-.nm-atlas .atl-star {
-  transition: transform var(--motion-slow) var(--ease-out);
-}
-
-/* The companion's props in Atlas's own materials (atlas.js,
-   `atlasHeadProps`, `atlasHandProps`); avatars.js shows each slot. Outside
-   the companion they never show. */
-.nm-atlas:not(.atl-figure) .nmp { opacity: 0; }
 /* L-documents-53 */
 #entry-view-seg {
   margin: 0;
+}
+
+/* In the strip the switch is the strip's own buttons, not a `.seg` well: the well was 40px tall
+   beside 32px tools, every segment filled and the chosen one rimmed (the owner's "grey pill" that
+   pushed Insert to a hidden line). Resting segments are bare; the chosen one wears the strip's one
+   "on", the accent edge and soft fill Bold pressed wears (09-editor.css). */
+#note-toolbar > #entry-view-seg {
+  padding: 0;
+  background: transparent;
+  flex-wrap: nowrap;
+}
+
+#note-toolbar > #entry-view-seg > button:not([aria-pressed="true"]) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+#note-toolbar > #entry-view-seg > button:not([aria-pressed="true"]):is(:hover, :focus-visible) {
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
+
+#note-toolbar > #entry-view-seg > button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: none;
+  color: var(--ink);
 }
 .note-composer.is-reading :is(.note-surface, #entry-content) {
   display: none;
@@ -5930,22 +5868,21 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    them has anything passing behind it.
    A token of its own rather than a shadow: `--glass-shadow` is a drop shadow
    around a whole surface, and what this needs is a one-sided fall-off from
-   the bar into the content. Its light value is the border ink at a tenth;
+   the bar into the content, so the token holds the whole shadow and the two
+   strips and the docks name it once. Its light value is the border ink at a tenth;
    its dark value is real black, because on a dark page a translucent grey
    lightens what it covers and the effect inverts into a glow. */
 :root {
-  --scroll-edge: rgba(31, 36, 48, 0.10);
-  /* The fall-off itself, so the two strips and the docks name it once. */
-  --shadow-scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) var(--scroll-edge);
+  --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(31, 36, 48, 0.10);
 }
 
 :root[data-mode="dark"] {
-  --scroll-edge: rgba(0, 0, 0, 0.38);
+  --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(0, 0, 0, 0.38);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --scroll-edge: rgba(0, 0, 0, 0.38);
+    --scroll-edge: 0 var(--space-2) var(--space-6) calc(-1 * var(--space-3)) rgba(0, 0, 0, 0.38);
   }
 }
 
@@ -6154,4 +6091,17 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   --atl-md: #c3c4f1;
   --atl-dp: #a49fdd;
   --atl-rim: #7d74c2;
+}
+
+@supports (color: oklch(from red 0.5 clamp(0.1, c, 0.2) h)) {
+  /* The accent's part: a tint on the light, its chroma capped so a warm
+     accent warms the glow a little and never turns it (an out-of-gamut
+     colour is clipped one way when painted directly and another inside an
+     opacity layer, and a ring's front half once came out olive while its
+     back half was blue). */
+  .nm-atlas, .atl-orbits {
+    --atl-glow-c: color-mix(in oklab, oklch(from var(--accent) 0.84 clamp(0.04, calc(c * 0.7), 0.09) h) 35%, #c3d8f8);
+    --atl-ring-c: color-mix(in oklab, oklch(from var(--accent) 0.78 clamp(0.04, calc(c * 0.7), 0.1) h) 25%, #c8d6ff);
+    --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
+  }
 }

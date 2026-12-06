@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import captions, captions_process
-from tessellate.core import extra_downloads, extras
+from tessellate.core import extra_downloads, extras, extras_model
 
 import importlib.util
 
@@ -50,8 +50,8 @@ def test_the_engine_is_the_pinned_wheel_and_the_model_a_pinned_download():
     assert "/main/" not in download.url, "a commit, so the bytes cannot move"
     assert download.sha256 == "c77c5766f1cef09b6b7d47f21b546cbddd4157886b3b5d6d4f709e91e66c7c2b"
     assert download.size == 32166155 and download.unpack == "file"
-    assert download.members == (("", extras.CAPTIONS_MODEL_FILE),)
-    assert re.fullmatch(r"[A-Za-z0-9._-]+", extras.CAPTIONS_MODEL_FILE)
+    assert download.members == (("", extras_model.CAPTIONS_MODEL_FILE),)
+    assert re.fullmatch(r"[A-Za-z0-9._-]+", extras_model.CAPTIONS_MODEL_FILE)
 
 
 def test_the_bundle_installs_both_and_neither_row_says_unavailable_where_a_wheel_exists(monkeypatch):
@@ -87,7 +87,7 @@ def test_the_four_platforms_with_a_wheel_are_installable(client, monkeypatch, ke
 @pytest.fixture()
 def own_helper(monkeypatch, tmp_path):
     """Both rows 'installed', the fake as the child."""
-    model = tmp_path / extras.CAPTIONS_MODEL_FILE
+    model = tmp_path / extras_model.CAPTIONS_MODEL_FILE
     model.write_bytes(b"x")
     monkeypatch.delenv("TESSELLATE_CAPTIONS_URL", raising=False)
     monkeypatch.setattr(captions_process, "installed", lambda: True)

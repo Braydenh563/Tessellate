@@ -22,9 +22,10 @@ from tessellate.ai import entities, facts
 from tessellate.core import deps
 from tests.fakes import FakeOllama
 
-#: How long the fake model takes per call. Long enough that a save blocked
-#: behind it is unmistakable, short enough to keep the file quick.
-SLOW = 1.5
+#: The longest the fake model holds a call before giving up on the test: a
+#: hang guard only. The model is held on an event (L-general-70), so a save
+#: that queued behind it could only finish after the model did.
+HOLD = 30.0
 
 CLAIMS = (
     "The batch size should stay at 32. Should we move to 64? "
@@ -33,8 +34,9 @@ CLAIMS = (
 
 
 class SlowOllama(FakeOllama):
-    """A model that thinks for `SLOW` seconds, says when it starts, and
-    checks, while it thinks, that nobody holds the database's write lock."""
+    """A model that thinks until released, says when it starts, counts the
+    calls it finished, and checks, while it thinks, that nobody holds the
+    database's write lock."""
 
     def __init__(self) -> None:
         super().__init__(running=True)
@@ -49,7 +51,7 @@ class SlowOllama(FakeOllama):
         # could catch that save's lock rather than the pass's (PR 216 CI, 3.13: [False, True]).
         self.lock_free.append(_write_lock_is_free())
         self.thinking.set()
-        self.release.wait(SLOW * 10)
+        self.release.wait(HOLD)
         self.thought.set()
 
     def chat(self, model, messages, mode=None):  # noqa: ANN001, ANN201

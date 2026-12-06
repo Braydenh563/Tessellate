@@ -9,10 +9,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FMT = frontend_text("whiteboard-format.js")
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 

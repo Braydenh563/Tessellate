@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-JS = Path("frontend/js/whiteboard-commands.js").read_text(encoding="utf-8")
+from tests._app_js import frontend_text
+
+JS = frontend_text("whiteboard-commands.js")
 CSS = Path("frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
 
 

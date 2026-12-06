@@ -11,15 +11,18 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_web
+from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_goals, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web  # noqa: F401  # composer_walk is re-exported (tests/test_composer_boundary.py)
 from tessellate.ai.composer_study import Ctx, Reply
+
+# `composer_walk` is read as `composer_extra.composer_walk` (the front door the boundary test counts).
+__all__ = ["composer_walk"]
 
 _OPEN_IT = re.compile(
     r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?:open|show|go to|take me to|pull up|bring up|jump to|let me see)\s+"
     r"(?:(?:it|that|this|that one|this one|that note|the note|the same one)|the (first|second|third|fourth|last|1st|2nd|3rd|top|latest|newest) (?:one|note|result|match))"
     r"\s*(?:please|for me|now)?\W*$", re.I)
 _ORDINAL = {"first": 0, "1st": 0, "top": 0, "latest": 0, "newest": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "last": -1}
-_LINKED = re.compile(r"\[\*{0,2}([^\]\n]+?)\*{0,2}\]\(#/notes/(\d+)\)")
+_LINKED = re.compile(r"\[\*{0,2}([^\]\n]{1,300}?)\*{0,2}\]\(#/notes/(\d+)\)")
 
 
 def open_it(ctx: Ctx) -> Reply | None:
@@ -62,9 +65,9 @@ def start_it(ctx: Ctx) -> Reply | None:
 
 
 def answer(ctx: Ctx) -> Reply | None:
-    opened = open_it(ctx) or start_it(ctx) or composer_switch.answer(ctx) or composer_study.open_named(ctx)
-    if opened:
-        return opened
+    for first in (open_it, start_it, composer_switch.answer, composer_study.open_named, composer_goals.answer):
+        if opened := first(ctx):
+            return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):
         return composer_study.answer(ctx)
     return composer_ages.answer(ctx) or composer_amounts.answer(ctx) or composer_follow.answer(ctx) or composer_notes.answer(ctx) or composer_reminders.answer(ctx) or composer_plan.answer(ctx) or composer_quick.answer(ctx) or composer_calc.answer(ctx) or composer_study.answer(ctx)

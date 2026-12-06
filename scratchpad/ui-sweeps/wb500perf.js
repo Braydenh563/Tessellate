@@ -47,8 +47,23 @@ const stop = (page) => page.evaluate(() => { window.__wbOn = false; return { lon
         if (jobs.length >= 25) await Promise.all(jobs.splice(0));
       }
       await Promise.all(jobs);
-      await openWhiteboardBoard(id);
     }, [board.id, N]);
+    //: The board step (UI_MODERNISATION W34 gap5, 1667 f): open the seeded
+    //: board and record its first paint, two frames after the open settles,
+    //: with every long task in between.
+    const open = await page.evaluate(async (id) => {
+      const lt = [];
+      const obs = new PerformanceObserver((l) => l.getEntries().forEach((e) => lt.push(Math.round(e.duration))));
+      obs.observe({ type: "longtask" });
+      const t = performance.now();
+      await openWhiteboardBoard(id);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const ms = Math.round(performance.now() - t);
+      await new Promise((r) => setTimeout(r, 300));
+      obs.disconnect();
+      return { firstPaintMs: ms, longTasks: lt.length, longestTask: Math.max(0, ...lt) };
+    }, board.id);
+    console.log(`${kind} open ${N} items: ${JSON.stringify(open)}`);
     await page.waitForTimeout(2500);
     await page.evaluate(() => { wbSelectToolRef?.("select"); wbZoomToFit({ animate: false }); });
     await page.waitForTimeout(1500);

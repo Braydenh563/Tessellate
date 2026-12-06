@@ -141,6 +141,49 @@
   color: var(--ok);
 }
 
+/* **First run is two filled columns, not a third-wide card under a gap**
+   (L-world-class-903). With the steps card up and one widget (Quick capture)
+   on the grid, the steps ran the full width and the capture card sat a third
+   wide with the rest of its row empty. From 820px the two sit side by side
+   under Quick access; any second widget, or the steps hidden, and the page is
+   the regular dashboard again. */
+@media (min-width: 820px) {
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, calc((var(--content-max) - var(--space-6)) / 2)));
+    justify-content: center;
+    align-content: start;
+    column-gap: var(--space-6);
+  }
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-dock,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-quicklinks,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-editbar {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-first-steps {
+    grid-column: 1;
+    /* The two cards end on one line: neither leaves its own margin in the row. */
+    margin-bottom: 0;
+  }
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-first-steps > .first-steps {
+    margin-bottom: 0;
+  }
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > #dash-grid {
+    grid-column: 2;
+    /* A column, not the masonry's 1px rows: the card is as tall as the steps
+       beside it, and a flex column has no measured span to fight. */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+  }
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > #dash-grid > .dash-widget {
+    flex: 1 1 auto;
+  }
+}
+
 /* The welcome card (onboarding.js, which fetches this file when it opens).
    Its last slide's footer is three named buttons, "Skip the tour", "Back"
    and "Start the tour", 302px with their gaps; the overlay's 24px sides left

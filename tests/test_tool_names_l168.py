@@ -20,6 +20,11 @@ NOT_VERB_FIRST = {
     "notebook_structure": "read-only lookup, named in saved skills",
     "notebook_overview": "read-only lookup, named in saved skills",
     "web_search": "outbound gate and the Settings switch name it",
+    "browser_open": "the browser tool family, named together in its policy, evals and Web panel",
+    "browser_read": "the browser tool family, named together in its policy, evals and Web panel",
+    "browser_follow": "the browser tool family, named together in its policy, evals and Web panel",
+    "browser_find": "the browser tool family, named together in its policy, evals and Web panel",
+    "browser_back": "the browser tool family, named together in its policy, evals and Web panel",
 }
 
 #: First sentences over 12 words, 2026-11-14 (37 of 73). A tool leaves this set

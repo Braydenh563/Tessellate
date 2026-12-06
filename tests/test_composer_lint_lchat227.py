@@ -8,11 +8,12 @@ transparent, and the click that opens the popover."""
 import json
 import subprocess
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 SRC = (JS / "composer-lint.js").read_text(encoding="utf-8")
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 
 
 def _segments(text, findings):

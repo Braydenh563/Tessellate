@@ -8,7 +8,7 @@ def test_settings_draws_the_skill_snippet_with_its_own_copy():
 
     from tests._app_js import frontend_text
 
-    html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
+    html = (Path(__file__).resolve().parents[1] / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
     assert 'id="mcp-skill-snippet"' in html and 'id="mcp-skill-copy"' in html
     js = frontend_text("settings-controls.js")
     body = js[js.index("async function renderMcpSnippet()"):]

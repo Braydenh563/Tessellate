@@ -30,6 +30,9 @@ class GatedEmbeddings(FakeEmbeddingService):
         self.finished: list[str] = []
         self.gate = threading.Event()
         self.gate.set()
+        #: Embeds that got past the gate: one that finished before the gate
+        #: opened timed out on it, which only a caller that waited could see.
+        self.done = 0
 
     def embed_text(self, text):  # noqa: ANN001, ANN201
         self.texts.append(text)

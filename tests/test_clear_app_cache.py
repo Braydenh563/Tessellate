@@ -11,19 +11,19 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
-#: The helpers stay in phone-shell.js; the button's own listener moved to
+#: The helpers moved from phone-shell.js to the lazy app-reset.js; the button's own listener moved to
 #: settings-controls.js with every other listener inside the Settings window
 #: (2026-10-05, the boot gzip budget), so the two are read as one text.
-SHELL = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8") + "\n" + (
+SHELL = frontend_text("phone-shell.js") + "\n" + (ROOT / "frontend" / "js" / "app-reset.js").read_text(encoding="utf-8") + "\n" + (
     ROOT / "frontend" / "js" / "settings-controls.js"
 ).read_text(encoding="utf-8")
 JS = ROOT / "frontend" / "js"
-DATA = (JS / "settings-data.js").read_text(encoding="utf-8")
-SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
+DATA = frontend_text("settings-data.js")
+SETTINGS = (JS / "settings.js").read_text(encoding="utf-8") + (JS / "settings-sections.js").read_text(encoding="utf-8")
 
 
 def _function(name: str) -> str:
@@ -35,7 +35,7 @@ def test_the_button_is_in_settings_data_and_has_one_handler():
     data = INDEX[INDEX.index('id="settings-data"') : INDEX.index('id="settings-account"')]
     assert data.count('id="clear-app-cache"') == 1
     assert INDEX.count('id="clear-app-cache"') == 1
-    assert SHELL.count('$("clear-app-cache")') == 1
+    assert SHELL.count('wire("clear-app-cache"') == 1
     assert 'data-help-for="app-cache-help"' in data and 'id="app-cache-help"' in data
 
 
@@ -48,7 +48,7 @@ def test_clearing_forgets_all_three_and_the_reload_button_shares_it():
 
 
 def test_the_click_says_so_then_reloads():
-    handler = SHELL[SHELL.index('$("clear-app-cache")') :]
+    handler = SHELL[SHELL.index('wire("clear-app-cache"') :]
     handler = handler[: handler.index("});")]
     assert "App cache cleared. Reloading." in handler
     assert re.search(r"setTimeout\(\(\) => location\.reload\(\), \d+\)", handler)
@@ -78,7 +78,7 @@ ROWS = {
 def test_each_clear_names_its_button_and_the_line_that_says_how_much() -> None:
     for button, line in ROWS.items():
         assert f'id="{button}"' in INDEX and f'id="{line}"' in INDEX, button
-        assert f'$("{button}")' in DATA and f'"{line}"' in DATA, f"{button} is not wired or painted"
+        assert f'SURFACES.wire("{button}"' in DATA and f'"{line}"' in DATA, f"{button} is not wired or painted"
     assert 'id="clear-help"' in INDEX and 'data-help-for="clear-help"' in INDEX, "help is data-help-for"
 
 

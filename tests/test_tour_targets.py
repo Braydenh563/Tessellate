@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests import _js_scope
+from tests._app_js import frontend_text
 from tests._app_js import all_js_text, index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
-TOUR = _js_scope.unwrapped((ROOT / "frontend" / "js" / "tour.js").read_text(encoding="utf-8"))
+TOUR = frontend_text("tour.js")
 HTML = index_html_text()
 JS_TEXT = all_js_text()
 

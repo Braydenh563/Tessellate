@@ -62,11 +62,11 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
 
@@ -120,6 +120,21 @@ jobs:
           written=$(comm -13 "$RUNNER_TEMP/bundle-before.txt" "$RUNNER_TEMP/bundle-after.txt" | head -10)
           if [ -n "$written" ]; then echo "FAIL the app wrote into its own folder:"; echo "$written"; failed=1; fi
           exit $failed
+
+      # L-world-class-72: how long a person waits. Seconds from launching the
+      # frozen exe to the first 200 from /health, written to the job summary.
+      # No threshold yet (numbers first); the step never fails the job.
+      - name: Record the frozen app's startup time
+        shell: bash
+        env:
+          TESSELLATE_DATA_DIR: ${{ runner.temp }}/mm-startup
+          TESSELLATE_PORT: "8767"
+        run: |
+          "dist/Tessellate/Tessellate.exe" > "$RUNNER_TEMP/startup-stdio.log" 2>&1 &
+          pid=$!
+          python packaging/startup_time.py --base http://127.0.0.1:8767 \
+            --summary "$GITHUB_STEP_SUMMARY" || true
+          kill $pid || true
 
       # What the wizard's optional-packages page runs after copying the app
       # (installer.iss [Run]). The frozen exe has no pip of its own; it must

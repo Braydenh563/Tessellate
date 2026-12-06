@@ -13,13 +13,14 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = frontend_text("whiteboard.js")
-COMMANDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
-PROSE = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+COMMANDS = frontend_text("whiteboard-commands.js")
+PROSE = unwrapped((ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8"))
 MAP = frontend_text("whiteboard-map.js")
 
 
@@ -61,7 +62,7 @@ def test_nothing_and_a_flood() -> None:
 
 def test_the_keys_let_the_browser_paste_through() -> None:
     keys = SOURCE[SOURCE.index('e.key.toLowerCase() === "v") {') :][:600]
-    assert "preventDefault" not in keys.split("return true;")[0]
+    assert "preventDefault" not in keys.split("return null;")[0]
     assert 'document.addEventListener("paste"' in SOURCE
     assert "wbPasteText(text" in SOURCE
 

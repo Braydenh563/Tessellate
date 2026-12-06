@@ -101,7 +101,42 @@ TOP_LEVEL_LETS_CAP = 699
 #: 2026-11-21 L634: the board list, the handles, item paint and save, and the drag carved out of whiteboard.js into four wrapped files (whiteboard-boards, -handles, -items, -drag). Measured 7,122.
 #: 2026-11-21 L634: guides, paint, caps, groups, style, tree, gesture and clipboard carved out of whiteboard.js into eight wrapped files. Measured 7,071.
 #: 2026-11-22 merge of the whiteboard carve (#223) with the documents carve (L335): measured 6,694.
-GLOBAL_NAMES_CAP = 6694
+#: 2026-11-22 L-world-class-873: row-window.js wrapped whole (one export, `windowRows`) and documents-cm-theme.js exports only `docCmThemeKept`. Measured 6,691.
+#: 2026-11-29 L-world-class-908: remeasured at head, 6,659 (the cap had 32 of slack); no file wrapped, see the row.
+#: 2026-11-29 L-world-class-913: whiteboard-library.js wrapped whole, 31 exports (the tests read it through `frontend_text`). Measured 6,588.
+#: whiteboard-commands.js wrapped whole, 18 exports (WB_COMMANDS and the help sheet's table stay inside). Measured 6,517.
+#: whiteboard-format.js wrapped whole, 46 exports. Measured 6,451.
+#: settings-data.js wrapped whole, 16 exports. Measured 6,401.
+#: whiteboard-interchange.js wrapped whole, 19 exports. Measured 6,362.
+#: answer-kit.js wrapped whole, 54 exports. Measured 6,326.
+#: ask-compose.js wrapped whole, 10 exports. Measured 6,296.
+#: reveal-targets, tag-manager, onboarding, utility-tools, entry-card, first-run and notes-rail-spy wrapped whole (L-world-class-921), 25 exports in all. Measured 6,186.
+#: companion-travel.js wrapped whole (L-world-class-921). Measured 6,159.
+#: whiteboard-templates.js wrapped whole (L-world-class-921). Measured 6,148.
+#: router.js wrapped whole (L-world-class-921). Measured 6,138.
+#: diag-report.js wrapped whole (L-world-class-921). Measured 6,128.
+#: notifications.js wrapped whole (L-world-class-921). Measured 6,118.
+#: writing-desk.js wrapped whole (L-world-class-921). Measured 6,109.
+#: ask-history.js wrapped whole (L-world-class-921). Measured 6,101.
+#: atlas-micro.js wrapped whole (L-world-class-921). Measured 6,093.
+#: quick-access.js wrapped whole (L-world-class-921). Measured 6,085.
+#: timeline-ticks.js wrapped whole (L-world-class-921). Measured 6,077.
+#: undo-store.js wrapped whole (L-world-class-921). Measured 6,069.
+#: documents-export.js wrapped whole (L-world-class-921). Measured 6,062.
+#: documents-replace.js wrapped whole (L-world-class-921). Measured 6,055.
+#: chat-tasks.js wrapped whole (L-world-class-921). Measured 6,049.
+#: chat-time.js wrapped whole (L-world-class-921). Measured 6,043.
+#: phone-gestures.js wrapped whole (L-world-class-921). Measured 6,037.
+#: batch-space.js wrapped whole (L-world-class-921). Measured 6,032.
+#: citation-peek.js wrapped whole (L-world-class-921). Measured 6,027.
+#: companion-settings.js wrapped whole (L-world-class-921). Measured 6,022.
+#: entry-menu.js wrapped whole (L-world-class-921). Measured 6,017.
+#: image-layout.js wrapped whole (L-world-class-921). Measured 6,012.
+#: note-panels.js wrapped whole (L-world-class-921). Measured 6,007.
+#: note-templates.js wrapped whole (L-world-class-921). Measured 6,002.
+#: Eight exports only an HTML comment named were dropped from four feet, and the tests re-pointed at the wrapped scripts (L-world-class-921). Measured 5,994.
+#: graph-canvas.js, lightbox-view.js, avatars.js and settings-controls.js carved into wrapped kits; menus.js, status-privacy.js, note-edit-panels.js and documents-prose.js wrapped whole; tour, meetings, bg-art and three board files carved; the navigation.js wrap undone, its indent put the boot scripts 144 gzip bytes over TOTAL_CAP; settings.js carved into four wrapped pieces (L-world-class-914). Measured 5,834.
+GLOBAL_NAMES_CAP = 5834
 
 
 @functools.lru_cache(maxsize=None)

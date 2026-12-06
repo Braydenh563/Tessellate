@@ -62,34 +62,32 @@ from . import vitals
 from . import landing as ld, wisps  # tests patch `eng.ld.smack` and `eng.wisps.phase`
 from .engine_consts import (
     ACTS, AMBIENT_EVERY, AMBIENT_SKEW, AWAY, AWAY_STAND_FOR, BIG_EVERY, BIG_FIRST, BLINK_FOR,
-    CARD_FOR, CARD_STAND, CARD_SWAP, CARRY_STAGES, CLIMB_FIRST, COME_FOR, COME_GAP, COME_MOVED,
-    COME_WAIT, CROUCH_FOR, Cover, DASH_K, DASH_OVER, DEST_RUN, DIZZY_WAIT, DOUBLE_GAP, DOUBLE_SHARE,
+    CARD_SWAP, CARRY_STAGES, CLIMB_FIRST, CROUCH_FOR, Cover, DASH_K, DIZZY_WAIT, DOUBLE_GAP, DOUBLE_SHARE,
     DRAG_STEP_MAX, DRIFT_BREATH, DRIFT_BREATH_S, EASE_IN, EASE_OUT, EMERGE_FOR, EXERTING,
     EXHALE_AFTER, EXHALE_DIP, EXHALE_FOR, FLING_FACE, FLOAT_BAND, FLOAT_LEG, FLOAT_SPEED,
     FLOAT_TURN, FLOW_CALM_MS, FLOW_SLEEP_MS, FLOW_SPEED_MAX, FLOW_SPELL_MS, FLOW_TICK_MS,
-    FOLLOW_FOR, FOLLOW_GAP, GREET_AFTER, GROUNDED, HANG_DRAG_IN, HANG_ENDS, HANG_FOR, HANG_GLANCE,
-    HANG_HANDS, HANG_KICK, HANG_KICK_FOR, HANG_LEAP, HANG_PERIOD, HANG_SWING, HANG_TICK_MS,
-    HANG_TRIP_WEIGHT, HOLD_FIXED, HOLD_RANGES, HOME_INSET, HOME_KEEP, HOP_FOR, HOVER, IDLE_FRAMES,
+    GREET_AFTER, GROUNDED, HANG_FOR, HANG_GLANCE,
+    HANG_TICK_MS,
+    HOLD_FIXED, HOLD_RANGES, HOME_INSET, HOME_KEEP, HOP_FOR, HOVER, IDLE_FRAMES,
     KICK_HZ, LEAN_MAX, LEAP_BASE, LEAP_SPEED, LIFT_SY, LIVELY, LONELY_AFTER,
-    LONG_WALK_GAP, LONG_WALK_WEIGHT, LOOK_FOR, LOOK_SHARE, MAX_DT, MIN_WAKE_MS, Monitor, NAP_FOR,
-    NOTICE_NEAR, Output, PACE_GAP, PACE_SLEW, PEEK_BEHIND, PEEK_HEAD, PEEK_OPEN, PEEK_PLAN,
-    PEEK_SIDE, PEEK_TOP_PEER, PEEK_TOP_PLAN, PEEK_TOP_SHOWN, PEEK_TUCK, PERCH_MOVED, PLAIN_THENS,
+    LOOK_FOR, LOOK_SHARE, MAX_DT, MIN_WAKE_MS, Monitor, NAP_FOR,
+    NOTICE_NEAR, Output, PACE_GAP, PACE_SLEW, PEEK_HEAD, PEEK_PLAN,
+    PEEK_TOP_PLAN,
     POLL_QUIET_MS, POSE_DT_MAX, POSE_DT_WAKE, POSE_DYN, POSE_GAP_FREE, POSE_LOOK_STEP, POSE_OFF,
-    POSE_RATE, Perch, QUIET_RECHECK, Q_BREATH, REACHED, REACT_FOR, RELOCATE_AFTER, REST_DRAW_MS,
-    REST_FOR, REST_LIFE, RESUMED_THENS, RISE_FOR, RUN_MIN, Rect, SCRABBLE_DRAG, SCRABBLE_HZ,
-    SHIFT_FOR, SHIFT_LEAN, SIGH_FOR, SLEEP_AFTER, SPELL_MOVE, SPELL_QUIET, SPELL_ROOM, SPELL_SETTLE,
+    POSE_RATE, Perch, QUIET_RECHECK, Q_BREATH, REACHED, REST_DRAW_MS,
+    REST_FOR, REST_LIFE, RESUMED_THENS, RISE_FOR, Rect, SHIFT_FOR, SHIFT_LEAN, SIGH_FOR, SLEEP_AFTER, SPELL_MOVE, SPELL_QUIET, SPELL_ROOM, SPELL_SETTLE,
     SPIN_FRAMES_ENGINE, SPIN_STEPS, SQUASH, SQUASH_FOR, STAND_FAMILY, STAND_LEAN, STAND_LEAN_S,
-    STEP_K, STEP_UNDER, STRIDE, STROLL, SWING_BOOST, SWING_FOR, SWING_REACH, TAIL_LAG, TAIL_TICK_MS,
-    TAIL_WANDER, TAIL_WANDER_S, TICK_FALL_MS, TICK_WALK_MS, TRIP_EVERY, TRIP_FIRST,
-    TRIP_OVERDUE_MAX, TRIP_OVERDUE_S, TUCK_FRESH, TUCK_PLAN, TUCK_REACH, TURN_FOR, TuckSpot,
-    VX_SMOOTH_S, WALK_FOR, WALK_FRAMES, WALK_SPEED, WANDER_MIN, WARP_MIN, WAVE_GAP, WAVE_IDLE,
-    WAVE_NEAR, YIELD_BRAKE_S, YIELD_MAX, YIELD_NEAR, _adjoins, _same_screens, stand_x,
+    STEP_K, STRIDE, TAIL_LAG, TAIL_TICK_MS,
+    TAIL_WANDER, TAIL_WANDER_S, TICK_FALL_MS, TICK_WALK_MS, TRIP_FIRST,
+    TRIP_OVERDUE_MAX, TRIP_OVERDUE_S, TUCK_PLAN, TURN_FOR, VX_SMOOTH_S, WALK_FOR, WALK_FRAMES, WALK_SPEED, WAVE_GAP, WAVE_IDLE,
+    WAVE_NEAR, YIELD_BRAKE_S, YIELD_MAX, YIELD_NEAR, _adjoins, _same_screens,
 )
 from .engine_consts import (  # re-exported: tests and `runner` read them as `eng.NAME`
     AWAY_DRIFT, AWAY_FALL, AWAY_FOR, BOUNCE_DAMP, Bar, CEIL_CATCH, CEIL_LEAVE, CEIL_TILT,
     CLIMB_EVERY, CLIMB_SOON, FLING_SPEED, IDLE_FPS, NOTICE_COOLDOWN, PERCH_THROW,
     SLIP_SPEED, SPIN_DRAG, SPIN_OMEGA, TAIL_LAYER_MS, TAIL_TOUCHED_FOR, THROW_MAX, THROW_MIN,
     TITLE_BAR, WALL_SCRABBLE, WAVE_FOR, LAND_FOR, perch_room,
+    CARD_FOR, HANG_HANDS, PEEK_BEHIND, PEEK_OPEN, HANG_TRIP_WEIGHT, TRIP_EVERY, PEEK_SIDE, STROLL, COME_FOR, COME_GAP, COME_WAIT, HANG_KICK_FOR, WANDER_MIN, PEEK_TOP_PEER, PEEK_TUCK, PERCH_MOVED, TUCK_FRESH, WARP_MIN,
 )
 __all__ = [
     "AWAY_DRIFT", "AWAY_FALL", "AWAY_FOR", "BOUNCE_DAMP", "Bar", "CEIL_CATCH", "CEIL_LEAVE",
@@ -97,16 +95,21 @@ __all__ = [
     "NOTICE_COOLDOWN", "PERCH_THROW", "SLIP_SPEED", "SPIN_DRAG", "SPIN_OMEGA", "TAIL_LAYER_MS",
     "TAIL_TOUCHED_FOR", "THROW_MAX", "THROW_MIN", "TITLE_BAR", "WALL_SCRABBLE", "WAVE_FOR",
     "perch_room", "LAND_FOR", "ld", "wisps",
+    "CARD_FOR", "HANG_HANDS", "PEEK_BEHIND", "PEEK_OPEN", "HANG_TRIP_WEIGHT", "TRIP_EVERY", "PEEK_SIDE", "STROLL", "COME_FOR", "COME_GAP", "COME_WAIT", "HANG_KICK_FOR", "WANDER_MIN", "PEEK_TOP_PEER", "PEEK_TUCK", "PERCH_MOVED", "TUCK_FRESH", "WARP_MIN", "FLOAT_BAND", "FLOAT_LEG", "FLOAT_SPEED", "FLOAT_TURN", "REACHED",
 ]
+from .engine_afield import AfieldMixin
+from .engine_drift import DriftMixin
 from .engine_beats import BeatsMixin
+from .engine_commands import CommandsMixin
 from .engine_deskacts import SIT_REGISTERED, DeskActsMixin
 from .engine_flight import FlightMixin
 from .engine_frames import FramesMixin
+from .engine_hang import HangMixin
 from .engine_input import InputMixin
-from .engine_nap import NapMixin
 from .engine_roam import RoamMixin
 from .engine_spells import SpellsMixin
 from .engine_touch import TouchMixin
+from .engine_warp import WarpMixin
 
 #: Not touched for this long: sits, then sleeps. Ten and twenty minutes (the owner's
 #: open call, taken): it keeps doing small acts while the person is away from the
@@ -115,7 +118,7 @@ IDLE_SIT = 600.0
 IDLE_SLEEP = 1200.0
 
 
-class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin):
+class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin, AfieldMixin, DriftMixin):
     def __init__(
         self,
         size: tuple[int, int],
@@ -343,6 +346,7 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         #: there is one, or the person is typing, the figure is busy: no trip, and it keeps clear of it.
         self.caret: Rect | None = None
         self.evade_ready = 0.0
+        self.evade_blocked: tv.Rect | None = None  # the caret a step aside found nowhere clear from (`_step_aside`)
         self.warp: dict[str, Any] | None = None
         self.edge_plan: tuple[tuple[float, float], str] | None = None
         #: What it did to get about: `modes` the chosen ones, `legs` every move `(mode, x0, x1, t)`.
@@ -617,7 +621,7 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         self._drop_holds(state)
         self.trip = False
         if state != "warp":
-            self.warp = None
+            self.warp = self.afield_until = None
         if state == "stand":
             self.idle_start, self._edges = now, [0.0]  # the cycle starts from its first picture
         if state == "stand" and self.presence and self.roam and not self.reduced:
@@ -906,23 +910,6 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         k = min(1.0, dt * POSE_RATE)
         return bh.Pose(out[0], out[1], out[2], self.cur.drag + (target.drag - self.cur.drag) * k)
 
-    def _hang_drag(self, now: float) -> float:
-        """The hem of a hanger: the pendulum eased in from the hem it started with, a kick when patted or startled on the
-        edge (INBOX 1721 a: a swing that dies away) and the shake of a scrabble."""
-        t = now - self.hang_started
-        amp = bh.smooth(t / 1.5) * (0.65 + 0.35 * math.sin(2 * math.pi * t / 41.0 + self.hang_phase))
-        if self.swing_to is not None:  # winding up to let go toward a window: the swing grows
-            amp *= 1.0 + SWING_BOOST * bh.smooth((now - self.swing_at) / SWING_FOR)
-        drag = HANG_SWING * amp * math.sin(2 * math.pi * t / HANG_PERIOD + self.hang_phase)
-        blend = bh.smooth(t / HANG_DRAG_IN)  # a hem left swinging by the leap or climb is not dropped to the pendulum in one pose ease
-        drag = self.hang_drag0 * (1.0 - blend) + drag * blend
-        since = now - self.hang_kick_at
-        if 0.0 <= since < HANG_KICK_FOR:
-            drag += HANG_KICK * (1.0 - since / HANG_KICK_FOR) ** 2 * math.sin(2 * math.pi * since / (HANG_PERIOD / 3))
-        if now < self.scrabble_until:  # the hands slipped and it is clawing back: the hem shakes
-            drag += SCRABBLE_DRAG * math.sin(2 * math.pi * SCRABBLE_HZ * (now - self.scrabble_t0))
-        return drag
-
     def _target_pose(self, now: float) -> bh.Pose:
         """What the body shape wants now: the act's keyframes, a turn's squeeze, a lean into the
         way it travels, a crouch or a landing's squash, a mood's carriage, and the tail's lag."""
@@ -1134,7 +1121,7 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         if self.come is not None and self.come["phase"] != "wait":  # keeping company: small things, not a stroll
             self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour), now)
             return
-        if self._gap_or_home(now):
+        if self._gap_or_home(now) or self._went_afield(now, idle):
             return
         self._tell_mind(now, idle)
         self._perform(self._pick_act(now, idle), now)
@@ -1250,140 +1237,6 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         """The menu's Activity: Calm, Usual or Lively; anything else is Usual."""
         self.lively = name if name in LIVELY else "usual"
 
-    def _trip_ok(self, now: float) -> bool:
-        return (
-            self.roam and not self.reduced and not self.busy and self.perch is None and now >= self.trip_ready
-            and self.card is None
-        )
-
-    def _stroll(self, now: float) -> None:
-        """A short wander near home: a few steps either way, never across the screen."""
-        m = self.current_monitor()
-        k = self._scale()
-        hx = self.home_x if self.home_x is not None else self.x
-        off = self.rng.uniform(25, STROLL) * k * self.rng.choice((-1, 1))
-        gx = min(max(hx + off, m.area[0]), m.area[2] - self.size[0])
-        if tv.in_edge_zone(hx, m.area, self.size[0], k):  # a stroll from an edge spot stays by that edge
-            side = tv.nearest_edge(hx, m.area, self.size[0])
-            near, far_ = sorted((tv.edge_x(side, m.area, self.size[0], 6 * k), tv.edge_x(side, m.area, self.size[0], tv.EDGE_ZONE * k)))
-            gx = min(max(gx, near), far_)
-        if abs(gx - self.x) < 12 * k:
-            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour), now)
-            return
-        self._go((gx, self.ground_y(m)), "stand", now)
-
-    def _start_trip(self, now: float) -> None:
-        """A rare, short, purposeful trip: to a window it is curious about, to greet the pointer
-        after a long idle, to the clock corner, to follow the pointer a while, or to nap at an edge.
-        Afterwards `_after_stand` brings it home."""
-        self.trip_ready = now + self.rng.uniform(*TRIP_EVERY) * LIVELY[self.lively][0]
-        self.trips += 1
-        m = self.current_monitor()
-        k = self._scale()
-        if self.greet_pending and self.pointer is not None and now - self.greet_at < 240.0:
-            self.greet_pending = False
-            self._note_dest("floor")
-            px = min(max(self.pointer[0] - self.size[0] / 2 - FOLLOW_GAP * k * (1 if self.pointer[0] > self.x else -1), m.area[0]), m.area[2] - self.size[0])
-            self._go((px, self.ground_y(m)), "greet", now)
-            return
-        pick = self._trip_pick(now)
-        self._note_dest({"window": "window", "hang": "hang"}.get(pick, "floor"))
-        if pick == "window":
-            self.climb_ready = 0.0
-            self._climb(now)
-        elif pick == "hang":
-            self.big_ready = now + self.rng.uniform(*BIG_EVERY)
-            self._hang(now)
-        elif pick == "follow":
-            self.follow_until = now + self.rng.uniform(*FOLLOW_FOR)
-            self._follow(now) or self._enter("stand", now)
-        elif pick == "longwalk":
-            self._long_walk(now)
-        elif pick == "clock":
-            self._go((m.area[2] - self.size[0] - 6 * k, self.ground_y(m)), "clock", now)
-        else:  # nap: the nearer outer edge
-            left = self.x - m.area[0] < m.area[2] - self.size[0] - self.x
-            self._go((m.area[0] + 4 * k if left else m.area[2] - self.size[0] - 4 * k, self.ground_y(m)), "nap", now)
-
-    def _trip_table(self, now: float) -> list[tuple[str, str, float]]:
-        """(destination kind, trip, weight) for each trip that can happen now."""
-        table = [("floor", "clock", 2.0), ("floor", "nap", 2.0 if self.mind.needs["rest"] > 0.5 else 0.3)]
-        if self.pointer is not None:
-            table.append(("floor", "follow", 2.0))
-        if self.roam_windows and self._candidates():
-            table.append(("window", "window", 4.0))
-        if self._long_walk_ok(now):
-            table.append(("floor", "longwalk", LONG_WALK_WEIGHT))
-        if now >= self.big_ready and self._hang_ok():  # a hang is a big act: minutes apart, whoever chose it
-            table.append(("hang", "hang", HANG_TRIP_WEIGHT))
-        return table
-
-    def _long_walk_ok(self, now: float) -> bool:
-        """A long walk is rare: a lively mood (happy or curious), some energy, and an hour since the last."""
-        return (
-            self.roam and not self.reduced and self.perch is None and now - self.last_long_walk >= LONG_WALK_GAP
-            and self.lively != "calm"
-            and self.mind.mood(now, self.hour) in ("happy", "curious") and self.mind.needs["rest"] < 0.55
-        )
-
-    def _long_walk(self, now: float) -> None:
-        """Across most of the screen on foot (a floater glides), then a look about when it gets there."""
-        self.last_long_walk, self.long_walks = now, self.long_walks + 1
-        m = self.current_monitor()
-        lo, hi = m.area[0], m.area[2] - self.size[0]
-        far = [x for x in (lo + (hi - lo) * 0.08, lo + (hi - lo) * 0.92) if abs(x - self.x) >= (hi - lo) * 0.45]
-        x = self.rng.choice(far) if far else (hi if self.x < (lo + hi) / 2 else lo)
-        self._go((x, self.ground_y(m)), "longwalk", now, plain=True)
-
-    def _trip_pick(self, now: float) -> str:
-        table = self._trip_table(now)
-        kept = [row for row in table if not self._dest_repeats(row[0])]
-        table = kept or table  # the floor stays the fallback when nothing else is in reach
-        roll = self.rng.random() * sum(w for _k, _n, w in table)
-        for _kind, name, w in table:
-            roll -= w
-            if roll < 0:
-                return name
-        return table[-1][1]
-
-    def _dest_repeats(self, kind: str) -> bool:
-        """Whether `kind` was the last `DEST_RUN` destinations."""
-        h = self.dest_hist
-        return len(h) >= DEST_RUN and all(k == kind for k in h[-DEST_RUN:])
-
-    def _note_dest(self, kind: str) -> None:
-        self.dest_hist = (self.dest_hist + [kind])[-DEST_RUN:]
-
-    def _arrive_trip(self, then: str, now: float) -> None:
-        if then == "greet":
-            self._enter("wave", now)
-        elif then in ("clock", "longwalk"):
-            options = [n for n in ("ponder", "look_around") if n not in self.mind.recent[-1:]]  # never the act it just did
-            self._start_act(self.rng.choice(options), now)
-        elif then == "settle":  # "Go somewhere else": the new spot is home now
-            self._set_home()
-        else:
-            self._start_act("lie_down" if self.gait == "walk" else "curl_up", now)
-
-    def _follow(self, now: float) -> bool:
-        """Keep a polite distance from the pointer for a while, then lose interest. False when
-        there is nothing to follow (the pointer is not on this screen)."""
-        p = self.pointer
-        m = self.current_monitor()
-        if p is None or not (m.area[0] <= p[0] <= m.area[2]):
-            self.follow_until = 0.0
-            return False
-        k = self._scale()
-        side = -1 if p[0] > self.x + self.size[0] / 2 else 1
-        gap = COME_GAP if now < self.follow_close_until else FOLLOW_GAP
-        gx = min(max(p[0] - self.size[0] / 2 + side * gap * k, m.area[0]), m.area[2] - self.size[0])
-        gx = tv.out_of_middle(gx, m.area, self.size[0])  # the goal it will be given, so "close enough" is judged on that
-        if abs(gx - self.x) < 60 * k:  # close enough: keep it company, small things
-            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour), now)
-            return True
-        self._go((gx, self.ground_y(m)), "follow", now)
-        return True
-
     def _pick_act(self, now: float, idle: float) -> str:
         """One weighted choice from `ACTS`: a big act only when `big_ready` has passed, a trip only
         when `trip_ready` has, sleep only after a while untouched and when tired."""
@@ -1457,511 +1310,10 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
     #: The states a request may break into; anything else (carried, thrown, falling, leaping) is left alone.
     _FREE = ("stand", "sit", "sleep", "walk", "drift", "act", "crouch", "wave", "notice", "startle", "land", "hop", "card")
 
-    def command(self, name: str, now: float) -> bool:
-        """A choice from the companion's menu, on the engine's own thread. True when it took
-        effect; False when it cannot be done now (carried, no window to sit on, motion off), and it looks sad."""
-        done = self._command(name, now)
-        if not done:
-            self.ex.fire("declined", now)
-        return done
-
-    def _command(self, name: str, now: float) -> bool:
-        if name == "come" and self.come is not None:  # a second "Come here" ends the following
-            self.come = None
-            return True
-        if name == "stay":
-            return self._stay(now)
-        if name == "roam":
-            return self._roam(now)
-        if not self._free_for_command(now):
-            return False
-        self.last_active = now
-        if name != "nap":
-            self.nap_req = False
-        if name == "wave":
-            self._enter("sit" if self.reduced else "wave", now)
-        elif name == "nap":
-            self._nap(now)
-        elif name == "wake":
-            self._wake_up(now)
-        elif self.reduced:
-            return False
-        elif name == "come":
-            return self._come(now)
-        elif name == "wander":
-            return self._wander(now)
-        elif name == "perch":
-            return self._sit_on_window(now)
-        else:
-            return False
-        return True
-
-    def _stay(self, now: float) -> bool:
-        self.roam = False
-        self.follow_until = 0.0
-        self.come = None
-        if self.state in ("walk", "drift", "crouch") and not self.reduced:
-            self._enter("stand", now)
-        return True
-
-    def _roam(self, now: float) -> bool:
-        self.roam = True
-        self.last_active = now
-        if self.state == "sit" and not self.reduced:
-            self._enter("stand", now)
-        return True
-
-    def _free_for_command(self, now: float) -> bool:
-        """Bring a peeking or hanging figure back to its feet; False in a state a request may not break."""
-        if self.state in ("peek", "emerge") and not self.reduced:
-            self._enter("stand", now)
-            return True
-        if self.state == "hang" and not self.reduced:
-            self._let_go()
-            return True
-        if self.state == "warp" and self.spell is not None and not self.reduced:  # a request ends the puff to a spell's spot: it is taken at once
-            self.spell = None
-            self._enter("stand", now)
-            return True
-        return self.state in self._FREE
-
-    def _wake_up(self, now: float) -> None:
-        if not self.reduced:
-            self._wake_for(now)
-            if self.state == "stand":
-                self._start_act("stretch", now)
-
-    def _wake_for(self, now: float) -> None:
-        if self.state in ("sleep", "sit"):
-            self._enter("stand", now)
-
-    def _come(self, now: float) -> bool:
-        """"Come here" means follow me. The menu is opened on the figure, so it first waits for the pointer to
-        leave (COME_MOVED px, or COME_WAIT s), then goes to it wherever it is. False without a pointer."""
-        if self.pointer is None:
-            return False
-        self._wake_for(now)
-        self.follow_until = self.follow_close_until = 0.0
-        self.come = {"phase": "wait", "t0": now, "p0": self.pointer, "until": now + COME_FOR, "to": None}
-        return True
-
-    def _come_step(self, now: float) -> None:
-        c, p, k = self.come, self.pointer, self._scale()
-        assert c is not None
-        if p is None or self.reduced or not self.roam or self.state in ("held", "pressed"):
-            self.come = None
-            return
-        if c["phase"] == "wait":
-            if now - c["t0"] >= COME_WAIT or math.hypot(p[0] - c["p0"][0], p[1] - c["p0"][1]) > COME_MOVED * k:
-                c["phase"], c["until"] = "go", now + COME_FOR
-            return
-        self._come_move(c, p, now)
-
-    def _come_move(self, c: dict, p: tuple[int, int], now: float) -> None:
-        """Come here once the pointer has left the menu: go to it, arrive with a wave, keep company, then stop."""
-        if self.state not in ("stand", "act") or self.busy:
-            return
-        if self.perch is not None:
-            c["until"] = max(c["until"], now + 1.0)
-            self.perch_until = max(self.perch_until, c["until"])
-        want = self._come_target(p)
-        if self._come_there(want, c["phase"] == "stay"):
-            self._come_arrived(c, now)
-            return
-        if c["phase"] == "stay" and now >= c["until"]:
-            self.come = None
-            return
-        c["phase"], c["to"] = "go", want
-        self._come_head(want, now)
-
-    def _come_arrived(self, c: dict, now: float) -> None:
-        if c["phase"] == "go":  # arrived: a happy look, then company
-            c["phase"], c["until"] = "stay", now + COME_FOR
-            self.mind.feel("happy", now)
-            self._enter("wave", now)
-        elif now >= c["until"]:
-            self.come = None
-
-    def _come_head(self, want: tuple, now: float) -> None:
-        if want[0] == "perch":
-            self._climb(now, want[1])
-        elif self.perch is not None:
-            self._leave_perch(now, hop=True)
-        else:
-            self._go((want[1], self.ground_y(self.current_monitor())), "come", now, plain=True)
-
-    def _come_target(self, p: tuple[int, int]) -> tuple:
-        """A window top when the pointer is high over one it could stand on, else a spot on the ground by the pointer."""
-        if self.roam_windows:
-            h = self.size[1]
-            over = [q for q in self._candidates() if q.left <= p[0] <= q.right and p[1] <= q.top + h]
-            if over:
-                return ("perch", max(over, key=lambda q: q.top))
-        m = self.current_monitor()
-        k = self._scale()
-        side = -1 if p[0] > self.x + self.size[0] / 2 else 1
-        gx = p[0] - self.size[0] / 2 + side * COME_GAP * k
-        return ("ground", min(max(gx, m.area[0]), m.area[2] - self.size[0]))
-
-    def _come_there(self, want: tuple, company: bool) -> bool:
-        """At the goal; once there, company tolerates the pointer drifting (FOLLOW_GAP) before it re-targets."""
-        if want[0] == "perch":
-            return self.perch is not None and self.perch.key == want[1].key
-        return self.perch is None and abs(want[1] - self.x) < (FOLLOW_GAP if company else 30) * self._scale()
-
-    def _wander(self, now: float) -> bool:
-        """Go to another part of the work area, far from here, and make it home."""
-        self.come = None
-        self._wake_for(now)
-        if self.perch is not None:
-            self._leave_perch(now, hop=True)
-            return True
-        m = self.current_monitor()
-        k = self._scale()
-        lo, hi = m.area[0], m.area[2] - self.size[0]
-        far = [x for x in (lo + (hi - lo) * i / 10 for i in range(11)) if abs(x - self.x) >= WANDER_MIN * k]
-        pool = far or [lo if self.x - lo > hi - self.x else hi]
-        ground = self.ground_y(m)
-        gx, _gy = self._clear_of_caret(tv.out_of_middle(self.rng.choice(pool), m.area, self.size[0]), ground)  # where _go aims
-        if abs(gx - self.x) < 12 * k:
-            return False
-        # INBOX 1696: home from the moment it is chosen. Set on arrival, a step aside from the caret on the way (a puff to
-        # the nearest edge) left the old home, and the next decision took it back there
-        self.home_x = gx
-        self._go((gx, ground), "settle", now)
-        self.homed_at = now
-        return True
-
-    def carry(self) -> dict[str, Any]:
-        """What a new engine takes up from this one when the runner restarts (frames drawn, a look or motion answer): the
-        home, how long ago the menu chose it, and the goal of the menu's trip or a trip home still under way."""
-        # read once each: this runs on the coordinator's thread while the overlay's own may finish a warp or a leg
-        walking, pending, warp, plan, then = self.goal, self.pending, self.warp, self.edge_plan, self.then
-        goal, then = (walking, then) if walking is not None else pending or (None, "")
-        if self.state == "warp" and warp is not None:
-            goal, then = warp["dst"], self.then
-        if plan is not None:
-            goal, then = plan
-        live = goal is not None and then in RESUMED_THENS
-        return {"home_x": self.home_x, "homed_for": self.now - self.homed_at, "goal": goal[0] if live else None, "then": then if live else ""}
-
-    def take(self, carried: dict[str, Any] | None, now: float) -> None:
-        """A restart's `carry`, on the new engine where the old one stood (INBOX 1696 i): the home is kept, so the middle
-        third's relocation does not take it to the nearer edge (the one a trip set off from), and the menu's trip goes on."""
-        if not carried:
-            return
-        m = self.current_monitor()
-        lo, hi = m.area[0], m.area[2] - self.size[0]
-        home = carried.get("home_x")
-        if isinstance(home, (int, float)) and math.isfinite(home):
-            self.home_x = min(max(float(home), lo), hi)
-        homed = float(carried.get("homed_for", math.inf))
-        self.homed_at = -math.inf if math.isnan(homed) else now - homed
-        self.relocate_at = None
-        self._maybe_relocate(now)
-        goal = carried.get("goal")
-        if not isinstance(goal, (int, float)) or not math.isfinite(goal) or self.reduced or not self.roam or self.state != "stand":
-            return
-        gx = min(max(float(goal), lo), hi)  # on this monitor, on its floor: a screen may have gone with the old runner
-        if abs(gx - self.x) >= 12 * self._scale():
-            self._go((gx, self.ground_y(m)), str(carried.get("then") or "home"), now)
-
-    def perch_free(self) -> str:
-        """Whether "Sit on a window" can be done now, for the menu: "on" (sitting on one), "none" (no top fits), "" (yes)."""
-        return "on" if self.perch is not None else "" if self._candidates() else "none"
-
-    def _sit_on_window(self, now: float) -> bool:
-        """Climb to a window's top edge the last scan found. False when there is none to sit on."""
-        if not (self.roam_windows and self.roam) or self.perch is not None or not self._candidates():
-            return False
-        self._wake_for(now)
-        self.climb_ready = 0.0
-        self._climb(now)
-        return True
-
 
     # --- a reminder's card -----------------------------------------------------------------
 
-    def bring_card(self, token: Any, now: float) -> None:
-        """A reminder fell due: fetch it. One at a time; the rest wait their turn."""
-        self.card_queue.append(token)
-        self.now = max(self.now, now)
-
-    def _card_step(self, now: float) -> None:
-        if self.card is None:
-            if not self.card_queue or self.state not in CARD_STAND:
-                return
-            self.card, self.card_settled, self.card_until = self.card_queue.pop(0), False, math.inf
-        if self.card_settled or self.state not in CARD_STAND[:-1]:
-            return
-        if self.state in ("walk", "drift") and self.trip and self.then == "card":
-            return
-        if self.perch is not None:
-            self._leave_perch(now, hop=False)
-            return
-        self._go_card(now)
-
-    def _go_card(self, now: float) -> None:
-        """To the floor beside the pointer, on the pointer's own monitor."""
-        if self.reduced or not self.roam or self.pointer is None:
-            self._arrive_card(now)
-            return
-        px, py = self.pointer
-        m = self.monitor_at(px, py)
-        left, _top, right, _bottom = m.area
-        w = self.size[0]
-        if m is not self.current_monitor():  # no walkable way between: it comes in at the near side
-            self.x = left if abs(self.x - left) < abs(self.x - (right - w)) else right - w
-            self.y = self.ground_y(m)
-        side = 1 if px < (left + right) / 2 else -1
-        gx = min(max(px + side * w * 1.2 - w / 2, left), right - w)
-        self._go((gx, self.ground_y(m)), "card", now)
-
-    def _arrive_card(self, now: float) -> None:
-        self.card_settled = True
-        self.card_until = now + CARD_FOR
-        self.goal = None
-        self._enter("card", now)
-
-    def _put_card_down(self, now: float) -> None:
-        self.card, self.card_settled = None, False
-        self._enter("stand", now)
-
-    def _do_card(self, now: float, dt: float) -> None:
-        if now >= self.state_until:
-            self._put_card_down(now)
-
-    def _do_leap(self, now: float, dt: float) -> None:
-        t = min(1.0, (now - self.phase_started) / max(1e-6, self.state_until - self.phase_started))
-        self.y = self.phase_from[1] + (self.phase_to[1] - self.phase_from[1]) * t - math.sin(t * math.pi) * 24 * self._scale()
-        if now >= self.state_until:
-            p = self._target_here()
-            if p is None:
-                self.target = None
-                self._start_fall(0.0)
-            else:
-                self._stand_on(p, now)
-
-    def _hang(self, now: float) -> None:
-        """Take hold of an edge: the work area's top, or (a window option on) a title bar, a maximised window's
-        bar or a floating window's bottom edge, half the time when there is one."""
-        m = self.current_monitor()
-        left, top, right, _b = m.area
-        lift, w, k = self._lift(), self.size[0], self._scale()
-        x, hold, y = self.rng.uniform(left, right - w), None, top - lift  # the work area's top is always an edge
-        spots = self._hang_spots(m)
-        if spots and self.rng.random() < 0.5:
-            hold, lo, hi = spots[self.rng.randrange(len(spots))]
-            x, y = self.rng.uniform(lo, hi) - w / 2, self._grip(hold) - lift
-        if self.gait != "float":
-            if hold is None:
-                self._rise((self.x, y), "hang", now)
-            elif abs(x - self.x) > HANG_LEAP * k:  # too far to leap: walk under it first
-                self.hang_plan = (hold, x)
-                self._go((x, self.floor_y(m)), "hangleap", now, plain=True)
-            else:
-                self.hang_on = hold
-                self._rise((x, y), "hang", now)
-            return
-        self._go((x, y), "hang", now)
-        self.hang_on = hold
-
-    def _leap_to_hang(self, now: float) -> None:
-        """A walker is under the edge it came for: leap up and take hold, unless the window went on the way."""
-        plan, self.hang_plan = self.hang_plan, None
-        held = self._hold_of(plan[0]) if plan is not None else None
-        if held is None:
-            self._enter("stand", now)
-            return
-        self.hang_on = held
-        self._rise((self.x, self._grip(held) - self._lift()), "hang", now)
-
-    def _hang_ok(self) -> bool:
-        """A hang trip needs an edge to take: the work area's top is always one (INBOX 1696 k), the windows' edges
-        only with the windows option."""
-        m = self.current_monitor()
-        return self.roam and not self.reduced and (bool(self._hang_spots(m)) or self._open_side(m, "top"))
-
-    def _hang_spots(self, m: Monitor) -> list[tuple[Perch, float, float]]:
-        """The edges a hang may take hold of on this monitor, each with the range of x (the hands' centre) that
-        puts the hands over it: title bars of the windows, maximised windows' bars, floating windows' bottoms."""
-        if not (self.roam_windows and self.roam):
-            return []
-        left, top, right, _b = m.area
-        w = self.size[0]
-        found = []
-        for p in self.windows + self.hangs:
-            lo, hi = max(left + w / 2, p.left + HANG_HANDS * w), min(right - w / 2, p.right - HANG_HANDS * w)
-            edge = self._grip(p)
-            # A bar sits on the work area's top, so its frame rises above it like the screen-top hang (`_hang`).
-            if hi - lo < 0.2 * w or p.top < top or (edge - self._lift() < top and p.kind != "bar") or edge > self.floor_y(m) - self._lift():
-                continue
-            found.append((p, lo, hi))
-        return found
-
-    def _peek_edges(self, m: Monitor, now: float) -> list[tuple[str, float]]:
-        """The edges a peek may be taken from and how much each is wanted: behind a shown bar (the taskbar on whichever
-        edge it is anchored, a docked sidebar) or out of a screen edge with no bar, the top too (hands over it). The
-        play area's edge is the bar's inner edge, so one rule serves both. The mood bends the weights: a sleepy or
-        startled one tucks behind a bar, a curious one peers out of an open edge, a happy or bored one plays at the top."""
-        mood = self.mind.mood(now, self.hour)
-        out = []
-        for edge in ("bottom", "left", "right", "top"):
-            if edge != "bottom" and not self._open_side(m, edge):
-                continue  # another monitor adjoins: a figure walking there is not at an edge
-            if edge == "top" and not (self.roam_windows and self.roam):
-                continue  # a climb to the ceiling is a window-level trip, like a hang
-            out.append((edge, self._edge_weight(edge, m.bar(edge) is not None, mood)))
-        if self._tuck_spots(m):
-            out.append(("tuck", PEEK_TUCK * (2.0 if mood in ("sleepy", "startled") else 1.0)))
-        return out
-
-    @staticmethod
-    def _edge_weight(edge: str, behind: bool, mood: str) -> float:
-        w = PEEK_BEHIND if behind else PEEK_OPEN[edge]
-        if behind and mood in ("sleepy", "startled"):
-            return w * 2.0
-        if not behind and mood == "curious":
-            return w * 1.5
-        if edge == "top" and mood in ("happy", "bored"):
-            return w * 2.0
-        return w
-
-    def _peek(self, now: float, edge: str | None = None) -> None:
-        m = self.current_monitor()
-        if edge is None:
-            table = self._peek_edges(m, now)
-            roll = self.rng.random() * sum(w for _e, w in table)
-            edge = table[-1][0]
-            for e, w in table:
-                roll -= w
-                if roll < 0:
-                    edge = e
-                    break
-        if edge == "tuck":
-            spot = self.rng.choice(self._tuck_spots(m))
-            self.tuck_goal = spot.cover.key
-            self._go((spot.x, spot.y), f"tuck_{spot.edge}", now)
-        elif edge == "bottom":
-            self._go((self.x, self.floor_y(m)), "peek_bottom", now)
-        elif edge == "top":
-            x = min(max(self.x, m.area[0]), m.area[2] - self.size[0])
-            self._rise((x, m.area[1] - self._lift()), "peek_top", now)
-        else:
-            gx = m.area[0] if edge == "left" else m.area[2] - self.size[0]
-            self._go((gx, self.y if self.gait == "float" else self.floor_y(m)), f"peek_{edge}", now)
-
-    def _go(self, goal: tuple[float, float], then: str, now: float, plain: bool = False) -> None:
-        """Travel to a point, then `then`. By distance: close range a step, the middle a walk, far a
-        run or (a floater) a swoop that crouches first; each eased in and out, and it turns before
-        it goes the other way."""
-        self.then = then
-        if not plain:
-            m = self.current_monitor()
-            gx = goal[0] if then == "card" or then.startswith("tuck_") else tv.out_of_middle(goal[0], m.area, self.size[0])
-            goal = self._clear_of_caret(gx, goal[1])
-        dist = abs(goal[0] - self.x) if self.gait == "walk" else math.hypot(goal[0] - self.x, goal[1] - self.y)
-        if self.gait == "walk" and dist < 1.0:
-            self._arrive(now)
-            return
-        mode = ""
-        if not plain and dist > 12 * self._scale():
-            mode = self._leg_mode(goal, then)
-            mode = self._short_of_warp(mode, dist)
-            if mode == "here":
-                self._arrive(now)
-                return
-            if mode == "edge":  # walks off one edge, comes in from the other (a warp only for the slip itself)
-                self.modes.append(mode)
-                self._start_edge(goal, then, now)
-                return
-            if mode in tv.WARPS:
-                self._start_warp(mode, goal, then, now)
-                return
-            self.modes.append(mode)
-        far = dist / self._scale()
-        self.mode = self._leg_pace(far, plain)
-        self.pending = (goal, then)
-        if self._winds_up(mode):
-            self._enter("crouch", now)  # a crouch before a long run or a chain of hops
-            self.pending = (goal, then)
-            self._face(1 if goal[0] >= self.x else -1, now)  # the turn rides the crouch, so the walk does not set off with a stale facing and stand turning
-            return
-        self._begin_go(now)
-
-    def _winds_up(self, mode: str) -> bool:
-        """Whether the leg starts with a crouch: a run, or a chain of hops (`hop_next`, taken by `_begin_go`)."""
-        self.hop_next = mode == "jump" and not self.reduced
-        return (self.mode == "dash" or self.hop_next) and not self.reduced and self.gait == "walk"
-
-    def _leg_pace(self, far: float, plain: bool) -> str:
-        """step, walk or dash for a leg `far` logical px long; a chosen leg takes its pace from its mode (INBOX 1683 u)."""
-        if far < STEP_UNDER:
-            return "step"
-        if plain or self.reduced or self.plain_legs:
-            return "dash" if far >= DASH_OVER else "walk"
-        return "dash" if self.modes and self.modes[-1] in ("run", "swoop") else "walk"
-
-    def _begin_go(self, now: float) -> None:
-        assert self.pending is not None
-        goal, then = self.pending
-        self.pending = None
-        self.then = then
-        if self.gait == "walk":
-            self._enter("walk", now)
-            self.hopping, self.hop_origin, self.hop_next = self.hop_next, self.travel, False
-            self.goal = goal
-            self._face(1 if goal[0] >= self.x else -1, now)
-        else:
-            self.goal = goal
-            self._enter("drift", now)
-            self.heading = math.atan2(goal[1] - self.y, goal[0] - self.x)
-            if math.hypot(goal[0] - self.x, goal[1] - self.y) > 80 * self._scale():  # a glide sails in an arc
-                self.heading += self.rng.choice((-0.8, 0.8))
-            if abs(math.cos(self.heading)) > 0.3:
-                self._face(1 if math.cos(self.heading) > 0 else -1, now)
-        self.trip = True
-        self.state_until = math.inf
-        self.legs.append(("walk" if self.gait == "walk" else "glide", self.x, goal[0], now))
-
     # --- the repertoire: portal, puff, glide, edge walk, jump, climb (INBOX 1670, 13:22Z to 13:32Z) ----
-
-    def _leg_mode(self, goal: tuple[float, float], then: str) -> str:
-        """How to get to `goal`: a leg longer than a third of the work area, or through its middle third,
-        is never walked; a portal, a puff or a walk off one edge and in from the other. Short ones near
-        an edge are walked (glided), with the odd portal or puff for variety."""
-        if self.reduced:
-            return "fade"
-        if self.plain_legs:
-            return "walk"
-        if then == "hang" and self.gait == "float":
-            # INBOX 1696 b: a glide up drew the idle frames (the stand picture sliding up) and waited under a busy
-            # pointer part way; the way up to a hang is a blink or a cloud ride, never the one just used
-            return "cloud" if self.modes[-1:] == ["blink"] else "blink" if self.modes[-1:] == ["cloud"] else self.rng.choice(("blink", "cloud"))
-        m = self.current_monitor()
-        area, w = m.area, self.size[0]
-        long_leg = tv.far(self.x, goal[0], area) or tv.crosses_middle(self.x, goal[0], area, w)
-        flat = abs(goal[1] - self.ground_y(m)) < 8 * self._scale() and abs(self.y - self.ground_y(m)) < 8 * self._scale()
-        opposite = (self.x + w / 2 - (area[0] + area[2]) / 2) * (goal[0] + w / 2 - (area[0] + area[2]) / 2) < 0
-        # INBOX 1696: a floater's glide or swoop draws the idle frames, so a menu wander that drifted read as the stand
-        # picture sliding across the taskbar; it is a seen move (a blink, a ride, a portal), as between two spells
-        seen = then == "settle" and self.gait == "float"
-        mode = tv.pick_mode(
-            self.rng, gait=self.gait, long_leg=long_leg or seen, mood=self.mind.mood(self.now, self.hour),
-            recent=self.modes[-3:], edge_ok=flat and opposite and self.perch is None,
-            run_ok=abs(goal[0] - self.x) >= RUN_MIN * self._scale(), between=then == "spell" or seen,
-        )
-        return mode
-
-    def _short_of_warp(self, mode: str, dist: float) -> str:
-        """A vanish needs somewhere else to go (INBOX 1721 c: "vanishes and reappears in the same spot"): a leg under
-        `WARP_MIN` figure widths is walked or glided instead, or for a floater between two spells ("here") is not made at
-        all (a glide between spells is never seen, INBOX 1696: it is there already)."""
-        if mode not in tv.WARPS or dist >= WARP_MIN * self.size[0]:
-            return mode
-        if self.gait == "float":
-            return "here" if self.then in ("spell", "settle") else "glide"
-        return "walk"
 
     def _box_at(self, x: float, y: float, frame: str = "stand") -> tv.Rect:
         """The drawn box of `frame` for a window at (x, y), in screen px."""
@@ -1985,232 +1337,13 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
                 return x, gy
         return gx, gy
 
-    def _keep_off_caret(self, now: float) -> None:
-        """Over the foreground window's text box (padded): step aside on the taskbar line (`_step_aside`), in a blink,
-        a portal or a puff (a fade when reduced), inside a second."""
-        if now < self.evade_ready or self.caret is None or self.nap_until:
-            return
-        k = self._scale()
-        frame = self._frame(now)
-        x, y, _clip = self._display(frame)
-        boxes = [self._box(frame, False), self._box(frame, True)]  # both facings: a turn to leave (L173's trails) stays clear
-        if frame.startswith("idle"):
-            # the idle cycle sways through the stand's reach at its wrap and leaves on a trip from the stand: a figure an idle
-            # frame keeps 1 px clear was over the caret's margin as it set off (L-ui-modernisation-152, the pose-arranged
-            # idle sways 9 px at 96 dpi)
-            boxes += [self._box("stand", False), self._box("stand", True)]
-        left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
-        right, bottom = max(b[2] for b in boxes), max(b[3] for b in boxes)
-        room = SPELL_ROOM * self.size[1] if self.state == "act" and extras.props.spec_of(self.act) is not None else 0.0
-        keep = tv.padded(self.caret, tv.CARET_MARGIN * k + room)
-        if not tv.overlaps((x + left, y + top, x + right, y + bottom), keep):
-            return
-        self.evade_ready = now + 1.0
-        self._step_aside(keep, now)
-
-    def _trip_ahead(self) -> tuple[tuple[float, float] | None, str]:
-        """The goal of the trip under way and what it is for (a walk or drift, or the crouch before a run)."""
-        if self.goal is not None:
-            return self.goal, self.then
-        return self.pending if self.pending else (None, "")
-
-    def _step_aside(self, keep: tv.Rect, now: float) -> None:
-        """Out of the caret's padded box `keep`, in a seen move. INBOX 1696 i: halfway along a trip the nearest edge is
-        the one it set off from, so a caret by the taskbar line (a terminal's last line) sent it back where it came
-        from. On a trip it goes to the goal itself when that is clear, finishing the trip, else to the edge on the
-        goal's side; standing, to the nearest edge."""
-        k, m = self._scale(), self.current_monitor()
-        ground = self.ground_y(m) if self.perch is None else m.area[3] - self.size[1]
-        goal, then = self._trip_ahead()
-        if goal is not None and self.perch is None and then in PLAIN_THENS and not tv.overlaps(self._box_at(goal[0], ground), keep):
-            self.target = self.pending = None
-            self._start_warp("fade" if self.reduced else tv.caret_move(self.rng, self.modes), (goal[0], ground), then, now)
-            return
-        toward = goal[0] if goal is not None else self.x
-        for side in sorted((-1, 1), key=lambda sd: abs(tv.edge_x(sd, m.area, self.size[0]) - toward)):
-            tx = tv.edge_x(side, m.area, self.size[0], 4 * k)
-            if not tv.overlaps(self._box_at(tx, ground), keep):
-                self.perch = self.target = self.pending = None
-                self._start_warp("fade" if self.reduced else tv.caret_move(self.rng, self.modes), (tx, ground), "evade", now)
-                return
-
     def doing(self) -> str:
         """What a prop or presence act is, in words, for the menu ('' when it is only standing about): INBOX 1718 b."""
         if self.state != "act" or not self.act or (self.act not in extras.props.DOING and extras.props.spec_of(self.act) is None):
             return ""
         return extras.props.DOING.get(self.act, self.act.replace("_", " "))
 
-    def enter_scene(self, now: float) -> str:
-        """The first show (app start, the first minimise): it arrives, never a plain pop (INBOX 1718 a). A portal or a
-        puff plays only its way in; an edge slips in from the screen edge nearest its home; a walker may instead drop in
-        from the top and land. Returns the entrance chosen ('' when it stays put: reduced motion, or not standing)."""
-        if self.reduced or self.state != "stand" or not self.roam:
-            return ""
-        # A drop needs an open top: with a screen above, it would come in on that one and land there.
-        drop = 2.0 if self.gait != "float" and self._open_side(self.current_monitor(), "top") else 0.0
-        pick = self.rng.choices(["portal", "puff", "edge", "drop"], [4.0, 2.0, 3.0, drop])[0]
-        if pick == "drop":
-            self.y = self.current_monitor().area[1] - self.size[1]
-            self._start_fall(0.0)
-            return pick
-        self._start_warp(pick, (self.x, self.y), "stand", now)
-        wp = self.warp["w"]
-        self.warp["t0"] = now - (wp.out + wp.gap)  # the way out was skipped: the ring opens, the cloud thins, the edge lets it in
-        self.state_until -= wp.out + wp.gap  # and the state ends with the way in, not half a second after it is fully seen
-        self.legs.clear()
-        return pick
-
-    def _start_warp(self, mode: str, dest: tuple[float, float], then: str, now: float) -> None:
-        """Vanish here and appear at `dest`, then do `then`. A portal opens a ring of nebula beside it,
-        it steps in and the ring closes; a puff is a cloud; a fade is only the picture (reduced motion);
-        an edge walk slips off the near edge of the screen and comes in from the far one."""
-        src = (self.x, self.y)
-        wp = tv.warp_for(mode, self.rng, math.hypot(dest[0] - self.x, dest[1] - self.y) / self._scale())
-        side = tv.nearest_edge(self.x, self.current_monitor().area, self.size[0])
-        if mode in tv.RIDES and abs(dest[0] - self.x) > 4 * self._scale():
-            self._face(1 if dest[0] > self.x else -1, now)  # it sets off facing the way it goes
-        self._enter("warp", now)
-        self.then = then
-        self.legs.append((mode, src[0], dest[0], now))
-        if mode != "edge":
-            self.modes.append(mode)
-        self.warp = {
-            "kind": mode, "t0": now, "w": wp, "src": src, "dst": dest, "moved": False, "side": side,
-            "face": self.facing,
-        }
-        self.state_until = now + wp.total
-        if mode == "edge":
-            self.peek_edge = "left" if side < 0 else "right"
-            self.facing = side
-
-    def _warp_view(self, now: float) -> tuple[tuple[str, float, int] | None, float, float]:
-        """(fx, alpha, squeeze) of the warp at `now`: its effect, how much of the picture shows, and how
-        far it has stepped into the ring."""
-        w = self.warp
-        if w is None:
-            return None, 1.0, 0.0
-        wp, kind = w["w"], w["kind"]
-        t = now - w["t0"]
-        if t < wp.out:
-            phase, u = "out", t / wp.out
-        elif t < wp.out + wp.gap:
-            phase, u = "gap", 1.0
-        else:
-            phase, u = "in", min(1.0, (t - wp.out - wp.gap) / wp.back)
-        if phase == "gap":
-            return None, 0.0, 1.0
-        v = u if phase == "out" else 1.0 - u  # the way back is the way out, backwards
-        if kind in tv.RIDES:  # carried the whole time: the cloud or bubble grows round it, holds, and thins at the end
-            ut = min(1.0, t / wp.total)
-            edge = bh.smooth(min(ut, 1.0 - ut) / 0.14)
-            shimmer = 0.0625 * (int(t * 3.0) % 2) if edge >= 1.0 else 0.0  # a step a third of a second keeps the picture alive
-            return (kind, edge - shimmer, self.facing), 1.0, 0.0
-        if kind == "blink":
-            alpha = 1.0 - bh.smooth((v - 0.3) / 0.4)
-            return ("blink", math.sin(math.pi * v) ** 0.7, 0), alpha, 0.0
-        if kind == "portal":
-            ring = bh.smooth(v / 0.35) * (1.0 - bh.smooth((v - 0.8) / 0.2))
-            alpha = 1.0 - bh.smooth((v - 0.35) / 0.5)
-            squeeze = bh.smooth((v - 0.2) / 0.6)
-            fx = ("portal", ring, w["face"] if phase == "out" else self.facing)
-        elif kind == "puff":
-            alpha = 1.0 - bh.smooth(v / 0.6)
-            squeeze = 0.0
-            fx = ("puff", math.sin(math.pi * min(1.0, u)), 0)
-        elif kind == "fade":
-            alpha, squeeze, fx = 1.0 - bh.smooth(v), 0.0, None
-        else:
-            alpha, squeeze, fx = 1.0, 0.0, None
-        return fx, alpha, squeeze
-
-    def _do_warp(self, now: float, dt: float) -> None:
-        w = self.warp
-        if w is None:
-            self._enter("stand", now)
-            return
-        wp, kind = w["w"], w["kind"]
-        t = now - w["t0"]
-        if kind in tv.RIDES:
-            self._ride(w, t / wp.total)
-            w["moved"] = True
-        elif not w["moved"] and t >= wp.out:
-            w["moved"] = True
-            self.x, self.y = w["dst"]
-            if kind == "edge":
-                self.peek_edge = "right" if w["side"] < 0 else "left"  # in from the far edge
-                self.facing = -w["side"]
-        if kind == "edge":
-            self.sink = bh.smooth(t / wp.out) if t < wp.out else 1.0 if t < wp.out + wp.gap else 1.0 - bh.smooth((t - wp.out - wp.gap) / wp.back)
-        if t >= wp.total:
-            self._finish_warp(now)
-
-    def _ride(self, w: dict, u: float) -> None:
-        """Where a cloud or a bubble has carried it by `u` (0 to 1) of the ride: eased along the line, a cloud with
-        a slow bob, a bubble up and over in an arc that comes back down at the end."""
-        e = bh.smooth(min(1.0, max(0.0, u)))
-        (sx, sy), (dx, dy) = w["src"], w["dst"]
-        k = self._scale()
-        self.x = sx + (dx - sx) * e
-        base = sy + (dy - sy) * e
-        if w["kind"] == "bubble":
-            lift = min(150.0 * k, 40.0 * k + abs(dx - sx) * 0.12)
-            self.y = base - lift * math.sin(math.pi * e)
-        else:
-            self.y = base - 6.0 * k * math.sin(math.pi * e) - 2.5 * k * math.sin(u * 14.0) * math.sin(math.pi * e)
-
-    def _finish_warp(self, now: float) -> None:
-        w = self.warp
-        if w is None:
-            return
-        self.x, self.y = w["dst"]
-        self.sink, self.peek_edge, self.warp = 0.0, None, None
-        self.goal = None
-        self._arrive(now)
-
-    def _start_edge(self, dest: tuple[float, float], then: str, now: float) -> None:
-        """Walk to the near edge, slip off it, come in from the far edge already walking."""
-        m = self.current_monitor()
-        side = tv.nearest_edge(self.x, m.area, self.size[0])
-        y = self.ground_y(m)
-        self.edge_plan = (dest, then)
-        exit_x = tv.edge_x(side, m.area, self.size[0])
-        if abs(exit_x - self.x) > 6 * self._scale():
-            self._go((exit_x, y), "edgeexit", now, plain=True)
-        else:
-            self.then = "edgeexit"
-            self._arrive(now)
-
-    def _arrive_edge(self, now: float, exiting: bool) -> None:
-        plan = self.edge_plan
-        if plan is None:
-            self._enter("stand", now)
-            return
-        m = self.current_monitor()
-        if exiting:
-            side = tv.nearest_edge(self.x, m.area, self.size[0])
-            self._start_warp("edge", (tv.edge_x(-side, m.area, self.size[0]), self.ground_y(m)), "edgein", now)
-        else:
-            self.edge_plan = None
-            self._go(plan[0], plan[1], now, plain=True)
-
     # --- relocation: a home is by an edge, never the middle ----------------------------------
-
-    def _maybe_relocate(self, now: float) -> None:
-        if self.roam and not self.reduced and self.home_x is not None and self.perch is None:
-            m = self.current_monitor()
-            if tv.in_middle(self.home_x, m.area, self.size[0]) and self.relocate_at is None:
-                self.relocate_at = now + RELOCATE_AFTER
-                if self.state == "stand":
-                    self.state_until = min(self.state_until, self.relocate_at)
-
-    def _relocate(self, now: float) -> None:
-        m = self.current_monitor()
-        self.relocate_at = None
-        if self.home_x is not None and tv.in_middle(self.home_x, m.area, self.size[0]):
-            side = tv.nearest_edge(self.home_x, m.area, self.size[0])
-            self.home_x = tv.edge_x(side, m.area, self.size[0], HOME_INSET * self._scale())
-        if self._away():
-            self._go_home(now)
 
     def _face(self, direction: int, now: float) -> None:
         """Turn to face a way: a squeeze to a sliver and back (`TURN_FOR`), never a snap. The
@@ -2304,6 +1437,8 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
             self._arrive_card(now)
         elif then in ("edgeexit", "edgein"):
             self._arrive_edge(now, then == "edgeexit")
+        elif then in ("afieldout", "afieldin"):
+            self._afield_out(now) if then == "afieldout" else self._afield_in(now)
         elif then in ("climbside", "climbtop", "climb", "perch"):
             self._arrive_climb(then, now)
         elif then == "hang":
@@ -2318,113 +1453,6 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
             self._arrive_plain(then, now)
         if then in RESUMED_THENS and self.goal is None and self.perch is None and self.state != "warp":
             self.home_arrivals += 1  # where it lives now: the runner saves it, as a drop is saved
-
-    def _arrive_climb(self, then: str, now: float) -> None:
-        """The steps of getting onto a window top: up its side, over its edge, a leap, the stand."""
-        p = self._target_here()
-        if p is None:  # the window went while it was on the way
-            self.target = None
-            if then == "climbtop":
-                self._start_fall(0.0)
-            else:
-                self._enter("stand", now)
-        elif then == "climbside":
-            self.legs.append(("climb", self.x, self.x, now))
-            self._rise((self.x, p.top - self.size[1]), "climbtop", now)
-        elif then == "climbtop":
-            inner = min(max(self.x + (self.size[0] * 0.6 if self.x < p.left else -self.size[0] * 0.6), p.left), p.right - self.size[0])
-            self._rise((inner, p.top - self.size[1]), "perch", now)
-        elif then == "climb":
-            self.target = p
-            self.legs.append(("jump", self.x, self.x, now))
-            self._enter("leap", now)
-        else:
-            self._stand_on(p, now)  # stays for PERCH_FOR (45 to 120 s): long enough to be seen (it was 8 to 20, then 20 to 50)
-            self._enter("stand", now)
-            self.state_until = self.perch_until
-
-    def _arrive_peek(self, edge: str, now: float) -> None:
-        self.peek_edge = edge
-        self.sink_max = PEEK_HEAD if edge == "bottom" else PEEK_SIDE
-        if edge == "top":
-            self.sink_max = min(0.8, max(0.1, 1.0 - self.hang_top - PEEK_TOP_SHOWN))
-            self.y = self.current_monitor().area[1] - self._lift()  # the hands are over the edge
-        if edge == "left":
-            self.facing = 1
-        elif edge == "right":
-            self.facing = -1
-        self._enter("peek", now)
-
-    def _tuck_spots(self, m: Monitor) -> list[TuckSpot]:
-        """Where a figure may hide behind the side of a window: the window's frame reaches the figure's whole height
-        (the clip is a rectangle, so a window that stops short would show the feet), is at least as wide as the
-        figure, has room on the screen for it beside the edge, and nothing above it covers that edge. Never the window
-        with the text caret in it (the person is working there), and only from a recent scan (INBOX 1683 k)."""
-        if not (self.roam_windows and self.roam) or self.reduced or self.now - self.covers_at > TUCK_FRESH or not self.covers:
-            return []
-        w, h = self.size
-        k = self._scale()
-        keep = tv.padded(self.caret, tv.CARET_MARGIN * k) if self.caret is not None else None
-        found: list[TuckSpot] = []
-        for c in self.covers:
-            y = self.floor_y(m) if self.gait != "float" else min(max(self.y, c.rect[1]), c.rect[3] - h)
-            if not self._tuck_blocked(c.rect, y, k, keep):
-                found.extend(self._tuck_sides(c, m, y))
-        return found
-
-    def _tuck_blocked(self, rect: tuple[float, float, float, float], y: float, k: float, keep) -> bool:
-        """The window cannot hide the figure: too narrow, not reaching its whole height, or where the person types."""
-        w, h = self.size
-        left, top, right, bottom = rect
-        return right - left < w or top > y or bottom < y + h - TUCK_REACH * k or (keep is not None and tv.overlaps(rect, keep))
-
-    def _tuck_sides(self, c: Cover, m: Monitor, y: float) -> list[TuckSpot]:
-        """The sides of one window with room on the screen and nothing above the edge."""
-        w, h = self.size
-        left, _top, right, _bottom = c.rect
-        found: list[TuckSpot] = []
-        for edge, x, wall in (("right", left - w, left), ("left", right, right)):
-            if x < m.area[0] or x + w > m.area[2]:
-                continue
-            zone = (wall - w, y, wall + w, y + h)
-            if not any(tv.overlaps(zone, a) for a in c.above):
-                found.append(TuckSpot(c, edge, x, y))
-        return found
-
-    def _arrive_tuck(self, edge: str, now: float) -> None:
-        """At the foot of the window's side: tuck if it is still there, where it was and still a place, else stand."""
-        key, self.tuck_goal = self.tuck_goal, None
-        spot = next((s for s in self._tuck_spots(self.current_monitor()) if s.cover.key == key and s.edge == edge), None)
-        if spot is None or abs(spot.x - self.x) > 4 * self._scale():
-            self._enter("stand", now)
-            return
-        self.tuck = spot.cover
-        self._arrive_peek(edge, now)
-
-    def _check_tuck(self, now: float) -> None:
-        """Hidden behind a window: come out when it is gone (closed or minimised), has moved, has another window over
-        its edge, or the person starts typing in it. Read with every scan, and when the caret moves."""
-        cover = self.tuck
-        if cover is None or self.state != "peek":
-            return
-        cur = next((c for c in self.covers if c.key == cover.key), None)
-        k = self._scale()
-        why = ""
-        if cur is None:
-            why = "gone"
-        elif any(abs(a - b) > PERCH_MOVED * k for a, b in zip(cur.rect, cover.rect)):
-            why = "moved"
-        else:
-            wall = cur.rect[0] if self.peek_edge == "right" else cur.rect[2]
-            zone = (wall - self.size[0], self.y, wall + self.size[0], self.y + self.size[1])
-            if any(tv.overlaps(zone, a) for a in cur.above):
-                why = "covered"
-            elif self.caret is not None and tv.overlaps(cur.rect, tv.padded(self.caret, tv.CARET_MARGIN * k)):
-                why = "typed in"
-        if why:
-            self.notes.append(f"tuck ended: the window it was behind is {why}")
-            self.tuck = None
-            self._enter("emerge", now)
 
     def _arrive_plain(self, then: str, now: float) -> None:
         if then == "follow":
@@ -2499,229 +1527,6 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
             self._place_on_floor()
             self._enter("stand", now)
 
-    def _do_drift(self, now: float, dt: float) -> None:
-        """Float: steer toward a point with a limited turn rate (so the path curves),
-        slowing in as it gets there; wandering picks a new point each time."""
-        m = self.current_monitor()
-        left, top, right, _b = m.area
-        scale = self._scale()
-        if self.goal is None:
-            rest = self.ground_y(m)
-            self.goal = (self._leg_x(left, right), self.rng.uniform(max(top, rest - FLOAT_BAND * self.size[1]), rest))
-            wandering = True
-        else:
-            wandering = not self.trip
-        gx, gy = self.goal
-        dx, dy = gx - self.x, gy - self.y
-        dist = math.hypot(dx, dy)
-        if dist <= REACHED * scale:
-            self.x, self.y = gx, gy
-            if wandering and now < self.state_until:
-                self.goal = None
-            else:
-                self._arrive(now)
-            return
-        want = math.atan2(dy, dx)
-        if dist < 30 * scale:
-            self.heading = want
-        else:
-            diff = (want - self.heading + math.pi) % (2 * math.pi) - math.pi
-            self.heading += max(-FLOAT_TURN * dt, min(FLOAT_TURN * dt, diff))
-        if self._turning(now):
-            self.walk_started, self.pace_last = now, 0.0  # the pace eases in from when it moves, not from when it was told
-            return
-        pace = self._brake(now, dt) if self._yields(now, math.cos(self.heading) * 90 * scale) else self._pace(now, dist)
-        if pace <= 0.0:
-            return
-        self._drift_move(m, min(dist, FLOAT_SPEED * scale * pace * dt))  # never past the goal: it stepped over and back (L-ui-140)
-        if abs(math.cos(self.heading)) > 0.5:
-            self._face(1 if math.cos(self.heading) > 0 else -1, now)
-        if wandering and now >= self.state_until:
-            self.goal = None
-            self._enter("stand", now)
-
-    def _drift_move(self, m: Monitor, step: float) -> None:
-        """Move `step` px along the heading, inside the work area and (a wander) the hover band."""
-        left, top, right, _b = m.area
-        self.x = min(max(self.x + math.cos(self.heading) * step, left), right - self.size[0])
-        high = top - (self._lift() if self.then == "hang" and self.trip else 0.0)
-        if not self.trip:  # a wander turns wide, so the band is held by the clamp too, not only by the goal
-            high = max(high, self.ground_y(m) - FLOAT_BAND * self.size[1])
-        self.y = min(max(self.y + math.sin(self.heading) * step, high), self.floor_y(m))
-
-    def _leg_x(self, left: float, right: float) -> float:
-        """The far end of a drift leg: a good way across the work area (FLOAT_LEG of its
-        width), toward the side with more room, never a short shuffle."""
-        span = right - left - self.size[0]
-        room_l, room_r = self.x - left, right - self.size[0] - self.x
-        go_right = self.rng.random() < room_r / max(1.0, room_l + room_r)
-        room = room_r if go_right else room_l
-        want = self.rng.uniform(*FLOAT_LEG) * span
-        if room < FLOAT_LEG[0] * span:  # not enough that way: the other
-            go_right, room = not go_right, room_l if go_right else room_r
-        step = min(want, room)
-        return self.x + step if go_right else self.x - step
-
-    def _rise_drawn(self, now: float) -> float:
-        """Where a rise draws the window's top at `now`: the path is of what is drawn."""
-        t = min(1.0, (now - self.phase_started) / RISE_FOR)
-        t = t * t * (3 - 2 * t)
-        return self.phase_from[1] + (self.phase_to[1] - self.phase_from[1]) * t
-
-    def _do_rise(self, now: float, dt: float) -> None:
-        t = min(1.0, (now - self.phase_started) / RISE_FOR)
-        t = t * t * (3 - 2 * t)
-        self.x = self.phase_from[0] + (self.phase_to[0] - self.phase_from[0]) * t
-        self.y = self._rise_drawn(now) - self._dy(self._frame(now))
-        if now >= self.state_until:
-            self._arrive(now)
-
-    def _do_hang(self, now: float, dt: float) -> None:
-        """Hanging is alive: the picture swings from the grip (`_target_pose`), and now and then it glances
-        round (a turn). It lets go by its own choice: climbs up onto the window's edge, or drops."""
-        if self.pulling is not None:
-            if now >= self.scrabble_until:
-                self._pull_up(now)
-            return
-        if now >= self.hang_glance_at and now < self.state_until - 3.0:
-            self._face(-self.facing, now)
-            self.hang_glance_at = now + self.rng.uniform(*HANG_GLANCE)
-        self._let_one_go(now)
-        if now >= self.state_until:
-            if self.swing_to is not None:
-                self._release_swing(now)
-            elif self.releasing:
-                self.releasing = False
-                self._let_go()
-            else:
-                self._end_hang(now)
-
-    def _end_hang(self, now: float) -> None:
-        """The rest is up: pull up onto the edge it holds, swing and drop to a window top, or (a window's edge only) let
-        go after a startled beat. A hang from the screen top never falls on a roll or a timer: after its full rest, with nothing to pull
-        onto or drop to, it makes a calm drop to its feet (INBOX 1683 h; owner 2026-11-10)."""
-        held = self._hold_of(self.hang_on) if self.hang_on is not None else None
-        w, h = self.size
-        table: dict[str, float] = {"react": HANG_ENDS["react"]} if self.hang_on is not None else {}
-        if held is not None and held.kind == "top" and held.top - h >= self.current_monitor().area[1]:
-            table["pull"] = HANG_ENDS["pull"]
-        drop = self._drop_target()
-        if drop is not None:
-            table["swing"] = HANG_ENDS["swing"]
-        if not table:  # the screen top, nothing to pull onto or drop to: a chosen, calm drop to its feet, never a fall (owner 2026-11-10)
-            self.legs.append(("hang_calm", self.x, self.x, now))
-            self.hang_on = None
-            self._rise((self.x, self.ground_y()), "calm", now)
-            return
-        roll = self.rng.random() * sum(table.values())
-        pick = next(iter(table))
-        for name, wt in table.items():
-            roll -= wt
-            if roll < 0:
-                pick = name
-                break
-        self.legs.append(("hang_" + pick, self.x, self.x, now))
-        if pick == "pull" and held is not None:
-            x = stand_x(held, self.x, w)
-            self.target = held
-            self.legs.append(("climb", self.x, x, now))
-            self._rise((x, held.top - h), "perch", now)
-        elif pick == "swing" and drop is not None:
-            self.swing_to, self.swing_at = drop, now
-            self.state_until = now + SWING_FOR
-        else:
-            self.releasing = True  # a startled beat (a glance, the mood) and then it lets go
-            self.mind.feel("startled", now)
-            self._face(-self.facing, now)
-            self.state_until = now + REACT_FOR
-
-    def _drop_target(self) -> Perch | None:
-        """A window top below the hands that a swing from here can reach (the nearest by sideways distance)."""
-        k, (w, h) = self._scale(), self.size
-        hands = self.y + self._lift()
-        best, best_dx = None, SWING_REACH * k
-        for p in self._candidates():
-            if p.top - h < hands + 40 * k:  # not clearly below
-                continue
-            if self.hang_on is not None and p.key == self.hang_on.key:
-                continue
-            x = stand_x(p, self.x, w)
-            if abs(x - self.x) <= best_dx:
-                best, best_dx = p, abs(x - self.x)
-        return best
-
-    def _release_swing(self, now: float) -> None:
-        """At the top of the swing: let go and drop onto the window top chosen when it began (if it is still
-        there and still below); else the plain letting go with its startled beat."""
-        p = next((q for q in self.windows if self.swing_to is not None and q.key == self.swing_to.key), None)
-        self.swing_to = None
-        if p is None or p.top - self.size[1] < self.y + self._lift():
-            self.releasing = False
-            self._let_go()
-            return
-        x = stand_x(p, self.x, self.size[0])
-        self.target, self.hang_on = p, None
-        self.legs.append(("drop", self.x, x, now))
-        self._rise((x, p.top - self.size[1]), "perch", now)
-
-    def _let_go(self) -> None:
-        """Off the ceiling: a walker falls, a floater drifts down to its hover height."""
-        self._start_fall(0.0)
-        # the pose it drops in is taller than the hang: keep all of it on the screen
-        m = self.current_monitor()
-        if self._open_side(m, "top"):
-            self.y = max(self.y, self._ride_limits("fly" if self.state == "fly" else self.state)[2])
-
-    def _peek_depth(self, t: float) -> float:
-        plan = TUCK_PLAN if self.tuck else PEEK_PLAN
-        for (t0, d0), (t1, d1) in zip(plan, plan[1:]):
-            if t <= t1:
-                return d0 + (d1 - d0) * (t - t0) / (t1 - t0)
-        return plan[-1][1]
-
-    def _top_peek(self, t: float) -> None:
-        """The top peek's pose at `t`: pulled up out of sight hanging, turned over there, lowered upside-down to peer."""
-        d = PEEK_TOP_PLAN[-1][1]
-        for (t0, d0), (t1, d1) in zip(PEEK_TOP_PLAN, PEEK_TOP_PLAN[1:]):
-            if t <= t1:
-                d = d0 + (d1 - d0) * bh.smooth((t - t0) / (t1 - t0))
-                break
-        self.peek_flip = d > 1.0
-        self.sink = min(d, 1.0)
-        self.peek_show = max(0.0, d - 1.0) * PEEK_TOP_PEER
-
-    def _do_peek(self, now: float, dt: float) -> None:
-        t = now - self.peek_started
-        if self.peek_edge == "top":
-            self._top_peek(t)
-            if now >= self.state_until:
-                self._arrive_hang(now, self.current_monitor())  # back down on its hands, not standing in the air
-            return
-        depth = self._peek_depth(t)
-        if depth <= 1.0:
-            self.sink = depth * self.sink_max
-        else:  # ducked: from the head showing to all of it gone
-            self.sink = self.sink_max + (1.0 - self.sink_max) * (depth - 1.0)
-        if self.peek_edge == "bottom" and not self.peek_turned and t >= 1.8:
-            self.peek_turned = True
-            self.facing = -self.facing
-        if now >= self.state_until:
-            if self.peek_edge == "top":
-                self._arrive_hang(now, self.current_monitor())  # back down on its hands, not standing in the air
-            else:
-                self._enter("stand", now)
-
-    def _do_emerge(self, now: float, dt: float) -> None:
-        t = min(1.0, (now - self.phase_started) / EMERGE_FOR)
-        self.sink = self.phase_from[0] * (1.0 - t)
-        if now >= self.state_until:
-            if self.peek_edge == "top":
-                self._arrive_hang(now, self.current_monitor())
-                return
-            self.peek_edge = None
-            self.sink = 0.0
-            self._enter("wave" if not self.reduced else "sit", now)
-
     def _wake(self, now: float) -> int | None:
         """When to draw next: the state's own pace, and never later than the streams' (`FLOW_TICK_MS`, a calm
         drift's `FLOW_CALM_MS` under reduced motion), so no part of the figure is still for a second."""
@@ -2745,7 +1550,7 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
         if self.reduced:
             return None
         if s in ("walk", "held", "drift", "hang", "rise", "peek", "emerge", "crouch", "warp", "land") or self.turn_to:  # land: its squash eases at 60 Hz (INBOX 1683 j: one 170 ms draw jumped it 18 px)
-            return self._moving_wake(s)
+            return self._moving_wake(s, now)
         if s == "act":
             soonest = min(self.state_until, self._next_pose_change(now, 0.5), self._spell_beat_wake(now))
             return max(REST_DRAW_MS if self.ex.calm(self.act) else TICK_WALK_MS, int(math.ceil((soonest - now) * 1000)) + 1)
@@ -2771,7 +1576,9 @@ class Engine(RoamMixin, FlightMixin, InputMixin, NapMixin, BeatsMixin, FramesMix
             return None
         return max(MIN_WAKE_MS, int(math.ceil((soonest - now) * 1000)) + 1)
 
-    def _moving_wake(self, s: str) -> int:
+    def _moving_wake(self, s: str, now: float) -> int:
+        if self.afield_until is not None and now < self.afield_until - 0.1:  # out (a warp's gap), unseen: nothing to draw till it comes back
+            return max(MIN_WAKE_MS, min(POLL_QUIET_MS, int((self.afield_until - now) * 1000)))
         if s == "hang" and not self.turn_to:  # the picture swings from the grip; the window does not move
             return HANG_TICK_MS
         if s in ("stand", "act") and self.turn_to:  # a turn in place (scan_horizon's) stays under the rest cap of 12 draws a second

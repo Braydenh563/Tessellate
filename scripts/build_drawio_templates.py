@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "frontend" / "js" / "whiteboard-interchange.js"
+DRAWIO = ROOT / "frontend" / "js" / "whiteboard-interchange-drawio.js"  # the planner, carved out of SOURCE (L-world-class-914)
 NOTE = "Template by JGraph, CC BY 4.0"
 MAX_BYTES = 200_000
 
@@ -88,7 +89,11 @@ def convert(cell_lists: list[list[dict]]) -> list[dict | None]:
         raise SystemExit("node is needed: the converter runs the app's own reader")
     source = SOURCE.read_text(encoding="utf-8")
     pure = source[: source.index("//: The rows inside an SVG")]
-    script = (pure + "\nconst all = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+    #: Two wrapped scripts sharing a kit: the file's head makes the kit, closed at the cut, then the planner's
+    #: file registers `wbDrawioPlan` and `wbDrawioStyle` on it.
+    pure = "globalThis.window = globalThis;\n" + pure + "\n})();\n" + DRAWIO.read_text(encoding="utf-8")
+    pure += "\nglobalThis.__interchange = window.WbInterchangeKit;"
+    script = (pure + "\nconst { wbDrawioPlan, wbDrawioStyle } = globalThis.__interchange;\nconst all = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
               "console.log(JSON.stringify(all.map((cells) => { const plan = wbDrawioPlan(cells);"
               " return { plan: { items: plan.items.length, links: plan.links.length, dropped: plan.dropped }, made: wbDrawioStyle.more.payload(plan) }; })));")
     out = subprocess.run([node, "-e", script], input=json.dumps(cell_lists), capture_output=True, text=True, check=True)

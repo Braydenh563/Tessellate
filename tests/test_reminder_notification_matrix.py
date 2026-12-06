@@ -1,4 +1,6 @@
-"""What a due reminder produces under each notification permission (LEDGER L913).
+"""Source text: the notification branches are frontend JS that depends on window.Notification, which pytest has not got, so the test holds the branches in reminder-notify.js.
+
+What a due reminder produces under each notification permission (LEDGER L913).
 
 Measured in Chromium with `window.Notification` stubbed (granted, denied,
 default) and a reminder due 5 s ahead, with and without the service worker:
@@ -23,9 +25,10 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 LAZY = (JS_DIR / "reminder-notify.js").read_text(encoding="utf-8")
-STATUS = (JS_DIR / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 NOTIFY = re.search(r"^function notify\(.*?^\}", STATUS, re.S | re.M).group(0)
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")

@@ -179,7 +179,7 @@ def test_a_nested_submenu_takes_its_menus_width_not_its_own():
 def test_a_menu_left_in_place_is_capped_to_what_clips_it():
     """The board menu fitted the whiteboard view when it opened; a nested
     level made it taller and it ran past the view's clipping edge."""
-    js = (ROOT / "frontend" / "js" / "menus.js").read_text(encoding="utf-8")
+    js = frontend_text("menus.js")
     body = js[js.index("function escapeAndCapMenu") :]
     body = body[: body.index("\n}\n")]
     assert "menu._escapedHome ? null : menuClippingAncestor(menu)" in body

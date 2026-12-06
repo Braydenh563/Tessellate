@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_a_top_tab_double_click_selects_its_first_sub_tab():
-    shell = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     assert 'button.addEventListener("dblclick"' in shell
     assert "$(`${button.dataset.tab}-subtabs`)?.querySelector('[role=\"tab\"]:not([hidden])')" in shell
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

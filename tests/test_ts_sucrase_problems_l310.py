@@ -10,6 +10,7 @@ calls clean can no longer fail on Run with a sentence Problems never showed. The
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
 import re
 from pathlib import Path
 
@@ -17,7 +18,7 @@ CODE_JS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-c
 
 
 def _lint_source() -> str:
-    text = CODE_JS.read_text(encoding="utf-8")
+    text = with_pieces("documents-code.js")
     start = text.index("function docCodeLintSource(CM)")
     return text[start : text.index("\n}\n", start)]
 

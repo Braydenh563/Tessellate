@@ -12,6 +12,7 @@ written only on a change. Fakes, no clock.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
 import json
 import re
 import shutil
@@ -21,7 +22,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = raw_with_pieces("avatars.js")
 CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -106,7 +107,8 @@ def test_the_pointer_listeners_and_the_companions_place_look_again() -> None:
     move = _block(AV, 'document.addEventListener("pointermove", (event) => {\n    nmb.pointer = ', "}, { passive: true });")
     assert 'nmb.mouse = event.pointerType === "mouse"' in move and "nameMarkBuddyPointer.mark()" in move
     put = _block(AV, "function nameMarkBuddyPut(", "\n  }\n")
-    assert "nameMarkBuddyPointer.mark()" in put, "a companion that moves under a still mouse must be hit-testable again"
+    # avatars-notice.js loads after avatars-ride.js, so the call goes through the kit.
+    assert "K.nameMarkBuddyPointer?.mark()" in put, "a companion that moves under a still mouse must be hit-testable again"
     far = _block(AV, "nameMarkBuddyPointer.farPx = ", "//: End of the far hit test.")
     assert '"pointerdown"' in far and 'pointerType !== "mouse"' in far
     assert "getBoundingClientRect" not in far and "elementFromPoint" not in far
@@ -123,3 +125,13 @@ def test_the_css_takes_every_part_out_of_hit_testing_the_grip_included() -> None
     # not match) must both lose to it: each is an id, an attribute or two and a class.
     assert ".nmb-size-grip" in sel and ".nm-buddy-face::after" in sel
     assert sel.count(":is([data-pose])") >= 2, "outranks the pose rules without !important"
+
+
+def test_a_walking_or_poofing_companion_is_never_far() -> None:
+    # nmb.x and nmb.y are where it is going: a mouse on the drawn figure mid-walk read as far from the destination and the
+    # right-click reached the page behind it (companionmenu.js: right-click mid-walk, mid-poof).
+    far = _block(AV, "nameMarkBuddyPointer.farPx = ", "//: End of the far hit test.")
+    moving = _block(far, "nameMarkBuddyPointer.moving = ", "\n")
+    assert "nmb.anim" in moving and "nmb.hopAnim" in moving and "nmb.glideAnim" in moving
+    assert '"running"' in moving and '"paused"' in moving
+    assert "nameMarkBuddyPointer.moving()" in _block(far, "nameMarkBuddyPointer.away = ", "};")

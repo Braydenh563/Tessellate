@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-INTERCHANGE = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTERCHANGE = frontend_text("whiteboard-interchange.js")
 WB = frontend_text("whiteboard.js")
 WRITER = INTERCHANGE[INTERCHANGE.index("const wbPdf = ") :]
 

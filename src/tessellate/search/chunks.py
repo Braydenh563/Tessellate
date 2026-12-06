@@ -37,6 +37,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import ChunkVector
+from tessellate.search import matrix_hooks
 
 
 def vector_from_blob(blob):  # noqa: ANN001, ANN201  # lazy: ai.embeddings imports this module
@@ -181,6 +182,7 @@ def current(session: Session, backend_id: str) -> _Chunks | None:
     try:
         fingerprint = _fingerprint(session)
     except Exception:  # noqa: BLE001  # no table yet (an old database mid-upgrade)
+        logger.debug("current: no table yet (an old database mid-upgrade)", exc_info=True)
         return None
     key = _key(session, backend_id)
     with _lock:
@@ -328,12 +330,11 @@ def lift(session: Session, backend_id: str, vector, ids: list[int], scores):  # 
     if not ENABLED or not ids:
         return scores
     try:
-        import importlib
 
         import numpy as np
 
-        # `importlib`: the engine imports `search_manager`, which calls this.
-        engine = importlib.import_module("tessellate.search.engine")
+        # `matrix_hooks`: the engine imports `search_manager`, which calls this.
+        engine = matrix_hooks.engine()
         note_matrix = engine.current_matrix(session, backend_id)
         if note_matrix is None or len(note_matrix.ids) != len(ids):
             return scores
@@ -407,6 +408,7 @@ def meaning_scorer(session: Session, embeddings):  # noqa: ANN001, ANN201
             return None
         backend = embeddings.backend_id()
     except Exception:  # noqa: BLE001  # no backend is a state, not an error
+        logger.debug("meaning_scorer: no backend is a state, not an error", exc_info=True)
         return None
     import numpy as np
 

@@ -32,6 +32,16 @@ PNG = (
 )
 
 
+@pytest.fixture(autouse=True)
+def _no_background_read(monkeypatch):
+    """A direct upload starts its own background read; with the fake engines it
+    wrote "read by tesseract" over the explicit read when the machine was slow,
+    so these tests read only when they ask to."""
+    from tessellate.core import media_process
+
+    monkeypatch.setattr(media_process, "process_committed_upload", lambda *a, **k: None)
+
+
 @pytest.fixture
 def both_ready(monkeypatch):
     """Tesseract ready, RapidOCR installed, each reader faked to say who it is."""

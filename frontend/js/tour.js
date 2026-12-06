@@ -35,556 +35,11 @@
 // design tokens: they are arguments to `getBoundingClientRect` arithmetic,
 // which is why they live here and not in the stylesheet.
 (() => {
+  const kit = window.TourKit;
+  const { TOUR_SECTIONS } = kit;
   const TOUR_GAP = 12; // between the highlighted control and the card
   const TOUR_EDGE = 12; // the closest the card may come to the window's edge
   const TOUR_PAD = 6; // how far the bright cut-out is held off the control
-
-  // The sections, in the order the whole tour plays them. Each step is:
-  //
-  //   target  a CSS selector for the real element the card points at
-  //   side    where the card would like to sit; it flips and clamps if it
-  //           cannot fit there, and never covers the element
-  //   title   three or four words
-  //   text    one sentence, sentence case, no exclamation marks
-  //   tab     the tab that has to be showing for the target to be visible
-  //   notes   the Notes sub-tab ("capture", "browse", "writing-room", "ask")
-  //           the target lives in
-  //   or      a second selector, used when `target` is not on screen at this
-  //           window size because the control has moved behind another one
-  //           (on a phone Settings and Timeline live in More)
-  //   orText  what the card says when it is pointing at `or` instead, which
-  //           has to say where the control went, or the card describes a gear
-  //           while lighting up a button labelled More
-  //   library a Library sub-tab (its `data-target`) to press first
-  //   wb      where the Boards & maps sub-tab has to be: "landing" (the list of
-  //           boards), "board" or "map" (the newest one of that kind, opened;
-  //           the tour never makes one, see `tourContext`)
-  //   settings  the Settings section to open; the modal stays open between
-  //           two steps that both name one, and closes for any other step
-  //   unless  a name in TOUR_NEEDS, with `unlessText`: the words the card
-  //           says instead when that is false of this notebook
-  //   need    a name in TOUR_NEEDS: the step is kept only when that is true
-  //           of this notebook when its section starts (a card's menu needs a
-  //           card, a map's controls need a map)
-  //   media   a media query the window must match for the step to be in the
-  //           run at all, for a control that only exists on one side of a
-  //           breakpoint (the chat list is a sidebar on a laptop and a button
-  //           in the dock on a phone)
-  //
-  //: **Every main feature has a section, and a section walks INTO it** (the
-  //: owner, 2026-09-23: "If I want to do the other sections of the tour, I have
-  //: to go into the help settings and click the other tour section buttons, and
-  //: they dont guide me through the other main features"). The old four
-  //: sections pointed at the Graph, Timeline and Library *tab buttons* and said
-  //: what was behind them; each section here opens the feature and points at
-  //: three to five of its own controls, one sentence each. They are played one
-  //: after the other: the last card of a section offers the next one by name,
-  //: so no run ever needs Settings to find the rest.
-  const TOUR_SECTIONS = [
-    {
-      id: "basics",
-      label: "The basics",
-      blurb: "Where everything lives, and what is running",
-      steps: [
-        {
-          target: "#tab-bar",
-          side: "bottom",
-          title: "Your tabs",
-          text: "Every part of Tessellate is one of these. Notes is where you write, the others read what you wrote.",
-        },
-        {
-          target: "#space-switcher-btn",
-          side: "bottom",
-          title: "Spaces",
-          text: "A space is a separate notebook, work and home for instance, and this says which one you are looking at.",
-        },
-        {
-          target: "#ai-status",
-          side: "top",
-          title: "Atlas, on this machine",
-          text: "This dot says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
-        },
-        {
-          target: "#settings-btn",
-          side: "bottom",
-          title: "Settings",
-          text: "Themes, the model, backups and this tour again all live behind the gear.",
-          or: "#phone-more-btn",
-          orText: "Settings is in More on a small screen: themes, the model, backups and this tour again.",
-        },
-      ],
-    },
-    {
-      id: "notes",
-      label: "Notes",
-      blurb: "Capture, your notes, writing with Atlas and asking",
-      steps: [
-        {
-          target: "#entry-content",
-          side: "bottom",
-          tab: "notes",
-          notes: "capture",
-          title: "Capture a thought",
-          text: "Type anything here: a thought, a list, a link. Two square brackets point at another note.",
-        },
-        {
-          target: "#save-btn",
-          side: "top",
-          tab: "notes",
-          notes: "capture",
-          title: "Save it",
-          text: "Save files the note, and Atlas picks its category unless you set one.",
-        },
-        {
-          target: "#note-search",
-          side: "bottom",
-          tab: "notes",
-          notes: "browse",
-          title: "Your notes",
-          text: "Every note you have saved is listed here. Type to filter the list as you go.",
-        },
-        {
-          target: "#draft-thoughts",
-          side: "right",
-          tab: "notes",
-          notes: "writing-room",
-          title: "Writing room",
-          text: "Put rough thoughts here, in any order, and Atlas drafts them into finished writing.",
-        },
-        {
-          target: "#question",
-          side: "bottom",
-          tab: "notes",
-          notes: "ask",
-          title: "Ask your notes",
-          text: "Ask a question and the answer comes from your own notes, with the ones it used.",
-        },
-      ],
-    },
-    {
-      id: "chat",
-      label: "Chat",
-      blurb: "Conversations with Atlas about your notes",
-      steps: [
-        {
-          target: "#chat-input",
-          side: "top",
-          tab: "chat",
-          title: "Ask anything",
-          text: "Type a question here. Atlas answers from your notes and names the ones it read.",
-        },
-        {
-          target: "#chat-mode-seg",
-          side: "top",
-          tab: "chat",
-          title: "Ask or act",
-          text: "Ask only reads. Agent mode can also tag, link and organise, and asks before changing a note.",
-        },
-        {
-          target: "#chat-dock-more-btn",
-          side: "top",
-          tab: "chat",
-          title: "Length and persona",
-          text: "This gear sets how long the answers are and which persona gives them.",
-        },
-        {
-          target: "#conversation-list",
-          side: "right",
-          tab: "chat",
-          //: 820, not 600: from 600 to 819.98 (and on any coarse pointer) the
-          //: chat sidebar is a sheet parked off screen at x -243 until its hinge
-          //: is pressed, so there is nothing here to point at (700x900 planned
-          //: 4 and showed 3: `scratchpad/ui-sweeps/tour.js`).
-          media: "(min-width: 820px) and (pointer: fine)",
-          title: "Your conversations",
-          text: "Every chat is kept here. Pick one to carry on where you left off.",
-        },
-        {
-          target: ".phone-sidebar-opener[aria-controls=chat-sidebar]",
-          side: "bottom",
-          tab: "chat",
-          media: "(max-width: 599.98px)",
-          title: "Your conversations",
-          text: "This opens every chat you have had. Pick one to carry on where you left off.",
-        },
-      ],
-    },
-    {
-      id: "graph",
-      label: "Graph",
-      blurb: "A map of how your notes connect",
-      steps: [
-        {
-          target: "#graph-zoom",
-          side: "left",
-          tab: "graph",
-          title: "Moving around",
-          text: "Drag the map to move, zoom here or with the wheel, and click a note to open it.",
-        },
-        {
-          target: "#graph-search",
-          side: "bottom",
-          tab: "graph",
-          title: "Highlight notes",
-          text: "Type a word and the notes that match it light up on the map.",
-        },
-        {
-          target: "#graph-options-toggle",
-          side: "bottom",
-          tab: "graph",
-          title: "Display options",
-          text: "Options set the layout, colours, how notes pull together and what the map shows. Trace is here too.",
-        },
-      ],
-    },
-    {
-      id: "library",
-      label: "Library",
-      blurb: "Everything you have made, in one place",
-      steps: [
-        {
-          target: "#library-subtabs",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-documents",
-          title: "One place for everything",
-          text: "All, documents, boards and maps, images and files each have a sub-tab here.",
-        },
-        {
-          target: "#library-search",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-documents",
-          title: "Search the library",
-          text: "Find anything you have kept by a word in it.",
-        },
-        {
-          target: "#library-grid .library-card-menu > button",
-          side: "left",
-          tab: "library",
-          library: "library-view-documents",
-          need: "entries",
-          title: "A card's menu",
-          text: "Every card has one: open it, chat about it, export it or put it away.",
-        },
-        {
-          target: "#library-new-doc",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-documents",
-          title: "Make something new",
-          text: "Create starts a new note, document, board or mind map.",
-          or: "#library-empty-create",
-          orText: "With nothing here yet, Create starts your first note, document, board or mind map.",
-        },
-        {
-          target: "#library-subtab-docs",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-documents",
-          title: "Documents",
-          text: "Long pieces of writing live here, and each one opens in its own editor.",
-        },
-      ],
-    },
-    {
-      id: "boards",
-      label: "Boards",
-      blurb: "Free canvases for cards, sketches and shapes",
-      steps: [
-        {
-          target: "#wb-boards-new-menu",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "landing",
-          title: "New board",
-          text: "New starts an empty canvas; its arrow holds mind maps and templates. Your boards and maps are listed below.",
-        },
-        {
-          target: "#wb-tool-group",
-          side: "top",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "board",
-          title: "The tools",
-          text: "Select, pan, draw, and add shapes and pictures from this rail.",
-          or: "#wb-tools-opener",
-          orText: "On a small screen this button opens the tools: select, pan, draw, shapes and pictures.",
-        },
-        {
-          target: "#wb-add-note",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "board",
-          // The phone's top bar hides this button (07-whiteboard-misc.css,
-          // max-width 599.98px), so the step left the run only when reached
-          // and the count went from 4 to 3 (tour.js sweep at 390).
-          media: "(min-width: 600px)",
-          title: "Notes on a board",
-          //: The button reads Sidebar now (shapes, icons, frames, notes, layers).
-          text: "Sidebar opens your notes beside the board, so you can drag any note on as a card.",
-          //: Below 600 the Sidebar button is gone and View's sidebar switch is
-          //: the way in (WHITEBOARD_PLAN decision 39); without this the card was
-          //: dropped mid-section on a phone (4 planned, 3 shown at 390x844).
-          or: '#wb-topbar [aria-controls="wb-view-menu"]',
-          orText: "On a small screen View opens the sidebar, so you can drag any note on as a card.",
-        },
-        {
-          target: "#wb-back-to-boards",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "board",
-          title: "Back to the list",
-          text: "This goes back to every board and mind map you have made.",
-        },
-      ],
-    },
-    {
-      id: "maps",
-      label: "Mind maps",
-      blurb: "Ideas that branch out from one centre",
-      steps: [
-        {
-          target: "#wb-boards-new-menu",
-          side: "bottom",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "landing",
-          title: "New mind map",
-          text: "New's arrow, then Mind map, starts from one idea. Inside it, Tab adds a branch and Enter adds one beside it.",
-          //: Said instead when the notebook has no map yet (INBOX 426 y): the
-          //: map's own cards are dropped from the run then, and this card is
-          //: the one that says why and what to press.
-          unless: "map",
-          unlessText: "You have no mind map yet. New's arrow, then Mind map, starts one from a central idea; its tools show then.",
-        },
-        {
-          target: "#wb-map-add-root",
-          side: "top",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "map",
-          need: "map",
-          media: "(min-width: 600px)",
-          title: "Add a topic",
-          text: "This adds a new top-level topic beside the ones the map already has.",
-        },
-        {
-          target: "#wb-map-focus-here",
-          side: "top",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "map",
-          need: "map",
-          media: "(min-width: 600px)",
-          title: "Focus on a branch",
-          text: "This shows the selected branch and its neighbours, and hides the rest.",
-        },
-        {
-          target: "#wb-map-tidy",
-          side: "top",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "map",
-          need: "map",
-          media: "(min-width: 600px)",
-          title: "Tidy the layout",
-          text: "This lays every topic you have not pinned out again, neatly.",
-        },
-        {
-          // Below 600 the map's rail is one button that opens it as a sheet.
-          target: "#wb-tools-opener",
-          side: "top",
-          tab: "library",
-          library: "library-view-whiteboard",
-          wb: "map",
-          need: "map",
-          media: "(max-width: 599.98px)",
-          title: "The map's tools",
-          text: "This opens the map's tools: add a topic, focus on one branch, or tidy the layout.",
-        },
-      ],
-    },
-    {
-      id: "timeline",
-      label: "Timeline",
-      blurb: "Your notebook in the order it happened",
-      steps: [
-        {
-          target: "#timeline-view-seg",
-          side: "bottom",
-          tab: "timeline",
-          title: "Feed or table",
-          text: "Read your notebook as a feed, day by day, or as a table you can sort.",
-          // Below 1100 the dock folds this switch into Options (app.js,
-          // `foldDockArrange`); Options also groups by time, so its own card
-          // is left to the wide window.
-          or: "#timeline-options-menu",
-          orText: "On a smaller window Options holds the feed or table switch, and groups the timeline by day, week or month.",
-        },
-        {
-          target: "#timeline-kinds-menu",
-          side: "bottom",
-          tab: "timeline",
-          title: "Choose the kinds",
-          text: "Kinds picks what is shown: notes, boards, documents and reminders.",
-        },
-        {
-          target: "#timeline-options-menu",
-          side: "bottom",
-          tab: "timeline",
-          // Below 1100 the view switch folds into Options, and the card before
-          // this one already points there (its `or`).
-          media: "(min-width: 1100px)",
-          title: "Group by time",
-          text: "Options groups the timeline by day, week, month or year.",
-        },
-        {
-          target: "#timeline-jump-today",
-          side: "bottom",
-          tab: "timeline",
-          title: "Back to today",
-          text: "Today scrolls the timeline back to now.",
-        },
-      ],
-    },
-    {
-      id: "reminders",
-      label: "Reminders",
-      blurb: "Things to be told about later",
-      steps: [
-        {
-          target: "#reminder-magic",
-          side: "bottom",
-          tab: "reminders",
-          title: "Say it in words",
-          text: "Type a reminder as a sentence, call mum tomorrow evening, and the local model sets the time.",
-          // Below 1100 the form is a sheet that New reminder opens (app.js,
-          // `openReminderCompose`), so the card points at the door to it.
-          or: "#reminders-new",
-          orText: "Add a reminder opens the form: type one as a sentence and the local model sets the time.",
-        },
-        {
-          target: "#reminder-presets-menu",
-          side: "bottom",
-          tab: "reminders",
-          media: "(min-width: 1100px)",
-          title: "Quick set",
-          text: "Quick set picks a common time, in an hour or tonight, in one press.",
-        },
-        {
-          target: "#reminder-filter",
-          side: "top",
-          tab: "reminders",
-          title: "Your reminders",
-          text: "Everything you have set is listed below. These show what is open, done or all of it.",
-        },
-        {
-          target: "#reminder-view-toggle",
-          side: "bottom",
-          tab: "reminders",
-          title: "List or calendar",
-          text: "Your reminders as a list here, or Calendar for the Timeline's calendar, where a reminder drags to another day.",
-          // Below 1100 the dock folds its arrange zone into More (app.js,
-          // `foldDockArrange`).
-          or: "#reminders-more-menu",
-          orText: "More holds the list and calendar buttons on a smaller window, with the sorting.",
-        },
-      ],
-    },
-    {
-      id: "settings",
-      label: "Settings",
-      blurb: "Appearance, the model and help",
-      steps: [
-        {
-          target: "#settings-search",
-          side: "right",
-          settings: "appearance",
-          title: "Search settings",
-          text: "Type what you are after and the matching settings are found for you.",
-        },
-        {
-          target: "#settings-nav-appearance",
-          side: "right",
-          media: "(min-width: 820px)",
-          settings: "appearance",
-          title: "Appearance",
-          text: "Themes, colours, fonts and the look of every surface.",
-        },
-        {
-          target: "#avatar-buddy-row",
-          side: "left",
-          settings: "appearance",
-          title: "A companion",
-          text: "Turn on a small character that keeps its own place and reacts to what you do.",
-        },
-        {
-          target: "#settings-nav-models",
-          side: "right",
-          media: "(min-width: 820px)",
-          settings: "models",
-          title: "Models",
-          text: "Which local model Atlas runs on, and how to connect one.",
-        },
-        {
-          target: "#settings-nav-help",
-          side: "right",
-          media: "(min-width: 820px)",
-          settings: "help",
-          title: "Help and this tour",
-          text: "Guides, the welcome and every part of this tour, whenever you want them again.",
-        },
-        {
-          // Below 820 the section list is this one picker (the strip is hidden).
-          target: "#settings-nav .settings-jump",
-          side: "bottom",
-          settings: "appearance",
-          media: "(max-width: 819.98px)",
-          title: "Every section",
-          text: "Pick a section here: Appearance for the look, Models for Atlas, Help for this tour again.",
-        },
-      ],
-    },
-    {
-      id: "status",
-      label: "Status bar",
-      blurb: "Shortcuts along the bottom edge, from any tab",
-      steps: [
-        {
-          target: "#status-command",
-          side: "top",
-          //: Hidden from 600 to 819.98 and on any coarse pointer
-          //: (`10-responsive.css`, the status bar's icon-only band), so a step
-          //: here has nothing to point at at those widths.
-          media: "(max-width: 599.98px), (min-width: 820px) and (pointer: fine)",
-          title: "Commands",
-          text: "Ctrl and K, or a press here, searches and runs anything by name.",
-        },
-        {
-          target: "#status-agent",
-          side: "top",
-          title: "Ask",
-          text: "Ask the agent to do something for you, from any tab.",
-        },
-        {
-          target: "#status-guide",
-          side: "top",
-          title: "Guide",
-          text: "Ask Atlas how the app works without leaving the page you are on.",
-        },
-        {
-          target: "#status-find",
-          side: "top",
-          title: "Find",
-          text: "Search every note, document and file you keep, and the app itself.",
-        },
-      ],
-    },
-  ];
 
   // The three layers, shown together and hidden together. `#tour-block` is the
   // press-catcher: one element holding the four panels that surround the hole,
@@ -627,7 +82,15 @@
     //: menu's own summary is on screen.
     const shut = el.parentElement?.closest("details:not([open])");
     if (shut && !shut.querySelector(":scope > summary")?.contains(el)) return false;
-    return Number(style.opacity || "1") > 0.05;
+    //: **Opacity multiplies down the tree and is not inherited**, so the
+    //: control's own value is not what the eye gets. Measured at 1440 on the
+    //: graph section: `#graph-card` stands at 0 for about 800ms after the tab
+    //: opens, and the ring went round `#graph-zoom` reading 1 on itself.
+    let seen = Number(style.opacity || "1");
+    for (let n = el.parentElement; n && n !== document.documentElement && seen > 0.05; n = n.parentElement) {
+      seen *= Number(getComputedStyle(n).opacity || "1");
+    }
+    return seen > 0.05;
   }
 
   //: The element a step actually points at, which is not always the element it
@@ -1068,25 +531,52 @@
       }
     }
     const vh = document.documentElement.clientHeight;
-    let node = el.parentElement;
-    while (node && node !== document.body) {
+    let scroller = null;
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
       const style = getComputedStyle(node);
-      const scrolls =
-        /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1;
-      if (scrolls) {
-        const box = el.getBoundingClientRect();
-        const host = node.getBoundingClientRect();
-        if (box.top < host.top + TOUR_EDGE || box.bottom > host.bottom - TOUR_EDGE) {
-          node.scrollTop += box.top - host.top - (host.height - box.height) / 2;
-        }
-        return;
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        scroller = node;
+        break;
       }
-      node = node.parentElement;
     }
     const box = el.getBoundingClientRect();
-    if (box.top < TOUR_EDGE || box.bottom > vh - TOUR_EDGE) {
-      const scroller = document.scrollingElement || document.documentElement;
+    if (scroller) {
+      const host = scroller.getBoundingClientRect();
+      if (box.top < host.top + TOUR_EDGE || box.bottom > host.bottom - TOUR_EDGE) {
+        scroller.scrollTop += box.top - host.top - (host.height - box.height) / 2;
+      }
+    } else if (box.top < TOUR_EDGE || box.bottom > vh - TOUR_EDGE) {
+      scroller = document.scrollingElement || document.documentElement;
       scroller.scrollTop += box.top - (vh - box.height) / 2;
+    }
+    tourClearOfBars(el, scroller || document.scrollingElement || document.documentElement);
+  }
+
+  //: **A control inside the window can still sit under a sticky bar.** The Notes
+  //: sub-tab bar sticks to the top of its scroller; a panel opened with the page
+  //: already scrolled (a long list on the tab before, which a fresh notebook
+  //: does not have) leaves the control at 87 to 131px, under the bar, in the
+  //: edge band `tourBringIntoView` leaves alone. `tourCovered` then reads it as
+  //: covered and the step is dropped: the Ask step vanished from the notes tour
+  //: at 390 in CI, where the sweeps before it had filled the notebook. Whatever
+  //: answers at the control's top or bottom edge and is not the control, nor
+  //: the tour's own layers, is a bar: scroll by the part of it that overlaps.
+  function tourClearOfBars(el, scroller) {
+    const vh = document.documentElement.clientHeight;
+    const box = el.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const own = "#tour-block, #tour-spot, #tour-card, #toast-box";
+    const front = (y) => document.elementsFromPoint(x, y).find((n) => !n.closest(own));
+    const above = front(box.top + 2);
+    if (above && !(el.contains(above) || above.contains(el))) {
+      const bar = above.getBoundingClientRect();
+      if (bar.height < vh / 2 && bar.top <= box.top && bar.bottom > box.top) scroller.scrollTop -= bar.bottom - box.top + TOUR_EDGE;
+    }
+    const after = el.getBoundingClientRect();
+    const below = front(after.bottom - 2);
+    if (below && !(el.contains(below) || below.contains(el))) {
+      const bar = below.getBoundingClientRect();
+      if (bar.height < vh / 2 && bar.bottom >= after.bottom && bar.top < after.bottom) scroller.scrollTop += after.bottom - bar.top + TOUR_EDGE;
     }
   }
 
@@ -1854,6 +1344,9 @@
     //: Inline rather than a class: the boot CSS budget (test_boot_budget.py).
     document.getElementById("tour-card").style.visibility = "hidden";
     for (const id of TOUR_LAYERS) document.getElementById(id).classList.remove("hidden");
+    //: The companion takes no pointer while the tour is up (characters-lazy.css, `data-touring`): its handle
+    //: sat over a ringed control at 390 and was what a step's cover check and a tap found there.
+    document.documentElement.toggleAttribute("data-touring", true);
     tourStep();
   }
 
@@ -1864,6 +1357,7 @@
     tourBusy(run, false);
     tourReveal(null);
     for (const id of TOUR_LAYERS) document.getElementById(id).classList.add("hidden");
+    document.documentElement.toggleAttribute("data-touring", false);
     //: The first-run queue's cue that the screen is the next surface's.
     document.dispatchEvent(new Event("tour-closed"));
     // Finished or skipped, the answer is the same: this person has been offered

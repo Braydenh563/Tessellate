@@ -16,7 +16,7 @@ import re
 from collections import OrderedDict
 from collections.abc import Iterator
 from datetime import datetime
-from sqlalchemy import func, or_, select, text as sql_text
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise
@@ -30,7 +30,8 @@ from tessellate.api import chat_extra
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.core import clock, deps, private_turn
 from tessellate.core.config import user_now
-from tessellate.core.database import AskTurn, Conversation, Entity, Entry, like_escape, LIKE_ESCAPE
+from tessellate.core.database import AskTurn, Conversation, like_escape, LIKE_ESCAPE
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import reminders as reminder_repo
@@ -74,7 +75,8 @@ def _save_ask_turn(
     exits through the "hint" branch below instead, never reaching this call,
     so nothing here needs to re-check for that case.
     """
-    session.add(
+    chat_pool_repo.add_ask_turn(
+        session,
         AskTurn(
             question=question,
             answer=answer,
@@ -89,7 +91,7 @@ def _save_ask_turn(
             #: already plain dicts of primitives by the time they reach here.
             grounding=json.dumps(grounding or []),
             composed=composed,
-        )
+        ),
     )
     session.commit()
 
@@ -142,12 +144,7 @@ def _related_elsewhere(session: Session, question: str) -> list[dict]:
         lambda d: d.id,
     )
     _add(
-        session.scalars(
-            select(Conversation)
-            .where(_any_word(Conversation.title, Conversation.messages))
-            .order_by(Conversation.updated_at.desc())
-            .limit(_RELATED_LIMIT)
-        ).all(),
+        chat_pool_repo.chats_matching(session, _any_word(Conversation.title, Conversation.messages), _RELATED_LIMIT),
         "chat",
         lambda c: c.title or "Untitled chat",
         lambda c: c.id,
@@ -260,10 +257,10 @@ def _filed_said(req: _StreamRequest, asked: str, now: datetime) -> tuple[str, st
     """"list my work notes": the Work notes, or the notes tagged work
     (ledger row 442), as (lead, the list under it, its counts); a name that
     is neither is the composer's ("", "", {})."""
-    from tessellate.ai import commands, tool_say
+    from tessellate.ai import tool_say
     from tessellate.ai import tools as agent_tools
 
-    filed = commands.filed_listing(asked)
+    filed = filed_name.filed_listing(asked)
     #: In Ask "show me my X notes" is the overview, not this listing (decision 81).
     if req.body.notes_only and filed_name.shows_the_lot(asked):
         filed = None
@@ -363,11 +360,9 @@ def _in_notes(session: Session):  # noqa: ANN202
         if not word.replace(" ", "").isalpha():
             return False
         try:
-            found = session.execute(
-                sql_text("SELECT 1 FROM entries_fts WHERE entries_fts MATCH :w LIMIT 1"), {"w": f'"{word}"'}
-            ).first()
-            return found is not None or session.scalar(select(Entity.id).where(func.lower(Entity.name) == word).limit(1)) is not None
+            return chat_pool_repo.word_known(session, word)
         except Exception:  # noqa: BLE001  # no index yet: nothing is known
+            logging.getLogger(__name__).debug("holds: no index yet: nothing is known", exc_info=True)
             return False
 
     return holds
@@ -423,10 +418,9 @@ def _newest_word(session: Session) -> str:
     there is none."""
     from tessellate.ai import spelling
     from tessellate.ai.tools._common import _visible
-    from tessellate.core.database import Entry
     from tessellate.search import query as query_understanding
 
-    newest = session.query(Entry.content).filter(*_visible()).order_by(Entry.created_at.desc()).first()
+    newest = next(iter(chat_pool_repo.newest_contents(session, tuple(_visible()), 1)), None)
     if not newest:
         return ""
     #: Not a word of its title: "Weekly review" is about weekly nothing.
@@ -449,7 +443,7 @@ def _newest_titles(session: Session, count: int = 4) -> list[str]:
     """The names of the newest notes, newest first, for a choice to open one."""
     from tessellate.ai.tools._common import _visible
 
-    rows = session.query(Entry.content).filter(*_visible()).order_by(Entry.created_at.desc()).limit(count * 3).all()
+    rows = chat_pool_repo.newest_contents(session, tuple(_visible()), count * 3)
     titles: list[str] = []
     for (content,) in rows:
         title = _closing_name(str(content or ""))
@@ -882,6 +876,11 @@ def _name_documents(session: Session, rows: list[dict]) -> None:
         if row.get("kind") == "document" and not row.get("title"):
             doc_title = documents_repo.title_of(session, row.get("note_id"))
             row["title"] = (doc_title or "Untitled") if doc_title is not None else ""
+
+
+def _linked_unless_walk(req, result) -> list:
+    """The related row, except under a walk along a traced path: it names only the path's notes."""
+    return [] if req.body.path_steps is not None else _linked_notes(req.session, result)
 
 
 def _linked_notes(session: Session, result: dict) -> list[dict]:

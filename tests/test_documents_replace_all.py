@@ -6,9 +6,10 @@ the replace sends the results, its undo the originals. Driven in the app by
 """
 
 from __future__ import annotations
+from tests._js_scope import unwrapped
 
 from tessellate.api.edit_conflicts import content_hash
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces
 
 
 def _make(client, title, content):
@@ -53,7 +54,7 @@ def test_an_unchanged_document_is_not_history(client):
 def test_the_dialog_replaces_through_one_request_and_one_undo_step():
     from tests._app_js import INDEX_HTML, JS_DIR
 
-    js = (JS_DIR / "documents-replace.js").read_text(encoding="utf-8")
+    js = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
     start = js.index("async function runDocReplace(")
     body = js[start: js.index("\n}\n", start)]
     assert "offerUndo(" in body and "docWriteContents(before, hashes)" in body
@@ -84,7 +85,7 @@ def test_every_documents_text_is_read_in_one_request(client):
 def test_the_scan_is_one_request_and_the_dock_menu_has_the_row():
     from tests._app_js import INDEX_HTML, JS_DIR
 
-    js = (JS_DIR / "documents-replace.js").read_text(encoding="utf-8")
+    js = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
     start = js.index("async function docReplaceScan(")
     body = js[start: js.index("\n}\n", start)]
     assert 'apiJson("/documents/contents")' in body and "/documents/${" not in body
@@ -151,7 +152,7 @@ def test_whole_word_rows_can_be_left_out_and_show_their_match():
     if not node:
         pytest.skip("node is not installed")
     assert 'id="doc-replace-word"' in INDEX_HTML.read_text(encoding="utf-8")
-    js = (JS_DIR / "documents-replace.js").read_text(encoding="utf-8")
+    js = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
 
     def fn(name):
         start = js.index(f"function {name}(")
@@ -179,7 +180,7 @@ def test_typing_in_the_find_field_does_not_download_every_document_again():
     the dialog closes."""
     from tests._app_js import JS_DIR
 
-    js = (JS_DIR / "documents-replace.js").read_text(encoding="utf-8")
+    js = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
     scan = js[js.index("async function docReplaceScan("): js.index("function docReplaceDisarm")]
     assert "if (!docReplace.pool)" in scan
     opener = js[js.index("async function docReplaceOpen("): js.index("async function docReplaceScan(")]
@@ -201,8 +202,8 @@ def test_the_find_panel_reaches_the_every_document_find_and_replace():
     from tests._app_js import JS_DIR
 
     docs = documents_text()
-    code = (JS_DIR / "documents-code.js").read_text(encoding="utf-8")
-    replace = (JS_DIR / "documents-replace.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
+    replace = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
     assert 'name: "all-documents"' in docs and "docFindInDocuments(asked().search)" in docs
     assert "openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord })" in docs
     assert "return docReplaceOpen(carry);" in docs
@@ -212,7 +213,8 @@ def test_the_find_panel_reaches_the_every_document_find_and_replace():
     node = shutil.which("node")
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
-    fn = code[code.index("function docFindInDocuments(") : code.index("// --- Run, and its output")]
+    start = code.index("function docFindInDocuments(")
+    fn = code[start : code.index("\n}\n", start) + 3]
     script = fn + """
 let seen = [];
 var openFinder = (q, o) => seen.push([q, o.kind]);
@@ -242,7 +244,7 @@ def test_a_regular_expression_reads_as_it_does_in_the_find_panel():
 
     if not shutil.which("node"):  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
-    js = (JS_DIR / "documents-replace.js").read_text(encoding="utf-8")
+    js = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
     fn = js[js.index("function docReplacePattern(") : js.index("//: `carry` is the find panel's query")]
     script = fn + """
 const box = { "doc-replace-find": { value: "" }, "doc-replace-regex": { checked: false }, "doc-replace-case": { checked: false }, "doc-replace-word": { checked: false } };

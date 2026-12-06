@@ -27,13 +27,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-SETTINGS_JS = Path(__file__).resolve().parent.parent / "frontend" / "js" / "settings.js"
+SETTINGS_JS = Path(__file__).resolve().parent.parent / "frontend" / "js" / "settings-pane-tools.js"
 
 
 def _load_changelog_source() -> str:
     text = SETTINGS_JS.read_text(encoding="utf-8")
     start = text.index("async function loadChangelog(")
-    return text[start : text.index("\n}\n", start)]
+    return text[start : text.index("\n  }\n", start)]
 
 
 def test_the_changelog_renders_when_opened_not_when_settings_opens():

@@ -13,12 +13,13 @@ import re
 from pathlib import Path
 
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _src(name: str) -> str:
-    return unwrapped((JS / name).read_text(encoding="utf-8"))
+    return frontend_text(name)
 
 
 def _body(src: str, head: str) -> str:
@@ -36,7 +37,7 @@ def test_the_act_timer_starts_the_next_act_a_frame_on() -> None:
 
 
 def test_a_travel_step_runs_a_frame_on_unless_the_move_ended() -> None:
-    body = _body(_src("companion-travel.js"), "function companionTravelAt(")
+    body = _body(unwrapped(_src("companion-travel.js")), "function companionTravelAt(")
     assert "nmb.afterClean(" in body
     assert "nmb.travelTimers === list" in body, "a step of a move that ended or was cut is dropped"
 
@@ -55,12 +56,12 @@ def test_only_the_newest_mood_call_applies() -> None:
 
 
 def test_an_atlas_micro_action_is_played_a_frame_on_and_only_if_still_allowed() -> None:
-    body = _body(_src("atlas-micro.js"), "function atlasMicroTick(")
+    body = _body(unwrapped(_src("atlas-micro.js")), "function atlasMicroTick(")
     assert "nmb.afterClean(() => atlasMicroMay(box) && atlasMicroDo(kind, box));" in body
 
 
 def test_a_tab_press_looks_for_its_scroller_on_a_clean_page() -> None:
-    body = _body(_src("phone-shell.js"), "function focusTabPage(")
+    body = _body(frontend_text("phone-shell.js"), "function focusTabPage(")
     assert "nmb.afterClean(focus)" in body
     assert "tabPageScroller(" in body
 

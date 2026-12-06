@@ -27,7 +27,7 @@ def test_the_first_run_sentence_only_goes_with_an_absent_image():
 
 
 def test_ask_about_this_switches_to_agent_or_says_why_not():
-    results = frontend_text("web-results.js")
+    results = frontend_text("web-panel.js")  # askAboutPage moved here from web-results.js
     body = _fn(results, "askAboutPage")
     assert "agentModeAvailable()" in body and 'setChatMode("agent")' in body
     assert body.index("agentModeAvailable()") < body.index("sendChatMessage"), "the mode is decided before the send"

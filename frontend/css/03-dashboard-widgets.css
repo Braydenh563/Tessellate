@@ -88,17 +88,6 @@
   margin: 0;
 }
 
-.inbox-row-actions {
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-}
-
-.inbox-row-actions > .chip {
-  margin-inline-end: auto;
-}
-
 /* GRAPH_PLAN KG3: a link's kind on its chip, quiet, before the note's name. */
 .link-kind {
   color: var(--muted);
@@ -487,10 +476,6 @@
   font-size: calc(16px * var(--zoom));
 }
 
-.library-card-title {
-  font-weight: 600;
-}
-
 /* The dashboard edit row's drag handle lines up with Remove and Wide. */
 .drag-handle {
   display: inline-flex;
@@ -696,7 +681,7 @@ header#top-bar select,
 :root[data-glass="off"] .graph-popup,
 :root[data-glass="off"] .editor-menu,
 :root[data-glass="off"] .notif-panel,
-:root[data-glass="off"] .inline-ai,
+:root[data-glass="off"] .selection-bar,
 :root[data-glass="off"] .wb-board-menu,
 :root[data-glass="off"] .wb-object-text,
 :root[data-glass="off"] .wb-topbar,
@@ -901,7 +886,9 @@ header#top-bar select,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  /* The note line's gaps (08-consistency.css, `.entry-meta.note-meta`): 16px
+     between facts, a quiet row gap (L456). */
+  gap: var(--space-1) var(--space-6);
   margin-top: var(--space-2);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -1177,6 +1164,40 @@ header#top-bar select,
   align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+/* The line is empty until a press says something, and an empty flex item
+   still takes a gap, which pushed Start a gap right of everything else. */
+.searxng-down-line:empty {
+  display: none;
+}
+
+/* A failed search's ways out: one row under the message, starting at its
+   left edge; Start SearXNG joins Try again in it, not a row of its own. */
+.web-panel #web-status.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.web-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  /* The toast's pull-back (.toast-actions, 02-chat-graph.css): the quiet
+     action's side padding is taken back so its icon starts on the message's
+     left edge, which is the field's. */
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.web-status-actions button {
+  padding-inline: var(--space-2);
+}
+
+.web-status-actions > .searxng-down {
+  margin-top: 0;
 }
 
 /* Two lines by design: "12 results via SearXNG (local)" is the answer, and
@@ -2316,6 +2337,14 @@ header#top-bar select,
   margin-top: var(--space-4);
 }
 
+/* The Next chips (a quiz's Hint, Skip, Stop) are a finger's target on a phone:
+   24px tall at 390 before, the touch floor now (L-chat-306). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .chat-followups .chip-interactive {
+    min-height: var(--target-min);
+  }
+}
+
 /* **Where a follow-on question came from** (INBOX 490, `followupTrail`): one muted
    line above the question, the trail's label and each earlier question as a
    link, a caret between them. A question is clipped to one line with its
@@ -2842,8 +2871,6 @@ button.answer-figure-open {
    600, the dock's filled button above). While the form is on the page it is
    not shown in this band; in the sheet it sheds its card, since the sheet is
    the card. */
-@media (max-width: 1099.98px) {
-}
 
 /* The horizontal inset is `.tab-page`'s job (--page-gutter), not the card's. */
 
@@ -2989,6 +3016,15 @@ button.answer-figure-open {
 :is(.row, .ask-history-toolbar) > .seg {
   margin-bottom: 0;
 }
+
+/* L462: a row that arrives after the first paint fades in, one that goes fades out (windowRows.keyed). Opacity only. */
+@keyframes row-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes row-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+.row-enter { animation: row-fade-in var(--ui-fast) var(--ease-out); }
+
+.row-leave { animation: row-fade-out var(--ui-fast) var(--ease-out) forwards; pointer-events: none; }
 
 /* Group headings read as section labels with their count beside them. */
 .reminder-group-head {
@@ -3357,15 +3393,6 @@ button.answer-figure-open {
   height: 75%;
 }
 
-/* The mark wears Atlas's own face once atlas.js has drawn it (the host
-   carries `data-atlas-avatar`): the disc's tint goes, the drawing fills it.
-   The popup agent's head wears the same, a size down; Find anything's
-   Atlas row wears it in line with its words. */
-.atlas-mark:has(> .nm-atlas) {
-  background: none;
-  overflow: hidden;
-}
-
 /* Both roles line up the same way now that the user has an avatar too, one
    rule rather than an assistant-only one, so the two columns cannot drift. */
 .msg-role,
@@ -3713,7 +3740,7 @@ button.answer-figure-open {
 /* Zoom controls as one floating pill. */
 .graph-zoom {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   /* The padding, gap and overflow are set below, with the reason. */
   /* The floating-control recipe (see `.scroll-top`): card fill, glass edge,
      glass shadow, the button radius. The buttons inside are plain, the
@@ -3808,6 +3835,14 @@ button.answer-figure-open {
   #tab-graph:has(.dock-fab) .graph-legend-row,
   #tab-graph:has(.dock-fab) .graph-zoom {
     bottom: calc(var(--target-min) + var(--space-5));
+  }
+
+/* The zoom strip is a row now (L-world-class-351) and takes most of a
+     phone's width, so the legend stands on a line of its own above it, the
+     strip's height (a target, two `--space-1` and its edge) and a step up. */
+  #tab-graph:has(.dock-fab) .graph-legend-row {
+    bottom: calc(var(--target-min) * 2 + var(--space-5) + var(--space-1) * 2 + 2px + var(--space-2));
+    max-width: calc(100% - var(--space-3) * 2);
   }
 }
 
@@ -4175,6 +4210,15 @@ button.answer-figure-open {
 
 .graph-option-row > button {
   flex: 0 0 auto;
+}
+
+/* A row's name with its '?' beside it (Layout): the pair stays left, the
+   picker keeps the one control column, and the '?' ring is not clipped. */
+.graph-option-row > span.graph-option-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow: visible;
 }
 
 /* Trace and Legend, Unpin all, Suggest links and Reset: the panel's actions
@@ -5005,6 +5049,14 @@ button.answer-figure-open {
   width: auto;
   height: var(--control-h);
   padding-block: 0;
+}
+
+/* Time travel's slider (H8): days back from today, drawn right to left so the
+   past is leftward and today is the right end. */
+.ask-scope .ask-as-of-slider {
+  direction: rtl;
+  width: 10rem;
+  max-width: 100%;
 }
 
 /* Recent activity's "Undo what Atlas did" under its list (activityUndoControl,

@@ -18,7 +18,7 @@ import inspect
 import json
 from datetime import timedelta
 
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from tessellate.entry import manager_categories, manager_links, manager_purge, manager_wiki
 import pytest

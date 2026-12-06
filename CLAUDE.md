@@ -123,7 +123,7 @@ Run targeted tests against the base branch first.
   2026-11-21); time it with `-n auto` before quoting one.
 - `scripts/gate.sh` (`--changed`, `--staged`, `--full`, `--sweeps`) is the
   merge gate; `node --check` after JS edits.
-- The app's code is 32 classic scripts sharing one global scope (index.html
+- The app's code is 42 classic scripts sharing one global scope (index.html
   order); a file calls only upwards at load. Tests read `app_js_text()` from
   `tests/_app_js.py`, never `frontend/js/app.js`. Only `frontend/sw.js` stays
   at the root. `python scripts/codemap.py` regenerates CODEMAP
@@ -137,7 +137,7 @@ Run targeted tests against the base branch first.
 
 Quality first; never downgrade for quality-sensitive work. Cost is turns times
 context: batch tool calls, grep then read line ranges, no screenshots where a
-number will do, a fresh session per PR (mandatory), compact past 150k per turn (the dash budget), and past 200k a turn, or at the second compaction of a session, stop at the next step boundary (HANDOVER Now, push, end; the 200k line alone left five lines at 198k to 202k: it was read after compactions);
+number will do, a fresh session per PR (mandatory: a hub gives each new PR's task to a new worker session, never to the worker that finished the last), compact past 150k per turn (the dash budget), and past 200k a turn, or at the second compaction of a session, stop at the next step boundary (HANDOVER Now, push, end; the 200k line alone left five lines at 198k to 202k: it was read after compactions);
 an idle gap over an hour rewrites the cache (avoid idle check-ins).
 `python scripts/usage_report.py` prints a session's split.
 

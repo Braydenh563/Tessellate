@@ -313,7 +313,7 @@ def test_every_target_is_used():
         used |= set(re.findall(r'\breveal:\s*"([^"]+)"', obj))
     #: The AI tool rows are built from the backend's own list at open time
     #: (`renderFeatures`), so their one target is named there.
-    used |= set(re.findall(r'reveal:\s*"([^"]+)"', _strip_comments(_read("dashboard.js"))))
+    used |= set(re.findall(r'reveal:\s*"([^"]+)"', _strip_comments(frontend_text("dashboard.js"))))
     unused = sorted(set(_targets()) - used)
     assert not unused, f"REVEAL_TARGETS entries no row reveals: {unused}"
 
@@ -334,7 +334,9 @@ def test_a_target_in_a_closed_dock_menu_opens_the_menu_first():
     on screen (deeplinks, 2026-11-29 at 1440: "not visible"). The fold lands in a ResizeObserver
     report after the tab shows, so the reveal settles the dock (`fitDock`), then opens the menu
     round its target, before it waits for the target to show."""
-    js = (FRONTEND / "js" / "reveal-targets.js").read_text(encoding="utf-8")
+    from tests._app_js import frontend_text
+
+    js = frontend_text("reveal-targets.js")  # unwrapped: the file is one closure now
     helper = js[js.index("function revealUnfold") :]
     helper = helper[: helper.index("\n}\n")]
     assert helper.index("fitDock(dock)") < helper.index('closest("details.dock-menu:not([open])")')

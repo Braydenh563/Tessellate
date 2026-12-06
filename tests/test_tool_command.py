@@ -47,12 +47,24 @@ def test_an_unoffered_tool_and_bad_json_are_errors(app_state, monkeypatch):
     assert code == 2 and "one JSON object" in json.loads(text)["error"]
 
 
+def test_an_unknown_or_turned_off_tool_exits_nonzero_and_names_it(app_state, monkeypatch):
+    """Moved from test_tool_cli_l8.py (the other branch's CLI for the same row, merged into this one)."""
+    from tessellate.core import deps
+
+    code, text = _run(monkeypatch, "no_such_tool")
+    assert code == 1 and "no_such_tool" in text
+    deps.get_config().set_preference("disabled_tools", ["count_notes"])
+    code, text = _run(monkeypatch, "count_notes")
+    assert code == 1 and "count_notes" in text
+
+
 def test_the_skill_names_the_command_and_routes_each_offered_tool(app_state):
     skill = mcp_server.skill_snippet(["/opt/py", "-m", "tessellate"], {"TESSELLATE_DATA_DIR": "/d d"})
     assert skill.startswith("---\nname: tessellate-notebook\ndescription: ")
     assert "TESSELLATE_DATA_DIR='/d d' /opt/py -m tessellate tool NAME --json" in skill
     for spec in mcp_server.offered_tools():
         assert f"\n- {spec.name}: " in skill
+    assert "TOKEN" not in skill and "token" not in skill.lower()
 
 
 def test_settings_shows_the_skill_from_capabilities(client):

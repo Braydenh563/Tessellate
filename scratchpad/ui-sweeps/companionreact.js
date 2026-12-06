@@ -52,8 +52,10 @@ const { boot } = require('./lib.js');
   // A private note: covers its eyes.
   await reset();
   await page.evaluate((i) => { const e = allEntries.find((x) => String(x.id) === String(i)); if (e) e.is_private = true; }, ids[1]);
-  // Standing in the open, so its arms are free to cover its eyes.
-  await page.evaluate(() => { const b = document.getElementById('nm-buddy'); b.classList.remove('nmb-reading'); nameMarkBuddyMoveTo(b, { kind: 'air', pose: 'stand', x: 1100, y: 300 }, true); nmb.placeTimer = 1; });
+  // Standing in the open, so its arms are free to cover its eyes: on a real perch (`nameMarkBuddyDrop`), never on the air.
+  // A figure staged on the air is "perch gone" to the look (INBOX 582), which takes it down and ends the act; under 4x to 6x CPU
+  // that look landed inside the read below (L-world-class-927: 9 of 12 private notes with the act gone on air, 0 of 9 on a perch).
+  await page.evaluate(() => { const b = document.getElementById('nm-buddy'); b.classList.remove('nmb-reading'); const spot = AvatarKit.nameMarkBuddyDrop(1100, 300, 400); if (spot) nameMarkBuddyMoveTo(b, spot, true); nmb.placeTimer = 1; });
   if (!(await openNote(ids[1]))) fails.push('no Show more on the second note');
   const priv = { kind: await reacted(), act: await page.evaluate(() => nmb.act) };
   if (priv.kind !== 'private' || priv.act !== 'hide') fails.push(`private note: ${JSON.stringify(priv)}`);
@@ -127,7 +129,9 @@ const { boot } = require('./lib.js');
     // The tick is private to avatars.js (one closure): armed once, boot's timerFns kept its callback.
     nameMarkBuddySchedule(); clearTimeout(nmb.timer); nmb.timer = 0;
     try { nmb.lastInput = Date.now(); window.__timerFns.nameMarkBuddyTick(true); } finally { Date.prototype.getHours = orig; }
-    return { kind: nmb.reacted || '', act: nmb.act };
+    //: A tick that decides nothing says why: its state and its last move (CI job 145892251816: a step-aside walk, the
+    //: top bar under a face behind the ride's clip line, `nameMarkBuddyFaceControls`).
+    return { kind: nmb.reacted || '', act: nmb.act, state: document.getElementById('nm-buddy').dataset.state, moves: nmb.moves || 0, why: nmb.moveWhy || '' };
   });
   if (night.kind !== 'yawn' || night.act !== 'yawn') fails.push(`night: ${JSON.stringify(night)}`);
   // Reduce motion: nothing.

@@ -184,7 +184,7 @@
   width: var(--timeline-mark);
   height: var(--timeline-mark);
   border-radius: var(--radius-pill);
-  background: var(--bg);
+  background: var(--page);
   box-shadow: 0 0 0 1px var(--divider) inset;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -1073,7 +1073,7 @@
 .agent-ask-other-input {
   flex: 1 1 10rem;
   min-width: 0;
-  height: 1.75rem;
+  height: var(--control-h-dense);
   padding-block: 0;
   margin: 0;
   font-size: var(--text-sm);
@@ -1287,13 +1287,6 @@
 .confirm-actions button.danger:is(:focus-visible, :has(:focus-visible)) {
   background: color-mix(in oklab, var(--error) 86%, black);
   border-color: color-mix(in oklab, var(--error) 86%, black);
-}
-/* The picker is five short rows and one line of help, and `.modal-card`'s
-   880px is for surfaces with columns; at that width the rows sat in the
-   left third of an empty card (the owner: "this create panel popup in the
-   library is overly wide", a 1910px screenshot). Sized to its content. */
-.library-create-picker {
-  width: min(30rem, 96vw);
 }
 
 /* --- the Ask box explaining itself (§35A) ----------------------------------
@@ -2051,8 +2044,8 @@
 /* The read toggle is a small circle, not a full toolbar button: it marks
    state, it is not the row's main action. */
 #notif-panel .notif-row .notif-read-toggle {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-width: 0;
   padding: 0;
   border-color: transparent;
@@ -2076,8 +2069,8 @@
   grid-row: 1;
 }
 #notif-panel .notif-row .notif-dismiss {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-width: 0;
   padding: 0;
   border-color: transparent;
@@ -2521,13 +2514,7 @@
   height: 100vh;
   margin: 0;
   border-radius: 0;
-  background: var(--bg);
-}
-/* The board's own rounded corners are a nice touch inside a card and are
-   wrong edge-to-edge: a 14px radius against the window reads as a
-   rendering fault, not a style. */
-#library-view-whiteboard.wb-fullscreen .whiteboard-container {
-  border-radius: 0;
+  background: var(--page);
 }
 /* `#wb-canvas-view`'s own back button, top-centre, since every other
    corner is already a floating panel (board picker top-left, library
@@ -2712,21 +2699,7 @@
 .wb-empty-hint p {
   margin: var(--space-2) 0;
 }
-/* **The measured sizes the floating panels clear each other by.**
-   Declared here with sensible defaults and overwritten at runtime by the
-   ResizeObserver in whiteboard.js, which publishes each panel's real height
-   and width. Declaring them rather than writing `var(--wb-h-library)`
-   at each use is what `tests/test_style_scale.py` asks for, and it is the
-   better shape anyway: the defaults live in one place instead of being
-   restated, slightly differently, at every site that reads them. */
-#library-view-whiteboard {
-  --wb-h-tools: 4rem;
-  --wb-w-tools: 11rem;
-  --wb-w-zoom: 18rem;
-  /* The top bar and the zoom cluster: the two panels the library sidebar,
-     the board search and the overview all clear top and bottom. */
-  --wb-h-topbar: 3rem;
-}
+
 .whiteboard-floating-panel {
   position: absolute;
   z-index: 2;

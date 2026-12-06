@@ -12,6 +12,7 @@
    it came from. Never quotation marks in the text (they are not the note's
    and broke grounding). A sentence said back to the person ("you went",
    shifted from "I went") keeps the note's own words as its hover text. */
+
 .said {
   color: var(--ink);
 }
@@ -143,7 +144,6 @@
   margin: 0 0 var(--space-2);
 }
 
-
 /* **The answer's shape follows its kind** (CHAT_PLAN decision 71,
    `digestShape`): a count's number is the line's figure, a step up and
    bold, on the line's own baseline; a who answer is one card, the inset
@@ -179,7 +179,7 @@
   display: none;
 }
 .digest-table .md-table {
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-size: inherit;
 }
 .digest-table .md-table tbody td:first-child {
@@ -295,6 +295,19 @@
 .why-at {
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+
+/* An as-of answer's month heads (H8, `asOfMonthHead`): the group-head recipe
+   (`.reminder-group-head`), so a row of the list without the card's tone. */
+#raw-results > li.as-of-month {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+#raw-results > li.as-of-month:first-child {
+  margin-top: 0;
 }
 
 /* Ask below 600px (INBOX 1843, L228): the answer head wraps with the model badge on its

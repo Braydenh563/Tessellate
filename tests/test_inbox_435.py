@@ -72,7 +72,7 @@ def test_an_unfiled_note_offers_one_tap_categories():
 
 
 def test_the_needle_caveat_says_it_is_offline_and_nothing_is_asked():
-    extras = (ROOT / "src" / "tessellate" / "core" / "extras.py").read_text(encoding="utf-8")
+    extras = "\n".join((ROOT / "src" / "tessellate" / "core" / f"{name}.py").read_text(encoding="utf-8") for name in ("extras", "extras_table", "extras_model"))
     assert "Runs offline, inside the app." in extras and "Nothing for you to do." in extras
 
 

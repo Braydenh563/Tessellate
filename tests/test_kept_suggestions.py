@@ -67,15 +67,15 @@ def test_the_suggestions_are_on_the_note_when_its_state_settles(client, monkeypa
     stops on the first settled `filing_state`, and the suggestions must be
     there by then. Slow suggestions make it certain; the wait is on the
     state alone, as the composer's poller waits."""
-    from tessellate.api import routes_entries
+    from tessellate.entry import tag_suggestions
 
-    keep = routes_entries._keep_suggestions
+    keep = tag_suggestions.keep_suggestions
 
     def slow_keep(*args, **kwargs):
         time.sleep(0.5)
         return keep(*args, **kwargs)
 
-    monkeypatch.setattr(routes_entries, "_keep_suggestions", slow_keep)
+    monkeypatch.setattr(tag_suggestions, "keep_suggestions", slow_keep)
     _seed(client)
     note_id = client.post(
         "/entries", json={"content": "Front squats today, legs wrecked", "defer_filing": True}
@@ -133,29 +133,30 @@ def test_tidy_runs_only_from_the_background_filing_job():
     # off the request path; its one caller is the filing job (jobstore "file-entry"), a worker thread.
     import inspect
 
-    from tessellate.api import routes_entries as r
+    # The filing job moved from api/routes_entries.py to entry/filing_background.py on the other branch.
+    from tessellate.entry import filing_background as r
 
     src = inspect.getsource(r)
     calls = [line for line in src.splitlines() if "_embed_and_tidy(" in line and "def _embed_and_tidy" not in line]
     assert len(calls) == 1, calls
     assert "_embed_and_tidy(session" in inspect.getsource(r._file_entry_in_background)
-    assert '"file-entry": "tessellate.api.routes_entries:_file_entry_in_background"' in inspect.getsource(
+    assert '"file-entry": "tessellate.entry.filing_background:_file_entry_in_background"' in inspect.getsource(
         __import__("tessellate.core.jobstore", fromlist=["x"])
     )
 
 
 def _filed_by_the_model(monkeypatch):
     """The filing as if the model answered: the real category, `filed_by`
-    "llm", so `_keep_suggestions` takes the model path."""
-    from tessellate.api import routes_entries
+    "llm", so `keep_suggestions` takes the model path."""
+    from tessellate.entry import filing_background
 
-    real = routes_entries._file_entry_now
+    real = filing_background._file_entry_now
 
     def as_model(*args, **kwargs):
         category, confidence, _ = real(*args, **kwargs)
         return category, confidence, "llm"
 
-    monkeypatch.setattr(routes_entries, "_file_entry_now", as_model)
+    monkeypatch.setattr(filing_background, "_file_entry_now", as_model)
 
 
 def test_the_state_settles_before_the_models_tags_come_back(client, monkeypatch):
@@ -196,17 +197,42 @@ def test_a_failed_suggestion_does_not_fail_the_filing(client, monkeypatch):
     (a failed flush) left the session's transaction broken, so the settle
     commit raised and the whole filing was marked failed. The suggestions run
     in a savepoint; only they are lost."""
-    from tessellate.api import routes_entries
+    from tessellate.entry import tag_suggestions
     from tessellate.core.database import Entry
 
     def broken_keep(session, entry, filed_by):
         session.add(Entry(content=None))
         session.flush()
 
-    monkeypatch.setattr(routes_entries, "_keep_suggestions", broken_keep)
+    monkeypatch.setattr(tag_suggestions, "keep_suggestions", broken_keep)
     note_id = client.post(
         "/entries", json={"content": "Front squats today, legs wrecked", "defer_filing": True}
     ).json()["id"]
     _settled(client, note_id)
     state = client.get(f"/entries/{note_id}/filing").json()["filing_state"]
     assert state not in ("pending", "failed"), state
+
+
+def test_the_models_tags_land_when_another_writer_commits_during_the_model_call(client, monkeypatch):
+    """CI 3.13 leg 1: the filing session read, the model was asked, another
+    connection committed, and the UPDATE from the stale WAL snapshot failed at
+    once with "database is locked" (busy_timeout does not apply), dropping the
+    tags. The read snapshot now ends before the write."""
+    from tessellate.ai import librarian
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
+
+    def model_while_another_writer_commits(content, have, *args, **kwargs):
+        with deps.get_db().session() as other:
+            other.query(Entry).filter(Entry.content != content).first().content += " edited"
+            other.commit()
+        return ["wrecked"]
+
+    _filed_by_the_model(monkeypatch)
+    monkeypatch.setattr(librarian, "suggest_tags", model_while_another_writer_commits)
+    _seed(client)
+    note_id = client.post(
+        "/entries", json={"content": "Front squats today, legs wrecked", "defer_filing": True}
+    ).json()["id"]
+    _settled(client, note_id)
+    assert "wrecked" in client.get(f"/entries/{note_id}").json()["suggested_tags"]

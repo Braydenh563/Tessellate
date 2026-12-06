@@ -9,7 +9,6 @@ from __future__ import annotations
 import io
 import json
 import threading
-import time
 import zipfile
 
 import pytest
@@ -99,9 +98,7 @@ def _vault(count: int) -> list[tuple[str, bytes]]:
 
 def test_5000_files_list_report_per_100_and_stop_within_2_seconds(app_state, session):
     files = _vault(5000)
-    t0 = time.process_time()
     read = app_import.read("obsidian", files, parse_frontmatter=_parse_frontmatter)
-    listed = time.process_time() - t0
     assert len(read.notes) == 5000 and read.skipped == []
     steps: list[int] = []
     asked = threading.Event()
@@ -124,7 +121,6 @@ def test_5000_files_list_report_per_100_and_stop_within_2_seconds(app_state, ses
     stop_sent.set()
     worker.join(120)
     activity.finish(job)
-    print(f"\n5,000 files listed in {listed:.2f} s; Stop landed after {out['imported']} notes")
     #: The writer looks at Stop before each note, so it ends at the next one: no
     #: more than the 300 it had reported, and the thread is gone.
     assert not worker.is_alive()

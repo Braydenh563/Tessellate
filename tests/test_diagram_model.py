@@ -21,6 +21,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 from tessellate.ai import composer_mermaid as cm
@@ -82,7 +84,7 @@ def _composer_flowcharts() -> list[str]:
 
 
 def _slash_sample() -> str:
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
     assert row, "the Flowchart row has moved"
     return row.group(1).replace("\\n", "\n")
@@ -289,7 +291,7 @@ console.log(JSON.stringify({{ nodes: m.nodes.length, edges: m.edges.length, medi
 
 def test_the_old_readers_are_gone_and_the_board_reads_the_model():
     mermaid = MERMAID_JS.read_text(encoding="utf-8")
-    interchange = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    interchange = frontend_text("whiteboard-interchange.js")
     assert "mermaidFlowParse" not in mermaid and "mermaidFlowLayout" not in mermaid and "DOC-MERMAID" not in mermaid
     assert "function wbMermaidParse" not in interchange and "function wbMermaidText" not in interchange
     assert "diagramModel.parse(source)" in interchange

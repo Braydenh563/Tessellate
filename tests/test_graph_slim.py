@@ -20,6 +20,8 @@ from pathlib import Path
 
 from tessellate.core import deps
 from tessellate.core.database import Entry
+from tests._app_js import frontend_text, with_pieces
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,7 +58,7 @@ def test_slim_leaves_out_the_defaults_and_full_is_unchanged(client):
 
 
 def test_the_map_asks_for_it_and_fills_it_back():
-    text = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    text = with_pieces("graph.js")
     endpoint = text[text.index("function graphEndpoint()") :]
     endpoint = endpoint[: endpoint.index("\n}\n")]
     assert "slim=1" in endpoint
@@ -64,12 +66,34 @@ def test_the_map_asks_for_it_and_fills_it_back():
     fill = fill[: fill.index("\n}\n")]
     for key in ("note_type", "graph_pin_x", "graph_pin_y", "parent_id", "has_file", "pinned", "map_ids", "tags", "reason", "reason_confidence", "link_type"):
         assert key in fill, key
-    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert "apiJson(endpoint).then(graphFill)" in canvas
 
 
 def test_the_dashboard_shares_the_maps_payload():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     fetch = dash[dash.index("function fetchDashGraph()") :]
     fetch = fetch[: fetch.index("\n}\n")]
     assert 'apiJson("/graph?slim=1"' in fetch
+
+
+def test_slim_also_drops_what_the_map_never_reads(client):
+    """L-graph-20 G28: 2,000 notes were 1,387 KB full and 781 KB slim. A node's `age_days` is read by no
+    graph code (the notes lists get it from their own endpoints), its space is "default" on all but a
+    shared notebook's, and a one-way link says `two_way: false` on every line. Gzipped on the wire it is
+    75 KB either way; this is the parse and the memory."""
+    a = client.post("/entries", json={"content": "alpha note"}).json()
+    b = client.post("/entries", json={"content": "beta note"}).json()
+    client.post(f"/entries/{a['id']}/links", json={"target_id": b["id"]})
+    full = client.get("/graph").json()
+    slim = client.get("/graph?slim=1").json()
+    assert "age_days" in full["nodes"][0] and "space_id" in full["nodes"][0]
+    for node in slim["nodes"]:
+        assert "age_days" not in node and "space_id" not in node
+    link = next(e for e in slim["edges"] if e.get("kind") == "link")
+    assert "two_way" not in link
+    assert next(e for e in full["edges"] if e.get("kind") == "link")["two_way"] is False
+    text = with_pieces("graph.js")
+    fill = text[text.index("function graphFill(") :]
+    fill = fill[: fill.index("\n}\n")]
+    assert 'n.space_id ??= "default"' in fill and "e.two_way ??= false" in fill

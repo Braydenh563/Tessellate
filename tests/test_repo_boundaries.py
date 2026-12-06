@@ -50,9 +50,30 @@ CROSS_RESOURCE = {"routes_spaces.py"}
 #: board's category names) to repo/categories.py: 694; the spaces' id, list, find
 #: and count reads to repo/spaces.py: 688; the chat attach paths' Library upload
 #: reads to repo/uploads.py: 687; the affinity sort's sticky read to
-#: repo/whiteboard.py: 686; the frame bindings and the board-name words to
-#: repo/whiteboard.py: 682.
-ORM_CALLS_CAP = 682
+#: repo/whiteboard.py: 686; the journal and Connections reads to entry/service.py
+#: (decision 55, L-world-class-123): 658; the filing stop and the extraction's
+#: reads there too: 655; L625's first moves (the category routes' note lists,
+#: the recordings' page, find, add and sealed probe, the board history's item
+#: and event-log reads, the bench's busiest board, the embedding coverage) to
+#: repo/categories.py, repo/recordings.py, repo/whiteboard.py and
+#: repo/graph_layers.py, with other sessions' moves since: 616; the spaces purge,
+#: move and restore to repo/spaces.py: 580; the Library's kinds to repo/library.py: 557; the graph routes' reads to
+#: repo/graph_layers.py: 284; the board library routes' queries and row adds
+#: (the finders, item and library writes, marks, library delete and restore,
+#: the placement adds) to repo/board_library.py (L-world-class-907): 253; the board history's entry reads and restore adds
+#: and deletes to repo/whiteboard.py: 246; the files routes' note reads, attachment
+#: and media adds, deletes and restores to repo/uploads.py: 237; the map suggest routes' note and topic reads and branch adds to repo/whiteboard.py: 229; the chat routes' adds and deletes to repo/conversations.py: 223; the spaces routes' add and delete (and a comment that named the call) to repo/spaces.py: 218; the note types' find, add and delete to repo/properties.py: 214; the map-from-notes routes' board adds and note read to repo/whiteboard.py: 210; the Ask history's deletes and restore to repo/ask_history.py: 206; the tension routes' audit delete and note reads to repo/audit.py and repo/notes.py: 202; the drafts route's note read to repo/notes.py: 201; the duplicates route's note read to repo/notes.py: 200; the entries links route's note reads to repo/notes.py: 198; the graph pin route's note read to repo/notes.py: 197; the groups route's note read to repo/notes.py: 196; the mentions route's note read to repo/notes.py: 195; the recordings route's note read to repo/notes.py: 194; the reminders routes' note reads to repo/notes.py: 191; the vision route's note read to repo/notes.py: 190; the entry history routes' audit and revision reads to repo/audit.py and repo/notes.py: 188; the chat marker read to repo/audit.py: 187; the learned routes' correction read and deletes to repo/audit.py: 184; the live captions' recording add to repo/recordings.py: 183; the code snippets' find and add to repo/board_library.py: 181; the night run route's existence read to repo/night.py: 180; the resurface routes' score reads to repo/resurface.py: 178; the first-password owner add to repo/auth.py: 177; the inbox merge route's entity reads to repo/entities.py: 175; the timeline page read to repo/timeline.py: 174; the last comment that named a query call: 173 (no routes_*.py module has an ORM call left; wb_*.py, chat_*.py and app.py hold the rest); the board list, images, create and duplicate (wb_boards.py) to repo/whiteboard.py (L-world-class-918): 126; the board preview, stamps and thumbnail fingerprint reads (wb_preview.py): 107; the other wb_*.py modules to repo/whiteboard.py and the chat_*.py modules and app.py to repo/chat_pool.py, repo/uploads.py and repo/notes.py: 0.
+ORM_CALLS_CAP = 0
+
+#: L625 (ARCHITECTURE.md section 2, principle 8): the plain query verbs in the
+#: route modules alone, the count the repository layer's progress is read by.
+#: 230 on 2026-11-21 before L625's first moves (categories, recordings, models,
+#: bench, board history), 215 after; the spaces purge, move and restore to
+#: repo/spaces.py: 190, the Library's kinds to repo/library.py: 172; the graph routes' reads to
+#: repo/graph_layers.py (L-world-class-840): 0; it only falls.
+ROUTE_QUERIES_CAP = 0
+
+_ROUTE_QUERY = re.compile(r"\bsession\.query\(|\bselect\(|\bsession\.execute\(")
 
 _ORM = re.compile(
     r"\b(?:session|db)\.(?:query|get|execute|scalar|scalars|add|add_all|delete|merge)\("
@@ -85,6 +106,14 @@ def test_orm_calls_in_the_routers_only_go_down():
     assert count <= ORM_CALLS_CAP, (
         f"{count} ORM calls under api/ (cap {ORM_CALLS_CAP}): a new query belongs in "
         "the resource's repository under src/tessellate/repo/, not in a router"
+    )
+
+
+def test_queries_in_the_route_modules_only_go_down():
+    count = sum(len(_ROUTE_QUERY.findall(p.read_text(encoding="utf-8"))) for p in API.glob("routes_*.py"))
+    assert count <= ROUTE_QUERIES_CAP, (
+        f"{count} session.query / select( / session.execute calls in api/routes_*.py "
+        f"(cap {ROUTE_QUERIES_CAP}): move the query into src/tessellate/repo/"
     )
 
 

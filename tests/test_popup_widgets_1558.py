@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -31,7 +32,7 @@ def _registry() -> list[dict]:
 
 
 def _widget_kinds() -> set[str]:
-    dash = _read("dashboard.js")
+    dash = frontend_text("dashboard.js")
     table = dash.split("const POPUP_WIDGETS = {", 1)[1].split("\n  };", 1)[0]
     return set(re.findall(r"^\s+(\w+): \{ title:", table, re.M))
 
@@ -51,7 +52,7 @@ def test_every_popup_tool_has_a_widget_or_a_stated_exemption():
 
 
 def test_the_widget_list_is_driven_from_the_registry():
-    dash = _read("dashboard.js")
+    dash = frontend_text("dashboard.js")
     assert "POPUP_TOOLS" in dash and "DASH_WIDGETS[id] =" in dash
     # A kind with no tool pointing at it adds nothing to the Add widget list.
     assert "POPUP_TOOLS.some((tool) => tool.widget === id)" in dash
@@ -65,11 +66,11 @@ def test_the_clock_and_the_calculator_mount_through_the_popups_own_build():
     assert "openClockPanel.inline = (tab, host, { only = false } = {}) =>" in clock
     assert "clockPanelBuild(host, tab, { inline: true, only })" in clock
     assert "clockPanelBuild(card, tab)" in clock
-    kit = _read("reply-kit.js")
+    kit = frontend_text("reply-kit.js")
     assert kit.count("function replyCalcBuild(") == 1
     assert 'openCalculator.inline = (host, mode = "work", { only = false } = {}) => replyCalcBuild(host, "", mode, { inline: true, only })' in kit
     assert "build: (card, close) => replyCalcBuild(card, input, mode, { target, close })" in kit
-    dash = _read("dashboard.js")
+    dash = frontend_text("dashboard.js")
     assert 'openClockPanel.inline("timer", body)' in dash and "openCalculator.inline(body" in dash
 
 

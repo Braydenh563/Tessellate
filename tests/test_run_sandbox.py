@@ -10,6 +10,7 @@ Chromium by `scratchpad/ui-sweeps/docrun.js`.
 from __future__ import annotations
 
 from tessellate.api import run_sandbox
+from tests._app_js import with_pieces
 
 
 def _directives(policy: str) -> dict[str, str]:
@@ -154,11 +155,8 @@ def test_the_python_runner_keeps_the_javascript_runners_contract():
 def test_the_python_line_cap_matches_the_apps_and_is_kept_at_the_source():
     """A `while True: print(i)` outran the app's tab: the cap is enforced in
     the worker too, at the same number the Output panel stops at."""
-    from pathlib import Path
 
-    source = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-code.js").read_text(
-        encoding="utf-8"
-    )
+    source = with_pieces("documents-code.js")
     assert f"const DOC_RUN_MAX_ROWS = {run_sandbox.MAX_LINES};" in source
     assert f"const MAX_LINES = {run_sandbox.MAX_LINES};" in run_sandbox._PY_WORKER
     assert "if (sent > MAX_LINES && !uncaught) return;" in run_sandbox._PY_WORKER
@@ -192,9 +190,8 @@ def test_every_file_the_sandbox_loads_carries_a_resource_policy(client):
 
 
 def test_the_panel_frame_is_allowed_isolation():
-    from tests._app_js import JS_DIR
 
-    text = (JS_DIR / "documents-code.js").read_text(encoding="utf-8")
+    text = with_pieces("documents-code.js")
     assert 'frame.setAttribute("allow", "cross-origin-isolated")' in text
 
 

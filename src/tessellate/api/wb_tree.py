@@ -10,12 +10,12 @@ from __future__ import annotations
 import json
 
 from pydantic import BaseModel
-from tessellate.core.database import Entry, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import WhiteboardObject
+from tessellate.repo import whiteboard as whiteboard_repo
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import select
 from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
-from tessellate.api.wb_board import _board_filter, _require_entry
+from tessellate.api.wb_board import _require_entry
 
 # --- maps: the same board, with a tree on it --------------------------------
 #
@@ -93,14 +93,13 @@ def _require_reference(db: Session, kind: str, ref_id: int | None) -> None:
 
 def _referenced(db: Session, kind: str, ref_id: int):
     """The document, file or bookmark a reference node points at, or None."""
-    from tessellate.core.database import Attachment
     from tessellate.repo import bookmarks, documents
 
     if kind == "link":
         return bookmarks.find(db, ref_id)
     if kind == "document":
         return documents.find(db, ref_id)
-    return db.get(Attachment, ref_id)
+    return whiteboard_repo.attachment(db, ref_id)
 
 
 def _reference_label(db: Session, kind: str, ref_id: int | None, fallback: str) -> str:
@@ -123,7 +122,7 @@ def _note_reference_label(db: Session, ref_id: int, fallback: str) -> str:
     """A note reference's name: its title, "Private note" for a private one."""
     from tessellate.entry import manager_text
 
-    entry = db.get(Entry, ref_id)
+    entry = whiteboard_repo.entry(db, ref_id)
     if entry is None or entry.is_deleted:
         return fallback or "(note missing)"
     if entry.is_private:
@@ -165,7 +164,7 @@ def _reference_facets(db: Session, kind: str, ref_id: int | None) -> dict:
 
     if kind != "note" or ref_id is None:
         return {}
-    entry = db.get(Entry, ref_id)
+    entry = whiteboard_repo.entry(db, ref_id)
     if entry is None or entry.is_deleted or entry.is_private:
         return {}
     return {
@@ -336,13 +335,7 @@ def _map_objects(db: Session, board_id: int | None) -> list[WhiteboardObject]:
     read the siblings in the order the person put them. Only siblings are
     ever compared, because `_build_tree` appends children in this list's
     order."""
-    objects = list(
-        db.scalars(
-            select(WhiteboardObject)
-            .where(_board_filter(WhiteboardObject, board_id))
-            .order_by(WhiteboardObject.id)
-        )
-    )
+    objects = whiteboard_repo.objects_by_id(db, board_id)
     return sorted(objects, key=_sibling_key)
 
 
@@ -364,11 +357,7 @@ def _cross_links(db: Session, board_id: int | None, node_ids: set[int]) -> list[
     representation would need both written again.
     """
     out: list[dict] = []
-    for sketch in db.scalars(
-        select(WhiteboardSketch)
-        .where(_board_filter(WhiteboardSketch, board_id))
-        .order_by(WhiteboardSketch.id)
-    ):
+    for sketch in whiteboard_repo.sketches_by_id(db, board_id):
         try:
             data = json.loads(sketch.data or "{}")
         except (TypeError, ValueError):

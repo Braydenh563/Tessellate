@@ -34,6 +34,11 @@
   margin: 0;
 }
 
+.goal-notes {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .goal-bar {
   width: 100%;
   height: var(--space-2);
@@ -74,4 +79,25 @@
 
 .goal-add input {
   width: 100%;
+}
+
+.goal-history {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.goal-history p,
+.goal-history-items {
+  margin: 0;
+}
+
+.goal-history-head {
+  font-weight: 600;
+}
+
+.goal-history-items {
+  padding-left: var(--space-4);
+  list-style: none;
 }

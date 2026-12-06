@@ -10,12 +10,15 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
+
+from tests._app_js import frontend_text
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMANDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
-PROSE = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+COMMANDS = frontend_text("whiteboard-commands.js")
+PROSE = unwrapped((ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8"))
 
 
 def _between(text: str, start: str, end: str) -> str:

@@ -22,10 +22,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import frontend_text, raw_with_pieces
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -118,7 +120,7 @@ def test_no_css_loop_turns_an_svg_by_an_independent_transform() -> None:
 def test_the_wisps_drift_box_holds_each_drawing_and_moves_with_its_loops() -> None:
     # Intent unchanged: both branches built this box (ours `.atl-lw-drift`, the base `.atl-lw-drift-box`); the
     # #230 merge kept the base's, so the box is read under its name.
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = raw_with_pieces("atlas.js")
     assert 'wrap.className = "atl-lw-drift-box";' in atlas
     lazy = CSS["atlas-lazy.css"]
     for name in ("wisps", "wisps-back", "glint-a", "glint-b"):
@@ -135,7 +137,7 @@ def test_the_wisps_drift_box_holds_each_drawing_and_moves_with_its_loops() -> No
 
 # --- L-ui-modernisation-201: the lids' layers, unseen but for a blink -------------------------
 
-MOTION = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+MOTION = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
 LIDS_STILL = (
     "#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow),\n"
     "#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) * { transition: none; }"
@@ -185,7 +187,7 @@ process.stdout.write(JSON.stringify(out));
     assert _node(src) == {"none": 0, "head": 156, "shared": 0, "loop": 0}
 
 
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 
 
 @needs_node

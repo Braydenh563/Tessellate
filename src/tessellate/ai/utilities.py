@@ -23,9 +23,13 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import logging
 import math
 import re
 
+from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
+    current_rates,
+)
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
 import sys
@@ -58,38 +62,6 @@ def _compile_convert() -> tuple:
 
 # --- currency (decision 43: a dated table, never fetched) ----------------------------
 
-#: Units of each currency to one US dollar: approximate mid-market rates, set
-#: by hand on `RATES_DATE` and said with every answer. A person who needs
-#: today's rate knows from the date that this is not it.
-RATES_DATE = date(2025, 6, 1)
-RATES: dict[str, float] = {
-    "USD": 1.0, "EUR": 0.88, "GBP": 0.74, "JPY": 144.0, "AUD": 1.55, "CAD": 1.37, "NZD": 1.67, "CHF": 0.82,
-    "CNY": 7.19, "INR": 85.5, "SEK": 9.6, "NOK": 10.1, "DKK": 6.56, "SGD": 1.29, "HKD": 7.85, "MXN": 19.2,
-    "BRL": 5.6, "ZAR": 17.9, "KRW": 1370.0, "PLN": 3.75,
-}
-#: The person's own table (Settings, Search and index), laid over the built-in
-#: one; None is the built-in table and its date. Set by `configure_rates`.
-_SAVED: tuple[dict[str, float], date] | None = None
-
-
-def configure_rates(saved: dict | None) -> None:
-    """Take the `currency_rates` preference (`{"date", "rates"}`); anything unusable is the built-in table."""
-    global _SAVED  # noqa: PLW0603
-    _SAVED = None
-    if not isinstance(saved, dict) or not saved.get("rates"):
-        return
-    try:
-        when = date.fromisoformat(str(saved.get("date")))
-    except ValueError:
-        return
-    _SAVED = ({**RATES, **{k: float(v) for k, v in saved["rates"].items()}, "USD": 1.0}, when)
-
-
-def current_rates() -> tuple[dict[str, float], date]:
-    """The table an answer reads and the date it is said with."""
-    return _SAVED or (RATES, RATES_DATE)
-
-
 _CURRENCY_NAMES = recognise_units.CURRENCY_NAMES
 _MONEY_NAMES = "|".join(sorted((re.escape(n) for n in _CURRENCY_NAMES), key=len, reverse=True))
 def _compile_money() -> tuple:
@@ -119,7 +91,10 @@ _TODAY = lazy_compile(
 )
 _YEAR = lazy_compile(r"^what (?:year|month) is it(?: now)?$", re.I)
 #: "15% of 240" (CHAT_PLAN section 7 row 1: it quoted a note instead of 36).
-_PERCENT = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+|work out\s+|calculate\s+)?(-?\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s+of\s+(-?\d[\d,]*(?:\.\d+)?)$", re.I)
+_PERCENT = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+|work out\s+|calculate\s+)?(?:an?\s+)?(-?\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s+(of|off|tip on|tip for|tip of)\s+(-?\d[\d,]*(?:\.\d+)?)$", re.I)
+#: "half of 90", "a third of 240", "three quarters of 60": a share said in words.
+_SHARE = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+)?(half|a third|a quarter|two thirds|three quarters) of (-?\d[\d,]*(?:\.\d+)?)$", re.I)
+_SHARES = {"half": (1, 2), "a third": (1, 3), "a quarter": (1, 4), "two thirds": (2, 3), "three quarters": (3, 4)}
 #: "how many days between 1 March and 2 April" (INBOX 1550): two days the
 #: device can count between, so never the web or the notes.
 _BETWEEN = lazy_compile(r"^(?:how many\s+)?(days|weeks)\s+(?:are there\s+)?(?:between|from)\s+(\S.*?)\s+(?:and|to|until|till)\s+(\S.*)$", re.I)
@@ -452,6 +427,8 @@ _LIST_OF = lazy_compile(
 )
 _LIST_WORDS = {"average": "mean", "biggest": "largest", "max": "largest", "maximum": "largest", "smallest": "smallest", "min": "smallest", "minimum": "smallest", "total": "sum"}
 _ROOT = lazy_compile(r"^(?:what(?:'?s| is) )?(?:the )?(square|cube) root of (-?\d+(?:\.\d+)?)$", re.I)
+#: "sqrt 144", "√2", "cbrt 27": the calculator's own spelling of a root (Utilities row 1, the 40-phrase set).
+_ROOT_SIGN = lazy_compile(r"^(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
 #: "what is 7!", "factorial of 5": `_clean` drops a closing "!", so this reads the question (L-chat-22).
 _FACTORIAL = lazy_compile(r"^(?:what(?:'?s| is) )?(?:(\d{1,3})!|(?:the )?factorial of (\d{1,3}))$", re.I)
 #: 17! is the last below `arithmetic.MAX_MAGNITUDE`.
@@ -577,7 +554,7 @@ def _calculation_kind(question: str, text: str) -> str | None:
         return "age"
     if _clock_swap(text):
         return "clock_swap"
-    if _PERCENT.match(text):
+    if _is_percent(text):
         return "percent"
     if _is_clock(text):
         return "clock"
@@ -588,9 +565,14 @@ def _calculation_kind(question: str, text: str) -> str | None:
     return None
 
 
+def _is_percent(text: str) -> bool:
+    """Whether the words are a share: "15% of 240", "25% off 80", "an 18% tip on 64" or "half of 90"."""
+    return bool(_PERCENT.match(text) or _SHARE.match(text))
+
+
 def _function_kind(question: str, text: str) -> str | None:
     """A root or a factorial: a function of one number."""
-    if _ROOT.match(text):
+    if _ROOT.match(text) or _ROOT_SIGN.match(text):
         return "root"
     return "factorial" if _factorial_of(question) is not None else None
 
@@ -718,6 +700,7 @@ def _zone_cities() -> dict[str, str]:
     try:
         zones = available_timezones()
     except Exception:  # noqa: BLE001  # no zone database: only the table's places are read
+        logging.getLogger(__name__).debug("_zone_cities: no zone database: only the table's places are read", exc_info=True)
         return {}
     return {z.rsplit("/", 1)[-1].replace("_", " ").lower(): z for z in sorted(zones) if "/" in z}
 
@@ -883,6 +866,7 @@ def web_on() -> bool:
     try:
         return bool(config and config.get_preference("web_search_enabled", False))
     except Exception:  # noqa: BLE001  # no readable setting yet: off
+        logging.getLogger(__name__).debug("web_on: no readable setting yet: off", exc_info=True)
         return False
 
 
@@ -922,7 +906,8 @@ def _answer_sum(ask: _Ask) -> list[tuple]:
 
 
 def _answer_root(ask: _Ask) -> list[tuple] | None:
-    which, raw = _ROOT.match(ask.text).groups()
+    sign = _ROOT_SIGN.match(ask.text)
+    which, raw = (("square" if sign.group(1).lower() in {"sqrt", "√"} else "cube"), sign.group(2)) if sign else _ROOT.match(ask.text).groups()
     number = float(raw)
     if which.lower() == "square" and number < 0:
         return None
@@ -951,8 +936,24 @@ def _answer_age(ask: _Ask) -> list[tuple] | None:
 
 
 def _answer_percent(ask: _Ask) -> list[tuple]:
-    share, whole = _PERCENT.match(ask.text).groups()
-    worked = arithmetic.evaluate(f"{share} / 100 * {whole.replace(',', '')}")
+    said = _SHARE.match(ask.text)
+    if said:
+        name, whole = said.group(1).lower(), said.group(2)
+        top, bottom = _SHARES[name]
+        worked = arithmetic.evaluate(f"{whole.replace(',', '')} * {top} / {bottom}")
+        return [("computed", f"{name[0].upper()}{name[1:]} of {whole} is {arithmetic.spoken(worked)}."),
+                ("computed", f"\nRead as {whole} times {top}, divided by {bottom}.")]
+    share, how, whole = _PERCENT.match(ask.text).groups()
+    plain = whole.replace(",", "")
+    worked = arithmetic.evaluate(f"{share} / 100 * {plain}")
+    if how.lower() == "off":
+        left = arithmetic.evaluate(f"{plain} - {share} / 100 * {plain}")
+        return [("computed", f"{share}% off {whole} is {arithmetic.spoken(left)}, a saving of {arithmetic.spoken(worked)}."),
+                ("computed", f"\nRead as {whole} less {share} hundredths of it.")]
+    if how.lower().startswith("tip"):
+        total = arithmetic.evaluate(f"{plain} + {share} / 100 * {plain}")
+        return [("computed", f"A {share}% tip on {whole} is {arithmetic.spoken(worked)}, {arithmetic.spoken(total)} in all."),
+                ("computed", f"\nRead as {share} hundredths of {whole}, added to it.")]
     return [("computed", f"{share}% of {whole} is {arithmetic.spoken(worked)}."),
             ("computed", f"\nRead as {share} hundredths of {whole}.")]
 

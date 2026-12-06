@@ -11,7 +11,7 @@ run here in node so every expansion is held to the exact text it must produce.
 """
 
 from __future__ import annotations
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, with_pieces
 
 import json
 import re
@@ -32,7 +32,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 
 
 def _region() -> str:
-    text = PROSE_JS.read_text(encoding="utf-8")
+    text = with_pieces("documents-prose.js")
     start, stop = text.find("// PROSE-FILL-BEGIN"), text.find("// PROSE-FILL-END")
     assert start != -1 and stop > start, "the PROSE-FILL markers are missing from documents-prose.js"
     return text[start:stop]
@@ -40,7 +40,7 @@ def _region() -> str:
 
 def _function(path: Path, name: str) -> str:
     #: app.js means the app's code, every piece of it (tests/_app_js.py).
-    text = app_js_text() if path == APP_JS else frontend_text(path.name) if path == DOCUMENTS_JS else path.read_text(encoding="utf-8")
+    text = app_js_text() if path == APP_JS else frontend_text(path.name) if path in (DOCUMENTS_JS, PROSE_JS) else path.read_text(encoding="utf-8")
     start = text.index(f"function {name}(")
     return text[start : text.index("\n}\n", start) + 2]
 
@@ -67,7 +67,7 @@ def run(calls: list) -> list:
         + _function(PREFS_JS, "nounCount")
         + "\n"
         + _function(APP_JS, "mdHeadingId")
-        + "\nconst NOW = new Date(2026, 8, 24, 14, 5);\n"
+        + "\nconst clockOptions = () => ({});\nconst NOW = new Date(2026, 8, 24, 14, 5);\n"
         "const ctx = (extra) => ({ now: NOW, locale: 'en-GB', slug: mdHeadingId, ...extra });\n"
         "const fns = {docLorem, docFillTable, docFillSig, docSmartPunct, docPairInput, docPairBackspace,"
         " docFillToken, docFillGhost, docListEnter, docListExitText, docBulletRetype, docFenceCloseIndent};\n"
@@ -443,7 +443,7 @@ def test_the_list_offers_the_expansions_and_enter_takes_one() -> None:
 
 
 def test_the_pairs_and_the_ghost_are_mounted_in_the_editor() -> None:
-    prose = PROSE_JS.read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     hook = _function(PROSE_JS, "docProseToolExtensions")
     assert "docProseFillExtensions(CM)" in hook
     assert re.search(r"EditorView\.inputHandler\.of", prose)
@@ -489,7 +489,7 @@ def test_a_hash_tag_is_completed_only_where_a_word_opens_with_one() -> None:
 
 
 def test_markdown_wires_the_tag_source_and_plain_text_stays_inert() -> None:
-    code = (ROOT / "frontend" / "js" / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     # The md list also carries the reference and fence sources (added later);
     # the intent is that the tag source is in it and plain text gets none.
     assert 'override: type.ext === "md" ? [docPairInput.tagSource(CM), docPairInput.refSource(CM), docPairInput.fenceSource(CM)] : [], activateOnTyping: type.ext === "md"' in code

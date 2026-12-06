@@ -34,3 +34,10 @@ def test_new_source_text_tests_say_why():
 def test_the_gate_prints_the_count():
     assert "source_text_tests.py" in (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
     assert source_text_tests.source_text_files()
+
+
+def test_the_baseline_only_lists_files_that_still_read_source():
+    """Moved from test_source_text_declared_l9.py (the other branch's lint for the same row): the baseline only shrinks."""
+    found = set(source_text_tests.source_text_files())
+    gone = [n for n in source_text_tests.BASELINE.read_text(encoding="utf-8").split() if n not in found]
+    assert not gone, f"{gone} no longer read source text: remove them from tests/source_text_baseline.txt"

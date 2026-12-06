@@ -57,6 +57,14 @@ if (process.env.SHARD) {
   const [w, th] = [['1440', 'light'], ['1440', 'dark'], ['390', 'light'], ['390', 'dark']][Math.floor(n / 2)];
   Object.assign(process.env, { WIDTHS: w, THEMES: th }, n % 2 ? { SKIP: 'settings' } : { ONLY: 'settings' });
 }
+//: A tap or click that times out says why only in Playwright's call log (what
+//: intercepted it, or that it never settled): keep that one line, so a CI-only
+//: failure carries its evidence without DF_FULL.
+function actionBlocker(e) {
+  const hit = String((e && e.message) || '').split('\n').reverse().find((l) => /intercepts pointer events|element is not (stable|visible|enabled)|detached/.test(l));
+  return hit ? ' | ' + hit.trim().slice(0, 200) : '';
+}
+
 const WIDTHS = (process.env.WIDTHS || '1440,390').split(',').map(Number);
 const THEMES = (process.env.THEMES || 'light,dark').split(',');
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
@@ -193,7 +201,7 @@ async function main() {
           await flows[name](env);
           await env.overflow('end');
         } catch (e) {
-          problem = `${stepAt ? `[${stepAt}] ` : ''}${(process.env.TRACE || process.env.DF_FULL ? String(e.message || e).split('\n').slice(0, process.env.DF_FULL ? 12 : undefined).join(' | ').slice(0, process.env.DF_FULL ? 1500 : undefined) : String(e.message || e).split('\n')[0].slice(0, 240))}`;
+          problem = `${stepAt ? `[${stepAt}] ` : ''}${(process.env.TRACE || process.env.DF_FULL ? String(e.message || e).split('\n').slice(0, process.env.DF_FULL ? 12 : undefined).join(' | ').slice(0, process.env.DF_FULL ? 1500 : undefined) : String(e.message || e).split('\n')[0].slice(0, 240) + actionBlocker(e))}`;
         }
         const errs = [...new Set(bag)];
         const failed = Boolean(problem) || errs.length > 0;

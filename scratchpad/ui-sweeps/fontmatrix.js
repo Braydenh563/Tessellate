@@ -17,7 +17,9 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const html = fs.readFileSync(path.join(__dirname, '../../frontend/index.html'), 'utf8');
+// Settings' markup is its own file (frontend/surfaces/settings.html), fetched on first open.
+const html = fs.readFileSync(path.join(__dirname, '../../frontend/index.html'), 'utf8')
+  + fs.readFileSync(path.join(__dirname, '../../frontend/surfaces/settings.html'), 'utf8');
 const select = html.split('id="font-seg"')[1].split('</select>')[0];
 const all = [...select.matchAll(/<option value="([a-z0-9-]+)"/g)].map((m) => m[1]);
 const fonts = process.env.FONTS ? process.env.FONTS.split(',') : all;

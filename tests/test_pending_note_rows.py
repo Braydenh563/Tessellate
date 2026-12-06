@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -33,7 +34,7 @@ def test_every_write_to_the_outbox_redraws_the_rows():
 def test_the_list_render_asks_for_the_rows_only_when_something_is_held():
     code = app_js_text()
     assert '"renderPendingNoteRows"]' in code  # a lazy entry point
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     render = notes.split("function renderEntries(")[1].split("A selection is of what is on screen")[0]
     assert 'prefs.get("noteOutbox", null)' in render
     assert "renderPendingNoteRows();" in render
@@ -43,7 +44,7 @@ def test_by_site_groups_a_hostless_link_by_its_scheme():
     """lo12 item 3: mailto: sat under its own address; now "Email", and any
     other hostless scheme under its name. The sort uses the same key, or a
     group would not be one run of rows."""
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert 'site: host || (scheme === "mailto" ? "Email" : scheme),' in lib
     assert "bookmarkAddress(bookmark.url).site" in lib
     assert "const host = (url) => bookmarkAddress(url).site;" in lib
@@ -51,7 +52,7 @@ def test_by_site_groups_a_hostless_link_by_its_scheme():
 
 def test_by_month_contents_puts_documents_in_their_month():
     """lo12 item 2: the date mode used to trail one "Documents" section."""
-    lib = (JS / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     render = lib.split("async function renderContents()")[1].split("function contentsSetAll")[0]
     assert "contentsMonthKey(item.doc.created_at || item.doc.updated_at)" in render
     assert 'if (shownDocs.length && contentsMode !== "date")' in render

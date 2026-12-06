@@ -1,6 +1,6 @@
 // chat.js: the chat tab state, clipping, copying, the empty state and the conversation actions
-// (menu, transcript, compress). The web panel, model panel and progress pieces are in chat-web.js,
-// chat-model-panel.js and chat-progress.js (L-world-class-770). A classic script sharing the page globals.
+// (menu, transcript, compress). The model panel and progress pieces are in chat-model-panel.js and
+// chat-progress.js (L-world-class-770). A classic script sharing the page globals.
 // --- chat tab (Wave C) ------------------------------------------------------------
 
 let chatConv = { id: null, turns: [] }; // the open conversation
@@ -208,6 +208,7 @@ function atlasSuggestion(question, label = `Ask Atlas: ${question}`) {
   ask.type = "button";
   ask.className = "atlas-suggest";
   setLabel(ask, `ph:compass ${label}`);
+  ask.title = "Ask Atlas: opens Chat with this question";
   ask.title = "Opens Atlas with this question";
   ask.addEventListener("click", () => askAtlasAbout(question));
   line.appendChild(ask);
@@ -223,6 +224,28 @@ function chatEmptySettle(empty) {
   if (!suggest || !empty.contains(suggest)) return;
   clearSkeletons(suggest);
   suggest.classList.toggle("hidden", !suggest.children.length);
+}
+
+//: One explanation line per mode (UI_MODERNISATION 13.2, Chat). The first
+//: person is Atlas's voice; a persona keeps the plain form. `appTools` is
+//: Agent with no model, which runs the app's own tools (CHAT_PLAN 22a).
+const CHAT_MODE_LINES = {
+  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything; the answers come from your saved notes."],
+  agent: ["Tell me what to do; I ask before I change a note.", "Agent mode acts on your notes and asks before a change."],
+  appTools: ["Agent, app tools only, until a model is connected.", "Agent, app tools only, until a model is connected."],
+};
+
+//: The mode the segment shows (`renderChatModeSeg` keeps `data-line-mode`).
+function chatModeLine(own) {
+  const mode = document.getElementById("chat-mode-seg")?.dataset.lineMode || "chat";
+  return (CHAT_MODE_LINES[mode] || CHAT_MODE_LINES.chat)[own ? 0 : 1];
+}
+
+function syncChatModeLine() {
+  const line = document.querySelector("#chat-messages .chat-empty-line[data-mode-line]");
+  if (!line) return;
+  const own = personaDisplayName(prefsCache && prefsCache.active_persona) === aiNameNow();
+  line.textContent = chatModeLine(own);
 }
 
 // The welcome shown in an empty chat so the page isn't a blank box.
@@ -264,13 +287,10 @@ function renderChatEmptyState() {
   //: capped at 52ch and the sentence it replaced was 95 characters, two lines
   //: at 1024, 1280, 1366 and 1440 alike (measured, 529px wide each time).
   //: This one is 518px at all four, one line.
-  blurb.append(
-    document.createTextNode(
-      activePersona === aiName
-        ? "Ask me anything, and I'll show you the notes behind the answer."
-        : "Ask anything; the answers come from your saved notes."
-    )
-  );
+  //: The line names the mode in use (L-ui-modernisation-299): the Ask and
+  //: Agent segment explained nothing at rest; `syncChatModeLine` rewrites it.
+  blurb.dataset.modeLine = "";
+  blurb.textContent = chatModeLine(activePersona === aiName);
   //: The '?' is the dock's now (INBOX 479; INBOX 236 had taken it out of
   //: the middle of this welcome to its corner). Its words name the persona.
   const helpText = $("chat-help-text");
@@ -520,3 +540,47 @@ function renderCompressionState() {
     setLabel(badge.firstElementChild, `ph:arrows-in first ${chatSummary.covered} summarised`);
   }
 }
+
+// --- the web panel's boot-read state (the page open in the reader, the request in flight, the engine's last
+// state, the page Markdown and the attached page). The panel itself is lazy web-panel.js (LAZY_MODULES.webClip).
+
+
+let webReaderPage = null; // the page currently open in the reader
+//: The request in flight, a search or a page, so Stop can cancel it and a
+//: second search supersedes the first rather than racing it. Without this a
+//: slow first answer could land after a fast second one and replace it.
+let webRequest = null;
+
+function webReaderIsOpen() {
+  return !$("web-reader").classList.contains("hidden");
+}
+
+//: **The engine's last known state, so the menu is not empty while Docker
+//: answers** (the owner, 2026-10-10: "the start searxng button doesnt appear
+//: for a while"; driven with the status call held 4000 ms: the control came
+//: at 4017 ms). A fresh page has no answer yet and the call can take seconds,
+//: so the settled one is kept under `webEngine` and drawn first; the call
+//: still has the last word.
+let webEngineInfo = prefs.json("webEngine");
+
+//: The reader's blocks as plain Markdown, shared by Save as note and Cite in
+//: chat so the two cannot disagree about what the page says.
+function webPageMarkdown(page) {
+  return (page.blocks || [])
+    .map((b) =>
+      b.type === "heading"
+        ? `\n${"#".repeat(Math.min(6, (b.level || 2) + 1))} ${b.text}`
+        : b.type === "li"
+          ? `- ${b.text}`
+          : b.text
+    )
+    .join("\n")
+    .trim();
+}
+
+let attachedWebPage = null;
+//: The page the last answer cited, for a follow-up about it (`webFollowUp`).
+//: A field rather than a top-level `let` (the global-scope ratchet): it was
+//: taken out as "never read" while chat-attach.js still read it, so every
+//: Chat send threw a ReferenceError (found by Brief 67's sweep).
+const chatWeb = { lastUrl: null };

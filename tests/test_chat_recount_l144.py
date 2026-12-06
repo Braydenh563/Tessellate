@@ -15,6 +15,7 @@ import pytest
 from tessellate.ai import composer_digest, composer_voice
 from tests._app_js import app_js_text
 from tests._clock import pin_clock
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 TODAY = date(2026, 7, 17)
@@ -60,7 +61,7 @@ def test_b41_the_greeting_line_never_repeats_in_twenty_draws(notes):
 
 
 def test_b41_the_dashboard_draws_the_composed_line_with_a_moving_seed():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     assert "dashTodayLine(dashLine.bucket)" in dash and "Math.floor(Date.now() / DASH_LINE_MS)" in dash
 
 
@@ -127,7 +128,7 @@ def test_composer_row1_a_remark_names_its_note_and_the_bubble_opens_it(client, s
     #: The rule moved to atlas-lazy.css (the boot CSS budget); the intent is unchanged.
     css = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.nm-say\.nm-say-source \{\s*pointer-events: auto;", css)
-    boot = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    boot = frontend_text("avatars.js")
     assert "remark: { cool: 3 * 60 * 60 * 1000" in boot
 
 

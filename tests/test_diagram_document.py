@@ -15,6 +15,7 @@ from pathlib import Path
 from tessellate.core import filetypes
 from tessellate.core.database import Document
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -68,16 +69,18 @@ def test_a_library_with_no_diagram_has_no_diagram_count(client, session):
 
 
 def test_the_library_chip_and_the_open_path_know_the_kind():
-    library = (JS / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert '{ key: "diagram", icon: "ph:flow-arrow", label: "Diagrams" }' in library
     # After Mind maps, as the plan puts it.
     keys = re.findall(r'^  \{ key: "(\w+)", icon:', library[library.index("const LIBRARY_KINDS = ["):], re.M)
     assert keys.index("diagram") == keys.index("map") + 1
     opener = library[library.index("function openLibraryItem(item) {") :]
     opener = opener[: opener.index("\n}\n")]
-    assert 'item.kind === "document" || item.kind === "diagram"' in opener
-    # The menu, delete and its undo take the same document routes.
-    assert library.count('item.kind === "document" || item.kind === "diagram"') >= 4
+    #: A diagram is one of the kinds stored as documents (`libraryIsDoc`, which a quiz and a deck
+    #: joined), so the open path, the menu, delete and its undo ask that one function.
+    assert "libraryIsDoc(item.kind)" in opener
+    assert 'return ["document", "diagram"' in library[library.index("function libraryIsDoc(kind) {") :][:120]
+    assert library.count("libraryIsDoc(item.kind)") >= 4
 
 
 def test_an_mmd_document_opens_in_blocks_and_its_view_is_never_stored():

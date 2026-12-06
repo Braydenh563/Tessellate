@@ -362,6 +362,7 @@ class TestTheSplashEndsOnAFinishedList:
 
     def test_the_last_step_is_ticked_before_the_file_goes(self, tmp_path, monkeypatch):
         from tessellate import __main__ as main
+        from tessellate import launcher_tools
         from tessellate.core import launch_status as ls
 
         monkeypatch.setattr(main.time, "sleep", lambda _s: None)
@@ -377,7 +378,7 @@ class TestTheSplashEndsOnAFinishedList:
         )
         assert ls.percent(ls.parse(path.read_text(encoding="utf-8"))) == 80
 
-        main._finish_splash_start_step(str(path))
+        launcher_tools._finish_splash_start_step(str(path))
 
         after = ls.parse(path.read_text(encoding="utf-8"))
         assert ls.percent(after) == 100, "the splash still ends short of its own total"
@@ -389,6 +390,7 @@ class TestTheSplashEndsOnAFinishedList:
         """The one thing this must never do: a launch that broke has to keep
         showing where it broke."""
         from tessellate import __main__ as main
+        from tessellate import launcher_tools
         from tessellate.core import launch_status as ls
 
         monkeypatch.setattr(main.time, "sleep", lambda _s: None)
@@ -399,7 +401,7 @@ class TestTheSplashEndsOnAFinishedList:
                 "2|5|Python|Too old|failed",
             ],
         )
-        main._finish_splash_start_step(str(path))
+        launcher_tools._finish_splash_start_step(str(path))
         rows = ls.summarise(ls.parse(path.read_text(encoding="utf-8")))
         assert rows[-1].failed
         assert ls.percent(ls.parse(path.read_text(encoding="utf-8"))) == 20
@@ -408,6 +410,7 @@ class TestTheSplashEndsOnAFinishedList:
         """Browser mode already ticks its own last step. Appending a second
         done row for it would be harmless but dishonest about what happened."""
         from tessellate import __main__ as main
+        from tessellate import launcher_tools
 
         monkeypatch.setattr(main.time, "sleep", lambda _s: None)
         lines = [
@@ -418,13 +421,14 @@ class TestTheSplashEndsOnAFinishedList:
         ]
         path = self._history(tmp_path, lines)
         before = path.read_text(encoding="utf-8")
-        main._finish_splash_start_step(str(path))
+        launcher_tools._finish_splash_start_step(str(path))
         assert path.read_text(encoding="utf-8") == before
 
     def test_a_missing_file_is_not_an_error(self, tmp_path, monkeypatch):
         """A launch that got this far must not fail on a splash that is
         already gone."""
         from tessellate import __main__ as main
+        from tessellate import launcher_tools
 
         monkeypatch.setattr(main.time, "sleep", lambda _s: None)
-        main._finish_splash_start_step(str(tmp_path / "never-existed.txt"))
+        launcher_tools._finish_splash_start_step(str(tmp_path / "never-existed.txt"))

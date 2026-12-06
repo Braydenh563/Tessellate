@@ -6,6 +6,8 @@ nudge). Pure parts run in node against the source."""
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 import json
 import re
 import shutil
@@ -20,7 +22,7 @@ from tests._app_js import frontend_text, script_file_text
 from tests.test_wb_ports_more import _function, _node
 
 ROOT = Path(__file__).resolve().parents[1]
-INTERCHANGE = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTERCHANGE = frontend_text("whiteboard-interchange.js")
 INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 PURE = INTERCHANGE[: INTERCHANGE.index("//: The rows inside an SVG")]
 STYLE = "ellipse;points=[[0.5,0,0,0,0],[1,0.5,1,-10,5],[0,0.5,0,3,-4]];fillColor=#dae8fc;"
@@ -246,5 +248,5 @@ def test_add_has_a_keyboard_path_that_puts_a_point_after_the_chosen_one() -> Non
     assert 'getElementById("wb-fmt-port-dx")?.focus()' in body and "editChosenPort(" in body, "one Undo step, queued"
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "from the keyboard, Enter adds one after the chosen point" in html
-    guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    guide = help_more_text()
     assert "Enter on Add puts one after the chosen point" in guide

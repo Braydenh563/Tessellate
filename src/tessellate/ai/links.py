@@ -16,7 +16,8 @@ import logging
 from sqlalchemy import select
 
 from tessellate.ai import librarian, model_manager, ollama_client
-from tessellate.core.database import AuditLog, Entry, EntryLink, plain_reason
+from tessellate.core.database import Entry, EntryLink, plain_reason
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 

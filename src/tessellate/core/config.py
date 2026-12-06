@@ -138,6 +138,9 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # The order "3/4" is read in: "auto" follows the browser's language and
     # region, "day" or "month" is the person's pick (ai/recognise.py `configure_date_order`).
     "date_order": "auto",
+    # Every clock in the app: "auto" follows the browser's region, "12" or "24"
+    # is the person's pick (frontend/js/prefs.js `clockOptions`).
+    "time_format": "auto",
     # Whisper's options (ai/voice.py `options_from`, Brief 87 step 2): skip
     # the silence and hum around a clip (Silero VAD, no download); a language
     # ("" detects it); names and terms to expect, as Whisper's prompt.
@@ -207,6 +210,9 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     #: Let background work use the (smaller, faster) utility model instead of
     #: tying up the chat model. Off means everything uses the chat model.
     "smart_model_routing_enabled": True,
+    #: Opt-in (L-chat-280): with two or more chat models installed, a simple
+    #: turn runs on the utility model and a complex one on the chat model.
+    "pick_model_by_task": False,
     #: INBOX 1440: the bar at the top that says a new version exists (with an
     #: Update button and a close). Off means no bar; Settings, About still
     #: has Check for updates.

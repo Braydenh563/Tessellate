@@ -67,7 +67,7 @@
 #appearance-panel .settings-group h3:not(.flush),
 #appearance-panel .settings-group h4:not(.flush) {
   font-size: var(--text-lg);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text);
   text-transform: none;
   letter-spacing: normal;
@@ -262,6 +262,10 @@
   flex: 1 1 16rem;
   min-width: 0;
 }
+#appearance-panel .settings-section .doc-dock-menu-list .dock-menu-check {
+  min-height: var(--settings-control-h);
+  padding-block: 0;
+}
 @media (max-width: 819.98px) {
   #appearance-panel .settings-section .row > label:first-child:not(.setting-check):not(.check-row):not(.checkbox-label) {
     flex: 1 1 100%;
@@ -295,6 +299,9 @@
 #appearance-panel .modal-content .row {
   flex-wrap: wrap;
   min-width: 0;
+}
+#appearance-panel .settings-section > .fold-help-wrap:first-child {
+  margin-top: var(--space-1);
 }
 #appearance-panel .setting-hint-row {
   animation: ui-fade var(--ui-fast) var(--ease-out);
@@ -338,6 +345,12 @@
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
+}
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: auto;
 }
 #appearance-panel :is(.check-row, .setting-check, .checkbox-label).setting-modified::before {
   inset-inline-start: calc(var(--space-3) - var(--setting-bar-inset));

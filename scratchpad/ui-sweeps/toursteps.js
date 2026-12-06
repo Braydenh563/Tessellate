@@ -35,6 +35,8 @@ function ok(label, pass, detail) {
         const others = new Set(table.flatMap((t) => t.steps.map((st) => st.title)));
         openTour(sec);
         await wait(700);
+        //: The first step waits out a loading tab too (tourBusy), as Next does below.
+        for (let t = 0; t < 40 && document.getElementById("tour-card").getAttribute("aria-busy") === "true"; t += 1) await wait(200);
         const out = [];
         for (let i = 0; i < 40; i += 1) {
           const spot = document.getElementById("tour-spot");
@@ -102,11 +104,16 @@ function ok(label, pass, detail) {
           });
           const next = document.getElementById("tour-next");
           if (!next) break;
+          //: A section's last step now chains to the next section ("Next:
+          //: Notes"), so walking on from it measures every later section again
+          //: until the 40-step cap: 14 minutes on the 5k showcase.
+          if (/^Next:/.test(next.textContent.trim())) break;
           next.click();
           await wait(650);
         }
         return out;
       }, sec);
+      console.error(`  ${vp.width} ${sec}: ${res.length} steps`);
       // Every card the count names is walked: a step dropped mid-section, or
       // a handover that ended a section early, is a fault, not a shorter run.
       const of = res.length ? Number((res[0].n.match(/of (\d+)/) || [])[1]) : 0;

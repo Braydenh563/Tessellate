@@ -19,6 +19,24 @@ from tessellate.core.logbuffer import safe_value
 
 #: Names the add-on as Settings, Packages lists it ("Voice notes"), not the
 #: command that installs it: the person reads this in a toast.
+class SpeechError(RuntimeError):
+    """A failure whose text is a sentence for the person (an add-on missing, a
+    model that will not load); any other RuntimeError is developer detail."""
+
+
+class CutOffRecording(SpeechError):
+    """The clip ends before its container does (a recorder stopped before its last chunk). The clip is the problem, so
+    the route answers 422, not the 503 of a missing add-on."""
+
+
+CUT_OFF = "That recording was cut off; record it again."
+
+
+def _is_cut_off(exc: BaseException) -> bool:
+    #: PyAV's own classes, matched by name so a machine without PyAV never imports it here.
+    return type(exc).__module__.split(".")[0] == "av" and type(exc).__name__ in ("EOFError", "InvalidDataError")
+
+
 INSTALL_HINT = (
     "Voice notes need an add-on that isn't installed yet. Install “Voice "
     "notes” in Settings, Packages, then restart the app."
@@ -190,7 +208,7 @@ def iter_segments(audio_path: Path, model_size: str = "base", options: dict | No
     sends the user looking at their microphone instead of their network.
     """
     if not whisper_available():
-        raise RuntimeError(INSTALL_HINT)
+        raise SpeechError(INSTALL_HINT)
     try:
         model = _get_model(model_size)
     except Exception as exc:
@@ -198,22 +216,29 @@ def iter_segments(audio_path: Path, model_size: str = "base", options: dict | No
         # corrupt cache) is for the log; the person gets the one thing they
         # can act on, which is nearly always the connection.
         logger.warning("Couldn't load the Whisper %s model", safe_value(model_size, 40), exc_info=True)
-        raise RuntimeError(
+        raise SpeechError(
             "Couldn't load the speech model. The first use downloads it, so "
             "check your internet connection and try again."
         ) from exc
     #: Settings' options unless the caller passed its own (`options_from`).
     kwargs = _options() if options is None else options
     try:
-        segments, _info = model.transcribe(str(audio_path), **kwargs)
-    except TypeError as exc:
-        #: faster-whisper 1.1 opens the file with `av.open(..., metadata_errors=...)`,
-        #: an argument PyAV 14 removed, so every clip failed on a fresh install
-        #: (the owner's log, 2026-10-11). Decoding it here and handing over the
-        #: samples skips that call on any pair of versions.
-        if "metadata_errors" not in str(exc):
+        try:
+            segments, _info = model.transcribe(str(audio_path), **kwargs)
+        except TypeError as exc:
+            #: faster-whisper 1.1 opens the file with `av.open(..., metadata_errors=...)`,
+            #: an argument PyAV 14 removed, so every clip failed on a fresh install
+            #: (the owner's log, 2026-10-11). Decoding it here and handing over the
+            #: samples skips that call on any pair of versions.
+            if "metadata_errors" not in str(exc):
+                raise
+            segments, _info = model.transcribe(_decode_samples(audio_path), **kwargs)
+    except Exception as exc:
+        if not _is_cut_off(exc):
             raise
-        segments, _info = model.transcribe(_decode_samples(audio_path), **kwargs)
+        #: A short sentence in the log, not a traceback.
+        logger.warning("Cut-off recording (%s: %s)", type(exc).__name__, safe_value(str(exc), 120))
+        raise CutOffRecording(CUT_OFF) from exc
     #: Each segment with its times (28.5 row 7): a transcript line seeks the
     #: player to its moment, and SRT and VTT are written from these.
     for segment in segments:

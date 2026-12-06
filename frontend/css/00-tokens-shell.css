@@ -1,3 +1,4 @@
+@layer tokens, base, components, surfaces, overrides;
 /* Tessellate: glassmorphism aesthetic, still deliberately simple.
    Cards are translucent and blur whatever is behind them; a fixed
    gradient + two soft colour blobs behind the page give the glass
@@ -56,8 +57,12 @@
 }
 /* Settings, Line width: the document's measure (Live and Read) at 0.85 and 1.2 of
    its 50em. No new custom property: the count only falls (test_style_scale). */
+@layer tokens {
 :root[data-read-measure="narrow"] { --doc-measure: calc(42.5em - 2 * var(--doc-gutter)); }
+}
+@layer tokens {
 :root[data-read-measure="wide"] { --doc-measure: calc(60em - 2 * var(--doc-gutter)); }
+}
 :root[data-mode="dark"] {
   color-scheme: dark;
 }
@@ -82,8 +87,10 @@
    The fallback is the accent itself, for an engine without relative colour
    syntax: a `var()` of a colour it could not parse would be invalid where
    it is used and paint nothing at all (CLAUDE.md section 5's trap). */
+@layer tokens {
 :root {
   --accent-text: var(--accent);
+}
 }
 @supports (color: oklch(from red l c h)) {
   :root {
@@ -577,6 +584,8 @@ select optgroup {
   /* Phase 12 decision 1: docks, toolbars and sub-menu bars are dense, a finger gets 40. */
   --control-h-dense: 1.75rem;
   --control-h-touch: 2.5rem;
+  /* The small hit square: a close, a menu dot, a calendar head, a swatch. */
+  --control-h-hit: 1.5rem;
   --topbar-h: 2.75rem;
   /* The composers' own control height, one step above the strips (INBOX
      446 (5)): Capture, Write with AI, Ask, the note composer, a document's
@@ -633,7 +642,9 @@ select optgroup {
      three of them across a window is most of a sidebar's width spent on
      nothing. `--space-6` keeps the shell readable as a shell without paying
      for it twice on every boundary. */
-  --page-gutter: clamp(var(--space-3), 1.2vw, var(--space-6));
+  /* 8px at every width (Phase 12 decision 1, the VS Code reference: "the
+     sidebar is still floating but its more subtle"); was 16px at 1440. */
+  --page-gutter: var(--space-3);
   /* **A document's page** (DOCUMENTS_PLAN 17a): the measure its prose is set
      in and the margin either side of it. The measure is in `ch` so it counts
      characters of whatever face the editor is drawing in: measured with
@@ -780,10 +791,11 @@ select optgroup {
      Aliased at first; the token pass of 1111 (OPEN F6, the budget) rewrote
      the sites of `--panel`, `--card-bg`, `--card-bg-hover` and `--border-light`
      to the tokens they named (all four are declared on the root only, so the
-     value is the same everywhere); the three left are read by a script too. */
-  --bg: var(--page);
+     value is the same everywhere); L-ui-modernisation-266 did the same for
+     `--bg` (now `--page`) and `--font-sans` (now `--ui-font`). `--text` stays:
+     `.md-base` and `.md-sections` set `--ink` again, so its sites would
+     change there, and a script reads it. */
   --text: var(--ink);
-  --font-sans: var(--ui-font);
   /* **Light's shadows are cast in the app's own ink** (`--ink`, 31 36 48).
      They were `rgba(31, 38, 135, ...)`, the blue-violet that glassmorphism
      generators print by default, one of the recognisable tells of a
@@ -884,7 +896,9 @@ select optgroup {
      backgrounds and borders with solid colours so contrast holds up without
      the blur behind it. */
 }
+}
 /* Interface animations off: the polish is instant (the tokens above). */
+@layer tokens {
 :root[data-ui-motion="off"] {
   --ui-fast: 0s;
   --ui-base: 0s;
@@ -929,6 +943,7 @@ select,
 @layer tokens {
 /* Dark palette. CSS has no variables-for-variables, so the block
    appears twice: once for the manual toggle, once for the OS default. */
+@layer tokens {
 :root[data-mode="dark"] {
   --page: linear-gradient(135deg, #0e1017 0%, #171a26 45%, #0f1720 100%);
   --blob-a: rgba(123, 144, 247, 0.24);
@@ -1003,6 +1018,7 @@ select,
   --surface-2: rgba(255, 255, 255, 0.045);
   --surface-3: rgba(255, 255, 255, 0.09);
   --divider: rgba(255, 255, 255, 0.08);
+}
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1228,12 +1244,16 @@ body {
   font-display: swap;
   src: url("../vendor/atkinson/atkinson-hyperlegible-latin-700-italic.woff2") format("woff2");
 }
+@layer tokens {
 :root[data-font="readable"] {
   --ui-font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+}
 /* Appearance → Font. Default (system) leaves --ui-font unset → the fallback. */
+@layer tokens {
 :root[data-font="serif"] {
   --ui-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
 }
 /* `monospace` (the final fallback) resolves to whatever the OS/browser
    picks when none of the named fonts above it are installed, in one
@@ -1243,34 +1263,52 @@ body {
    pre-installed fonts, ahead of the bare generic keyword, give the browser
    an earlier real match instead of falling all the way through to that
    platform guess on more systems. */
+@layer tokens {
 :root[data-font="mono"] {
   --ui-font: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
+}
+@layer tokens {
 :root[data-font="arial"] {
   --ui-font: Arial, Helvetica, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="georgia"] {
   --ui-font: Georgia, serif;
 }
+}
+@layer tokens {
 :root[data-font="times"] {
   --ui-font: "Times New Roman", Times, serif;
 }
+}
+@layer tokens {
 :root[data-font="verdana"] {
   --ui-font: Verdana, Geneva, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="tahoma"] {
   --ui-font: Tahoma, Geneva, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="trebuchet"] {
   --ui-font: "Trebuchet MS", Helvetica, sans-serif;
 }
+}
+@layer tokens {
 :root[data-font="helvetica"] {
   --ui-font: Helvetica, Arial, sans-serif;
 }
+}
 /* --- Sans-serif system font override (macOS fix) --- */
 /* Force a sans-serif font on the entire page to fix the “italic bug” on macOS */
+@layer tokens {
 :root {
   --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 }
 /* Ambient background art: behind everything, ignores clicks (Wave J). */
 .bg-art-canvas {
@@ -1561,6 +1599,14 @@ button.scroll-row-arrow:focus-visible {
 }
 button.scroll-row-arrow[hidden] {
   display: none;
+}
+
+/* On touch the swipe is the control and the fade says there is more: an arrow there sat over
+   the last chip that shows, covering its middle at 390 (L-world-class-35). Two classes: `button.icon-only`'s flex comes later. */
+@media (hover: none) {
+  button.scroll-row-arrow.icon-only {
+    display: none;
+  }
 }
 #tab-bar.fade-end {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
@@ -1896,30 +1942,7 @@ button.scroll-row-arrow[hidden] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* --- the Library (§4, §36F) --------------------------------------------------
-   §36F set this tab a test as well as a job: *"the test of whether §35L
-   actually holds: if a new tab built from the tokens still needs its own
-   gutter, its own heading sizes and its own spacing, the system has not
-   worked."* So every value below is a token, there is no `--page-gutter` here
-   (`.tab-page` owns the inset), and the two control strips declare one height
-   each the way DESIGN.md's control-strip rule requires. The one number that is
-   not a token is the card grid's minimum column, which is a *layout* decision
-   about how much text a card must fit rather than a step on a spacing scale.
-   A library is for **finding something you made**, which is a different job
-   from the Notes tab's "work with what I have", hence bigger units, more
-   metadata on each, and the controls at the top instead of down the side. */
-.library-controls {
-  /* **Whole pixels, deliberately.** Reported twice as "weird flickering lines
-     on buttons": 2.2rem is 35.2px, and a control whose height lands on a
-     fraction paints its 1px border across two device pixels, which shimmers
-     as the page scrolls, and shimmers *worse* on a display at 125% or 150%
-     scaling, where 35.2 becomes 44 and 52.8. Measured here at DPR 1: the
-     row's pixels are byte-identical across four frames a second apart while
-     the timer runs, so the flicker is not in the app's own repainting. Whole
-     multiples (2.25rem = 36px, and 36 × 1.25 = 45, × 1.5 = 54, × 2 = 72) take
-     the fractional case away entirely. */
-  --control-h: var(--control-h-lg);
-}
+
 /* **Every Library sub-tab's header row is one height now.** Reported: "the
    button elements in the top row of each library subtab are all different
    sizes and proportions between tabs?? it needs to remain consistent."
@@ -1952,21 +1975,6 @@ button.scroll-row-arrow[hidden] {
      buttons and on a tab with none. */
   min-height: var(--control-h);
   align-items: center;
-}
-/* The sizing rule that used to sit here moved to 07-whiteboard-misc.css. It is
-   the same selector, and it had to move for cascade order: this is the *first*
-   stylesheet, so `.library-head button` at (0,1,1) tied with every
-   `button.small` / `button.ghost.graph-help-toggle` rule in the later files and
-   lost the tie to source order, measured, four controls stayed at 32px. */
-/* --- the overview strip ------------------------------------------------------
-   A management screen opens with the state of the thing it manages. Each tile
-   is a filter, which is what keeps it from being decoration, the same test
-   the status bar had to pass. */
-.library-overview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
 }
 
 /* --- the strips that appear only when they apply ---------------------------- */
@@ -2018,11 +2026,13 @@ button.scroll-row-arrow[hidden] {
    sets it to the strip height `initNotesSubtabHeightToken` already measures.
    The z-index is one below the sub-tab strips' 20 for the same reason the
    formatting bar is: the strip is navigation and belongs on top. */
+@layer tokens {
 :root {
   /* Zero is right for every scroller whose own top edge is already below its
      sub-tab strip, which is all of them except Notes: the Library's sections
      are each their own scroller and the strip is a sibling above them. */
   --selectbar-top: 0px;
+}
 }
 .selectbar {
   position: sticky;
@@ -2044,9 +2054,15 @@ button.scroll-row-arrow[hidden] {
    written onto this page by `initNotesSubtabHeightToken` (phone-shell.js) and carries
    the strip's measured height plus its bottom margin; the `0px` that stylesheet
    declares for the token is what applies for the frame before that lands. */
-#tab-notes {
+
+/* The bar that stops below the Notes sub-tab strip. `--notes-sticky-top` is
+   written onto the bars that read it by `initNotesSubtabHeightToken` (phone-shell.js) and carries
+   the strip's measured height plus its bottom margin; the `0px` that stylesheet
+   declares for the token is what applies for the frame before that lands. */
+#tab-notes .selectbar {
   --selectbar-top: var(--notes-sticky-top);
 }
+
 .library-contextbar-end {
   display: flex;
   gap: var(--space-2);
@@ -2065,48 +2081,7 @@ button.scroll-row-arrow[hidden] {
   margin: 0;
   padding-block: 0;
 }
-/* A label and the control it names are one thing, so they sit closer to each
-   other than to anything else in the row. */
-.library-sort {
-  margin: 0;
-}
-.library-search {
-  flex: 1 1 16rem;
-  /* `min-width: 0` let this shrink to a sliver with no visible placeholder
-     text, a bare, unreadable outline, at exactly the width where the row
-     is too tight for its 16rem basis but not yet tight enough to wrap the
-     controls after it to a second line (reported as "a weird gap and a
-     stray cut-off element" to the left of Semantic: the collapsed search
-     box's own border, mistaken for an unrelated fragment). A real floor
-     keeps the placeholder legible; the row wraps below it the same way it
-     already does once the *other* controls run out of room. */
-  min-width: 8rem;
-  /* Height declared, vertical padding given up, margin zeroed, an input's
-     base rule carries a bottom margin, and on a centred flex row those become
-     an offset rather than a gap. */
-  height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-}
-.library-sort {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-md);
-}
-.library-sort select {
-  height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-}
-.library-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  /* A chip strip in a column (the timeline's recall row, Brief 85) keeps its
-     height rather than shrinking to nothing under the list. */
-  flex-shrink: 0;
-}
+
 .library-chip {
   display: inline-flex;
   align-items: center;
@@ -2141,9 +2116,7 @@ button.scroll-row-arrow[hidden] {
   color: var(--on-accent);
   font-weight: 600;
 }
-:root[data-mode="dark"] .library-chip.active {
-  color: #0e1017;
-}
+
 .library-chip-count {
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -2155,149 +2128,7 @@ button.scroll-row-arrow[hidden] {
 .library-chip.active .library-chip-count {
   color: inherit;
 }
-.library-grid {
-  /* Masonry layout (columns) so cards pack tightly regardless of their height.
-     This replaces the rigid CSS Grid which forced ragged rows. */
-  column-width: 17rem;
-  column-gap: var(--space-6);
-}
-.library-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-  margin-bottom: var(--space-6);
-  break-inside: avoid;
-  padding: var(--space-6);
-  text-align: left;
-  background: var(--card);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 400;
-}
-.library-card:hover,
-.library-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.library-card {
-  position: relative;
-}
-/* The ⋯, top-right, revealed on hover or focus the way the note cards' actions
-   are: a permanent one on every card in a grid is a column of dots down the
-   page competing with the titles beside them. `focus-within` rather than
-   `:focus` so it survives the menu opening, and `hover: none` keeps it visible
-   on touch, where there is nothing to hover with.
-   `.menu-wrap.library-card-menu`, not `.library-card-menu` alone: this
-   element already carries `.menu-wrap` (`02-chat-graph.css`), which sets
-   `position: relative`, same specificity as a plain `.library-card-menu`,
-   so which one wins for `position` came down to file load order, and
-   `.menu-wrap` loads later. Losing that tie left the wrap `position:
-   relative`, an ordinary block flex child of the card's column layout: 
-   `align-items: normal` stretched it to the card's full width and its
-   `top`/`right` (meant as an absolute offset from the corner) instead
-   nudged it up-and-left from wherever it landed in the stack, opening the
-   dropdown "randomly floating in the middle bottom of the card" instead of
-   pinned below the ⋯ button, reported directly, with a screenshot,
-   across every Library chip. The compound selector wins outright,
-   regardless of file order. */
-.menu-wrap.library-card-menu {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
-}
-.library-card:hover .library-card-menu,
-.library-card:focus-visible .library-card-menu,
-.library-card:focus-within .library-card-menu,
-.library-card.tour-reveal .library-card-menu {
-  opacity: 1;
-}
-/* `.menu-wrap.library-card-menu`, matching the rule above rather than the
-   short name, and that is the whole reason this comment exists: written as
-   `.library-card-menu` alone this override is one class against the compound
-   selector two rules up, so it lost every time and the ⋯ stayed at opacity 0
-   on every touch screen. Measured with `scratchpad/ui-sweeps/hoveronly.js`
-   at 390 with `hover: none` emulated: a 44x44 button at opacity 0 on a
-   Library card, still 0 after a real tap. A `hover: none` override has to be
-   written at the specificity of whatever set the value it is overriding. */
-@media (hover: none) {
-  .menu-wrap.library-card-menu {
-    opacity: 1;
-  }
-}
-
-.library-card-title {
-  /* Two lines, then ellipsis. One line loses too many document titles; three
-     makes the cards ragged, and a grid whose rows are different heights is the
-     thing that reads as unconsidered. text-overflow is set explicitly to
-     match every other truncated element in this app, even though Chromium's
-     -webkit-line-clamp already ellipsizes without it, reported live as
-     missing, not reproduced here, cheap enough to harden regardless. */
-  font-size: var(--text-lg);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-/* --- the spine ---------------------------------------------------------------
-   Asked for directly: *"I want the library to have a library bookshelf kinda
-   theme."* This is that idea taken literally and kept useful, every card wears
-   a coloured **spine** down its left edge, the way a book on a shelf shows you
-   its spine and nothing else. The colour is the kind, so a shelf of mixed
-   things is scannable by edge alone before you read a single title.
-   It is `inset box-shadow` rather than `border-left` because a border changes
-   the box and would shift every title by 4px relative to a card that has no
-   spine. And it is a shape *plus* a colour, the icon beside the title carries
-   the same meaning: because colour alone is never the signal (DESIGN.md). */
-.library-note {
-  box-shadow: inset 4px 0 0 var(--accent);
-}
-.library-document {
-  box-shadow: inset 4px 0 0 var(--ok);
-}
-.library-chat {
-  box-shadow: inset 4px 0 0 var(--warn);
-}
-.library-file {
-  box-shadow: inset 4px 0 0 var(--error);
-}
-.library-tag {
-  box-shadow: inset 4px 0 0 var(--muted);
-}
-.library-archived {
-  box-shadow: inset 4px 0 0 var(--border);
-}
-.library-archived .library-card-title {
-  text-decoration: line-through;
-}
-
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-note,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-document,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chat,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-file,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-tag,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-archived {
-  box-shadow: none;
-}
-
-.library-grid:not(.library-list) .library-board-card > .library-card-title {
-  padding-right: var(--space-8);
-  /* One line that ends in an ellipsis, so a long name never pushes the grid. */
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.library-card-tick {
-  align-self: center;
-}
+/* `.library-grid` and the kind spines: library-lazy.css (L459). */
 /* Rows instead of cards (`.library-list`): library-lazy.css (L767, room under the boot cap). */
 
 /* And the card keeps those layers to itself, so an overlay at 1 and a tick
@@ -2313,21 +2144,6 @@ button.scroll-row-arrow[hidden] {
   background: var(--accent-soft);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-#library-boards-grid:not(.library-list) > .library-card {
-  margin-bottom: 0;
-}
-.library-empty {
-  margin: var(--space-6) 0 0;
-}
-/* The Boards & Images gallery (HANDOVER.md §53/§56). A board card is now the
-   same `<article role="button">` shape `.library-card` already is (it grew
-   a kebab menu of its own, rename/delete, which can't live inside a plain
-   `<button>`), so this only needs the one thing that shape doesn't give for
-   free. */
-.library-board-card {
-  cursor: pointer;
 }
 .library-image-grid {
   display: grid;
@@ -2532,11 +2348,6 @@ button.scroll-row-arrow[hidden] {
   transition: none;
 }
 
-@media (max-width: 599.98px) {
-  .library-grid {
-    gap: var(--space-4);
-  }
-}
 /* --- the status bar (§36D) ---------------------------------------------------
    A real flex row at the foot of the body, not a fixed overlay. The body is
    already `display: flex; flex-direction: column; overflow: hidden` with
@@ -2692,7 +2503,16 @@ button.scroll-row-arrow[hidden] {
 .status-zone[data-status-zone="tools"],
 .status-zone[data-status-zone="control"] {
   flex: 0 0 auto;
+}/* **The state zone has three states, not nine items** (UI_MODERNISATION
+   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot, the notebook's size
+   and the open reminders. Busy (a job or a timer runs): the dot and what
+   runs. Attention (reminders due, offline, battery saver): the dot and what
+   needs you. Outside rest the counts give way, so the zone says one thing at
+   a time; a count of none is not drawn (renderStatusBar). */
+#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) :is(#status-notes, #status-reminders:not(.status-due)) {
+  display: none;
 }
+
 /* The seam that says the right end is a different kind of thing: everything
    left of it opens something, everything right of it moves you or changes what
    you already have. The same divider `.status-nav` uses one group further in,
@@ -2942,8 +2762,6 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
 #tab-bar button {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-#tab-bar button {
   background: transparent;
   border: none;
   border-radius: var(--radius-md);
@@ -2972,6 +2790,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      clip edge. The phone dock sits on the screen's edge: inset there. */
   outline-offset: 0;
 }
+
 #tab-bar button.active {
   background: var(--accent-surface);
   color: var(--on-accent);
@@ -2989,9 +2808,6 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
 #tab-bar button:not(.active):is(:focus-visible, :has(:focus-visible)) {
   color: var(--ink);
   background: var(--hover-veil);
-}
-:root[data-mode="dark"] #tab-bar button.active {
-  color: #0e1017;
 }
 
 #tab-bar {

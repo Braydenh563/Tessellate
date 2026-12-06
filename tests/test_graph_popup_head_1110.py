@@ -6,10 +6,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+JS = with_pieces("graph.js")
 HTML = index_html_text()
 CSS = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
 

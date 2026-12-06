@@ -58,6 +58,8 @@ def test_out_of_domain_questions_are_answered_plainly_and_never_invented():
 
 
 def test_how_to_questions_open_on_the_first_step_and_name_real_controls(app_state):
+    #: `app_state`: a switch topic reads its saved state (`help_chat._preference` -> `deps.get_config`), which
+    #: otherwise builds the config in the repo's own `data/` folder.
     got = _composer_eval.help_summary(_composer_eval.run_help())
     assert got["rows"] == 40
     assert got["controls_exist"] == 1.0

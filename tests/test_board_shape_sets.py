@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-LIB = (ROOT / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
+LIB = frontend_text("whiteboard-library.js")
 WB = frontend_text("whiteboard.js")
 
 

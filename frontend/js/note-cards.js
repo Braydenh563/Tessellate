@@ -35,21 +35,38 @@ function answerTags(entry, body) {
 //: gzip ratchet). The svg comes back empty at once, so every caller can class and
 //: place it, and the drawing lands in it when the file is in (a microtask later
 //: once it is). An empty board draws the empty state there, not nothing.
-//: `crop`: a tall map fills the box from its centre (the dashboard, L778).
-function mapPreview(board, { size = "card", crop = false } = {}) {
+function mapPreview(board, { size = "card", crop = 0 } = {}) {
+  //: `crop`: the window aspect a map taller than it is cropped to around its root (L778); drawn, never the stored raster.
+  const cropped = crop > 0 && board?.type === "map" && board.preview_aspect < crop;
   //: The stored thumbnail (board-raster.js, lazy) when this board has a current one.
-  if (board?.thumb_v && window.mapRaster) {
-    const img = mapRaster(board, size);
-    //: Through the CSSOM: the boot stylesheets are at their cap, and CSP refuses a style attribute.
-    if (crop) img.style.objectFit = "cover";
-    return img;
-  }
+  if (!cropped && board?.thumb_v && window.mapRaster) return mapRaster(board, size);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  if (cropped) svg.dataset.crop = String(crop);
   svg.setAttribute("class", `board-minimap board-minimap-${size}`);
   svg.setAttribute("aria-hidden", "true");
-  ensureModule("mapPreview").then((ok) => ok && mapPreviewDraw(svg, board, size, { crop }));
+  mapPreview.queue.push([svg, board, size]);
+  if (mapPreview.queue.length === 1) ensureModule("mapPreview").then((ok) => (ok ? mapPreview.drain() : (mapPreview.queue.length = 0)));
   return svg;
 }
+//: **Drawn a few at a time** (L-world-class-354): every miniature waiting on the lazy file drew in the
+//: one task its load ended, 92 to 119ms at 4x CPU at dashboard boot (bootlongtasks.js, 5,000 notes).
+//: Now each task draws until 12ms have gone, then yields, so no draw run is a long task on its own.
+mapPreview.queue = [];
+mapPreview.drain = async () => {
+  const queue = mapPreview.queue;
+  while (queue.length) {
+    const end = performance.now() + 12;
+    //: One bad board is logged and skipped, so the queue never sticks with an item in it.
+    while (queue.length && performance.now() < end) {
+      try {
+        mapPreviewDraw(...queue.shift());
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    if (queue.length) await (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
+  }
+};
 
 //: How many things are on a board, as the sentence a person reads. On a map
 //: the objects *are* the nodes, so calling them "images", which every surface
@@ -345,7 +362,9 @@ async function binNoteWithUndo(entry) {
   const list = document.getElementById("entry-list");
   const rows = list ? entryListItems(list) : [];
   const at = rows.findIndex((row) => row.dataset.id === String(entry.id));
-  const heirId = (rows[at + 1] || rows[at - 1])?.dataset.id;
+  //: A neighbour folded into a run (L-world-class-873) is opened for its edge row.
+  const near = rows[at + 1] || rows[at - 1];
+  const heirId = near && (near.dataset.id ?? noteWindow.fill(near, near === rows[at - 1]).dataset.id);
   //: **A row that goes fades out first** (L462, the removal half of ledger
   //: 1538): the list redraws whole, so the row it is leaving fades while the
   //: delete is sent, and the redraw takes it away. `--ui-slow` is 0s under

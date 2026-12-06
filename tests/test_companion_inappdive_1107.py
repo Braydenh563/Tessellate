@@ -9,6 +9,7 @@ from tests._help_text import help_more_text
 import re
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
@@ -42,7 +43,7 @@ def test_a_tucked_companion_is_cut_only_at_the_bar() -> None:
 
 
 def test_a_bar_or_hang_that_changes_tab_looks_again_for_a_clear_perch() -> None:
-    av = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    av = frontend_text("avatars.js")
     changed = av[av.index("function nameMarkBuddyTabChanged") :]
     changed = changed[: changed.index("\n}\n")]
     bar = changed[changed.index('(nmb.perch === "bar" || nmb.perch === "hang")') :]
@@ -61,9 +62,9 @@ def _body(text: str, head: str) -> str:
 
 def test_a_bare_companion_tells_a_new_person_how_to_use_it() -> None:
     # The face had a title only while a prop was on; the how-to was in aria-label alone.
-    props = _body(unwrapped((JS / "avatars.js").read_text(encoding="utf-8")), "function nameMarkBuddyNameProps")
+    props = _body(frontend_text("avatars.js"), "function nameMarkBuddyNameProps")
     assert 'else face.title = face.getAttribute("aria-label");' in props
-    assert "drag to move" in unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+    assert "drag to move" in frontend_text("avatars.js")
 
 
 def test_the_menu_has_a_quieter_row_that_the_settings_select_agrees_with() -> None:
@@ -102,7 +103,7 @@ def test_quieter_and_livelier_answer_in_the_companions_voice() -> None:
 
 def test_hiding_from_the_keyboard_leaves_focus_on_the_way_back() -> None:
     # Hide removed the focused face, so focus fell to the page and Tab began at "Skip to content".
-    settings = (JS / "companion-settings.js").read_text(encoding="utf-8")
+    settings = unwrapped((JS / "companion-settings.js").read_text(encoding="utf-8"))
     hide = _body(settings, "function nameMarkBuddyHide")
     assert "buddy.contains(document.activeElement)" in hide
     assert ".toast-action\")?.focus()" in hide

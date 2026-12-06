@@ -14,9 +14,9 @@ from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 BOARD = frontend_text("whiteboard.js")
-COMMANDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+COMMANDS = frontend_text("whiteboard-commands.js")
 APP = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
 
 
@@ -185,7 +185,7 @@ def test_reset_style_takes_the_look_off_and_keeps_what_it_says():
     assert "wbRecordGesture" in fn and "WB_MAP_STYLE_KEYS" in fn and "wbIsLocked" in fn
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'data-wb-cmd="reset-style"' in index and 'id="wb-reset-style"' in index
-    commands = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     #: In the command table (palette and menu); not on the keys sheet, which
     #: lists what has a key, and Reset style has none (cfc684238).
     assert 'id: "reset-style"' in commands and 'keys: "", surface: "both", needs: "selection", run: () => wbResetSelectedStyle()' in commands

@@ -4,13 +4,14 @@ A file pasted, dropped or picked into a note box: settings-wiring.js's `handleFi
 `handleFileUpload.run` in the lazy attach-accept.js. A merge of the base (f82b262f5) kept the hand-off and dropped
 the body, so every paste threw "handleFileUpload.run is not a function"."""
 
+from tests._app_js import raw_with_pieces
 from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def test_the_upload_hand_off_has_its_body() -> None:
-    wiring = (JS / "settings-wiring.js").read_text(encoding="utf-8")
+    wiring = raw_with_pieces("settings-wiring.js")
     accept = (JS / "attach-accept.js").read_text(encoding="utf-8")
     assert "return handleFileUpload.run(textarea, files);" in wiring
     assert "handleFileUpload.run = async function (textarea, files) {" in accept

@@ -17,7 +17,7 @@ import pytest
 from tessellate.ai import composer, composer_read
 from tessellate.ai import composer_phrases
 from tests import _composer_eval as ev
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 TODAY = date(2026, 10, 6)
 #: Spelled by its code point: the lint reads this file too.
@@ -457,7 +457,7 @@ def test_an_answer_no_model_wrote_says_so_in_its_support_notice() -> None:
     """INBOX 724: "this message needs to be altered as a model wasnt used"."""
     from pathlib import Path
 
-    routes = Path("src/tessellate/api/chat_service.py").read_text(encoding="utf-8")
+    routes = __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
     #: The mark moved into `grounding.composed_support` (INBOX 1706), which the
     #: live and the saved turn both call, so the route must call it.
     grounding = Path("src/tessellate/ai/grounding.py").read_text(encoding="utf-8")
@@ -482,9 +482,8 @@ def test_citations_are_numbered_marks_and_no_bracketed_title_is_written_or_linke
     """Q1 (the owner, 2026-11-10; built by D25): the mark is the citation. The
     bracketed "[**Title**]" is no longer written and `linkCitedTitles`, which
     only ever matched it, is gone; a quoted sentence still takes its style."""
-    from pathlib import Path
 
-    assert "linkCitedTitles" not in Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    assert "linkCitedTitles" not in frontend_text("ask-compose.js")
     caller = with_pieces("capture-ask.js")
     assert "linkCitedTitles" not in caller
     assert "markSaidSentences(targets, sentences)" in caller

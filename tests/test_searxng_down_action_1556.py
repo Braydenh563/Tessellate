@@ -15,6 +15,7 @@ import pytest
 
 from tessellate.ai import tools
 from tessellate.search import websearch
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -66,7 +67,7 @@ def test_the_route_sends_the_reason_as_a_code_and_keeps_the_words(client, monkey
 
 
 def test_a_tool_failure_carries_the_reason_to_the_chip(client, session, monkeypatch):
-    from tessellate.ai.agent_turn import _tool_event
+    from tessellate.ai.agent_events import _tool_event
     from tessellate.core import deps
 
     deps.get_config().set_preference("web_search_enabled", True)
@@ -101,7 +102,7 @@ def test_the_panel_and_the_tool_chip_draw_the_same_row():
     web = _read("web-results.js")
     assert "async function searxngDownRow(" in web
     assert 'error.body?.code === "searxng_down"' in web and "searxngDownRow(" in web.split("async function runWebSearch")[1]
-    kit = _read("answer-kit.js")
+    kit = frontend_text("answer-kit.js")
     assert 'reason === "searxng_down"' in kit and "searxngDownRow(" in kit
 
 

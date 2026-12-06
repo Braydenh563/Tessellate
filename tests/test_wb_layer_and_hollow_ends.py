@@ -19,7 +19,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 WB = frontend_text("whiteboard.js")
-LIB = (ROOT / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
+LIB = frontend_text("whiteboard-library.js")
 
 
 def _slice(text: str, start: str, end: str) -> str:

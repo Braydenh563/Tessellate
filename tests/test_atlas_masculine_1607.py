@@ -25,9 +25,10 @@ from pathlib import Path
 import pytest
 
 from tests.test_atlas_masc_1607 import _arms, _inside, _look, _path, _sample, _width_at
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+ATLAS = with_pieces("atlas.js")
 CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
 LAZY = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
 

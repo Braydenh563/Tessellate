@@ -404,19 +404,15 @@
     //: The same for a tree line with both topics moving: its two paths are
     //: compiled like a link's, and its end dots, handle and label are points
     //: read off the element as drawn, which already holds a label's own nudge.
+    //: Compiled on its first move (`wbCompileRigidEdge`), not here: a branch's drag
+    //: layer carries these lines instead (`wbMapDragLayer.open`), and compiling
+    //: 500 at the pick-up was 78ms of a frame that then threw them away.
     const rigidEdges = [];
     const rigidEdge = (edge) => {
       const el = edge.el;
       if (!el?.isConnected || !moving.has(`object:${edge.parent.id}`) || !moving.has(`object:${edge.child.id}`)) return false;
-      const at = wbTransformPathD.translator(el.getAttribute("d"));
-      const hitAt = el._wbHitTwin ? wbTransformPathD.translator(el._wbHitTwin.getAttribute("d")) : null;
-      if (!at || (el._wbHitTwin && !hitAt)) return false;
-      const points = [];
-      for (const [dot, x, y] of [...(el._wbEnds || []).map((dot) => [dot, "cx", "cy"]), [el._wbHandle, "cx", "cy"], [el._wbLabel, "x", "y"]]) {
-        const x0 = Number(dot?.getAttribute(x)), y0 = Number(dot?.getAttribute(y));
-        if (dot && Number.isFinite(x0) && Number.isFinite(y0)) points.push({ dot, x, y, x0: Math.round(x0 * 100), y0: Math.round(y0 * 100) });
-      }
-      rigidEdges.push({ edge, el, at, hitAt, points });
+      if (!pointsOnly.test(el.getAttribute("d") || "") || (el._wbHitTwin && !pointsOnly.test(el._wbHitTwin.getAttribute("d") || ""))) return false;
+      rigidEdges.push({ edge, el, at: null, hitAt: null, points: null });
       return true;
     };
     for (const key of keys) {
@@ -538,6 +534,19 @@
     return entry.el;
   }
 
+  //: A rigid tree line (`wbCaptureBulkMoveOrigin`) compiled on its first move. False for a line the translator cannot compile, which is then drawn from its two topics.
+  function wbCompileRigidEdge(rigid) {
+    const el = rigid.el;
+    rigid.at = wbTransformPathD.translator(el.getAttribute("d"));
+    rigid.hitAt = el._wbHitTwin ? wbTransformPathD.translator(el._wbHitTwin.getAttribute("d")) : null;
+    rigid.points = [];
+    for (const [dot, x, y] of [...(el._wbEnds || []).map((dot) => [dot, "cx", "cy"]), [el._wbHandle, "cx", "cy"], [el._wbLabel, "x", "y"]]) {
+      const x0 = Number(dot?.getAttribute(x)), y0 = Number(dot?.getAttribute(y));
+      if (dot && Number.isFinite(x0) && Number.isFinite(y0)) rigid.points.push({ dot, x, y, x0: Math.round(x0 * 100), y0: Math.round(y0 * 100) });
+    }
+    return Boolean(rigid.at && (!el._wbHitTwin || rigid.hitAt));
+  }
+
   function wbApplyBulkMove(origin, dx, dy) {
     wbBulkBarBounds = origin.boundsAtStart ? { box: origin.boundsAtStart, dx, dy, origin } : null;
     wbTranslateSelectionChrome(dx, dy, origin);
@@ -622,7 +631,7 @@
     const write = wbTransformPathD.translator.write;
     const x100 = Math.round(dx * 100), y100 = Math.round(dy * 100);
     for (const rigid of origin.rigidEdges || []) {
-      if (!rigid.el.isConnected) { wbUpdateMapEdges([rigid.edge]); continue; }
+      if (!rigid.el.isConnected || rigid.bad || (!rigid.at && (rigid.bad = !wbCompileRigidEdge(rigid)))) { wbUpdateMapEdges([rigid.edge]); continue; }
       //: Drawn by hand, as `wbUpdateMapEdges` marks it: the render's cache no
       //: longer holds what is on screen.
       rigid.el._wbMoved = true;

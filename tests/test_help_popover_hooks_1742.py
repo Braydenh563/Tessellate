@@ -22,7 +22,7 @@ def _file(name: str) -> str:
 
 
 def test_the_shared_listener_calls_the_hooks():
-    menus = _file("menus.js")
+    menus = _file("menus-help.js")
     assert "if (!entry.panel._instead?.()) entry.toggle();" in menus
     open_body = menus[menus.index("  const open = () => {") : menus.index("  entry.toggle = () => {")]
     assert open_body.index("panel._beforeOpen?.();") < open_body.index("placeHelpPopover(panel, trigger);") < open_body.index("panel._afterOpen?.();")
@@ -41,7 +41,9 @@ def test_the_timeline_month_popover_fills_from_the_hook_not_from_a_click_listene
     """The month popover (D6) drew its grid from a capture click listener on its own button, which the shared
     capture listener on the document pre-empts: a real press opened an empty popover (sweep daystrip.js: 0 day
     buttons, `timelineMonth.shown` null, and the later keys asked `days=NaN`). It fills from `_beforeOpen`."""
-    src = _file("timeline.js")
+    from tests._app_js import raw_with_pieces
+
+    src = raw_with_pieces("timeline.js")  # the month popover is timeline-scrubber.js now
     start = src.index('const button = $("timeline-month-btn");')
     wiring = src[start : src.index('pop.addEventListener("keydown", timelineMonthKeys);', start)]
     assert not re.search(r"\bbutton\.addEventListener\(\s*\"click\"", wiring)

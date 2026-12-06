@@ -211,6 +211,13 @@ its owner) is WORLD_CLASS_PLAN section 25.
 The owner's 2026-10-10 list is placed by Brief 40 under "Placed from the
 owner's list, 2026-10-10" in each plan; INBOX stays under its cap.
 
+## Retired sections, 2026-11-30
+
+"Next PR, first" (2026-10-05), "How to proceed after PR 149" (2026-09-14) and
+"Next up, ranked by what it unlocks" moved to HISTORY under "Moved from the plans,
+2026-11-30 (ROADMAP's old queues)", verbatim. Every item in them is placed in a plan,
+LEDGER or BACKLOG; open work is read there, never here (L-general-30).
+
 ## The plan documents, in one list (read this before opening any of them)
 
 Eleven plans and a handful of reference files live under `docs/roadmap/`.
@@ -218,7 +225,7 @@ Work from the plans, in this order; look things up in the rest. What is open
 is in [roadmap/LEDGER.md](roadmap/LEDGER.md), one row each, and what is in
 flight is HANDOVER's "Now" line; this table says only what each file is for.
 
-| Work from these (in this order) | What it holds |
+| Work from these (in this order) | Where it stood, 2026-10-05 (open work: the plan and LEDGER) |
 | --- | --- |
 | [roadmap/HANDOVER.md](roadmap/HANDOVER.md) | The standing orders, the "Now" line (what is in flight and what its gate is) and the plan-progress table. Read first, every session. |
 | [roadmap/INBOX.md](roadmap/INBOX.md) | The owner's reports on their way to a plan or the LEDGER, each with an owner. Bugs first. Under twenty items by lint. |
@@ -236,18 +243,6 @@ flight is HANDOVER's "Now" line; this table says only what each file is for.
 | --- | --- |
 | [roadmap/HISTORY.md](roadmap/HISTORY.md), [roadmap/BACKLOG.md](roadmap/BACKLOG.md), [roadmap/LEDGER.md](roadmap/LEDGER.md) | What is built (with every retraction), the standing backlog (section 115 is the professional-use block), the judgements, the measured audit. |
 | [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md) | The design system (lint-enforced) and how the pieces fit. |
-
-## Next up
-
-The live order is CLAUDE.md standing order 1 and HANDOVER's "Now" line; every
-open item is a row in [roadmap/LEDGER.md](roadmap/LEDGER.md), in the plan it
-belongs to. This file carried ranked queues here until 2026-11-21; each item in
-them is a LEDGER row, in a plan, or built (see HISTORY, "Moved from the plans").
-
-The rules that do not change: decisions in a plan's "Decisions made" are not
-remade; a mid-work report goes into INBOX verbatim and is triaged at the next
-boundary; a built phase's block moves to HISTORY the same commit; no new plan
-documents; every claim carries a number from a sweep.
 
 ## How to work on this repo
 

@@ -20,6 +20,7 @@ import math
 import re
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import with_pieces, frontend_text
 from tests._css_paths import FORMER_08, sheets
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,9 +28,9 @@ CSS_DIR = ROOT / "frontend" / "css"
 JS_DIR = ROOT / "frontend" / "js"
 CSS08 = sheets(*FORMER_08)
 LAZY = (CSS_DIR / "atlas-lazy.css").read_text(encoding="utf-8")
-ATLAS = (JS_DIR / "atlas.js").read_text(encoding="utf-8")
-MICRO = (JS_DIR / "atlas-micro.js").read_text(encoding="utf-8")
-AVATARS = unwrapped((JS_DIR / "avatars.js").read_text(encoding="utf-8"))
+ATLAS = with_pieces("atlas.js")
+MICRO = unwrapped((JS_DIR / "atlas-micro.js").read_text(encoding="utf-8"))
+AVATARS = frontend_text("avatars.js")
 
 #: The acts that leave the arms as the mood has them: the faceless ones
 #: (every other act sets `nmb-arms`, avatars.js).

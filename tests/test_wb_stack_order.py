@@ -174,7 +174,7 @@ def test_inserts_make_their_drawings_on_top_not_at_a_fixed_z() -> None:
         text = (JS / f"{name}.js").read_text(encoding="utf-8")
         fixed = re.findall(r"x: 0, y: 0, z: \d+,? ?\n? *board_id", text)
         assert fixed == [], (name, fixed)
-    interchange = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    interchange = frontend_text("whiteboard-interchange.js")
     assert "post = async (data, z" not in interchange
     assert interchange.count('z: wbStackNewZ("sketch")') >= 6
 

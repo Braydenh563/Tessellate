@@ -9,9 +9,9 @@ look's, the standing case read 0.6 to 2.5% over three runs.
 """
 
 import re
-from pathlib import Path
+from tests._app_js import with_pieces
 
-SRC = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+SRC = with_pieces("atlas.js")
 
 
 def _look(name: str) -> str:

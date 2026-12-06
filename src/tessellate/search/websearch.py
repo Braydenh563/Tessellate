@@ -160,23 +160,8 @@ DISCOVERY_TIMEOUT = 1.5
 _HOSTNAME_RE = re.compile(r"^[A-Za-z0-9._~\-\[\]:]{1,253}$")
 
 
-def _searxng_target(
-    base_url: str, path: str = "/search"
-) -> tuple[str, dict[str, str]] | None:
-    """Turn a configured SearXNG address into a request that can only reach it.
-
-    SearXNG is documented as self-hosted, the app can even install it for you
-    - so the address is required to resolve to this machine or the local
-    network, and *every* address it resolves to must, not merely one of them.
-    Anything else and this becomes a way for a mistyped or hostile preference
-    to aim the app at an arbitrary host.
-
-    The connection is then pinned to the address that passed the check, for the
-    same reason `_pin_url` exists on the reader path: resolving once to check
-    and again to connect leaves a DNS-rebinding window between the two, and a
-    nameserver that answers differently the second time walks straight through
-    it. Returns None, never a partly-checked target, when anything fails.
-    """
+def _checked_origin(base_url: str):  # noqa: ANN202
+    """`(parsed, host, port)` for an http(s) address with a clean hostname, no credentials and a real port; else None."""
     parsed = urlparse(base_url)
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
         return None
@@ -198,6 +183,30 @@ def _searxng_target(
         return None
     if port is not None and not (0 < port <= 65535):
         return None
+    return parsed, host, port
+
+
+def _searxng_target(
+    base_url: str, path: str = "/search"
+) -> tuple[str, dict[str, str]] | None:
+    """Turn a configured SearXNG address into a request that can only reach it.
+
+    SearXNG is documented as self-hosted, the app can even install it for you
+    - so the address is required to resolve to this machine or the local
+    network, and *every* address it resolves to must, not merely one of them.
+    Anything else and this becomes a way for a mistyped or hostile preference
+    to aim the app at an arbitrary host.
+
+    The connection is then pinned to the address that passed the check, for the
+    same reason `_pin_url` exists on the reader path: resolving once to check
+    and again to connect leaves a DNS-rebinding window between the two, and a
+    nameserver that answers differently the second time walks straight through
+    it. Returns None, never a partly-checked target, when anything fails.
+    """
+    origin = _checked_origin(base_url)
+    if origin is None:
+        return None
+    parsed, host, port = origin
 
     addresses = _host_addresses(host)
     if not addresses or not all(is_internal_address(address) for address in addresses):
@@ -218,6 +227,7 @@ def _searxng_target(
     return url, {**PRIVACY_HEADERS, "Host": host_header}
 
 
+@egress.labelled("Checking that the search engine answers")
 def probe_searxng(base_url: str) -> bool:
     """True if a SearXNG instance answers JSON search at this URL.
 

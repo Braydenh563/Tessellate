@@ -60,7 +60,7 @@ def test_it_draws_for_several_ranges_or_a_selection_kept_without_focus():
 
 
 def test_the_native_caret_and_selection_use_the_drawn_colours():
-    theme = DOCS[DOCS.index("function docCmTheme(") :]
+    theme = DOCS[DOCS.index("function docCmChromeRules(") :]
     assert 'caretColor: "var(--text)"' in theme and '".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--text)" }' in theme
     # The focused drawn rule out-ranks the library's fixed lavender, so a
     # multi-range selection and the native one share the accent colour.

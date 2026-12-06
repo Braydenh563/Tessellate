@@ -19,10 +19,10 @@ import pytest
 
 from tessellate.core.overlay import behaviour as bh
 from tessellate.core.overlay import catalogue
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 MOODS = ("happy", "curious", "sleepy", "startled", "proud", "bored", "content", "focus")
 

@@ -16,11 +16,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = unwrapped((ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+JS = with_pieces("settings-controls.js")
 INDEX = index_html_text()
 LAZY_CSS = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")

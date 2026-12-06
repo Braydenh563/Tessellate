@@ -20,13 +20,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 AI_TOOLS = (JS / "ai-tools.js").read_text(encoding="utf-8")
 INDEX = index_html_text()
-SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
+SETTINGS = with_pieces("settings.js")
 ROWS = (JS / "settings-rows.js").read_text(encoding="utf-8")
 
 #: Sizes, scales and screen positions. Every one is meaningless on another screen.

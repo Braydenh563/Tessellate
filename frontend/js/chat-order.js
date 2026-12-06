@@ -19,7 +19,6 @@
     ["none", "ph:rows No grouping", "One list"],
     ["day", "ph:calendar-blank By day", "Today, yesterday, then each day"],
     ["week", "ph:calendar By week", "This week, last week, then each week"],
-    ["folder", "ph:folder By folder", "The folder each chat was filed in"],
   ];
 
   let chatView = { sort: "recent", group: "none", pinned: true };
@@ -141,16 +140,16 @@
     slot.replaceChildren(menu);
   }
 
-  //: Filing a chat: the folders already in use, "No folder", and what is typed as a new one, in the app's picker. Undo files it back where it was.
+  //: Filing a chat: the folders (kept empty ones too), "No folder", a new one, and the manager, in the app's picker. Undo files it back where it was.
   async function chatMoveToFolder(conversation) {
     //: A failed read says so: an empty list would offer "No folders yet" over folders that exist.
     let all;
     try {
-      all = await apiJson("/conversations");
+      all = await apiJson("/chat-folders");
     } catch (error) {
       return toast(voiceLine("failed", "read your folders", error.message), true);
     }
-    const used = [...new Set(all.map((c) => c.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const used = all.folders.map((f) => f.name);
     const chosen = await new Promise((resolve) => {
       const shell = pickerDialog({ title: "Move to folder", placeholder: "Find a folder or type a new one…", searchLabel: "Find a folder or type a new one" });
       const box = pickerListbox(shell, "Folders");
@@ -160,13 +159,21 @@
         const items = used.filter((f) => !needle || f.toLowerCase().includes(needle)).map((f) => ({ icon: "ph:folder", label: f, about: f === conversation.folder ? "Where it is now" : "", value: { folder: f } }));
         if (!needle && conversation.folder) items.push({ icon: "ph:folder-dashed", label: "No folder", about: "Take it out of its folder", value: { folder: "" } });
         if (text && !used.some((f) => f.toLowerCase() === needle)) items.unshift({ icon: "ph:folder-plus", label: `New folder “${text}”`, about: "", value: { folder: text } });
+        if (!needle) items.push({ icon: "ph:folder-plus", label: "New folder…", about: "Name a new folder for this chat", value: { fresh: true } }, { icon: "ph:folders", label: "Manage folders", about: "Rename or delete folders", value: { manage: true } });
         box.fill(items, needle, { icon: "ph:folder", title: "No folders yet", text: "Type a name to make the first one." });
       };
       shell.search.addEventListener("input", paint);
       paint();
       shell.open(resolve);
     });
-    if (!chosen || chosen.folder === (conversation.folder || "")) return;
+    if (!chosen) return;
+    if (chosen.manage) return ChatFolders.manage();
+    if (chosen.fresh) {
+      const name = await promptTitle("Name the new folder", "");
+      if (!name) return;
+      chosen.folder = name.slice(0, 60);
+    }
+    if (chosen.folder === (conversation.folder || "")) return;
     chatWriteRecord("chatFolderUndo", conversation.id, conversation.folder || "", chosen.folder);
     await apiJson(`/conversations/${conversation.id}/folder`, { method: "PUT", body: JSON.stringify({ folder: chosen.folder }) });
     loadConversationList();

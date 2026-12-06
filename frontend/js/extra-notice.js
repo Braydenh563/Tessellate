@@ -34,6 +34,11 @@
     "spell-es": "Spelling for Spanish needs the Spanish spelling pack.",
     needle: "Local tool calls need the Needle package.",
     translate: "Translating offline needs the translate package.",
+    "translate-fr": "Translating French offline needs the French translation package.",
+    "translate-de": "Translating German offline needs the German translation package.",
+    "translate-it": "Translating Italian offline needs the Italian translation package.",
+    "translate-pt": "Translating Portuguese offline needs the Portuguese translation package.",
+    "translate-es": "Translating Spanish into English offline needs the Spanish translation package.",
     localllm: "A built-in model needs the local model package.",
     captions: "Live captions need the captions package.",
     captionmodel: "Live captions need the captions model.",
@@ -121,7 +126,7 @@
     const asked = id === "speakers" ? apiJson("/extras/bulk", { method: "POST", body: JSON.stringify({ action: "install", bundle: "speakers" }) }) : apiJson(`/extras/${id}/install`, { method: "POST" });
     const result = await asked.catch((error) => ({ started: false, message: error.message }));
     if (!result.started) {
-      toast(result.message || "The install could not start.", "info", { action: ["Open Packages", () => openSettingsModal("extras")] });
+      toast(result.message || "The install could not start.", "info", { action: ["Open packages", () => openSettingsModal("extras")] });
       return false;
     }
     toast("Installing. Undo on the notice stops it.", "info");
@@ -142,7 +147,7 @@
     }
     const asked = id === "speakers" ? apiJson("/extras/bulk", { method: "POST", body: JSON.stringify({ action: "uninstall", bundle: "speakers" }) }) : apiJson(`/extras/${id}/uninstall`, { method: "POST" });
     const result = await asked.catch((error) => ({ started: false, message: error.message }));
-    if (!result.started) return toast(result.message || "It could not be removed.", "info", { action: ["Open Packages", () => openSettingsModal("extras")] });
+    if (!result.started) return toast(result.message || "It could not be removed.", "info", { action: ["Open packages", () => openSettingsModal("extras")] });
     await extraNoticeWaitIdle();
   }
 
@@ -178,7 +183,7 @@
       install.dataset.extraUndo = phase;
       install.title = phase === "installing" ? "Stops the download and removes what it fetched." : id === "searxng" ? "Stops SearXNG." : "Removes the package again.";
     } else {
-      install.textContent = manual ? "Open Packages" : "Install";
+      install.textContent = manual ? "Open packages" : "Install";
       install.title = manual ? row.unavailable : `Installs it from Settings, Packages.${row ? ` ${row.enables}` : ""}`;
     }
     install.addEventListener("click", async () => {
@@ -207,7 +212,12 @@
       window.dispatchEvent(new CustomEvent("tessellate:extras-changed", { detail: { id } }));
       extraNoticeCheck(host, id, true, needed);
     });
-    host.append(text, install);
+    //: The action and the close are one group, so a row too narrow for them
+    //: beside the words moves both under it at the right, never the close alone.
+    const actions = document.createElement("span");
+    actions.className = "notice-end";
+    actions.append(install);
+    host.append(text, actions);
     const close = document.createElement("button");
     close.type = "button";
     close.className = "ghost small icon-only";
@@ -223,7 +233,7 @@
       host.replaceChildren();
       host.classList.add("hidden");
     });
-    host.append(close);
+    actions.append(close);
   }
 
   //: Puts the notice as the first child of `parent` (one per package there) and

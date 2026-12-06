@@ -7,7 +7,7 @@ from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 
 
 def test_link_button_sits_between_w_and_h_and_is_a_toggle() -> None:
@@ -32,7 +32,7 @@ def test_a_placed_multi_part_element_is_one_group(ai_client) -> None:
 
 
 def test_sort_branches_is_a_recorded_map_command() -> None:
-    cmd = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmd = frontend_text("whiteboard-commands.js")
     board = frontend_text("whiteboard.js")
     for row in ("sort-az", "sort-za"):
         line = next(x for x in cmd.splitlines() if f'{{ id: "{row}"' in x)

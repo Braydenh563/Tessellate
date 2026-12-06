@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped, canvas_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -32,7 +32,7 @@ def test_view_and_reset_carry_the_hidden_link_kinds():
 
 
 def test_the_chip_render_reads_the_pref_back():
-    canvas = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     body = re.search(r"(?s)function gcRenderFilterChips\(data\) \{.*?\n  \}\n", canvas)
     assert body and "graphHiddenLinkKinds.clear()" in body.group(0)
 

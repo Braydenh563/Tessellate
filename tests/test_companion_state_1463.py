@@ -22,10 +22,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def _fn(name: str) -> str:
@@ -104,6 +104,15 @@ def test_it_never_sits_on_the_focused_control_or_the_caret() -> None:
     assert "...nameMarkBuddyAttention()" in _fn("nameMarkBuddyObstacles")
     # A key or a press under it fades it at once, as a popup does, and it steps aside.
     assert "...nameMarkBuddyAttention()" in _fn("nameMarkBuddyDodge")
+
+
+def test_a_menus_invisible_anchor_is_not_what_it_dodges() -> None:
+    # Escape on a menu opened at a point mid-walk left the focus on its one-pixel
+    # anchor (`.pointer-menu-anchor`, inside `.pointer-menu-host`), right under
+    # the companion, which then faded and ignored the pointer (companionmenu.js:
+    # 3 of 5 menus unreachable after a mid-walk right-click).
+    attention = _fn("nameMarkBuddyAttention")
+    assert '.closest("#nm-buddy, .nm-viewer, .pointer-menu-host")' in attention
 
 
 def test_it_makes_room_for_a_control_the_pointer_rests_on() -> None:

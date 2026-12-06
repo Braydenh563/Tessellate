@@ -4,6 +4,8 @@ L-chat-13: the Activity panel moves by its header and the agent may not act unas
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 import json
 import shutil
 import subprocess
@@ -95,7 +97,7 @@ def test_the_panel_loads_the_drag_module_when_it_opens():
 
 
 def test_help_says_how_to_move_it():
-    guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    guide = help_more_text()
     assert "Drag its head to move the panel" in guide
     assert "Drag the head to move the panel" in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 

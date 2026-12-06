@@ -18,10 +18,16 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._js_scope import unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+_JS = ROOT / "frontend" / "js"
+# The flat figure moved to atlas-flat.js (L624, the 800-line bar); read back in its old place so the blocks below still cut it.
+_LIFE = unwrapped((_JS / "atlas-life.js").read_text(encoding="utf-8"))
+_FLAT = unwrapped((_JS / "atlas-flat.js").read_text(encoding="utf-8"))
+_AT = _LIFE.rindex("\n", 0, _LIFE.index("//: Every waker, now")) + 1
+LIFE = _LIFE[:_AT] + _FLAT + "\n" + _LIFE[_AT:]
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -244,7 +250,7 @@ def test_the_quiet_flags_are_read_by_no_drawn_rule() -> None:
 def test_the_picture_watches_on_the_figures_own_observer_and_gives_it_back() -> None:
     """No observer of its own (test_frontend_wake_sources): the flat picture lends the rig's, and `unshare` puts the
     rig's options back so a moving figure stops feeding records; records still queued are read, not dropped."""
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     code = (
         _block(motion, "atlasRigWake.share = ", "function atlasRigFrame(")
         + r"""
@@ -278,9 +284,10 @@ process.stdout.write(JSON.stringify({ same: lent === observer, during, after: { 
 
 
 def test_the_rig_reads_only_its_own_records_while_lent() -> None:
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     rig = _block(motion, "rig.onRecords = (all) => {", "rig.targets = new Set(")
-    #: desktop-companion.html loads atlas-motion.js without atlas-life.js: a bare name threw there.
+    #: Through `globalThis`: atlas-life.js is a lazy bundle (and desktop-companion.html loads atlas-motion.js
+    #: without it), and a bare name not yet declared throws past `?.`.
     assert "globalThis.atlasTailCalm?.flat?.take(all)" in rig
     assert "rig.targets.has(r.target)" in rig and "attributes.attributeFilter.includes(r.attributeName)" in rig
     assert "new MutationObserver" not in LIFE, "the picture keeps no observer of its own"

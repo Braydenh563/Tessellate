@@ -47,7 +47,7 @@
 //
 //   BASE=http://127.0.0.1:8804 SCRATCH=/tmp/mm-mapread \
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapperf.js
-const { boot, openBoardsTab } = require("./lib.js");
+const { boot, setBuddy, openBoardsTab } = require("./lib.js");
 
 const VIEWPORT = (() => {
   const raw = process.env.VIEWPORT;
@@ -58,11 +58,21 @@ const VIEWPORT = (() => {
 
 //: DROP_PROFILE=1 prints a drop's heaviest functions by self time (a diagnosis aid; off in CI).
 async function profiled(page, label, fn) {
-  const cdp = process.env.DROP_PROFILE || process.env.PICK_PROFILE ? await page.context().newCDPSession(page) : null;
+  //: PAN_TRACE=file writes a timeline trace of the pan (TRACE_OF=zoom: the zoom) instead (style, layout, paint owners); PAN_INV=1 adds
+  //: invalidation tracking, which names the change that dirtied a large restyle.
+  if (process.env.PAN_TRACE && label.startsWith(process.env.TRACE_OF || "pan")) {
+    const b = page.context().browser();
+    await b.startTracing(page, { path: process.env.PAN_TRACE, categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "blink", "cc", "viz", ...(process.env.PAN_INV ? ["disabled-by-default-devtools.timeline.invalidationTracking"] : [])] });
+    await fn();
+    await b.stopTracing();
+    return;
+  }
+  const cdp = process.env.DROP_PROFILE || process.env.PICK_PROFILE || process.env.PAN_PROFILE || process.env.ZOOM_PROFILE ? await page.context().newCDPSession(page) : null;
   if (cdp) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 100 }); await cdp.send("Profiler.start"); }
   await fn();
   if (!cdp) return;
   const { profile } = await cdp.send("Profiler.stop");
+  if (process.env.PROFILE_OUT) require("fs").writeFileSync(`${process.env.PROFILE_OUT}-${label.replace(/\W+/g, "_")}.cpuprofile`, JSON.stringify(profile));
   const self = new Map();
   const dt = profile.timeDeltas || [];
   const byId = new Map(profile.nodes.map((nd) => [nd.id, nd]));
@@ -126,6 +136,10 @@ const r1 = (x) => Math.round(x * 10) / 10;
 
 (async () => {
   const { browser, page } = await boot({ viewport: VIEWPORT });
+  //: BUDDY=off|atlas|... picks the companion first, so its cost on map frames can be read A/B.
+  if (process.env.BUDDY) await setBuddy(page, process.env.BUDDY);
+  //: INJECT_CSS='rule { ... }' adds a sheet, to try a style change on the frames without a rebuild.
+  if (process.env.INJECT_CSS) await page.evaluate((css) => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; }, process.env.INJECT_CSS);
 
   // Get to the whiteboard view once; every board below opens inside it.
   // Wait for the lazy board bundle rather than sleeping for it: on a loaded
@@ -274,12 +288,19 @@ const r1 = (x) => Math.round(x * 10) / 10;
     await page.click('#wb-tool-group button[data-tool="pan"]');
     await page.waitForTimeout(300);
     await startFrames();
+    //: One input a step, as for every other step here: the hover onto the board, the press and the first move were
+    //: booked as one step, so step 0 read three frames' CPU (Atlas on: 20+18+23ms read as 68 to 142).
     await page.mouse.move(canvas.x - 250, canvas.y);
-    await page.mouse.down();
-    for (let i = 1; i <= 30; i++) {
-      await page.mouse.move(canvas.x - 250 + i * 12, canvas.y + Math.sin(i / 4) * 40);
+    await stepDone();
+    //: PAN_PROFILE=1 names who owns the pan's frames (CPU self time, top 14); PROFILE_OUT=prefix keeps the .cpuprofile.
+    await profiled(page, `pan ${n}`, async () => {
+      await page.mouse.down();
       await stepDone();
-    }
+      for (let i = 1; i <= 30; i++) {
+        await page.mouse.move(canvas.x - 250 + i * 12, canvas.y + Math.sin(i / 4) * 40);
+        await stepDone();
+      }
+    });
     await page.mouse.up();
     await stepDone();
     const panFrames = stopFrames();
@@ -317,15 +338,19 @@ const r1 = (x) => Math.round(x * 10) / 10;
     await page.mouse.move(canvas.x, canvas.y);
     await page.keyboard.down("Control");
     await startFrames();
-    for (let i = 0; i < 6; i++) {
-      await page.mouse.wheel(0, 12);
-      await stepDone();
-    }
-    for (let i = 0; i < 6; i++) {
-      await page.mouse.wheel(0, -12);
-      await stepDone();
-    }
+    //: ZOOM_PROFILE=1 names who owns the zoom's frames, as PAN_PROFILE does the pan's.
+    await profiled(page, `zoom ${n}`, async () => {
+      for (let i = 0; i < 6; i++) {
+        await page.mouse.wheel(0, 12);
+        await stepDone();
+      }
+      for (let i = 0; i < 6; i++) {
+        await page.mouse.wheel(0, -12);
+        await stepDone();
+      }
+    });
     const zoomFrames = stopFrames();
+    if (process.env.STEPS) console.log("STEPS", n, "pan", panFrames.map(Math.round).join(","), "zoom", zoomFrames.map(Math.round).join(","));
     await page.keyboard.up("Control");
     const zoomAfter = await page.evaluate(() => d3.zoomTransform(document.getElementById("whiteboard-container")).k);
     // A gesture that changed nothing measured nothing: without this the two

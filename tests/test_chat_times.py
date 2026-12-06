@@ -14,6 +14,7 @@ import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -81,9 +82,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _labels(pairs: list[tuple[str, str]]) -> list[str]:
-    source = (ROOT / "frontend/js/chat-time.js").read_text(encoding="utf-8")
+    source = unwrapped((ROOT / "frontend/js/chat-time.js").read_text(encoding="utf-8"))
     head = source[: source.index("//: Put (or take away)")]
     script = (
+        "function clockOptions() { return {}; }  // the 12 or 24 hour setting at auto\n"
         "const parseServerTime = (s) => { const d = new Date(/[Zz]$|[+-]\\d{2}:?\\d{2}$/.test(s) ? s : s + 'Z'); return Number.isNaN(d.getTime()) ? null : d; };\n"
         + head
         + f"\nconst pairs = {json.dumps(pairs)};\n"
@@ -126,7 +128,7 @@ def test_the_page_stamps_bubbles_and_the_sessions_list_reads_the_last_message():
 def test_a_reopened_reply_keeps_its_cost_row_when_the_time_lands_after_the_foot_bar(tmp_path):
     """INBOX 1693 (b): the foot bar had already taken the cost row, so the time
     made a solo row and the bar kept that one instead; only text and time stayed."""
-    source = (ROOT / "frontend/js/chat-time.js").read_text(encoding="utf-8")
+    source = unwrapped((ROOT / "frontend/js/chat-time.js").read_text(encoding="utf-8"))
     code = source[source.index("function paintChatTime") : source.index("//: A reopened chat")]
     script = f"""
 const {{ chromium }} = require('playwright');

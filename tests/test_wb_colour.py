@@ -17,7 +17,7 @@ from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-FORMAT = (JS / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 BOARD = frontend_text("whiteboard.js")
 INDEX = index_html_text()
 LAZY = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")

@@ -5,6 +5,8 @@ mark says so in one line, and Settings has a row that clears every one."""
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,5 +45,5 @@ def test_the_first_mark_says_it_stays_on_this_device_and_where_to_clear_it():
 
 
 def test_settings_has_a_row_that_clears_the_marks():
-    js = (ROOT / "frontend/js/settings-controls.js").read_text()
+    js = with_pieces("settings-controls.js")
     assert "/learned/answer-verdicts" in js and "Clear answers marked not right" in js

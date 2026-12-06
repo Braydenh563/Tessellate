@@ -15,14 +15,17 @@ import re
 import time
 from datetime import timedelta
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from sqlalchemy import select
 
 from tessellate.ai import facts, questions
-from tessellate.core.database import AuditLog, DerivedFact, Entry, EntryLink, utcnow
+from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
+from tessellate.core.database_models_more import AuditLog
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -188,7 +191,7 @@ INDEX = index_html_text()
 def test_the_view_is_a_notes_sub_tab_with_a_dock():
     assert 'data-section="questions"' in INDEX
     assert 'data-dock-name="questions"' in INDEX
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert re.search(r'NOTES_SECTIONS = \[[^\]]*"questions"', nav)
-    router = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
+    router = unwrapped((ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8"))
     assert re.search(r'ROUTE_NOTES_SECTIONS = \[[^\]]*"questions"', router)

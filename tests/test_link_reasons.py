@@ -20,7 +20,8 @@ import pytest
 from tessellate.ai import links, tools
 from tessellate.ai.embeddings import vector_to_bytes
 from tessellate.core import deps
-from tessellate.core.database import AuditLog, Entry, EntryDate, EntryLink, EmbeddingRecord
+from tessellate.core.database import Entry, EntryDate, EntryLink, EmbeddingRecord
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 

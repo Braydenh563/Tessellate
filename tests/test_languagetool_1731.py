@@ -22,6 +22,7 @@ from pathlib import Path
 
 from tessellate.core import extra_downloads, extras, languagetool, languagetool_files
 from tests.test_extras_download import _clean_extras, _point_at, _row, _wait, _zip, server  # noqa: F401
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -327,19 +328,19 @@ def test_overlapping_matches_are_one_underline_and_the_cold_start_wait_is_shown_
 
 
 def test_harper_findings_are_drawn_before_languagetool_answers():
-    text = (ROOT / "frontend/js/documents-prose.js").read_text()
+    text = with_pieces("documents-prose.js")
     assert "if (early && lints !== null) early(lints);" in text
     assert "docGrammarAsk(text, early, typedPast).then" in text
 
 
 def test_the_note_editor_and_whiteboard_draw_harper_first_too():
-    note = (ROOT / "frontend/js/documents-prose.js").read_text()
+    note = with_pieces("documents-prose.js")
     assert (
         "docGrammarAsk(text, (first) => draw(first, false)).then((lints) => draw(lints, true))"
         in note
     )
     assert "docGrammarAsk(text).then" not in note
-    board = (ROOT / "frontend/js/whiteboard-map-more.js").read_text()
+    board = with_pieces("whiteboard-map-more.js")
     # The first answer repaints only the labels it answered (mapcpu 500); still drawn first.
     assert "docGrammarAsk(text, (first) => { keep(first); wbGrammarRepaint(new Set([text])); })" in board
     assert "docGrammarAsk(text).catch" not in board

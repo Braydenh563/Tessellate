@@ -37,7 +37,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 WB = frontend_text("whiteboard.js")
-STATUS = (JS / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

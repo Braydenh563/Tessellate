@@ -32,7 +32,7 @@ async function wbRecordGesture(run, args = []) {
 def _source() -> str:
     text = frontend_text("whiteboard-map.js")
     start = text.index("const wbRecordedNames")
-    end = text.index("// --- maps:")
+    end = text.index("//: The object kinds that are map nodes", start)  # the registry now opens whiteboard-map-theme.js
     return text[start:end]
 
 

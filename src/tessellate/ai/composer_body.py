@@ -151,6 +151,24 @@ def _fact_sentences(shape: str, lead: Sentence, same: list[Sentence]) -> list[Se
     return same
 
 
+def _whole_list(same: list[Sentence], view: NoteView) -> list[Sentence]:
+    """The chosen list entries, or the note's whole list when any was chosen.
+    One ticked item of four reads as the whole list: a list is shown whole,
+    in its order, with its ticks."""
+    if not any(s.kind in ("item", "task") for s in same):
+        return []
+    return [s for s in view.sentences if s.kind in ("item", "task")][:8]
+
+
+def _prose_block(out: _Answer, shape: str, lead: Sentence, prose: list[Sentence], view: NoteView, terms: list[str], question: str) -> None:
+    if prose[0].kind.startswith("picture") and len(prose) == 1:
+        _quotes(out, prose, terms)
+    else:
+        _opening(out, lead if lead in prose else prose[0], shape, question)
+        _quotes(out, prose, terms)
+        out.cite(view)
+
+
 def _lead_block(out: _Answer, shape: str, lead: Sentence, chosen: list[Sentence], terms: list[str], question: str) -> None:
     """The first paragraph: the opening and the lead note's chosen sentences,
     in the note's own order; then its list, when the answer is a list."""
@@ -165,20 +183,11 @@ def _lead_block(out: _Answer, shape: str, lead: Sentence, chosen: list[Sentence]
         out.cite(view)
         return
     prose = sorted(_with_context(out, [s for s in same if s.kind == "prose" or s.kind.startswith("picture")]), key=lambda s: s.order)
-    items = [s for s in same if s.kind in ("item", "task")]
-    if items:
-        #: One ticked item of four reads as the whole list: a list is shown
-        #: whole, in its order, with its ticks.
-        items = [s for s in view.sentences if s.kind in ("item", "task")][:8]
+    items = _whole_list(same, view)
     if not prose:
         _list_block(out, view, items, terms, "opening")
         return
-    if prose[0].kind.startswith("picture") and len(prose) == 1:
-        _quotes(out, prose, terms)
-    else:
-        _opening(out, lead if lead in prose else prose[0], shape, question)
-        _quotes(out, prose, terms)
-        out.cite(view)
+    _prose_block(out, shape, lead, prose, view, terms, question)
     if items and shape != "when" and not out.brief:
         out.t("para")
         _list_block(out, view, items, terms, "continued")
@@ -674,6 +683,16 @@ _FULL = lazy_compile(r"\b(in detail|in depth|more detail|detailed|thorough(?:ly)
 
 FULL_POINTS = 9
 
+#: The answer length the person chose in Settings ("brief" for Concise, "full"
+#: for Detailed, "" for Friendly), used when the question names none. Kept
+#: apart from `length_wish`, which also tells a follow-on from a new question.
+STYLE_LENGTH: contextvars.ContextVar[str] = contextvars.ContextVar("composer_style_length", default="")
+
+
+def style_length(style: str) -> str:
+    """The `communication_style` preference as a length wish."""
+    return {"concise": "brief", "detailed": "full"}.get(style or "", "")
+
 
 def length_wish(question: str) -> str:
     """"brief", "full" or "": how long the person asked the answer to be."""
@@ -687,6 +706,8 @@ def length_wish(question: str) -> str:
 
 #: A broad question names at most this many notes, one sentence each.
 BROAD_NOTES = 5
+#: Asked in full, it names this many.
+BROAD_FULL = 8
 
 
 

@@ -25,19 +25,18 @@ import json
 import re
 import shutil
 import subprocess
-
 from pathlib import Path
 
 import pytest
-from tests._app_js import app_js_text, frontend_text, with_pieces
-from tests._js_scope import unwrapped
-from tests._css_paths import FORMER_08, sheets
-from tests._app_js import index_html_text
+
+from tests._app_js import MOVED_OUT, app_js_text, frontend_text, index_html_text, with_pieces
+from tests._css_paths import FORMER_08, css08_text, sheets
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 #: avatars.js and its lazy half, companion-menu.js (the menu and the enlarged
 #: view), read as one.
-AV = "\n".join(unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("avatars.js", "companion-menu.js", "companion-settings.js", "companion-throw.js"))
+AV = "\n".join(frontend_text(name) for name in ("avatars.js", "companion-menu.js", "companion-settings.js", "companion-throw.js"))
 APP = app_js_text()
 SETTINGS = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
 HTML = index_html_text()
@@ -114,7 +113,7 @@ def test_it_can_always_be_called_back() -> None:
     assert "run: nameMarkBuddyCallBack" in _fn("nameMarkBuddyMenu")
     assert "act: () => nameMarkBuddyCallBack()" in APP
     assert 'id="avatar-buddy-recall"' in HTML
-    assert '$("avatar-buddy-recall").addEventListener("click", () => nameMarkBuddyCallBack());' in SETTINGS
+    assert 'wire("avatar-buddy-recall").addEventListener("click", () => nameMarkBuddyCallBack());' in SETTINGS
 
 
 def test_a_walk_stopped_by_its_menu_stops_inside_the_window() -> None:
@@ -165,7 +164,7 @@ def test_what_a_face_holds_shows_in_its_head_mark() -> None:
     # INBOX 426 f: the first faces drew the held thing in a raised hand at
     # the mark's lower right; the head-only mark had dropped it. Back, with
     # the figure's own drawing, and never in the small mark's one cue.
-    draw = _fn("drawCharacter")
+    draw = _fn("drawCharacterFront")  # drawCharacter's last layer (L-world-class-914)
     assert "if (!full && !mini && reading.hand) {" in draw
     block = draw[draw.index("if (!full && !mini && reading.hand) {") :]
     assert "nameCharacterHeld(reading.hand, hand," in block[: block.index("\n  }\n")]
@@ -429,7 +428,7 @@ def test_it_notices_the_app_rate_limited_and_never_under_reduced_motion() -> Non
     # The streak: once, and only for a count longer than the last seen.
     # Recorded only once the cheer plays (review 2026-11-12), so a refused one is tried again.
     assert "if (seen && days > seen && !nameMarkBuddyReact(\"streak\")) return;" in _fn("nameMarkBuddyStreak")
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     assert "nameMarkBuddyStreak(streak, stats.total_entries)" in dashboard  # P6/N10 (1112): the call carries the note count for the milestone
     # Night: a tick yawns, and the yawn's early return comes after the mood
     # has moved, so a tick that yawns still tires it at night (review, round 6).
@@ -467,7 +466,7 @@ def test_a_scroll_already_on_its_way_does_not_close_a_new_menu() -> None:
     # momentum, a smooth scroll) opened a menu that closeActionMenusOnScroll
     # shut a moment later: 17 of 20 such right-clicks showed no menu, 0 of
     # 80 after this.
-    menus = (ROOT / "frontend" / "js" / "menus.js").read_text(encoding="utf-8")
+    menus = frontend_text("menus.js")
     on_scroll = menus[menus.index("function closeActionMenusOnScroll(") :]
     on_scroll = on_scroll[: on_scroll.index("\n}\n")]
     assert "performance.now() - (window._menuOpenedAt || 0) < 200" in on_scroll
@@ -526,7 +525,7 @@ def test_a_change_of_look_does_not_draw_the_shared_defs_as_heads() -> None:
     # height of 0, is one: it was replaced by a whole 20px Atlas, in the
     # page's flow under everything, and the next look's defs made the next
     # head. strayheads.js: one head per change, at x 0 and y 840, 860, 880.
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     start = atlas.index("function atlasRepaint(")
     body = atlas[start : atlas.index("\n}\n", start)]
     loop = body[: body.index("svg.replaceWith(")]
@@ -535,7 +534,7 @@ def test_a_change_of_look_does_not_draw_the_shared_defs_as_heads() -> None:
 
 def test_the_companion_shows_and_hides_from_anywhere() -> None:
     # INBOX 430: a hotkey, a palette action, and so a Find anything action.
-    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    wiring = "\n".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("settings-wiring.js", "shortcut-run.js"))
     assert 'toggleCompanion: { keys: "Ctrl+Shift+Y"' in wiring
     assert "nameMarkBuddyToggle()" in wiring
     panes = (ROOT / "frontend" / "js" / "settings-panes.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
@@ -768,7 +767,7 @@ def test_it_settles_in_with_props_and_each_doing_can_be_turned_off() -> None:
     assert "const NMB_RESTING_ACTS = new Set([" in AV
     # Every doing has a switch, and what is off is never picked.
     assert 'id="avatar-buddy-activities"' in HTML
-    assert "mountBuddyActivities()" in (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    assert "mountBuddyActivities()" in SETTINGS
     assert "if (nameMarkBuddyActOff(act, off)) continue;" in _fn("nameMarkBuddyDecide")
     table = AV[AV.index("const NMB_ACTIVITIES = [") : AV.index("];", AV.index("const NMB_ACTIVITIES = ["))]
     for act in ("wave", "peek", "peekdown", "lie", "read", "beanbag", "chair", "facepalm", "shrug"):
@@ -1068,7 +1067,7 @@ def test_accessories_go_with_the_face_and_a_book_is_held_in_the_hands() -> None:
     assert 'make("path", { d: "M17 55 L32 58 L47 55 L47 67 L32 70 L17 67 Z"' in AV
     assert "#nm-buddy:is(.nmb-act-read, .nmb-reading) .nmb-arm-r { transform: rotate(30deg); }" in CSS08
     assert "#nm-buddy:is(.nmb-reading, .nmb-act-read) .nmp-book," in CSS08
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert "atlasBookProp(back.fill)" not in atlas and "atlasBookProp(frontAt.fill);" in atlas
     book = atlas[atlas.index("function atlasBookProp(") :][:900]
     ys = [float(y) for y in re.findall(r"cy: ([\d.]+)", book)]
@@ -1172,7 +1171,7 @@ def test_companions_can_be_saved_applied_renamed_and_deleted() -> None:
     for key in ('"avatar-buddy"', '"atlas-look"', '"avatar-buddy-custom"', '"avatar-buddy-size"', '"avatar-buddy-acts-off"', '"avatar-buddy-motion"'):
         assert key in AV[AV.index("const NMB_PRESET_KEYS = [") :][:400], key
     assert "p.name !== nmbPresetRenaming" in _fn("nameMarkBuddySavePreset")
-    assert "afterCharacters(mountBuddyPresets)" in (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    assert "afterCharacters(mountBuddyPresets)" in SETTINGS
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -1431,7 +1430,7 @@ def test_it_does_what_the_apps_model_work_is_doing() -> None:
     assert "nod: { ms: 1200, w: 0" in AV and "&.nmb-act-nod .nm-buddy-head" in CSS08
     # No feature file calls it: the hook is the only way in.
     for path in (ROOT / "frontend" / "js").glob("*.js"):
-        if path.name != "avatars.js":
+        if path.name not in {"avatars.js", *MOVED_OUT["avatars.js"]}:
             assert "nameMarkBuddyWork(" not in path.read_text(encoding="utf-8"), path.name
 
 
@@ -1700,7 +1699,7 @@ def test_inbox_669_an_ended_move_is_never_replayed_by_the_pacer() -> None:
 
 
 def test_inbox_669_no_rig_joint_turns_over_four_degrees_a_frame() -> None:
-    motion = unwrapped((ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8"))
+    motion = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
     spring = _fn("atlasRigSpring", motion)
     assert "const ATLAS_RIG_MAX_SPEED = 200;" in motion
     assert 200 / 60 < 4
@@ -1816,7 +1815,7 @@ def test_nothing_runs_behind_the_lock_and_an_idle_page_is_not_polled() -> None:
     assert "is-idle" in poll
     assert "nameMarkBuddyLockSync();" in _fn("nameMarkBuddyBuild")
     assert '"none"' in _fn("nameMarkBuddyLockSync")
-    life = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     frame = _fn("atlasTailFrame", life)
     assert 'data-atlas-hidden' in frame and "tail.calm" in frame and "ATLAS_TAIL_CALM_MS" in frame
     # The large view keeps the frame loop: it is the one thing on screen.
@@ -1831,14 +1830,14 @@ def test_nothing_runs_behind_the_lock_and_an_idle_page_is_not_polled() -> None:
     unrest = _fn("atlasTailUnrest", life)
     assert "getComputedTiming" in unrest and "tail.swayKeys" in unrest and "getComputedStyle" not in unrest
     assert "tail.swayKeys.map(at)" in rest
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     sync = _fn("atlasHiddenSync", atlas)
     assert "lock-overlay" in sync and "atlasTailWake(box)" in sync
 
 
 def test_atlas_changes_face_on_its_own_and_on_more_events() -> None:
     # INBOX 742: "atlas doesnt seem to change emotions alot if at all".
-    atlas = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     drift = _fn("atlasDrift", atlas)
     assert 'atlasMoodNow !== "calm"' in drift and "data-atlas-hidden" in drift
     #: L180 moved the gap to a per-phase pace (at least 3 moods a minute at rest), so the
@@ -1857,7 +1856,7 @@ def test_the_companion_steps_off_a_dock_more_menu():
     companion still covers some parts of the ui and doesnt move out of the
     way". A dock's "more" menu is an open `<details>`, which the popup list
     missed (measured: the figure now ends clear of the open menu's box)."""
-    js = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    js = frontend_text("avatars.js")
     # Found by tag and role since INBOX 1465 (one selector over the whole document cost 15 to 50ms a look).
     popups = js[js.index("function nameMarkBuddyPopupEls("):].split("\n}\n", 1)[0]
     assert 'getElementsByTagName("details")' in popups and "d.open && /menu/.test(d.className)" in popups and 'c.tagName !== "SUMMARY"' in popups
@@ -1872,7 +1871,7 @@ def test_the_companions_words_check_counts_only_drawn_text():
     # INBOX 812: the walk's 400-node cap was spent on text nobody can see (the
     # Ask card's closed history list sits ahead of the answer), so the words
     # under Atlas read as 0 over the "You asked:" line.
-    js = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    js = frontend_text("avatars.js")
     body = js[js.index("function nameMarkBuddyWordsUnder("):].split("\nconst NMB_WORDS_PX", 1)[0]
     body += js[js.index("  rootWords(root) {") : js.index("\n  },", js.index("  rootWords(root) {"))]  # the walk moved to nmb.rootWords (INBOX 1575)
     assert "checkVisibility()" in body and "FILTER_REJECT" in body
@@ -1932,18 +1931,15 @@ def test_atlas_loops_hold_still_after_twenty_seconds_without_input_ux3() -> None
     # UX3: 77 endless animations ran on an untouched page; the rings, hair, tail and nebula now pause.
     css = sheets(*FORMER_08)
     # L-world-class-126 moved the class from <html> to each figure (a whole-page restyle at
-    # rest); the intent, the same loops held after the same 20 s, is unchanged.
-    # L-world-class-390 moved it again, onto each held part (`atl-calm`): the class on the figure
-    # restyled the whole figure, 85 ms at 4x CPU. The parts are the same list, now in avatars.js.
-    parts = AV[AV.index("NMB_CALM_PARTS = ") :]
-    parts = parts[: parts.index(";")]
-    # The nebula's drift runs on its root's box since L-ui-modernisation-201.
-    assert ".atl-orbit-arm, .atl-orbiter, .atl-ring-drift, .atl-ring-glint" in parts and ".atl-lw-tail" in parts and ".atl-lw-root" in parts and ".atl-lw-pose > svg" in parts
-    rule = css[css.index("\n.atl-calm ") :]
-    assert rule[: rule.index("}")].strip() == ".atl-calm { animation-play-state: paused !important;"
-    assert ".atl-figure-box.is-calm" not in css and '"is-calm"' not in AV
+    # rest), and L-world-class-390 from the figure to each loop, a quarter a task (one frame
+    # repainted all 95); the intent, the same loops held after the same 20 s, is unchanged.
+    css = css + (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+    assert "animation-play-state: paused" in css[css.index(".atl-figure-box .atl-calm") :].split("}")[0]
+    loops = AV[AV.index("const NMB_CALM_LOOPS") :].split("\n")[0]
+    assert ".atl-orbits *" in loops and ".atl-lw-tail" in loops and ".atl-layer-neb" in loops
     assert "setTimeout(nmbClock.setCalm, 20000, true)" in AV
-    assert 'querySelectorAll(NMB_CALM_PARTS)) el.classList.toggle("atl-calm", on)' in AV
+    assert 'loop.classList.toggle("atl-calm", on)' in AV and "loops.length / 4" in AV
+    assert "requestAnimationFrame" not in AV[AV.index("const nmbCalmLoops") : AV.index("nmbClock.setCalm = ")]
     assert 'document.documentElement.classList.toggle("is-calm"' not in AV
     assert '"pointermove"' in AV
 
@@ -1975,7 +1971,7 @@ def test_the_feminine_atlas_casts_her_stars_instead_of_wearing_them_1576() -> No
     assert "atlasMotionOK(box)" in cast and "finished.then(" in cast and ".remove()" in cast
     # The look of one: a white four-point glint that is invisible until it plays, so a cast that
     # never started (or ended) leaves nothing on the figure; none under reduced motion.
-    css = sheets(*FORMER_08)
+    css = css08_text()
     rule = re.search(r"(?m)^\.nm-atlas \.atl-cast-star \{([^}]*)\}", css)
     assert rule and "opacity: 0" in rule.group(1) and "transform-box: fill-box" in rule.group(1) and "fill: white" in rule.group(1)
     assert re.search(r'html\[data-motion="reduced"\][^{]*\.atl-cast-star[^{]*\{ display: none', css)

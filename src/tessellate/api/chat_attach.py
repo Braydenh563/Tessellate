@@ -10,17 +10,18 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import timezone
 from pathlib import Path
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import starter_acts, vision_ocr
-from tessellate.core import deps, docview
+from tessellate.core import deps, docview, sealed_files
 from tessellate.core.config import days_from_today
-from tessellate.core.database import Attachment, Entry, MediaUpload
+from tessellate.core.database import MediaUpload
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.documents import Document
 from tessellate.core.imagesize import image_size
@@ -62,7 +63,7 @@ def _grounding_candidates(
     for note_id in dict.fromkeys(touched_note_ids):
         if note_id in seen:
             continue
-        entry = session.get(Entry, note_id)
+        entry = notes_repo.find(session, note_id)
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         seen.add(note_id)
@@ -86,7 +87,7 @@ def _attached_notes(session: Session, note_ids: list[int]) -> list[dict]:
     """
     found = []
     for note_id in dict.fromkeys(note_ids):  # de-duplicate, keep order
-        entry = session.get(Entry, note_id)
+        entry = notes_repo.find(session, note_id)
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         found.append(entry)
@@ -154,10 +155,8 @@ def _named_sources(session: Session, question: str) -> tuple[list, list[int]]:
         d for d in documents_repo.recent(session, 400) if named(d.title or "")
     ][:3]
     boards = [
-        e.id for e in session.scalars(
-            select(Entry).where(Entry.is_board == True, Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
-            .order_by(Entry.created_at.desc()).limit(400)
-        ) if named(manager_text.extract_title(e.content) or "")
+        e.id for e in notes_repo.newest_boards(session, 400)
+        if named(manager_text.extract_title(e.content) or "")
     ][:3]
     return documents, boards
 
@@ -176,15 +175,13 @@ def _attached_files(session: Session, file_ids: list[int]) -> list[dict]:
     found: list[dict] = []
     uploads = deps.get_config().uploads_dir
     for file_id in dict.fromkeys(file_ids):
-        attachment = session.get(Attachment, file_id)
+        attachment = uploads_repo.attachment(session, file_id)
         if attachment is None:
             continue
         body = ""
         try:
-            viewed = docview.extract(
-                uploads / attachment.stored_name,
-                vision_reader=vision_ocr.pdf_reader_or_none(),
-            )
+            with sealed_files.readable(uploads / attachment.stored_name) as plain:
+                viewed = docview.extract(plain, vision_reader=vision_ocr.pdf_reader_or_none())
             body = (viewed.text or "").strip()
         except Exception:  # noqa: BLE001 - an unreadable file is still worth naming
             body = ""
@@ -232,7 +229,8 @@ def _attached_media_files(session: Session, media_ids: list[int]) -> list[dict]:
         if upload is None or _upload_is_sealed(session, upload, None):
             continue
         try:
-            body = (docview.extract(media_dir / upload.filename, vision_reader=vision_ocr.pdf_reader_or_none()).text or "").strip()
+            with sealed_files.readable(media_dir / upload.filename) as plain:
+                body = (docview.extract(plain, vision_reader=vision_ocr.pdf_reader_or_none()).text or "").strip()
         except Exception:  # noqa: BLE001 - an unreadable file is still worth naming
             body = ""
         body = (body or (upload.ocr_text or "").strip())[:ATTACHED_FILE_CHARS]
@@ -284,7 +282,7 @@ def _attached_boards(session: Session, board_ids: list[int]) -> list[dict]:
 
     found: list[dict] = []
     for board_id in dict.fromkeys(board_ids):
-        entry = session.get(Entry, board_id)
+        entry = notes_repo.find(session, board_id)
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         board_type, _layout = _board_settings(entry)
@@ -389,7 +387,7 @@ def _picture_alts(session: Session, entries: list) -> dict[str, str]:
     if not filenames:
         return {}
     alts = {}
-    for upload in session.query(MediaUpload).filter(MediaUpload.filename.in_(filenames)).all():
+    for upload in uploads_repo.by_filenames(session, filenames):
         words = (upload.caption or "").strip() or " ".join(
             (upload.vision_ocr_text or upload.ocr_text or "").split()
         )
@@ -509,9 +507,7 @@ def _media_readings(session: Session, content: str, captions_only: bool = False)
     ordered = list(dict.fromkeys(filenames))[:MEDIA_READINGS_PER_NOTE]
     rows = {
         upload.filename: upload
-        for upload in session.query(MediaUpload)
-        .filter(MediaUpload.filename.in_(ordered))
-        .all()
+        for upload in uploads_repo.by_filenames(session, ordered)
     }
     lines = []
     for filename in ordered:
@@ -542,12 +538,7 @@ def _files_on(session: Session, entry_ids: list[int]) -> dict[int, list[str]]:
     if not entry_ids:
         return {}
     out: dict[int, list[str]] = {}
-    rows = (
-        session.query(Attachment.entry_id, Attachment.filename, Attachment.caption)
-        .filter(Attachment.entry_id.in_(entry_ids))
-        .order_by(Attachment.id)
-        .all()
-    )
+    rows = uploads_repo.attachment_names(session, entry_ids)
     for entry_id, filename, caption in rows:
         names = out.setdefault(entry_id, [])
         if len(names) >= MEDIA_READINGS_PER_NOTE:
@@ -592,13 +583,7 @@ def _attachment_readings(session: Session, entry_id: int) -> str:
     request: bounded to a handful of files on a note the user explicitly
     picked, not a background sweep over the whole notebook.
     """
-    attachments = (
-        session.query(Attachment)
-        .filter(Attachment.entry_id == entry_id)
-        .order_by(Attachment.id)
-        .limit(MEDIA_READINGS_PER_NOTE)
-        .all()
-    )
+    attachments = uploads_repo.attachments_of(session, entry_id, MEDIA_READINGS_PER_NOTE)
     if not attachments:
         return ""
     uploads_dir = deps.get_config().uploads_dir
@@ -608,8 +593,10 @@ def _attachment_readings(session: Session, entry_id: int) -> str:
         if not path.is_file():
             continue
         try:
-            viewed = docview.extract(path)
+            with sealed_files.readable(path) as plain:
+                viewed = docview.extract(plain)
         except Exception:  # noqa: BLE001  # a bad file must not cost the answer
+            logging.getLogger(__name__).debug("_attachment_readings: a bad file must not cost the answer", exc_info=True)
             continue
         text = viewed.text.strip()
         if not text:

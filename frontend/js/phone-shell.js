@@ -348,15 +348,17 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
       wbShowBoardsLanding();
       return;
     }
-    //: **The tab you are on, pressed again, goes to the top of its page**
-    //: (INBOX 1314): a phone's convention, and on a long list the bar is
-    //: the one control always under the thumb.
+    //: **The tab you are on, pressed again, goes to the top of its page** (INBOX 1314): on a long list the bar is always under the thumb.
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
-    //: A press on Notes paints the page first and draws a list that went stale behind another
-    //: tab after it (INBOX 1516: the draw was inside the press, 650 ms at 4x before the page showed).
-    if (button.dataset.tab === "notes" && $("entry-list").dataset.stale) {
+    //: A press on Notes paints first, then draws a list gone stale behind another tab (INBOX 1516: 650 ms at 4x).
+    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
       $("entry-list").dataset.stale = "";
-      afterFrames(renderEntries);
+      //: The debt is owed again at the draw: `renderEntries` draws the sidebar (its category rows
+      //: and fold carets) only for a stale list, and "" read as paid (owner 2026-12-05, no carets).
+      afterFrames(() => {
+        $("entry-list").dataset.stale = "1";
+        renderEntries();
+      });
     }
     switchTab(button.dataset.tab);
     if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });
@@ -496,7 +498,7 @@ function tabFromTop() {
 }
 
 new MutationObserver((_, seen) => {
-  if ($("boot-splash")) return;
+  if ($("boot-splash") || document.readyState === "loading") return; // afterFrames (dashboard.js) loads later
   seen.disconnect();
   tabFromTop();
 }).observe(document.body, { childList: true });
@@ -610,7 +612,12 @@ function initNotesSubtabHeightToken() {
     //: observer's report, it restyled the page again in this frame and the
     //: next reader (`fitDock`) paid for it (47 to 99ms of a Notes press at 4x,
     //: INBOX 1534).
-    if (page.style.getPropertyValue("--notes-sticky-top") !== h) setTimeout(() => page.style.setProperty("--notes-sticky-top", h));
+    //: Into a rule on the four bars that read it, not onto the page (L603): the token is
+    //: inherited, so a write on `#tab-notes` restyled every row of a 5,000-note list on the
+    //: first Notes press (3,467 elements, 83 to 117ms at 1x on a loaded host).
+    const sheet = (initNotesSubtabHeightToken.sheet ||= new CSSStyleSheet());
+    if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    if (initNotesSubtabHeightToken.h !== h) setTimeout(() => sheet.replaceSync(`#tab-notes :is(.dock, .doc-toolbar, .question-group, .selectbar) { --notes-sticky-top: ${(initNotesSubtabHeightToken.h = h)} }`));
   };
   //: No first call of its own: an observer reports a new target at once, and
   //: there the layout is clean (a direct read forced the page's first layout).
@@ -643,6 +650,14 @@ if (!$("tab-notes")?.classList.contains("hidden")) initNotesSubtabHeightToken();
 // still on, holding the top bar at two rows: 110px at 390 against 58px at
 // 599, for a header with identical contents.
 const PHONE_TABS = "(max-width: 599.98px)";
+
+//: The phone's own row gestures and note page (phone-gestures.js, lazy): fetched in the phone band only, so a
+//: desktop never pays for them. Its listeners check the band again when they fire, as they always did.
+{
+  const phoneBand = window.matchMedia(PHONE_TABS);
+  if (phoneBand.matches) ensureModule("phoneGestures");
+  phoneBand.addEventListener("change", (event) => event.matches && ensureModule("phoneGestures"));
+}
 
 function dockTabBar(toBottom) {
   const bar = $("tab-bar");
@@ -923,118 +938,6 @@ onSurface("notes", () => {
   });
 });
 
-// --- swipe a row: star to the right, bin to the left --------------------------
-// UI_MODERNISATION_PLAN Phase 11 item 2: "the list as full-width rows with
-// swipe actions (pin, bin) matched to the row's menu (the HIG rule)". The
-// rule is the whole design: a swipe is a shortcut to something the row
-// already offers where a person can see it, never the only way to it, and
-// never a third copy of the action. So the swipe presses the row's own
-// controls: the star button (`.favourite-btn`, visible on the row) and the
-// row menu's "Move to bin" (`binNoteWithUndo`, the one function that menu
-// row calls, undo toast and all). Nothing here knows what favouriting or
-// binning does.
-//
-// One delegated set of listeners on the list, so re-rendered rows need no
-// wiring. Touch only, and only in the phone band: a mouse has the controls
-// under it already. The row's children slide on `--swipe-x` and the row's
-// own `::before`/`::after` are the two coloured underlays that appear in
-// the gap (10-responsive.css); past `ROW_SWIPE_ARM` the underlay saturates
-// to say a lift-off will act. `touch-action: pan-y` on the row is what
-// makes the horizontal drag ours and the vertical one the page's: the
-// first 8px decide which, and a vertical start hands the pointer back.
-const ROW_SWIPE_ARM = 88;
-const ROW_SWIPE_MAX = 124;
-
-//: `list` is the element the rows live under (delegated, so re-rendered rows
-//: need no wiring); `actions.right` and `actions.left` each take the row and
-//: press its own control. A direction the row has no label for
-//: (`data-swipe-right` / `data-swipe-left`, which are also the underlay's
-//: words) never arms: a reminder swipes right to Done and left to nothing.
-function initRowSwipe(list, actions) {
-  if (!list) return;
-  let row = null;
-  let startX = 0;
-  let startY = 0;
-  let dx = 0;
-  let decided = false;
-
-  const settle = (li) => {
-    li.classList.add("is-settling");
-    li.style.setProperty("--swipe-x", "0px");
-    li.classList.remove("swipe-left", "swipe-right", "swipe-armed", "is-swiping");
-    setTimeout(() => li.classList.remove("is-settling"), 240);
-  };
-
-  list.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" || !window.matchMedia(PHONE_TABS).matches) return;
-    const li = event.target.closest("li[data-id]");
-    if (!li || li.querySelector("textarea")) return; // the edit form is not a row
-    if (event.target.closest("button, a, input, select, [contenteditable]")) return;
-    row = li;
-    startX = event.clientX;
-    startY = event.clientY;
-    dx = 0;
-    decided = false;
-  });
-
-  list.addEventListener("pointermove", (event) => {
-    if (!row) return;
-    const mx = event.clientX - startX;
-    const my = event.clientY - startY;
-    if (!decided) {
-      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
-      decided = true;
-      if (Math.abs(my) > Math.abs(mx)) {
-        row = null; // a scroll, the page's
-        return;
-      }
-      row.classList.add("is-swiping");
-    }
-    const canRight = Boolean(row.dataset.swipeRight);
-    const canLeft = Boolean(row.dataset.swipeLeft);
-    dx = Math.max(canLeft ? -ROW_SWIPE_MAX : 0, Math.min(canRight ? ROW_SWIPE_MAX : 0, mx));
-    row.style.setProperty("--swipe-x", `${dx}px`);
-    row.classList.toggle("swipe-right", dx > 0);
-    row.classList.toggle("swipe-left", dx < 0);
-    row.classList.toggle("swipe-armed", Math.abs(dx) >= ROW_SWIPE_ARM);
-  });
-
-  const end = () => {
-    if (!row) return;
-    const li = row;
-    const travelled = dx;
-    row = null;
-    // A tap never moved: settling it would mark it a swipe and eat its click.
-    if (!decided) return;
-    settle(li);
-    if (Math.abs(travelled) < ROW_SWIPE_ARM) return;
-    if (travelled > 0) actions.right?.(li);
-    else actions.left?.(li);
-  };
-  list.addEventListener("pointerup", end);
-  list.addEventListener("pointercancel", end);
-}
-
-onSurface("notes", () => initRowSwipe($("entry-list"), {
-  right: (li) => li.querySelector(".favourite-btn")?.click(),
-  // The menu builds its rows on open, so the bin is reached as the one
-  // function the menu's own row calls, not by pressing a row that does
-  // not exist yet.
-  left: (li) => {
-    const entry = allEntries.find((e) => String(e.id) === li.dataset.id);
-    if (entry) binNoteWithUndo(entry);
-  },
-}));
-
-//: Reminders (Phase 11 item 8, "reminders as rows with swipe done"): right
-//: presses the row's own Done checkbox, which toggles and saves as a tap on
-//: it would; there is no left.
-onSurface("reminders", () => {
-  initRowSwipe($("reminder-groups"), {
-    right: (li) => li.querySelector('input[type="checkbox"]')?.click(),
-  });
-});
-
 // --- the note page: a note opened on a phone is a page, not a longer card ----
 // UI_MODERNISATION_PLAN Phase 11 item 2: "the note view as a page with a
 // back button, its actions in a bottom bar". On a desktop a row opens out
@@ -1050,109 +953,20 @@ onSurface("reminders", () => {
 let notePageOpenId = null;
 let notePageClose = null;
 
-//: The sheet's head already says the note's name, so the card inside does
-//: not say it again (audit 1031 N14): its own `.entry-title`, or the opening
-//: heading of a note that has no stored title. Text compared with the
-//: clipped head, so a long heading still matches.
-function dropRepeatedTitle(root, title) {
-  root.querySelector(".entry-title")?.remove();
-  const shown = root.querySelector(".entry-content");
-  //: A clipped note's card fills in the whole text once it arrives (`fillWhole`, entry-card.js): its heading again.
-  if (shown && !shown.titled) shown.titled = shown.addEventListener("note-whole", () => dropRepeatedTitle(shown.parentNode, title)) || 1;
-  const first = shown?.firstElementChild;
-  const said = (first?.textContent || "").replace(/\s+/g, " ").trim();
-  if (first && /^H[1-6]$/.test(first.tagName) && said && title.startsWith(said.slice(0, 80))) first.remove();
-}
-
-function openNotePage(entry, returnFocus = null) {
-  if (!entry || notePageOpenId === entry.id) return;
-  //: The card is `entryItem` (entry-card.js, lazy): in by the time any list was drawn, fetched here if not.
-  if (!window.entryItem) return ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus) : lazyLoadFailed("Notes")));
-  expandedNotes.add(entry.id);
-  notePageOpenId = entry.id;
-  const title = entry.title || noteNamePlain(entry.content, 80) || "Note";
-  notePageClose = openSheet({
-    label: title,
-    name: "note",
-    variant: "page",
-    returnFocus,
-    onClose: () => {
-      notePageOpenId = null;
-      notePageClose = null;
-    },
-    build: (card) => {
-      const list = document.createElement("ul");
-      list.className = "entry-list note-page-list";
-      const item = entryItem(entry, { actions: true });
-      item.querySelector(".entry-content")?.classList.remove("entry-clamped");
-      item.querySelector(".entry-more")?.remove();
-      dropRepeatedTitle(item, title);
-      list.appendChild(item);
-      card.appendChild(list);
-      const actions = item.querySelector(".entry-actions");
-      if (actions) {
-        const bar = document.createElement("div");
-        bar.className = "thumb-bar note-page-bar";
-        bar.setAttribute("role", "toolbar");
-        bar.setAttribute("aria-label", "Note actions");
-        while (actions.firstChild) bar.appendChild(actions.firstChild);
-        actions.remove();
-        card.appendChild(bar);
-      }
-    },
-  });
-  const close = document.querySelector('.sheet-overlay[data-sheet="note"] .sheet-close');
-  if (close) {
-    setLabel(close, "ph:arrow-left");
-    close.setAttribute("aria-label", "Back");
-    close.title = "Back (Escape)";
-  }
-}
-
 //: A change from another device (`followNoteChanges`, notes-list.js) reaches
 //: an open note page too: its text is swapped for the fresh card's, in place,
 //: so the page keeps its scroll and its action bar.
+//: The page is built by phone-gestures.js (lazy), which is already in whenever one is open, so the stand-in
+//: only ever runs when a page is up; with none open this returns before touching it.
 function refreshNotePage(ids) {
   if (notePageOpenId === null || !ids.includes(notePageOpenId)) return;
-  const entry = allEntries.find((e) => e.id === notePageOpenId);
-  const old = document.querySelector('.sheet-overlay[data-sheet="note"] .note-page-list .entry-content');
-  if (!entry || !old) return;
-  //: An open note page was drawn by `entryItem`, so the file is in; fetched here all the same.
-  if (!window.entryItem) return ensureModule("entryCard").then((ok) => (ok && window.entryItem ? refreshNotePage(ids) : lazyLoadFailed("Notes")));
-  const fresh = entryItem(entry, { actions: true }).querySelector(".entry-content");
-  if (!fresh) return;
-  fresh.classList.remove("entry-clamped");
-  dropRepeatedTitle(fresh.parentNode || fresh, entry.title || noteNamePlain(entry.content, 80) || "Note");
-  old.replaceWith(fresh);
+  return refreshNotePageNow(ids);
 }
 
 function closeNotePageIfGone() {
   if (notePageOpenId === null || !notePageClose) return;
   if (!allEntries.some((e) => e.id === notePageOpenId)) notePageClose();
 }
-
-function initNotePage() {
-  const list = $("entry-list");
-  if (!list) return;
-  list.addEventListener("click", (event) => {
-    if (!window.matchMedia(PHONE_TABS).matches) return;
-    //: **In Select mode a tap is a tick, not an opening.** The whole card is
-    //: the checkbox (note-cards.js), and this handler did not know the mode:
-    //: the first tap selected the note and opened its page over the list too
-    //: (found by the deepflows sweep).
-    if (selectMode) return;
-    const li = event.target.closest("li[data-id]");
-    if (!li || li.querySelector("textarea")) return;
-    if (event.target.closest("button, a, input, select, [contenteditable], .chip-interactive, summary")) return;
-    // The lift-off of a swipe is a click too; a row that moved was not tapped.
-    if (li.classList.contains("is-settling")) return;
-    if (window.getSelection && String(window.getSelection()).length) return;
-    const entry = allEntries.find((e) => String(e.id) === li.dataset.id);
-    if (entry) openNotePage(entry, li);
-  });
-}
-
-onSurface("notes", initNotePage);
 
 // --- the Library reader as the page ------------------------------------------
 // UI_MODERNISATION_PLAN Phase 11 item 5, "the reader full-screen with a bottom
@@ -1237,7 +1051,9 @@ initOcrPhonePage();
 const PHONE_SHEET_DIALOGS = ["extract-panel", "history-overlay", "connections-overlay", "binned-overlay",
   "skill-run-overlay", "wb-help-overlay", "meeting-overlay", "features-overlay"];
 
-function phoneSheetDialogs(phone) {
+//: Also called by `surfaceBuild` (settings-body.js): the meeting dialog's card
+//: arrives after boot, so the boot pass found nothing to stamp.
+function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
   for (const id of PHONE_SHEET_DIALOGS) {
     const overlay = $(id);
     overlay?.classList.toggle("sheet-overlay", phone);
@@ -1383,6 +1199,26 @@ function initPhoneChatRow() {
 
 onSurface("chat", initPhoneChatRow);
 
+function sheetOverOpener(overlay, returnFocus) {
+  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
+  //: (1010), and a surface drawn higher than that opened its sheet behind
+  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
+  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
+  //: open, and the point at its first row was the lightbox's). The opener's
+  //: highest layer is read off its ancestors and the sheet takes the next
+  //: one up, through the CSSOM, which the CSP allows.
+  let layer = 0;
+  for (let el = returnFocus; el instanceof Element && el !== document.body; el = el.parentElement) {
+    const z = +getComputedStyle(el).zIndex; // "auto" is NaN, never greater
+    if (z > layer) layer = z;
+  }
+  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
+  //: once read), so the number is read from the token and never written here
+  //: (docs/DESIGN.md, Layers).
+  const modalLayer = (+getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet") || 52) + 1;
+  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
+}
+
 // --- a sheet, the phone's own dialog ------------------------------------------
 // DESIGN.md's recipe index, "A sheet". UI_MODERNISATION_PLAN.md Phase 11.
 //
@@ -1411,27 +1247,7 @@ onSurface("chat", initPhoneChatRow);
 //: is a class rather than a second recipe so everything else about a sheet,
 //: the scrim, the tier, the head with its X, Escape and the backdrop press,
 //: stays the one thing it already is.
-function sheetOverOpener(overlay, returnFocus) {
-  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
-  //: (1010), and a surface drawn higher than that opened its sheet behind
-  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
-  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
-  //: open, and the point at its first row was the lightbox's). The opener's
-  //: highest layer is read off its ancestors and the sheet takes the next
-  //: one up, through the CSSOM, which the CSP allows.
-  let layer = 0;
-  for (let el = returnFocus; el instanceof Element && el !== document.body; el = el.parentElement) {
-    const z = +getComputedStyle(el).zIndex; // "auto" is NaN, never greater
-    if (z > layer) layer = z;
-  }
-  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
-  //: once read), so the number is read from the token and never written here
-  //: (docs/DESIGN.md, Layers).
-  const modalLayer = (+getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet") || 52) + 1;
-  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
-}
-
-function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null }) {
+function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null, headless = false }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
   overlay.dataset.sheet = name || "";
@@ -1472,12 +1288,10 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   closeButton.className = "icon-only ghost small dialog-head-btn sheet-close";
   closeButton.setAttribute("aria-label", "Close");
   closeButton.title = "Close (Escape)";
-  const closeIcon = document.createElement("i");
-  closeIcon.className = "ph ph-x";
-  closeIcon.setAttribute("aria-hidden", "true");
-  closeButton.appendChild(closeIcon);
+  setLabel(closeButton, "ph:x");
   head.append(title, closeButton);
-  card.appendChild(head);
+  //: A `<sheet-host>` brings its own `.dialog-head`, so its sheet draws none.
+  if (!headless) card.appendChild(head);
   //: One line of state under the title (the model picker's "Its own model:
   //: granite4.1:3b"): part of the head, in the recipe, so a sheet that needs
   //: it does not hand-build a paragraph with its own margins.
@@ -1645,6 +1459,50 @@ function sheetRow(iconClass, label, run) {
   return row;
 }
 
+//: A form, picker or setting popup is a sheet (WORLD_CLASS_PLAN 27.2; L-world-class-131): its
+//: markup stays a `<sheet-host>` in the page, and `showModal()` lifts it into `openSheet`, so the
+//: scrim, Escape and the fade are the recipe's. It keeps the dialog's `open`, `showModal`, `close`
+//: and `close` event, so no caller changed; `data-sheet-kind="panel"` is a history.
+customElements.define("sheet-host", class extends HTMLElement {
+  get open() {
+    return !!this._close;
+  }
+  showModal() {
+    if (this._close) return;
+    const panel = this.dataset.sheetKind === "panel";
+    this._home ??= this.parentNode;
+    //: Closed and opened again inside the exit fade: the old sheet's `onGone` must not hide or send home the host
+    //: the new sheet now holds (L-ui-modernisation-272: the quick note opened blank, display none, when reopened at once).
+    const mine = (this._sheet = {});
+    this._close = openSheet({
+      label: this.querySelector(".dialog-head-title")?.textContent.trim() || "Dialog",
+      name: this.id,
+      headless: true,
+      variant: panel ? "panel" : "hosted",
+      modal: !panel,
+      build: (card) => {
+        this.hidden = false;
+        card.appendChild(this);
+      },
+      onClose: () => {
+        this._close = null;
+        this.removeAttribute("open");
+        this.dispatchEvent(new Event("close"));
+      },
+      onGone: () => {
+        if (this._sheet !== mine) return;
+        this.hidden = true;
+        this._home.append(this);
+      },
+    });
+    //: The attribute too, as a dialog sets it: `[open]` selectors read it (L529).
+    this.toggleAttribute("open", true);
+  }
+  close() {
+    this._close?.();
+  }
+});
+
 // --- More: the three tabs the phone's five-item bar does not show -------------
 // UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314 for which three. The
 // bar's four are Dashboard, Notes, Chat and Library, Simple mode's four, and
@@ -1792,98 +1650,6 @@ function initKeyboardInset() {
 
 initKeyboardInset();
 
-// --- the settings section jump list -------------------------------------------
-// UI_MODERNISATION_PLAN.md Phase 9, band 4.
-//
-// **This one already existed, and that was not the same as it being good
-// enough.** Below 640 the Settings dialog already collapses to a single
-// column with the seventeen sections laid out as a strip that scrolls
-// sideways, and the comment on that rule explains why a vertical list was
-// worse: stacked, the nav's natural height is about 700px and the content
-// pane was left twenty pixels tall.
-//
-// The strip fixed that and left its own problem, which is only visible if you
-// measure it: at 390 the strip needs **2337px of scroll inside 308px**. Seven
-// and a half screen widths of chips, with the group headings hidden because
-// they do not work horizontally, to reach "About". Every section is reachable
-// and none of them is findable.
-//
-// A native `<select>` with an `<optgroup>` per heading is the whole answer on
-// a phone: it opens the platform's own picker, shows all seventeen at once
-// under the three headings the desktop nav uses, is keyboard and screen
-// reader accessible for free, and adds no custom popup to a dialog that is
-// already a popup. It is built from the nav rather than declared beside it,
-// so a section added to the markup appears here with nothing to remember.
-//: The jump list already says the pane's name, so the pane's own first heading
-//: saying it again one row below is dropped on a phone (`.jump-echo`, 07-whiteboard-misc.css;
-//: UX audit 2026-10-18). Only the h3: a dock holding actions keeps them.
-//: An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
-function echoSettingsPaneTitle(select) {
-  for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) h.classList.remove("jump-echo");
-  if (select.value.includes("#")) return;
-  const head = document.querySelector(`#settings-${CSS.escape(select.value)} h3`);
-  const shown = select.options[select.selectedIndex]?.textContent.trim().toLowerCase();
-  if (head && !head.closest("summary") && shown && head.textContent.trim().toLowerCase() === shown) head.classList.add("jump-echo");
-}
-
-function buildSettingsJumpList() {
-  const nav = $("settings-nav");
-  if (!nav || document.getElementById("settings-jump")) return;
-
-  const select = document.createElement("select");
-  select.id = "settings-jump";
-  select.className = "settings-jump";
-  select.setAttribute("aria-label", "Jump to a settings section");
-  // A native select, not the enhanced stand-in. The stand-in mirrors a
-  // select that CSS hides above 640px, so it drew a "Models" combobox on a
-  // desktop Settings page and, opened, covered the pane (reported with a
-  // screenshot: "the settings page went blank"). On a phone the native
-  // picker is the better control anyway. Same opt-out #timeline-view uses.
-  select.setAttribute("data-no-select-enhance", "");
-
-  for (const group of nav.querySelectorAll(":scope > div[role='group']")) {
-    const heading = $(group.getAttribute("aria-labelledby"));
-    const optgroup = document.createElement("optgroup");
-    optgroup.label = heading ? heading.textContent.trim() : "Sections";
-    for (const button of group.querySelectorAll("button[data-section]")) {
-      const option = document.createElement("option");
-      option.value = button.dataset.section;
-      option.textContent = button.textContent.trim();
-      if (button.classList.contains("active")) option.selected = true;
-      optgroup.appendChild(option);
-    }
-    if (optgroup.children.length) select.appendChild(optgroup);
-  }
-  if (!select.children.length) return;
-
-  // The select drives the real buttons rather than duplicating what they do.
-  // Every handler, every side effect and the section history stay in one
-  // place, and a hidden button still answers `.click()`.
-  select.addEventListener("change", () => {
-    nav.querySelector(`button[data-section="${CSS.escape(select.value)}"]`)?.click();
-  });
-
-  // And follows them: the section can also change from a search result, from
-  // a deep link, or from the dialog's own back and forward pair.
-  new MutationObserver(() => {
-    const active = nav.querySelector("button[data-section].active");
-    if (active && select.value !== active.dataset.section) {
-      select.value = active.dataset.section;
-    }
-    echoSettingsPaneTitle(select);
-  }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
-  select.addEventListener("change", () => echoSettingsPaneTitle(select));
-
-  // After the search field, which stays: searching the sections' contents and
-  // jumping to one by name are different questions (the search field's own
-  // comment makes that case).
-  const search = $("settings-search");
-  const count = $("settings-search-count");
-  (count || search || nav.firstElementChild)?.after(select);
-}
-
-buildSettingsJumpList();
-
 // --- the floating primary action ----------------------------------------------
 // UI_MODERNISATION_PLAN.md Phase 9, band 4.
 //
@@ -1951,293 +1717,6 @@ function initPrimaryFab() {
 
 initPrimaryFab();
 
-// --- the dock's arrange zone folds into its own overflow menu ------------------
-// UI_MODERNISATION_PLAN.md Phase 9, bands 2 and 3.
-//
-// Measured with `scratchpad/ui-sweeps/` at four widths, before this existed:
-// the Notes and Graph docks are 36px at 1440 and **80px at 1024 and 820** and
-// 172px at 390. They wrap. That is the whole of the owner's complaint about
-// this app having no responsive design: nothing was designed for a tablet,
-// the row simply ran out of width and folded onto a second and a fourth line
-// until the chrome ate the page.
-//
-// The grammar Phase 8 settled already says what to drop first. Identity,
-// search and the one primary action are what a narrow surface must keep;
-// order and view are settings you change occasionally, and the dock already
-// owns a place for a control used occasionally, its `...` menu. So when the
-// row runs out of width the `.dock-arrange` zone moves into that menu, and
-// when there is room again it moves back out (`fitDock`, INBOX 1520).
-//
-// **Moved, not cloned, and never hidden.** Two rules this phase is explicitly
-// held to, and both have bitten this codebase before. Cloning a control
-// leaves two elements with the same id and one of them wired to nothing
-// (`initNotesFiltersSheet` carries the same note). And `display: none` on a
-// sort select is a control that no longer exists on a tablet, which is not a
-// responsive design, it is a smaller app. Moving the same nodes keeps every
-// listener, every id and every enhanced `<select>` shell intact, and the
-// controls stay one tap away behind a button that is always in the row.
-
-// Where the zone came back to. A comment node would be tidier, but a marker
-// element can be found again after any re-render of the dock around it.
-function dockArrangeSlot(dock) {
-  let slot = dock.querySelector(":scope > .dock-arrange-slot");
-  if (!slot) {
-    slot = document.createElement("span");
-    slot.className = "dock-arrange-slot";
-    slot.hidden = true;
-  }
-  return slot;
-}
-
-// The zone label, created once per menu and removed when the zone leaves.
-function dockArrangeLabel(menu) {
-  let label = menu.querySelector(":scope > .dock-arrange-label");
-  if (!label) {
-    label = document.createElement("span");
-    label.className = "muted dock-menu-label dock-arrange-label";
-    label.textContent = "Sort and view";
-    menu.prepend(label);
-  }
-  return label;
-}
-
-// The whole `.dock-arrange` element, in and out of a menu that sits outside it.
-function foldZoneIntoMenu(dock, menu, fold) {
-  const inRow = dock.querySelector(":scope > .dock-arrange");
-  const inMenu = menu.querySelector(":scope > .dock-arrange");
-  nameFoldedButton(menu, fold && Boolean(inRow || inMenu));
-  if (fold && inRow) {
-    inRow.replaceWith(dockArrangeSlot(dock));
-    inRow.classList.add("dock-arrange-folded");
-    dockArrangeLabel(menu).after(inRow);
-  } else if (!fold && inMenu) {
-    inMenu.classList.remove("dock-arrange-folded");
-    const slot = dock.querySelector(":scope > .dock-arrange-slot");
-    if (slot) slot.replaceWith(inMenu);
-    else dock.querySelector(":scope > .dock-find")?.after(inMenu);
-    menu.querySelector(":scope > .dock-arrange-label")?.remove();
-  }
-}
-
-//: The `...` that holds the sort says so: "Sort and view" in its tooltip and
-//: name while the zone is inside, "More" again when it is back (blind test
-//: 2026-10-31: a button with no label that held the only way to reorder).
-function nameFoldedButton(menu, folded) {
-  const button = menu.closest(".dock-menu")?.querySelector(":scope > summary");
-  if (!button) return;
-  button.dataset.moreName ||= button.getAttribute("title") || "More";
-  const name = folded ? "Sort and view" : button.dataset.moreName;
-  button.setAttribute("title", name);
-  button.setAttribute("aria-label", name);
-}
-
-// The arrange zone's other children, in and out of a menu that is one of them.
-// `data-folded-from` records where each came back to, because unlike the zone
-// above these are several elements and they must return in order.
-function foldSiblingsIntoMenu(dock, menu, fold) {
-  const zone = dock.querySelector(":scope > .dock-arrange");
-  if (!zone) return;
-  const holder = menu.closest(".dock-menu");
-  if (fold) {
-    const moving = [...zone.children].filter(
-      (child) => child !== holder && !child.classList.contains("dock-native-hidden")
-    );
-    if (!moving.length) return;
-    const label = dockArrangeLabel(menu);
-    let after = label;
-    for (const child of moving) {
-      child.dataset.foldedFrom = dock.dataset.dockName;
-      child.classList.add("dock-folded-control");
-      after.after(child);
-      after = child;
-    }
-  } else {
-    const returning = [...menu.querySelectorAll(":scope > [data-folded-from]")];
-    for (const child of returning) {
-      delete child.dataset.foldedFrom;
-      child.classList.remove("dock-folded-control");
-      zone.prepend(child);
-    }
-    if (returning.length) menu.querySelector(":scope > .dock-arrange-label")?.remove();
-  }
-}
-
-//: **A dock folds by width, never by count** (INBOX 1520, the owner: N27, OPEN
-//: row 568): Sort, Cards or Rows and Select stay in the row whenever they
-//: fit, and items go into the ⋯ only when the row runs out of room. The old
-//: rule folded a dock past seven items at every width, so at 1440 the controls
-//: used most sat two clicks away in a row with space to spare. `fitDock` asks
-//: the layout: with everything shown, is the row tight (`dockTight`)? If not, the
-//: arrange zone folds; if they still do not, the secondary actions fold too.
-const dockShown = (el) => !el.hidden && !el.matches(".hidden, .dock-native-hidden, .visually-hidden, .dock-arrange-slot, .dock-action-slot")
-  && getComputedStyle(el).display !== "none";
-
-//: Whether the row has run out of room: a zone wrapped onto a second row, a
-//: zone squeezed until its own words wrap (over 8px taller than the lowest zone) or
-//: overflow (`scrollWidth`), or the row itself overflows. Zones shrink
-//: (`min-width: 0`), so "the zones share one row" alone passes a cramped bar.
-function dockTight(dock) {
-  const zones = [...dock.children].filter(dockShown);
-  if (zones.length < 2) return false;
-  const boxes = zones.map((el) => el.getBoundingClientRect());
-  const firstRowBottom = Math.min(...boxes.map((b) => b.bottom));
-  const lowest = Math.min(...boxes.map((b) => b.height));
-  return boxes.some((b) => b.top >= firstRowBottom - 1 || b.height > lowest + 8)
-    || zones.some((el) => el.scrollWidth > el.clientWidth + 1)
-    || dock.scrollWidth > dock.clientWidth + 1;
-}
-
-function foldDockArrange(dock, fold) {
-  //: A dock whose `...` is only ever the fold's destination (`data-dock-more` names
-  //: it) gets the menu when the dock first folds, not in the page (the boot element
-  //: cap; the comments section's shell is the pattern). It sits before the dock's
-  //: last action, the filled one. Inline: a named function is a global.
-  const moreId = dock.dataset.dockMore;
-  const actions = dock.querySelector(":scope > .dock-actions");
-  if (fold && moreId && actions && !document.getElementById(moreId)) {
-    const more = document.createElement("details");
-    more.className = "doc-dock-menu dock-menu dock-more";
-    more.id = moreId;
-    const summary = document.createElement("summary");
-    summary.className = "ghost small icon-only doc-dock-menu-btn";
-    summary.title = "More";
-    summary.setAttribute("aria-label", "More");
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-dots-three";
-    glyph.setAttribute("aria-hidden", "true");
-    summary.append(glyph);
-    const list = document.createElement("div");
-    list.className = "doc-dock-menu-list dock-menu-list";
-    more.append(summary, list);
-    actions.lastElementChild.before(more);
-  }
-  const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
-  if (menu) {
-    foldZoneIntoMenu(dock, menu, fold);
-    return;
-  }
-  // A dock whose only overflow menu lives *inside* the arrange zone cannot
-  // fold the zone into it, because the zone contains the destination. The
-  // Timeline is the one: Phase 8 gave it an `Options` menu in the arrange
-  // group and no `...` in the actions group. Folding its siblings into that
-  // menu is the same move by the same rule, and it leaves the row at
-  // identity + Options + Today + help.
-  const inner = dock.querySelector(":scope > .dock-arrange .dock-menu > .dock-menu-list");
-  if (inner) foldSiblingsIntoMenu(dock, inner, fold);
-}
-
-
-//: **The second fold: a dock's secondary actions, at a phone's width.**
-//: The Boards & maps dock was four rows and 198px at 390, where every other
-//: Library dock is two rows and 114px (pass2.md, Remaining 1). Its title and
-//: its actions need about 480px of a 309px row: New board, New mind map,
-//: refresh, help and the ⋯. The arrange fold above has already emptied the
-//: arrange zone into the ⋯, so what is left is actions, and the grammar says
-//: which of them a narrow row keeps: the one primary, help, and the ⋯ that
-//: holds everything else.
-//:
-//: An action marked `data-fold-narrow` moves into its dock's ⋯ below 600px
-//: and back out above it, by the rule the arrange fold is held to: moved, not
-//: cloned, and never hidden, so it keeps its id, its handler and its title.
-//: In the menu it is a menu row (`.doc-dock-menu-item`), and an icon-only
-//: control gets its accessible name written beside its icon, since a row of
-//: bare icons in a list is a row of guesses.
-function foldDockActions(dock, fold) {
-  const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
-  if (!menu) return;
-  if (fold) {
-    const moving = [...dock.querySelectorAll(":scope > .dock-actions > [data-fold-narrow]")];
-    let after = null;
-    for (const control of moving) {
-      const slot = document.createElement("span");
-      slot.className = "dock-action-slot";
-      slot.hidden = true;
-      slot.dataset.for = control.id;
-      control.replaceWith(slot);
-      control.dataset.rowClass = control.className;
-      control.className = "doc-dock-menu-item dock-folded-action";
-      //: A worded control (Select) shows its own short word in the menu, not
-      //: its title as a second one: the title ran 437px wide on a phone and
-      //: pushed the menu off the window (audit 1028 S21).
-      const own = control.querySelector(".dock-word");
-      if (own) {
-        own.classList.replace("dock-word", "dock-folded-word");
-        own.dataset.folded = "1";
-      } else if (!control.querySelector(".toolbar-word, .dock-folded-word")) {
-        const word = document.createElement("span");
-        word.className = "dock-folded-word";
-        word.textContent = control.getAttribute("aria-label") || control.title || "";
-        control.append(" ", word);
-      }
-      if (after) after.after(control);
-      else menu.prepend(control);
-      after = control;
-    }
-  } else {
-    for (const control of menu.querySelectorAll(":scope > .dock-folded-action")) {
-      const slot = dock.querySelector(`:scope > .dock-actions > .dock-action-slot[data-for="${control.id}"]`);
-      if (!slot) continue;
-      control.className = control.dataset.rowClass || "";
-      delete control.dataset.rowClass;
-      const kept = control.querySelector(":scope > .dock-folded-word[data-folded]");
-      if (kept) {
-        kept.classList.replace("dock-folded-word", "dock-word");
-        delete kept.dataset.folded;
-      } else control.querySelector(":scope > .dock-folded-word")?.remove();
-      //: The space `append(" ", word)` put before the word, left behind as
-      //: a trailing text node that would widen the icon button by a glyph.
-      if (control.lastChild?.nodeType === Node.TEXT_NODE && !control.lastChild.data.trim()) {
-        control.lastChild.remove();
-      }
-      slot.replaceWith(control);
-    }
-  }
-}
-
-//: Everything shown first, then the least that makes the row fit, so the
-//: answer depends on the width alone and not on what was folded before.
-function fitDock(dock) {
-  if (!dock.offsetParent) return; // not on screen: nothing to measure; the observer fires when it shows
-  //: Nothing folded and the row fits: no write, so the read after it settles
-  //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
-  //: the observer's report, where the layout is clean.
-  if (!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)) return;
-  foldDockArrange(dock, false);
-  foldDockActions(dock, false);
-  if (!dockTight(dock)) return;
-  foldDockArrange(dock, true);
-  if (dockTight(dock)) foldDockActions(dock, true);
-}
-
-function initDockFolding() {
-  //: The dock and its title, search and action zones: a count that arrives
-  //: late ("12 reminders") or a window dragged wider re-decides. Width only,
-  //: so the fold's own change of height does not; never the arrange zone,
-  //: which spends its life inside the menu it would be measured in.
-  const widths = new WeakMap();
-  const watcher = new ResizeObserver((entries) => {
-    const docks = new Set();
-    for (const { target, contentRect } of entries) {
-      if (widths.get(target) === contentRect.width) continue;
-      widths.set(target, contentRect.width);
-      docks.add(target.closest(".dock[data-dock-name]"));
-    }
-    docks.forEach(fitDock);
-  });
-  //: Docks of a surface built later (Notes, Timeline) are watched when it is.
-  const seen = new WeakSet();
-  const watchDocks = () => {
-    for (const dock of document.querySelectorAll(".dock[data-dock-name]")) {
-      if (seen.has(dock)) continue;
-      seen.add(dock);
-      watcher.observe(dock);
-      for (const zone of dock.querySelectorAll(":scope > .dock-identity, :scope > .dock-find, :scope > .dock-actions")) watcher.observe(zone);
-    }
-  };
-  watchDocks();
-  for (const name of SURFACES.keys()) onSurface(name, watchDocks);
-}
-
 initDockFolding();
 watchOverlays(); // page behind a dialog must not scroll
 initAutoGrow(); // capture + magic-add boxes follow their content
@@ -2270,31 +1749,6 @@ onSurface("chat", initAutoGrow);
 // dismissed.
 revealTab("dashboard");
 
-// Quit, from either place it is offered: the top bar (§36D) and Settings →
-// System. One handler, bound to both, rather than two copies that drift.
-async function quitApp() {
-  // Confirmed, because it is not undoable from inside the app: once the
-  // server is down, the button that would bring it back is on the page that
-  // just stopped being served.
-  if (!(await confirmDialog(
-    "Quit Tessellate?\n\nThe app and its server will stop. Your notes are already saved.",
-    { confirmLabel: "Quit" }
-  ))) {
-    return;
-  }
-  try {
-    await apiJson("/shutdown", { method: "POST" });
-  } catch (error) {
-    // The server may drop the connection as it goes. That is the request
-    // succeeding, not failing, so it is not worth an error toast. A refusal
-    // is not: another device is told why, and the app goes on running.
-    if (error?.status === 403) return toast(error.message, true);
-  }
-  document.body.innerHTML =
-    '<div class="farewell">' +
-    "<h1>Tessellate has stopped.</h1>" +
-    "<p>Your notes are saved. You can close this tab.</p></div>";
-}
 $("quit-btn")?.addEventListener("click", quitApp);
 //: When the chat surface is built, not at load: at load it is still a template, the query found no
 //: button, and Ask could not be chosen (the owner, 2026-11-22: "clicking it does nothing").
@@ -2303,78 +1757,6 @@ onSurface("chat", () => {
     button.addEventListener("click", () => setChatMode(button.dataset.chatMode));
   }
 });
-
-// ROADMAP item C: "several extras only take effect on restart and the app
-// says so without offering one." This is that offer, a plain restart, not
-// tied to any preference changing, for Settings, About.
-//: The app's own caches, forgotten (INBOX 487): service worker, Cache Storage,
-//: the server's compressed files. Each part is best effort; the caller reloads.
-async function clearAppCache() {
-  try {
-    const regs = await navigator.serviceWorker?.getRegistrations?.();
-    await Promise.all((regs || []).map((r) => r.unregister()));
-    const keys = await window.caches?.keys?.();
-    await Promise.all((keys || []).map((k) => caches.delete(k)));
-  } catch {
-    // Nothing to clear, or storage refused, the reload alone still helps.
-  }
-  try {
-    await apiJson("/system/clear-static-cache", { method: "POST" });
-  } catch {
-    // The server's copies are rebuilt per file version anyway.
-  }
-}
-async function forceReloadApp() {
-  await clearAppCache();
-  location.reload();
-}
-
-//: **The exports folder, as a list in Settings** (INBOX 159: "an area
-//: somewhere maybe in settings to open the exports folder location and access
-//: exported or downloaded files and images"). Fed by `GET /files/exports`,
-//: newest first; each row downloads its file through `GET
-//: /files/exports/{name}`, fetched with the app's own auth header and handed
-//: to the browser as a download, since a bare link cannot carry the token.
-async function renderExportsList() {
-  const list = $("exports-list");
-  const empty = $("exports-empty");
-  if (!list || !empty) return;
-  const body = await apiJson("/files/exports", { silent: true }).catch(() => null);
-  const files = (body && body.files) || [];
-  list.replaceChildren();
-  empty.classList.toggle("hidden", files.length > 0);
-  empty.textContent = body
-    ? `Nothing saved here yet. Downloads go to your browser's downloads; files the app saves land in ${body.path}.`
-    : "The exports folder could not be read.";
-  for (const file of files) {
-    const row = document.createElement("li");
-    row.className = "row exports-row";
-    const name = document.createElement("span");
-    name.className = "exports-name";
-    name.textContent = file.filename;
-    name.title = file.filename;
-    const facts = document.createElement("span");
-    facts.className = "muted text-sm exports-facts";
-    const size = formatFileSize(file.bytes);
-    facts.textContent = `${size} · ${relativeTime(file.modified_at)}`;
-    const get = smallButton("ph:download-simple Download", `Download ${file.filename}`, async () => {
-      try {
-        const response = await api(`/files/exports/${encodeURIComponent(file.filename)}`);
-        downloadBlob(await response.blob(), file.filename);
-      } catch (error) {
-        toast(error.message || voiceLine("failed", `fetch ${file.filename}`), true);
-      }
-    });
-    get.classList.add("ghost");
-    row.append(name, facts, get);
-    list.appendChild(row);
-  }
-}
-
-function toggleAutonomousPanel() {
-  const panel = $("autonomous-settings-panel");
-  if (panel) panel.classList.toggle("hidden", !$("pref-autonomous-tasks").checked);
-}
 
 onSurface("notes", () => {
   $("semantic-search-toggle")?.addEventListener("change", () => {
@@ -2415,4 +1797,3 @@ $("note-template-manage")?.addEventListener("click", () => {
 
 // Chat tab (Wave C).
 onSurface("chat", () => $("chat-send").addEventListener("click", () => sendChatMessage()));
-

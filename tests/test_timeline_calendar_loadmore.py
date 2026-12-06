@@ -18,7 +18,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 HARNESS = r"""
 const timelineRenders = { n: 1 };
@@ -42,7 +42,7 @@ const paintTimeline = () => calls.push("paint");
 
 
 def _run(mode: str) -> dict:
-    source = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+    source = frontend_text("timeline.js")
     state = re.search(r"^let timelinePaging\w* = [^;]*;", source, re.M)
     func = re.search(r"^async function timelineLoadMore\(limit = TIMELINE_PAGE\) \{.*?^\}", source, re.S | re.M)
     assert func, "timelineLoadMore is gone from the timeline script"

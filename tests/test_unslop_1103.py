@@ -8,7 +8,7 @@ it. The measured numbers live in the commit bodies.
 import re
 from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 from tests._css_paths import FORMER_10, sheets
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +44,7 @@ def test_2_skills_dock_builds_a_menu_to_fold_into():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'data-dock-name="library-skills" data-dock-more="skills-more-menu"' in html
     assert 'id="skills-more-menu"' not in html
-    js = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    js = frontend_text("phone-shell.js")
     start = js.index("function foldDockArrange(")
     assert "doc-dock-menu dock-menu dock-more" in js[start : js.index("\n}\n", start)]
     assert "ensureDockMore" not in js, "a named helper is one more global (test_global_scope_ratchet)"
@@ -55,7 +55,7 @@ def test_3_dashboard_spans_are_pixel_rows_with_the_card_gap_in_the_span():
     """An 8px unit and a 16px row gap rounded every card up in 24px steps."""
     grid = _body(_css("01-forms-settings.css"), "#dash-grid")
     assert "grid-auto-rows: 1px" in grid and "gap: 0 var(--space-6)" in grid
-    js = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    js = frontend_text("dashboard.js")
     start = js.index("function sizeDashWidgetSpan(")
     body = js[start : js.index("\n}\n", start)]
     assert "cardGap" in body and "rowGap" in body
@@ -94,7 +94,7 @@ def test_7_chat_sidebar_search_is_the_quiet_inset():
 
 def test_8_library_sections_grow_into_their_ring_room():
     """Padding with a negative margin nets zero only if the box widens."""
-    css = _css("07-whiteboard-misc.css")
+    css = _css("library-lazy.css")
     body = _body(css, ".tab-page > .library-view-section")
     assert "width: calc(100% + 2 * var(--ring-room))" in body
     assert "max-width: calc(var(--content-max) + 2 * var(--ring-room))" in body
@@ -120,7 +120,7 @@ def test_10_settings_rail_head_wraps_instead_of_clipping_its_toggle():
 def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
     tinted = _body(_css("03-dashboard-widgets.css"), ".quick-link-tinted")
     assert "border-color" not in tinted
-    js = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    js = frontend_text("dashboard.js")
     assert js.count("Generate this week's digest") == 2
     assert 'smallButton("ph:sparkle Generate this week\'s digest", "", runGeneration)' in js
     assert 'runGeneration, false' not in js
@@ -136,7 +136,7 @@ def test_12_reminder_when_row_takes_the_fields_height_and_corner():
 
 
 def _js(name: str) -> str:
-    return unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"))
+    return frontend_text(name)
 
 
 def test_13_reminder_facts_are_one_line_of_equal_chips():
@@ -166,7 +166,7 @@ def test_14_the_two_composers_have_no_drag_grip():
     assert "resize" not in chat, "textarea.autogrow already says resize: none"
     assert "resize: none" in _body(_css("05-sidebars-themes.css"), "textarea.autogrow")
     # INBOX 1592: the Dashboard's Quick capture is the capture card's bar now, so the grip rule is the card body's.
-    js = _js("dashboard.js")
+    js = frontend_text("dashboard.js")
     start = js.index("async function renderQuickCaptureWidget(")
     assert "textarea" not in js[start : js.index("\n}\n", start)]
     assert "resize: none" in _body(_css("capture-card-lazy.css"), ".capture-card-body")
@@ -174,7 +174,7 @@ def test_14_the_two_composers_have_no_drag_grip():
 
 def test_15_a_dock_title_is_a_count_not_the_tab_name_again():
     """The sub-tab says Documents; the dock under it said Documents too (50px, 16px / 600, twice)."""
-    assert "nounCount.dock = function (" in _js("library.js"), "a property, not one more global; not in the boot scripts (test_static_compression)"
+    assert "nounCount.dock = function (" in frontend_text("library.js"), "a property, not one more global; not in the boot scripts (test_static_compression)"
     calls = {
         "library.js": ('nounCount.dock("library-docs"', 'nounCount.dock("library-media"', 'nounCount.dock("library-links"', 'nounCount.dock("library-skills"', 'nounCount.dock("library",'),
         "boards-gallery.js": ('nounCount.dock("library-boards"',),
@@ -200,7 +200,7 @@ def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
     assert 'word.textContent = "First steps"' in first
     assert 'title.textContent = "Three steps to a working notebook"' in first
     assert '"Get started"' not in first, "no visible word left over from the old name"
-    assert "Show first steps" in _js("dashboard.js") and "Show first steps" in _js("app-features.js")
+    assert "Show first steps" in frontend_text("dashboard.js") and "Show first steps" in _js("app-features.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "Show first steps</button>" in html and "Show Get started" not in html
     from tessellate.ai.help_topics_more import MORE_TOPICS
@@ -228,12 +228,12 @@ def test_17_the_empty_chat_sidebar_is_the_empty_state_recipe():
     body = js[helper : js.index("\n}\n", helper)]
     for part in ('icon.className = "empty-icon"', 'setLabel(icon, "ph:chats")', 'title.className = "empty-title"', 'start.dataset.emptyAction = "new-chat"', '"ph:plus New chat"'):
         assert part in body, part
-    assert 'action === "new-chat"' in _js("navigation.js")
+    assert 'action === "new-chat"' in frontend_text("navigation.js")
 
 
 def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():
     """Library Create, Images Upload, Boards New, Bookmarks Add and Reminders Add each showed twice."""
-    lib = _js("library.js")
+    lib = frontend_text("library.js")
     assert 'dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate))' in lib
     assert '$("library-images-upload")?.classList.toggle("hidden", !ofKind.length)' in lib
     assert '$("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length)' in lib
@@ -256,7 +256,7 @@ def test_19_an_empty_graph_paints_no_legend_and_no_zoom_but_a_filtered_one_keeps
 
 def test_20_an_empty_notebooks_dashboard_keeps_the_one_widget_that_needs_no_notes():
     """349px of nothing between the steps and the status bar; Quick capture needs no data."""
-    js = _js("dashboard.js")
+    js = frontend_text("dashboard.js")
     start = js.index("async function renderDashboard(")
     body = js[start : js.index("\n}\n", start)]
     assert "const bare = entriesEverLoaded && !allEntries.length && !dashEditMode;" in body
@@ -266,7 +266,7 @@ def test_20_an_empty_notebooks_dashboard_keeps_the_one_widget_that_needs_no_note
 
 def test_23_the_timeline_date_drops_this_years_year_and_the_column_follows():
     """390: 11 of 94 titles ended in an ellipsis, with 128px of Date column spent on "Dec 14, 2026"."""
-    js = _js("timeline.js")
+    js = frontend_text("timeline.js")
     assert "TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat(undefined, { day: \"numeric\", month: \"short\" })" in js
     start = js.index("function timelineTableRow(")
     body = js[start : js.index("\n}\n", start)]
@@ -295,7 +295,7 @@ def test_22_a_task_box_on_a_note_card_hands_the_tap_to_the_card():
     css = _css("01-forms-settings.css")
     body = _body(css, '#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled')
     assert "pointer-events: none" in body
-    js = _js("notes-list.js")
+    js = frontend_text("notes-list.js")
     assert 'item.title = "Open the note to tick this off";' in js and "box.title" not in js
 
 

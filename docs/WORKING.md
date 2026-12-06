@@ -248,7 +248,7 @@ here is new" is a fact rather than a guess.
 ## 7. Working here
 
 - **Do not install torch or `sentence-transformers`.** Set up by hand:
-  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx ruff defusedxml rapidfuzz inflect`
+  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx ruff defusedxml rapidfuzz inflect Pillow` (Pillow: the overlay and desk tests draw frames with it)
 - The suite collects 52,983 tests (`pytest --collect-only -q`, measured
   2026-11-21); the old "under 9 minutes with `python -m pytest -n auto
   tests/` on four cores, about 25 serial" was timed at about 12,500. When to
@@ -265,7 +265,7 @@ here is new" is a fact rather than a guess.
 - `node --check frontend/js/<file>.js` after any JS edit; there is no
   bundler. Scripts live in `frontend/js/`; only `frontend/sw.js` stays at
   the root, because a service worker controls only pages under its path.
-- **The app's code is 32 classic scripts**, `app.js` through
+- **The app's code is 42 classic scripts**, `app.js` through
   `agent-activity.js` in index.html's order, sharing one global scope; a
   file calls only upwards at load. A test that means "the app's code" reads
   `app_js_text()` from `tests/_app_js.py`, never `frontend/js/app.js`

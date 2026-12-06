@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import documents_text
 
@@ -36,7 +37,7 @@ END = "// DOC-BLOCKS-END"
 
 
 def _region(path: Path, begin: str, end: str) -> str:
-    text = path.read_text(encoding="utf-8")
+    text = unwrapped(path.read_text(encoding="utf-8"))
     start = text.find(begin)
     stop = text.find(end)
     assert start != -1, f"{begin} marker is missing from {path.name}"

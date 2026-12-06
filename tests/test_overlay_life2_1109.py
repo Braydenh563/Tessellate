@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
+from tests._js_scope import unwrapped_copy
 
 from tessellate.core.overlay import behaviour as bh
 from tessellate.core.overlay import engine as eng
 from tests.test_overlay_life_1670 import calm
 from tests.test_overlay_ride_1670 import make
+from tests._app_js import frontend_text
 
 
 def _gaps(seed: int, n: int = 12) -> list[float]:
@@ -153,10 +155,10 @@ def test_the_in_app_exhale_sinks_the_shoulders_and_only_when_nothing_else_moves(
     if not shutil.which("node"):
         pytest.skip("needs node")
     root = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    r = json.loads(subprocess.run(["node", "-e", EXHALE_HARNESS, str(root / "atlas-micro.js")], capture_output=True, text=True, timeout=60, check=True).stdout)
+    r = json.loads(subprocess.run(["node", "-e", EXHALE_HARNESS, str(unwrapped_copy(root / "atlas-micro.js"))], capture_output=True, text=True, timeout=60, check=True).stdout)
     assert r["n"] == 1 and r["same"] and r["ms"] == 1500  # one play: a busy or missing figure plays none
     assert r["ys"] == ["0px 0px", "0px 2px", "0px 2px", "0px 0px"]
-    avatars = (root / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     assert 'was === "startle"' in avatars and "atlasMicroDo?.exhale" in avatars  # wired to the startle's end
 
 

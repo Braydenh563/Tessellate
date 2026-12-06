@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -298,7 +298,7 @@ out.pageStays = threw && I.list.length === 1;
 def test_the_copied_zoom_knows_every_setting_the_page_zoom_has():
     """An embed's behaviour is built from the page's, so a setting or listener added
     to `wbZoom` in whiteboard.js has to be one the copy carries."""
-    wb = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    wb = with_pieces("whiteboard.js")
     chain = wb[wb.index("let wbZoom = d3") : wb.index(";", wb.index("let wbZoom = d3"))]
     methods = set(re.findall(r"\.(\w+)\(", chain)) - {"zoom", "on"}
     copied = set(re.search(r"const ZOOM_SETTINGS = \[([^\]]*)\]", SRC).group(1).replace('"', "").replace(" ", "").split(","))
@@ -564,12 +564,12 @@ def test_init_whiteboard_binds_container_listeners_through_the_instances():
     direct = re.findall(r'(?:containerEl|container\.node\(\)\??|wbInstances\.container\(\)\??|\$\("whiteboard-container"\)\??)\.addEventListener\(', text)
     assert direct == [], direct
     #: initWhiteboard and the sections carved out of it, which it calls once (L634).
-    wb = "".join((JS / n).read_text(encoding="utf-8") for n in ("whiteboard.js", "whiteboard-pointer.js", "whiteboard-pan.js", "whiteboard-menus.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js"))
+    wb = "".join((JS / n).read_text(encoding="utf-8") for n in ("whiteboard.js", "whiteboard-render-more.js", "whiteboard-pointer.js", "whiteboard-pointer-more.js", "whiteboard-pan.js", "whiteboard-pan-more.js", "whiteboard-menus.js", "whiteboard-menus-keys.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js"))
     assert not re.search(r"^(?!\s*//).*\bcontainerEl\b", wb, re.M)
     assert wb.count("wbInstances.on(") >= 26
     #: The document-wide key handler asks whose board a key is for, and a read-only one takes none.
     assert "const embed = wbInstances.embedFor(e.target);" in wb and "embed ? !embed.editable" in wb
-    cmds = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    cmds = frontend_text("whiteboard-commands.js")
     assert "wbInstances.embedFor(document.activeElement)" in cmds
     #: In the boards bundle's stylesheet, which loads with the embed, not the boot CSS (its budget, 2026-11-14).
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
@@ -625,7 +625,7 @@ def test_each_board_keeps_its_own_inverse_zoom():
     """L-whiteboard-56: the grips' `--wb-inv-zoom` is written per board, an embed's
     scoped to its own box, so a zoomed embed never resizes the page board's grips
     (or the reverse); the far-zoom rules that read it name an embed too."""
-    wb = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    wb = with_pieces("whiteboard.js")
     grips = re.search(r"const WB_INV_ZOOM_GRIPS = \[.*?\];", wb, re.S).group(0)
     rules = wb[wb.index("function wbInvZoomRules()") :]
     rules = rules[: rules.index("\n}\n") + 3]
@@ -725,7 +725,7 @@ def test_an_embed_draw_leaves_the_page_board_chrome_alone():
     empty hint and cue, the board picker's count, the navigator, the outline).
     An embed's draw writes none of it, and so no longer redraws the page board
     after itself to put that chrome back."""
-    wb = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    wb = with_pieces("whiteboard.js")
     marks = (JS / "whiteboard-map-marks.js").read_text(encoding="utf-8")
     now = wb[wb.index("function renderWhiteboardNow() {") :]
     now = now[: now.index("\n}\n") + 3]
@@ -856,7 +856,7 @@ out.syncs = toolSyncs;
 def test_the_quiet_tool_switch_drops_no_stroke_and_shows_no_hint():
     """An activation can come mid-stroke (an embed's reload draws it with its globals live):
     the swap form repaints the toolbar and the cursor, and leaves the gesture and the hint alone."""
-    wb = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    wb = with_pieces("whiteboard.js")
     swap = wb[wb.index("  wbSelectToolRef = Object.assign(selectWbTool, {"):][:200]
     assert "window.currentTool = tool;\n      showWbTool(tool);\n    }," in swap
     shown = wb[wb.index("  function showWbTool(tool) {"):wb.index("  wbSelectToolRef = Object.assign(")]
@@ -918,7 +918,7 @@ process.stdout.write(JSON.stringify({ same: d0 === dEmbed, moved: dPage !== d0, 
     #: The three rings: each opener asks whether the page board is live before it places anything.
     guard = "if (!wbInstances.onPage) return"
     for path, fn in (("whiteboard-map.js", "function wbOpenMapRadial("), ("whiteboard-map-waypoints.js", "function wbOpenMapLinkRadial("), ("whiteboard-map-waypoints.js", "function wbOpenMapCrossLinkRadial(")):
-        text = (JS / path).read_text(encoding="utf-8")
+        text = frontend_text(path)
         at = text.index(fn)
         assert guard in text[at:at + 300], (path, fn)
     out2 = _run("""

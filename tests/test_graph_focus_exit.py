@@ -10,11 +10,10 @@ view's on the way out (alpha 0 when every note is placed)."""
 
 from __future__ import annotations
 
-from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 
-CANVAS = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def test_the_whole_maps_spots_are_kept_on_the_way_into_focus() -> None:

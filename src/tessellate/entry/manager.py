@@ -144,13 +144,18 @@ PRIVATE_SPACE_NOTE = "A private note"
 
 MAX_CATEGORY_LENGTH = 100
 
+#: A broken bar where "&" belongs ("Food ¦ drink"), written by some model's
+#: output or an import (LEDGER L803; the writer was never found, so every
+#: name is mended where it is stored and once on load).
+BROKEN_BAR = "\u00a6"
 
 def category_label(name: str | None) -> str:
     """A category name as it is stored (audit 1031 N6): invisible characters
     gone, spacing collapsed, ends trimmed, clipped to 100, and a blank name is
     Uncategorised. The one rule every writer shares, as `normalise_tags` is for
     tags, so a note route cannot make a name `/categories` would refuse."""
-    return clean_name(name)[:MAX_CATEGORY_LENGTH].strip() or UNCATEGORISED
+    return clean_name((name or "").replace(BROKEN_BAR, "&"))[:MAX_CATEGORY_LENGTH].strip() or UNCATEGORISED
+
 
 
 def get_or_create_category(
@@ -1264,7 +1269,7 @@ def document_came_from_outside(session: Session, document_id: int) -> bool:
     """A document made by importing a file (the "imported" event its import
     logged), as opposed to one written here. Events are never deleted
     (`events.compact` strips payloads, not rows), so the answer lasts."""
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return (
         session.scalar(

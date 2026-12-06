@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._app_js import documents_text, with_pieces
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -55,7 +56,7 @@ def test_create_with_an_empty_title_is_answered_and_the_h1_is_not_doubled():
     assert app.count("input.reportValidity() && close(input.value.trim())") == 2
     assert "required = true" in with_pieces("capture-ask.js")
     for name in ("capture-ask.js", "editor.js"):
-        assert "content: `# ${" not in (JS / name).read_text().split("apiJson(\"/documents\"")[1][:200]
+        assert "content: `# ${" not in frontend_text(name).split("apiJson(\"/documents\"")[1][:200]
     assert "A blank line is inside nothing" in documents_text()
 
 
@@ -77,13 +78,16 @@ def test_chat_with_no_model_does_not_name_one_or_send_you_to_notes_ask():
 
 def test_settings_search_opens_the_first_match():
     # 18: "phone" listed results while the pane stayed on Models.
-    src = (JS / "settings.js").read_text()
-    assert "findSettings(query, 1)[0]?.section" in src
+    src = (JS / "settings.js").read_text() + (JS / "settings-pane-tools.js").read_text()
+    # The first row of the list already drawn, not a second search (L-world-class-359: 24 of 60 ms of a key at 4x).
+    assert "renderSettingResults.found[0]?.section" in src
+    assert "findSettings(query, 1)" not in src
+    assert "renderSettingResults.found = found;" in (JS / "settings-find.js").read_text()
 
 
 def test_chat_hint_is_left_off_a_one_row_box_in_a_narrow_window():
     # 20: at 700px "Press / for blocks and commands." was cut to "Press / for bl".
-    assert "innerWidth < 800" in (JS / "editor.js").read_text()
+    assert "innerWidth < 800" in frontend_text("editor.js")
 
 
 def test_a_formatting_toolbar_is_one_tab_stop():

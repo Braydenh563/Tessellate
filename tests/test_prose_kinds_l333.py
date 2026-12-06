@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_prose_tools import HARPER_DRIVER
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKER = ROOT / "frontend" / "js" / "harper-worker.js"
@@ -57,7 +58,7 @@ def test_the_preference_round_trips_and_the_sheet_has_the_boxes(client) -> None:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     for group in ("style", "punctuation", "capitalization", "wording"):
         assert f'data-prose-group="{group}"' in html
-    page = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+    page = with_pieces("documents-prose.js")
     assert "groupsOff: (prefsCache && prefsCache.prose_kinds_off)" in page
 
 
@@ -65,6 +66,6 @@ def test_the_browser_voice_is_picked_in_settings_and_used_by_both_readers() -> N
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="pref-read-aloud-voice-name"' in html
     js = ROOT / "frontend" / "js"
-    assert 'prefs.set("read-aloud-voice-name"' in (js / "settings-controls.js").read_text(encoding="utf-8")
+    assert 'prefs.set("read-aloud-voice-name"' in with_pieces("settings-controls.js")
     assert 'prefs.get("read-aloud-voice-name"' in (js / "media.js").read_text(encoding="utf-8")
-    assert 'prefs.get("read-aloud-voice-name"' in (js / "documents-prose.js").read_text(encoding="utf-8")
+    assert 'prefs.get("read-aloud-voice-name"' in with_pieces("documents-prose.js")

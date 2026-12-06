@@ -40,7 +40,7 @@ def test_a_page_read_by_the_turn_stays_above_every_note_when_the_answer_cites_no
     import subprocess
 
     src = KIT[KIT.index("function citeKey") : KIT.index("function citationNumbers")] + KIT[KIT.index("function sourcesByFirstMention") : KIT.index("//: **The Sources panel")]
-    script = src + """
+    script = "const Kit = { citeKey };\n" + src + """
 const web = { kind: "web", id: "w1", url: "https://example.org/a" };
 const notes = [{ kind: "note", id: 5, tier: 0 }, { kind: "note", id: 7, tier: 0 }];
 const mixed = [web, ...notes];

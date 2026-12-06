@@ -9,13 +9,13 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
 def _confirm_marks_bubble() -> dict:
-    src = (JS_DIR / "ask-compose.js").read_text(encoding="utf-8")
+    src = frontend_text("ask-compose.js")
     match = re.search(r"^function renderActCard\(.*?^\}", src, re.S | re.M)
     assert match, "renderActCard is gone"
     script = f"""

@@ -14,9 +14,9 @@ LAZY = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-
 
 
 def test_a_placing_drag_draws_a_ghost_not_the_marquee():
-    assert "if (wbMarqueeStart.place) wbBeginPlaceGhost(wbMarqueeStart.pointerId, wbMarqueeStart.place);" in WB
+    assert "if (wbInitPointerState.wbMarqueeStart.place) wbBeginPlaceGhost(wbInitPointerState.wbMarqueeStart.pointerId, wbInitPointerState.wbMarqueeStart.place);" in WB
     body = WB[WB.index("function wbBeginPlaceGhost("):]
-    body = body[:body.index("\n  }\n")]
+    body = body[:body.index("\n    }\n")]
     assert 'wbInstances.layer("wb-html-layer")' in body
     #: The capture goes through the one helper (L271), which calls setPointerCapture.
     assert "wbBoardState.capture(boardEl(), pointerId)" in body

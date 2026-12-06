@@ -18,7 +18,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARD = frontend_text("whiteboard.js")
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
 
 
@@ -77,7 +77,7 @@ def test_drawio_resize_keys_and_flip_commands() -> None:
     """draw.io gaps built 10-25 (scratchpad/ui-sweeps/wb1025-drawio.js): Ctrl+Shift+
     arrows resize the selection; Flip is an Arrange command with Shift+H and
     Shift+V, on the menu, the right-click menu and the palette."""
-    commands = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id: "flip-h"' in commands and 'id: "flip-v"' in commands and "flippable:" in commands
     assert 'data-wb-cmd="flip-h"' in html and 'data-wb-cmd="flip-v"' in html
@@ -92,7 +92,7 @@ def test_ctrl_enter_inserts_a_parent_topic_in_one_undo_step() -> None:
     Ctrl+Z returns it, the centre refuses). Undo runs a batch forwards, so the
     reparent comes before the create's delete, or the branch goes with it."""
     mind = frontend_text("whiteboard-map.js")
-    commands = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     body = mind[mind.index("async function wbMapInsertParent("):]
     body = body[: body.index("\n}\n")]
     assert body.index('action: "reparent"') < body.index('history.push({ action: "create"')

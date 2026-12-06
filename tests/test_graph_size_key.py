@@ -17,12 +17,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
-CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 GRAPH_TESS = (JS / "graph-tessellate.js").read_text(encoding="utf-8")
 HTML = index_html_text()
 

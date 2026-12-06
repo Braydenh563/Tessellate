@@ -15,13 +15,13 @@ ResizeObserver (tests/test_frontend_wake_sources.py: no new wake source).
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import re
 from pathlib import Path
 
-from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def test_the_bars_the_boxes_read_are_the_bars_watched_for_a_size_change() -> None:

@@ -40,13 +40,12 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select
-from sqlalchemy import func as sqlfunc
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core import events
-from tessellate.core.database import AuditLog, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database_models_more import AuditLog
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core.deps import get_session
 
@@ -80,19 +79,10 @@ def _board_param(board_id: int | None) -> int | None:
     return board_id or None
 
 
-def _names_board(column: str, board_id: int | None):
-    """An event whose payload's `column` (after or before) names this board."""
-    path = f"$.{column}.board_id"
-    if board_id is None:
-        return sqlfunc.json_type(AuditLog.payload, path) == "null"
-    return sqlfunc.json_extract(AuditLog.payload, path) == board_id
-
-
 def _current_rows(db: Session, board_id: int | None) -> dict[str, object]:
     out: dict[str, object] = {}
     for kind, (_, model) in KINDS.items():
-        where = model.board_id.is_(None) if board_id is None else model.board_id == board_id
-        for row in db.scalars(select(model).where(where)):
+        for row in whiteboard_repo.rows_on(db, model, board_id):
             out[f"{kind}:{row.id}"] = row
     return out
 
@@ -112,12 +102,7 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
     for key in current:
         kind, raw = key.split(":")
         ids[kind].add(int(raw))
-    named = db.execute(
-        select(AuditLog.entity_type, AuditLog.entity_id).where(
-            AuditLog.entity_type.in_([etype for etype, _ in KINDS.values()]),
-            or_(_names_board("after", board_id), _names_board("before", board_id)),
-        )
-    )
+    named = whiteboard_repo.items_logged_on(db, [etype for etype, _ in KINDS.values()], board_id)
     for etype, entity_id in named:
         if entity_id is not None:
             ids[KIND_OF_TYPE[etype]].add(int(entity_id))
@@ -126,11 +111,7 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
         wanted = sorted(ids[kind])
         for start in range(0, len(wanted), 500):
             chunk = wanted[start : start + 500]
-            rows = db.scalars(
-                select(AuditLog)
-                .where(AuditLog.entity_type == etype, AuditLog.entity_id.in_(chunk))
-                .order_by(AuditLog.id.asc())
-            )
+            rows = whiteboard_repo.events_of(db, etype, chunk)
             for row in rows:
                 out.setdefault(f"{kind}:{row.entity_id}", []).append(row)
     #: **Only this board's part of each log.** SQLite gives a deleted row's id
@@ -140,27 +121,39 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
     #: (a compacted row names nothing: before any board is named, it waits for
     #: the first one that is).
     for key, rows in list(out.items()):
-        kept, where, waiting = [], None, []
-        for row in rows:
-            payload = row.payload or {}
-            named = False
-            for side in ("after", "before"):
-                value = payload.get(side)
-                if isinstance(value, dict) and "board_id" in value:
-                    where, named = value["board_id"], True
-                    break
-            if not named and where is None and not kept:
-                waiting.append(row)
-                continue
-            if where == board_id:
-                kept.extend(waiting)
-                kept.append(row)
-            waiting = []
+        kept = _on_this_board(rows, board_id)
         if kept:
             out[key] = kept
         else:
             del out[key]
     return out
+
+
+def _named_board(row: AuditLog) -> tuple[bool, object]:
+    """(whether the event's payload names a board, which): the after side first, then the before."""
+    payload = row.payload or {}
+    for side in ("after", "before"):
+        value = payload.get(side)
+        if isinstance(value, dict) and "board_id" in value:
+            return True, value["board_id"]
+    return False, None
+
+
+def _on_this_board(rows: list[AuditLog], board_id: int | None) -> list[AuditLog]:
+    """The events of one item's log that belong to this board."""
+    kept, where, waiting = [], None, []
+    for row in rows:
+        named, found = _named_board(row)
+        if named:
+            where = found
+        if not named and where is None and not kept:
+            waiting.append(row)
+            continue
+        if where == board_id:
+            kept.extend(waiting)
+            kept.append(row)
+        waiting = []
+    return kept
 
 
 def _begins(row: AuditLog) -> bool:
@@ -174,6 +167,51 @@ def _begins(row: AuditLog) -> bool:
 def _is_delete(row: AuditLog) -> bool:
     after = (row.payload or {}).get("after")
     return row.action == "deleted" or after == events.DELETED
+
+
+def _state_before_log(kind: str, first: AuditLog, row_now: object) -> tuple[bool, dict] | None:
+    """Whether an item was there before its log began, and as what: as its
+    first event's `before` says, or failing that as it is now (the nearest
+    thing known). None when it was there and nothing says how."""
+    if _begins(first):
+        return False, {}
+    before = (first.payload or {}).get("before")
+    if isinstance(before, dict):
+        return True, dict(before)
+    if row_now is not None:
+        return True, _state_of(kind, row_now)
+    return None
+
+
+def _replay(rows: list[AuditLog], event_id: int, present: bool, state: dict) -> tuple[bool, dict, bool]:
+    """One item's log played up to `event_id`: whether it is there, its
+    state, and whether a compacted run hides it."""
+    unknown = False
+    for row in rows:
+        if row.id > event_id:
+            break
+        payload = row.payload or {}
+        if events.is_compacted(row):
+            unknown = True
+            if _begins(row):
+                present = True
+            elif _is_delete(row):
+                present = False
+            continue
+        if _is_delete(row):
+            present, state, unknown = False, {}, False
+            continue
+        after = payload.get("after")
+        if isinstance(after, dict):
+            #: A `created` starts the row afresh: SQLite hands a deleted
+            #: row's id to the next row made (no AUTOINCREMENT), so one
+            #: id's log can hold two items, the second starting here.
+            if payload.get(events.COMPACTED) or _begins(row):
+                state, unknown = dict(after), False
+            else:
+                state.update(after)
+            present = True
+    return present, state, unknown
 
 
 def _states_at(
@@ -192,44 +230,10 @@ def _states_at(
             if row_now is not None:
                 states[key] = _state_of(kind, row_now)
             continue
-        first = rows[0]
-        present = not _begins(first)
-        state: dict = {}
-        unknown = False
-        if present:
-            #: There before its log began: as its first event's `before` says,
-            #: or failing that as it is now (the nearest thing known).
-            before = (first.payload or {}).get("before")
-            if isinstance(before, dict):
-                state = dict(before)
-            elif row_now is not None:
-                state = _state_of(kind, row_now)
-            else:
-                continue
-        for row in rows:
-            if row.id > event_id:
-                break
-            payload = row.payload or {}
-            if events.is_compacted(row):
-                unknown = True
-                if _begins(row):
-                    present = True
-                elif _is_delete(row):
-                    present = False
-                continue
-            if _is_delete(row):
-                present, state, unknown = False, {}, False
-                continue
-            after = payload.get("after")
-            if isinstance(after, dict):
-                #: A `created` starts the row afresh: SQLite hands a deleted
-                #: row's id to the next row made (no AUTOINCREMENT), so one
-                #: id's log can hold two items, the second starting here.
-                if payload.get(events.COMPACTED) or _begins(row):
-                    state, unknown = dict(after), False
-                else:
-                    state.update(after)
-                present = True
+        start = _state_before_log(kind, rows[0], row_now)
+        if start is None:
+            continue
+        present, state, unknown = _replay(rows, event_id, *start)
         if not present:
             continue
         if unknown:
@@ -273,7 +277,7 @@ def _moments(rows: list[AuditLog]) -> list[dict]:
 def _require_board(db: Session, board_id: int | None) -> None:
     if board_id is None:
         return
-    entry = db.get(Entry, board_id)
+    entry = whiteboard_repo.entry(db, board_id)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That board could not be found.")
 
@@ -332,7 +336,7 @@ def _board_settings(entry: Entry) -> dict:
 
 
 def _snapshot_board(db: Session, board_id: int) -> Entry:
-    entry = db.get(Entry, board_id)
+    entry = whiteboard_repo.entry(db, board_id)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That board could not be found.")
     return entry
@@ -478,7 +482,7 @@ def _remove_gone(db: Session, board_id: int, scope: set[str], current: dict, sta
             row = current[key]
             events.record(db, "deleted", KINDS[kind][0], row.id, f"{kind} off board {board_id} (history)",
                           payload={"before": _state_of(kind, row), "after": dict(events.DELETED)})
-            db.delete(row)
+            whiteboard_repo.delete_row(db, row)
             counts["removed"] += 1
     return removed
 
@@ -497,7 +501,7 @@ def _restore_one(db: Session, board_id: int, key: str, state: dict, current: dic
     kind = key.split(":")[0]
     etype, model = KINDS[kind]
     if kind == "node":
-        entry = db.get(Entry, state.get("entry_id"))
+        entry = whiteboard_repo.entry(db, state.get("entry_id"))
         if entry is None or entry.is_deleted:
             return
     values = {f: state.get(f) for f in FIELDS[kind] if f in state}
@@ -506,9 +510,7 @@ def _restore_one(db: Session, board_id: int, key: str, state: dict, current: dic
         values["hidden"] = bool(values.get("hidden"))
     row = current.get(key)
     if row is None:
-        row = model(board_id=board_id, **values)
-        db.add(row)
-        db.flush()
+        row = whiteboard_repo.add_row(db, model(board_id=board_id, **values))
         made[key] = row.id
         touched.append((kind, row))
         counts["made"] += 1
@@ -535,7 +537,7 @@ def _drop_orphaned_links(db: Session, board_id: int, current: dict, removed: set
         if any(f"{data.get(kind_key) or 'node'}:{data[id_key]}" in removed for id_key, kind_key in _link_ends(data)):
             events.record(db, "deleted", "whiteboard_sketch", row.id, f"sketch off board {board_id} (history)",
                           payload={"before": _state_of("sketch", row), "after": dict(events.DELETED)})
-            db.delete(row)
+            whiteboard_repo.delete_row(db, row)
             counts["removed"] += 1
 
 
@@ -554,7 +556,7 @@ def _repoint_link(db: Session, row, made: dict, alive: set[str], counts: dict) -
             whole = False
     row.data = json.dumps(data)
     if not whole and row.id in made.values():
-        db.delete(row)
+        whiteboard_repo.delete_row(db, row)
         counts["made"] -= 1
         for k in [k for k, v in made.items() if v == row.id]:
             del made[k]

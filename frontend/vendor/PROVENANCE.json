@@ -714,7 +714,27 @@
   "sha256": "ff053b805bf9d58b7cf95e59a7eb65f46e69c5304648d8f4a5fc1e10cc7356c1",
   "size": 1178,
   "library": "Phosphor Icons",
-  "version": "the web font build",
+  "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
+  "upstream": "https://phosphoricons.com",
+  "licence": "MIT",
+  "notice": "frontend/vendor/phosphor/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/phosphor/Phosphor-fill.woff2",
+  "sha256": "19003295a4905315fb1547c5fb87d53524ccb59bcae95acbab009e6ad5fed63e",
+  "size": 1472,
+  "library": "Phosphor Icons",
+  "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
+  "upstream": "https://phosphoricons.com",
+  "licence": "MIT",
+  "notice": "frontend/vendor/phosphor/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/phosphor/Phosphor-full.woff2",
+  "sha256": "c2ea45ea05ff5c7df1936770c104725f2a68f43fd343f35f3da23a30b27de32a",
+  "size": 147380,
+  "library": "Phosphor Icons",
+  "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",
   "licence": "MIT",
   "notice": "frontend/vendor/phosphor/LICENSE"
@@ -724,7 +744,7 @@
   "sha256": "06b91e022b7ee899a63efced879392a74f0bacbda54e4467e9f663220d173a10",
   "size": 488636,
   "library": "Phosphor Icons",
-  "version": "the web font build",
+  "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",
   "licence": "MIT",
   "notice": "frontend/vendor/phosphor/LICENSE"
@@ -734,27 +754,27 @@
   "sha256": "396c5eae7f2dfb4d1f5432edd87109eda2f92a451b2167e43a26165b82770f75",
   "size": 488716,
   "library": "Phosphor Icons",
-  "version": "the web font build",
+  "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",
   "licence": "MIT",
   "notice": "frontend/vendor/phosphor/LICENSE"
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "c2ea45ea05ff5c7df1936770c104725f2a68f43fd343f35f3da23a30b27de32a",
-  "size": 147380,
+  "sha256": "4265ac2c3254df9751b465db7d06c865cac095f7d166e56ea8e9c79a9f86a963",
+  "size": 56864,
   "library": "Phosphor Icons",
-  "version": "the web font build",
+  "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",
   "licence": "MIT",
   "notice": "frontend/vendor/phosphor/LICENSE"
  },
  {
   "path": "frontend/vendor/phosphor/style.css",
-  "sha256": "24b6a12379074947d8eec0835a96ebfe959760ef31e7963a916a5b6317952a37",
-  "size": 78081,
+  "sha256": "49c67adf906aefe7ab84ce229c70054e0bc4fe09f991bd8c79dd979910499b77",
+  "size": 79117,
   "library": "Phosphor Icons",
-  "version": "the web font build",
+  "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",
   "licence": "MIT",
   "notice": "frontend/vendor/phosphor/LICENSE"

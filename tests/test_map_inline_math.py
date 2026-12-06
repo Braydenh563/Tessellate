@@ -37,5 +37,5 @@ def test_the_gaps_between_formulas_still_get_bold_code_and_links() -> None:
 
 
 def test_the_rule_is_the_one_that_keeps_money_plain() -> None:
-    notes = (ROOT / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     assert "(?<!\\$)\\$(?!\\$|\\s)" in notes and "(?!\\$|\\d)/g" in notes

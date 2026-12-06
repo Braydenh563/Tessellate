@@ -32,5 +32,5 @@ def test_the_section_list_keeps_a_floor() -> None:
 
 def test_the_column_scrolls_as_one_when_it_overflows() -> None:
     """Source text: overflow, clipping and sizes are only measured in a running browser (the sweeps); this pins the CSS rule that gives them."""
-    body = _rule("07-whiteboard-misc.css", ".ocr-regions")
+    body = _rule("library-lazy.css", ".ocr-regions")  # moved to the library bundle with the rest of the OCR column
     assert re.search(r"overflow-y:\s*auto", body), "the column's overflow was cut off, not scrolled"

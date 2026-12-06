@@ -18,11 +18,11 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import unwrapped
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces, frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 DOCS = documents_text()
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -216,7 +216,7 @@ def test_a_key_does_not_rewrite_the_root_class():
     """`classList.remove` writes the attribute even when the class is absent:
     every key woke the observers of `<html>` (measured 60 class records in 60
     keys, 13 diagram theme redraws); now 0."""
-    avatars = (JS / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     assert 'if (root.classList.contains("is-idle")) root.classList.remove("is-idle");' in avatars
     assert 'document.documentElement.classList.remove("is-idle");' not in avatars
 
@@ -232,7 +232,7 @@ def test_the_caret_readout_is_drawn_once_per_key_in_the_engine():
 # patches the Live set instead of rebuilding the visible lines, a table is
 # parsed from its own lines, and a fresh frame closure is known by its source.
 ROOT = JS.parent.parent
-CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8")
+CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8") + (JS / "documents-cm-widgets.js").read_text(encoding="utf-8")
 _LOAD = f"""
 const fs = require("fs"), vm = require("vm");
 const read = (f) => fs.readFileSync({json.dumps(str(ROOT / "frontend"))} + "/" + f, "utf8");
@@ -318,6 +318,7 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + _STUBS)}, ctx);\n"
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
+        + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)};\n"
         + """
 const out = vm.runInContext(`(() => {

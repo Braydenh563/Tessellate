@@ -9,9 +9,10 @@ Measured at 390 (scratchpad probe): the first open of a day still moves 44px,
 a later open moves 0 (first row at 427 before and after the chips).
 """
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent / "frontend"
-JS = (ROOT / "js" / "timeline.js").read_text(encoding="utf-8")
+JS = frontend_text("timeline.js")
 CSS = (ROOT / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
 
 

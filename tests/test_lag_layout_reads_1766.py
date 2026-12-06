@@ -21,12 +21,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import frontend_text
+from tests._js_scope import unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-MOTION = unwrapped((JS / "atlas-motion.js").read_text(encoding="utf-8"))
-AV = unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+MOTION = unwrapped_whole(JS / "atlas-motion.js")
+AV = frontend_text("avatars.js")
 MENU = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
 
 #: Everything that makes the browser bring style or layout up to date.

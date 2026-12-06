@@ -22,6 +22,7 @@ from tessellate.ai import composer_voice, tensions
 from tessellate.core.database import DerivedFact, Reminder
 from tessellate.entry import manager
 from tests._clock import pin_clock
+from tests._app_js import frontend_text
 
 NOW = datetime(2026, 11, 10, 9, 0)
 
@@ -215,7 +216,7 @@ def test_p11_three_a_day_none_after_a_key_press_and_one_fact_once_a_week():
 
 
 def test_p11_the_companion_has_one_switch_for_remarks_and_the_act_chip_makes_a_reminder():
-    boot = (_ROOT / "frontend/js/avatars.js").read_text(encoding="utf-8")
+    boot = frontend_text("avatars.js")
     assert '["remark", "Say something from your notes now and then", ["remark"]]' in boot
     lazy = (_ROOT / "frontend/js/companion-remark.js").read_text(encoding="utf-8")
     assert 'apiJson("/reminders", { method: "POST"' in lazy and "entry_id: act.entry_id" in lazy

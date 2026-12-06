@@ -16,6 +16,7 @@ import pytest
 from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,7 +40,7 @@ def _node(script: str):
 
 def _js() -> str:
     """Built per use, not held from collection on: the app's code plus a file is 27 MB a copy."""
-    return app_js_text() + (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    return app_js_text() + frontend_text("editor.js")
 
 
 def _weblink(value: str, s: int, e: int):

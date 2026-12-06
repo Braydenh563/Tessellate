@@ -20,6 +20,12 @@ window.addEventListener("offline", reflectOnlineState);
 window.addEventListener("online", reflectOnlineState);
 reflectOnlineState();
 
+//: status-chip-says (L-world-class-104)
+for (const chip of [$("power-saver-indicator"), $("offline-indicator")]) {
+  chip?.addEventListener("click", () => toast(chip.title, "info"));
+  chip?.addEventListener("keydown", (e) => e.key === "Enter" && chip.click());
+}
+
 // --- writing room wiring ---
 onSurface("notes", () => ensureModule("notesLazy"));
 onSurface("notes", () => {
@@ -511,30 +517,20 @@ function openGlobalFind(opts = {}) {
     $("settings-search").select();
     return;
   }
+  //: **Shown means no `.hidden` on it or any ancestor** (the markup read `wbOwnsChord` makes). The view's own class
+  //: stays clear when its tab is hidden, so after one board had been opened every other tab's Ctrl+F went to that
+  //: hidden board's search and nothing opened (owner, 2026-12-05: "ctrl f could work on every page but now it cant").
   if (
-    ["wb-canvas-view", "library-view-whiteboard"].every((id) => $(id) && !$(id).classList.contains("hidden")) &&
+    ["wb-canvas-view", "library-view-whiteboard"].every((id) => $(id) && !$(id).closest(".hidden")) &&
     window.wbOpenBoardSearch
   ) {
     wbOpenBoardSearch();
     return;
   }
   const bar = $("global-find-bar");
-  //: The Documents tab's fallback (the editor engine failed to load) keeps the engine panel's two reach-outs, made on first use
-  //: (not in the page: the boot element cap) and shown on that tab only.
-  let reach = bar.querySelector(".global-find-docs");
-  if (!reach && $("tab-documents")) {
-    reach = Object.assign(document.createElement("span"), { className: "global-find-docs" });
-    const mk = (name, label, title, run) => {
-      const b = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", name, textContent: label, title });
-      b.addEventListener("click", run);
-      return b;
-    };
-    reach.append(
-      mk("all-documents", "All documents", "Find this in every document", () => docFindInDocuments($("global-find-input").value)),
-      mk("replace-in-all", "Replace in all", "Replace this in every document", () => openDocReplace({ find: $("global-find-input").value })),
-    );
-    $("global-find-count").after(reach);
-  }
+  //: The Documents tab's fallback (the editor engine failed to load) keeps the engine panel's two reach-outs: made on
+  //: first use by documents-code.js (a property of this function, so Documents-only code stays out of the boot).
+  const reach = $("tab-documents") && openGlobalFind.docsReach?.(bar);
   if (reach) reach.hidden = !($("tab-documents") && !$("tab-documents").classList.contains("hidden"));
   bar.classList.remove("hidden");
   const input = $("global-find-input");
@@ -808,8 +804,18 @@ function dashboardGreetingPersona() {
 
 //: Its face beside the picker (the owner: "I want the persona avatar to
 //: appear next to where you set the persona for the dashboard greeting").
-function paintDashboardPersonaMark() {
-  fillPersonaMark($("dashboard-persona-mark"), dashboardGreetingPersona(), 28);
+//: `later`: the Personas pane's press asks for it a frame on, as the rows' faces are (INBOX 1696 f): drawn in
+//: the press it was 20 to 58 ms of Personas' click at 4x CPU, the one pane over 200 ms (SH12, L-world-class-844).
+//: A face already showing that persona is not drawn again; the later draw reads the persona when it runs.
+function paintDashboardPersonaMark({ later = false } = {}) {
+  const holder = $("dashboard-persona-mark");
+  if (!holder || (holder.dataset.markFor === dashboardGreetingPersona() && holder.firstElementChild)) return;
+  const draw = () => {
+    const name = dashboardGreetingPersona();
+    holder.dataset.markFor = name;
+    fillPersonaMark(holder, name, 28);
+  };
+  later ? afterFrames(() => setTimeout(draw), 1) : draw();
 }
 
 for (const id of RESPONSE_MODE_SELECTS) {
@@ -1381,29 +1387,12 @@ onSurface("reminders", () => {
   $("reminder-add").addEventListener("click", reminderComposeAdd); // quickadd.js
   $("reminders-new")?.addEventListener("click", openReminderCompose);
   $("reminder-clear-done").addEventListener("click", () => loadReminders.act("clear"));
-  $("reminders-page-size").value = remindersPageSize;
-  $("reminders-page-size").addEventListener("change", (e) => {
-    remindersPageSize = e.target.value;
-    prefs.set("reminders-page-size", remindersPageSize);
-    remindersDonePage = 1;
-    loadReminders();
-  });
-  $("reminders-done-page-prev").addEventListener("click", () => {
-    if (remindersDonePage <= 1) return;
-    remindersDonePage -= 1;
-    loadReminders();
-  });
-  $("reminders-done-page-next").addEventListener("click", () => {
-    remindersDonePage += 1; // clamped back down inside paginateDoneReminders if this overshoots
-    loadReminders();
-  });
   for (const button of document.querySelectorAll("#reminder-filter button")) {
     button.addEventListener("click", () => {
       reminderFilter = button.dataset.filter;
       for (const b of document.querySelectorAll("#reminder-filter button")) {
         setActiveChoice(b, b === button);
       }
-      remindersDonePage = 1; // a filter switch can change what's even in Done
       loadReminders();
     });
   }

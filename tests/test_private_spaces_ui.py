@@ -12,8 +12,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from tessellate.ai import help_topics_more
-from tests._js_scope import unwrapped
-from tests._app_js import index_html_text
+from tests._js_scope import unwrapped, canvas_text
+from tests._app_js import index_html_text, with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -22,8 +23,8 @@ LAZY = (JS / "private-spaces.js").read_text(encoding="utf-8")
 
 
 def _dialog(dialog_id: str) -> str:
-    start = INDEX.index(f'<dialog id="{dialog_id}"')
-    return INDEX[start : INDEX.index("</dialog>", start)]
+    start = INDEX.index(f'<sheet-host id="{dialog_id}"')
+    return INDEX[start : INDEX.index("</sheet-host>", start)]
 
 
 def test_new_space_and_edit_space_carry_a_private_switch_with_help():
@@ -60,18 +61,18 @@ def test_it_unlocks_with_the_password_or_pin_and_locks_on_close():
 
 def test_leaving_asks_keep_private_first():
     assert 'cancelLabel: "Keep it private"' in LAZY and 'confirmLabel: "Make it ordinary"' in LAZY
-    batch = (JS / "batch-space.js").read_text(encoding="utf-8")
+    batch = unwrapped((JS / "batch-space.js").read_text(encoding="utf-8"))
     assert 'privateSpaces("askKeep"' in batch and "keep_private: keepPrivate" in batch
 
 
 def test_a_notes_private_row_is_locked_on_inside():
-    menu = (JS / "entry-menu.js").read_text(encoding="utf-8")
+    menu = unwrapped((JS / "entry-menu.js").read_text(encoding="utf-8"))
     assert '"Move it out of this space to share it"' in menu and "disabled: true" in menu
 
 
 def test_the_idle_minutes_are_in_settings():
     assert 'id="account-private-idle"' in INDEX
-    assert 'setPreference("private_space_idle_minutes"' in unwrapped((JS / "settings-controls.js").read_text(encoding="utf-8"))
+    assert 'setPreference("private_space_idle_minutes"' in with_pieces("settings-controls.js")
 
 
 def test_the_guide_explains_private_spaces():
@@ -83,12 +84,12 @@ def test_the_guide_explains_private_spaces():
 def test_a_private_reminder_is_announced_by_its_notice():
     """Round 2: the browser's notification, toast and centre say "A private
     reminder" (the server's `notice`), never the words."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert ".map((r) => ({ ...r, ...r.notice }))" in status
 
 
 def test_the_graph_draws_a_sealed_link_end_as_a_muted_dashed_node():
-    canvas = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert "private: [1, 2]" in canvas
     assert 'node.type === "private") return `${node.preview}\\nIn a locked private space`' in canvas
     assert 'node.type === "unresolved" || node.type === "private") return gcTokens.muted' in canvas
@@ -106,3 +107,13 @@ def test_the_idle_lock_is_noticed_from_an_open_state():
     assert "state.status = { ...(state.status || {}), open: true };" in LAZY
     assert 'toastAction("Private spaces locked.", "Unlock", unlock)' in LAZY
     assert "setInterval" not in LAZY
+
+
+def test_deleting_a_locked_space_asks_for_the_password_and_sends_again():
+    """L697: the 423 used to land as a bare message with no way to unlock."""
+    text = unwrapped((JS / "batch-space.js").read_text(encoding="utf-8"))
+    start = text.index("async function spaceDeleteSubmit")
+    body = text[start : text.index("\n}\n", start)]
+    assert "answered.status === 423" in body
+    assert 'privateSpaces("unlock")' in body
+    assert '(await privateSpaces("unlock"))) answered = await send();' in body

@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from tests._app_js import with_pieces
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -53,7 +54,7 @@ def test_hr9_a_stop_before_the_first_word_writes_what_happened_into_the_bubble()
 
 
 def test_hr10_the_task_chip_title_does_not_repeat_the_label():
-    src = _text("status.js")
+    src = frontend_text("status.js")
     assert "...backgroundTasks.slice(1).map" in src
     assert "backgroundTasks.map((t) => `${t.label}" not in src
 
@@ -104,7 +105,8 @@ def test_ai3_a_faded_companion_is_not_a_tab_stop():
     # A visit (the enlarged preview) takes the dodge off, so it takes the inert off too.
     assert 'buddy.removeAttribute("inert");' in _text("companion-menu.js")
     # The tab-away state hides it outright, which also leaves the tab order.
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    # The companion rules moved from 07 to characters-lazy.css (L-world-class-350).
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"#nm-buddy\.nmb-away \{[^}]*visibility: hidden", css)
 
 
@@ -136,7 +138,7 @@ def test_ai10_requests_are_clipped_to_the_server_caps_before_they_go():
     follow = chat_request.FollowupBody.model_fields
     assert cap == follow["question"].metadata[0].max_length
     assert answer == follow["answer"].metadata[0].max_length
-    assert 'clipFor("warm", q)' in _text("navigation.js")
+    assert 'clipFor("warm", q)' in frontend_text("navigation.js")
     for name in ("chat-attach.js", "ask-compose.js"):
         assert 'clipFor("followQuestion", question)' in _text(name) and 'clipFor("followAnswer", answer)' in _text(name)
     # A one-word answer has no outline: the mind map item is not offered for it.
@@ -215,7 +217,7 @@ def test_hr18_a_shut_model_group_builds_no_cards_until_it_opens():
 def test_hr23_the_log_list_draws_the_newest_window_and_offers_the_rest():
     """500 records were 500 rows built on open (90 to 126 ms); the list draws the
     newest 200 and a row offers earlier ones, so follow mode still ends on the newest (HR23)."""
-    js = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    js = with_pieces("settings.js")
     body = js[js.index("function renderLogList()") :][:1800]
     assert "LOG_WINDOW" in js and "visible.slice(-cap)" in body, body
     assert "earlier record" in body, "the rest is one press away"

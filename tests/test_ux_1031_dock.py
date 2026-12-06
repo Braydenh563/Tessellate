@@ -9,6 +9,7 @@ the one history, so Back names the view before it."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,7 +20,7 @@ def _js(name: str) -> str:
 
 def test_every_dock_folds_by_width_and_never_by_count():
     """INBOX 1520 (the owner, N27): items fold into the ⋯ only when the row runs out of room."""
-    text = _js("phone-shell.js")
+    text = frontend_text("phone-shell.js")
     assert "DOCK_FOLD_PAST" not in text and "dockItemCount" not in text and "DOCK_KEEPS_ABOVE" not in text
     fit = text.split("function fitDock(dock)", 1)[1].split("\n}\n", 1)[0]
     # Everything shown first, so the answer depends on the width alone; then the arrange zone, then the actions.
@@ -37,7 +38,7 @@ def test_a_dock_in_a_template_surface_is_watched_once_it_is_built():
     """C20 (W34): Notes is a `<template data-surface>` built on its first open (X15), so its dock was not
     in the page when `initDockFolding` looked: nothing watched it and, with the connections rail open, it
     wrapped to two rows (82 px against 46) at 1366 to 1500. Each surface's docks are watched as it is built."""
-    text = _js("phone-shell.js")
+    text = frontend_text("phone-shell.js")
     init = text.split("function initDockFolding()", 1)[1].split("\n}\n", 1)[0]
     assert "watchDocks" in init and "onSurface(" in init and "SURFACES" in init
     assert "WeakSet" in init, "a dock is observed once, however many surfaces build around it"
@@ -52,5 +53,5 @@ def test_a_batch_act_hands_focus_back_to_select():
 def test_a_note_opened_from_the_list_is_a_step_of_the_one_history():
     text = _js("capture-ask.js")
     assert 'recordTabVisit("notes", `note:${id}`' in text
-    nav = _js("navigation.js")
+    nav = frontend_text("navigation.js")
     assert "title: prev ? `Back to ${entryLabel(prev)}`" in nav

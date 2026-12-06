@@ -8,11 +8,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-MORE = (ROOT / "frontend" / "js" / "whiteboard-map-more.js").read_text(encoding="utf-8")
-CMD = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+MORE = (ROOT / "frontend" / "js" / "whiteboard-map-stamps.js").read_text(encoding="utf-8")
+CMD = frontend_text("whiteboard-commands.js")
 HTML = index_html_text()
 PLAN = (ROOT / "docs" / "roadmap" / "WHITEBOARD_PLAN.md").read_text(encoding="utf-8")
 

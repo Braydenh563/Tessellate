@@ -16,481 +16,484 @@
 //: new one arrives**, and is put back if the pass fails or is stopped: a
 //: half-written revision over settled writing is the one outcome this feature
 //: must never produce.
-async function composeDraft() {
-  const written = $("draft-thoughts").value;
-  // Only the part they've added since the last pass. If they edited earlier
-  // text, the prefix no longer matches and everything is sent again, the
-  // safe direction: the model repeats itself rather than losing a thought.
-  const thoughts = written.startsWith(foldedThoughts)
-    ? written.slice(foldedThoughts.length).trim()
-    : written.trim();
-  const draft = $("draft-text").value;
-  if (!thoughts && !draft.trim() && !draftSources.length) {
-    setDraftStatus("Write a thought first.", true);
-    $("draft-thoughts").focus();
-    return;
-  }
-  const instruction = $("draft-instruction").value.trim();
-  setDraftStatus("");
-  setDraftWorking(draft.trim() ? "ph:spin Revising…" : "ph:spin Drafting…");
-  const thinkingHost = $("draft-thinking");
-  const thinking = thinkingFoldIn(thinkingHost);
-  const thinkingText = thinking.querySelector(".thinking");
-  thinkingText.textContent = "";
-  thinkingHost.classList.add("hidden");
-  thinking.open = false;
-  draftController = new AbortController();
-  setDraftBusy(true);
+(() => {
+  async function composeDraft() {
+    const written = $("draft-thoughts").value;
+    // Only the part they've added since the last pass. If they edited earlier
+    // text, the prefix no longer matches and everything is sent again, the
+    // safe direction: the model repeats itself rather than losing a thought.
+    const thoughts = written.startsWith(foldedThoughts)
+      ? written.slice(foldedThoughts.length).trim()
+      : written.trim();
+    const draft = $("draft-text").value;
+    if (!thoughts && !draft.trim() && !draftSources.length) {
+      setDraftStatus("Write a thought first.", true);
+      $("draft-thoughts").focus();
+      return;
+    }
+    const instruction = $("draft-instruction").value.trim();
+    setDraftStatus("");
+    setDraftWorking(draft.trim() ? "ph:spin Revising…" : "ph:spin Drafting…");
+    const thinkingHost = $("draft-thinking");
+    const thinking = thinkingFoldIn(thinkingHost);
+    const thinkingText = thinking.querySelector(".thinking");
+    thinkingText.textContent = "";
+    thinkingHost.classList.add("hidden");
+    thinking.open = false;
+    draftController = new AbortController();
+    setDraftBusy(true);
 
-  let streamed = "";
-  let started = false;
-  let thought = "";
-  let done = null;
-  try {
-    await streamDraft(
-      {
-        thoughts,
-        draft,
-        instruction,
-        kind: $("draft-kind").value,
-        tone: $("draft-tone").value,
-        length: $("draft-length").value,
-        source_ids: draftSources.map((s) => s.id),
-      },
-      draftController.signal,
-      (event) => {
-        if (event.type === "thinking") {
-          thought += event.text;
-          thinkingHost.classList.remove("hidden");
-          thinking.open = true;
-          // Capped, so `thinkingPaint` keeps the newest line in view: a box
-          // that always shows its first line stops saying anything.
-          thinkingPaint(thinking, thought);
-        } else if (event.type === "delta") {
-          if (!started) {
-            started = true;
-            // The first token is the moment the old draft is safe to replace:
-            // an undo point goes in here, not before the call.
-            if (draft.trim()) pushDraftUndo();
-            $("draft-text").value = "";
+    let streamed = "";
+    let started = false;
+    let thought = "";
+    let done = null;
+    try {
+      await streamDraft(
+        {
+          thoughts,
+          draft,
+          instruction,
+          kind: $("draft-kind").value,
+          tone: $("draft-tone").value,
+          length: $("draft-length").value,
+          source_ids: draftSources.map((s) => s.id),
+        },
+        draftController.signal,
+        (event) => {
+          if (event.type === "thinking") {
+            thought += event.text;
+            thinkingHost.classList.remove("hidden");
+            thinking.open = true;
+            // Capped, so `thinkingPaint` keeps the newest line in view: a box
+            // that always shows its first line stops saying anything.
+            thinkingPaint(thinking, thought);
+          } else if (event.type === "delta") {
+            if (!started) {
+              started = true;
+              // The first token is the moment the old draft is safe to replace:
+              // an undo point goes in here, not before the call.
+              if (draft.trim()) pushDraftUndo();
+              $("draft-text").value = "";
+            }
+            streamed += event.text;
+            $("draft-text").value = streamed;
+            updateDraftCount();
+          } else if (event.type === "done") {
+            done = event;
           }
-          streamed += event.text;
-          $("draft-text").value = streamed;
-          updateDraftCount();
-        } else if (event.type === "done") {
-          done = event;
         }
+      );
+    } catch (error) {
+      $("draft-text").value = draft;
+      updateDraftCount();
+      if (error.name === "AbortError") {
+        // Nothing was kept, so nothing is lost, say so rather than showing it
+        // as a failure.
+        setDraftStatus("Stopped. Your thoughts and draft are untouched.");
+      } else {
+        setDraftStatus(error.message, true);
       }
-    );
-  } catch (error) {
-    $("draft-text").value = draft;
-    updateDraftCount();
-    if (error.name === "AbortError") {
-      // Nothing was kept, so nothing is lost, say so rather than showing it
-      // as a failure.
-      setDraftStatus("Stopped. Your thoughts and draft are untouched.");
-    } else {
-      setDraftStatus(error.message, true);
+      draftController = null;
+      setDraftBusy(false);
+      return;
     }
     draftController = null;
     setDraftBusy(false);
-    return;
-  }
-  draftController = null;
-  setDraftBusy(false);
 
-  const finished = done && typeof done.draft === "string" ? done.draft : streamed;
-  //: A composed pass (no model) has no delta to take the undo point at.
-  const composed = done?.by === "composer";
-  if (composed && !started && draft.trim() && finished !== draft) pushDraftUndo();
-  $("draft-text").value = finished || draft;
-  updateDraftCount();
-  // Collapsed once it lands: the thinking is worth watching and not worth
-  // keeping open over the draft it was about.
-  thinking.classList.toggle("hidden", !thought);
-  thinking.open = false;
-  if (done && done.message) {
-    setDraftStatus(done.message, true);
-  } else {
-    // The thoughts have been folded in, remember that, but never delete what
-    // they wrote. Clearing the box was reported twice as the app eating the
-    // user's text, and it is: the raw thoughts are often the only copy of an
-    // idea, and the draft is a rewrite of them, not a replacement.
-    if (thoughts) foldedThoughts = written;
-    $("draft-instruction").value = "";
-    rememberDraftVersion($("draft-text").value);
-    markDraftComposed(composed);
-    setDraftStatus(
-      composed
-        ? done.said
-        : thoughts
-          ? "Folded your thoughts into the draft, your notes above are untouched."
-          : "Draft updated: edit it, or add more thoughts."
-    );
-    //: L-documents-77: a small model invents times and numbers despite the
-    //: prompt; the server names those no thought, note or old draft holds.
-    const unsourced = done?.unsourced || [];
-    if (unsourced.length) setDraftStatus(`Check before sending, not in your thoughts or notes: ${unsourced.slice(0, 6).join(", ")}.`, true);
-    //: Only when it moved: a pass that left the draft alone says why in
-    //: the status line (a live region), and "updated" would contradict it.
-    if ($("draft-text").value !== draft) announce("The draft has been updated.");
-  }
-  drawDraftDiagram();
-  saveDraftLocally();
-}
-
-//: **A diagram pass shows its picture** (UX review 1031, L11): the box holds
-//: the ```mermaid source, which a saved note draws, so the preview is drawn
-//: here the way a document draws it (`mermaidDrawIn`, DESIGN.md's recipe).
-function drawDraftDiagram() {
-  const host = $("draft-diagram");
-  const source = /```mermaid\n([\s\S]*?)\n```/.exec($("draft-text").value)?.[1];
-  host.replaceChildren();
-  host.classList.toggle("hidden", !source);
-  if (!source) return;
-  const block = host.appendChild(document.createElement("div"));
-  block.className = "code-block";
-  const code = block.appendChild(document.createElement("pre")).appendChild(document.createElement("code"));
-  code.dataset.lang = "mermaid";
-  code.textContent = source;
-  ensureModule("mermaid").then((ok) => (ok ? mermaidDrawIn(host) : null)).catch(() => {});
-}
-
-//: The chip on a pass the composer wrote with no model (INBOX 1466).
-function markDraftComposed(on) {
-  const chip = $("draft-by");
-  chip.textContent = draftSources.length ? "From your notes" : "From your words";
-  chip.classList.toggle("hidden", !on);
-}
-
-//: The NDJSON reader for the writing desk. Hand-rolled rather than through
-//: `apiJson`, which cannot expose a streaming body, and deliberately small:
-//: the chat's reader carries a turn's worth of event kinds and an idle
-//: timeout for a conversation that can stall for minutes, and none of that
-//: belongs to a one-shot draft. A malformed line is skipped rather than
-//: thrown out of the loop, the same rule the chat reader keeps, so one bad
-//: frame cannot lose a draft that is already half written.
-async function streamDraft(body, signal, onEvent) {
-  // `api.stream` (F5): the Response, with 401 and refusals already handled.
-  const response = await api.stream("/drafts/compose/stream", {
-    method: "POST",
-    body: JSON.stringify(body),
-    signal,
-  });
-  //: A handler that throws on one frame is logged, not allowed to end a draft that is half written.
-  const safely = (event) => {
-    try {
-      onEvent(event);
-    } catch (err) {
-      recordBrowserLog("WARN", [`[Draft stream] A handler threw on a ${event?.type} line: ${err?.message}`]);
-    }
-  };
-  await ensureModule("ndjson");
-  await api.ndjson(response, safely, { label: "Draft stream" });
-}
-
-//: **Name the draft.** `POST /drafts/title` shipped with the writing room
-//: and had no caller anywhere: the model could name a finished draft and
-//: nothing ever asked it to. A note's title in this app is its leading
-//: `# Heading` (see `withTitle`), which is the one part of a long draft
-//: nobody writes, and the capture box has a title field while this panel
-//: never did.
-//:
-//: Undoable like every other pass here, for the reason `pushDraftUndo`
-//: carries at length: handing your writing to the model is never a one-way
-//: door. An existing heading is replaced rather than stacked, because
-//: pressing this twice must not leave two of them.
-async function suggestDraftTitle() {
-  const box = $("draft-text");
-  const button = $("draft-title");
-  const draft = box.value.trim();
-  if (!draft) {
-    setDraftStatus("Write a draft first, then it has something to name.", true);
-    return;
-  }
-  button.disabled = true;
-  setDraftStatus("");
-  setDraftWorking("ph:spin Thinking of a title…");
-  try {
-    const body = await apiJson("/drafts/title", {
-      method: "POST",
-      body: JSON.stringify({ draft }),
-    });
-    const title = (body.title || "").trim();
-    //: The route answers `""` rather than an error when the model is not
-    //: running or its answer was not a title (too long, too many words: see
-    //: `drafter.suggest_title`). That is a real answer and it gets a real
-    //: sentence, not a thrown error.
-    //: With no model the server takes the title from the draft's own words
-    //: (`by: "composer"`, owner-1026b K3), so an empty answer there means the
-    //: draft has no sentence to take one from, not that a model is off.
-    if (!title) {
+    const finished = done && typeof done.draft === "string" ? done.draft : streamed;
+    //: A composed pass (no model) has no delta to take the undo point at.
+    const composed = done?.by === "composer";
+    if (composed && !started && draft.trim() && finished !== draft) pushDraftUndo();
+    $("draft-text").value = finished || draft;
+    updateDraftCount();
+    // Collapsed once it lands: the thinking is worth watching and not worth
+    // keeping open over the draft it was about.
+    thinking.classList.toggle("hidden", !thought);
+    thinking.open = false;
+    if (done && done.message) {
+      setDraftStatus(done.message, true);
+    } else {
+      // The thoughts have been folded in, remember that, but never delete what
+      // they wrote. Clearing the box was reported twice as the app eating the
+      // user's text, and it is: the raw thoughts are often the only copy of an
+      // idea, and the draft is a rewrite of them, not a replacement.
+      if (thoughts) foldedThoughts = written;
+      $("draft-instruction").value = "";
+      rememberDraftVersion($("draft-text").value);
+      markDraftComposed(composed);
       setDraftStatus(
-        body.by === "composer"
-          ? "There's no sentence here to take a title from yet. Write a little more."
-          : `Couldn't think of a title for this one. ${aiNameNow()} may not be running.`,
-        true
+        composed
+          ? done.said
+          : thoughts
+            ? "Folded your thoughts into the draft, your notes above are untouched."
+            : "Draft updated: edit it, or add more thoughts."
       );
+      //: L-documents-77: a small model invents times and numbers despite the
+      //: prompt; the server names those no thought, note or old draft holds.
+      const unsourced = done?.unsourced || [];
+      if (unsourced.length) setDraftStatus(`Check before sending, not in your thoughts or notes: ${unsourced.slice(0, 6).join(", ")}.`, true);
+      //: Only when it moved: a pass that left the draft alone says why in
+      //: the status line (a live region), and "updated" would contradict it.
+      if ($("draft-text").value !== draft) announce("The draft has been updated.");
+    }
+    drawDraftDiagram();
+    saveDraftLocally();
+  }
+
+  //: **A diagram pass shows its picture** (UX review 1031, L11): the box holds
+  //: the ```mermaid source, which a saved note draws, so the preview is drawn
+  //: here the way a document draws it (`mermaidDrawIn`, DESIGN.md's recipe).
+  function drawDraftDiagram() {
+    const host = $("draft-diagram");
+    const source = /```mermaid\n([\s\S]*?)\n```/.exec($("draft-text").value)?.[1];
+    host.replaceChildren();
+    host.classList.toggle("hidden", !source);
+    if (!source) return;
+    const block = host.appendChild(document.createElement("div"));
+    block.className = "code-block";
+    const code = block.appendChild(document.createElement("pre")).appendChild(document.createElement("code"));
+    code.dataset.lang = "mermaid";
+    code.textContent = source;
+    ensureModule("mermaid").then((ok) => (ok ? mermaidDrawIn(host) : null)).catch(() => {});
+  }
+
+  //: The chip on a pass the composer wrote with no model (INBOX 1466).
+  function markDraftComposed(on) {
+    const chip = $("draft-by");
+    chip.textContent = draftSources.length ? "From your notes" : "From your words";
+    chip.classList.toggle("hidden", !on);
+  }
+
+  //: The NDJSON reader for the writing desk. Hand-rolled rather than through
+  //: `apiJson`, which cannot expose a streaming body, and deliberately small:
+  //: the chat's reader carries a turn's worth of event kinds and an idle
+  //: timeout for a conversation that can stall for minutes, and none of that
+  //: belongs to a one-shot draft. A malformed line is skipped rather than
+  //: thrown out of the loop, the same rule the chat reader keeps, so one bad
+  //: frame cannot lose a draft that is already half written.
+  async function streamDraft(body, signal, onEvent) {
+    // `api.stream` (F5): the Response, with 401 and refusals already handled.
+    const response = await api.stream("/drafts/compose/stream", {
+      method: "POST",
+      body: JSON.stringify(body),
+      signal,
+    });
+    //: A handler that throws on one frame is logged, not allowed to end a draft that is half written.
+    const safely = (event) => {
+      try {
+        onEvent(event);
+      } catch (err) {
+        recordBrowserLog("WARN", [`[Draft stream] A handler threw on a ${event?.type} line: ${err?.message}`]);
+      }
+    };
+    await ensureModule("ndjson");
+    await api.ndjson(response, safely, { label: "Draft stream" });
+  }
+
+  //: **Name the draft.** `POST /drafts/title` shipped with the writing room
+  //: and had no caller anywhere: the model could name a finished draft and
+  //: nothing ever asked it to. A note's title in this app is its leading
+  //: `# Heading` (see `withTitle`), which is the one part of a long draft
+  //: nobody writes, and the capture box has a title field while this panel
+  //: never did.
+  //:
+  //: Undoable like every other pass here, for the reason `pushDraftUndo`
+  //: carries at length: handing your writing to the model is never a one-way
+  //: door. An existing heading is replaced rather than stacked, because
+  //: pressing this twice must not leave two of them.
+  async function suggestDraftTitle() {
+    const box = $("draft-text");
+    const button = $("draft-title");
+    const draft = box.value.trim();
+    if (!draft) {
+      setDraftStatus("Write a draft first, then it has something to name.", true);
       return;
     }
-    pushDraftUndo();
-    box.value = draftWithHeading(box.value, title);
-    updateDraftCount();
-    saveDraftLocally();
-    setDraftStatus(
-      body.by === "composer"
-        ? `Titled "${title}" from the draft's own words. Undo puts it back.`
-        : `Titled "${title}". Undo puts it back.`
-    );
-  } catch (error) {
-    setDraftStatus(error.message, true);
-  } finally {
-    button.disabled = false;
-    setDraftWorking();
-  }
-}
-
-//: The draft with `title` as its leading `# Heading`: replacing the one it
-//: already has, or put in front of it with the blank line markdown needs
-//: between a heading and its first paragraph.
-function draftWithHeading(draft, title) {
-  const rest = draft.replace(/^\s*#\s+[^\n]*\n*/, "");
-  return `# ${title}\n\n${rest.replace(/^\n+/, "")}`;
-}
-
-async function saveDraftAsNote(asDraft = false) {
-  const content = $("draft-text").value.trim();
-  const status = $("draft-status");
-  if (!content) {
-    status.classList.add("error");
-    status.textContent = "There's no draft to save yet.";
-    return;
-  }
-  status.classList.remove("error");
-  status.textContent = "Saving…";
-  const tags = $("draft-tags")
-    .value.split(",")
-    .map((t) => t.trim())
-    .filter(Boolean);
-  try {
-    let entry;
-    if (draftNoteId !== null) {
-      // Carried on from a note, so it goes back to that note. A second copy
-      // of a note you asked to continue is not a save, it is a fork, and the
-      // two would drift from the moment it was made. The same undo entry the
-      // rest of the app records for an edited note, so this is as reversible
-      // as any other change to it.
-      const before = (await fullEntry(draftNoteId).catch(() => null))?.content ?? "";
-      // The tags field only ever *adds* here: sending an empty list would
-      // strip the tags the note already carries, and an empty box on this
-      // desk means "I did not type any", never "take that note's tags off".
-      entry = await apiJson(`/entries/${draftNoteId}`, {
-        method: "PUT",
-        body: JSON.stringify(tags.length ? { content, tags } : { content }),
-      });
-      pushEntryPutUndo(
-        draftNoteId,
-        "Carried a note on from the writing desk",
-        { content: before },
-        { content }
-      );
-    } else {
-      // **A note by default, a draft when the caret says so** (owner,
-      // 2026-10-17: "the translated note I filed got filed as a draft"). The
-      // press says "Save as note" and now does it: filed in the background
-      // like any capture. "Save as draft" keeps the old behaviour, findable
-      // in the Drafts filter (sidebar, Library) like the text-selection
-      // popup's draft.
-      entry = await apiJson("/entries", {
+    button.disabled = true;
+    setDraftStatus("");
+    setDraftWorking("ph:spin Thinking of a title…");
+    try {
+      const body = await apiJson("/drafts/title", {
         method: "POST",
-        body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true }),
+        body: JSON.stringify({ draft }),
       });
-    }
-    const wroteBack = draftNoteId !== null;
-    clearDraftTarget();
-    foldedThoughts = "";
-    $("draft-thoughts").value = "";
-    $("draft-text").value = "";
-    $("draft-tags").value = "";
-    $("draft-thinking").classList.add("hidden");
-    markDraftComposed(false);
-    // The desk is clear, so its earlier versions and the notes this one was
-    // written from go too: a row of "v1 v2 v3" over an empty box offers a way
-    // back to drafts of a note that has already been filed.
-    draftSources = [];
-    draftVersions = [];
-    renderDraftSources();
-    renderDraftVersions();
-    updateDraftCount();
-    saveDraftLocally();
-    const kept = asDraft === true && !wroteBack;
-    status.textContent = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
-    toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
-    await refreshEntries([entry.id]);
-    flashEntry(entry.id); // show them where it landed
-  } catch (error) {
-    status.classList.add("error");
-    status.textContent = error.message;
-  }
-}
-
-//: The spinner and its words while a pass runs, in the Atlas column's head
-//: (INBOX 904 B76); no argument clears it. The status line below the user's
-//: thoughts keeps what a pass said when it ended.
-function setDraftWorking(label = "") {
-  setLabel($("draft-working"), label);
-  $("draft-working").classList.toggle("hidden", !label);
-}
-
-function setDraftBusy(busy) {
-  $("draft-compose").classList.toggle("hidden", busy);
-  $("draft-cancel").classList.toggle("hidden", !busy);
-  $("draft-undo").disabled = busy || draftUndoStack.length === 0;
-  // The draft box is being written into while this runs, so editing it would
-  // be editing something that is about to be overwritten by the next chunk.
-  $("draft-text").readOnly = busy;
-  if (!busy) setDraftWorking();
-  $("draft-refine").disabled = busy;
-  $("writing-room").classList.toggle("draft-writing", busy);
-}
-
-
-//: The caret half of the Save split button: one other way to save, as a draft
-//: (`kebabMenu`'s opener dressed as the split's second half, as the OCR
-//: workspace's Read does in `ocrSyncReadMenu`). Drawn when the writing room is
-//: first shown (`showNotesSection`), so the boot scripts do not carry it.
-function draftSaveMenuInit() {
-  const slot = $("draft-save-menu-slot");
-  if (!slot || slot.firstChild) return;
-  const wrap = kebabMenu(
-    [{ label: "ph:note-pencil Save as draft", title: "Keep it in Drafts to finish later, unfiled", run: () => saveDraftAsNote(true) }],
-    "More ways to save: as a draft"
-  );
-  const opener = wrap.querySelector(":scope > button");
-  if (opener) {
-    opener.id = "draft-save-menu";
-    //: Filled like the half beside it (INBOX 1337: kebabMenu's opener is
-    //: ghost, which left the caret grey beside an accent "Save as note").
-    opener.classList.remove("icon-only", "ghost");
-    opener.classList.add("split-button-caret");
-    setLabel(opener, "ph:caret-down");
-    opener.title = "More ways to save";
-    opener.setAttribute("aria-label", "More ways to save: as a draft");
-  }
-  slot.replaceChildren(wrap);
-}
-
-//: **The quick starts, and what the desk offers with no model** (INBOX 1488).
-//: The owner, on thoughts "I am japanese" that came back "I am japanese." with
-//: every chip still on offer: "if certain features are useless or not
-//: available with no ai they shouldnt be an option". With none connected the
-//: chips and menu entries that need one (`only: "model"`, `data-gate="model"`)
-//: are left off, the ones the composer does by rule (`only: "rule"`) come on,
-//: and a model connecting puts the desk back as it was. Moved here from
-//: chat-agent.js so the boot scripts carry none of it; drawn when the room is
-//: first shown (`showNotesSection`) or soon after boot (`LAZY_PRELOAD`).
-//:
-//: A chip sets what to write and, where it helps, the tone; nothing runs until
-//: Draft is pressed, so a chip is a starting point rather than a button that
-//: spends a minute of a local model's time on a guess.
-const DRAFT_QUICKSTARTS = [
-  { label: "Write up my notes", icon: "ph:note-pencil", kind: "note", title: "Turn what is in the box into one organised note" },
-  { label: "Carry on writing", icon: "ph:pencil-line", kind: "continue", only: "model", title: "Keep writing from where the draft stops, in the same voice" },
-  { label: "Say it plainly", icon: "ph:chat-text", kind: "rewrite", tone: "plain", only: "model", title: "The same draft in plain words" },
-  { label: "Tidy and spellcheck", icon: "ph:check-circle", kind: "tidy", only: "rule", title: "Fix spelling, capitals, apostrophes and full stops, nothing reworded" },
-  { label: "Say it plainly", icon: "ph:chat-text", kind: "plain", only: "rule", title: "Swap long words and phrases for plain ones and split long sentences" },
-  { label: "Make it formal", icon: "ph:briefcase", kind: "formal", only: "rule", title: "Spell out contractions and swap slang for the formal word" },
-  { label: "Bullets to prose", icon: "ph:text-align-left", kind: "expand", title: "Open the bullet points out into paragraphs" },
-  { label: "Prose to bullets", icon: "ph:list-bullets", kind: "bullets", title: "Close the writing back up into bullet points" },
-  { label: "Make a diagram", icon: "ph:tree-structure", kind: "diagram", title: "Draw the steps, dates or points in the box as a flowchart, timeline or mind map" },
-  //: The language is the last one chosen in the kind menu's "Translate into"
-  //: group, Spanish until one has been; the menu shows which, and changing
-  //: it there is how another language is picked.
-  { label: "Translate", icon: "ph:translate", kind: "translate", only: "model", title: "Translate what is in the box, into the language chosen in the menu" },
-];
-
-function renderDraftQuickstarts() {
-  const host = document.getElementById("draft-quickstarts");
-  if (!host) return;
-  host.replaceChildren();
-  const rule = aiIsOff();
-  for (const start of DRAFT_QUICKSTARTS) {
-    if (start.only && (start.only === "rule") !== rule) continue;
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "library-chip";
-    chip.dataset.kind = start.kind;
-    chip.title = start.title;
-    setLabel(chip, `${start.icon} ${start.label}`);
-    chip.addEventListener("click", () => {
-      $("draft-kind").value = start.kind === "translate" ? draftTranslateKind() : start.kind;
-      if (start.tone) $("draft-tone").value = start.tone;
-      markDraftQuickstart(start.kind);
-      //: A line left by the last chip is about that chip: cleared first.
-      setDraftStatus("");
+      const title = (body.title || "").trim();
+      //: The route answers `""` rather than an error when the model is not
+      //: running or its answer was not a title (too long, too many words: see
+      //: `drafter.suggest_title`). That is a real answer and it gets a real
+      //: sentence, not a thrown error.
+      //: With no model the server takes the title from the draft's own words
+      //: (`by: "composer"`, owner-1026b K3), so an empty answer there means the
+      //: draft has no sentence to take one from, not that a model is off.
+      if (!title) {
+        setDraftStatus(
+          body.by === "composer"
+            ? "There's no sentence here to take a title from yet. Write a little more."
+            : `Couldn't think of a title for this one. ${aiNameNow()} may not be running.`,
+          true
+        );
+        return;
+      }
+      pushDraftUndo();
+      box.value = draftWithHeading(box.value, title);
+      updateDraftCount();
       saveDraftLocally();
-      $("draft-thoughts").focus();
-    });
-    host.appendChild(chip);
+      setDraftStatus(
+        body.by === "composer"
+          ? `Titled "${title}" from the draft's own words. Undo puts it back.`
+          : `Titled "${title}". Undo puts it back.`
+      );
+    } catch (error) {
+      setDraftStatus(error.message, true);
+    } finally {
+      button.disabled = false;
+      setDraftWorking();
+    }
   }
-  markDraftQuickstart($("draft-kind").value);
-}
 
-//: The chip and the select say the same thing, so picking either marks the
-//: other: two controls that disagree about what the next pass will do is the
-//: defect this feature is full of everywhere else it has been tried.
-function markDraftQuickstart(kind) {
-  const host = $("draft-quickstarts");
-  if (!host) return;
-  for (const chip of host.children) {
-    const own = chip.dataset.kind;
-    const on = own === kind || (own === "translate" && String(kind).startsWith("translate-"));
-    chip.classList.toggle("active", on);
-    chip.setAttribute("aria-pressed", String(on));
+  //: The draft with `title` as its leading `# Heading`: replacing the one it
+  //: already has, or put in front of it with the blank line markdown needs
+  //: between a heading and its first paragraph.
+  function draftWithHeading(draft, title) {
+    const rest = draft.replace(/^\s*#\s+[^\n]*\n*/, "");
+    return `# ${title}\n\n${rest.replace(/^\n+/, "")}`;
   }
-}
 
-//: One select, with the entries its state allows. The options are kept as the
-//: page wrote them and put back whole, rather than hidden, because the
-//: styled menu in front of a `<select>` rebuilds from added and removed
-//: options and not from an attribute.
-const draftGate = { kept: new WeakMap(), off: null };
+  async function saveDraftAsNote(asDraft = false) {
+    const content = $("draft-text").value.trim();
+    const status = $("draft-status");
+    if (!content) {
+      status.classList.add("error");
+      status.textContent = "There's no draft to save yet.";
+      return;
+    }
+    status.classList.remove("error");
+    status.textContent = "Saving…";
+    const tags = $("draft-tags")
+      .value.split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    try {
+      let entry;
+      if (draftNoteId !== null) {
+        // Carried on from a note, so it goes back to that note. A second copy
+        // of a note you asked to continue is not a save, it is a fork, and the
+        // two would drift from the moment it was made. The same undo entry the
+        // rest of the app records for an edited note, so this is as reversible
+        // as any other change to it.
+        const before = (await fullEntry(draftNoteId).catch(() => null))?.content ?? "";
+        // The tags field only ever *adds* here: sending an empty list would
+        // strip the tags the note already carries, and an empty box on this
+        // desk means "I did not type any", never "take that note's tags off".
+        entry = await apiJson(`/entries/${draftNoteId}`, {
+          method: "PUT",
+          body: JSON.stringify(tags.length ? { content, tags } : { content }),
+        });
+        pushEntryPutUndo(
+          draftNoteId,
+          "Carried a note on from the writing desk",
+          { content: before },
+          { content }
+        );
+      } else {
+        // **A note by default, a draft when the caret says so** (owner,
+        // 2026-10-17: "the translated note I filed got filed as a draft"). The
+        // press says "Save as note" and now does it: filed in the background
+        // like any capture. "Save as draft" keeps the old behaviour, findable
+        // in the Drafts filter (sidebar, Library) like the text-selection
+        // popup's draft.
+        entry = await apiJson("/entries", {
+          method: "POST",
+          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true }),
+        });
+      }
+      const wroteBack = draftNoteId !== null;
+      clearDraftTarget();
+      foldedThoughts = "";
+      $("draft-thoughts").value = "";
+      $("draft-text").value = "";
+      $("draft-tags").value = "";
+      $("draft-thinking").classList.add("hidden");
+      markDraftComposed(false);
+      // The desk is clear, so its earlier versions and the notes this one was
+      // written from go too: a row of "v1 v2 v3" over an empty box offers a way
+      // back to drafts of a note that has already been filed.
+      draftSources = [];
+      draftVersions = [];
+      renderDraftSources();
+      renderDraftVersions();
+      updateDraftCount();
+      saveDraftLocally();
+      const kept = asDraft === true && !wroteBack;
+      status.textContent = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
+      toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
+      await refreshEntries([entry.id]);
+      flashEntry(entry.id); // show them where it landed
+    } catch (error) {
+      status.classList.add("error");
+      status.textContent = error.message;
+    }
+  }
 
-function gateDraftSelect(select, off) {
-  if (!select) return;
-  const all = draftGate.kept.get(select) || [...select.children];
-  draftGate.kept.set(select, all);
-  const value = select.value;
-  for (const node of all) node.hidden = false;
-  select.replaceChildren(...all.filter((node) => !node.dataset.gate || (node.dataset.gate === "rule") === off));
-  const stays = [...select.options].some((option) => option.value === value);
-  select.value = stays ? value : select.options[0].value;
-  if (!stays) select.dispatchEvent(new Event("change"));
-}
+  //: The spinner and its words while a pass runs, in the Atlas column's head
+  //: (INBOX 904 B76); no argument clears it. The status line below the user's
+  //: thoughts keeps what a pass said when it ended.
+  function setDraftWorking(label = "") {
+    setLabel($("draft-working"), label);
+    $("draft-working").classList.toggle("hidden", !label);
+  }
 
-function syncDraftGate() {
-  const off = aiIsOff();
-  if (off === draftGate.off) return;
-  draftGate.off = off;
-  for (const id of ["draft-kind", "draft-tone", "draft-length"]) gateDraftSelect(document.getElementById(id), off);
-  renderDraftQuickstarts();
-  document.getElementById("draft-rule-line")?.classList.toggle("hidden", !off);
-}
+  function setDraftBusy(busy) {
+    $("draft-compose").classList.toggle("hidden", busy);
+    $("draft-cancel").classList.toggle("hidden", !busy);
+    $("draft-undo").disabled = busy || draftUndoStack.length === 0;
+    // The draft box is being written into while this runs, so editing it would
+    // be editing something that is about to be overwritten by the next chunk.
+    $("draft-text").readOnly = busy;
+    if (!busy) setDraftWorking();
+    $("draft-refine").disabled = busy;
+    $("writing-room").classList.toggle("draft-writing", busy);
+  }
 
-document.addEventListener("mm-model-gate", syncDraftGate);
-syncDraftGate();
-onSurface("notes", () => { draftGate.off = null; syncDraftGate(); });
 
-//: A note the draft is written from: the adder and the Tray (INBOX 1696 n).
-//: Here, not at boot: a gesture in the open room reaches it (the stand-in loads it).
-function addDraftSource(entry) {
-  const id = Number(entry.id);
-  if (draftSources.some((s) => Number(s.id) === id)) return true;
-  if (draftSources.length >= DRAFT_MAX_SOURCES) return setDraftStatus(`Six notes is the most one draft can be written from.`, true), false;
-  const label = clipText(entry.title || notePreviewText(entry.content || "") || "Untitled note", 60);
-  draftSources.push({ id, label });
-  renderDraftSources();
-  saveDraftLocally();
-  setDraftStatus(`Writing from “${label}” too.`);
-  return true;
-}
+  //: The caret half of the Save split button: one other way to save, as a draft
+  //: (`kebabMenu`'s opener dressed as the split's second half, as the OCR
+  //: workspace's Read does in `ocrSyncReadMenu`). Drawn when the writing room is
+  //: first shown (`showNotesSection`), so the boot scripts do not carry it.
+  function draftSaveMenuInit() {
+    const slot = $("draft-save-menu-slot");
+    if (!slot || slot.firstChild) return;
+    const wrap = kebabMenu(
+      [{ label: "ph:note-pencil Save as draft", title: "Keep it in Drafts to finish later, unfiled", run: () => saveDraftAsNote(true) }],
+      "More ways to save: as a draft"
+    );
+    const opener = wrap.querySelector(":scope > button");
+    if (opener) {
+      opener.id = "draft-save-menu";
+      //: Filled like the half beside it (INBOX 1337: kebabMenu's opener is
+      //: ghost, which left the caret grey beside an accent "Save as note").
+      opener.classList.remove("icon-only", "ghost");
+      opener.classList.add("split-button-caret");
+      setLabel(opener, "ph:caret-down");
+      opener.title = "More ways to save";
+      opener.setAttribute("aria-label", "More ways to save: as a draft");
+    }
+    slot.replaceChildren(wrap);
+  }
+
+  //: **The quick starts, and what the desk offers with no model** (INBOX 1488).
+  //: The owner, on thoughts "I am japanese" that came back "I am japanese." with
+  //: every chip still on offer: "if certain features are useless or not
+  //: available with no ai they shouldnt be an option". With none connected the
+  //: chips and menu entries that need one (`only: "model"`, `data-gate="model"`)
+  //: are left off, the ones the composer does by rule (`only: "rule"`) come on,
+  //: and a model connecting puts the desk back as it was. Moved here from
+  //: chat-agent.js so the boot scripts carry none of it; drawn when the room is
+  //: first shown (`showNotesSection`) or soon after boot (`LAZY_PRELOAD`).
+  //:
+  //: A chip sets what to write and, where it helps, the tone; nothing runs until
+  //: Draft is pressed, so a chip is a starting point rather than a button that
+  //: spends a minute of a local model's time on a guess.
+  const DRAFT_QUICKSTARTS = [
+    { label: "Write up my notes", icon: "ph:note-pencil", kind: "note", title: "Turn what is in the box into one organised note" },
+    { label: "Carry on writing", icon: "ph:pencil-line", kind: "continue", only: "model", title: "Keep writing from where the draft stops, in the same voice" },
+    { label: "Say it plainly", icon: "ph:chat-text", kind: "rewrite", tone: "plain", only: "model", title: "The same draft in plain words" },
+    { label: "Tidy and spellcheck", icon: "ph:check-circle", kind: "tidy", only: "rule", title: "Fix spelling, capitals, apostrophes and full stops, nothing reworded" },
+    { label: "Say it plainly", icon: "ph:chat-text", kind: "plain", only: "rule", title: "Swap long words and phrases for plain ones and split long sentences" },
+    { label: "Make it formal", icon: "ph:briefcase", kind: "formal", only: "rule", title: "Spell out contractions and swap slang for the formal word" },
+    { label: "Bullets to prose", icon: "ph:text-align-left", kind: "expand", title: "Open the bullet points out into paragraphs" },
+    { label: "Prose to bullets", icon: "ph:list-bullets", kind: "bullets", title: "Close the writing back up into bullet points" },
+    { label: "Make a diagram", icon: "ph:tree-structure", kind: "diagram", title: "Draw the steps, dates or points in the box as a flowchart, timeline or mind map" },
+    //: The language is the last one chosen in the kind menu's "Translate into"
+    //: group, Spanish until one has been; the menu shows which, and changing
+    //: it there is how another language is picked.
+    { label: "Translate", icon: "ph:translate", kind: "translate", only: "model", title: "Translate what is in the box, into the language chosen in the menu" },
+  ];
+
+  function renderDraftQuickstarts() {
+    const host = document.getElementById("draft-quickstarts");
+    if (!host) return;
+    host.replaceChildren();
+    const rule = aiIsOff();
+    for (const start of DRAFT_QUICKSTARTS) {
+      if (start.only && (start.only === "rule") !== rule) continue;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "library-chip";
+      chip.dataset.kind = start.kind;
+      chip.title = start.title;
+      setLabel(chip, `${start.icon} ${start.label}`);
+      chip.addEventListener("click", () => {
+        $("draft-kind").value = start.kind === "translate" ? draftTranslateKind() : start.kind;
+        if (start.tone) $("draft-tone").value = start.tone;
+        markDraftQuickstart(start.kind);
+        //: A line left by the last chip is about that chip: cleared first.
+        setDraftStatus("");
+        saveDraftLocally();
+        $("draft-thoughts").focus();
+      });
+      host.appendChild(chip);
+    }
+    markDraftQuickstart($("draft-kind").value);
+  }
+
+  //: The chip and the select say the same thing, so picking either marks the
+  //: other: two controls that disagree about what the next pass will do is the
+  //: defect this feature is full of everywhere else it has been tried.
+  function markDraftQuickstart(kind) {
+    const host = $("draft-quickstarts");
+    if (!host) return;
+    for (const chip of host.children) {
+      const own = chip.dataset.kind;
+      const on = own === kind || (own === "translate" && String(kind).startsWith("translate-"));
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", String(on));
+    }
+  }
+
+  //: One select, with the entries its state allows. The options are kept as the
+  //: page wrote them and put back whole, rather than hidden, because the
+  //: styled menu in front of a `<select>` rebuilds from added and removed
+  //: options and not from an attribute.
+  const draftGate = { kept: new WeakMap(), off: null };
+
+  function gateDraftSelect(select, off) {
+    if (!select) return;
+    const all = draftGate.kept.get(select) || [...select.children];
+    draftGate.kept.set(select, all);
+    const value = select.value;
+    for (const node of all) node.hidden = false;
+    select.replaceChildren(...all.filter((node) => !node.dataset.gate || (node.dataset.gate === "rule") === off));
+    const stays = [...select.options].some((option) => option.value === value);
+    select.value = stays ? value : select.options[0].value;
+    if (!stays) select.dispatchEvent(new Event("change"));
+  }
+
+  function syncDraftGate() {
+    const off = aiIsOff();
+    if (off === draftGate.off) return;
+    draftGate.off = off;
+    for (const id of ["draft-kind", "draft-tone", "draft-length"]) gateDraftSelect(document.getElementById(id), off);
+    renderDraftQuickstarts();
+    document.getElementById("draft-rule-line")?.classList.toggle("hidden", !off);
+  }
+
+  document.addEventListener("mm-model-gate", syncDraftGate);
+  syncDraftGate();
+  onSurface("notes", () => { draftGate.off = null; syncDraftGate(); });
+
+  //: A note the draft is written from: the adder and the Tray (INBOX 1696 n).
+  //: Here, not at boot: a gesture in the open room reaches it (the stand-in loads it).
+  function addDraftSource(entry) {
+    const id = Number(entry.id);
+    if (draftSources.some((s) => Number(s.id) === id)) return true;
+    if (draftSources.length >= DRAFT_MAX_SOURCES) return setDraftStatus(`Six notes is the most one draft can be written from.`, true), false;
+    const label = clipText(entry.title || notePreviewText(entry.content || "") || "Untitled note", 60);
+    draftSources.push({ id, label });
+    renderDraftSources();
+    saveDraftLocally();
+    setDraftStatus(`Writing from “${label}” too.`);
+    return true;
+  }
+  Object.assign(window, { addDraftSource, composeDraft, draftSaveMenuInit, markDraftQuickstart, saveDraftAsNote, suggestDraftTitle });
+})();

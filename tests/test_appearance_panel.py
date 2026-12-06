@@ -21,7 +21,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 from tests._layers import Z_VALUE, resolve_z, z_in
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +99,7 @@ def test_it_opens_from_the_palette_the_top_bar_and_the_settings_page():
     assert re.search(r'label: "ph:palette Appearance panel".*act: \(\) => openAppearancePanel\(\)', panes)
     settings = (JS / "settings.js").read_text(encoding="utf-8")
     assert '$("theme-btn").addEventListener("contextmenu"' in settings and "openAppearancePanel()" in settings
-    controls = unwrapped((JS / "settings-controls.js").read_text(encoding="utf-8"))
+    controls = with_pieces("settings-controls.js")
     assert "function ensureAppearancePopOut" in controls and "Pop out" in controls
     assert 'if (box.id === "settings-appearance") ensureAppearancePopOut(box);' in controls
 

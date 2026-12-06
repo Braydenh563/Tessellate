@@ -1152,7 +1152,7 @@ def social_summary(rows: list[dict]) -> dict:
     }
 
 
-_NO_ANSWER = re.compile(r"(?i)\b(?:no mention|nothing (?:comes up|i found|in these|there)|not something this app|don'?t mention|do not mention|none of these notes|nothing about|not (?:in|anywhere in) your notes|(?:couldn'?t|can'?t|could not|cannot) find (?:anything|a thing)|no note i found says|(?:there is|there'?s) nothing in these notes)\b|\bnothing\b.{0,40}\b(?:mention|written|found)")
+_NO_ANSWER = re.compile(r"(?i)\b(?:no mention|nothing (?:comes up|i found|in these|there)|not something this app|don'?t mention|do not mention|none of these notes|nothing about|nothing in your notes|not (?:in|anywhere in) your notes|(?:couldn'?t|can'?t|could not|cannot) find (?:anything|a thing)|no note i found says|(?:there is|there'?s) nothing in these notes)\b|\bnothing\b.{0,40}\b(?:mention|written|found)")
 _CAPABILITY = re.compile(r"(?i)\b(?:i can|i answer from|i work from|i read your notes|ask me|try asking|what i can do)\b")
 
 

@@ -23,8 +23,8 @@ def _render_entries() -> str:
 def test_a_redraw_with_the_form_focused_gives_the_new_form_the_caret():
     body = _render_entries()
     assert "const held = document.activeElement;" in body
-    assert re.search(r'held\?\.closest\?\.\(`#entry-list > li\[data-id="\$\{editingId\}"\]`\)', body)
-    assert "focusBodyAfterRender = editingId;" in body
+    assert re.search(r'held\?\.closest\?\.\(`#entry-list > li\[data-id="\$\{editing\}"\]`\)', body)
+    assert "focusBodyAfterRender = editing;" in body
     # Only the body is handed on: a late re-focus of the tag field opened its list (notes.spec.js:132).
     assert '(held.matches(".note-edit-box") || held.closest(".note-surface"))' in body
     assert "focusTagsAfterRender" not in body
@@ -32,4 +32,4 @@ def test_a_redraw_with_the_form_focused_gives_the_new_form_the_caret():
 
 def test_an_append_only_draw_leaves_the_caret_alone():
     # A grown list keeps its rows (and the form), so it must not re-aim the caret.
-    assert "if (!grown && editingId !== null" in _render_entries()
+    assert "if (!grown && editing !== null" in _render_entries()

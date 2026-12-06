@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
@@ -22,7 +22,7 @@ INDEX = index_html_text()
 WIRING = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8") + "\n" + (
     ROOT / "frontend" / "js" / "settings-controls.js"
 ).read_text(encoding="utf-8")
-DATA = (ROOT / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+DATA = frontend_text("settings-data.js")
 
 PAIRS = (
     ("import-md", "import-md-files"),
@@ -55,8 +55,8 @@ def test_each_import_is_one_button_over_a_hidden_picker():
     for button, picker in PAIRS:
         tag = re.search(rf'<input id="{picker}"[^>]*>', INDEX, re.S)
         assert tag and 'type="file"' in tag.group(0) and 'class="hidden"' in tag.group(0), picker
-        assert re.search(rf'\$\("{button}"\)\.addEventListener\("click", \(\) => \$\("{picker}"\)\.click\(\)\)', WIRING), button
-        assert re.search(rf'\$\("{picker}"\)\.addEventListener\("change"', WIRING), picker
+        assert re.search(rf'wire\("{button}"\)\.addEventListener\("click", \(\) => \$\("{picker}"\)\.click\(\)\)', WIRING), button
+        assert re.search(rf'wire\("{picker}"\)\.addEventListener\("change"', WIRING), picker
 
 
 def test_the_import_offers_undo_with_the_ids():

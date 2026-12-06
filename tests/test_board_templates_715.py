@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -140,7 +141,7 @@ def _node(source: str, names: list[str], call: str) -> str:
 def test_no_two_map_pictures_are_the_same():
     """The owner: "these all look the same". Every picture is drawn from its
     template's own tree and shape, so no two produce the same drawing."""
-    source = (JS / "whiteboard-templates.js").read_text(encoding="utf-8")
+    source = unwrapped((JS / "whiteboard-templates.js").read_text(encoding="utf-8"))
     maps = _set("maps")
     out = json.loads(_node(source, ["wbThumbRound", "wbThumbLook", "wbThumbShapePart", "wbMapThumbSpec"], f"{json.dumps(maps)}.map((m) => wbMapThumbSpec(m))"))
     drawn = [json.dumps(spec["parts"]) for spec in out]
@@ -160,7 +161,7 @@ def test_a_map_pictures_branches_wear_their_own_colours():
     """The library's map tiles were one grey. Each branch's line, box and leaves
     take the classic palette's colour by creation order (`wb-thumb-bN`); the
     root and the labels stay neutral; the colours live in library-lazy.css."""
-    source = (JS / "whiteboard-templates.js").read_text(encoding="utf-8")
+    source = unwrapped((JS / "whiteboard-templates.js").read_text(encoding="utf-8"))
     maps = _set("maps")
     out = json.loads(_node(source, ["wbThumbRound", "wbThumbLook", "wbThumbShapePart", "wbMapThumbSpec"], f"{json.dumps(maps)}.map((m) => wbMapThumbSpec(m))"))
     for entry, spec in zip(maps, out):
@@ -182,7 +183,7 @@ def test_one_title_size_per_board_picture_inside_its_frame():
     """The screenshots had titles of three sizes sitting on dashed borders:
     each picture now draws every frame title at one size, inside the frame
     with the panel's padding, and frames are solid (no dash)."""
-    source = (JS / "whiteboard-templates.js").read_text(encoding="utf-8")
+    source = unwrapped((JS / "whiteboard-templates.js").read_text(encoding="utf-8"))
     boards = _set("templates")
     payloads = json.dumps([b["payload"] for b in boards])
     out = json.loads(_node(source, ["wbThumbRound", "wbBoardThumbSpec"], f"{payloads}.map((p) => wbBoardThumbSpec(p))"))
@@ -202,15 +203,15 @@ def test_one_title_size_per_board_picture_inside_its_frame():
 
 def test_the_dialog_chooses_its_kind_with_a_tab_strip_and_groups_its_rows():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    dialog = html[html.index('<dialog id="wb-template-dialog"') :]
-    dialog = dialog[: dialog.index("</dialog>")]
+    dialog = html[html.index('<sheet-host id="wb-template-dialog"') :]
+    dialog = dialog[: dialog.index("</sheet-host>")]
     assert 'class="seg' not in dialog
     strip = re.search(r'<div class="tabs-line popup-kinds[^"]*" id="wb-template-kind" role="tablist"', dialog)
     assert strip, "the kind is a .tabs-line tab strip"
     assert dialog.count('role="tab"') == 2 and 'aria-selected="true"' in dialog
     # The strip comes straight after the head, before the name.
     assert dialog.index('id="wb-template-kind"') < dialog.index('id="wb-template-name"')
-    js = (JS / "whiteboard-templates.js").read_text(encoding="utf-8")
+    js = unwrapped((JS / "whiteboard-templates.js").read_text(encoding="utf-8"))
     gallery = js[js.index("async function wbOpenTemplateGallery") :]
     assert "WB_TEMPLATE_PURPOSES" in gallery and "wb-template-group" in gallery
     assert "wbTemplatePicture(choice, kind)" in gallery
@@ -230,10 +231,10 @@ def test_a_new_maps_offer_and_the_tiles_draw_from_the_one_list():
     the Library's map templates now, and draws each with the same picture."""
     map_js = frontend_text("whiteboard-map.js")
     assert "WB_MAP_TEMPLATES" not in map_js
-    js = (JS / "whiteboard-templates.js").read_text(encoding="utf-8")
+    js = unwrapped((JS / "whiteboard-templates.js").read_text(encoding="utf-8"))
     offer = js[js.index("function wbRenderMapTemplates") :]
     assert 'wbLibSets.get("maps")' in offer and "wbThumbSvg(wbMapThumbSpec(entry))" in offer
-    lib = (JS / "whiteboard-library.js").read_text(encoding="utf-8")
+    lib = frontend_text("whiteboard-library.js")
     thumb = lib[lib.index("function wbLibThumb") :]
     assert "wbMapThumbSpec(entry)" in thumb[: thumb.index("\n}\n")]
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")

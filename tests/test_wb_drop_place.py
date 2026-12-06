@@ -23,7 +23,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
-LIB = (ROOT / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
+LIB = frontend_text("whiteboard-library.js")
 
 
 def _function(source: str, name: str) -> str:
@@ -127,7 +127,7 @@ def test_a_placement_is_anchored_inside_its_own_undo_step() -> None:
 
 
 def test_a_dropped_note_is_one_undo_step_and_anchored() -> None:
-    start = WB.index("const at = wbClientToBoard(e.clientX, e.clientY);")
+    start = WB.index("async function wbPlaceNote(")
     body = WB[start : WB.index("} catch (err) {", start)]
     assert "await wbRecordGesture(async () => {" in body
     assert 'await wbAnchorPlaced([{ kind: "node", item: res }], at);' in body

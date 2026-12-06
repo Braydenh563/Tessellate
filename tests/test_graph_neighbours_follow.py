@@ -20,9 +20,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKER = (ROOT / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+WORKER = worker_text()
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 SCRIPT = r"""

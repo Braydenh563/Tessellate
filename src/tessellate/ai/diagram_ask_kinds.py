@@ -63,7 +63,7 @@ _BARE_KEY = re.compile(r'(?<=[{,])"(\w+)"(?=[,}])')
 
 
 def prompt(kind: str) -> str:
-    text = f"You edit {_PROMPTS[kind]}; {{\"op\":\"rename\",\"target\",\"text\"}}; {{\"op\":\"delete\",\"target\"}}. Reply with JSON only: {{\"ops\": [...]}}, at most 12 ops, only what was asked. Name blocks by uid or by their words as listed."
+    text = f"You edit {_PROMPTS[kind]}; {{\"op\":\"rename\",\"target\",\"text\"}}; {{\"op\":\"delete\",\"target\"}}. Reply with JSON only: {{\"ops\": [...]}}, at most 12 ops, only what was asked. Name blocks by uid or by their words as listed; blocks you add are n1, n2 ... in order."
     return _BARE_KEY.sub(lambda m: f'"{m.group(1)}":""', text)
 
 
@@ -164,6 +164,10 @@ def _add_value(kind: str, op: dict, out: dict, new: dict) -> bool:
 def _chart_parent(kind: str, sim: _Sim, op: dict, kind_type: str, out: dict, new: dict) -> bool:
     asked = str(op.get("parent") or "").strip()
     parents = _ADD[kind][kind_type]
+    if asked and not any(parents) and sim.find(asked):
+        # A block kept at the top (an ER entity) cannot sit under another; the real 3B model gave INVOICE the parent
+        # ORDER, and the client refused the add and every op naming it. A parent naming a real block is left off.
+        return True
     found = sim.find(asked, tuple(k for k in parents if k)) if asked else None
     if (asked and not found) or (not asked and "" not in parents):
         return False
@@ -272,19 +276,30 @@ def _delete(kind: str, sim: _Sim, op: dict) -> dict | None:
 _VERBS = {"add": _add, "rename": _rename, "move": _move, "set": _set, "delete": _delete}
 
 
+def _renamed(op: dict, named: dict) -> dict:
+    """The op with each block it names written as the kept block's name (see `checked`)."""
+    return {k: (named[v.strip()] if k in _REFS and isinstance(v, str) and v.strip() in named else v) for k, v in op.items()}
+
+
 def checked(kind: str, ops, model: dict) -> tuple[list[dict], int]:
     """The ops that apply, in order, as normalised ops, and how many were not kept."""
     if kind not in KINDS:
         return [], len(ops) if isinstance(ops, list) else 0
     sim, kept, dropped = _Sim(model), [], 0
+    # The model names its adds n1, n2 ... counting every add it wrote; the client counts only the kept ones. `named`
+    # maps the model's name to the kept block's, or to a name nothing has when that add was dropped.
+    named: dict = {}
     for op in ops if isinstance(ops, list) else []:
         verb = _VERBS.get(op.get("op")) if isinstance(op, dict) else None
-        done = verb(kind, sim, op) if verb and len(kept) < MAX_OPS else None
-        if done:
-            kept.append(done)
-        else:
-            dropped += 1
+        done = verb(kind, sim, _renamed(op, named)) if verb and len(kept) < MAX_OPS else None
+        if verb and op.get("op") == "add":
+            named[f"n{len(named) + 1}"] = f"n{sim.made}" if done else "\0"
+        kept += [done] if done else []
+        dropped += 0 if done else 1
     return kept, dropped
+
+
+_REFS = ("parent", "target", "from", "to")
 
 
 # --- by rule ---------------------------------------------------------------------------------------
@@ -381,7 +396,7 @@ def described(model: dict) -> str:
         line = f"{n['uid']}: {_clean(n.get('text'), 60)} ({n.get('type')})"
         if n.get("type") == "m":
             line += f" {_clean(n.get('from'), 30)} -> {_clean(n.get('to'), 30)}"
-        elif n.get("type") == "a":
+        elif n.get("type") == "a" and n.get("id"):
             line += f" id {_clean(n.get('id'), 30)}"
         if n.get("parent"):
             line += f" in {n['parent']}"
@@ -403,8 +418,10 @@ def with_model(kind: str, ask: str, model: dict, model_name: str, provider) -> d
         ])
     except OllamaError:
         reply = {}
-    kept, dropped = checked(kind, read_reply((reply or {}).get("content") or ""), model)
+    wrote = read_reply((reply or {}).get("content") or "")
+    kept, dropped = checked(kind, wrote, model)
     if kept:
-        return {"ops": kept, "said": "", "by": "model", "dropped": dropped}
+        said = f"{dropped} of the model's {len(wrote)} changes could not be applied and were left out." if dropped else ""
+        return {"ops": kept, "said": said, "by": "model", "dropped": dropped}
     ruled = by_rule(kind, ask, model)
     return {**ruled, "said": ("The model's answer could not be used, so this is by rule. " + ruled["said"]).strip()}

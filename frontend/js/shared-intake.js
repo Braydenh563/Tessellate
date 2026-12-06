@@ -80,7 +80,10 @@
       //: Staged like a paste into the composer: pictures inline at the end, other files under it, all saved with the note.
       if (box.value && !box.value.endsWith("\n")) box.value += "\n\n";
       box.setSelectionRange(box.value.length, box.value.length);
-      await handleFileUpload(box, files);
+      //: A failed upload offers to try again (the retry toast the share path had).
+      const take = () => Promise.resolve(handleFileUpload(box, files))
+        .catch(() => toast(voiceLine("failed", "take the shared image", "share it again"), true, { action: ["Try again", take] }));
+      await take();
     }
     //: app.js's door fetches the library bundle first; a bare mountNoteSurface is documents.js's, which may not be in yet.
     mountNoteSurfaceNow(box).then((surface) => surface?.focus()).catch(() => {});

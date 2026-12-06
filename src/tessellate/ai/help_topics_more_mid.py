@@ -8,6 +8,8 @@ order is the one it always had. Data only: no imports, no behaviour.
 
 from __future__ import annotations
 
+from tessellate.ai.help_topics_more_mid_late import MID_LATE_TOPICS
+
 #: **Every feature since 0.3.0, large and small** (INBOX 448 (1), the owner:
 #: "the help settings as well as the help info available to the agents needs
 #: more expansion for all the new features both large and small so people can
@@ -124,6 +126,7 @@ MID_TOPICS.extend(
                 "paste a picture", "paste an image", "paste image", "paste a screenshot",
                 "drag and drop", "drop a file", "attach a file", "attached file",
                 "attachment card", "file card", "rename a file", "annotate", "describe with ai",
+                "picture to a note", "image to a note", "file to a note",
             ),
             "body": (
                 "Paste a picture into Capture or a note being edited, or drop a "
@@ -158,18 +161,23 @@ MID_TOPICS.extend(
             "keywords": (
                 "search chats", "search my chats", "find a chat", "find an old chat", "old chats",
                 "saved chats", "chat list", "chats list", "chat sidebar", "sort chats", "pin a chat",
+                "group chats", "group my chats", "tidy my chats",
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats. "
                 "The search box above it finds a chat by its title or by anything "
-                "said in it. The sort and group button beside it sorts by Recent, "
-                "Oldest, Name or Most messages, groups by day, week or folder, and "
-                "keeps pinned chats first; the choice is kept. Each chat's menu "
-                "renames, pins, files it in a folder (Move to folder), archives or deletes it. In "
+                "said in it and lists up to 32 matches. The sort and group button beside it sorts by Recent, "
+                "Oldest, Name or Most messages, groups by day or week, and "
+                "keeps pinned chats first; the choice is kept. Folders sit at the top: the folder-plus "
+                "button makes one, drag a chat onto another chat to group the two in a new folder "
+                "(its name is ready to type) or onto a folder to file it, and a folder's menu renames it or "
+                "deletes it, asking whether its chats stay or go with it, with Undo. Each chat's menu "
+                "renames, pins, files it in a folder (Move to folder: pick one, New folder or Manage folders), archives or deletes it. In "
                 "Chat, say sort my chats by name, group my chats by "
                 "week, rename the chat about Paris to Trip plans, pin the chat "
                 "about Paris or move the chat about Paris to the folder Trips; "
-                "each waits for Confirm and has Undo. All in Library opens every chat."
+                "each waits for Confirm and has Undo. All in Library opens every chat. "
+                "The agent can also list chats sorted or grouped, or run the Tidy my chats skill."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -330,7 +338,8 @@ MID_TOPICS.extend(
                 "as one Merge above the list, and the count after a tag shows its "
                 "notes. Right-click a tag chip (or press the menu key on it) for "
                 "Show notes, Rename in all notes, Remove from this note "
-                "and Manage tags. The selection bar's Tags adds or removes tags on "
+                "and Manage tags; hover a tag chip on a note card to see how "
+                "many notes carry it. The selection bar's Tags adds or removes tags on "
                 "every selected note at once."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
@@ -374,6 +383,29 @@ MID_TOPICS.extend(
                     " September), each with Confirm, which keeps it as your own word from then on, and Not "
                     "right, which never shows it or anything like it again;"
                 )
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        {
+            "id": "note-groups",
+            "keywords": (
+                "group notes", "groups", "note group", "note groups", "gather notes",
+                "collect notes", "put notes together", "group notes together",
+                "also file under", "more than one category", "two categories",
+                "multiple categories", "note in two categories", "second category",
+            ),
+            "body": (
+                "A group is a set of notes you gather by hand, apart from "
+                "categories and tags: nothing files into it and no sorting moves "
+                "a note out of it. Click a note's category chip and choose Add to "
+                "a group to put it in one (or make a new one); the Groups row in "
+                "the notes sidebar lists them, and a group's menu shows its notes, "
+                "renames it or deletes it (the notes are kept). In the Notes box, "
+                "group:\"Trip plans\" shows one group's notes. A note keeps the "
+                "one category it is filed under and can also sit in others: the "
+                "same chip menu's Also file under puts it in more categories, "
+                "which only you set. It then shows under each one in the sidebar "
+                "and in a category filter, search, Ask and exports."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -424,9 +456,10 @@ MID_TOPICS.extend(
                 "writing suggestion), with the exact time on hover, and any "
                 "earlier version can be put back; Then and now on an earlier "
                 "version sets what it said against what the note says today, "
-                "sentence by sentence (Changed, No longer says, Says now). In Ask, "
+                "sentence by sentence (Changed, Contradicts then, No longer says, "
+                "Says now); with a model on, the model judges each pair. In Ask, "
                 "the clock button answers from your notes as they were on a day "
-                "you pick, and Back to now returns to today. It also says who "
+                "you pick, by date or by sliding back through the days, and Back to now returns to today; its notes are grouped by the month each version was written. It also says who "
                 "filed the note "
                 "and how sure, and a change made by an AI tool names the model "
                 "that made it. When the same note or document is edited in two "
@@ -566,7 +599,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Library, Contents is the whole notebook as a tree: pick By "
-                "category, By tag, By topic, By month or By folder in its Group by list, "
+                "category, By tag, By topic, By month, By folder or By type in its Group by list, "
                 "and each group folds at its heading. A document lists its "
                 "headings, so a press jumps straight to one. Expand all and "
                 "Collapse all, in the ⋯ menu, open or fold every group; folded, "
@@ -575,7 +608,9 @@ MID_TOPICS.extend(
                 "to the ends, and Enter opens. By month puts each document under "
                 "the month it was made, with that month's notes. By topic groups "
                 "notes by the subjects the graph finds in how they link; F2 or "
-                "right-click on a topic's heading renames it or shows it on the graph."
+                "right-click on a topic's heading renames it or shows it on the graph. "
+                "By type groups notes under their note type (Meeting, Book, your own), "
+                "and the notes with no type come last."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -649,7 +684,7 @@ MID_TOPICS.extend(
             "body": (
                 (
                     "Ask on the Notes tab has an AI switch beside its answer-length picker. On, your model writes the "
-                    "answer, marked Atlas and the model's name; off, it is marked Atlas's assistant, from your notes, with no AI. It opens with the answer, or for"
+                    "answer, marked Atlas and the model's name; off, it is marked Composer, from your notes, with no AI. It opens with the answer, or for"
                     " a topic with how many notes and over which months (You have eleven notes about uni, and they follow one"
                     " semester, July to early November). Three or more dated notes then read as a few short paragraphs, notes that go together in one sentence, and one"
                     " closing insight (your slang is quoted, a finish congratulated). One source mark lights its note. "
@@ -665,7 +700,7 @@ MID_TOPICS.extend(
                     "mode is greyed unless the Needle extra can run it (the app's own tools go first). Every "
                     "sentence cites a note; the app adds only joining words and what it measured, and says "
                     "which of your words no note held. The badge by the name says who "
-                    "wrote it (Atlas's assistant, Atlas, or Composer); hover or click it for what "
+                    "wrote it (Composer, or Atlas with the model's name); hover or click it for what "
                     "that means. The No model connected line above the Chat box "
                     "and the Ask box has a close button: it hides that line until "
                     "the next time you start the app, a new session, and connecting a model in Settings, "
@@ -684,7 +719,7 @@ MID_TOPICS.extend(
             "body": (
                 "Settings, Models, Who answers plain Ask: Your model (the default) or Quoted from your notes. With your model, "
                 "Ask writes the answer and cites your notes. With Quoted from your notes, a plain question is answered by "
-                "Atlas's assistant, quoting your notes with no AI; a small model (3B and under) answers best this way. It is "
+                "the composer, quoting your notes with no AI; a small model (3B and under) answers best this way. It is "
                 "the Ask box's own switch beside the answer length, and this computer keeps its own choice. "
                 "With no model running the answer is always from your notes."
             ),
@@ -729,14 +764,17 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Under an answer in Ask, in a Chat reply and in the popup agent's "
-                "answer is one row of quiet text buttons, each with a caret that "
-                "turns down when open (Sources, Cites, how many sentences "
-                "your notes back, Why this answer); the filled chips after "
+                "answer is one row of two quiet text buttons, each with a caret "
+                "that turns down when open: the sources (Sources or Cites), and "
+                "Evidence, with how many sentences your notes back, which opens "
+                "each sentence beside its passage and the folds under it "
+                "(patterns to check, elsewhere in your notebook, Why this "
+                "answer); the filled chips after "
                 "Next: are questions to ask. In Chat and the popup agent "
                 "the time ends it, the model being named in the answer's head, "
                 "where Copy and the reply's other actions sit at the end. "
                 "Each chip opens its part below, one at a time. "
-                "Why this answer opens the lines that "
+                "Why this answer, inside Evidence, opens the lines that "
                 "made it, each with the seconds since you asked: what the "
                 "question was read as, what was searched and how many notes "
                 "matched, who wrote it (Atlas from your notes with no model, "
@@ -768,10 +806,11 @@ MID_TOPICS.extend(
                 "is this line right", "confirm a line",
             ),
             "body": (
-                "Press a numbered mark in an answer: under the note's words, "
-                "Is this line right? has Confirm and Not right. Not right "
-                "leaves those sentences of the note out of every answer from "
-                "the next one on, and no pattern that quotes them is offered. "
+                "Press a numbered mark in an answer, or open Show the evidence: "
+                "under the note's words, Is this line right? has Confirm and "
+                "Not right. Not right leaves those sentences of the note out "
+                "of every answer from the next one on, and out of what filing "
+                "reads, and no pattern that quotes them is offered. "
                 "Confirm pins them as true: answers say them as your word, "
                 "with the day you pinned them, and a model reads them that "
                 "way too. Each goes on the undo stack, and lists in Settings, "
@@ -916,7 +955,10 @@ MID_TOPICS.extend(
                 "are in its menu. Hide models too big for this computer leaves "
                 "out the ones that will not fit. Download another model takes any "
                 "Ollama model name or a Hugging Face link and says what it is "
-                "before it downloads. Installed models shows the models you have "
+                "before it downloads. A card for a Hugging Face upload names its licence "
+                "(Apache-2.0 for the unsloth Gemma 4 and Qwen3-VL ones) and links the "
+                "model card that states it; a model under Google's Gemma terms, "
+                "EmbeddingGemma, asks you to accept them first. Installed models shows the models you have "
                 "as the same cards, with their size on this computer and what "
                 "each is in use for; a card's menu puts it to use, copies its "
                 "name or removes it (not while it is in use)."
@@ -1333,8 +1375,8 @@ MID_TOPICS.extend(
                 "a question those tools answer (format, run the tests, where a name "
                 "is used, the symbols) runs the tool, and any other goes to the "
                 "needle extra when it is installed; otherwise a Needs a model line "
-                "links to Settings. Explain, Write tests, Refactor and the inline "
-                "Ask bar (Ctrl+J) stay on screen, disabled, and a press says why. "
+                "links to Settings. Explain, Write tests, Refactor and the selection "
+                "bar's Ask row (Ctrl+J) stay on screen, disabled, and a press says why. "
                 "The Snippets tab lists the "
                 "built-in library and your own snippets, this file's language "
                 "first (Show every language for the rest); the search matches "
@@ -1355,36 +1397,6 @@ MID_TOPICS.extend(
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
-        #: L-documents-42: documents-json-schema.js.
-        {
-            "id": "json-schema",
-            "keywords": ("json schema", "$schema", "schema lint", "key completion", "validate json", "json keys"),
-            "body": (
-                "A .json file whose top-level object has a \"$schema\" naming another "
-                "JSON document in the Library (its title or file name) is checked "
-                "against it: a wrong type, a missing or unknown key, or a value "
-                "outside the list or range is underlined, and a quote where a key "
-                "goes (or Ctrl+Space) lists the schema's keys with their descriptions. "
-                "Nothing is fetched from the web; a schema not in the Library is one note."
-            ),
-            "badge": {"label": "Library", "tab": "library"},
-        },
-        #: L-documents-50: documents-code-lint.js, the Ruff extra.
-        {
-            "id": "code-lint",
-            "keywords": ("lint", "linter", "ruff", "unused import", "undefined name", "duplicate key", "unreachable code", "python lint"),
-            "body": (
-                "A .js or .ts file that parses is also checked for the mistakes that "
-                "parse: a duplicate key in an object, an assignment where a condition "
-                "goes, code after a return, a duplicate case, a comparison with NaN and "
-                "a typeof compared with a word it never gives, each underlined as a "
-                "warning. A .py file that compiles is checked by Ruff once you install "
-                "Python lint (Ruff) in Settings, Packages (a 3.7 MB download, 10 MB on "
-                "disk): an unused import or variable or a name that is not defined is "
-                "underlined, with Ruff's own fix in the hover card where it has one. "
-                "It runs on this computer and works offline."
-            ),
-            "badge": {"label": "Library", "tab": "library"},
-        },
     ]
 )
+MID_TOPICS.extend(MID_LATE_TOPICS)

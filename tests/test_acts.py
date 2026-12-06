@@ -16,6 +16,7 @@ from tessellate.ai import acts, board_acts, commands, help_chat
 from tessellate.core import chat_view
 from tessellate.core.database import Conversation, Document, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import manager
+from tessellate.repo import goals
 from tests._clock import pin_clock
 
 NOW = datetime(2026, 10, 10, 12, 0)
@@ -73,6 +74,10 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         tuple(sorted((s.board_id or 0, re.sub(r"(\d+)\.0\b", r"\1", s.data)) for s in session.scalars(select(WhiteboardSketch)) if s.board_id in live)),
         #: A suggested preference (remember, L114) is a row that waits for an answer; its Undo drops it.
         tuple(sorted(p.content for p in session.scalars(select(UserPreference)))),
+        #: Saved templates (L-chat-289), a preference list like the skills.
+        tuple(sorted((str(t.get("name")), str(t.get("content"))) for t in deps.get_config().get_preference("custom_templates", []) or [])),
+        #: Goals and their steps (L-chat-290).
+        tuple(sorted((g["title"], g["kind"], bool(g["done_at"]), g["term"], g["repeat"], tuple((i["text"], i["done"]) for i in g["items"]), tuple((n["id"], n["item_id"]) for n in g["notes"])) for g in goals.page(session, None, "all")["goals"])),
     )
     #: The chat acts (L-world-class-180): each chat's name, pin and folder, and the sidebar's stored view.
     chats = tuple((c.id, c.title, c.pinned, c.folder or "") for c in session.scalars(select(Conversation).order_by(Conversation.id)))
@@ -102,7 +107,16 @@ _BEFORE = {
     #: Board acts (L-chat-60): an item to move, reword, take off or connect, and the map's nodes.
     "board_move": ("draw a rectangle that says Launch on the whiteboard",), "board_words": ("draw a rectangle that says Launch on the whiteboard",),
     "board_remove": ("draw a rectangle that says Launch on the whiteboard",),
+    "board_restore": ("draw a rectangle that says Launch on the whiteboard", "take the Launch shape off the whiteboard"),
     "board_link": ("put the boiler note on the whiteboard", "put the gym log note on the whiteboard"),
+    #: Template acts (L-chat-289): a saved template to change or delete.
+    "template_section": ("make a template called Lab report with sections Aim, Method and Results",),
+    "delete_template": ("make a template called Lab report with sections Aim, Method and Results",),
+    #: Goal acts (L-chat-290): a goal and a step to change.
+    "goal_step": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_tick": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "goal_finish": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_delete": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "goal_link": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "goal_set": ("make a goal called Learn Spanish with steps vocab and verbs",),
 }
 #: A check of what it learned retires only what no longer holds, and a fresh seed holds nothing stale (tests/test_board_acts_1114.py runs it on a stale claim).
 _PAGE_SIDE = frozenset({"set_theme", "check_learned"})
@@ -113,8 +127,11 @@ _BY_NAME = frozenset({"delete_category", "merge_categories"})
 @pytest.mark.parametrize("act", WRITES, ids=[a.intent for a in WRITES])
 def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, session, act, monkeypatch):
     _seed(session)
-    if act.intent == "delete_document":
-        session.add(Document(title="Harbor report", content="Findings for the harbor."))
+    if act.intent in ("delete_document", "doc_append", "doc_replace"):
+        session.add(Document(title="Harbor report", content="Findings for the harbor.\n\nBudget: 400 euros."))
+        session.commit()
+    if act.intent == "goal_link":
+        manager.create_entry(session, "# Harbor report\n\nFindings for the harbor.")
         session.commit()
     if act.intent == "delete_skill":
         from tessellate.core import deps
@@ -194,7 +211,8 @@ def test_the_capability_line_is_the_registry_said():
 
 def test_the_guide_topic_is_generated_from_the_registry():
     #: The chat-list sentences are in the "chat-list" topic beside the sort menu they drive (L-world-class-180).
-    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list"))
+    #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), the goal sentences in "goals-lists" (L-chat-290) and the document-edit sentences in "documents-agent-edit" (L-chat-298), which kept chat-acts in the reply budget.
+    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "templates", "goals-lists", "documents-agent-edit"))
     for act in acts.ACTS.values():
         assert act.example in body
     assert help_chat.topics_for("what can chat do with no model")[0]["id"] == "chat-acts"

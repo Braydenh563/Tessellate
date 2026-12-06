@@ -8,6 +8,7 @@ outlines drew the 16px Phosphor caret. Every fold now draws the caret.
 import re
 from pathlib import Path
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 CSS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "css"
 CSS = {p.name: p.read_text(encoding="utf-8") for p in CSS_DIR.glob("*.css")}
@@ -53,7 +54,7 @@ def test_no_fold_draws_a_chevron_from_borders():
 
 
 def test_the_library_caret_is_the_same_glyph():
-    js = (CSS_DIR.parent / "js" / "library.js").read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     assert 'ph ph-caret-down contents-caret' in js
 
 

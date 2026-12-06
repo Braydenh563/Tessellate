@@ -439,23 +439,38 @@ const NOTE_TEMPLATE_CURSOR = "{{cursor}}";
 //: app uses everywhere else ("Oct 31, 2026"), not the numeric "10/31/2026".
 const stampDate = (when) => when.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-function noteTemplateText(raw, clipboard = "[clipboard]") {
+//: **More variables, and fields** (L-world-class-22). `{{title}}` is the
+//: Capture title field's text, `{{weekday}}` the day's name, `{{space}}` the
+//: space the window is in (empty under All spaces). `${Label}` is a prompted
+//: field, the documents' `${Name}` (`docSectionFill`) for a note: asked for
+//: once and filled at every place it stands (`noteTemplateForUse`).
+function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
   const now = new Date();
   return String(raw || "")
     .replace(/\{\{?date\}\}?/g, stampDate(now))
-    .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
-    //: The weekday and the space the note lands in (WORLD_CLASS_PLAN 27.1, Notes);
-    //: under All spaces a note lands in the default one.
+    .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }))
     .replaceAll("{{weekday}}", now.toLocaleDateString(undefined, { weekday: "long" }))
-    .replaceAll("{{space}}", (spacesCache.find((s) => s.id === (activeSpaceId() === SPACE_ALL ? "default" : activeSpaceId())) || {}).name || "")
-    .replaceAll("{{clipboard}}", clipboard);
+    .replaceAll("{{title}}", document.getElementById("entry-title")?.value.trim() || "")
+    .replaceAll("{{space}}", activeSpaceId() === SPACE_ALL ? "" : (spacesCache.find((space) => space.id === activeSpaceId())?.name || ""))
+    .replaceAll("{{clipboard}}", clipboard)
+    //: Last, so an answer is text and never a variable.
+    .replace(/\$\{([^}]+)\}/g, (whole, label) => (Object.hasOwn(fields, label.trim()) ? fields[label.trim()] : whole));
 }
 
 //: The text and the caret for Use this template: the clipboard read only
 //: when the template asks for it, an unreadable one (refused, empty, no
-//: permission) filled as nothing and said once.
+//: permission) filled as nothing and said once. A field is asked through
+//: `promptDialog`; cancelling (or leaving empty) any one cancels the use (null).
 async function noteTemplateForUse(template) {
   const raw = String(template?.content || "");
+  const fields = {};
+  //: Each label once, in the order it first appears: `${Who}` twice is one question.
+  const labels = [...new Set([...raw.matchAll(/\$\{([^}]+)\}/g)].map((hit) => hit[1].trim()).filter(Boolean))];
+  for (const label of labels) {
+    const answer = await promptDialog(label, "", { confirmLabel: "Use" });
+    if (!answer) return null; // the dialog answers "" for Cancel, so an empty answer is a cancel too
+    fields[label] = answer;
+  }
   let clipboard = "";
   if (raw.includes("{{clipboard}}")) {
     try {
@@ -464,7 +479,7 @@ async function noteTemplateForUse(template) {
       toast(voiceLine("failed", "read the clipboard") + " That part of the template is empty.", "info");
     }
   }
-  const full = noteTemplateText(raw, clipboard);
+  const full = noteTemplateText(raw, clipboard, fields);
   const caret = full.indexOf(NOTE_TEMPLATE_CURSOR);
   return { text: full.replaceAll(NOTE_TEMPLATE_CURSOR, ""), caret };
 }
@@ -619,16 +634,19 @@ function captureNeedsWords() {
 }
 
 //: **The server is gone, not the note** (INBOX 434): held in the outbox
-//: (quick-note.js) and the box cleared. Staged files cannot be held, so then
-//: the words stay, saying why. Answers whether it said anything.
+//: (quick-note.js) and the box cleared; staged pictures and files go with it
+//: (IndexedDB, L-world-class-115). When storage refuses, the words stay, saying
+//: why. Answers whether it said anything.
 async function heldOffline(error, body, contentBox, titleBox) {
   if (!(error instanceof TypeError)) return false;
   const status = $("save-status");
-  if (captureStagedImages.length || captureStagedFiles.length || !(await noteOutboxAdd(body))) {
+  if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }))) {
     status.textContent = "The server is not answering. Your note is kept here; save again when it is back.";
     status.classList.add("error");
     return true;
   }
+  clearStagedImages();
+  captureStagedFiles = [];
   resetCaptureForm(contentBox, titleBox);
   focusCaptureBox();
   status.textContent = "Saved on this device. It goes into your notebook as soon as the server answers.";
@@ -693,9 +711,6 @@ async function saveEntry() {
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     clearStagedImages();
-    //: Whoever keeps an answer a new note changes hears of it: the timeline's
-    //: streak, when this is the day's note (review 5907787263).
-    document.dispatchEvent(new CustomEvent("tessellate:note-saved", { detail: { id: saved.id } }));
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
     //: for their own filing, and the first answer used to overwrite the
@@ -840,6 +855,9 @@ const SEARCH_MODE_LABELS = {
   //: The question named a category ("notes in Health"): its notes, newest
   //: first (search_manager._named_category).
   category: "that category",
+  //: The notes written in the asked time ("what did I write this week"): it
+  //: rendered raw, "Sources: 6 notes · window" (L-chat-299).
+  window: "written then",
 };
 
 // Say something to a screen reader without putting anything on screen. Used
@@ -881,7 +899,7 @@ let lastOpenedEntryId = null;
 //: Nearest-scroller pattern per DESIGN.md: `scrollIntoView` walks every
 //: ancestor to the page, including the page itself, which is not what we want.
 function scrollEditingEntryIntoView(id) {
-  const li = document.querySelector(`#entry-list li[data-id="${id}"]`);
+  const li = noteRowFor(id);
   if (!li) return;
   let node = li.parentElement;
   while (node && node !== document.body) {
@@ -905,8 +923,10 @@ function scrollEditingEntryIntoView(id) {
   if (rect.top < 0) window.scrollBy(0, rect.top - 8);
 }
 
-async function flashEntry(id) {
+async function flashEntry(id, { terms = [] } = {}) {
   lastOpenedEntryId = id;
+  //: Cleared with the filter below, so the finder hands its words over: that note's card marks them.
+  noteEngine.opened = { id, terms };
   switchTab("notes");
   // The Notes tab is split into sub-tabs, and the note list lives in "browse".
   // Without this the card is found and scrolled to while its whole section is
@@ -947,7 +967,7 @@ async function flashEntry(id) {
     noteEngine.jumpId = null;
   }
   requestAnimationFrame(() => {
-    const card = document.querySelector(`#entry-list li[data-id="${id}"]`);
+    const card = noteRowFor(id);
     if (!card) {
       //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
       recordTabVisit("notes", "browse", "", { refine: true });
@@ -963,7 +983,7 @@ async function flashEntry(id) {
     const far = Math.abs(card.getBoundingClientRect().top) > 2 * window.innerHeight;
     card.scrollIntoView({ behavior: reduced || far ? "auto" : "smooth", block: "center" });
     if (far) requestAnimationFrame(() => requestAnimationFrame(() => {
-      document.querySelector(`#entry-list li[data-id="${id}"]`)?.scrollIntoView({ block: "center" });
+      noteRowFor(id)?.scrollIntoView({ block: "center" });
     }));
     // Restart the animation even when the same note is jumped to twice in a
     // row: without the reflow the class is already there and nothing replays.
@@ -1380,26 +1400,7 @@ onSurface("notes", () => {
 //: answer switch). The Ask scope it sets stays here: `askQuestion` reads it.
 let askScope = null;
 
-function showAskAsOf(on) {
-  const row = $("ask-as-of-row");
-  const box = $("ask-as-of");
-  if (!row || !box) return;
-  row.classList.toggle("hidden", !on);
-  const travel = $("ask-time-travel");
-  travel?.setAttribute("aria-pressed", on ? "true" : "false");
-  //: The glyph says the state too (L457): a calendar while a day is picked.
-  const glyph = travel?.querySelector("i");
-  if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
-  if (on) {
-    //: Nothing after today: the future has no notes to read.
-    const today = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    box.max = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-    box.focus();
-  } else {
-    box.value = "";
-  }
-}
+//: `showAskAsOf` is in the lazy gesture-kit.js (a stand-in, lazy-entries.js).
 
 //: From app.js (its cap), 2026-10-06; read at call time only.
 // --- capture templates (Wave B) ---------------------------------------------------

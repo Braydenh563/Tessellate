@@ -1,0 +1,139 @@
+// shortcut-run.js: what a keyboard shortcut does when it fires, and the Reset and status-line helpers of the shortcuts list.
+// Moved out of settings-wiring.js (L-world-class-914) for the boot gzip budget. Loaded by the `shortcutRun` bundle (lazy-entries.js), warmed three seconds after boot; `runShortcut`, `resetShortcuts`, `setShortcutStatus` and `setShortcutStatusError` are `installStandIns` stand-ins there, so a chord pressed before it arrives loads it first. The key matching (`matchesShortcut`, `captureShortcutKey`) stays in settings-wiring.js: it must answer inside the keydown.
+
+function runShortcut(id) {
+  const actions = {
+    //: Handed to editor.js, which owns the menu and knows which surfaces have
+    //: one. It answers false when nothing editable has focus, and then this
+    //: does nothing rather than inserting a slash into whatever is there.
+    editorMenu: () => {
+      editorOpenMenuByShortcut();
+    },
+    palette: () => openPalette({ toggle: true }),
+    findAnything: () => {
+      const overlay = $("finder-overlay");
+      if (overlay?.classList.contains("hidden")) openFinder();
+      else closeFinder();
+    },
+    search: () => {
+      if (prefs.get("activeTab", null) === "chat") {
+        $("chat-input").focus();
+      } else {
+        switchTab("notes");
+        $("note-search").focus();
+      }
+    },
+    //: On a board, "?" is the board's own sheet (INBOX 566); everywhere else
+    //: the app's.
+    help: () => {
+      if (typeof wbCommandsLive === "function" && wbCommandsLive() && typeof wbOpenHelpSheet === "function") wbOpenHelpSheet();
+      else openShortcuts();
+    },
+    newNote: () => startNewNote(),
+    quickNote: () => openQuickNote(),
+    pasteNote: () => pasteClipboardAsNote(),
+    newDocument: () => {
+      switchTab("documents");
+      createDocument();
+    },
+    todaysNote: () => openTodaysPage(),
+    toggleCompanion: () => {
+      if (typeof nameMarkBuddyToggle === "function") nameMarkBuddyToggle();
+    },
+    recordMeeting: openMeetingRecorder,
+    forceReload: forceReloadApp,
+    toggleTheme,
+    undo: performUndo,
+    redo: performRedo,
+    selectionActions: openSelectionMenuFromKeyboard,
+    // Ctrl+S means "save what I am editing", and which editor that is depends
+    // on the tab. Documents already autosave, so there it is an explicit
+    // checkpoint rather than the only way the text survives.
+    //: `saveWhatIsInFront` rather than this two-line dispatch. It knew about
+    //: Documents and Capture only, so with the Settings modal open Ctrl+S ran
+    //: `saveEntry()` on the note composer behind it, and the settings-aware
+    //: code written for INBOX 74 sat unreachable further down the same keydown
+    //: handler. See that function for the measurement.
+    save: () => saveWhatIsInFront(),
+    // Same "which surface depends on the tab" dispatch as `save` above.
+    // The Documents tab keeps its own, more capable find-and-replace
+    // (the editor's search panel), it can see inside the editor's own text,
+    // which no generic DOM search can. Everywhere else opens the global
+    // one below, scoped to whichever tab-page is currently visible.
+    //: Settings open in front of Documents is Settings' own search (`openGlobalFind` sends it there), never the editor behind it.
+    find: () => {
+      if (prefs.get("activeTab", null) === "documents" && $("settings-modal")?.classList.contains("hidden")) toggleDocFindBar(true);
+      else openGlobalFind();
+    },
+    //: Acts on whichever editing surface has focus, which is the only sane
+    //: reading of "write here": the document textarea, or one live-view
+    //: paragraph. `inlineAiOpen` refuses (with a toast) anywhere else rather
+    //: than opening a bar whose submit could not work.
+    inlineAi: () => {
+      //: The surface, not a `<textarea>`: the document editor is the engine,
+      //: and a textarea-only test made Ctrl+J do nothing there (measured).
+      //: No guards: this file is a lazy bundle, and editor.js and
+      //: editor-inline-ai.js are boot scripts, loaded before it can be.
+      const surface = editorSurfaceFor(document.activeElement);
+      if (surface && isEditorSurface(surface)) inlineAiOpen(surface);
+    },
+    newChat: () => {
+      switchTab("chat");
+      newChatConversation();
+      $("chat-input")?.focus();
+    },
+    // The one shortcut whose whole value is being reachable in a hurry: a
+    // local model three minutes into the wrong answer is the moment nobody
+    // wants to go looking for a button.
+    stopAI: () => chatController?.abort(),
+    agentMode: () => {
+      switchTab("chat");
+      const toggle = $("tools-toggle");
+      if (!toggle) return;
+      toggle.checked = !toggle.checked;
+      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+    },
+    quickSketch: openSketch,
+    askAgent: toggleAgentPalette,
+    askAtlas: () => askAtlasAbout(""),
+    whiteboard: () => switchTab("whiteboard"),
+    settings: () => openSettingsModal(),
+    attachNote: () => {
+      switchTab("chat");
+      openNotePicker();
+    },
+    lanPanel: () => openLanPanel(),
+    // Same call the status bar's own Back/Forward buttons already make.
+    navigateBack: () => stepTabHistory(-1),
+    navigateForward: () => stepTabHistory(1),
+    renameRow: () => {
+      const host = document.activeElement instanceof Element ? document.activeElement.closest(ROW_MENU_HOSTS) : null;
+      host?.querySelector(".menu-wrap")?.rowMenu?.items.find((it) => /^ph:\S+ Rename\b/.test(it.label || ""))?.run();
+    },
+  };
+  actions[id]?.();
+}
+
+function resetShortcuts() {
+  prefs.remove(SHORTCUT_STORE);
+  shortcuts = loadShortcuts();
+  restampShortcutHints();
+  //: The list is built by reveal-targets.js, a lazy file the Settings button can beat.
+  renderShortcutList();
+  toast("Shortcuts reset to their defaults.");
+}
+
+const SHORTCUT_STATUS_IDS = ["shortcut-status", "shortcut-status-settings"];
+
+function setShortcutStatus(text) {
+  for (const id of SHORTCUT_STATUS_IDS) {
+    const el = $(id);
+    if (el) el.textContent = text;
+  }
+}
+
+function setShortcutStatusError(isError) {
+  for (const id of SHORTCUT_STATUS_IDS) {
+    $(id)?.classList.toggle("error", isError);
+  }
+}

@@ -30,4 +30,4 @@ def test_no_library_file_fetches_a_later_file_of_its_own_bundle_alone() -> None:
 
 def test_the_code_tools_wait_for_the_whole_library_bundle() -> None:
     view = (JS / "documents-view.js").read_text(encoding="utf-8")
-    assert 'ensureModule("library").then(() => lazyScript("/js/documents-ide.js"))' in view
+    assert 'ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js"))' in view

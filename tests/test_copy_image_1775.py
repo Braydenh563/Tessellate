@@ -22,6 +22,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -175,11 +176,11 @@ def test_a_hold_on_a_phone_is_wired_to_the_same_picture_menu():
 def test_every_surface_reaches_the_one_helper():
     actions = (JS / "attachment-actions.js").read_text(encoding="utf-8")
     assert '"copy-image": (spec) => copyImage(imageSource(spec))' in actions
-    cards = (JS / "notes-list.js").read_text(encoding="utf-8")
+    cards = frontend_text("notes-list.js")
     assert 'add("copy-image", "ph:image Copy image"' in cards
     library = (JS / "library.js").read_text(encoding="utf-8")
     assert 'attachmentAction("copy-image"' in library
-    lightbox = (JS / "lightbox-view.js").read_text(encoding="utf-8")
+    lightbox = frontend_text("lightbox-view.js")
     assert lightbox.count('attachmentAction("copy-image"') == 1
     assert 'label: "ph:image Copy image"' in lightbox
     assert "copyPictureNow();" in lightbox
@@ -253,3 +254,13 @@ def test_a_picture_in_a_note_card_is_not_claimed_by_the_notes_row_menu():
     claimed = json.loads(out.stdout)
     #: The row keeps its right-click; a bare picture inside it goes to the picture menu (Copy image); a file card keeps its own.
     assert claimed == {"row": True, "row img": False, "row img att-card": True}
+
+
+def test_the_lightbox_picture_button_wears_the_copy_glyph_and_the_text_button_does_not_share_it():
+    #: The owner: the copy-image button showed a picture icon. It takes the app's copy glyph; the read-text button, which
+    #: sits beside it, takes the text glyph so the two are not the same drawing.
+    from tests._app_js import app_js_text
+
+    lightbox = app_js_text()
+    assert 'actionBtn("ph:copy", "Copy image (Ctrl+C)"' in lightbox
+    assert 'actionBtn("ph:text-aa", "Copy the text read from this image"' in lightbox

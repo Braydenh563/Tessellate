@@ -1,4 +1,6 @@
-"""The density strip's year and month labels, from D3's time scale (TIMELINE_PLAN
+"""Source text: timeline-ticks.js is a lazy browser file that loads d3, which pytest cannot run, so the test holds how it is loaded and written.
+
+The density strip's year and month labels, from D3's time scale (TIMELINE_PLAN
 10 row 6, VC2).
 
 `timeline-ticks.js` is a lazy file: it loads d3 (the graph's copy, fetched once)
@@ -12,6 +14,8 @@ closer than the line they are drawn in.
 from __future__ import annotations
 
 import json
+from tests._js_scope import unwrapped_copy
+from tests._js_scope import unwrapped
 import os
 import shutil
 import subprocess
@@ -19,6 +23,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 FRONTEND = JS_DIR.parent
 TICKS = JS_DIR / "timeline-ticks.js"
@@ -35,7 +40,7 @@ process.stdout.write(JSON.stringify(vm.runInContext(process.argv[3], ctx)));
 
 def _run(expr: str):
     out = subprocess.run(
-        ["node", "-e", HARNESS, str(FRONTEND / "vendor" / "d3.v7.min.js"), str(TICKS), expr],
+        ["node", "-e", HARNESS, str(FRONTEND / "vendor" / "d3.v7.min.js"), str(unwrapped_copy(TICKS)), expr],
         capture_output=True, text=True, env={**os.environ, "TZ": "UTC"},
     )
     assert out.returncode == 0, out.stderr[-600:]
@@ -89,10 +94,10 @@ def test_the_step_widens_as_the_span_grows():
 
 
 def test_the_strip_asks_for_labels_through_a_lazy_file_and_boot_names_no_d3():
-    boot = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+    boot = frontend_text("timeline.js")
     assert '"/js/timeline-ticks.js"' in boot, "drawTimelineScrubber asks the lazy file for the labels"
     assert "d3." not in boot, "d3 is not a boot dependency of the timeline"
-    lazy = TICKS.read_text(encoding="utf-8")
+    lazy = unwrapped(TICKS.read_text(encoding="utf-8"))
     assert 'lazyScript("/vendor/d3.v7.min.js")' in lazy and 'lazyScript("/css/timeline-ticks-lazy.css")' in lazy
     index = (FRONTEND / "index.html").read_text(encoding="utf-8")
     assert "/js/timeline-ticks.js" not in index and "timeline-ticks-lazy" not in index, "a lazy file is not a boot script"

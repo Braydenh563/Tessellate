@@ -171,11 +171,20 @@ function waitForFake() {
     const mine = ids.map((id) => entries.find((e) => e.id === id)).filter(Boolean);
     if (!mine.length) return { ok: false, why: 'seeded notes did not come back' };
     mine[0] = { ...mine[0], ai_confidence: 72, user_filed: false };
-    renderChatMeta({
-      raw_results: mine, search_mode: 'hybrid', connected_ids: [], match_info: {},
+    //: `renderChatMeta` is private to ask-compose.js now, so the same payload goes in the way a server's meta event does: through the stream the Ask box reads.
+    const metaEvent = {
+      type: 'meta', raw_results: mine, search_mode: 'hybrid', connected_ids: [], match_info: {},
       answered_by: 'fake-answerer', ollama_running: true,
-    });
+    };
+    const realStream = api.stream;
+    api.stream = async () => new Response(`${JSON.stringify(metaEvent)}\n${JSON.stringify({ type: 'answer', delta: 'ok' })}\n`);
+    document.getElementById('question').value = 'What do my notes say about the starter?';
+    document.getElementById('ask-btn').click();
+    for (let i = 0; i < 60 && !document.querySelector('#raw-results li'); i++) await new Promise((r) => setTimeout(r, 50));
+    api.stream = realStream;
     // The row is drawn as chips and then turned into the Matching records card
+    //: The card conversion lands a beat after the rows (reply-kit.js), so wait for it.
+    for (let i = 0; i < 40 && !document.querySelector('#raw-results li.record-card'); i++) await new Promise((r) => setTimeout(r, 50));
     // once the reply-kit module has loaded (`replyRecordCards`, INBOX 1735), so
     // the real state is the settled one: waited for, never raced.
     const settle = Date.now() + 8000;
@@ -204,7 +213,7 @@ function waitForFake() {
 
     const liBox = li.getBoundingClientRect();
     // A chip folded into "+N" is [hidden], not a badge that failed to draw.
-    const chips = [...li.querySelectorAll(card ? '.record-meta > *' : '.entry-meta > .chip:not([hidden]), .entry-meta .chip:not([hidden])')].map((c) => {
+    const chips = [...li.querySelectorAll(card ? '.record-meta > *' : '.entry-meta .chip:not([hidden]), .record-meta > span')].map((c) => {
       const r = c.getBoundingClientRect();
       return {
         text: c.textContent.replace(/\s+/g, ' ').trim(),
@@ -382,6 +391,8 @@ function waitForFake() {
   });
   if (!asked) findings.push('298/299: no #question box to ask with');
 
+  //: Streaming has to have been seen before it can have ended: the box holds a status line longer than
+  //: 20 characters before the first token, and that alone used to end the wait mid-answer.
   await page.waitForFunction(() => {
     const a = document.getElementById('ai-answer');
     // And Stop gone: the answer box drops `is-streaming` between phases with
@@ -436,7 +447,11 @@ function waitForFake() {
       // reserved: the row's own text must start to the right of the mark, not
       // under it.
       const body = li.querySelector('.entry-title, .entry-content');
+      //: The text's own box: a record card keeps the mark's strip clear with `padding-inline-end` on the
+      //: element (reply-kit-lazy.css), so the element's border box reaches under the mark by design and the
+      //: padding is taken off before asking whether the words do.
       // The content box: a row reserves the mark's strip as padding-right (the
+      const gutter = body ? parseFloat(getComputedStyle(body).paddingRight) || 0 : 0;
       // text stops before it), so the border box always reaches under the mark.
       let br = null;
       if (body) {

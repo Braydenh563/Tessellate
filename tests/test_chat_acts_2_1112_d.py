@@ -9,6 +9,8 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 from sqlalchemy import select
 
@@ -52,7 +54,7 @@ def test_an_unknown_theme_step_is_refused(client):
 
 
 def test_the_page_applies_the_theme_and_patches_the_undo():
-    js = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    js = frontend_text("ask-compose.js")
     assert "function applyThemeSteps(steps, result)" in js and "applyThemeChoice(step.arguments.theme, true)" in js
     assert js.count("applyThemeSteps(") >= 4, "run, post and the typed yes all apply it"
     assert act_registry.ACTS["set_theme"].confirm and act_registry.ACTS["set_theme"].inverse == "set_theme"

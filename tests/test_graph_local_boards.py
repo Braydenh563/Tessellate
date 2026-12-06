@@ -6,6 +6,7 @@ Before, focus mode and the note pane walked every board as a note, so a board
 holding two notes joined them in a neighbourhood the map itself drew apart.
 """
 from __future__ import annotations
+from tests._app_js import with_pieces
 
 from tessellate.api import routes_graph
 from tessellate.core.database import Entry, EntryLink
@@ -37,9 +38,8 @@ def test_a_board_is_left_out_of_the_local_walk_unless_maps_is_on(client, session
 
 
 def test_both_local_surfaces_send_the_maps_switch():
-    from pathlib import Path
 
-    js = (Path(__file__).resolve().parent.parent / ROOT_JS).read_text(encoding="utf-8")
+    js = with_pieces("graph.js")
     body = js[js.index("function graphLocalQuery") :]
     body = body[: body.index("\n}\n")]
     assert 'include_maps=${Boolean(document.getElementById("graph-maps")?.checked)}' in body

@@ -2147,8 +2147,8 @@
 
 @media (pointer: coarse) {
   .dgm-handle {
-    inline-size: 44px;
-    block-size: 44px;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
   }
 
   /* A handle shrinks to half a small block (diagram-overlay.js, `handleSize`, never under 24), so the drawn disc can be 24 px; its
@@ -2523,9 +2523,9 @@
 
 @media (pointer: coarse) {
   .dgm-end {
-    inline-size: 44px;
-    block-size: 44px;
-    margin: -22px 0 0 -22px;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    margin: calc(var(--target-min) / -2) 0 0 calc(var(--target-min) / -2);
   }
 
   /* Held: a 12 px dot under the finger, so the block it is aimed at stays in view. */
@@ -2801,7 +2801,7 @@ button.ghost.disclosure-row.dgm-ai-lints-head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-block-size: 44px;
+  min-block-size: var(--target-min);
 }
 
 /* L-documents-58: the arrow animation sheet's four choices, one under another. */

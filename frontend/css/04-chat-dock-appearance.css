@@ -152,28 +152,19 @@
   text-decoration: none;
 }
 
-/* "Generate story from path", a real call-to-action, not another quiet
-   text-link note button like its `.graph-trace-note` siblings. Was three
-   inline styles against undefined `--primary`/`--primary-fg` tokens, refused
-   twice over (see app.js). Comes after `.graph-trace-note` so it wins the
-   properties both share (equal specificity, later in the cascade), undoing
-   that rule's reset to a bare text link and giving the button back its
-   ordinary `--accent-surface`/`--on-accent` look, matching every other
-   primary action in the app rather than inventing its own colour. Now in
-   the header row (was trailing off the last line of the old sentence
-   layout, which put it visually after whichever note happened to be last). */
+/* Generate from path: the filled button recipe; after `.graph-trace-note` to win. */
 .story-mode-btn {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  background: var(--accent-surface);
+  --button-ground: var(--accent-surface);
+  background: var(--button-ground);
   color: var(--on-accent);
   border-radius: var(--radius-md);
   font-weight: 600;
-  /* This button carries `.graph-trace-note` too (graph.js, for the shared
-     chip reset), which caps chips at 12rem with an ellipsis so a long note
-     preview doesn't take over the row, but "Generate Story from Path" is
-     the button's whole label, not a preview, and at 12rem it clipped to
-     "Generate Story fr…". Reported live as space/UI. Undo the cap here. */
+  /* It carries `.graph-trace-note` (graph.js), whose 12rem cap clipped the label to "Generate Story fr…". */
   max-width: none;
   overflow: visible;
   text-overflow: clip;
@@ -202,9 +193,8 @@
   display: none;
 }
 
-.story-mode-btn:is(:hover, :focus-visible),
-.story-mode-btn:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-surface-hover);
+.story-mode-btn:is(:hover, :focus-visible, :has(:focus-visible)) {
+  --button-ground: var(--accent-surface-hover);
   text-decoration: none;
 }
 
@@ -1090,6 +1080,52 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls>.chat-tool-group>button,
 .chat-dock-controls .note-picker>button,
 .chat-dock-controls .chat-dock-more>button,
+.chat-dock-controls .seg>button {
+  border-radius: var(--radius-pill);
+  /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
+     one -- see `.segmented-control` in 03-dashboard-widgets.css. */
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* **Ask | Agent are two chips of the strip's family** (L-world-class-250):
+   the well drew a second ground and no edge around segments that drew none,
+   so the busiest screen counted three pill recipes in one row (the chips,
+   the chosen segment, the other one). The well steps back; each segment
+   takes the chip's edge and ground, and the chosen one keeps the strip's
+   sliding fill (08-consistency.css, `.has-glide`), so the chosen look and
+   its per-palette colours are unchanged. Lint: `tests/test_ui_recipes.py`
+   (`test_the_chat_strip_is_one_pill_family`). */
+.chat-dock-controls .seg {
+  gap: var(--space-1);
+  background: none;
+}
+
+.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]) {
+  background: var(--chip-bg);
+}
+
+/* **One family, not four.** Asked for: *"redesign the docked ui control
+   elements and how they are visualised."*
+
+   The strip already had one height and one gap, and it still read as
+   assembled: a native `<select>` with the platform's own square corners and
+   caret, beside a `.ghost` button with the app's radius, beside a `.seg` with
+   a pill radius, beside a bare emoji. Four borders, three corner radii, two
+   backgrounds: every one arriving from a different rule written for a
+   different surface. Consistent *size* is not consistent *form*.
+
+   So everything in here is drawn the same way: the app's pill radius, one
+   border, one background, one hover. The selects keep their function and give
+   up their chrome: `appearance: none` plus a caret drawn from the same colour
+   the text uses, so it dims and brightens with the control instead of staying
+   the operating system's grey. */
+.chat-dock-controls select,
+.chat-dock-controls>.chat-tool-group>button,
+.chat-dock-controls .note-picker>button,
+.chat-dock-controls .chat-dock-more>button,
 .chat-dock-controls .seg {
   border-radius: var(--radius-pill);
   /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
@@ -1125,6 +1161,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select:hover,
 .chat-dock-controls>.chat-tool-group>button:hover,
 .chat-dock-controls .chat-dock-more>button:hover,
+.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]):is(:hover, :focus-visible),
 .chat-dock-controls select:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls>.chat-tool-group>button:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls .chat-dock-more>button:is(:focus-visible, :has(:focus-visible)) {
@@ -1971,6 +2008,20 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: 1rem;
 }
 
+/* One heading indent (L-world-class-84): a pane's title sat 11px in (the dock's
+   own 0.6rem and its border) while every group heading under it sat 17px in
+   (the group's 1rem and its border). The title takes the group's inset. */
+.settings-section > .dock {
+  padding-inline: 1rem;
+}
+
+/* A group after a list, a status line or a tab strip kept no gap (owner bug on #257, Settings, What
+   it remembers: Confirmed patterns sat flush under the list, 0px; the same in Skills, Tasks and What
+   it learned). The gap a group already keeps below itself, given above it too. */
+.settings-section > :not(.settings-group) + .settings-group {
+  margin-top: var(--space-6);
+}
+
 .settings-group>h3:first-child {
   margin-top: 0;
 }
@@ -2391,6 +2442,20 @@ label.setting-check,
 
 .onboarding-actions.hidden {
   display: none;
+}
+
+/* On phones the last slide's "Skip the tour" is "Skip" and the footer's gaps tighten, so Skip, Back and Start the tour
+   share one row (L-ui-modernisation-278: 302px of buttons in a 278px footer at 360, 248px in 238px at 320). The aria-label
+   keeps the full name. */
+@media (max-width: 599.98px) {
+  .onboarding-skip-tail {
+    display: none;
+  }
+
+  .onboarding-footer,
+  .onboarding-footer > .row {
+    gap: var(--space-1);
+  }
 }
 
 /* The preferences card: a label and its select per row; a row wraps, the select under its label, where it does not fit beside it. */
@@ -3733,8 +3798,8 @@ span > .chip {
   background: transparent;
   box-shadow: none;
   padding: 0;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
   min-height: 0;
   flex: 0 0 auto;
 }
@@ -3861,16 +3926,6 @@ span > .chip {
   min-height: var(--target-min);
 }
 
-/* 5. The boards grid is the same reading order by the simpler means: its
-      cards are one height (a picture of fixed size and a line of facts), so
-      a row-major grid packs them as tightly as the masonry did. */
-#library-boards-grid:not(.library-list) {
-  columns: unset;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-6);
-}
-
 /* `.doc-main`, the one other child, rather than `:not(#doc-sidebar)`: a
    `:has()` followed by a compound with no class in it restyled the whole page
    on every DOM insertion anywhere (audit FEAT-02; the belt above keeps the
@@ -3951,9 +4006,14 @@ span > .chip {
   padding-right: 0;
   margin-top: var(--ring-room);
 }
+/* New keeps its plus at every width and gives up only its word (owner bug on #257: the plus was
+   hidden everywhere and the word below 16rem, so at the default 260 New was a blank 26px box). */
 @container doc-sidebar (max-width: 16rem) {
   .doc-sidebar .doc-new-split .toolbar-word {
     display: none;
+  }
+  .doc-sidebar .doc-new-split #doc-new .ph-lead {
+    margin-inline-end: 0;
   }
   #doc-sidebar-list .doc-head-tools > :where(.graph-help-toggle):is(.graph-help-toggle, #doc-new-template),
   #doc-sidebar-list .doc-head-tools > #doc-new-template,
@@ -4231,6 +4291,14 @@ span > .chip {
 
 .doc-dock .seg button {
   padding-block: 0;
+}
+
+/* The view chevron sits one level deeper than the recipe's
+   `.dock > * > details > summary` reaches (inside `.doc-view-cluster`), so it
+   takes the dock's control size here: measured 14.72px beside 13.6 on every
+   other control (L-world-class-351). */
+.dock .doc-view-cluster > details > summary {
+  font-size: var(--text-md);
 }
 
 /* **The title gets its own line, and the controls get the whole width.**
@@ -4631,7 +4699,7 @@ span > .chip {
   padding: 0.05rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 0.9em;
+  font-size: var(--text-xs);
 }
 
 .doc-ai-card {
@@ -4715,7 +4783,9 @@ span > .chip {
   body:not([data-tab=chat]) #toast-box {
     top: auto;
     left: auto;
-    right: var(--space-4);
+    /* The desktop's own 1rem, not a density step: at 1093x614 (compact) the
+       toast sat 7px from the edge against 16px at 1366 (L-world-class-105). */
+    right: 1rem;
     bottom: calc(var(--status-bar-h) + var(--space-3));
     align-items: flex-end;
   }
@@ -4795,7 +4865,6 @@ span > .chip {
   color: var(--ink);
 }
 
-
 /* --- settings: one column for every "?", and a pane title that is a title ---
    Owner, with screenshots: "some of the settings items were missed like one
    or more of the '?' tooltip buttons, also they arent aligned" and "section
@@ -4824,7 +4893,6 @@ span > .chip {
   text-transform: none;
   letter-spacing: 0;
 }
-
 
 /* By the sibling, not `label:has(input:checked) > .ph`: a `:has()` before
    a class every icon in the app wears made any change Chrome could not rule
@@ -5270,6 +5338,12 @@ span > .chip {
   padding-inline: var(--space-5);
 }
 
+/* L441: at 390 the tool-group pill rule (above) made the attach-image button
+   999px beside the attach-note button at the control radius; one shape. */
+.chat-dock-controls #attach-image {
+  border-radius: var(--radius-md);
+}
+
 /* **Capabilities left, mode right.** Asked for: "in the bottom dock, maybe
    have skills, plan and web on the left, with the mode select and settings on
    the right."
@@ -5415,7 +5489,6 @@ input.doc-title-input:focus-visible {
   border-color: var(--accent);
   background: var(--card);
 }
-
 
 /* **The turn's status belongs with the turn, not under the box you type in.**
 

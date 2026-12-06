@@ -15,6 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -95,7 +96,7 @@ def test_each_dialect_flags_its_own_variant(run) -> None:
 
 
 def test_the_page_sends_the_dismissed_list_and_the_setting_lists_five_dialects() -> None:
-    prose = (JS / "documents-prose.js").read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     assert 'ignored: docProseDismissed().filter((row) => row.rule === "grammar")' in prose
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     block = html[html.index('id="doc-spelling-variant"') :].split("</select>")[0]

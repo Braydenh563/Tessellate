@@ -35,6 +35,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._js_scope import canvas_text, worker_text
+
 ROOT = Path(__file__).resolve().parents[1]
 CANVAS_JS = ROOT / "frontend" / "js" / "graph-canvas.js"
 WORKER_JS = ROOT / "frontend" / "js" / "graph-worker.js"
@@ -256,9 +258,14 @@ def test_similarity_is_drawn_beneath_the_links() -> None:
     faint inferred lines were painted over the solid ones they are meant to
     sit behind.
     """
-    text = CANVAS_JS.read_text(encoding="utf-8")
+    text = canvas_text()
     draw = text[text.find("function gcDraw(") :]
     draw = draw[: draw.find("\n}\n")]
+    # The edge pass moved to `gcDrawEdges` when graph-canvas.js was carved; gcDraw still calls it.
+    edges = text[text.find("function gcDrawEdges(") :]
+    edges = edges[: edges.find("\n}\n")]
+    assert "gcDrawEdges(" in draw
+    draw = edges
     # Graded once per render in `gcEdgeLook` (Brief 100), which gcDraw calls.
     look = text[text.find("function gcEdgeLook(") :]
     look = look[: look.find("\n}\n")]
@@ -274,7 +281,7 @@ def test_similarity_is_drawn_beneath_the_links() -> None:
 def test_the_render_prunes_before_the_layout_sees_the_edges() -> None:
     """Pruned in `renderGraphCanvas`, so the springs, the degree (node size)
     and the stats line all see the backbone, not the hairball."""
-    text = CANVAS_JS.read_text(encoding="utf-8")
+    text = canvas_text()
     render = text[text.find("async function renderGraphCanvas(") :]
     render = render[: render.find("\n}\n")]
     assert "gcPruneSimilarity(" in render
@@ -283,11 +290,11 @@ def test_the_render_prunes_before_the_layout_sees_the_edges() -> None:
 def test_the_worker_lays_similarity_out_by_its_score() -> None:
     """Length by similarity was a no-op on the canvas renderer: the worker
     was never sent a score, so its link length was a constant per kind."""
-    worker = WORKER_JS.read_text(encoding="utf-8")
+    worker = worker_text()
     at = worker.find("linkDistance:")
     assert at != -1 and "edge.score" in worker[at : at + 500], "the worker ignores the score"
     assert "score: e.score" in worker, "the worker drops the score when it builds its edges"
-    canvas = CANVAS_JS.read_text(encoding="utf-8")
+    canvas = canvas_text()
     init = canvas[canvas.find('type: "init"') :]
     init = init[: init.find("}, s);")]
     # The switches ride `gcWorkerParams`, which the init sends (and a

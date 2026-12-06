@@ -28,7 +28,7 @@ def test_mood_only_records_wake_the_tail_not_the_rig():
 def test_sleepy_arm_rule_still_exists_for_the_seated_feminine():
     from pathlib import Path
 
-    css = Path("frontend/css/07-whiteboard-misc.css").read_text()
+    css = Path("frontend/css/characters-lazy.css").read_text()
     assert '[data-atlas-look="feminine"][data-atlas-mood="sleepy"]) .nmb-arm-r' in css
 
 

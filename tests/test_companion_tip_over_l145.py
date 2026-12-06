@@ -10,9 +10,10 @@ from pathlib import Path
 
 from tessellate.core.overlay import props
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 TH = unwrapped((ROOT / "frontend" / "js" / "companion-throw.js").read_text(encoding="utf-8"))
 LAZY = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
 TIP_ACTS = re.findall(r'"(\w+)"', re.search(r"const NMB_TIP_ACTS = \[([^\]]*)\]", AV).group(1))

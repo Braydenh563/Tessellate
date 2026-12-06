@@ -1,0 +1,100 @@
+"""The Guide's reference, the controls block's final entries.
+
+Moved out of `help_topics_core_tail.py` whole (a pure move, text and order
+unchanged); `TAIL_TOPICS` extends itself with `TAIL_LATE_TOPICS` at the end, so the
+Guide's order is the one it always had. Data only: no behaviour.
+"""
+
+from __future__ import annotations
+
+TAIL_LATE_TOPICS: list[dict] = []
+TAIL_LATE_TOPICS.extend(
+    [
+        {
+            "id": "dashboard-controls",
+            "keywords": (
+                "quick access",
+                "customise quick access",
+                "highlight a tile",
+                "tile colour",
+                "quick start",
+                "focused view",
+                "full view",
+                "due today",
+                "today at a glance",
+                "tools & features",
+                "tools and features",
+                "dashboard menu",
+                "continue where i left off",
+            ),
+            "body": (
+                "Under the greeting is the search box (Ctrl+P), then Customise and a ... menu. The ... menu is for doing: "
+                "Continue (the note you opened or edited last), Drafts (when notes are saved as drafts, one press opens them), your two most "
+                "recent skills and All skills, Tools & features (a searchable "
+                "list of everything the app can do) and Commands (the command "
+                "palette). Customise arranges the page: View (Full, Compact or Focused), Widgets and Edit layout, which show, hide and "
+                "rearrange widgets. The Focused view folds Quick access away and "
+                "its greeting card holds New note and four tiles for today: what "
+                "is due today, today's meetings, the notes to file and the note "
+                "you were last in; press one to go there. Customise, and the "
+                "... at the right of the Quick access title, have Edit quick access: Add or arrange opens "
+                "a list of every command with the ones on your dashboard "
+                "checked and first. Check or uncheck as many as you like (up to "
+                "eight), drag a row or press Alt with Up or Down to reorder, "
+                "search to narrow it, then Done saves them all at once; a tile's "
+                "menu still has Move left, Move right, Highlight and Remove. "
+                "The first tile is highlighted in the accent; Highlight gives "
+                "any tile the accent, one of twelve colours or No highlight. Reset highlights clears the colours (the first tile is "
+                "highlighted again); Reset quick access goes back to the defaults. Quick access "
+                "starts as New note, Ask your notes, Sketch, Remind me and New "
+                "meeting. All of it is "
+                "remembered per user. Press t then d to come back here from anywhere."
+            ),
+            "badge": {"label": "Dashboard", "tab": "dashboard"},
+        },
+        {
+            "id": "hidden-features",
+            "keywords": (
+                "hidden feature",
+                "hidden",
+                "secret",
+                "tips",
+                "tricks",
+                "tips and tricks",
+                "power user",
+                "easter egg",
+                "things i might not know",
+                "didn't know",
+                "chord",
+                "t then",
+                "m then",
+                "t chord",
+                "m chord",
+                "every feature",
+                "all the features",
+            ),
+            #: The "m" chord's two tables (`TAB_JUMP_KEYS` and `CHORD_ACTIONS`,
+            #: app.js) are written out letter by label, and checked against the
+            #: tables, so a letter added there has to be added here.
+            "body": (
+                "Ctrl+K is the command palette (jump anywhere, run an action), Ctrl+P is Find anything (notes, "
+                "files and actions), and ? lists every shortcut, which Settings, "
+                "Keyboard shortcuts rebinds. Press t (or m) then a letter to jump: d (Dashboard), n "
+                "(Notes), c (Chat), g (Graph), l (Library), i (Timeline), r "
+                "(Reminders), o (OCR workspace); or to act: s (Settings), q (Quick sketch), v (Record "
+                "a meeting), a (Guide), p (Popup agent), y (Tray), w (New note), f (Find anything), k (Calculator). A second t, m or Esc closes the panel. "
+                "Ctrl+Shift+A opens the agent over any tab, Ctrl+Shift+H asks Atlas "
+                "about the app, Ctrl+J writes at the cursor, Ctrl+Shift+E acts on "
+                "selected text (so does a right-click on the selection), Ctrl+Shift+K opens the quick sketch pad, and "
+                "Ctrl+Alt+R reloads the app clearing cached files. Every menu works "
+                "from the keyboard: Down on a menu button opens it, the arrows move, "
+                "Home and End jump, typing a few letters jumps to the row that starts "
+                "with them, Enter picks, and Esc or Tab closes. Select in Notes, the Timeline and the Library acts "
+                "on many items at once, the notes filter takes tag:, cat: and is: "
+                "operators, the dashboard's ... menu has Tools & features, which lists everything the "
+                "app can do, and each section's ? explains itself."
+            ),
+            "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
+        },
+    ]
+)

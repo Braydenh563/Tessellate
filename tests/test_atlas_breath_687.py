@@ -45,11 +45,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import unwrapped_whole
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
-LIFE = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+LIFE = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
 
 
 def _fn(name: str) -> str:
@@ -78,7 +79,8 @@ const made = (look, rise) => {
   const torsos = [0].map(() => ({ animated: [], animate(frames, opts) { const a = { frames, opts, started: null, cancelled: false, cancel() { this.cancelled = true; } }; this.animated.push(a); return a; } }));
   return {
     dataset: { atlasLook: look },
-    querySelectorAll: () => torsos,
+    // The torso boxes only: the lower body's own box (`.atl-lw-join`) swells with them, a second list (L-world-class-873).
+    querySelectorAll: (sel) => (sel.includes("atl-lw-torso") ? torsos : []),
     querySelector: () => (rise ? { getAnimations: () => [rise] } : null),
   };
 };
@@ -162,8 +164,9 @@ process.stdout.write(JSON.stringify({ early, late: box.atlasTorsos.map((t) => t.
 
 def test_it_rides_the_tail_loop_which_knows_the_motion_gates():
     frame = _fn("atlasTailFrame")
-    # And behind the lock (`data-atlas-hidden`, Brief 34 decision 7).
-    assert "const live = atlasMotionOK(box) && !box.classList.contains(\"atl-off\") && !document.hidden && !document.documentElement.hasAttribute(\"data-atlas-hidden\");" in frame
+    # And behind the lock (`data-atlas-hidden`, Brief 34 decision 7), and behind a dialog over the
+    # corner (`atlasCornerCovered`, INBOX 1587: the gates grew, the intent is unchanged).
+    assert "const live = atlasMotionOK(box) && !box.classList.contains(\"atl-off\") && !document.hidden && !document.documentElement.hasAttribute(\"data-atlas-hidden\") && !atlasCornerCovered(box);" in frame
     # Called before the loop skips its odd frames, so a still figure is put
     # back at rest by the one frame the loop draws then.
     assert frame.index("atlasBreathFrame(box, live);") < frame.index("if (live && tail.tick % 2 && tail.drawn && !tail.calm)")
@@ -210,7 +213,7 @@ def test_the_pacer_leaves_the_breath_on_the_compositor():
     # The companion's pacer (avatars.js, `nameMarkBuddyTempo`) pauses and steps by hand whatever
     # animates inside a drawing: it held the torso's breath and wrote its currentTime 33 times a
     # second, a restyle of every animated element each time (hooks.js, 131 writes in 4 s).
-    av = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    av = frontend_text("avatars.js")
     tempo = av[av.index("function nameMarkBuddyTempo()") :]
     pick = tempo[: tempo.index("nmbTempo.slow = new WeakSet")]
     assert 'a.id !== "atl-breath"' in pick

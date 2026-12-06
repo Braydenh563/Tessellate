@@ -5,6 +5,8 @@ as well as add its blocks as ghosts. Source reads; the measured run is named in 
 
 from __future__ import annotations
 
+from tests._help_text import help_more_text
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,5 +32,5 @@ def test_the_template_dialog_offers_replace_only_on_a_pane_with_blocks():
 
 
 def test_the_guide_names_the_replace_button():
-    text = (ROOT / "src" / "tessellate" / "ai" / "help_topics_more.py").read_text(encoding="utf-8")
+    text = help_more_text()
     assert "Replace the diagram" in text

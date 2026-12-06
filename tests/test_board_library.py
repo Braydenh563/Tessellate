@@ -16,6 +16,7 @@ from __future__ import annotations
 from tests._app_js import frontend_text
 import json
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -405,7 +406,7 @@ def test_a_library_tile_draws_what_placing_it_makes():
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    templates = (ROOT / "frontend" / "js" / "whiteboard-templates.js").read_text(encoding="utf-8")
+    templates = unwrapped((ROOT / "frontend" / "js" / "whiteboard-templates.js").read_text(encoding="utf-8"))
     board = frontend_text("whiteboard.js")
 
     def fn(src: str, name: str) -> str:

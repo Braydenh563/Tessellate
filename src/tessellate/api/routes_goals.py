@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core.deps import get_session
-from tessellate.repo import goals
+from tessellate.repo import goal_repeat, goals
 
 router = APIRouter(prefix="/goals", tags=["goals"])
 
@@ -26,6 +26,10 @@ class GoalCreate(BaseModel):
     kind: Literal["goal", "list"] = "goal"
     target_date: str = Field(default="", max_length=10)
     items: list[ItemIn] = Field(default_factory=list, max_length=goals.MAX_ITEMS)
+    term: str = Field(default="", max_length=16)
+    repeat: str = Field(default="", max_length=8)
+    period_start: str = Field(default="", max_length=10)
+    history: list[dict] = Field(default_factory=list, max_length=goal_repeat.MAX_HISTORY)
 
 
 class GoalUpdate(BaseModel):
@@ -33,6 +37,8 @@ class GoalUpdate(BaseModel):
     kind: Literal["goal", "list"] | None = None
     target_date: str | None = Field(default=None, max_length=10)
     done: bool | None = None
+    term: str | None = Field(default=None, max_length=16)
+    repeat: str | None = Field(default=None, max_length=8)
 
 
 class ItemUpdate(BaseModel):
@@ -48,16 +54,26 @@ def _out(session: Session, goal) -> dict:
 def list_goals(
     kind: Literal["goal", "list"] | None = None,
     state: Literal["open", "done", "all"] = Query(default="open"),
+    term: str | None = Query(default=None, max_length=16),
     limit: int = Query(default=goals.MAX_GOALS, ge=1, le=goals.MAX_GOALS),
     session: Session = Depends(get_session),
 ) -> dict:
     """`{goals, counts}`: each with its items and `progress` (`total`, `done`, `percent`), newest `limit` first."""
-    return goals.page(session, kind, state, limit)
+    body = goals.page(session, kind, state, limit, term)
+    session.commit()  # a repeating list that rolled over is saved
+    return body
+
+
+@router.get("/{goal_id}/history")
+def goal_history(goal_id: int, session: Session = Depends(get_session)) -> dict:
+    """A repeating list's past periods, newest first: `{id, title, repeat, periods: [{start, done, total, items}]}`."""
+    goal = goals.get(session, goal_id)
+    return {"id": goal.id, "title": goal.title, "repeat": goal.repeat, "periods": list(reversed(goal_repeat.history_of(goal)))}
 
 
 @router.post("", status_code=201)
 def create_goal(body: GoalCreate, session: Session = Depends(get_session)) -> dict:
-    goal = goals.create(session, body.title, body.kind, body.target_date, [i.model_dump() for i in body.items])
+    goal = goals.create(session, body.title, body.kind, body.target_date, [i.model_dump() for i in body.items], body.term, body.repeat, body.period_start, body.history)
     session.commit()
     return _out(session, goal)
 

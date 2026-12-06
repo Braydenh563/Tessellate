@@ -16,11 +16,10 @@ in this codebase can notice them drifting apart. This can.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from tessellate.api.routes_settings import DASHBOARD_LAYOUT_MAX
+from tests._app_js import frontend_text
 
-DASHBOARD_JS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js"
 
 
 def widget_names() -> list[str]:
@@ -32,7 +31,7 @@ def widget_names() -> list[str]:
     looser match would count object literals nested inside a renderer and
     report a catalogue larger than the one that exists.
     """
-    source = DASHBOARD_JS.read_text(encoding="utf-8")
+    source = frontend_text("dashboard.js")
     start = source.index("const DASH_WIDGETS = {")
     end = source.index("\n};", start)
     block = source[start:end]

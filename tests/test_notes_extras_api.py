@@ -368,12 +368,12 @@ def test_builtin_template_names_match_the_frontend():
     to one side without the other fails the build."""
     import re
 
-    from tessellate.api.routes_settings import BUILTIN_TEMPLATE_NAMES
+    from tessellate.ai.template_acts import BUILTIN_TEMPLATE_NAMES
 
     app_js = app_js_text()
     block = app_js[app_js.index("const BUILTIN_TEMPLATES = [") :]
     block = block[: block.index("];")]
-    assert set(re.findall(r'name: "([^"]+)"', block)) == BUILTIN_TEMPLATE_NAMES
+    assert set(re.findall(r'name: "([^"]+)"', block)) == set(BUILTIN_TEMPLATE_NAMES)
 
 
 def test_custom_template_name_collision_is_rejected_not_deduped(client):

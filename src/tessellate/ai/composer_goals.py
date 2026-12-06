@@ -1,0 +1,130 @@
+"""The composer reads the Goals table (owner, 2026-12-05: "the agent and
+composer cant interact with or see goals"). Two asks, each answered only when
+the goals answer it, else None and the notes' readers go on: the list ("what
+goals do I have", "how are my goals going": each open goal with X of Y done
+and its target date) and one goal ("what's left on Finish Tessellate": its
+open steps). With no goal in the table the ask goes on to the notes tagged
+or titled goal (`composer_lists`, L254). Lists (kind "list") are not goals and are not named here. It
+only reads, so there is nothing to confirm; the agent's `edit_goals` writes.
+`chat_extra.goal_events` hands the same answer to a model as facts.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+
+from tessellate.ai import realise, study
+from tessellate.ai.composer_study import Ctx, Reply
+
+_LEAD = r"(?:(?:so|ok|okay|hey|and|please)[, ]+)*"
+_LIST = re.compile(
+    rf"^{_LEAD}(?:(?:what are|what're|which are|what|which|show(?: me)?|list|do i have|have i got|how are|how're|tell me|give me|progress on|any progress on)\s+)?"
+    r"(?:(?:any|some|my|the|all|open|current|active)\s+)*(?:(?P<term>short|medium|long|someday)(?:[- ]term)?\s+)?goals?"
+    r"(?: (?:do i have|have i got|are there|going|doing|so far|set|left))?\W*$", re.I)
+_ONE = re.compile(
+    rf"^{_LEAD}(?:what(?:['’]?s| is) left (?:on|for|in|to do (?:on|for))|what(?:['’]?s| is) next (?:on|for)|"
+    r"how far (?:am i|along am i|have i got|have i gotten) (?:with|on)|what are the (?:open )?steps (?:for|on|in)|(?:any )?progress (?:on|for|with))"
+    r"\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
+_NOTES = re.compile(
+    rf"^{_LEAD}(?:what|which)\s+notes\s+(?:are|do i have|have i got)\s+(?:on|for|in|linked to|attached to)\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
+#: "what are my repeating lists", "show my weekly lists" (L-chat-303).
+_REPEATING = re.compile(
+    rf"^{_LEAD}(?:(?:what are|what're|which are|what|which|show me|show|list|do i have|have i got|tell me|give me)\s+)?"
+    r"(?:(?:any|some|my|the|all|open|current)\s+)*(?:repeating|recurring|(?P<every>daily|weekly|monthly))\s+(?:to[- ]?do\s+)?lists?\W*$", re.I)
+#: Steps listed for one goal; more are counted.
+_STEPS = 12
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+
+def _open_goals(ctx: Ctx) -> list[dict]:
+    return [g for g in ctx.goals if g.get("kind", "goal") == "goal" and not g.get("done_at")]
+
+
+def _when(target: str, today: date) -> str:
+    """" by 31 December", or " (was due 1 December)" once past; "" when unset or unreadable."""
+    try:
+        day = date.fromisoformat(target or "")
+    except ValueError:
+        return ""
+    said = f"{day.day} {_MONTHS[day.month - 1]}" + (f" {day.year}" if day.year != today.year else "")
+    return f", was due {said}" if day < today else f", by {said}"
+
+
+def _progress(goal: dict) -> str:
+    p = goal.get("progress") or {}
+    return f"{p.get('done', 0)} of {p['total']} steps done" if p.get("total") else "no steps yet"
+
+
+def _term_of(goal: dict) -> str:
+    return f", {goal['term']} term" if goal.get("term") else ""
+
+
+def _list(ctx: Ctx, term: str = "") -> Reply:
+    every = _open_goals(ctx)
+    goals = [g for g in every if g.get("term") == term] if term else every
+    if term and not goals:
+        return Reply(f"No open goal is set to {term} term. A goal's menu in Goals sets its term, or say “make the Learn Spanish goal {term} term”.")
+    if not goals:
+        return Reply("Every goal in Goals is achieved. The Goals tab makes a new one, or say “make a goal to …”.")
+    today = ctx.now.date()
+    head = f"You have {realise.count_noun(len(goals), f'open {term} term goal' if term else 'open goal')}."
+    lines = [f"- **{g['title']}**: {_progress(g)}{_when(g.get('target_date', ''), today)}{'' if term else _term_of(g)}" for g in goals]
+    asks = [f"What's left on {g['title']}" for g in goals if (g.get("progress") or {}).get("total", 0) > (g.get("progress") or {}).get("done", 0)][:2]
+    return Reply("\n".join([head, "", *lines]), asks=asks)
+
+
+def _repeating(ctx: Ctx, every: str) -> Reply:
+    """The open lists that repeat, each with how far this period is and how many past ones are kept."""
+    rows = [g for g in ctx.goals if g.get("kind") == "list" and g.get("repeat") and not g.get("done_at") and (not every or g["repeat"] == every.lower())]
+    if not rows:
+        return Reply("No list repeats yet. A list's menu in Goals sets daily, weekly or monthly, or say “make the Chores list repeat weekly”.")
+    lines = [f"- **{g['title']}**: repeats {g['repeat']}, {_progress(g)} this period" + (f", {realise.count_noun(g['periods'], 'past period')} kept" if g.get("periods") else "") for g in rows]
+    return Reply("\n".join([f"You have {realise.count_noun(len(rows), 'repeating list')}.", "", *lines]))
+
+
+def _named(ctx: Ctx, name: str) -> dict | None:
+    wanted = set(study.content_stems(name)) - {"goal"}
+    if not wanted:
+        return None
+    return next((g for g in ctx.goals if wanted <= set(study.content_stems(str(g.get("title") or "")))), None)
+
+
+def _one(goal: dict, today: date) -> Reply:
+    p = goal.get("progress") or {}
+    again = f", repeats {goal['repeat']}" if goal.get("repeat") else ""
+    head = f"**{goal['title']}**: {_progress(goal)}{_when(goal.get('target_date', ''), today)}{again}{_term_of(goal)}."
+    if goal.get("done_at"):
+        return Reply(f"**{goal['title']}** is achieved.")
+    left = [i["text"] for i in goal.get("items", []) if not i.get("done")]
+    if not p.get("total"):
+        return Reply(head + " Add steps in Goals, or say “add a step to " + goal["title"] + "”.")
+    if not left:
+        return Reply(head + " Every step is ticked; mark it achieved in Goals.")
+    more = [f"and {len(left) - _STEPS} more."] if len(left) > _STEPS else []
+    return Reply("\n".join([head, "", "Left to do:", *[f"- {t}" for t in left[:_STEPS]], *more]))
+
+
+def answer(ctx: Ctx) -> Reply | None:
+    text = " ".join((ctx.asked or ctx.question or "").split())
+    if found := _LIST.match(text):
+        #: No table goals: the notes tagged or titled goal answer (`composer_lists`, L254).
+        return _list(ctx, (found.group("term") or "").lower()) if any(g.get("kind", "goal") == "goal" for g in ctx.goals) else None
+    if found := _REPEATING.match(text):
+        return _repeating(ctx, found.group("every") or "")
+    found = _ONE.match(text)
+    if found and (goal := _named(ctx, found.group("name"))):
+        return _one(goal, ctx.now.date())
+    if (found := _NOTES.match(text)) and (goal := _named(ctx, found.group("name"))):
+        return _notes_on(goal)
+    return None
+
+
+def _notes_on(goal: dict) -> Reply:
+    """The notes a goal points to, each a link, with the step it hangs on when it hangs on one (L-chat-279)."""
+    notes = goal.get("notes") or []
+    if not notes:
+        return Reply(f"**{goal['title']}** has no notes linked. Say “link the <note title> note to the {goal['title']} goal”.")
+    steps = {i["id"]: i["text"] for i in goal.get("items", [])}
+    lines = [f"- [{n['title']}](#/notes/{n['id']})" + (f" (on {steps[n['item_id']]})" if n.get("item_id") in steps else "") for n in notes[:_STEPS]]
+    return Reply("\n".join([f"**{goal['title']}** has {realise.count_noun(len(notes), 'note')} linked:", "", *lines]))

@@ -17,9 +17,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FMT = frontend_text("whiteboard-format.js")
 WB = frontend_text("whiteboard.js")
-INTERCHANGE = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTERCHANGE = frontend_text("whiteboard-interchange.js")
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
 CORE_SRC = FMT[FMT.index("//: table-core-begin") : FMT.index("//: table-core-end")]

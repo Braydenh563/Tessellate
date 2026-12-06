@@ -92,7 +92,7 @@ const SURFACES = [
   // the watch's remove and its field are all there to measure. ONLY=Debug.
   { tab: 'library', label: 'Debug tab', sel: '.cm-run-panel', wait: 7000, byName: true,
     openFn: "(async () => { switchTab('documents'); await new Promise((r) => setTimeout(r, 1200)); const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'touch-debug.js', content: 'function f(n) {\\n  return n * 2;\\n}\\nvar x = f(1);\\n', file_type: 'js' }) }); await loadDocuments(d.id); await new Promise((r) => setTimeout(r, 800)); docDebugToggleAt(docCmView, docCmView.state.doc.line(2).from); DOC_DEBUG.watches.push('n'); await docRunCode({ mode: 'debug' }); })()" },
-  ...['general', 'models', 'appearance', 'preferences', 'data', 'privacy', 'account'].map((section) => ({
+  ...['general', 'models', 'searchindex', 'tools', 'appearance', 'preferences', 'data', 'privacy', 'account'].map((section) => ({
     tab: 'notes', label: `Settings ${section}`, sel: `#settings-modal #settings-${section}`,
     //: The first open loads settings-controls.js and the section's own bundle;
     //: 900 ms was not always enough, and a section still loading measured as "did

@@ -18,7 +18,8 @@ import pytest
 
 from tessellate.ai import skills
 from tessellate.core import deps, jobruns
-from tessellate.core.database import AuditLog, UserPreference
+from tessellate.core.database import UserPreference
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 
 QUESTION = "zebra quokka marmalade question about beans"

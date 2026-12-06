@@ -10,13 +10,13 @@ frame going into a lie (companionacts.js, now 1.7px; the beanbag 14.1px, now 0.7
 """
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-AVATARS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 
 
 def _blend():
-    m = re.search(r"function nameMarkBuddyBlend\(.*?\n  function nameMarkBuddyEase", AVATARS, re.S)
+    m = re.search(r"function nameMarkBuddyBlend\(.*?\nfunction nameMarkBuddyEase", AVATARS, re.S)
     assert m, "nameMarkBuddyBlend moved"
     return m.group(0)
 

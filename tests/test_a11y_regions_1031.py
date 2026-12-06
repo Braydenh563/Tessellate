@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
@@ -26,6 +27,6 @@ def test_a_fixed_hint_that_shows_later_is_not_a_live_region():
 
 
 def test_beginning_to_edit_the_layout_is_said_once_by_the_status_region():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     assert 'announce("Editing layout.' in dash
 

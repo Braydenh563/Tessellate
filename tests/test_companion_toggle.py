@@ -18,12 +18,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: avatars.js and the lazy files its settings and throw moved to (audit AI23).
-AV = "\n".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("avatars.js", "companion-settings.js"))
+AV = "\n".join(frontend_text(n) for n in ("avatars.js", "companion-settings.js"))
 PANES = (ROOT / "frontend" / "js" / "settings-panes.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
-WIRING = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+WIRING = "\n".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("settings-wiring.js", "shortcut-run.js"))
 
 
 def _fn(name: str, src: str = AV) -> str:
@@ -88,9 +89,10 @@ def test_the_hide_toast_names_the_chord_as_it_is_bound() -> None:
     assert "Ctrl+" not in bare["said"][0] and bare["said"][0].endswith("[Show it]")
 
 
-def test_the_toggle_builds_the_companion_without_the_settings_bundle() -> None:
-    """CI e2e shell.spec.js:45: the select's change listener is in the lazy settingsControls bundle, so a
-    toggle that only dispatched `change` showed nothing until Settings had been opened once."""
+def test_the_toggle_mounts_the_companion_without_the_settings_listener() -> None:
+    # The Appearance select's change listener is wired only when Settings
+    # opens (settings-controls.js); the select can exist before that, so a
+    # dispatched change mounted nothing (E2E shell.spec.js, Ctrl+Shift+Y).
     toggle = _fn("nameMarkBuddyToggle")
     assert "dispatchEvent" not in toggle
-    assert "mountBuddyCustom();" in toggle and "syncNameMarkBuddy();" in toggle
+    assert "syncNameMarkBuddy();" in toggle and "mountBuddyCustom();" in toggle

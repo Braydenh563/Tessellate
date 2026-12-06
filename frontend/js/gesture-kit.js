@@ -364,7 +364,34 @@ async function commitExtractPreview() {
 let recorder = null; // the active MediaRecorder, if any
 let recorderTarget = null; // which input gets the transcript
 
+//: Ask's "as of" line (moved from capture-ask.js for the gzip budget; row 23, H8). The slider runs back
+//: to the oldest note (L-world-class-352) and a typed day moves it.
+function showAskAsOf(on) {
+  const row = $("ask-as-of-row");
+  const box = $("ask-as-of");
+  if (!row || !box) return;
+  row.classList.toggle("hidden", !on);
+  const travel = $("ask-time-travel");
+  travel?.setAttribute("aria-pressed", on ? "true" : "false");
+  //: The glyph says the state too (L457): a calendar while a day is picked.
+  const glyph = travel?.querySelector("i");
+  if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
+  if (on) {
+    const slider = $("ask-as-of-slider");
+    box.max = new Date().toLocaleDateString("sv");
+    slider.value = "0";
+    const back = (day) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(`${day}T00:00`)) / 864e5);
+    box.oninput = () => { slider.value = back(box.value) || 0; };
+    fetchDashStats().then((stats) => { slider.max = Math.max(stats.oldest_day ? back(stats.oldest_day) : 0, 1); }, () => {});
+    box.focus();
+  } else {
+    box.value = "";
+  }
+}
+
 async function toggleDictation(button, targetInput) {
+  //: Inside the function: a top-level name would join the shared scope (the global names ratchet).
+  const MIN_DICTATION_MS = 500;
   if (recorder) {
     recorder.stop(); // second press = stop → transcribe
     return;
@@ -403,7 +430,10 @@ async function toggleDictation(button, targetInput) {
   recorder = new MediaRecorder(stream);
   recorderTarget = targetInput;
   let stopLevelMeter = () => {};
-  recorder.addEventListener("dataavailable", (e) => chunks.push(e.data));
+  let startedAt = 0;
+  //: `stop` fires after the recorder's last `dataavailable`, so the clip is built there and not at the press: a clip
+  //: cut at the press has no end for the decoder (the owner's 16 s wait and 422, `av.error.EOFError`).
+  recorder.addEventListener("dataavailable", (e) => e.data?.size && chunks.push(e.data));
   recorder.addEventListener("stop", async () => {
     stream.getTracks().forEach((t) => t.stop());
     stopLevelMeter();
@@ -411,6 +441,11 @@ async function toggleDictation(button, targetInput) {
     setLabel(button, resting ? `ph:microphone ${resting}` : "ph:microphone");
     recorder = null;
     const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
+    //: Under half a second holds no word, and its header may be all there is; say so now, not after the upload.
+    if (performance.now() - startedAt < MIN_DICTATION_MS || !blob.size) {
+      toast("That was too short. Hold on a little longer, then press Stop.", "info");
+      return;
+    }
     const form = new FormData();
     form.append("file", blob, "clip.webm");
     toast("Transcribing…");
@@ -425,6 +460,7 @@ async function toggleDictation(button, targetInput) {
     }
   });
   recorder.start();
+  startedAt = performance.now();
   button.classList.add("recording");
   setLabel(button, resting ? "ph:stop Stop" : "ph:stop");
   // Appended after setLabel, not before: setLabel's replaceChildren() wipes

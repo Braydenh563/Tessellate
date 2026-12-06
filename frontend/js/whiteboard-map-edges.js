@@ -222,85 +222,6 @@
     return { p0, c0, c1, p1 };
   }
 
-  //: Where an elbow turns, which is the one thing a right-angled line has to
-  //: give a waypoint. Held between the two anchors on both axes: a turn outside
-  //: the span is a line that doubles back on itself, and the point it returns is
-  //: then guaranteed to sit on the elbow's own crossing leg, which is what lets
-  //: the handle be drawn on the line for this shape as well as the other two.
-  function wbMapEdgeElbowTurn(a, w) {
-    const hold = (value, p, q) => Math.max(Math.min(p, q), Math.min(Math.max(p, q), value));
-    return { x: hold(w.x, a.x1, a.x2), y: hold(w.y, a.y1, a.y2) };
-  }
-
-  //: An elbow as its corner points, every leg on an axis (K31). Unpinned, the
-  //: three legs it has always drawn. Pinned, each end leaves along its own
-  //: side: two sides across one another meet at one corner; two sides on
-  //: one axis cross at the turn, or, both facing the same way (right to
-  //: right), run out past the further end first so the line never cuts back
-  //: through a topic.
-  const WB_MAP_ELBOW_STUB = 20;
-
-  function wbMapElbowPoints(a, w) {
-    const p0 = { x: a.x1, y: a.y1 };
-    const p1 = { x: a.x2, y: a.y2 };
-    const turn = wbMapEdgeElbowTurn(a, w);
-    if (!a.pinned) {
-      return a.horizontal
-        ? [p0, { x: turn.x, y: a.y1 }, { x: turn.x, y: a.y2 }, p1]
-        : [p0, { x: a.x1, y: turn.y }, { x: a.x2, y: turn.y }, p1];
-    }
-    const [, , ux1, uy1] = WB_MAP_SIDES[a.s1];
-    const [, , ux2, uy2] = WB_MAP_SIDES[a.s2];
-    const h1 = ux1 !== 0;
-    const h2 = ux2 !== 0;
-    if (h1 !== h2) return h1 ? [p0, { x: a.x2, y: a.y1 }, p1] : [p0, { x: a.x1, y: a.y2 }, p1];
-    if (h1) {
-      let x = turn.x;
-      if (ux1 === ux2) x = ux1 > 0 ? Math.max(a.x1, a.x2) + WB_MAP_ELBOW_STUB : Math.min(a.x1, a.x2) - WB_MAP_ELBOW_STUB;
-      return [p0, { x, y: a.y1 }, { x, y: a.y2 }, p1];
-    }
-    let y = turn.y;
-    if (uy1 === uy2) y = uy1 > 0 ? Math.max(a.y1, a.y2) + WB_MAP_ELBOW_STUB : Math.min(a.y1, a.y2) - WB_MAP_ELBOW_STUB;
-    return [p0, { x: a.x1, y }, { x: a.x2, y }, p1];
-  }
-
-  //: The elbow's `d`: straight legs (`L`) with each corner rounded by a
-  //: quarter of a curve (`Q`, the corner as its control), the radius held to
-  //: half of the shorter leg so a short leg is never overshot.
-  const WB_MAP_ELBOW_RADIUS = 10;
-
-  function wbMapElbowD(points) {
-    const pts = points.filter((pt, i) => i === 0 || pt.x !== points[i - 1].x || pt.y !== points[i - 1].y);
-    let d = `M${pts[0].x} ${pts[0].y}`;
-    for (let i = 1; i < pts.length - 1; i += 1) {
-      const prev = pts[i - 1];
-      const at = pts[i];
-      const next = pts[i + 1];
-      const inLen = Math.hypot(at.x - prev.x, at.y - prev.y);
-      const outLen = Math.hypot(next.x - at.x, next.y - at.y);
-      const r = Math.min(WB_MAP_ELBOW_RADIUS, inLen / 2, outLen / 2);
-      if (!r) continue;
-      const ax = at.x - ((at.x - prev.x) / inLen) * r;
-      const ay = at.y - ((at.y - prev.y) / inLen) * r;
-      const bx = at.x + ((next.x - at.x) / outLen) * r;
-      const by = at.y + ((next.y - at.y) / outLen) * r;
-      d += ` L${ax} ${ay} Q${at.x} ${at.y} ${bx} ${by}`;
-    }
-    const end = pts[pts.length - 1];
-    return `${d} L${end.x} ${end.y}`;
-  }
-
-  //: Where the elbow's handle sits: on its crossing leg, at the turn.
-  function wbMapElbowHandle(a, w) {
-    const pts = wbMapElbowPoints(a, w);
-    if (pts.length === 3) return pts[1];
-    const turn = wbMapEdgeElbowTurn(a, w);
-    const sideways = a.pinned ? WB_MAP_SIDES[a.s1][2] !== 0 : a.horizontal;
-    return sideways
-      ? { x: pts[1].x, y: turn.y }
-      : { x: turn.x, y: pts[1].y };
-  }
-
   //: How far apart a line's two controls sit, in board units. The `+` is 24
   //: units across and the handle 14, so 26 is the first number at which neither
   //: covers the other at any zoom (both live in the zoomed layer and scale
@@ -317,7 +238,7 @@
     const a = wbMapEdgeAnchors(parent, child, layout);
     const w = wbMapEdgeWaypoint(a, child);
     const style = wbMapEdgeStyle(child);
-    if (style === "elbow") return wbMapElbowHandle(a, w);
+    if (style === "elbow") return wbMapElbow.handleAt(a, w);
     //: A pinned curve need not pass through the anchors' midpoint (a quarter
     //: turn bows away from it), so its handle is the curve's own middle.
     if (a.pinned && style !== "straight") {
@@ -358,6 +279,16 @@
       //: nearer columns' boxes however tall the branch is (L-ui-modernisation-105).
       const slant = Math.min(Math.abs(a.y2 - a.y1) * 0.5, WB_MAP_INDENT / 2);
       const foot = a.right ? Math.max(a.x1, a.x2 - slant) : Math.min(a.x1, a.x2 + slant);
+      //: A tall map (L-general-81): the slant outgrew the whole run, so the line
+      //: was one long diagonal from the head that clipped the causes standing in
+      //: the columns between (4 ribs in a 200-topic fishbone). Past that point it
+      //: drops down a lane just off the head, clear of those columns, and slants
+      //: only over its last stretch into the rib.
+      if (foot === a.x1 && Math.abs(a.x2 - a.x1) > WB_MAP_INDENT) {
+        const lane = a.right ? a.x1 + WB_MAP_INDENT / 2 : a.x1 - WB_MAP_INDENT / 2;
+        const kink = a.y2 + (a.y2 > a.y1 ? -WB_MAP_INDENT : WB_MAP_INDENT);
+        return `M${a.x1} ${a.y1} L${lane} ${a.y1} L${lane} ${kink} L${a.x2} ${a.y2}`;
+      }
       return `M${a.x1} ${a.y1} L${foot} ${a.y1} L${a.x2} ${a.y2}`;
     }
     if (style === "straight") {
@@ -365,195 +296,9 @@
         ? `M${a.x1} ${a.y1} L${w.x} ${w.y} L${a.x2} ${a.y2}`
         : `M${a.x1} ${a.y1} L${a.x2} ${a.y2}`;
     }
-    if (style === "elbow") return wbMapElbowD(wbMapElbowPoints(a, w));
+    if (style === "elbow") return wbMapElbow.pathD(wbMapElbow.cornerPoints(a, w));
     const c = wbMapEdgeCubic(a, child);
     return `M${c.p0.x} ${c.p0.y} C${c.c0.x} ${c.c0.y} ${c.c1.x} ${c.c1.y} ${c.p1.x} ${c.p1.y}`;
-  }
-
-  //: **A branch is a shape, not a line** (INBOX 180: "can you give the direction
-  //: connectors a better and more modern professional look??", after 177 asked
-  //: for Coggle's refined thick branches).
-  //:
-  //: Coggle's branches are not strokes: each one is a filled ribbon, wide where
-  //: it leaves the parent and narrow where it reaches the child, which is what
-  //: makes a map read as a tree growing outwards rather than as a diagram of
-  //: boxes joined by wires. It also carries the direction the earlier report
-  //: asked for without an arrowhead on every line: thick end to thin end says
-  //: which way the branch runs, at every zoom, with nothing extra drawn.
-  //:
-  //: Sampled rather than solved: the offset curve of a cubic is not itself a
-  //: cubic, so the honest way to draw one is to walk the curve, take the normal
-  //: at each step, and push out by half the width wanted there. Twenty-four
-  //: steps is smooth at every zoom this canvas allows (the curve is at most a
-  //: few hundred units across and the error between samples is well under a
-  //: pixel at 4x), and the whole ribbon is one closed path either way.
-  //:
-  //: Only the default curve is drawn this way. An edge explicitly set to
-  //: straight, elbow or dashed through the link ring keeps its stroke: a dash
-  //: is a property of a stroke and has no meaning on a fill, and a person who
-  //: chose a plain line asked for a plain line.
-  const WB_MAP_RIBBON_STEPS = 24;
-  const WB_MAP_RIBBON_WIDE = 6.5;
-  const WB_MAP_RIBBON_THIN = 2;
-
-  //: **Per-branch thickness** (MINDMAP_PLAN.md item 177, "connection line
-  //: styles: per-branch thickness, dash and arrowhead"). A multiplier rather
-  //: than a width, because the same value has to scale two different drawings:
-  //: the ribbon, whose two ends are 6.5 and 2 units apart, and the stroke the
-  //: other three line shapes keep, which is 3px in the stylesheet. A number of
-  //: pixels would have to be written twice and would drift.
-  //:
-  //: Three steps and not a slider: a map's lines are read against each other, so
-  //: what matters is that one branch is heavier than its neighbour, and a
-  //: continuum of widths nobody can tell apart is a control that only makes
-  //: maps inconsistent. Medium is stored as nothing at all, like every other
-  //: default this strip writes.
-  const WB_MAP_EDGE_WEIGHTS = { thin: 0.55, thick: 1.7 };
-
-  function wbMapEdgeWeight(child) {
-    return WB_MAP_EDGE_WEIGHTS[wbMapThemedData(child).edge_width] || 1;
-  }
-
-  //: Whether *this* line ends in an arrowhead.
-  //:
-  //: The default differs by drawing, which is why this is a function and not a
-  //: boolean field: a ribbon carries its direction in the taper and gets no
-  //: head (a marker on a closed outline would be placed at the end of the
-  //: outline, back at the parent), while a plain stroke has no taper and has
-  //: had a head since the branch-direction report. `edge_arrow` overrides
-  //: whichever default applies, so the strip's toggle can add a head to a
-  //: ribbon and take one off a straight line.
-  function wbMapEdgeHasArrow(child) {
-    const set = wbMapThemedData(child).edge_arrow;
-    if (set === "on") return true;
-    if (set === "off") return false;
-    return !wbMapEdgeIsRibbon(child);
-  }
-
-  function wbMapCubicAt(t, p0, c0, c1, p1) {
-    const u = 1 - t;
-    const x = u * u * u * p0.x + 3 * u * u * t * c0.x + 3 * u * t * t * c1.x + t * t * t * p1.x;
-    const y = u * u * u * p0.y + 3 * u * u * t * c0.y + 3 * u * t * t * c1.y + t * t * t * p1.y;
-    //: The derivative, for the normal. Taken analytically because a difference
-    //: between two samples is wrong at exactly the two places it matters most,
-    //: the ends, where there is no sample on one side.
-    const dx = 3 * u * u * (c0.x - p0.x) + 6 * u * t * (c1.x - c0.x) + 3 * t * t * (p1.x - c1.x);
-    const dy = 3 * u * u * (c0.y - p0.y) + 6 * u * t * (c1.y - c0.y) + 3 * t * t * (p1.y - c1.y);
-    return { x, y, dx, dy };
-  }
-
-  function wbMapRibbonD(parent, child, layout) {
-    const a = wbMapEdgeAnchors(parent, child, layout);
-    //: The same four points the stroked curve is drawn from, waypoint and all
-    //: (`wbMapEdgeCubic`): a ribbon that ignored the bend would be the default
-    //: line shape on this map quietly refusing the control, which is the one
-    //: way a feature can be "built" and do nothing on most of a map.
-    const { p0, c0, c1, p1 } = wbMapEdgeCubic(a, child);
-    const weight = wbMapEdgeWeight(child);
-    //: An arrowhead on a ribbon is part of the ribbon, not a marker: the shape
-    //: is closed, so a `marker-end` would be placed at the end of the outline,
-    //: which is back at the parent. The body therefore stops short and the last
-    //: sixth of the run becomes a barb and a tip, which is also the only way the
-    //: head can taper out of a shape whose width is already varying.
-    const arrow = wbMapEdgeHasArrow(child);
-    const bodyEnd = arrow ? 0.84 : 1;
-    const left = [];
-    const right = [];
-    const halfAt = (t) => weight * (WB_MAP_RIBBON_THIN
-      + (WB_MAP_RIBBON_WIDE - WB_MAP_RIBBON_THIN) * (1 - t) * (1 - t)) / 2;
-    //: More samples on a longer branch (INBOX 609): one per 40 units of chord
-    //: past the 24 a short branch has always had, so the spline below is never
-    //: asked to bridge a long stretch of a changing width on two points.
-    const steps = Math.min(96, Math.max(WB_MAP_RIBBON_STEPS, Math.ceil(Math.hypot(p1.x - p0.x, p1.y - p0.y) / 40)));
-    for (let i = 0; i <= steps; i += 1) {
-      //: Eased rather than linear, so the branch keeps its weight for the first
-      //: part of its run and tapers over the second, which is how a real branch
-      //: (and Coggle's) looks; a straight ramp reads as a wedge.
-      const t = (i / steps) * bodyEnd;
-      const point = wbMapCubicAt(t, p0, c0, c1, p1);
-      const length = Math.hypot(point.dx, point.dy) || 1;
-      const nx = -point.dy / length;
-      const ny = point.dx / length;
-      const half = halfAt(t);
-      left.push([point.x + nx * half, point.y + ny * half]);
-      right.push([point.x - nx * half, point.y - ny * half]);
-    }
-    let tip = null;
-    if (arrow) {
-      const barb = wbMapCubicAt(bodyEnd, p0, c0, c1, p1);
-      const length = Math.hypot(barb.dx, barb.dy) || 1;
-      const nx = -barb.dy / length;
-      const ny = barb.dx / length;
-      // Wide enough to read as a head against the body it grew out of, and
-      // scaled with the branch so a thin line does not get a fat point.
-      const wide = Math.max(halfAt(bodyEnd) * 2.4, 3.4 * weight);
-      left.push([barb.x + nx * wide, barb.y + ny * wide]);
-      right.push([barb.x - nx * wide, barb.y - ny * wide]);
-      const end = wbMapCubicAt(1, p0, c0, c1, p1);
-      tip = [end.x, end.y];
-    }
-    const at = (pt) => `${wbMapTenth(pt[0])} ${wbMapTenth(pt[1])}`;
-    const forward = `M${at(left[0])}${wbMapSmoothThrough(left, at)}`;
-    const point = tip ? `L${at(tip)}` : "";
-    right.reverse();
-    const back = `L${at(right[0])}${wbMapSmoothThrough(right, at)}`;
-    return `${forward}${point}${back}Z`;
-  }
-
-  //: **Each side of a ribbon is a curve, not a polyline** (INBOX 609: "on
-  //: longer mind map links, I can actually see the hard bends in the line and
-  //: it isnt a smooth curve"). The sides used to be the samples joined by `L`,
-  //: which is smooth while a segment is a few pixels long and shows every
-  //: corner once a branch runs a thousand units and the view zooms in: the
-  //: sweep (`bm1005-curve.js`) measured 4.5 to 8 degrees of turn inside one
-  //: unit of outline, at every sample, on four long branches.
-  //:
-  //: A Catmull-Rom spline through the same samples, written as one cubic per
-  //: span: each span's two controls sit a sixth of the way along the chord
-  //: between its neighbours, so the tangent is shared at every sample and the
-  //: outline has no corner anywhere along a side (only the three it means to
-  //: have: the parent end, the barb and the tip). The ends reflect their
-  //: neighbour rather than repeat themselves, so the first and last spans keep
-  //: their slope instead of flattening into the node.
-  //: **A number to a tenth, as `${Math.round(v * 10) / 10}` writes it, from
-  //: integers** (L-mindmap-25). A long ribbon is about 600 numbers, and
-  //: printing the rounded double was half of `wbMapRibbonD`: the drop of a
-  //: linked branch draws 300 cross-links and 150 lines through it. The two
-  //: agree on every value, NaN and -0 included (`tests/test_map_ribbon_tenth.py`).
-  function wbMapTenth(v) {
-    const r = Math.round(v * 10);
-    if (!(r % 10)) return String(r / 10);
-    const a = r < 0 ? -r : r;
-    return `${r < 0 ? "-" : ""}${(a - (a % 10)) / 10}.${a % 10}`;
-  }
-
-  //: The two controls are written into one pair each, not a new pair per span.
-  function wbMapSmoothThrough(points, at) {
-    const n = points.length;
-    const c1 = [0, 0];
-    const c2 = [0, 0];
-    let d = "";
-    for (let i = 0; i + 1 < n; i += 1) {
-      const p1 = points[i];
-      const p2 = points[i + 1];
-      const p0 = i > 0 ? points[i - 1] : [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]];
-      const p3 = i + 2 < n ? points[i + 2] : [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
-      c1[0] = p1[0] + (p2[0] - p0[0]) / 6;
-      c1[1] = p1[1] + (p2[1] - p0[1]) / 6;
-      c2[0] = p2[0] - (p3[0] - p1[0]) / 6;
-      c2[1] = p2[1] - (p3[1] - p1[1]) / 6;
-      d += `C${at(c1)} ${at(c2)} ${at(p2)}`;
-    }
-    return d;
-  }
-
-  //: Which of the two drawings this edge gets. One place, because the render,
-  //: the per-frame drag update and the class that styles it all have to agree:
-  //: a ribbon painted with a stroke rule is a blob, and a stroke painted with a
-  //: fill rule is invisible.
-  function wbMapEdgeIsRibbon(child) {
-    const themed = wbMapThemedData(child);
-    return (themed.edge_style || WB_MAP_LAYOUT_EDGE[child._bl || wbMapLayout()] || "curve") === "curve" && !themed.edge_dashed;
   }
 
   //: The tree edges touching `id` (its own edge up to its parent, and one per
@@ -1044,7 +789,7 @@
   //: The grips builder rides on a name already shared (whiteboard-map.js presses it), so the shared scope does not grow.
   wbRenderMapEdges.grips = wbMapEdgeElement.grips;
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { WB_MAP_SIDES, wbMapFacingSide, wbMapEdgeAnchors, wbMapEdgeWaypoint, wbMapEdgeFractions, wbMapEdgeCubic, wbMapElbowPoints, WB_MAP_EDGE_CONTROL_GAP, wbMapEdgeHandlePoint, wbMapEdgePathD, wbMapEdgeWeight, wbMapEdgeHasArrow, wbMapCubicAt, wbMapRibbonD, wbMapEdgeIsRibbon, wbMapEdgeContext, wbMapEdgesFor, wbUpdateMapEdges, wbMapDropStale, wbRenderMapEdges });
+  Object.assign(window, { WB_MAP_SIDES, wbMapFacingSide, wbMapEdgeAnchors, wbMapEdgeWaypoint, wbMapEdgeFractions, wbMapEdgeCubic, WB_MAP_EDGE_CONTROL_GAP, wbMapEdgeHandlePoint, wbMapEdgePathD, wbMapEdgeContext, wbMapEdgesFor, wbUpdateMapEdges, wbMapDropStale, wbRenderMapEdges });
   //: On the drawing function rather than a name of its own (the global-scope ratchet).
   wbUpdateMapEdges.drawHeld = wbMapDrawStaleEdges;
 })();

@@ -15,6 +15,7 @@ from tessellate.ai import learning
 from tessellate.core import deps
 from tessellate.entry import manager
 from tessellate.search import search_manager
+from tests._app_js import frontend_text
 
 
 def _note(session, text):
@@ -102,9 +103,8 @@ def test_the_switch_for_corrections_stops_it(session, monkeypatch):
 
 
 def test_the_menu_item_marks_the_cited_notes_and_hides_in_a_private_chat():
-    from tests._app_js import JS_DIR
 
-    turn = (JS_DIR / "chat-turn.js").read_text(encoding="utf-8")
+    turn = frontend_text("chat-turn.js")
     assert 'title: "This answer is wrong", onClick: () => markAnswerNotRight(bubble, question)' in turn
     assert "!chatConv?.private && question && bubble.querySelector(\".chat-source-card[data-note-id]\")" in turn
     assert '"/learned/answer-verdict"' in turn

@@ -21,7 +21,7 @@ because the suite cannot open a board; if one fails, the question to ask is
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 import re
 from pathlib import Path
 
@@ -34,8 +34,13 @@ WB = "\n".join(
 )
 
 
+_CARVED = {"renderWbObjects": ("renderWbObjects", "wbObjectsPass")}
+
+
 def _body(name: str) -> str:
     """One top-level function's text, from its `function` line to the next."""
+    if name in _CARVED:  # split by the size ratchet (L-whiteboard-78): host, parts and nested passes
+        return carved_body(WB, *_CARVED[name])
     match = re.search(rf"^function {re.escape(name)}\(", WB, re.MULTILINE)
     assert match, f"{name} is gone; this lint is about its body"
     rest = WB[match.end() :]
@@ -227,7 +232,7 @@ def test_the_undo_bar_is_painted_once_a_frame_and_reads_before_it_writes() -> No
     code = _code("wbUpdateUndoRedoButtons")
     assert "scheduleUndoBar()" in code
     assert "renderUndoBar()" not in code, "an inline repaint on the press is the flush this removed"
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function renderUndoBar()") :][:2200]
     assert body.index('surfaceHistory("redo")') < body.index("paintUndoDoor(undoBtn")
 

@@ -12,10 +12,10 @@ Next carries the spinner recipe until the next step settles.
 from __future__ import annotations
 
 from pathlib import Path
-from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-TOUR = _js_scope.unwrapped((ROOT / "frontend" / "js" / "tour.js").read_text(encoding="utf-8"))
+TOUR = frontend_text("tour.js")
 
 
 def _body(name: str) -> str:
@@ -52,7 +52,7 @@ def test_toasts_step_aside_for_the_lit_control_not_only_for_focus() -> None:
     """toursteps at 1440: `#toast-box` was what was drawn at the centre of
     Chat's mode switch and gear on their steps, because focus sits on the
     card's Next and `toastYield` only measured the focused element."""
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     start = status.index("function toastYield(")
     body = status[start : status.index("\n}\n", start)]
     assert '$("tour-spot")' in body and "meets(b, lit)" in body

@@ -83,7 +83,12 @@
     "web_search": "search the web for boiler pressure",
     "read_url": "read this page https://example.com/boiler",
     "delete_tag": "remove the tag urgent from every note",
-    "map_from_note": "turn the garden note into a mind map"
+    "map_from_note": "turn the garden note into a mind map",
+    "browser_open": "open https://example.com/boiler in the browser",
+    "browser_read": "read the open page",
+    "browser_follow": "follow the pricing link",
+    "browser_find": "find warranty on this page",
+    "browser_back": "go back a page"
   },
   "acts": {
     "archive": "archive the old trip notes",
@@ -118,6 +123,7 @@
     "append": "add buy chalk to the gym note",
     "delete": "delete the boiler note",
     "find": "find my note about the passport",
+    "open_object": "open the document Test Document",
     "open": "open the note about the boiler",
     "navigate": "open settings",
     "summarise": "summarise my gym notes",
@@ -147,6 +153,20 @@
     "chat_group": "group my chats by week",
     "chat_rename": "rename the chat about Paris to Trip plans",
     "chat_pin": "pin the chat about Paris",
-    "chat_folder": "move the chat about Paris to the folder Trips"
+    "chat_folder": "move the chat about Paris to the folder Trips",
+    "make_template": "make a template from Weekly review",
+    "board_restore": "put the Launch shape back on the whiteboard",
+    "doc_append": "add Check the tide tables to the Harbor report document",
+    "doc_replace": "replace 400 euros with 450 euros in the Harbor report document",
+    "make_goal": "make a goal called Learn Spanish with steps vocab and verbs",
+    "goal_step": "add grammar to the Learn Spanish goal",
+    "goal_tick": "tick vocab on the Learn Spanish goal",
+    "goal_finish": "finish the Learn Spanish goal",
+    "goal_delete": "delete the Learn Spanish goal",
+    "goal_link": "link the Harbor report note to the Learn Spanish goal",
+    "goal_set": "make the Chores list repeat weekly",
+    "show_template": "show the template Weekly review",
+    "delete_template": "delete the template Weekly review",
+    "template_section": "add a section Risks to the template Weekly review"
   }
 }

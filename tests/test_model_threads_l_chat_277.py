@@ -51,8 +51,8 @@ def test_a_model_answer_citing_one_note_sends_no_thread(ai_client, fake_ollama, 
 def test_the_page_draws_a_model_answers_threads_too():
     from pathlib import Path
 
-    source = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
-    head, _, rest = source.partition("renderAnswerSupport(answerEl, support);")
-    assert "digestMore.threads?.(support.threads)" in rest.split("addInlineCitations", 1)[0], (
+    source = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "answer-ground.js").read_text(encoding="utf-8")
+    head, _, rest = source.partition("Kit.renderAnswerSupport(answerEl, support);")
+    assert "digestMore.threads?.(support.threads)" in rest.split("Kit.addInlineCitations", 1)[0], (
         "the non-digest branch no longer hands support.threads to the chip row"
     )

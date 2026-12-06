@@ -14,27 +14,27 @@ import logging
 import re
 import time
 from collections.abc import Iterator
-from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, recognise, verdicts, why
+from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
-from tessellate.ai import composer_dialogue
+from tessellate.ai import composer_dialogue, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_degrade
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_pool import _Found
+from tessellate.api.chat_turn_change import _asks_change
 from tessellate.api.chat_extra import _turn_label
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full
 from tessellate.api.chat_said import _app_answers, _asks_capability, _cited_titles, _first_cited_has_list, _in_notes
 from tessellate.core import deps, private_turn
 from tessellate.core.config import user_now
-from tessellate.core.database import Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry import manager
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import visible_notes
 from tessellate.search import chunks as search_chunks
 
@@ -72,12 +72,7 @@ def _log_question(session: Session, found: "_Found", question: str, surface: str
     # glossary: every note re-read per question, 40 to 130 ms) was dropped by the bump.
     used = list(dict.fromkeys(entry.id for entry in found.entries if getattr(entry, "id", None) is not None))
     if used:
-        session.execute(
-            update(Entry)
-            .where(Entry.id.in_(used))
-            .values(access_count=Entry.access_count + 1, updated_at=Entry.updated_at)
-            .execution_options(synchronize_session=False)
-        )
+        chat_pool_repo.count_reads(session, used)
     manager.log_action(session, "queried", surface, detail=question)
     session.commit()
     logging.getLogger("tessellate.chat").info(
@@ -162,6 +157,7 @@ def save_power() -> bool:
     try:
         return bool(deps.get_config().get_preference("battery_efficient_mode", False))
     except Exception:  # noqa: BLE001  # no readable setting is the model's way
+        logging.getLogger(__name__).debug("save_power: no readable setting", exc_info=True)
         return False
 
 
@@ -186,7 +182,26 @@ def one_turn_provider(body: ChatRequest):  # noqa: ANN201
 def one_turn_models(body: ChatRequest, feature: str):  # noqa: ANN201
     """The model view this turn answers with: its surface's, or the one named."""
     manager = deps.get_model_manager().for_feature(feature)
-    return manager.for_model(body.model) if body.model else manager
+    if body.model:
+        return manager.for_model(body.model)
+    picked = _model_by_task(body, feature, manager)
+    return manager.for_model(picked) if picked else manager
+
+
+def _model_by_task(body: ChatRequest, feature: str, manager) -> str:  # noqa: ANN001
+    """The utility model for a simple turn when "Pick the model by task" is on
+    (L-chat-280), else "". Off by default; a feature pinned to a model keeps it."""
+    config = deps.get_config()
+    if not config.get_preference("pick_model_by_task", False) or manager.feature_override(feature):
+        return ""
+    try:
+        installed = deps.get_ollama().list_models()
+    except Exception:  # noqa: BLE001  # no list is no routing, the turn goes as before
+        logging.getLogger(__name__).debug("_model_by_task: no model list", exc_info=True)
+        return ""
+    return task_routing.pick_model(
+        body.question, manager.chat_model(), str(config.get_preference("utility_model", "") or ""), installed
+    )
 
 
 def _composes_offline(body: ChatRequest) -> bool:
@@ -207,8 +222,9 @@ def _insight_level() -> str:
     try:
         value = deps.get_config().get_preference("insight_level", "one")
     except Exception:  # noqa: BLE001  # no preference is the default
+        logging.getLogger(__name__).debug("_insight_level: no preference is the default", exc_info=True)
         return "one"
-    return value if value in composer_digest.INSIGHT_LEVELS else "one"
+    return composer_digest.insight_level(value)
 
 
 def _meaning_loading() -> bool:
@@ -225,6 +241,7 @@ def _meaning_loading() -> bool:
             return False
         return bool(callable(cold) and cold()) or (embedding_service.warmup_running() and not embeddings.is_ready())
     except Exception:  # noqa: BLE001  # no backend is a state, not an error
+        logging.getLogger(__name__).debug("_meaning_loading: no backend is a state, not an error", exc_info=True)
         return False
 
 
@@ -483,7 +500,20 @@ def _engine_answers(req: _StreamRequest, prepared: dict) -> bool:
         or prepared["intent"] in (intent.UTILITY, intent.ACT)
         or bool(prepared["notes"])
         or _starter_read(req, False) is not None
+        or _empty_recall(req, prepared)
     )
+
+
+def _empty_recall(req: _StreamRequest, prepared: dict) -> bool:
+    """"What did I write this week" whose window holds no note: the engine says
+    nothing was written then (L-chat-299). Handed to needle, it called
+    list_notes with category "this week" and listed seven old notes."""
+    if prepared.get("search_mode") != "window" or prepared["notes"]:
+        return False
+    from tessellate.ai import composer
+
+    planned = composer.plan(req.question or "")
+    return bool(planned.window and planned.window_phrase and not planned.terms and planned.kind == "recall")
 
 
 def _is_composing(prepared: dict, composed: bool, ollama_running: bool, tools_only: bool) -> bool:
@@ -567,88 +597,6 @@ def _facts_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> bool:
         #: read said as an act ("list my work notes") is facts (`_note_tool_read`).
         return False
     return prepared["stats"] is not None or bool(prepared.get("tool_read"))
-
-
-#: The words before a request ("can you please", "hey, could you"), any
-#: number of them, then the verb of a change, then its object (`_asks_change`).
-_LEAD_IN = re.compile(
-    r"^\s*(?:(?:please|pls|plz|kindly|hey|hi|ok|okay|so|now|just|can you|could you|would you|will you|go ahead and)\b[\s,]*)*",
-    re.I,
-)
-
-
-_CHANGE_VERB = re.compile(
-    r"(?:save|create|make|add(?!\s+(?:up|together)\b)|write|draft|delete|remove|bin|move|tag|untag|rename|pin|unpin|set|"
-    r"link|unlink|file|archive|restore|edit|update|change|mark|tick|complete|merge|split|tidy|clean|clear|put|jot)\b"
-    r"(?:\s+(?:up|down|off|away|out)\b)?",
-    re.I,
-)
-
-
-#: "remind me" is a change only with what to be reminded of or when
-#: ("remind me to call mum", "remind me tomorrow"), not "remind me how many".
-#: A time phrase straight after it is the recogniser's to find (the one
-#: reader of date words, tests/test_one_reader.py).
-_REMIND = re.compile(r"remind\s+me\s+(?:to|at|in|on|by|every|before|after)\b", re.I)
-
-
-_REMIND_ME = re.compile(r"remind\s+me\s+", re.I)
-
-
-#: "remind me about my first note", "remind me of ..." name what to be
-#: reminded of; "remind me of what is due" asks (`_QUESTION_WORDS`).
-_REMIND_OF = re.compile(r"remind\s+me\s+(?:about|of)\s+(?!(?:how|what|when|where|which|who|whether|why)\b)\w", re.I)
-
-
-#: What a change can be done to: the app's things, or a word pointing at one.
-_CHANGE_OBJECTS = {
-    "note", "notes", "entry", "entries", "reminder", "reminders", "task", "tasks", "to-do", "to-dos", "todo", "todos",
-    "tag", "tags", "label", "labels", "category", "categories", "folder", "folders", "document", "documents", "doc",
-    "docs", "file", "files", "pdf", "pdfs", "board", "boards", "map", "maps", "link", "links", "skill", "skills",
-    "page", "pages", "checklist", "checklists", "item", "items", "it", "them", "this", "that", "these", "those",
-    "everything",
-    #: What of a note a change is done to ("change the title of my first note").
-    "title", "name", "body", "text", "date", "contents", "content", "description", "summary", "colour", "color",
-}
-
-
-#: After an object, the word that makes it a figure asked for ("clean my
-#: notes count", "mark my reminders count"), not a thing to change.
-_COUNT_WORDS = {"count", "counts", "total", "totals", "number", "tally", "size", "length"}
-
-
-#: Words that end the object before a thing is named ("set of tags", "make
-#: sense of", "update on", "add three and four", "update me on").
-_OBJECT_STOPS = {
-    "of", "on", "in", "for", "about", "with", "and", "or", "me", "us", "how", "what", "when", "where",
-    "which", "who", "whether", "why", "is", "are", "do", "does", "i",
-}
-
-
-def _asks_change(question: str) -> bool:
-    """Whether a sentence asks for a change, not a figure (`_facts_turn`): an
-    imperative verb whose object, within four words and before a stop, is a
-    thing the app can change ("save my first note", "tag it work"). "to" and
-    "from" are passed ("add to my first note"); "of" is a stop unless a part
-    of a note was named first ("change the title of my first note").
-    "tag cloud of my notes", "file count", "clean my notes count" and "add
-    three and four" name none."""
-    start = _LEAD_IN.match(question).end()
-    if _REMIND.match(question, start) or _REMIND_OF.match(question, start):
-        return True
-    remind = _REMIND_ME.match(question, start)
-    if remind and any(at == 0 for at, _, _ in recognise.find(question[remind.end():])):
-        return True
-    verb = _CHANGE_VERB.match(question, start)
-    if not verb:
-        return False
-    words = re.findall(r"[a-z]+(?:-[a-z]+)*|\d+", question[verb.end():].lower())[:5]
-    for i, word in enumerate(words[:4]):
-        if word in _CHANGE_OBJECTS:
-            return not (i + 1 < len(words) and words[i + 1] in _COUNT_WORDS)
-        if word in _OBJECT_STOPS:
-            return False
-    return False
 
 
 #: The events that begin a new prose block in the transcript. A multi-round

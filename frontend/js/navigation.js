@@ -19,6 +19,7 @@
 // button. `tests/test_ui_recipes.py` holds every contextmenu listener in
 // app.js and documents.js to a wireLongPress twin.
 const LONG_PRESS_MS = 500;
+//: A finger jitters: only a move past this many pixels cancels a hold.
 const LONG_PRESS_CANCELS = ["pointerup", "pointercancel", "pointermove"];
 
 function wireLongPress(target, handler, { selector = null } = {}) {
@@ -32,7 +33,8 @@ function wireLongPress(target, handler, { selector = null } = {}) {
         : target;
       if (!hit) return;
       const { clientX, clientY } = event;
-      const cancel = () => {
+      const cancel = (move) => {
+        if (move?.type === "pointermove" && Math.hypot(move.clientX - clientX, move.clientY - clientY) <= 8) return;
         clearTimeout(timer);
         for (const name of LONG_PRESS_CANCELS) {
           document.removeEventListener(name, cancel, true);
@@ -70,9 +72,12 @@ function wireLongPress(target, handler, { selector = null } = {}) {
           lift.stopPropagation();
           if (lift.type === "click") done();
         };
-        for (const type of swallowed) document.addEventListener(type, swallow, true);
-        setTimeout(done, 1200);
-        handler(event, { x: clientX, y: clientY, el: hit });
+        //: Before the swallow (it takes `opener.click()`), after a tick (a lifted card, obj-drag.js, swallows the next click first).
+        setTimeout(() => {
+          handler(event, { x: clientX, y: clientY, el: hit });
+          for (const type of swallowed) document.addEventListener(type, swallow, true);
+          setTimeout(done, 1200);
+        }, 0);
       }, LONG_PRESS_MS);
       for (const name of LONG_PRESS_CANCELS) {
         document.addEventListener(name, cancel, { capture: true, passive: true });
@@ -122,6 +127,13 @@ const ROW_MENU_HOSTS = [
   "#web-results .web-result",
   //: A document's snippet rows (OPEN 244).
   ".doc-snippet-item",
+  //: A row with its own ⋯ joins here (tests/test_row_menu_hosts_l103.py).
+  "#reminder-groups li",
+  ".skill-card",
+  ".manage-cat-row",
+  ".recording-row",
+  "#category-list li[data-category]",
+  ".model-card",
 ].join(", ");
 
 function rowMenuAtEvent(event) {
@@ -849,8 +861,13 @@ function revealTab(name) {
     $(`tab-${tab}`).classList.toggle("hidden", tab !== name);
   }
   scheduleUndoBar();
+  toastLift();
   if (name === "notes") window.initNotesSubtabHeightToken?.();
+  if (name === "notes") ensureModule("askCompose");
+  //: An empty `data-stale` is a draw the Notes press put after the paint (phone-shell.js): drawing
+  //: it here too built 4,998 rows inside the press and again two frames on (L603, 210 and 63ms).
   if (name === "notes" && $("entry-list").dataset.stale) renderEntries();
+  else if (name === "notes" && window.notesSidebarOwed) renderSidebar();
   //: The companion finds its perch on the tab it is now on (avatars.js).
   window.nameMarkBuddyTabChanged?.();
   // When the strip is narrow enough to scroll, the tab you just chose is the
@@ -876,7 +893,7 @@ function revealTab(name) {
   //: At the frame, before it paints (INBOX 1530 c): its reads came straight
   //: after the class flips above and laid the new page out inside the click
   //: (14 to 47 ms of `openDoc`), which `openDocument` then dirtied again.
-  requestAnimationFrame(autoGrowVisible);
+  requestAnimationFrame(() => autoGrowVisible());
 }
 
 // --- back / forward through the pages you have visited ----------------------
@@ -1174,8 +1191,9 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     return;
   }
   if (settingsModalOpen()) closeSettingsModal();
-  //: Settings closed onto the tab it was under: that page never left, so no switchTab (580ms at 4x).
-  if (from?.tab === "settings" && entry.tab === prefs.get("activeTab", null)) return;
+  //: Settings, the manual or Statistics closed onto the tab it was under: that page never left, so no switchTab (580ms at 4x; `renderDashboard` about 69 ms at 5,000 notes). `typeof`: router-overlays.js is lazy.
+  const overOverlay = from?.tab === "settings" || (typeof OVERLAY_TABS !== "undefined" && OVERLAY_TABS[from?.tab]);
+  if (overOverlay && entry.tab === prefs.get("activeTab", null)) return;
   //: Awaited: every branch below reaches straight into the tab's own file
   //: (`openWhiteboardBoard`, `openDocument`, `graphFocusModeId`), and two of
   //: those are lazily loaded now (A1). `graphFocusModeId` in particular is a
@@ -1468,7 +1486,9 @@ document.addEventListener(
   (event) => {
     const menu = event.target;
     if (!(menu instanceof HTMLElement)) return;
-    const isDock = menu.matches("details.dock-menu");
+    //: The document dock's kebab carries `.dock-menu` for the grammar lint
+    //: (its switches count as in a menu) but keeps its own placement below.
+    const isDock = menu.matches("details.dock-menu:not(#doc-dock-menu)");
     //: The dock kebab's own shape: a `.doc-dock-menu` that is neither a dock
     //: menu nor one of the editor toolbars `clampToolbarMenu` owns.
     const isDockKebab = !isDock && menu.matches("details.doc-dock-menu:not(.doc-toolbar-menu)");
@@ -1534,12 +1554,17 @@ document.addEventListener(
     if (event.key !== "Escape") return;
     const open = document.querySelector(DETAILS_MENU_OPEN);
     if (!open) return;
+    //: A list drawn over the menu (a select in it, opened with the arrows) is the innermost layer and owns this Escape.
+    //: With the focus inside it, its own handler closes it; with the focus still on the select's button, it is closed
+    //: here and the menu stays for the next Escape. Closing the menu first left the list standing at <body> with
+    //: nothing under it, and letting the key through closed the Settings window (L-general-71). Only a list shown
+    //: outside the menu counts: closing the dock menu here left the Logs More's "Which log" list on screen, and the
+    //: next Escape closed Settings (menus.js at 1440).
+    const list = [...document.querySelectorAll(".action-menu:not(.hidden)")].find((m) => m.checkVisibility?.() && !open.contains(m));
+    if (list?.contains(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
-    //: A popup opened from inside it (a select's list, a row's own menu) is the innermost and closes
-    //: first, focus back on its opener: closing the dock menu here left the Logs More's "Which log"
-    //: list on screen, and the next Escape closed Settings (menus.js at 1440).
-    if ([...document.querySelectorAll(".action-menu:not(.hidden)")].some((m) => m.checkVisibility?.() && !open.contains(m))) return closeActionMenus();
+    if (list) return closeActionMenus();
     open.open = false;
     open.querySelector("summary")?.focus();
   },
@@ -1625,7 +1650,12 @@ document.addEventListener("keydown", (event) => {
       return;
     }
   }
-  const opener = target.closest("summary, [aria-haspopup]:not([aria-haspopup='false'])");
+  //: A row that opens a submenu ("Atlas ›") is a menu row first: APG walks
+  //: past it on the arrows, and treating it as a closed menu button here
+  //: opened its flyout and took the focus back from the row
+  //: `wireMenuKeyboard` had just moved to (L-world-class-107, menus.js: the
+  //: first ArrowDown in every note's ⋯ menu stayed on Atlas).
+  const opener = target.closest("summary, [aria-haspopup]:not([aria-haspopup='false']):not([role='menuitem'])");
   //: A row that opens a flyout (`role="menuitem"`, the dashboard Customise's View) is walked
   //: by its own menu; ArrowRight opens it (APG). Taken for a closed menu button, ArrowDown
   //: opened its flyout and left the focus on it (menus.js at 1440).
@@ -1698,6 +1728,8 @@ document.addEventListener("click", async (event) => {
     openSuggestionsInbox("links");
   } else if (action === "capture") {
     startNewNote();
+  } else if (action === "goals") {
+    showNotesSection("goals", { focus: true });
   } else if (action === "reminder") {
     // The form is a sheet on a phone; `openReminderCompose` knows which.
     openReminderCompose();
@@ -1750,7 +1782,7 @@ const lazyTabsReady = new Set();
 // check below already uses for a lazy tab that was never visited.
 function hasUnsavedWork() {
   if (typeof docDirty !== "undefined" && docDirty) return true;
-  if (noteFormDirty && editingId !== null) return true;
+  if (noteFormDirty && appState.get("note") !== null) return true;
   //: Not the capture box: its text survives a tab switch (the box stays in
   //: the page) and a reload (the draft in localStorage), so leaving loses
   //: nothing, and asking "Leave without saving?" on every tab switch while a
@@ -1884,947 +1916,4 @@ document.addEventListener("input", (event) => {
     warmState.last = q;
     apiJson("/search/warm", { method: "POST", body: JSON.stringify({ q: clipFor("warm", q) }), silent: true }).catch(backgroundWriteFailed);
   }, 600);
-});
-
-async function switchTab(name) {
-  if (!(await confirmLeavingUnsavedWork(name))) return;
-  surfaceBuild(name);
-  usageCount(`tab:${name}`);
-  // Profiled directly: leaving the Graph tab left `graphSimulation` running
-  //, it is only ever `.stop()`-ed "before every rebuild" (graph.js), never
-  // on navigating away: so its tick handler kept costing real main-thread
-  // time on every *other* tab until its own alpha naturally decayed. Under
-  // 6x CPU throttling on a 120-note graph: busy time on the Dashboard tab
-  // measured 21% before ever opening Graph, 58% immediately after leaving
-  // it, decaying back to ~20% only after roughly 12 more seconds, a
-  // background cost with no relation to whatever tab the person actually
-  // switched to, and easily misread as "the app feels slow" generally
-  // rather than traced back to the Graph tab. `graphSimulation?.stop()` is
-  // safe to call unconditionally on leaving: `renderGraph()` already
-  // creates a fresh simulation on the next visit regardless of whether the
-  // old one was still running or already stopped.
-  const leavingGraph = prefs.get("activeTab", null) === "graph" && name !== "graph";
-  //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
-  //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
-  if (name !== "notes") delete document.getElementById("entry-list")?.dataset.lastCard;
-  recordTabVisit(name);
-  //: The next 400ms belong to the page arriving (INBOX 580): the companion's
-  //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
-  //: main thread's frames go to the new page.
-  window.uiSettlingUntil = performance.now() + 400;
-  revealTab(name);
-  if (leavingGraph) {
-    //: `typeof` first: leaving Graph before its bundle has arrived (a press on
-    //: another tab inside the fetch) reads a name graph.js declares, and a
-    //: bare read of an undeclared name throws (`graphcoldlayout.js`). With
-    //: no bundle there is no simulation to stop.
-    if (typeof graphSimulation !== "undefined") graphSimulation?.stop();
-    // The canvas renderer's simulation is in a Worker, so there is no
-    // `graphSimulation` to stop: the same "a cooling layout must not go on
-    // running in a tab nobody is looking at" rule needs its own message.
-    window.gcStop?.();
-    // Full screen is a state of the map, not of the app, and it now hides the
-    // top bar and the status bar with it. Leaving the tab while it is on (the
-    // command palette and the keyboard shortcuts still work with the chrome
-    // hidden) would otherwise land somebody on another tab with no tab bar to
-    // get back with.
-    if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
-  }
-  // The generative-art animation only needs to run while it's on screen.
-  if (name !== "dashboard") stopArt();
-  // The Library's Images/Files sub-tab polls `/media` every six seconds
-  // (library.js), and only another Library *sub-tab* stopped it: leaving the
-  // Library itself left it fetching on every other tab until the person came
-  // back (INBOX 424 d). Stopped on leaving; restarted on return when that
-  // sub-tab is still the one showing.
-  if (typeof stopLibraryImagesPoll === "function") {
-    if (name !== "library") stopLibraryImagesPoll();
-    else if ($("library-view-media") && !$("library-view-media").classList.contains("hidden")) startLibraryImagesPoll();
-  }
-  //: **The page is revealed first and its data loaded second, with the tab's
-  //: own code fetched in between** (WORLD_CLASS_PLAN A1). Everything above
-  //: this line is DOM and it stays synchronous, so a tab press still paints
-  //: the new page in the same frame it was pressed in; everything below calls
-  //: into the file that draws the tab, which for Graph, Library and Documents
-  //: may not have been fetched yet. `ensureModule` resolves immediately once
-  //: a bundle is in, so this costs one microtask on every visit after the
-  //: first. Callers do not await this function (a tab press is not something
-  //: to wait on), and the three that do need the tab's code on the next line
-  //: say so: the back/forward restore, `#conv-browse-all`, and
-  //: `refreshActiveTab`.
-  const lazy = TAB_MODULES[name];
-  //: **The page is inert until its code is in.** The tab is drawn from
-  //: index.html, so between the reveal above and the bundle's arrival every
-  //: control on it is on screen and live while the functions its listeners
-  //: call (here, wiring.js) do not exist yet: measured on a held-back bundle,
-  //: changing the graph's layout threw "setGraphPhysicsEnabled is not
-  //: defined", and the zoom buttons, the options' switches and the fit button
-  //: read graph.js's state the same way (`scratchpad/ui-sweeps/graphcoldlayout.js`).
-  //: `inert` closes the window for every control at once, pointer and
-  //: keyboard, rather than one guard per listener; it is set only on the
-  //: first visit, so a later switch to a tab that holds focus does not blur it.
-  const lazyPage = lazy && !lazyTabsReady.has(lazy) ? $(`tab-${name}`) : null;
-  if (lazyPage) {
-    lazyPage.inert = true;
-    tabPlaceholder(lazyPage, true);
-  }
-  try {
-    if (lazy) await ensureModule(lazy);
-  } catch (error) {
-    if (lazyPage) tabPlaceholder(lazyPage, false);
-    throw error;
-  } finally {
-    if (lazyPage) lazyPage.inert = false;
-  }
-  if (lazy) lazyTabsReady.add(lazy);
-  let drawing = null;
-  if (name === "chat") {
-    //: The composer paints first (CHAT_PLAN 8 row 6): the welcome and the
-    //: starter chips cost 60 to 120 ms of layout at 390 and were drawn
-    //: before the frame that showed the box you came to type in.
-    //: The focus too (INBOX 1534: in the press it forced 100 to 140ms of style at 4x).
-    requestAnimationFrame(() => setTimeout(() => {
-      if (prefs.get("activeTab", null) !== "chat") return;
-      //: **The composer takes the caret, but not the focus ring, on arrival.**
-      //: Reported as "chat panel shadow". Measured on a freshly loaded Chat tab
-      //: (`scratchpad/ui-sweeps/chatshadow.js`): `.chat-dock` computed
-      //: `box-shadow: rgba(79,109,245,0.14) 0 0 0 3px` with an accent-mixed
-      //: border, and `dockFocusWithin: true` with `#chat-input` as the active
-      //: element, all before anyone had touched anything. It is not a shadow,
-      //: it is `.chat-dock:focus-within`'s accent ring, and the focus that
-      //: lights it is the one below, not the reader's. So every visit to Chat
-      //: opened with a permanent blue halo round the composer, the loudest
-      //: thing on the screen and the only element in the app that rings itself
-      //: on load.
-      //:
-      //: The focus stays (arriving able to type is the point of it); the ring
-      //: waits until the focus is the reader's own. `chatDockArmRing` below
-      //: takes the marker back off at the first key, the first press inside the
-      //: dock, or the moment focus leaves it, so a deliberate click into the
-      //: composer rings exactly as it did.
-      chatDockSuppressRing();
-      $("chat-input").focus({ preventScroll: true });
-      // Nothing in a hidden tab can be measured, so the composer's fit is done
-      // here rather than at startup, the window may well have changed size
-      // since the last time this tab was visible.
-      refitComposer();
-      renderChatEmptyState(); // welcome placeholder when the thread is empty
-      loadChatSuggestions();
-    }));
-  }
-  //: A return to the tab refreshes what is drawn in place (INBOX 602).
-  if (name === "dashboard") whenScriptsLoaded().then(() => renderDashboard({ refresh: true }));
-  if (name === "graph") {
-    // A fresh visit to the tab frames the whole map; the filter/slider
-    // changes that call renderGraph() again while already on this tab
-    // leave whatever the user last panned or zoomed to alone (graph.js).
-    graphAutoFitDone = false;
-    const layout = graphLayout();
-    const layoutSelect = $("graph-layout");
-    if (layoutSelect) layoutSelect.value = layout;
-    
-    // Same for what the colours mean (and, INBOX 430, what the sizes mean): a
-    // saved setting the control does not show is a control that lies about the
-    // map beside it.
-    for (const id of ["graph-colour", "graph-size"]) {
-      const saved = prefs.get(id, null);
-      const select = $(id);
-      if (saved && select && [...select.options].some((o) => o.value === saved)) select.value = saved;
-    }
-    // Match the saved layout on arrival, not only on change, otherwise a
-    // notebook left on Tree comes back with two live-looking dead sliders.
-    setGraphPhysicsEnabled(graphLayout());
-    setGraphOptionsOpen(prefs.get("graph-options-open", null) === "1");
-    setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
-    drawing = renderGraph();
-  }
-  if (name === "timeline") {
-    // Match the saved bucket choice on arrival, not only on change: a notebook
-    // left on Month that comes back on Auto is a control that lies about the
-    // feed beside it, which is the same bug the graph's layout picker had.
-    $("timeline-scale").value = timelineScaleChoice();
-    // Same for which view: a saved choice the segment does not show is a
-    // control that lies about the thing under it.
-    syncTimelineViewSeg();
-    renderTimeline();
-  }
-  if (name === "documents") {
-    drawing = loadDocuments();
-    renderDocStorage();
-  }
-  if (name === "library") drawing = loadLibrary();
-  if (name === "reminders") {
-    refreshReminderDefaults();
-    loadReminders();
-  }
-  //: The first visit's placeholder gives way once the tab has drawn, or
-  //: after 800ms whatever it is doing (`tabPlaceholder`).
-  if (lazyPage) Promise.race([drawing, new Promise((r) => setTimeout(r, 800))]).finally(() => tabPlaceholder(lazyPage, false));
-}
-
-//: **A heavy tab's first visit shows its shape, not its raw insides**
-//: (INBOX 580, the owner: "features like the graph etc need to be more
-//: smooth in transitions and cheap to hide the ugly loading glitches").
-//: Graph, Library and Documents fetch their own code the first time
-//: (`TAB_MODULES`), and until it and their first draw are in, the page was
-//: its bare markup: measured (`scratchpad/ui-sweeps/smooth1005-tabs.js`,
-//: 1440) four frames with nothing of the page under any of nine points,
-//: 488 to 550ms before it was whole. Now the page's own controls wait
-//: hidden under one skeleton the size of the page, which fades as they
-//: fade in (`.tab-loading`, `.tab-revealing`, 07-whiteboard-misc.css).
-//:
-//: **The page's shape, and its name when it is slow** (INBOX 598, the owner:
-//: "the loading screen on features like the graph tab and library is a blank
-//: screen with a horizontal line in the middle ... might have people thinking
-//: it is broken"). The one skeleton was a page-sized box whose title bar and
-//: sheen were the only marks on it, held 2.4 to 3.3s on a cold bundle at 4x
-//: CPU (`scratchpad/ui-sweeps/loading598.js`). Now each lazy surface draws its
-//: own outline from `TAB_SKELETONS` (a dock, then the graph's canvas and its
-//: dots, the library's chips and tiles, the documents list and the open
-//: page), all `.skeleton` pieces, and past `TAB_SKELETON_NAME_MS` a ring and
-//: the surface's name ("Opening the graph…") say it is on its way.
-//: Inline styles through the CSSOM (the CSP allows those) because the boot
-//: stylesheets are at their cap; every length is a token.
-const TAB_SKELETON_NAME_MS = 400;
-const TAB_SKELETONS = {
-  graph: { name: "the graph", rows: "auto 1fr", build: (add) => {
-    const canvas = add({ position: "relative" }, false);
-    //: A scatter of nodes where the map will be: fixed spots, so the shape
-    //: does not jump between visits, sized like the graph's own dots.
-    for (const [x, y, r] of [[22, 30, 1.1], [41, 52, 1.6], [58, 34, 0.9], [67, 61, 1.3], [35, 72, 0.8], [76, 24, 1], [50, 44, 0.7], [84, 58, 0.9]]) {
-      canvas.appendChild(tabSkeletonBar({ position: "absolute", left: `${x}%`, top: `${y}%`, width: `${r}rem`, height: `${r}rem`, borderRadius: "50%" }));
-    }
-  } },
-  library: { name: "the library", rows: "auto auto 1fr", build: (add) => {
-    //: The filter chips, then the tiles.
-    const chips = add({ display: "flex", gap: "var(--space-2)", background: "none", border: "0", animation: "none", overflow: "hidden" }, false);
-    for (let i = 0; i < 6; i++) chips.appendChild(tabSkeletonBar({ flex: "0 0 auto", width: "5.5rem", height: "1.9rem", borderRadius: "var(--radius-pill)" }));
-    const tiles = add({ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gridAutoRows: "9rem", gap: "var(--space-4)", alignContent: "start", background: "none", border: "0", animation: "none" }, false);
-    for (let i = 0; i < 12; i++) tiles.appendChild(tabSkeletonPiece({}));
-  } },
-  documents: { name: "documents", rows: "auto 1fr", build: (add) => {
-    //: The documents list beside the open page; a phone has the list alone.
-    const phone = matchMedia("(max-width: 599.98px)").matches;
-    const area = add({ display: "grid", gridTemplateColumns: phone ? "1fr" : "min(18rem, 32%) 1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
-    const list = document.createElement("div");
-    for (let i = 0; i < 7; i++) list.appendChild(tabSkeletonPiece({ height: "3.2rem", marginBottom: "var(--space-2)" }));
-    area.appendChild(list);
-    if (!phone) area.appendChild(tabSkeletonPiece({}));
-  } },
-};
-
-//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
-//: a piece whose own bars are off.
-const TAB_SKELETON_INK = "color-mix(in srgb, var(--ink) 10%, transparent)";
-
-function tabSkeletonPiece(style, bars = true) {
-  const el = document.createElement("div");
-  el.className = "skeleton";
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { margin: "0", height: "auto", minHeight: "0" }, style);
-  //: The title and text bars `.skeleton` draws are right on a tile or a row
-  //: and wrong on a canvas, a dock or a wrapper: there they are the "line".
-  if (!bars) el.style.setProperty("--sk-bar", "transparent");
-  return el;
-}
-
-function tabSkeletonBar(style) {
-  const el = document.createElement("div");
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { background: TAB_SKELETON_INK, borderRadius: "var(--radius-sm)" }, style);
-  return el;
-}
-
-//: The dock every one of these pages opens with: its name, then its actions.
-//: A phone's dock is narrow, and its middle is where the named state goes,
-//: so it keeps one action and no name bar.
-function tabSkeletonDock() {
-  const phone = matchMedia("(max-width: 599.98px)").matches;
-  const dock = tabSkeletonPiece({ display: "flex", alignItems: "center", gap: "var(--space-3)", height: "calc(var(--target-min) + var(--space-4))", paddingInline: "var(--space-4)" }, false);
-  if (!phone) dock.appendChild(tabSkeletonBar({ width: "min(9rem, 30%)", height: "0.8rem" }));
-  dock.appendChild(tabSkeletonBar({ flex: "1", background: "none" }));
-  for (let i = 0; i < (phone ? 1 : 3); i++) dock.appendChild(tabSkeletonBar({ width: "2rem", height: "2rem", borderRadius: "var(--radius-md)" }));
-  return dock;
-}
-
-function tabPlaceholder(page, on) {
-  let ph = page.querySelector(":scope > .tab-placeholder");
-  if (on) {
-    if (ph) return;
-    const spec = TAB_SKELETONS[page.id.replace(/^tab-/, "")];
-    ph = document.createElement("div");
-    ph.className = "tab-placeholder";
-    //: **This was the "horizontal line in the middle".** The page is a flex
-    //: column that centres its children, and an absolutely placed child of a
-    //: flex box takes `align-self` from it: with both insets set it was not
-    //: stretched between them but shrunk to its content (49px, the old box's
-    //: two bars) and centred, 439px down a 799px page and wider than it
-    //: (measured, 1440). Stretched both ways, and `width` back to auto from
-    //: the page children's full width, it is the page's own box.
-    ph.style.alignSelf = "stretch";
-    ph.style.justifySelf = "stretch";
-    ph.style.width = "auto";
-    if (!spec) {
-      ph.classList.add("skeleton");
-      ph.setAttribute("aria-hidden", "true");
-    } else {
-      Object.assign(ph.style, { display: "grid", gridTemplateRows: spec.rows, gap: "var(--space-4)" });
-      ph.appendChild(tabSkeletonDock());
-      spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
-      const status = document.createElement("p");
-      status.className = "muted tab-ph-status";
-      status.setAttribute("role", "status");
-      //: In the middle of the dock, the one place on every surface the outline
-      //: leaves empty, so it never sits over a tile or the canvas.
-      Object.assign(status.style, { position: "absolute", insetInline: "0", top: "0", height: "calc(var(--target-min) + var(--space-4))", margin: "0", pointerEvents: "none", display: "flex", justifyContent: "center", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", opacity: "0", transition: "opacity var(--motion-base) var(--ease-out)" });
-      setLabel(status, `ph:spin Opening ${spec.name}…`);
-      ph.appendChild(status);
-      ph.dataset.late = String(setTimeout(() => (status.style.opacity = "1"), TAB_SKELETON_NAME_MS));
-    }
-    page.prepend(ph);
-    page.classList.add("tab-loading");
-    return;
-  }
-  if (!ph) return;
-  clearTimeout(Number(ph.dataset.late));
-  page.classList.replace("tab-loading", "tab-revealing");
-  ph.classList.add("tab-placeholder-leaving");
-  setTimeout(() => {
-    ph.remove();
-    page.classList.remove("tab-revealing");
-  }, 260);
-}
-
-// --- Timeline: moved to timeline.js --------------------------------------------
-// The Timeline tab (§10B, TIMELINE_PLAN.md) lives in timeline.js, loaded at
-// boot right after dashboard.js. Two things that sat inside its old line
-// range stay here: `stripMarkdownPreview`, because `plainText` (earlier in
-// this file) is built on it and is called app-wide, and the graph's layout picker
-// listener, which is the graph's control. See timeline.js's header.
-
-// The preview is the raw note text sliced to 120 chars server-side (§37J): 
-// `**bold**` and `# a heading` showed their literal punctuation in the one
-// place they're smallest and most cramped to read. Full `renderMarkdown`
-// builds block-level DOM (headings, code blocks with a copy button) that
-// doesn't make sense clamped to two lines inside a button, so this strips the
-// syntax to plain words instead. The slice can land mid-token, `**bold te`
-// with no closing `**`, so every rule here deletes delimiter characters
-// outright rather than matching opening/closing pairs, which handles a
-// truncated run the same way as a complete one.
-function stripMarkdownPreview(text) {
-  return previewBlocks(text)
-    .replace(/^#{1,6}\s+/gm, "")
-    .replace(/^>\s?/gm, "")
-    .replace(/^[-*+]\s+/gm, "")
-    .replace(/^\d+\.\s+/gm, "")
-    .replace(/`{1,3}/g, "")
-    .replace(/\*\*/g, "")
-    .replace(/__/g, "")
-    .replace(/~~/g, "")
-    .replace(/[*_](?=\S)|(?<=\S)[*_]/g, "")
-    .replace(/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g, "$1");
-}
-
-
-// --- Notes sub-tabs ---------------------------------------------------------------
-// Four full-height cards stacked on one page meant scrolling past three forms
-// you weren't using to reach your notes (roadmap §10). Folding each card
-// helped, but it was mitigation: you still had four things to manage.
-//
-// The per-card collapse chevrons are retired here rather than kept alongside.
-// Two mechanisms for hiding the same card is exactly the trap that had the
-// Notes sections not collapsing at all a few sessions ago, one implementation
-// quietly undoing the other.
-
-const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals"];
-const NOTES_SECTION_STORE = "notesSection";
-
-// --- a new session starts at the front of every tab ----------------------------
-//
-// Reported directly: "Ive had times where I log into the app, click on the
-// notes tab, and the tab is selected on 'Writing room' instead of 'Your
-// Notes' because that must have been what I was on last."
-//
-// **Which sub-tab you are on is not a preference; it is where you happen to
-// be standing.** Reopening on the last *tab* is useful, you were working on
-// something. Reopening three levels in, on a sub-tab you visited once a week
-// ago, is not: it reads as the app being in a state you did not put it in,
-// and the deeper the restore the more true that is. So a new session lands on
-// each tab's front page.
-//
-// `sessionStorage`, not a timestamp or a login hook, and the distinction it
-// draws is exactly the right one: it survives a reload (F5, or the desktop
-// window reloading itself after an update) and is cleared when the tab or the
-// app window closes. So "I refreshed" keeps your place and "I started the app
-// again" does not.
-//
-// Only navigation is reset. `library-view`'s grid/list, the timeline's own
-// bucket size, reminders' list/calendar and the document editor's Live/Source
-// choice are display preferences someone deliberately set, and clearing those
-// would be a different, and unwanted, change.
-const SESSION_STARTED_KEY = "mm-session-started";
-const NAVIGATION_KEYS = [NOTES_SECTION_STORE];
-
-function resetNavigationForNewSession() {
-  try {
-    if (sessionStorage.getItem(SESSION_STARTED_KEY)) return false;
-    sessionStorage.setItem(SESSION_STARTED_KEY, "1");
-  } catch {
-    // Storage can throw outright (a private window, a shell with site data
-    // blocked). Not resetting is the safe answer, it leaves the previous
-    // behaviour rather than resetting on every single navigation.
-    return false;
-  }
-  for (const key of NAVIGATION_KEYS) prefs.remove(key);
-  return true;
-}
-
-// Run at load, before anything can have navigated. One-shot per session: a
-// reload inside the same session finds the marker and leaves your place
-// alone, which is the distinction sessionStorage draws for free.
-resetNavigationForNewSession();
-
-function resetNavigationToDefaults() {
-  for (const key of NAVIGATION_KEYS) prefs.remove(key);
-  // The Library's switcher keeps its state in the DOM (which button carries
-  // `.active`), not in storage, so clearing a key cannot reach it. Clicking
-  // its default button reuses the real handler, which also shows the right
-  // section, stops the gallery poll and lands the whiteboard view correctly.
-  // A second copy of that logic here is exactly the shape this codebase keeps
-  // getting bitten by.
-  const allTab = document.querySelector(
-    '#library-subtabs button[data-target="library-view-documents"]'
-  );
-  if (allTab && !allTab.classList.contains("active")) allTab.click();
-  // If the Notes strip is already built, put it back on its front page now;
-  // on a cold load it has not been built yet and will read the cleared key.
-  //: `getElementById`, not `$`: `$` would build the Notes pane before it exists on every unlock (audit 1030 Y5).
-  if (document.getElementById("notes-subtabs")?.dataset.ready) {
-    showNotesSection("browse");
-  }
-}
-
-function activeNotesSection() {
-  const saved = prefs.get(NOTES_SECTION_STORE, null);
-  return NOTES_SECTIONS.includes(saved) ? saved : "browse";
-}
-
-function showNotesSection(name, { focus = false } = {}) {
-  // The picker lists documents that may have been created since this page
-  // loaded: a stale list is how "add to document" ends up offering nothing.
-  if (name === "capture") {
-    loadCaptureDocuments();
-    extraNoticeMount($("xn-voice"), "voice");
-  }
-  if (name === "writing-room") draftSaveMenuInit();
-  //: Questions (row 7) re-reads its list each time it is shown.
-  if (name === "questions") {
-    initQuestionsView();
-    loadQuestions();
-  }
-  //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
-  if (name === "goals") {
-    ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
-  }
-  const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
-  // A sub-tab move is a navigation, so it becomes a history step too. Recorded
-  // against the Notes tab specifically because that is the tab these sections
-  // belong to: switchTab records its own entry when the *tab* changes, and
-  // recordTabVisit ignores a repeat of where you already are, so arriving at
-  // Notes and then landing on a section does not produce two entries.
-  //
-  // **Only when Notes is the tab on screen** (INBOX 311). Setting a hidden
-  // tab's default section is not a navigation, and two boot steps do exactly
-  // that: `initNotesSubtabs` ends by selecting whichever section was last
-  // open, and the first `loadEntries` selects browse. Measured on a fresh
-  // load that never left the Dashboard, the stack was
-  // `["notes:browse", "dashboard", "notes:browse"]` with the pin on the last,
-  // so the history claimed you were in Notes while the Dashboard was drawn,
-  // Back went somewhere you had never been, and the owner reported exactly
-  // that. `revealTab` writes `activeTab` before any of a tab's own loading
-  // runs, so by the time a real arrival calls this, it reads "notes".
-  if ((prefs.get("activeTab", null) || "dashboard") === "notes") {
-    recordTabVisit("notes", wanted);
-  }
-  //: A switch inside Notes cross-fades the panel (L414): marked on the page for the frame that
-  //: shows it, since `@starting-style` cannot tell this from the page arriving (05-sidebars-themes.css).
-  const page = $("tab-notes");
-  if (page && !page.classList.contains("hidden") && $(wanted)?.classList.contains("hidden")) {
-    page.classList.add("section-switch");
-    setTimeout(() => page.classList.remove("section-switch"), 400);
-  }
-  for (const id of NOTES_SECTIONS) {
-    const card = $(id);
-    if (card) card.classList.toggle("hidden", id !== wanted);
-  }
-  for (const button of document.querySelectorAll("#notes-subtabs button")) {
-    const active = button.dataset.section === wanted;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", active);
-    // Roving tabindex: the strip is one tab stop, arrows move within it.
-    button.tabIndex = active ? 0 : -1;
-    if (active && focus) button.focus();
-  }
-  prefs.set(NOTES_SECTION_STORE, wanted);
-  //: Ask's answer and the draft carry static assistant heads (INBOX 471).
-  paintAssistantHeads();
-  //: The connections rail belongs to the list (notes-list.js): it leaves with
-  //: Browse and comes back with it.
-  scheduleNotesRail();
-  // A textarea measured while its section is display:none reports
-  // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
-  // it only sprang open once clicked (user-reported). Re-measure now that the
-  // section is actually visible.
-  autoGrowVisible();
-}
-
-function initNotesSubtabs() {
-  const strip = document.getElementById("notes-subtabs");
-  if (!strip || strip.dataset.ready) return;
-  strip.dataset.ready = "1";
-  strip.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-section]");
-    if (button) showNotesSection(button.dataset.section);
-  });
-  strip.addEventListener("keydown", (event) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const order = [...strip.querySelectorAll("button[data-section]")].map(
-      (b) => b.dataset.section
-    );
-    const index = order.indexOf(activeNotesSection());
-    showNotesSection(order[(index + step + order.length) % order.length], {
-      focus: true,
-    });
-  });
-  showNotesSection(activeNotesSection());
-}
-
-// The Notes tab's bin, activity and tag panels are gone (§36G).
-//
-// Each of them had a second implementation in the Library, the same list,
-// the same controls: and the bin's two could disagree about what was in it,
-// because each fetched its own. Three surfaces, three render functions, three
-// blocks of markup and a `showPanel` that hid whichever two you were not
-// looking at, all replaced by a filter chip on a screen built for exactly
-// this. The last thing the panel could do that the Library could not was show
-// a binned note in full; `openBinnedNote` above is that, and it is the reason
-// this could finally go.
-//
-// This is the first surface this project has *removed* rather than added.
-
-// The element that actually scrolls (§36A). The window no longer does, the
-// visible .tab-page is its own scroll container, so the scrollbar starts below
-// the top bar instead of running behind it.
-function scrollingPage() {
-  return document.querySelector(".tab-page:not(.hidden)");
-}
-
-// --- back-to-top button -----------------------------------------------------------
-// Shown on every tab except the graph, where the page itself doesn't scroll
-// and the button would just sit on top of the map.
-//
-// Chat, Notes and Library are special cases, not exclusions: `.tab-page`
-// itself never scrolls on any of the three, each uses a flex column with a
-// nested real scroll container instead (`#tab-chat`/`#tab-notes
-// > .layout > .tab-main`, see 04-chat-dock-appearance.css; `#tab-library`'s
-// active `.library-view-section`, see 07-whiteboard-misc.css), so a button
-// watching `.tab-page.scrollTop` would see 0 forever and never show, and
-// clicking it would scroll an element that never moves. Reported as "the
-// back-to-top button doesn't appear in all places it should (like the
-// Library)" twice: Notes was fixed first, but the *actual* top-level
-// Library tab (Documents/AI Skills/Whiteboards/Image Gallery) turned out to
-// have the identical shape and was still missing it. One lookup table, one
-// target per tab, rather than a growing pile of hardcoded special cases.
-//
-// **Chat is excluded too, but for the opposite reason (INBOX 34).** This
-// button used to flip into a "jump to the newest message" arrow there,
-// reading the same distance-from-bottom `#chat-jump-latest` (the pill
-// above the composer) already does. Reported and reproduced: both showed
-// at once on a brand-new chat with nothing to scroll, because starting one
-// clears `#chat-messages` without firing the scroll/resize event this
-// button's own `update()` waits for, leaving whichever state the *previous*
-// conversation left it in. Decision: one control in chat, the pill (it is
-// already wired to `syncChatJumpLatest`, called right after that clear);
-// this button simply never shows there any more rather than needing to be
-// kept in sync with a second copy of the same "scrolled away" logic.
-const NO_SCROLL_TOP_TABS = new Set(["graph", "chat"]);
-const NESTED_SCROLL_TABS = {
-  chat: () => $("chat-messages"),
-  notes: () => document.querySelector("#tab-notes .layout > .tab-main"),
-  // The Whiteboards sub-view pans rather than scrolls (like Graph), so it
-  // deliberately returns nothing here, scrollTopTargetEl() then falls
-  // back to scrollingPage(), whose scrollTop is always 0 on this tab,
-  // which is exactly what keeps the button correctly hidden there.
-  library: () => {
-    const visible = document.querySelector("#tab-library .library-view-section:not(.hidden)");
-    return visible && visible.id !== "library-view-whiteboard" ? visible : null;
-  },
-};
-let scrollTopUpdate = null;
-
-function scrollTopTargetEl() {
-  const tab = prefs.get("activeTab", null) || "dashboard";
-  return NESTED_SCROLL_TABS[tab]?.() || scrollingPage();
-}
-
-// A content panel can be narrower than the viewport and sit behind its own
-// real scrollbar, which a fixed CSS `right` offset doesn't know to clear, 
-// and the panel's own box can run taller than the viewport, which a fixed
-// CSS `bottom` offset doesn't know to stay above. Reported, more than once
-// and on more than one tab (first Library, then screenshotted on Notes'
-// "Your notes" and "Ask" sub-tabs): the button overlapping the scrollbar and
-// the content beside it, or sitting below the visible fold. Computed here
-// instead of in CSS, from the *actual scroll target*'s live
-// `getBoundingClientRect()`, the same one `scrollTopTargetEl()` already
-// resolves per tab: for every tab but Chat (reparented into `.chat-dock`
-// and positioned by its own CSS instead), clamped so the button can never
-// end up outside the visible viewport no matter how tall the panel's box
-// actually is.
-//: On a phone the page's floating New button (`.dock-fab`, z 44) is fixed over
-//: the list's foot, at the same right edge, and sat on the half of this button
-//: that the panel's own bottom left under it (measured at 390 on Notes: the
-//: arrow at y 710 to 754, the fab at 730 to 774, `elementFromPoint` at its
-//: centre answered the fab). The button goes one step above the fab instead.
-const DOCK_FABS = document.getElementsByClassName("dock-fab");
-function aboveDockFab() {
-  if (!window.matchMedia("(max-width: 599.98px)").matches) return 0;
-  for (const fab of DOCK_FABS) {
-    const r = fab.getBoundingClientRect();
-    if (r.width && r.height) return window.innerHeight - r.top + spacingPx("--space-3", 8);
-  }
-  return 0;
-}
-
-function positionScrollTopForNested(button, tab) {
-  // Chat reparents it into .chat-dock (the MutationObserver below), where that
-  // container's CSS positions it: inline right/bottom would fight that.
-  // Anchoring to the actual scrolling content panel, not the viewport,
-  // for every tab: not just Library and Notes. A flat `right`/`bottom`
-  // offset from the *window* edge is correct only when the panel happens to
-  // reach that edge; the moment a real (non-overlay) scrollbar reserves
-  // layout width the panel's own `getBoundingClientRect()` doesn't subtract
-  // for, that flat offset lands the button sitting on top of the scrollbar
-  // and the content beside it (reported, screenshotted: an up-arrow button
-  // overlapping the scrollbar's own down-arrow and a line of note text on
-  // Notes' "Your notes" and "Ask" sub-tabs): and every tab shares the same
-  // scroll container shape (`scrollTopTargetEl()`), so the fix has to be
-  // general rather than three more special cases in `NESTED_SCROLL_TABS`.
-  const panel = tab === "chat" ? null : scrollTopTargetEl();
-  const rect = panel?.getBoundingClientRect();
-  if (!rect) {
-    button.style.right = "";
-    button.style.bottom = "";
-    return;
-  }
-  const margin = 24; // 1.5rem, matching every other tab's own offset
-
-  // Real (non-overlay) scrollbars reserve layout width that
-  // getBoundingClientRect() doesn't subtract for; measuring it live
-  // (0 on this project's own sandbox and macOS, 15-17px on most
-  // Windows/Linux setups) replaces what used to be a flat guessed
-  // constant, wrong in both directions depending on platform.
-  const scrollbarClearance = panel.offsetWidth - panel.clientWidth;
-
-  // A right-side element the panel's own edge doesn't already account for, 
-  // today only the AI Skills sidebar, sitting *inside* Library's own panel
-  // rather than beside it. Notes' sidebar is on the *left*, so it never
-  // needs this branch; most panels don't have one at all.
-  const rightPanel = document.querySelector("#library-view-skills:not(.hidden) #skills-sidebar");
-  const edge = rightPanel ? rightPanel.getBoundingClientRect().left : rect.right;
-  const right = `${Math.max(margin, window.innerWidth - edge + margin + scrollbarClearance)}px`;
-  if (button.style.right !== right) button.style.right = right;
-
-  const bottom = `${Math.max(margin, window.innerHeight - Math.min(rect.bottom, window.innerHeight) + margin, aboveDockFab())}px`;
-  //: Only when it moved: an inline-style write invalidates style even when
-  //: the value is the same, and this runs on every scroll frame.
-  if (button.style.bottom !== bottom) button.style.bottom = bottom;
-}
-
-//: **The back-to-top button must never sit on top of a Save button.**
-//: Reported with a screenshot of the capture form: the floating button
-//: landed over the one irreversible action on the screen, so the control you
-//: reached for was not the one you got.
-//:
-//: This is a geometric test rather than a bigger `bottom` offset, and that is
-//: deliberate. The button is `position: fixed` at the bottom-right of the
-//: viewport while a form's footer can be at any scroll position and any
-//: width, so "raise it by 3rem" is a value that happens to work at the width
-//: it was measured at and silently stops working at the next one. Asking, on
-//: every scroll and resize, whether the two boxes actually intersect is the
-//: only version of this that is a guarantee.
-//:
-//: Touching counts as covering: the clearance below is the same step the rest
-//: of the app puts between two adjacent controls, because the point is that
-//: the floating button and the form's Save must never read as one cluster.
-//:
-//: Only *primary* buttons count. A form footer also holds ghost buttons
-//: (Discard, Undo, Extract notes), and hiding the back-to-top control every
-//: time one of those drifted underneath would make it flicker in and out on
-//: pages that have no problem at all.
-//: **Scopes first, then their buttons, and only the scopes on screen.** This
-//: runs on every scroll frame while the button shows, and it used to be one
-//: descendant selector over the whole document: every button in the app was
-//: matched against six scopes, including the hundreds inside the Settings
-//: dialog, which is in the DOM and hidden nearly all the time. Traced over a
-//: 30-step wheel scroll at 1184x760: this callback was 185ms on the Library
-//: and 203ms on Notes, the largest script cost of the scroll. A scope that is
-//: not rendered (`getClientRects()` is empty) is skipped before any of its
-//: buttons are looked at. And the scopes are found by id and by live
-//: class collections, never by a selector: a `querySelectorAll` of the six
-//: scopes alone measured 1.5ms a call over the app's 10,700 elements, where
-//: the collections below are kept up to date by the engine and cost nothing
-//: to walk (15 elements).
-const FORM_PRIMARY_SCOPE_IDS = ["capture", "writing-room", "ask"];
-const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card"].map((name) =>
-  document.getElementsByClassName(name)
-);
-const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";
-
-function formPrimaryButtons() {
-  const out = [];
-  const take = (scope) => {
-    if (scope && scope.getClientRects().length) out.push(...scope.querySelectorAll(FORM_PRIMARY_BUTTON));
-  };
-  for (const id of FORM_PRIMARY_SCOPE_IDS) take($(id));
-  for (const list of FORM_PRIMARY_SCOPE_CLASSES) for (const scope of list) take(scope);
-  return out;
-}
-
-//: `--space-3` is declared in rem and wrapped in the density multiplier, so
-//: it cannot be read as a pixel count directly. Resolving it through a real
-//: element is what makes the clearance track the density setting instead of
-//: freezing at one multiplier's value.
-//: Cached, because the probe below is a body append: every call forced a
-//: whole-document style recalc and layout, and the back-to-top button asked
-//: on every scroll frame (traced: 1,732-element recalcs per frame on Notes).
-//: A spacing token only moves with the root's text size, density or look,
-//: all of which are attributes or inline style on <html>, or with a resize.
-const spacingPxCache = new Map();
-window.addEventListener("resize", () => spacingPxCache.clear(), { passive: true });
-new MutationObserver(() => spacingPxCache.clear()).observe(document.documentElement, { attributes: true });
-
-function spacingPx(name, fallback) {
-  if (spacingPxCache.has(name)) return spacingPxCache.get(name);
-  const px = measureSpacingPx(name, fallback);
-  spacingPxCache.set(name, px);
-  return px;
-}
-
-function measureSpacingPx(name, fallback) {
-  const probe = document.createElement("div");
-  probe.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`;
-  document.body.appendChild(probe);
-  const px = probe.getBoundingClientRect().width;
-  probe.remove();
-  return px > 0 ? px : fallback;
-}
-
-function coversAFormPrimary(button) {
-  const f = button.getBoundingClientRect();
-  if (!f.width || !f.height) return false;
-  const pad = spacingPx("--space-3", 8);
-  for (const el of formPrimaryButtons()) {
-    const s = el.getBoundingClientRect();
-    if (!s.width || !s.height) continue;
-    //: Off-screen footers cannot be covered, and skipping them keeps this to
-    //: a handful of rect reads per scroll event.
-    if (s.bottom < 0 || s.top > window.innerHeight) continue;
-    const clear =
-      f.right < s.left - pad ||
-      f.left > s.right + pad ||
-      f.bottom < s.top - pad ||
-      f.top > s.bottom + pad;
-    if (!clear) return true;
-  }
-  return false;
-}
-
-function initScrollTopButton() {
-  const button = document.createElement("button");
-  button.id = "scroll-top";
-  button.className = "scroll-top";
-  button.type = "button";
-  setLabel(button, "ph:arrow-up");
-  button.title = "Back to top";
-  button.setAttribute("aria-label", "Back to top");
-  button.addEventListener("click", () => {
-    const smooth = !reducedMotionWanted();
-    const target = scrollTopTargetEl();
-    target?.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
-    // Send focus somewhere sensible rather than leaving it on a button that
-    // is about to hide itself.
-    document.querySelector(".tab-page:not(.hidden)")?.focus();
-  });
-  document.body.appendChild(button);
-
-  let wasVisible = false;
-  const scrolled = new WeakSet();
-  const update = () => {
-    const tab = prefs.get("activeTab", null) || "dashboard";
-    const target = scrollTopTargetEl();
-    //: A scroller that has sent no scroll event is at the top: the read would
-    //: settle the page a press has just shown (101ms of style on a Library
-    //: press at 4x, INBOX 1534). Chat never shows the button (`NO_SCROLL_TOP_TABS`),
-    //: so it has no "jump to the newest" mode and measures no distance from the bottom.
-    const scrollTop = target && scrolled.has(target) ? target.scrollTop : 0;
-    //: **The dashboard shows it sooner, and that is the report.** The owner:
-    //: "also no back to top button appears on the dashboard??" Measured on a
-    //: seeded profile at 1440x900 it does appear, but only past 400px, and
-    //: the dashboard is the one page in the app whose *first* content sits at
-    //: y=613: the hero, the start band and the stats strip are 600px of
-    //: preamble before a single widget. So 400px of scrolling is barely one
-    //: screen in, on the longest scan-page the app has, and the button that
-    //: gets you back is still absent. 200px is chat's figure, for the same
-    //: reason chat uses it: this pane is scrolled in short movements and one
-    //: screen away is already lost.
-    const show = scrollTop > (tab === "dashboard" ? 200 : 400) && !NO_SCROLL_TOP_TABS.has(tab);
-    const visible = show && !NO_SCROLL_TOP_TABS.has(tab) && !coversAFormPrimary(button);
-    button.classList.toggle("visible", visible);
-    //: INBOX 33: `--scroll-top-clearance` used to be unconditional
-    //: `padding-bottom` on every scrolling list, so a short page (an empty
-    //: Ask sub-tab, three notes on a fresh space) scrolled a hundred-odd
-    //: pixels of nothing at its own bottom even though this button was
-    //: nowhere near visible to need clearing. Read by 04-chat-dock-
-    //: appearance.css and 07-whiteboard-misc.css, which now apply the
-    //: clearance only while this class says the button is actually there
-    //: to clear.
-    document.body.classList.toggle("scroll-top-visible", visible);
-    //: A hidden button has nowhere to be: its box is only measured while it
-    //: shows, and once more on the frame it goes, so it hides where it was.
-    if (visible || wasVisible) positionScrollTopForNested(button, tab);
-    wasVisible = visible;
-  };
-  // Capture, because scroll events do not bubble: the listener has to see them
-  // on whichever .tab-page is currently the scroll container, and that changes
-  // every time the user switches tab.
-  //: **Once per frame, not once per scroll event** (INBOX 392's optimisation
-  //: pass, the method that fixed the board's pan: trace, then remove the work
-  //: nobody sees). A wheel or trackpad sends several scroll events a frame,
-  //: and each ran this in full, layout reads included: traced at the desktop
-  //: window, 77ms on the dashboard, 194ms on Notes and 267ms on the Library
-  //: over a 30-step scroll.
-  //: **After the frame's own layout, not before it** (the owner's lag log:
-  //: 8 to 10 runs a second at 35 to 65ms on Notes). Run inside the frame
-  //: callback, its first read of the scroller settled the layout the list's
-  //: own scroll work had just dirtied, and the frame laid it out again; one
-  //: timer later the layout is clean and the same reads cost nothing.
-  let updateFrame = 0;
-  const scheduleUpdate = () => {
-    if (updateFrame) return;
-    updateFrame = requestAnimationFrame(() =>
-      setTimeout(() => {
-        updateFrame = 0;
-        update();
-      })
-    );
-  };
-  //: Only the scroller this button follows (INBOX 1465: 28 runs a second): a
-  //: capture listener hears every scroller in the page, and a list, a rail or
-  //: the timeline scrolling inside the tab has no bearing on the button.
-  document.addEventListener("scroll", (e) => e.target === scrollTopTargetEl() && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
-  update();
-  //: Callers get the scheduled run (INBOX 1530 c): `revealTab` called this
-  //: straight after flipping the tab classes, and its scroller reads forced
-  //: the newly shown page's layout inside the click (12 to 24 ms of `openDoc`).
-  return scheduleUpdate;
-}
-
-const chatTabNode = $("tab-chat");
-if (chatTabNode) {
-  new MutationObserver(() => {
-    const btn = document.querySelector(".scroll-top");
-    const dock = document.querySelector(".chat-dock");
-    if (!btn || !dock) return;
-
-    if (!chatTabNode.classList.contains("hidden")) {
-      dock.appendChild(btn);
-    } else {
-      document.body.appendChild(btn);
-    }
-  }).observe(chatTabNode, { attributes: true, attributeFilter: ["class"] });
-}
-
-// Library used to relocate the button into #tab-library's own DOM subtree
-// the same way Chat does, relying on CSS `position: absolute` there. Moved
-// to a JS-computed `position: fixed` offset instead (positionScrollTopForNested,
-// called from initScrollTopButton's own `update()`), reparenting the button
-// is no longer needed, and not reparenting it also sidesteps a real CSS trap:
-// if any ancestor between it and <body> ever gains a `transform`/`filter`/
-// `backdrop-filter` (Library's glass-tier cards are exactly the kind of
-// element that might), that ancestor silently becomes the containing block
-// for `position: fixed` too, and the button would jump to being positioned
-// relative to *that* instead of the viewport again.
-
-// --- overlay focus-return, scroll lock, autogrow textareas -----------------
-// SETTINGS_SECTIONS and the settings-modal shell itself moved to
-// settings.js (§88.3 item 4). `overlayReturnFocus` stays: it is shared by
-// every dialog in the app (the sketch pad, meeting recorder, improve-writing
-// panel, onboarding, the command palette and more, grepped every call site
-// before deciding, the same check the other three splits in this series
-// describe doing), not owned by Settings, and it has to be defined here
-// regardless since dashboard.js already reads and writes it as one of the
-// app.js globals its own split's header names.
-
-// Where to send focus back when a dialog closes (Wave L).
-let overlayReturnFocus = null;
-
-// --- page scroll lock while any overlay is open ---------------------------------
-// Every dialog in the app is a `.modal-overlay` toggled by the `hidden` class,
-// and the page behind kept scrolling under them, you'd reach for the settings
-// scrollbar and move the notebook instead (user-reported). Rather than pairing
-// a lock/unlock onto each of the seven open/close sites (and every one added
-// later), one observer watches the overlays and derives the lock from whatever
-// is actually visible. Overlays created on the fly, the image lightbox, are
-// picked up by the same observer watching <body> for added nodes.
-// `.lightbox` is the same idea under a different class (it's built at runtime
-// rather than living in index.html), so it locks the page too.
-const OVERLAY_SELECTOR = ".modal-overlay, .lightbox";
-
-function syncScrollLock() {
-  const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(
-    (el) => !el.classList.contains("hidden") && el.isConnected
-  );
-  document.documentElement.classList.toggle("modal-open", anyOpen);
-}
-
-//: Moved from app.js for its gzip cap (INBOX 1573); the graph and the boards call it.
-//: **A mouse wheel's ctrl+notch zooms by a notch, not by five times.** d3-zoom
-//: multiplies a wheel delta by ten while ctrl is held, because a browser
-//: reports a trackpad pinch as ctrl+wheel with deltas of a few pixels. A mouse
-//: wheel notch with ctrl held sends 100 to 120 of them and so got 2^2.4, a
-//: factor of 5.3: two notches took a map from 1x to its 4x ceiling
-//: (maprender.md measured it; unreported, but the likeliest reading of a zoom
-//: that "jumps" on a machine with a real mouse). The delta is clamped to 24
-//: pixels while ctrl is held (a notch is then 1.4x; a pinch is a few pixels
-//: an event and passes through unchanged), then scaled exactly as d3's own
-//: default scales it, so a plain wheel and a pinch zoom as they did.
-function zoomWheelDelta(event) {
-  let pixels = event.deltaY * (event.deltaMode === 1 ? 25 : event.deltaMode ? 500 : 1);
-  if (event.ctrlKey) pixels = Math.max(-24, Math.min(24, pixels));
-  return -pixels * 0.002 * (event.ctrlKey ? 10 : 1);
-}
-
-onSurface("graph", () => {
-  // Layout picker (§9). Stored, because which shape suits a notebook is a
-  // property of the notebook rather than of one visit.
-  $("graph-layout").addEventListener("change", async (event) => {
-    prefs.set("graph-layout", event.target.value);
-    //: The picker is drawn at boot and graph.js is not (`switchTab`'s `inert`
-    //: covers a person's press; this covers a change made from script, a saved
-    //: view or the palette, before the first visit). `setGraphPhysicsEnabled`
-    //: and `renderGraph` are stand-ins that would load it anyway; the await is
-    //: for `graphAutoFitDone`, a `let` in graph.js, which a bare assignment on a
-    //: cold bundle would write to a stray global that graph.js's own binding
-    //: then shadows, so the re-frame asked for here would be lost.
-    await ensureModule("graph");
-    setGraphPhysicsEnabled(event.target.value);
-    // A different layout is a different shape (a radial ring is nothing like
-    // a force-directed cloud): re-frame for it, unlike the filter/slider
-    // changes that intentionally leave the camera alone.
-    if (prefs.get("graph-autofit", null) !== "0") graphAutoFitDone = false;
-    renderGraph();
-  });
 });

@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import re
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs" / "index.html"
@@ -31,7 +32,7 @@ def test_the_page_does_not_say_a_model_is_needed_to_file_or_answer():
 
 
 def test_the_page_names_every_graph_layout_the_app_offers():
-    graph = (ROOT / "frontend/js/graph.js").read_text(encoding="utf-8")
+    graph = with_pieces("graph.js")
     kinds = re.search(r'return \[("force"[^\]]*)\]\.includes\(saved\)', graph).group(1)
     names = [k.strip().strip('"') for k in kinds.split(",") if k.strip().strip('"') != "map"]
     line = re.search(r"([A-Z][a-z]+(?:, [a-z]+)*,? and [a-z]+ layouts)", _text(PAGE)).group(1).lower()

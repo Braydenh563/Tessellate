@@ -10,7 +10,7 @@ def test_groups_are_blocks_set_in_two_columns_when_wide():
     """Source text: L-ui-modernisation-61, maptheme.js: the dialog's one column was
     1002px tall in a 900px window and scrolled. Each group is now a block, and
     from 1100px the four blocks sit in two columns (669px measured)."""
-    js = (ROOT / "frontend/js/whiteboard-map.js").read_text(encoding="utf-8")
+    js = (ROOT / "frontend/js/whiteboard-map-dialogs.js").read_text(encoding="utf-8")  # the theme dialog split out
     css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
     assert 'block.className = "wb-map-theme-group"' in js
     assert ".wb-map-theme-rows:has(> .wb-map-theme-group)" in css

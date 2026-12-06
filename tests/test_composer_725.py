@@ -19,6 +19,7 @@ from tessellate.ai import composer_read
 from tessellate.ai import composer_select
 from tests.test_composer_688 import NOTES, TODAY, _note, assert_traceable
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 
 def ask(question: str, notes=NOTES, **kwargs) -> dict:
@@ -293,7 +294,6 @@ def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
     """The composed answer's `next` rides on its grounding event and is drawn
     by the next-step strips that already exist, in Ask and in Chat, with no
     model call for them."""
-    from pathlib import Path
 
     ask_js = with_pieces("capture-ask.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in ask_js
@@ -301,7 +301,7 @@ def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
     chat_js = with_pieces("chat-attach.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in chat_js
     assert "offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);" in chat_js
-    routes = Path("src/tessellate/api/chat_service.py").read_text(encoding="utf-8")
+    routes = __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
     assert '"next": result["next"],' in routes
 
 
@@ -316,7 +316,7 @@ def test_with_no_model_chat_stays_open_and_agent_mode_says_what_it_needs(client)
 
     markup = Path("frontend/index.html").read_text(encoding="utf-8")
     assert '<textarea id="chat-input"' in markup and '<button id="chat-send">' in markup
-    status_js = Path("frontend/js/status.js").read_text(encoding="utf-8")
+    status_js = frontend_text("status.js")
     #: The gate is one helper since the 2026-10-10 chat list: no model and no Needle.
     assert "return modelStatus?.model_ready === true || !!modelStatus?.tools_engine;" in status_js and "const gated = !agentModeAvailable();" in status_js
     assert "Chat answers from your notes" in status_js and "Chat cannot answer yet" not in status_js

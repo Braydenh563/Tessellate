@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._css_paths import css_text
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -23,7 +25,7 @@ INDEX = index_html_text()
 
 
 def test_the_phone_add_row_is_the_floating_plus_and_its_sheet():
-    assert '"reminders-new"' in (JS / "phone-shell.js").read_text(encoding="utf-8")
+    assert '"reminders-new"' in frontend_text("phone-shell.js")
     assert re.search(r"@media \(max-width: 1099\.98px\)\s*\{\s*#tab-reminders > #reminder-compose\s*\{\s*display: none;", CSS)
     wiring = (JS / "wiring.js").read_text(encoding="utf-8")
     assert 'const REMINDER_SHEET = "(max-width: 1099.98px)";' in wiring
@@ -43,8 +45,8 @@ def test_the_closed_quick_set_menu_is_not_laid_out():
 
 
 def test_a_reminder_row_in_the_bell_can_be_completed():
-    bell = (JS / "notifications.js").read_text(encoding="utf-8")
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    bell = unwrapped((JS / "notifications.js").read_text(encoding="utf-8"))
+    status = frontend_text("status.js")
     assert "reminderId: reminder.id," in bell
     assert "reminderId: reminder.early ? null : reminder.id," in status
     body = bell.split("function reminderDoneButton(item) {", 1)[1].split("\n}\n", 1)[0]

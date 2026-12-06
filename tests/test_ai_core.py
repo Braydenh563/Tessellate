@@ -13,9 +13,9 @@ import pytest
 from tessellate.ai import filing_certainty, janitor, librarian
 from tessellate.ai.embeddings import (
     bytes_to_vector,
-    cosine_similarity,
     vector_to_bytes,
 )
+from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.core import deps
 from tessellate.core.database import EmbeddingRecord
 from tessellate.entry import manager

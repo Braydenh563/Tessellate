@@ -125,8 +125,9 @@
     //: And not at rest: the held look is kept, the irises stop stepping until the next input (`atlasTailCalm.rest`).
     if (globalThis.atlasTailCalm?.rest.on) return false;
     const box = buddy.querySelector(".atl-figure-box");
+    //: Nor behind a dialog: drawn at opacity 0, its eyes stepped 3 times a second there (AT, L675).
     //: Held while the page scrolls (`atlasRigFrame.held`): the gaze keeps its look, the next step comes after.
-    if (document.hidden || !box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || atlasRigFrame.held) return true;
+    if (document.hidden || !box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyBehindCover() || atlasRigFrame.held) return true;
     const ex = (nmb.ex || 0) + (r[0] - 0.5) * 0.5;
     const ey = (nmb.ey || 0) + (r[1] - 0.5) * 0.36;
     const irises = buddy.querySelectorAll(".nm-atlas .atl-iris");
@@ -410,6 +411,9 @@
     if (box) box.atlasDirtyAt = performance.now();
     if (!rig) return;
     rig.dirty = true;
+    //: The hold's quarter second counts from this wake: a change can land on the probe frames later (a stretch's
+    //: held arms crossfade in over 0.18s), and a hold carried from the last rest stopped at the first look.
+    rig.heldAt = 0;
     if (!rig.observer && typeof MutationObserver === "function" && box.isConnected) {
       rig.host = box.closest("#nm-buddy") || box;
       //: A class record whose value is what it was (a `classList.add` of a class already
@@ -454,135 +458,6 @@
     atlasRigWake.after(() => setTimeout(function atlasRigWakeFirstLook() { callback(performance.now()); }, 0), frames);
     return 1;
   };
-  //: **Throwing stars** (B88b, the owner, 2026-10-17: "the throwing stars
-  //: action for atlas isnt animated"). The juggle turned each star on a CSS
-  //: circle about one point over the head while both arms held still. The rig
-  //: throws them now, in its own frame: a shower, each star thrown from the
-  //: right hand high over the head to the left, held a moment, thrown back
-  //: low, three a third of a cycle apart, each hand dipping as it catches and
-  //: flicking up as it throws. Thrown across the screen, Atlas loses them: they
-  //: fly out of its hands, fall and fade, once a flight. Reduced motion is not
-  //: `live`, so the drawn stars stay where they are drawn.
-  const ATLAS_TOSS_SPOTS = [[10, 17], [31, 4], [52, 17]];
-  const ATLAS_TOSS_FLING = [[-28, -70], [18, -85], [40, -60]];
-  function atlasTossAt(p) {
-    if (p < 0.42) {
-      const u = p / 0.42;
-      return [52 - 42 * u, 17 - 56 * u * (1 - u)];
-    }
-    if (p < 0.5) return [10, 17 + 1.5 * Math.sin((Math.PI * (p - 0.42)) / 0.08)];
-    if (p < 0.92) {
-      const u = (p - 0.5) / 0.42;
-      return [10 + 42 * u, 17 - 40 * u * (1 - u)];
-    }
-    return [52, 17 + 1.5 * Math.sin((Math.PI * (p - 0.92)) / 0.08)];
-  }
-  //: A hand's lift in degrees, `d` cycles from its throw: down as it carries
-  //: the caught star, up as it lets go.
-  function atlasTossBob(d) {
-    const w = d - Math.round(d);
-    if (w >= -0.08 && w < 0) return -6 * Math.sin((Math.PI * (w + 0.08)) / 0.08);
-    if (w >= 0 && w < 0.1) return 12 * Math.sin((Math.PI * w) / 0.1);
-    return 0;
-  }
-  //: What the stars do this frame: `juggle`, `spill` (thrown), `back` (the act
-  //: over, eased home) or nothing; null when there is nothing to draw or clear.
-  function atlasTossState(rig, now, live, buddy) {
-    const t = rig.toss || (rig.toss = { mode: "", at: 0, from: null, off: ATLAS_TOSS_SPOTS.map(() => [0, 0]), spillOf: null });
-    const game = typeof nmb === "object" ? nmb : null;
-    const has = (c) => !!buddy && buddy.classList.contains(c);
-    const start = (mode) => Object.assign(t, { mode, at: now, from: t.off.map((o) => [...o]) });
-    if (live && game?.flight && t.spillOf !== game.flight && has("nm-buddy-dragging") && !nameMarkBuddyActOff("juggle")) {
-      t.spillOf = game.flight;
-      start("spill");
-    } else if (live && t.mode !== "spill" && (has("nmb-act-juggle") || has("nmb-act-toss"))) {
-      const mode = has("nmb-act-juggle") ? "juggle" : "toss";
-      if (t.mode !== mode) start(mode);
-      t.kind = mode;
-    } else if (live && (t.mode === "juggle" || t.mode === "toss")) start("back");
-    const e = now - t.at;
-    const ease = (x) => 1 - (1 - Math.min(1, x)) ** 3;
-    if (!live || (t.mode === "spill" && e >= 1000) || (t.mode === "back" && e >= 250)) t.mode = "";
-    if (!t.mode) {
-      if (!t.from) return null;
-      t.from = null;
-      t.off = t.off.map(() => [0, 0]);
-      return { mode: "", off: null, op: "", lift: null };
-    }
-    let op = "";
-    const lift = { l: 0, r: 0 };
-    //: One star tossed from the right hand and caught (`nmb-act-toss`, an act
-    //: of companion-menu.js's mind): the arm up as for a juggle, the others
-    //: away. Over (`back`), it fades in the hand rather than flying home.
-    if (t.kind === "toss" && (t.mode === "toss" || t.mode === "back")) {
-      const b = ease(e / 300);
-      const p = (e / 1100) % 1;
-      const u = Math.min(1, p / 0.8);
-      const [x, y] = p < 0.8 ? [52 - 3 * Math.sin(Math.PI * u), 17 - 60 * u * (1 - u)] : [52, 17 + 1.2 * Math.sin((Math.PI * (p - 0.8)) / 0.2)];
-      if (t.mode === "toss") t.off = t.off.map((o, k) => (k === 1 ? [t.from[1][0] + (x - 31 - t.from[1][0]) * b, t.from[1][1] + (y - 4 - t.from[1][1]) * b] : [0, 0]));
-      lift.r = t.mode === "toss" ? b * atlasTossBob(p) : 0;
-      return { mode: t.mode, off: t.off, op: ["0", "", "0"], lift, hold: t.mode === "toss" ? { r: 64 } : null, shown: t.mode === "toss" };
-    }
-    if (t.mode === "spill") {
-      const s = e / 1000;
-      t.off = t.from.map(([x, y], k) => [x + ATLAS_TOSS_FLING[k][0] * s, y + ATLAS_TOSS_FLING[k][1] * s + 100 * s * s]);
-      op = (s < 0.45 ? 1 : Math.max(0, 1 - (s - 0.45) / 0.55)).toFixed(2);
-    } else if (t.mode === "back") {
-      const b = ease(e / 250);
-      t.off = t.from.map(([x, y]) => [x * (1 - b), y * (1 - b)]);
-    } else {
-      const b = ease(e / 300);
-      t.off = ATLAS_TOSS_SPOTS.map((spot, k) => {
-        const p = (e / 1800 + (2 - k) / 3) % 1;
-        lift.r += b * atlasTossBob(p);
-        lift.l += b * atlasTossBob(p - 0.5);
-        const [x, y] = atlasTossAt(p);
-        return [t.from[k][0] + (x - spot[0] - t.from[k][0]) * b, t.from[k][1] + (y - spot[1] - t.from[k][1]) * b];
-      });
-    }
-    return { mode: t.mode, off: t.off, op, lift };
-  }
-  function atlasTossDraw(rig, toss) {
-    const { box } = rig;
-    const els = rig.tossEls || (rig.tossEls = {
-      root: box.querySelector(".atl-layer .nmp-stars"),
-      arc: box.querySelector(".atl-layer .nmp-stars .atl-juggle-arc"),
-      stars: [...box.querySelectorAll(".atl-layer .nmp-stars > .atl-juggle")],
-    });
-    const set = (el, k, v) => {
-      if (el && el.style[k] !== v) el.style[k] = v;
-    };
-    //: Spilled in a flight, the stars are drawn every other frame (30 a
-    //: second, as a walk's swing is): each move restyles its star's drawing
-    //: on top of the flight's own (`atlasinval.js`, one throw: 2,277 style
-    //: invalidations with no spill, 3,348 with it drawn every frame, 2,986 to
-    //: 3,074 every other).
-    const skip = toss.mode === "spill" && rig.tick % 2 === 1;
-    for (const [k, star] of skip ? [] : els.stars.entries()) {
-      const o = toss.off?.[k];
-      set(star, "transform", o ? `translate(${atlasFix(o[0])}px, ${atlasFix(o[1])}px)` : "");
-      set(star, "opacity", Array.isArray(toss.op) ? toss.op[k] : toss.op);
-    }
-    //: Spilled, the prop shows whatever the act (the CSS shows it only for the
-    //: juggle) and the thread it runs on does not.
-    set(els.root, "opacity", toss.mode === "spill" || toss.shown ? "1" : "");
-    set(els.arc, "opacity", toss.mode === "spill" || Array.isArray(toss.op) ? "0" : "");
-  }
-  //: **Reduced motion keeps the juggle visible** (INBOX 1322b, "the juggling
-  //: stars dont animate at all": the one case that reproduced, 0 px of travel
-  //: in 2 s, was the system asking for less motion with the act asked for from
-  //: the large view). Nothing travels there, but a fade is allowed: each star
-  //: pulses its opacity, a third of a cycle apart, for as long as the act lasts.
-  function atlasStarsFade(rig, on) {
-    if (!on) {
-      if (rig.fades) for (const a of rig.fades) a.cancel();
-      rig.fades = null;
-      return;
-    }
-    if (rig.fades) return;
-    const stars = rig.tossEls?.stars || [...rig.box.querySelectorAll(".atl-layer .nmp-stars > .atl-juggle")];
-    rig.fades = stars.map((star, k) => star.animate?.([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1500, delay: -k * 500, iterations: Infinity, easing: NMB_CURVE.inOut })).filter(Boolean);
-  }
   //: **Where the CSS has the figure, read in a task after a drawn frame** (INBOX 1766; it was the top of
   //: `atlasRigFrame`). Every read of the probes and the pose is taken here, all before any write, and
   //: only when it may have changed: what they show changes with a class, a pose or a mood, which wakes
@@ -729,16 +604,12 @@
     const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !rig.fresh;
     rig.fresh = false;
     const buddy = rig.host && rig.host.id === "nm-buddy" ? rig.host : null;
-    //: **The corner companion's rig runs at 30 a second, not at the screen's rate** (the lag log:
-    //: `atlasRigFrame 60 calls/s, 3.7ms each (219ms of every second)` on the library, 36 a second
-    //: on the dashboard). A gesture, a walk or an act keeps it busy and each call restyles and
-    //: repaints the body layer, at 64 by 92 pixels where a half-rate step is not seen (the walk
-    //: was drawn every other frame already). A frame under `atlasRigFrame.gapMs` from the last
-    //: one waits for the next; the springs take the longer step (`dt`, capped). Carried, it
-    //: follows the hand every frame; the large view (no companion host) too.
-    //: Nor while a shoulder turns fast (`rig.fast`, from the last drawn frame): at 30 a second an arm
-    //: lowering at 200 degrees a second stepped 6.7 degrees at a time (atlas669-clicks, L-general-89).
-    if (live && buddy && rig.at && now - rig.at < atlasRigFrame.gapMs && !rig.fast && !buddy.classList.contains("nm-buddy-dragging")) {
+    //: **The corner companion's rig runs at 30 a second, not at the screen's rate** (lag log: `atlasRigFrame 60 calls/s,
+    //: 3.7ms each` on the library): each call restyles the 64 by 92 body layer, where a half-rate step is not seen. A frame
+    //: under `atlasRigFrame.gapMs` from the last waits; the springs take the longer step (`dt`, capped). Carried, it follows
+    //: the hand every frame; the large view too; and a fast shoulder (`rig.fast`: at 30 a second an arm lowering at 200
+    //: degrees a second stepped 6.7 at a time, atlas669-clicks, L-general-89). Under a board gesture (`boardHeld`) it waits.
+    if (live && buddy && ((rig.at && now - rig.at < atlasRigFrame.gapMs && !rig.fast && !buddy.classList.contains("nm-buddy-dragging")) || atlasRigFrame.boardHeld(buddy))) {
       atlasRigFrame.again(rig);
       return;
     }
@@ -763,7 +634,7 @@
       return;
     }
     const { reads, turnMatrix } = rig;
-    const toss = atlasTossState(rig, now, live, buddy);
+    const toss = atlasRigFrame.toss.state(rig, now, live, buddy);
     let fast = false;
     for (const [i, arm] of rig.arms.entries()) {
       const got = { ...reads[i] };
@@ -806,8 +677,10 @@
       if (!live) {
         for (const [k, v] of [["sh", sh], ["el", elT], ["wr", wrT], ["sy", syT]]) Object.assign(j[k], { x: v, v: 0, t: v });
       } else {
+        const was = [j.sh.x, j.el.x];
         atlasRigSpring(j.sh, sh, dt, ATLAS_RIG_ZETA.sh);
         atlasRigSpring(j.el, elT, dt, ATLAS_RIG_ZETA.el);
+        if (buddy && atlasRigFrame.halfStep(j.sh, was[0], dt) + atlasRigFrame.halfStep(j.el, was[1], dt)) fast = true;
         atlasRigSpring(j.wr, wrT, dt, ATLAS_RIG_ZETA.wr);
         atlasRigSpring(j.sy, syT, dt, ATLAS_RIG_ZETA.sy);
         j.el.x = Math.max(ATLAS_EL_UP, Math.min(135, j.el.x));
@@ -820,7 +693,7 @@
       for (const k of ["sh", "el", "wr"]) if (Math.abs(j[k].x - j[k].t) > 0.15 || Math.abs(j[k].v) > 3) moving = true;
       if (!moving && live) for (const k of ["sh", "el", "wr", "sy"]) Object.assign(j[k], { x: j[k].t, v: 0 });
       if (moving) busy = true;
-      if (live && Math.abs(j.sh.v) > atlasRigFrame.fastDegS) fast = true;
+      if (live && (atlasRigFrame.stepBig(j.sh, ATLAS_RIG_ZETA.sh) || atlasRigFrame.stepBig(j.el, ATLAS_RIG_ZETA.el))) fast = true;
       if (live && (got.anim || (arm.antic && now < arm.antic.until))) busy = true;
       const t = `rotate(${atlasFix(j.sh.x)}deg)${Math.abs(j.sy.x - 1) > 0.002 ? ` scale(1, ${j.sy.x.toFixed(3)})` : ""}`;
       if (t !== arm.shown) {
@@ -844,9 +717,9 @@
     //: The lower body's pose for the state, once atlas-life.js has given the
     //: rig its lower body (`atlasRigLowerAttach`).
     if (rig.lower) atlasRigLower(rig, now, live, buddy);
-    atlasStarsFade(rig, !live && !!buddy && !box.classList.contains("atl-off") && document.documentElement.dataset.avatarMotion !== "off" && (buddy.classList.contains("nmb-act-juggle") || buddy.classList.contains("nmb-act-toss")));
+    atlasRigFrame.toss.fade(rig, !live && !!buddy && !box.classList.contains("atl-off") && document.documentElement.dataset.avatarMotion !== "off" && (buddy.classList.contains("nmb-act-juggle") || buddy.classList.contains("nmb-act-toss")));
     if (toss) {
-      atlasTossDraw(rig, toss);
+      atlasRigFrame.toss.draw(rig, toss);
       if (toss.mode) busy = true;
     }
     box.toggleAttribute("data-atl-moving", busy);
@@ -859,10 +732,32 @@
   //: The rig's read of one arm, for the desk frame renderer (scripts/render_desk_frames.js): a property, not a global.
   atlasRigFrame.read = atlasRigRead;
   //: The shortest gap between two drawn frames of the corner companion's rig (a property, not a global: `tests/test_global_scope_ratchet.py`).
+  //: **Under a board gesture it holds** (`data-board-moving`), a walk aside: a fast shoulder drew every frame of a 500-topic
+  //: zoom (mapperf step 0: 44 to 60ms with Atlas, 22 to 25 without). The springs take the capped step once it stops.
+  atlasRigFrame.boardHeld = (buddy) => buddy.hasAttribute?.("data-board-moving") && !buddy.classList.contains("nmb-walking");
   atlasRigFrame.gapMs = 24;
-  //: The shoulder speed (degrees a second) past which the corner rig draws every frame: above it a
-  //: 30-a-second step is over 4 degrees, the frame limit atlas669-clicks holds the arms to.
-  atlasRigFrame.fastDegS = 120;
+  //: **The corner rig draws every frame when its next half-rate step would be big** (L-world-class-925,
+  //: atlas669-clicks acts-float-f/m: the shoulder's own turn stepped 4.7 to 6.1 degrees a drawn frame). The check
+  //: was the shoulder's speed (over 120 a second), read after the step: a joint speeding up from rest crossed it
+  //: inside one 33ms step, so that step was already two frames' worth (6.1 at 184 a second). It is now the next
+  //: step itself, run on a copy of the spring for `gapMs * 1.4` (a skipped frame's 33ms): past `fastDeg` (degrees,
+  //: under the one-frame cap's 3.3) the gap is not waited for. Shoulder and elbow, both of which move the hand.
+  atlasRigFrame.fastDeg = 3;
+  //: The prediction runs on the target as it stands, and the targets move (a probe's animation, the joint delays): a
+  //: step it passed still came to 4.2 to 4.7 degrees. So a half-rate step (one over `gapMs`) is also held to one
+  //: frame's travel at the cap, 3.3 degrees, the speed kept, and the rig draws every frame from the next one on.
+  atlasRigFrame.halfStep = (j, was, dt) => {
+    const most = ATLAS_RIG_MAX_SPEED / 60;
+    if (dt * 1000 < atlasRigFrame.gapMs || Math.abs(j.x - was) <= most) return 0;
+    j.x = was + Math.sign(j.x - was) * most;
+    return 1;
+  };
+  atlasRigFrame.stepBig = (j, zeta) => {
+    if (j.t === null) return false;
+    const c = { ...j };
+    atlasRigSpring(c, c.t, (atlasRigFrame.gapMs * 1.4) / 1000, zeta);
+    return Math.abs(c.x - j.x) > atlasRigFrame.fastDeg;
+  };
   //: The same loop's next frame, for a frame skipped under the gap (the frame's end asks for the next one itself).
   atlasRigFrame.again = (rig) => {
     rig.raf = atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);

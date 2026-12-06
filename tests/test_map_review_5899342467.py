@@ -1,9 +1,10 @@
 """Source text: the review asked for code shapes (where a part is made, when an edit starts) that the map's drawing does not expose to pytest. The owner's review 5899342467 on PR #233 (2026-11-13): the lazy parts and the early edit."""
 
 from pathlib import Path
+from tests._app_js import with_pieces
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-MAP = (JS / "whiteboard-map.js").read_text(encoding="utf-8")
+MAP = with_pieces("whiteboard-map.js")
 MORE = (JS / "whiteboard-map-more.js").read_text(encoding="utf-8")
 WB = (JS / "whiteboard.js").read_text(encoding="utf-8")
 #: The text editor moved here, inside the file's wrapper, in the L286 split.

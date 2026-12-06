@@ -76,24 +76,13 @@ BOOT_JS_CAP = 448_400
 #: 2026-10-31 INBOX 1479: the Notes tab's capture bar (one line of markup that
 #: draws with the tab) and a coloured note's tint cost 151 gzipped bytes; the
 #: card is a lazy file, the bar is not, so the cap rises by 200.
-#: 2026-11-12, UI plan 13b (owner decision: keep the cap, free room, lower
-#: it): 08-consistency.css dissolved into the component files and its 758
-#: character rules (faces, companion, Atlas) moved to the lazy
-#: characters-lazy.css. Measured 165,450 (was 178,870); the cap is that plus 450.
-#: 2026-11-12, UI plan 13b, L459: 110 boot rules that only the Library
-#: bundle's own surfaces can match (a class outside every :is/:where/:has list
-#: that no other script, page or server file names; no conflicting pair
-#: reordered) moved to library-lazy.css. Measured 163,749; the cap is that
-#: plus 551, of which the next step (10-responsive.css dissolved, about 460
-#: bytes of lost gzip context) takes about 460.
-#: 2026-11-12, UI plan 13b, decision 19: 10-responsive.css's component rules
-#: moved beside their components; 10 keeps the shell bands. Measured 164,254;
-#: the cap holds (a margin of 46) and is not raised.
-#: 2026-11-14, UI plan 13b, L-ui-modernisation-30 and -31: 16 dead names and
-#: 148 more Library-only rules (a cascade check against every later boot rule
-#: and every lazy sheet, then a same-DOM computed-style A/B) left the boot.
-#: Measured 160,279 (was 164,254); the cap is that plus 521, and comes down.
-BOOT_CSS_CAP = 160_800
+#: 2026-11-14 L-world-class-350: the board, run list and Connections rules went to lazy files; boot CSS measured
+#: 176,311 (about 178,600 at L-world-class-232), so the cap comes down to that plus about 500.
+#: 2026-12-05 UI_MODERNISATION W34 gap5 ("Boot CSS cap room"): measured 152,557 after the lazy moves since, so
+#: the cap comes down to that plus about 500; the room it held was a ratchet nobody was tightening.
+#: 2026-12-05 (L459): 155 Library-only rules went from 00, 05, 06, 07, 08 and 10 to library-lazy.css (the Library tab's lazy map);
+#: boot CSS measured 150,276 (was 152,557), so the cap comes down to that plus about 500.
+BOOT_CSS_CAP = 150_800
 
 
 def _served_gzip(url: str) -> int:

@@ -18,7 +18,7 @@ because the suite cannot open a board; if one fails, the question to ask is
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 import re
 from pathlib import Path
 
@@ -72,7 +72,7 @@ def test_the_measurements_are_dropped_when_they_could_go_stale() -> None:
     (which replaces the element), the size grip (which changes one box while
     it drags), and the end of any gesture. Miss one and the edges follow a box
     the topic no longer has."""
-    assert "wbClearMapNodeSizeCache();" in _body("renderWhiteboard")
+    assert "wbClearMapNodeSizeCache();" in carved_body(WB, "renderWhiteboard", "wbRenderPass")
     assert 'window.addEventListener("pointerup", wbClearMapNodeSizeCache, true);' in WB
     assert 'window.addEventListener("pointercancel", wbClearMapNodeSizeCache, true);' in WB
     # The grip drops its own node only: clearing the whole cache there would
@@ -192,7 +192,7 @@ def test_an_item_box_finds_its_element_once() -> None:
     assert "document.querySelector(" not in bbox and "wbInstances.query(" not in bbox
     element = _code("wbItemElement")
     assert "isConnected" in element
-    assert "wbItemElCache.clear();" in _code("renderWhiteboard")
+    assert "wbItemElCache.clear();" in carved_body(WB, "renderWhiteboard", "wbRenderPass")
 
 
 def test_the_selection_chrome_is_found_once_per_gesture() -> None:
@@ -323,3 +323,43 @@ def test_a_tidy_entry_without_a_link_list_does_not_stop_the_bulk_move() -> None:
     """
     assert "linked" not in _code("wbMapTidyOrigin")
     assert re.search(r"if \(moved\?\.length\) wbUpdateLinkedSketches\(", _code("wbApplyBulkMove"))
+
+
+def test_a_branch_layer_carries_the_lines_the_capture_made_rigid() -> None:
+    """A rigid tree line (both topics moving) inside a lifted branch rides the drag layer's one translate.
+
+    Two fixes met in a merge: the capture's rigid lines (`d` rewritten per move) and the drag layer
+    (inside lines carried by a translate). Left to the capture, every inside line of a 500-topic branch was
+    rewritten every step: mapperf's drag median went from 12 to 72ms, back to 10ms with the layer carrying them.
+    """
+    layer = frontend_text("whiteboard-map.js")
+    opened = layer[layer.index("const wbMapDragLayer = {") :]
+    opened = opened[: opened.index("\n  move(layer, dx, dy) {")]
+    assert re.search(r"for \(const rigid of origin\.rigidEdges \|\| \[\]\) if \(inside\(rigid\.edge\)\) innerEdges\.set\(rigid\.edge\.el, rigid\.edge\);", opened), "the layer leaves the rigid lines to be rewritten per move"
+    assert "origin.rigidEdges = (origin.rigidEdges || []).filter((rigid) => !inside(rigid.edge));" in opened
+    assert opened.index("innerEdges.set(rigid.edge.el") < opened.index("const innerWraps"), "the rigid lines join after the wraps are moved"
+
+
+
+def test_a_branch_layer_takes_the_links_the_capture_made_rigid() -> None:
+    """A rigid link inside a lifted branch is the layer's: it rides the layer's translate and its drop redraw waits for idle.
+
+    Left in `origin.rigidLinks` as well, the drop's save compiled and rewrote all 300 paths of a 500-topic
+    branch in the drop frame (`wbSaveBulkMove`, `wbTransformPathD.translator.write`): mapperf CI 2026-12-01,
+    25.2ms without the links and 57.8 with, the drop the worst frame of each.
+    """
+    layer = frontend_text("whiteboard-map.js")
+    opened = layer[layer.index("const wbMapDragLayer = {") :]
+    opened = opened[: opened.index("\n  move(layer, dx, dy) {")]
+    taken = "origin.rigidLinks = (origin.rigidLinks || []).filter((rigid) => !innerLinks.has(rigid.pair.sketch.id));"
+    assert taken in opened, "the drop's save rewrites the links the layer carries"
+    assert opened.index("const innerLinks = new Map();") < opened.index(taken) < opened.index("el, edges, home, innerEdges:")
+
+def test_a_rigid_line_is_compiled_on_its_first_move_not_at_the_pick_up() -> None:
+    """The capture only tests a rigid line's text; the translator runs on its first move, so a layer that takes it pays nothing."""
+    stacking = frontend_text("whiteboard-stacking.js")
+    capture = stacking[stacking.index("function wbCaptureBulkMoveOrigin(") : stacking.index("function wbCompileRigidEdge(")]
+    assert "wbTransformPathD.translator(el.getAttribute" not in capture, "the pick-up compiles every rigid line"
+    assert "pointsOnly.test(el.getAttribute(\"d\")" in capture
+    apply = stacking[stacking.index("function wbApplyBulkMove(") :]
+    assert "wbCompileRigidEdge(rigid)" in apply

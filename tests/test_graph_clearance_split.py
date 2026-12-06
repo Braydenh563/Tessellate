@@ -12,9 +12,9 @@ line. Overlaps are also held by tests/test_graph_hub_crossings.py."""
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._js_scope import worker_text
 
-WORKER = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+WORKER = worker_text()
 
 
 def test_a_long_line_pushes_every_second_tick_at_twice_the_gain() -> None:

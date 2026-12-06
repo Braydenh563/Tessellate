@@ -29,12 +29,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 from tests._css_paths import sheets
 from tests._layers import z_in
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 CSS08 = sheets("05-sidebars-themes.css", "characters-lazy.css")
 
 

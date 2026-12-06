@@ -90,7 +90,7 @@ def test_shutdown_returns_inside_its_deadline_with_jobs_pending(joins_offered) -
 
     def slow() -> None:
         started.set()
-        release.wait(5)
+        release.wait(30)
         ran.append("slow")
 
     def never() -> None:  # pragma: no cover - the point is that it does not run

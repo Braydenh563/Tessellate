@@ -22,8 +22,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-FORMAT_JS = (JS / "whiteboard-format.js").read_text(encoding="utf-8")
-INTER = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+FORMAT_JS = frontend_text("whiteboard-format.js")
+INTER = frontend_text("whiteboard-interchange.js")
 WB = frontend_text("whiteboard.js")
 DRAW = JS / "mermaid-draw.js"
 SOURCE = "sequenceDiagram\n  A->>B: hi"

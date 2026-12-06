@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import documents_text
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -46,7 +47,7 @@ def test_the_marker_decorations_ask_only_the_edited_lines():
     cols = (JS / "documents-columns.js").read_text(encoding="utf-8")
     math = (JS / "documents-math.js").read_text(encoding="utf-8")
     mermaid = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
-    prose = (JS / "documents-prose.js").read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     assert "docStr.lacks(state, /:::/, tr)" in cols and "build(tr.state, tr)" in cols
     assert "!docStr(state.doc).includes(\":::\")) return" in cols, "only the fallback reads the whole text"
     assert "window.docStr?.lacks?.(state, opener, tr)" in math and "build(tr.state, tr)" in math
@@ -115,7 +116,7 @@ console.log(JSON.stringify(out));
     assert got["wholeReads"] <= got["mayRead"] < 400, got
 
 
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 
 #: The scan as it was before the caret's line bounded it: the reference the
 #: bounded one must agree with.
@@ -194,7 +195,7 @@ console.log(JSON.stringify({{ wrong, checks, found }}));
     assert got["found"] > 300, got
 
 
-PROSE_CHECK = (JS / "documents-prose-check.js").read_text(encoding="utf-8")
+PROSE_CHECK = (JS / "documents-complete.js").read_text(encoding="utf-8")
 
 
 def test_the_completion_scan_stops_at_the_rows_it_shows():
@@ -279,7 +280,7 @@ def test_the_completion_list_goes_home_on_a_pause_not_on_each_key():
     assert render.index("clearTimeout(hideDocComplete.home);") < render.index("docLiftToViewport(list);")
 
 
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+PROSE = with_pieces("documents-prose.js")
 
 
 def test_the_ghost_is_drawn_in_the_keys_own_transaction():
@@ -294,4 +295,4 @@ def test_the_ghost_is_drawn_in_the_keys_own_transaction():
     render = _function(PROSE_CHECK, "  function renderDocComplete(", "  ")
     assert "docCompleteMatches = docCompleteRowsAt(box, docFillAt(box));" in render
     assert "docProseGhostSet(caret, ghost);" in render, "the slow path stays for arrow keys"
-    assert "docToolsOnInput.ghostAt = docCompleteGhostAt;" in PROSE_CHECK
+    assert "docToolsOnInput.ghostAt = docCompleteGhostAt;" in (JS / "documents-prose-check.js").read_text(encoding="utf-8")

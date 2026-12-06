@@ -174,6 +174,8 @@ a = Analysis(
         # (core/extras._requirements_path), so an extra cannot drag a shared
         # library to a version the bundle was not built with.
         (str(REPO_ROOT / "requirements.txt"), "."),
+        # One hashed lock per pip extra (core/extras._lock_path, L-world-class-691).
+        (str(REPO_ROOT / "requirements" / "extras"), "requirements/extras"),
         # The About panel's release notes (api/app.py `/changelog`, which
         # reads it from the bundle root when frozen). Without it the panel
         # was empty on every packaged build.

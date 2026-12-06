@@ -41,7 +41,7 @@ def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
     sheet and a replay read through `_readable`, which decrypts either form.
     """
     from tessellate.core import crypto
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     for revision in session.scalars(select(EntryRevision).where(EntryRevision.entry_id == entry.id)):
         if not crypto.is_encrypted(revision.content):
@@ -106,7 +106,7 @@ def _unseal_link_reasons(session: Session, entry: Entry) -> None:
 
 def _rekey_audit_payloads(session: Session, swap) -> None:  # noqa: ANN001
     from tessellate.core import crypto
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     for row in session.scalars(select(AuditLog).where(AuditLog.payload.is_not(None))):
         payload = row.payload
@@ -242,45 +242,57 @@ def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> 
     fragments = _word_runs(plaintext)
     redacted = 0
     for turn in session.scalars(select(AskTurn)):
-        named = entry_id in _ids_in(_json_list(turn.raw_result_ids)) | _ids_in(
-            _json_list(turn.connected_ids)
-        ) | _ids_in(_json_list(turn.grounding))
-        if not named and not _quotes(" ".join((turn.answer or "", turn.grounding or "", turn.match_info or "")), fragments):
-            continue
-        if turn.answer == PRIVATE_ANSWER_REDACTED:
-            continue
-        turn.answer = PRIVATE_ANSWER_REDACTED
-        turn.grounding = "[]"
-        turn.match_info = "{}"
-        turn.raw_result_ids = json.dumps([i for i in _json_list(turn.raw_result_ids) if i != entry_id])
-        turn.connected_ids = json.dumps([i for i in _json_list(turn.connected_ids) if i != entry_id])
-        redacted += 1
+        redacted += _redact_turn(turn, entry_id, fragments)
     for conversation in session.scalars(select(Conversation)):
-        messages = _json_list(conversation.messages)
-        changed = False
-        asked_with_it = False
-        for message in messages:
-            if not isinstance(message, dict):
-                continue
-            if message.get("role") == "user":
-                asked_with_it = entry_id in _ids_in(message.get("note_ids"))
-                continue
-            if message.get("role") != "assistant" or message.get("redacted"):
-                continue
-            named = asked_with_it or entry_id in (
-                _ids_in(message.get("raw_results"))
-                | _ids_in(message.get("connected_ids"))
-                | _ids_in(message.get("sentence_grounding"))
-            )
-            if not named and not _quotes(json.dumps(message, ensure_ascii=False), fragments):
-                continue
-            keep = {k: message[k] for k in ("role", "persona", "elapsed_ms", "tokens") if k in message}
-            message.clear()
-            message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
-            changed = True
-            redacted += 1
-        if changed:
-            conversation.messages = json.dumps(messages)
+        redacted += _redact_conversation(conversation, entry_id, fragments)
+    return redacted
+
+
+def _redact_turn(turn, entry_id: int, fragments) -> int:  # noqa: ANN001
+    """1 when this Ask turn was redacted, else 0."""
+    named = entry_id in _ids_in(_json_list(turn.raw_result_ids)) | _ids_in(
+        _json_list(turn.connected_ids)
+    ) | _ids_in(_json_list(turn.grounding))
+    if not named and not _quotes(" ".join((turn.answer or "", turn.grounding or "", turn.match_info or "")), fragments):
+        return 0
+    if turn.answer == PRIVATE_ANSWER_REDACTED:
+        return 0
+    turn.answer = PRIVATE_ANSWER_REDACTED
+    turn.grounding = "[]"
+    turn.match_info = "{}"
+    turn.raw_result_ids = json.dumps([i for i in _json_list(turn.raw_result_ids) if i != entry_id])
+    turn.connected_ids = json.dumps([i for i in _json_list(turn.connected_ids) if i != entry_id])
+    return 1
+
+
+def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa: ANN001
+    """How many assistant replies in this conversation were redacted."""
+    redacted = 0
+    messages = _json_list(conversation.messages)
+    changed = False
+    asked_with_it = False
+    for message in messages:
+        if not isinstance(message, dict):
+            continue
+        if message.get("role") == "user":
+            asked_with_it = entry_id in _ids_in(message.get("note_ids"))
+            continue
+        if message.get("role") != "assistant" or message.get("redacted"):
+            continue
+        named = asked_with_it or entry_id in (
+            _ids_in(message.get("raw_results"))
+            | _ids_in(message.get("connected_ids"))
+            | _ids_in(message.get("sentence_grounding"))
+        )
+        if not named and not _quotes(json.dumps(message, ensure_ascii=False), fragments):
+            continue
+        keep = {k: message[k] for k in ("role", "persona", "elapsed_ms", "tokens") if k in message}
+        message.clear()
+        message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
+        changed = True
+        redacted += 1
+    if changed:
+        conversation.messages = json.dumps(messages)
     return redacted
 
 

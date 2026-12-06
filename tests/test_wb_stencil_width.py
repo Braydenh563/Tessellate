@@ -11,11 +11,13 @@ import collections
 import json
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_inherit_stencils_are_drawio_default_width_on_the_import_scale() -> None:
-    src = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    src = frontend_text("whiteboard-interchange.js")
     assert "look.width = Math.max(1, Math.round((Number(s.strokeWidth) || 1) * 2));" in src
     widths = collections.Counter()
     for f in sorted((ROOT / "frontend" / "board-library" / "drawio").glob("*.json")):

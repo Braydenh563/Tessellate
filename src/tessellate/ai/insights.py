@@ -50,6 +50,8 @@ from tessellate.ai import composer_tables, recognise
 #: The thresholds each rule fires on (decision 32): below them, silence.
 MIN_NOTES = 3
 MIN_WEEKS = 3
+#: The share of notes two patterns must have in common to be one habit (`same_habit`).
+SAME_HABIT_SHARE = 0.75
 DRIFT_DAYS = 30
 LOAD_FACTOR = 2.0
 LOAD_MIN = 4
@@ -159,6 +161,14 @@ def listed(found: list["Insight"]) -> list[str]:
             said.add(hedge)
         lines.append(item.text)
     return lines
+
+
+def same_habit(a: list, b: list) -> bool:
+    """Two patterns resting on (nearly) the same notes are one habit under two tags
+    (Exercise and Gym on the same four notes, L-ui-modernisation-306): at least
+    three quarters of their notes shared."""
+    one, two = {int(i) for i in a}, {int(i) for i in b}
+    return bool(one and two) and len(one & two) / len(one | two) >= SAME_HABIT_SHARE
 
 
 def _leisure(notes: list[dict]) -> bool:
@@ -515,6 +525,17 @@ def confirm(session, body: dict, today: date) -> dict:  # noqa: ANN001
     known = memory(session).confirmed.get(the_key)
     if known:
         return {"id": known["id"], "key": the_key, "line": known["line"]}
+    #: The same habit under a second tag (Exercise, then Gym on its notes) is that confirmation too:
+    #: the second tag answers under the first card's row instead of making a card of its own.
+    if insight.rule in ("recurrence", "streak"):
+        twin = next((v for v in memory(session).confirmed.values() if same_habit(v.get("note_ids") or [], insight.note_ids)), None)
+        row = session.get(DerivedFact, twin["id"]) if twin else None
+        if row is not None:
+            payload = _payload(row)
+            payload["aliases"] = [*payload.get("aliases", []), the_key]
+            row.payload = json.dumps(payload)
+            session.flush()
+            return {"id": row.id, "key": the_key, "line": twin["line"]}
     line = confirmed_line(_said(insight), today)
     #: Not an edit: the sentence is the person's own from the start, so Reset
     #: (offered only once they edit it in Settings) puts this sentence back,
@@ -538,8 +559,9 @@ def dismiss(session, body: dict) -> dict:  # noqa: ANN001
     if not insight.rule:
         raise ValueError("That is not an insight the notes measured.")
     the_key = key(insight)
-    learning.record(session, kind="dismiss_insight", subject={"key": the_key}, from_value=insight.text, excerpt=insight.text)
-    return {"key": the_key}
+    made = learning.record(session, kind="dismiss_insight", subject={"key": the_key}, from_value=insight.text, excerpt=insight.text)
+    #: The id is what Tidy's Undo deletes to bring exactly this one back (INBOX 830, T3).
+    return {"key": the_key, "correction_ids": [made.id]}
 
 
 def _retire(session, keys: set[str]) -> int:  # noqa: ANN001
@@ -655,7 +677,9 @@ def restore_confirmed(session, row) -> list[int]:  # noqa: ANN001
 def confirmed_json(session, row) -> dict:  # noqa: ANN001
     """One confirmed pattern for What it remembers: its sentence, the day it
     was confirmed, its subject and the notes behind it (only those the
-    person can open: private, binned and other spaces' notes are left out)."""
+    person can open: private, binned and other spaces' notes are left out).
+    `twins` is empty here: the list route fills it (`insights_twins.twins_of`),
+    so this module does not import the one that imports it."""
     payload = _payload(row)
     line = _said_now(row.text)
     told = _TOLD.match(line)
@@ -665,6 +689,7 @@ def confirmed_json(session, row) -> dict:  # noqa: ANN001
         "id": row.id, "line": line, "sentence": told["said"] if told else line.rstrip("."), "confirmed_on": _confirmed_on(row, payload),
         "rule": rule, "key": payload.get("key", ""), "subject": payload.get("subject") or named, "measured": payload.get("measured", ""),
         "notes": _notes_behind(session, payload.get("note_ids") or []),
+        "twins": [],
     }
 
 
@@ -741,7 +766,8 @@ def notebook(notes: list[dict], today: date, limit: int = 3) -> list[Insight]:
     out: list[Insight] = []
     for tag, _count in tags.most_common(6):
         found = recurrence(tag, [n for n in notes if tag in {str(t).lower() for t in n.get("tags") or []}], today)
-        if found:
+        #: A tag on the same notes as one already listed is that habit, not a second one.
+        if found and not any(i.rule == "recurrence" and same_habit(i.note_ids, found.note_ids) for i in out):
             out.append(found)
     out += drift(notes, today)[:2]
     out += contrast(notes, today)[:1]

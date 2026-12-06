@@ -26,6 +26,27 @@ from tessellate.entry import manager
 
 
 @pytest.fixture()
+def waits(monkeypatch):
+    """The longest each request could wait, from its own timeouts (L-general-70):
+    the sum bounds the turn by what the code asks for, not by the runner's speed."""
+    import requests
+
+    seen: list[float] = []
+
+    def spy(real):
+        def call(*args, **kwargs):
+            timeout = kwargs.get("timeout")
+            seen.append(sum(timeout) if isinstance(timeout, tuple) else float(timeout or 0))
+            return real(*args, **kwargs)
+
+        return call
+
+    monkeypatch.setattr(requests, "get", spy(requests.get))
+    monkeypatch.setattr(requests, "post", spy(requests.post))
+    return seen
+
+
+@pytest.fixture()
 def silent_server():
     """A listener that accepts and never answers; counts what reached it."""
     srv = socket.socket()
@@ -47,7 +68,7 @@ def silent_server():
         conn.close()
 
 
-def test_repeated_liveness_checks_wait_once(silent_server):
+def test_repeated_liveness_checks_wait_once(silent_server, waits):
     url, held = silent_server
     client = OllamaClient(base_url=url)
     answers = [client.is_running() for _ in range(8)]
@@ -55,7 +76,7 @@ def test_repeated_liveness_checks_wait_once(silent_server):
     assert len(held) == 1
 
 
-def test_an_openai_shaped_server_is_remembered_too(silent_server):
+def test_an_openai_shaped_server_is_remembered_too(silent_server, waits):
     url, held = silent_server
     client = OpenAICompatClient(base_url=url + "/v1")
     assert [client.is_running() for _ in range(6)] == [False] * 6
@@ -71,7 +92,7 @@ def test_a_server_that_wakes_is_seen_again(silent_server):
     assert ollama_client.is_quiet(url) is False
 
 
-def test_the_answer_does_not_wait_on_a_silent_runner(app_state, silent_server):
+def test_the_answer_does_not_wait_on_a_silent_runner(app_state, silent_server, waits):
     url, held = silent_server
     from fastapi.testclient import TestClient
 

@@ -20,7 +20,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 
 
 def _function(file: str, name: str) -> str:
@@ -36,7 +36,7 @@ def _const(file: str, name: str) -> str:
 
 
 def test_every_board_render_asks_once():
-    render = _function("whiteboard.js", "renderWhiteboard")
+    render = carved_body(frontend_text("whiteboard.js"), "renderWhiteboard")
     assert render.count("wbCloseOrphanedPopovers();") == 1
 
 

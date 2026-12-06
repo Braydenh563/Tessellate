@@ -197,9 +197,30 @@
     $("space-edit-private").disabled = id === "default";
     $("space-edit-dialog").dataset.was = JSON.stringify({ name, icon, isPrivate: Boolean(isPrivate) });
     $("space-edit-error").textContent = "";
-    spaceIconPicker($("space-edit-icon-picker"), $("space-edit-icon"));
+    //: Built on first open, not shipped in index.html (the boot element cap).
+    if (!$("space-edit-export")) {
+      $("space-edit-dialog").querySelector(".space-dialog-actions").insertAdjacentHTML("afterbegin",
+        `<button type="button" class="ghost small" id="space-edit-export" title="Download this space's notes, documents and boards as a zip"><i class="ph ph-export ph-lead" aria-hidden="true"></i>Export this space</button>`);
+    }
+    $("space-edit-export").onclick = () => exportSpace(id);
+    spaceIconChoice($("space-edit-icon-picker"), $("space-edit-icon"));
     $("space-edit-dialog").showModal();
     $("space-edit-name").focus();
+  }
+
+  //: One space as a zip: its notes, documents and boards and nothing from
+  //: another space (L-world-class-22); the one way a space leaves, from the
+  //: space menu's row and Edit space alike (L-world-class-923). A locked private space asks to unlock first.
+  async function exportSpace(id) {
+    const send = () => api(`/spaces/${encodeURIComponent(id)}/export`, { silent: true });
+    let got = await send();
+    if (got.status === 423 && (await unlock())) got = await send();
+    if (!got.ok) {
+      toast("That space could not be exported.");
+      return;
+    }
+    const name = spacesCache.find((space) => space.id === id)?.name || "space";
+    await saveFile(`tessellate-${name.replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "") || "space"}.zip`, await got.blob());
   }
 
   //: Always on close: the window going away locks them, whatever the idle clock says.
@@ -207,7 +228,7 @@
     api("/private-spaces/lock", { method: "POST", keepalive: true, silent: true, readOnly: true }).catch(backgroundWriteFailed);
   });
 
-  const ACTIONS = { edit, enter, unlock, askKeep, mount, save };
+  const ACTIONS = { edit, enter, unlock, askKeep, mount, save, export: exportSpace };
   function privateSpaces(action, ...args) {
     return ACTIONS[action]?.(...args);
   }

@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -33,8 +33,8 @@ def test_a_thread_is_a_counted_filter_chip():
 
 def test_the_bundle_loads_it_after_ask_compose_and_answer_kit_calls_it():
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert re.search(r'askCompose: \[[^\]]*"/js/ask-compose\.js", "/js/ask-browser\.js"\]', app)
-    kit = (JS / "answer-kit.js").read_text(encoding="utf-8")
+    assert re.search(r'askCompose: \[[^\]]*"/js/ask-compose\.js", "/js/ask-digest\.js", "/js/ask-browser\.js"\]', app)
+    kit = frontend_text("answer-kit.js")
     assert "digestMore.threads(support.threads)" in kit
 
 
@@ -57,7 +57,7 @@ def test_wrapped_thread_chips_keep_a_finger_apart():
 
 # --- slice 2: Around this note ----------------------------------------------------------
 
-KIT = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+KIT = _js_scope.unwrapped(frontend_text("reply-kit.js"))
 
 
 def test_an_ask_card_gains_around_this_note_and_chat_cards_do_not():
@@ -69,7 +69,7 @@ def test_an_ask_card_gains_around_this_note_and_chat_cards_do_not():
 def test_the_neighbourhood_is_linked_and_similar_rows_under_the_card_never_cards():
     body = BROWSER.split("function around(", 1)[1].split("\n  }\n", 1)[0]
     assert "/entries/${id}/connections" in body and "/entries/${id}/related" in body
-    assert "connectionRowEl(" in body and 'lazyScript("/js/connections.js")' in body and "ask-around" in body
+    assert "connectionRowEl(" in body and 'ensureModule("connections")' in body and "ask-around" in body
     assert "data-id" not in body and "dataset.id =" not in body  # a row is not a Matching records card
     assert "aria-expanded" in body
 

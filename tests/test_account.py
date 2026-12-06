@@ -272,7 +272,6 @@ def test_rotate_vault_key_interrupted_leaves_notes_readable_with_the_old_key(
     """Simulates a failure partway through re-encryption (a corrupt row, a
     crash mid-loop) and proves nothing was committed: the vault row and every
     note's ciphertext are untouched, and the OLD password still opens them."""
-    from tessellate.api import routes_auth
     from tessellate.core import crypto
 
     headers = _setup(client)
@@ -290,7 +289,7 @@ def test_rotate_vault_key_interrupted_leaves_notes_readable_with_the_old_key(
         calls["n"] += 1
         raise RuntimeError("simulated crash mid-rotation")
 
-    monkeypatch.setattr(routes_auth.crypto, "encrypt", _boom)
+    monkeypatch.setattr(crypto, "encrypt", _boom)
     with pytest.raises(RuntimeError):
         client.post(
             "/auth/rotate-vault-key",
@@ -298,7 +297,7 @@ def test_rotate_vault_key_interrupted_leaves_notes_readable_with_the_old_key(
             headers=headers,
         )
     assert calls["n"] >= 1
-    monkeypatch.setattr(routes_auth.crypto, "encrypt", real_encrypt)
+    monkeypatch.setattr(crypto, "encrypt", real_encrypt)
 
     # The session token from before the crash is still valid, commit never
     # ran: and the note is still readable under the untouched, old key.
@@ -390,6 +389,14 @@ def test_the_jobs_stream_route_ends_when_its_header_session_is_signed_out(client
     monkeypatch.setattr(routes_tasks, "_STREAM_POLL_SECONDS", 0.02)
     headers = _setup(client)
     real = routes_tasks.list_tasks
+    ticks: list[int] = []
+    still_open = routes_auth.session_still_open
+
+    def checked(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        ticks.append(1)
+        return still_open(*args, **kwargs)
+
+    monkeypatch.setattr(routes_auth, "session_still_open", checked)
 
     listed: list[int] = []
 

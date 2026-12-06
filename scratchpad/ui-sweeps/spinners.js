@@ -107,7 +107,7 @@ const REDUCED = !!process.env.REDUCED;
     const host = document.createElement('ul');
     host.className = 'entry-list';
     host.id = 'sweep-host';
-    host.style.cssText = 'position:fixed;top:60px;left:40px;width:640px;z-index:99999;background:var(--bg)';
+    host.style.cssText = 'position:fixed;top:60px;left:40px;width:640px;z-index:99999;background:var(--page)';
     host.appendChild(entryItem({ ...saved, filing_state: 'pending' }, { actions: true }));
     document.body.appendChild(host);
   }, saved);
@@ -144,9 +144,9 @@ const REDUCED = !!process.env.REDUCED;
   await page.evaluate(() => {
     const host = document.createElement('div');
     host.id = 'sweep-labels';
-    host.style.cssText = 'position:fixed;top:40px;left:40px;width:420px;z-index:99999;background:var(--bg);padding:8px;font-size:0.8rem';
+    host.style.cssText = 'position:fixed;top:40px;left:40px;width:420px;z-index:99999;background:var(--page);padding:8px;font-size:0.8rem';
     const a = document.createElement('div'); a.id = 'sweep-run';
-    setLabel(a, 'ph:spin Running'); // runStateLabel is closure-private; this is its running string
+    setLabel(a, 'ph:spin Running'); // runStateLabel is private to agent-activity.js now // runStateLabel is closure-private; this is its running string
     host.appendChild(a);
     document.body.appendChild(host);
   });
@@ -163,7 +163,7 @@ const REDUCED = !!process.env.REDUCED;
   await page.evaluate(() => {
     const host = document.createElement('div');
     host.id = 'sweep-buttons';
-    host.style.cssText = 'position:fixed;top:40px;left:40px;width:520px;z-index:99999;background:var(--bg);padding:8px;display:flex;gap:12px';
+    host.style.cssText = 'position:fixed;top:40px;left:40px;width:520px;z-index:99999;background:var(--page);padding:8px;display:flex;gap:12px';
     for (const cls of ['ghost', 'accent', 'ghost danger']) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -186,7 +186,7 @@ const REDUCED = !!process.env.REDUCED;
   const reply = await page.evaluate(() => {
     const host = document.createElement('div');
     host.id = 'sweep-reply';
-    host.style.cssText = 'position:fixed;top:140px;left:40px;width:420px;z-index:99999;background:var(--bg);padding:8px';
+    host.style.cssText = 'position:fixed;top:140px;left:40px;width:420px;z-index:99999;background:var(--page);padding:8px';
     host.appendChild(typingDots('Thinking…'));
     document.body.appendChild(host);
     const dot = host.querySelector('.typing-dot');

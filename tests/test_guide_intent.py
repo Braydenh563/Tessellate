@@ -13,6 +13,7 @@ import pytest
 
 from tessellate.ai import guide_intent, help_chat
 from tessellate.entry import manager
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -114,6 +115,6 @@ def test_every_ask_the_guide_offers_is_answered_with_no_model(client, session):
 
 
 def test_the_guide_panel_renders_the_asks_as_chips():
-    source = (ROOT / "frontend" / "js" / "help-chat.js").read_text(encoding="utf-8")
+    source = with_pieces("help-chat.js")
     assert "renderHelpChatAsks(answerRow, result.asks, result.asks_to)" in source
     assert "asks: done?.asks" in source

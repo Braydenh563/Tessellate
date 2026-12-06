@@ -17,13 +17,11 @@ from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, Wh
 from sqlalchemy.orm import Session
 from tessellate.entry.manager import update_entry
 from tessellate.entry.manager_text import apply_title, extract_title
-from datetime import datetime
 from tessellate.core import deps, events
-from sqlalchemy import func, select
 from tessellate.core.deps import get_session
 from tessellate.api import paging
 from tessellate.api.wb_model import BOARD_TYPES, DEFAULT_BOARD_TYPE
-from tessellate.api.wb_board import BoardBackground, BoardCreate, BoardLayer, BoardOut, BoardTypeMixin, MAX_BOARD_LAYERS, _board_background, _board_filter, _board_layers, _board_numbered, _board_settings, _board_theme, _is_link_sketch, _require_board, _store_board_background, _store_board_layers, _store_board_numbered, _store_board_settings, _store_board_theme
+from tessellate.api.wb_board import BoardBackground, BoardCreate, BoardLayer, BoardOut, BoardTypeMixin, MAX_BOARD_LAYERS, _board_background, _board_layers, _board_numbered, _board_settings, _board_theme, _require_board, _store_board_background, _store_board_layers, _store_board_numbered, _store_board_settings, _store_board_theme
 from tessellate.api.wb_preview import _preview_fields
 
 router = APIRouter()
@@ -37,49 +35,6 @@ router = APIRouter()
 #: of kilobytes instead of one that grows forever.
 BOARDS_PAGE_SIZE = 200
 BOARDS_PAGE_SIZE_MAX = 1000
-
-
-def _board_stats(db: Session) -> tuple[dict, dict, dict, dict, dict[int | None, datetime]]:
-    """Per-board counts of cards, sketches, objects and link sketches, and each board's last write."""
-    node_counts = dict(
-        db.execute(
-            select(WhiteboardNode.board_id, func.count())
-            .where(WhiteboardNode.board_id.is_not(None))
-            .group_by(WhiteboardNode.board_id)
-        ).all()
-    )
-    sketch_counts = dict(
-        db.execute(
-            select(WhiteboardSketch.board_id, func.count())
-            .where(WhiteboardSketch.board_id.is_not(None))
-            .group_by(WhiteboardSketch.board_id)
-        ).all()
-    )
-    object_counts = dict(
-        db.execute(
-            select(WhiteboardObject.board_id, func.count())
-            .where(WhiteboardObject.board_id.is_not(None))
-            .group_by(WhiteboardObject.board_id)
-        ).all()
-    )
-    link_counts = dict(
-        db.execute(
-            select(WhiteboardSketch.board_id, func.count())
-            .where(WhiteboardSketch.board_id.is_not(None), _is_link_sketch())
-            .group_by(WhiteboardSketch.board_id)
-        ).all()
-    )
-    #: The last write to anything on each board, keyed like the counts
-    #: above (None is the default board). One grouped query per table rather
-    #: than one per board, for the same reason the counts are.
-    touched: dict[int | None, datetime] = {}
-    for table in (WhiteboardNode, WhiteboardSketch, WhiteboardObject):
-        for board_id, last in db.execute(
-            select(table.board_id, func.max(table.updated_at)).group_by(table.board_id)
-        ).all():
-            if last is not None and (board_id not in touched or last > touched[board_id]):
-                touched[board_id] = last
-    return node_counts, sketch_counts, object_counts, link_counts, touched
 
 
 def _boards_for_page(
@@ -101,18 +56,10 @@ def _boards_for_page(
     # board, and used to vanish from this list the moment its count hit
     # zero, which read as the board having deleted itself.
     board_ids = set(node_counts) | set(sketch_counts) | set(object_counts)
-    board_ids |= set(
-        db.scalars(
-            select(Entry.id).where(Entry.is_board.is_(True), Entry.is_deleted.is_(False))
-        ).all()
-    )
+    board_ids |= set(whiteboard_repo.board_note_ids(db))
     settings: dict[int, tuple[str, str]] = {}
     if board_ids:
-        entries = db.scalars(
-            select(Entry)
-            .where(Entry.id.in_(board_ids), Entry.is_deleted.is_(False))
-            .order_by(Entry.id)
-        ).all()
+        entries = whiteboard_repo.live_entries(db, board_ids)
         for entry in entries:
             board_type, layout = _board_settings(entry)
             # The type lives inside a JSON settings blob, so this filter is
@@ -175,16 +122,8 @@ def list_boards(
             status_code=422,
             detail="Pick one of these board types: " + ", ".join(sorted(BOARD_TYPES)) + ".",
         )
-    node_counts, sketch_counts, object_counts, link_counts, touched = _board_stats(db)
-    default_nodes = db.scalar(
-        select(func.count()).select_from(WhiteboardNode).where(WhiteboardNode.board_id.is_(None))
-    )
-    default_sketches = db.scalar(
-        select(func.count()).select_from(WhiteboardSketch).where(WhiteboardSketch.board_id.is_(None))
-    )
-    default_objects = db.scalar(
-        select(func.count()).select_from(WhiteboardObject).where(WhiteboardObject.board_id.is_(None))
-    )
+    node_counts, sketch_counts, object_counts, link_counts, touched = whiteboard_repo.board_stats(db)
+    default_nodes, default_sketches, default_links, default_objects = whiteboard_repo.counts_on(db, None)
     page_rows, settings = _boards_for_page(db, type, node_counts, sketch_counts, object_counts)
     response.headers["X-Total-Count"] = str(len(page_rows))
     paging.finish(response, offset, limit, len(page_rows))
@@ -203,10 +142,7 @@ def list_boards(
                     title="Default board",
                     node_count=default_nodes,
                     sketch_count=default_sketches,
-                    link_count=db.scalar(
-                        select(func.count()).select_from(WhiteboardSketch)
-                        .where(WhiteboardSketch.board_id.is_(None), _is_link_sketch())
-                    ) or 0,
+                    link_count=default_links,
                     object_count=default_objects,
                     updated_at=touched.get(None),
                     **_preview_fields(db, None, stamps[None]),
@@ -278,11 +214,7 @@ def list_images(
     and `apiPagedList` walks until it has that many: it would never stop.
     """
     offset = paging.start(cursor, offset)
-    rows = db.execute(
-        select(WhiteboardObject.id, WhiteboardObject.board_id, WhiteboardObject.data)
-        .where(WhiteboardObject.kind == "image")
-        .order_by(WhiteboardObject.id)
-    ).all()
+    rows = whiteboard_repo.image_rows(db)
     usable = []
     for obj_id, board_id, data in rows:
         try:
@@ -299,7 +231,7 @@ def list_images(
     board_ids = {board_id for _, board_id, _ in page if board_id is not None}
     titles: dict[int | None, str] = {None: "Default board"}
     if board_ids:
-        for entry in db.scalars(select(Entry).where(Entry.id.in_(board_ids), Entry.is_deleted.is_(False))):
+        for entry in whiteboard_repo.live_entries(db, board_ids):
             titles[entry.id] = extract_title(entry.content) or entry.content.strip()[:40] or f"Note {entry.id}"
     return [
         BoardImageOut(
@@ -329,8 +261,7 @@ def create_board(body: BoardCreate, db: Session = Depends(get_session)) -> Board
     # window in which the Library, the board list and any other reader see it
     # as an ordinary whiteboard.
     board_type, layout = _store_board_settings(entry, body.type, body.layout)
-    db.add(entry)
-    db.flush()  # so the event can name the board's id
+    whiteboard_repo.add_row(db, entry)  # flushed so the event can name the board's id
     # This route builds the note itself rather than going through
     # `manager.create_entry`, so without this line a board was the one thing
     # in the app that could appear with nothing anywhere saying it had.
@@ -385,20 +316,17 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
     # than reading the two fields and writing them back) is what keeps that
     # true for every board-level setting added after this line was written.
     copy.board_settings = source.board_settings
-    db.add(copy)
-    db.flush()  # the new board needs its id before anything can point at it
+    whiteboard_repo.add_row(db, copy)  # flushed: the new board needs its id before anything can point at it
 
-    nodes = db.scalars(
-        select(WhiteboardNode).where(_board_filter(WhiteboardNode, board_id))
-    ).all()
+    nodes = whiteboard_repo.rows_on(db, WhiteboardNode, board_id)
     for node in nodes:
-        original = db.get(Entry, node.entry_id)
+        original = whiteboard_repo.entry(db, node.entry_id)
         if original is None:
             continue  # a stale row: skip rather than copy a dangling card
         card = Entry(content=original.content, is_private=original.is_private)
-        db.add(card)
-        db.flush()
-        db.add(
+        whiteboard_repo.add_row(db, card)
+        whiteboard_repo.add_row(
+            db,
             WhiteboardNode(
                 board_id=copy.id,
                 entry_id=card.id,
@@ -408,15 +336,15 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
                 width=node.width,
                 height=node.height,
                 comments=node.comments,
-            )
+            ),
         )
 
-    for sketch in db.scalars(
-        select(WhiteboardSketch).where(_board_filter(WhiteboardSketch, board_id))
-    ).all():
+    for sketch in whiteboard_repo.rows_on(db, WhiteboardSketch, board_id):
         #: With its z: a stroke stacks with the cards (WHITEBOARD_PLAN
         #: decision 43), so a copy at z 0 could go under a card it was over.
-        db.add(WhiteboardSketch(board_id=copy.id, data=sketch.data, x=sketch.x, y=sketch.y, z=sketch.z))
+        whiteboard_repo.add_rows(
+            db, [WhiteboardSketch(board_id=copy.id, data=sketch.data, x=sketch.x, y=sketch.y, z=sketch.z)]
+        )
 
     # **The copy's tree has to point at the copy.** A row-by-row copy carries
     # `parent_id` verbatim, which would leave every node in the duplicate
@@ -425,9 +353,7 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
     # board finds no parent of its own on it. So: copy first, then re-wire by
     # the old id → new id map, which needs the new ids and therefore a flush.
     copied_by_source: dict[int, WhiteboardObject] = {}
-    sources = db.scalars(
-        select(WhiteboardObject).where(_board_filter(WhiteboardObject, board_id))
-    ).all()
+    sources = whiteboard_repo.rows_on(db, WhiteboardObject, board_id)
     for obj in sources:
         clone = WhiteboardObject(
             board_id=copy.id,
@@ -439,9 +365,9 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
             width=obj.width,
             height=obj.height,
         )
-        db.add(clone)
+        whiteboard_repo.add_rows(db, [clone])
         copied_by_source[obj.id] = clone
-    db.flush()
+    whiteboard_repo.flush(db)
     for obj in sources:
         if obj.parent_id is not None and obj.parent_id in copied_by_source:
             copied_by_source[obj.id].parent_id = copied_by_source[obj.parent_id].id
@@ -589,24 +515,13 @@ def rename_board(board_id: int, body: BoardRename, db: Session = Depends(get_ses
         db.commit()
         title = extract_title(entry.content) or entry.content.strip()[:40] or f"Note {entry.id}"
     board_type, layout = _board_settings(entry)
-    node_count = db.scalar(
-        select(func.count()).select_from(WhiteboardNode).where(WhiteboardNode.board_id == board_id)
-    )
-    sketch_count = db.scalar(
-        select(func.count()).select_from(WhiteboardSketch).where(WhiteboardSketch.board_id == board_id)
-    )
-    object_count = db.scalar(
-        select(func.count()).select_from(WhiteboardObject).where(WhiteboardObject.board_id == board_id)
-    )
+    node_count, sketch_count, object_count, link_count = whiteboard_repo.counts_on(db, board_id)
     return BoardOut(
         id=board_id,
         title=title,
         node_count=node_count,
         sketch_count=sketch_count,
-        link_count=db.scalar(
-            select(func.count()).select_from(WhiteboardSketch)
-            .where(WhiteboardSketch.board_id == board_id, _is_link_sketch())
-        ) or 0,
+        link_count=link_count,
         object_count=object_count,
         type=board_type,
         layout=layout,
@@ -623,8 +538,8 @@ _NAMED_KINDS = ("topic", "frame", "text", "sticky")
 
 def _board_words(db: Session, board_id: int) -> str:
     """What is written on a board, a map's centre topic first: the text a name
-    is taken from. Pinned cards add their notes' titles; a private note's
-    never (its words, title included, stay out of a name the model sees)."""
+    is taken from. Pinned cards add their notes' titles; a private or binned
+    note's never (its words, title included, stay out of a name the model sees)."""
     rows = whiteboard_repo.objects_of_kinds(db, board_id, _NAMED_KINDS)
     rows = sorted(rows, key=lambda o: (o.parent_id is not None, o.kind != "topic", o.kind != "frame", o.z or 0, o.id))
     lines = []
@@ -636,7 +551,7 @@ def _board_words(db: Session, board_id: int) -> str:
         if isinstance(content, str) and content.strip():
             lines.append(content.strip())
     for entry in whiteboard_repo.entries(db, [node.entry_id for node in whiteboard_repo.board_nodes(db, board_id)]):
-        if entry.is_private:
+        if entry.is_private or entry.is_deleted:
             continue
         title = extract_title(entry.content or "")
         if title:

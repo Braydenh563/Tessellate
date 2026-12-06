@@ -11,10 +11,10 @@ shape the sweeps found working.
 from __future__ import annotations
 
 from pathlib import Path
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = (ROOT / "frontend" / "js" / "documents-code.js").read_text(encoding="utf-8")
+CODE = with_pieces("documents-code.js")
 DOCS = documents_text()
 
 

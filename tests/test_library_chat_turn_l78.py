@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 
 from tessellate.core.database import Conversation
+from tests._app_js import frontend_text
 
 
 def _chat(session, messages, title="Trip"):
@@ -40,9 +41,8 @@ def test_a_title_only_hit_or_no_query_has_no_turn(client, session):
 def test_the_frontend_opens_the_turn_and_rings_it():
     from tests._app_js import app_js_text
 
-    from pathlib import Path
 
-    library = (Path(__file__).resolve().parents[1] / "frontend/js/library.js").read_text()
+    library = frontend_text("library.js")
     assert "openConversation(item.id, item.turn)" in library
     js = app_js_text()
     assert "async function openConversation(id, turn = null)" in js

@@ -244,6 +244,12 @@ INVITES = {
 _JOKE_ABOUT = re.compile(r"\b(?:joke|jokes|something funny)\s+(?:about|on|regarding)\s+(.{1,30})$", re.I)
 
 
+def joke_subject(message: str) -> str:
+    """"cats" for "tell me a joke about cats", else "" (the subject without its article)."""
+    found = _JOKE_ABOUT.search(message or "")
+    return re.sub(r"^(?:the|a|an|some|my) ", "", found.group(1).strip(" ?.!"), flags=re.I) if found else ""
+
+
 def social_kind(message: str, intent: str = "smalltalk") -> str:
     """The kind of conversational turn `message` is: one of `SOCIAL`."""
     if intent == "about_app":

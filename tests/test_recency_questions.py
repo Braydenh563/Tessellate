@@ -126,7 +126,7 @@ def test_every_note_path_carries_time_words_with_their_distance():
     assert "librarian._dates_hint(note)" in agent_text()
     assert '"when": days_from_today(' in (root / "ai" / "tools" / "_common.py").read_text(encoding="utf-8")
     assert "days_from_today(d.at.date(), now.date())" in (root / "api" / "routes_insights.py").read_text(encoding="utf-8")
-    assert '"dates": _time_words(' in (root / "api" / "chat_service.py").read_text(encoding="utf-8")
+    assert '"dates": _time_words(' in __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
 
 
 def test_with_no_ai_a_recency_question_lists_the_newest_notes():

@@ -43,7 +43,8 @@ def test_it_is_lazy_and_reached_from_the_dock():
 
 
 def test_it_is_in_the_palette_tools_and_features_and_the_guide():
-    assert "openTidySheet()" in _js_scope.unwrapped(_read("app-palette.js"))
+    #: The note, tag and category rows moved to palette-notes.js (4b6b3f470); the palette loads it first.
+    assert "openTidySheet()" in _js_scope.unwrapped(_read("palette-notes.js"))
     catalogue = _read("app-features.js")  # featureCatalog moved here with the boot diet (Brief 80)
     for reveal in ("tidy", "tidy-links", "tidy-duplicates", "tag-manager", "notes-review"):
         assert f'reveal: "{reveal}"' in catalogue
@@ -183,7 +184,7 @@ def test_a_help_popover_is_never_laid_over_its_own_trigger():
     answer (below, above, else the roomier side capped and scrolling) and the
     cap is cleared when it closes. `scratchpad/ui-sweeps/tidyflows.js PART=718` measures
     it in a 360px-high window."""
-    menus = _read("menus.js")
+    menus = _read("menus-help.js")
     place = menus[menus.index("function placeHelpPopover") : menus.index("const openHelpPopovers")]
     assert "menuSidePlan(box.height, anchor, 10, margin)" in place
     assert "innerHeight - margin - box.height" not in place.replace("window.", "")

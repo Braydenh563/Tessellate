@@ -28,12 +28,13 @@ from __future__ import annotations
 import re
 
 from tests._app_js import app_js_text
-from tests._css_paths import CSS_DIR, FORMER_10, sheets
-from tests._js_scope import unwrapped
+from tests._css_paths import CSS_DIR
+from tests._app_js import frontend_text
+from tests._css_paths import FORMER_10, sheets
 
 ROOT = CSS_DIR.parents[1]
 JS = app_js_text()
-AVATARS = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AVATARS = frontend_text("avatars.js")
 CSS = {p.name: p.read_text(encoding="utf-8") for p in sorted(CSS_DIR.glob("*.css"))}
 ALL_CSS = "\n".join(CSS.values())
 
@@ -148,12 +149,13 @@ def test_every_popup_has_one_way_in():
     which = ":where(.modal-overlay):not(.hidden),\n:where(.lock-overlay:not(#lock-overlay)):not(.hidden),\n:where(#palette-overlay):not(.hidden) {"
     assert block.count(which) == 1, "one rule for every overlay"
     flat = " ".join(block.split())
-    assert "@starting-style { opacity: 0; & > * { translate: 0 var(--space-2); scale: 0.985; }" in flat
+    # The cards are named by class, not `& > *` (2026-11-21, test_css_invalidation).
+    assert "@starting-style { opacity: 0; & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) { translate: 0 var(--space-2); scale: 0.985; }" in flat
     assert "var(--ui-base)" in block and "var(--ui-slow)" in block and "var(--ui-exit)" in block
 
 
 def test_a_heavy_tab_shows_its_shape_while_its_code_loads():
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     switch = nav[nav.index("async function switchTab(") : nav.index("\n}\n", nav.index("async function switchTab("))]
     assert "tabPlaceholder(lazyPage, true);" in switch
     # Given back on the draw, on a timer, and on a failed load.
@@ -175,7 +177,7 @@ def test_late_parts_do_not_push_the_page():
 
 
 def test_the_companion_holds_still_while_a_view_arrives():
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     switch = nav[nav.index("async function switchTab(") :]
     assert switch.index("window.uiSettlingUntil = performance.now() + 400;") < switch.index("revealTab(name);")
     settings = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
@@ -217,7 +219,7 @@ def test_design_names_the_recipe_and_its_lints():
 
 
 def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     render = dash[dash.index("async function renderDashboard(") :]
     render = render[: render.index("\n}\n")]
     assert 'grid.classList.add("dash-filling");' in render
@@ -226,4 +228,7 @@ def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
     assert 'grid.classList.remove("dash-filling")' in render
     assert "return drawn;" in _fn(dash, "mountWidgetBody")
     assert "#dash-grid.dash-filling {" in "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
-    assert ".then(() => window.dashSettled).then(lift, lift);" in _fn(JS, "curtainShell")
+    #: The curtain waits for the widgets through `dashShown`, which also holds
+    #: the hero line and first steps above the grid (L-world-class-879).
+    assert "window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);" in render
+    assert ".then(() => window.dashShown || window.dashSettled).then(lift, lift);" in _fn(JS, "curtainShell")

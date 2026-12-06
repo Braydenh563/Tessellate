@@ -475,67 +475,74 @@ class OpenAICompatClient(Provider):
         for message in messages:
             role = message.get("role")
             if role == "assistant" and message.get("tool_calls"):
-                calls = []
-                for raw in message["tool_calls"]:
-                    function = raw.get("function") or {}
-                    arguments = function.get("arguments")
-                    if not isinstance(arguments, str):
-                        arguments = json.dumps(arguments or {})
-                    call_id = raw.get("id") or f"call_{counter}"
-                    counter += 1
-                    name = function.get("name", "")
-                    calls.append(
-                        {
-                            "id": call_id,
-                            "type": "function",
-                            "function": {"name": name, "arguments": arguments},
-                        }
-                    )
-                    pending.append((name, call_id))
-                out.append(
-                    {
-                        "role": "assistant",
-                        # A null content alongside tool_calls is the spec, and
-                        # some strict servers 400 on an empty string here.
-                        "content": message.get("content") or None,
-                        "tool_calls": calls,
-                    }
-                )
+                entry, counter = OpenAICompatClient._assistant_with_calls(message, pending, counter)
+                out.append(entry)
             elif role == "tool":
-                name = message.get("tool_name") or message.get("name") or ""
-                call_id = message.get("tool_call_id")
-                if not call_id:
-                    for index, (pending_name, pending_id) in enumerate(pending):
-                        if pending_name == name:
-                            call_id = pending_id
-                            pending.pop(index)
-                            break
-                out.append(
-                    {
-                        "role": "tool",
-                        "tool_call_id": call_id or "call_0",
-                        "content": message.get("content") or "",
-                    }
-                )
+                out.append(OpenAICompatClient._tool_result(message, pending))
             elif message.get("images"):
-                # `images` carries data URIs (the app's neutral shape: see
-                # `ollama_client._to_ollama_messages`'s own docstring for why
-                # a data URI rather than bare base64). The OpenAI dialect's
-                # `image_url.url` accepts one directly, so unlike the Ollama
-                # side this needs no stripping, only reshaping `content`
-                # from a plain string into the multipart array vision
-                # requires.
-                parts = []
-                text = message.get("content") or ""
-                if text:
-                    parts.append({"type": "text", "text": text})
-                parts.extend({"type": "image_url", "image_url": {"url": uri}} for uri in message["images"])
-                out.append({"role": message.get("role"), "content": parts})
+                out.append(OpenAICompatClient._with_images(message))
             else:
-                out.append(
-                    {k: v for k, v in message.items() if k in ("role", "content", "name")}
-                )
+                out.append({k: v for k, v in message.items() if k in ("role", "content", "name")})
         return out
+
+    @staticmethod
+    def _assistant_with_calls(message: dict, pending: list[tuple[str, str]], counter: int) -> tuple[dict, int]:
+        calls = []
+        for raw in message["tool_calls"]:
+            function = raw.get("function") or {}
+            arguments = function.get("arguments")
+            if not isinstance(arguments, str):
+                arguments = json.dumps(arguments or {})
+            call_id = raw.get("id") or f"call_{counter}"
+            counter += 1
+            name = function.get("name", "")
+            calls.append(
+                {
+                    "id": call_id,
+                    "type": "function",
+                    "function": {"name": name, "arguments": arguments},
+                }
+            )
+            pending.append((name, call_id))
+        return {
+            "role": "assistant",
+            # A null content alongside tool_calls is the spec, and
+            # some strict servers 400 on an empty string here.
+            "content": message.get("content") or None,
+            "tool_calls": calls,
+        }, counter
+
+    @staticmethod
+    def _tool_result(message: dict, pending: list[tuple[str, str]]) -> dict:
+        name = message.get("tool_name") or message.get("name") or ""
+        call_id = message.get("tool_call_id")
+        if not call_id:
+            for index, (pending_name, pending_id) in enumerate(pending):
+                if pending_name == name:
+                    call_id = pending_id
+                    pending.pop(index)
+                    break
+        return {
+            "role": "tool",
+            "tool_call_id": call_id or "call_0",
+            "content": message.get("content") or "",
+        }
+
+    @staticmethod
+    def _with_images(message: dict) -> dict:
+        # `images` carries data URIs (the app's neutral shape: see
+        # `ollama_client._to_ollama_messages`'s own docstring for why
+        # a data URI rather than bare base64). The OpenAI dialect's
+        # `image_url.url` accepts one directly, so unlike the Ollama
+        # side this needs no stripping, only reshaping `content`
+        # from a plain string into the multipart array vision
+        # requires.
+        parts = []
+        text = message.get("content") or ""
+        if text:
+            parts.append({"type": "text", "text": text})
+        parts.extend({"type": "image_url", "image_url": {"url": uri}} for uri in message["images"])
+        return {"role": message.get("role"), "content": parts}
 
     # --- stream parsing -----------------------------------------------------
 

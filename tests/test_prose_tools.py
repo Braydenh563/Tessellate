@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import security
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -29,7 +30,7 @@ HARPER = FRONTEND / "vendor" / "harper"
 #: "Add to dictionary" row both menus draw, so the one-literal check still sees it.
 DOCUMENTS = "\n".join(
     (FRONTEND / "js" / name).read_text(encoding="utf-8")
-    for name in ("documents.js", "documents-prose-check.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-view.js", "documents-prose.js", "documents-spell.js", "documents-suggest.js", "documents-wiring.js", "documents-findings.js")
+    for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-view.js", "documents-line-clip.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "documents-spell.js", "documents-suggest.js", "documents-wiring.js", "documents-findings.js")
 )
 WORKER = (FRONTEND / "js" / "harper-worker.js").read_text(encoding="utf-8")
 
@@ -581,7 +582,7 @@ def test_a_worker_that_does_not_start_says_which_file_and_why():
     start", the bare event a module worker fires when a file it loads is
     refused. The page then fetches each file the worker loads and names the
     one that failed and how; the list is the worker's own imports, in order."""
-    prose = (FRONTEND / "js" / "documents-prose.js").read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     worker = (FRONTEND / "js" / "harper-worker.js").read_text(encoding="utf-8")
     imports = ["/vendor/harper/" + name for name in re.findall(r'from "\.\./vendor/harper/([\w.-]+\.js)"', worker)]
     listed = re.search(r"const DOC_GRAMMAR_FILES = \[\s*DOC_GRAMMAR_WORKER_URL,\s*((?:\"[^\"]+\",\s*)+)\]", prose)

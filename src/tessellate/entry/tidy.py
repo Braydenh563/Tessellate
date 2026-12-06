@@ -45,7 +45,8 @@ from datetime import timedelta
 from sqlalchemy import func, or_, select
 
 from tessellate.core import events
-from tessellate.core.database import AuditLog, Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import link_facts, link_wording, manager
 from tessellate.entry import manager_categories
 from tessellate.entry import manager_links
@@ -479,16 +480,21 @@ def _top_topics(profile: dict[str, float], other: dict[str, float] | None = None
     return sorted(keys, key=lambda t: -(profile[t] * (other or {}).get(t, 1.0)))[:n]
 
 
-def _rows_similar_categories(session, _level: str) -> list[dict]:  # noqa: ANN001
-    """One row per group of categories that overlap: pairs that clear both
-    measures join into a group (Gym, Fitness and Misc together, not three
-    rows that undo one another), kept under its largest category."""
+def _pair_measure(a: str, b: str, profiles: dict, centroids) -> tuple[float, float | None] | None:  # noqa: ANN001
+    """The topic overlap and meaning distance of two categories when they clear both bars, else None."""
     from tessellate.ai import lexical_filing
 
-    profiles = lexical_filing.category_profiles(session)
-    ids = _category_ids(session)
-    centroids = _meaning_centroids(session)
-    names = sorted(profiles, key=str.casefold)
+    overlap = lexical_filing.topic_overlap(profiles[a][1], profiles[b][1])
+    if overlap < MERGE_TOPIC_OVERLAP:
+        return None
+    if centroids is not None and a in centroids and b in centroids:
+        distance = 1.0 - float(centroids[a] @ centroids[b])
+        return None if distance > MERGE_CENTROID_DISTANCE else (overlap, distance)
+    return None if overlap < MERGE_TOPIC_OVERLAP_ALONE else (overlap, None)
+
+
+def _merge_groups(names: list[str], profiles: dict, centroids) -> tuple[dict[str, list[str]], dict[frozenset, tuple]]:  # noqa: ANN001
+    """Categories that overlap pair by pair, joined into groups (root name -> members), with each pair's measures."""
     group: dict[str, str] = {name: name for name in names}
 
     def root(name: str) -> str:
@@ -499,45 +505,49 @@ def _rows_similar_categories(session, _level: str) -> list[dict]:  # noqa: ANN00
     measures: dict[frozenset, tuple[float, float | None]] = {}
     for i, a in enumerate(names):
         for b in names[i + 1:]:
-            overlap = lexical_filing.topic_overlap(profiles[a][1], profiles[b][1])
-            if overlap < MERGE_TOPIC_OVERLAP:
-                continue
-            distance = None
-            if centroids is not None and a in centroids and b in centroids:
-                distance = 1.0 - float(centroids[a] @ centroids[b])
-                if distance > MERGE_CENTROID_DISTANCE:
-                    continue
-            elif overlap < MERGE_TOPIC_OVERLAP_ALONE:
-                continue
-            measures[frozenset((a, b))] = (overlap, distance)
-            group[root(a)] = root(b)
+            measure = _pair_measure(a, b, profiles, centroids)
+            if measure is not None:
+                measures[frozenset((a, b))] = measure
+                group[root(a)] = root(b)
     members: dict[str, list[str]] = {}
     for name in names:
         members.setdefault(root(name), []).append(name)
-    rows = []
-    for together in members.values():
-        if len(together) < 2:
-            continue
-        keep, *folds = sorted(together, key=lambda n: (-profiles[n][0], n.casefold()))
-        pairs = [m for pair, m in measures.items() if pair <= set(together)]
-        overlap = min(m[0] for m in pairs)
-        distances = [m[1] for m in pairs if m[1] is not None]
-        measure = (
-            f"topics overlap {overlap:.2f}, {max(distances):.2f} apart in meaning"
-            if distances and len(distances) == len(pairs)
-            else f"topics overlap {overlap:.2f} (by topics alone: the search model is off)"
-        )
-        shared = ", ".join(_top_topics(profiles[keep][1], profiles[folds[0]][1]))
-        folded = " and ".join(folds)
-        counts = ", ".join(str(profiles[n][0]) for n in (keep, *folds))
-        rows.append(_row(
-            f"merge:{'-'.join(str(ids[n]) for n in folds)}:{ids[keep]}",
-            f"Merge {folded} into {keep}?",
-            f"{counts} notes, all about {shared}; {measure}",
-            f"Merge {folded} into {keep}",
-            [],
-        ))
-    return rows
+    return members, measures
+
+
+def _merge_row(together: list[str], measures: dict, profiles: dict, ids: dict) -> dict:
+    """The one suggestion row for a group: merge the smaller categories into the largest."""
+    keep, *folds = sorted(together, key=lambda n: (-profiles[n][0], n.casefold()))
+    pairs = [m for pair, m in measures.items() if pair <= set(together)]
+    overlap = min(m[0] for m in pairs)
+    distances = [m[1] for m in pairs if m[1] is not None]
+    measure = (
+        f"topics overlap {overlap:.2f}, {max(distances):.2f} apart in meaning"
+        if distances and len(distances) == len(pairs)
+        else f"topics overlap {overlap:.2f} (by topics alone: the search model is off)"
+    )
+    shared = ", ".join(_top_topics(profiles[keep][1], profiles[folds[0]][1]))
+    folded = " and ".join(folds)
+    counts = ", ".join(str(profiles[n][0]) for n in (keep, *folds))
+    return _row(
+        f"merge:{'-'.join(str(ids[n]) for n in folds)}:{ids[keep]}",
+        f"Merge {folded} into {keep}?",
+        f"{counts} notes, all about {shared}; {measure}",
+        f"Merge {folded} into {keep}",
+        [],
+    )
+
+
+def _rows_similar_categories(session, _level: str) -> list[dict]:  # noqa: ANN001
+    """One row per group of categories that overlap: pairs that clear both
+    measures join into a group (Gym, Fitness and Misc together, not three
+    rows that undo one another), kept under its largest category."""
+    from tessellate.ai import lexical_filing
+
+    profiles = lexical_filing.category_profiles(session)
+    ids = _category_ids(session)
+    members, measures = _merge_groups(sorted(profiles, key=str.casefold), profiles, _meaning_centroids(session))
+    return [_merge_row(together, measures, profiles, ids) for together in members.values() if len(together) >= 2]
 
 
 def _rows_category_names(session, _level: str) -> list[dict]:  # noqa: ANN001
@@ -561,6 +571,46 @@ def _rows_category_names(session, _level: str) -> list[dict]:  # noqa: ANN001
             f"Rename {name} to {topic}?",
             f"{round(share * 100)}% of what its {count} notes are about is {topic}",
             f"Rename to {topic}",
+            [],
+        ))
+    return rows + _rows_own_titles(session, ids, taken, {r["id"] for r in rows}, profiles)
+
+
+def _rows_own_titles(session, ids: dict[str, int], taken: set[str], offered: set[str], profiles: dict) -> list[dict]:  # noqa: ANN001
+    """A second source for a rename (L513): the word the person's own note
+    titles in a category share ("Trip" in "Trip to Lisbon", "Trip budget"),
+    when `RENAME_SHARE` of its notes' titles carry it and the name does not."""
+    from collections import Counter
+
+    from tessellate.ai import composer_frame, study
+
+    rows = []
+    for name, (count, _profile, _own) in sorted(profiles.items(), key=lambda kv: kv[0].casefold()):
+        if count < RENAME_MIN_NOTES or f"rename:{ids[name]}" in offered:
+            continue
+        titles = [composer_frame.note_title(c) for c in session.scalars(
+            select(Entry.content).where(Entry.category_id == ids[name], Entry.is_deleted == False))]  # noqa: E712
+        titles = [t for t in titles if t]
+        held: Counter = Counter()
+        shown: dict[str, Counter] = {}
+        for title in titles:
+            seen = set()
+            for word in re.findall(r"[A-Za-z][A-Za-z'’-]{2,}", title):
+                for stem in study.content_stems(word):
+                    shown.setdefault(stem, Counter())[word.casefold()] += 1
+                    seen.add(stem)
+            held.update(seen)
+        if len(titles) < RENAME_MIN_NOTES or not held:
+            continue
+        stem, hits = held.most_common(1)[0]
+        word = shown[stem].most_common(1)[0][0].capitalize()
+        if hits / len(titles) < RENAME_SHARE or stem in study.content_stems(name) or word.casefold() in taken:
+            continue
+        rows.append(_row(
+            f"rename:{ids[name]}",
+            f"Rename {name} to {word}?",
+            f"{hits} of its {len(titles)} note titles say {word}",
+            f"Rename to {word}",
             [],
         ))
     return rows
@@ -836,6 +886,18 @@ def _apply_merge_notes(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa
         for entry in entries[1:]:
             manager.soft_delete_entry(session, entry)
     return len(undo), {"merged": undo}
+
+
+def merge_pair(session, keep_id: int, fold_id: int) -> dict:  # noqa: ANN001
+    """Tidy's own merge of two notes (the Duplicates review's), for a caller that already
+    knows the pair: the fact that one note says what another does. Same undo as the review's."""
+    with events.acting_as(ACTOR):
+        applied, undo = _apply_merge_notes(session, [{"id": f"dupe:{keep_id}-{fold_id}"}])
+    if not applied:
+        raise ValueError("One of those notes is gone, so nothing was merged.")
+    row = _log(session, "duplicates", applied, undo)
+    session.flush()
+    return {"undo_id": row.id if row is not None else None, "keeper": keep_id, "binned": [fold_id]}
 
 
 def _apply_merge_categories(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN001

@@ -19,6 +19,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from tests._app_js import app_js_files
+from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 JS = FRONTEND / "js"
@@ -41,7 +43,7 @@ def test_the_moved_functions_are_in_lazy_files_and_not_at_boot():
     boot = {path.name: path.read_text(encoding="utf-8") for path in app_js_files()}
     entries = (JS / "lazy-entries.js").read_text(encoding="utf-8") + (JS / "app.js").read_text(encoding="utf-8")
     for name, (file, bundle) in MOVED.items():
-        assert _defines((JS / file).read_text(encoding="utf-8"), name), f"{name} is not in {file}"
+        assert _defines(unwrapped((JS / file).read_text(encoding="utf-8")), name), f"{name} is not in {file}"
         at_boot = [f for f, text in boot.items() if _defines(text, name)]
         assert not at_boot, f"{name} is back in a boot script: {at_boot}"
         assert file not in boot, f"{file} is a boot script"
@@ -114,7 +116,12 @@ class _Count(HTMLParser):
 #: `<template data-surface="board">` (1,741 elements, built when a board opens)
 #: took it to 3,782; the OCR workspace's card (`data-surface="ocr"`, 130) to 3,652;
 #: the keyboard shortcuts sheet's card (`data-surface="shortcuts"`, 83) to 3,569.
-BOOT_ELEMENTS_CAP = 3_569
+#: 2026-11-13 (L621): measured 1,054 with the meeting recorder's card a surface too
+#: (`data-surface="meeting"`, 61); the tab panes had gone to surfaces meanwhile.
+#: 2026-11-21 (L-world-class-530): 1,009 on head; Find anything's card (`finder`, 55) and the
+#: Activity panel's body (`agentMonitor`, 56) to 897; six dialogs (forgot password, recovery key,
+#: replace across documents, delete space, board templates, board import) to 749.
+BOOT_ELEMENTS_CAP = 749
 
 
 def test_the_boot_document_does_not_grow():
@@ -290,8 +297,9 @@ def test_a_deep_link_paints_through_its_target_until_the_card_exists():
     flash = asks[asks.index("async function flashEntry(") :].split("\n}\n", 1)[0]
     assert "(await renderEntries()) === false" in flash, "flashEntry draws without waiting for the card file"
     assert re.search(r"finally \{\s*noteEngine\.jumpId = null;", flash), "jumpId is cleared before the late draw"
-    assert flash.index("await renderEntries()") < flash.index("querySelector(`#entry-list li[data-id")
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    # The lookup is `noteRowFor` since rows fold into runs (L-world-class-873).
+    assert flash.index("await renderEntries()") < flash.index("noteRowFor(id)")
+    notes = frontend_text("notes-list.js")
     render = notes[notes.index("function renderEntries(") :].split("\n  const list =", 1)[0]
     assert "return renderEntries.waiting;" in render and "lazyLoadFailed(" in render and "return false;" in render
 
@@ -299,10 +307,11 @@ def test_a_deep_link_paints_through_its_target_until_the_card_exists():
 def test_a_file_that_never_arrives_says_so_instead_of_leaving_a_blank_list():
     for name, needle in (
         ("notes-list.js", 'lazyLoadFailed("Notes")'),
-        ("phone-shell.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus) : lazyLoadFailed('),
+        ("phone-gestures.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? openNotePage(entry, returnFocus) : lazyLoadFailed('),
         ("documents-embeds.js", 'ensureModule("entryCard").then((ok) => (ok && window.entryItem ? list.appendChild(entryItem(target.entry)) : lazyLoadFailed('),
     ):
-        assert needle in (JS / name).read_text(encoding="utf-8"), name
+        pieces = (name, "notes-list-view.js", "notes-list-load.js") if name == "notes-list.js" else (name,)
+        assert needle in "".join((JS / piece).read_text(encoding="utf-8") for piece in pieces), name
 
 
 # --- the table -----------------------------------------------------------------
@@ -311,7 +320,7 @@ def test_a_file_that_never_arrives_says_so_instead_of_leaving_a_blank_list():
 def test_a_table_is_one_element_from_the_render_to_its_bar():
     """The first table of a session was a host the bar later replaced: the host held
     the block's source line (`stampNewBlocks`) and the replacement did not."""
-    nav = (JS / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     branch = nav[nav.index('shell.className = "code-block md-table-block"') - 200 :].split("continue;", 1)[0]
     assert "replaceWith" not in branch and "md-table-host" not in nav
     assert "buildTableBlock(scroller, headers, bodyRows, rawTable, shell)" in branch

@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import spelling, variants
-from tests._app_js import documents_text, index_html_text
+from tests._app_js import documents_text, index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = documents_text()
@@ -94,7 +94,7 @@ def test_the_editor_says_its_language_and_the_picker_writes_the_field():
 def test_a_document_in_british_english_is_checked_as_british():
     """The grammar ask reads the variant from the text it is asked about, so a note box or a
     document carries its own; a text with none falls back to the Settings choice."""
-    ask = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8").split("function docGrammarAsk(", 1)[1].split("\n}\n", 1)[0]
+    ask = with_pieces("documents-prose.js").split("function docGrammarAsk(", 1)[1].split("\n}\n", 1)[0]
     assert "docSpellingVariant(text)" in ask
     fn = DOCS.split("function docSpellingVariant(", 1)[1].split("\n}\n", 1)[0]
     assert "docProse.variantOf(text)" in fn

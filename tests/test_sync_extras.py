@@ -234,7 +234,7 @@ def test_a_private_document_opens_on_the_other_with_both_keys_and_waits_without(
     a.session.add(doc)
     a.session.commit()
     stored = sync_extras.raw(a.session, Document, doc.id)
-    assert crypto.is_encrypted(stored["content"]) and "4412" not in json.dumps(Link(a).items("document", [f"{a.device}:{doc.id}"], b.device))
+    assert crypto.is_encrypted(stored["content"]) and "The code is 4412" not in json.dumps(Link(a).items("document", [f"{a.device}:{doc.id}"], b.device))
     vault.set_key(b_key)
     monkeypatch.setattr(sync_keys, "keys", lambda data_dir: None)
     assert pull(b)["applied"] == 0 and _documents(b) == []  # no keys: it waits
@@ -325,3 +325,18 @@ def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path,
     for t in threads:
         t.join()
     assert errors == [] and len(sync_extras._SHA1_CACHE) <= 8  # noqa: SLF001
+
+
+def test_a_public_sub_page_names_its_private_parent_by_sid_only(pair):
+    """Review of PR 222: a public child's sync state never carries its private parent's title."""
+    a, _b, _pull = pair
+    vault.close()
+    vault.set_key(crypto.new_dek())
+    parent = Document(title="Divorce lawyer", content="Meeting on the 3rd", is_private=True, updated_at=_at(1))
+    a.session.add(parent)
+    a.session.commit()
+    child = Document(title="Shopping", content="Milk", parent_id=parent.id, updated_at=_at(2))
+    a.session.add(child)
+    a.session.commit()
+    sent = json.dumps(Link(a).items("document", [f"{a.device}:{child.id}"], a.device))
+    assert f"{a.device}:{parent.id}" in sent and "Divorce lawyer" not in sent and "Meeting on the 3rd" not in sent

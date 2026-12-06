@@ -86,12 +86,12 @@ def test_a_repeat_does_not_record_itself():
 
 
 def test_the_chord_is_free_listed_and_every_end_of_a_gesture_records():
-    cmds = script_file_text("whiteboard-commands.js")
+    cmds = frontend_text("whiteboard-commands.js")
     row = cmds[cmds.index('id: "repeat-last"') :].split("\n", 1)[0]
     assert 'keys: "Ctrl+Alt+Y"' in row and "wbFmtState.keys.repeat()" in row
     assert script_file_text("settings-wiring.js").count("Ctrl+Alt+Y") == 0
     assert cmds.count("Ctrl+Alt+Y") == 1
-    js = frontend_text("whiteboard.js") + script_file_text("whiteboard-format.js")
+    js = frontend_text("whiteboard.js") + frontend_text("whiteboard-format.js")
     for needle in ('keys?.record({ kind: "move", dx, dy })', "keys?.recordDrag(primary)", 'record({ kind: "turn", deg: degrees })', 'record({ kind: "scale"'):
         assert needle in js, needle
     assert js.count('record({ kind: "turn", deg: (d.rotation') == 2

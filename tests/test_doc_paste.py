@@ -12,12 +12,13 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-PROSE = (ROOT / "frontend/js/documents-prose.js").read_text(encoding="utf-8")
+PROSE = unwrapped((ROOT / "frontend/js/documents-prose.js").read_text(encoding="utf-8"))
 CORE = PROSE
 DOCUMENTS = frontend_text("documents.js") + (ROOT / "frontend/js/documents-view.js").read_text(encoding="utf-8")
 #: The table model moved to documents-tables.js, one closure (DC13 remainder, doc24-1102).

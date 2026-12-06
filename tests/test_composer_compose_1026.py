@@ -30,6 +30,7 @@ FACTS: dict[str, dict] = {
     "since_future": {"when": "1 March", "words": "9 days"},
     "study_nonotes": {},
     "study_which": {"what": "quiz you on"},
+    "study_which_source": {"what": "quiz you on"},
     "study_nothing_named": {"topic": "tides"},
     "study_summary": {"link": "[**Tides**](#/notes/2)"},
     "study_terms": {"link": "[**Tides**](#/notes/2)"},

@@ -204,10 +204,14 @@ def test_replacing_the_key_kills_the_old_one(client):
     assert _recover(local, replaced.json()["recovery_key"]).status_code == 200
 
 
-def test_making_a_key_needs_the_current_password_and_is_throttled(client):
+def test_making_a_key_needs_the_current_password_and_is_throttled(client, monkeypatch):
     _notebook(client, with_key=False)
     local = _local(client)
     token = local.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
+    #: A fixed clock: the sixth failure earns a 2s wait, and on a loaded runner the next post came after it ran out
+    #: (CI, Python 3.11: 200 where 429 was meant).
+    now = routes_auth.time.time()
+    monkeypatch.setattr(routes_auth.time, "time", lambda: now)
     for _ in range(routes_auth._FAILURE_ALLOWANCE + 1):
         wrong = local.post("/auth/recovery-key", json={"current_password": "nope"}, headers=_auth(token))
         assert wrong.status_code in (401, 429)
@@ -357,9 +361,10 @@ def test_the_app_and_the_terminal_reset_share_one_function():
     import inspect
 
     from tessellate import __main__ as launcher
+    from tessellate.api import routes_auth_recovery  # the route moved out of routes_auth (L-world-class-914)
 
     assert "password_reset.reset_password(" in inspect.getsource(launcher._reset_password)
-    assert "password_reset.reset_password(" in inspect.getsource(routes_auth.reset)
+    assert "password_reset.reset_password(" in inspect.getsource(routes_auth_recovery.reset)
 
 
 @pytest.mark.parametrize("door", ["app", "terminal"])

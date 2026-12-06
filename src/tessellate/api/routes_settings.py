@@ -4,41 +4,30 @@ maintenance.
 
 from __future__ import annotations
 
-import csv
-import io
-import json
 import logging
-import importlib
 import os
-import platform
 import re
 import sys
-import zipfile
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 
-from tessellate.api import paging
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import budget as run_budget
-from tessellate.ai import backend_hint, librarian, memory, presets, skill_composer, skills
+from tessellate.ai import librarian, presets, skill_composer, skills
 from tessellate.api.routes_categories import CATEGORY_PALETTE_KEYS
-from tessellate.core import backup, deps, events, logbuffer, security
+from tessellate.core import backup, deps, desktop_entry
 from tessellate.core.config import default_preferences
-from tessellate.core.database import AuditLog, Entry, utcnow
+from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_purge
-from tessellate.repo import categories as categories_repo
-from tessellate.repo import relations
-from tessellate.search import searxng_manager, websearch
+from tessellate.search import websearch
 from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
 
 router = APIRouter(tags=["settings"])
@@ -130,7 +119,6 @@ class TemplateItem(BaseModel):
 # `_validated_templates` used to refuse these names outright, which is what
 # made the built-ins uneditable; now the only collision it refuses is two
 # items with one name.
-BUILTIN_TEMPLATE_NAMES = {"Journal", "Recipe", "Contact", "Meeting"}
 
 
 #: The em dash, kept as a lookup rather than written literally so this file
@@ -342,6 +330,8 @@ class PreferencesBody(BaseModel):
     before_includes_day: bool | None = None
     #: The order a numeric date such as 3/4 is read in; "auto" follows the browser's region.
     date_order: Literal["auto", "day", "month"] | None = None
+    #: A 12 or 24 hour clock everywhere; "auto" follows the browser's region.
+    time_format: Literal["auto", "12", "24"] | None = None
     #: Which half of the year "summer" and "last winter" mean: the person's
     #: pick, or "auto" to follow the locale the browser reports (`season_locale`).
     season_hemisphere: Literal["auto", "north", "south"] | None = None
@@ -564,6 +554,8 @@ class PreferencesBody(BaseModel):
     # autonomous pass could never actually pick up any candidates no matter
     # what the checkbox showed.
     auto_stale_review_enabled: bool | None = None
+    #: L584: the scheduled Check what it learned (Settings, What it learned).
+    learned_audit_enabled: bool | None = None
     #: ANALYSIS.md §60 item 2. Declared here as well as in the response and
     #: `_AUTONOMOUS_PREFS` below: the comment above this block records what
     #: happens when it is not: Pydantic drops the key, every PUT that turns it
@@ -598,6 +590,7 @@ class PreferencesBody(BaseModel):
     #: Decision 62: the search model goes after an idle hour (default on).
     battery_efficient_mode: bool | None = None
     smart_model_routing_enabled: bool | None = None
+    pick_model_by_task: bool | None = None
     # Asked directly: a way to quiet toasts and the notifications panel for
     # background jobs, agent runs and general activity while a due reminder
     # still gets through either way.
@@ -855,6 +848,7 @@ def _prefs_notebook(config) -> dict:
         "week_start_locale": config.get_preference("week_start_locale", 0),
         "before_includes_day": config.get_preference("before_includes_day", False),
         "date_order": config.get_preference("date_order", "auto"),
+        "time_format": config.get_preference("time_format", "auto"),
         "season_hemisphere": config.get_preference("season_hemisphere", "auto"),
         "birthday": config.get_preference("birthday", ""),
         "season_locale": config.get_preference("season_locale", ""),
@@ -988,6 +982,7 @@ def _prefs_interface_and_desktop(config) -> dict:
         "auto_link_enabled": config.get_preference("auto_link_enabled", True),
         "auto_dedupe_enabled": config.get_preference("auto_dedupe_enabled", True),
         "auto_stale_review_enabled": config.get_preference("auto_stale_review_enabled", False),
+        "learned_audit_enabled": config.get_preference("learned_audit_enabled", True),
         "auto_capture_enabled": config.get_preference("auto_capture_enabled", False),
         "mcp_writes_enabled": config.get_preference("mcp_writes_enabled", False),
         "autonomous_tasks_interval_hours": config.get_preference(
@@ -998,6 +993,7 @@ def _prefs_interface_and_desktop(config) -> dict:
         "smart_model_routing_enabled": config.get_preference(
             "smart_model_routing_enabled", True
         ),
+        "pick_model_by_task": config.get_preference("pick_model_by_task", False),
         "notifications_muted_except_reminders": config.get_preference(
             "notifications_muted_except_reminders", False
         ),
@@ -1143,7 +1139,7 @@ def _validated_currency_rates(value: object) -> dict:
         when = date.fromisoformat(str(value.get("date")))
     except ValueError:
         return {}
-    from tessellate.ai import utilities as _utilities
+    from tessellate.ai import currency_rates
 
     rates: dict[str, float] = {}
     for code, rate in value["rates"].items():
@@ -1153,7 +1149,7 @@ def _validated_currency_rates(value: object) -> dict:
         except (TypeError, ValueError, OverflowError):
             continue
         #: Only codes the recogniser can name: a rate for any other could never be asked for.
-        if key in _utilities.RATES and key != "USD" and 0 < number < 1e9:
+        if key in currency_rates.RATES and key != "USD" and 0 < number < 1e9:
             rates[key] = number
     return {"date": when.isoformat(), "rates": rates} if rates else {}
 
@@ -1263,9 +1259,9 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
             config.get_preference("season_hemisphere", "auto"), config.get_preference("season_locale", "")
         )
     if key == "currency_rates":
-        from tessellate.ai import utilities
+        from tessellate.ai import currency_rates
 
-        utilities.configure_rates(value)
+        currency_rates.configure_rates(value)
     if key == "date_order":
         from tessellate.ai import recognise
 
@@ -1348,9 +1344,9 @@ def update_preferences(
             continue
         config.unset_preference(key)
         if key == "currency_rates":
-            from tessellate.ai import utilities
+            from tessellate.ai import currency_rates
 
-            utilities.configure_rates(None)
+            currency_rates.configure_rates(None)
         changed_keys.add(key)
     for key, value in values.items():
         _apply_preference(config, session, key, value)
@@ -1519,11 +1515,8 @@ def set_console_mode(
         and os.getenv("TESSELLATE_DESKTOP") == "1"
         and sys.platform == "win32"
     ):
-        # `importlib`, not an `import` statement: `tessellate.__main__` imports
-        # `api.app`, which imports this module, so a statement here closes a
-        # CodeQL py/cyclic-import loop: and deferring it into the function
-        # body does not clear that, only dropping the statement does. The
-        # desktop entry point is the caller here, not a dependency.
+        # The desktop entry point is the caller here, not a dependency: it
+        # registers itself in `core/desktop_entry.py`.
         restart_in_console_mode = _desktop_entry().restart_in_console_mode
 
         restarting = True
@@ -1532,21 +1525,9 @@ def set_console_mode(
 
 
 def _desktop_entry():
-    """The desktop entry module, the one actually running.
-
-    `sys.modules["__main__"]` first: a packaged build runs `__main__.py` as
-    `__main__`, and PyInstaller bundles no second copy under the name
-    `tessellate.__main__` (nothing imports it by that name, so its analysis
-    never sees it), so `import_module` alone raised there and Settings'
-    Restart answered 500. From source, `python -m tessellate` is the same
-    module under the same key, and reusing it avoids importing a second copy
-    of the launcher. The import is the fallback for everything else (tests,
-    `uvicorn --factory`), where the running `__main__` is not ours.
-    """
-    running = sys.modules.get("__main__")
-    if running is not None and hasattr(running, "restart_in_console_mode"):
-        return running
-    return importlib.import_module("tessellate.__main__")
+    """The launcher module (`core/desktop_entry.py`): it registers itself, so
+    this module never imports it."""
+    return desktop_entry.current()
 
 
 @router.post("/system/restart", dependencies=[Depends(this_computer_only)])
@@ -1567,7 +1548,7 @@ def restart_app(background_tasks: BackgroundTasks) -> dict:
     #: `uvicorn --factory` or the tests have no launcher to start a new copy.
     if os.getenv("TESSELLATE_LAUNCHED") != "1" and os.getenv("TESSELLATE_DESKTOP") != "1":
         return {"restarting": False}
-    background_tasks.add_task(_desktop_entry().restart_app)  # same cycle break
+    background_tasks.add_task(_desktop_entry().restart_app)  
     return {"restarting": True}
 
 
@@ -1606,7 +1587,7 @@ def _validated_templates(raw: list[dict]) -> list[dict]:
     name was reused would be a surprise deletion of someone's own text,
     which a skill's shorter prompt doesn't risk in the same way. A name that
     is a built-in's is not a collision: it is how a built-in is edited
-    (`BUILTIN_TEMPLATE_NAMES` above), and there can be one such edit per
+    (`template_acts.BUILTIN_TEMPLATE_NAMES`), and there can be one such edit per
     built-in for the same reason there can be one template per name.
     """
     seen: set[str] = set()
@@ -1714,693 +1695,3 @@ def list_skills() -> dict:
             "inputs": skills.MAX_INPUTS,
         },
     }
-
-
-# --- the memory stream (ROADMAP §39B) ---------------------------------------------
-#
-# What the AI has been told to remember, and the ability to un-tell it.
-#
-# `save_user_preference` lets the model write standing instructions that it
-# then receives in its own system prompt on every later turn. That is a useful
-# feature and a slightly alarming one, because it shipped with no way to see
-# the list: the assistant's behaviour could change permanently, for a reason
-# the user could not inspect, edit or undo. A rule you cannot read is
-# indistinguishable from the model simply behaving oddly.
-#
-# So: list them, switch one off, delete one. `active` is a toggle rather than
-# only a delete because "stop doing this for now" and "you never should have
-# saved that" are different intentions, and the agent already filters on it.
-
-
-class PreferenceBody(BaseModel):
-    content: str | None = Field(default=None, max_length=memory.MAX_PREFERENCE_CHARS)
-    active: bool | None = None
-    #: Undo of answering a proposal (INBOX 898) puts the question back; Redo
-    #: answers it again by sending `proposed: false` with the verdict.
-    proposed: bool | None = None
-
-
-class ProposalAnswer(BaseModel):
-    """Yes or no to a preference the model suggested."""
-
-    accept: bool
-
-
-def _preference_out(row) -> dict:  # noqa: ANN001  # a UserPreference
-    return {
-        "id": row.id,
-        "content": row.content,
-        "active": bool(row.active),
-        # Waiting for an answer, the model wrote it, the user has not said
-        # yes. A third state, not "off": it is out of the prompt *and* the UI
-        # shows it as a question rather than as a switch someone flipped.
-        "proposed": bool(getattr(row, "proposed", False)),
-        "created_at": row.created_at.isoformat() if row.created_at else None,
-    }
-
-
-#: One page of the memory stream. Bounded because only the *active*
-#: preferences are capped (`MAX_ACTIVE_PREFERENCES`): the switched-off ones
-#: and the model's unanswered proposals accumulate for the life of the
-#: notebook, and they are in this list too.
-#:
-#: The default is the maximum here for the reason `GALLERY_PAGE_SIZE` records
-#: at length: the one caller (`app.js` 27411) reads the whole object and
-#: cannot page it, because the response is `{preferences, ...}` rather than an
-#: array. A thousand standing instructions is far past any real notebook and
-#: is a bound the app fixes, which is what this class of flaw is about.
-MEMORY_PAGE_SIZE = 1000
-MEMORY_PAGE_SIZE_MAX = 1000
-
-
-@router.get("/memory")
-def list_memory(
-    response: Response,
-    limit: int = Query(default=MEMORY_PAGE_SIZE, ge=1, le=MEMORY_PAGE_SIZE_MAX),
-    offset: int = Query(default=0, ge=0),
-    cursor: str | None = paging.cursor_param(),
-    session: Session = Depends(get_session),
-) -> dict:
-    """A page of what the AI has been told to remember, newest first."""
-    offset = paging.start(cursor, offset)
-    from tessellate.core.database import UserPreference
-
-    total = session.scalar(select(func.count(UserPreference.id))) or 0
-    rows = list(
-        session.scalars(
-            select(UserPreference)
-            .order_by(UserPreference.created_at.desc(), UserPreference.id.desc())
-            .limit(limit)
-            .offset(offset)
-        )
-    )
-    paging.finish(response, offset, limit, total)
-    return {
-        "preferences": [_preference_out(r) for r in rows],
-        "total": total,
-        # The UI says which of these actually reach the model. Only the active
-        # ones do, and only until the character budget runs out, newest first,
-        # so a long-standing list quietly stops including its oldest entries.
-        # Showing the budget beats letting someone wonder why rule 41 is ignored.
-        "budget_chars": memory.MEMORY_STREAM_BUDGET_CHARS,
-        "in_prompt": len(memory.persona_with_memory(session, "").strip()),
-    }
-
-
-@router.post("/memory", status_code=201)
-def add_memory(body: PreferenceBody, session: Session = Depends(get_session)) -> dict:
-    """Write a standing instruction by hand.
-
-    `save_user_preference` lets the *model* add one when you tell it something
-    in conversation. This is the other direction, and it is the one people
-    reach for first: "I want it to always do X" is a thing you know before you
-    have had the conversation that would teach it.
-
-    Same limits as the tool, deliberately, the cap exists because every active
-    preference is replayed into the system prompt on every round, and that is
-    true whoever typed it.
-    """
-    from tessellate.ai.tools import MAX_ACTIVE_PREFERENCES
-    from tessellate.core.database import UserPreference
-
-    text_ = (body.content or "").strip()
-    if not text_:
-        raise HTTPException(status_code=422, detail="A preference can't be empty.")
-
-    active = list(
-        session.scalars(
-            select(UserPreference).where(UserPreference.active == True)  # noqa: E712
-        )
-    )
-    if any((row.content or "").strip().lower() == text_.lower() for row in active):
-        raise HTTPException(status_code=409, detail="That one is already saved.")
-    if len(active) >= MAX_ACTIVE_PREFERENCES:
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                f"There are already {len(active)} saved preferences, which is the "
-                "limit. Turn one off before adding another."
-            ),
-        )
-
-    row = UserPreference(content=text_)
-    session.add(row)
-    session.commit()
-    session.refresh(row)
-    return _preference_out(row)
-
-
-@router.post("/memory/{preference_id}/answer")
-def answer_memory_proposal(
-    preference_id: int, body: ProposalAnswer, session: Session = Depends(get_session)
-) -> dict:
-    """Accept or decline a preference the model suggested.
-
-    Asked for directly: "can the ai pick up things and suggest the user adds it
-    as a preference in that section with an accept or deny or similar popup??"
-    - and the shape of the old behaviour is why that is the right question.
-    `save_user_preference` used to write a standing instruction into every
-    future system prompt with no confirmation at all, so a model that misread
-    one sentence gave itself a permanent rule its user never agreed to.
-
-    **Declining does not delete the row**, and that is deliberate: the
-    duplicate check in `_save_user_preference` looks at *every* preference, so
-    a kept row is what stops the model proposing the same thing again an hour
-    later. It reads as an ordinary switched-off preference afterwards, which
-    it is: and can be switched on if the user changes their mind.
-
-    Answering something that is not a proposal is a no-op rather than an
-    error: two windows, two clicks, one of them second.
-    """
-    from tessellate.core.database import UserPreference
-
-    row = deps.get_or_404(session, UserPreference, preference_id, "That preference could not be found.")
-    if not getattr(row, "proposed", False):
-        return _preference_out(row)
-    row.proposed = False
-    row.active = bool(body.accept)
-    session.commit()
-    session.refresh(row)
-    return _preference_out(row)
-
-
-@router.patch("/memory/{preference_id}")
-def update_memory(
-    preference_id: int, body: PreferenceBody, session: Session = Depends(get_session)
-) -> dict:
-    from tessellate.core.database import UserPreference
-
-    row = deps.get_or_404(session, UserPreference, preference_id, "That preference could not be found.")
-    if body.content is not None:
-        text_ = body.content.strip()
-        if not text_:
-            raise HTTPException(status_code=422, detail="A preference can't be empty.")
-        row.content = text_
-    if body.active is not None:
-        row.active = body.active
-    if body.proposed is not None and hasattr(row, "proposed"):
-        row.proposed = body.proposed
-    session.commit()
-    session.refresh(row)
-    return _preference_out(row)
-
-
-@router.delete("/memory/{preference_id}")
-def forget_memory(preference_id: int, session: Session = Depends(get_session)) -> dict:
-    from tessellate.core.database import UserPreference
-
-    row = deps.get_or_404(session, UserPreference, preference_id, "That preference could not be found.")
-    session.delete(row)
-    session.commit()
-    return {"status": "ok"}
-
-
-@router.get("/audit")
-def audit_log(
-    limit: int = Query(default=100, ge=1, le=500),
-    entity_type: str = Query(default="", max_length=40),
-    id: int | None = Query(default=None),  # noqa: A002
-    session: Session = Depends(get_session),
-) -> list[dict]:
-    """The activity log, newest first (viewer in the UI).
-
-    `entity_type` filters *before* the limit, and that ordering is the whole
-    reason it exists. The Library's AI Skills tab asked for 20 rows and then
-    filtered them in the browser for skill runs, so on any notebook where the
-    last twenty things that happened were note edits, a real history of skill
-    runs rendered as "No skill execution logs found". Reported as the skill
-    logs not working. Filtering in SQL means the limit counts the rows you
-    asked for rather than the rows you are about to throw away.
-
-    `id` is the Library Activity card's own "view the whole thing", its own
-    list comes from `_activity()` (routes_library.py), which clips `detail`
-    to `ACTIVITY_DETAIL_CHARS` so a long one doesn't blow out the card grid.
-    This route never clips (`detail` below is the raw column), so re-fetching
-    one row by id is what a click-to-expand needs, without a second endpoint.
-    """
-    query = select(AuditLog)
-    if id is not None:
-        query = query.where(AuditLog.id == id)
-    elif entity_type:
-        query = query.where(AuditLog.entity_type == entity_type)
-    rows = session.scalars(query.order_by(AuditLog.id.desc()).limit(limit))
-    return [
-        {
-            "id": row.id,
-            "action": row.action,
-            "entity_type": row.entity_type,
-            "entity_id": row.entity_id,
-            "actor": row.actor or events.ACTOR_USER,
-            "detail": row.detail,
-            "created_at": row.created_at.isoformat(),
-        }
-        for row in rows
-    ]
-
-
-#: A spreadsheet runs a cell that opens with one of these as a formula, and an
-#: audit trail carries free text a person (or a web page the agent read) wrote.
-_CSV_FORMULA_LEAD = ("=", "+", "-", "@", "\t", "\r")
-
-#: One page of the export, and the most one call may ask for: the list
-#: endpoints' recipe (`limit`, `offset`, `X-Total-Count`), with a ceiling
-#: because "bounded by the retention rule" has been wrong before and a file of
-#: a million rows is a file nobody opens. A caller with more walks `offset`.
-AUDIT_EXPORT_MAX_ROWS = 100_000
-
-#: The columns, in order: when, who, what, which kind of thing, which one, and
-#: its title (the log's own one-line description of it). No payload, ever.
-AUDIT_EXPORT_COLUMNS = ["time", "actor", "action", "entity kind", "entity id", "title"]
-
-
-def _csv_safe(value: object) -> object:
-    """A cell that cannot be read as a formula (the OWASP CSV-injection rule)."""
-    if isinstance(value, str) and value.startswith(_CSV_FORMULA_LEAD):
-        return "'" + value
-    return value
-
-
-def _not_private_events(query):
-    """Drop every event about a private note, and the vault's own.
-
-    The file leaves the app, and a private note exists so that nothing about
-    what it says does. An event on one carries its title or a clip of it in
-    `detail`; the vault's events (unlocking, re-keying) say that private notes
-    exist and when they were opened. Neither is part of a hand-over file.
-
-    Two ways an event is about a private note: the note is still there and
-    private (looked up by id), or it was purged, and its id matches nothing
-    any more. A purge seals the events it leaves behind with a `private` flag
-    in their payload (`manager_purge.seal_private_events`), and that flag is the
-    second test. `is_(True)` rather than `== True`, so an event with no
-    payload at all (SQL null) is kept rather than dropped by a null compare.
-    """
-    private_ids = select(Entry.id).where(Entry.is_private == True)  # noqa: E712
-    return query.where(
-        AuditLog.entity_type != "vault",
-        ~(
-            AuditLog.entity_type.in_(("entry", "note", "entries"))
-            & AuditLog.entity_id.in_(private_ids)
-        ),
-        ~AuditLog.payload["private"].as_boolean().is_(True),
-    )
-
-
-@router.get("/audit/export.csv")
-def audit_export_csv(
-    limit: int = Query(default=AUDIT_EXPORT_MAX_ROWS, ge=1, le=AUDIT_EXPORT_MAX_ROWS),
-    offset: int = Query(default=0, ge=0),
-    cursor: str | None = paging.cursor_param(),
-    entity_type: str = Query(default="", max_length=40),
-    session: Session = Depends(get_session),
-) -> Response:
-    """The activity log as a file a professional can hand over: who, what, when.
-
-    Oldest first (a trail reads forward), six columns, and never a payload
-    value: a payload holds whole note texts. Events about private notes are
-    left out (`_not_private_events`). Every cell is defanged against CSV
-    formula injection (`_csv_safe`): the log carries free text a person, or a
-    web page the agent read, wrote. `limit` and `offset` page it and
-    `X-Total-Count` is the size of the same filtered set. The export is itself
-    logged, so the trail records who took it.
-    """
-    offset = paging.start(cursor, offset)
-    query = _not_private_events(select(AuditLog))
-    if entity_type:
-        query = query.where(AuditLog.entity_type == entity_type)
-    total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
-    rows = session.scalars(query.order_by(AuditLog.id).limit(limit).offset(offset))
-    buffer = io.StringIO()
-    writer = csv.writer(buffer)
-    writer.writerow(AUDIT_EXPORT_COLUMNS)
-    for row in rows:
-        writer.writerow(
-            [
-                _csv_safe(value)
-                for value in (
-                    row.created_at.isoformat(),
-                    row.actor or events.ACTOR_USER,
-                    row.action,
-                    row.entity_type,
-                    row.entity_id if row.entity_id is not None else "",
-                    row.detail or "",
-                )
-            ]
-        )
-    manager.log_action(session, "exported", "data", detail="audit csv")
-    session.commit()
-    exported = Response(
-        content=buffer.getvalue(),
-        media_type="text/csv",
-        headers={
-            "Content-Disposition": "attachment; filename=tessellate-activity.csv",
-            "X-Total-Count": str(total),
-        },
-    )
-    #: The list recipe's next-page cursor, beside `X-Total-Count`.
-    paging.finish(exported, offset, limit, total)
-    return exported
-
-
-def _feed_item(row: AuditLog) -> dict:
-    """One event as the feed reports it: what happened, not what it stored."""
-    span = events.snapshot_span(row)
-    item = {
-        "id": row.id,
-        "action": row.action,
-        "entity_type": row.entity_type,
-        "entity_id": row.entity_id,
-        "actor": row.actor or events.ACTOR_USER,
-        "detail": row.detail,
-        # A snapshot's `after` is the whole state, not the fields this event
-        # set, so naming them would be a lie about what changed.
-        "changed": [] if span else sorted((row.payload or {}).get("after", {}) or {}),
-        #: How many events this row stands for, absent on an ordinary one.
-        "snapshot": span,
-        #: Its values were dropped by the compactor; the row is still a fact.
-        "compacted": events.is_compacted(row),
-        "created_at": row.created_at.isoformat(),
-    }
-    #: A restore by an undo names the events it reversed, so the Recent
-    #: activity widget can stop offering to undo what is already undone.
-    undid = (row.payload or {}).get("undid") if row.action == "restored" else None
-    if isinstance(undid, list):
-        item["undid"] = [i for i in undid if isinstance(i, int)]
-    return item
-
-
-class UndoBody(BaseModel):
-    #: Whose changes: `system:librarian`, `ai:<tool>`, `system:<job>`.
-    actor: str = Field(default="", max_length=80)
-    #: Or several, as one: a skill run's tools (its result's `undo_span`).
-    actors: list[str] = Field(default_factory=list, max_length=40)
-    #: Undo what they did after this event id (the feed's cursor).
-    since: int = Field(default=0, ge=0)
-    #: And up to this one, inclusive (a run's last event); 0 for no bound.
-    until: int = Field(default=0, ge=0)
-    #: On by default: the first answer is always the plan, never the change.
-    dry_run: bool = True
-    #: Put back the actor's fields even on a note changed since by someone else.
-    force: bool = False
-
-
-@router.post("/events/undo")
-def undo_actor(body: UndoBody, session: Session = Depends(get_session)) -> dict:
-    """Undo what one actor did since a point in the log (`events.undo`).
-
-    "Undo auto-filing" and a skill run's Undo (Brief 13) both come down to
-    this: the actor's changes after a mark, each field put back to what it was
-    before the actor's first change. A dry run by default, so the plan a
-    person is shown is the plan that runs. The person is not an actor this
-    undoes: their own history is the per-note History sheet, one change at a
-    time, where they can see what they are putting back.
-    """
-    names = [a for a in body.actors if a] or ([body.actor] if body.actor else [])
-    if not names or any(len(a) > 80 for a in names):
-        raise HTTPException(status_code=422, detail="Say whose changes to undo.")
-    if events.ACTOR_USER in names:
-        raise HTTPException(status_code=400, detail="Undo works on the AI's changes, not yours.")
-    result = events.undo(
-        session,
-        body.actor if not body.actors else names,
-        body.since,
-        until_id=body.until or None,
-        apply=not body.dry_run,
-        force=body.force,
-    )
-    if not body.dry_run:
-        session.commit()
-    return result
-
-
-@router.get("/events")
-def event_feed(
-    since: int = Query(default=0, ge=0),
-    limit: int = Query(default=100, ge=1, le=500),
-    entity_type: str = Query(default="", max_length=40),
-    include_quiet: bool = Query(default=False),
-    tail: int = Query(default=0, ge=0, le=100),
-    session: Session = Depends(get_session),
-) -> dict:
-    """The event log forwards, for anything that follows what happens here.
-
-    `tail=N` is where a follower starts: the newest N events (after `since`
-    and the filters), still oldest first, with the cursor after the last. A
-    strip opening for the first time wants the last few things that
-    happened, and without it the only way in was the first hundred events of
-    the notebook's life, or `/audit` backwards and a cursor worked out by
-    hand. It is the Dashboard's Recent activity widget's first read.
-
-    `/audit` reads backwards from now, which is what a viewer wants and what
-    a feed cannot use: a poller has to ask "what has happened since the last
-    thing I saw" and get it in the order it happened. So this is ascending
-    from `since` (exclusive), with `cursor` to pass back next time, and it
-    is what a Dashboard or Timeline activity strip should read instead of
-    scanning the notes table for recency (WORLD_CLASS_PLAN B1).
-
-    Payloads are not returned: they carry whole field values, which for a
-    note is its entire text, and a feed that ships every version of every
-    note is a different thing from a feed. `changed` names the fields each
-    event set, which is what a strip renders, and `/entries/{id}/history`
-    has the values when something actually needs them.
-
-    **A compacted event says what it is instead of naming fields.** The
-    compactor (`events.compact`) folds a run of old events into one
-    snapshot whose `after` holds the entity's whole state at that point, so
-    reading `after` off it named every field of the note and reported one
-    change as having set all of them at once, which never happened. Such a
-    row reports `changed: []` and a `snapshot` count of the events it
-    stands for; the rows behind it, whose values were dropped, report
-    `compacted: true`. Both are the honest answer to "what happened here",
-    and both are what a strip needs to render a run of folded history as
-    one line rather than as a burst of edits.
-    """
-    query = select(AuditLog).where(AuditLog.id > since)
-    #: One type or a comma list: a strip about the notebook's content wants
-    #: notes, documents, boards and reminders, and not the preference toggles
-    #: and model downloads that would otherwise fill its last ten rows.
-    types = [part.strip() for part in entity_type.split(",") if part.strip()]
-    if types:
-        query = query.where(AuditLog.entity_type.in_(types))
-    if not include_quiet:
-        query = query.where(AuditLog.action.notin_(sorted(events.QUIET_ACTIONS)))
-    if tail:
-        rows = list(session.scalars(query.order_by(AuditLog.id.desc()).limit(tail)))[::-1]
-    else:
-        rows = list(session.scalars(query.order_by(AuditLog.id.asc()).limit(limit)))
-    return {"items": [_feed_item(row) for row in rows], "cursor": rows[-1].id if rows else since}
-
-
-@router.delete("/audit")
-def clear_audit_log(
-    entity_type: str = Query(..., max_length=40),
-    session: Session = Depends(get_session),
-) -> dict:
-    """Asked for directly: a "Clear" button for the AI Skills sidebar's own
-    log list. `entity_type` is required, not optional: this deliberately
-    cannot clear the whole audit trail (note edits, deletes, private-note
-    decryption events: real accountability history, not a scrollback
-    buffer someone would want to blank), only one filtered slice of it at a
-    time, the same scope `GET /audit?entity_type=` already reads."""
-    deleted = session.query(AuditLog).filter(AuditLog.entity_type == entity_type).delete()
-    session.commit()
-    return {"deleted": deleted}
-
-
-@router.post("/recycle-bin/empty")
-def empty_recycle_bin(session: Session = Depends(get_session)) -> dict:
-    from tessellate.entry import bin as other_bin
-
-    removed = manager_purge.empty_recycle_bin(
-        session, uploads_dir=deps.get_config().uploads_dir
-    )
-    #: The bin's documents and reminders go with its notes (5 item 10).
-    removed += other_bin.empty(session)
-    return {"removed": removed}
-
-
-# Preferences safe to put in a file the user will send to a stranger.
-#
-# An allowlist, not a denylist, and that choice is the whole design. A denylist
-# has to predict every sensitive key anyone will ever add; this one only has to
-# name the ones that help diagnose a bug. Anything not here is reported by
-# name, type and size, "persona_prompt: string, 412 chars", which is enough
-# to tell whether a setting is involved without disclosing what it says.
-DIAGNOSTIC_PREFERENCES = frozenset(
-    {
-        "ai_enabled",
-        "tools_enabled",
-        "chat_model",
-        "utility_model",
-        "embedding_backend",
-        "embedding_model",
-        "embedding_st_model",
-        "recycle_bin_days",
-        "conversation_retention_days",
-        "timezone",
-        "week_start",
-        "web_search_enabled",
-        "searxng_autostart",
-        "search_provider",
-        "thinking_enabled",
-        "guided_mode",
-        "auto_categorise",
-        # Which backend answered is the first question any "the AI is broken"
-        # report needs. `llm_api_key` is deliberately NOT here, it stays
-        # described-not-disclosed like every other secret.
-        "llm_provider",
-        "llm_base_url",
-        "local_only_ai",
-        # How long answers were asked to be, which is the first thing to check
-        # in a "the AI is slow" or "the AI is too terse" report (§11).
-        "response_mode",
-    }
-)
-
-
-def _redacted_preferences(preferences: dict) -> dict:
-    """Diagnostic settings verbatim; everything else described, not disclosed."""
-    kept: dict = {}
-    withheld: dict = {}
-    for key, value in sorted(preferences.items()):
-        if key in DIAGNOSTIC_PREFERENCES:
-            # An address is kept, a password typed into it is not (SEC-12).
-            kept[key] = security.without_userinfo(value) if key.endswith("_url") and isinstance(value, str) else value
-            continue
-        shape = type(value).__name__
-        if isinstance(value, str):
-            withheld[key] = f"{shape}, {len(value)} chars"
-        elif isinstance(value, (list, dict)):
-            withheld[key] = f"{shape}, {len(value)} items"
-        else:
-            withheld[key] = shape
-    return {"included": kept, "withheld": withheld}
-
-
-BUNDLE_README = """Tessellate: support bundle
-=============================
-
-What this is
-------------
-A snapshot of what the app can see about itself, collected so you can attach
-it to a bug report. Everything in it was already on this machine and already
-visible somewhere in the app; this file only gathers it into one place.
-
-Nothing was sent anywhere. This file was written to your disk and it is
-entirely your choice whether to share it.
-
-What is in it
--------------
-  logs.json         the recent server log, exactly as Settings -> Logs shows
-  preferences.json  your settings, with free-text ones withheld (see below)
-  status.json       app version, platform, and the state of Ollama, the
-                    embedding model and SearXNG
-  counts.json       how many notes, categories and documents exist, numbers
-                    only, never their contents
-
-What is NOT in it
------------------
-  · No note, document, chat or reminder content of any kind.
-  · No password, and nothing derived from one.
-  · No private-note data, encrypted or otherwise.
-  · Free-text settings (display name, personas, custom prompts) are listed by
-    name and length only, under "withheld" in preferences.json.
-
-Worth a glance before you send it
----------------------------------
-Anything a log message quotes (a chat question, the title of a page you
-opened) is replaced with [quoted text withheld]. A message can still name
-words that were not quoted: open logs.json and skim it if that matters to you.
-"""
-
-
-@router.get("/support-bundle")
-def support_bundle(session: Session = Depends(get_session)) -> Response:
-    """Everything a bug report needs, in one file, collected locally.
-
-    Asked for indirectly ("an interface for managing the application… errors
-    etc") and echoed by an outside review. Deliberately *not* crash reporting:
-    nothing is transmitted, the file lands on disk, and the user decides
-    whether it ever goes anywhere. That distinction is why this was accepted
-    and opt-in telemetry was not.
-    """
-    config = deps.get_config()
-    buffer = io.BytesIO()
-
-    def _safely(collect, fallback):
-        """A bundle that half-collects is far better than one that 500s.
-
-        The moment this is most needed is when something is already broken, so
-        any single probe failing must not take the whole file with it.
-        """
-        try:
-            return collect()
-        except Exception as exc:  # noqa: BLE001  # the reason IS the diagnostic
-            return {"error": f"{type(exc).__name__}: {exc}", **fallback}
-
-    status_payload = {
-        "app_version": __version__,
-        "generated_at": utcnow().isoformat(),
-        "platform": platform.platform(),
-        "python": sys.version.split()[0],
-        "data_dir": str(config.data_dir),
-        "models": _safely(_models_status_snapshot, {"models": None}),
-        "searxng": _safely(lambda: searxng_manager.status(config.data_dir), {}),
-        "logs": logbuffer.stats(),
-    }
-    counts = _safely(
-        lambda: {
-            "entries": session.scalar(select(func.count(Entry.id))) or 0,
-            "entries_deleted": session.scalar(
-                select(func.count(Entry.id)).where(Entry.is_deleted == True)  # noqa: E712
-            )
-            or 0,
-            "entries_private": session.scalar(
-                select(func.count(Entry.id)).where(Entry.is_private == True)  # noqa: E712
-            )
-            or 0,
-            "categories": categories_repo.count(session),
-            "links": relations.count(session),
-        },
-        {},
-    )
-
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("README.txt", BUNDLE_README)
-        archive.writestr(
-            "logs.json", json.dumps(logbuffer.for_bundle(logbuffer.recent(logbuffer.MAX_RECORDS)), indent=2)
-        )
-        archive.writestr(
-            "preferences.json",
-            json.dumps(_redacted_preferences(config.all_preferences()), indent=2),
-        )
-        archive.writestr("status.json", json.dumps(status_payload, indent=2, default=str))
-        archive.writestr("counts.json", json.dumps(counts, indent=2))
-
-    manager.log_action(session, "exported", "data", detail="support bundle")
-    session.commit()
-    return Response(
-        content=buffer.getvalue(),
-        media_type="application/zip",
-        headers={
-            "Content-Disposition": "attachment; filename=tessellate-support-bundle.zip"
-        },
-    )
-
-
-def _models_status_snapshot() -> dict:
-    """The model/AI state, without importing the models router's response."""
-    ollama = deps.get_ollama()
-    model_manager = deps.get_model_manager()
-    embeddings = deps.get_embeddings()
-    return {
-        "ollama_running": backend_hint.running(ollama),
-        "chat_model": model_manager.chat_model(),
-        "utility_model": model_manager._config.get_preference("utility_model", ""),
-        "embedding_backend": model_manager.embedding_backend(),
-        "active_embedding_model": embeddings.active_model(),
-        "embedding_ready": embeddings.is_ready(),
-        "embedding_error": embeddings.last_error,
-    }
-
-

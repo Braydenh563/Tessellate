@@ -5,6 +5,8 @@ several phrasings, including ones the fixes were not designed around (INBOX
 
 from __future__ import annotations
 
+from tessellate.ai import composer_study  # noqa: E402
+
 import datetime as dt
 import os
 import re
@@ -43,7 +45,8 @@ def ask(client, session, monkeypatch):
     session.commit()
 
     def go(question: str) -> str:
-        text = _ask(client, question, notes_only=True, answer_from="notes", history=[])["text"]
+        #: A quiz or deck runs in Chat (decision 82, L-chat-283); the Ask box points there.
+        text = _ask(client, question, notes_only=not composer_study.owns(question, []), answer_from="notes", history=[])["text"]
         if _DUMP:
             with open(_DUMP, "a", encoding="utf-8") as fh:
                 fh.write(f"### {question}\n{text}\n\n")

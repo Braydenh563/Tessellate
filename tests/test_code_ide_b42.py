@@ -17,7 +17,7 @@ import pytest
 
 from tests import _js_scope
 from tests._help_text import help_chat_text
-from tests._app_js import documents_text
+from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -84,7 +84,7 @@ def test_the_ide_file_is_lazy_and_mounted_from_the_code_tools() -> None:
     assert 'lazyScript("/js/documents-ide.js")' in docs
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "documents-ide.js" not in index, "lazy: not a boot script"
-    code = (JS / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     assert "docIdeExtensions(CM, type)" in _function(code, "docCompletionExtras")
 
 
@@ -94,7 +94,7 @@ def test_the_ide_file_waits_for_documents_js_before_it_is_fetched() -> None:
     It waits for the whole Library bundle, documents.js included: fetching documents.js alone from here ran it before
     documents-surface.js had exported `setDocView` (2026-11-22)."""
     view = (JS / "documents-view.js").read_text(encoding="utf-8")
-    assert 'ensureModule("library").then(() => lazyScript("/js/documents-ide.js"))' in view
+    assert 'ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js"))' in view
     assert not re.search(r'^lazyScript\("/js/documents-ide\.js"\)', view, re.M), "a bare top-level fetch races documents.js"
 
 
@@ -139,7 +139,7 @@ def test_the_output_panel_has_the_sidebar_grip_with_keys_and_a_height_per_docume
     for key in ("ArrowUp", "ArrowDown", "Home", "dblclick", "pointerdown"):
         assert key in grip, key
     assert "currentDoc.id" in _function(ide, "docIdeRunSaveHeight")
-    code = (JS / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     assert "docIdeRunGrip(dom" in _function(code, "docRunPanel")
 
 
@@ -147,7 +147,7 @@ def test_stop_is_disabled_once_a_script_has_nothing_left_to_run() -> None:
     sandbox = (ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets" / "sandbox_page.html").read_text(encoding="utf-8")
     #: The worker counts its own timers and says when the last one is gone.
     assert "t:'idle'" in sandbox and "pending:" in sandbox
-    code = (JS / "documents-code.js").read_text(encoding="utf-8")
+    code = with_pieces("documents-code.js")
     listener = code[code.index('if (data.t === "done")') : code.index('if (data.t !== "log") return;')]
     assert 'docRunSetStatus("Finished.", false)' in listener
     assert 'data.t === "idle"' in listener

@@ -16,7 +16,7 @@ that offers an icon or an emoji. What this holds:
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, with_pieces
 import re
 from pathlib import Path
 
@@ -46,8 +46,8 @@ def test_the_picker_is_fetched_on_first_use_with_its_own_styles():
     caller goes through the one door in editor.js (a boot script every
     caller reaches) rather than calling `openIconPicker` itself."""
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert 'iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js"]' in app
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    assert 'iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"]' in app
+    editor = frontend_text("editor.js")
     loader = editor[editor.index("function pickIconOrEmoji(") :][:400]
     assert 'iconPicker: ["openIconPicker"]' in app and "openIconPicker(options)" in loader
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -107,6 +107,6 @@ def test_every_shortcode_aliases_a_picker_emoji_and_the_old_248_survive():
     assert [code for code, target in pairs if target not in names] == []
     assert {"heart", "+1", "-1", "fire", "umbrella", "bug", "confounded"} <= {code for code, _ in pairs}
     # The completion asks the picker lazily, at call time, and says so to the loader.
-    prose = (JS / "documents-prose.js").read_text(encoding="utf-8")
+    prose = with_pieces("documents-prose.js")
     assert "window.iconShortcodes?.()" in prose and 'ensureModule("iconPicker")' in prose
     assert "DOC_EMOJI_SOURCE" not in prose

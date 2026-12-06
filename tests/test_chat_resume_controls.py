@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._app_js import app_js_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 #: app.js plus palette.js: the popup agent (Ctrl+K) was split out of app.js
@@ -71,10 +72,7 @@ def test_the_popup_agent_writes_its_thinking_as_it_arrives() -> None:
 
 def test_the_guide_reads_a_stream_and_can_fall_back() -> None:
     #: The Guide's chat moved from settings.js to help-chat.js (a lazy bundle).
-    settings = (
-        __import__("pathlib").Path(__file__).resolve().parent.parent
-        / "frontend" / "js" / "help-chat.js"
-    ).read_text(encoding="utf-8")
+    settings = with_pieces("help-chat.js")
     assert "async function helpChatStreamTurn({ pending, signal, body, line = null })" in settings
     assert 'api.stream("/help/ask/stream"' in settings
     #: The one-shot route stays as the fallback for a proxy that buffers.

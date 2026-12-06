@@ -5,9 +5,7 @@ to the list and the bar with it."""
 
 from pathlib import Path
 
-from tests._css_paths import FORMER_10, sheets
-
-CSS = Path(__file__).resolve().parent.parent / "frontend" / "css" / "10-responsive.css"
+CSS = Path(__file__).resolve().parent.parent / "frontend" / "css" / "library-lazy.css"
 SELECTOR = (
     "#tab-library > #library-subtabs:has(~ #library-view-whiteboard:not(.hidden) "
     "> #wb-canvas-view:not(.hidden)) {"
@@ -15,7 +13,7 @@ SELECTOR = (
 
 
 def test_the_rule_is_top_level_not_inside_a_phone_media_query():
-    css = sheets(*FORMER_10)  # in 10 until UI plan 13b moved it beside its component
+    css = CSS.read_text(encoding="utf-8")  # library-lazy.css since L459
     at = css.index(SELECTOR)
     line_start = css.rindex("\n", 0, at) + 1
     # A top-level rule starts in column 0; the phone version was indented

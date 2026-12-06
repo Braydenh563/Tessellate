@@ -7,9 +7,9 @@ at 6x (`wbMapNodeSize` under `wbMapLayoutPositions`, profiled). A cache missing
 topics is now filled by `wbIndexMapNodeElements`, one query and one batch of reads.
 """
 
-from pathlib import Path
+from tests._app_js import with_pieces
 
-MAP = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard-map.js").read_text(encoding="utf-8")
+MAP = with_pieces("whiteboard-map.js")
 
 
 def _fn(name: str) -> str:

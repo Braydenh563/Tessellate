@@ -301,6 +301,17 @@
   margin-inline-start: 0;
 }
 
+/* A notice's action is not a text action under a sentence: it ends the notice's row
+   at the right (08-consistency.css, `.notice`), which the outdent above undid once the
+   row wrapped at 360 (Open packages at the left, 205px short of the edge). */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: auto;
+}
+
 /* A collapsed hint keeps no gap under the title (1610: controls sat 6px low). */
 .setting-label > .setting-hint.is-collapsed {
   margin-top: calc(-1 * var(--space-1));
@@ -407,6 +418,20 @@
     row-gap: var(--space-2);
   }
 }
+/* A row with no kind chip (the confirmed patterns) has no head column: text and
+   meta at the left, the actions at the right (L-ui-modernisation-306: a ~160px
+   empty column pushed the text right and left Edit at the card's top left). */
+@media (min-width: 600px) {
+  .learned-row-solo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "text acts" "meta acts";
+  }
+}
+@media (max-width: 599.98px) {
+  .learned-row-solo {
+    grid-template-areas: "text" "meta" "acts";
+  }
+}
 /* The pager sits under the list, not beside it: the count belongs between
    its two buttons, which is where a reader looks for "where am I". */
 #learned-pager {
@@ -427,4 +452,50 @@
    `.learned-switch-stack` in the markup is what makes it not adjacent. */
 #learned-switches .learned-master {
   margin-bottom: var(--space-3);
+}
+
+/* About's facts as tiles (L-ui-modernisation-36): one fact per tile, the name over its value, two columns
+   from the tablet width and one on a phone. The lead paragraph above is the only running text. */
+.about-lead {
+  margin: 0 0 var(--space-6);
+}
+
+.about-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  text-align: left;
+}
+
+@media (min-width: 600px) {
+  .about-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.about-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+}
+
+.about-fact dt {
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+
+.about-fact dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+/* The licence tile carries a sentence and a link, so it takes the full row. */
+.about-fact:last-child {
+  grid-column: 1 / -1;
 }

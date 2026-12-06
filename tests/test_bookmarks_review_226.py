@@ -11,6 +11,7 @@ import threading
 from tessellate.core import deps, webclip
 from tessellate.core.database import Bookmark
 from tests.test_webclip import FakeResponse, net, page  # noqa: F401  (net and page are fixtures)
+from tests._app_js import frontend_text
 
 ICON = "data:image/png;base64," + "A" * 40_000
 
@@ -132,7 +133,7 @@ def test_the_app_sends_the_fetch_flag_on_its_own_saves():
 
     js = Path(__file__).resolve().parents[1] / "frontend" / "js"
     #: The add form and the edit form (library.js), and Save on a web result (web-results.js, lazy).
-    assert (js / "library.js").read_text().count("fetch: true") == 2
+    assert frontend_text("library.js").count("fetch: true") == 2
     assert "fetch: true" in (js / "web-results.js").read_text()
 
 

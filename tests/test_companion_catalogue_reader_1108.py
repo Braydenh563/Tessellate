@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from tests._cat_node import AVATARS, run
+from tests._app_js import frontend_text
+from tests._cat_node import run
 
 ACTS = {"look": {"ms": 2600, "w": 3, "cool": 12000, "poses": ["stand"]}, "nap": {"ms": 30000, "w": 0, "cool": 1, "poses": ["stand"]}}
 WAIT = "await new Promise((r) => setTimeout(r, 20));"
 
 
 def test_the_reader_is_wired_to_the_first_idle_decision_and_is_silent() -> None:
-    text = AVATARS.read_text(encoding="utf-8")
+    text = frontend_text("avatars.js")
     assert 'api("/companion-catalogue.json", { silent: true })' in text
     schedule = text[text.index("function nameMarkBuddySchedule()"):][:400]
     assert "nmb.cat.load();" in schedule

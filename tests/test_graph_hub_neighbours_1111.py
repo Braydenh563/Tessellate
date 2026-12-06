@@ -15,10 +15,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-WORKER = (FRONTEND / "js" / "graph-worker.js").read_text(encoding="utf-8")
+WORKER = worker_text()
 
 # A hub (0) with five neighbours; neighbours 1 and 2 each reach a far note (6, 7)
 # on the other side, so their lines cross each other and the hub's other lines

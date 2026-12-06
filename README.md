@@ -165,11 +165,11 @@ Open a section for the detail.
   answered when a later note answers it.
 - Goals keeps your goals and lists as cards with a progress bar and items you
   tick off; Chat can make, tick and finish them too.
-- In Agent mode the assistant has 82 tools to search, link, organise and act on
+- In Agent mode the assistant has 87 tools to search, link, organise and act on
   your notebook. Anything destructive asks first, as does any change or web
   request after it has read a web page or an imported note. Every step is
   shown.
-- 28 built-in skills (and your own) run multi-step jobs as a visible
+- 29 built-in skills (and your own) run multi-step jobs as a visible
   checklist. Small models are first-class: a small-model mode gives a 4B model
   one step and one tool at a time.
 - A command palette (`Ctrl`/`Cmd`+`K`) runs any command or goes to any place
@@ -276,8 +276,13 @@ Captured from the app in the dark theme at 1440 by 900.
 </p>
 
 <details>
-<summary><b>Seventeen more</b>: the Library and its Activity view, Timeline, Reminders, Documents and focus mode, a board, a mind map, the command palette, Tools and features, Settings, Your look, the popup agent, the corner companion, Atlas, light and dark side by side, and a phone</summary>
+<summary><b>Twenty more</b>: Chat with no model connected, the Library and its Activity view, Timeline, Reminders, Documents and focus mode, the page reader, the OCR workspace, a board, a mind map, the command palette, Tools and features, Settings, Your look, the popup agent, the corner companion, Atlas, light and dark side by side, and a phone</summary>
 <br>
+
+<p align="center">
+  <img src="docs/screenshots/chat-empty.png" alt="Chat with no model connected: an empty conversation with starter questions to try, saved chats beside it, and a line above the box saying that chat answers from your notes until a model is connected" width="850">
+  <br><sub><b>No model needed</b>: chat still answers from your notes, and says what waits for a model</sub>
+</p>
 
 <p align="center">
   <img src="docs/screenshots/library.png" alt="Library: chats, boards, mind maps, documents and notes as cards in one grid, with a filter chip per kind and its count" width="850">
@@ -310,6 +315,16 @@ Captured from the app in the dark theme at 1440 by 900.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with the regions Tesseract found outlined, and its reading beside it with a confidence for each region" width="850">
+  <br><sub><b>Page reader</b>: a scanned PDF, page by page, with the text read from each page beside it</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a scanned invoice: each block of text outlined on the picture, and the recognised text beside it in five numbered regions with a confidence each, Read again, Copy all and Save as note below" width="850">
+  <br><sub><b>OCR workspace</b>: the text Tesseract read from a picture, region by region, ready to correct, copy or save as a note</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/whiteboard.png" alt="A board: a banner, coloured cards in two columns, and a release flow of shapes with text inside them, joined by connectors labelled yes, no and after a week" width="850">
   <br><sub><b>Boards</b>: cards, shapes that hold text, and connectors that carry a label</sub>
 </p>
@@ -320,7 +335,7 @@ Captured from the app in the dark theme at 1440 by 900.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/palette.png" alt="The command palette: the word new matching the create commands, a preview of the chosen one, and a last row that searches everything" width="850">
+  <img src="docs/screenshots/palette.png" alt="The command palette: the word new matching the create commands, new note first, with a preview of the chosen one" width="850">
   <br><sub><b>Command palette</b>: Ctrl/⌘-K runs a command or goes to a place, and hands a search to Find anything</sub>
 </p>
 
@@ -452,6 +467,7 @@ questions and answers, and the app says so in one line.
 | Speaker labels, engine (sherpa-onnx) | Tells voices apart in a recording so a transcript reads Speaker 1, Speaker 2; the Speakers bundle installs it with its models |
 | Speaker labels, models (pyannote and WeSpeaker) | The two small models it reads, a pinned 34 MB download kept in the data folder; works offline |
 | Translate offline (Bergamot, English to Spanish) | Translate this, in the command palette, with no model; a pinned 27 MB download that works offline |
+| Translate offline, Spanish to English, French, German, Italian, Portuguese (Bergamot) | One translation package per language, both ways (Spanish the way back), 26 to 53 MB each, added to the translator's picker; the More translation languages bundle installs them all |
 | Live captions, engine (whisper.cpp) | Words appear as you speak into the microphone, on this computer; the Live captions bundle installs it with its model in one click |
 | Live captions, model (tiny.en) | The small English speech model the engine reads; a pinned 32 MB download kept in the data folder; works offline |
 | Natural voice, engine (Piper) | Reads notes and a spoken overview aloud in a natural voice, on this computer; the Natural voice bundle installs it with its voice in one click |
@@ -496,33 +512,43 @@ vulnerability, see [SECURITY.md](SECURITY.md).
 Each interaction has a time budget, held by a test that fails when it is
 exceeded (`tests/test_budgets.py` for the server, `tests-e2e/specs/budgets.spec.js`
 in a real browser; the table is `BUDGETS` in `src/tessellate/api/routes_bench.py`).
-Measured in headless Chromium on a four-core machine under load, on a 500-note
+Measured in headless Chromium on a four-core machine at idle (load under 2 before each run), on a 500-note
 notebook with a board of 500 objects and a document of 50,000 words. Each
 measured figure is the slowest of four runs' medians; the budget is 1.5 times it.
 
 | Interaction | Measured (ms) | Budget (ms) |
 | --- | --- | --- |
-| Boot to first paint | 713 | 1070 |
-| First interaction | 4639 | 6960 |
-| List paint | 139 | 210 |
-| Search | 30 | 50 |
+| Boot to first paint | 302 | 460 |
+| First interaction | 2035 | 3060 |
+| List paint | 65 | 100 |
+| Search | 23 | 40 |
 | Board open | 108 | 170 |
-| Document open | 359 | 540 |
+| Document open | 116 | 180 |
 
 The same figures as bars, slowest first (first interaction left out, as it would
 dwarf the rest):
 
 | Interaction | Measured | |
 | --- | --- | --- |
-| Boot to first paint | 713 ms | ██████████████ |
-| Document open | 359 ms | ███████ |
-| List paint | 139 ms | ███ |
+| Boot to first paint | 302 ms | ██████ |
+| Document open | 116 ms | ██ |
 | Board open | 108 ms | ██ |
-| Search | 30 ms | █ |
+| List paint | 65 ms | █ |
+| Search | 23 ms | █ |
 
 The first interaction is the first click the app answers after a cold start,
 with the session kept. `GET /models/bench/budgets?live=true` times the server's
 share of each against your own notebook.
+
+The budget's boot is a cold start at desktop width. The second start and a phone
+are faster. These were measured on the same notebook in one run, at machine load 1.4, as the p50 of five
+(`tests-e2e/boot-warm-measure.js`):
+
+| Start | First paint | App ready |
+| --- | --- | --- |
+| Cold, 1440x900 | 256 ms | 1549 ms |
+| Warm, the service worker and cache | 180 ms | 1115 ms |
+| Cold, phone 390x844 | 207 ms | 1414 ms |
 
 ## Documentation
 
@@ -530,6 +556,7 @@ share of each against your own notebook.
 | --- | --- |
 | [INSTALL](docs/INSTALL.md) | The Windows installer, the launcher, manual setup, updating and uninstalling |
 | [DOCKER](docs/DOCKER.md) | Running Tessellate in Docker: compose, volumes, ports, a model server on the host |
+| [VS Code extension](editors/vscode/README.md) | Save a selection, search notes and open one read only from VS Code |
 | [MCP](docs/MCP.md) | The MCP server: tools, resources, client config, security |
 | [MODELS](docs/MODELS.md) | Which model suits your machine, and using a server other than Ollama |
 | [PRIVACY](docs/PRIVACY.md) | What touches the network, private-note encryption, sessions |
@@ -537,7 +564,7 @@ share of each against your own notebook.
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit, and where to change any given thing |
 | [DESIGN](docs/DESIGN.md) | The design system every screen is written against |
 | [RELEASING](docs/RELEASING.md) | How a version is cut and published |
-| [ROADMAP](docs/ROADMAP.md) | The entry point to the plans, the plan documents in one list, and where each kind of work is written down |
+| [ROADMAP](docs/ROADMAP.md) | The direction, the policies and the index of plans (open work is in LEDGER and the plans) |
 | [CHANGELOG](CHANGELOG.md) | What changed, release by release |
 | [SECURITY](SECURITY.md) | How to report a vulnerability |
 
@@ -552,7 +579,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: the
 one rule is that every feature must work with no cloud service. In short:
 
 ```
-pytest -n auto                  # 25,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 27,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests that name your files
 ruff check .                    # what CI lints with
 ```

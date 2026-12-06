@@ -17,9 +17,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-TIMELINE = (JS / "timeline.js").read_text()
+TIMELINE = frontend_text("timeline.js")
 CALENDAR = (JS / "timeline-calendar.js").read_text()
 
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = (ROOT / "frontend" / "js" / "documents-prose-check.js").read_text(encoding="utf-8")
+SRC = (ROOT / "frontend" / "js" / "documents-complete.js").read_text(encoding="utf-8")
 
 
 def _function(head: str) -> str:

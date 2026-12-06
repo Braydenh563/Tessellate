@@ -12,11 +12,10 @@ The hand-over now asks only whether motion is still (`nameMarkMotionStill`).
 
 from __future__ import annotations
 
-from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
-AV = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def _fn(name: str) -> str:

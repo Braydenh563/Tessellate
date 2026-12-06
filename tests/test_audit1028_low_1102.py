@@ -25,7 +25,8 @@ def _rule(text: str, selector: str) -> str:
 def test_u44_find_panel_labels_sit_on_the_type_scale():
     # CodeMirror sets `& label { font-size: 80% }` (11.776px at 14.72px) on a
     # scoped class; the app's rule has to beat it, so it names .cm-editor.
-    body = _rule((CSS / "library-lazy.css").read_text(), ".doc-editor .cm-editor .cm-panel.cm-search label")
+    # Notes share the find bar since L-world-class-17, hence the `:is()`.
+    body = _rule((CSS / "library-lazy.css").read_text(), ":is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search label")
     assert "font-size: var(--text-xs)" in body
 
 
@@ -45,7 +46,7 @@ def test_s67_timeline_and_notes_views_use_the_one_plural_helper():
         for line in (js / name).read_text().split("\n"):
             # a thousands-separated count ("1,204 words") keeps its own guard
             assert '=== 1 ? "" : "s"' not in line or "toLocaleString" in line, (name, line)
-    timeline = (js / "timeline.js").read_text()
+    timeline = frontend_text("timeline.js")
     assert "return nounCount(n, unit);" in timeline
     assert "return nounCount(n, name);" in timeline
 
@@ -172,7 +173,7 @@ def test_u40_an_empty_board_ghosts_loose_cards_not_a_mind_map_tree():
 
 def test_s93_a_jump_to_a_note_that_is_not_there_says_so_and_returns_the_address():
     js = (ROOT / "frontend" / "js" / "capture-ask.js").read_text()
-    flash = js[js.index("async function flashEntry(id)") :]
+    flash = js[js.index("async function flashEntry(id") :]
     missing = flash[flash.index("if (!card) {") :][:600]
     assert 'recordTabVisit("notes", "browse", "", { refine: true });' in missing
     assert 'announce("");' in missing and 'toast("No such note.")' in missing

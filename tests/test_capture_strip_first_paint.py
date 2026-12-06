@@ -33,7 +33,7 @@ def test_the_capture_strip_is_collapsed_in_the_markup():
 
 
 def test_boot_code_unfolds_it_for_a_saved_expanded_choice():
-    boot = _read("frontend", "js", "notes-list.js")
+    boot = frontend_text("notes-list.js")
     body = boot.split("function foldNoteToolbarForFirstPaint() {", 1)[1].split("\n}\n", 1)[0]
     # The same key and the same default as the bundle's own reading.
     key = re.search(r'const DOC_TOOLBAR_COLLAPSED_KEY = "([^"]+)"', documents_text()).group(1)
@@ -96,3 +96,13 @@ def test_the_folded_strips_view_well_is_the_fingers_44px_not_52():
         r"#tab-documents #doc-view-seg > button,\s*#note-toolbar #entry-view-seg > button\s*\{\s*min-height:\s*calc\(2\.75rem - 0\.5rem\);",
         block,
     )
+
+
+def test_showing_capture_fetches_the_bundle_that_mounts_the_strips_tools():
+    # L-ui-modernisation-305: More, line numbers and the fold chevron are
+    # mounted by the Library bundle, which was fetched on the box's first
+    # focus, so they were absent until the owner clicked in. Showing Capture
+    # fetches it, so they are there at rest.
+    nav = frontend_text("navigation-tabs.js")
+    body = nav.split("function showNotesSection(", 1)[1].split('if (name === "writing-room")', 1)[0]
+    assert 'ensureModule("library")' in body

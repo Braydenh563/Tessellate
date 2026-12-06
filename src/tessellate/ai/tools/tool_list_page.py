@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
+from tessellate.core import mcp_scope
 from tessellate.core.database import Category, Entry
 from tessellate.entry import manager, manager_categories
 
@@ -52,7 +53,8 @@ def category_exists(session: Session, name: str) -> bool:
 def unknown_category_hint(session: Session, category: str) -> str | None:
     """A name that is not a category matches nothing, on purpose; a model
     that guessed "notes" needs to be told that, and shown the real ones."""
-    if category_exists(session, category):
+    #: A scoped token (core/mcp_scope.py) is never told the names outside its scope.
+    if category_exists(session, category) or mcp_scope.current.get() is not None:
         return None
     known = ", ".join(f"“{c['name']}”" for c in manager_categories.all_categories(session)[:12])
     return (
@@ -62,9 +64,31 @@ def unknown_category_hint(session: Session, category: str) -> str | None:
     )
 
 
-def describe_filters(category: str, tag: str, since_days: int | None) -> str:
-    return ", ".join(
-        part
-        for part in (category, f"#{tag}" if tag else "", f"last {since_days} days" if since_days is not None else "")
-        if part
-    )
+def describe_filters(category: str, tag: str, span: str) -> str:
+    """"Work, #golf, this week": the step's own words for the window, never a
+    day count ("last 6 days" for "this week" on a Saturday, L-chat-299)."""
+    return ", ".join(part for part in (category, f"#{tag}" if tag else "", span) if part)
+
+
+def span_facts(session: Session, base: list, tag: str, since: object, pairs: list[tuple[dict, Entry]], total: int) -> dict:
+    """What a `since` listing adds (L-chat-299): the window in words, each
+    note's written day, which notes were only edited in it, how many were
+    written in it, and, when it holds none, the newest notes written before
+    it, so "what did I write this week" can say none and still show the
+    latest with their real dates. `base` is every filter but the window."""
+    from tessellate.ai.tools._common import _note_summary, _since_clause, _since_said, _since_window, written_on
+
+    bounds = _since_window(since)
+    if bounds is None:
+        return {}
+    low = bounds[0]
+    for summary, entry in pairs:
+        summary["written"] = written_on(entry)
+        if entry.created_at is not None and entry.created_at.replace(tzinfo=None) < low:
+            summary["written_earlier"] = True
+    written_only = [*base, _since_clause(since, (Entry.created_at,))]
+    facts: dict = {"span": _since_said(since), "written_matching": page_of_notes(session, written_only, tag, 0, 1)[1]}
+    if not total:
+        before = page_of_notes(session, [*base, Entry.created_at < low], tag, 0, 3)[0]
+        facts["newest_before"] = [{**_note_summary(session, e), "written": written_on(e)} for e in before]
+    return facts

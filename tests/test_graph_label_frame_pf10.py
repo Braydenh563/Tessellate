@@ -17,10 +17,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import gc_frame, unwrapped
+from tests._js_scope import gc_frame, canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -130,3 +130,20 @@ def test_any_other_draw_request_drops_the_kept_base():
     request = _fn("gcRequestDraw")
     assert "s.labelFrame = null" in request
     assert request.index("s.labelFrame = null") < request.index("s.drawQueued ||")
+
+
+def test_no_canvas_copy_while_the_camera_moves() -> None:
+    """A fit glide's zoom steps each drop the kept canvas, so a copy taken under one is never shown (PF10)."""
+    gc_draw = _fn("gcDraw")
+    keepable = re.search(r"const keepable =(.*?);", gc_draw, re.S)
+    assert keepable, "gcDraw no longer decides keepable"
+    assert "s.cameraAt" in keepable.group(1) and "GC_KEEP_STILL_MS" in keepable.group(1)
+    assert re.search(r"const GC_KEEP_STILL_MS = \d+;", CANVAS)
+
+
+def test_no_canvas_copy_on_a_map_whose_full_draw_is_dear() -> None:
+    """The copy is a drawImage of the visible canvas: it forces the whole frame's raster at once (PF10)."""
+    keepable = re.search(r"const keepable =(.*?);", _fn("gcDraw"), re.S)
+    assert keepable, "gcDraw no longer decides keepable"
+    assert "!gcTickSnaps(s)" in keepable.group(1)
+    assert re.search(r"function gcTickSnaps\(s\) \{\s*return \(s\.drawCost \|\| 0\) > GC_GLIDE_COST_MS;", CANVAS)

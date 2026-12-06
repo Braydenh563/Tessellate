@@ -15,6 +15,7 @@ from pathlib import Path
 
 from tessellate.repo import bookmarks
 from tests._js_scope import exported, is_wrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +25,7 @@ def _read(*parts: str) -> str:
 
 
 JS = _read("frontend", "js", "library-links.js")
-LIB = _read("frontend", "js", "library.js")
+LIB = frontend_text("library.js")
 CSS = _read("frontend", "css", "library-lazy.css")
 HTML = _read("frontend", "index.html")
 

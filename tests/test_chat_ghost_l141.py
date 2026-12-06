@@ -56,4 +56,4 @@ def test_the_quick_note_and_capture_card_complete_inside_their_own_surface():
         assert box in SRC.split("CHAT_GHOST_BOXES =", 1)[1].split(";", 1)[0]
     assert 'input.closest("dialog, .capture-card") || document.body' in SRC
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert 'id="quick-note-text"' in html and html.index("<dialog id=\"quick-note\"") < html.index('id="quick-note-text"')
+    assert 'id="quick-note-text"' in html and html.index("<sheet-host id=\"quick-note\"") < html.index('id="quick-note-text"')

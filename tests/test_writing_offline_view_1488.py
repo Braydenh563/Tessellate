@@ -16,13 +16,14 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
-DESK = (ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+DESK = unwrapped((ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -62,7 +63,7 @@ def test_the_gate_runs_at_load_and_on_every_change_of_model():
 
 
 def test_a_note_menu_offers_translate_only_with_a_model():
-    menu = (ROOT / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8")
+    menu = unwrapped((ROOT / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8"))
     assert re.search(r"\.\.\.\(aiIsOff\(\) \? \[\] : \[\{\n\s+label: \"ph:translate Translate\"", menu)
 
 

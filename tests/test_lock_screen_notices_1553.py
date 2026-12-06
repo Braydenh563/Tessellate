@@ -24,10 +24,12 @@ import re
 import subprocess
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 
 from tests._frozen_clock import FIXED_NOW, freeze_reminder_clock
 from tests.test_clock_panel_1551 import CLOCK_PART, HARNESS, needs_node
-from tests._app_js import index_html_text
+from tests._app_js import frontend_text, index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
@@ -221,7 +223,7 @@ def test_the_eager_scripts_carry_none_of_it():
         assert "lockNotices" not in (JS / name).read_text(encoding="utf-8"), name
     find = (JS / "spaces-find.js").read_text(encoding="utf-8")
     assert 'if (prefs.has("utility-clocks")) ensureModule("utilities")' in find, "the digest's key rides on utility-clocks"
-    tools = (JS / "utility-tools.js").read_text(encoding="utf-8")
+    tools = unwrapped((JS / "utility-tools.js").read_text(encoding="utf-8"))
     assert '["paintReminderList", lockSave], ["showLockScreen", paintLock]' in tools
     assert 'else if (utilityOps.lockOn()) prefs.set("utility-clocks", "[]")' in tools
 
@@ -267,7 +269,7 @@ PRESSED_SETTERS = {
 
 def test_a_segmented_control_that_sets_aria_pressed_sets_active_beside_it():
     for name, anchor in PRESSED_SETTERS.items():
-        text = (JS / name).read_text(encoding="utf-8")
+        text = frontend_text(name)
         near = text[text.index(anchor) :][:360]
         assert 'classList.toggle("active"' in near, name
 

@@ -9,7 +9,6 @@ import logging
 import re
 from datetime import datetime
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import activity, composer_cancel, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise
@@ -17,8 +16,8 @@ from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
 from tessellate.ai.tools._common import _visible
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import reminders as reminder_repo
 
 NOTE_LIMIT = 400
@@ -26,11 +25,7 @@ log = logging.getLogger("tessellate.chat")
 
 
 def _notes(session: Session) -> list[dict]:
-    rows = (
-        session.query(Entry.id, Entry.content, Entry.created_at, Category.name, Entry.archived_at, Entry.is_draft, Entry.tags)
-        .outerjoin(Category, Entry.category_id == Category.id)
-        .filter(*_visible()).order_by(Entry.created_at.desc()).limit(NOTE_LIMIT).all()
-    )
+    rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)
     return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags)} for i, c, made, cat, gone, draft, tags in rows]
 
 
@@ -41,6 +36,13 @@ def _tags(raw: str | None) -> list[str]:
     except ValueError:
         return []
     return [str(t) for t in got] if isinstance(got, list) else []
+
+
+def _goals(session: Session) -> list[dict]:
+    """Every goal and list, open and achieved, shaped as the Goals tab reads them (`repo.goals.shape`)."""
+    from tessellate.repo import goals as goals_repo
+
+    return goals_repo.page(session, state="all")["goals"]
 
 
 def _reminders(session: Session) -> list[dict]:
@@ -87,7 +89,7 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     text = " ".join((question or "").split())
     try:
         if _FORGETTING.search(text):
-            ctx = Ctx(question=text, notes=_notes(session), now=now, reminders=_reminders(session))
+            ctx = Ctx(question=text, notes=_notes(session), now=now, reminders=_reminders(session), goals=_goals(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = reply.text if reply else ""
         elif _CONTRADICTIONS.search(text):
@@ -151,13 +153,29 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     failure is logged and leaves the question to the older readers."""
     if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice)) is not None:
         return early
+    opened = _to_open(session, asked or question)
+    if any(item["kind"] != "note" for item in opened):
+        return None  # the open act's own (ai/open_acts.py): a button per thing, not the composer's note links
     if _summary_goes_elsewhere(session, question):
         return None
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     ctx = Ctx(question=question, notes=_notes(session), now=now, history=history, seed=seed, open_ids=open_ids,
-              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), voice=voice)
-    return _extra_events(ctx)
+              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice)
+    said = _extra_events(ctx)
+    if said and opened:
+        #: Only notes matched: the composer's own answer and link stay (the ranker's defining note, the follow-ons
+        #: that read it), and the open act's buttons ride under it (reply-kit.js `replyOpenPanel`).
+        said = [*said, {"type": "panel", "panel": "open_items", "items": opened}]
+    return said
+
+
+def _to_open(session: Session, typed: str) -> list[dict]:
+    """The things "open Test Document" names (a document, board, map or a note by its title), for the open act."""
+    from tessellate.ai import open_acts
+
+    parsed = open_acts.read(typed)
+    return (open_acts.plan(session, parsed).get("open") or []) if parsed else []
 
 
 def _summary_goes_elsewhere(session: Session, question: str) -> bool:
@@ -182,8 +200,10 @@ def _extra_events(ctx: Ctx) -> list[dict] | None:
     out: list[dict] = [{"type": "answer", "delta": reply.text}]
     if reply.offer:
         out.append({"type": "offer", "offer": reply.offer})
-    elif reply.asks:
+    if reply.asks:  # a deck saves as a note and offers its study run (L-chat-287)
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
+    if getattr(reply, "study", None):
+        out.append({"type": "study", "study": reply.study})
     return out
 
 
@@ -201,7 +221,7 @@ def reminder_events(session: Session, question: str, *, now: datetime) -> list[d
         reply = composer_reminders.answer(ctx) or composer_plan._when_reply(ctx, text)  # noqa: SLF001
         if reply is None:
             #: "what's on today": the agenda the composer lays out, the notes' dates and the reminders together.
-            reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders))
+            reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders, goals=_goals(session)))
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the reminder reader failed")
         return None
@@ -257,7 +277,21 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
     """What the app knows that a model is handed as facts: the reminders'
     answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
     tool for (`ai/parity_reads`)."""
-    return reminder_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+
+
+def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """What the Goals table answers to `question` ("what goals do I have",
+    "what's left on X"), as an answer event, or None: the composer's answer
+    with no model, the model's facts with one (decision 75 parity)."""
+    from tessellate.ai.composer_study import Ctx
+
+    try:  # through composer_extra, the composer's front door for these asks (tests/test_composer_boundary.py)
+        reply = composer_extra.composer_goals.answer(Ctx(question=" ".join((question or "").split()), notes=[], now=now, goals=_goals(session)))
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the goals reader failed")
+        return None
+    return [{"type": "answer", "delta": reply.text}] if reply else None
 
 
 def read_events(session: Session, question: str, *, model: bool = False) -> list[dict] | None:
@@ -404,7 +438,7 @@ def saved_joke(session: Session, seed: str = "") -> tuple[int, str] | None:
     from tessellate.entry import manager
 
     found = []
-    for entry in session.scalars(select(Entry).where(*_visible()).order_by(Entry.created_at.desc()).limit(500)):
+    for entry in chat_pool_repo.newest_notes(session, tuple(_visible()), 500):
         filed = {t.lower() for t in manager.shown_tags(entry)} | {str(manager.category_name_for(session, entry) or "").lower()}
         if filed & _JOKE_FILED or "fun" in filed:
             found.append(entry)

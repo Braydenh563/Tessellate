@@ -254,6 +254,7 @@ flows.link = async (env) => {
 //: flow does not call them: it clicks each candidate, as a person would, and
 //: keeps the first that does what a click on a node or a link should.
 const graphPoints = () => {
+  const sw = renderGraphCanvas.sweep;
   const s = gcTab;
   const r = s.canvas.getBoundingClientRect();
   const t = s.transform || d3.zoomIdentity;
@@ -282,7 +283,15 @@ flows.graph = async (env) => {
   if (!ready) throw new Error('the graph never drew nodes');
   await env.wait(3000); // let the layout settle
   await env.overflow('graph');
+  //: A cold layout is still drifting at three seconds: click only where the node stood still between two reads.
   let pts = await env.js(graphPoints);
+  for (let i = 0; i < 20 && pts.node; i++) {
+    await env.wait(400);
+    const again = await env.js(graphPoints);
+    const still = again.node && again.node.id === pts.node.id && Math.hypot(again.node.x - pts.node.x, again.node.y - pts.node.y) < 0.5;
+    pts = again;
+    if (still) break;
+  }
   if (!pts.nodes.length) throw new Error(`no node on screen among ${pts.total}`);
   env.at('click a node');
   let popup = null;
@@ -506,6 +515,8 @@ flows.notifications = async (env) => {
   await env.page.waitForSelector('#notif-panel:not(.hidden)', { timeout: 4000 });
   await env.wait(500);
   const rows = () => env.js((key) => [...document.querySelectorAll('#notif-list > li')].filter((li) => li.textContent.includes(key)).length, k);
+  //: The panel paints on the next frame after the bell opens it: a loaded machine is slower than the fixed wait.
+  for (let i = 0; i < 16 && (await rows()) !== 2; i++) await env.wait(250);
   if ((await rows()) !== 2) throw new Error(`the panel shows ${await rows()} of the 2 notifications`);
   await env.overflow('notifications panel');
   env.at('remove one');
@@ -524,7 +535,8 @@ flows.notifications = async (env) => {
   await env.page.locator('#notif-close').click();
   await env.wait(400);
   if (await env.page.isVisible('#notif-panel')) throw new Error('the panel did not close');
-  await env.js((key) => { for (const n of storedNotifications().filter((x) => String(x.title).includes(key))) dismissNotification(n); }, k);
+  //: notifications.js is wrapped (L-world-class-921), so its dismiss is not a global: the run's rows go by the store.
+  await env.js((key) => prefs.set(NOTIFICATIONS_KEY, JSON.stringify(storedNotifications().filter((x) => !String(x.title).includes(key)))), k);
 };
 
 //: The dashboard on a notebook with properties and private notes: every widget
@@ -576,7 +588,12 @@ async function clearToasts(env) {
 //: "Jump to a settings section" menu on a phone.
 async function goSettings(env, name) {
   if (env.phone) await env.page.selectOption('#settings-jump', name);
-  else await env.page.locator(`#settings-nav button[data-section="${name}"]`).click();
+  else {
+    try { await env.page.locator(`#settings-nav button[data-section="${name}"]`).click(); } catch (e) {
+      const state = await env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); const r = b && b.getBoundingClientRect(); return b ? { w: r.width, h: r.height, hidden: b.hidden, cls: b.className, parent: b.parentElement.className } : null; }, name);
+      throw new Error(`cannot press the ${name} section in the nav: ${JSON.stringify(state)} ${String(e.message).split('\n')[0]}`);
+    }
+  }
   await env.wait(450);
   //: Packages draws its rows from the server and then hides the controls of
   //: what is not installed (the voice options): before that, the raw HTML is
@@ -595,6 +612,9 @@ async function goSettings(env, name) {
   }
 }
 
+//: Simple mode (General) hides What it learned from the nav on purpose, so after a reload with it on that section cannot be pressed.
+const sectionShown = (env, name) => env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); return Boolean(b && b.offsetParent); }, name);
+
 async function openSettingsByGear(env) {
   await env.reset();
   if (env.phone) await env.js(() => openSettingsModal());
@@ -609,7 +629,9 @@ async function openSettingsByGear(env) {
 //: Simple mode hides sections of Settings itself and the Graph, Timeline and Reminders tabs, so a run that
 //: turned it on could not go back to read the other switches (the nav buttons are display:none).
 //: The read-back and put-back could not reach What it learned behind it either; tests/test_usage_ledger.py covers it.
-const SETTINGS_SKIP = /pref-simple-mode|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
+//: `#mcp-client-*` are the Make a link form's fields, read once when the link is made and cleared after:
+//: not a saved preference, so a reload resets them by design.
+const SETTINGS_SKIP = /pref-simple-mode|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
 
 //: Every switch visible in the current section: its index, label and state.
 //: With `want` ({ label, nth }), the element of that switch instead, found in the
@@ -630,7 +652,7 @@ function switchesInPage(want) {
     const label = c.closest('label') || c;
     //: Reachable the way a person reaches it: it has a box, and what is at its
     //: middle is it (a switch in a closed fold, or under another panel, is not).
-    //: 'center', not 'nearest': a row scrolled in from above lands under the section's sticky heading and fails the hit test below.
+    //: 'center', not 'center': a row scrolled in from above lands under the section's sticky heading and fails the hit test below. // not 'nearest': a row at the edge sits under the sticky tools filter or the phone header
     label.scrollIntoView({ block: 'center' });
     const r = label.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return false;
@@ -687,15 +709,19 @@ async function countWrites(env) {
       const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
       if (method === 'GET' || method === 'HEAD') return send.apply(this, arguments);
       window.__dfWrites++;
-      return send.apply(this, arguments).finally(() => { window.__dfWrites--; });
+      //: Counted down in a later task, not in the answer's own: the app reads the body and raises its
+      //: toast in microtasks that run before it, so a zero means the save's toast is already on the page
+      //: (deepflows SHARD=7, 390 dark: "Keep Atlas on this machine" raised its toast after the count
+      //: reached zero and the toast took the next press).
+      return send.apply(this, arguments).finally(() => setTimeout(() => { window.__dfWrites--; }, 0));
     };
   });
 }
 
 async function settleSaves(env) {
   await env.page.waitForFunction(() => window.__dfWrites === 0, null, { timeout: 8000, polling: 50 }).catch(() => {});
-  //: The toast is raised in the same task as the save's answer; one frame lets it draw.
-  await env.wait(60);
+  //: The count above reaches zero after the toast is raised; one frame lets it draw.
+  await env.js(() => new Promise((done) => requestAnimationFrame(() => done())));
   if (env.phone && await env.page.locator('.toast').count()) await clearToasts(env);
 }
 
@@ -755,6 +781,9 @@ async function putBack(env, sections, toggled) {
 //: A failed run still puts the notebook back as it found it.
 flows.settings = async (env) => {
   const toggled = [];
+  //: The web search card asks for the SearXNG status, which answers 503 ("Still checking Docker") while its
+  //: Docker probe takes longer than its 250ms budget: designed and pinned (test_model_deadline_1029), read silently.
+  env.expect(503, '/websearch/searxng/status');
   //: Every write to a kept-on-this-device switch is logged (key, value, ms since load, kept across
   //: reloads in sessionStorage), so a switch that reads wrong names the write that left it so.
   await env.page.addInitScript(() => {
@@ -774,7 +803,6 @@ flows.settings = async (env) => {
   //: Web search asks whether Docker is up through a probe with a 0.25 s budget and
   //: answers 503 "Still checking" on the first slow one (routes_websearch.py,
   //: STATUS_BUDGET); every caller treats that as "no answer yet".
-  env.expect(503, '/websearch/searxng/status');
   try {
     await settingsBody(env, toggled);
   } catch (e) {
@@ -803,10 +831,12 @@ async function settingsBody(env, toggled) {
     for (const s of spill) env.report(`settings ${section}: the fold "${s.text}" has content ${s.spill}px outside its heading row`);
     const here = await switchesHere(env);
     for (const sw of here) {
-      if (SETTINGS_SKIP.test(`${sw.id} ${sw.label}`)) { skipped.push(`${section}: ${sw.label.slice(0, 40)}`); continue; }
+      //: Extras are installs (a package, a model download), not preferences: pressing one runs it, and it reads back from the machine.
+      if (section === 'extras' || SETTINGS_SKIP.test(`${sw.id} ${sw.label}`)) { skipped.push(`${section}: ${sw.label.slice(0, 40)}`); continue; }
       //: An earlier switch can switch this one off ("Pause all learning").
       if (!(await switchesHere(env)).some((x) => (sw.id ? x.id === sw.id : x.i === sw.i))) { skipped.push(`${section}: ${sw.label.slice(0, 40)} (turned off by another)`); continue; }
       //: The toast an earlier press raised sits over the next switch at 390 ("Keep Atlas on this
+      await settleSaves(env);
       //: machine" says so in two lines): the press lands on the toast (deepflows SHARD=7, measured hit
       //: `toast` at 194,722). A person waits for it to go; the run puts it away, before and after each press.
       //: Only a phone: wider, the toast sits clear of the switches, and the 1.3 s a press costs put
@@ -843,6 +873,7 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
     if (!mine.length) continue;
+    if (!env.phone && !(await sectionShown(env, section))) { skipped.push(`${section}: hidden by Simple mode after reload`); continue; }
     await goSettings(env, section);
     const here = await switchesHere(env);
     for (const t of mine) {
@@ -863,6 +894,7 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     const mine = toggled.filter((t) => t.section === section);
     if (!mine.length) continue;
+    if (!env.phone && !(await sectionShown(env, section))) continue;
     await goSettings(env, section);
     const here = await switchesHere(env);
     for (const t of mine) {
@@ -936,7 +968,7 @@ flows.palette = async (env) => {
 
 flows.tabs = async (env) => {
   const names = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders'];
-  const moreLabel = { graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders' };
+  const moreLabel = { graph: 'Graph', graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders' };
   if (env.phone) {
     const dock = await env.js(() => { const d = document.getElementById('phone-tab-dock').getBoundingClientRect(); return { bottom: d.bottom, h: innerHeight }; });
     if (Math.abs(dock.bottom - dock.h) > 1.5) throw new Error(`the tab bar is not pinned to the bottom: ends at ${dock.bottom} of ${dock.h}`);
@@ -1095,7 +1127,7 @@ flows.views = async (env) => {
   }
 };
 
-//: Find anything: the notebook-wide search, by the way a person reaches it on this screen.
+//: Find anything: the notebook-wide search, by the way a person reaches it on this screen (a phone: the header's App menu, not the tab bar's More).
 async function openFind(env) {
   if (env.phone) {
     // The sheet may still be animating out from the last use: wait until no menu rows

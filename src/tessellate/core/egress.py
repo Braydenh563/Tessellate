@@ -39,6 +39,7 @@ from __future__ import annotations
 import functools
 import ipaddress
 import json
+import logging
 import socket
 import sys
 import threading
@@ -312,37 +313,46 @@ def _record(  # noqa: PLR0913
     _schedule_flush()
 
 
+def _on_connect(args: tuple) -> None:
+    address = args[1] if len(args) > 1 else None
+    # AF_UNIX addresses are a path (str or bytes): a file, not a host.
+    if not isinstance(address, tuple) or not address:
+        return
+    host = address[0]
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "replace")
+    if not isinstance(host, str):
+        return
+    port = address[1] if len(address) > 1 and isinstance(address[1], int) else None
+    _record("connect", host, port)
+
+
+def _on_lookup(args: tuple) -> None:
+    host = args[0] if args else None
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "replace")
+    if not isinstance(host, str) or not host:
+        return
+    if _is_address(host):
+        # A numeric "lookup" is parsed on this machine and asks no
+        # resolver anything; the connect that may follow is recorded.
+        return
+    port = args[1] if len(args) > 1 and isinstance(args[1], int) else None
+    _record("lookup", host, port)
+
+
 def _hook(event: str, args: tuple) -> None:
     if event not in _WATCHED:
         return
     try:
         if event == "socket.connect":
-            address = args[1] if len(args) > 1 else None
-            # AF_UNIX addresses are a path (str or bytes): a file, not a host.
-            if not isinstance(address, tuple) or not address:
-                return
-            host = address[0]
-            if isinstance(host, bytes):
-                host = host.decode("ascii", "replace")
-            if not isinstance(host, str):
-                return
-            port = address[1] if len(address) > 1 and isinstance(address[1], int) else None
-            _record("connect", host, port)
+            _on_connect(args)
         else:
-            host = args[0] if args else None
-            if isinstance(host, bytes):
-                host = host.decode("ascii", "replace")
-            if not isinstance(host, str) or not host:
-                return
-            if _is_address(host):
-                # A numeric "lookup" is parsed on this machine and asks no
-                # resolver anything; the connect that may follow is recorded.
-                return
-            port = args[1] if len(args) > 1 and isinstance(args[1], int) else None
-            _record("lookup", host, port)
+            _on_lookup(args)
     except Exception:  # noqa: BLE001 - a hook that raises aborts the caller's connect (module docstring)
         # Exception, not BaseException: a Ctrl-C or SystemExit arriving here
         # must still stop the process; only a bug in the recorder is swallowed.
+        logging.getLogger(__name__).debug("_hook: a hook that raises aborts the caller's connect (module docstring)", exc_info=True)
         return
 
 

@@ -44,7 +44,7 @@ def test_each_sidebar_is_wired_for_resize_and_its_toggle_when_its_surface_is_bui
     """`initResizableSidebars` makes the rail toggle (the sheet's own closer) on
     each sidebar; a surface left out of its list never got one, so the phone
     opener pressed nothing."""
-    src = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
+    src = (ROOT / "frontend" / "js" / "sidebar-resize.js").read_text(encoding="utf-8")  # moved out of sheets-selects.js
     listed = set(re.findall(r'"([a-zA-Z]+)"', re.search(r"for \(const name of \[([^\]]*)\]\) onSurface\(name, wire\)", src).group(1)))
     ids = re.search(r"const SIDEBAR_IDS = \[([^\]]*)\]", src).group(1)
     for aside in re.findall(r'"([^"]+)"', ids):

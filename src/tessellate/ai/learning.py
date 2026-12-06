@@ -47,7 +47,8 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, AuditLog, like_escape
+from tessellate.core.database import LIKE_ESCAPE, like_escape
+from tessellate.core.database_models_more import AuditLog
 from tessellate.core.logbuffer import safe_value
 
 #: The most any pile of corrections is allowed to be worth. A boost is a nudge

@@ -4,17 +4,21 @@ Measured at 4x CPU on 500 notes: 921 listeners and +2,721 nodes on the first ope
 reopen. The browser numbers are in CHANGELOG; these hold the shape that produced the drop.
 """
 
+from tests._app_js import with_pieces
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def _src(name: str) -> str:
+    if name == "settings-controls.js":
+        return with_pieces(name)
     return (JS / name).read_text(encoding="utf-8")
 
 
 def test_help_triggers_share_one_capture_listener():
-    menus = _src("menus.js")
+    menus = _src("menus-help.js")
     wire = menus[menus.index("function wireHelpPopover(") : menus.index("wireHelpPopover.triggers = ")]
     assert 'trigger.addEventListener("click"' not in wire
     assert "wireHelpPopover.triggers.set(trigger, entry)" in wire
@@ -48,6 +52,6 @@ def test_reopen_redraws_nothing_it_already_has():
 
 def test_boot_fetches_the_rest_of_the_notes_in_one_request():
     # perf audit 1108 P10: 500 notes were three /entries fetches; the first page is small, the rest is one request.
-    notes = _src("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset))" in notes
     assert "/entries?limit=${want}${after}&preview=300" in notes

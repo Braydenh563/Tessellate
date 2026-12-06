@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -117,7 +118,7 @@ def test_export_of_a_parent_stays_the_one_document(client):
 
 def test_the_frontend_draws_the_tree_and_offers_the_two_menu_items():
     code = app_js_text() + read_text("frontend/js/documents-subpages.js")
-    library = read_text("frontend/js/library.js")
+    library = frontend_text("library.js")
     assert "New sub-page" in code and "Move under" in code
     assert "doc-tree-toggle" in code and "aria-expanded" in code
     assert "documents-subpages.js" in library
@@ -143,3 +144,15 @@ def test_move_under_leaves_out_the_page_and_its_sub_pages():
     pick = read_text("frontend/js/library-pick.js")
     assert "exclude: await selfAndBelow(doc)" in js and "out.has(d.parent_id)" in js
     assert "exclude = null" in pick and "exclude.has(row.id)" in pick
+
+
+def test_a_public_sub_page_never_shows_its_private_parents_title(client, session):
+    """Review of PR 222: a synced public page can land under a private parent; its breadcrumb named the parent."""
+    from tessellate.core.database import Document
+
+    parent = _doc(client, "Divorce lawyer")
+    child = _doc(client, "Shopping", parent["id"])
+    session.get(Document, parent["id"]).is_private = True
+    session.commit()
+    [crumb] = client.get(f"/documents/{child['id']}").json()["parents"]
+    assert crumb == {"id": parent["id"], "title": "A private document"}

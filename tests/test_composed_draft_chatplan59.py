@@ -5,9 +5,11 @@ first token and replaced by it. The server sent the event; no page read it."""
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parent.parent
-TURN = (ROOT / "frontend" / "js" / "chat-turn.js").read_text(encoding="utf-8")
-KIT = (ROOT / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
+TURN = frontend_text("chat-turn.js")
+KIT = frontend_text("answer-kit.js")
 
 
 def test_the_stream_hands_the_preview_to_the_page():

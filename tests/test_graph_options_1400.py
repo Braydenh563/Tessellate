@@ -14,7 +14,7 @@ from tests._help_text import help_chat_text
 
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
@@ -24,7 +24,7 @@ PANEL = HTML[HTML.index('id="graph-options"') : HTML.index("<!-- Trace: the one 
 SECTIONS = {
     "graph-physics": ("graph-physics-help", ("Gravity", "Spread", "Link force", "Length by similarity", "Group by category", "Tidy spacing", "Unpin all", "Reshuffle layout")),
     "graph-toggle-group": ("graph-show-help", ("Similarity", "Documents", "Boards", "Tags", "Attachments", "Unwritten links")),
-    "graph-display": ("graph-display-help", ("Labels", "Curved links", "Cluster glow", "Label backgrounds", "Arrows", "Fit on view change", "Text fade", "Link thickness")),
+    "graph-display": ("graph-display-help", ("Labels", "Show details on hover", "Curved links", "Cluster glow", "Label backgrounds", "Arrows", "Fit on view change", "Text fade", "Link thickness")),
     "graph-filter-section": ("graph-filter-help", ("Kinds of link", "Properties")),
     "graph-temporal": ("graph-time-help", ("slider", "Play")),
     "graph-groups-section": ("graph-groups-help", ("Add", "legend")),
@@ -96,7 +96,7 @@ def test_a_toast_over_the_map_stands_above_the_legend_and_left_of_the_zoom() -> 
     window's bottom (on the box, not a page property); the stylesheet steps it left."""
     css = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
     assert "right: calc(var(--space-4) + 4.5rem);" in css
-    js = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    js = with_pieces("graph.js")
     body = js[js.index("function initGraphToastClearance()") :]
     body = body[: body.index("\n}\n")]
     # The legend row rides the popups' observer (`watchGraphPopupSize`): a second ResizeObserver

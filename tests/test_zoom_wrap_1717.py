@@ -8,6 +8,7 @@ tab strip stay in 10."""
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 from tests._css_paths import FORMER_10, sheets
 
@@ -80,7 +81,7 @@ def test_ask_mode_row_shares_the_line_when_it_fits():
 
 def test_timeline_count_chip_may_be_cut_and_says_all_of_it():
     assert has(".dock > .dock-identity:has(> .dock-chip)", "max-width: max-content", "min-width: 0")
-    js = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    js = frontend_text("timeline.js")
     assert "chip.title = chip.textContent" in js and "pointerenter" in js
 
 
@@ -172,7 +173,8 @@ def test_code_document_tools_fold_into_the_kebab_by_the_docks_own_width():
 def test_dock_title_shrinks_with_its_ellipsis_on_a_phone():
     """Rule 13: the 08 base is `flex: 0 0 auto`, so the title spilled 31px out of a shrunk identity zone at 390 and 480."""
     phone = "\n".join(re.findall(r"@media \(max-width: 599\.98px\)\s*\{\n(.*?)\n\}\n", CLEAN, flags=re.S))
-    rules = re.findall(r"\.dock \.dock-identity > :is\(h1, h2, h3\)\s*\{([^}]*)\}", phone)
+    # Written per heading since a merge follow-up (a573d07e): `h1, h2, h3` listed, not `:is()`; the same rule.
+    rules = re.findall(r"\.dock \.dock-identity > (?::is\(h1, h2, h3\)|h1,\s*\.dock \.dock-identity > h2,\s*\.dock \.dock-identity > h3)\s*\{([^}]*)\}", phone)
     assert rules and "flex: 0 1 auto" in rules[-1]
     band = re.search(r"\.dock \.dock-identity > :is\(h1, h2, h3, \.dock-chip\)\s*\{([^}]*)\}", phone).group(1)
     assert "text-overflow: ellipsis" in band and "min-width: 0" in band

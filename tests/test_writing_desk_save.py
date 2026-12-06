@@ -5,9 +5,10 @@ arrived in Drafts. Source-level, like its neighbours.
 """
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent / "frontend"
-DESK = (ROOT / "js" / "writing-desk.js").read_text(encoding="utf-8")
+DESK = unwrapped((ROOT / "js" / "writing-desk.js").read_text(encoding="utf-8"))
 HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 
 

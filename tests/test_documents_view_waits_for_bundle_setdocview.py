@@ -12,7 +12,7 @@ JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 def test_the_view_never_fetches_documents_js_alone():
     text = (JS / "documents-view.js").read_text(encoding="utf-8")
     assert 'lazyScript("/js/documents.js")' not in text
-    assert 'ensureModule("library").then(() => lazyScript("/js/documents-ide.js"))' in text
+    assert 'ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js"))' in text
 
 
 def test_surface_precedes_documents_js_in_the_bundle():

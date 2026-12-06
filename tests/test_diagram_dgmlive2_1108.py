@@ -7,10 +7,11 @@ from pathlib import Path
 from tests._app_js import documents_text
 
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 DOCUMENTS = documents_text()
 
 
@@ -76,6 +77,6 @@ def test_the_purpose_line_keeps_room_for_the_three_lines_it_wraps_to_so_the_firs
 def test_the_apps_undo_and_redo_chords_wait_while_a_dialog_is_in_front():
     """Measured in Chromium: with 'Switch to mind map?' open, Ctrl+Z undid the last rename behind it (F 'Done' back to 'Step') and the dialog stayed."""
     wiring = (JS / "settings-wiring.js").read_text(encoding="utf-8")
-    assert 'const behindModal = () => [...document.querySelectorAll(".modal-overlay, dialog[open]")].some((m) => m.getClientRects().length);' in wiring
+    assert 'const behindModal = () => [...document.querySelectorAll(".modal-overlay:not(#settings-modal):not(#ocr-workspace), dialog[open]")].some((m) => m.getClientRects().length);' in wiring
     assert 'if ((id === "undo" || id === "redo") && behindModal()) continue;' in wiring
     assert '=== "y" && !behindModal()' in wiring

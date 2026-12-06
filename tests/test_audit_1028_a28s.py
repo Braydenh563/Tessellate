@@ -7,12 +7,12 @@ measured in the sweep named in its CHANGELOG line.
 
 from __future__ import annotations
 
-from tests._app_js import JS_DIR, app_js_text, frontend_text
+from tests._app_js import JS_DIR, app_js_text, frontend_text, MOVED_OUT
 
 
 def _js(name: str) -> str:
     """A lazy bundle's file, which `app_js_text()` (the boot scripts) does not hold."""
-    return frontend_text(name) if name.startswith("whiteboard") or name == "documents.js" else (JS_DIR / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name.startswith("whiteboard") or name == "documents.js" or name in MOVED_OUT else (JS_DIR / name).read_text(encoding="utf-8")
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -70,7 +70,8 @@ def test_b28_a_picture_pasted_as_markup_or_an_address_is_placed_or_refused_with_
     assert handler.index("wbPastedPictureAddress(") < handler.index('getData("text/plain")')
     helper = _between(source, "function wbPastedPictureAddress(", "function wbPlacePastedAddress(")
     assert "text/uri-list" in helper and "img[src]" in helper
-    place = _between(source, "async function wbPlacePastedAddress(", "async function wbPlaceUploadedImage(")
+    # The L-whiteboard-78 carve put wbPlaceUploadedImage above it; the paste handler follows it now.
+    place = _between(source, "async function wbPlacePastedAddress(", 'document.addEventListener("paste"')
     assert "works offline" in place  # a web address is refused with the reason, not dropped
 
 
@@ -80,7 +81,8 @@ def test_b34_an_empty_board_keeps_one_line_after_its_card_is_put_away():
     html = (JS_DIR.parent / "index.html").read_text(encoding="utf-8")
     assert 'id="wb-empty-cue" class="muted empty-line wb-empty-cue hidden"' in html
     source = _js("whiteboard.js")
-    render = _between(source, "const wbBoardHolds = ", "// Render Sketches (SVG)")
+    # The hint sync is its own part now (`wbSyncEmptyHint`, whiteboard-render-more.js, L624).
+    render = _between(source, "const wbBoardHolds = ", "\n};")
     assert '"wb-empty-cue"' in render and "!(wbHintHidden && !wbIsMap() && wbBoardHolds === 0)" in render
     for button in ("wb-empty-hint-close", "wb-empty-hint-dismiss"):
         handler = _between(source, f'$("{button}")?.addEventListener', "});")
@@ -102,6 +104,6 @@ def test_s92_a_loaded_or_filtered_list_says_its_count_through_the_one_live_regio
     `announce` (the page's `#live-region`), not a region each."""
     text = app_js_text()
     assert 'announce(`${scope}: ${nounCount(visible.length, "note")}`, { settle: 600, once: true })' in text
-    assert 'announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true })' in _js("library.js")
+    assert 'announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true })' in frontend_text("library.js")
     head = _between(text, "function announce(message,", "// Jump to an entry")
     assert "settle" in head and "once" in head

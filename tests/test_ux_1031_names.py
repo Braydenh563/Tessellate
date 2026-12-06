@@ -33,13 +33,13 @@ def test_every_ask_chart_follows_its_cards_width():
 
 
 def test_a_parked_phone_sidebar_is_inert_without_an_observer():
-    text = _js("sheets-selects.js")
+    text = frontend_text("sheets-selects.js")
     body = text.split("function syncSidebarInert()", 1)[1].split("\n}\n", 1)[0]
     assert "aside.inert = phone && !aside.classList.contains(\"sidebar-sheet-open\")" in body
     # Every open and close is one function, so nothing watches the class.
     assert "function setSidebarSheet(aside, open)" in text
-    assert "MutationObserver(syncSidebarInert" not in text + _js("phone-shell.js")
-    assert 'classList.remove("sidebar-sheet-open")' not in text + _js("phone-shell.js")
+    assert "MutationObserver(syncSidebarInert" not in text + frontend_text("phone-shell.js")
+    assert 'classList.remove("sidebar-sheet-open")' not in text + frontend_text("phone-shell.js")
     assert 'classList.toggle("sidebar-sheet-open")' not in text
 
 
@@ -63,6 +63,6 @@ def test_a_colour_field_carries_no_popup_attributes():
 
 
 def test_a_library_group_heading_is_named_by_its_drawn_words_and_count():
-    text = _js("library.js")
+    text = frontend_text("library.js")
     assert 'heading.append(caret, contentsGroupMark(key), name, " ", count);' in text
     assert 'heading.setAttribute("aria-label", `${label}, ${total}`)' not in text

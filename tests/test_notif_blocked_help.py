@@ -1,4 +1,6 @@
-"""The blocked-notifications line and its help (LEDGER L914, parts b and c).
+"""Source text: the blocked-notifications line and its help are markup and frontend JS, and pytest has no browser or Notification permission.
+
+The blocked-notifications line and its help (LEDGER L914, parts b and c).
 
 Measured in Chromium with `Notification.permission` "denied": the line "Notifications are blocked."
 is in the Reminders tab and in Settings, and its question mark opens the help
@@ -20,8 +22,9 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
-STATUS = (JS_DIR / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 INDEX = (JS_DIR.parent / "index.html").read_text(encoding="utf-8")
 
 

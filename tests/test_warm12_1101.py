@@ -16,6 +16,7 @@ from tests._app_js import with_pieces
 from tessellate.api import chat_request, routes_search
 from tessellate.search import query as search_query
 from tessellate.search import search_manager
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -51,7 +52,7 @@ def test_one_question_cap_on_the_page_matches_the_server():
 
 
 def test_the_warm_is_sent_only_for_a_short_question():
-    nav = _js("navigation.js")
+    nav = frontend_text("navigation.js")
     block = nav[nav.index('document.addEventListener("input"'):nav.index("async function switchTab")]
     assert "q.length >= CLIP_LIMITS.warmMax" in block
     assert 'clipFor("warm", q)' in block
@@ -91,7 +92,7 @@ def test_the_finder_route_bounds_what_it_searches_of_a_long_query(client, monkey
 
 SEARCH_CALLS = {
     "app-palette.js": 1,
-    "library.js": 1,
+    "library-doc-types.js": 1,
     "notes-lazy.js": 2,
     "notes-list.js": 2,
     "search.js": 2,
@@ -136,7 +137,7 @@ def test_the_after_answer_work_waits_for_the_answer_frame():
     chat = _js("chat.js")
     assert "CLIP_LIMITS.afterAnswer = (fn) =>" in chat
     assert "requestIdleCallback" in chat[chat.index("CLIP_LIMITS.afterAnswer"):][:300]
-    turn = _js("chat-turn.js")
+    turn = frontend_text("chat-turn.js")
     start = turn.index("CLIP_LIMITS.afterAnswer(() => {")
     block = turn[start : turn.index("\n  });\n", start)]
     for call in ("loadRecentQuestions();", "loadMostUsed();", "offerFollowups(bubble, question, answerRaw,", "offerReminder(bubble, question);"):

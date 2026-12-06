@@ -16,9 +16,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-MAP = (ROOT / "frontend" / "js" / "whiteboard-map.js").read_text(encoding="utf-8")
+MAP = with_pieces("whiteboard-map.js")
 #: The note, task, icon and picture painters moved here in the L286 split.
 MAP_NOTES = (ROOT / "frontend" / "js" / "whiteboard-map-notes.js").read_text(encoding="utf-8")
 PW = "/opt/node22/lib/node_modules/playwright"
@@ -95,5 +96,5 @@ def test_painters_ask_the_accessor_and_hiding_never_creates():
         # The painter moved to whiteboard-map-notes.js on the whiteboard branch (L286 carve); same assert.
         assert f'wbMapCache.part(node, "{name}", ' in MAP + (ROOT / "frontend" / "js" / "whiteboard-map-notes.js").read_text(encoding="utf-8"), name
     # The selection paint moved to whiteboard-bar.js on the whiteboard branch (L286 carve); same assert.
-    wb = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "whiteboard-bar.js").read_text(encoding="utf-8")
+    wb = with_pieces("whiteboard.js") + (ROOT / "frontend" / "js" / "whiteboard-bar.js").read_text(encoding="utf-8")
     assert 'wbMapCache.part(el, "grip")' in wb

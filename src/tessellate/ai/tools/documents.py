@@ -88,9 +88,32 @@ def _list_documents(session: Session, args: dict) -> dict:
     }
 
 
+def _best_snippets(text: str, query: str) -> str | None:
+    """The three paragraphs nearest the query, or None without a working embedding backend or a match."""
+    # A long document blows out the model's context; when the agent
+    # already knows what it's looking for, rank paragraph chunks by
+    # similarity to the query and hand back only the best few instead
+    # of a plain head-of-document truncation.
+    from tessellate.ai.embeddings_pairs import cosine_similarity
+    from tessellate.core import deps
+
+    embeddings = deps.get_embeddings()
+    chunks = [p.strip() for p in text.split("\n\n") if len(p.strip()) > 20]
+    if not chunks:
+        return None
+    q_vec = embeddings.embed_text(query)
+    if q_vec is None:
+        return None
+    chunk_vecs = [embeddings.embed_text(c) for c in chunks]
+    scored = [(cosine_similarity(q_vec, cv), c) for cv, c in zip(chunk_vecs, chunks) if cv is not None]
+    if not scored:
+        return None
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return "\n\n...\n\n".join(c for _, c in scored[:3])
+
+
 def _get_document(session: Session, args: dict) -> dict:
     from tessellate.core.database import Document
-    from tessellate.core import deps
 
     document = session.get(Document, int(args["document_id"]))
     if document is None:
@@ -100,31 +123,8 @@ def _get_document(session: Session, args: dict) -> dict:
     text = document.content
 
     query = args.get("query")
-    clipped = None
-    used_snippets = False
-    if query:
-        # A long document blows out the model's context; when the agent
-        # already knows what it's looking for, rank paragraph chunks by
-        # similarity to the query and hand back only the best few instead
-        # of a plain head-of-document truncation.
-        from tessellate.ai.embeddings import cosine_similarity
-
-        embeddings = deps.get_embeddings()
-        chunks = [p.strip() for p in text.split("\n\n") if len(p.strip()) > 20]
-        if chunks:
-            q_vec = embeddings.embed_text(query)
-            if q_vec is not None:
-                chunk_vecs = [embeddings.embed_text(c) for c in chunks]
-                scored = [
-                    (cosine_similarity(q_vec, cv), c)
-                    for cv, c in zip(chunk_vecs, chunks)
-                    if cv is not None
-                ]
-                if scored:
-                    scored.sort(key=lambda x: x[0], reverse=True)
-                    best_chunks = [c for _, c in scored[:3]]
-                    clipped = "\n\n...\n\n".join(best_chunks)
-                    used_snippets = True
+    clipped = _best_snippets(text, query) if query else None
+    used_snippets = clipped is not None
     used_keyword_fallback = False
     if clipped is None and query and query.strip().lower() in text.lower():
         #: **The "or something simpler" this was asked for, by name.** The

@@ -12,6 +12,7 @@ import logging
 import os
 import sys
 import zlib
+from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
@@ -38,7 +39,91 @@ def _migrations_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def _safety_copy_before_migrating(cfg, current: str, db_path: Path) -> None:  # noqa: ANN001
+#: Rows set aside from `alembic_version` because this build did not know them.
+_SET_ASIDE = "alembic_version_set_aside"
+
+
+def _revision_known(script, rev: str) -> bool:  # noqa: ANN001
+    """Whether this build's migration scripts hold `rev`."""
+    from alembic.script.revision import RevisionError
+    from alembic.util import CommandError
+
+    try:
+        return script.get_revision(rev) is not None
+    except (CommandError, RevisionError):  # an id this build has no script for
+        return False
+
+
+def _ancestors_of(script, revs: list[str]) -> set[str]:  # noqa: ANN001
+    """Every revision below one of `revs` (already applied when it is a row)."""
+    below: set[str] = set()
+    for rev in revs:
+        below.update(r.revision for r in script.iterate_revisions(rev, "base") if r.revision != rev)
+    return below
+
+
+def _write_version_rows(conn, keep: tuple[str, ...], foreign: list[str], returned: list[str]) -> None:  # noqa: ANN001
+    """One transaction: the kept rows, unknown rows set aside, known ones taken back."""
+    with conn:
+        conn.execute("DELETE FROM alembic_version")
+        conn.executemany("INSERT INTO alembic_version (version_num) VALUES (?)", [(r,) for r in keep])
+        if foreign:
+            conn.execute(f"CREATE TABLE IF NOT EXISTS {_SET_ASIDE} (version_num VARCHAR(32) PRIMARY KEY)")
+            conn.executemany(f"INSERT OR IGNORE INTO {_SET_ASIDE} (version_num) VALUES (?)", [(r,) for r in foreign])
+        if returned:
+            conn.executemany(f"DELETE FROM {_SET_ASIDE} WHERE version_num = ?", [(r,) for r in returned])
+
+
+def _version_plan(script, current: tuple[str, ...], aside: list[str]):  # noqa: ANN001, ANN202
+    """What the version rows become: (kept, set aside, already applied, taken back),
+    or None when no row is this build's (a newer build owns the notebook)."""
+    known = partial(_revision_known, script)
+    rows = list(dict.fromkeys([*current, *(r for r in aside if known(r))]))
+    foreign = [r for r in rows if not known(r)]
+    mine = [r for r in rows if known(r)]
+    if not mine:
+        _logger.info("Notebook stamped by a newer or other build (%s); its migrations are left as they are", ", ".join(foreign))
+        return None
+    below = _ancestors_of(script, mine)
+    keep = tuple(r for r in mine if r not in below)
+    return keep, foreign, sorted(below & set(rows)), [r for r in aside if r in mine]
+
+
+def _settle_version_rows(script, db_path: Path, current: tuple[str, ...]) -> tuple[str, ...]:  # noqa: ANN001
+    """Bring `alembic_version` to rows an upgrade can start from, and return them.
+
+    The owner's launch on 2026-12-05 logged "Version table 'alembic_version' has
+    more than one head present" and Alembic stayed off: a notebook opened by
+    builds from different branches can hold a row this build has never heard of
+    (another branch's migration, already run) or a row that is an ancestor of
+    another row. Either makes `upgrade` refuse, and the user cannot be asked to
+    edit the table. So, without touching the schema: an unknown row is moved to
+    `alembic_version_set_aside`, and comes back as applied once a later build
+    knows it (some migrations are not idempotent, so it must never run twice); a
+    row that is an ancestor of another row is dropped (already applied). With no
+    known row at all, nothing changes: a newer build owns this notebook."""
+    import sqlite3
+
+    conn = sqlite3.connect(str(db_path))
+    try:
+        has_aside = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (_SET_ASIDE,)).fetchone()
+        aside = [r[0] for r in conn.execute(f"SELECT version_num FROM {_SET_ASIDE}")] if has_aside else []
+
+        plan = _version_plan(script, current, aside)
+        if plan is None:
+            return ()
+        keep, foreign, applied, returned = plan
+        if set(keep) == set(current) and not returned:
+            return keep
+        _logger.info("Alembic version rows settled: %s kept, %s set aside, %s already applied",
+                     ", ".join(keep) or "none", ", ".join(foreign) or "none", ", ".join(applied) or "none")
+        _write_version_rows(conn, keep, foreign, returned)
+        return keep
+    finally:
+        conn.close()
+
+
+def _safety_copy_before_migrating(cfg, current: tuple[str, ...], db_path: Path) -> None:  # noqa: ANN001
     """A copy of the database before a pending migration runs (audit
     2026-10-10, item 8). A launcher update that pulls a migration used to run
     it on the only copy of the notebook, with the nightly backup up to a day
@@ -49,7 +134,7 @@ def _safety_copy_before_migrating(cfg, current: str, db_path: Path) -> None:  # 
     from alembic.script import ScriptDirectory
 
     try:
-        if current == ScriptDirectory.from_config(cfg).get_current_head():
+        if set(current) == set(ScriptDirectory.from_config(cfg).get_heads()):
             return
         from tessellate.core import backup
 
@@ -121,7 +206,9 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
         probe_engine = _create_engine(f"sqlite:///{db_path}")
         try:
             with probe_engine.connect() as connection:
-                current = MigrationContext.configure(connection).get_current_revision()
+                # Heads, not the one revision: more than one row made
+                # get_current_revision() raise and left Alembic off.
+                current = tuple(MigrationContext.configure(connection).get_current_heads())
         finally:
             probe_engine.dispose()
 
@@ -150,11 +237,15 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
         saved_root_level = root_logger.level
         saved_alembic_level = logging.getLogger("alembic").level
         try:
-            if current is None:
+            if not current:
                 command.stamp(cfg, "head")
             else:
-                _safety_copy_before_migrating(cfg, current, db_path)
-                command.upgrade(cfg, "head")
+                from alembic.script import ScriptDirectory
+
+                current = _settle_version_rows(ScriptDirectory.from_config(cfg), db_path, current)
+                if current:
+                    _safety_copy_before_migrating(cfg, current, db_path)
+                    command.upgrade(cfg, "head")
         finally:
             root_logger.handlers = saved_root_handlers
             root_logger.setLevel(saved_root_level)
@@ -259,7 +350,8 @@ class DatabaseManager(IndexesMixin):
                 boards = search_index.reconcile_boards(session)
                 late = search_index.reconcile_sources(session)
                 private_files = search_index.reconcile_private_files(session)
-                if boards or late or private_files:
+                note_files = search_index.reconcile_note_files(session)
+                if boards or late or private_files or note_files:
                     session.commit()
             return
         # Only on the one startup that creates the table: every write after

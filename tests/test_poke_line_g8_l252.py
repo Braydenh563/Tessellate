@@ -5,9 +5,9 @@ L252 (audit G8): a face does not say the same poke line twice running."""
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-SRC = (Path(__file__).resolve().parent.parent / "frontend/js/avatars.js").read_text()
+SRC = frontend_text("avatars.js")
 
 
 def _body() -> str:

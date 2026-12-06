@@ -46,17 +46,28 @@ from collections.abc import Callable, Iterator
 from itertools import chain
 from dataclasses import dataclass
 from dataclasses import field as dc_field
+from enum import Enum
 from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai import presets
-from tessellate.ai import agent, budget as run_budget, plan_writes, skills, tools
+from tessellate.ai.lazy import LazyModule
+from tessellate.ai import budget as run_budget, plan_writes, skills, tools
 from tessellate.ai import skill_scan as scan_steps
+from tessellate.ai.skill_state import (  # noqa: F401  (re-exported: callers and tests read them here)
+    MAX_PAGES_PER_STEP,
+    _absorb,
+    _absorb_change,
+)
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient
+from tessellate.ai.steps import drive as drive_steps
 
 logger = logging.getLogger("tessellate.skills")
+
+agent = LazyModule("tessellate.ai.agent")
+
 
 # Rounds a single step may take before it has to earn more. Lower than a free
 # chat turn on purpose: a step is one instruction, and a model still looping
@@ -400,131 +411,6 @@ def _unmet_reason(spec: dict) -> str:
     )
 
 
-#: How much of a tool's own result the carried state remembers. One line, so a
-#: later step can see *what* the last call came back with without the whole
-#: payload being resent on every round of every step after it.
-STATE_RESULT_CHARS = 200
-
-#: How many ids or tags the state tracks in total. The state line itself names
-#: fewer (see `skills.MAX_STATE_IDS`); this is the ceiling on what a long run
-#: accumulates in memory before it starts forgetting the oldest.
-MAX_STATE_TRACKED = 40
-
-#: How many note ids a run's `seen_ids` ledger holds (Brief 13). Deliberately
-#: far larger than `MAX_STATE_TRACKED`, because the two answer different
-#: questions: that one is "which notes is this run talking about", where a
-#: forgotten oldest id costs a little precision, and this one is "how much of
-#: the notebook has this run actually looked at", where forgetting is the
-#: failure. Ints only, and nothing but the count reaches a prompt.
-MAX_SEEN_TRACKED = 2000
-
-#: **How many times one step may call its tool to page through a read.**
-#: CHAT_PLAN decision 10's "up to N tool calls (default 6)". A step that has
-#: paged this many times and still has pages left is reading something far
-#: larger than a step was meant to cover; the run says so rather than spending
-#: the rest of its budget on page seven.
-MAX_PAGES_PER_STEP = 6
-
-#: Argument names that carry tags. A name rule rather than a per-tool table for
-#: the same reason `tools.call_example` builds itself from the schema: a tool
-#: added later is covered without anyone remembering to come back here.
-#:
-#: `new` is deliberately **not** in this list, though `rename_tag(old, new)`
-#: puts a tag there: `rename_category` has the same argument and puts a
-#: category name in it, and this state is read back to the model as fact. A
-#: tag that is missing costs a little precision; a category listed as a tag is
-#: a wrong fact in the prompt, which is the more expensive of the two. See
-#: `_tag_arguments` for the narrow case where `new` is read after all.
-_TAG_ARGUMENT_KEYS = ("tags", "tag", "add")
-
-
-def _tag_arguments(event: dict) -> tuple[str, ...]:
-    """Which of a tool call's arguments name tags, for this particular call."""
-    if "tag" in str(event.get("tool") or ""):
-        # `rename_tag`, `delete_tag`, `tag_note`, the tag tools, where `new`
-        # is a tag by definition.
-        return (*_TAG_ARGUMENT_KEYS, "new")
-    return _TAG_ARGUMENT_KEYS
-
-
-def _remember(state: dict, key: str, value) -> None:
-    """Add one value to a list in the state, newest last and no duplicates.
-
-    A value seen again moves to the end: the state line names the newest
-    (`skills.state_line`), and a note a later step read is the one it is
-    talking about. Kept in first-seen order, Find loose ends' write-up was
-    shown the first page of `list_notes` instead of the eight candidates it
-    had just read, and fetched those (owner's eval, 2026-11-29)."""
-    seen = state.setdefault(key, [])
-    if value in seen:
-        seen.remove(value)
-    seen.append(value)
-    if len(seen) > MAX_STATE_TRACKED:
-        del seen[0]
-
-
-def _absorb(state: dict, event: dict) -> None:
-    """Fold one tool event into the run's structured state.
-
-    **The third structural cause of the reported failure** (see this module's
-    header and AGENT_SKILLS_REFORM.md): only prose used to cross a step
-    boundary, so a step told to act on "those notes" got a sentence about them
-    rather than their ids, and either re-searched, finding a different set , 
-    or guessed. What a tool actually touched is already on the event, because
-    the chat transcript needs it for the same reason; this keeps it.
-    """
-    if event.get("type") != "tool":
-        return
-    for item in event.get("touched") or []:
-        if not isinstance(item, dict) or not isinstance(item.get("id"), int):
-            continue
-        if item.get("kind") == "document":
-            _remember(state, "document_ids", item["id"])
-        else:
-            _remember(state, "note_ids", item["id"])
-    arguments = event.get("arguments")
-    if isinstance(arguments, dict):
-        for key in _tag_arguments(event):
-            value = arguments.get(key)
-            for tag in value if isinstance(value, list) else [value]:
-                if isinstance(tag, str) and tag.strip():
-                    _remember(state, "tags", tag.strip())
-    if not event.get("ok"):
-        # A failed call touched nothing and read nothing. Recording it as
-        # "last tool run" would tell the next step a lie in one word.
-        return
-    # Every note this read returned, uncapped by the chip limit: the ledger a
-    # paging step is judged against (`_pages_left`), and the one number the
-    # state line carries so the model can tell page one from the whole
-    # notebook.
-    #
-    # A list and a linear membership test rather than a set, deliberately:
-    # the whole `state` dict is yielded on the `result` event and serialised
-    # straight to NDJSON, and a set there is a `TypeError` at the last line of
-    # a run that did everything right. Order is also what makes the ledger
-    # readable. Two thousand ints against a page of twenty is nothing.
-    ledger = state.setdefault("seen_ids", [])
-    for note_id in event.get("seen") or []:
-        if not isinstance(note_id, int) or note_id in ledger:
-            continue
-        if len(ledger) >= MAX_SEEN_TRACKED:
-            break
-        ledger.append(note_id)
-    if event.get("tool"):
-        state["last_tool"] = event["tool"]
-    summary = event.get("result_summary")
-    if isinstance(summary, str) and summary.strip():
-        state["last_tool_result"] = summary[:STATE_RESULT_CHARS]
-
-
-def _absorb_change(state: dict, change: dict) -> None:
-    """The ids a *write* touched, kept apart from the ids a read merely saw."""
-    for field, key in (("note_id", "note_ids"), ("document_id", "document_ids")):
-        if isinstance(change.get(field), int):
-            _remember(state, key, change[field])
-            _remember(state, "touched", change[field])
-
-
 def _pages_left(spec: dict, events: list[dict]) -> dict | None:
     """The unfinished page of a read this step made, or None if there is none.
 
@@ -797,7 +683,7 @@ def _event_mark(session: Session) -> int:
     """The newest event id before a run starts (0 for an empty log)."""
     from sqlalchemy import func, select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return int(session.scalar(select(func.max(AuditLog.id))) or 0)
 
@@ -812,7 +698,7 @@ def _undo_span(session: Session, mark: int) -> dict | None:
     span too; the plan the person confirms names every note it would touch."""
     from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     rows = session.execute(
         select(AuditLog.id, AuditLog.actor).where(
@@ -1288,27 +1174,82 @@ def _run_one_step(setup: _RunSetup, run: _RunState, index: int) -> Iterator[dict
     (WORLD_CLASS_PLAN A5). The order of the checks inside is load-bearing and
     each one's comment says why it is where it is.
     """
-    step = run.steps[index]
     _count_step()
-    st = _begin_step(setup, index, step)
+    st = _begin_step(setup, index, run.steps[index])
     if st.spec.get("scan") or st.spec.get("reads") == "candidates":
         run.kit = run.kit or _Kit(_absorb, _halt, _done_event, _step_answer)
         yield from scan_steps.run(setup, run, st)
         return _after_done(setup, run, index) if st.outcome == "done" else "stop"
-    while st.outcome is None:
-        source = yield from _open_turn(setup, run, st)
-        if source is None:
-            break
-        seen = yield from _observe_turn(run, source)
-        yield from _judge_turn(run, st, seen)
-    if st.outcome == "abort":
-        return "stop"
-    if st.outcome != "done":
-        return (yield from _replan_or_stop(setup, run, st))
-    if setup.small_model and st.spec.get("expects") == "answer_only" and index == len(run.steps) - 1:
-        if line := scan_steps.unnamed_line(run, run.step_history[-1]["answer"]):
-            yield {"type": "answer", "delta": line}
-    return _after_done(setup, run, index)
+    attempt = _Attempt(setup, run, index, st)
+    return (yield from drive_steps(_ATTEMPT_STEPS, Step.OPEN, Step.DONE, attempt))
+
+
+class Step(Enum):
+    """`_run_one_step`'s states (WORLD_CLASS_PLAN decision 61), one function each.
+
+    OPEN starts an attempt's turn; OBSERVE reads what it did; JUDGE holds it
+    to the step's contract and either asks again (OPEN) or settles; SETTLE
+    turns the outcome into the run loop's next move ("next", "again", "stop").
+    """
+
+    OPEN = "open"
+    OBSERVE = "observe"
+    JUDGE = "judge"
+    SETTLE = "settle"
+    DONE = "done"
+
+
+@dataclass
+class _Attempt:
+    """What a `Step` function of `_run_one_step` reads or changes."""
+
+    setup: _RunSetup
+    run: _RunState
+    index: int
+    st: _StepState
+    source: object = None
+    seen: object = None
+    #: The run loop's next move, set by SETTLE; `drive_steps` returns it.
+    result: str | None = None
+
+
+def _attempt_open(at: _Attempt) -> Iterator[dict]:
+    if at.st.outcome is not None:
+        return Step.SETTLE
+    at.source = yield from _open_turn(at.setup, at.run, at.st)
+    return Step.SETTLE if at.source is None else Step.OBSERVE
+
+
+def _attempt_observe(at: _Attempt) -> Iterator[dict]:
+    at.seen = yield from _observe_turn(at.run, at.source)
+    return Step.JUDGE
+
+
+def _attempt_judge(at: _Attempt) -> Iterator[dict]:
+    yield from _judge_turn(at.run, at.st, at.seen)
+    return Step.OPEN
+
+
+def _attempt_settle(at: _Attempt) -> Iterator[dict]:
+    if at.st.outcome == "abort":
+        at.result = "stop"
+    elif at.st.outcome != "done":
+        at.result = yield from _replan_or_stop(at.setup, at.run, at.st)
+    else:
+        last = at.index == len(at.run.steps) - 1
+        if at.setup.small_model and at.st.spec.get("expects") == "answer_only" and last:
+            if line := scan_steps.unnamed_line(at.run, at.run.step_history[-1]["answer"]):
+                yield {"type": "answer", "delta": line}
+        at.result = _after_done(at.setup, at.run, at.index)
+    return Step.DONE
+
+
+_ATTEMPT_STEPS = {
+    Step.OPEN: _attempt_open,
+    Step.OBSERVE: _attempt_observe,
+    Step.JUDGE: _attempt_judge,
+    Step.SETTLE: _attempt_settle,
+}
 
 
 def _run_skill(

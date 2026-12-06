@@ -14,10 +14,25 @@
 
 // Wrapped whole (L-documents-62): only `docLivePlugin` goes on `window`.
 (() => {
+  window.DocsCmKit = window.DocsCmKit || {};
+  const Kit = window.DocsCmKit;
+
   //: Built once and reused: a `ViewPlugin` is a class, and reconfiguring a
   //: compartment with a *new* class every time would tear the plugin's state
   //: down and rebuild it on every view switch.
   let docLivePluginCache = null;
+
+  //: **Every inline mark the toolbar and the "/" menu can insert, and how Live draws it**
+  //: (`tests/test_documents_live_marks.py` reads this table and `MD_ACTIONS`, so a new mark with no entry fails).
+  //: The key is the `MD_ACTIONS` key (`ink` the colour menu's `++colour|words++`, `run` the `{{size=24|words}}`
+  //: run). `tree` is the markdown tree, `scan` a regex pass in `docLivePlugin` that hides the syntax off the caret
+  //: and styles the words, `widget` a replacement a widget draws. `<sup>`, `<sub>` and `<u>` are not markdown.
+  docLivePlugin.marks = Object.freeze({
+    bold: "tree", italic: "tree", strike: "tree", code: "tree",
+    highlight: "scan", ink: "scan", sup: "scan", sub: "scan", underline: "scan",
+    run: "widget", math: "widget", comment: "widget", wikilink: "scan",
+  });
+
 
   const sameOrigin = (url) => {
     const clean = String(url || "").trim();
@@ -41,712 +56,6 @@
   //: and an indent that kept growing would push a badly nested line off the
   //: measure the whole document is set in.
   const LIST_DEPTH_MAX = 4;
-
-  //: The widget classes, one function so `docLivePlugin` is left with the build, the patch and the plugin.
-  //: Nothing here reads the plugin's closure: only `CM`.
-  const docLiveWidgets = (CM) => {
-    const { WidgetType } = CM.view;
-
-    //: A real checkbox, because a task list you cannot tick is a list of
-    //: sentences with brackets in front of them. Toggling writes the source, so
-    //: the document and the tick can never disagree.
-    class DocTaskWidget extends WidgetType {
-      constructor(checked, from, to) {
-        super();
-        this.checked = checked;
-        this.from = from;
-        this.to = to;
-      }
-      //: The tick and the marker's length, not its place (DX1): with the start
-      //: in it, every box below a typed key was built again, per key. The click
-      //: asks the view where the box is now.
-      eq(other) {
-        return other.checked === this.checked && other.to - other.from === this.to - this.from;
-      }
-      //: **The view is handed in, and the listener goes on the element.** The
-      //: first version toggled from the plugin's own `mousedown` handler, which
-      //: works for a pointer and for nothing else: a scripted `click()`, and
-      //: more importantly the keyboard (a checkbox is focusable and Space
-      //: activates it), raise `click` and no `mousedown` at all. Caught by
-      //: measuring, `scratchpad/ui-sweeps/cm-live.js` toggled nothing.
-      //:
-      //: **The box is drawn at the text's size and pressed at the target's.**
-      //: The app's checkbox floor (`--target-min`) sized the box itself, so a
-      //: task in a 24px line drew a 28px square on a desktop and a 44px one on
-      //: a phone, where its line grew to 36px and two tasks' boxes overlapped
-      //: (measured, docphonebar.js). The input is now 1.1em and the span around
-      //: it carries the target: an invisible strip `--target-min` wide and one
-      //: line tall (09-editor.css), so the press area is the floor's width
-      //: without pushing the text, and two task lines' strips meet rather than
-      //: overlap. The listener is on the span: a press on the strip lands
-      //: there, a press on the box bubbles there, and Space on the focused box
-      //: raises the same `click`.
-      toDOM(view) {
-        const hit = document.createElement("span");
-        hit.className = "cm-md-task-hit";
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.className = "cm-md-task";
-        box.checked = this.checked;
-        box.setAttribute("aria-label", this.checked ? "Done" : "Not done");
-        hit.appendChild(box);
-        const size = this.to - this.from;
-        hit.addEventListener("click", (event) => {
-          event.preventDefault();
-          const from = view.posAtDOM(hit);
-          const to = from + size;
-          const marker = view.state.doc.sliceString(from, to);
-          //: The source is what changes, and the tick follows it on the next
-          //: repaint. Writing the two separately is how they come to disagree.
-          view.dispatch({ changes: { from, to, insert: /[xX]/.test(marker) ? "[ ]" : "[x]" } });
-        });
-        return hit;
-      }
-    }
-
-    //: **Same-origin sources only.** A document is text a person can paste into,
-    //: and an `<img src="http://tracker/…">` in one would turn opening a note
-    //: into a network request to somebody else's server, in an app whose whole
-    //: claim is that it works with the plug pulled. A remote address is left as
-    //: the markdown that it is.
-    class DocImageWidget extends WidgetType {
-      constructor(src, alt, underSource = false) {
-        super();
-        this.src = src;
-        this.alt = alt;
-        this.underSource = underSource;
-        //: `![A river|400|center](/media/river.jpg)`: the options ride in the alt
-        //: text, which is the form that survives being opened somewhere else.
-        this.options = imageOptionsFromAlt(alt);
-      }
-      eq(other) {
-        return other.src === this.src && other.alt === this.alt && other.underSource === this.underSource;
-      }
-      toDOM(view) {
-        if (imageLayout.isVideo(this.src)) return imageLayout.video(this.src, this.alt);
-        const img = document.createElement("img");
-        img.className = this.underSource ? "cm-md-image cm-md-image-under" : "cm-md-image";
-        //: **Through `mediaSrc`, like every other image in this app.** An
-        //: `<img>` cannot send a header, so `/media/…` and `/files/…` carry the
-        //: unlock token as a query parameter; this widget set the raw path and
-        //: every image in Live view answered 401, which the app's own missing
-        //: media handler then drew as "no longer in this notebook" over a file
-        //: that was still there. Measured against this branch before the fix:
-        //: two console 401s per image, `naturalWidth` 0 in Live and 1 in the
-        //: rendered pane beside it, which is the same file through the two
-        //: paths. The embed path below already did this; this one never did.
-        img.src = mediaSrc(this.src);
-        img.alt = this.options.caption || this.options.name || "";
-        if (this.underSource) return imageApplyOptions(img, this.options);
-        //: **Resized and aligned where it is shown** (decision 8, the audit's
-        //: D5): a frame round the picture holding a grip on its lower right
-        //: corner and an align button, both writing the options back into the
-        //: alt text (`imageAltWith`), so Read, a print and an export agree.
-        const frame = document.createElement("span");
-        frame.className = "cm-md-image-frame";
-        frame.appendChild(img);
-        if (this.options.width) frame.dataset.sized = "1";
-        docImageLive(view, frame, this.options);
-        //: Show captions reaches a note's body in a graph popup (K18); a document keeps its own text.
-        if (!this.options.caption && view.dom.closest?.("#graph-popup")) imageLayout.caption(frame, this.src);
-        return imageApplyOptions(frame, this.options);
-      }
-    }
-
-
-    //: **A bullet's dash, drawn as a bullet while the caret is elsewhere.** The
-    //: last piece of raw markdown left in a rendered list: `-`, `*` and `+` all
-    //: mean the same thing and a reader has no use for knowing which was typed.
-    //:
-    //: Safe to replace here where hiding a `**` is not, and the difference is
-    //: length: this is one character standing in for one character, at the
-    //: start of a line, so nothing after it moves by more than the difference
-    //: between two glyph widths, and the caret cannot be inside it (the line is
-    //: not replaced while it is touched). `ignoreEvent` returns false for the
-    //: reason the callout label's does: a click on the bullet is a click into
-    //: the line behind it.
-    class DocBulletWidget extends WidgetType {
-      constructor(style = "disc") {
-        super();
-        this.style = style;
-      }
-      eq(other) {
-        return other.style === this.style;
-      }
-      ignoreEvent() {
-        return false;
-      }
-      toDOM() {
-        const dot = document.createElement("span");
-        //: The mark is the list's style (`docLists`): a dot, circle, square or dash, drawn by
-        //: the theme's `::before` (a typed glyph differs from the icon set in size and baseline).
-        dot.className = `cm-md-li-mark cm-md-li-bullet cm-md-li-bullet-${this.style}`;
-        return dot;
-      }
-    }
-
-    //: **A callout says which kind it is, in words, where its marker was.**
-    //: Measured before this: with the caret away from the line, `> [!note] a
-    //: callout` rendered as `[!note] a callout` on a tinted, accent-barred line.
-    //: The `>` went, as it should, and the `[!note]` stayed, which is the one
-    //: thing on the line that is pure markdown syntax. The owner's sentence is
-    //: about exactly that: "md formatting should go invisible unless i click
-    //: back on that word or section". Hiding it outright would leave a note and
-    //: a warning looking identical apart from a border colour, so the marker is
-    //: replaced by the label the rest of the app already uses for that kind
-    //: (`CALLOUT_KINDS` in editor.js, the same table the "/" menu writes
-    //: from), which is what Obsidian shows in the same place.
-    //: **The kind once, as its icon, and the title after it is the line's own
-    //: text** (INBOX 486, the owner: "I have no clue how to use these things":
-    //: the chip read "Note" and the title "Note" beside it). The word is drawn
-    //: only when there is no title, muted, standing in for one. The icon is a
-    //: button with a caret, the kind picker (`docCalloutKindMenu`).
-    class DocCalloutWidget extends WidgetType {
-      constructor(kind, fold, at, titled) {
-        super();
-        this.kind = kind;
-        this.titled = titled;
-        //: `null` when the callout is not a toggle at all, otherwise the line it
-        //: starts on and whether it is currently folded.
-        this.fold = fold;
-        //: The callout's first line, which the kind button rewrites.
-        this.at = at;
-      }
-      eq(other) {
-        //: Not the place (DX1): the buttons ask the view for their line when pressed.
-        return (
-          other.kind === this.kind &&
-          other.titled === this.titled &&
-          !!other.fold === !!this.fold &&
-          (!this.fold || other.fold.closed === this.fold.closed)
-        );
-      }
-      ignoreEvent() {
-        //: A click on the label is a click into the line behind it: the widget
-        //: is a rendering of text that is really there, and swallowing the
-        //: event would make the one spot on the line you cannot put a caret in.
-        return false;
-      }
-      toDOM() {
-        const meta =
-          (typeof CALLOUT_KINDS === "object" && CALLOUT_KINDS[this.kind]) || null;
-        const chip = document.createElement("span");
-        chip.className = `cm-md-callout-label cm-md-callout-label-${this.kind}`;
-        //: **The icon is the kind switcher** (INBOX 421 b: "change kind from the
-        //: rendered block"). A tile of the kind's own tint, like the rendered
-        //: head's, that opens the kinds menu (`docCalloutKindMenu`); the word
-        //: beside it still puts the caret in the line, as it always did. The
-        //: icon was once written as its `ph:` token in text here, which printed
-        //: "ph:warning Warning" (fixed 6e072b2); it is an element now.
-        const icon = document.createElement("span");
-        icon.className = "cm-md-callout-kindbtn";
-        icon.dataset.docCalloutKind = String(this.at);
-        icon.title = `${meta ? meta.label : "Callout"}: change its kind or folding`;
-        const glyph = document.createElement("i");
-        glyph.className = `ph ph-${String(meta ? meta.icon : "ph:note").replace(/^ph:/, "")}`;
-        glyph.setAttribute("aria-hidden", "true");
-        const caret = document.createElement("i");
-        caret.className = "ph ph-caret-down cm-md-callout-caret";
-        caret.setAttribute("aria-hidden", "true");
-        icon.append(glyph, caret);
-        const word = document.createElement("span");
-        word.className = "cm-md-callout-word";
-        word.textContent = meta ? meta.label : this.kind;
-        chip.append(icon);
-        if (!this.titled) chip.append(word);
-        //: **A callout written `[!note]-` or `[!note]+` is a toggle**, which is
-        //: the syntax Obsidian uses and the "toggles" half of Phase 3 item 2.
-        //: The marker is the *initial* state and clicking does not rewrite it,
-        //: which is also Obsidian's behaviour and the right one: folding a
-        //: section to read past it is not an edit to the document, and a
-        //: notebook whose files change every time somebody collapses something
-        //: has no clean diffs left.
-        if (this.fold) {
-          const chevron = document.createElement("span");
-          chevron.className = "cm-md-callout-fold";
-          const caret = document.createElement("i");
-          caret.className = `ph ph-caret-${this.fold.closed ? "right" : "down"}`;
-          caret.setAttribute("aria-hidden", "true");
-          chevron.appendChild(caret);
-          word.dataset.docCalloutFold = String(this.fold.at);
-          chevron.dataset.docCalloutFold = String(this.fold.at);
-          word.title = chevron.title = this.fold.closed ? "Show what is inside" : "Fold this away";
-          chip.append(" ", chevron);
-        }
-        return chip;
-      }
-    }
-
-    //: An empty callout body's hint ("Write the note"): drawn after the line's
-    //: end, not text, so nothing is saved and typing replaces it.
-    class DocCalloutHintWidget extends WidgetType {
-      constructor(text) {
-        super();
-        this.text = text;
-      }
-      eq(other) {
-        return other.text === this.text;
-      }
-      toDOM() {
-        const hint = document.createElement("span");
-        hint.className = "cm-md-callout-hint";
-        hint.setAttribute("aria-hidden", "true");
-        hint.textContent = this.text;
-        return hint;
-      }
-    }
-
-    //: The corner label of a fenced block: its title, else its language, as a button that lists the languages.
-    class DocFenceLabelWidget extends WidgetType {
-      //: No stored offset: a patched set keeps the widget while text typed above
-      //: moves its line, so a position kept here pointed at the wrong line. The
-      //: click asks the view where the button is now.
-      constructor(language, title) {
-        super();
-        this.language = language;
-        this.title = title;
-      }
-      eq(other) {
-        return other.language === this.language && other.title === this.title;
-      }
-      ignoreEvent() {
-        return true;
-      }
-      toDOM(view) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "cm-md-fence-label";
-        button.textContent = this.title || this.language || "Language";
-        button.title = this.language ? `Language: ${this.language}` : "Choose a language";
-        button.setAttribute("aria-label", `${button.textContent}, change language`);
-        button.addEventListener("mousedown", (event) => event.preventDefault());
-        button.addEventListener("click", () => {
-          const line = view.state.doc.lineAt(view.posAtDOM(button));
-          const m = /^(\s*[`~]{3,}[{.\s]*)([\w+#-]*)/.exec(line.text);
-          //: The word goes (Undo restores it) so the list shows every name.
-          const from = m ? line.from + m[1].length : line.to;
-          const to = m ? from + m[2].length : line.to;
-          view.focus();
-          view.dispatch({ changes: { from, to, insert: "" }, selection: { anchor: from } });
-          CM.autocomplete.startCompletion(view);
-        });
-        return button;
-      }
-    }
-
-    //: The Copy control of a fenced block, in Live (L-documents-65). A widget at the end of the block's first code line, drawn absolute in the corner so the 8px fence row stays 8px and no header row exists. `ignoreEvent` true and `contenteditable=false`: the arrow keys step over it, a selection never contains it and Ctrl+A copies the document, not the button (it holds an icon, no text). The code is read at click time from the tree, so a patched set that keeps the widget never copies stale text.
-    class DocFenceCopyWidget extends WidgetType {
-      eq() {
-        return true;
-      }
-      ignoreEvent() {
-        return true;
-      }
-      //: The checkmark flash rewrites the button's icon; that is not the document changing.
-      ignoreMutation() {
-        return true;
-      }
-      toDOM(view) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "cm-md-fence-copy";
-        button.contentEditable = "false";
-        setLabel(button, "ph:copy");
-        button.title = "Copy this code block";
-        button.setAttribute("aria-label", "Copy code");
-        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) button.classList.add("is-touch");
-        button.addEventListener("mousedown", (event) => event.preventDefault());
-        button.addEventListener("click", () => {
-          const at = view.posAtDOM(button);
-          for (let node = CM.language.syntaxTree(view.state).resolveInner(at, 1); node; node = node.parent) {
-            if (node.name !== "FencedCode") continue;
-            const open = view.state.doc.lineAt(node.from);
-            const last = view.state.doc.lineAt(node.to);
-            const closed = last.number > open.number && /^\s*([`~])\1{2,}\s*$/.test(last.text);
-            const from = Math.min(open.to + 1, node.to);
-            const to = closed ? Math.max(from, last.from - 1) : node.to;
-            copyToClipboard(view.state.doc.sliceString(from, to), button);
-            return;
-          }
-        });
-        return button;
-      }
-    }
-
-    //: **A table cell that is empty still has to hold its column open.** The
-    //: rendered table is a CSS grid over the line, and its columns are its
-    //: children: a cell with no characters in it contributes no child, so the
-    //: row silently loses a column and every cell after it slides left. One
-    //: empty span, carrying the cell's own classes, is the whole fix.
-    class DocTableCellWidget extends WidgetType {
-      constructor(cls) {
-        super();
-        this.cls = cls;
-      }
-      eq(other) {
-        return other.cls === this.cls;
-      }
-      ignoreEvent() {
-        return false;
-      }
-      toDOM() {
-        const cell = document.createElement("span");
-        cell.className = this.cls;
-        cell.contentEditable = "false";
-        return cell;
-      }
-    }
-
-    //: A formula cell's result, drawn in place of `=SUM(B)` while the caret is
-    //: elsewhere (the cell keeps its formula in the markdown; the title says
-    //: it). A grid child like DocTableCellWidget, so the columns hold.
-    class DocTableResultWidget extends WidgetType {
-      constructor(cls, result, formula) {
-        super();
-        this.cls = cls;
-        this.result = result;
-        this.formula = formula;
-      }
-      eq(other) {
-        return other.cls === this.cls && other.result === this.result && other.formula === this.formula;
-      }
-      ignoreEvent() {
-        return false;
-      }
-      toDOM() {
-        const cell = document.createElement("span");
-        cell.className = this.cls + " cm-md-td-calc";
-        cell.contentEditable = "false";
-        cell.textContent = this.result;
-        cell.title = this.formula;
-        cell.dataset.docFormula = this.formula;
-        return cell;
-      }
-    }
-
-    //: The filter chip on a filtered table's header: what is shown, and a
-    //: press that shows every row again.
-    class DocTableFilterWidget extends WidgetType {
-      constructor(key, label, short, onClear) {
-        super();
-        this.key = key;
-        this.label = label;
-        this.short = short;
-        this.onClear = onClear;
-      }
-      eq(other) {
-        return other.key === this.key && other.label === this.label;
-      }
-      ignoreEvent() {
-        return true;
-      }
-      toDOM() {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "cm-md-table-filter ghost small";
-        //: CSSOM, not the theme: the theme width lost to the grid line (measured 15px for 130px of text).
-        chip.style.width = "max-content";
-        chip.textContent = this.short;
-        chip.title = `${this.label}. Show all rows`;
-        chip.setAttribute("aria-label", `${this.label}. Show all rows`);
-        chip.addEventListener("mousedown", (event) => event.preventDefault());
-        chip.addEventListener("click", () => this.onClear());
-        return chip;
-      }
-    }
-
-    //: The cell menu, on the table the caret is in. Rebuilt when the caret
-    //: changes cell (`eq` on the key) because two of its rows are unavailable
-    //: in the header and in a one-column table, and a menu that says a row can
-    //: be deleted when it cannot is worse than no menu.
-    class DocTableMenuWidget extends WidgetType {
-      constructor(key, context) {
-        super();
-        this.key = key;
-        this.context = context;
-      }
-      eq(other) {
-        return other.key === this.key;
-      }
-      //: The menu is a control, not text: CodeMirror must not try to put a
-      //: caret inside it or read a selection out of it.
-      ignoreEvent() {
-        return true;
-      }
-      //: **And it must not read the menu's own DOM work as the document
-      //: changing under it** (INBOX 290). `openActionMenu` shows the popup,
-      //: measures it and, when it would be clipped, reparents it to `<body>`;
-      //: every one of those is a mutation inside this widget, and a widget that
-      //: does not claim its mutations makes CodeMirror re-read the content DOM,
-      //: which rebuilt the view and blurred the editor. Measured before the fix:
-      //: after one press, `.cm-editor.cm-focused` was gone, the widget was
-      //: unmounted, and the menu was left standing under the header row with no
-      //: opener, which is both halves of the report ("another row appears below
-      //: it", "I cant click the meatball button").
-      ignoreMutation() {
-        return true;
-      }
-      //: A menu whose opener is being removed has to close with it, or it is
-      //: left floating over the document.
-      destroy(dom) {
-        if (dom && dom.querySelector(".action-menu:not(.hidden)")) {
-          closeActionMenus();
-        }
-      }
-      toDOM() {
-        const wrap = docTableMenu(this.context);
-        wrap.classList.add("cm-md-table-menu");
-        return wrap;
-      }
-    }
-
-    //: **A remark is a pin, not a span of purple text** (Phase 5 item 1). The
-    //: `%%…%%` hides like every other marker and a small control takes its place,
-    //: because a comment has to be *visible* in the document without being *read*
-    //: in it: that is the whole difference between a margin note and the prose.
-    //: Pressing it opens the Comments panel at that remark rather than a popover
-    //: over the sentence, which is DESIGN.md's one-surface-at-a-time rule and the
-    //: decision DOCUMENTS_PLAN 12 D3 made for the writing panel.
-    class DocCommentWidget extends WidgetType {
-      constructor(body, at) {
-        super();
-        this.body = body;
-        this.at = at;
-      }
-      //: The words, not the place (DX1): a key above the pin no longer draws it again, and
-      //: the click asks the view where the pin is now.
-      eq(other) {
-        return other.body === this.body;
-      }
-      //: A control, not text: CodeMirror must not put a caret inside it.
-      ignoreEvent() {
-        return true;
-      }
-      toDOM(view) {
-        const pin = document.createElement("button");
-        pin.type = "button";
-        pin.className = "doc-comment-pin";
-        pin.title = this.body;
-        pin.setAttribute("aria-label", `Comment: ${this.body}`);
-        const icon = document.createElement("i");
-        icon.className = "ph ph-chat-teardrop-text";
-        icon.setAttribute("aria-hidden", "true");
-        pin.appendChild(icon);
-        pin.addEventListener("click", (event) => {
-          event.preventDefault();
-          docShowComment(view ? view.posAtDOM(pin) : this.at);
-        });
-        return pin;
-      }
-    }
-
-    //: **Math, rendered where it was written.** The renderer is the MathML one
-    //: at the top of this file, so what Live draws and what an export would draw
-    //: come from one place. The widget replaces the `$…$` only while the caret
-    //: is off its line, which is the rule every other marker here follows: the
-    //: way to edit a formula is to put the caret in it and see the TeX again.
-    class DocMathWidget extends WidgetType {
-      constructor(tex, display, spans = false) {
-        super();
-        this.tex = tex;
-        this.display = display;
-        //: True for a block written over several lines: a press shows its source rather than editing in place.
-        this.spans = spans;
-      }
-      //: A formula that names or cites an equation (`\label`, `\eqref`) shows a number that depends on the rest of the document, so it is
-      //: drawn again whenever the editor asks, never reused (OPEN F1).
-      eq(other) {
-        return other.tex === this.tex && other.display === this.display && other.spans === this.spans && !/\\(?:label|eqref|ref)\{/.test(this.tex);
-      }
-      ignoreEvent() {
-        return false;
-      }
-      toDOM(view) {
-        const host = document.createElement("span");
-        host.className = this.display ? "cm-md-math cm-md-math-block" : "cm-md-math";
-        if (/\\(?:label|eqref|ref)\{/.test(this.tex)) docMathRender.labels.use(docMathRender.labels.index(docStr(view.state.doc)));
-        try {
-          //: An empty `{}` is a box left to fill (the field's dotted box), so
-          //: it is drawn as one here: a fraction with nothing under it is a
-          //: target to click, not a 12px sliver.
-          host.appendChild(docMathRender(this.tex.replace(/\{\s*\}/g, "{\u25a1}"), this.display));
-        } catch {
-          host.textContent = this.tex;
-        }
-        host.title = "Click to edit the equation";
-        //: **A click edits the equation where it is** (INBOX 1473 a): a field
-        //: over the widget (math-field.js, lazy) in place of the caret landing on
-        //: raw TeX. The press is taken here so the editor never sees it and the
-        //: selection stays where it was; the range is the widget's own, read
-        //: when the press lands, and the field checks it is still that text
-        //: before it writes.
-        host.addEventListener("mousedown", (event) => {
-          if (event.button !== 0) return;
-          event.preventDefault();
-          event.stopPropagation();
-          if (this.spans) {
-            view.focus();
-            view.dispatch({ selection: { anchor: Math.min(view.posAtDOM(host) + 1, view.state.doc.length) } });
-            return;
-          }
-          const delim = this.display ? "$$" : "$";
-          const from = view.posAtDOM(host);
-          const to = from + delim.length * 2 + this.tex.length;
-          ensureModule("mathField").then(() => {
-            if (typeof openMathInPlace === "function") openMathInPlace({ view, host, from, to, delim, tex: this.tex });
-          });
-        });
-        return host;
-      }
-    }
-
-    //: An icon in a line, drawn by the renderer every other reader uses.
-    class DocIconWidget extends WidgetType {
-      constructor(name) {
-        super();
-        this.name = name;
-      }
-      eq(other) {
-        return other.name === this.name;
-      }
-      toDOM() {
-        return appendPlainText.icon(this.name) || document.createElement("span");
-      }
-    }
-
-    //: **`[TOC]` as the contents it stands for** (INBOX 421 b). The headings
-    //: come from the document's own text (`mdTocEntries`, app.js), the same
-    //: list the Read view draws, and an entry moves the caret to its heading
-    //: and scrolls it to the top, which is what "contents" means in an editor.
-    //: `eq` compares the serialised list, so typing in a paragraph does not
-    //: redraw it and renaming a heading does.
-    class DocTocWidget extends WidgetType {
-      constructor(entries) {
-        super();
-        this.entries = entries;
-        this.key = JSON.stringify(entries);
-      }
-      eq(other) {
-        return other.key === this.key;
-      }
-      ignoreEvent() {
-        return true;
-      }
-      toDOM(view) {
-        const nav = mdTocElement();
-        nav.classList.add("cm-md-toc");
-        const list = nav.querySelector(".md-toc-list") || nav;
-        const top = this.entries.length ? Math.min(...this.entries.map((e) => e.level)) : 1;
-        for (const entry of this.entries) {
-          const item = document.createElement("li");
-          item.className = `md-toc-item md-toc-depth-${Math.min(3, entry.level - top)}`;
-          const link = document.createElement("a");
-          link.href = "#";
-          link.textContent = entry.text.replace(/[*_`~]/g, "");
-          link.addEventListener("mousedown", (event) => {
-            event.preventDefault();
-            docTocJump(view, entry);
-          });
-          item.appendChild(link);
-          list.appendChild(item);
-        }
-        if (!this.entries.length) {
-          const empty = document.createElement("li");
-          empty.className = "md-toc-empty";
-          empty.textContent = "Headings you add appear here.";
-          list.appendChild(empty);
-        }
-        return nav;
-      }
-    }
-
-    //: **`![[name]]` draws the thing itself.** The card comes from whichever
-    //: renderer already owns that kind (`docEmbedNode`); this only decides where
-    //: it goes and when. `ignoreEvent` is true because the cards carry their own
-    //: controls: a file tile has Open and Save on it, and CodeMirror treating
-    //: those clicks as clicks into the text would put a caret in the middle of
-    //: a button.
-    class DocEmbedWidget extends WidgetType {
-      //: The whole `name|300|center|caption` spec, not just the name: the name
-      //: is what resolves to a thing and the options are how it is drawn, and
-      //: keeping them together is what lets `eq` say "this is the same embed"
-      //: about two widgets that differ only in their width.
-      constructor(spec) {
-        super();
-        this.spec = spec;
-        this.options = imageOptions(spec);
-        this.name = this.options.name;
-      }
-      eq(other) {
-        return other.spec === this.spec;
-      }
-      ignoreEvent() {
-        return true;
-      }
-      toDOM() {
-        const host = document.createElement("span");
-        host.className = "cm-md-embed";
-        host.dataset.docEmbed = this.name;
-        docEmbedFill(host, this.name, this.options);
-        //: The card opens its target, except where the card already has a
-        //: control of its own under the pointer.
-        host.addEventListener("click", (event) => {
-          if (event.target instanceof Element && event.target.closest("button, a, input, textarea")) return;
-          docOpenWikiTarget(this.name);
-        });
-        return host;
-      }
-      //: A board edited in place inside this card ends with it (L-documents-104): CodeMirror removing the card is no event the
-      //: board's file hears, so the card says so; documents-board.js checks its windows once the update is done.
-      destroy(dom) {
-        if (dom.querySelector(".doc-board-live")) document.dispatchEvent(new CustomEvent("doc-embed-gone"));
-      }
-    }
-
-    //: **Where a block is shown elsewhere, its own document says so** (DOCUMENTS_PLAN 26, decision 82 b). A block carrying `^id`
-    //: that other documents or notes embed or link keeps a small pencil with the count, in the place its hidden id sits; the
-    //: pencil opens the same edit box a synced block has (documents-synced.js). The widget is always drawn for a hidden id and
-    //: fills itself in when the count is known (`GET /documents/{id}/block-uses`, asked once per document and then at most every
-    //: 5 seconds), so nothing here waits on the request.
-    const blockUses = { doc: null, at: 0, ask: null };
-    class DocBlockUseWidget extends WidgetType {
-      constructor(id) {
-        super();
-        this.id = id;
-      }
-      eq(other) {
-        return other.id === this.id;
-      }
-      ignoreEvent() {
-        return true;
-      }
-      toDOM() {
-        const host = document.createElement("span");
-        host.className = "cm-md-blockuse";
-        host.hidden = true;
-        const doc = currentDoc?.id;
-        if (!doc) return host;
-        if (blockUses.doc !== doc || Date.now() - blockUses.at > 5000) {
-          blockUses.doc = doc;
-          blockUses.at = Date.now();
-          blockUses.ask = apiJson(`/documents/${doc}/block-uses`, { silent: true }).then((body) => body?.uses || {}).catch(() => ({}));
-        }
-        blockUses.ask.then((uses) => {
-          const count = uses[this.id] || 0;
-          if (!count || !host.isConnected) return;
-          const edit = smallButton(`ph:pencil-simple ${count}`, `Shown in ${count === 1 ? "1 other place" : `${count} other places`}. Edit this block here.`, () =>
-            ensureModule("docSynced").then(() => host.dispatchEvent(new CustomEvent("synced-own", { bubbles: true, detail: { id: this.id, anchor: edit } })))
-          );
-          edit.classList.add("doc-block-use");
-          edit.addEventListener("mousedown", (event) => event.preventDefault());
-          host.replaceChildren(edit);
-          host.hidden = false;
-        });
-        return host;
-      }
-    }
-    return { DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocCommentWidget, DocMathWidget, DocIconWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget };
-  };
 
   //: The build's passes (L-documents-62): each takes the build's context `c` (the reveal rules, the ranges
   //: being collected, the tree) and `d` (the plugin's CM bindings and widget classes), and appends to `c.ranges`.
@@ -916,30 +225,18 @@
           if (doc.sliceString(node.to, node.to + 1) === " ") ranges.push(hidden.range(node.to, node.to + 1));
           return false;
         }
-        //: **Lists, which the live view drew as plain text.** Measured
-        //: against the same document's own paragraph: a `- First bullet`
-        //: line had the same left edge, the same 0 indent and the same 0
-        //: padding as a paragraph, and a nested `  - Nested bullet` was
-        //: drawn at that same left edge too, so nesting was invisible and a
-        //: wrapped item ran back under its own marker. The single most
-        //: common construct in markdown was the one this view did nothing
-        //: for (INBOX 262: "the rendering on the live view of the documents
-        //: needs a lot of improvement").
+        //: **Lists, which the live view drew as plain text.** Measured against the same document's own paragraph: a
+        //: `- First bullet` line had the same left edge, 0 indent and 0 padding as a paragraph, and a nested `  - Nested bullet`
+        //: sat at that same edge, so nesting was invisible and a wrapped item ran back under its own marker (INBOX 262: "the
+        //: rendering on the live view of the documents needs a lot of improvement").
         //:
-        //: **A hanging indent rather than a hidden marker**, and that is
-        //: the decision this file's long note beside `rangeRevealed`
-        //: argues: taking characters out from under the caret moves the
-        //: text the caret is in, which is the reflow bug measured at 28.4px
-        //: backwards on a leftward keystroke. The marker stays where it is
-        //: and the line is indented around it, so nothing under the caret
-        //: moves at any time, and a wrapped line aligns under its own text
-        //: the way a list reads on paper.
+        //: **A hanging indent rather than a hidden marker**, the decision the long note beside `rangeRevealed` argues: taking
+        //: characters out from under the caret moves the text the caret is in (28.4px backwards on a leftward keystroke). The
+        //: marker stays and the line is indented around it, so nothing under the caret moves and a wrapped line aligns under
+        //: its own text.
         //:
-        //: The depth is the item's own indentation in the document, in
-        //: units of two spaces (the width a tab is drawn at here), capped:
-        //: past four levels the indent is more useful as a signal that it
-        //: is deep than as an accurate count, and an uncapped one would
-        //: push a badly nested line off the measure.
+        //: The depth is the item's own indentation, in units of two spaces (the width a tab is drawn at here), capped: past
+        //: four levels the indent signals depth better than it counts it, and an uncapped one would push a line off the measure.
         if (name === "ListItem") {
           const line = doc.lineAt(node.from);
           const lead = /^[ \t]*/.exec(line.text)[0];
@@ -1185,13 +482,59 @@
     });
   };
 
+  //: **A run** (`{{size=24 ink=red|words}}`) drawn by the Read view's own
+  //: `mdRunNode`, so size and face (CSSOM, never an inline style) come out the
+  //: same. A widget because a decoration cannot carry a font size under the CSP.
+  const docRunWidget = ({ WidgetType }) =>
+    class DocRunWidget extends WidgetType {
+      constructor(spec, words) {
+        super();
+        this.spec = spec;
+        this.words = words;
+      }
+      eq(other) {
+        return other.spec === this.spec && other.words === this.words;
+      }
+      toDOM() {
+        const [node, host] = mdRunNode(this.spec);
+        appendInlineRun(host, this.words, [], false, {});
+        return node;
+      }
+    };
+
+  //: The inline marks the markdown tree has no node for (ink, `<sup>`, `<sub>`, `<u>`, a size run), scanned
+  //: like the highlight above; `scan` is `docLiveScanPass`'s own.
+  const docLiveMarkScans = (scan, c, d) => {
+    const { ranges, widgetRevealed, rangeRevealed, hide } = c;
+    const { Decoration, DocRunWidget } = d;
+  //: **Ink, superscript, subscript and underline** (the colour menu and
+  //: the toolbar's "More"): the Read view draws these as `text-ink-*` and
+  //: the HTML tags, and Live left the raw syntax standing. Same rule as the
+  //: highlight above: words styled always, syntax hidden off the caret.
+  scan(/\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+\n]{1,200})\+\+/g, (match, from, to) => {
+    ranges.push(Decoration.mark({ class: `cm-md-ink text-ink text-ink-${match[1]}` }).range(from, to));
+    if (rangeRevealed(from, to)) return;
+    hide(from, from + 3 + match[1].length);
+    hide(to - 2, to);
+  });
+  scan(/<(sup|sub|u)>([^<\n]{1,200})<\/\1>/g, (match, from, to) => {
+    ranges.push(Decoration.mark({ class: `cm-md-${match[1]}` }).range(from, to));
+    if (rangeRevealed(from, to)) return;
+    hide(from, from + match[1].length + 2);
+    hide(to - match[1].length - 3, to);
+  });
+  //: A run is drawn by the Read view's `mdRunNode`, which documents.js (this bundle) defines.
+  scan(/\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,500}?)\}\}/g, (match, from, to) => {
+    if (widgetRevealed(from, to)) return;
+    ranges.push(Decoration.replace({ widget: new DocRunWidget(match[1], match[2]) }).range(from, to));
+  });
+  };
+
   const docLiveScanPass = (c, d, visible) => {
     const { doc, ranges, widgetRevealed, rangeRevealed, tree, hide } = c;
     const { Decoration, DocCommentWidget, DocMathWidget, DocIconWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget } = d;
-    //: The two constructs the markdown tree has no node for. Scanned over
-    //: the visible text only, and skipped inside code for the same reason
-    //: the preview's own wiki-link pass skips `<code>`: a literal `[[x]]` in
-    //: a fenced snippet is a snippet, not a link.
+    //: The constructs the markdown tree has no node for, scanned over the visible text only and skipped inside code
+    //: (as the preview's wiki-link pass skips `<code>`): a literal `[[x]]` in a fenced snippet is a snippet, not a link.
     const text = doc.sliceString(visible.from, visible.to);
     const inCode = (pos) => {
       const at = tree.resolveInner(pos, 1);
@@ -1240,6 +583,7 @@
       hide(from, from + 2 + (colour ? colour.length + 1 : 0));
       hide(to - 2, to);
     });
+    docLiveMarkScans(scan, c, d);
     //: The remark itself. Revealed as its own text when the caret is on its
     //: line, which is how every marker in this view is edited.
     //: `[TOC]` on its own line, drawn as the contents while the caret is
@@ -1588,44 +932,28 @@
   const docLiveRhythmPass = (c, d) => {
     const { view, doc, ranges, touched, gutterOn, tree, source } = c;
     const { Decoration } = d;
-    //: **The vertical rhythm** (DOCUMENTS_PLAN 17b). Measured before this
-    //: (`scratchpad/ui-sweeps/docpage17.js`): every gap between two blocks was
-    //: the blank line the writer typed, so a paragraph, a heading, a table and
-    //: a fence were all separated by exactly one 25.6px line of nothing, the
-    //: space above a section was the same as the space under it, and two
-    //: blank lines drew twice the gap the rendered view draws. The source's
-    //: blank line is what separates blocks, so it is the blank line that is
-    //: given the gap, from one small scale of tokens:
+    //: **The vertical rhythm** (DOCUMENTS_PLAN 17b). Measured (`scratchpad/ui-sweeps/docpage17.js`): every gap between two
+    //: blocks was the blank line the writer typed, one 25.6px line of nothing for a paragraph, heading, table and fence
+    //: alike, and two blank lines drew twice the gap the rendered view draws. The source's blank line separates blocks,
+    //: so it is the blank line that is given the gap, from one small scale of tokens:
     //:
     //: - `cm-md-gap`: between two blocks, `--space-6`;
-    //: - `cm-md-gap-major` / `-minor`: above an h1 or h2 / an h3 to h6,
-    //:   `--space-9` / `--space-8`, so a section starts visibly apart from
-    //:   the one before it;
-    //: - `cm-md-gap-tight`: under a heading, `--space-3`, so the heading
-    //:   belongs to the text it introduces rather than floating between two;
-    //: - `cm-md-gap-extra`: the second and later blank lines of a run, which
-    //:   the rendered view collapses to one gap and so does this.
+    //: - `cm-md-gap-major` / `-minor`: above an h1 or h2 / an h3 to h6, `--space-9` / `--space-8`, so a section starts
+    //:   visibly apart from the one before it;
+    //: - `cm-md-gap-tight`: under a heading, `--space-3`, so it belongs to the text it introduces;
+    //: - `cm-md-gap-extra`: the second and later blank lines of a run, which the rendered view collapses to one gap.
     //:
-    //: **By `line-height`, never by `height`**, and this is the reason the
-    //: caret does not jump. A blank line's only content is the `<br>`, so its
-    //: line height *is* its height, and the caret CodeMirror draws on it is
-    //: that tall: arrowing through a gap moves nothing, and the line grows to
-    //: a text line only when a character is typed into it, which is a
-    //: change the writer made. The one exception is an extra blank line,
-    //: which is zero tall until the caret arrives on it and then takes the
+    //: **By `line-height`, never by `height`**, which is why the caret does not jump. A blank line's only content is
+    //: the `<br>`, so its line height *is* its height, and the caret drawn on it is that tall: arrowing through a gap
+    //: moves nothing. The one exception is an extra blank line, zero tall until the caret arrives on it and then the
     //: plain gap, because a caret with no height is a caret nobody can find.
     //:
-    //: Never inside a fenced block (a blank line in code is code) or the
-    //: frontmatter (hidden above), and only in the documents editor: the note
-    //: editors mount this plugin too, and a note card is not a page.
+    //: Never inside a fenced block or the frontmatter, and only in the documents editor: the note editors mount this
+    //: plugin too, and a note card is not a page.
     //:
-    //: **And not while the line numbers are on**, the rule the quiet fence
-    //: rows already follow (INBOX 262): a gutter number keeps the editor's
-    //: line height whatever its line's height is, so a 16px gap left its
-    //: number standing 10px into the line below (measured by `docgutter.js`,
-    //: "9 paints 10px into 10"). One row, one number, in line with the text
-    //: it counts is the gutter's contract, and where the two disagree the
-    //: gutter wins and the blank line keeps its full row.
+    //: **And not while the line numbers are on** (INBOX 262): a gutter number keeps the editor's line height whatever
+    //: its line's height is, so a 16px gap left its number standing 10px into the line below (`docgutter.js`, "9 paints
+    //: 10px into 10"). One row, one number, in line with its text is the gutter's contract, and the gutter wins.
     if (view.dom.closest(".doc-editor") && !gutterOn) {
       const fence = (pos) => {
         for (let node = tree.resolveInner(pos, 1); node; node = node.parent) {
@@ -1720,6 +1048,258 @@
     }
   };
 
+  //: `record` collects every reveal this build decided (`probes`, flat
+  //: `[from, to, revealed]`) and whether anything read the caret's exact
+  //: position rather than "touched or not" (`selFree`: a table's active cell
+  //: and its menu row do), which is what lets a caret move skip the rebuild.
+  function docLiveBuild(d, view, record = { probes: [], selFree: true }) {
+    const { Decoration, syntaxTree, hidden } = d;
+    const state = view.state;
+    const doc = state.doc;
+    const sel = state.selection.main;
+    const selRanges = state.selection.ranges;
+    const ranges = [];
+    //: **Nothing is revealed while the editor is not focused.** A selection
+    //: exists whether or not anyone is in the editor, and a document just
+    //: opened has one at offset 0, which is almost always the title heading:
+    //: so every document opened with the rendered view on showed its first
+    //: line's "#" before the reader had touched anything. The owner's
+    //: sentence is "md formatting should go invisible unless i click back on
+    //: that word or section", and an untouched document is the one case where
+    //: nobody has clicked on anything at all.
+    const focused = view.hasFocus;
+    //: `held`: a rendered widget's rule (INBOX 1547), source only while a
+    //: selection starts in it, so a drag that crosses a diagram leaves it drawn.
+    const probe = (from, to, held = false) => {
+      const on = focused && (held ? docLiveSpanTouched.anchorIn(selRanges, from, to) : docLiveSpanTouched(selRanges, from, to));
+      record.probes.push(from, to, (on ? 1 : 0) | (held ? 2 : 0));
+      return on;
+    };
+    const widgetRevealed = (from, to) => probe(from, to, true);
+    const touched = probe;
+    const lineTouched = (pos) => {
+      const line = doc.lineAt(pos);
+      return touched(line.from, line.to);
+    };
+    //: **Inline marks reveal per span, block marks per line** (INBOX 1473 b,
+    //: which remakes the line rule this file followed since the 28.4px note
+    //: below; DESIGN.md, "A markdown mark in Live view").
+    //:
+    //: A span (`**bold**`, `*em*`, `` `code` ``, `~~struck~~`, `==mark==`, a
+    //: link, a `[[wiki link]]`, an escape, a `$math$` range taken whole) shows
+    //: its marks while a selection is inside it or touching either end, and
+    //: every other span on the line stays rendered: Obsidian's rule, asked for
+    //: by name. Nested spans follow from containment: the caret inside `*b*`
+    //: in `**a *b* c**` is inside both, and in neither of their neighbours.
+    //:
+    //: The cost the line rule was chosen to avoid comes back at a span's
+    //: right edge, and only there: ArrowLeft from just past `**bold** ` lands
+    //: touching the span, its marks appear to the caret's left, and the caret
+    //: is drawn one mark's width to the right of where it was (measured 28.4px
+    //: for `**` at the time). That is what Obsidian does, and what the owner
+    //: asked for; `cm-reveal.js` holds the rest of that walk to "never right".
+    //: A click is measured there too: the clicked character keeps its offset
+    //: and moves only by the opening mark's width, where the line rule moved
+    //: it by every mark before it on the line.
+    //:
+    //: Block marks (`#`, a list's bullet or number, `>`, a task box, `---`, a
+    //: table's rule) keep the line rule, which is also Obsidian's: they sit at
+    //: the line's start, and revealing them as the caret crossed a word would
+    //: shift the whole line under it. Code fences and Mermaid keep their own
+    //: block rule (`blockRevealed`): the fence reveals while the caret is
+    //: anywhere in the block.
+    const rangeRevealed = (from, to) => probe(from, to);
+    const blockRevealed = (from, to) =>
+      touched(doc.lineAt(from).from, doc.lineAt(to).to);
+    //: Whether the line numbers are showing, read once per build rather than
+    //: per fenced block: the fence rows collapse only when they are off, see
+    //: the note beside `cm-md-fence-quiet` below.
+    const gutterOn = docFenceGutterOn();
+    const tree = syntaxTree(state);
+    //: The document as one string, at most once per build, for a table's menu
+    //: and the frontmatter; a table itself is parsed from its own lines
+    //: (`docTableParse.at`).
+    let sourceText = null;
+    const source = () => {
+      if (sourceText === null) sourceText = docStr(doc);
+      return sourceText;
+    };
+    //: A table is drawn once, from whichever of its lines the viewport reaches
+    //: first.
+    const tableSeen = new Set();
+    //: The callouts met so far, for `QuoteMark` (a parent is entered first).
+    const calloutSpans = [];
+
+    //: **A replace decoration may not contain a line break, and this is not a
+    //: style rule: CodeMirror throws "Decorations that replace line breaks may
+    //: not be specified via plugin" and the whole view stops updating.** Every
+    //: hidden marker below is one or two characters, which looks safe and is
+    //: not: a markdown link's text can wrap across a soft line break, so
+    //: `[some\nlabel](url)` puts a newline inside the `](url)` this hides, and
+    //: an image's alt text can do the same. The failure lands on one unusual
+    //: document, in a plugin nowhere near the link that caused it, which is
+    //: the shape this codebase keeps recording. One guard, at the one place
+    //: that pushes a replacement.
+    const hide = (from, to) => {
+      if (to <= from) return;
+      if (doc.sliceString(from, to).includes("\n")) return;
+      ranges.push(hidden.range(from, to));
+    };
+
+  const c = { view, state, doc, sel, selRanges, ranges, record, focused, probe, widgetRevealed, touched, lineTouched, rangeRevealed, blockRevealed, gutterOn, tree, source, tableSeen, calloutSpans, hide };
+  for (const visible of view.visibleRanges) {
+    docLiveTreePass(c, d, visible);
+    docLiveScanPass(c, d, visible);
+  }
+  docLiveTablesPass(c, d);
+  docLiveRhythmPass(c, d);
+  docLiveFrontmatterPass(c, d);
+
+    //: Sorted by CodeMirror rather than by hand: the tree walk and the two
+    //: regex passes produce ranges in three different orders, and a set built
+    //: out of order throws rather than drawing something wrong, which is the
+    //: right way round but is still a crash if it is left to chance.
+    return Decoration.set(ranges, true);
+  }
+
+  //: **A key inside one paragraph rebuilds that paragraph** (audit 1102 DX1), with the line
+  //: above and below it for the blank-line gaps, instead of every visible line: 6 ms of a
+  //: key at 4x CPU in the 3,120-line document went on the visible rebuild. The rest of the
+  //: set is mapped through the edit. Only where nothing outside can depend on the
+  //: paragraph's words: the change has no line break, the caret starts and ends inside it,
+  //: the block is a paragraph or a task under nothing but lists both before and after (a
+  //: quote is out: a callout's kind is its first line), the block after it is unmoved, and
+  //: the lines hold no table row, no `$$` and no frontmatter. Anything else is null, and
+  //: the plugin rebuilds as before. `tests/test_doc_typing_dx1.py` compares the two.
+  //: An ATX heading too (L342): the gate's keys at the H1's start rebuilt every visible line, 60 to
+  //: 80 ms raw against 30. A heading's words reach outside its line only through a `[TOC]` widget
+  //: (declined below) and, when the line stops or starts being a heading, the gap classes of the
+  //: blank lines round it, so then the region takes in the blank run above as well.
+  const DOC_LIVE_PATCH_LEAF = new Set(["Paragraph", "Task", "ATXHeading1", "ATXHeading2", "ATXHeading3", "ATXHeading4", "ATXHeading5", "ATXHeading6"]);
+  const docLiveIsHeading = (name) => name.startsWith("ATXHeading");
+  const DOC_LIVE_PATCH_UNDER = new Set(["Document", "BulletList", "OrderedList", "ListItem"]);
+  //: `from` steps over spaces first: a block starts at its first non-space, so a space typed at a
+  //: line's very start (the gate's first key, before the H1's `#`) sits outside the block it indents.
+  const docLivePatchLeaf = (tree, doc, from, to) => {
+    if (tree.length < to) return null;
+    const end = doc.lineAt(from).to;
+    let at = from;
+    while (at < end && (doc.sliceString(at, at + 1) === " " || doc.sliceString(at, at + 1) === "\t")) at += 1;
+    for (const side of [1, -1]) {
+      for (let node = tree.resolveInner(at, side); node; node = node.parent) {
+        if (DOC_LIVE_PATCH_LEAF.has(node.name)) {
+          if (node.from > at || node.to < to) break;
+          const chain = [];
+          for (let up = node.parent; up; up = up.parent) {
+            if (!DOC_LIVE_PATCH_UNDER.has(up.name)) return null;
+            chain.push(up);
+          }
+          return { node, chain };
+        }
+      }
+    }
+    return null;
+  };
+  function docLivePatchRegion(syntaxTree, update, visible) {
+    const { startState, state, changes, view } = update;
+    let fromA = Infinity, toA = -1, fromB = Infinity, toB = -1, broken = false;
+    changes.iterChanges((fa, ta, fb, tb, inserted) => {
+      if (inserted.lines > 1 || startState.doc.sliceString(fa, ta).includes("\n")) broken = true;
+      fromA = Math.min(fromA, fa);
+      toA = Math.max(toA, ta);
+      fromB = Math.min(fromB, fb);
+      toB = Math.max(toB, tb);
+    });
+    if (broken || toA < 0) return null;
+    const was = docLivePatchLeaf(syntaxTree(startState), startState.doc, fromA, toA);
+    const now = was && docLivePatchLeaf(syntaxTree(state), state.doc, fromB, toB);
+    if (!now || was.chain.length !== now.chain.length) return null;
+    const retyped = was.node.name !== now.node.name;
+    const heading = docLiveIsHeading(was.node.name) || docLiveIsHeading(now.node.name);
+    //: A paragraph that becomes a heading (or the other way) only at the top level: a list item's
+    //: bullet and a task's box are drawn from the item's first block.
+    if (retyped && (!heading || now.chain.length !== 1)) return null;
+    //: The leaf's start may map either side of a key typed right at it: into the block, or before
+    //: it as the indent that moved it.
+    const same = (a, b) => (a.name === b.name || (a === was.node && retyped))
+      && (changes.mapPos(a.from, -1) === b.from || (a === was.node && changes.mapPos(a.from, 1) === b.from))
+      && changes.mapPos(a.to, 1) === b.to;
+    if (!same(was.node, now.node) || was.chain.some((a, i) => !same(a, now.chain[i]))) return null;
+    const top = (hit) => (hit.chain.length > 1 ? hit.chain[hit.chain.length - 2] : hit.node);
+    const nextA = top(was).nextSibling;
+    const nextB = top(now).nextSibling;
+    if (!nextA !== !nextB || (nextA && !same(nextA, nextB))) return null;
+    const doc = state.doc;
+    let first = Math.max(1, doc.lineAt(now.node.from).number - 1);
+    if (retyped) while (first > 1 && !doc.line(first).text.trim() && !doc.line(first - 1).text.trim()) first -= 1;
+    if (heading && view.visibleRanges.some((r) => /\[toc\]/i.test(doc.sliceString(r.from, r.to)))) return null;
+    const last = Math.min(doc.lines, doc.lineAt(now.node.to).number + 1);
+    const region = { from: doc.line(first).from, to: doc.line(last).to };
+    const old = { from: startState.doc.line(first).from, to: startState.doc.line(last).to };
+    const inside = (sel, r) => sel.ranges.every((range) => range.from >= r.from && range.to <= r.to);
+    if (!inside(startState.selection, old) || !inside(state.selection, region)) return null;
+    for (let n = first; n <= last; n += 1) if (docTableRowLike(doc.line(n).text)) return null;
+    if (doc.sliceString(region.from, region.to).includes("$$")) return null;
+    if (doc.length > 3 && doc.sliceString(0, 4) === "---\n") {
+      const fm = docFrontmatterParse(doc.sliceString(0, region.from));
+      if (!fm || fm.to >= region.from) return null;
+    }
+    //: The view's lines have to be the old ones moved by the edit, or lines the patch never
+    //: looks at would have come into view.
+    const ranges = [...view.visibleRanges, view.viewport];
+    if (ranges.length !== visible.length / 2) return null;
+    for (let i = 0; i < ranges.length; i += 1) {
+      if (changes.mapPos(visible[2 * i], -1) !== ranges[i].from || changes.mapPos(visible[2 * i + 1], 1) !== ranges[i].to) return null;
+    }
+    return { region, old };
+  }
+  const docLiveVisibleOf = (view) => [...view.visibleRanges, view.viewport].flatMap((r) => [r.from, r.to]);
+
+  //: A click on a wiki chip, a callout's kind button or fold, a footnote mark, or a link with the open key held.
+  function docLiveMousedown(event, view) {
+    const target = event.target;
+    //: A callout's line from where its button is drawn now, not where it was built.
+    const lineOf = (el, at) => (view ? view.state.doc.lineAt(view.posAtDOM(el)).from : Number(at));
+    if (!(target instanceof Element)) return false;
+    const wiki = target.closest("[data-doc-wiki]");
+    if (wiki) {
+      event.preventDefault();
+      event.stopPropagation();
+      //: Through the same resolution the preview's own chips use, so a
+      //: name that resolves in one view resolves in the other.
+      docOpenWikiTarget(wiki.dataset.docWiki);
+      return true;
+    }
+    const kindButton = target.closest("[data-doc-callout-kind]");
+    if (kindButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      const box = kindButton.getBoundingClientRect();
+      docCalloutKindMenu(lineOf(kindButton, kindButton.dataset.docCalloutKind), box.left, box.bottom + 4);
+      return true;
+    }
+    const fold = target.closest("[data-doc-callout-fold]");
+    if (fold) {
+      event.preventDefault();
+      event.stopPropagation();
+      docToggleCalloutFold(lineOf(fold, fold.dataset.docCalloutFold));
+      return true;
+    }
+    const note = target.closest("[data-doc-footnote]");
+    if (note) {
+      event.preventDefault();
+      event.stopPropagation();
+      docGoToFootnote(note.dataset.docFootnote);
+      return true;
+    }
+    const link = target.closest("[data-doc-href]");
+    if (link && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      docOpenLink(link.dataset.docHref);
+      return true;
+    }
+    return false;
+  }
 
   //: The one place a source offset becomes a rendered thing. Everything here is
   //: computed from the lezer markdown tree (`syntaxTree`) over the visible
@@ -1733,215 +1313,9 @@
     const { Decoration, ViewPlugin, EditorView, WidgetType } = CM.view;
     const { syntaxTree } = CM.language;
     const hidden = Decoration.replace({});
-    const W = docLiveWidgets(CM);
+    const W = { ...Kit.docLiveWidgets(CM), DocRunWidget: docRunWidget(CM.view) };
     const d = { Decoration, EditorView, syntaxTree, hidden, ...W };
 
-    //: `record` collects every reveal this build decided (`probes`, flat
-    //: `[from, to, revealed]`) and whether anything read the caret's exact
-    //: position rather than "touched or not" (`selFree`: a table's active cell
-    //: and its menu row do), which is what lets a caret move skip the rebuild.
-    function build(view, record = { probes: [], selFree: true }) {
-      const state = view.state;
-      const doc = state.doc;
-      const sel = state.selection.main;
-      const selRanges = state.selection.ranges;
-      const ranges = [];
-      //: **Nothing is revealed while the editor is not focused.** A selection
-      //: exists whether or not anyone is in the editor, and a document just
-      //: opened has one at offset 0, which is almost always the title heading:
-      //: so every document opened with the rendered view on showed its first
-      //: line's "#" before the reader had touched anything. The owner's
-      //: sentence is "md formatting should go invisible unless i click back on
-      //: that word or section", and an untouched document is the one case where
-      //: nobody has clicked on anything at all.
-      const focused = view.hasFocus;
-      //: `held`: a rendered widget's rule (INBOX 1547), source only while a
-      //: selection starts in it, so a drag that crosses a diagram leaves it drawn.
-      const probe = (from, to, held = false) => {
-        const on = focused && (held ? docLiveSpanTouched.anchorIn(selRanges, from, to) : docLiveSpanTouched(selRanges, from, to));
-        record.probes.push(from, to, (on ? 1 : 0) | (held ? 2 : 0));
-        return on;
-      };
-      const widgetRevealed = (from, to) => probe(from, to, true);
-      const touched = probe;
-      const lineTouched = (pos) => {
-        const line = doc.lineAt(pos);
-        return touched(line.from, line.to);
-      };
-      //: **Inline marks reveal per span, block marks per line** (INBOX 1473 b,
-      //: which remakes the line rule this file followed since the 28.4px note
-      //: below; DESIGN.md, "A markdown mark in Live view").
-      //:
-      //: A span (`**bold**`, `*em*`, `` `code` ``, `~~struck~~`, `==mark==`, a
-      //: link, a `[[wiki link]]`, an escape, a `$math$` range taken whole) shows
-      //: its marks while a selection is inside it or touching either end, and
-      //: every other span on the line stays rendered: Obsidian's rule, asked for
-      //: by name. Nested spans follow from containment: the caret inside `*b*`
-      //: in `**a *b* c**` is inside both, and in neither of their neighbours.
-      //:
-      //: The cost the line rule was chosen to avoid comes back at a span's
-      //: right edge, and only there: ArrowLeft from just past `**bold** ` lands
-      //: touching the span, its marks appear to the caret's left, and the caret
-      //: is drawn one mark's width to the right of where it was (measured 28.4px
-      //: for `**` at the time). That is what Obsidian does, and what the owner
-      //: asked for; `cm-reveal.js` holds the rest of that walk to "never right".
-      //: A click is measured there too: the clicked character keeps its offset
-      //: and moves only by the opening mark's width, where the line rule moved
-      //: it by every mark before it on the line.
-      //:
-      //: Block marks (`#`, a list's bullet or number, `>`, a task box, `---`, a
-      //: table's rule) keep the line rule, which is also Obsidian's: they sit at
-      //: the line's start, and revealing them as the caret crossed a word would
-      //: shift the whole line under it. Code fences and Mermaid keep their own
-      //: block rule (`blockRevealed`): the fence reveals while the caret is
-      //: anywhere in the block.
-      const rangeRevealed = (from, to) =>
-        probe(from, to);
-      const blockRevealed = (from, to) =>
-        touched(doc.lineAt(from).from, doc.lineAt(to).to);
-      //: Whether the line numbers are showing, read once per build rather than
-      //: per fenced block: the fence rows collapse only when they are off, see
-      //: the note beside `cm-md-fence-quiet` below.
-      const gutterOn = docFenceGutterOn();
-      const tree = syntaxTree(state);
-      //: The document as one string, at most once per build, for a table's menu
-      //: and the frontmatter; a table itself is parsed from its own lines
-      //: (`docTableParse.at`).
-      let sourceText = null;
-      const source = () => {
-        if (sourceText === null) sourceText = docStr(doc);
-        return sourceText;
-      };
-      //: A table is drawn once, from whichever of its lines the viewport reaches
-      //: first.
-      const tableSeen = new Set();
-      //: The callouts met so far, for `QuoteMark` (a parent is entered first).
-      const calloutSpans = [];
-
-      //: **A replace decoration may not contain a line break, and this is not a
-      //: style rule: CodeMirror throws "Decorations that replace line breaks may
-      //: not be specified via plugin" and the whole view stops updating.** Every
-      //: hidden marker below is one or two characters, which looks safe and is
-      //: not: a markdown link's text can wrap across a soft line break, so
-      //: `[some\nlabel](url)` puts a newline inside the `](url)` this hides, and
-      //: an image's alt text can do the same. The failure lands on one unusual
-      //: document, in a plugin nowhere near the link that caused it, which is
-      //: the shape this codebase keeps recording. One guard, at the one place
-      //: that pushes a replacement.
-      const hide = (from, to) => {
-        if (to <= from) return;
-        if (doc.sliceString(from, to).includes("\n")) return;
-        ranges.push(hidden.range(from, to));
-      };
-
-    const c = { view, state, doc, sel, selRanges, ranges, record, focused, probe, widgetRevealed, touched, lineTouched, rangeRevealed, blockRevealed, gutterOn, tree, source, tableSeen, calloutSpans, hide };
-    for (const visible of view.visibleRanges) {
-      docLiveTreePass(c, d, visible);
-      docLiveScanPass(c, d, visible);
-    }
-    docLiveTablesPass(c, d);
-    docLiveRhythmPass(c, d);
-    docLiveFrontmatterPass(c, d);
-
-      //: Sorted by CodeMirror rather than by hand: the tree walk and the two
-      //: regex passes produce ranges in three different orders, and a set built
-      //: out of order throws rather than drawing something wrong, which is the
-      //: right way round but is still a crash if it is left to chance.
-      return Decoration.set(ranges, true);
-    }
-
-    //: **A key inside one paragraph rebuilds that paragraph** (audit 1102 DX1), with the line
-    //: above and below it for the blank-line gaps, instead of every visible line: 6 ms of a
-    //: key at 4x CPU in the 3,120-line document went on the visible rebuild. The rest of the
-    //: set is mapped through the edit. Only where nothing outside can depend on the
-    //: paragraph's words: the change has no line break, the caret starts and ends inside it,
-    //: the block is a paragraph or a task under nothing but lists both before and after (a
-    //: quote is out: a callout's kind is its first line), the block after it is unmoved, and
-    //: the lines hold no table row, no `$$` and no frontmatter. Anything else is null, and
-    //: the plugin rebuilds as before. `tests/test_doc_typing_dx1.py` compares the two.
-    //: An ATX heading too (L342): the gate's keys at the H1's start rebuilt every visible line, 60 to
-    //: 80 ms raw against 30. A heading's words reach outside its line only through a `[TOC]` widget
-    //: (declined below) and, when the line stops or starts being a heading, the gap classes of the
-    //: blank lines round it, so then the region takes in the blank run above as well.
-    const PATCH_LEAF = new Set(["Paragraph", "Task", "ATXHeading1", "ATXHeading2", "ATXHeading3", "ATXHeading4", "ATXHeading5", "ATXHeading6"]);
-    const isHeading = (name) => name.startsWith("ATXHeading");
-    const PATCH_UNDER = new Set(["Document", "BulletList", "OrderedList", "ListItem"]);
-    //: `from` steps over spaces first: a block starts at its first non-space, so a space typed at a
-    //: line's very start (the gate's first key, before the H1's `#`) sits outside the block it indents.
-    const patchLeaf = (tree, doc, from, to) => {
-      if (tree.length < to) return null;
-      const end = doc.lineAt(from).to;
-      let at = from;
-      while (at < end && (doc.sliceString(at, at + 1) === " " || doc.sliceString(at, at + 1) === "\t")) at += 1;
-      for (const side of [1, -1]) {
-        for (let node = tree.resolveInner(at, side); node; node = node.parent) {
-          if (PATCH_LEAF.has(node.name)) {
-            if (node.from > at || node.to < to) break;
-            const chain = [];
-            for (let up = node.parent; up; up = up.parent) {
-              if (!PATCH_UNDER.has(up.name)) return null;
-              chain.push(up);
-            }
-            return { node, chain };
-          }
-        }
-      }
-      return null;
-    };
-    function patchRegion(update, visible) {
-      const { startState, state, changes, view } = update;
-      let fromA = Infinity, toA = -1, fromB = Infinity, toB = -1, broken = false;
-      changes.iterChanges((fa, ta, fb, tb, inserted) => {
-        if (inserted.lines > 1 || startState.doc.sliceString(fa, ta).includes("\n")) broken = true;
-        fromA = Math.min(fromA, fa);
-        toA = Math.max(toA, ta);
-        fromB = Math.min(fromB, fb);
-        toB = Math.max(toB, tb);
-      });
-      if (broken || toA < 0) return null;
-      const was = patchLeaf(syntaxTree(startState), startState.doc, fromA, toA);
-      const now = was && patchLeaf(syntaxTree(state), state.doc, fromB, toB);
-      if (!now || was.chain.length !== now.chain.length) return null;
-      const retyped = was.node.name !== now.node.name;
-      const heading = isHeading(was.node.name) || isHeading(now.node.name);
-      //: A paragraph that becomes a heading (or the other way) only at the top level: a list item's
-      //: bullet and a task's box are drawn from the item's first block.
-      if (retyped && (!heading || now.chain.length !== 1)) return null;
-      //: The leaf's start may map either side of a key typed right at it: into the block, or before
-      //: it as the indent that moved it.
-      const same = (a, b) => (a.name === b.name || (a === was.node && retyped))
-        && (changes.mapPos(a.from, -1) === b.from || (a === was.node && changes.mapPos(a.from, 1) === b.from))
-        && changes.mapPos(a.to, 1) === b.to;
-      if (!same(was.node, now.node) || was.chain.some((a, i) => !same(a, now.chain[i]))) return null;
-      const top = (hit) => (hit.chain.length > 1 ? hit.chain[hit.chain.length - 2] : hit.node);
-      const nextA = top(was).nextSibling;
-      const nextB = top(now).nextSibling;
-      if (!nextA !== !nextB || (nextA && !same(nextA, nextB))) return null;
-      const doc = state.doc;
-      let first = Math.max(1, doc.lineAt(now.node.from).number - 1);
-      if (retyped) while (first > 1 && !doc.line(first).text.trim() && !doc.line(first - 1).text.trim()) first -= 1;
-      if (heading && view.visibleRanges.some((r) => /\[toc\]/i.test(doc.sliceString(r.from, r.to)))) return null;
-      const last = Math.min(doc.lines, doc.lineAt(now.node.to).number + 1);
-      const region = { from: doc.line(first).from, to: doc.line(last).to };
-      const old = { from: startState.doc.line(first).from, to: startState.doc.line(last).to };
-      const inside = (sel, r) => sel.ranges.every((range) => range.from >= r.from && range.to <= r.to);
-      if (!inside(startState.selection, old) || !inside(state.selection, region)) return null;
-      for (let n = first; n <= last; n += 1) if (docTableRowLike(doc.line(n).text)) return null;
-      if (doc.sliceString(region.from, region.to).includes("$$")) return null;
-      if (doc.length > 3 && doc.sliceString(0, 4) === "---\n") {
-        const fm = docFrontmatterParse(doc.sliceString(0, region.from));
-        if (!fm || fm.to >= region.from) return null;
-      }
-      //: The view's lines have to be the old ones moved by the edit, or lines the patch never
-      //: looks at would have come into view.
-      const ranges = [...view.visibleRanges, view.viewport];
-      if (ranges.length !== visible.length / 2) return null;
-      for (let i = 0; i < ranges.length; i += 1) {
-        if (changes.mapPos(visible[2 * i], -1) !== ranges[i].from || changes.mapPos(visible[2 * i + 1], 1) !== ranges[i].to) return null;
-      }
-      return { region, old };
-    }
-    const visibleOf = (view) => [...view.visibleRanges, view.viewport].flatMap((r) => [r.from, r.to]);
 
     docLivePluginCache = ViewPlugin.fromClass(
       class {
@@ -1970,13 +1344,13 @@
         }
         rebuild(view) {
           this.record = { probes: [], selFree: true };
-          this.decorations = build(view, this.record);
-          this.visible = visibleOf(view);
+          this.decorations = docLiveBuild(d, view, this.record);
+          this.visible = docLiveVisibleOf(view);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid
-        //: into the old set mapped through the edit (`patchRegion` says when that is exact).
+        //: into the old set mapped through the edit (`docLivePatchRegion` says when that is exact).
         patch(update) {
-          const hit = patchRegion(update, this.visible);
+          const hit = docLivePatchRegion(syntaxTree, update, this.visible);
           if (!hit) return false;
           const { region, old } = hit;
           const view = update.view;
@@ -1988,7 +1362,8 @@
           }
           if (!docLiveRevealSame(probes, update.state.selection.ranges)) return false;
           const record = { probes: [], selFree: true };
-          const part = build(
+          const part = docLiveBuild(
+            d,
             { state: update.state, hasFocus: view.hasFocus, dom: view.dom, contentDOM: view.contentDOM, visibleRanges: [region], viewport: region },
             record
           );
@@ -2004,7 +1379,7 @@
             sort: true,
           });
           this.record = { probes: probes.concat(record.probes), selFree: this.record.selFree && record.selFree };
-          this.visible = visibleOf(view);
+          this.visible = docLiveVisibleOf(view);
           return true;
         }
         update(update) {
@@ -2054,50 +1429,7 @@
       {
         decorations: (plugin) => plugin.decorations,
         eventHandlers: {
-          mousedown(event, view) {
-            const target = event.target;
-            //: A callout's line from where its button is drawn now, not where it was built.
-            const lineOf = (el, at) => (view ? view.state.doc.lineAt(view.posAtDOM(el)).from : Number(at));
-            if (!(target instanceof Element)) return false;
-            const wiki = target.closest("[data-doc-wiki]");
-            if (wiki) {
-              event.preventDefault();
-              event.stopPropagation();
-              //: Through the same resolution the preview's own chips use, so a
-              //: name that resolves in one view resolves in the other.
-              docOpenWikiTarget(wiki.dataset.docWiki);
-              return true;
-            }
-            const kindButton = target.closest("[data-doc-callout-kind]");
-            if (kindButton) {
-              event.preventDefault();
-              event.stopPropagation();
-              const box = kindButton.getBoundingClientRect();
-              docCalloutKindMenu(lineOf(kindButton, kindButton.dataset.docCalloutKind), box.left, box.bottom + 4);
-              return true;
-            }
-            const fold = target.closest("[data-doc-callout-fold]");
-            if (fold) {
-              event.preventDefault();
-              event.stopPropagation();
-              docToggleCalloutFold(lineOf(fold, fold.dataset.docCalloutFold));
-              return true;
-            }
-            const note = target.closest("[data-doc-footnote]");
-            if (note) {
-              event.preventDefault();
-              event.stopPropagation();
-              docGoToFootnote(note.dataset.docFootnote);
-              return true;
-            }
-            const link = target.closest("[data-doc-href]");
-            if (link && (event.ctrlKey || event.metaKey)) {
-              event.preventDefault();
-              docOpenLink(link.dataset.docHref);
-              return true;
-            }
-            return false;
-          },
+          mousedown: docLiveMousedown,
         },
       }
     );
@@ -2284,7 +1616,6 @@
     return { parse, classify, restyle, enter, pasteFix, marker, mount, apply, bulletStyle: (text) => { const it = parse(text); return it?.kind === "bullet" ? it.style : "disc"; } };
   })();
   // list-styles:end
-
 
   //: The file's surface: what other files call.
   Object.assign(window, { docLivePlugin });

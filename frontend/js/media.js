@@ -92,7 +92,7 @@ async function openSketch(options = {}) {
   overlayReturnFocus = document.activeElement;
   const loaded = await Promise.all([lazyScript("/css/sketch-pad.css"), lazyScript("/js/sketch-pad.js")]);
   if (!loaded.every(Boolean) || !window.SketchPad) {
-    toast(voiceLine("failed", "open the sketch pad"), true);
+    toast(voiceLine("failed", "open the sketch pad"), true, { action: ["Try again", () => openSketch(options)] });
     return;
   }
   $("sketch-overlay").classList.remove("hidden");
@@ -309,9 +309,7 @@ function speakText(text, button = null) {
   //: Kept on this device (Settings, Read aloud); anything else reads at normal speed (E71).
   utterance.rate = prefs.number("read-aloud-rate", 1, { min: 0.75, max: 1.5 });
   //: The voice named in Settings, Read aloud (L333), when this browser still has it.
-  const named = prefs.get("read-aloud-voice-name", "");
-  const picked = named && speechSynthesis.getVoices().find((v) => v.name === named);
-  if (picked) utterance.voice = picked;
+  utterance.voice = speechSynthesis.getVoices().find((v) => v.name === prefs.get("read-aloud-voice-name", "")) || null;
   if (button) {
     const rest = button.innerHTML;
     const paint = (on) => {
@@ -330,3 +328,88 @@ function speakText(text, button = null) {
   speechSynthesis.speak(utterance);
   return utterance; // the caller may follow it (a message's Read aloud turns to Stop reading)
 }
+
+//: Moved from app.js to win back its gzip bytes (L-world-class-914): the image-error listener and its replacement card; nothing calls it while the page loads.
+// **A file that is no longer there should say so, not draw a broken frame.**
+//
+// Reported with a screenshot of a timeline popup: "a photo i attached to a
+// note ages ago but deleted still randomly shows itself as a placeholder
+// empty image with the image filename". A note's body keeps the
+// `![name](/media/…)` markdown it was written with, so deleting the upload
+// leaves a live `<img>` pointing at a 404, and what a browser draws for that
+// is its own torn-page glyph beside the alt text, which is the filename. It
+// looks like the app is broken rather than like the file is gone.
+//
+// One delegated listener rather than an `onerror` at each of the twenty-odd
+// places that build an `<img>`: `error` does not bubble, but it *does*
+// capture, so a single capturing listener on the document sees every image
+// failure in the app, including the ones inside rendered markdown, which no
+// call site here constructs and could not have been given a handler anyway.
+//
+// The note's text is deliberately left alone. Rewriting a person's own words
+// because a file they referenced is missing is a bigger claim than this
+// evidence supports (a media route can 404 for a locked notebook or a
+// half-finished restore too), and it is not reversible. This says what is
+// true, there was an image here and it is not available, in the app's own
+// materials, and leaves the source as the record.
+function replaceMissingMedia(img) {
+  const src = img.getAttribute("src") || "";
+  // Only this app's own stored files. An external image that fails is a
+  // different situation, and the note may well want it back when the network
+  // returns.
+  if (!/^\/(media|files)\//.test(src)) return;
+  //: **An image the app addresses by id is hidden, never replaced.** This listener was written for the images inside rendered markdown, which are built fresh on every render and referred to by nobody: swapping one for a placeholder costs nothing. `#ocr-image` is the opposite: one long-lived element that the OCR workspace sets a new `src` on for every page of every document it opens.
+  //:
+  //: Measured. Opening a text file (a .md attachment) in the workspace sets `img.src` to that file's own url before the text branch of `ocrLoadPage` runs, the browser cannot decode markdown as an image, this listener fired and `img.replaceWith(gone)` deleted `#ocr-image` from the document. After that the stage held `SPAN.media-missing` and no `<img>` at all, for the rest of the session: every later open threw "Cannot set properties of null (setting 'src')" at `ocrLoadPage`, so clicking the next file's name opened a workspace that never showed the page. CLAUDE.md's own shape: the damage lands nowhere near the code that caused it.
+  //:
+  //: Hidden rather than replaced, so nothing draws a torn-page glyph and the element the app is holding on to is still there. The surfaces that own such an image say what happened in their own words (`#ocr-message`), and they unhide it themselves the moment a page really loads.
+  if (img.id) {
+    img.classList.add("hidden");
+    return;
+  }
+  //: **A thumbnail is hidden too.** A picture beside a row's own words (the
+  //: dashboard's recent notes, the Contents index, a chat source, a
+  //: timeline row: every class here ending in `-thumb`) is a hint, and the
+  //: words beside it already name the thing. The placeholder, a 170px dashed
+  //: box of "Image no longer in this notebook", was drawn into a 2.5rem slot
+  //: and pushed the row's title off its column (measured on the dashboard's
+  //: Recently added and the Contents index). An attachment's own thumbnail is
+  //: the exception: it is the attachment, so saying it is gone is the point.
+  if (/-thumb\b/.test(img.className) && !img.classList.contains("attachment-thumb")) {
+    img.classList.add("hidden");
+    return;
+  }
+  if (img.dataset.mediaMissing) return;
+  img.dataset.mediaMissing = "1";
+  const gone = document.createElement("span");
+  gone.className = "media-missing";
+  const name = (img.getAttribute("alt") || "").trim();
+  setLabel(gone, `ph:image-broken ${name || "Image"}`);
+  const note = document.createElement("span");
+  note.className = "media-missing-note";
+  note.textContent = "no longer in this notebook";
+  gone.append(note);
+  gone.title = `${name || "This image"} was removed. The note still mentions it.`;
+  img.replaceWith(gone);
+}
+
+//: **After the image's own handler, never before it.** A capturing listener
+//: on the document runs ahead of every listener on the image itself, so an
+//: image that had its own answer to a failure (a Library file tile's first
+//: page, which removes itself and leaves the file glyph underneath) was
+//: already swapped for "Image no longer in this notebook" by the time its
+//: own handler ran, and that handler then removed a detached element.
+//: Measured on the Files sub-tab: the placeholder drawn inside all three PDF
+//: tiles, under the tick. A task later, an image its owner removed (or whose
+//: tile its owner removed) is no longer connected, and is left alone.
+document.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    setTimeout(() => {
+      if (img.isConnected) replaceMissingMedia(img);
+    }, 0);
+  },
+  true,
+);

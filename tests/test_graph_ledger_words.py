@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._app_js import frontend_text
 
 import pytest
 
@@ -19,7 +20,7 @@ JS = ROOT / "frontend" / "js"
 
 def test_no_percent_confidence_is_shown_for_a_deduced_reason():
     for name in ("graph.js", "note-cards.js"):
-        text = (JS / name).read_text(encoding="utf-8")
+        text = frontend_text(name)
         assert not re.search(r"% confidence", text), name
         assert "deducedStrength(" in text, name
 
@@ -35,7 +36,7 @@ def test_the_strength_words():
 
 
 def test_a_help_popover_opening_shuts_the_other_menus():
-    text = (JS / "menus.js").read_text(encoding="utf-8")
+    text = (JS / "menus-help.js").read_text(encoding="utf-8")
     opener = text[text.index("const open = () => {", text.index("function wireHelpPopover(")) :]
     opener = opener[: opener.index("homeParent = panel.parentElement;")]
     assert 'if (!trigger.closest(".action-menu")) closeActionMenus();' in opener

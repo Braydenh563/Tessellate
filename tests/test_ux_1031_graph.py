@@ -8,12 +8,13 @@ not "Edit note". GR8: Hide unlinked says how many notes it takes off."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import MOVED_OUT, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _js(name: str) -> str:
-    return (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name in MOVED_OUT else (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
 
 
 def test_a_dot_has_a_floor_on_a_coarse_pointer():

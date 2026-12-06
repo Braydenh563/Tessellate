@@ -31,6 +31,9 @@ def test_a_control_has_one_of_four_heights():
         "--control-h-dense": ["1.75rem", "var(--control-h-touch)"],
         "--control-h-touch": ["2.5rem"],
         "--control-h-body": ["2.25rem"],
+        # The small hit square (a close, a menu dot, a swatch), 24px: measured in 1031 already, a token since
+        # L-ui-modernisation-282 decided it (2026-12-05); it is not a control row height.
+        "--control-h-hit": ["1.5rem"],
     }, f"a control height was added or moved: {declared}"
 
 

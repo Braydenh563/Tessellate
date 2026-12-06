@@ -19,9 +19,9 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHBOARD_JS = ROOT / "frontend" / "js" / "dashboard.js"
 
 
 def test_opening_an_entry_stamps_when(client):
@@ -73,7 +73,7 @@ def test_reading_a_binned_note_is_not_coming_back_to_it(client):
 def test_the_pill_ranks_on_both_and_says_so():
     """The browser half. A ranking that reads one field is the bug; a hint
     that promises two while the code reads one is how it stayed hidden."""
-    source = DASHBOARD_JS.read_text(encoding="utf-8")
+    source = frontend_text("dashboard.js")
     # The pill became the dashboard menu's Continue row (INBOX 436).
     body = re.search(r"function dashContinueNote\(entries\) \{(.*?)\n\}", source, re.S)
     assert body, "dashContinueNote is gone or has been renamed"

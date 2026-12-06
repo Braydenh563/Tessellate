@@ -13,10 +13,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-WORKER = (FRONTEND / "js" / "graph-worker.js").read_text(encoding="utf-8")
+WORKER = worker_text()
 
 SCRIPT = r"""
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -84,12 +85,12 @@ const root = process.argv[1], longCells = process.argv[2];
 const sb = { console, Math, Date, Float32Array, Float64Array, Int32Array, Uint8Array, Map, Set,
   setTimeout: () => 1, clearTimeout: () => {}, setInterval: () => 1, clearInterval: () => {}, postMessage: () => {} };
 sb.self = sb;
-sb.importScripts = (u) => vm.runInContext(fs.readFileSync(path.join(root, u.replace(/^\//, "")), "utf8"), sb);
+let hit = false;
+const patch = (t) => { const p = t.replace("const CLEAR_LONG_CELLS = 4;", "const CLEAR_LONG_CELLS = " + longCells + ";"); hit = hit || p !== t; return p; };
+sb.importScripts = (u) => vm.runInContext(patch(fs.readFileSync(path.join(root, u.replace(/^\//, "")), "utf8")), sb);
 vm.createContext(sb);
-const text = fs.readFileSync(path.join(root, "js", "graph-worker.js"), "utf8");
-const patched = text.replace("const CLEAR_LONG_CELLS = 4;", "const CLEAR_LONG_CELLS = " + longCells + ";");
-if (patched === text && longCells !== "4") throw new Error("constant not found");
-vm.runInContext(patched, sb);
+vm.runInContext(patch(fs.readFileSync(path.join(root, "js", "graph-worker.js"), "utf8")), sb);
+if (!hit && longCells !== "4") throw new Error("constant not found");
 let seed = 20261102;
 const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const N = 600, nodes = [], edges = [];

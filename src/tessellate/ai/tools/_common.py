@@ -20,13 +20,16 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, deps
+from tessellate.core import clock, deps, mcp_scope
+from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import EmbeddingRecord, Entry
 from tessellate.entry import manager
 from tessellate.entry import manager_text
 
 __all__ = [
+    "ONLINE_TOOLS",
+    "BROWSER_CONFIRMS",
     "ToolError",
     "ToolSpec",
     "PREVIEW_CHARS",
@@ -48,6 +51,9 @@ __all__ = [
     "_category_clause",
     "_since_days",
     "_since_clause",
+    "_since_said",
+    "_since_window",
+    "written_on",
     "_span_not_category",
     "_refresh_embedding",
     "_keyword_context",
@@ -75,6 +81,20 @@ def mark_outside() -> None:
 def outside_seen() -> contextvars.ContextVar[list[bool] | None]:
     """The variable itself, for `execute_tool` to open and close per call."""
     return _OUTSIDE
+
+
+#: The tools that reach the internet: hidden until the web switch is on, grouped
+#: "online" in Settings, Tools, and open-world to an MCP client.
+ONLINE_TOOLS = frozenset({
+    "web_search", "read_url",
+    "browser_open", "browser_read", "browser_follow", "browser_find", "browser_back",
+})
+
+#: Their confirm sentences (merged into `tool_run`'s table).
+BROWSER_CONFIRMS = {
+    "browser_open": lambda a: f"Open {a.get('url', 'a web page')} in the panel",
+    "browser_follow": lambda a: f"Follow link {a.get('link', '?')} on the open page",
+}
 
 
 class ToolError(ValueError):
@@ -253,6 +273,8 @@ def _visible(*extra):
         #: Boards and maps are `Entry` rows too, but these are the *note*
         #: tools; the whiteboard tools read boards by their own queries.
         Entry.is_board == False,  # noqa: E712
+        #: An outside client's token scoped to some notes (core/mcp_scope.py).
+        *(() if (scoped := mcp_scope.current.get()) is None else (Entry.id.in_(scoped),)),
         *extra,
     )
 
@@ -267,7 +289,7 @@ def _readable(entry: Entry) -> str:
 
 
 def _note_summary(
-    session: Session, entry: Entry, chars: int = PREVIEW_CHARS, dates: list | None = None
+    session: Session, entry: Entry, chars: int = PREVIEW_CHARS, dates: list | None = None, also_in: list | None = None
 ) -> dict:
     """What the model gets back about a note, enough to talk about it
     and to reference it in later tool calls.
@@ -276,7 +298,7 @@ def _note_summary(
     `_summarize_notes`) pass in a pre-fetched, batched lookup instead of
     paying one `entry_dates` query per row: the N+1 ROADMAP.md Tier 1 item
     8 named. Left `None` for the single-note callers, which still fetch it
-    themselves below.
+    themselves below; `also_in` the same, from `memberships.also_in_bulk`.
     """
     text = _readable(entry)
     clipped = _clip(text, chars)
@@ -289,6 +311,11 @@ def _note_summary(
         "pinned": entry.pinned,
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
     }
+    #: Where else it is filed (L-world-class-695); the key is left out when there is none, so no note pays for it.
+    if also_in is None:
+        also_in = memberships.also_in_bulk(session, [entry]).get(entry.id, [])
+    if also_in:
+        summary["also_in"] = also_in
     # What the note's own "tomorrow" meant on the day it was written (§10A).
     # Without this the model reads "the deadline is next Friday" in a note
     # from March and answers about the Friday coming up.
@@ -334,7 +361,8 @@ def _undo_edit(session: Session, entry: Entry) -> dict:
 
 def _require_note(session: Session, args: dict, field: str = "note_id") -> Entry:
     entry = manager.get_entry(session, int(args[field]))
-    if entry is None or entry.is_deleted:
+    #: Outside a token's scope reads as missing, so the client learns nothing.
+    if entry is None or entry.is_deleted or not mcp_scope.in_scope(entry.id):
         raise ToolError(f"No note with id {args.get(field)}")
     if entry.is_private:
         # Deliberately the same wording as a missing note in spirit, but
@@ -397,7 +425,7 @@ def _category_clause(session: Session, name: str):
         if name == manager.UNCATEGORISED:
             return Entry.category_id.is_(None)
         return Entry.id.is_(None)  # matches nothing
-    return Entry.category_id == category_id
+    return memberships.in_category(category_id)
 
 
 def _since_days(value) -> int | None:
@@ -428,11 +456,12 @@ def _since_days(value) -> int | None:
     return max(0, days)
 
 
-def _since_clause(value):
-    """The date filter for a `since` value, or None: made or edited inside the
-    window, on the user's calendar (a "this week" note from Monday morning is in
-    when it is Wednesday afternoon). A closed phrase ("last week") also stops at
-    its end; "since ..." and a bare number run to now (INBOX 1778 b)."""
+def _since_window(value) -> tuple[datetime, datetime | None] | None:
+    """The stored (naive UTC) bounds a `since` value names, the end None when it
+    runs to now; None for no window. On the user's calendar (a "this week" note
+    from Monday morning is in when it is Wednesday afternoon). A closed phrase
+    ("last week") also stops at its end; "since ..." and a bare number run to
+    now (INBOX 1778 b)."""
     days = _since_days(value)
     if days is None:
         return None
@@ -448,8 +477,56 @@ def _since_clause(value):
     def stored(at: datetime) -> datetime:
         return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
 
-    low, high = stored(first), (stored(ends[0]) if ends else None)
-    return or_(*(and_(col >= low, col <= high) if high else col >= low for col in (Entry.created_at, Entry.updated_at)))
+    return stored(first), (stored(ends[0]) if ends else None)
+
+
+#: **Written, or edited by a person; never `updated_at`** (L-chat-299): that
+#: column moves on any UPDATE (an open bumps `access_count`, filing stamps
+#: `filing_state`, a re-index), so "what did I write this week" listed seven
+#: notes written months back and only opened or re-filed that week.
+WRITTEN_OR_EDITED = (Entry.created_at, Entry.edited_at)
+
+
+def _since_clause(value, columns: tuple = WRITTEN_OR_EDITED):
+    """The date filter for a `since` value, or None: written (`created_at`) or
+    edited by a person (`edited_at`) inside the window; `columns` narrows it
+    (`(Entry.created_at,)` is written only)."""
+    bounds = _since_window(value)
+    if bounds is None:
+        return None
+    low, high = bounds
+    return or_(*(and_(col >= low, col <= high) if high else col >= low for col in columns))
+
+
+def _since_said(value) -> str:
+    """The window a `since` value names, as words after "You wrote two notes":
+    "this week", "since Friday", "in the last 7 days", "since 1 July"."""
+    text = " ".join(str(value or "").split())
+    if text.isdigit():
+        return f"in the last {text} days"
+    try:
+        day = datetime.fromisoformat(text).date()
+    except ValueError:
+        lowered = text.lower()
+        starts = ("this ", "last ", "since ", "in ", "on ", "during ", "over ", "from ", "after ", "between ", "today", "yesterday", "tonight")
+        return lowered if lowered.startswith(starts) else f"in {lowered}"
+    return f"since {_day_said(day)}"
+
+
+def _day_said(day) -> str:
+    """"3 October", with the year when it is not this one ("1 August 2025")."""
+    this_year = user_now(deps.get_config()).year
+    return f"{day.day} {day:%B}" + (f" {day.year}" if day.year != this_year else "")
+
+
+def written_on(entry: Entry) -> str:
+    """The day a note was written, on the user's calendar, said as `_day_said` says it."""
+    made = entry.created_at
+    if made is None:
+        return ""
+    if made.tzinfo is None:
+        made = made.replace(tzinfo=timezone.utc)
+    return _day_said(made.astimezone(user_now(deps.get_config()).tzinfo).date())
 
 
 def _span_not_category(session: Session, args: dict) -> dict:

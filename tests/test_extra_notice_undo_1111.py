@@ -13,11 +13,12 @@ import re
 from pathlib import Path
 
 from tessellate.core import jobs
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend" / "js" / "extra-notice.js").read_text(encoding="utf-8")
-LIBRARY = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
-LIGHTBOX = (ROOT / "frontend" / "js" / "lightbox-view.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
+LIGHTBOX = frontend_text("lightbox-view.js")
 
 
 def test_the_pressed_button_becomes_undo_and_the_click_is_the_consent() -> None:
@@ -55,4 +56,4 @@ def test_the_ocr_workspace_shows_it_when_nothing_can_read() -> None:
 
 
 def test_the_lightbox_shows_it_for_an_image_with_no_reader() -> None:
-    assert re.search(r'tesseract_available === false && !modelStatus\.vision_model_resolved\) \{\s*extraNoticeMount\(info, "rapidocr"\)', LIGHTBOX)
+    assert re.search(r'tesseract_available === false && !modelStatus\.vision_model_resolved\) \{\s*extraNoticeMount\(lb\.info, "rapidocr"\)', LIGHTBOX)

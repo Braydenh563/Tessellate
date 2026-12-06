@@ -26,5 +26,5 @@ def test_the_zoom_readout_is_44_px_wide_on_a_touch_screen() -> None:
 
 def test_a_join_handle_keeps_its_44_px_hit_area() -> None:
     coarse = CSS[CSS.index("@media (pointer: coarse) {\n  .dgm-handle {") :]
-    assert "inline-size: 44px" in coarse[:200]
+    assert "inline-size: var(--target-min)" in coarse[:200]
     assert re.search(r"\.dgm-handle::after \{\s*inset: -12px;", coarse)

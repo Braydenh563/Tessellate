@@ -10,6 +10,7 @@ import json
 import random
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -335,7 +336,7 @@ def test_help_lists_the_new_doings_and_the_ride() -> None:
 
 # --- the ride in the app (companion-travel.js `wind`) -----------------------------------------------------
 
-TRAVEL = (ROOT / "frontend" / "js" / "companion-travel.js").read_text(encoding="utf-8")
+TRAVEL = unwrapped((ROOT / "frontend" / "js" / "companion-travel.js").read_text(encoding="utf-8"))
 TRAVEL_CSS = (ROOT / "frontend" / "css" / "companion-travel-lazy.css").read_text(encoding="utf-8")
 
 

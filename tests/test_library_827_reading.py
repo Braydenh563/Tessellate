@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,13 +38,13 @@ def test_disclosure_row_is_quiet():
 def test_pages_join_with_a_form_feed_and_the_row_marks_them():
     server = _read("src", "tessellate", "api", "routes_files_ocr.py")
     assert '"\\n\\n\\f\\n\\n".join(parts)' in server
-    js = _read("frontend", "js", "library.js")
+    js = frontend_text("library.js")
     assert 'split("\\f")' in js and "Page ${index + 1}" in js
     assert 'replace(/\\f/g, "")' in js, "Copy text must not carry the page separators"
 
 
 def test_find_box_only_when_the_text_scrolls():
-    js = _read("frontend", "js", "library.js")
+    js = frontend_text("library.js")
     #: The builder lives in library-links.js, loaded with library.js (global-scope cap).
     assert "function buildReadingFind(" in _read("frontend", "js", "library-links.js")
     assert "LinkShelf.readingFind(fullText)" in js

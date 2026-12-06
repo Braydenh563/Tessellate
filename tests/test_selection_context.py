@@ -27,7 +27,7 @@ def _read(name: str) -> str:
 
 
 def test_the_selection_bar_offers_asking_about_the_selection():
-    editor = _read("editor.js")
+    editor = frontend_text("editor.js")
     assert "ask: true" in editor, (
         "the ask action lives in SELECTION_BAR_ACTIONS so it is offered "
         "wherever a selection already raises the bar"
@@ -41,7 +41,7 @@ def test_the_selection_bar_offers_asking_about_the_selection():
 def test_the_ask_action_never_formats_and_the_format_actions_never_ask():
     """One handler, two jobs, and the wrong branch would either mangle the
     note or send nothing."""
-    editor = _read("editor.js")
+    editor = frontend_text("editor.js")
     start = editor.index("button.addEventListener(\"mousedown\"")
     handler = editor[start : start + 1800]
     assert "if (action.ask)" in handler
@@ -104,7 +104,7 @@ def test_a_selection_is_already_in_the_documents_coordinates():
     made in the editor reports `surfaceId: "doc-content"`, `kind: "document"`
     and the line it is actually on.
     """
-    editor = _read("editor.js")
+    editor = frontend_text("editor.js")
     assert "docLiveBlockOffset" not in editor, (
         "the per-paragraph translation is gone with the per-paragraph boxes"
     )
@@ -171,7 +171,7 @@ def test_selection_bar_lookup_skips_the_surface_fallback():
     surface not yet made (about 2 ms a key at 4x CPU in the document editor). The bar
     never lives in a surface, so both lookups read the document directly.
     """
-    src = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    src = frontend_text("editor.js")
     start = src.index("function selectionBarElement()")
     end = src.index("function selectionBarShow(")
     block = src[start:end]

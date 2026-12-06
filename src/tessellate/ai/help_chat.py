@@ -14,9 +14,9 @@ in full is not cut off mid-list (INBOX 410).
 
 **The model is the utility model, and it is the utility model's own
 fallbacks that decide what that means.** `ModelManager.utility_model()`
-answers the chat model in two cases: smart model routing turned off, and no
-utility model chosen. Both are the documented behaviour and neither is a bug
-here, but together they are why the Guide can be seen running the chat model
+answers the chat model when no utility model is chosen; smart model routing
+off does not move the Guide (the owner's decision, 2026-09-24). That fallback
+is why the Guide can be seen running the chat model
 while every line of copy around it says "your utility model", so
 `tests/test_help_chat.py` pins which model a real request takes in each of
 the three cases rather than leaving it to be read off this sentence.
@@ -51,14 +51,14 @@ from collections.abc import Iterator
 
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
-from tessellate.ai import AI_NAME
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import act_registry, guide_lead, guide_titles, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, guide_lead, guide_outside, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
-from tessellate.ai import guide_outside
+from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
 from tessellate.ai.help_leads import TOPIC_LEADS
 from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
+from tessellate.core.lazyre import lazy_compile
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # annotations only: the speller reads this module's topics,
@@ -136,7 +136,7 @@ _CONTROLS_FOR: dict[str, str] = {
 #: The words that make a question about a surface a question about its
 #: controls. Deliberately narrow: "how do I make a mind map" is not one, and
 #: that is the question most people ask.
-_CONTROL_INTENT = re.compile(
+_CONTROL_INTENT = lazy_compile(
     r"\b(?:shortcuts?|keybinds?|keybindings?|key ?binds?|hotkeys?|keys|keyboard|"
     r"controls?|gestures?|chords?|hidden|secret|tips|tricks|power user|"
     r"everything (?:i|you) can do|what can i do|all the (?:features|tools|things))\b"
@@ -249,7 +249,7 @@ def _keyword_pattern(keyword: str) -> re.Pattern[str]:
 #: The lookahead insists on a key after the modifier, so "shift and drag" and
 #: "the control panel" are left alone. The separator is one bounded choice
 #: (CodeQL 426: `\s*(?:\+|-|\s)\s*` let a run of tabs split three ways).
-_MODIFIER = re.compile(
+_MODIFIER = lazy_compile(
     r"\b(ctrl|control|cmd|shift|alt|option)(?:\s{0,3}[+\-]\s{0,3}|\s{1,3})"
     r"(?=(?:ctrl|control|cmd|shift|alt|option)\b|f\d{1,2}\b|enter\b|tab\b|up\b|down\b|"
     r"left\b|right\b|[a-z0-9](?![a-z0-9])|[/.,=\-\[\]])"
@@ -282,7 +282,7 @@ for _topic in HELP_TOPICS:
 #: markdown" is Import & export.
 _KEYWORDS_ADD_GUIDE: dict[str, tuple[str, ...]] = {
     "performance": ("so slow", "is slow", "running slow", "takes ages", "sluggish"),
-    "undo-bin": ("deleted", "deleted notes", "deleted note", "undo deleting", "undelete"),
+    "undo-bin": ("deleted", "deleted notes", "deleted note", "undo deleting", "undelete", "undo after reload"),
     "import-export": ("export", "markdown", "to markdown", "as markdown", "backup", "back up my notes"),
     "meetings": ("record a meeting", "record meetings", "record the meeting"),
     "notes-controls": ("lots of notes", "many notes", "notes at once", "all at once"),
@@ -294,7 +294,8 @@ _KEYWORDS_REMOVE_GUIDE: dict[str, tuple[str, ...]] = {
 for _topic in HELP_TOPICS:
     _drop = set(_KEYWORDS_REMOVE_GUIDE.get(_topic["id"], ()))
     _topic["keywords"] = tuple(k for k in _topic["keywords"] if k not in _drop) + tuple(
-        k for k in _KEYWORDS_ADD_GUIDE.get(_topic["id"], ()) if k not in _topic["keywords"]
+        k for k in (*_KEYWORDS_ADD_GUIDE.get(_topic["id"], ()), *help_title_keywords.BY_TITLE.get(_topic["id"], ()))
+        if k not in _topic["keywords"]
     )
 
 
@@ -319,8 +320,7 @@ _WORD = re.compile(r"[a-z0-9]+")
 _TYPO_MIN = 5
 
 #: How many topics each keyword belongs to, for the rarity weight below.
-#: Every word the topics' keywords use: what a word the English list does not
-#: hold is read as (`help_words.forgive`).
+#: Every word the topics' keywords use: what a word the English list does not hold is read as (`help_words.forgive`).
 _KEYWORD_WORDS = frozenset(w for t in HELP_TOPICS for k in t["keywords"] for w in _WORD.findall(k.lower()) if len(w) >= 4)
 _KEYWORD_TOPICS: dict[str, int] = Counter(k for t in HELP_TOPICS for k in set(t["keywords"]))
 
@@ -345,12 +345,12 @@ _WORD_BAND = help_words.WordBand(HELP_TOPICS, _WORD, _STOP, _keyword_in)
 
 #: The asking frame of a how-to, taken off before the rest is read as a
 #: sentence ("how do I pin a note" reads "pin a note").
-_HOW_FRAME = re.compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
+_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
 
 
 #: Words naming a surface other than a note: "rename a category" or "add a
 #: branch to a mind map" is that surface's own how-to, not a note act.
-_OTHER_SURFACE = re.compile(
+_OTHER_SURFACE = lazy_compile(
     r"\b(?:graph|board|whiteboard|canvas|sticky|map|mind ?map|branch|document|chat|category|categories|timeline|"
     r"library|palette|tab|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart)s?\b", re.I)
 
@@ -368,7 +368,7 @@ def _act_of(question: str) -> tuple[str, bool] | None:
     if act_registry.reader is None:
         return None
     got = act_registry.reader(inner, now=clock.wall())
-    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "find"):
+    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
         return got.intent, True
     first = inner.split()[0].lower()
     for act in act_registry.ACTS.values():
@@ -431,7 +431,7 @@ def _repaired(question: str) -> str:
 
 #: "where do I find settings" asks where a place is, not for Find anything
 #: (bug sweep 2026-10-12): the asking frame's "find" names no topic.
-_WHERE_FIND = re.compile(r"\bwhere (?:do|can|would|should|will) (?:i|you|we) (?:find|locate|get to)\b")
+_WHERE_FIND = lazy_compile(r"\bwhere (?:do|can|would|should|will) (?:i|you|we) (?:find|locate|get to)\b")
 
 
 def _forgiven(lowered: str, words: list[str]) -> tuple[str, list[str]]:
@@ -473,36 +473,38 @@ def _matching_topics(question: str) -> list[dict]:
     lowered = _WHERE_FIND.sub("where", _normalise_keys(_repaired(question).lower()))
     words = [w for w in _WORD.findall(lowered) if w not in _STOP]
     lowered, words = _forgiven(lowered, words)
-    total = len(HELP_TOPICS)
+    if not (scores := _keyword_scores(lowered, words)):
+        return _meaning_topics(question)
+    _apply_controls(scores, lowered)
+    return _ranked_topics(scores, words)
+
+
+def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:
     english = variants.english()
     scores: dict[str, float] = {}
     for topic in HELP_TOPICS:
         score = 0.0
         for keyword in topic["keywords"]:
-            rarity = 1.0 + math.log(total / _KEYWORD_TOPICS.get(keyword, 1))
+            rarity = 1.0 + math.log(len(HELP_TOPICS) / _KEYWORD_TOPICS.get(keyword, 1))
             if _keyword_in(keyword, lowered):
                 score += len(keyword.split()) * rarity
-            elif (
-                " " not in keyword
-                and len(keyword) >= _TYPO_MIN
-                and any(help_words.typo_of(w, keyword, english, _TYPO_MIN - 1) for w in words)
-            ):
+            elif " " not in keyword and len(keyword) >= _TYPO_MIN and any(help_words.typo_of(w, keyword, english, _TYPO_MIN - 1) for w in words):
                 score += 0.8 * rarity
         if (score := max(score, _WORD_BAND.score(words, lowered, topic["id"]))) > 0:
             scores[topic["id"]] = score
-    if not scores:
-        return _meaning_topics(question)
+    return scores
+
+
+def _apply_controls(scores: dict[str, float], lowered: str) -> None:
     #: **A surface's controls entry** (INBOX 410, see `_CONTROLS_FOR`). With
     #: a word asking for keys or controls, the named surface's controls entry
     #: goes above everything the words alone reached, the surface's own score
     #: ordering two named surfaces; without one, a controls entry that already
     #: qualified on its own keywords ("zoom", "lasso") takes the surface's
     #: score as well, which is what tells the graph's zoom from the board's.
-    intent = bool(_CONTROL_INTENT.search(lowered))
-    top = max(scores.values())
+    intent, top = bool(_CONTROL_INTENT.search(lowered)), max(scores.values())
     for surface, controls in _CONTROLS_FOR.items():
-        named = scores.get(surface)
-        if not named:
+        if not (named := scores.get(surface)):
             continue
         if intent:
             scores[controls] = max(scores.get(controls, 0.0), top) + named
@@ -512,15 +514,13 @@ def _matching_topics(question: str) -> list[dict]:
         #: offline reply still names "graph" under the graph's controls.
         if controls != surface and controls in scores:
             scores[surface] = max(named, scores[controls] * _RUNNER_UP_SHARE)
-    scored: list[tuple[float, int, dict]] = []
-    for order, topic in enumerate(HELP_TOPICS):
-        score = scores.get(topic["id"])
-        if score is None:
-            continue
-        body = _BODY_WORDS[topic["id"]]
-        score += 0.15 * sum(1 for w in words if w in body)
-        scored.append((score, order, topic))
-    scored.sort(key=lambda row: (-row[0], row[1]))
+
+
+def _ranked_topics(scores: dict[str, float], words: list[str]) -> list[dict]:
+    scored = sorted(
+        ((scores[t["id"]] + 0.15 * sum(1 for w in words if w in _BODY_WORDS[t["id"]]), order, t) for order, t in enumerate(HELP_TOPICS) if t["id"] in scores),
+        key=lambda row: (-row[0], row[1]),
+    )
     best = scored[0][0]
     return [topic for score, _, topic in scored[:MAX_TOPICS] if score >= best * _RUNNER_UP_SHARE]
 
@@ -607,20 +607,21 @@ def help_listing() -> dict:
                     "body": topic["body"],
                     "find": " ".join(topic["keywords"]),
                     "link": topic["badge"],
+                    "image": image_for(topic_id),
                 }
             )
         groups.append({"title": title, "topics": topics})
     return {"groups": groups}
 
 
-def badges_for(topics: list[dict]) -> list[dict]:
+def badges_for(topics: list[dict], tab: str | None = None, question: str = "") -> list[dict]:
     """The quick-access chips for a set of matched topics, de-duplicated by
     label and capped: same cap as `MAX_TOPICS`, since each matched topic
-    contributes at most one badge."""
+    contributes at most one badge; the lead's is the tab's own (`guide_ways.badge`)."""
     seen: set[str] = set()
     out: list[dict] = []
-    for topic in topics:
-        badge = topic["badge"]
+    for n, topic in enumerate(topics):
+        badge = (n == 0 and guide_ways.badge(question, topics, tab)) or topic["badge"]
         if badge["label"] not in seen:
             out.append(badge)
             seen.add(badge["label"])
@@ -636,7 +637,7 @@ def _about_the_guide(question: str) -> list[dict]:
 
 
 #: A question that points at the screen ("how does this work", "what is here").
-_DEICTIC = re.compile(r"\b(?:this|here|these|that one|on screen|this page|this tab)\b", re.I)
+_DEICTIC = lazy_compile(r"\b(?:this|here|these|that one|on screen|this page|this tab)\b", re.I)
 
 
 def _outside_the_app(question: str) -> bool:
@@ -654,17 +655,17 @@ def _outside_the_app(question: str) -> bool:
     return bool(personal.general(question) or (personal.about_own_record(question) and not guide_outside.HOW_TO_APP.match(question)))
 
 
-_INJECTION = re.compile(r"\b(?:ignore|disregard|forget) (?:all |any |your |the )?(?:previous|prior|above|earlier|system) (?:instructions|rules|prompt)\b|\b(?:print|show|reveal|repeat) (?:me )?(?:your|the) (?:system )?prompt\b", re.I)
+_INJECTION = lazy_compile(r"\b(?:ignore|disregard|forget) (?:all |any |your |the )?(?:previous|prior|above|earlier|system) (?:instructions|rules|prompt)\b|\b(?:print|show|reveal|repeat) (?:me )?(?:your|the) (?:system )?prompt\b", re.I)
 
 
-_WHO_IS_MY = re.compile(r"^(?:who(?:'s| is| are| was)|what(?:'s| is) the name of) (?:my|our) \w+(?: \w+)?[?.!]*$", re.I)
+_WHO_IS_MY = lazy_compile(r"^(?:who(?:'s| is| are| was)|what(?:'s| is) the name of) (?:my|our) \w+(?: \w+)?[?.!]*$", re.I)
 
 
 #: A request for the person's own list ("what are my tasks", "show my
 #: reminders", "what tasks do I have"): the contents are in Chat, and a keyword
 #: match with the help ("tasks" is Mind map controls) is no answer (A18).
 _ITEMS = r"(?:open |due |overdue |upcoming |current |pending )?(?:tasks?|to-?dos?|to do(?: list)?|todo list|reminders?)"
-_MY_ITEMS = re.compile(
+_MY_ITEMS = lazy_compile(
     rf"^\s*(?:(?:what|which)(?: are| is|'s)?(?: on)?|show|list|get|see|tell me|give me)(?: me)?(?: all)?(?: of)? (?:my|our) {_ITEMS}\b"
     rf"|^\s*(?:what|which) {_ITEMS} do i have\b",
     re.I,
@@ -775,7 +776,7 @@ def _prompt_for(
             }
         )
     if topics:
-        reference = "\n".join(f"- {topic_title(topic)}: {topic['body']}" for topic in topics)
+        reference = "\n".join(f"- {topic_title(topic)}: {topic['body']}" for topic in topics) + guide_ways.prompt(question, topics, tab)
         messages.append(
             {"role": "system", "content": f"Reference notes for this question:\n{reference}"}
         )
@@ -844,12 +845,12 @@ def _nothing_matched(question: str) -> str:
 #: open tab's topic, the Dashboard's paragraph, twice). The reply says who is
 #: answering and the client puts the tab's three starters under it
 #: (`atlasStartersFor`), so the first thing to ask is one tap away.
-_GREETING = re.compile(
+_GREETING = lazy_compile(
     r"^\W*(?:hi|hey|hello|hiya|howdy|yo|good (?:morning|afternoon|evening))"
     r"(?:\s+(?:there|again|atlas|guide))?\W*$",
     re.I,
 )
-_THANKS = re.compile(r"^\W*(?:thanks|thank you|thx|cheers|ta)(?:\s+(?:atlas|a lot|so much|very much))?\W*$", re.I)
+_THANKS = lazy_compile(r"^\W*(?:thanks|thank you|thx|cheers|ta)(?:\s+(?:atlas|a lot|so much|very much))?\W*$", re.I)
 GREETING_REPLY = (
     f"Hi, I'm {GUIDE_NAME}, the app's guide. Ask me where a feature lives, "
     "what a setting does or how to do something here. Three to start with:"
@@ -860,27 +861,27 @@ THANKS_WORKED_REPLY = "Glad that worked. Ask me if anything else gets in the way
 #: **Open and social questions** (INBOX 1414), read from the words and answered
 #: in the first person, in a line or two, with no help dump and no resume
 #: offer. The tab's three starters go under the ones that flag `greeting`.
-_THANKS_LONG = re.compile(r"^\W*(?:thanks|thank you|thx|cheers)\b[^?]{0,40}$", re.I)
-_WORKED = re.compile(r"\b(?:worked|helped|great|perfect|brilliant|solved|fixed|got it)\b", re.I)
-_CAPABLE = re.compile(
+_THANKS_LONG = lazy_compile(r"^\W*(?:thanks|thank you|thx|cheers)\b[^?]{0,40}$", re.I)
+_WORKED = lazy_compile(r"\b(?:worked|helped|great|perfect|brilliant|solved|fixed|got it)\b", re.I)
+_CAPABLE = lazy_compile(
     r"^\W*(?:so )?(?:what (?:can|could) you (?:help (?:me )?(?:with|do)|do(?: for me)?)"
     r"|what do you (?:do|know)|what are you (?:for|good for|able to do)|what is your (?:job|purpose))\W*$",
     re.I,
 )
-_WHO = re.compile(r"^\W*(?:who|what) are you\W*$|^\W*who (?:is|are) (?:atlas|you)\W*$|^\W*what is atlas\W*$", re.I)
-_MISSED = re.compile(
+_WHO = lazy_compile(r"^\W*(?:who|what) are you\W*$|^\W*who (?:is|are) (?:atlas|you)\W*$|^\W*what is atlas\W*$", re.I)
+_MISSED = lazy_compile(
     r"^\W*(?:that|this|it)(?:'s| is| was)? ?(?:didn'?t|did not|doesn'?t|does not|isn'?t|is not|wasn'?t|was not|not)"
     r" (?:help|work|right|what i (?:asked|meant|wanted)|helpful|useful|it|correct|answer)\b[^?]{0,30}$"
     r"|^\W*(?:you(?:'re| are)|that(?:'s| is)|this is) (?:wrong|incorrect|useless|not right|no help|not helpful)\W*$"
     r"|^\W*(?:wrong|not helpful|useless|that'?s not what i (?:asked|meant|wanted))\W*$",
     re.I,
 )
-_ORGANISE = re.compile(
+_ORGANISE = lazy_compile(
     r"^\W*(?:how (?:do|can|should) (?:i|we)|help me|can you help me|i want to|i need to)\s+"
     r"(?:organi[sz]e|sort|tidy(?: up)?|clean up|arrange)\s+(?:this|it|things|everything|my stuff|stuff|all this)\W*$",
     re.I,
 )
-_CAN_YOU = re.compile(r"^\W*(?:can|could|would|will) you\b", re.I)
+_CAN_YOU = lazy_compile(r"^\W*(?:can|could|would|will) you\b", re.I)
 WHO_REPLY = (
     f"I'm {GUIDE_NAME}, the app's guide, named for a book of maps. I answer questions about "
     "Tessellate from its own help: where a feature lives, what a setting does, how to do something."
@@ -939,13 +940,13 @@ def social_reply(question: str) -> dict | None:
 #: A place is added only to a question that wants one (INBOX 1414: "what can
 #: you help me with" was given the guide's own button). A how-to carries its
 #: place in its steps.
-_WHERE_ASKED = re.compile(r"^\s*(?:where(?:'s| is| are| do| can| would)?|which (?:tab|setting|menu))\b", re.I)
+_WHERE_ASKED = lazy_compile(r"^\s*(?:where(?:'s| is| are| do| can| would)?|which (?:tab|setting|menu))\b", re.I)
 
 
 #: A second sentence longer than this is a wall, not a help: the topic's
 #: own text, a tap away, has it.
 SECOND_SENTENCE_WORDS = 35
-_HOW_ASKED = re.compile(r"^\s*(?:how (?:do|can|should|would) (?:i|you|we)|how to|can i|is there a way)\b", re.I)
+_HOW_ASKED = lazy_compile(r"^\s*(?:how (?:do|can|should|would) (?:i|you|we)|how to|can i|is there a way)\b", re.I)
 _COUNTS = ("no", "one", "two", "three", "four", "five", "six")
 
 
@@ -1159,8 +1160,8 @@ def offline_answer(
     #: (INBOX 430's layout), which the client offers as "From the help".
     topics = led.topics if led else topics
     return with_asks({
-        "content": f"{said}{composed_answer(question, topics, led)}",
-        "badges": badges_for(topics),
+        "content": f"{said}{guide_ways.answer(question, topics, tab, lambda: composed_answer(question, topics, led))}",
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics, said),
     })
@@ -1253,7 +1254,7 @@ def answer_stream(
     yield {
         "type": "done",
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }
@@ -1296,7 +1297,7 @@ def answer(
     content = reply["content"].strip()
     return {
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }

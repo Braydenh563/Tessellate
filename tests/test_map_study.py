@@ -11,7 +11,6 @@ from __future__ import annotations
 from tests._app_js import frontend_text
 from tests._help_text import help_more_text
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -103,8 +102,7 @@ def test_the_study_bar_and_the_guide_know_the_note_answer():
     #: The own line moved from an inline style to the picker's is-wide class
     #: when the caption became a page picker (INBOX 1425).
     css = unwrap_all("".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css")))
-    #: The rule was split into guarded pieces when it moved (L-ui-modernisation-51): read every body.
-    wide = "}".join(re.findall(r"\.wb-present-count\.wb-present-pick-slot\.is-wide \{([^}]*)\}", css)) + "}"
+    wide = css[css.index(".wb-present-count.wb-present-pick-slot.is-wide {") :]
     assert "function wbPresentCaption(at, steps)" in board and '"is-wide"' in board
     assert "flex: 1 0 100%;" in wide
 

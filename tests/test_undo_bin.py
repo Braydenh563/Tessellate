@@ -96,7 +96,7 @@ def test_forgetting_a_chip_is_undone_and_redone(ai_client, session):
 
 def test_only_a_forget_marker_can_be_lifted(ai_client, session):
     _asked(ai_client, session, "alpha")
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
     from sqlalchemy import select
 
     queried = session.scalar(select(AuditLog).where(AuditLog.action == "queried"))

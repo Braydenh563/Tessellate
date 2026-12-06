@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 INDEX = index_html_text()
 
 

@@ -8,10 +8,10 @@ opens the same `/timeline/digest` review.
 """
 
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import frontend_text, index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
-JS = (ROOT / "frontend/js/timeline.js").read_text()
+JS = frontend_text("timeline.js")
 HTML = index_html_text()
 
 
@@ -30,6 +30,6 @@ def test_the_ask_sheet_reads_two_dates_and_opens_the_review():
 
 
 def test_help_and_guide_name_it():
-    guide = (ROOT / "src/tessellate/ai/help_topics_core.py").read_text()
+    guide = (ROOT / "src/tessellate/ai/help_topics_core.py").read_text() + (ROOT / "src/tessellate/ai/help_topics_core_mid.py").read_text()
     assert "Review some days" in guide
     assert HTML.count("Review some days") >= 2  # the menu item and the popover

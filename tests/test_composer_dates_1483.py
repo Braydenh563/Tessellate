@@ -26,6 +26,7 @@ from datetime import date
 import pytest
 
 from tessellate.ai import composer_digest, insights
+from tessellate.ai import composer_digest_chips
 from tessellate.ai import composer_digest_sentences
 from tessellate.api import chat_attach
 
@@ -175,7 +176,7 @@ def test_each_register_end_to_end(question, lead):
     ("Project Atlas", "what about project atlas", "Project Atlas"),
 ])
 def test_a_chip_names_its_subject_in_the_persons_words(topic, question, said):
-    assert composer_digest._chip_subject(topic, question) == said
+    assert composer_digest_chips._chip_subject(topic, question) == said
 
 
 @pytest.mark.parametrize("question", ["what about my uni friend", "anything on my uni friend"])

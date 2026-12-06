@@ -94,7 +94,7 @@ def test_fractions_round_away_from_the_row():
 def test_every_sidebar_pick_goes_through_the_one_helper():
     sites = {
         "settings-find.js": "nearestScrollParent.reveal(link, box, !still);",
-        "library.js": "    nearestScrollParent.reveal(target);\n  };\n  const expanded",
+        "library-contents-more.js": "    nearestScrollParent.reveal(target);\n  };\n  const expanded",
         "manual.js": "if (current) nearestScrollParent.reveal(current.jump, contents);",
     }
     for name, site in sites.items():

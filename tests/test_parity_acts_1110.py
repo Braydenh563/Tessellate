@@ -15,6 +15,7 @@ from tessellate.ai import commands, tools
 from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry import manager
 from tests._clock import pin_clock
+from tests._app_js import frontend_text
 
 NOW = datetime(2026, 11, 10, 9, 0)
 
@@ -212,9 +213,8 @@ def test_a_question_or_a_bare_word_is_no_skill_run(client, notebook, question):
 def test_the_page_asks_before_either_path_starts_a_skill():
     """Composer and model hand the page the same `run_skill` event; the page shows the plan card
     ("Run the skill" / "Not now") and starts the run only on the press (nothing starts on its own word)."""
-    from pathlib import Path
 
-    turn = Path("frontend/js/chat-turn.js").read_text(encoding="utf-8")
+    turn = frontend_text("chat-turn.js")
     start = turn.index("if (t.handoff) {")
     block = turn[start:start + 1800]
     assert "planProposalCard" in block and "startSkill" in block and "setTimeout(() => startSkill" not in block, block

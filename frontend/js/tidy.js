@@ -160,6 +160,48 @@
     tidyPatterns(state);
   }
 
+  //: **T3** (INBOX 830, the owner: "if I have confirmed a pattern then I
+  //: cant undo it"): a pattern answered in Tidy keeps its row and an Undo on
+  //: it while Tidy is open. Not right's Undo deletes the correction it
+  //: recorded; Confirm's removes the confirmed fact. The lasting ways back are
+  //: in Settings: What it learned lists the confirmed ones, Data the dismissed.
+  //: `key` is the pattern's: after the redraw, focus goes to that row's
+  //: first button, never to the page (the ux-auditor found it on BODY).
+  function tidyPatternUndo(run, redraw, host, key) {
+    const button = document.createElement("button");
+    button.type = "button";
+    //: The verdict pair's own compact recipe, so the row keeps its height.
+    button.className = "insight-verdict";
+    button.title = "Take that answer back";
+    setLabel(button, "ph:arrow-counter-clockwise Undo");
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      run()
+        .then(redraw)
+        .then(() => [...host.querySelectorAll(".insight-line")].find((line) => line.dataset.key === key)?.querySelector("button")?.focus())
+        .catch((error) => {
+          button.disabled = false;
+          toast(error.message, true);
+        });
+    });
+    return button;
+  }
+
+  function tidyPatternSettled(pattern, result, undoButton) {
+    const line = document.createElement("p");
+    line.className = "insight-line";
+    line.dataset.key = pattern.key || "";
+    const words = line.appendChild(document.createElement("span"));
+    words.className = "insight-text";
+    words.textContent = `Patterns: ${pattern.text}`;
+    const said = line.appendChild(document.createElement("span"));
+    said.className = "muted text-sm";
+    said.textContent = "Marked not right.";
+    const ids = result?.correction_ids || [];
+    if (ids.length) line.append(undoButton(() => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" }))), pattern.key));
+    return line;
+  }
+
   //: "Patterns: You have written about golf 4 times since 5 September; that
   //: keeps coming up." From `/insights/patterns`, no model; nothing when no
   //: rule fires, which is most notebooks most days.
@@ -173,9 +215,19 @@
     //: and Remove in its ⋯ instead (B9), redrawn from the server after each.
     //: A confirmed plan's Done is in that same menu, as on the dashboard.
     const redraw = () => tidyPatterns(state);
+    state.answered ??= new Set();
+    const undoButton = (run, key) => tidyPatternUndo(run, redraw, state.patterns, key);
     state.patterns.replaceChildren(
       ...body.patterns.map((pattern) => {
-        if (!pattern.confirmed_id) return insightLine(pattern, `Patterns: ${pattern.text}`, (row, verdict) => (verdict === "confirmed" ? redraw() : row.remove()));
+        if (!pattern.confirmed_id)
+          return insightLine(pattern, `Patterns: ${pattern.text}`, (row, verdict, result) => {
+            if (verdict === "confirmed") {
+              if (result?.id != null) state.answered.add(result.id);
+              return redraw();
+            }
+            if (verdict === "dismissed") return row.replaceWith(tidyPatternSettled(pattern, result, undoButton));
+            row.hidden = true;
+          });
         const line = document.createElement("p");
         line.className = "insight-line";
         const words = line.appendChild(document.createElement("span"));
@@ -189,11 +241,14 @@
               .then(redraw)
               .catch((error) => toast(error.message, true)),
         }));
+        const id = pattern.confirmed_id;
+        if (state.answered.has(id)) line.append(undoButton(() => apiJson(`/insights/confirmed/${id}`, { method: "DELETE" }).then(() => state.answered.delete(id)), pattern.key));
         if (pattern.confirmed_id && managed) line.append(kebabMenu([...done, ...confirmedPatternItems(pattern, redraw)], "Manage this pattern"));
         else if (done.length) line.append(kebabMenu(done, "Manage this pattern"));
         return line;
       })
     );
+    [...state.patterns.children].forEach((row, i) => (row.dataset.key = body.patterns[i]?.key || ""));
     state.patterns.hidden = state.view !== "overview";
   }
 

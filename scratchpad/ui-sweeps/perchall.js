@@ -13,12 +13,12 @@
 // Then it switches sub-tab, resizes and grows content, measuring at 900ms
 // and again after its beat (the re-perch).
 // Env: KIND (atlas), W (1440), H (900), WAIT (2600), ONLY (comma list of
-// labels), PANEL_OPTIONAL (a window bar passes on the Library and boards).
+// labels), PANEL_STRICT (a window bar fails on the Library and boards while a panel is free; a resting companion takes the window's, INBOX 1674).
 // Needs a seeded notebook with a board (whiteboard) and a map. Exits
 // 1 on any surface whose gap is over 4px, with no painted edge, or over a
 // control (on a phone, a dock's, a bar's or a floating one, marked `!`), or,
-// on a desktop, on a window bar in the Library, on a board or on a map while a panel
-// was free on a visit (at rest the window's bars lead, INBOX 1674).
+// with PANEL_STRICT, on a window bar in the Library, on a board or on a map while a
+// panel was free on a visit (at rest the window's bars lead, INBOX 1674).
 const { boot } = require("./lib.js");
 
 const W = Number(process.env.W || 1440);
@@ -45,7 +45,18 @@ async function settle(page) {
   });
 }
 
+//: A read that finds the figure off its perch is taken again if it MOVED since (a walk that began after the stillness
+//: check: library/Contents once read "hang on the top bar" with the figure at the bottom, gap 747, mid-walk). A figure
+//: that is off its perch and stays where it is fails as before: the limit (gap over 4px) is not touched.
 async function measure(page) {
+  const first = await measureOnce(page);
+  if (first.err || !(first.gap > 4 || !first.paint)) return first;
+  await page.waitForTimeout(1500);
+  const second = await measureOnce(page);
+  return String(second.at) !== String(first.at) ? second : first;
+}
+
+async function measureOnce(page) {
   await settle(page);
   return page.evaluate(() => {
     const buddy = document.getElementById("nm-buddy");

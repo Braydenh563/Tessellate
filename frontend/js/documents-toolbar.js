@@ -30,16 +30,16 @@
         return "wrap";
       }
       if (stored === "row" || stored === "wrap") return stored;
-      //: No stored choice and a narrow window: one row (143 px wrapped, 59 px
-      //: here at 700 px wide; dogfood item 10). The toggle always wins.
-      return window.matchMedia?.(DOC_TOOLBAR_NARROW)?.matches ? "row" : "wrap";
+      //: No stored choice: one row at every width, with what does not fit behind More (`fitDocToolbarRow`),
+      //: the one mechanism Capture's strip uses too. Wrapping was the default above 760px and drew the
+      //: documents strip's last tools (Undo, Redo) on a second row or past its end (the owner, at 1920).
+      //: The layout toggle always wins.
+      return "row";
     } catch {
       return "wrap"; // private mode: the safe shape, since it never clips
     }
   }
 
-  const DOC_TOOLBAR_NARROW = "(max-width: 760px)";
-  window.matchMedia?.(DOC_TOOLBAR_NARROW)?.addEventListener?.("change", () => applyDocToolbarMode(docToolbarMode()));
 
   function applyDocToolbarMode(mode) {
     const row = mode === "row";
@@ -238,12 +238,14 @@
       docSyncFormatShow();
     }
     for (const bar of only ? [only] : document.querySelectorAll(".doc-toolbar")) {
-      //: **A note's strip never folds** (INBOX 616, the owner: "the formatting
-      //: toolbar looks really awkward when collapsed", an empty band with three
-      //: icons and a caret). It is one slim row of icons with the rest behind
-      //: More, in Capture and the edit form alike; the folded state and its
-      //: button are the document editor's, which has a dock to bring it back.
-      bar.classList.toggle("is-collapsed", collapsed && !bar.classList.contains("note-toolbar"));
+      //: **Only the edit form's strip never folds** (INBOX 616: "the formatting
+      //: toolbar looks really awkward when collapsed"): it is one slim row, in
+      //: a form that is already open. Capture's strip (`#note-toolbar`, the
+      //: edit form's clone has no id) folds to a quiet row and unfolds from
+      //: the caret in its end group (the owner, 2026-12-01: once open there
+      //: was no way back); the choice is `doc-toolbar-collapsed`, remembered.
+      const keepsOpen = bar.classList.contains("note-toolbar") && bar.id !== "note-toolbar";
+      bar.classList.toggle("is-collapsed", collapsed && !keepsOpen);
       const button = bar.querySelector(".doc-toolbar-collapse");
       if (!button) continue;
       button.setAttribute("aria-pressed", collapsed ? "true" : "false");
@@ -679,6 +681,10 @@
     const shown = [...document.querySelectorAll(".doc-toolbar")].filter((bar) => bar.getClientRects().length);
     for (const bar of shown) fitDocToolbarRow(bar);
   }
+  //: A late font changes every tool's width and not the strip's, so the width observer never sees it:
+  //: the row was fitted on the fallback face and ran past its end on the real one. Once, at load.
+  document.fonts?.ready?.then(fitDocToolbars);
+  document.fonts?.addEventListener?.("loadingdone", fitDocToolbars);
 
   //: The file's surface: what other files call.
   //: Sweeps set the gutter as the button does (scratchpad/ui-sweeps/gutter.js); no other file calls it.

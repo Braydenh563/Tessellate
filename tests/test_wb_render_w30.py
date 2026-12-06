@@ -10,7 +10,17 @@ import pytest
 WB = frontend_text("whiteboard.js")
 #: The render's pieces sit above `renderWhiteboard` as properties of it (L-whiteboard-78), so a test of the
 #: pass reads them and the function together.
-RENDER = WB[WB.index("renderWhiteboard.parts = {};") : WB.index("const WB_OBJECT_MIN_SIZE")]
+#: The parts sit in whiteboard-render-more.js (the L634 split), read first: in source order they come before the host.
+RENDER = script_file_text("whiteboard-render-more.js") + WB[WB.index("renderWhiteboard.parts = {};") : WB.index("const WB_OBJECT_MIN_SIZE")]
+
+
+def _render_whole() -> str:
+    """The host, its nine parts and the two per-sketch passes: one contiguous run of the source.
+
+    (`carved_body` miscounts braces inside a string such as `startsWith("{")`, so it would run on.)"""
+    start = WB.index("function renderWhiteboard()")
+    #: Parts 7 and 8 live in whiteboard-render-more.js (L-whiteboard-78 line caps), which the joined text carries after the host.
+    return WB[start : WB.index("const WB_OBJECT_MIN_SIZE", start)] + script_file_text("whiteboard-render-more.js")
 
 
 def test_the_board_colour_is_read_once_per_render_pass():
@@ -95,7 +105,7 @@ def test_the_selection_highlight_walks_the_elements_it_marked_not_the_page():
 
 
 def test_one_stack_order_serves_the_bands_the_cards_and_the_objects():
-    render = WB[WB.index("function renderWhiteboard()") :].split("\n}\n", 1)[0]
+    render = _render_whole()
     assert render.count("wbStackOrder()") == 1 and render.count("wbStackRanks()") == 0
     assert "wbPlaceSketchBands(sketchGroups, stackOrder)" in render and "renderWbObjects(canvas, stackRank)" in render
     assert "function renderWbObjects(canvas, stackRank = wbStackRanks())" in WB
@@ -171,9 +181,9 @@ def test_a_boards_connector_batch_measures_only_the_objects_its_ends_are_on():
 
 
 def test_an_objects_z_index_is_kept_on_its_element_not_read_back_from_style():
-    #: renderWbObjects and what followed it moved to whiteboard-items.js and whiteboard-drag.js (L634).
+    #: renderWbObjects and what followed it moved to whiteboard-items.js, whiteboard-items-drag.js and whiteboard-drag.js (L634).
     #: Its pieces (`wbPaintObject`, the drags) sit above it in the same file (L-whiteboard-78).
-    body = script_file_text("whiteboard-items.js") + script_file_text("whiteboard-drag.js")
+    body = script_file_text("whiteboard-items-drag.js") + script_file_text("whiteboard-items.js") + script_file_text("whiteboard-drag.js")
     assert "if (this._wbRank !== rank) {" in body and "this.style.zIndex = String(rank);" in body
     #: The only writers of an object's z-index are the enter and this pass; a new one must go through the cache.
     assert body.count(".style.zIndex") == 1

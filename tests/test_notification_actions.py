@@ -16,14 +16,16 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import app_js_text
 from tests._css_paths import css_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-#: The bell's panel is notifications.js (lazy) since Brief 101a; its store stays in status.js.
-STATUS = (JS / "status.js").read_text(encoding="utf-8") + "\n" + (JS / "notifications.js").read_text(encoding="utf-8")
+#: The bell's panel is notifications.js (lazy) since Brief 101a; its store stays in status.js (the server-down banner is status-banners.js, L624).
+STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-banners.js", "status-embedding.js", "notifications.js"))
 APP = app_js_text()
 CSS = css_text()
 
@@ -131,15 +133,15 @@ OPENERS = {
     "ask-compose.js": ['go: { open: "doc", id: doc.id }'],
     "wiring.js": ['go: { open: "conversation", id: fork.id }'],
     "palette.js": ['go: { open: "conversation", id: conversation.id }'],
-    "library.js": ['go: { open: "doc", id: made[0].id }'],
+    "library-skills-docs.js": ['go: { open: "doc", id: made[0].id }'],
     "chat-docs.js": ['go: { tab: "library", media: "files" }'],
-    "lightbox-view.js": ['go: { tab: "library" }'],
+    "lightbox-read.js": ['go: { tab: "library" }'],
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],
     "capture-ask.js": ['go: { open: "entry", id: entry.id }', 'go: { open: "entry", id: status.similar.id }'],
     #: With the reminder from a chat answer, moved here from chat.js (boot budget).
     "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }', 'go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
     "selection.js": ['go: { open: "entry", id: created.id }', 'go: { open: "entry", id: entry.id }'],
-    "graph-canvas.js": ['go: { open: "entry", id: created.id }'],
+    "graph-canvas-card.js": ['go: { open: "entry", id: created.id }'],
     "settings.js": ['go: { settings: "appearance", focus: "perf-mode" }'],
 }
 
@@ -260,7 +262,7 @@ def test_a_toast_holds_while_pointed_at_or_focused():
     """Audit 1028 S19 (WCAG 2.2.1): toasts left on a fixed timer, even under
     the pointer or with focus on their button. Measured in the browser by a
     one-off sweep (its numbers are in the CHANGELOG line)."""
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     start = status.index("function toastHold(")
     body = status[start: status.index("\n}\n", start)]
     assert "clearTimeout(note.toastTimer)" in body

@@ -13,10 +13,10 @@ import pytest
 from tessellate.api.wb_model import WhiteboardObjectData
 
 ROOT = Path(__file__).resolve().parents[1]
-MORE = (ROOT / "frontend" / "js" / "whiteboard-map-more.js").read_text(encoding="utf-8")
+MORE = (ROOT / "frontend" / "js" / "whiteboard-map-stamps.js").read_text(encoding="utf-8")
 MAP = frontend_text("whiteboard-map.js")
 WB = frontend_text("whiteboard.js")
-CMD = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+CMD = frontend_text("whiteboard-commands.js")
 
 
 def _function(name: str) -> str:

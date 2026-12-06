@@ -38,7 +38,7 @@ const RESPONSE_MODE_SELECTS = ["response-mode-select", "ask-mode-select"];
 
 // The response presets, fetched once. Served by /chat/modes rather than
 // listed here so adding a fourth is a change to `ai/presets.py` alone (§11).
-//: The answer is read once and painted again when the Chat pane is built.
+//: Read once, painted again when either picker's surface is built (Ask's is on Notes; L-world-class-875).
 const loadResponseModes = (() => {
   let body = null;
   const paint = () => {

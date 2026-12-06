@@ -4,6 +4,14 @@
    (`atl-tiny`) a mood is a bold brow, a bolder eye line and one sign beside
    the head (`.atl-cue`, atlas.js `ATLAS_CUES`), all switched by
    `data-atlas-mood` and eased by opacity alone: nothing here loops. */
+
+/* Carried or thrown (B87a), the slow idle loops hold where they are and
+   go on from there when it lands. While a main frame is drawn every
+   vsync, as it is for the whole carry and flight, Chromium restyles each
+   running animation's element every frame, composited or not: the flight
+   at 1x was 10,169 style invalidations in 1.3 s, 3,000 of them the rings'
+   and the planets' loops (atlasinval.js). The legs' flick while held
+   (`atl-lower-flick`) is the carry's own and keeps running. */
 .nm-atlas:is(.atl-head, .atl-tiny) .atl-brow-line { opacity: 0.85; stroke-width: 1.9; }
 .nm-atlas.atl-tiny .atl-brow-line { stroke-width: 2.4; }
 .nm-atlas:is(.atl-head, .atl-tiny) .atl-brow-l {
@@ -1402,9 +1410,10 @@
 
 /* L137 (here, not boot: the large view draws only with the characters bundle): drawn at 2.2x, nmb-hop's 14px lift travels 2.2x as far in the same
    time, so the head moved 2.2x faster than at rest. Each duration is the rest
-   one times the scale, which gives the resting speed. */
-.nm-viewer-figure > #nm-buddy:is(.nmb-act-hop, .nmb-act-startle, .nmb-act-carry) .nm-buddy-char { animation-duration: 1.65s; }
-.nm-viewer-figure > #nm-buddy:is(.nmb-act-cheer) .nm-buddy-char { animation-duration: 1.43s; }
+   one times the scale, which gives the resting speed. Under the same motion guard as the act rules (characters-lazy.css), or their
+   (1,5,0) beat these and the hop ran at rest speed at 2.2x (L-world-class-881). */
+:root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) .nm-viewer-figure > #nm-buddy:is(.nmb-act-hop, .nmb-act-startle, .nmb-act-carry, .nmb-act-wave[data-variant="2"]) .nm-buddy-char { animation-duration: 1.65s; }
+:root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) .nm-viewer-figure > #nm-buddy:is(.nmb-act-cheer):not([data-pose="hang"]) .nm-buddy-char { animation-duration: 1.43s; }
 
 /* A remark from the notes is a way in to its note (composer row 1; here, not boot: a remark draws only with the characters bundle). */
 .nm-say.nm-say-source {

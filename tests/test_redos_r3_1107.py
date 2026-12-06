@@ -9,6 +9,7 @@ import pytest
 
 from tessellate.ai import composer_ask, composer_body, composer_property, question_noise
 from tessellate.ai import composer_digest_lines
+from tessellate.ai import composer_digest_tense
 
 N = 50_000
 BOUND_S = 2.0
@@ -46,7 +47,7 @@ def test_each_reader_is_linear(reader, run):
 
 REGEXES = {
     "digest._SENTENCE_BREAK": composer_digest_lines._SENTENCE_BREAK,
-    "digest._LABELLED": composer_digest_lines._LABELLED,
+    "digest._LABELLED": composer_digest_tense._LABELLED,
     "digest._OWN_DATE": composer_digest_lines._OWN_DATE,
     "digest._WHEN_NOW": composer_digest_lines._WHEN_NOW,
     "body._OWN_DATE": composer_body._OWN_DATE,

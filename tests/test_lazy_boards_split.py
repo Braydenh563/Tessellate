@@ -28,21 +28,21 @@ FRONTEND = bundles.FRONTEND
 JS = FRONTEND / "js"
 
 BOARD_FILES = [
-    "whiteboard-undo.js", "whiteboard-map.js", "whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js",
-    "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js", "whiteboard-map-more.js",
-    "whiteboard.js", "whiteboard-boards.js", "whiteboard-handles.js", "whiteboard-items.js", "whiteboard-drag.js", "whiteboard-guides.js", "whiteboard-paint.js", "whiteboard-caps.js", "whiteboard-groups.js", "whiteboard-style.js", "whiteboard-tree.js", "whiteboard-gesture.js", "whiteboard-clipboard.js", "whiteboard-pointer.js", "whiteboard-pan.js", "whiteboard-menus.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js", "whiteboard-instances.js", "whiteboard-export.js", "whiteboard-present.js", "whiteboard-frames.js",
+    "whiteboard-undo.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-drag.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js",
+    "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js", "whiteboard-map-more.js", "whiteboard-map-stamps.js",
+    "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-render-more.js", "whiteboard-boards.js", "whiteboard-handles.js", "whiteboard-items.js", "whiteboard-items-drag.js", "whiteboard-drag.js", "whiteboard-guides.js", "whiteboard-paint.js", "whiteboard-caps.js", "whiteboard-groups.js", "whiteboard-style.js", "whiteboard-tree.js", "whiteboard-gesture.js", "whiteboard-clipboard.js", "whiteboard-pointer.js", "whiteboard-pointer-more.js", "whiteboard-pan.js", "whiteboard-pan-more.js", "whiteboard-menus.js", "whiteboard-menus-keys.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js", "whiteboard-instances.js", "whiteboard-export.js", "whiteboard-present.js", "whiteboard-frames.js",
     "whiteboard-comments.js", "whiteboard-locks.js", "whiteboard-search.js", "whiteboard-connectors.js",
     "whiteboard-arrange.js", "whiteboard-navigator.js", "whiteboard-sketch-text.js", "whiteboard-textedit.js",
     "whiteboard-ctxmenu.js", "whiteboard-place.js", "whiteboard-stacking.js", "whiteboard-bar.js",
-    "whiteboard-commands.js", "whiteboard-library.js", "whiteboard-templates.js", "whiteboard-format.js",
+    "whiteboard-commands.js", "whiteboard-library.js", "whiteboard-library-layers.js", "whiteboard-templates.js", "whiteboard-format.js", "whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js",
     "whiteboard-label.js", "whiteboard-label-rich.js", "whiteboard-link-edge.js", "whiteboard-hints.js",
     "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js", "whiteboard-toolbar.js",
     "whiteboard-workspace.js", "whiteboard-layers-more.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",
     "whiteboard-layouts-more.js", "whiteboard-structure-more.js", "whiteboard-shape-more.js",
     "whiteboard-shapes-js.js", "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-ink-more.js",
     "whiteboard-ink-recognise.js", "whiteboard-ink-replay.js", "whiteboard-pdf.js", "whiteboard-gif.js",
-    "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-convert.js",
-    "whiteboard-plantuml.js", "whiteboard-config.js", "whiteboard-history.js",
+    "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
+    "whiteboard-config.js", "whiteboard-history.js",  # whiteboard-plantuml.js folded into whiteboard-convert.js
 ]
 
 #: The window before a call in which an `ensureModule("boards")` counts as its door.
@@ -147,7 +147,7 @@ def test_the_detector_sees_a_bare_call_and_not_its_guards(monkeypatch):
 #: Every entry path P1 to P19 of dec-1111-d2.md that goes through an `ensureModule("boards")`
 #: rather than a stand-in: file to the least number of doors it keeps.
 DOORS = {
-    "library.js": 2,          # Create menu: New board, New mind map
+    "library-create-skills.js": 2,  # Create menu: New board, New mind map
     "navigation.js": 1,       # the dashboard's New board action
     "reveal-targets.js": 2,   # revealBoard, revealBoardsGallery (Help "show me")
     "search.js": 2,           # Find anything: a board or a map result

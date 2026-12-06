@@ -34,10 +34,13 @@ says which of the three it is.
 
 from __future__ import annotations
 
+import functools
+
 import re
 import sys
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -158,14 +161,23 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "settings.js:ensureSettingsPaneTitle": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
+    "settings.js:fillSettingsSection": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
+    "settings.js:filterSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings.js:focusSettingsHeading": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     #: `file:name` keys (INBOX 1521): the same name is safe in one boot file and
     #: not in another, so these are per file. Every one is a call that only runs
     #: once the bundle is in, with the line that proves it.
-    "settings-panes.js:paletteKeys": "inside paletteRowParts, whose only callers are app-palette.js and app-features.js (the palette, Quick access, Tools and features), and every bundle that holds either names app-features.js, which defines paletteKeys (boot cut, 2026-11-21)",
+    "markdown.js:boardEmbedFill": "inside `fill`, which boardEmbedElement first runs from `ensureModule(\"boardEmbed\").then` and later only from that fill's own walk (2026-11-14)",
     "wiring.js:docFindInDocuments": "a click on the All documents button in the find bar, which openGlobalFind shows only while the Documents tab is visible, so the library bundle is in (L341, 2026-11-12)",
     "wiring.js:openDocReplace": "a click on the Replace in all button in the find bar, shown only while the Documents tab is visible, so the library bundle is in (L341, 2026-11-12)",
     "wiring.js:wbOpenBoardSearch": "behind `wb-canvas-view` showing, which only a board that is open shows, so the boards bundle is in (D22, 2026-11-11)",
     "editor.js:docTemplateFill": "inside `typeof DOC_TEMPLATES !== \"undefined\"` in editorCommands; DOC_TEMPLATES is defined in documents.js, the same library bundle, so the call runs only once it is in (audit 1102 DX30)",
+    "settings.js:closeLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings.js:renderLogs": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderLogTerminal": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
+    "settings.js:renderLogList": "a call made only once the Settings window is open or its Logs section is showing, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-log.js) before either (L-world-class-914)",
     "settings-wiring.js:docFileDropBox": "inside `el?.closest?.(\"#doc-editor\")` in fileDropBox: the element exists only while the Documents page, and so the library bundle, is mounted (audit 161 D24)",
     "chat-attach.js:importChatDocuments": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
     "chat-attach.js:keepUnreadableChatFile": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
@@ -189,7 +201,6 @@ REACHED_AFTER_LOAD = {
     "chat-agent.js:atlasStyle": "chatHeadKey is a cache key; its typeof guard only trims the key, and it is asked for a face only after afterCharacters",
     "chat-agent.js:nameMark": "inside paintUserMarks's afterCharacters (chat-agent.js)",
     "chat-model-panel.js:nameMark": "the same line is the afterCharacters callback (chat.js)",
-    "chat-web.js:webEngineWords": "setWebEngineDot is called only from refreshWebSearxngStrip, which awaits ensureModule(\"webClip\") first (chat.js)",
     "chat.js:chatPrivateEmpty": "chatConv.private is set only by chat-private.js (chatPrivateStart, line 42), which the stand-in loads",
     "dashboard.js:nameMarkLive": "paintDashFace is called only from paintDashEmblem's afterCharacters (dashboard.js)",
     "palette.js:chatSourcesFrom": "called only inside cmdPaletteAsk, which awaits ensureModule('chatTurn') first (answer-kit.js rides in it)",
@@ -198,7 +209,6 @@ REACHED_AFTER_LOAD = {
     "settings-panes.js:atlasAvatar": "a palette row's optional face: typeof-guarded, and the row's icon is the designed fallback (face null)",
     "settings-panes.js:ownNameMarkStyle": "the save payload: without the bundle the look controls were never mounted, so there is no change to send and undefined omits the field",
     "settings-wiring.js:improveReady": "a click on .improve-mode, which is inside #improve-overlay; that is hidden until openImprove (improve-panel.js:18) shows it",
-    "settings.js:nameMarkBuddyMotion": "inside the afterCharacters callback (settings.js, the About motion line)",
     "settings.js:bgArtSeedText": "bgArtRefreshSeed returns early unless bgArtSeedUsed is defined, and that is declared in bg-art.js",
     "settings.js:bgArtHalt": "halts what bgArtRun mounted, and bgArtRun runs only once bg-art.js is in (startBgArt's typeof gate)",
     #: INBOX 1301 D6: the release calls it only when `typeof nameMarkBuddyThrow
@@ -217,7 +227,7 @@ REACHED_AFTER_LOAD = {
     "mdRunNode": "appendInlineRun, behind a typeof check: a run (INBOX 1403) is written only in a board text box, which is the library bundle; read in a note before that bundle arrives, its words draw plain and are not lost (the grammar and the preview are at boot)",
     "wbSelectionBarFit": "selectionBarShow on a board box, which exists only once whiteboard.js (library bundle) has drawn the board; elsewhere there is nothing to fit",
     "mermaidDrawBlock": "mermaidSoon (navigation.js), inside the then of ensureModule('mermaid'): it runs only once the bundle has loaded",
-    "findSettings":"settingsUi, called by filterSettings only when renderSettingResults (same bundle) returned a count",
+    "findSettings": "settingsUi, called by paletteSettingRows only once ensureModule('settingsUi') has resolved (paletteGen.settings)",
     "linkCancel": "settings-wiring's Escape handler, only while `linkSource !== null`, which beginOrCompleteLink (the same notePanels bundle) alone sets",
     "companionPathPlan": "companionMenu, fetched with the mind at the first tick; a far move walks until then (typeof check)",
     "nameMarkBuddyThrow": "companionThrow, fetched on the carry's first move; the release checks typeof and drops otherwise",
@@ -454,6 +464,12 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "shortcut-run.js:closeFinder": "search, the findAnything shortcut, only while the box openFinder drew is open",
+    "settings-health.js:loadSamplingSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-health.js:paintIntegrity": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
+    "settings-data.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings-rows.js:renderAppearance": "a call made only once the Appearance pane is showing or being repainted, which only happens with the Settings window open, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-appearance.js) first (L-world-class-914)",
+    "settings-controls-about.js:nameMarkBuddyMotion": "inside the afterCharacters callback (refreshAboutPane, the About motion line, moved from settings.js with the pane refresh, L675), so avatars.js is in",
     "documents-synced.js:docText": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docSurface": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
     "documents-synced.js:docTableDispatch": "fetched only by a synced block's pencil in documents-embeds.js/documents-cm.js (`ensureModule(\"docSynced\")`), so documents.js is in; the `window.docBlockFind` guard names a global that moved to documents-block-ids.js with the rest of documents.js (L335)",
@@ -464,7 +480,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-csvgrid.js:docViewState": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "reveal-targets.js:wbToggleNavigator": "the `board-overview` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
     "reveal-targets.js:wbOpenBoardSearch": "the `board-find` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
-    "whiteboard-format.js:swatchPicker": "wbColourPalettes fills its rows in the .then of ensureModule('categories'), which carries categories-panel.js",
+    "whiteboard-format-colour.js:swatchPicker": "wbColourPalettes fills its rows in the .then of ensureModule('categories'), which carries categories-panel.js",
     "library-links.js:swatchPicker": "swatches() draws its row in the .then of ensureModule('categories'), which carries categories-panel.js",
     "answer-kit.js:agentTimeline": "addAssistantBubble has two callers: chat-turn.js (its own file) and sheets-selects.js's replay, after `await ensureModule(\"chatTurn\")` (line 1991)",
     "answer-kit.js:nameMark": "inside the afterCharacters callback (avatarHead and chatHead paths) or reached from it",
@@ -479,7 +495,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "ask-compose.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
     "atlas-motion.js:atlasRigLower": "`if (rig.lower)`: only atlasRigLowerAttach (atlas-life.js) sets it, and the atlasLife bundle carries atlas-motion.js",
     "atlas.js:atlasTailFrame": "reached only through a tail atlasTailAttach (atlas-life.js) made, as the line above says",
-    "avatars.js:companionPathPlan": "typeof-guarded (INBOX 1305): a far move walks until the companion's mind has fetched companion-menu.js",
+    "avatars-go.js:companionPathPlan": "typeof-guarded (INBOX 1305): a far move walks until the companion's mind has fetched companion-menu.js",
     "captions.js:translateAsk": "captionTranslate.on is set only after `await ensureModule(\"translate\")` in captionToggleTranslate",
     "capture-card.js:discardCaptureStage": "behind `captureCard.root.dataset.stage`, which only mountCaptureStage (capture-stage.js) sets",
     "capture-card.js:attachCaptureFiles": "behind `captureCard.files.length`: a file is staged only by capture-stage.js",
@@ -508,21 +524,28 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-mermaid.js:mermaidSettled": "after `await lazyModuleLoads.get(\"mermaid\")`: undefined (never asked for) skips it, a pending load is awaited",
     "documents-mermaid.js:docStr": "the Live figure and the fence renderer run inside the document editor (docRenderMermaidIn, docMermaidField's widgets), which exists only once documents.js is in; the diagramDoor module (INBOX 1722) loads this file without the editor and never calls them",
     "documents-mermaid.js:wbEditDiagram": "behind `window.wbCommandsLive?.()` in diagramDoor (true only once the board's files are in); the Diagram builder door (INBOX 1722) loads this file alone, with no board",
-    "graph-canvas.js:refreshBoardList": "typeof-guarded refresh of a list that exists only once the library bundle is on screen (lazy-entries.js rule 2)",
-    "graph-canvas.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
-    "graph.js:fillSearchSuggest": "inside `typeof searchSuggestHold === \"function\" && searchSuggestHold(box)`: the list is open only when search-suggest.js is in",
+    "graph-canvas-select.js:refreshBoardList": "typeof-guarded refresh of a list that exists only once the library bundle is on screen (lazy-entries.js rule 2)",
+    "graph-canvas-select.js:wbMapTidyFresh": "after `await openWhiteboardBoard(...)`, a stand-in that loads the library bundle (whiteboard-map.js) first",
     "lan-watch.js:popoverHead": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"statusPanels\") with settingsControls before it draws",
     "obj-tray.js:popoverHead": "the tray's wiring awaits ensureModule(\"statusPanels\") before its first paint; a change before that draws nothing until it, by design (INBOX 1603)",
     "lan-watch.js:lanAllowHere": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "lan-watch.js:lanEmptyRow": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "lan-watch.js:lanNetworkRows": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "lan-watch.js:lanSwitch": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
+    "space-swap.js:libraryDocsAll": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryImagesCache": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:bookmarksCache": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:ocrSiblingCache": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryDocsSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryMediaSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryBoardsSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
+    "space-swap.js:libraryLinksSelection": "behind the `typeof libraryItems` return above: the Library bundle loads whole, so these names exist whenever libraryItems does (L-world-class-914 moved them into sibling files)",
     "lan-watch.js:lanTrustNetwork": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
     "lan-watch.js:renderLanAddresses": "lanDrawPanel's only caller is the panel's opener, which awaits ensureModule(\"settingsControls\") (line 289) before it draws",
-    "library.js:showTopicInGraph": "after `await switchTab(\"graph\")`, which fetches the graph bundle first",
+    "library-contents-more.js:showTopicInGraph": "after `await switchTab(\"graph\")`, which fetches the graph bundle first",
     "lightbox-view.js:loadLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
-    "lightbox-view.js:renderLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
-    "lightbox-view.js:renderLibraryImagesGallery": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
+    "lightbox-read.js:renderLibrary": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
+    "lightbox-read.js:renderLibraryImagesGallery": "typeof-guarded refresh of the Library's list: skipping is right when it was never opened, and opening it loads and renders it (lazy-entries.js rule 2)",
     "manual.js:meaningAlts": "meaning.js is fetched by openManual (`await lazyScript(\"/js/meaning.js\")`, line 149) before the search box can be typed in",
     "manual.js:meaningHolds": "meaning.js is fetched by openManual (`await lazyScript(\"/js/meaning.js\")`, line 149) before the search box can be typed in",
     "manual.js:meaningNamed": "meaning.js is fetched by openManual (`await lazyScript(\"/js/meaning.js\")`, line 149) before the search box can be typed in",
@@ -548,17 +571,17 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "obj-reorder.js:libraryMediaSort": "a surface's `all()` runs for a reorder inside a list the Library drew (#library-images-grid holds tiles only after library.js ran)",
     "quickadd.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "reveal-targets.js:libraryKind": "a reveal target's `open` runs after `module: \"library\"` has loaded the library bundle (the target table's own rule)",
-    "reveal-targets.js:renderDocShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-sheet.js:renderDocShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:renderLibrary": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "reveal-targets.js:renderLibraryFilters": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
-    "reveal-targets.js:renderWbShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-sheet.js:renderWbShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:setDocView": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
-    "reveal-targets.js:wbCommandsLive": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-sheet.js:wbCommandsLive": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:wbExportBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "reveal-targets.js:wbNewUntitledBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "run-core.js:docCsvTableHtml": "the run bundle is fetched only by documents-code.js (`ensureModule(\"run\")`, runDocument), which defines it",
     "search.js:paletteFind": "finderActions is called after `await ensureModule(\"appPalette\")` (search.js lines 187 and 357)",
-    "settings-controls.js:atlasLookReason": "inside the afterCharacters callback",
+    "settings-controls-panes.js:atlasLookReason": "inside the afterCharacters callback",
     "settings-data.js:helpChatHistory": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
     "settings-data.js:helpChatNewChat": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
     "settings-data.js:renderHelpChatMessage": "restoreGuideTurns' one caller awaits ensureModule(\"helpChat\") first (the undo handler, `kept.kind === \"guide\"`)",
@@ -568,7 +591,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "statistics.js:overlayClosed": "typeof-guarded back-stack note: router-overlays.js is in the quickNote bundle, preloaded three seconds after boot, and without it no overlay entry was pushed to pop",
     "whiteboard-commands.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "whiteboard-interchange.js:mermaidKnown": "typeof-guarded with a designed fallback (no picture, the plain placeholder) until mermaid-draw.js is in",
-    "whiteboard.js:nameMarkBuddyCanvasZoom": "typeof-guarded sync of the companion's zoom: with no companion loaded there is nothing to scale",
 }
 
 GUARD = re.compile(r'typeof\s+(\w+)\s*===?\s*["\']function["\']')
@@ -698,7 +720,7 @@ def test_a_boot_listener_cannot_reach_a_lazy_function_before_its_bundle():
 
     The second is the general fix and this test holds it in place too.
     """
-    nav = (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "lazyPage.inert = true" in nav and "lazyPage.inert = false" in nav, (
         "switchTab no longer keeps a lazy tab's page inert while its bundle loads; "
         "every control drawn on that page is then live before its code exists"
@@ -764,9 +786,8 @@ def test_the_graph_canvas_is_not_desynchronized():
     """INBOX 430: a desynchronized 2D context is handed to the screen as an
     opaque overlay on a GPU, so the map's transparent background drew black
     until a menu over it forced ordinary compositing."""
-    from pathlib import Path
 
-    source = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+    source = canvas_text()
     code = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith("//"))
     assert "desynchronized" not in code
 
@@ -1063,13 +1084,22 @@ class _ShadowIndex:
         return any(start <= offset <= end for start, end in self.text) or any(start <= offset < end and name in names for start, end, names in self.scopes)
 
 
+@functools.lru_cache(maxsize=None)
+def _shadow_index(text: str) -> "_ShadowIndex":
+    """One scope index per distinct file text: the lint runs six times in this
+    module (the probes copy the frontend), and tokenising every file each time
+    was most of the gate's staged lints (L545: 85 of 211 s)."""
+    return _ShadowIndex(text)
+
+
 def _globals_of(path: Path) -> set[str]:
     """What loading a file puts in the page's global scope: its top-level functions and consts, and its window exports.
     A name bound inside a function or block is not carried to the files loaded with it."""
     return set().union(*_top_level_bindings(path))
 
 
-def _top_level_data(source: str) -> set[str]:
+@functools.lru_cache(maxsize=None)
+def _top_level_data(source: str) -> frozenset[str]:
     """Names a file's top level binds with const/let/class: `const a = 1, b = 2` chains and destructuring included."""
     tokens = _js_tokens(source)
     names: set[str] = set()
@@ -1083,7 +1113,7 @@ def _top_level_data(source: str) -> set[str]:
             names |= _binding_names(tokens, i + 1)
         elif depth == 0 and kind == "id" and text == "class" and i + 1 < len(tokens) and tokens[i + 1][0] == "id":
             names.add(tokens[i + 1][1])
-    return names
+    return frozenset(names)
 
 
 def _top_level_bindings(path: Path) -> tuple[set[str], set[str]]:
@@ -1219,7 +1249,7 @@ def lazy_to_lazy_gaps(used: set[str] | None = None) -> list[str]:
         # A file's own globals; a local of the same name is the shadow index's business, not "any binding anywhere".
         own = _globals_of(FRONTEND / "js" / file_name)
         lines = text.split("\n")
-        shadow = _ShadowIndex(text)
+        shadow = _shadow_index(text)
         line_at = 0
         for number, line in enumerate(lines, 1):
             line_at += len(lines[number - 2]) + 1 if number > 1 else 0

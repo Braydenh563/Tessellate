@@ -53,7 +53,7 @@ JS = ROOT / "frontend" / "js"
 PREFS = JS / "prefs.js"
 SUGGEST = JS / "search-suggest.js"
 SUGGEST_TEXT = _js_scope.unwrapped(SUGGEST.read_text(encoding="utf-8"))
-DATA = JS / "settings-data.js"
+DATA = _js_scope.unwrapped_copy(JS / "settings-data.js")
 INDEX = ROOT / "frontend" / "index.html"
 
 

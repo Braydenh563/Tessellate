@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 MP4 = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + bytes(range(256)) * 8
@@ -77,7 +78,7 @@ def test_the_picker_offers_video_and_both_views_draw_a_player():
 
 def test_a_note_card_drawn_before_the_bundle_loads_still_gets_a_player():
     """L-documents-75: no imageLayout yet means a bare video, never an img with a video url."""
-    js = (ROOT / "frontend" / "js" / "notes-list.js").read_text(encoding="utf-8")
+    js = frontend_text("notes-list.js")
     at = js.index("!window.imageLayout && /\\.(?:mp4|webm)")
     block = js[at : at + 500]
     assert 'createElement("video")' in block and 'preload: "metadata"' in block

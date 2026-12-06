@@ -9,10 +9,12 @@ These pin the wiring those numbers rest on.
 """
 
 from pathlib import Path
+from tests._app_js import with_pieces
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
-CANVAS = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
+CANVAS = canvas_text()
 CSS = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
 
 

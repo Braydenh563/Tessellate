@@ -11,11 +11,10 @@ room left, and shows no text (the rectangle's tooltip names it) if none is.
 
 from __future__ import annotations
 
-from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 
-CANVAS = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def test_the_header_starts_past_an_overlay_on_its_band() -> None:

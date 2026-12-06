@@ -118,8 +118,8 @@
   aspect-ratio: 56 / 18;
   margin: 0 -28px;
   border-radius: var(--radius-pill);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 88%, white), color-mix(in srgb, var(--muted) 45%, transparent));
-  box-shadow: -14px -6px 0 -2px color-mix(in srgb, var(--bg) 85%, white), 12px -8px 0 -1px color-mix(in srgb, var(--bg) 85%, white);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--page) 88%, white), color-mix(in srgb, var(--muted) 45%, transparent));
+  box-shadow: -14px -6px 0 -2px color-mix(in srgb, var(--page) 85%, white), 12px -8px 0 -1px color-mix(in srgb, var(--page) 85%, white);
 }
 .nmb-bubble::before {
   content: "";

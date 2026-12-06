@@ -7,11 +7,10 @@ with a title saying why. The Map of meaning layout also gets its stats line
 
 from __future__ import annotations
 
-from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 
-CANVAS = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def test_play_is_off_and_says_why_when_every_note_shares_a_date() -> None:

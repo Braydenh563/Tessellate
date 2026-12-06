@@ -108,9 +108,9 @@ def test_the_selects_the_setter_and_the_drawio_round_trip_agree():
         block = html[html.index(f'id="{select}"') :]
         block = block[: block.index("</select>")]
         assert 'value="er">Entity relation' in block and 'value="iso">Isometric' in block
-    fmt = script_file_text("whiteboard-format.js")
+    fmt = frontend_text("whiteboard-format.js")
     assert '["elbow", "er", "iso"].includes(value) ? value : undefined' in fmt
-    xchg = script_file_text("whiteboard-interchange.js")
+    xchg = frontend_text("whiteboard-interchange.js")
     assert 'data.route = "er"' in xchg and 'data.route = "iso"' in xchg
     assert "edgeStyle=entityRelationEdgeStyle;" in xchg and "edgeStyle=isometricEdgeStyle;" in xchg
     src = script_file_text("whiteboard-draw-more.js")

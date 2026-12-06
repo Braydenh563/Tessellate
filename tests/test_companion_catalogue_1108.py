@@ -8,6 +8,7 @@ one-sided entry is on an allow list that may only shrink; a seeded hour over the
 `MIN_ACTS` distinct acts and holds no pose over `MAX_HOLD` s. Fixed seeds, a fixed start hour, no real clock.
 """
 from __future__ import annotations
+from tests._app_js import frontend_text, MOVED_OUT
 
 import json
 import random
@@ -25,7 +26,7 @@ KINDS = {"tail_pose", "lower_sway", "body_position", "transition", "idle_act", "
 PREFIX = {"tail_pose": "tail", "lower_sway": "lower", "body_position": "pos", "transition": "trans", "idle_act": "act",
           "reaction": "react", "interaction": "int", "face": "face", "movement": "move"}
 SIDES = ("app", "desk")
-APP_FILES = ("avatars.js", "atlas.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
+APP_FILES = ("avatars.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-life.js", "atlas-micro.js", "companion-menu.js")
 MIN_ACTS, MAX_HOLD = 12, 90.0
 MIN_TAILS, MIN_LOWERS, MIN_FACES = 4, 4, 6
 HOURS, SEEDS = (9, 14, 20, 23), (1, 2, 3)
@@ -37,11 +38,11 @@ HOURS, SEEDS = (9, 14, 20, 23), (1, 2, 3)
 BUILT_FLOOR = {"app": 31, "desk": 29}
 
 #: One-sided entries (built on one side only). Build the other side, then delete the id here and lower the cap: these only
-#: shrink (W31 E1, E2: dangle, kick_legs, hang_one_hand, cross_legged and edge_dangle have desk frames, 27 to 22; L-ui-modernisation-10: sloth and hang_by_feet, 22 to 20; L-ui-modernisation-41: chair, lean and back_float, 20 to 17). The design backlog (built on neither side) is capped too; its build order is
+#: shrink (W31 E1, E2: dangle, kick_legs, hang_one_hand, cross_legged and edge_dangle have desk frames, 27 to 22; L-ui-modernisation-10: sloth and hang_by_feet, 22 to 20; L-ui-modernisation-41: chair, lean and back_float, 20 to 17; L-ui-modernisation-287: move.afield, 17 to 16). The design backlog (built on neither side) is capped too; its build order is
 #: `docs/roadmap/agent-remaining/atlascat-1108.md`.
 APP_ONLY = frozenset({
     "lower.drift",
-    "move.afield", "pos.lounge",
+    "pos.lounge",
     "trans.back_float>upright",
     "trans.cross_legged>sit", "trans.curl>sit", "trans.edge_dangle>sit", "trans.lounge>sit", "trans.sit>cross_legged",
     "trans.sit>curl", "trans.sit>edge_dangle", "trans.sit>lounge", "trans.sit>upright", "trans.upright>back_float",
@@ -49,7 +50,7 @@ APP_ONLY = frozenset({
 })
 #: What is left has no browser meaning (INBOX 1710): a page is never told its window opened, closed or was dragged.
 DESK_ONLY = frozenset({"react.window_closed", "react.window_dragged", "react.window_opened"})
-APP_ONLY_CAP, DESK_ONLY_CAP, NEITHER_CAP = 17, 3, 80
+APP_ONLY_CAP, DESK_ONLY_CAP, NEITHER_CAP = 16, 3, 80
 
 
 @lru_cache(maxsize=1)
@@ -88,7 +89,7 @@ def test_built_claims_point_at_real_code():
         for s in SIDES:
             if has_side(e, s):
                 path, _, needle = e[s]["at"].partition("#")
-                text = unwrapped((ROOT / path).read_text(encoding="utf-8"))
+                text = frontend_text(Path(path).name) if Path(path).name in MOVED_OUT else unwrapped((ROOT / path).read_text(encoding="utf-8"))
                 assert needle and needle in text, f"{e['id']} {s}: {needle!r} not in {path}"
 
 

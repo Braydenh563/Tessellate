@@ -6,11 +6,11 @@ content stay out of the text, so a typo cannot detach a connector or empty a box
 import json
 import subprocess
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
-FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FMT = frontend_text("whiteboard-format.js")
 
 
 def _kit() -> str:

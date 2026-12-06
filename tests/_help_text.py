@@ -20,7 +20,7 @@ def after_path(text: str) -> str:
 
 def help_core_text() -> str:
     """`help_topics_core.py` and the second half moved out of it whole (K24)."""
-    return "\n".join((AI / name).read_text(encoding="utf-8") for name in ("help_topics_core.py", "help_topics_core_tail.py"))
+    return "\n".join((AI / name).read_text(encoding="utf-8") for name in ("help_topics_core.py", "help_topics_core_mid.py", "help_topics_core_tail.py"))
 
 
 def help_chat_text() -> str:
@@ -29,11 +29,13 @@ def help_chat_text() -> str:
 
 def agent_text() -> str:
     """The agent loop's source, as the tests that read it as text mean it: the two
-    layers moved out of it and the hub (`agent_policy.py`, `agent_turn.py`, AI23)."""
-    names = ("agent_policy.py", "agent_turn.py", "agent.py")
+    layers moved out of it and the hub (`agent_policy.py`, `agent_turn.py`, AI23),
+    plus the event helpers split from the hub (`agent_events.py`)."""
+    names = ("agent_policy.py", "agent_turn.py", "agent_events.py", "agent.py")
     return "\n".join((AI / name).read_text(encoding="utf-8") for name in names)
 
 
 def help_more_text() -> str:
-    """`help_topics_more.py` and the middle block moved out of it whole (K24)."""
-    return "\n".join((AI / name).read_text(encoding="utf-8") for name in ("help_topics_more.py", "help_topics_more_mid.py"))
+    """`help_topics_more.py` and the blocks moved out of it whole (K24, L-world-class-914)."""
+    names = ("help_topics_more.py", "help_topics_more_mid.py", "help_topics_more_front.py", "help_topics_more_canvas.py")
+    return "\n".join((AI / name).read_text(encoding="utf-8") for name in names)

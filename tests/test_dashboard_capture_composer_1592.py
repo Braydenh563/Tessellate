@@ -16,7 +16,7 @@ from tests._help_text import help_more_text
 import re
 from pathlib import Path
 
-from tests import _js_scope
+from tests._app_js import frontend_text
 from tests._css_paths import FORMER_08
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +26,7 @@ CSS = ROOT / "frontend" / "css"
 
 def _js(name: str) -> str:
     #: a lazy script like capture-card.js is one closure now (ranked row 37a); the tests slice or run its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
-    return _js_scope.unwrapped((JS / name).read_text(encoding="utf-8"))
+    return frontend_text(name)
 
 
 def _css(name: str) -> str:
@@ -39,7 +39,7 @@ def _function(source: str, name: str) -> str:
 
 
 def test_the_dashboard_card_mounts_the_notes_bar_and_has_no_composer_of_its_own():
-    body = _function(_js("dashboard.js"), "renderQuickCaptureWidget")
+    body = _function(frontend_text("dashboard.js"), "renderQuickCaptureWidget")
     # the copy of the Notes bar is made here, in the lazy file, and wired by notes-list.js's `captureBar`
     # (it moved out of the boot file to keep the app scripts under their gzip ratchet)
     assert "captureBar(bar)" in body and 'removeAttribute("id")' in body
@@ -49,14 +49,14 @@ def test_the_dashboard_card_mounts_the_notes_bar_and_has_no_composer_of_its_own(
 
 def test_one_save_path_for_a_composed_note_and_it_is_the_cards():
     # `createNoteSafely` is how a quick note goes in (quick-note.js); the dashboard calls it nowhere.
-    assert "createNoteSafely(" not in _js("dashboard.js")
+    assert "createNoteSafely(" not in frontend_text("dashboard.js")
     card = _js("capture-card.js")
     assert card.count("createNoteSafely(") == 1 and "async function saveCaptureCard(" in card
     assert "Ctrl+Enter" in card and 'event.key === "Enter" && (event.ctrlKey || event.metaKey)' in card
 
 
 def test_both_bars_are_wired_by_the_same_function():
-    notes = _js("notes-list.js")
+    notes = frontend_text("notes-list.js")
     bar = _function(notes, "captureBar")
     assert 'if ($("capture-bar")) captureBar($("capture-bar"));' in notes
     assert "openCaptureCard(event.target, event.type)" in bar
@@ -108,7 +108,7 @@ def test_atlas_is_asked_to_step_aside_when_the_card_changes_its_box():
 def test_the_guide_and_the_widget_list_say_what_the_card_is_now():
     guide = help_more_text()
     assert "same take-a-note bar as the top of" in guide
-    assert "take-a-note bar" in _js("dashboard.js")
+    assert "take-a-note bar" in frontend_text("dashboard.js")
 
 
 def test_the_e2e_spec_saves_a_to_do_from_the_dashboard_card():

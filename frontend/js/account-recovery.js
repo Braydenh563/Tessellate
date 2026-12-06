@@ -88,6 +88,7 @@
   //: to do this instead and offers nothing to type: the server would refuse it
   //: (`_from_this_computer`), and a form that cannot work is a worse answer.
   async function openForgotPassword() {
+    surfaceBuild("lockForgot");
     wireForgotCard();
     //: Asked now rather than kept from the boot: `reset_here` is about this
     //: caller only, and costs one local round trip. Unknown reads as here,
@@ -279,6 +280,7 @@
   }
 
   function wireRecoveryDialog() {
+    surfaceBuild("recoveryKey");
     const dialog = $("recovery-key-dialog");
     if (RECOVERY.dialogWired) return dialog;
     RECOVERY.dialogWired = true;
@@ -335,10 +337,21 @@
   //: welcome is queued first (it is what this app is), so on a fresh data dir
   //: the order measured is welcome, tour, this offer, the update question.
   //: Measured before: this dialog drew over the welcome card, 478x172 px.
+  //: **The welcome hosts the offer** (L451: three acts before the dashboard, now two for a person who reads the
+  //: welcome). The password waits in `pending` for the card's recovery slide (onboarding.js); a slide that was
+  //: visited has made the offer, so this turn ends with no dialog. A welcome skipped from its first card never
+  //: showed it, and the dialog follows as before: the recommended step is not lost to a Skip.
+  const pending = { password: "", visited: false };
   async function offerRecoveryKey(password) {
     await ensureModule("onboarding");
-    return firstRunTurn(() => showRecoveryOffer(password), "recovery");
+    Object.assign(pending, { password, visited: false });
+    return firstRunTurn(async () => {
+      const word = pending.visited ? "" : pending.password;
+      Object.assign(pending, { password: "", visited: false });
+      if (word) await showRecoveryOffer(word);
+    }, "recovery");
   }
+  offerRecoveryKey.pending = pending;
 
   async function showRecoveryOffer(password) {
     await whenLockLifted();

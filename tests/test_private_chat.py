@@ -14,7 +14,8 @@ import json
 import pytest
 
 from tessellate.core import deps
-from tessellate.core.database import AskTurn, AuditLog, Conversation, Entry, UserPreference
+from tessellate.core.database import AskTurn, Conversation, Entry, UserPreference
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 
 

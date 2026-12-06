@@ -79,7 +79,7 @@ const { boot, openBoardsTab } = require('./lib.js');
       // A text box overflows when its text is wider than it and it is not
       // clipped with an ellipsis (an ellipsis is the clip, not an overflow).
       const spills = (el) => el.scrollWidth > el.clientWidth + 1 && !(getComputedStyle(el).textOverflow === 'ellipsis' && getComputedStyle(el).overflow.includes('hidden'));
-      const seg = card.querySelector(':scope > .picker-kinds');
+      const seg = card.querySelector('.picker-kinds');
       const segs = seg ? [...seg.children] : [];
       const active = seg && seg.querySelector('.active');
       const clear = (c) => !c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)';

@@ -16,9 +16,10 @@ import re
 from pathlib import Path
 
 from tests._css_paths import css_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-LIBRARY = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 
 
 def _gallery() -> str:

@@ -59,14 +59,14 @@ def test_move_under_is_in_the_keys_sheet_with_a_key():
 
 
 def test_code_file_is_a_create_kind_in_the_library_picker():
-    lib = _read("library.js")
+    lib = frontend_text("library.js")
     assert re.search(r"\n  code: \{\s*\n\s*label: \"ph:code New code file\"", lib)
     assert re.search(r'LIBRARY_CREATE_ORDER = \[[^\]]*"document", "code"', lib)
     assert re.search(r"\n  code: \[\"ph:code\"", lib)
 
 
 def test_code_file_opens_the_template_dialog_on_the_code_group():
-    lib = _read("library.js")
+    lib = frontend_text("library.js")
     block = lib[lib.index("\n  code: {") :][:1200]
     assert "doc-new-template" in block
     assert "doc-template-group" in block and '"Code"' in block

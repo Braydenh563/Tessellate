@@ -128,10 +128,10 @@ def _sentences_from_prompt(prompt: str) -> list[str]:
             continue
         text = rest.strip()
         text = re.sub(r"^\[[^\]]*\]\s*", "", text)          # [General]
-        #: Every leading "(...)" group: the header now carries several, as in
-        #: `(written Saturday ...) (matched: boots) (tags: gear; files: a.pdf)`.
+        #: Every leading `(...)` group: `(written ...)`, then the grounding annotations the prompt
+        #: carries now (`(matched: ...) (why shown: ...) (tags: ...)`). `partition` again, no regex.
         while text.startswith("(") and ")" in text:
-            text = text[text.index(")") + 1 :].lstrip()
+            text = text.partition(")")[2].strip()  # (similarity: 0.56)
         if len(text.split()) < 6:
             continue
         first = re.split(r"(?<=[.!?])\s", text)[0]

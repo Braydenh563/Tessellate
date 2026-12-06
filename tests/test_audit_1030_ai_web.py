@@ -6,6 +6,7 @@ offered the web tools, unless the person said "search the web for".
 
 from __future__ import annotations
 
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -29,7 +30,7 @@ WORLD = [
 @pytest.mark.parametrize("question", OWN)
 def test_own_record_questions_stay_off_the_web(question):
     assert personal.about_own_record(question)
-    assert tools.web_barred(question) == {"web_search", "read_url"}
+    assert tools.web_barred(question) == set(tools.ONLINE_TOOLS)
 
 
 @pytest.mark.parametrize("question", WORLD)
@@ -91,7 +92,6 @@ def test_unreadable_pages_fall_back_to_the_result_snippets(client, session, monk
 
 
 def test_pages_are_read_in_parallel_under_one_deadline(monkeypatch):
-    import threading
 
     from tessellate.search import websearch
 

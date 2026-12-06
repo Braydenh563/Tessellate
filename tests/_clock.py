@@ -17,7 +17,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from tessellate.core import clock, config, database
+from tessellate.core import clock, config, database, database_base
 
 #: The suite's fixed instant: a Saturday at noon UTC, the day `conftest.SUITE_DAY`
 #: and `_frozen_clock.FIXED_NOW` use. A test that builds data relative to "now"
@@ -36,16 +36,23 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.composer", "user_now"),
     ("tessellate.ai.entities", "utcnow"),
     ("tessellate.ai.facts", "utcnow"),
+    ("tessellate.core.database", "utcnow"),
     ("tessellate.ai.learned_audit_run", "utcnow"),
     ("tessellate.ai.notebook_stats", "utcnow"),
     ("tessellate.ai.questions", "utcnow"),
     ("tessellate.ai.stats_ask", "utcnow"),
     ("tessellate.ai.tools._common", "user_now"),
+    ("tessellate.ai.tools.chats", "user_now"),
     ("tessellate.api.chat_said", "user_now"),
     ("tessellate.api.chat_service", "user_now"),
+    ("tessellate.api.chat_service_assist", "user_now"),
+    ("tessellate.api.chat_service_composed", "user_now"),
+    ("tessellate.api.chat_service_first", "user_now"),
+    ("tessellate.api.chat_service_offline", "user_now"),
+    ("tessellate.api.chat_service_retrieve", "user_now"),
     ("tessellate.api.chat_turn", "user_now"),
     ("tessellate.api.routes_board_library", "utcnow"),
-    ("tessellate.api.routes_chat", "user_now"),
+    ("tessellate.api.routes_chat_meta", "user_now"),
     ("tessellate.api.routes_code_snippets", "utcnow"),
     ("tessellate.api.routes_conversations", "utcnow"),
     ("tessellate.api.routes_documents", "user_now"),
@@ -61,6 +68,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.routes_reminders", "utcnow"),
     ("tessellate.api.routes_settings", "utcnow"),
     ("tessellate.api.routes_settings_transfer", "utcnow"),
+    ("tessellate.api.routes_settings_audit", "utcnow"),
     ("tessellate.api.routes_statistics", "user_now"),
     ("tessellate.api.routes_timeline", "utcnow"),
     ("tessellate.api.routes_vision", "utcnow"),
@@ -71,6 +79,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.core.vault", "utcnow"),
     ("tessellate.entry.bin", "utcnow"),
     ("tessellate.entry.folder_sync", "utcnow"),
+    ("tessellate.entry.listing", "utcnow"),
     ("tessellate.entry.manager", "utcnow"),
     ("tessellate.entry.manager_purge", "utcnow"),
     ("tessellate.entry.manager_wiki", "utcnow"),
@@ -78,6 +87,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.entry.tidy", "utcnow"),
     ("tessellate.repo.bookmarks", "utcnow"),
     ("tessellate.repo.documents", "utcnow"),
+    ("tessellate.repo.goal_reminders", "utcnow"),
     ("tessellate.repo.goals", "utcnow"),
     ("tessellate.repo.reminders", "utcnow"),
     ("tessellate.search.webstore", "utcnow"),
@@ -134,6 +144,7 @@ def pin_clock(monkeypatch, now: datetime | Callable[[], datetime]) -> None:  # n
 
     monkeypatch.setattr(config, "user_now", user)
     monkeypatch.setattr(database, "utcnow", utc)
+    monkeypatch.setattr(database_base, "utcnow", utc)  # `stamp` lives here and reads it by name
     monkeypatch.setattr(clock, "today", lambda: moment().date())
     # Every holder, the tests' own too: a test that imported `utcnow` by name
     # and calls it reads the pinned clock like the app does.

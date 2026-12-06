@@ -13,10 +13,11 @@ light and dark: 11 findings at 1440 before, 0 after.
 import re
 from pathlib import Path
 from tests._css_paths import css_glob_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = css_glob_text()
-STATUS = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 
 
 def _rules(selector: str) -> list[str]:
@@ -39,7 +40,9 @@ def test_the_selected_tab_is_not_drawn_heavier():
 
 def test_the_logo_tile_is_smaller_than_the_controls():
     body = "".join(_rules("#top-bar #brand-logo"))
-    assert "width: 1.75rem;" in body and "height: 1.75rem;" in body
+    # L-ui-modernisation-3 put the literal on the dense control token (1.75rem), still below the body control (2.25rem).
+    assert "width: var(--control-h-dense);" in body and "height: var(--control-h-dense);" in body
+    assert "--control-h-dense: 1.75rem;" in CSS and "--control-h-body: 2.25rem;" in CSS
 
 
 def test_quit_is_at_full_strength_like_its_neighbours():

@@ -26,7 +26,7 @@ def test_the_review_offers_keep_all_and_undo_all():
 
 def test_undo_all_presses_each_rows_undo_last_first():
     source = frontend_text("settings-controls.js")
-    start = source.index('$("autonomous-review-undo-all")')
+    start = source.index('wire("autonomous-review-undo-all")')
     body = source[start : source.index("});\n", start)]
     assert "[data-change-undo]" in body and ".reverse()" in body
     assert "confirmDialog(" in body

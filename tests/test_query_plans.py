@@ -28,15 +28,8 @@ import pytest
 from sqlalchemy import event
 
 from tessellate.core import deps
-from tessellate.core.database import (
-    AuditLog,
-    Conversation,
-    Document,
-    Entry,
-    MediaUpload,
-    Reminder,
-    utcnow,
-)
+from tessellate.core.database import Conversation, Document, Entry, MediaUpload, Reminder, utcnow
+from tessellate.core.database_models_more import AuditLog
 from tests._clock import SUITE_NOW, pin_clock
 
 

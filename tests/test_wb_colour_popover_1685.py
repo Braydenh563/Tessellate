@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+FORMAT = frontend_text("whiteboard-format.js")
 BOARD = frontend_text("whiteboard.js")
 LAZY = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -36,7 +36,7 @@ def _function(name: str) -> str:
 
 def _kit() -> str:
     start = FORMAT.index("const wbColour = (() => {")
-    return FORMAT[start : FORMAT.index("\n})();\n", start) + 8]
+    return FORMAT[start : FORMAT.index("\n})();\n", start) + 7]
 
 
 def _run(names: list[str], body: str):

@@ -24,6 +24,7 @@ from tessellate.core import deps, jobruns
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import duplicates, manager
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/duplicates", tags=["duplicates"])
 
@@ -48,7 +49,7 @@ class PreviewBody(BaseModel):
 def _load(session: Session, ids: list[int]) -> list[Entry]:
     found = []
     for entry_id in dict.fromkeys(ids):
-        entry = session.get(Entry, entry_id)
+        entry = notes_repo.find(session, entry_id)
         if entry is None or entry.is_deleted:
             raise HTTPException(status_code=404, detail=f"Note {entry_id} could not be found.")
         if entry.is_private:
@@ -153,8 +154,7 @@ def merge_notes(body: MergeBody, session: Session = Depends(get_session)) -> dic
                 tags.append(tag)
 
     keeper.content = preview["merged"]
-    keeper.tags = json.dumps(tags)
-    manager.mark_edited(keeper)
+    keeper.tags = json.dumps(tags)  # `edited_at` is stamped by the before_flush hook (the text changed)
     manager.log_action(
         session, "edited", "entry", keeper.id, f"merged {len(entries)} notes"
     )

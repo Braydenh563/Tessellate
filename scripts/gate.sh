@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The merge gate, in one command, so no merge skips a step it is tired of:
 #
-#   scripts/gate.sh            # lint set + node --check + ruff (about 40 s)
+#   scripts/gate.sh            # lint set + node --check + ruff (about 2 min: measured 2026-11-12,
+#                              # .gate/timings.txt holds each step's seconds)
 #   scripts/gate.sh --changed  # plus the tests that name files changed since
 #                              # the last push (the routine local gate;
 #                              # GATE_BASE=<ref> compares with another)
@@ -86,6 +87,9 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   tests/test_server_detail_wording.py tests/test_list_routes_by_shape.py tests/test_css_regex_anchor.py
   tests/test_plural_helper.py
   tests/test_css_invalidation.py
+  # The :has() lints: an L903 rule passed gate --staged and went red only on CI
+  # on PR 227 (2026-11-29), 26 minutes in (retro lines 2026-11-12b, 2026-11-29).
+  tests/test_has_invalidation.py tests/test_tab_entry_cost.py
   tests/test_frontend_ids.py tests/test_frontend_handlers.py tests/test_dock_grammar.py
   tests/test_status_bar_grammar.py
   tests/test_docs_layout.py tests/test_asset_cache_busting.py tests/test_no_em_dashes.py
@@ -155,10 +159,10 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # 30 seconds, most of it the complexity walk.
   tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
   tests/test_prefs_module.py tests/test_module_line_caps.py
-  # The site's links to root files (SECURITY.md, CONTRIBUTING.md, CHANGELOG.md)
-  # belong here rather than in --changed: a rename of a root `.md` names no
-  # source file, so the changed-test heuristic never selects this test. One
-  # second.
+  # The site's own checks, including that no retired docs/ copy of
+  # CHANGELOG, CONTRIBUTING or SECURITY comes back (L787): the changed-test
+  # heuristic matches on a test naming a changed *source* file, so it never
+  # selects this one for a `.md` edit. One second.
   tests/test_docs_site.py)
 # **The code map regenerates itself here**, never by hand: `docs/CODEMAP.md`
 # is what every agent greps instead of reading files (the orient skill), and
@@ -388,10 +392,11 @@ if [ "$SWEEPS" = 1 ]; then
     done < <(bash scripts/ci_sweeps.sh --runs "$s")
     return "$rc"
   }
-  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor; do step "sweep-$s" run_sweep "$s"; done
+  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor lagbudget; do step "sweep-$s" run_sweep "$s"; done
 else
   skipped+=("sweeps (--sweeps, needs BASE)")
 fi
+echo "source-text tests: $("$PY" scripts/source_text_tests.py 2>/dev/null || echo ?) (L-general-9: new ones say why in their docstring)"
 echo "ran:     ${ran[*]}"
 echo "passed:  ${passed[*]:-none}"
 echo "failed:  ${failed[*]:-none}"

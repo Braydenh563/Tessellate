@@ -8,9 +8,9 @@ never came out on Show more.
 """
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-AVATARS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 
 
 def test_read_reaction_counts_a_truncated_note_as_long():

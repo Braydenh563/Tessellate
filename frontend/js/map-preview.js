@@ -1,28 +1,21 @@
-// map-preview.js: the drawing of a board's miniature (`mapPreviewDraw`, with its
-// sizes, label fitting and edges), moved out of note-cards.js on 2026-11-01 for
-// the gzip budget (tests/test_static_compression.py, row 21). `mapPreview`
-// (note-cards.js) returns the empty svg at once and awaits
-// `ensureModule("mapPreview")` before this draws into it, so every caller
-// keeps its sync `classList.add` on the result.
+// map-preview.js: the drawing of a board's miniature (`mapPreviewDraw`, with its sizes, label fitting and
+// edges), moved out of note-cards.js on 2026-11-01 for the gzip budget (tests/test_static_compression.py, row
+// 21). `mapPreview` (note-cards.js) returns the empty svg at once and awaits `ensureModule("mapPreview")`
+// before this draws into it, so every caller keeps its sync `classList.add` on the result.
 
-//: The sizes a preview is ever drawn at. A named size rather than a pair of
-//: numbers per call site: "the Library card's minimap" and "the dashboard
-//: row's thumbnail" are the two real cases, and letting each caller pass its
+//: The sizes a preview is ever drawn at. A named size rather than a pair of numbers per call site: "the Library
+//: card's minimap" and "the dashboard row's thumbnail" are the two real cases, and letting each caller pass its
 //: own geometry is how the two drifted apart in the first place.
 //:
-//: `labels` is off at row size deliberately. Sixteen characters beside a 9×6
-//: block is a legible texture in a 100×56 card; the same text in a 40×40
-//: thumbnail is a smear.
+//: `labels` is off at row size deliberately. Sixteen characters beside a 9×6 block is a legible texture in a
+//: 100×56 card; the same text in a 40×40 thumbnail is a smear.
 //:
-//: `w`/`h` are the *box the picture is letterboxed into*, not the viewBox:
-//: since the drawing is now made at the board's own ratio, the two are the
-//: same only for a board that happens to be shaped like the card. Everything
-//: else here (`pad`, `blockW`, `blockH`, `font`) is a size in that box, and
-//: `mapPreview` divides each of them by the scale the browser is about to
-//: apply, so a node in a tall map is drawn the same number of pixels across
-//: as a node in a wide one. Without that division the block sizes are in
-//: viewBox units and a square board's nodes come out 44% smaller than a wide
-//: board's, for no reason a reader could see.
+//: `w`/`h` are the *box the picture is letterboxed into*, not the viewBox: since the drawing is now made at the
+//: board's own ratio, the two are the same only for a board that happens to be shaped like the card. Everything
+//: else here (`pad`, `blockW`, `blockH`, `font`) is a size in that box, and `mapPreview` divides each of them
+//: by the scale the browser is about to apply, so a node in a tall map is drawn the same number of pixels
+//: across as a node in a wide one. Without that division the block sizes are in viewBox units and a square
+//: board's nodes come out 44% smaller than a wide board's, for no reason a reader could see.
 (() => {
   const MAP_PREVIEW_SIZES = {
     card: { w: 100, h: 56, pad: 3, blockW: 9, blockH: 6, labels: true, font: 4.2 },
@@ -354,11 +347,34 @@
   //: Built with SVG attributes and never an inline `style` string: this app's
   //: CSP drops those outright, and thirty-five of them once shipped as silently
   //: dead markup (CLAUDE.md, "a policy silently refusing the work").
-  function mapPreviewDraw(svg, board, size, opts = {}) {
+  //: **A tall map cropped around its root** (L778, the dashboard widget). A 25-topic tree-right map is far
+  //: taller than the card is wide, and letterboxed it drew as a sliver nobody could read. The window is
+  //: `windowAspect` wide-to-high, centred on the root (the one item an edge leaves and none reaches, else the
+  //: leftmost), slid back inside the board; what leaves the window is dropped, edges with it.
+  function mapPreviewCrop(board, windowAspect) {
+    const aspect = Number(board?.preview_aspect);
+    const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
+    if (!(aspect > 0) || !(windowAspect > aspect) || !items.length) return board;
+    const edges = Array.isArray(board.preview_edges) ? board.preview_edges : [];
+    const at = (x, y) => `${x},${y}`;
+    const children = new Set(edges.map((e) => at(e.x2, e.y2)));
+    const parents = edges.filter((e) => !children.has(at(e.x1, e.y1)));
+    const root = parents.length ? { x: parents[0].x1, y: parents[0].y1 } : items.reduce((a, b) => (b.x < a.x ? b : a));
+    const span = aspect / windowAspect;
+    const top = Math.min(1 - span, Math.max(0, (Number(root.y) || 0) - span / 2));
+    const inside = (y) => y >= top - 1e-9 && y <= top + span + 1e-9;
+    const keep = items.filter((i) => inside(i.y));
+    const edge = (e) => ({ ...e, y1: (e.y1 - top) / span, y2: (e.y2 - top) / span });
+    const preview_items = keep.map((i) => ({ ...i, y: (i.y - top) / span, h: i.h > 0 ? i.h / span : i.h }));
+    const preview_edges = edges.filter((e) => inside(e.y1) && inside(e.y2)).map(edge);
+    return { ...board, preview_aspect: windowAspect, preview_items, preview_edges };
+  }
+
+  function mapPreviewDraw(svg, board, size) {
+    if (svg.dataset?.crop) board = mapPreviewCrop(board, Number(svg.dataset.crop));
     const geo = MAP_PREVIEW_SIZES[size] || MAP_PREVIEW_SIZES.card;
     const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
     const NS = "http://www.w3.org/2000/svg";
-
     //: **The board's own shape, letterboxed into the card's box.** The viewBox
     //: is drawn at `preview_aspect` (the board's width/height) and `meet` fits
     //: it inside the element rather than stretching it: stretched, every board
@@ -366,17 +382,11 @@
     const aspect = Number(board?.preview_aspect) > 0 ? Number(board.preview_aspect) : 1;
     const vw = aspect >= 1 ? MAP_PREVIEW_BASE : MAP_PREVIEW_BASE * aspect;
     const vh = aspect >= 1 ? MAP_PREVIEW_BASE / aspect : MAP_PREVIEW_BASE;
-    //: **A tall map in the dashboard's short box is cropped around its centre**
-    //: (L778): letterboxed, a 25-topic tree drew a thin strip with no labels.
-    //: `crop` shows a window of the box's own shape out of the middle.
-    const crop = Boolean(opts.crop) && vh / vw > geo.h / geo.w;
-    const cropH = vw * (geo.h / geo.w);
-    svg.setAttribute("viewBox", crop ? `0 ${round2((vh - cropH) / 2)} ${round2(vw)} ${round2(cropH)}` : `0 0 ${round2(vw)} ${round2(vh)}`);
+    svg.setAttribute("viewBox", `0 0 ${round2(vw)} ${round2(vh)}`);
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    if (crop) svg.dataset.crop = "centre";
     // The scale `meet` is about to apply, so every fixed size below can be
     // expressed in the box's units and divided back out: see MAP_PREVIEW_SIZES.
-    const scale = crop ? geo.w / vw : Math.min(geo.w / vw, geo.h / vh);
+    const scale = Math.min(geo.w / vw, geo.h / vh);
     const unit = 1 / scale;
     const pad = geo.pad * unit;
     const blockW = geo.blockW * unit;

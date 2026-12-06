@@ -8,11 +8,12 @@ source-level check can hold; the numbers are in the commit that added it.
 
 import re
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
+from tests._app_js import frontend_text
 from tests._css_paths import sheets
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def _body(source: str, signature: str) -> str:
@@ -34,7 +35,7 @@ def test_a_hidden_graph_tab_draws_nothing():
     assert re.search(r"if \(gcTabHidden\(s\)\)", draw[:400])
 
 
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 
 
 def test_focusing_a_composer_does_not_fetch_the_library_bundle_at_once():

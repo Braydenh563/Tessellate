@@ -8,7 +8,7 @@ press adds yours, the second takes yours back. The chip also has a menu
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, joined_file
 import json
 import shutil
 import subprocess
@@ -85,7 +85,7 @@ console.log(JSON.stringify(out));
 
 @node
 def test_a_stamp_toggles_per_person_and_a_count_comes_down_one_or_all():
-    run = subprocess.run(["node", "-e", HARNESS, str(ROOT / "frontend" / "js" / "whiteboard-map.js")], capture_output=True, text=True, timeout=30)
+    run = subprocess.run(["node", "-e", HARNESS, str(joined_file("whiteboard-map.js"))], capture_output=True, text=True, timeout=30)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     pick = lambda r: (r["stamps"], r["stamped"])  # noqa: E731

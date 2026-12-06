@@ -14,6 +14,7 @@ import re
 import pytest
 
 from tessellate.core.database import Reminder
+from tessellate.ai import composer_study
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests._clock import pin_clock
@@ -54,6 +55,10 @@ def ask(client, session, monkeypatch):
     session.commit()
 
     def go(question: str, history: list | None = None, **body) -> str:
+        #: A quiz or deck runs in Chat (CHAT_PLAN decision 82, L-chat-283): the
+        #: Ask box now points there, so those turns are sent as Chat sends them.
+        if composer_study.owns(question, history or []):
+            return _ask(client, question, answer_from="notes", history=history or [], **body)["text"]
         return _ask(client, question, notes_only=True, answer_from="notes", history=history or [], **body)["text"]
 
     return go
@@ -108,7 +113,7 @@ def test_flashcards_from_the_open_note_offer_to_save(client, session, monkeypatc
     from tessellate.core.database import Entry
 
     note = session.query(Entry).filter(Entry.content.like("# Lecture 5%")).one()
-    events = _ask(client, "make flashcards from this note", notes_only=True, answer_from="notes", open_note_id=note.id)
+    events = _ask(client, "make flashcards from this note", answer_from="notes", open_note_id=note.id)
     assert "cards from" in events["text"]
     offer = events["offer"][0]["offer"]
     assert offer["kind"] == "note" and offer["label"] == "Save these as a note"

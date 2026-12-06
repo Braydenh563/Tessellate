@@ -200,6 +200,20 @@ def test_stopping_a_slow_stream_midway_stops_reading_at_once(openai_server, monk
 
     monkeypatch.setattr(module, "time", type("Clock", (), {"sleep": staticmethod(pause), "time": time.time}))
     monkeypatch.setattr(module, "STREAM_DELAY_MS", 300)
+    # Held by an event, not timed (L-general-70): the first piece goes out, and
+    # the server's pause before the second waits on `release`, so a close that
+    # read the rest out could not return while it is held.
+    release = threading.Event()
+    pauses = {"asked": 0, "ended": 0}
+
+    def pause(_seconds: float) -> None:
+        pauses["asked"] += 1
+        if pauses["asked"] > 1:
+            release.wait(30)
+        pauses["ended"] += 1
+
+    clock = type("Clock", (), {"__getattr__": lambda self, name: getattr(time, name), "sleep": staticmethod(pause)})()
+    monkeypatch.setattr(module, "time", clock)
     stream = OpenAICompatClient(url, timeout=10).chat_stream(module.MODEL_ID, ASK)
     first = next(piece for piece in stream if piece.get("content_delta"))
     stream.close()

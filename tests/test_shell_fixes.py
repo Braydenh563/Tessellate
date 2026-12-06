@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,7 +53,7 @@ def _node(script: str) -> str:
 
 
 def _extract(path: str, *heads: str) -> str:
-    source = (ROOT / "frontend" / "js" / path).read_text(encoding="utf-8")
+    source = frontend_text(path)
     out = []
     for head in heads:
         start = source.index(head)
@@ -122,7 +122,7 @@ console.log(JSON.stringify([
 
 
 def test_an_import_that_made_nothing_still_says_what_happened():
-    js = (ROOT / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+    js = frontend_text("settings-data.js")
     body = js[js.index("function undoImport(") :].split("\n}\n", 1)[0]
     assert body.index("toast(importSummary(result))") < body.index("offerUndo(")
 

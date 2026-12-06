@@ -203,3 +203,55 @@ def test_a_real_model_answers_the_ask_box_on_each_chart_kind(capsys):
     for kind, by, ops, _dropped, done, again, _ in rows:
         assert again, f"{kind}: the applied diagram does not parse"
         assert done == ops, f"{kind}: ops that were kept did not all apply"
+
+
+#: The real granite4.1:3b reply to the ER ask (2026-11-29): an entity given a parent it cannot have, attributes and
+#: relationships naming that new entity as n1. All five were kept and none applied.
+_REAL_ER_OPS = [
+    {"op": "add", "type": "e", "text": "INVOICE", "parent": "u1"},
+    {"op": "add", "type": "a", "text": "int invoiceId", "parent": "n1"},
+    {"op": "add", "type": "a", "text": "int orderId", "parent": "n1"},
+    {"op": "add", "type": "r", "text": "processes", "from": "u1", "to": "n1"},
+    {"op": "add", "type": "r", "text": "hasInvoice", "from": "n1", "to": "u1"},
+]
+
+
+def test_every_op_the_backend_keeps_applies_on_the_real_er_reply():
+    model = {"nodes": _node("er", ER, "return dakFlatten(A, ko, m);")}
+    kept, dropped = dak.checked("er", _REAL_ER_OPS, model)
+    assert len(kept) == 5 and dropped == 0
+    assert "parent" not in kept[0], "an entity sits at the top; a parent it cannot have is left off"
+    out = _node("er", ER, f"const r = dakApply(A, ko, m, {json.dumps(kept)}); return {{ r, printed: A.print(m) }};")
+    assert out["r"]["done"] == len(kept), out
+    assert "INVOICE" in out["printed"] and "int invoiceId" in out["printed"] and "processes" in out["printed"]
+
+
+def test_a_new_block_is_named_in_the_prompt_and_what_was_dropped_is_said():
+    for kind in dak.KINDS:
+        assert "n1" in dak.prompt(kind), kind
+    model = {"nodes": _node("er", ER, "return dakFlatten(A, ko, m);")}
+    assert "(a) id" not in dak.described(model), "an ER attribute has no id to show"
+
+    class _Provider:
+        def chat(self, *_a, **_k):
+            return {"content": json.dumps({"ops": [*_REAL_ER_OPS, {"op": "add", "type": "a", "text": "x", "parent": "Ghost"}]})}
+
+    reply = dak.with_model("er", "we also track invoices", model, "m", _Provider())
+    assert reply["by"] == "model" and reply["dropped"] == 1
+    assert "1 of the model's 6 changes" in reply["said"]
+
+
+def test_a_new_block_keeps_the_name_the_model_gave_it_when_an_earlier_add_is_dropped():
+    """The model numbers every add it writes; the client numbers only the kept ones. A dropped add must not shift
+    the name a later op uses, and an op naming the dropped block is dropped with it."""
+    model = {"nodes": _node("er", ER, "return dakFlatten(A, ko, m);")}
+    ops = [
+        {"op": "add", "type": "a", "text": "x", "parent": "Ghost"},
+        {"op": "add", "type": "e", "text": "INVOICE"},
+        {"op": "add", "type": "a", "text": "int id", "parent": "n2"},
+        {"op": "add", "type": "a", "text": "int y", "parent": "n1"},
+    ]
+    kept, dropped = dak.checked("er", ops, model)
+    assert dropped == 2 and [o.get("parent") for o in kept] == [None, "n1"]
+    out = _node("er", ER, f"const r = dakApply(A, ko, m, {json.dumps(kept)}); return {{ r, printed: A.print(m) }};")
+    assert out["r"]["done"] == 2 and "INVOICE {" in out["printed"]

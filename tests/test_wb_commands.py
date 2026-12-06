@@ -16,7 +16,7 @@ from pathlib import Path
 from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMANDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+COMMANDS = frontend_text("whiteboard-commands.js")
 INDEX = index_html_text()
 APP = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
 BOARD = frontend_text("whiteboard.js")
@@ -72,7 +72,7 @@ def test_the_bundle_loads_the_table_after_the_board() -> None:
 
 def test_the_palette_and_the_sheet_read_the_table() -> None:
     panes = (ROOT / "frontend" / "js" / "settings-panes.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
-    wiring = (ROOT / "frontend" / "js" / "reveal-targets.js").read_text(encoding="utf-8")
+    wiring = frontend_text("reveal-targets.js")
     assert "wbPaletteCommands()" in panes
     assert "renderWbShortcutSheet(" in wiring
     assert 'id="shortcut-list-whiteboard"' in INDEX

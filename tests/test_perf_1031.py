@@ -2,6 +2,7 @@
 
 from tests._app_js import frontend_text
 from tests import _js_scope
+from tests._js_scope import canvas_text
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -79,7 +80,7 @@ def test_a_selection_is_saved_by_one_request_per_gesture():
 def test_one_note_added_to_a_big_map_does_not_heat_the_whole_map():
     # One note on 2,000 kept the layout running 15.8 s with 46 long tasks at 4x (GR5):
     # a note without a place made every render "not placed" and heated from 1.
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     body = _between(js, "function gcAdditionHolds(", "function gcStartWorker(")
     assert "prior.size < GC_ADD_MIN_NOTES" in body
     assert "added.length > GC_ADD_MAX" in body
@@ -92,7 +93,7 @@ def test_one_note_added_to_a_big_map_does_not_heat_the_whole_map():
 
 def test_the_minimap_paints_by_the_clock_while_the_layout_settles():
     # One paint in eight ticks was eight a second on a small map; each rewrites 1,400 elements.
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     assert "now - (s.minimapAt || 0) >= GC_MINIMAP_MS" in js
     assert "graphMinimapTick" not in js and "graphMinimapTick" not in frontend_text("graph.js")
 
@@ -131,7 +132,8 @@ def test_render_functions_do_not_add_page_level_listeners():
             for line in fn.group(0).splitlines():
                 if re.search(r"\b(document|window)\.addEventListener\(", line) and "once" not in line:
                     found.append(f"{path.name}:{fn.group(1)}")
-    assert found == ["documents-focus.js:mountDocToolbarControls"], found
+    #: Ratcheted down (L-world-class-323): the Documents toolbar key moved to module level.
+    assert found == [], found
 
 
 def test_link_offers_wait_two_seconds_in_the_middle_of_a_sentence():
@@ -163,7 +165,9 @@ def test_the_library_bundle_is_not_fetched_at_boot_or_by_the_password():
     # INBOX 1516: one file at a time, in a lull after the last press (not one idle
     # callback that ran all twenty scripts in a press's frames).
     assert "setTimeout(warmNext" in warm
-    assert "lazyScript(files.shift())" in warm
+    # L-general-109 wraps the fetch in warmFile (it tags the script data-warm); still one file per lull.
+    assert "warmFile(files.shift())" in warm
+    assert "const load = lazyScript(file);" in warm
     assert "LAZY_MODULES.library" in warm
     boot = next(row for row in js.splitlines() if '"dragEdge", "search"' in row and "setTimeout" in row)
     assert "library" not in boot

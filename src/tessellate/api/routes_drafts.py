@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import composer_mermaid, diagram_ask, drafter, no_model_text
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.core import activity, deps
-from tessellate.core.database import Entry
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
 
@@ -63,7 +63,7 @@ def _sources(session: Session, note_ids: list[int]) -> list[dict]:
     """
     found: list[dict] = []
     for note_id in list(dict.fromkeys(note_ids))[:MAX_SOURCES]:  # de-duplicate, keep order
-        entry = session.get(Entry, note_id)
+        entry = notes_repo.find(session, note_id)
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         #: `written` dates a note in the write-up the composer makes with no

@@ -78,7 +78,7 @@ QUALIFIERS = re.compile(
 
 COPY = [
     *app_js_files(),
-    ROOT / "frontend" / "js" / "dashboard.js",
+    *sorted((ROOT / "frontend" / "js").glob("dashboard*.js")),
     ROOT / "frontend" / "index.html",
     ROOT / "src" / "tessellate" / "api" / "routes_websearch.py",
     ROOT / "src" / "tessellate" / "api" / "routes_settings.py",

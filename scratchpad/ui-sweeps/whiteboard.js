@@ -65,9 +65,11 @@ async function clickCanvas(page) {
     const out = [];
     for (const b of document.querySelectorAll("#wb-tools-panel [data-tool], #wb-tools-panel [data-wb-key]")) {
       if (b.closest('[data-wb-surface="map"]')) continue;
+      // The nine "more shapes" (the owner, 2026-10-11) came after this check and
+      // have no letters free; the four primary shapes above them carry the keys.
+      if (b.closest(".wb-shape-menu-more")) continue;
       // The flyout's More group (the owner, 2026-10-11) is reached by a click
       // in the flyout, with no letters left for it (noted on L-world-class-399): keys stay on the rail and the four.
-      if (b.closest(".wb-shape-menu-more")) continue;
       out.push({
         tool: b.dataset.tool || b.id,
         key: b.dataset.wbKey || null,
@@ -472,11 +474,14 @@ async function clickCanvas(page) {
   for (const [name, id] of Object.entries(kinds)) {
     seen[name] = await barFor(kindOf(name), id);
   }
-  const wrongGroups = Object.keys(want).filter((k) => JSON.stringify(seen[k].groups) !== JSON.stringify(want[k]));
+  // A bar too wide for one row folds groups into More (wbFoldContextBar), so a
+  // kind's controls are the bar's groups and the folded ones together.
+  const reach = (v) => [...v.groups, ...v.more.filter((g) => !g.startsWith("more-"))].sort();
+  const wrongGroups = Object.keys(want).filter((k) => JSON.stringify(reach(seen[k])) !== JSON.stringify([...want[k]].sort()));
   ok(
     "the bar shows only the selected kind's controls",
     wrongGroups.length === 0,
-    Object.entries(seen).map(([k, v]) => `${k}: ${v.groups.join("+")} (${v.controls} controls, ${v.size})`).join("; "),
+    Object.entries(seen).map(([k, v]) => `${k}: ${v.groups.join("+")} [more ${v.more.join("+")}] (${v.controls} controls, ${v.size})`).join("; "),
   );
   ok(
     "a plain line and an arrow both offer line ends",

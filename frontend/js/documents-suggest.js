@@ -314,7 +314,7 @@
     });
     if (!answerRows.some((row) => row.kind === "candidate")) {
       const none = document.createElement("p");
-      none.className = "muted doc-suggest-none";
+      none.className = "muted doc-suggest-none empty-line";
       //: A rule with no fix still opens this menu, because "ignore it" and "this
       //: is fine" are answers too: and because a row you cannot press at all
       //: reads as a broken row.

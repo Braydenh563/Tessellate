@@ -250,7 +250,7 @@ def test_block_references_parse_and_write_as_decided(blockref_checks: list[dict]
 
 def test_a_synced_block_is_edited_through_a_lazy_module_the_embed_asks_for() -> None:
     embeds = (ROOT / "frontend" / "js" / "documents-embeds.js").read_text(encoding="utf-8")
-    cm = (ROOT / "frontend" / "js" / "documents-cm.js").read_text(encoding="utf-8")
+    cm = frontend_text("documents-cm.js")
     synced = SYNCED_JS.read_text(encoding="utf-8")
     # The pencil is on a block from another document only; its press loads the module, which is not a boot script.
     assert 'ensureModule("docSynced")' in embeds and "currentDoc?.id !== target.doc.id" in embeds
@@ -304,7 +304,7 @@ def test_block_uses_ignores_its_own_text_and_an_untitled_document(client) -> Non
 def test_a_block_is_copied_as_an_embed_and_pasted_by_the_slash_menu() -> None:
     js = frontend_text("documents.js")
     piece = (ROOT / "frontend" / "js" / "documents-blockref.js").read_text(encoding="utf-8")
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     # One id, written once into the block; the embed is the same reference with a bang, kept for the paste in another document.
     assert 'const reference = `${synced ? "!" : ""}[[${title}#^${made.id}]]`' in piece
     assert 'prefs.set("doc-synced-clip", reference)' in piece and 'prefs.get("doc-synced-clip", "")' in piece
@@ -316,7 +316,7 @@ def test_a_block_is_copied_as_an_embed_and_pasted_by_the_slash_menu() -> None:
 
 
 def test_the_block_in_its_own_document_carries_a_pencil_with_the_count() -> None:
-    cm = (ROOT / "frontend" / "js" / "documents-cm.js").read_text(encoding="utf-8")
+    cm = frontend_text("documents-cm.js")
     synced = SYNCED_JS.read_text(encoding="utf-8")
     assert "/block-uses" in cm and "class DocBlockUseWidget" in cm and "new DocBlockUseWidget(match[1])" in cm
     assert 'ensureModule("docSynced")' in cm and '"synced-own"' in cm

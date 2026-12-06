@@ -1,0 +1,447 @@
+// Tessellate: the graph canvas, the composed and light frames (graph-canvas.js and its siblings).
+//
+// Highlight and search dimming, the 2x export, the composed scene layers and the light
+// frame a busy moment draws.
+
+(() => {
+  const GC = window.GraphCanvasKit;
+  const { gcFadeStep, gcFadeToward, gcGlideStep, gcRequestDraw, gcSmooth, gcStill, gcTab, gcTickSnaps } = GC;
+
+  //: **Two controls that were read out of the document on every frame.** The
+  //: search box and the labels switch are static elements, and `gcDraw` walked
+  //: the document for both of them on every frame of every pan, drag and hover:
+  //: 41 lookups each over a forty-move pan. Cached by id, re-found if the node
+  //: is ever replaced, which is the same shape the whiteboard's selection-bar
+  //: lookup needed for the same reason.
+  const gcElCache = new Map();
+
+  function gcEl(id) {
+    const hit = gcElCache.get(id);
+    if (hit && hit.isConnected) return hit;
+    const found = document.getElementById(id);
+    if (found) gcElCache.set(id, found);
+    else gcElCache.delete(id);
+    return found;
+  }
+
+  //: **A search that is only a search** (no traced path, no "similar notes"
+  //: spotlight) is drawn over the dimmed scene, as a hover is: the dimmed layer
+  //: does not depend on what was typed, so it is painted once and kept, and each
+  //: key draws only the notes it lights (audit 1029 G10: 80 ms a key at 2,000
+  //: notes at 1x, nearly all of it the canvas commit of a whole repaint).
+  function gcSearchOver(s) {
+    if (s.size !== "full" || graphTrace || graphHighlightIds) return false;
+    const box = gcEl("graph-search");
+    return Boolean(box && box.value.trim());
+  }
+
+  //: What is dimmed and what is lit, in one pass, for the same reason the SVG
+  //: renderer's `applyGraphHighlight` does it in one pass: search, the "similar
+  //: notes" spotlight, a traced path and the hover neighbourhood are four
+  //: sources of the same signal, and two of them computed separately contradict
+  //: each other on screen.
+  function gcHighlight(s = gcTab) {
+    //: Search, the spotlight and a traced path are the Graph tab's own
+    //: controls. A pane beside a note has none of them, and inheriting them
+    //: would dim a five-node local map to 20% because somebody left a search in
+    //: the box on another tab.
+    const chrome = s.size === "full";
+    const search = chrome ? gcEl("graph-search") : null;
+    const query = (search ? search.value : "").trim().toLowerCase();
+    const onPath = chrome && graphTrace ? new Set(graphTrace.ids) : null;
+    const ids = chrome ? graphHighlightIds : null;
+    const searching = gcSearchOver(s);
+    //: The scene layers carry no search (see `gcSearchOver`), so they are good
+    //: for every query; the over layer, and a whole frame, do.
+    const layered = searching && (s.paintMode === "rest" || s.paintMode === "dim");
+    const found = query && !layered ? graphSearchFor(s.nodes, query) : null;
+    const searchOk = (n) => (onPath ? onPath.has(n.id) : ids ? ids.has(n.id) : !found || found.ids.has(n.id));
+    //: The dimmed layer of the composed frame (`gcDrawComposed`) is the map as
+    //: every hover leaves it: no note is a neighbour.
+    const neighbours =
+      s.paintMode === "dim" ? GC_NO_NEIGHBOURS : s.hoveredId != null && s.adj ? s.adj.get(s.hoveredId) : null;
+    const hoverOk = (id) => neighbours == null || id === s.hoveredId || neighbours.has(id);
+    return {
+      active: Boolean(found || ids || onPath),
+      onPath,
+      hovering: neighbours != null,
+      searching,
+      //: The match Enter last went to: ringed and named whatever else is dimmed.
+      current: found ? graphSearch.current : null,
+      searchOk,
+      hoverOk,
+    };
+  }
+
+  function gcVisibleAtTime(node, s = gcTab) {
+    if (s.timeCutoff == null) return true;
+    if (node.isGroup) return true;
+    const at = new Date(node.created_at || Date.now()).getTime();
+    return at <= s.timeCutoff;
+  }
+
+  // --- Phase 4: export at 2x with the legend ------------------------------------------
+  //: Re-renders the map into an offscreen canvas at `scale` times the screen's
+  //: pixel density by swapping the draw target for one frame (gcDraw reads
+  //: gcCtx and gcDpr; gcDims, the CSS size, stays the same, so the transform
+  //: is identical and nothing moves), then paints the legend and a caption
+  //: over it. Upscaling the live bitmap would only blur it.
+  function gcExportPng(scale = 2, s = gcTab) {
+    if (!s.ctx || !s.canvas || !s.dims.w) return null;
+    const out = document.createElement("canvas");
+    out.width = Math.round(s.dims.w * s.dpr * scale);
+    out.height = Math.round(s.dims.h * s.dpr * scale);
+    const ctx = out.getContext("2d");
+    const liveCtx = s.ctx;
+    const liveDpr = s.dpr;
+    ctx.fillStyle = GC.s.gcTokens.page || (document.documentElement.dataset.mode === "dark" ? "#12141c" : "#eef1f5");
+    ctx.fillRect(0, 0, out.width, out.height);
+    try {
+      s.ctx = ctx;
+      s.dpr = liveDpr * scale;
+      GC.gcDraw(s);
+    } finally {
+      s.ctx = liveCtx;
+      s.dpr = liveDpr;
+    }
+    ctx.setTransform(s.dpr * scale, 0, 0, s.dpr * scale, 0, 0);
+    const rows = [...document.querySelectorAll("#graph-legend .legend-toggle:not(.legend-off)")]
+      .map((item) => ({ text: item.textContent.trim(), colour: item.querySelector(".legend-dot")?.style.background || GC.s.gcTokens.muted }))
+      .filter((row) => row.text)
+      .slice(0, 14);
+    const noteCount = s.nodes.filter((n) => !n.isGroup).length;
+    const caption = `${nounCount(noteCount, "note")} · ${new Date().toLocaleDateString()}`;
+    ctx.font = "12px system-ui, sans-serif";
+    const lineH = 18;
+    const pad = 10;
+    const width = Math.max(ctx.measureText(caption).width, ...rows.map((r) => ctx.measureText(r.text).width + 18)) + pad * 2;
+    const height = (rows.length + 1) * lineH + pad * 2;
+    const x = 12;
+    const y = s.dims.h - height - 12;
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = GC.s.gcTokens.card || "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 8);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = GC.s.gcTokens.ink || "#111";
+    ctx.textBaseline = "middle";
+    ctx.fillText(caption, x + pad, y + pad + lineH / 2);
+    rows.forEach((row, i) => {
+      const cy = y + pad + lineH * (i + 1) + lineH / 2;
+      ctx.fillStyle = row.colour;
+      ctx.beginPath();
+      ctx.arc(x + pad + 5, cy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = GC.s.gcTokens.ink || "#111";
+      ctx.fillText(row.text, x + pad + 18, cy);
+    });
+    return out;
+  }
+
+  // --- the composed frame ------------------------------------------------------------
+  //
+  //: **A frame only the camera or the hover changed is composed, not painted**
+  //: (audit 1029 G5, G8). Measured at CPU 4x on 500 notes: the paint's own
+  //: script was 11 ms and the frame 67 to 133 ms; the rest was the raster of
+  //: every line, dot and wash at commit (`LayerTreeHost::DoUpdateLayers`).
+  //: Hiding the rest of the page, or a layer of its own for the canvas, changed
+  //: nothing; one full-size `drawImage` a frame held 16.7 ms. So the map is
+  //: painted into two layers at one camera, as it rests and with every note
+  //: dimmed; a pan or zoom draws them moved, a hover crossfades them and paints
+  //: only its own notes and lines on top. A moved layer is painted again once
+  //: the camera is still for `GC_SCENE_SETTLE_MS`, or at once when it no longer
+  //: covers the frame or is scaled past 2x. Anything else (`gcRequestDraw`
+  //: without `cheap`) paints the frame whole, as before.
+  const GC_SCENE_PAD = 0.15;
+
+  const GC_SCENE_SETTLE_MS = 160;
+
+  const GC_NO_NEIGHBOURS = new Set();
+
+  function gcPaintLayer(s, mode, old, band) {
+    const pad = { x: Math.round(s.dims.w * GC_SCENE_PAD), y: Math.round(s.dims.h * GC_SCENE_PAD) };
+    const canvas = old ? old.canvas : document.createElement("canvas");
+    const w = Math.round((s.dims.w + 2 * pad.x) * s.dpr);
+    const h = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    //: Painted with no hover at all: the hover is the layer on top.
+    const keep = { ctx: s.ctx, hoveredId: s.hoveredId, hoverTo: s.hoverTo, hoverFrom: s.hoverFrom, hoverEase: s.hoverEase, hoverEdge: s.hoverEdge };
+    const ctx = canvas.getContext("2d");
+    Object.assign(s, { ctx, paintMode: mode, paintPad: pad, paintBand: band || null, paintFade: 1, hoveredId: null, hoverTo: null, hoverFrom: null, hoverEase: 1, hoverEdge: null });
+    //: A band is held by a clip, taken and dropped here so no state leaks (`gcDraw`).
+    ctx.save();
+    try {
+      GC.gcDraw(s);
+    } finally {
+      ctx.restore();
+      Object.assign(s, keep, { paintMode: null, paintPad: null, paintBand: null });
+    }
+    return { canvas, pad };
+  }
+
+  //: **A settle repaint of a big map is painted in bands, a frame apart**
+  //: (L-graph-16). At 2,000 notes and CPU 4x each wheel stop repainted the whole
+  //: rest layer 160 ms later as one task (a 110 ms long task, measured: the
+  //: script was 10 ms of it, the rest the raster at the next `drawImage`). The
+  //: scaled layer on screen stays until the new one is whole; a camera move,
+  //: or anything that repaints the frame (`sceneStale`), drops the build.
+  const GC_SLICE_NODES = 300;
+
+  const GC_SLICE_BANDS = 8;
+
+  let gcFlushPixel = null;
+
+  //: One band per composed draw (the composed draw asks for the next while a build
+  //: is open, so there is no frame loop of its own). A build is the camera, the scene and the
+  //: sizes it began with; if any has moved on, it starts again from band 0.
+  function gcRestBuild(s, scene) {
+    const t = s.transform || d3.zoomIdentity;
+    let b = s.restBuild;
+    if (!(b && b.scene === scene && b.t.k === t.k && b.t.x === t.x && b.t.y === t.y && b.w === s.dims.w && b.h === s.dims.h && b.dpr === s.dpr && b.tokens === GC.s.gcTokens)) {
+      b = s.restBuild = { scene, t, i: 0, canvas: s.restSpare || null, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, pad: null };
+    }
+    const pad = { x: Math.round(s.dims.w * GC_SCENE_PAD), y: Math.round(s.dims.h * GC_SCENE_PAD) };
+    //: Edges on whole device pixels, or a dot over a seam is blended in twice.
+    const rows = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
+    const edge = (i) => Math.round((rows * i) / GC_SLICE_BANDS) / s.dpr - pad.y;
+    const layer = gcPaintLayer(s, "rest", b.canvas ? { canvas: b.canvas } : null, { y0: edge(b.i), y1: edge(b.i + 1) });
+    b.canvas = layer.canvas;
+    b.pad = layer.pad;
+    //: Raster now, a band at a time, rather than all at the next `drawImage`.
+    gcFlushPixel ||= document.createElement("canvas").getContext("2d");
+    gcFlushPixel.drawImage(b.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
+    //: Bands remain: the draw asks for its next frame while `s.restBuild` is set.
+    if (++b.i < GC_SLICE_BANDS) return scene;
+    s.restBuild = null;
+    s.restSpare = scene.rest.canvas;
+    return (s.scene = { t, w: b.w, h: b.h, dpr: b.dpr, tokens: b.tokens, dim: null, spare: scene.dim || scene.spare, rest: { canvas: b.canvas, pad: b.pad } });
+  }
+
+  function gcDrawComposed(s) {
+    if (s.sceneStale || s.ctx.canvas !== s.canvas || !s.dims.w || !s.nodes.length) return false;
+    const t = s.transform || d3.zoomIdentity;
+    let scene = s.scene;
+    const settle = (ms) => {
+      clearTimeout(s.sceneSettle);
+      s.sceneSettle = setTimeout(() => gcRequestDraw(s, true), ms);
+    };
+    if (scene && (scene.w !== s.dims.w || scene.h !== s.dims.h || scene.dpr !== s.dpr || scene.tokens !== GC.s.gcTokens)) scene = null;
+    if (scene && (t.k !== scene.t.k || t.x !== scene.t.x || t.y !== scene.t.y)) {
+      const r = t.k / scene.t.k;
+      const pad = scene.rest.pad;
+      const left = t.x - r * (scene.t.x + pad.x);
+      const top = t.y - r * (scene.t.y + pad.y);
+      const covers = left <= 0 && top <= 0 && left + r * (s.dims.w + 2 * pad.x) >= s.dims.w && top + r * (s.dims.h + 2 * pad.y) >= s.dims.h;
+      const still = performance.now() - (s.cameraAt || 0) >= GC_SCENE_SETTLE_MS;
+      const sliced = still && covers && r <= 2 && r >= 0.5 && s.size === "full" && s.nodes.length >= GC_SLICE_NODES && !s.layoutRunning && !s.dragNode;
+      if (sliced) {
+        const building = scene;
+        scene = gcRestBuild(s, scene);
+        //: The screen already shows this camera and nothing is dimmed or lit: a
+        //: band is all this frame owes, and composing again would cost a layer's `drawImage` a band.
+        const sh = s.shownCamera;
+        if (scene === building && sh && sh.k === t.k && sh.x === t.x && sh.y === t.y && s.hoveredId == null && !s.dimA && !s.overCentres.size && !s.warmDim && !gcSearchOver(s)) {
+          settle(0);
+          return true;
+        }
+      } else if (still || !covers || r > 2 || r < 0.5) {
+        s.restBuild = null;
+        scene = null;
+      } else {
+        s.restBuild = null;
+        settle(GC_SCENE_SETTLE_MS);
+      }
+    }
+    if (!scene) {
+      const old = s.scene;
+      scene = s.scene = { t, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, dim: null, spare: old && (old.dim || old.spare) };
+      scene.rest = gcPaintLayer(s, "rest", old && old.rest);
+    }
+    //: The hover: how dimmed the map is, and how lit each note it lights.
+    const step = gcFadeStep(s, gcStill());
+    const hovering = s.hoveredId != null && s.adj.has(s.hoveredId);
+    //: A search dims the map as a hover does and lights its matches on top;
+    //: with the pointer on a note too, the hover's neighbourhood is what is lit
+    //: (and only the matches among it, `gcDraw` asks the search of each).
+    const searching = gcSearchOver(s);
+    s.searchOver = searching && !hovering;
+    s.dimA = gcFadeToward(s.dimA, hovering || searching ? 1 : 0, step);
+    let moving = (s.dimA > 0 && s.dimA < 1) || Boolean(s.restBuild);
+    if (hovering && !s.overCentres.has(s.hoveredId)) s.overCentres.set(s.hoveredId, 0);
+    s.overLit = new Map();
+    for (const [id, a] of s.overCentres) {
+      const next = gcFadeToward(a, id === s.hoveredId ? 1 : 0, step);
+      if (next <= 0 || !s.adj.has(id)) {
+        s.overCentres.delete(id);
+        continue;
+      }
+      s.overCentres.set(id, next);
+      if (next < 1) moving = true;
+      for (const lit of [id, ...s.adj.get(id)]) s.overLit.set(lit, Math.max(s.overLit.get(lit) || 0, next));
+    }
+    //: `warmDim`: the search box was just focused, so the dimmed layer is painted
+    //: now, while nobody is typing, and the first key draws only its matches.
+    if ((s.dimA > 0 || s.warmDim) && !scene.dim) scene.dim = gcPaintLayer(s, "dim", scene.spare);
+    s.warmDim = false;
+    const ctx = s.ctx;
+    const r = t.k / scene.t.k;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const shown = gcSmooth(s.dimA);
+    const W = s.canvas.width;
+    const H = s.canvas.height;
+    //: Only the part of a layer the frame shows is read, and the first layer
+    //: replaces the frame ("copy") rather than a clear and a blend over it.
+    let first = true;
+    for (const [layer, alpha] of [[scene.rest, 1 - shown], [scene.dim, shown]]) {
+      if (!layer || alpha <= 0) continue;
+      const sx = (r * (scene.t.x + layer.pad.x) - t.x) * (s.dpr / r);
+      const sy = (r * (scene.t.y + layer.pad.y) - t.y) * (s.dpr / r);
+      ctx.globalAlpha = alpha;
+      ctx.globalCompositeOperation = first && alpha >= 1 ? "copy" : "source-over";
+      if (first && alpha < 1) ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
+      first = false;
+    }
+    if (first) ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    //: The hover's labels fade on their own, apart from the scene's.
+    const labels = [s.labelLit, s.labelGhosts];
+    s.labelLit = s.overLabelLit;
+    s.labelGhosts = s.overLabelGhosts;
+    s.paintMode = "over";
+    s.paintFade = step;
+    try {
+      GC.gcDraw(s);
+    } finally {
+      s.overLabelLit = s.labelLit;
+      s.overLabelGhosts = s.labelGhosts;
+      [s.labelLit, s.labelGhosts] = labels;
+      s.paintMode = null;
+    }
+    s.composed = true;
+    s.shownCamera = { k: t.k, x: t.x, y: t.y };
+    //: A composed frame that is still moving asks for itself like any other:
+    //: it counts toward the same bound (INBOX 1643).
+    if (moving && (s.selfFrames = (s.selfFrames || 0) + 1) <= gcRequestDraw.selfCap) {
+      s.drawAsking = true;
+      try {
+        gcRequestDraw(s, true);
+      } finally {
+        s.drawAsking = false;
+      }
+    } else if (!moving) {
+      s.selfFrames = 0;
+    }
+    return true;
+  }
+
+  //: **A map this big is drawn plain while its layout is moving** (audit 1029
+  //: G3 / 1028 S2: 2,000 notes held the main thread for 100 to 230 ms a tick,
+  //: 62 long tasks over 100 ms in a cold open). Nobody reads names or curves on
+  //: notes still in flight, so a tick on such a map paints straight lines in one
+  //: stroke and one dot path per colour, and the full frame (curves, sprites,
+  //: names) is painted when it comes to rest, or when something needs it: the
+  //: first fit's reveal, a search, a trace, a hover, a drag, a tree layout.
+  const GC_LIGHT_ITEMS = 2500;
+
+  const GC_LIGHT_LINE_PX = 120000;
+
+  let gcLightLens = new Float32Array(0);
+
+  function gcLightFrame(s) {
+    if (!s.layoutRunning || s.size !== "full" || s.tree || s.dragNode || s.hoveredId != null || s.paintMode) return false;
+    //: The fit's balance needs the names a whole frame places, and the map is
+    //: hidden until it has it (`gcRevealAfterBalance`). Once shown, a later
+    //: balance (a second pass, a refit as the cloud grows) waits for the frame
+    //: at rest, which keeps `fitCheck` and does it: W26, four whole frames of
+    //: 22 to 67 ms each in the middle of a 2,000-note settle.
+    if ((s.fitCheck > 0 && !s.shown) || s.revealAfterFit || s.nodes.length + s.edges.length < GC_LIGHT_ITEMS || !gcTickSnaps(s)) return false;
+    const box = gcEl("graph-search");
+    return !(graphTrace || graphHighlightIds || (box && box.value.trim()));
+  }
+
+  function gcDrawLight(s) {
+    gcGlideStep(s);
+    s.lightDrawn = true;
+    s.scene = null;
+    s.sceneStale = true;
+    s.composed = false;
+    s.bornPending = false;
+    const ctx = s.ctx;
+    const t = s.transform || d3.zoomIdentity;
+    const k = t.k;
+    ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+    ctx.clearRect(0, 0, s.dims.w, s.dims.h);
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.scale(k, k);
+    const m = 40 / k;
+    const left = -t.x / k - m;
+    const top = -t.y / k - m;
+    const right = (s.dims.w - t.x) / k + m;
+    const bottom = (s.dims.h - t.y) / k + m;
+    //: Raster time is the length of line stroked, not the number of lines (3,796
+    //: links, 1x: 23 ms, and 284 ms at 2x with the whole map in view; only the
+    //: links under 300 units: 28 ms). So the frame strokes the shortest links
+    //: up to `GC_LIGHT_LINE_PX` device pixels of line and leaves the long ones
+    //: for the frame at rest.
+    const reach = [];
+    const lens = (gcLightLens.length < s.edges.length ? (gcLightLens = new Float32Array(s.edges.length)) : gcLightLens);
+    const scale = k * s.dpr;
+    let total = 0;
+    for (const e of s.edges) {
+      const a = e.source;
+      const b = e.target;
+      if (!a || !b || !(a.x === a.x) || !(b.x === b.x)) continue;
+      if ((a.x < left && b.x < left) || (a.x > right && b.x > right) || (a.y < top && b.y < top) || (a.y > bottom && b.y > bottom)) continue;
+      lens[reach.length] = Math.hypot(a.x - b.x, a.y - b.y) * scale;
+      total += lens[reach.length];
+      reach.push(e);
+    }
+    let cutoff = Infinity;
+    if (total > GC_LIGHT_LINE_PX) {
+      const sorted = lens.slice(0, reach.length).sort();
+      let sum = 0;
+      for (let i = 0; i < sorted.length && cutoff === Infinity; i++) {
+        sum += sorted[i];
+        if (sum > GC_LIGHT_LINE_PX) cutoff = sorted[i];
+      }
+    }
+    const lines = new Path2D();
+    for (let i = 0; i < reach.length; i++) {
+      if (lens[i] >= cutoff) continue;
+      lines.moveTo(reach[i].source.x, reach[i].source.y);
+      lines.lineTo(reach[i].target.x, reach[i].target.y);
+    }
+    ctx.strokeStyle = GC.s.gcTokens.muted;
+    ctx.globalAlpha = 0.3;
+    ctx.lineWidth = 1 / k;
+    ctx.stroke(lines);
+    const dots = new Map();
+    for (const n of s.nodes) {
+      if (!(n.x === n.x) || n.x < left || n.x > right || n.y < top || n.y > bottom) continue;
+      let path = dots.get(n.colour);
+      if (!path) dots.set(n.colour, (path = new Path2D()));
+      //: A dot under 3 device pixels across is a square: the same to the eye,
+      //: a third of the raster time of an arc.
+      if (n.r * scale < 1.5) path.rect(n.x - n.r, n.y - n.r, 2 * n.r, 2 * n.r);
+      else {
+        path.moveTo(n.x + n.r, n.y);
+        path.arc(n.x, n.y, n.r, 0, 6.2832);
+      }
+    }
+    ctx.globalAlpha = 0.9;
+    for (const [colour, path] of dots) {
+      ctx.fillStyle = colour;
+      ctx.fill(path);
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  Object.assign(GC, { gcDrawComposed, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
+  Object.assign(window, { gcExportPng, gcVisibleAtTime });
+})();

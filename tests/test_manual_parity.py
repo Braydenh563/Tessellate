@@ -15,7 +15,7 @@ panel (notes-list.js, `routes_categories.py`).
 
 from __future__ import annotations
 
-from tests._app_js import documents_text, frontend_text, index_html_text
+from tests._app_js import documents_text, frontend_text, index_html_text, with_pieces
 from tests._help_text import help_chat_text, help_more_text
 
 import json
@@ -40,7 +40,7 @@ MANUAL = {
     "create_note": ("capture-ask.js", 'apiJson("/entries", {', "Notes, Capture box"),
     "edit_note": ("note-edit-panels.js", "base_hash: base", "a note's Edit form"),
     "tag_note": ("note-edit-panels.js", 'tagField.className = "tag-field note-edit-tags";', "a note's Edit form, Tags"),
-    "pin_note": ("entry-card.js", 'button.classList.add("favourite-btn");', "a note's star"),
+    "pin_note": ("entry-card.js", 'button.classList.add("favourite-btn");', "a note's star, or a chat's Pin in its menu"),
     "archive_note": ("entry-menu.js", 'await apiJson(`/entries/${entry.id}/archive`, { method: "POST" });', "a note's ⋮ menu, Archive (and Unarchive)"),
     "link_notes": ("graph-canvas.js", 'method: "POST", body: JSON.stringify({ target', "Graph, drag one note to another"),
     "unlink_notes": ("graph.js", '/links/${edge.id}`, { method: "DELETE" })', "Graph, click a link, Remove"),
@@ -101,12 +101,12 @@ def test_every_named_manual_path_still_exists():
 def test_the_categories_panel_is_reachable_from_the_sidebar_the_menu_and_settings():
     html = index_html_text()
     #: The Settings button's listener is in settings-controls.js now.
-    wiring = "\n".join((FRONTEND / "js" / name).read_text(encoding="utf-8") for name in ("wiring.js", "settings-controls.js"))
+    wiring = "\n".join(with_pieces(name) for name in ("wiring.js", "settings-controls.js"))
     # The panel moved to its own lazy piece (categories-panel.js).
-    notes = "\n".join((FRONTEND / "js" / name).read_text(encoding="utf-8") for name in ("notes-list.js", "categories-panel.js"))
+    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js"))
     assert 'id="manage-categories-btn"' in html and 'id="settings-manage-categories"' in html
     assert '$("manage-categories-btn").addEventListener("click", () => openManageCategories());' in wiring
-    assert '$("settings-manage-categories").addEventListener("click", () => openManageCategories());' in wiring
+    assert 'wire("settings-manage-categories").addEventListener("click", () => openManageCategories());' in wiring
     assert "kebabMenu(categoryMenuItems(meta), `Actions for ${category}`, { vertical: true })" in notes
     assert 'data-help-for", "manage-cat-help"' in notes
     # Every change offers undo.
@@ -120,7 +120,7 @@ def test_the_category_tools_count_as_writes():
 def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
     # The owner: "needs some ui redesign ... like the ai assistant panel".
     # The panel moved to its own lazy piece (categories-panel.js).
-    notes = "\n".join((FRONTEND / "js" / name).read_text(encoding="utf-8") for name in ("notes-list.js", "categories-panel.js"))
+    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js"))
     assert 'head.classList.add("dialog-head");' in notes
     # A grid since INBOX 433 (an option may not hold its ⋯; a grid cell may).
     assert 'list.setAttribute("role", "grid");' in notes and 'list.setAttribute("aria-multiselectable", "true");' in notes
@@ -141,7 +141,7 @@ UTILITIES = {
     "open the clock": ("utility-tools.js", '$("status-timer").addEventListener("click", () => openClockPanel(utilityShown()?.kind', "the status bar's timer chip", "timer"),
     "clock panel": ("utility-tools.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
     "alarm": ("settings-panes.js", 'id: "alarm", name: "Set an alarm"', "the palette's Set an alarm", "timer"),
-    "no-model badge": ("reply-kit.js", "function replyByHelpPanel(kind)", "the Atlas's assistant, from your notes badge", "ask-chat"),
+    "no-model badge": ("reply-kit.js", "function replyByHelpPanel(kind)", "the Composer, from your notes badge", "ask-chat"),
     "calculator": ("reply-kit.js", 'function openCalculator(input = "", mode = "work", { target = null } = {})', "the palette's Calculator and equations, or /calc", "calculator"),
     "convert units": ("settings-panes.js", 'id: "convert", name: "Convert units"', "the palette's Convert units", "calculator"),
     "equation": ("math-editor.js", "function mathEditorMount({", "Calculator and equations, Equation tab, Alt+=, or /equation", "equation-editor"),
@@ -156,7 +156,7 @@ UTILITIES = {
     "desktop shortcut": ("settings-controls.js", 'apiJson("/system/desktop-shortcut"', "Settings, About, Maintenance, Make a desktop shortcut", "maintenance"),
     "uninstall steps": ("settings-controls.js", "function openUninstallSteps()", "Settings, About, Maintenance, Uninstall", "maintenance"),
     "private chat": ("chat-private.js", "function chatPrivateToggle()", "Chat, the gear under the message box, Private chat", "chat-private"),
-    "insert template": ("app-palette.js", "label: `ph:note-blank Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
+    "insert template": ("palette-utility.js", "label: `ph:note-blank Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
 }
 
 
@@ -167,7 +167,7 @@ def test_every_utility_has_its_way_in_and_a_guide_topic():
     gone = [
         f"{name}: {where}"
         for name, (file, proof, where, topic) in UTILITIES.items()
-        if proof not in (FRONTEND / "js" / file).read_text(encoding="utf-8") or topic not in topics
+        if proof not in (with_pieces(file) if file == "settings-controls.js" else (FRONTEND / "js" / file).read_text(encoding="utf-8")) or topic not in topics
     ]
     assert not gone, "Small tools that lost their way in or their Guide topic:\n  " + "\n  ".join(gone)
     #: Each palette row carries its one line of help (`about`), the palette's
@@ -184,7 +184,9 @@ def test_every_utility_has_its_way_in_and_a_guide_topic():
         entry = next((block for block in tools.split("\n  },") if f'name: "{label}"' in block), "")
         assert "about:" in entry, f"the palette's {label} row has no line of help"
     html = index_html_text()
-    assert 'data-help-for="templates-help"' in html and "insert template" in html.split('id="templates-help"', 1)[1][:1200]
+    assert 'data-help-for="templates-help"' in html and "insert template" in html.split('id="templates-help"', 1)[1][:2400]
+    #: The template variables and `${Label}` fields (L-world-class-22) are in that popover.
+    assert "${Label}" in html.split('id="templates-help"', 1)[1][:2400]
 
 
 #: **The manual finds every control named here** (WORLD_CLASS_PLAN 25c, its
@@ -244,13 +246,13 @@ def test_the_manual_is_the_guides_topics_with_a_door_from_help_and_the_guide():
 
 
 def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_the_help():
-    """Standing order 13: the Open Packages button on package notices (fixes1),
+    """Standing order 13: the Open packages button on package notices (fixes1),
     the transcript's copy controls (C40) and the strip's dates switch (C36) are
     named in the Guide and in Settings or the Timeline's own help."""
 
     text = help_chat_text() + help_more_text()
     html = index_html_text()
-    assert "Open Packages button" in text and "Open Packages button" in html
+    assert "Open packages button" in text and "Open packages button" in html
     assert "Shift-click picks a run of" in text
     assert "Dates beside the strip" in text and "Dates beside the strip" in html
     # L587: the install bar's percentage and that closing the notice keeps the install going.
@@ -291,7 +293,7 @@ def test_the_board_zoom_keys_are_in_the_keys_sheet_and_the_guide() -> None:
     Guide's keys topic all say the same keys."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
-    commands = (FRONTEND / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = with_pieces("whiteboard-commands.js")
     assert 'label: "Zoom to 100%", keys: "Ctrl+1"' in commands
     assert 'label: "Fit everything", keys: "Ctrl+0"' in commands
     assert '{ cmd: "zoom-fit", also: ["Shift+1"] }' in commands
@@ -359,9 +361,10 @@ def test_the_desktop_companion_row_is_named_as_a_this_computer_setting():
                       "Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once)"):
             assert words in flat, (topic["id"], words)
             assert len(topic["body"]) < 1900, topic["id"]
-    settings = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8")
+    #: The row is painted by the pane's refresh, which moved to settings-controls.js with the panes (L675).
+    settings = with_pieces("settings-controls.js")
     assert 'const onThisComputer = isDesktop || (await healthFacts())?.this_computer !== false;' in settings
-    assert '$("desktop-companion-row")?.classList.toggle("hidden", !onThisComputer);' in settings
+    assert '$("desktop-companion-row").classList.toggle("hidden", !onThisComputer);' in settings
     note = settings.split('let companionNote = document.getElementById("desktop-companion-note");', 1)[1][:600]
     assert "while the desktop app runs" in note
 
@@ -471,15 +474,16 @@ def test_the_diagram_dialog_the_reply_action_and_the_exports_are_in_the_guide_in
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-elsewhere"))
     for words in ("Edit as blocks", "double-click a diagram object", "Open as a diagram", "![[name]]", "Done", "Cancel, Escape and the X",
-                  "SVG", "PNG", "Copy as Mermaid", "Copy as SVG", "Source"):
+                  "Save as (SVG, PNG)", "Copy as (Picture, Mermaid, SVG)", "Source"):
         assert words in body, words
     assert "diagram-elsewhere" in TOPIC_META and "diagram-elsewhere" in dict(HELP_GROUPS)["Documents and code"]
     embed = (FRONTEND / "js" / "diagram-embed.js").read_text(encoding="utf-8")
-    builder = (FRONTEND / "js" / "diagram-builder.js").read_text(encoding="utf-8")
     draw = (FRONTEND / "js" / "mermaid-draw.js").read_text(encoding="utf-8")
     mermaid = (FRONTEND / "js" / "documents-mermaid.js").read_text(encoding="utf-8")
-    for label in ("Save as SVG", "Save as PNG", "Copy as Mermaid", "Copy as SVG"):
-        assert label in builder, label
+    #: The stated intent moved: the exports are rows of the Save as and Copy as submenus, made in diagram-kindbar.js.
+    kindbar = (FRONTEND / "js" / "diagram-kindbar.js").read_text(encoding="utf-8")
+    for label in ("Save as", "Copy as", "ph:file-png PNG", "ph:code Mermaid", "ph:image Picture"):
+        assert label in kindbar, label
     assert '"Edit as blocks"' in mermaid and '"Open as a diagram"' in draw
     #: R9c (1621 D4, D7): Save to Library on a fence and in the menu, the swap offer, and the chat card.
     for words in ("Save to Library", "replace the fence with a link", "link a board's diagram", "Attach a Library diagram to Chat"):
@@ -571,8 +575,8 @@ def test_the_diagram_tab_chain_the_starter_and_the_keys_chip_are_in_the_guide() 
     assert '["Tab, Shift + Tab in Source", "Indent, take the indent back"]' in style and '["Esc in Source", "Leave the text for the views"]' in style
     reading = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-reading"))
     kinds = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
-    assert "Hand-drawn look, in the ... menu" in kinds and "Clean look takes it back" in kinds
-    assert '"ph:pencil-line Hand-drawn look"' in embed and '"ph:rectangle Clean look"' in embed
+    assert "Hand-drawn look, under Look in the ... menu" in kinds and "press it again to take it back" in kinds
+    assert '"ph:pencil-line Hand-drawn look"' in embed and "setLook(!hand)" in embed
     for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "a red line number", "Title names the document Done makes (blank dates it)"):
         assert words in reading, words
     assert "In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture" in reading
@@ -710,8 +714,8 @@ def test_the_viewer_page_number_is_a_typeable_field_in_the_guide() -> None:
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "image-viewer"))
     for words in ("'Page 3 of 12' is a field too", "type 7 and Enter", "pinch to zoom"):
         assert words in body, words
-    view = (FRONTEND / "js" / "lightbox-view.js").read_text(encoding="utf-8")
-    for label in ('label: "Page number"', "Page ${v} of ${docPageCount}", "setDocPage(n - 1)"):
+    view = frontend_text("lightbox-view.js")
+    for label in ('label: "Page number"', "Page ${v} of ${lb.docPageCount}", "setDocPage(n - 1)"):
         assert label in view, label
 
 
@@ -743,7 +747,7 @@ def test_map_build_up_and_level_stepping_are_in_the_keys_sheet_the_menus_and_the
     """INBOX 1774: Alt+= and Alt+- step the levels (the Keys sheet, the palette and
     the map menus), and Build up branch by branch presents the map from the
     centre out; the Guide says both in the controls' words."""
-    commands = (FRONTEND / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = with_pieces("whiteboard-commands.js")
     assert 'keys: ["Alt+=", "Alt+-"]' in commands
     html = index_html_text()
     assert "<span>Build up branch by branch</span>" in html
@@ -814,6 +818,56 @@ def test_a_board_window_in_a_document_is_in_the_guide_in_its_buttons_words() -> 
     assert "zoom and pan" in body and "plus and minus" in body
 
 
+def test_the_guide_says_the_apps_undo_is_session_only_and_a_board_or_document_keeps_its_own():
+    """L-world-class-76 (INBOX 1851): only a board, a map and a document keep their undo across a
+    reload (`undo-store.js`); the app's own stack starts empty, and Help says so."""
+    from tessellate.ai import help_chat
+
+    body = next(t for t in help_chat.HELP_TOPICS if t["id"] == "undo-bin")["body"]
+    assert "lasts for the session" in body and "after a reload or a restart it starts empty" in body
+    assert "a board, a mind map and a document keep their last hundred steps" in body
+    assert "undo after reload" in help_chat._KEYWORDS_ADD_GUIDE["undo-bin"]
+
+
+def test_the_mcp_scope_and_oauth_sign_in_are_in_the_guide_and_the_help():
+    """L-world-class-560 (order 13): the link's Categories and Tags fields and the
+    OAuth sign-in's Approve are named in the controls' own words in the Guide and
+    in the group's own help, beside the controls they name."""
+    from tessellate.ai import help_chat
+
+    topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "mcp-links")
+    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    help_body = html.split('id="mcp-config-help"', 1)[1].split("</div>", 1)[0]
+    for words in ("Categories and Tags", "OAuth", "Waiting to sign in", "Approve", "on this computer"):
+        assert words in topic["body"], words
+        assert words in help_body, words
+    assert 'for="mcp-client-cats" class="muted">Categories<' in html and 'for="mcp-client-tags" class="muted">Tags<' in html
+    assert 'aria-label="Waiting to sign in"' in html
+
+
+def test_the_manual_pictures_are_few_small_and_each_on_disk_for_a_real_topic():
+    """L-world-class-785 (the owner: "add a few pictures"): three to five WebP files, each for a
+    topic the Guide has, each with alt text, each small enough that the boot and the first
+    Settings open never pay for them (they load lazily, only when a topic is drawn)."""
+    from tessellate.ai.help_chat import HELP_TOPICS, help_listing
+    from tessellate.ai.help_images import HELP_IMAGES
+
+    assert 3 <= len(HELP_IMAGES) <= 5
+    ids = {topic["id"] for topic in HELP_TOPICS}
+    files = [entry["file"] for entry in HELP_IMAGES.values()]
+    assert len(set(files)) == len(files)
+    folder = FRONTEND / "img" / "help"
+    for topic_id, entry in HELP_IMAGES.items():
+        assert topic_id in ids, f"{topic_id}: no such help topic"
+        assert len(entry["alt"]) >= 20 and not entry["alt"].endswith("!"), f"{topic_id}: alt text"
+        path = folder / entry["file"]
+        assert path.read_bytes()[8:12] == b"WEBP", f"{path} is not WebP"
+        assert path.stat().st_size <= 30_000, f"{path} is over 30 KB: lower the quality in help-images.py"
+    assert {p.name for p in folder.iterdir()} == set(files), "a picture on disk the list does not name"
+    drawn = {t["id"] for g in help_listing()["groups"] for t in g["topics"] if t["image"]}
+    assert drawn == set(HELP_IMAGES), "the manual's listing must carry every picture"
+
+
 def test_motion_at_rest_says_still_by_default_in_the_setting_its_help_and_the_guide() -> None:
     """L-general-47 under decision 55: the companion rests by default, alive on mains power is the
     opt-in and stills it on unplug. The select, its popover and the Guide topic say the same."""
@@ -842,3 +896,30 @@ def test_answer_length_personas_off_supersedes_and_tools_are_in_the_guide_and_se
     ):
         assert f'data-help-for="{control}"' in html and said in guide, control
     assert "Supersedes marks the newer note" in guide and "/tools [n]" in (Path(__file__).resolve().parents[1] / "src/tessellate/ai/slash_table.py").read_text(encoding="utf-8")
+
+
+#: way id -> (file, a line proving it exists): every way the Guide lists to link two notes (hub, 2026-12-01).
+LINK_WAYS = {
+    "editor": ("editor.js", 'label: "Link to a note", about: "Pick a note, document or board to link", keys: "[["'),
+    "graph": ("graph-popup-more.js", 'title: "Link: start linking this note to another"'),
+    "note-menu": ("entry-menu.js", '{ label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) }'),
+    "library": ("library-render.js", 'makeMenuItem("ph:link Link to…", "Connect this note to another one"'),
+    "mentions": ("connections.js", '["ph:link-break Mentioned, not linked", data.mentions, mentionRow, "unlinked"]'),
+    "suggestions": ("dash-orphans.js", 'connect.append(connectIcon, "Find links to add");'),
+    "chat": ("../../src/tessellate/ai/act_registry.py", '"link": "link_notes"'),
+}
+
+
+def test_every_way_the_guide_lists_to_link_two_notes_exists() -> None:
+    from tessellate.ai.help_topics_more import TOPIC_META
+
+    ways = TOPIC_META["links"]["ways"]
+    assert {way_id for way_id, _tab, _line in ways} == set(LINK_WAYS)
+    for way_id, (name, proof) in LINK_WAYS.items():
+        text = (FRONTEND / "js" / name).read_text(encoding="utf-8")
+        assert proof in text, f"{way_id}: {name} no longer has {proof!r}"
+    #: The Graph's Link to… and Suggest links, the middle of its line (L-graph-27).
+    popup = (FRONTEND / "js" / "graph-popup-more.js").read_text(encoding="utf-8")
+    assert 'word: "Link to…"' in popup and 'word: "Suggest links"' in popup
+    #: The Graph's Alt-drag, the second half of its line.
+    assert "node._dragAlt" in (FRONTEND / "js" / "graph-canvas-pointer.js").read_text(encoding="utf-8")

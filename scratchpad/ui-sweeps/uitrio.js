@@ -16,7 +16,7 @@
 // mean nothing:
 //
 //   node scratchpad/ui-sweeps/seed-libtext.js
-//   python scratchpad/ui-sweeps/seed-libtext.py <data dir>/memorymap.db
+//   python scratchpad/ui-sweeps/seed-libtext.py <data dir>/tessellate.db
 //
 //   BASE=http://127.0.0.1:8806 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules SCRATCH=/tmp/mm-uitrio \
@@ -47,14 +47,27 @@ async function filesBox(page, width) {
     if (b) b.click();
   });
   await page.waitForTimeout(1600);
-  await page.evaluate(() => {
-    const d = document.querySelector('.library-image-tile .library-image-reading');
-    if (d) d.open = true;
-  });
+  // Opened the way a person does, one at a time, until one shows a reading box: a notebook that already holds
+  // files (deepflows runs first in CI) lists other tiles ahead of the seeded one. The app's own scroll on open
+  // is part of what is measured; the sweep scrolls nothing (CI on #299).
+  const count = await page.evaluate(() => document.querySelectorAll('.library-image-tile .library-image-reading').length);
+  for (let k = 0; k < count; k++) {
+    const shown = await page.evaluate(async (n) => {
+      const d = document.querySelectorAll('.library-image-tile .library-image-reading')[n];
+      d.open = true;
+      await new Promise((r) => setTimeout(r, 300));
+      const b = d.querySelector('.library-file-reading-text');
+      if (b && b.getBoundingClientRect().height > 0) return true;
+      d.open = false;
+      return false;
+    }, k);
+    if (shown) break;
+  }
   await page.waitForTimeout(500);
   return page.evaluate((w) => {
     const r = (n) => Math.round(n * 10) / 10;
-    const box = document.querySelector('.library-file-reading-text');
+    const box = [...document.querySelectorAll('.library-file-reading-text')].find((b) => b.getBoundingClientRect().height > 0) ||
+      document.querySelector('.library-file-reading-text');
     if (!box) return { width: w, missing: true };
     const cs = getComputedStyle(box);
     const rect = box.getBoundingClientRect();
@@ -306,6 +319,8 @@ async function statusBar(page) {
   // What stays asserted: full is taller than compact, focused keeps the identity and the one
   // number, and the doorway is its own band under the banner, one step apart.
   const [full, compact, focused] = [out['hero-full'], out['hero-compact'], out['hero-focused']];
+  // INBOX 675 made the focused hero a two-column hero again, so it is no
+  // longer the smallest: full still has to be the tallest banner.
   // INBOX 675 made Focused "a hero again" (the banner takes two columns with a glance of today, and
   // the search stays on its own full-width row beneath, INBOX 425's decision), so its hero is taller than
   // Compact's by design. What still holds is the sequence of the page above the widgets: Focused shows

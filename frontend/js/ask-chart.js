@@ -18,7 +18,7 @@
 (() => {
   const ASK_CHART_W = 640;
   const ASK_CHART_H = 220;
-  const ASK_CHART_PAD = { top: 12, right: 12, bottom: 44, left: 36 };
+  const ASK_CHART_PAD = { top: 12, right: 12, bottom: 44, left: 40 };
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   function askChartSvgEl(name, attrs = {}) {
@@ -41,10 +41,11 @@
     return out;
   }
 
-  //: The axis is 36 of the chart's 640 units: four digits fit beside it, five
-  //: do not, so ten thousand and up is said in thousands.
+  //: The axis is 40 of the chart's 640 units: four digits and a thousands
+  //: separator fit beside it ("9,999" is 32.8 at 12px; VC3), five digits do
+  //: not, so ten thousand and up is said in thousands.
   function askChartTickLabel(tick) {
-    return tick >= 10000 ? `${Math.round(tick / 1000)}k` : String(tick);
+    return tick >= 10000 ? `${Math.round(tick / 1000)}k` : tick.toLocaleString();
   }
 
   //: How wide a label is drawn, from the axis text's own font; a cached
@@ -225,7 +226,9 @@
     rows.forEach((row, i) => {
       const cx = xAt(i);
       if (i % every === 0 && (chart.kind !== "scatter" || i === 0 || i === rows.length - 1)) {
-        const text = askChartSvgEl("text", { x: cx, y: ASK_CHART_H - pb + 16, "text-anchor": "middle", class: "ask-chart-axis" });
+        //: 20 below the floor, so a name reaching back under the axis clears
+        //: the "0" tick's 12px line box (statistics row 3, 320 and 390).
+        const text = askChartSvgEl("text", { x: cx, y: ASK_CHART_H - pb + 20, "text-anchor": "middle", class: "ask-chart-axis" });
         text.textContent = askChartFit(askChartLabel(chart, row.label), chart.kind === "scatter" ? 80 : slot * every - 6);
         svg.appendChild(text);
       }

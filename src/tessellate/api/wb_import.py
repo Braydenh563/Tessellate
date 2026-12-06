@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from tessellate.core.database import WhiteboardObject, WhiteboardSketch
+from tessellate.repo import whiteboard as wb_repo
 from tessellate.api.wb_tree import MAP_COL, MAP_ROW, MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
 from tessellate.api.wb_model import MAP_TOPIC_KIND, MAX_OBJECT_TEXT_CHARS, MAX_TOPIC_NOTE_CHARS, WhiteboardObjectData
 from tessellate.api.wb_export import XMIND_LAYOUTS, _FREEMIND_EDGE_STYLE, _FREEMIND_PRIVATE, _OPML_PRIVATE
@@ -403,8 +404,17 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
     info = archive.getinfo("content.json")
     if info.file_size > MAX_XMIND_JSON_BYTES:
         raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
+    #: The header's size is the zip's own claim; the read is bounded too, so a
+    #: header that lies cannot unpack more than the cap (audit 1028 K15).
     try:
-        sheets = json.loads(archive.read("content.json").decode("utf-8"))
+        with archive.open(info) as member:
+            body = member.read(MAX_XMIND_JSON_BYTES + 1)
+    except (zipfile.BadZipFile, OSError) as err:  # a header that lies fails its own check
+        raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
+    if len(body) > MAX_XMIND_JSON_BYTES:
+        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
+    try:
+        sheets = json.loads(body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError) as err:
         raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
     sheet = sheets[0] if isinstance(sheets, list) and sheets else {}
@@ -613,8 +623,7 @@ def _place_map_nodes(
                 parent_id=parent.id if parent is not None else None,
             )
             row[0] += 1
-            db.add(obj)
-            db.flush()  # its children need its id
+            wb_repo.add_row(db, obj)  # flushed: its children need its id
             created.append(obj)
             place(node["children"], obj, depth + 1)
 
@@ -675,14 +684,15 @@ def _restore_import_links(
             }
             if at < len(labels) and labels[at]:
                 link_data["label"] = labels[at]
-            db.add(
-                WhiteboardSketch(
+            wb_repo.add_rows(
+                db,
+                [WhiteboardSketch(
                     board_id=board_id,
                     data=json.dumps(link_data),
                     x=0.0,
                     y=0.0,
                     z=1,
-                )
+                )],
             )
             made += 1
     if made:

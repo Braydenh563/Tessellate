@@ -344,6 +344,31 @@
   margin: 0.4rem 0 0.25rem;
 }
 
+/* The other search fields are an inset with no edge at rest and an edge on
+   focus (08-consistency.css, `.dock .dock-search`); this was the one still
+   drawn as a form field, a 58% ink edge round white, its words at 12px
+   (unslop 1103, 7). The same three declarations, in a sidebar. */
+.search-field.chat-sidebar-search,
+.search-field.sidebar-search {
+  margin-bottom: var(--space-2); /* E47: a gap above the list it filters */
+  border-color: transparent;
+  background: var(--field-inset);
+  box-shadow: none;
+}
+
+.search-field.chat-sidebar-search:focus-within,
+.search-field.sidebar-search:focus-within {
+  background: var(--input-bg);
+}
+
+.search-field.chat-sidebar-search > .search-field-input,
+.search-field.sidebar-search > .search-field-input {
+  font-size: var(--text-md);
+}
+
+/* L592: the Notes sidebar's Find box, the same field. */
+.search-field.sidebar-search { margin-bottom: var(--space-3); }
+
 /* In a centred empty state the rule has no paragraph edge to run along: it
    was a 215px hairline floating between the welcome's line and the chip
    (Chat at 1440, qa-1005), which read as a stray border. The chip is set
@@ -383,18 +408,7 @@
    focus (07-whiteboard-misc.css, `.dock .dock-search`); this was the one still
    drawn as a form field, a 58% ink edge round white, its words at 12px
    (unslop 1103, 7). The same three declarations, in a sidebar. */
-.search-field.chat-sidebar-search {
-  margin-bottom: var(--space-2); /* E47: a gap above the list it filters */
-  border-color: transparent;
-  background: var(--field-inset);
-  box-shadow: none;
-}
-.search-field.chat-sidebar-search:focus-within {
-  background: var(--input-bg);
-}
-.search-field.chat-sidebar-search > .search-field-input {
-  font-size: var(--text-md);
-}
+
 #conversation-list {
   list-style: none;
   margin: 0;
@@ -642,6 +656,21 @@ details.tool-chip[open] > .tool-chip-body {
 .tool-confirm p {
   margin: 0 0 0.5rem;
   font-size: var(--text-lg);
+}
+
+/* The decline beside a confirmation's filled button (Cancel, No thanks, Not now)
+   is the quiet text action, not a second bordered box (L527; DESIGN.md, the
+   button with no face and no edge): accent words, the veil on hover. */
+.tool-confirm .row > button.ghost {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.tool-confirm .row > button.ghost:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--hover-veil);
 }
 /* --- the agent's run, as a timeline -------------------------------------------
    A turn used to render into three fixed slots, all the thinking, then all the
@@ -1019,7 +1048,7 @@ details.tool-chip[open] > .tool-chip-body {
      screen 11.2px. `.card` already sets the user's corner setting and that is
      the one to keep (00-tokens-shell.css says why the two sizes exist), so
      this rule now sets no radius at all. */
-  background: var(--bg);
+  background: var(--page);
   display: flex;
   flex-direction: column;
   /* **Measured, and the reason full screen was not full screen.** `.card`
@@ -1048,7 +1077,7 @@ details.tool-chip[open] > .tool-chip-body {
    the tab (app.js). */
 /* **Full screen keeps the glass, when there is something to see through it.**
    INBOX 88: "fullscreen graph has no glass opacity", with a screenshot of a
-   flat panel. The rule above forces `--bg`, an opaque page colour, so the
+   flat panel. The rule above forces `--page`, an opaque page colour, so the
    card's translucency had nothing behind it: entering full screen turned the
    app's own surface into a plain rectangle.
    Only with the animated background on, and only when glass is not switched
@@ -2851,7 +2880,7 @@ html {
   /* A sketch canvas is 820x480, so it scales down to about 205x120. The
      minimum is for anything unusually small, an image a few pixels across
      would otherwise be an unclickable speck rather than a preview. */
-  min-height: 44px;
+  min-height: var(--target-min);
   object-fit: contain;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
@@ -3523,6 +3552,16 @@ mark.lightbox-hit {
 #settings-modal .status.ok {
   color: var(--muted);
 }
+/* **The dot hangs, wrapped words stay clear of it** (owner, 2026-12-05: "the
+   ring icon is on line 1 and the wrapped text flows under it"). The dot is an
+   inline box in the first line, so a second line began under it. The line takes
+   a start padding the dot's width (0.5em plus its gap) and pulls the first line
+   back by the same: the dot sits at the edge, every line of words starts after
+   it, and inline children (a link in the line) keep flowing as text. */
+#settings-modal .status:is(.ok, .off, .is-checking) {
+  padding-inline-start: calc(0.5em + var(--space-2));
+  text-indent: calc(-0.5em - var(--space-2));
+}
 .select-check {
   accent-color: var(--accent);
 }
@@ -3597,6 +3636,29 @@ mark.lightbox-hit {
 }
 .graph-minimap.hidden {
   display: none;
+}
+/* Folded: the one button, the map gone from the layout so it covers nothing.
+   The button sits over the map's corner when open and never fades with it. */
+.graph-minimap-toggle {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 1;
+  opacity: 1;
+}
+.graph-minimap-folded {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.graph-minimap-folded > svg {
+  display: none;
+}
+.graph-minimap-folded .graph-minimap-toggle {
+  position: static;
+  border: 1px solid var(--border);
+  background: var(--modal-bg-opaque);
 }
 /* One class per corner. Both axes are set on every modifier rather than
    relying on defaults, so switching corners cannot leave a stale offset from
@@ -4045,6 +4107,25 @@ mark.lightbox-hit {
 .answer-evidence .answer-evidence-card:hover,
 .answer-evidence .answer-evidence-card:focus-visible {
   background: var(--ghost-btn-bg-hover);
+}
+
+/* I7: a card and its verdict pair; the pair sits under the card on the
+   card's own inset, as it does in a cited line's peek. */
+.answer-evidence-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.answer-evidence-item .citation-peek-verdicts {
+  margin: 0;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.answer-evidence-item .citation-peek-verdicts .insight-text {
+  flex-basis: auto;
 }
 .answer-evidence-quote {
   -webkit-line-clamp: 4;
@@ -4670,56 +4751,6 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
     :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, .persona-picker, button, label, [role="option"]):is(:focus-visible, :has(:focus-visible)) .name-mark,
     :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .name-mark:is(:focus-visible, :has(:focus-visible))
   ) {
-    & .nm-body { animation: nm-breathe 3.6s ease-in-out var(--nm-delay) infinite; }
-    & .nm-blinks { animation: nm-blink 5.2s linear var(--nm-delay) infinite; }
-    & .nm-tear { animation: nm-fall 2.4s ease-in var(--nm-delay) infinite; }
-    & .nm-tear-late { animation-delay: calc(var(--nm-delay) - 1.2s); }
-    & .nm-sweat { animation: nm-fall 1.8s ease-in var(--nm-delay) infinite; }
-    & .nm-z { animation: nm-drift 2.8s ease-out var(--nm-delay) infinite; }
-    & .nm-z-late { animation-delay: calc(var(--nm-delay) - 1.4s); }
-    & .nm-spark { animation: nm-twinkle 1.6s ease-in-out var(--nm-delay) infinite; }
-    & .nm-spark-late { animation-delay: calc(var(--nm-delay) - 0.8s); }
-    & .nm-vein { animation: nm-throb 0.9s ease-in-out infinite; }
-    & .nm-heart { animation: nm-drift 2.2s ease-out var(--nm-delay) infinite; }
-    & .nm-q { animation: nm-wobble 1.4s ease-in-out infinite; }
-    & .nm-bulb { animation: nm-bulb 1.2s steps(2, jump-none) infinite; }
-    & .nm-halo { animation: nm-float 2.6s ease-in-out infinite; }
-    /* Each mood's own move replaces the breath. */
-    &.nm-angry .nm-body { animation: nm-shake 0.5s linear infinite; }
-    &.nm-excited .nm-body { animation: nm-bounce 0.8s ease-in-out infinite; }
-    &.nm-dramatic .nm-body { animation: nm-swoon 2.8s ease-in-out infinite; }
-    &.nm-sleepy .nm-body { animation: nm-nod 4.4s ease-in-out var(--nm-delay) infinite; }
-    &.nm-nervous .nm-body { animation: nm-jitter 0.35s linear infinite; }
-    &.nm-confused .nm-body { animation: nm-ponder 2.4s ease-in-out infinite; }
-    &.nm-love .nm-body { animation: nm-pulse 1.1s ease-in-out infinite; }
-    &.nm-hungry .nm-body { animation: nm-bounce 1.3s ease-in-out infinite; }
-    &.nm-ghost .nm-body { animation: nm-float 2.2s ease-in-out infinite; }
-    &.nm-laughing .nm-body { animation: nm-bounce 0.45s ease-in-out infinite; }
-    &.nm-dizzy .nm-body { animation: nm-ponder 0.9s ease-in-out infinite alternate; }
-    &.nm-unimpressed .nm-body { animation: nm-sigh 4.8s ease-in-out var(--nm-delay) infinite; }
-    & .nm-pupil { animation: nm-roll 2.6s linear var(--nm-delay) infinite; }
-    & .nm-wave { animation: nm-wave 1s ease-in-out infinite; }
-    & .nm-steam { animation: nm-drift 2.4s ease-out infinite; }
-    & .nm-table { animation: nm-throw 1.3s ease-in-out infinite; }
-    & .nm-balloon { animation: nm-float 2.4s ease-in-out infinite; }
-    & .nm-earring { animation: nm-dangle 1.8s ease-in-out infinite; }
-    & .nm-tails { animation: nm-dangle 1.2s ease-in-out infinite; }
-    & .nm-bow { animation: nm-pulse 2s ease-in-out infinite; }
-    & .nm-pompom { animation: nm-float 1.6s ease-in-out infinite; }
-    & .nm-gem { animation: nm-twinkle 2.2s ease-in-out infinite; }
-    & .nm-flame { animation: nm-pulse 0.7s ease-in-out infinite; }
-    & .nm-starfield { animation: nm-roll 60s linear infinite; }
-    & .nm-aura { animation: nm-pulse 3.2s ease-in-out infinite; }
-    & .nm-tail { animation: nm-sway 1.8s ease-in-out infinite; }
-    & .nm-wing-l { animation: nm-flap-l 0.5s ease-in-out infinite; }
-    & .nm-wing-r { animation: nm-flap-r 0.5s ease-in-out infinite; }
-    & .nm-tentacle { animation: nm-sway 1.6s ease-in-out infinite; }
-    &.nm-evil .nm-body { animation: nm-cackle 0.6s ease-in-out infinite; }
-    &.nm-drunk .nm-body { animation: nm-swoon 3.4s ease-in-out infinite; }
-    &.nm-sick .nm-body { animation: nm-sigh 2.4s ease-in-out infinite; }
-    &.nm-starstruck .nm-body { animation: nm-pulse 1s ease-in-out infinite; }
-    &.nm-cute .nm-body { animation: nm-bounce 1.6s ease-in-out infinite; }
-    &.nm-dead .nm-body { animation: nm-float 5s ease-in-out infinite; }
   }
 }
 /* The conversation's name, which is also the control that renames it. It has
@@ -5155,7 +5186,9 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   left: var(--space-3);
   bottom: var(--space-3);
   z-index: 5;
-  max-width: calc(100% - var(--space-3) * 2 - 4rem);
+  /* Short of the zoom strip, a row of four buttons since L-world-class-351
+     (its padding, gaps and edge are the `--space-1` steps and the 2px). */
+  max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -5404,8 +5437,15 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   white-space: nowrap;
 }
 .graph-pane-actions {
-  gap: var(--space-1);
+  gap: var(--space-2);
   flex: none;
+}
+
+/* The fold caret before the title, spaced as the Categories caret is (sidebar-folds-lazy.css), so a
+   focus ring on either button clears its neighbour (owner bug 7 on #257). */
+.graph-pane-toggle {
+  flex: none;
+  margin-inline-end: var(--space-2);
 }
 .graph-pane-box {
   position: relative;

@@ -126,7 +126,7 @@ def test_no_tooltip_builds_a_chord_from_the_table_by_hand():
 
 
 def test_the_status_bar_titles_come_from_the_table():
-    status = _js_files()["status.js"]
+    status = _js_files()["status.js"] + _js_files()["status-bar.js"]
     assert "STATUS_META_KEY.startsWith" not in status, "a hand-built modifier in a tooltip"
     for action in ("palette", "askAgent", "findAnything", "askAtlas", "undo", "redo"):
         assert f'"{action}"' in status, action
@@ -135,7 +135,7 @@ def test_the_status_bar_titles_come_from_the_table():
 
 
 def test_stamping_runs_again_when_a_binding_changes():
-    wiring = _js_files()["settings-wiring.js"]
+    wiring = _js_files()["settings-wiring.js"] + _js_files()["shortcut-run.js"]
     for fn in ("saveShortcutOverrides", "resetShortcuts"):
         body = wiring[wiring.index(f"function {fn}(") :][:700]
         assert "restampShortcutHints()" in body, fn

@@ -13,9 +13,10 @@ from pathlib import Path
 
 from tests._app_js import with_pieces
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-KIT = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
+KIT = _js_scope.unwrapped(frontend_text("reply-kit.js"))
 LAZY_CSS = (ROOT / "frontend" / "css" / "reply-kit-lazy.css").read_text(encoding="utf-8")
 
 

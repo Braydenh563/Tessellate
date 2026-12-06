@@ -11,12 +11,13 @@ default prevented. These pin the handlers a refactor would otherwise drop."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def test_the_ocr_page_pane_zooms_on_a_ctrl_wheel_and_on_two_fingers():
-    src = (JS / "library.js").read_text(encoding="utf-8")
+    src = frontend_text("library.js")
     wheel = src[src.index('$("ocr-page-pane")?.addEventListener("wheel"') :][:700]
     assert "if (!event.ctrlKey) return;" in wheel and "event.preventDefault()" in wheel
     assert "{ passive: false }" in src[src.index('$("ocr-page-pane")?.addEventListener("wheel"') :][:1400]
@@ -25,8 +26,8 @@ def test_the_ocr_page_pane_zooms_on_a_ctrl_wheel_and_on_two_fingers():
 
 
 def test_the_lightbox_zooms_a_pdf_page_column_on_a_pinch_though_it_owns_plain_scroll():
-    src = (JS / "lightbox-view.js").read_text(encoding="utf-8")
+    src = frontend_text("lightbox-view.js")
     wheel = src[src.index('stage.addEventListener(\n    "wheel"') :][:1800]
-    assert "!doc.classList.contains(\"hidden\") && !e.ctrlKey) return" in wheel
+    assert "!lb.doc.classList.contains(\"hidden\") && !e.ctrlKey) return" in wheel
     assert "{ passive: false }" in wheel
-    assert "const zoomTarget = () => (!pdfPages.classList.contains(\"hidden\") ? pdfPages : img);" in src
+    assert "lb.zoomTarget = () => (!lb.pdfPages.classList.contains(\"hidden\") ? lb.pdfPages : lb.img);" in src

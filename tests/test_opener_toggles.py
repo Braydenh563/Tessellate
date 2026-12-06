@@ -41,7 +41,7 @@ def test_every_opener_has_a_close_branch():
 
 
 def test_help_popover_trigger_toggles():
-    src = (JS / "menus.js").read_text(encoding="utf-8")
+    src = (JS / "menus-help.js").read_text(encoding="utf-8")
     body = src[src.index("function wireHelpPopover"):]
     body = body[: body.index("window.wireHelpPopover")]
     assert "if (openHelpPopovers.has(entry)) entry.close();" in body

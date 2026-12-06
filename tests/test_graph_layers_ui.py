@@ -6,14 +6,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import with_pieces
+from tests._js_scope import canvas_text
+
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def graph_js_text():
     """The graph scripts load lazily, outside the app.js list: read them by name."""
-    return "\n".join(
-        (JS / name).read_text(encoding="utf-8") for name in ("graph.js", "graph-canvas.js")
-    )
+    return with_pieces("graph.js") + "\n" + canvas_text()
 
 
 def test_the_map_request_carries_the_layer_flags():

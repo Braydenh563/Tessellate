@@ -26,7 +26,7 @@ def _text(name: str) -> str:
 
 
 def _press_branch() -> str:
-    source = _text("library.js")
+    source = frontend_text("library.js")
     start = source.index('if (targetId === "library-view-whiteboard") {')
     return source[start : start + 2600]
 

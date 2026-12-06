@@ -33,7 +33,7 @@ logger = logging.getLogger("tessellate.passes")
 PASS_KINDS = ("autonomous", "night-shift", "learned-audit", "backup", "resurface", "embeddings-backfill", "maintenance")
 
 #: Passes Stop can end part way, at their next step.
-STOPPABLE = frozenset({"autonomous", "maintenance", "embeddings-backfill"})
+STOPPABLE = frozenset({"autonomous", "backup", "maintenance", "embeddings-backfill", "night-shift", "resurface"})
 
 _lock = threading.Lock()
 _running: set[str] = set()
@@ -71,13 +71,19 @@ def schedule(kind: str) -> str:
 
 def overview() -> dict[str, dict]:
     """kind -> what the Background jobs list adds to a pass's last run."""
+    #: One look at the runs in flight for all seven kinds, not a snapshot of
+    #: every run per kind (L-ui-modernisation-308, /jobs/last-runs 3025 ms).
+    live = jobruns.live_kinds()
     return {
-        kind: {"schedule": schedule(kind), "can_run": True, "stoppable": kind in STOPPABLE, "running": running(kind)}
+        kind: {
+            "schedule": schedule(kind), "can_run": True, "stoppable": kind in STOPPABLE,
+            "running": running(kind, live),
+        }
         for kind in PASS_KINDS
     }
 
 
-def running(kind: str) -> bool:
+def running(kind: str, live: set[str] | None = None) -> bool:
     if kind == "autonomous":
         from tessellate.ai import autonomous
 
@@ -87,9 +93,7 @@ def running(kind: str) -> bool:
             return True
     # A scheduled run the pool never queued (start-up housekeeping) is
     # running too, and Stop on its row has to find it.
-    from tessellate.core import jobruns
-
-    return any(run["kind"] == kind for run in jobruns.live())
+    return kind in (jobruns.live_kinds() if live is None else live)
 
 
 def stop_requested(kind: str) -> bool:
@@ -131,7 +135,13 @@ def _backup() -> None:
     config = deps.get_config()
     keep = int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
     with jobruns.job_run("backup") as run:
-        path = backup.backup_now(config.db_path, config.data_dir, keep, run, origin="manual")
+        try:
+            path = backup.backup_now(
+                config.db_path, config.data_dir, keep, run, origin="manual", should_stop=lambda: stop_requested("backup")
+            )
+        except backup.BackupStopped:
+            run.cancel("stopped before the backup was whole; nothing was kept")
+            return
         run.result = f"saved {path.name} (Run now)"
 
 
@@ -144,7 +154,10 @@ def _resurface() -> None:
         with jobruns.job_run("resurface") as run:
             written = resurface.compute_scores(session)
             session.commit()
-            run.result = f"scored {written} note{'' if written == 1 else 's'}"
+            if stop_requested("resurface"):
+                run.cancel(f"stopped after scoring {written} note{'' if written == 1 else 's'}")
+            else:
+                run.result = f"scored {written} note{'' if written == 1 else 's'}"
     finally:
         session.close()
 

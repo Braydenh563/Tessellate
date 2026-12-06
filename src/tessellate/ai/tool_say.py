@@ -27,129 +27,9 @@ import re
 from collections.abc import Callable
 from datetime import date, datetime
 
-from tessellate.ai import note_recency, realise, recognise
-from tessellate.ai.composer_frame import note_title
+from tessellate.ai import note_recency, recognise
 from tessellate.ai.realise import count_noun, cut_title, join_items, named_lead
-
-#: An app address for each kind of thing a tool names (router.js
-#: `ROUTE_OBJECTS`, `ROUTE_TABS`, `ROUTE_LIBRARY`).
-NOTES = "#/notes"
-REMINDERS = "#/reminders"
-GRAPH = "#/graph"
-BOARDS = "#/library/boards"
-SKILLS = "#/library/skills"
-FILES = "#/library/files"
-DOCUMENTS = "#/docs"
-CHATS = "#/chat"
-GOALS = "#/notes/goals"
-
-
-def note_at(note_id: object) -> str:
-    return f"#/notes/{int(note_id)}" if _number(note_id) else NOTES
-
-
-def document_at(document_id: object) -> str:
-    return f"#/docs/{int(document_id)}" if _number(document_id) else DOCUMENTS
-
-
-def board_at(board_id: object) -> str:
-    return f"#/library/board/{int(board_id)}" if _number(board_id) else BOARDS
-
-
-def settings_at(section: str) -> str:
-    return f"#/settings/{section}"
-
-
-def _number(value: object) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool) or (isinstance(value, str) and value.isdigit())
-
-
-def link(label: str, address: str) -> str:
-    """A Markdown link whose words cannot close it early."""
-    words = re.sub(r"[\[\]]", "", str(label)).strip() or "Open"
-    return f"[{words}]({address})"
-
-
-def _name(content: object) -> str:
-    """A note's name in a row ("Untitled" for one with no words): the one reader's."""
-    return note_title(content, size=60) or "Untitled"
-
-
-def _gist(text: object, size: int = 90) -> str:
-    """A note's first line after its heading: what a list row says of it."""
-    lines = [ln.strip() for ln in str(text or "").splitlines() if ln.strip()]
-    body = [ln for ln in lines[1:] if not ln.startswith(("#", "!["))]
-    first = re.sub(r"^(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)", "", body[0]) if body else ""
-    first = re.sub(r"[*_`]", "", first).strip()
-    return cut_title(first, size) if first else ""
-
-
-def _note_row(note: dict, extra: str = "") -> str:
-    """One note as a list row: its title linked, its first line, where it
-    is filed."""
-    text = note.get("content") or note.get("preview") or note.get("title") or ""
-    #: "Uncategorised" is the lack of a filing, not a place a note is: no row says it (W10 B32).
-    filed = note.get("category")
-    if str(filed or "").strip().lower() in ("uncategorised", "uncategorized"):
-        filed = None
-    tags = [str(t) for t in note.get("tags") or []]
-    gist = _gist(text) if note.get("content") else ""
-    where = f": {gist}" if gist else ""
-    where += f" · {filed}" if filed else ""
-    where += f" · {', '.join('#' + t for t in tags[:3])}" if tags else ""
-    return f"- {link(_name(text), note_at(note.get('id') or note.get('note_id')))}{where}{extra}"
-
-
-def _table(headers: list[str], rows: list[list[str]]) -> str:
-    def cell(value: object) -> str:
-        return str(value).replace("|", "/").replace("\n", " ").strip()
-
-    head = "| " + " | ".join(headers) + " |"
-    rule = "| " + " | ".join("---" for _ in headers) + " |"
-    return "\n".join([head, rule, *("| " + " | ".join(cell(v) for v in row) + " |" for row in rows)])
-
-
-def _chips(*pairs: tuple[str, str]) -> str:
-    return " · ".join(link(label, address) for label, address in pairs if address)
-
-
-def _quoted(text: str, size: int = 400) -> str:
-    """The words as a quote, a line of the quote per line of the text."""
-    lines = [" ".join(ln.split()) for ln in str(text or "").splitlines() if ln.strip()]
-    kept, used = [], 0
-    for line in lines:
-        if used + len(line) > size:
-            kept.append(cut_title(line, max(20, size - used)))
-            break
-        kept.append(line)
-        used += len(line)
-    return "\n".join(f"> {ln}" for ln in kept)
-
-
-def _when(raw: object) -> str:
-    """"Monday 12 October at 9am" from an ISO time; "" when unreadable."""
-    try:
-        moment = datetime.fromisoformat(str(raw))
-    except ValueError:
-        return ""
-    clock = f"{moment.hour % 12 or 12}{f':{moment.minute:02d}' if moment.minute else ''}{'am' if moment.hour < 12 else 'pm'}"
-    return realise.localised_days(f"{moment.strftime('%A')} {moment.day} {moment.strftime('%B')} at {clock}")
-
-
-def _plain(label: object) -> str:
-    """A tool's own label as words: the icon name off, note numbers named."""
-    text = re.sub(r"^(?:ph:[\w-]+|[^\w\s“\"']+)\s*", "", str(label or "")).strip()
-    text = re.sub(r"#(\d+)", r"note \1", text)
-    text = text.replace("→", "to")
-    return text
-
-
-def _sentence(text: str) -> str:
-    text = text.strip()
-    if not text:
-        return ""
-    text = text[0].upper() + text[1:]
-    return text if text[-1] in ".?:" else text + "."
+from tessellate.ai.tool_say_links import BOARDS, CHATS, DOCUMENTS, FILES, GOALS, GRAPH, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
 
 
 Said = tuple[str, str, str]
@@ -215,12 +95,71 @@ def _category_named(notes: list[dict], filed: str) -> str:
     return next((str(n["category"]) for n in notes if str(n.get("category") or "").lower() == filed.lower()), filed)
 
 
+def _written_rows(notes: list[dict]) -> str:
+    """Rows that end with the day each note was written ("· written 3 October")."""
+    return "\n".join(_note_row(n, f" · written {n['written']}" if n.get("written") else "") for n in notes)
+
+
+def _span_lead(count: int, shown: int, what: str, tagged: str, span: str) -> str:
+    """ "You wrote two notes this week, newest first." or, with none, "You have
+    written no notes this week."."""
+    if not count:
+        return f"You have written no {what}s{tagged} {span}."
+    lead = f"You wrote {count_noun(count, what)}{tagged} {span}" + (", newest first." if count > 1 else ".")
+    if count > shown:
+        lead += f" Here are the newest {count_noun(shown, 'note').split(' ', 1)[0]}."
+    return lead
+
+
+def _span_parts(span: str, written: list[dict], earlier: list[dict], newest: list[dict]) -> list[str]:
+    """The sections under the lead: the notes written, the ones only edited,
+    and, when neither, the most recent with the day each was written."""
+    parts = [_written_rows(written)] if written else []
+    if earlier:
+        parts.append(f"Written earlier and edited {span}:\n{_written_rows(earlier)}")
+    if newest:
+        parts.append(("Your most recent notes:" if len(newest) > 1 else "Your most recent note:") + "\n" + _written_rows(newest))
+    return parts
+
+
+def _span_split(notes: list[dict]) -> tuple[list[dict], list[dict]]:
+    """The notes written in the window, and those written before it and edited in it."""
+    written = [n for n in notes if not n.get("written_earlier")][:8]
+    return written, [n for n in notes if n.get("written_earlier")][:8]
+
+
+def _span_chips(shown: list[dict]) -> str:
+    """Open the first note listed, then the notes page."""
+    first = (shown or [{}])[0]
+    chips = [("Open the first one", note_at(first["id"]))] if first.get("id") else []
+    return _chips(*chips, ("Open your notes", NOTES))
+
+
+def _span_list(result: dict, notes: list[dict], filed: str, tag: str) -> Said:
+    """A listing over a window (L-chat-299): what was written in it, said as
+    that; a note only edited in it is listed apart with the day it was
+    written; none written is said plainly, with the newest notes and their
+    real dates. "Your seven this week notes" was the span read as a category."""
+    span = str(result["span"])
+    what = f"{filed} note" if filed else "note"
+    written, earlier = _span_split(notes)
+    count = int(result.get("written_matching") or len(written))
+    lead = _span_lead(count, len(written), what, f" tagged #{tag}" if tag else "", span)
+    newest = [] if count or earlier else [n for n in result.get("newest_before") or [] if isinstance(n, dict)]
+    parts = _span_parts(span, written if count else [], earlier, newest)
+    return lead, "\n\n".join(parts), _span_chips(written or earlier or newest)
+
+
 def _list_notes(result: dict, args: dict) -> Said:
     notes = [n for n in result.get("notes") or [] if isinstance(n, dict)]
     total = int(result.get("total_matching") or result.get("total") or len(notes))
     shown = count_noun(min(len(notes), 8), "note").split(" ", 1)[0]
-    filed = _category_named(notes, str(args.get("category") or result.get("category") or "").strip())
+    #: The tool's own `category` when it says one: a span the model put there ("this week") is not one.
+    asked = result["category"] if "category" in result else args.get("category")
+    filed = _category_named(notes, str(asked or "").strip())
     tag = str(args.get("tag") or "").strip().lstrip("#")
+    if result.get("span"):
+        return _span_list(result, notes, filed, tag)
     if filed or tag:
         lead = _filed_lead(notes, shown, filed, tag)
     else:
@@ -456,7 +395,6 @@ def _window_said(phrase: str) -> str:
 
 
 def _due_day(value: object):  # noqa: ANN202
-    from datetime import datetime
 
     try:
         return datetime.fromisoformat(str(value)).date()
@@ -529,12 +467,23 @@ def _tool_described(result: dict, args: dict) -> Said:
 
 
 def _chat_history(result: dict, args: dict) -> Said:
+    if "sort" in result:
+        return _chats_listed(result, args)
     found = [c for c in result.get("conversations") or [] if isinstance(c, dict)]
     about = f" about “{args['query']}”" if args.get("query") else ""
     if not found:
         return f"No earlier chat mentions that{about and ''}." if not about else f"No earlier chat was{about}.", "", _chips(("Open Chat", CHATS))
     rows = [_chat_row(c) for c in found[:6]]
     return f"I found {count_noun(len(found), 'earlier chat')}{about}.", "\n".join(rows), ""
+
+
+def _chats_listed(result: dict, args: dict) -> Said:
+    shown = [c for g in result.get("groups") or [{"chats": result.get("chats") or []}] for c in g.get("chats") or []]
+    if not shown:
+        return "There are no saved chats yet.", "", _chips(("Open Chat", CHATS))
+    rows = "\n".join(f"- {link(c.get('title') or 'A chat', '#/chat/' + str(int(c['id'])))}" for c in shown[:8] if _number(c.get("id")))
+    lead = f"{count_noun(result.get('total') or len(shown), 'saved chat')}, by {result.get('sort', 'recent')}."
+    return lead[0].upper() + lead[1:], rows, ""
 
 
 def _chat_row(chat: dict) -> str:
@@ -642,6 +591,15 @@ def _read_url(result: dict, args: dict) -> Said:
     return lead, _quoted(str(result.get("text") or ""), 700), ""
 
 
+def _found(result: dict, args: dict) -> Said:
+    query = str(args.get("text") or result.get("query") or "")
+    rows = [_quoted(str(m.get("text") or ""), 160) for m in (result.get("matches") or [])[:5] if isinstance(m, dict)]
+    n = int(result.get("count") or 0)
+    if not n:
+        return f"Nothing on the open page says “{query}”.", "", ""
+    return f"The open page says “{query}” {count_noun(n, 'time')}.", "\n\n".join(rows), ""
+
+
 # --- writing -------------------------------------------------------------------
 
 
@@ -682,6 +640,9 @@ def _tagged(result: dict, args: dict) -> Said:
 
 
 def _pinned(result: dict, args: dict) -> Said:
+    if args.get("chat_id") is not None and _number(result.get("id")):
+        at = f"#/chat/{int(result['id'])}"
+        return f"{'Pinned' if result.get('pinned', True) else 'Unpinned'} {link(result.get('title') or 'the chat', at)}.", "", _chips(("Open it", at))
     if not _number(result.get("id") or args.get("note_id")) and result.get("label"):
         return _sentence(_plain(result["label"])), "", ""
     at = note_at(result.get("id") or args.get("note_id"))
@@ -949,7 +910,7 @@ SAYERS: dict[str, Callable[[dict, dict], Said]] = {
     "get_document": _get_document, "list_reminders": _reminders, "list_skills": _skills, "search_help": _help,
     "search_chat_history": _chat_history, "search_files": _files, "read_file": _read_file, "read_text": _read_text,
     "read_whiteboard": _whiteboard, "search_whiteboard": _search_board, "read_mindmap": _mindmap,
-    "list_library": _library, "check_answer": _check, "propose_act": _propose, "web_search": _web, "read_url": _read_url,
+    "list_library": _library, "check_answer": _check, "propose_act": _propose, "web_search": _web, "read_url": _read_url, "browser_open": _read_url, "browser_read": _read_url, "browser_follow": _read_url, "browser_back": _read_url, "browser_find": _found,
     "create_note": _created_note, "edit_note": _edited_note, "tag_note": _tagged, "pin_note": _pinned, "archive_note": _archived, "find_stale_notes": _stale, "count_month_figures": _month, "get_person_page": _person,
     "link_notes": _linked, "unlink_notes": _linked, "audit_link_reasons": _audit, "check_learned": _learned_checked,
     "create_category": _category, "rename_category": _category, "merge_categories": _category, "delete_category": _category,
@@ -993,7 +954,7 @@ def _screen(tool: str) -> tuple[str, str]:
 def _error(tool: str, message: str, args: dict) -> Said:
     text = re.sub(rf"^{re.escape(tool)}:\s*", "", str(message or "")).strip()
     if re.search(r"turned off in Settings|is disabled in Settings", text):
-        what = "Web search" if tool in ("web_search", "read_url") else "That tool"
+        what = "Web search" if tool in ("web_search", "read_url") or tool.startswith("browser_") else "That tool"
         return f"{what} is turned off.", "Turn it on in Settings, Tools it can use, then ask again.", _chips(("Open Settings, Tools it can use", settings_at("tools")))
     if re.search(r"starts a run rather|answered by the person|hands the summary", text):
         return SAYERS[tool]({}, args) if tool in SAYERS else ("That needs you to take the next step.", "", "")
@@ -1037,3 +998,7 @@ def say(tool: str, result: object, args: dict | None = None, today: date | None 
         lead = "Done." if not body.strip() else lead
     text = "\n\n".join(part for part in (lead, body, chips) if part)
     return {"text": text, "lead": lead, "body": body, "chips": chips, "links": re.findall(r"\]\((#/[^)]+|https?://[^)]+)\)", text)}
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['BOARDS', 'CHATS', 'DOCUMENTS', 'FILES', 'GOALS', 'GRAPH', 'NOTES', 'REMINDERS', 'SKILLS', '_chips', '_gist', '_name', '_note_row', '_number', '_plain', '_quoted', '_sentence', '_table', '_when', 'board_at', 'document_at', 'link', 'note_at', 'settings_at']

@@ -124,6 +124,30 @@ process.stdout.write(JSON.stringify({ mid, calm, input, hidden: { on: I.on, busy
     assert out["notes"] == 0
 
 
+@needs_node
+def test_withheld_idle_callbacks_with_on_time_timers_are_not_a_busy_thread_but_late_timers_are():
+    # L463 report: 986 to 1000 ms a second in every row while the real task time was 4 to 30 ms.
+    out = _node(
+        r"""
+I.inputAt = clock - 20000;
+second();                                          // the loop starts, with its 50 ms timer chain
+freeEach = 0;                                      // the browser offers no idle time at all
+const run = (lateMs) => {
+  for (let i = 0; i < 10; i += 1) {
+    I.late = lateMs;                               // what the timer chain summed this second
+    second();
+  }
+};
+run(5);                                            // timers on time: callbacks withheld, an artifact
+const artifact = notes.length;
+run(600);                                          // timers 600 ms late: the thread really was busy
+process.stdout.write(JSON.stringify({ artifact, real: notes.map((n) => n.ms) }));
+"""
+    )
+    assert out["artifact"] == 0
+    assert out["real"] == [1000]
+
+
 def test_the_sampler_tick_feeds_the_idle_watch_and_every_input_resets_it():
     src = (ROOT / "frontend" / "js" / "lag-watch.js").read_text(encoding="utf-8")
     tick = src[src.index("const tick = () => {") : src.index("};", src.index("const tick = () => {"))]

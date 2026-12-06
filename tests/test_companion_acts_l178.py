@@ -20,12 +20,14 @@ pytest.importorskip("PIL")
 from tessellate.core.overlay import behaviour as bh  # noqa: E402
 from tessellate.core.overlay import extras, faces, props  # noqa: E402
 from tessellate.core.overlay.sprites import SpriteSet  # noqa: E402
+from tests._app_js import MOVED_OUT, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = json.loads((ROOT / "frontend" / "companion-catalogue.json").read_text(encoding="utf-8"))
 BY_ID = {e["id"]: e for e in DOC["entries"]}
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
-ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
+#: The act table as written (wrapped, so its rows are indented by the closure): the carved files joined in load order.
+AV = "\n".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("avatars.js", *MOVED_OUT["avatars.js"]))
+ATLAS = with_pieces("atlas.js")
 CSS = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
 HOURS = {"morning": 8, "afternoon": 14, "evening": 19, "night": 2}
 

@@ -5,9 +5,10 @@ placed by its own `date:`, so it said "Note". The column is hidden below 600px
 (a phone's default view), so the title cell wears the feed's kind mark (LEDGER L485; it replaced a "Meeting: " text prefix).
 """
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS_DIR = Path(__file__).resolve().parent.parent / "frontend" / "js"
-JS = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+JS = frontend_text("timeline.js")
 
 
 def test_the_kind_cell_and_its_sort_share_one_name_that_knows_meetings():

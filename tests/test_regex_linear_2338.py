@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 
+from tessellate.ai import commands_reminders, library_acts
 from tests._clock import cpu_seconds
-from tessellate.ai import commands, library_acts
 
 
 def _ratio(pattern, make) -> float:
@@ -20,7 +20,7 @@ def _ratio(pattern, make) -> float:
 
 
 def test_a_before_tail_reads_a_long_run_of_tabs_in_linear_time():
-    assert _ratio(commands._BEFORE_TAIL.search, lambda n: "dentist" + "\t" * n + "x") < 30
+    assert _ratio(commands_reminders._BEFORE_TAIL.search, lambda n: "dentist" + "\t" * n + "x") < 30
 
 
 def test_an_old_lead_reads_a_long_run_of_all_my_in_linear_time():
@@ -29,11 +29,11 @@ def test_an_old_lead_reads_a_long_run_of_all_my_in_linear_time():
 
 def test_a_fact_split_reads_a_long_run_of_bangs_in_linear_time():
     """CodeQL 2354: each "!" of a run started its own try at `\\s*[?!.]+\\s+`."""
-    assert _ratio(commands._fact_split, lambda n: "buy tickets" + "!" * n + "x") < 30
+    assert _ratio(commands_reminders._fact_split, lambda n: "buy tickets" + "!" * n + "x") < 30
 
 
 def test_the_patterns_still_read_what_they_read():
-    assert commands._BEFORE_TAIL.search("about the dentist the day before")
+    assert commands_reminders._BEFORE_TAIL.search("about the dentist the day before")
     for lead in ("all my old ", "all of the old ", "the oldest ", "every stale "):
         assert library_acts._OLD.match(lead + "notes"), lead
 

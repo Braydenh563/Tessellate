@@ -6,10 +6,12 @@ X14: a bulk act's card lists the first five notes and a Show all control
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 from tessellate.ai import commands
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+SRC = frontend_text("ask-compose.js")
 CSS = (ROOT / "frontend" / "css" / "ask-compose-lazy.css").read_text(encoding="utf-8")
 
 

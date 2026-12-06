@@ -88,6 +88,9 @@ def evaluate(expression: str) -> float:
 #: that") needs an operator no date or code uses: `+ * x × ÷ ^ %`, or a minus
 #: or a slash with a space on each side. "2024-10-11" and "10/11" are dates.
 _BARE_OPERATOR = lazy_compile(r"[+*x×÷^%]|\s[-/]\s")
+#: "100/7" or "2.5/4": an unspaced slash is a sum only when it cannot be a day ("3/11"
+#: stays a date): a decimal, or a first number past 31 (Utilities row 1, the 40-phrase set).
+_BARE_DIVIDE = lazy_compile(r"^\s*(?:\d*\.\d+|\d{3,}|3[2-9]|[4-9]\d)\s*/\s*\d+(?:\.\d+)?\s*$|^\s*\d+\s*/\s*\d*\.\d+\s*$")
 
 
 def sum_in(question: str) -> str | None:
@@ -96,7 +99,7 @@ def sum_in(question: str) -> str | None:
     match = _ASK.match(question or "")
     if match:
         expr = match.group("expr")
-    elif _BARE_OPERATOR.search(question or ""):
+    elif _BARE_OPERATOR.search(question or "") or _BARE_DIVIDE.match(question or ""):
         expr = (question or "").strip()
     else:
         return None

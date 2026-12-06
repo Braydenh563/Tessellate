@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import frontend_text
+
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
 CONSUMERS = ["answer-kit.js", "dashboard.js", "writing-desk.js", "help-chat.js"]
@@ -61,5 +63,5 @@ def test_the_reader_joins_split_lines_skips_a_bad_one_and_gives_up_on_silence():
 
 @pytest.mark.parametrize("name", CONSUMERS)
 def test_a_consumer_has_no_reader_of_its_own(name):
-    text = (JS / name).read_text(encoding="utf-8")
+    text = frontend_text(name)
     assert 'await ensureModule("ndjson");' in text and "api.ndjson(" in text and "getReader()" not in text and not re.search(r"decoder\.decode\(", text)

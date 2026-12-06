@@ -1,4 +1,4 @@
-"""Resolve a merge's CHANGELOG conflicts by keeping both sides (ours first),
+"""Resolve a merge's CHANGELOG conflicts by keeping both sides (ours first).
 Every agent merge conflicts here, since every commit adds a line at the same place."""
 
 import re

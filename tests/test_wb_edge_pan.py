@@ -16,17 +16,15 @@ WB = frontend_text("whiteboard.js")
 
 
 def _section() -> str:
-    #: The edge pan is the wanted/speed/tick functions plus the chunk that arms it (L-whiteboard-78 split wbInitPointer by job).
-    start = WB.index("function wbEdgePanWanted() {")
-    tick = WB.index("function wbEdgePanTick() {")
-    tick_end = WB.index("\n  }\n", tick)
-    chunk = WB.index("function wbInitEdgePanPointer() {")
-    return WB[start:tick_end] + WB[chunk:WB.index("function wbInitCanvasDblclick()", chunk)]
+    #: The edge pan's state, its wanted/speed/tick functions and the listeners that arm it, one block inside
+    #: the pointer wiring (whiteboard-pointer.js; the separate `wbInitEdgePanPointer` chunk is folded back in).
+    start = WB.index("const wbEdgePan = {")
+    return WB[start : WB.index("// Anchor points weren't discoverable", start)]
 
 
 def test_edge_pan_runs_for_a_marquee_and_an_item_drag_only():
     body = _section()
-    assert "wbMarqueeEl && wbMarqueeStart && !wbMarqueeStart.pending" in body
+    assert "wbInitPointerState.wbMarqueeEl && wbInitPointerState.wbMarqueeStart && !wbInitPointerState.wbMarqueeStart.pending" in body
     # Not while the dragged item is over the delete target (INBOX 660): the
     # board scrolling under it would carry it off the target.
     assert "wbGesture && !wbGesture.cancelled && !wbGesture.overTrash && !wbEdgePan.turn" in body

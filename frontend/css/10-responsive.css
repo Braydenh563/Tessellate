@@ -70,9 +70,17 @@
   header#top-bar h1 {
     display: none;
   }
-  #top-bar .header-controls,
+  header#top-bar {
+    column-gap: var(--space-2);
+  }
+
+#top-bar .header-controls,
   #top-bar .header-cluster {
     gap: var(--space-1);
+  }
+
+#space-switcher-btn .ph-caret-down {
+    display: none;
   }
 }
 /* --- band 2 (820 to 1200): the tabs keep their names, set small ----------
@@ -182,6 +190,17 @@
     top: var(--space-1);
     right: var(--space-1);
     margin-left: 0;
+  }
+}
+
+/* On the phone strip the glyph is centred over its word, so the count anchors
+   on the glyph's own corner (centre plus half the glyph less a small overlap)
+   rather than the button's: at 390 it sat 7px clear of the glyph and at 320
+   it touched it (L426). */
+@media (max-width: 599.98px) {
+  #tab-bar .tab-badge {
+    right: auto;
+    left: calc(50% + var(--space-1));
   }
 }
 /* The agent's run count on a phone's More (INBOX 430, `syncPhoneMoreRuns`):
@@ -556,6 +575,19 @@
   }
   .ask-composer .ask-controls #ask-btn {
     flex: 1 1 100%;
+  }
+}
+
+/* The native dialogs (recovery key, delete space) are bottom sheets on a phone:
+   a centred 342px box with 24px margins left the primary action mid-screen,
+   out of thumb reach (L454). Anchored to the bottom edge, full width. */
+@media (max-width: 599.98px) {
+  dialog.space-dialog[open] {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   }
 }
 
