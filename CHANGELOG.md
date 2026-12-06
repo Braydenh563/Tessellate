@@ -43,6 +43,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: completing a reminder with Space keeps focus on its row (or the one that takes its place), and entering Edit layout on the dashboard puts focus on Done instead of the page (L-ui-modernisation-359).
+- Fixed: the finder's search box tells a screen reader which result is chosen (aria-activedescendant), as the command palette does (L-ui-modernisation-357).
+- Fixed: the Library's title count reads "12 of 238 items" while a search filters, and the total again when it is cleared (L-ui-modernisation-356).
+- Fixed: the notification panel's Done on a reminder and Clear all show an Undo toast, and focus lands on the next control instead of a plain text line (L-ui-modernisation-355).
+- Fixed: Reminders, Add pressed twice quickly makes one reminder (it made two; L-ui-modernisation-354).
+- Fixed: a first-run password of only spaces is refused by the server (it created the notebook, and 8 spaces unlocked it; L-general-142).
+- Fixed: typing a folder path under Settings, Import and export, imports instead of saying "Check the 1 and try again" (the path went out as a plain object, and the error reader named the list position as a field; L-general-141).
 - Fixed: a request with `Origin: null` (a sandboxed frame, a `data:` or `file:` page) is refused on every route, not only `/auth/*`, before and after a password exists; on a fresh notebook it could import, empty the bin, read the JSON export and restore a bundle over the notebook, and it could clear a held origin hand-off (L-general-118, L-general-122 in part). The Python run sandbox still reads its runtime from `/documents/pyodide/`
 - Fixed: `POST /sync/pass` asks for the password again, checked and throttled like `/auth/recovery-key`, before it hands out a sync pass or the data key; a password change, Re-encrypt, a restore, a reset and Lock everywhere now end every sync pass, so the paired computer pairs again (L-world-class-929)
 - Fixed: reopening the app on Chat (or any tab whose surface builds during boot) threw "Cannot access 'PHONE_TABS' before initialization" and left the tab bar and Ctrl+K dead; the bottom-sheet stamp now runs after the boot script. A new sweep, boottabs, reopens on every tab (audit 2026-12-06 AI row 1)

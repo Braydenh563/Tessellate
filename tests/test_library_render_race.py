@@ -70,6 +70,7 @@ function libraryColumnCount() { return 1; }
 function libraryView() { return "cards"; }
 function librarySorted(items) { return items; }
 function renderLibraryContextBars() {}
+function libraryDockCount() {}
 function ensureLibraryGridStop() {}
 function libraryCard(item) { return item.id; }
 function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }

@@ -352,6 +352,8 @@ function renderIncrementally(container, items, buildItem, options = {}) {
 let libraryItems = [];
 let libraryCounts = {};
 let libraryOverview = {};
+//: What the Everything chip counts, kept so a search can say "12 of 238" (L-ui-modernisation-356).
+let libraryEverything = 0;
 let libraryKind = "all";
 
 //: The Library kinds stored as documents: renamed, deleted and restored by
@@ -533,6 +535,14 @@ async function loadLibrary() {
  *  chips never carried is the prose, how much disk the attachments take and
  *  how much writing is in the documents, so that stays, as one quiet line.
  */
+//: The dock's count follows the search: "12 of 238 items", then the total again when it is cleared (L-ui-modernisation-356).
+function libraryDockCount(shown, query) {
+  const title = document.querySelector('.dock[data-dock-name="library"] .dock-identity h2');
+  if (title && libraryEverything) {
+    title.textContent = query ? `${shown} of ${nounCount(libraryEverything, "item")}` : nounCount(libraryEverything, "item");
+  }
+}
+
 function renderLibraryOverview() {
   const box = $("library-overview");
   if (!box) return;
@@ -574,7 +584,10 @@ function renderLibraryFilters() {
         : kind.key === "meeting"
           ? libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length
           : libraryCounts[kind.key] || 0;
-    if (kind.key === "all") nounCount.dock("library", count, "item");
+    if (kind.key === "all") {
+      libraryEverything = count;
+      nounCount.dock("library", count, "item");
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.className =

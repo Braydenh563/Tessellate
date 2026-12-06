@@ -37,6 +37,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_auth", "router", OPEN, "/auth"),
     Row("routes_auth_recovery", "router", OPEN, "/auth"),  # the forgot-password and recovery routes of auth (L-world-class-914)
     Row("routes_auth_lan", "router", OPEN, "/auth"),  # the LAN-access routes of auth (L-world-class-914)
+    Row("routes_auth_sessions", "router", OPEN, "/auth"),  # the session list routes of auth (L624)
     Row("routes_hello", "router", OPEN, "/auth"),
     Row("routes_origin_handoff", "router", OPEN, "/origin-handoff"),
     # Before routes_entries: its static paths (`/tensions`, `/link-suggestions`) must be tried ahead

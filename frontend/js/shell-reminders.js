@@ -986,6 +986,9 @@ async function loadReminders() {
   remindersDone.cursor = wantDone ? donePage.cursor : null;
   reminderCountsCache.clear();
   const groupsBox = $("reminder-groups");
+  //: The focused row's key, kept across the redraw: a ticked reminder moves group and its row is rebuilt,
+  //: which dropped focus to the page's body (L-ui-modernisation-359).
+  const held = reminderFocusHeld(groupsBox);
   reminderRows.begin(reminderFilter, groupsBox);
   groupsBox.replaceChildren();
   const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
@@ -1048,6 +1051,24 @@ async function loadReminders() {
     if (label === "Done") remindersDone.watch(ul);
   }
   reminderRows.end(groupsBox);
+  reminderFocusBack(groupsBox, held);
+}
+
+//: Which row holds focus, by id, its place in the list and whether it is the tick box.
+function reminderFocusHeld(box) {
+  const rows = [...box.querySelectorAll("li[data-id]")];
+  const row = document.activeElement?.closest?.("li[data-id]");
+  if (!row || !box.contains(row)) return null;
+  return { id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
+}
+
+//: Puts focus back on the same row's control, or the row now in its place when that one has left the list.
+function reminderFocusBack(box, held) {
+  const now = document.activeElement;
+  if (!held || (now && now !== document.body && box.contains(now))) return;
+  const rows = [...box.querySelectorAll("li[data-id]")];
+  const row = rows.find((li) => li.dataset.id === held.id) || rows[Math.min(held.index, rows.length - 1)];
+  (row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row)?.focus({ preventScroll: true });
 }
 
 //: The next page of done reminders when the end of the list scrolls into view
