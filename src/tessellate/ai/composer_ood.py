@@ -58,12 +58,13 @@ PHRASES.update({
 def _shown_text(result: dict, notes: list[dict]) -> str:
     ids = {str(g.get("note_id")) for g in result.get("grounding") or []}
     said = " ".join(str(g.get("sentence") or "") for g in result.get("grounding") or [])
-    return (said + " " + " ".join(str(n.get("content") or "") for n in notes if str(n.get("id")) in ids)).lower()
+    #: A note's title is part of what it says ("Dr Chen" is the name its office-hours line answers; L-chat-338).
+    return (said + " " + " ".join(f"{n.get('title') or ''} {n.get('content') or ''}" for n in notes if str(n.get("id")) in ids)).lower()
 
 
 def _names(question: str) -> list[str]:
     """The names typed in the question ("Perth", "Arsenal"), not its first word."""
-    return [m.group(0).lower() for m in _CAPITAL.finditer(question)]
+    return [re.sub(r"['\u2019]s?$", "", m.group(0).lower()) for m in _CAPITAL.finditer(question)]
 
 
 def _verb_unsaid(result: dict, question: str, shown: str) -> bool:

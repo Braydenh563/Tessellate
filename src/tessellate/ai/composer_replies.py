@@ -97,9 +97,9 @@ SOCIAL_NATURAL: dict[str, tuple[str, ...]] = {
         "Reading your notes so you don't have to is my job, as Atlas's assistant. Want to try me?",
     ),
     "about_app": (
-        "Plenty. I'm Atlas: I answer questions from your notes, set reminders, and tag, pin or move notes for you. With a model connected I can also write.",
-        "Atlas here: ask me what's on today, what you decided about something, or where a setting lives, and I'll answer from what you wrote.",
-        "I'm Atlas. Think of me as a search that answers: dates, lists, decisions and how things are going, all from your notes.",
+        "Plenty. I'm Atlas's assistant: I answer questions from your notes, set reminders, and tag, pin or move notes for you. With a model connected I can also write.",
+        "Atlas's assistant here: ask me what's on today, what you decided about something, or where a setting lives, and I'll answer from what you wrote.",
+        "I'm Atlas's assistant. Think of me as a search that answers: dates, lists, decisions and how things are going, all from your notes.",
         "Short version: Atlas finds things in your notes and does small jobs like reminders and tags. Want to try one?",
         "Mostly, Atlas reads your notes for you. Try “what did I do last week” or “remind me to call the dentist on Friday”.",
     ),
@@ -383,27 +383,9 @@ NOTHING_FAMILIES: dict[str, dict[str, list[str]]] = {
 #: as the card says it ("Move the note “Gym plan” to the bin"), `{change}`
 #: the same with its first letter lowered. Every line names Confirm.
 CONFIRM: dict[str, tuple[str, ...]] = {
-    #: One frame, eight openers: each names the change and both buttons, Confirm and Cancel (B24).
-    "natural": (
-        "{label}. Confirm or Cancel below.",
-        "{label}? Confirm to do it, or Cancel.",
-        "I can do that: {change}. Confirm or Cancel.",
-        "Here's the change: {change}; Confirm it, or Cancel.",
-        "{label}. Nothing changes until you press Confirm. Cancel drops it.",
-        "Ready when you are: {change}. Confirm or Cancel.",
-        "This one waits for you: {change}. Confirm or Cancel below.",
-        "{label}. Press Confirm to do it, or Cancel.",
-    ),
-    "professional": (
-        "{label}. Confirm to proceed, or Cancel.",
-        "{label}. Select Confirm to apply this change, or Cancel.",
-        "Pending your confirmation: {change}; Confirm or Cancel.",
-        "{label}. This waits for Confirm or Cancel.",
-        "Proposed change: {change}. Confirm or Cancel below.",
-        "{label}. Please confirm to continue, or Cancel.",
-        "Ready to apply: {change}. Confirm or Cancel.",
-        "{label}. No change is made until you confirm; Cancel drops it.",
-    ),
+    #: One consent sentence in both voices (L-chat-341, audit #25): four colon-stacked styles read as four apps.
+    "natural": ("I will {change}. Confirm or cancel.",),
+    "professional": ("I will {change}. Confirm or cancel.",),
 }
 
 #: A note an act names that no note matches: one question, the words it
@@ -456,6 +438,6 @@ def act_line(family: dict[str, tuple[str, ...]], voice: str, recent: tuple[str, 
 
     lines = family.get(voice) or family["natural"]
     label = slots.get("label", "")
-    filled = {**slots, "change": label[:1].lower() + label[1:]}
+    filled = {**slots, "change": (label[:1].lower() + label[1:]).rstrip(".")}
     options = [line.format(**filled) for line in lines]
     return phrasing.choose(options, key="|".join(f"{k}={v}" for k, v in sorted(slots.items())), recent=recent)

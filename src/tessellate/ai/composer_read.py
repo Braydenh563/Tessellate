@@ -336,7 +336,8 @@ def _short_fact(text: str) -> bool:
     #: "Skipped meditation.": a past verb and what it was done to (R9-2).
     if len(parts) == 2 and re.fullmatch(r"[A-Za-z]{4,}ed", parts[0]) and re.fullmatch(r"[a-z]{6,}", parts[1]):
         return True
-    return any(ch.isdigit() for ch in text) or ":" in parts[0]
+    #: "Email amy.chen@uni.example": a label and an address is a property line (L-chat-338).
+    return any(ch.isdigit() for ch in text) or ":" in parts[0] or "@" in parts[-1]
 
 
 #: The block `routes_chat._media_readings` adds under a note that is mostly

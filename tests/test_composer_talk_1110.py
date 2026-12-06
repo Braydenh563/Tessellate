@@ -89,7 +89,7 @@ def test_yes_with_nothing_offered_is_still_small_talk(client):
 @pytest.mark.parametrize("voice", ["natural", "professional"])
 def test_every_confirm_wording_names_both_buttons(voice):
     for line in composer_replies.CONFIRM[voice]:
-        assert "Confirm" in line.replace("confirm", "Confirm") and "Cancel" in line, line
+        assert "confirm" in line.lower() and "cancel" in line.lower(), line  # L-chat-341: one lower-case consent sentence
 
 
 def test_a_tag_and_a_move_name_the_note(client, session):

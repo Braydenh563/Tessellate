@@ -111,8 +111,9 @@ def _edit_note(session: Session, args: dict) -> dict:
     if "tags" in changed:
         parts.append(f"tags now {', '.join(result['tags']) or 'none'}")
     if "content" in changed:
-        parts.append("text rewritten")
-    if "category" not in changed:
+        parts.append("text changed")
+    #: "still in Home" only says where a note stayed when nothing else was said (L-chat-341).
+    if not parts:
         parts.append(f"still in {after_category}")
     result["label"] = f"ph:note-pencil Updated {_named(entry)}: {'; '.join(parts)}"
     result["undo"] = undo
@@ -143,6 +144,16 @@ def _requested_ids(args: dict, single: str, plural: str) -> list[int]:
         if note_id not in wanted:
             wanted.append(note_id)
     return wanted
+
+
+def _tagged_said(count: int, added: list, removed: set) -> str:
+    """"Tagged 7 notes #fitness." in the user's terms, never ids or "note(s)" (L-chat-341)."""
+    noun = "1 note" if count == 1 else f"{count} notes"
+    tags = ", ".join(f"#{str(t).lstrip('#')}" for t in added)
+    gone = ", ".join(f"#{t}" for t in sorted(removed))
+    if tags and gone:
+        return f"Tagged {noun} {tags} and took off {gone}."
+    return f"Tagged {noun} {tags}." if tags else f"Took {gone or 'the tags'} off {noun}."
 
 
 def _tag_note(session: Session, args: dict) -> dict:
@@ -178,14 +189,14 @@ def _tag_note(session: Session, args: dict) -> dict:
         manager.update_entry(session, entry, tags=tags)
 
         tagged.append(entry.id)
-        results.append(f"#{entry.id} → {', '.join(tags) or 'no tags'}")
+        results.append(entry.id)
 
     if not tagged:
         raise ToolError("No valid notes found to tag.")
 
     result: dict = {
         "tagged": tagged,
-        "label": f"ph:tag Retagged {len(results)} note(s): {', '.join(results)}",
+        "label": f"ph:tag {_tagged_said(len(results), add_tags, remove_tags)}",
         # Every note's undo, not just the first. The batch version originally
         # kept `undos[0] if len(undos) == 1 else None`, which meant tagging
         # two notes at once could not be undone at all.
@@ -312,8 +323,8 @@ def _link_notes(session: Session, args: dict) -> dict:
     return {
         "linked": [source.id] + linked,
         "label": (
-            f"ph:link Linked {_named(source)} to {len(linked)} other note(s): "
-            f"{', '.join(map(str, linked))}"
+            f"ph:link Linked {_named(source)} to "
+            + ("1 other note" if len(linked) == 1 else f"{len(linked)} other notes")
         ),
     }
 

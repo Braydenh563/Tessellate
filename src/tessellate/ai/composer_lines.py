@@ -564,8 +564,8 @@ SOCIAL_HEADS.update({
                       f="I am sorry to hear that.|That sounds difficult.|I understand.|Thank you for telling me.", p="Ugh, that sounds rough.|Big sigh, I hear you.|That is a lot for one day.|Noted, with sympathy."),
     "who": _heads(w="I'm Atlas's assistant.|This is Atlas's assistant speaking.|Atlas's assistant, at your service.|I'm the assistant that works for Atlas.", t="Atlas's assistant.|Atlas's assistant here.|The notebook's assistant, for Atlas.|Assistant to Atlas.",
                   f="I am Atlas's assistant.|This is Atlas's assistant.|I am the assistant to Atlas.|Atlas's assistant, at your service.", p="Atlas's assistant, reporting for duty.|Atlas's assistant, notebook division.|Assistant to Atlas, keeper of your pages.|Atlas's assistant, ink on my fingers."),
-    "about_app": _heads(w="I'm Atlas.|Atlas here.|Short version: I'm Atlas.|I'm Atlas, and I read your notes for you.", t="Atlas.|Atlas here.|Short version: Atlas.|Atlas, notes only.",
-                        f="I am Atlas.|This is Atlas.|In brief, I am Atlas.|Atlas is at your disposal.", p="Atlas, reporting for duty.|Atlas, notebook division.|I'm Atlas, keeper of your pages.|Atlas, ink on my fingers."),
+    "about_app": _heads(w="I'm Atlas's assistant.|Atlas's assistant here.|Short version: I'm Atlas's assistant.|I'm Atlas's assistant, and I read your notes for you.", t="Atlas's assistant.|Atlas's assistant here.|Short version: Atlas's assistant.|Atlas's assistant, notes only.",
+                        f="I am Atlas's assistant.|This is Atlas's assistant.|In brief, I am Atlas's assistant.|Atlas's assistant is at your disposal.", p="Atlas's assistant, reporting for duty.|Atlas's assistant, notebook division.|I'm Atlas's assistant, keeper of your pages.|Atlas's assistant, ink on my fingers."),
     "joke": _heads(w="I have no jokes of my own.|Jokes are not something I make up.|Comedy isn't my strength.|I'm a better finder than a comedian.", t="No jokes.|Not a comedian.|Sorry, none.|Not funny, me.",
                    f="I am not a comedian, I am afraid.|Humour is not my strength.|I do not keep jokes.|Regrettably, no.", p="Alas, my act is empty.|My stand-up career ends here.|The comedy shelf is bare.|I do notes, not punchlines."),
     "unclear": _heads(w="I couldn't make that out.|That didn't come through as words.|Looks like the keyboard got there first.|I didn't catch that.|Hmm, that looks like a few stray keys.", t="Unclear.|Stray keys?|Not words.|Missed that.",
@@ -623,9 +623,9 @@ FRAMES["social_who"] = (
     c("Notebook sidekick to Atlas, at your service.", "p"), c("Your pages are read by Atlas's assistant, which is me, and nobody else.", "p"),
 )
 FRAMES["social_about_app"] = (
-    c("Plenty. I'm Atlas: I answer questions from your notes, set reminders, and tag, pin or move notes for you.", "w"),
-    c("Atlas here: ask me what's on today, what you decided about something, or where a setting lives.", "w"),
-    c("I'm Atlas. Think of me as a search that answers: dates, lists, decisions and how things are going.", "w"),
+    c("Plenty. I'm Atlas's assistant: I answer questions from your notes, set reminders, and tag, pin or move notes for you.", "w"),
+    c("Atlas's assistant here: ask me what's on today, what you decided about something, or where a setting lives.", "w"),
+    c("I'm Atlas's assistant. Think of me as a search that answers: dates, lists, decisions and how things are going.", "w"),
     c("Mostly, Atlas reads your notes for you. Try “what did I do last week”.", "w"),
     c("Plenty: answers, reminders, tags, pins. Atlas.", "t"), c("Ask about dates, lists, decisions. Atlas answers.", "t"),
     c("In brief: Atlas searches your notes and answers from them.", "f"),
