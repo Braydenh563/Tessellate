@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import time
-
 from tessellate.ai import question_noise, spelling
+from tests._clock import cpu_time
 
 
 def test_a_repeated_word_is_searched_once():
@@ -16,6 +15,6 @@ def test_a_repeated_word_is_searched_once():
 
 def test_a_19k_repeated_word_repairs_inside_the_budget():
     question_noise.repair("warm up")
-    start = time.perf_counter()
-    question_noise.repair("zxqvbn " * 2800)
-    assert time.perf_counter() - start < 6.0
+    with cpu_time() as cpu:
+        question_noise.repair("zxqvbn " * 2800)
+    assert cpu.took < 6.0

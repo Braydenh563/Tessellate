@@ -323,3 +323,11 @@ def bare_event(sentence: str) -> tuple[str, str, str] | None:
     """(what, clock time, day) of a verbless event with a time and a day, else None."""
     found = _BARE_EVENT.match(sentence)
     return (found.group("what"), found.group("at"), found.group("day")) if found else None
+
+
+#: A verb set for later ("gets fixed on the 10th", "will be sent next week") is not the doing (L-chat-323).
+_SCHEDULED = lazy_compile(r"\b(?:gets?|will(?: be)?|'ll(?: be)?|going to(?: be)?)\s+\w+\b[^.]*\b(?:on|by|next|tomorrow|before|after|this)\b", re.I)
+
+
+def scheduled_for_later(sentence: str) -> bool:
+    return bool(_SCHEDULED.search(sentence))

@@ -63,7 +63,8 @@ def test_ui_state_does_not_disturb_other_preferences(client):
 def test_an_unbounded_ui_state_is_refused(client, bad):
     """A preferences file that can be grown without limit from the browser is
     a way to fill a disk. Nothing the interface stores here is ever large."""
-    assert client.put("/preferences", json={"ui_state": bad}).status_code == 422
+    refused = client.put("/preferences", json={"ui_state": bad})
+    assert refused.status_code == 422
 
 
 def test_the_frontend_watches_the_keys_it_promises_to(client):

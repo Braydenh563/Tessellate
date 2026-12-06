@@ -387,7 +387,7 @@ def test_snoozing_for_a_length_of_time_counts_from_now():
 
 NOT_SNOOZING = [
     ("move the sourdough note to Cooking", "move"),
-    ("move the dentist note to friday", "move"),
+    ("move the dentist note to friday", "reschedule"),  # L-chat-328: a day is a time, never a category
     ("push the code to main", None),
     ("what does snooze do", None),
     ("how do I snooze a reminder?", None),

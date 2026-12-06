@@ -20,6 +20,7 @@ from tessellate.ai import (
     when as when_words,
 )
 from tessellate.ai.composer_lists import clean
+from tessellate.ai.composer_digest_measures import _gone_quiet, _measures, _progress  # noqa: F401  (re-exported: the offers read _measures here)
 from tessellate.ai.composer_jokes import context_facts as _context_facts, context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
     _FUNCTION_WORDS, _a_name, _starts_a_title,
@@ -1528,53 +1529,6 @@ def _overview(out: _Out, question: str, members, facts, today: date, kind: str) 
 _CJK_ENDS = "。！？）」』】〕"
 _CJK_STOP = re.compile(r"([。！？）」』】〕\u3040-\u30ff\u4e00-\u9fff])\.(?!\.)")
 _GOING = lazy_compile(r"\bhow(?:'s| is| are) .+ going\b|\bprogress\b|\bhow am i (?:going|doing)\b", re.I)
-#: The word a measure is of: "squats" in "squats up to 90 kg".
-_MEASURE_OF = lazy_compile(r"\b([a-z]+)(?: up to| down to| at)? $", re.I)
-_FIGURE = lazy_compile(r"(\d+(?:\.\d+)?)\s?(\S+)")
-
-
-def _measures(text: str) -> list[tuple[str, float, str, str]]:
-    """(what, value, figure, unit) for each measure in `text`: a weight, a
-    distance or a time the recogniser reads ("squats up to 90 kg", "ran 5
-    km", "30 min"), or a count of reps, beside the word it is of."""
-    out = []
-    for found in _spans(text, None):
-        figure = None
-        if found.kind == "duration" or (found.kind == "quantity" and found.value[2] != "ratio"):
-            figure = _FIGURE.match(found.text)
-        elif found.kind == "number" and text[found.end:found.end + 5].lower() == " reps":
-            figure = _FIGURE.match(text[found.start:found.end + 5])
-        of = _MEASURE_OF.search(text[:found.start]) if figure else None
-        if of:
-            out.append((of.group(1).lower(), float(figure.group(1)), figure.group(1), figure.group(2)))
-    return out
-
-
-def _progress(members: list[composer.NoteView], today: date) -> str:
-    """"Going up: your squats went from 80 kg to 90 kg": a measure the first
-    and the last note both give, said as the change."""
-    dated = [v for v in members if v.written]
-    if len(dated) < 2:
-        return ""
-    first, last = dated[0], dated[-1]
-
-    def measures(view: composer.NoteView) -> dict[str, tuple[float, str, str]]:
-        found = {}
-        for s in view.sentences:
-            for word, value, figure, unit in _measures(s.text):
-                found.setdefault(word, (value, figure, unit))
-        return found
-
-    a, b = measures(first), measures(last)
-    for word, (va, ta, unit) in a.items():
-        if word in b and b[word][0] != va:
-            vb, tb, _ = b[word]
-            way = "Going up" if vb > va else "Going down"
-            return (f"{way}: your {word} went from {ta} {unit} to {tb} {unit}, "
-                    f"{_day(first.written, today)} to {_day(last.written, today)}.")
-    return ""
-
-
 def _week_written(text: str, written: date | None, today: date) -> str:
     """The week a note was written in, said as that week ("this week" in a
     note of 2 September is "in the week of 2 September"): the recogniser
@@ -1585,21 +1539,6 @@ def _week_written(text: str, written: date | None, today: date) -> str:
         if found.kind == "range" and found.value[2] == "week" and found.value[0] <= written <= found.value[1]:
             text = f"{text[:found.start]}in the week of {_day(written, today)}{text[found.end:]}"
     return text
-
-
-def _gone_quiet(members: list[composer.NoteView]) -> str:
-    """"Nothing on bench since September": a measure an earlier note gives
-    that the latest one does not (B4, how fresh)."""
-    dated = [v for v in members if v.written]
-    if len(dated) < 2:
-        return ""
-    said_last = {m[0] for s in dated[-1].sentences for m in _measures(s.text)}
-    for v in reversed(dated[:-1]):
-        for s in v.sentences:
-            for word, *_rest in _measures(s.text):
-                if word not in said_last:
-                    return PHRASES["gone_quiet"].format(word=word, month=composer_ask._MONTHS[v.written.month - 1])
-    return ""
 
 
 #: "What's the latest on uni", "the most recent thing about X", "when did I

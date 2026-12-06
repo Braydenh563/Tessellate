@@ -1615,7 +1615,8 @@ def _retrieve(*args, **kwargs) -> tuple[list[Entry], str]:
     """`_search` without the drafts a chat made from its own answers (L-chat-351)."""
     entries, mode = _search(*args, **kwargs)
     kept = [e for e in entries if not (e.is_draft and "chat" in tags_from_json(e.tags))]
-    return kept, (mode if kept else "none")
+    #: Only when the filter emptied the list is it "none": an honest empty `dated` stays `dated`.
+    return kept, (mode if kept or not entries else "none")
 
 
 def _search(

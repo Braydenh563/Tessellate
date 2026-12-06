@@ -24,7 +24,7 @@ function graphMentionChip(entry, m, redraw) {
     chipEl.setAttribute("aria-disabled", "true");
     await ensureModule("connections");
     await linkNoteMention(entry.id, m, chipEl);
-    await loadEntries().catch(() => {});
+    await refreshEntries([entry.id, m.id]).catch(() => {});
     renderGraph();
     redraw();
   });
