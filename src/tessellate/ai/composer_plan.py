@@ -373,8 +373,15 @@ _CACHE_MAX = 1200
 
 def _not_due(sentence: str, title: str) -> bool:
     """A day gone ("Wednesday bench 60kg." in a gym log, E20) or a habit ("Gym on Monday, Wednesday and Friday",
-    bt-compcomp-1109 item 8): neither is a day that falls due."""
-    return bool(recognise_questions.logged_day(sentence, title) or recognise.recurring_schedule(sentence))
+    bt-compcomp-1109 item 8): neither is a day that falls due. A one-off plan's "Friday: hand in the essay." is its
+    arranged day, not the "Monday: push" habit (L-chat-321) it looks like."""
+    if recognise_questions.logged_day(sentence, title):
+        return True
+    return recognise.recurring_schedule(sentence) and not (_ONE_OFF_PLAN.search(title or "") and _DAY_LINE.match(sentence))
+
+
+_ONE_OFF_PLAN = lazy_compile(r"\b(?:plan|plans|agenda|to-?do|itinerary)\b", re.I)
+_DAY_LINE = lazy_compile(r"\s*(?:[-*]\s*)?(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*:", re.I)
 
 
 def _sentence_case(text: str) -> str:
