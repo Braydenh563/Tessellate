@@ -40,12 +40,10 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import composer
-from tessellate.ai import scheduled_acts
-from tessellate.ai import composer_quote
-from tessellate.ai import composer_read
+from tessellate.ai import composer, composer_quote, composer_read, scheduled_acts
 from tessellate.ai.composer import NoteView, Sentence, _Answer, read_note
 from tessellate.ai.composer_answer import _count_word
+from tessellate.ai.voice_counts import Counts, counted
 from tessellate.search import query as query_understanding
 
 #: The voice's fixed phrases: the only words written here. The punctuation keys
@@ -198,6 +196,7 @@ PATTERN_NOTES = 3
 #: (CHAT_PLAN decision 32: at least 3 mentions across at least 3 weeks).
 PATTERN_WEEKS = 3
 PATTERN_DAYS = 28
+
 
 #: A quote in a remark is cut here: a bubble is read at a glance.
 REMARK_QUOTE_CHARS = 140
@@ -493,7 +492,7 @@ def _surface(word_stem: str, views: list[NoteView]) -> str | None:
     return forms.most_common(1)[0][0] if forms else None
 
 
-def _tag_pattern(week: list[NoteView], today: date) -> list[dict]:
+def _tag_pattern(week: list[NoteView], today: date, counts: Counts | None = None) -> list[dict]:
     """A tag or category three notes share first (the pattern already named); at most one."""
     filed: dict[str, list[NoteView]] = {}
     for view in week:
@@ -504,7 +503,7 @@ def _tag_pattern(week: list[NoteView], today: date) -> list[dict]:
         if len(group) < PATTERN_NOTES:
             continue
         v = _Voice({g.id: g for g in group}, today)
-        v.m(_count_word(len(group)).capitalize()).t("v_pattern_tag_mid").filed(label, group[0].id).t("colon")
+        v.m(_count_word(counted(len(group), counts and counts.tagged, label)).capitalize()).t("v_pattern_tag_mid").filed(label, group[0].id).t("colon")
         v.names(group[:3]).t("stop")
         return [v.done("pattern", word=label)]
     return []
@@ -521,15 +520,15 @@ def _word_group(stem: str, week: list[NoteView], today: date, out: list[dict]) -
     return (word, group) if len(group) >= PATTERN_NOTES else None
 
 
-def _patterns(views: list[NoteView], today: date) -> list[dict]:
+def _patterns(views: list[NoteView], today: date, counts: Counts | None = None) -> list[dict]:
     week = _this_week(views, today, PATTERN_DAYS)
     if len(week) < PATTERN_NOTES:
         return []
-    out: list[dict] = _tag_pattern(week, today)
-    counts: Counter = Counter()
+    out: list[dict] = _tag_pattern(week, today, counts)
+    stems: Counter = Counter()
     for view in week:
-        counts.update(w for w in view.words if len(w) > 3 and w not in _PLAIN)
-    for stem, n in counts.most_common():
+        stems.update(w for w in view.words if len(w) > 3 and w not in _PLAIN)
+    for stem, n in stems.most_common():
         if n < PATTERN_NOTES or len(out) >= 2:
             break
         found = _word_group(stem, week, today, out)
@@ -537,26 +536,27 @@ def _patterns(views: list[NoteView], today: date) -> list[dict]:
             continue
         word, group = found
         v = _Voice({g.id: g for g in group}, today)
-        v.m(_count_word(len(group)).capitalize()).t("v_pattern_mid", "open_quote").word(word).t("close_quote", "colon")
+        v.m(_count_word(counted(len(group), counts and counts.mentioning, word)).capitalize()).t("v_pattern_mid", "open_quote").word(word).t("close_quote", "colon")
         v.names(group[:3]).t("stop")
         out.append(v.done("pattern", word=word))
     return out
 
 
-def _week_count(views: list[NoteView], today: date) -> dict | None:
+def _week_count(views: list[NoteView], today: date, counts: Counts | None = None) -> dict | None:
     week = _this_week(views, today)
-    if not week:
+    total = counts.week if counts else len(week)
+    if not week or not total:
         return None
     v = _Voice({w.id: w for w in week}, today)
-    if len(week) == 1:
+    if total == 1:
         v.t("v_week_one")
     else:
-        v.t("v_week_a").m(_count_word(len(week))).t("v_week_a_end")
-    cats = Counter(str(w.note.get("category") or "") for w in week if w.note.get("category"))
-    if len(week) > 2 and cats:
+        v.t("v_week_a").m(_count_word(total)).t("v_week_a_end")
+    cats = Counter(counts.week_by_category) if counts else Counter(str(w.note.get("category") or "") for w in week if w.note.get("category"))
+    if total > 2 and cats:
         cat, n = cats.most_common(1)[0]
-        if n * 2 > len(week):
-            v.t("v_week_most").filed(cat, next(w.id for w in week if w.note.get("category") == cat))
+        if n * 2 > total and (shown := next((w.id for w in week if w.note.get("category") == cat), None)) is not None:
+            v.t("v_week_most").filed(cat, shown)
     v.t("stop")
     return v.done("week")
 
@@ -584,14 +584,14 @@ def remarks(
     *,
     today: date,
     reminders: list[dict] | None = None,
-    resurfaced: list[int] | None = None,
+    resurfaced: list[int] | None = None, counts: Counts | None = None,
 ) -> list[dict]:
     """What the companion could say about the notebook, best first.
 
     `notes`: recent notes, any this-day-in-an-earlier-year notes and the day's
     resurfaced ones (each `id`, `content`, `created_at`, `category`, `tags`).
     `reminders`: open ones (`id`, `text`, `due_at`, `done`, `entry_id`).
-    `resurfaced`: the ids `/resurface` picked for today. Each remark carries
+    `resurfaced`: the ids `/resurface` picked for today. `counts`: the numbers, counted (`Counts`). Each remark carries
     a `key` (a hash of its words): the companion never says one it has said.
     """
     views = _views(notes)
@@ -606,9 +606,9 @@ def remarks(
             back = _back(by_id[nid], today)
             if back:
                 out.append(back)
-    out += _patterns(views, today)
+    out += _patterns(views, today, counts)
     out += _open_items(views, today)
-    for one in (_empty_day(views, today), _week_count(views, today)):
+    for one in (_empty_day(views, today), _week_count(views, today, counts)):
         if one:
             out.append(one)
     seen: set[str] = set()

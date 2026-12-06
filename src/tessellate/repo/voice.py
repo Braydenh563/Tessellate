@@ -78,3 +78,28 @@ def by_ids(session: Session, ids: list[int]) -> list[Entry]:
     if not ids:
         return []
     return list(session.scalars(select(Entry).where(*SHOWN, Entry.id.in_(ids))).all())
+
+
+def _window(today: date, days: int) -> tuple:
+    """Shown notes written in the `days` up to and including today (`composer_voice._this_week`'s days)."""
+    first = datetime.combine(today - timedelta(days=days - 1), datetime.min.time())
+    return (*SHOWN, Entry.created_at >= first, Entry.created_at < datetime.combine(today + timedelta(days=1), datetime.min.time()))
+
+
+def week_counts(session: Session, today: date, days: int) -> tuple[int, dict[str, int]]:
+    """How many shown notes were written in the window, and how many under each named category, in SQL
+    (L-chat-312: the remark read the newest 120 and said "121 notes this week" with 642 written)."""
+    window = _window(today, days)
+    total = session.scalar(select(func.count()).select_from(Entry).where(*window)) or 0
+    rows = session.execute(select(Category.name, func.count()).select_from(Entry).join(Category, Category.id == Entry.category_id).where(*window).group_by(Category.name)).all()
+    return total, {name: n for name, n in rows if name and not name.lower().startswith("uncategori")}
+
+
+def _like(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def written_with(session: Session, today: date, days: int, *, word: str = "", tag: str = "") -> int:
+    """How many shown notes in the window hold `word` (any case) or are filed under `tag`, in SQL."""
+    held = Entry.content.ilike(f"%{_like(word)}%", escape="\\") if word else Entry.tags.like(f'%"{_like(tag)}"%', escape="\\")
+    return session.scalar(select(func.count()).select_from(Entry).where(*_window(today, days), held)) or 0
