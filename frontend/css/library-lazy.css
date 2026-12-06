@@ -3510,6 +3510,14 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   z-index: 6;
 }
 
+/* A sticky's grip sits on the note's own paper, so its glyph takes the
+   paper's dark ink, not the theme's muted token (1.87:1 in dark;
+   L-whiteboard-103). */
+.wb-object-text.wb-sticky > .wb-object-grip {
+  background: var(--wb-paper);
+  color: color-mix(in srgb, var(--wb-paper) 18%, black);
+}
+
 @media (forced-colors: active) {
 .wb-object-grip:where(:not(:disabled)) {
   color: var(--muted);

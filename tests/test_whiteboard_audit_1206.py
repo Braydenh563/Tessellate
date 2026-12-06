@@ -74,3 +74,21 @@ def test_tools_and_items_carry_state_and_names_92() -> None:
 def test_present_picker_name_starts_with_the_page_101() -> None:
     src = frontend_text("whiteboard-present.js")
     assert "`Page ${at + 1} of ${steps.length}, ${steps[at].title()}. Go to a page`" in src
+
+
+def test_sticky_grip_ink_comes_from_its_paper_103() -> None:
+    """The sticky's grip glyph is not the theme's muted token (1.87:1 on the yellow paper)."""
+    from tests._css_paths import css_glob_text
+
+    css = css_glob_text()
+    start = css.index(".wb-object-text.wb-sticky > .wb-object-grip {")
+    block = css[start : css.index("}", start)]
+    assert "--wb-paper" in block and "muted" not in block
+
+
+def test_layer_row_buttons_carry_a_name_106() -> None:
+    """The Pages row's present button (and every layer button) has an aria-label as well as a title; the scroll arrows already carry one."""
+    src = frontend_text("whiteboard-library-layers.js")
+    body = src[src.index("function wbLayerButton") : src.index("// --- Named layers")]
+    assert "aria-label" in body
+    assert 'setAttribute("aria-label", side === 1' in frontend_text("scroll-row.js")

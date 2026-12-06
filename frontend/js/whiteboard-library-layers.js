@@ -104,6 +104,8 @@
     button.tabIndex = -1;
     button.setAttribute("aria-hidden", "true");
     button.title = title;
+    //: A name for a script or a tool that walks the row: the row's own label speaks it, the button is not a tab stop.
+    button.setAttribute("aria-label", title);
     const glyph = document.createElement("i");
     glyph.className = `ph ${icon}`;
     button.append(glyph);
