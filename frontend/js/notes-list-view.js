@@ -545,6 +545,9 @@ function compareCategoryNames(a, b) {
 //: notes app.
 function wireSidebarRowKeys(li) {
   li.tabIndex = 0;
+  //: A row says what it is (L-ui-modernisation-327: a screen reader read "list item"). A tree item, not an
+  //: option, because a row can hold its own ⋯ menu button, which an option may not.
+  li.setAttribute("role", "treeitem");
   li.addEventListener("keydown", (event) => {
     if (event.target !== li) return;
     if (event.key === "Enter" || event.key === " ") {

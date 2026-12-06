@@ -197,6 +197,8 @@ drawSidebar.sheetRow = (ul, label, title, open) => {
 //: is also on Shift+F10 and the context key like every row menu. The stop
 //: follows focus, so Tab back into the list lands where it left.
 function sidebarRovingRows(ul) {
+  ul.setAttribute("role", "tree");
+  ul.setAttribute("aria-label", "Notes filters and categories");
   const rows = [...ul.children];
   const stop = rows.find((li) => li.getAttribute("aria-current") === "true") || rows[0];
   for (const li of rows) {
