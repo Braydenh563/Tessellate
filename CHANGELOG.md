@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Gantt, Pie, State, Class and ER say their picture is not clickable. L-documents-129.
 - Draft notes saved from an answer are left out of retrieval. L-chat-351.
 - History_dropped counts from the exchanges sent. L-chat-366.
 - "what do I know about X" leads with the defining note's facts. L-chat-317.

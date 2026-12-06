@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 6 | 0 | 0 | 0 | 6 |
 | chat | 0 | 24 | 0 | 0 | 0 | 24 |
 | whiteboard | 0 | 3 | 0 | 0 | 0 | 3 |
-| documents | 0 | 5 | 0 | 0 | 0 | 5 |
+| documents | 0 | 4 | 0 | 0 | 0 | 4 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 22 | 0 | 0 | 0 | 22 |
-| all | 0 | 73 | 0 | 0 | 0 | 73 |
+| all | 0 | 72 | 0 | 0 | 0 | 72 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -60,7 +60,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## documents
 - [ ] **L-documents-124** `documents` open, S: Diagram builder kinds start inconsistently and the status line is stale after a kind change. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: Sequence, Mind map, Timeline open empty while Gantt, Pie, State, Class, ER open with samples; status line keeps the old kind's sentence (diagram-kinds.js, diagram-kinds-more.js)
-- [ ] **L-documents-129** `documents` open, L: Gantt, Pie, State, Class and ER diagrams get pickable boxes, or say they are edited as text. From Fable docs audit 2026-12-06. Evidence: row 5: Gantt, Pie, State, Class, ER have 0 overlay boxes
 - [ ] **L-documents-130** `documents` open, L: Large diagrams: open and rename without multi-second main-thread stalls. From Fable docs audit 2026-12-06. Evidence: row 6: 4x CPU 40-node flowchart open 2977 ms; rename 742+1370 ms; mermaid self 736 ms
 - [ ] **L-documents-131** `documents` open, M: Typing in a long document stays under the long-task line. From Fable docs audit 2026-12-06. Evidence: row 7: 4x CPU typing in 14,463-word doc: 42 long tasks, max 336 ms (renderDocProse, docCmUpdate, docToolsOnInput)
 - [ ] **L-documents-168** `documents` open, S: Against VS Code and Zed. From deep audit 2026-12-06 code #23 (low, missing). Evidence: no rename symbol (F2 does nothing), no "Go to symbol" key, the 10 s run timeout is not configurable, 500,000-character cap ("The text can be at most 500,000 characters.") (run).
