@@ -576,6 +576,8 @@ def _in_window(view: NoteView, window: tuple, *, mentions: bool = True) -> bool:
     writing ("what did I write on Friday"), which only creation answers."""
     if mentions and view.note.get("dated_in_window"):
         return True
-    if view.note.get("changed_in_window"):
+    changed = str(view.note.get("changed_in_window") or "")
+    #: Changed on a day of this window, when the question asked two (L-chat-371).
+    if changed and (len(changed) < 10 or window[0].isoformat() <= changed[:10] <= window[1].isoformat()):
         return True
     return view.written is not None and window[0] <= view.written <= window[1]

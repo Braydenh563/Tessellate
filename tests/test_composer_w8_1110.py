@@ -89,7 +89,8 @@ def test_a_habit_is_not_a_deadline_in_a_week_list(btask):
 
 def test_a_day_with_nothing_says_the_next_one_without_a_stray_stop(btask):
     text = btask("is there anything on Sunday")
-    assert "launch. (" not in text and "Coming up after that: Deadline: Monday 16 November 2026 for the launch." in text, text
+    #: The deadline says whose it is, from its note's title (L-chat-336: due lines carry their subject).
+    assert "launch. (" not in text and "Coming up after that: Orchard project deadline: Monday 16 November 2026 for the launch." in text, text
 
 
 # --- B15 an event question is answered from the notes' own sentences first --------------------------------

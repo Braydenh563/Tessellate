@@ -225,7 +225,7 @@ def empty_window(when: str, first: date | None, last: date | None, *, voice: str
         return EMPTY_NOTEBOOK if voice in ("natural", "professional") else lead
 
     def day(d: date) -> str:
-        return realise.localised_days(f"{d.day} {d:%B}" if d.year == today.year else f"{d.day} {d:%B %Y}")
+        return realise.say_day(d, today, weekday=False)
 
     if window and window[0] > last:
         ago = (today - last).days

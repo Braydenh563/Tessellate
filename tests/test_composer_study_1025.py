@@ -175,7 +175,8 @@ PLAN = [
     ("what's due this week", r"Hand in the essay", r""),
     ("what is due this week?", r"Friday 23 October", r""),
     ("what do I have this week", r"Dentist booked for Friday", r""),
-    ("anything due tomorrow", r"Nothing is dated|Gym", r"Hand in the essay"),
+    #: Overdue is no longer listed under a day ahead (L-chat-336): tomorrow is said as empty, the essay never listed in it.
+    ("anything due tomorrow", r"[Nn]othing (?:is )?dated for tomorrow", r"\n- Hand in the essay"),
     ("what's due next week", r"Call the landlord", r"Hand in the essay"),
     ("what's coming up", r"Hand in the essay", r""),
     ("deadlines this week", r"Hand in the essay", r""),

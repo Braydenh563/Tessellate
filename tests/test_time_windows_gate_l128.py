@@ -69,10 +69,12 @@ AHEAD = [
     ("what is due in two weeks", d(11, 28), d(11, 28)),
     ("what is due on Friday", d(11, 20), d(11, 20)),
     ("what is due by Friday", d(11, 14), d(11, 20)),
-    ("what is coming up this week", d(11, 14), d(11, 20)),
+    #: A Saturday's "this week" runs to the next Sunday: the one Monday to Sunday week (L-chat-336).
+    ("what is coming up this week", d(11, 14), d(11, 22)),
     ("what's on next Tuesday", d(11, 17), d(11, 17)),
     ("what's on tomorrow", d(11, 15), d(11, 15)),
-    ("what is due this week", d(11, 14), d(11, 20)),
+    #: A Saturday's "this week" runs to the next Sunday: the one Monday to Sunday week (L-chat-336).
+    ("what is due this week", d(11, 14), d(11, 22)),
     ("what is due next Monday", d(11, 16), d(11, 16)),
     ("what is due on the 20th", d(11, 20), d(11, 20)),
     ("what is due on 25 December", d(12, 25), d(12, 25)),

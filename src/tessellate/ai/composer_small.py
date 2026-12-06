@@ -145,7 +145,7 @@ def wrote_ago(out: _Answer, question: str, view: NoteView) -> bool:
     if not re.search(r"\bhow long ago\b", question, re.I):
         return False
     when = view.written
-    day = f"{when:%A} {when.day} {when:%B}" + (f" {when.year}" if when.year != out.today.year else "")
+    day = realise.say_day(when, out.today)
     out.m(f"You wrote the {view.title} note {ago((out.today - when).days)}, on {day}.")
     return True
 

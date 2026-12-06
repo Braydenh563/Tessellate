@@ -112,7 +112,7 @@ def _note(ctx: Ctx, note_id: int | None) -> dict | None:
 
 def _written(note: dict | None) -> str:
     made = (note or {}).get("created_at")
-    return realise.localised_days(f"{made:%A} {made.day} {made:%B}") if isinstance(made, datetime) else "an earlier day"
+    return realise.say_day(made) if isinstance(made, datetime) else "an earlier day"
 
 
 def _how_read(ctx: Ctx, item: Item, note: dict | None) -> str:

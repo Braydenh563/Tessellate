@@ -175,14 +175,34 @@ def _last_day(view: NoteView) -> date:
 
 def _recall(out: _Answer, p: Plan, views: list[NoteView], question: str) -> None:
     """Recall by time (decision 31's schema): the notes in the window, newest
-    first, grouped by day, under the count; "nothing from then" when none."""
+    first, grouped by day, under the count; "nothing from then" when none.
+    Two windows asked ("last week or the week before", L-chat-371) are each
+    answered, in the order asked."""
+    if not p.windows:
+        _recall_window(out, p, views, question)
+        return
+    for index, (first, last, phrase) in enumerate(p.windows):
+        if index:
+            out.t("para")
+        one = replace(p, window=(first, last), window_phrase=phrase, windows=[])
+        _recall_window(out, one, views, question, said=None if index == 0 else _span_said(out, phrase, first, last))
+
+
+def _span_said(out: _Answer, phrase: str, first: date, last: date) -> str:
+    """"the week before, 23 to 29 November": a window named off another one says its days."""
+    lo = out.day(first)
+    lo = lo.split(" ")[0] if first.month == last.month and first.year == last.year and lo[:1].isdigit() else lo
+    return f"{phrase}, {lo} to {out.day(last)}" if first != last else f"on {out.day(first)}"
+
+
+def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, said: str | None = None) -> None:
     wrote = bool(_WROTE_VERB.search(question or ""))
     #: A board or a mind map is made, not written: it is no "note" in the count.
     inside = sorted(
         (v for v in views if _in_window(v, p.window, mentions=not wrote) and str(v.note.get("kind") or "note") not in ("board", "map")),
         key=lambda v: (_last_day(v), -v.rank), reverse=True,
     )
-    said = window_said(_as_typed(p.window_phrase, question), p.window)
+    said = said or window_said(_as_typed(p.window_phrase, question), p.window)
     if p.around:
         inside, said = _nearest_first(out, p, inside)
     if not inside:

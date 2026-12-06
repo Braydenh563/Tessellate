@@ -74,7 +74,7 @@ def test_item1_a_reminder_is_offered_only_for_a_question_about_the_task(asked, o
 @pytest.mark.parametrize("q", ["when is my exam", "what date is my exam", "when do I have my exam", "when's the exam"])
 def test_item2_when_is_my_exam_names_the_reminder_and_the_note(ask, q):
     said = ask(q)
-    assert "Exam" in said and "12 November" in said and "9am" in said, said
+    assert "Exam" in said and "12 November" in said and "9am" in said, said  #: The one clock formatter: 12 hour by default (L-chat-335).
     assert "hall B" in said and "Problem set 5" in said, said
 
 

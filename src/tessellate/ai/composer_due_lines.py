@@ -1,0 +1,72 @@
+"""Due lines (composer_plan.Event) said once and with a subject (L-chat-336): a reminder and the
+note line of the same due thing fold into one line carrying the note's link,
+and a subjectless dated line ("Due Monday") takes its note's name. Split from
+composer_plan, whose events these are."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import replace
+
+from tessellate.ai import study
+from tessellate.core.lazyre import lazy_compile
+
+
+def _stem_set(text: str) -> set[str]:
+    return set(study.content_stems(text))
+
+
+_PRONOUN_LEAD = lazy_compile(r"(?:he|she|it) (?=(?:is|was|will|has)\b)", re.I)
+#: A dated line with no subject of its own: the due day alone ("Due Monday", "By Friday", "Is due on the 14th").
+_SUBJECTLESS = lazy_compile(r"(?:(?:is|are|it's|it is)\s+)?(?:due|by|deadline|submit by|hand in by)\b", re.I)
+
+
+def with_subject(text: str, title: str) -> str:
+    """A dated line with its note's name as its subject where it has none of its own."""
+    if not title or title.endswith("…"):
+        return text
+    lead = _PRONOUN_LEAD.match(text)
+    if lead and len(title.split()) <= 4:
+        return f"{title} {text[lead.end():]}"
+    if _SUBJECTLESS.match(text) and len(title.split()) <= 6:
+        #: "Due Monday 14 December." under "Assignment 2" says what is due (L-chat-336).
+        return f"{title} {text[:1].lower()}{text[1:]}"
+    return text
+
+
+#: The verbs a reminder opens with, which are not what it is about ("Submit the CAB432 report": the report).
+_ACT_STEMS = frozenset(study.stem(w) for w in "submit call book pay buy finish send email check do go meet start hand get make bring take".split())
+
+
+def _head(text: str) -> str:
+    """The first word a line is about, its opening verb passed over: "dentist" in "Dentist appointment"."""
+    return next((s for s in study.content_stems(text) if s not in _ACT_STEMS and not s.isdigit()), "")
+
+
+def _same_thing(reminder, note) -> bool:  # noqa: ANN001
+    """A reminder and a note line on one day with one head noun are one due thing (L-chat-336)."""
+    head = _head(reminder.text)
+    return bool(head) and reminder.day == note.day and head in {_head(note.text), _head(note.title)}
+
+
+def merge(reminders: list, notes: list) -> list:
+    """A reminder made from a note's sentence is one line, not two; so is a
+    reminder beside the note line of the same due thing, said once with the
+    note's link."""
+    #: Copies: the reminders' events are read again by later calls, which must not see this note's link.
+    kept = [replace(r) for r in reminders]
+    seen = {(e.day, frozenset(_stem_set(e.text))) for e in reminders}
+    for e in notes:
+        stems = _stem_set(e.text)
+        if any(d == e.day and stems and len(stems & s) / max(1, min(len(stems), len(s))) >= 0.7 for d, s in seen):
+            continue
+        twin = next((r for r in kept if r.kind == "reminder" and r.note_id is None and _same_thing(r, e)), None)
+        if twin is not None:
+            twin.note_id, twin.title, twin.shown = e.note_id, e.title, e.shown
+            continue
+        key = (e.day, frozenset(stems))
+        if key in seen:
+            continue
+        seen.add(key)
+        kept.append(e)
+    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))

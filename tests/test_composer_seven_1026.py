@@ -18,6 +18,7 @@ def test_definition_does_not_volunteer_tasks(ask):  # noqa: F811
 def test_next_exam_uses_reminder(ask, q):  # noqa: F811
     said = ask(q)
     assert "12 Nov" in said or "November" in said or "Nov 12" in said, said
+    #: The one clock formatter: 12 hour by default (L-chat-335).
     assert "9am" in said, said
 
 
