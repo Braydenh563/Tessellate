@@ -155,3 +155,13 @@ def test_packages_unavailable_cards_are_not_dimmed_by_opacity_and_small_text_is_
     blurb = re.search(r"\.tour-row-blurb\s*\{([^}]*)\}", dock).group(1)
     assert "var(--ink)" in blurb
     assert re.search(r"#searxng-host-state\.chip\s*\{[^}]*color:\s*var\(--ink\)", dock)
+
+
+def test_palette_bare_prompt_lists_commands_chord_toggles_and_midword_hits_yield():
+    # L-ui-modernisation-364 (source-level: the palette was not driven in a browser).
+    text = (JS / "app-palette.js").read_text()
+    assert "async function openPalette(opts)" in text
+    assert re.search(r"opts\?\.toggle && !window\.paletteEarly && !\$\(\"palette-overlay\"\)\.classList\.contains\(\"hidden\"\)\) return closePalette\(\)", text)
+    assert 'if (!rows.length && !needle) return paletteBase("");' in text
+    assert "const wordStart = scored.some((s) => s.score >= 4);" in text
+    assert "s.score !== 3" in text
