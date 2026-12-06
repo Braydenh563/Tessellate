@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9594, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3941, tests 27898, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9595, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3941, tests 27900, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
-## Frontend functions (9594)
+## Frontend functions (9595)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2581,13 +2581,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:349 |
 | `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:185 |
 
-### frontend/js/avatars.js (14)
+### frontend/js/avatars.js (15)
 
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyCustom` | frontend/js/avatars.js:403 |
 | `nameMarkBuddyCustomReset` | frontend/js/avatars.js:400 |
-| `nameMarkKeyboard` | frontend/js/avatars.js:1184 |
+| `nameMarkHoverRows` | frontend/js/avatars.js:1188 |
+| `nameMarkKeyboard` | frontend/js/avatars.js:1207 |
 | `nameMarkLean` | frontend/js/avatars.js:975 |
 | `nameMarkLookLean` | frontend/js/avatars.js:418 |
 | `nameMarkNextSerial` | frontend/js/avatars.js:1135 |
@@ -15911,7 +15912,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5888 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2397 |
 | forms | frontend/css/01-forms-settings.css:228 |
-| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5410 |
+| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5387 |
 | glass restraint (UI_MODERNISATION_PLAN.md, Phase 3) | frontend/css/07-whiteboard-misc.css:8013 |
 | graph minimap | frontend/css/02-chat-graph.css:3604 |
 | graph polish | frontend/css/03-dashboard-widgets.css:3736 |
@@ -16063,7 +16064,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the bottom docks | frontend/css/07-whiteboard-misc.css:9656 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6593 |
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1434 |
-| the chat sidebar on a phone | frontend/css/02-chat-graph.css:5001 |
+| the chat sidebar on a phone | frontend/css/02-chat-graph.css:4978 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1593 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3901 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8206 |
@@ -16110,7 +16111,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the live action line | frontend/css/02-chat-graph.css:4220 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:15377 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:831 |
-| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5023 |
+| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5000 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12451 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8401 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19331 |
@@ -16178,7 +16179,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:375 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1413 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5431 |
-| what the answering model is | frontend/css/02-chat-graph.css:4820 |
+| what the answering model is | frontend/css/02-chat-graph.css:4797 |
 | what the phone block assumed, and the sheet undoes | frontend/css/07-whiteboard-misc.css:10180 |
 | whiteboard fixes (§41) | frontend/css/07-whiteboard-misc.css:1529 |
 | whiteboard objects: images and text boxes, neither tied to a note | frontend/css/07-whiteboard-misc.css:1 |
@@ -16190,7 +16191,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |---|---|
 | frontend/css/00-tokens-shell.css | 3510 |
 | frontend/css/01-forms-settings.css | 6814 |
-| frontend/css/02-chat-graph.css | 5521 |
+| frontend/css/02-chat-graph.css | 5498 |
 | frontend/css/03-dashboard-widgets.css | 5284 |
 | frontend/css/04-chat-dock-appearance.css | 6702 |
 | frontend/css/05-sidebars-themes.css | 6116 |
@@ -16207,7 +16208,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4532 |
+| frontend/css/characters-lazy.css | 4535 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -34581,7 +34582,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27898)
+## Tests (27900)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36518,7 +36519,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_holidays_l64.py | 3 |
 | tests/test_hover_focus_pairs.py | 4 |
 | tests/test_hover_grounds_have_a_radius.py | 1 |
-| tests/test_hover_invalidation_l367.py | 4 |
+| tests/test_hover_invalidation_l367.py | 6 |
 | tests/test_howto_lead_l229.py | 3 |
 | tests/test_icon_buttons_are_named_s40.py | 1 |
 | tests/test_icon_conventions.py | 18 |
