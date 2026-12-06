@@ -359,6 +359,9 @@
     collapseBtn.type = "button";
     collapseBtn.title = "Hide or show the sidebar";
     collapseBtn.setAttribute("aria-label", "Hide or show the sidebar");
+    //: A region toggle says whether its region is open (L-ui-modernisation-351); the first click replays a saved fold.
+    collapseBtn.setAttribute("aria-expanded", "true");
+    collapseBtn.setAttribute("aria-controls", aside.id);
     //: A flex button, so the markup carries no whitespace between its icons.
     collapseBtn.innerHTML = `<svg class="icon-expanded" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg><svg class="icon-collapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg><i class="ph ph-push-pin icon-peek" aria-hidden="true"></i>`;
     //: The peek's icon is a pin, "keep it open": it was drawn as a bell, the
@@ -374,6 +377,7 @@
         return;
       }
       const folded = aside.classList.toggle("sidebar-collapsed");
+      collapseBtn.setAttribute("aria-expanded", String(!folded));
       aside.parentElement.classList.toggle("layout-sidebar-collapsed", folded);
       //: Remembered, like its width (INBOX 432: a reload unfolded it).
       try {

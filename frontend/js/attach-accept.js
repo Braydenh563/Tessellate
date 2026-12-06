@@ -113,6 +113,6 @@
   };
   //: The desk window has no `handleFileUpload` (capture-upload.js is the app's): without the guard this file threw at
   //: its first line there and ATTACH_ACCEPT never existed (L-ui-modernisation-350).
-  if (typeof handleFileUpload === "function") handleFileUpload.run = run;
+  if (window.handleFileUpload) window.handleFileUpload.run = run;
   Object.assign(window, { ATTACH_ACCEPT });
 })();

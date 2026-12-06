@@ -145,22 +145,28 @@ function flashCopied(button) {
   }, 1200);
 }
 
+//: One copy path that leaves the page as it found it (L-ui-modernisation-351): the textarea fallback selects text and its
+//: removal dropped focus to the body, and nothing said "Copied" to a screen reader. Focus goes back to where it was.
+function copyDone(button, from) {
+  flashCopied(button);
+  if (from && from.isConnected && document.activeElement !== from) from.focus({ preventScroll: true });
+  announce("Copied");
+  return true;
+}
+
 async function copyToClipboard(text, button) {
   if (!text) return false;
+  const from = document.activeElement;
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
-      flashCopied(button);
-      return true;
+      return copyDone(button, from);
     }
   } catch {
     // Permission refused or the context is not what it claimed, fall through
     // rather than reporting failure while a working path is still untried.
   }
-  if (copyViaTextarea(text)) {
-    flashCopied(button);
-    return true;
-  }
+  if (copyViaTextarea(text)) return copyDone(button, from);
   lazyScript("/js/chat-edit.js").then(() => showCopyFallback(text));
   return false;
 }
