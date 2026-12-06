@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 4 | 0 | 0 | 0 | 4 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 11 | 0 | 0 | 0 | 11 |
+| ui-modernisation | 0 | 9 | 0 | 0 | 0 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 15 | 0 | 0 | 0 | 15 |
-| all | 0 | 54 | 0 | 0 | 0 | 54 |
+| all | 0 | 52 | 0 | 0 | 0 | 52 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -67,8 +67,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-353** `ui-modernisation` open, M: Chat turn render under 100 ms per task, measured in a sweep. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #18: long tasks 196 to 344 ms per chat turn at 1x CPU (276 with the web panel)
 - [ ] **L-ui-modernisation-367** `ui-modernisation` open, M: Companion placement and pointer reads force layout on a page the last act dirtied (chip, Library press, dashboard hover), plus follow-on from L-ui-modernisation-319. From agent atlas-1206 lag probe 2026-12-06. Evidence: 4x CPU, event timing: chip pointerup 200 to 272 ms and click proc 38 to 72 ms (nameMarkBuddyHeadAt getBoundingClientRect 494 ms inclusive in a 6-chip profile, forced layout of the page the act just dirtied; avatars-notice.js onpointermove forced 108 ms); Library tab press frame 1133 ms (app.js Response.json.then 703 ms, forced 563 ms); nameMarkBuddyAfterCleanTask 287 ms forced 259 ms; dash-grid pointerout 120 to 152 ms on a near-empty dashboard (the owner's 952 ms needs a full dashboard); library-links onload forced layout not reproduced (11 ms, forced 0)
 - [ ] **L-ui-modernisation-368** `ui-modernisation` open, M: Desktop companion idle: smoother, more biological, flowy not framey (frame rate or interpolation). From agent atlas-1206 2026-12-06. Evidence: arms are calm and deterministic (arm band 553/1308 to 67/124); the owner also asked flowy not framey: idle is 24 frames at 6 fps, so smoothness needs more frames or interpolation between frames in the overlay
-- [ ] **L-ui-modernisation-372** `ui-modernisation` open, M: Settings on a phone is a narrow floating card with very long single sections and one select for navigation. From deep audit 2026-12-06 ux #4 (med, ux (phone)). Evidence: At 360x740: overlay padding 24 px, card spans 24..336, content 42..316 (274 px of 360). Section scroll heights: Extras 13,684 px, Tools 13,151, Account 9,711, Tasks 5,609. The only way between sections is `select#settings-jump`.
-- [ ] **L-ui-modernisation-376** `ui-modernisation` open, S: Page structure. From deep audit 2026-12-06 ux #8 (low, a11y). Evidence: no visible `h1` on any tab, and the heading order varies by tab. Headings start at h2; Timeline starts at h3; Graph has none. `main#app-main` is `display: contents`. axe `region` flags `#tab-bar` and both skip links as outside landmarks. Timeline day headings contain their buttons, so the heading names read "Wed, Dec 9Add" and "Today90Start today".
 
 ## timeline
 

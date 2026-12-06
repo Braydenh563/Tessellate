@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The phone tab dock is a named landmark. L-ui-modernisation-376.
+- Phone Settings lists fold (Extras rows under Details, Tools by group). L-ui-modernisation-372.
 - /tidy and /duplicates kept until the notebook changes. L-general-158.
 - GET /entries default page is 200 (was 1000); dashboard asks for 1000 explicitly. L-general-120.
 - Search counts at zero, unknown title field and long tags answered. L-general-132.
