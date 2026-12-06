@@ -56,6 +56,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     SealMe,
     SealedText,
     SealedTitle,
+    PermanentIds,
     WorkspaceMixin,
     _SEALED_COLUMNS,
     _SPACE_SEALED,
@@ -516,6 +517,7 @@ class Category(Base, WorkspaceMixin):
     __tablename__ = "categories"
     __table_args__ = (
         UniqueConstraint("workspace_id", "name", name="uq_categories_workspace_name"),
+        {"sqlite_autoincrement": True},
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -569,7 +571,7 @@ class NoteGroupMember(Base):
     added_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
-class Entry(Base, WorkspaceMixin):
+class Entry(Base, WorkspaceMixin, PermanentIds):
     __tablename__ = "entries"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -1202,7 +1204,7 @@ class StagedEmbedding(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Attachment(Base, WorkspaceMixin):
+class Attachment(Base, WorkspaceMixin, PermanentIds):
     """A file the user attached to an entry. The bytes live in
     the uploads/ folder under a random stored_name; the original
     filename is kept for downloads."""
@@ -1244,7 +1246,7 @@ class Attachment(Base, WorkspaceMixin):
     vision_ocr_model: Mapped[str | None] = mapped_column(String(200), default=None)
 
 
-class Conversation(Base, WorkspaceMixin):
+class Conversation(Base, WorkspaceMixin, PermanentIds):
     """A saved chat. Turns are a JSON list of
     {"role": "user"|"assistant", "content": str, "thinking": str|None}
     - one blob per conversation is the boring right size for a
@@ -1333,7 +1335,7 @@ class AskTurn(Base, WorkspaceMixin):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Bookmark(Base, WorkspaceMixin):
+class Bookmark(Base, WorkspaceMixin, PermanentIds):
     """A saved link to somewhere outside the notebook.
 
     Notes and documents already link to *each other* ([[wiki links]],
@@ -1387,7 +1389,7 @@ class Bookmark(Base, WorkspaceMixin):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Goal(Base):
+class Goal(Base, PermanentIds):
     """A goal or a list (Brief 98): titled, ticked-off items with progress. `kind` is "goal" (`target_date`, achieved with `done_at`) or "list".
     `term` (L-chat-304) is short, medium, long, someday or "". `repeat` (daily, weekly, monthly; lists only), its `period_start` and the JSON
     `history` of past periods are L-chat-303 (`repo/goal_repeat.py`). Additive columns: `_add_missing_columns` puts them on an old database."""
@@ -1469,7 +1471,7 @@ class DocumentBookmark(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Reminder(Base, WorkspaceMixin):
+class Reminder(Base, WorkspaceMixin, PermanentIds):
     """A reminder, optionally attached to an entry."""
 
     __tablename__ = "reminders"
@@ -1766,7 +1768,7 @@ class BoardLibrary(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
 
-class BoardLibraryItem(Base):
+class BoardLibraryItem(Base, PermanentIds):
     """One saved thing: a selection, a shape, a style or palette, a preset, a
     branch or a whole board as a template. Placing one makes independent rows
     that remember `library_ref` (decision 25), so a later edit here never

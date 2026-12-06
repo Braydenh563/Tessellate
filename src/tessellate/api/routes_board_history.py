@@ -114,8 +114,8 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
             rows = whiteboard_repo.events_of(db, etype, chunk)
             for row in rows:
                 out.setdefault(f"{kind}:{row.entity_id}", []).append(row)
-    #: **Only this board's part of each log.** SQLite gives a deleted row's id
-    #: to the next row made (no AUTOINCREMENT), so one id's log can hold an
+    #: **Only this board's part of each log.** A database from before ids were permanent (L-general-126) gave a deleted row's id
+    #: to the next row made, so one id's log can hold an
     #: item from another board before this one: each event is placed by the
     #: board its payload names, or by the one before it when it names none
     #: (a compacted row names nothing: before any board is named, it waits for
@@ -203,8 +203,8 @@ def _replay(rows: list[AuditLog], event_id: int, present: bool, state: dict) -> 
             continue
         after = payload.get("after")
         if isinstance(after, dict):
-            #: A `created` starts the row afresh: SQLite hands a deleted
-            #: row's id to the next row made (no AUTOINCREMENT), so one
+            #: A `created` starts the row afresh: an older database handed a deleted
+            #: row's id to the next row made (L-general-126), so one
             #: id's log can hold two items, the second starting here.
             if payload.get(events.COMPACTED) or _begins(row):
                 state, unknown = dict(after), False
@@ -242,7 +242,23 @@ def _states_at(
         if state.get("board_id", board_id) != board_id:
             continue
         states[key] = state
+    _drop_dangling_links(states)
     return states, known
+
+
+def _drop_dangling_links(states: dict[str, dict]) -> None:
+    """A connector with an end on nothing was not on the board at that moment.
+
+    Deleting a card or shape removes the connectors on it without an event of
+    their own, so a replay would keep them forever; a reused id used to hide
+    that by giving the id to a later row. `restore_board` already drops a
+    remade connector left with an end on nothing, and the moment view now agrees."""
+    for key in [k for k in states if k.startswith("sketch:")]:
+        data = _link_data(states[key].get("data"))
+        if data is not None and any(
+            f"{data.get(kind_key) or 'node'}:{data[id_key]}" not in states for id_key, kind_key in _link_ends(data)
+        ):
+            del states[key]
 
 
 def _moments(rows: list[AuditLog]) -> list[dict]:

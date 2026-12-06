@@ -1,8 +1,9 @@
 """The filer's "looks like a duplicate of" pointer never outlives the note it names.
 
 Source: LEDGER L-general-21 (docs/ARCHITECTURE.md:1806). `Entry.filing_similar_id` is not a
-foreign key on purpose, and entry ids are handed to the next note made (no AUTOINCREMENT), so a
-pointer left behind by a purge named an unrelated new note as the duplicate.
+foreign key on purpose, and entry ids were handed to the next note made (before L-general-126), so a
+pointer left behind by a purge named an unrelated new note as the duplicate. Ids are
+never reused now; the pointer is still cleared, for databases that reused one.
 """
 
 from __future__ import annotations
@@ -27,10 +28,10 @@ def test_purging_a_note_clears_every_pointer_to_it(session):
     manager_purge.purge_entries(session, [gone])
     session.expire_all()
     assert session.get(Entry, kept.id).filing_similar_id is None
-    #: The id is free again: the next note may take it, and must not be named the duplicate.
+    #: The next note never takes the purged id, and is not named the duplicate.
     fresh = manager.create_entry(session, "a grocery list", tags=[])
     session.commit()
-    assert fresh.id == gone_id
+    assert fresh.id != gone_id
     assert session.get(Entry, kept.id).filing_similar_id is None
 
 

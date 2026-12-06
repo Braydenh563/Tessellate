@@ -53,7 +53,7 @@ HELP_TOPICS: list[dict] = [
             "Use a template, dictate with the microphone icon, sketch with the "
             'palette icon, or run "Improve" to proofread first, which needs no model (rewording does). '
             "A note's ... menu has Generate title, which with no model takes the title from the "
-            "note's first sentence and is named Title from its words. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
+            "note's first sentence and is named Title from its words; it is offered only on a note that has no title yet. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
             '"Split into notes", which turns a block of pasted text into several '
             "notes, split by its headings, paragraphs and subjects with no model and by meaning, "
             "auto-linked, with one. The box's formatting toolbar sits under the text and holds Turn into and Ask Atlas "

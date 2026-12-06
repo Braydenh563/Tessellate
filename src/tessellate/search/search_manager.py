@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks
+from tessellate.search import long_question, matrix_hooks, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.repo import memberships
 
@@ -216,9 +216,11 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
     entries = list(session.scalars(select(Entry).where(*base, Entry.id.in_(scores))))
     phrase = " ".join(phrase_terms)
 
-    def sort_key(entry: Entry) -> tuple[int, float, int]:
+    def sort_key(entry: Entry) -> tuple[int, int, float, int]:
         has_phrase = phrase in re.sub(r"\W+", " ", (entry.content or "").lower())
-        return (0 if has_phrase else 1, scores.get(entry.id, 0.0), -entry.id)
+        #: The title that is the words typed, then the ones that start with them, lead (L-general-127).
+        level = title_rank.tier(title_rank.opening(entry.content), query)
+        return (-level, 0 if has_phrase else 1, scores.get(entry.id, 0.0), -entry.id)
 
     entries.sort(key=sort_key)
     return entries[:limit]
@@ -1191,9 +1193,12 @@ def last_search() -> dict:
 
 
 def _rank(
-    semantic: list[tuple[Entry, float]] | None, keyword: list[Entry], limit: int
+    semantic: list[tuple[Entry, float]] | None, keyword: list[Entry], limit: int, typed: str = ""
 ) -> tuple[list[Entry], str]:
     ranked, mode = _rank_inner(semantic, keyword, limit)
+    #: Fusing ranks by position, so a note named exactly what was asked could land below ones that
+    #: only mention it; the title tier is read last, as the box's own ranking reads it (L-general-127).
+    ranked = title_rank.title_first(ranked, typed, lambda entry: title_rank.opening(entry.content)) if typed else ranked
     note_search_mode(mode)
     return ranked, mode
 
@@ -1648,7 +1653,7 @@ def _retrieve(
     kw_terms = _meaningful_terms(subject)
     semantic, keyword = _narrow_to_range(semantic, keyword, asked, mentioned)
 
-    entries, mode = _rank(semantic, keyword, limit)
+    entries, mode = _rank(semantic, keyword, limit, subject)
     miss = _when_nothing_ranked(session, entries, asked, mentioned, scope, semantic, any_time, limit, found, subject)
     if miss is not None:
         return miss

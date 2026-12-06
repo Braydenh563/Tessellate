@@ -434,6 +434,11 @@ function openGraphLinkPanel(edge, nodes) {
   generateBtn.type = "button";
   generateBtn.className = "ghost";
   setLabel(generateBtn, "ph:sparkle Generate");
+  //: Not offered with no model (L-general-124): the click could only end in the 503's plain line.
+  if (typeof modelStatus !== "undefined" && modelStatus?.ollama_running === false) {
+    generateBtn.disabled = true;
+    generateBtn.title = "No model is connected";
+  }
   generateBtn.addEventListener("click", async () => {
     setBusy(generateBtn, true, "Generating…");
     try {
