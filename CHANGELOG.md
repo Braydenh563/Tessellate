@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code editor, a run whose tab went away no longer stays in Activity as running: the lease prune now ends its ledger run as "ended: tab closed" (L-documents-147).
 - Companion, the corner figure no longer re-perches for each editor view or document you flick through: a perch gone or a control under it must hold for 0.6 s before it moves, and layout moves come once in 3 s at most (390 wide, 10 documents and 20 view switches in 15 s: 15 moves to 4, 83 position changes to 18; 1024 wide: 23 moves to 5). L-ui-modernisation-317.
 - Companion, the idle frame timing added for L-ui-modernisation-318 no longer runs under "Still when idle" (its first two quiet seconds were timed, a frame loop inside companionperf's idle window): Atlas idle +0.129 to +0.092 ms a frame, CI had 0.290 against 0.2.
 

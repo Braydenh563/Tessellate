@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13060, test files 3793, tests 27309, plan headings 701, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13060, test files 3794, tests 27310, plan headings 701, app scripts 43, boot scripts 59, script files 607.
 
 ## Frontend functions (9478)
 
@@ -28658,25 +28658,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Job` | src/tessellate/core/activity.py:87 |
 | `StopEvent` | src/tessellate/core/activity.py:49 |
-| `StreamNarrator` | src/tessellate/core/activity.py:424 |
-| `_no_icon` | src/tessellate/core/activity.py:418 |
+| `StreamNarrator` | src/tessellate/core/activity.py:428 |
+| `_no_icon` | src/tessellate/core/activity.py:422 |
 | `_prune` | src/tessellate/core/activity.py:196 |
-| `bind` | src/tessellate/core/activity.py:279 |
-| `clear` | src/tessellate/core/activity.py:553 |
-| `count` | src/tessellate/core/activity.py:202 |
-| `current_stop_event` | src/tessellate/core/activity.py:334 |
-| `current_stopped` | src/tessellate/core/activity.py:341 |
-| `finish` | src/tessellate/core/activity.py:208 |
-| `get` | src/tessellate/core/activity.py:526 |
-| `recent` | src/tessellate/core/activity.py:225 |
-| `snapshot` | src/tessellate/core/activity.py:547 |
+| `bind` | src/tessellate/core/activity.py:283 |
+| `clear` | src/tessellate/core/activity.py:557 |
+| `count` | src/tessellate/core/activity.py:206 |
+| `current_stop_event` | src/tessellate/core/activity.py:338 |
+| `current_stopped` | src/tessellate/core/activity.py:345 |
+| `finish` | src/tessellate/core/activity.py:212 |
+| `get` | src/tessellate/core/activity.py:530 |
+| `recent` | src/tessellate/core/activity.py:229 |
+| `snapshot` | src/tessellate/core/activity.py:551 |
 | `start` | src/tessellate/core/activity.py:170 |
-| `stop` | src/tessellate/core/activity.py:532 |
-| `stop_aware` | src/tessellate/core/activity.py:293 |
-| `stop_kind` | src/tessellate/core/activity.py:539 |
-| `tool_arguments_in_words` | src/tessellate/core/activity.py:397 |
-| `track` | src/tessellate/core/activity.py:233 |
-| `tracked_stream` | src/tessellate/core/activity.py:353 |
+| `stop` | src/tessellate/core/activity.py:536 |
+| `stop_aware` | src/tessellate/core/activity.py:297 |
+| `stop_kind` | src/tessellate/core/activity.py:543 |
+| `tool_arguments_in_words` | src/tessellate/core/activity.py:401 |
+| `track` | src/tessellate/core/activity.py:237 |
+| `tracked_stream` | src/tessellate/core/activity.py:357 |
 
 ### src/tessellate/core/afterunlock.py (6)
 
@@ -34026,7 +34026,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27309)
+## Tests (27310)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34590,6 +34590,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_cm_measure_loop_1031.py | 5 |
 | tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |
+| tests/test_code_audit_1206.py | 1 |
 | tests/test_code_colour.py | 5 |
 | tests/test_code_completion.py | 29 |
 | tests/test_code_documents.py | 53 |
@@ -38251,12 +38252,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:237 |
+| Needs hardware | docs/roadmap/LEDGER.md:236 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:233 |
+| Owner calls | docs/roadmap/LEDGER.md:232 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38436,7 +38437,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:242 |
+| Plan session briefs | docs/roadmap/LEDGER.md:241 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38498,25 +38499,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:45 |
-| chat | docs/roadmap/LEDGER.md:258 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:342 |
+| chat | docs/roadmap/LEDGER.md:257 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:341 |
 | documents | docs/roadmap/LEDGER.md:121 |
-| documents | docs/roadmap/LEDGER.md:282 |
-| general | docs/roadmap/LEDGER.md:215 |
+| documents | docs/roadmap/LEDGER.md:281 |
+| general | docs/roadmap/LEDGER.md:214 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:246 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:354 |
+| graph | docs/roadmap/LEDGER.md:245 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:353 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:169 |
-| mindmap | docs/roadmap/LEDGER.md:294 |
-| timeline | docs/roadmap/LEDGER.md:211 |
-| timeline | docs/roadmap/LEDGER.md:318 |
-| ui-modernisation | docs/roadmap/LEDGER.md:171 |
-| ui-modernisation | docs/roadmap/LEDGER.md:306 |
+| mindmap | docs/roadmap/LEDGER.md:168 |
+| mindmap | docs/roadmap/LEDGER.md:293 |
+| timeline | docs/roadmap/LEDGER.md:210 |
+| timeline | docs/roadmap/LEDGER.md:317 |
+| ui-modernisation | docs/roadmap/LEDGER.md:170 |
+| ui-modernisation | docs/roadmap/LEDGER.md:305 |
 | whiteboard | docs/roadmap/LEDGER.md:98 |
-| whiteboard | docs/roadmap/LEDGER.md:270 |
-| world-class | docs/roadmap/LEDGER.md:213 |
-| world-class | docs/roadmap/LEDGER.md:330 |
+| whiteboard | docs/roadmap/LEDGER.md:269 |
+| world-class | docs/roadmap/LEDGER.md:212 |
+| world-class | docs/roadmap/LEDGER.md:329 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
