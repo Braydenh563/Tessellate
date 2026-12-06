@@ -943,9 +943,9 @@
   //: 123 ms per key, and matching plus drawing inside one frame still 54 to 58 ms. Keys typed faster than
   //: that are matched and drawn once; an arrow or Enter before the frame reads what is typed.
   let paletteFrame = 0;
+  let paletteFrames = 0;  // a fresh token per frame asked for, never reused
   let paletteRank = 0;
   function paletteRenderNow(ranked = null) {
-    cancelAnimationFrame(paletteFrame);
     clearTimeout(paletteRank);
     paletteFrame = paletteRank = 0;
     if ($("palette-overlay").classList.contains("hidden")) return;
@@ -959,7 +959,10 @@
         paletteRank = 0;
         const query = $("palette-input").value;
         const ranked = { query, matches: paletteMatches(query) };
-        paletteFrame = requestAnimationFrame(() => paletteRenderNow(ranked));
+        //: The shared frame loop (prefs.js afterFrames), not a loop of its own; a draw made before it (an arrow,
+        //: Enter, a close) zeroes paletteFrame, so this one stands down.
+        const frame = (paletteFrame = ++paletteFrames);
+        afterFrames(() => paletteFrame === frame && paletteRenderNow(ranked), 1);
       });
     }
     paletteAskNotes($("palette-input").value);
