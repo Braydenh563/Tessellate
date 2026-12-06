@@ -52,7 +52,20 @@
     };
   })();
 
+  //: One pass a frame, not one per scroll event: a wheel sends several a frame and each walked the live menu
+  //: collection (102 ms over ten wheel steps on Notes at 4x CPU, L-ui-modernisation-334).
+  let menuScrollFrame = 0;
+  let menuScrollTarget = null;
   function closeActionMenusOnScroll(event) {
+    menuScrollTarget = event.target;
+    if (menuScrollFrame) return;
+    menuScrollFrame = requestAnimationFrame(() => {
+      menuScrollFrame = 0;
+      closeActionMenusAfterScroll(menuScrollTarget);
+    });
+  }
+
+  function closeActionMenusAfterScroll(target) {
     const openMenus = [];
     for (const menu of ACTION_MENUS) if (!menu.classList.contains("hidden")) openMenus.push(menu);
     if (openMenus.length === 0) return;
@@ -88,9 +101,9 @@
       return;
     }
 
-    if (event.target instanceof Node) {
+    if (target instanceof Node) {
       for (const open of openMenus) {
-        if (open.contains(event.target)) return;
+        if (open.contains(target)) return;
       }
     }
     closeActionMenus();

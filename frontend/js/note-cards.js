@@ -425,7 +425,15 @@ function fitNoteMetas(metas) {
       const row = meta.closest("li");
       if (row && !row.metaWait) {
         row.metaWait = 1;
-        row.addEventListener("contentvisibilityautostatechange", (event) => event.skipped || fitNoteMetas([meta]));
+        //: One shot: it unhooks when the row is drawn, and a fit that finds the row off screen again re-arms it, so
+        //: scrolling a fitted row in and out measures nothing (L-ui-modernisation-334).
+        const drawnAgain = (event) => {
+          if (event.skipped) return;
+          row.removeEventListener("contentvisibilityautostatechange", drawnAgain);
+          row.metaWait = 0;
+          fitNoteMetas([meta]);
+        };
+        row.addEventListener("contentvisibilityautostatechange", drawnAgain);
       }
     } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > [data-tag]")] });
   }
