@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 54 | 0 | 0 | 0 | 54 |
+| chat | 0 | 53 | 0 | 0 | 0 | 53 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 133 | 0 | 0 | 0 | 133 |
+| all | 0 | 132 | 0 | 0 | 0 | 132 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -69,7 +69,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-356** `chat` open, S: med perf: A slow `/api/show` (20 s in the fake) added 10.08 s to a chat turn, and the turn then ran with no tools. From harness audit 2026-12-06 row 9. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 9
 - [ ] **L-chat-357** `chat` open, S: med ux: With a 75 s model wait the stream carried no event between 0.06 s and 75.08 s (no heartbeat). From harness audit 2026-12-06 row 10. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 10
 - [ ] **L-chat-359** `chat` open, S: med bug: Settings, Memory meter counts the default persona: `in_prompt: 192` with 0 active preferences ("0 in use, about 192 of 600 characters"). From harness audit 2026-12-06 row 12. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 12
-- [ ] **L-chat-360** `chat` open, S: med ai: One model message parked 10 delete cards, 4 of them duplicates of a card already waiting (same note id twice). From harness audit 2026-12-06 row 13. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 13
 - [ ] **L-chat-361** `chat` open, S: med ai: "Regenerate with…" offers the embedding model as an answering model: `Answer this once with nomic-embed-text:l` (also a clipped name). From harness audit 2026-12-06 row 14. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 14
 - [ ] **L-chat-362** `chat` open, S: low ai: A refused private note carries `what_to_do: "The arguments were wrong. From harness audit 2026-12-06 row 15. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 15
 - [ ] **L-chat-363** `chat` open, S: low copy: With web off, the tool error reads `The 'read_url' tool is turned off in Settings, Tools it can use`; the switch is under Settings, Web search. From harness audit 2026-12-06 row 16. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 16

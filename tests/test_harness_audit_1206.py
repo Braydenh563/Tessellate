@@ -186,3 +186,11 @@ def test_the_confirm_card_is_a_named_group_with_one_live_region_and_gives_focus_
     assert "toolConsentAnnounce(card, event);" in source
     # After Allow the card is gone: focus goes to the composer; a failed press puts it back on Allow.
     assert source.count("toolConsentFocusBack();") == 1 and "allowButton.focus();" in source
+
+
+def test_an_identical_waiting_card_is_reused_not_parked_again(monkeypatch, session):
+    # L-chat-360: one message that asks for note 4 twice (and note 5 once) is two cards, not three.
+    calls = [{"name": "delete_note", "arguments": {"note_id": 4}}, {"name": "delete_note", "arguments": {"note_id": 5}}, {"name": "delete_note", "arguments": {"note_id": 4}}]
+    _ran, cards = _run(monkeypatch, session, "delete notes 4 and 5", [calls, []])
+    assert [c["arguments"]["note_id"] for c in cards] == [4, 5]
+

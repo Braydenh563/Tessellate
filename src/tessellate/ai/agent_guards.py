@@ -150,6 +150,8 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
         return None
     if (whole := all_it_names(c.session, c.state, c.name, c.arguments, plan_now) or exact_act_instead(c.session, c.state, c.name, plan_now)) is not None:
         return whole
+    if c.signature in c.state.waiting_calls:  # the same call, same arguments: its card is already in front of the person
+        return AWAITING_CONFIRMATION, []
     waiting = c.state.parked.get(c.name, 0)
     if waiting >= MAX_PARKED_CONFIRMS:
         c.state.count_failure(c.name)
@@ -164,6 +166,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     c.state.ran_writes.add(c.name)
     c.state.implied |= {"tag_note"} if c.name == "create_note" and c.arguments.get("tags") else set()  # the card carries the tags
     c.state.parked[c.name] = waiting + 1
+    c.state.waiting_calls.add(c.signature)
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).

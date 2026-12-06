@@ -44,6 +44,7 @@ below). Versioning is `0.x` while the app stabilises.
 ### All changes
 
 - Fixed: the chat's confirm card is a named group, is announced once to a screen reader, and after Allow focus goes to the message box instead of the page body (L-chat-358).
+- Fixed: one model message that asks for the same destructive call twice shows one confirm card, not two (L-chat-360).
 - Fixed: Settings, Memory names who suggested a preference: an outside program by its name, or "after Atlas read outside text", instead of "Suggested by Atlas" for all (L-chat-355).
 - Fixed: in Agent mode a model that is down, or one that writes nothing, now answers from your notes under the usual "model stopped" line, the way Ask does; the bubble no longer ends on a bare error (L-chat-354).
 - Fixed: a confirm card parked after the turn read outside text, and every online tool's card, no longer offers "Allow always for this chat" and is never pressed by an earlier one (L-chat-352).

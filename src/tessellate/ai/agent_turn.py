@@ -768,6 +768,8 @@ class _TurnState:
     tool_failures: dict[str, int] = field(default_factory=dict)
     #: Destructive calls parked for the user's approval this turn, per tool.
     parked: dict[str, int] = field(default_factory=dict)
+    #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
+    waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a
     #: search result, a file)? Then reaching out again needs a confirm.
     outside: bool = False
