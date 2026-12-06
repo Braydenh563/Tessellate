@@ -226,7 +226,12 @@ function formPrimaryButtons() {
 //: all of which are attributes or inline style on <html>, or with a resize.
 const spacingPxCache = new Map();
 window.addEventListener("resize", () => spacingPxCache.clear(), { passive: true });
-new MutationObserver(() => spacingPxCache.clear()).observe(document.documentElement, { attributes: true });
+//: Only the attributes that can move a spacing token: `data-scrolling` is set on <html> by every scroll gesture, and
+//: an unfiltered observer emptied the cache then, so each gesture paid a probe layout (L-general-163).
+new MutationObserver(() => spacingPxCache.clear()).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["style", "class", "data-density", "data-font", "data-simple", "data-mode", "data-chrome", "data-perf"],
+});
 
 function spacingPx(name, fallback) {
   if (spacingPxCache.has(name)) return spacingPxCache.get(name);
