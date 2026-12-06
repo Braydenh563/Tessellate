@@ -792,22 +792,6 @@ let prefsDirty = false;
 //: Every change schedules one quiet save a moment later, the same save the
 //: button used to run, so a burst of typing is one request, not one per key.
 let prefsAutoSaveTimer = 0;
-function markPrefsDirty() {
-  clearTimeout(prefsAutoSaveTimer);
-  prefsAutoSaveTimer = setTimeout(() => savePrefs({ quiet: true }), 700);
-  if (prefsDirty) return;
-  prefsDirty = true;
-  const button = $("prefs-save");
-  if (button) {
-    button.classList.add("primary");
-    button.textContent = "Save preferences";
-  }
-  const note = $("prefs-unsaved");
-  if (note) note.classList.remove("hidden");
-  const status = $("prefs-status");
-  if (status) status.textContent = "";
-}
-
 function markPrefsSaved() {
   prefsDirty = false;
   //: `getElementById`, not `$`: an unbuilt pane already looks saved, and `$` would build it (L675).

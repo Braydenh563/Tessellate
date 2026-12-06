@@ -309,10 +309,6 @@ function thinkingPaint(fold, raw) {
   body.paint(String(raw || "").replace(/<<<(?:end )?data[^<>]{0,40}>>>/g, ""));
 }
 
-function thinkingFoldIn(host) {
-  return host.querySelector(".thinking-fold") || host.appendChild(thinkingFold(false));
-}
-
 //: **Each reply wears the face of the persona that answered it** (the
 //: owner, 2026-09-27: "should we update the assistant chat bubble app logos
 //: to the persona avatars used for those specific chat messages??"; decided
@@ -400,97 +396,6 @@ function paintAssistantHeads(root = document) {
   for (const holder of root.querySelectorAll("[data-assistant-head]")) {
     if (!holder.firstChild) paintAssistantAvatar(holder, 20);
   }
-}
-
-// One "the AI did something" chip in a bubble (Wave G).
-// One line of a skill's result: what changed, a way to see it, and, where
-// an inverse exists: a way to put it back. The undo is a tool call the
-// server handed us, run through the same endpoint the confirm button uses.
-function changeRow(change, options = {}) {
-  const row = document.createElement("div");
-  row.className = "skill-change";
-  const label = document.createElement("span");
-  label.className = "skill-change-label";
-  // `setLabel`, not `.textContent`: a tool's own `label` carries this app's
-  // "ph:icon-name Rest of the text" convention (see `_merge_categories` and
-  // friends in ai/tools/categories.py, which write exactly that shape), and
-  // assigning it raw printed the icon spec as visible text, reported with
-  // a screenshot of three agent rows all reading "ph:folder Merged …".
-  setLabel(label, change.label || change.tool);
-  row.appendChild(label);
-
-  if (change.note_id && change.tool === "delete_note") {
-    // A binned note is not in the browse list flashEntry looks in, it is
-    // reachable only through the Library's own Bin filter until it is
-    // cleared or restored. See flashLibraryItem's own comment.
-    row.appendChild(
-      smallButton("View in bin", "Show this note in the bin", () =>
-        flashLibraryItem("archived", change.note_id)
-      )
-    );
-  } else if (change.note_id) {
-    row.appendChild(
-      smallButton("View", "Show this note", () => {
-        switchTab("notes");
-        showNotesSection("browse"); // focusing inside a hidden section does nothing
-        flashEntry(change.note_id);
-      })
-    );
-  }
-  // The other half of "take me to the thing the agent just changed", the
-  // groundwork (`agent._change_document_id`) has resolved a document's real
-  // id on every write since §21, but this was the one place that data never
-  // reached a button: `create_document`'s own change events carried it and
-  // nothing here ever read it.
-  if (change.document_id) {
-    row.appendChild(
-      smallButton("View", "Open this document", () => openDocumentFromNote(change.document_id))
-    );
-  }
-  // ROADMAP.md Tier 2 §13: the same View button, extended to the two kinds
-  // that never had a `_change_*_id` resolver at all: a reminder set or
-  // completed this turn, and a category a note landed in.
-  if (change.reminder_id) {
-    row.appendChild(
-      smallButton("View", "Show this reminder", () => flashReminder(change.reminder_id))
-    );
-  }
-  if (change.category_name) {
-    row.appendChild(
-      smallButton("View", "Show this category", () => flashCategory(change.category_name))
-    );
-  }
-  if (change.undo) {
-    const undo = smallButton("Undo", "Put this back the way it was", async () => {
-      undo.disabled = true;
-      try {
-        const result = await apiJson("/chat/tools/execute", {
-          method: "POST",
-          //: `steps` carries a batch undo (several notes or board items).
-          body: JSON.stringify({
-            name: change.undo.tool,
-            arguments: change.undo.arguments,
-            steps: change.undo.steps,
-            sig: change.undo.sig,
-          }),
-        });
-        if (result?.error) throw new Error(result.error);
-        const action = agentUndoActions.get(JSON.stringify(change.undo));
-        if (action) settleUndoFromToast(action);
-        row.classList.add("skill-change-undone");
-        setLabel(label, `${change.label || change.tool}, undone`);
-        undo.remove();
-        loadEntries();
-      } catch (error) {
-        undo.disabled = false;
-        toast(error.message || voiceLine("failed", "undo that change"), true);
-      }
-    });
-    undo.dataset.changeUndo = "1";
-    row.appendChild(undo);
-  }
-  if (change.diff) row.appendChild(changeDiff(change.diff));
-  return row;
 }
 
 //: An edit's lines out and in (`agent._change_diff`), on the diff recipe
@@ -850,16 +755,6 @@ function restoreDraftLocally() {
   }
 }
 
-function draftTranslateKind() {
-  let code = "es";
-  try {
-    code = prefs.get("draft-translate", null) || "es";
-  } catch {
-    /* storage blocked: the default stands */
-  }
-  return `translate-${code}`;
-}
-
 function renderDraftSources() {
   const host = $("draft-sources");
   const count = $("draft-sources-count");
@@ -919,19 +814,6 @@ function renderDraftVersions() {
     });
     host.appendChild(chip);
   });
-}
-
-function rememberDraftVersion(text) {
-  const trimmed = (text || "").trim();
-  if (!trimmed) return;
-  if (draftVersions.length && draftVersions[draftVersions.length - 1].text === trimmed) return;
-  draftVersions.push({
-    text: trimmed,
-    words: wordCount(trimmed),
-    at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }),
-  });
-  if (draftVersions.length > MAX_DRAFT_VERSIONS) draftVersions.shift();
-  renderDraftVersions();
 }
 
 //: **The note this draft came from, when it came from one.** Set by "Carry on

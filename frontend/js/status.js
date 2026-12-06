@@ -103,23 +103,6 @@ function recordNotification({ kind, title, detail = "", key = "", action = null,
   return id;
 }
 
-//: **A run's "Started:" row becomes its ending** (INBOX 811 item 4, the
-//: transparency agent's half): "Finished: Warming up the filing model, took
-//: 4 s" or the failure, in the same row and place, under the history's key so
-//: the finished list does not add a second row. Returns whether it settled.
-function settleNotification(id, { key, kind, title, detail = "" }) {
-  const items = storedNotifications();
-  if (items.some((n) => n.id === key)) return true;
-  const row = items.find((n) => n.id === id);
-  if (!row) return false;
-  Object.assign(row, { id: key, kind, title, detail, at: Date.now() });
-  delete row.runId;
-  if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items))) return false;
-  renderNotificationBadge();
-  if (!$("notif-panel")?.classList.contains("hidden")) openNotifications({ keepWatermark: true });
-  return true;
-}
-
 //: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
 function taskEndingWords(ended, label) {
   const took = ended ? jobDurationWords(ended.duration_ms) : "";
@@ -1486,28 +1469,6 @@ function insightVerdicts(insight, onDone, send = insightSend) {
     group.appendChild(button);
   }
   return group;
-}
-
-//: One insight sentence with its pair on the same row: the words take the
-//: room, the pair sits at the end and wraps under them on a narrow screen.
-function insightLine(insight, text, onDone, extraClass = "", send = insightSend) {
-  const line = document.createElement("p");
-  line.className = `insight-line ${extraClass}`.trim();
-  const words = document.createElement("span");
-  words.className = "insight-text";
-  words.textContent = text;
-  //: A plan confirmed in place keeps its Done, as after a reload (the
-  //: surfaces replace the row's words on Confirm, which drops the pair).
-  const attach = (about) =>
-    line.append(
-      insightVerdicts(about, (verdict, result) => {
-        onDone?.(line, verdict, result);
-        if (verdict === "confirmed" && about.rule === "drift") attach({ ...about, confirmed: true });
-      }, send)
-    );
-  line.append(words);
-  attach(insight);
-  return line;
 }
 
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the

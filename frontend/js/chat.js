@@ -562,10 +562,6 @@ let webReaderPage = null; // the page currently open in the reader
 //: slow first answer could land after a fast second one and replace it.
 let webRequest = null;
 
-function webReaderIsOpen() {
-  return !$("web-reader").classList.contains("hidden");
-}
-
 //: **The engine's last known state, so the menu is not empty while Docker
 //: answers** (the owner, 2026-10-10: "the start searxng button doesnt appear
 //: for a while"; driven with the status call held 4000 ms: the control came
@@ -573,21 +569,6 @@ function webReaderIsOpen() {
 //: so the settled one is kept under `webEngine` and drawn first; the call
 //: still has the last word.
 let webEngineInfo = prefs.json("webEngine");
-
-//: The reader's blocks as plain Markdown, shared by Save as note and Cite in
-//: chat so the two cannot disagree about what the page says.
-function webPageMarkdown(page) {
-  return (page.blocks || [])
-    .map((b) =>
-      b.type === "heading"
-        ? `\n${"#".repeat(Math.min(6, (b.level || 2) + 1))} ${b.text}`
-        : b.type === "li"
-          ? `- ${b.text}`
-          : b.text
-    )
-    .join("\n")
-    .trim();
-}
 
 let attachedWebPage = null;
 //: The page the last answer cited, for a follow-up about it (`webFollowUp`).

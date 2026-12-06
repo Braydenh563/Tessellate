@@ -63,17 +63,6 @@ async function noteFormMayClose() {
   return confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard" });
 }
 
-//: The keyboard back on a note's row after a redraw, unless it went somewhere.
-function focusNoteRow(id) {
-  restoreFocusTo(() => {
-    const row = noteRowFor(id);
-    if (!row) return null;
-    for (const other of document.querySelectorAll("#entry-list > li[tabindex='0']")) other.tabIndex = -1;
-    row.tabIndex = 0;
-    return row;
-  });
-}
-
 //: **One focus contract after an act** (audit 1031 N11): when an act leaves
 //: the keyboard on the page (the control it was on went away or was hidden),
 //: it goes to `target`, a node or a function that finds one after the redraw.
@@ -1795,25 +1784,6 @@ function highlightInto(element, text, terms) {
     element.appendChild(mark);
     cursor = bestAt + bestTerm.length;
   }
-}
-
-// "Why this result", in words rather than a number, from the three scores the
-// engine returns with every hit (`search/engine.py`). Asked for by Brief 11
-// directly: the list says *matched the title*, *similar meaning*, *linked to
-// the open note*, and the exact percentages sit in the tooltip for anyone who
-// disagrees with the order. The chip recipe is the one the chat results
-// already use (`.chip.result-reason-chip`), not a new look.
-function whyThisResultChip(entry) {
-  const hit = noteSearchWhy.get(entry.id);
-  const words = hit?.explain?.join(" · ");
-  if (!words) return null;
-  const badge = chip(`ph:sparkle ${words}`, "result-reason-chip result-reason-why");
-  const percent = (value) => Math.round((value || 0) * 100);
-  badge.title =
-    `Why this result: words ${percent(hit.scores?.bm25)}%, ` +
-    `meaning ${percent(hit.scores?.cosine)}%, ` +
-    `links ${percent(hit.scores?.graph)}%.`;
-  return badge;
 }
 
 // Sort comparator for the chosen mode (Wave J). Pinned always floats to

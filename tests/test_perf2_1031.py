@@ -123,4 +123,4 @@ def test_search_reasons_are_drawn_into_the_rows_on_screen():
     assert ":not(.row-shell)" in paint and "whyThisResultChip(" in paint and '"entry-why"' in paint
     assert '":scope > .entry-meta"' in paint and ".after(line)" in paint
     assert "refreshNoteSearchWhy" in frontend_text("lazy-entries.js")
-    assert "async function refreshNoteSearchWhy" not in _body(frontend_text("notes-list.js"), "function whyThisResultChip", "function noteEditedTime")
+    assert "async function refreshNoteSearchWhy" not in frontend_text("notes-list-late.js")  # whyThisResultChip moved there (L-general-153)

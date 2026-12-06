@@ -27,7 +27,7 @@ def test_no_percent_confidence_is_shown_for_a_deduced_reason():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_the_strength_words():
-    text = (JS / "note-cards.js").read_text(encoding="utf-8")
+    text = (JS / "note-cards-late.js").read_text(encoding="utf-8")  # moved out of the boot file (L-general-153)
     body = text[text.index("function deducedStrength(") :]
     body = body[: body.index("\n}\n") + 3]
     script = body + "console.log([0.9, 0.75, 0.6, 0.5, 0.2].map(deducedStrength).join('|'))"

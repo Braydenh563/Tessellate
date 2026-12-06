@@ -5744,7 +5744,7 @@ def test_an_insights_verdicts_are_one_compact_pair_on_the_sentences_row() -> Non
         code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("//"))
         if path.name != "status.js" and re.search(r"""["'](?:ph:x )?Not right["']""", code):
             copies.append(path.name)
-        if path.name != "status.js" and "insightVerdicts(" in code:
+        if path.name not in ("status.js", "status-late.js") and "insightVerdicts(" in code:
             copies.append(f"{path.name} calls the pair directly: use insightLine")
     assert not copies, f"the Confirm and Not right pair is drawn in one place; also in: {copies}"
     css = "\n".join(
@@ -6917,7 +6917,8 @@ def test_a_pane_tab_row_names_sections_that_exist() -> None:
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
     settings = with_pieces("settings.js")
-    swatch = settings[settings.index("function themeSwatch(preset)") : settings.index("//: A theme under the pointer")]
+    start = settings.index("function themeSwatch(preset)")  # in settings-late.js now, a lazy piece; read to its closing brace
+    swatch = settings[start : settings.index("\n}\n", start)]
     assert swatch.count(",") >= 3 and "set.page, set.card, set.accent" in swatch
     tiles = settings[settings.index("function renderThemePresets()") : settings.index("// Say plainly which manual settings")]
     assert 'dot.className = "theme-dot"' in tiles and "for (const colour of themeSwatch(preset))" in tiles

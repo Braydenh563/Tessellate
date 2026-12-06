@@ -1901,11 +1901,6 @@ function backgroundWriteFailed(error) {
 }
 const usageQueue = [];
 const usageState = { timer: null };
-//: A palette command's name in the ledger: its words, without an icon marker.
-function usageFeatureName(label) {
-  const words = String(label || "").replace(/(^|\s)ph:[\w-]+/g, " ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  return words ? `cmd:${words.slice(0, 55)}` : "";
-}
 function usageCount(name) {
   usageQueue.push(name);
   if (!usageState.timer) usageState.timer = setTimeout(usageFlush, 30000);

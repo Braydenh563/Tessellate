@@ -26,7 +26,7 @@ def test_a_text_field_keeps_its_own_undo_and_redo_in_every_dialog():
 
 
 def test_ctrl_s_with_nothing_to_save_says_what_to_do_on_each_tab():
-    text = _src("settings-wiring.js")
+    text = _src("settings-wiring-late.js")  # moved out of the boot file (L-general-153)
     body = text[text.index("function saveWhatIsInFront"):]
     body = body[: body.index("\n}\n")]
     assert 'toast("Nothing to save yet. Write a note first.")' in body
