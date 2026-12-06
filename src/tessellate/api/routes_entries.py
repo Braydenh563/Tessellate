@@ -45,7 +45,7 @@ from tessellate.core.deps import get_session
 from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, private_space
 from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
-from tessellate.entry import manager_text
+from tessellate.entry import manager_links, manager_text
 from tessellate.entry import manager_purge
 from tessellate.entry import service as entry_service
 from tessellate.repo import content as content_repo
@@ -380,7 +380,8 @@ def improve_writing(body: ImproveBody) -> dict:
 #: everything (loadEntries in app.js). Bounds each individual request so a
 #: notebook that has grown for years can't make one response unbounded; the
 #: max just stops a client from asking for one absurdly large page.
-ENTRIES_PAGE_SIZE = 1000
+ENTRIES_PAGE_SIZE = 200
+LINKS_PER_ENTRY = 100
 ENTRIES_PAGE_SIZE_MAX = 5000
 
 
@@ -646,7 +647,11 @@ def get_entry(
         if bool(getattr(entry, "is_private", False)) and vault.key() is not None:
             manager.log_action(session, "decrypted", "entry", entry.id)
         session.commit()
-    out = entry_out.to_out(session, entry)
+    # Newest 100 links, not all of them: 602 backlinks made this response 137 KB (L-general-120).
+    every = manager_links.links_for_entry(session, entry)
+    every.sort(key=lambda pair: pair[0].id, reverse=True)
+    out = entry_out.to_out(session, entry, links=every[:LINKS_PER_ENTRY])
+    out.links_total = len(every)
     #: B7: the note's version as an HTTP entity tag, the same text hash the
     #: editor already sends back as `base_hash`, so a client that never reads
     #: the body's fields can still say "only if it is still this version" with
