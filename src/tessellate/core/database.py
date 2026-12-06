@@ -296,6 +296,11 @@ def writes(model: type) -> int:
     return _writes.get(model, 0)
 
 
+def writes_total() -> int:
+    """Flushes and commits that wrote any model: moves whenever the notebook does."""
+    return sum(_writes.values())
+
+
 def _bump_writes(models) -> None:  # noqa: ANN001
     with _writes_lock:
         for model in models:

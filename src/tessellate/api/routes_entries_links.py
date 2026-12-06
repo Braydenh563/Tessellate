@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from tessellate.ai import librarian, model_errors
@@ -40,7 +40,9 @@ router = APIRouter(tags=["entries"], prefix="/entries")
 
 
 @router.get("/{entry_id}/connections")
-def entry_connections(entry_id: int, session: Session = Depends(get_session)) -> dict:
+def entry_connections(
+    entry_id: int, limit: int = Query(100, ge=1, le=2000), session: Session = Depends(get_session)
+) -> dict:
     """Everything this note is joined to, in one place and grouped by kind.
 
     Asked for by way of Kortex's Connections block: *"I should be able to
@@ -58,11 +60,18 @@ def entry_connections(entry_id: int, session: Session = Depends(get_session)) ->
     """
     entry = _existing_entry(session, entry_id)
     found = entry_service.connections(session, entry, _reference_rows(session, entry))
+    total = sum(len(rows) for rows in found.values())
+    # A hub note at 650 notes sent 602 incoming rows (190 KB, L-general-120):
+    # each direction is cut at `limit`, `total` and `more` still say the whole.
+    more = {k: max(0, len(found[k]) - limit) for k in ("outgoing", "incoming")}
+    for k in more:
+        found[k] = found[k][:limit]
     return {
         **found,
         #: B4: the names it says, each opening its person or project page.
         "names": names_in_note(session, entry),
-        "total": sum(len(rows) for rows in found.values()),
+        "total": total,
+        "more": more,
     }
 
 
