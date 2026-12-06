@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9571, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3935, tests 27857, plan headings 702, app scripts 43, boot scripts 58, script files 630.
+Counts: frontend functions 9572, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27858, plan headings 702, app scripts 43, boot scripts 58, script files 630.
 
-## Frontend functions (9571)
+## Frontend functions (9572)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6125,18 +6125,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTooltipMatches` | frontend/js/graph-canvas-card.js:356 |
 | `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:475 |
 
-### frontend/js/graph-canvas-frame-more.js (8)
+### frontend/js/graph-canvas-frame-more.js (9)
 
 | Name | File:line |
 |---|---|
-| `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:9 |
-| `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:141 |
-| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:423 |
-| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:487 |
-| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:202 |
-| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:231 |
-| `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:73 |
-| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:348 |
+| `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:18 |
+| `gcDegreeOrder` | frontend/js/graph-canvas-frame-more.js:10 |
+| `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:164 |
+| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:446 |
+| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:510 |
+| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:225 |
+| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:254 |
+| `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:96 |
+| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:371 |
 
 ### frontend/js/graph-canvas-frame.js (7)
 
@@ -34542,7 +34543,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27857)
+## Tests (27858)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36315,6 +36316,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_keyboard_follow.py | 2 |
 | tests/test_graph_label_clarity.py | 10 |
 | tests/test_graph_label_frame_pf10.py | 7 |
+| tests/test_graph_landmark_order.py | 1 |
 | tests/test_graph_layer_similarity.py | 6 |
 | tests/test_graph_layers_paths.py | 11 |
 | tests/test_graph_layers_ui.py | 3 |
