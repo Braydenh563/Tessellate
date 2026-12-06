@@ -1,8 +1,9 @@
 """A deleted file takes its stored page readings with it, and Undo brings them back.
 
-SQLite reuses the freed highest id (no AUTOINCREMENT), so a `PageRead` row left
-behind by a deleted upload showed up as the OCR text and boxes of the next file
-to land on that id, and `core/readings.py` indexed it under the new file.
+SQLite used to reuse the freed highest id, so a `PageRead` row left behind by a
+deleted upload showed up as the OCR text and boxes of the next file to land on
+that id, and `core/readings.py` indexed it under the new file. Ids are never
+reused now (L-general-126); the reading is still dropped with its file.
 """
 
 from __future__ import annotations
@@ -66,10 +67,10 @@ def test_deleting_an_attachment_drops_its_page_readings_and_undo_restores_them(c
     assert _count(session, "attachment", aid) == 1
 
 
-def test_a_new_upload_on_a_reused_id_does_not_inherit_the_old_files_reading(client, session):
+def test_a_new_upload_after_a_delete_does_not_inherit_the_old_files_reading(client, session):
     up = _upload(client)
     _read("upload", up["id"], "OLDFILE words")
     client.delete(f"/media/{up['id']}")
     fresh = _upload(client, PNG + b"\x00")
-    assert fresh["id"] == up["id"]
+    assert fresh["id"] != up["id"]
     assert client.get(f"/media/{fresh['id']}/page-reads").json()["pages"] == []

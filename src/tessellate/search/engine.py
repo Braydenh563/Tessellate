@@ -61,7 +61,7 @@ from tessellate.search import chunks as search_chunks
 from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search import query as query_understanding
-from tessellate.search import search_manager
+from tessellate.search import search_manager, title_rank
 from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, window_words
 
@@ -1443,6 +1443,7 @@ def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict
 def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, context: dict, hybrid: bool) -> list[Hit]:
     best_raw = min(row["score"] for row in rows)  # bm25: more negative is better
     filters_only = best_raw == 0 and not any(row.get("by_meaning") for row in rows)
+    rows, levels = title_rank.lift_rows(rows, best_raw, subject or q)
     cosines: dict[int, float] = _cosine_scores(session, subject or q, rows) if hybrid else {}
     # Settings' "last search" line reads one record for both search paths.
     search_manager.note_search_mode("hybrid" if cosines else "keyword")
@@ -1452,9 +1453,8 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
         note_ids = {row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS}
         if note_ids:
             hops = _hops_from(session, int(open_entry), note_ids)
-    hits = [hit for hit in (_hit_for(row, best_raw, filters_only, cosines, hops, terms) for row in rows) if hit is not None]
-    hits.sort(key=lambda hit: (-hit.score, hit.kind, -hit.ref_id))
-    return hits
+    made = [(_hit_for(row, best_raw, filters_only, cosines, hops, terms), level) for row, level in zip(rows, levels, strict=True)]
+    return title_rank.listed([(hit, level) for hit, level in made if hit is not None])
 
 
 #: One term of the Notes list's filter box, read as written: a `-`, then a "quoted phrase" or a word.

@@ -109,18 +109,18 @@
       }
     };
     const was = item.detail;
-    //: After Done the row re-renders without its button, so focus goes to the
-    //: line that now says what happened, and the live region says it too.
+    //: After Done the row re-renders without its button, so focus goes to the row's next
+    //: control (or the next row's, or Close), never to the plain text line, and the live
+    //: region says what happened.
     const land = (detail) => {
       announce(detail);
+      const close = () => $("notif-close")?.focus();
       openNotifications({ keepWatermark: true }).then(() => {
         const li = [...$("notif-list").children].find((el) => el.dataset.at === String(item.at));
-        const meta = li?.querySelector(".notif-meta");
-        if (meta) {
-          meta.tabIndex = -1;
-          meta.focus();
-        } else $("notif-close")?.focus();
-      }).catch(() => $("notif-close")?.focus());
+        const next = li?.querySelector("button") || li?.nextElementSibling?.querySelector("button");
+        if (next) next.focus();
+        else close();
+      }).catch(close);
     };
     button.addEventListener("click", async (event) => {
       event.stopPropagation();
@@ -136,7 +136,7 @@
       } catch (error) {
         if (error?.status === 409) {
           const now = error.detail?.reminder;
-          const detail = !now || now.done ? "Already done" : `Already done, next ${whenText(now.due_at)}`;
+          const detail = !now || now.done ? "Already done" : `Already done, next ${reminderDueText(now.due_at)}`;
           mark(true, detail);
           loadReminders().catch(() => {});
           land(detail);
@@ -146,7 +146,7 @@
         toast(voiceLine("failed", "complete that reminder", "press Done to try again"), "info");
         return;
       }
-      const said = rolled.done ? "Done" : `Done, next ${whenText(rolled.due_at)}`;
+      const said = rolled.done ? "Done" : `Done, next ${reminderDueText(rolled.due_at)}`;
       mark(true, said);
       //: Undo puts the due time back and reopens it (`restore`: that time is past);
       //: redo sets the rolled time, the same pair the Reminders tab's tick pushes.
@@ -156,9 +156,16 @@
         loadReminders().catch(() => {});
       };
       if (item.reminderDue) {
-        pushUndo(rolled.done ? "Completed a reminder" : "Rescheduled a reminder",
-          put({ due_at: item.reminderDue, done: false }, false, was),
+        const back = put({ due_at: item.reminderDue, done: false }, false, was);
+        const action = pushUndo(rolled.done ? "Completed a reminder" : "Rescheduled a reminder",
+          back,
           put({ due_at: rolled.due_at, done: rolled.done }, true, said));
+        //: The same act as the Reminders tab's tick: a toast with Undo, not only Ctrl+Z (L-ui-modernisation-355).
+        toastAction(`${said}.`, "Undo", async () => {
+          settleUndoFromToast(action);
+          await back();
+          openNotifications({ keepWatermark: true }).catch(() => {});
+        });
       }
       loadReminders().catch(() => {});
       land(said);

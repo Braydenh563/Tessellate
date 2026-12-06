@@ -79,6 +79,13 @@ class WorkspaceMixin:
     workspace_id: Mapped[str] = mapped_column(String, server_default="default", index=True, default="default")
 
 
+class PermanentIds:
+    """AUTOINCREMENT for a table whose id is kept elsewhere (events, links, nav history, the client): a purged
+    row's id is never handed to a new row (L-general-126). `database_ids` rebuilds an older database to match."""
+
+    __table_args__ = {"sqlite_autoincrement": True}
+
+
 #: Per sealed class: the columns `SealedText` encrypts, and how to find
 #: whether the row's owner is private (INBOX 1727). A document owns itself.
 _SEALED_COLUMNS: dict[type, tuple[str, ...]] = {}

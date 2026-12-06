@@ -155,6 +155,6 @@ def test_atlas_tail_beat_reads_before_it_writes():
     js = frontend_text("atlas-life.js")
     body = js[js.index("function atlasTailFrame(") :]
     body = body[: body.index("\n}\n")]
-    order = ["atlasPropsFrame(box", "atlasTailUnrest(tail)", "atlasBreathFrame(box", "for (const anim of box.atlasLoops"]
+    order = ["atlasPropLoops.frame(box", "atlasTailUnrest(tail)", "atlasBreathFrame(box", "for (const anim of box.atlasLoops"]
     spots = [body.index(o) for o in order]
     assert spots == sorted(spots), order

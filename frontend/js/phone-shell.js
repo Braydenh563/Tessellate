@@ -290,11 +290,7 @@ $("notif-close").addEventListener("click", () => {
   closeNotifications();
   $("notif-btn").setAttribute("aria-expanded", "false");
 });
-$("notif-clear").addEventListener("click", () => {
-  prefs.remove(NOTIFICATIONS_KEY);
-  prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
-  openNotifications(); // redraw in place: the panel stays open, now empty
-});
+$("notif-clear").addEventListener("click", clearNotifications);
 // Asked for directly: the mute toggle reachable from the panel it affects,
 // not only three screens away in Settings, and the bell itself says
 // whether it's on, so muting isn't a setting you have to remember you set.

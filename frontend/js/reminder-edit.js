@@ -252,7 +252,7 @@
       await put({ due_at: when.toISOString(), done: false });
       loadReminders();
     });
-    toastAction(`Snoozed to ${whenText(when)}.`, "Undo", async () => {
+    toastAction(`Snoozed to ${reminderDueText(when)}.`, "Undo", async () => {
       settleUndoFromToast(action);
       await back();
     });

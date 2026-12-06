@@ -24,7 +24,7 @@ from tessellate.api.downloads import attachment_headers, safe_filename
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.api.edit_conflicts import content_hash, refuse_if_stale
+from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
 from tessellate.ai import drafter, utilities, vision_ocr
 from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
 from tessellate.core.config import user_now
@@ -772,6 +772,12 @@ def get_document(document_id: int, session: Session = Depends(get_session)) -> d
 def update_document(
     document_id: int, body: DocumentPatch, session: Session = Depends(get_session)
 ) -> dict:
+    """Save a document, one save at a time (L-general-119): the check and the write run under its lock."""
+    with one_save_at_a_time("document", document_id):
+        return _save_document(document_id, body, session)
+
+
+def _save_document(document_id: int, body: DocumentPatch, session: Session) -> dict:
     document = unshelved(DOCUMENTS.writable(session, document_id), unarchive=body.unarchive)
     if body.threads is not None and docthreads.too_large(body.threads):
         raise HTTPException(

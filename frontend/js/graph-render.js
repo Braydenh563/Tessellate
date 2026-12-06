@@ -795,7 +795,6 @@ function graphSearchTyped() {
 
 $("graph-search").addEventListener("input", graphSearchTyped);
 
-//: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a
-//: fetch (renderGraph), the drawing ones a frame, the local ones a fetch of
-//: their own surface.
+//: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a fetch (renderGraph),
+//: the drawing ones a frame, the local ones a fetch of their own surface.
 for (const id of ["graph-tags", "graph-attachments", "graph-unresolved"]) $(id)?.addEventListener("change", renderGraph);

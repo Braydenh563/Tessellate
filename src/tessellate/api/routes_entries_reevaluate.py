@@ -11,7 +11,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor, librarian
+from tessellate.ai import janitor, job_line, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.routes_entries import (
     _existing_entry,
@@ -68,7 +68,12 @@ def reevaluate_entry(entry_id: int, session: Session = Depends(get_session)) -> 
 
     suggested_links = _reevaluate_links(session, entry)
 
+    #: The job's one closing line (L-general-129): with no model there is nothing in the reply to look at, and
+    #: the toast that said "reading" used to just stop.
+    ended = job_line.outcome(bool(recategorised_to or suggested_tags or suggested_links), filed_by not in (None, "none"))
     return {
+        "line": job_line.line("Tag and file", ended),
+        "outcome": ended,
         "entry": to_out(session, entry, filed_by=filed_by).model_dump(),
         "recategorised_to": recategorised_to,
         "suggested_categories": _other_categories(session, entry),

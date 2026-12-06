@@ -137,7 +137,7 @@
     function undoFor(todo, when, back, apply) {
       const plural = todo.length === 1 ? "an overdue reminder" : `${todo.length} overdue reminders`;
       const label = `${when ? "Rescheduled" : "Dropped"} ${plural}`;
-      toastUndo(`${label}${when ? ` to ${whenText(when)}` : ""}.`, pushUndo(label, back, apply), back);
+      toastUndo(`${label}${when ? ` to ${reminderDueText(when)}` : ""}.`, pushUndo(label, back, apply), back);
     }
 
     function rowEl(reminder) {

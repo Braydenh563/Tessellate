@@ -109,6 +109,32 @@ def seal_private_events(session: Session, ids: list[int]) -> None:
     )
 
 
+def empty_events(session: Session, entity_types: tuple[str, ...], ids: list[int]) -> None:
+    """Empty what the log kept about rows that are gone (L-general-126).
+
+    An event holds a title or a clip of the text in `detail` and the whole text
+    in `payload`; a purged row's history cannot be replayed or undone, so
+    nothing is kept of it. The `purged` event itself stays (the record that it
+    happened, with ids only), and events already sealed as private keep their
+    flag. Ids are never reused now, so this is privacy, not a collision guard.
+    """
+    if not ids:
+        return
+    from tessellate.core.database_models_more import AuditLog
+
+    session.flush()
+    session.execute(
+        update(AuditLog)
+        .where(
+            AuditLog.entity_type.in_(entity_types),
+            AuditLog.entity_id.in_(ids),
+            AuditLog.action != "purged",
+            AuditLog.payload["private"].as_boolean().is_not(True) | AuditLog.payload.is_(None),
+        )
+        .values(detail=None, payload=None)
+    )
+
+
 def _forget_board_thumbs(uploads_dir: Path | None, ids: list[int]) -> None:
     """A purged board's stored thumbnail goes with it."""
     if uploads_dir is None:
@@ -304,6 +330,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         return 0
     _forget_board_thumbs(uploads_dir, ids)
     seal_private_events(session, [e.id for e in entries if e.is_private])
+    empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)
     _detach_board_contents(session, ids, uploads_dir)
@@ -323,7 +350,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         .values(parent_id=None)
     )
     # The filer's "looks like a duplicate of" pointer is no foreign key, and an
-    # id is handed to the next note made (no AUTOINCREMENT): left set, it would
+    # id is handed to the next note made (it was, before L-general-126): left set, it would
     # name an unrelated new note as the duplicate.
     session.execute(
         Entry.__table__.update()

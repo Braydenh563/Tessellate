@@ -1377,13 +1377,15 @@ function editorLinkMatches(needle) {
   //: list was every note holding the words anywhere, newest first, cut to six,
   //: so in a notebook where newer notes link to "Alpha project" the picker
   //: offered those, Enter took the first, and Alpha project itself was sixth
-  //: or not shown (found by the deepflows sweep). Rank 0: the opening line
-  //: starts with the words; 1: it holds them; 2: only the body does. The sort
+  //: or not shown (found by the deepflows sweep). The opening line
+  //: starts with the words, then holds them, then only the body does. The sort
   //: is stable, so the list's own order holds within a rank.
+  //: **Exact first** (L-general-127, the same three steps as search/title_rank.py): the note whose opening line IS the
+  //: words comes before the ones that only start with them, so `[[Titled note 1` offers that note, not "Titled note 10".
   const opening = (e) => (e.content || "").split("\n")[0].replace(/^#+\s*/, "").toLowerCase();
   const rank = (e) => {
     const line = opening(e);
-    return line.startsWith(query) ? 0 : line.includes(query) ? 1 : 2;
+    return line.trim() === query ? 0 : line.startsWith(query) ? 1 : line.includes(query) ? 2 : 3;
   };
   //: A row holds a note's first 300 characters; the server's literal match reads the whole text (INBOX 1525 review).
   const served = query && typeof noteEngine !== "undefined" ? noteEngine.literal(noteEngine.pick, query, () => editorMenuState.open && editorRefreshMenu()) : null;

@@ -1,4 +1,6 @@
-"""An editor's placeholder is drawn on a layer, never inside the empty line (L-ui-modernisation-281).
+"""Source text: the rule is that no editor builds its own CodeMirror placeholder; that is a fact about every script, read across all of them.
+
+An editor's placeholder is drawn on a layer, never inside the empty line (L-ui-modernisation-281).
 
 The owner, Capture: "the caret is 3 lines tall". Chromium draws a native caret as tall as its line
 box, and CodeMirror's placeholder is a widget inside the empty line: in the line's flow it made the

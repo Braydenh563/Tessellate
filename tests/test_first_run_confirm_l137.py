@@ -1,4 +1,6 @@
-"""The first-run password is typed twice (L-general-137).
+"""Source text: the confirm box's markup, wiring and style are checked as text beside the driven route refusal, because the first-run screen needs a fresh data dir and a browser to show.
+
+The first-run password is typed twice (L-general-137).
 
 A typo at setup sealed the notebook behind a password nobody knew, before any recovery key existed, while
 Change password and the forgot card both ask twice. The lock card gains one field, shown in setup mode only,
