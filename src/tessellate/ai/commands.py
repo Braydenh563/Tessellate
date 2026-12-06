@@ -499,6 +499,20 @@ _BARE_CALL = lazy_compile(
 _NOT_A_PERSON = frozenset({"me", "it", "us", "back", "them", "him", "her", "you", "again", "later", "now", "today", "tomorrow", "tonight", "home", "off", "out", "up", "down", "in", "over", "this", "that", "these", "those", "ahead", "away"})
 
 
+def _move_or_reschedule(text: str, now: datetime, locale: str | None) -> dict | None:
+    """"move the doctor appointment to Saturday" names a time, not a category: it
+    reschedules, and a move never makes a category called "Saturday" (L-chat-328)."""
+    found = _move(text)
+    if found is None or re.search(r"\b(?:category|folder)\b", text, re.I):
+        return found
+    due = _time_of(found["category"], now, locale)
+    if due is None:
+        return found
+    if found.get("these") or not found.get("about"):
+        return None
+    return {"intent": "reschedule", "about": found["about"], "due_at": due, "said": found["category"]}
+
+
 def _bare_call(text: str, now: datetime, locale: str | None) -> dict | None:
     """"call Anna" is "remind me to call Anna": the same reminder, asking when (composer-r8)."""
     found = _BARE_CALL.match(text)
@@ -527,7 +541,7 @@ def _bare_event(text: str, now: datetime, locale: str | None) -> dict | None:
 
 def _read_folded(command: str, question: bool, polite: bool, urgent: bool, now: datetime, locale: str | None) -> dict | None:
     for reader in (address.read_set, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, chat_acts.read, template_acts.read, goal_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
-                   task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, _move, _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
+                   task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, lambda t: _move_or_reschedule(t, now, locale), _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
                    _append, _similar, _summarise, open_acts.read, _navigate, _find):
         found = reader(command)
         if found is None:
