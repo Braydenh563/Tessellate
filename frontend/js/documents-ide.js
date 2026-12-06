@@ -478,6 +478,7 @@
     return [
       CM.lint.linter(docCodeLintSource(CM), DOC_LINT_CONFIG),
       CM.lint.lintGutter(),
+      docCompleteEnterKeys(CM),
       CM.autocomplete.autocompletion(config),
       docNativeSnippets(CM, type.ext),
       native ? [] : docCodeCompletionData(CM),

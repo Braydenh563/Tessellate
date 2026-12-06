@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code editor, Enter in a completion list that holds only the word already typed is a new line, no longer a no-op that glued the next line onto this one (L-documents-150).
 - Code editor, downloading a code document keeps the dot in its name: greet.py saves as greet.py, not greetpy.py (L-documents-149).
 - Code editor, a 20,000-line file scrolls and types lighter: bracket colours count only the text past the last scan instead of from offset 0, the space width is not re-read on a scroll, and a code file is no longer scanned for front matter on each key (L-documents-152).
 - Code editor, an HTML preview can no longer open a WebRTC connection from its own page (STUN packets to a local socket 4 to 0); a nested frame can still, which has its own ledger row (L-documents-151).

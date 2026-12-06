@@ -67,3 +67,10 @@ def test_a_code_documents_download_name_keeps_its_dot():
     assert safe_filename("..", "md", "document") == "document.md"
     assert safe_filename("../../etc/passwd", "md") == "etcpasswd.md"
     assert safe_filename("a..b", "md") == "a.b.md"
+
+
+def test_enter_is_a_newline_when_the_only_row_is_the_word_typed():
+    """L-documents-150: Enter took `x` for `x` and added no newline."""
+    emmet = frontend_text("documents-code-emmet.js")
+    body = emmet[emmet.index("function docCompleteEnter(") :][:700]
+    assert "chosen.apply" in body and "view.state.sliceDoc(Math.max(0, head - chosen.label.length), head) !== chosen.label" in body

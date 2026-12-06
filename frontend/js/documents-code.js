@@ -540,6 +540,8 @@ function docCompletionExtras(CM, type) {
   const config = { activateOnTyping: true, maxRenderedOptions: 60 };
   if (type.ext === "css") config.override = docCssSources(CM);
   return [
+    //: Before `autocompletion`: the list's own Enter is Prec.highest too, and the earlier extension answers first.
+    docCompleteEnterKeys(CM),
     CM.autocomplete.autocompletion(config),
     type.ext === "html" ? CM.html.htmlLanguage.data.of({ autocomplete: docEmmetSource(CM, "html") }) : [],
     //: The JSX dialect shares JavaScript's language data, so this reaches a

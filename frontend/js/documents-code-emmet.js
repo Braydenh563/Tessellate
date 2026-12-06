@@ -185,13 +185,30 @@ function docCssSources(CM) {
 
 //: Tab: the chosen row when the list is open (the ghost text shows which),
 //: else an Emmet abbreviation, else nothing, so the editor's own Tab
-//: indents. Enter is not here: it is the list's, in its own keymap.
+//: indents. Enter is the list's, in its own keymap, but for `docCompleteEnter`.
 function docCompleteTab(view, CM) {
   const ac = CM.autocomplete;
   if (ac.completionStatus(view.state) === "active" && ac.selectedCompletion(view.state)) {
     return ac.acceptCompletion(view);
   }
   return docEmmetExpandAtCaret(view, CM);
+}
+
+//: Enter with the list open and the chosen row the very word already typed (`return x` with only `x` listed):
+//: the list closes and Enter is a new line. Taken, it added nothing and the next line typed onto this
+//: one (`return xy = f(1)`, audit 1206 row 5). Any other row, or a snippet, is still the list's.
+function docCompleteEnter(view, CM) {
+  const ac = CM.autocomplete;
+  const chosen = ac.completionStatus(view.state) === "active" ? ac.selectedCompletion(view.state) : null;
+  if (!chosen || chosen.apply) return false;
+  const head = view.state.selection.main.head;
+  if (view.state.sliceDoc(Math.max(0, head - chosen.label.length), head) !== chosen.label) return false;
+  ac.closeCompletion(view);
+  return false;
+}
+
+function docCompleteEnterKeys(CM) {
+  return CM.state.Prec.highest(CM.view.keymap.of([{ key: "Enter", run: (view) => docCompleteEnter(view, CM) }]));
 }
 
 function docGhostPlugin(CM) {
