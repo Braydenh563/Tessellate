@@ -381,7 +381,7 @@ def test_a_reminders_priority_is_a_word_as_well_as_a_coloured_edge():
 def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
     assert "function setActiveChoice(" in _js("chat-attach.js")
     #: shell-reminders.js's own list and month toggle went with the one calendar (TIMELINE_PLAN decision 19).
-    for name in ("wiring.js", "capture-ask.js", "skills.js"):
+    for name in ("wiring.js", "capture-ask-more.js", "skills.js"):
         assert "setActiveChoice(" in _js(name), name
     # The fill alone, set by hand on these, is the finding.
     assert 'classList.toggle("active", b === button)' not in _js("wiring.js")
@@ -404,7 +404,7 @@ def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
     sheets = frontend_text("sheets-selects.js")
     at = sheets.index("function labelledMenu(")
     assert 'rule.className = "menu-sep"' in sheets[at : at + 2600]
-    capture = _js("capture-ask.js")
+    capture = _js("capture-ask-more.js")
     assert 'group: "Documents"' in capture and 'group: "New"' in capture
 
 
@@ -516,7 +516,7 @@ def test_visible_text_is_inside_the_accessible_name_wcag_2_5_3():
     opener's name is its visible words now; the feature button has no
     aria-label, so its name is its caption (title and count) and its tooltip
     says what a press does."""
-    assert 'labelledMenu("ph:file-plus Add to document", items, "Add to document", "ghost")' in _read("capture-ask.js")
+    assert 'labelledMenu("ph:file-plus Add to document", items, "Add to document", "ghost")' in _read("capture-ask-more.js")
     feature = _read("dash-boards.js")
     feature = feature[feature.index("function dashMapFeature("):]
     feature = feature[: feature.index("return button;")]

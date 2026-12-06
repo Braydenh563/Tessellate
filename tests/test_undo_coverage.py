@@ -625,7 +625,7 @@ EXEMPT: dict[str, str] = {
     "captions.js:stopLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
     "answer-ground.js:renderAnswerGrounding": "telemetry: a click on a source records that the note was opened after the question, to rank later answers; there is nothing to take back",
     "ask-compose.js:renderAskFollowups": "read: reads or asks the model; shows a result, writes nothing",
-    "capture-ask.js:scheduleCaptureTagSuggestions": "read: reads or asks the model; shows a result, writes nothing",
+    "capture-ask-more.js:scheduleCaptureTagSuggestions": "read: reads or asks the model; shows a result, writes nothing",
     "categories-panel.js:propose": "read: asks for a split proposal",
     "chat-turn.js:commitStagedImages": "send: uploads the pictures of a chat message at the moment it is sent; the message is in the chat's own turn history",
     "chat-turn.js:offerFollowups": "read: reads or asks the model; shows a result, writes nothing",
