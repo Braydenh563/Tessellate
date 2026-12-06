@@ -77,7 +77,7 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         #: Saved templates (L-chat-289), a preference list like the skills.
         tuple(sorted((str(t.get("name")), str(t.get("content"))) for t in deps.get_config().get_preference("custom_templates", []) or [])),
         #: Goals and their steps (L-chat-290).
-        tuple(sorted((g["title"], g["kind"], bool(g["done_at"]), tuple((i["text"], i["done"]) for i in g["items"]), tuple((n["id"], n["item_id"]) for n in g["notes"])) for g in goals.page(session, None, "all")["goals"])),
+        tuple(sorted((g["title"], g["kind"], bool(g["done_at"]), g["term"], g["repeat"], tuple((i["text"], i["done"]) for i in g["items"]), tuple((n["id"], n["item_id"]) for n in g["notes"])) for g in goals.page(session, None, "all")["goals"])),
     )
     #: The chat acts (L-world-class-180): each chat's name, pin and folder, and the sidebar's stored view.
     chats = tuple((c.id, c.title, c.pinned, c.folder or "") for c in session.scalars(select(Conversation).order_by(Conversation.id)))
@@ -116,6 +116,7 @@ _BEFORE = {
     "goal_step": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_tick": ("make a goal called Learn Spanish with steps vocab and verbs",),
     "goal_finish": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_delete": ("make a goal called Learn Spanish with steps vocab and verbs",),
     "goal_link": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "goal_set": ("make a goal called Learn Spanish with steps vocab and verbs",),
 }
 #: A check of what it learned retires only what no longer holds, and a fresh seed holds nothing stale (tests/test_board_acts_1114.py runs it on a stale claim).
 _PAGE_SIDE = frozenset({"set_theme", "check_learned"})

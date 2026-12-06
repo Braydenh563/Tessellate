@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
-from tessellate.repo import Invalid, NotFound, goal_notes, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
+from tessellate.repo import Invalid, NotFound, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
 
 # Imported for its side effect (the Reminder.done listener), so it is named here as kept.
 __all__ = ["goal_reminders"]
@@ -101,6 +101,10 @@ def shape(goal: Goal, items: list[GoalItem]) -> dict:
         "kind": goal.kind,
         "target_date": goal.target_date,
         "done_at": goal.done_at.isoformat() if goal.done_at else None,
+        "term": goal.term,
+        "repeat": goal.repeat,
+        "period_start": goal.period_start,
+        "periods": len(goal_repeat.history_of(goal)),
         "created_at": goal.created_at.isoformat(),
         "items": [{"id": i.id, "text": i.text, "done": i.done_at is not None} for i in items],
         "progress": progress(items),
@@ -129,12 +133,16 @@ def targeted(session: Session) -> list[tuple[Goal, dict, date]]:
     return placed
 
 
-def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS) -> dict:
-    """`{goals, counts}`: every goal or list of a `kind` (both when None), `open`, `done` (achieved) or
-    `all`, newest first, each with its items and progress. `counts` is per kind over the open ones."""
+def page(session: Session, kind: str | None = None, state: str = "open", limit: int = MAX_GOALS, term: str | None = None) -> dict:
+    """`{goals, counts}`: every goal or list of a `kind` (both when None) and `term` ("none" for no term), `open`,
+    `done` (achieved) or `all`, newest first, each with its items and progress. `counts` is per kind over the open
+    ones. A repeating list whose period has ended rolls over first (L-chat-303), so the caller commits."""
+    goal_repeat.roll(session)
     query = select(Goal).order_by(Goal.id.desc()).limit(min(limit, MAX_GOALS))
     if kind:
         query = query.where(Goal.kind == _kind(kind))
+    if term:
+        query = query.where(Goal.term == ("" if term == "none" else goal_repeat.check_term(term)))
     if state == "open":
         query = query.where(Goal.done_at.is_(None))
     elif state == "done":
@@ -151,19 +159,21 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, [])} for row in rows], "counts": counts}
 
 
-def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None) -> Goal:
+def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "") -> Goal:
     """A goal or list with its items. `items` is `[{text, done}]`, so an Undo of a delete puts it back as it was."""
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
         raise Invalid("There are too many goals and lists; delete some first.")
-    goal = Goal(title=_title(title), kind=_kind(kind), target_date=_target(target_date))
+    goal = Goal(title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term))
     session.add(goal)
     session.flush()
+    goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
     for row in (items or [])[:MAX_ITEMS]:
         add_item(session, goal, row.get("text", ""), bool(row.get("done")))
     return goal
 
 
-def update(session: Session, goal_id: int, title: str | None = None, kind: str | None = None, target_date: str | None = None, done: bool | None = None) -> Goal:
+def update(session: Session, goal_id: int, title: str | None = None, kind: str | None = None, target_date: str | None = None, done: bool | None = None,
+           term: str | None = None, repeat: str | None = None) -> Goal:
     goal = get(session, goal_id)
     if title is not None:
         goal.title = _title(title)
@@ -171,6 +181,12 @@ def update(session: Session, goal_id: int, title: str | None = None, kind: str |
         goal.kind = _kind(kind)
     if target_date is not None:
         goal.target_date = _target(target_date)
+    if term is not None:
+        goal.term = goal_repeat.check_term(term)
+    if goal.kind != "list" and repeat is None and goal.repeat:
+        repeat = ""
+    if repeat is not None:
+        goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
     if done is not None:
         goal.done_at = (goal.done_at or utcnow()) if done else None
     session.flush()
@@ -199,6 +215,7 @@ def add_item(session: Session, goal: Goal, text: str, done: bool = False) -> Goa
 
 
 def update_item(session: Session, goal_id: int, item_id: int, text: str | None = None, done: bool | None = None) -> GoalItem:
+    goal_repeat.roll(session, goal_id)
     item = get_item(session, goal_id, item_id)
     if text is not None:
         item.text = _text(text)

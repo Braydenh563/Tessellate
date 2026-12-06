@@ -10,14 +10,14 @@ from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.repo import goals
 from tessellate.repo.goals import Invalid
 
-ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete", "remind", "unremind", "link_note", "unlink_note")
+ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete", "remind", "unremind", "link_note", "unlink_note", "set_term", "set_repeat")
 
 
 def _list_goals(session: Session, args: dict) -> dict:
     page = goals.page(session, None, "open")
     return {
         "goals": [
-            {"id": g["id"], "title": g["title"], "kind": g["kind"], "target": g["target_date"], "progress": f"{g['progress']['done']}/{g['progress']['total']}",
+            {"id": g["id"], "title": g["title"], "kind": g["kind"], "target": g["target_date"], "term": g["term"], "repeat": g["repeat"], "progress": f"{g['progress']['done']}/{g['progress']['total']}",
              "items": [("x " if i["done"] else "- ") + i["text"] for i in g["items"]]}
             for g in page["goals"]
         ],
@@ -83,6 +83,17 @@ def _note_link(session: Session, goal, action: str, args: dict) -> dict:  # noqa
     return {"id": goal.id, "changed": changed, "label": label, "undo": _undo(action="unlink_note" if on else "link_note", goal=str(goal.id), note_id=note.id, **({"item": item.text} if item else {}))}
 
 
+def _setting(session: Session, goal, action: str, args: dict) -> dict:  # noqa: ANN001
+    """`set_term` (short, medium, long, someday or empty) and `set_repeat` (daily, weekly, monthly or empty, a list only)."""
+    field = action.removeprefix("set_")
+    before = getattr(goal, field)
+    goals.update(session, goal.id, **{field: str(args.get("value") or "")})
+    session.commit()
+    now = getattr(goal, field)
+    label = f"ph:repeat Set “{goal.title[:50]}” to repeat {now}" if field == "repeat" and now else f"ph:repeat Stopped “{goal.title[:50]}” repeating" if field == "repeat" else f"ph:flag Set the term of “{goal.title[:50]}” to {now or 'none'}"
+    return {"id": goal.id, field: now, "label": label, "undo": _undo(action=action, goal=str(goal.id), value=before)}
+
+
 def _item_change(session: Session, goal, action: str, args: dict) -> dict:
     if action == "add":
         text = str(args.get("item") or "").strip()
@@ -119,6 +130,8 @@ def _edit_goals(session: Session, args: dict) -> dict:
             gone = goals.delete(session, goal.id)
             session.commit()
             return {"id": goal.id, "deleted": True, "label": f"ph:trash Deleted the {gone['kind']} “{gone['title'][:50]}”", "undo": _undo(action="make_" + gone["kind"], goal=gone["title"], target_date=gone["target_date"], items=[i["text"] for i in gone["items"]])}
+        if action in ("set_term", "set_repeat"):
+            return _setting(session, goal, action, args)
         if action in ("link_note", "unlink_note"):
             return _note_link(session, goal, action, args)
         return _item_change(session, goal, action, args)
@@ -145,6 +158,7 @@ EDIT_GOALS = ToolSpec(
             "items": {"type": "array", "items": {"type": "string"}},
             "when": {"type": "string"},
             "note_id": {"type": "integer"},
+            "value": {"type": "string"},
         },
         "required": ["action", "goal"],
     },
