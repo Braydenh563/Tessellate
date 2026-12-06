@@ -41,8 +41,10 @@ def test_rename_moves_the_chats_and_refuses_a_taken_name(client):
     client.post("/chat-folders", json={"name": "Work"})
     taken = client.post("/chat-folders/rename", json={"name": "Trips", "to": "work"})
     assert taken.status_code == 409
-    assert client.post("/chat-folders/rename", json={"name": "Trips", "to": " "}).status_code == 422
-    assert client.post("/chat-folders/rename", json={"name": "Nope", "to": "X"}).status_code == 404
+    said = client.post("/chat-folders/rename", json={"name": "Trips", "to": " "})
+    assert said.status_code == 422
+    said = client.post("/chat-folders/rename", json={"name": "Nope", "to": "X"})
+    assert said.status_code == 404
     done = client.post("/chat-folders/rename", json={"name": "Trips", "to": "Holidays"})
     assert done.status_code == 200
     assert _names(client) == {"Holidays": 1, "Work": 0}
@@ -67,7 +69,8 @@ def test_delete_with_chats_removes_them_and_hands_back_rows_that_restore(client)
     assert len(out["restore"]) == 2
     assert [c["id"] for c in client.get("/conversations").json()] == [keep["id"]]
     for row in out["restore"]:
-        assert client.post("/conversations/restore", json=row).status_code == 201
+        said = client.post("/conversations/restore", json=row)
+        assert said.status_code == 201
     assert _names(client) == {"Trips": 2}
 
 
@@ -81,4 +84,5 @@ def test_delete_with_chats_leaves_an_archived_chat_alone(client):
 
 
 def test_deleting_a_folder_that_is_not_there_is_404(client):
-    assert client.post("/chat-folders/delete", json={"name": "Nope"}).status_code == 404
+    said = client.post("/chat-folders/delete", json={"name": "Nope"})
+    assert said.status_code == 404

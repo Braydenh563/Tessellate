@@ -377,8 +377,10 @@ def test_merge_folds_the_twin_into_the_card_and_unmerge_gives_it_back(client, se
 
 def test_merge_refuses_a_card_that_is_not_a_twin(client, session):
     item = _confirmed(client, session)
-    assert client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": item["id"]}).status_code == 422
-    assert client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": 99999}).status_code == 404
+    said = client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": item["id"]})
+    assert said.status_code == 422
+    said = client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": 99999})
+    assert said.status_code == 404
 
 
 def test_the_merge_item_is_in_the_menu_and_the_guide_says_it():
