@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 7 | 0 | 0 | 0 | 7 |
+| ui-modernisation | 0 | 9 | 0 | 0 | 0 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 24 | 0 | 0 | 0 | 24 |
+| all | 0 | 26 | 0 | 0 | 0 | 26 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -44,6 +44,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-317** `ui-modernisation` open, M: In-app companion moves constantly while switching documents and editor views. From owner 2026-12-06 (in-app companion, Documents). Evidence: Owner: 'the inapp companion kept moving constantly as I was flicking through multiple documents and views on the document editor'. The in-app figure (#nm-buddy) re-perches on every layout change it reads as a new obstacle (document switch, view switch, dock or panel width change). Fix the class: the companion moves only when its current spot is actually covered (an element under its box that takes input or text), with hysteresis (stay put until covered for 600 ms, never more than one move per 3 s from layout churn), and a document or view switch is not a reason to move. Sweep: open 10 documents and switch editor views 20 times in 15 s at 1440 and 390; count #nm-buddy position changes (target 0 unless its box is covered; measure before and after).
 - [ ] **L-ui-modernisation-318** `ui-modernisation` open, M: Companion pegs the main thread at idle (over 900 ms/s): nameMarkBuddyTempo, atlasTailFrame and #nm-buddy animations; budget under 50 ms/s idle with a test. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: idle main thread 905-959 ms/s for 10 s with no input on notes and documents: avatars-follow.js nameMarkBuddyTempo 355-419 ms x76, atlas-life.js atlasTailFrame 365-429 ms, atlasRigFrame 148 ms, #nm-buddy 105 animations
 - [ ] **L-ui-modernisation-319** `ui-modernisation` open, M: Input and boot lag: update-dialogs.js onload 780 ms, dashboard hover style recalc 948 ms, viewer chips 440 ms, library-links forced layout. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: dashboard boot update-dialogs.js onload 780 ms; pointerout on #dash-grid 952 ms (948 ms style and layout); library-links.js onload 187 ms (forced layout 144); pointerup on span.chip.nm-viewer-act 440 ms; avatars-state.js nameMarkBuddyAfterCleanTask 118 ms; documents inline setTimeout 269 ms
+- [ ] **L-ui-modernisation-320** `ui-modernisation` open, L: Undo and redo for every action: census the gaps, fix them, lint new call sites. From owner 2026-12-06: "everything should be undo or redoable and all navigation should be able to go forward or backward on and viewable in history". Evidence: status.js:1504 offerUndo; Goals Finish lacked Undo until 8fd278a30. Census every state-changing action (create, edit, move, tag, pin, archive, bin, delete, settings, board/doc/mindmap ops) for an Undo toast plus Ctrl+Z and Ctrl+Shift+Z/Ctrl+Y redo; fix gaps; a lint that a new mutating call site offers undo
+- [ ] **L-ui-modernisation-321** `ui-modernisation` open, M: Every navigation goes back and forward and shows in history: census the gaps and fix them. From owner 2026-12-06: "everything should be undo or redoable and all navigation should be able to go forward or backward on and viewable in history". Evidence: nav-history.js (history list), navigation.js:925-945 (history menu). Census every view change (sections, sub-tabs, note/doc/board open, Settings pages, panels, search, graph focus, filters) for a nav history entry with Back/Forward (Alt+Left/Right, mouse buttons, browser back) and a row in the history list; fix gaps; a test over every section and sub-tab
 
 ## timeline
 
