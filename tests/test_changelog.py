@@ -44,3 +44,15 @@ def test_a_missing_file_is_not_an_error(client, monkeypatch):
     response = client.get("/changelog")
     assert response.status_code == 200
     assert response.json()["markdown"] == ""
+
+
+def test_a_window_of_the_changelog_pages_to_the_end(client):
+    first = client.get("/changelog", params={"limit": 60}).json()
+    assert first["markdown"].startswith("# Changelog")
+    assert first["next"] and len(first["markdown"]) < 100_000
+    seen, nxt = first["markdown"], first["next"]
+    while nxt:
+        page = client.get("/changelog", params={"limit": 2000, "offset": nxt}).json()
+        seen += "\n" + page["markdown"]
+        nxt = page["next"]
+    assert seen == client.get("/changelog").json()["markdown"]
