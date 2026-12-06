@@ -458,11 +458,6 @@ function docRunShowTestMarks() {
   docCmView.dispatch(lint.setDiagnostics(docCmView.state, kept.concat(docRunTestDiagnostics(docCmView.state))));
 }
 
-//: A script that left a timer running is still running: its ten seconds go on (L-documents-157).
-function docRunWaiting(data) {
-  return data.pending > 0 && !docRun.debug && !docRun.tests && !docRun.dom.classList.contains("is-page") && !["css", "svg"].includes(docFileType().ext);
-}
-
 //: A line for input(), typed in the log where the prompt is (Brief 70):
 //: Enter sends it and the run goes on; Escape sends none (input() raises
 //: EOFError, as at the end of a file). The prompt and the answer then come

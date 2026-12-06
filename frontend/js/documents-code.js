@@ -412,11 +412,8 @@ window.addEventListener("message", (event) => {
   if (!docRun || event.source !== docRun.frame.contentWindow) return;
   const data = event.data && typeof event.data === "object" ? event.data : {};
   if (data.t === "ready" && data.mmRun === 0) {
-    //: Only the runner the frame is on now. Measured in Chromium: a panel
-    //: opened on a .py file loaded the JavaScript runner, switched to the
-    //: Python one, and the first runner's late `ready` released the run
-    //: into a page already on its way out; the run never started. The
-    //: Python page says which it is; the JavaScript page says nothing.
+    //: Only the runner the frame is on now: a .py panel loaded the JavaScript runner first, and its late `ready` released
+    //: the run into a page on its way out (measured in Chromium). The Python page says which it is; the JavaScript one says nothing.
     const wanted = docRun.frame.dataset.runner === DOC_RUN_SANDBOX_PY_URL ? "python" : undefined;
     if (data.runner !== wanted) return;
     docRun.frame.mmReady = true;
@@ -457,11 +454,11 @@ window.addEventListener("message", (event) => {
     docDebugStopped(data);
     return;
   }
-  //: INBOX 736: Stop stayed enabled after "Finished.". A script is over
-  //: when its top level is and no timer of its own is pending (the worker
-  //: counts them and says `idle` when the last one goes); a page stays live.
+  //: INBOX 736: a script is over when its top level is and no timer of its own is pending (the worker says `idle` then); a page stays live.
   if (data.t === "done") {
-    if (!docRunWaiting(data)) clearTimeout(docRun.timer);
+    //: A script that left a timer running is still running: its ten seconds go on (L-documents-157).
+    const waiting = data.pending > 0 && !docRun.debug && !docRun.tests && !docRun.dom.classList.contains("is-page") && !["css", "svg"].includes(docFileType().ext);
+    if (!waiting) clearTimeout(docRun.timer);
     if (docRun.debug) {
       docDebugEnded(String(data.ended || "done"));
       return;
