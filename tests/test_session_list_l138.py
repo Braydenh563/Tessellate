@@ -44,16 +44,20 @@ def test_ending_another_session_kills_its_token_but_not_your_own(client):
     rows = client.get("/auth/sessions", headers=_h(first)).json()["sessions"]
     mine = next(row for row in rows if row["current"])
     other = next(row for row in rows if not row["current"])
-    assert client.post("/auth/sessions/end", json={"id": mine["id"]}, headers=_h(first)).status_code == 400
-    assert client.post("/auth/sessions/end", json={"id": other["id"]}, headers=_h(first)).status_code == 200
+    response = client.post("/auth/sessions/end", json={"id": mine["id"]}, headers=_h(first))
+    assert response.status_code == 400
+    response = client.post("/auth/sessions/end", json={"id": other["id"]}, headers=_h(first))
+    assert response.status_code == 200
     assert second not in routes_auth._active_tokens and first in routes_auth._active_tokens
-    assert client.post("/auth/sessions/end", json={"id": other["id"]}, headers=_h(first)).status_code == 404
+    response = client.post("/auth/sessions/end", json={"id": other["id"]}, headers=_h(first))
+    assert response.status_code == 404
     assert len(client.get("/auth/sessions", headers=_h(first)).json()["sessions"]) == 1
 
 
 def test_the_list_needs_a_session(client):
     _two_sessions(client)
-    assert client.get("/auth/sessions").status_code in (401, 403)
+    response = client.get("/auth/sessions")
+    assert response.status_code in (401, 403)
 
 
 def test_settings_lists_sessions_with_an_end_button_and_the_expiry():

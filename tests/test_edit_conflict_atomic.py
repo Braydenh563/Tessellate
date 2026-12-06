@@ -93,13 +93,18 @@ def test_two_saves_of_one_file_from_one_base_do_not_both_win(client, slow_writes
         assert sorted(codes) == [200, 409], codes
 
 
-def test_saves_of_different_notes_do_not_wait_on_each_other(client, slow_writes):
+def test_saves_of_different_notes_do_not_wait_on_each_other(client, monkeypatch):
+    """Both writes must be inside `update` at once: each waits at a two-party
+    barrier there, so a lock shared across notes would leave the first waiting
+    alone until the barrier times out and its save fails. No clock is read."""
     first = client.post("/entries", json={"content": "first"}).json()
     second = client.post("/entries", json={"content": "second"}).json()
-    started = time.time()
+    both_inside = threading.Barrier(2, timeout=5)
+    real_update = editing.update
+    monkeypatch.setattr(routes_entries.editing, "update", lambda *a, **k: (both_inside.wait(), real_update(*a, **k))[1])
     codes = _race(
         lambda b: client.put(f"/entries/{b['id']}", json={"content": b["text"], "base_hash": b["hash"]}),
         [{"id": first["id"], "text": "a", "hash": first["content_hash"]}, {"id": second["id"], "text": "b", "hash": second["content_hash"]}],
     )
     assert codes == [200, 200]
-    assert time.time() - started < 0.3 + 0.5
+    assert not both_inside.broken
