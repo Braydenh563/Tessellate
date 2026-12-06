@@ -213,12 +213,17 @@ function renderLibrary(options) {
   //: fade held the window on its snapshot for a 216 to 283ms frame gap on
   //: every switch to Library, a cross-fade of a page that was already
   //: changing because the tab changed.
+  //: **On the tab, not the page** (L-ui-modernisation-367): a page-wide transition restyled every element, the
+  //: companion's 930 to 1,600 part figure too: a filter chip with Atlas was a 2,535-element, 223 ms recalc at 4x
+  //: (942 elements, 86 ms off); scoped to `#tab-library` it is about 200 elements either way (scratch chip trace).
   const typing = document.activeElement?.id === "library-search";
   const still = reducedMotionWanted();
-  if (!document.startViewTransition || typing || still || quiet) {
+  const tab = $("tab-library");
+  const fade = tab?.startViewTransition ? tab : document;
+  if (!fade.startViewTransition || typing || still || quiet) {
     updateDOM();
   } else {
-    document.startViewTransition(() => updateDOM());
+    fade.startViewTransition(() => updateDOM());
   }
 }
 

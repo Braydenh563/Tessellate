@@ -93,7 +93,8 @@ def test_input_wakes_in_the_next_frame_and_typing_in_a_field_is_not_input() -> N
     # Intent unchanged, text moved (L184): the delayed wake calls the shared `stir` (input or the desk window leaving its rest).
     # Intent moved (base merge, L-ui-modernisation-251): a pointer move waits for a wheel (`ATLAS_REST_MOVE_MS`), which
     # covers a hover then a wheel on a board; a gesture's end wakes on `rest.soon`; any other input wakes next task.
-    assert "setTimeout(atlasTailCalm.rest.stir, 0)" in wake, "the wake is not the input handler's cost"
+    # Intent unchanged, text moved (L-ui-modernisation-367): the wake goes through `rest.idle`, after the click's frame.
+    assert "atlasTailCalm.rest.idle()" in wake, "the wake is not the input handler's cost"
     assert 'if (type === "wheel") r.stirLater = true;' in wake and "ATLAS_REST_MOVE_MS" in wake
     assert 'type === "keydown" && event.key !== "Enter"' in wake and "input, textarea, select, [contenteditable]" in wake
 
