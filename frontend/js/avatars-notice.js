@@ -20,10 +20,16 @@
   //: perch's numbers are a page it is not on.
   function nameMarkBuddyHeadAt() {
     if (nmb.visit) {
+      //: A page the last act dirtied is not asked again: the box read forced its layout (494 ms inclusive at 4x, L-ui-modernisation-367), so the last answer stands for 250 ms.
+      const held = nmb.headBox;
+      const now = performance.now();
+      if (held && now - held.at < 250 && nmb.pageAt > held.at) return held.head;
       const box = document.querySelector("#nm-buddy .nm-buddy-face")?.getBoundingClientRect();
       if (box?.width) {
         const k = box.height / NMB_H;
-        return [box.left + box.width / 2, box.top + (NMB_HEAD / 2) * k, k];
+        const head = [box.left + box.width / 2, box.top + (NMB_HEAD / 2) * k, k];
+        nmb.headBox = { at: now, head };
+        return head;
       }
     }
     return [nmb.x + NMB_W / 2, nmb.y + NMB_HEAD / 2 + (nmb.pose === "hang" ? NMB_DROP : 0), Math.max(0.7, nmb.scale || 1)];

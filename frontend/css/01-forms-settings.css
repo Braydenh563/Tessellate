@@ -6110,6 +6110,20 @@ select {
 .model-card-badges:empty {
   display: none;
 }
+/* On a phone the labels wrap rather than clip: "In use for chat" measured 82px
+   wide in a 59px box at 390 (L-ui-modernisation-365). */
+@media (max-width: 599.98px) {
+  .model-card-badges {
+    flex-wrap: wrap;
+  }
+  .model-card-badges > .chip.item-label:last-child {
+    flex-shrink: 0;
+  }
+  .persona-row > .persona-mark {
+    width: max(2.25rem, var(--target-min));
+    height: max(2.25rem, var(--target-min));
+  }
+}
 .model-card-progress {
   display: flex;
   flex-direction: column;

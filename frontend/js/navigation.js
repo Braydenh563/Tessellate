@@ -1042,6 +1042,10 @@ function entryLabel(entry) {
     const kind = entry.section.split(":")[0];
     return `${tab}: ${{ doc: "a document", board: "a board", focus: "a note", conv: "a chat", note: "a note" }[kind]}`;
   }
+  //: The timeline's view: "Timeline: Calendar".
+  if (entry.tab === "timeline" && entry.section.startsWith("view:")) {
+    return `${tab}: ${$(`timeline-view-${entry.section.slice(5)}`)?.getAttribute("aria-label")?.replace(/ view$/, "") || entry.section.slice(5)}`;
+  }
   //: `library-view-media:files`: the media view's kind picks its button.
   const [target, kind] = entry.section.split(":");
   const button = kind
@@ -1265,6 +1269,10 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     // calling recordTabVisit, so an un-awaited call here would clear
     // tabHistory.navigating too early and turn this into a fresh entry.
     await openDocument(Number(entry.section.slice("doc:".length)));
+  } else if (entry.tab === "timeline" && /^view:(feed|table|calendar)$/.test(entry.section || "")) {
+    prefs.set("timeline-view", entry.section.slice("view:".length));
+    syncTimelineViewSeg();
+    paintTimeline();
   } else if (entry.tab === "graph") {
     // switchTab's own "graph" branch above already rendered once with
     // whatever graphFocusModeId happened to hold; set it to match this

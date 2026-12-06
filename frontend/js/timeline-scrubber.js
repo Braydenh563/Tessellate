@@ -475,6 +475,22 @@ const TIMELINE_GROUP_KEY = "timeline-group";
 
 
 
+function onTimelineViewPress(event) {
+  const button = event.target.closest("[data-timeline-view]");
+  if (!button) return;
+  const mode = button.dataset.timelineView;
+  if (mode === timelineViewMode()) return;
+  prefs.set("timeline-view", mode);
+  syncTimelineViewSeg();
+  //: Feed, table and calendar are places Back and Forward walk (L-ui-modernisation-321).
+  recordTabVisit("timeline", `view:${mode}`);
+  // A repaint, not a reload: `timelineRows` is already in memory and both
+  // views render from it. A feed painted from the table or the calendar has
+  // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
+  paintTimeline();
+  if (mode === "feed") timelineScrollToToday();
+}
+
 //: Today's section at the top of the feed's window, the days ahead above it
 //: (INBOX 904 B72); a fresh read and the dock's Today both land here.
 function timelineScrollToToday() {
@@ -661,19 +677,7 @@ onSurface("timeline", () => {
         : { key, dir: column.type === "text" ? "asc" : "desc" };
     paintTimeline();
   });
-  $("timeline-view-seg").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-timeline-view]");
-    if (!button) return;
-    const mode = button.dataset.timelineView;
-    if (mode === timelineViewMode()) return;
-    prefs.set("timeline-view", mode);
-    syncTimelineViewSeg();
-    // A repaint, not a reload: `timelineRows` is already in memory and both
-    // views render from it. A feed painted from the table or the calendar has
-    // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
-    paintTimeline();
-    if (mode === "feed") timelineScrollToToday();
-  });
+  $("timeline-view-seg").addEventListener("click", onTimelineViewPress);
   //: Scale is a repaint, not a request (see `timelineBucketKey`), and it is
   //: remembered the way the graph's layout is: which bucket suits a notebook is
   //: a property of the notebook rather than of one visit. "Auto" is stored like
