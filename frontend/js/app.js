@@ -1330,6 +1330,13 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
       // preventDefault, not just stopPropagation: close() hands focus back to
       // the opener while this Enter is still in flight, and the browser would
       // then click that button again and open a second, blank dialog.
+      //: **A key pressed in the date field's panel, or on a button, is not the dialog's** (the Goals Target day
+      //: check, 2026-12-06): this capture listener took the Enter of the typed phrase ("next friday") and saved the
+      //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
+      //: that only meant to shut the calendar cancelled the whole dialog.
+      const inPanel = !!event.target.closest?.(".timeline-monthpop");
+      if (event.key === "Escape" && inPanel) return;
+      if (event.key === "Enter" && (inPanel || event.target.closest?.("button"))) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();

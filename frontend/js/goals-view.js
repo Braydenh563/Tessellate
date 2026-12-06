@@ -121,10 +121,14 @@
       copy = await make();
       await loadGoals();
     });
-    if (goalsView.state === "done") {
-      goalsView.state = "open";
-      const show = document.getElementById("goals-show");
-      if (show) show.value = "open";
+    //: The copy is open, so a Finished view (or a Goals/Lists filter of the other kind) would hide it: Show goes back to All
+    //: through its own change handler, which sets state and kind and draws the face (there is no "open" option: `value = "open"`
+    //: left Show blank, measured 2026-12-06).
+    const show = document.getElementById("goals-show");
+    if (show && (goalsView.state === "done" || (goalsView.kind && goalsView.kind !== goal.kind))) {
+      show.value = "";
+      show.dispatchEvent(new Event("change", { bubbles: true }));
+      return;
     }
     await loadGoals();
   }
