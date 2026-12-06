@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9460, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12996, test files 3754, tests 27119, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12996, test files 3754, tests 27119, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
-## Frontend functions (9460)
+## Frontend functions (9459)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6555,29 +6555,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:660 |
-| `closeGraphPopup` | frontend/js/graph-popup-more.js:640 |
+| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:657 |
+| `closeGraphPopup` | frontend/js/graph-popup-more.js:637 |
 | `graphLinkEnd` | frontend/js/graph-popup-more.js:383 |
 | `graphPopupActionList` | frontend/js/graph-popup-more.js:409 |
 | `graphPopupDragEnd` | frontend/js/graph-popup-more.js:141 |
 | `graphPopupDragMove` | frontend/js/graph-popup-more.js:127 |
 | `graphPopupDragStart` | frontend/js/graph-popup-more.js:116 |
 | `graphPopupFollowSpot` | frontend/js/graph-popup-more.js:71 |
-| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:676 |
-| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:686 |
+| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:673 |
+| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:683 |
 | `graphShowNote` | frontend/js/graph-popup-more.js:174 |
 | `graphSuggestLinks` | frontend/js/graph-popup-more.js:389 |
 | `graphTopicFor` | frontend/js/graph-popup-more.js:230 |
-| `openGraphNewNote` | frontend/js/graph-popup-more.js:741 |
+| `openGraphNewNote` | frontend/js/graph-popup-more.js:738 |
 | `placeGraphPopup` | frontend/js/graph-popup-more.js:4 |
-| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:583 |
+| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:580 |
 | `renderGraphPopupInfo` | frontend/js/graph-popup-more.js:314 |
 | `renderGraphPopupProps` | frontend/js/graph-popup-more.js:267 |
 | `renderGraphPopupTopic` | frontend/js/graph-popup-more.js:205 |
-| `saveGraphPopup` | frontend/js/graph-popup-more.js:701 |
+| `saveGraphPopup` | frontend/js/graph-popup-more.js:698 |
 | `showTopicInGraph` | frontend/js/graph-popup-more.js:249 |
 
-### frontend/js/graph-popup.js (21)
+### frontend/js/graph-popup.js (20)
 
 | Name | File:line |
 |---|---|
@@ -6587,7 +6587,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphPanToNode` | frontend/js/graph-popup.js:15 |
 | `graphPanelRoom` | frontend/js/graph-popup.js:563 |
 | `graphPopupCap` | frontend/js/graph-popup.js:702 |
-| `graphPopupKeepActions` | frontend/js/graph-popup.js:734 |
 | `graphPopupMediaRefs` | frontend/js/graph-popup.js:482 |
 | `graphPopupShows` | frontend/js/graph-popup.js:106 |
 | `graphRemoveLink` | frontend/js/graph-popup.js:208 |
