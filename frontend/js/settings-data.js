@@ -1002,14 +1002,9 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-
-  //: A preference key with no label of its own gets a name here, then a split of its camelCase (L-ui-modernisation-347:
-  //: "BgArt: on to off"). A key that needs more than a split is listed.
-  const SETTING_NAMES = { bgArt: "Background art" };
-
+  const SETTING_NAMES = { bgArt: "background art" }; //: needs more than a camelCase split (347: "BgArt: on to off")
   function settingName(key) {
-    if (SETTING_NAMES[key]) return SETTING_NAMES[key];
-    const words = String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
 

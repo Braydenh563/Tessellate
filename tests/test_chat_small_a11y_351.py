@@ -1,4 +1,6 @@
-"""L-ui-modernisation-351: one copy path that restores focus and announces, a region toggle that says if it is open,
+"""Source text: wiring and focus order need a browser, the sweep measured them.
+
+L-ui-modernisation-351: one copy path that restores focus and announces, a region toggle that says if it is open,
 and a Guide New chat that can be undone."""
 
 from __future__ import annotations

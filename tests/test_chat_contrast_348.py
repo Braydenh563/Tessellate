@@ -1,4 +1,6 @@
-"""Chat ink that read under 4.5:1 (L-ui-modernisation-348): the faded unavailable controls and the user label."""
+"""Source text: the rule is a CSS or wiring fact the sweep measured.
+
+Chat ink that read under 4.5:1 (L-ui-modernisation-348): the faded unavailable controls and the user label."""
 
 from __future__ import annotations
 
