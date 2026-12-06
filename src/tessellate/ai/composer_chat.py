@@ -177,6 +177,9 @@ def _pairs(answer: str) -> list[tuple[str, str, float]]:
             #: "Your notes record $340" is the answer speaking, not a labelled figure.
             if (pattern is _AFTER and re.search(r"^\S+ and (?![£$€]?\d)", text[m.start("label"):])) or label.split()[:1] in (["you"], ["your"], ["i"]):
                 continue
+            #: "Priya wants an annual plan at $60" is a clause, not a name: two words then an article (voice 1110).
+            if pattern is _BEFORE and re.match(r"\S+ \S+ (?:a|an|the) ", m.group("label").lower()):
+                continue
             if label and label not in {"november", "december"}:
                 found.append((m.start(), label, f"{m.group('n')}{' ' + unit if unit and unit not in _STOP else ''}", _value(m.group("n"))))
     seen: set[str] = set()
