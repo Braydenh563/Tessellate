@@ -40,9 +40,10 @@ def test_the_frame_keeps_its_subject_while_the_verbs_change(client, session):
 
 def test_it_after_an_answer_is_that_answers_note(client, session):
     seed.seed(session)
-    said = _talk(client, ["what is the Harbor launch plan", "who wrote it", "when did I write it"])
+    said = _talk(client, ["what is the Harbor launch plan", "when did I write it", "how long is it"])
     assert said[1]["text"] == "You wrote it on 3 September: “Harbor launch plan”.", said[1]["text"]
-    assert said[2]["text"] == said[1]["text"]
+    #: The note-record answer keeps the frame, so the next "it" is the same note.
+    assert said[2]["text"].endswith("to read: “Harbor launch plan”."), said[2]["text"]
     said = _talk(client, ["tell me about the stats exam", "where is it", "what should I bring to it", "is it soon"])
     assert said[3]["text"] == "Yes, soon: 24 November is in 14 days.", said[3]["text"]
 

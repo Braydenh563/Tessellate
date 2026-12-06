@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
+from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, _LIST_NAME, keeps_subject  # noqa: F401  # chat_turn reads it here
 from tessellate.ai import composer_chip_subject, composer_tables, composer_frame, composer_shift, question_noise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
@@ -401,20 +402,6 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
         return FollowOn(resolved, previous, "", "ordinal")
     #: No list to count in: "when was the last one" may still lean on the subject.
     return _NOT_THIS
-
-
-#: "the third item", "how many are left" after a checklist answer (CHAT_PLAN U13): said again about that list.
-_ITEM_NTH = lazy_compile(r"^\s*(?:and |what(?:'s| is) )?(?:the )?(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last)(?: item| one| thing)?[\s?.]*$", re.I)
-_ITEMS_LEFT = lazy_compile(r"^\s*(?:and )?how many (?:items |are |is )*(left|open|done|remaining|ticked|unticked|to go)[\s?.]*$", re.I)
-_LIST_NAME = lazy_compile(r"\bYour (?:note )?\**([^*\n]+?)\**(?: note)? has\b")
-#: "which one is done", "which are left" after a checklist: its items in that state.
-_ITEMS_WHICH = lazy_compile(r"^\s*(?:and |so )?which (?:ones?|items?|things?)? ?(?:is|are|have i|did i)? ?(?:still )?(left|open|done|remaining|ticked|unticked|finished|to do|not done)(?: yet)?[\s?.]*$", re.I)
-
-
-def item_of_list(question: str, history: list[dict] | None) -> bool:
-    """Whether `question` asks about an item of the checklist the last answer showed."""
-    shown = any("- [" in str((t or {}).get("answer") or "") for t in (history or [])[-4:])
-    return shown and bool(_ITEM_NTH.match(question or "") or _ITEMS_LEFT.match(question or "") or _ITEMS_WHICH.match(question or ""))
 
 
 def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -1051,16 +1038,6 @@ _SPAN_EDGE = re.compile(r"^(?:(?:left|on|in|my|the|of|about|for)\s+)+", re.I)
 def _noun_span(span: str) -> str:
     """A subject span as a noun phrase: no question verb inside it, no leading state word."""
     return _SPAN_EDGE.sub("", _SPAN_VERB.sub("", span)).strip()
-
-
-def holds_subject(span: str, before: str) -> bool:
-    """Whether a follow-on's subject span is the subject before with the new question's verb
-    around it ("bring to the stats exam" holds "stats exam"): the frame keeps the subject before."""
-    words = re.findall(r"[\w'-]+", (span or "").lower())
-    held = re.findall(r"[\w'-]+", (before or "").lower())
-    if not held or len(words) <= len(held):
-        return False
-    return any(words[i:i + len(held)] == held for i in range(len(words) - len(held) + 1))
 
 
 def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # noqa: ANN001  # a date

@@ -424,11 +424,11 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
     turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (history or [])[-reading.FOLLOW_TURNS:]]
     if not history:
         return None
-    from tessellate.ai import composer_dialogue
+    from tessellate.ai import composer_dialogue, composer_shown
 
     if composer_dialogue.other_in_frames(question, history):
         return None  # the frames bind "and the other" to the next note of the list the pick came from
-    if composer_dialogue.item_of_list(question, history):
+    if composer_shown.item_of_list(question, history):
         return None  # "the first one" after a checklist is its first item, not the first note cited (L-chat-329)
     #: "and the other one?" is the question before about the other note it cited (B21), which `cited_follow` leaves to acts.
     other = reading.follow(question, turns, now)

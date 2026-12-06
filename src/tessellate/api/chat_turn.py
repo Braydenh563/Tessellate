@@ -465,11 +465,7 @@ def _with_frame(result: dict, follow, req: _StreamRequest, current: list, today)
     note's subject, so "what temperature" next is asked of the banana bread, not of "flour"."""
     result["frame"] = frame = composer_dialogue.turn_frame(follow.question if follow else req.question, result, current, today)
     before = ((req.history or [{}])[-1] or {}).get("frame") or {}
-    if frame and follow is not None and follow.kind in ("bound", "ordinal") and before.get("subject") and frame["note_ids"][:1] == before.get("note_ids", [])[:1]:
-        frame["subject"] = before["subject"]
-    elif frame and follow is not None and composer_dialogue.holds_subject(frame.get("subject", ""), before.get("subject", "")):
-        #: "when did I last see her" after "who is Priya" is still about Priya, not "see Priya":
-        #: the frame keeps one subject while the verbs change (L-chat-329).
+    if frame and follow is not None and before.get("subject") and composer_dialogue.keeps_subject(follow.kind, frame, before):
         frame["subject"] = before["subject"]
 
 

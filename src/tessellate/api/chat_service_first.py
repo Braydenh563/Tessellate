@@ -279,30 +279,16 @@ _SOON = re.compile(r"^(?:and |so )?(?:is (?:it|that) (?:soon|close|coming up|far
 
 
 def _soon_said(req: _StreamRequest) -> str | None:
+    from tessellate.ai import composer_this
+
+    if not _SOON.match((req.question or "").strip()):
+        return None
     lead = _last_frame_lead(req)
     #: The day may have been named a turn or two back about the same note ("where is it" said
     #: the date, "what should I bring" did not).
     frames = [t.get("frame") for t in reversed((req.history or [])[-4:]) if isinstance((t or {}).get("frame"), dict)]
-    days = next(([d for d in f.get("dates") or [] if isinstance(d, str)] for f in frames if lead and f.get("dates") and f.get("note_ids", [])[:1] == lead), [])
-    if not _SOON.match((req.question or "").strip()) or not days:
-        return None
-    from datetime import date as date_type
-
-    from tessellate.ai import realise
-
-    today = user_now(deps.get_config()).date()
-    try:
-        day = date_type.fromisoformat(days[0][:10])
-    except ValueError:
-        return None
-    gap = (day - today).days
-    said = f"{day.day} {realise._MONTHS[day.month - 1]}"
-    if gap < 0:
-        return f"That has passed: {said} was {realise.count_noun(-gap, 'day')} ago."
-    if gap == 0:
-        return f"Yes, it is today, {said}."
-    lead = "Yes, soon" if gap <= 14 else "Not for a while"
-    return f"{lead}: {said} is in {realise.count_noun(gap, 'day')}."
+    days = next((f["dates"] for f in frames if lead and f.get("dates") and f.get("note_ids", [])[:1] == lead), [])
+    return composer_this.how_soon(str(days[0]), user_now(deps.get_config()).date()) if days else None
 
 
 def _quiz_said(events: list[dict]) -> bool:
