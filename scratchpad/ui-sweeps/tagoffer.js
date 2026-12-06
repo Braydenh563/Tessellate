@@ -121,7 +121,9 @@ function ok(label, pass, detail) {
     more.click();
     return {};
   });
-  await page.waitForTimeout(200);
+  // Wait on the menu's rows, not a fixed 200ms: on a loaded CI runner the read came before the menu drew (0 rows).
+  if (!menu.error) await page.waitForFunction(() => [...document.querySelectorAll(".entry-list li")].some((el) =>
+    el.textContent.includes("A note with nothing filed on it yet.") && el.querySelector(".action-menu:not(.hidden) .menu-item")), null, { timeout: 5000 }).catch(() => {});
 
   if (!menu.error) menu.items = await page.evaluate(() => {
     const li = [...document.querySelectorAll(".entry-list li")].find((el) =>
