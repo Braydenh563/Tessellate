@@ -1,20 +1,9 @@
-// mermaid-draw.js: the page's half of drawing a ```mermaid fence.
-//
-// Lazy (app.js `LAZY_MODULES.mermaid`): nothing here runs until a fence is on
-// screen, and the library itself (5 MB) is not loaded by this file at all. It
-// lives in a hidden same-origin frame (`/mermaid-frame`, mermaid-frame.js)
-// because the app's policy refuses the <style> and style= attributes Mermaid
-// writes; see the header of that file. This side posts `{id, source,
-// themeVariables}`, gets back `{id, svg}` or `{id, error}`, and shows the
-// svg as an <img> from a blob: URL, which keeps its own styles and sits
-// outside the page policy. Every Mermaid kind draws the same way, so there is
-// no drawing code of ours left for any of them.
-//
-// Who calls it: `renderMarkdown` (navigation.js) for chat, Ask and every other
-// rendered Markdown, after a short settle so a streaming reply is not drawn
-// per token; documents.js for Read (so for the print and the HTML export) and
-// for the Live widget. A fence that cannot be read stays the code block it is
-// with the reason under it.
+// mermaid-draw.js: the page's half of drawing a ```mermaid fence. Lazy (`LAZY_MODULES.mermaid`): nothing runs until a
+// fence is on screen. The library (5 MB) lives in a hidden sandboxed frame (`/mermaid-frame`, mermaid-frame.js), as the
+// app's policy refuses Mermaid's <style> and style= attributes. This side sends `{id, source, themeVariables}` on the
+// frame's port, gets `{id, svg}` or `{id, error}`, and shows the svg as an <img> from a blob: URL, outside the page
+// policy. Callers: `renderMarkdown` (navigation.js; chat, Ask, every rendered Markdown, after a short settle) and
+// documents.js (Read, print, HTML export, the Live widget). A fence that cannot be read stays code with the reason under it.
 
 // MERMAID-DRAW-PROTOCOL-BEGIN
 //: The frame's answer is taken only from the window this page framed, from
@@ -94,8 +83,7 @@
 
   function mermaidOnMessage(event) {
     if (!mermaidResultAccepts(event, mermaidState.frame && mermaidState.frame.contentWindow, "null")) return;
-    //: Only the first document's "ready" counts, and only with its port: one the frame was
-    //: navigated to later is never handed a diagram (L-documents-180).
+    //: Only the first document's "ready" counts, with its port: one navigated to later gets no diagram (L-documents-180).
     if (event.data.type !== "ready" || !mermaidState.readyDone || mermaidState.port || !event.ports?.[0]) return;
     mermaidState.port = event.ports[0];
     mermaidState.port.onmessage = mermaidOnResult;
