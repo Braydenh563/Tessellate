@@ -454,6 +454,9 @@
     ["docKnownWordsCache", () => docKnownWordsCache, (value) => { docKnownWordsCache = value; }],
   ]) Object.defineProperty(window, name, { get, set, configurable: true });
 
+  //: The 3 MB word list goes when the documents tab is parked (L-general-152); the next prose pass fetches it again.
+  if (typeof SURFACES === "object") SURFACES.onPark("documents", () => docWordlistState.loading || ((docWordlist = docKnownWordsCache = null), (docSpellCache = new Map())));
+
   // A target word count, set per document and kept client-side, it's a
   // writing aid, not notebook data, so it doesn't need a column or to survive
   // a restore onto another machine the way the document's own content does.

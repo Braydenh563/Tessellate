@@ -1229,7 +1229,7 @@ onSurface("board", () => $("wb-back-to-boards")?.addEventListener("click", wbSho
 //: The toast rule in 07-whiteboard-misc.css reads `body.wb-canvas-open`, not `body:has(#wb-canvas-view:not(.hidden))`: a body-wide
 //: `:has()` is re-checked on every DOM change (tests/test_css_body_has.py). Whoever shows or hides the canvas view calls this.
 function wbCanvasOpenClass(view) {
-  document.body.classList.toggle("wb-canvas-open", Boolean(view) && !view.classList.contains("hidden"));
+  if (!document.body.classList.toggle("wb-canvas-open", Boolean(view) && !view.classList.contains("hidden"))) SURFACES.idleArm();
 }
 
 function wbShowCanvasView() {

@@ -4,6 +4,7 @@
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
+  SURFACES.idleArm();
   infoOff();
   usageCount(`tab:${name}`);
   // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed
