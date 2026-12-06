@@ -201,3 +201,11 @@ def test_the_date_command_label_carries_no_fixed_date():
     text = frontend_text("documents-commands.js")
     row = next(line for line in text.splitlines() if '{ id: "date-iso"' in line)
     assert "2026" not in row and "year-month-day" in row
+
+
+def test_the_split_half_has_its_own_find():
+    """L-documents-160: the second half had no search keymap, so Ctrl+F there opened find in the first half."""
+    ide = frontend_text("documents-ide.js")
+    at = ide.index("function docIdeToggleSplit")
+    body = ide[at : at + 4500]
+    assert "CM.search.search({ top: true })" in body and "...CM.search.searchKeymap" in body
