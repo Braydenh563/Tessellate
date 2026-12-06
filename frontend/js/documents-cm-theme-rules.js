@@ -164,7 +164,7 @@
       //: The breakpoint lane, left of the numbers, as VS Code's: a dot, red,
       //: amber with a condition; a faint one under the pointer says a click
       //: puts one there. The stopped line is lit across the text.
-      ".cm-debug-gutter .cm-gutterElement": { display: "flex", alignItems: "center", justifyContent: "center", width: "0.875rem", cursor: "pointer" },
+      ".cm-debug-gutter .cm-gutterElement": { display: "flex", alignItems: "center", justifyContent: "center", width: "1.5rem", cursor: "pointer" },
       ".cm-debug-bp": { display: "inline-block", width: "0.625rem", height: "0.625rem", borderRadius: "50%", backgroundColor: "var(--error)" },
       ".cm-debug-bp.is-cond": { backgroundColor: "var(--warn)" },
       ".cm-debug-gutter .cm-gutterElement:hover:not(:has(.cm-debug-bp))::before": {
