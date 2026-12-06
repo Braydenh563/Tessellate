@@ -538,7 +538,8 @@ class Closing:
     def asks(self, answer: str) -> list[str]:
         prev = previous(self.question, answer, self.today)
         prev.shown |= self.shown
-        return acts_for(self.session, prev, self.today, generic=not self.framed)[:4]
+        #: A chip that is the question just asked is not a next question (L-chat-327).
+        return [c for c in acts_for(self.session, prev, self.today, generic=not self.framed) if not composer_chips.spent(c, [self.question])][:4]
 
     def finish(self, answer: str) -> list[dict]:
         """The offer to add after the last event, when there is an answer and no chips. A reminder

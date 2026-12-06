@@ -16,6 +16,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from tessellate.ai.recognise_around import AROUND_RX, unit_around
+from tessellate.ai.recognise_years import nearest_year
 from tessellate.ai.recognise_holidays import POINTED_HOLIDAY, holiday_said, with_holiday_year  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
 
@@ -248,7 +249,7 @@ _NOT_A_DAY = r"(?! (?:the )?\d{1,2}(?:st|nd|rd|th)?\b)"
 #: "from 20 November" on its own is open-ended, the same as "since 20 November" (a range has "to" or "until" after it).
 _OPEN_FROM = r"(?:\d{1,2}(?:st|nd|rd|th)? (?:of )?" + _MONTH_RE + r"|" + _MONTH_RE + r" \d{1,2}(?:st|nd|rd|th)?)"
 _EDGES = (
-    r"from " + _OPEN_FROM + r"(?! (?:to|until|till|and)\b)(?!\s*[-\u2013])",
+    r"from " + _OPEN_FROM + r"\b(?! (?:to|until|till|and)\b)(?!\s*[-\u2013])",
     r"(?:before|until|till|after) (?:the )?(?:" + "|".join(_EDGE_INNER) + r")",
     r"since (?:the )?(?:" + "|".join((*_EDGE_INNER, _WEEKDAY_RE, r"yesterday", r"\d{4}-\d{2}-\d{2}", _SINCE_PART)) + r")",
 )
@@ -684,6 +685,18 @@ def _shared_year(first: str, second: str) -> str:
     return first
 
 
+def _fit_range(first: tuple, last: tuple, first_said: str, second: str, a: date) -> tuple[tuple, date]:
+    """The two ends of "from X to Y" in years that put X before Y."""
+    end = last[1]
+    first, end = nearest_year(first, end, a) if end < first[0] and not re.search(r"\d{4}", first_said) and (first[0] - end).days > 300 else (first, end)
+    while end < first[0] and last[2] == "day":
+        end += timedelta(days=7)
+    #: "from November to February": the February after the November.
+    if end < first[0] and last[2] == "month" and not re.search(r"\d{4}$", second):
+        end = _month_end(_shift_months(last[0], 12))
+    return first, end
+
+
 def _span_between(text: str, a: date, tense: str | None) -> Any:
     found = re.fullmatch(r"(?:between )?(.+?)" + _JOIN.replace("(?:", "(?:") + r"(.+)", text) if re.search(_JOIN, text) else None
     if not found or " to " in found.group(2) or " and " in found.group(2):
@@ -694,12 +707,7 @@ def _span_between(text: str, a: date, tense: str | None) -> Any:
     first = _end_of_range(re.sub(r"(?:st|nd|rd|th)$", "", first_said), a, tense, last)
     if first is None or last is None:
         return _MISS
-    end = last[1]
-    while end < first[0] and last[2] == "day":
-        end += timedelta(days=7)
-    #: "from November to February": the February after the November.
-    if end < first[0] and last[2] == "month" and not re.search(r"\d{4}$", second):
-        end = _month_end(_shift_months(last[0], 12))
+    first, end = _fit_range(first, last, first_said, second, a)
     return first[0], end, ("month" if first[2] == last[2] == "month" else "day")
 
 
