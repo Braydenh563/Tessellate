@@ -60,7 +60,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import clock
-from tessellate.entry.properties import strip as strip_properties
+from tessellate.search import title_rank
 
 logger = logging.getLogger("tessellate.search.index")
 
@@ -596,13 +596,7 @@ def counts(session: Session) -> dict[str, int]:
 
 
 def _first_line(text_value: str | None, limit: int = 120) -> str:
-    # A note opening with properties is named by what follows them (KG4); the
-    # fence line itself ("---") was a result's title.
-    for line in strip_properties(text_value or "").splitlines():
-        stripped = line.strip().lstrip("#").strip()
-        if stripped:
-            return stripped[:limit]
-    return ""
+    return title_rank.opening(text_value, limit)
 
 
 def _tagstext(raw: str | None) -> str:
