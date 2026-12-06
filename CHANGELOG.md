@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: the Insert today's date command no longer shows a fixed example date in its name (L-documents-159).
 - Fixed: a code file's shortcut sheet and command palette no longer list prose commands that do nothing there (L-documents-158).
 - Fixed: a Run script that leaves a setInterval going now stops at the ten second limit instead of waiting on timers for ever (L-documents-157).
 - Fixed: an HTML preview can no longer draw an input prompt in the app's run log (L-documents-156).

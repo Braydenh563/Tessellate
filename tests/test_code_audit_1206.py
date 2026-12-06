@@ -194,3 +194,10 @@ def test_the_prose_only_commands_are_marked_so_a_code_file_does_not_list_them():
     ):
         row = next(line for line in text.splitlines() if f'{{ id: "{command}"' in line)
         assert "prose: true" in row, command
+
+
+def test_the_date_command_label_carries_no_fixed_date():
+    """L-documents-159: the label read "Insert today's date (2026-10-26)", a date that was never today."""
+    text = frontend_text("documents-commands.js")
+    row = next(line for line in text.splitlines() if '{ id: "date-iso"' in line)
+    assert "2026" not in row and "year-month-day" in row

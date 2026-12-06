@@ -127,7 +127,7 @@
       run: () => docRunTextTool("number-headings") },
     { id: "unnumber-headings", icon: "ph:list-numbers", label: "Remove the heading numbers", keys: "none", prose: true,
       run: () => docRunTextTool("unnumber-headings") },
-    { id: "date-iso", icon: "ph:calendar-blank", label: "Insert today's date (2026-10-26)", keys: "none",
+    { id: "date-iso", icon: "ph:calendar-blank", label: "Insert today's date as year-month-day", keys: "none",
       run: () => docRunTextTool("date-iso") },
     { id: "date-long", icon: "ph:calendar-blank", label: "Insert today's date in words", keys: "none",
       run: () => docRunTextTool("date-long") },
