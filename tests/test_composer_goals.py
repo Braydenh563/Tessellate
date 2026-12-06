@@ -107,3 +107,10 @@ def test_the_guide_says_what_the_composer_and_widget_read():
 
     body = next(t["body"] for t in TOPICS if t["id"] == "goals-lists")
     assert "what's left on a goal" in body and "Goals widget" in body
+
+
+@pytest.mark.parametrize("said", ["how am I doing on my goals", "how am I doing with my goals?", "show my Groceries list", "what's on my groceries list"])
+def test_goal_and_list_asks_read_the_goals_table_not_note_text(client, goals, said):
+    """L-chat-339: a noun naming a goal or list goes to that store."""
+    text = _ask(client, said, use_tools=False)["text"]
+    assert ("Finish Tessellate" in text) or ("Milk" in text), text
