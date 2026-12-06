@@ -262,6 +262,7 @@
     $("pref-update-channel-main").checked = prefsCache?.update_channel === "main";
     $("pref-update-beta").checked = prefsCache?.update_beta === true;
     $("update-check-status").textContent = "";
+    $("update-apply-now").classList.toggle("hidden", !(checkForUpdate.last?.update_available && checkForUpdate.last.can_auto_apply));
     $("update-version-select").classList.add("hidden");
     $("update-install-version").classList.add("hidden");
     $("update-version-status").textContent = "";

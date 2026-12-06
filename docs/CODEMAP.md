@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9472, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3783, tests 27251, plan headings 701, app scripts 42, boot scripts 58, script files 607.
+Counts: frontend functions 9472, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3784, tests 27253, plan headings 701, app scripts 42, boot scripts 58, script files 607.
 
 ## Frontend functions (9472)
 
@@ -8753,10 +8753,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `applyEmbeddingBackend` | frontend/js/settings-controls-about.js:57 |
 | `clearEmbeddingBackendLatch` | frontend/js/settings-controls-about.js:104 |
 | `looksLikeEmbeddingModel` | frontend/js/settings-controls-about.js:114 |
-| `refreshAboutDesktop` | frontend/js/settings-controls-about.js:271 |
+| `refreshAboutDesktop` | frontend/js/settings-controls-about.js:272 |
 | `refreshAboutPane` | frontend/js/settings-controls-about.js:245 |
-| `refreshCompanionRow` | frontend/js/settings-controls-about.js:296 |
-| `refreshExportsPane` | frontend/js/settings-controls-about.js:313 |
+| `refreshCompanionRow` | frontend/js/settings-controls-about.js:297 |
+| `refreshExportsPane` | frontend/js/settings-controls-about.js:314 |
 | `renderSkillFolderLine` | frontend/js/settings-controls-about.js:195 |
 | `renderSkillSettings` | frontend/js/settings-controls-about.js:177 |
 | `skillRow` | frontend/js/settings-controls-about.js:121 |
@@ -9877,12 +9877,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyUpdateNow` | frontend/js/update-dialogs.js:136 |
-| `askUpdateChoiceOnce` | frontend/js/update-dialogs.js:89 |
+| `applyUpdateNow` | frontend/js/update-dialogs.js:139 |
+| `askUpdateChoiceOnce` | frontend/js/update-dialogs.js:92 |
 | `checkForUpdate` | frontend/js/update-dialogs.js:18 |
-| `showSourceUpdatedDialog` | frontend/js/update-dialogs.js:217 |
-| `showUpdateBar` | frontend/js/update-dialogs.js:162 |
-| `untilNoDialogOpen` | frontend/js/update-dialogs.js:76 |
+| `showSourceUpdatedDialog` | frontend/js/update-dialogs.js:220 |
+| `showUpdateBar` | frontend/js/update-dialogs.js:165 |
+| `untilNoDialogOpen` | frontend/js/update-dialogs.js:79 |
 
 ### frontend/js/usage-ledger.js (6)
 
@@ -33968,7 +33968,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27251)
+## Tests (27253)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37420,6 +37420,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_update_bar_1440.py | 8 |
 | tests/test_update_beta.py | 7 |
 | tests/test_update_channel_packaged.py | 2 |
+| tests/test_update_check_no_settings_build_319.py | 2 |
 | tests/test_update_dialogs_x12.py | 3 |
 | tests/test_update_verify_1031.py | 14 |
 | tests/test_upgrade_keeps_data_folder.py | 6 |
@@ -38434,20 +38435,20 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:272 |
 | documents | docs/roadmap/LEDGER.md:72 |
 | documents | docs/roadmap/LEDGER.md:212 |
-| general | docs/roadmap/LEDGER.md:151 |
+| general | docs/roadmap/LEDGER.md:150 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:176 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:284 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:97 |
 | mindmap | docs/roadmap/LEDGER.md:224 |
-| timeline | docs/roadmap/LEDGER.md:147 |
+| timeline | docs/roadmap/LEDGER.md:146 |
 | timeline | docs/roadmap/LEDGER.md:248 |
 | ui-modernisation | docs/roadmap/LEDGER.md:99 |
 | ui-modernisation | docs/roadmap/LEDGER.md:236 |
 | whiteboard | docs/roadmap/LEDGER.md:70 |
 | whiteboard | docs/roadmap/LEDGER.md:200 |
-| world-class | docs/roadmap/LEDGER.md:149 |
+| world-class | docs/roadmap/LEDGER.md:148 |
 | world-class | docs/roadmap/LEDGER.md:260 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
