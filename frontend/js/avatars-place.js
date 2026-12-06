@@ -255,7 +255,10 @@
   //: gear at 1024x768, the chat's Plan button and a Library sub-tab). Five points of the face button, asked
   //: of the page (`nmb.under` skips the companion itself): a control found there is a box the step-aside
   //: must clear, whatever the kept boxes say (a control that moved since they were read, a transition).
-  function nameMarkBuddyFaceControls(buddy) {
+  //: A point above `cut` (the ride's clip line, `nameMarkBuddyCheck`) is behind the shutter, not drawn: a card
+  //: scrolled up under the bars found the top bar's tabs under the hidden face and stepped it off the card
+  //: (companionsmooth: 4 of 4 runs, off the card in 1; companionreact: its night tick met that walk, 3 of 14).
+  function nameMarkBuddyFaceControls(buddy, cut = -Infinity) {
     const face = buddy.querySelector(".nm-buddy-face");
     const box = face?.getBoundingClientRect();
     if (!box || !box.width) return [];
@@ -263,7 +266,7 @@
     for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]) {
       const px = box.left + box.width * fx;
       const py = box.top + box.height * fy;
-      if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
+      if (px < 0 || py < 0 || py < cut || px >= innerWidth || py >= innerHeight) continue;
       const control = nmb.under(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
       if (control && !control.closest("#nm-buddy")) found.add(control);
     }
@@ -371,7 +374,7 @@
     if (clear && clear.same === same && performance.now() - clear.at < 600 && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
     nmb.lastClear = { same, at: performance.now() };
     //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
-    const under = nameMarkBuddyFaceControls(buddy);
+    const under = nameMarkBuddyFaceControls(buddy, cut);
     //: Kept for `nameMarkBuddyNextSpot`, so the beat does not put it back where this look just moved it from (L-general-113).
     if (under.length) nmb.faceBoxes = { tab, key: `${innerWidth}x${innerHeight}`, at: performance.now(), boxes: under };
     if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) return;

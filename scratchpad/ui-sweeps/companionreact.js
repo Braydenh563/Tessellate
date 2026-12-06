@@ -127,7 +127,9 @@ const { boot } = require('./lib.js');
     // The tick is private to avatars.js (one closure): armed once, boot's timerFns kept its callback.
     nameMarkBuddySchedule(); clearTimeout(nmb.timer); nmb.timer = 0;
     try { nmb.lastInput = Date.now(); window.__timerFns.nameMarkBuddyTick(true); } finally { Date.prototype.getHours = orig; }
-    return { kind: nmb.reacted || '', act: nmb.act };
+    //: A tick that decides nothing says why: its state and its last move (CI job 145892251816: a step-aside walk, the
+    //: top bar under a face behind the ride's clip line, `nameMarkBuddyFaceControls`).
+    return { kind: nmb.reacted || '', act: nmb.act, state: document.getElementById('nm-buddy').dataset.state, moves: nmb.moves || 0, why: nmb.moveWhy || '' };
   });
   if (night.kind !== 'yawn' || night.act !== 'yawn') fails.push(`night: ${JSON.stringify(night)}`);
   // Reduce motion: nothing.
