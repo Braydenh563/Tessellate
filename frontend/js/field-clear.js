@@ -217,6 +217,20 @@
     }
   })();
 
+  //: **An empty box reads left to right again** (L-ui-modernisation-309, the owner: "I can sometimes
+  //: manage to put my typing caret after the ghost text in the ask tab search bar"). Windows Chromium
+  //: (Chrome, Edge, the desktop app's WebView2) turns the focused field right to left on Ctrl+Right
+  //: Shift by writing `dir="rtl"` on it and firing `input`; the ghost then sits at the right, its "?"
+  //: thrown to the front, the caret after it. No box here sets `dir` itself, so an empty one goes back
+  //: to `auto` (right to left again as soon as right-to-left words are typed); typed words keep theirs.
+  function fieldDirectionReset(event) {
+    const box = event.target;
+    if (!(box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement) || box.value) return;
+    const dir = box.getAttribute("dir");
+    if (dir && dir !== "auto") box.setAttribute("dir", "auto");
+  }
+  document.addEventListener("input", fieldDirectionReset, true);
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { fieldClearSyncAll });
 })();
