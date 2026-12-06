@@ -2469,6 +2469,9 @@ def test_a_folded_settings_group_is_keyed_and_remembered() -> None:
     for attrs, key in keyed:
         pane = key.split("-")[0]
         firsts.setdefault(pane, " open" in attrs)
+    #: Help opens on its search box and thirteen group heads (L-ui-modernisation-384: its folds are
+    #: closed so the pane is 1,409px, not 12,338px), so it is not a pane of closed rows alone.
+    firsts.pop("help", None)
     assert all(firsts.values()), f"a pane whose first fold starts closed: {firsts}"
     js = with_pieces("settings.js")
     assert 'onSurface("settings", wireSettingsFolds);' in js, "the folds' open state is remembered by wireSettingsFolds"

@@ -375,7 +375,8 @@
     //: grouped table (read, write, destructive)"), each group under an
     //: `h4.setting-subhead` (DESIGN.md: a subdivision inside a group) that
     //: spans both columns. Within a group, the catalog's own order.
-    const shut = matchMedia("(max-width: 599.98px)").matches;
+    //: Every width, not only a phone's (L-ui-modernisation-384: Tools was 7,087px with 93 rows; shut, it is the heads).
+    const shut = true;
     for (const [key, title] of TOOL_GROUPS) {
       const members = catalog.filter((t) => (t.group || "read") === key);
       if (!members.length) continue;
@@ -384,11 +385,11 @@
       head.dataset.group = key;
       const h4 = document.createElement("h4");
       h4.className = "setting-subhead";
-      //: Below 600 each group folds to its head (90 rows were 9,660px of Tools, L-ui-modernisation-372); a filter shows every match.
+      //: Each group folds to its head (90 rows were 9,660px of Tools, L-ui-modernisation-372, -384); a filter shows every match.
       const fold = document.createElement("button");
       fold.type = "button";
       fold.className = "linklike tool-group-fold";
-      fold.textContent = title;
+      fold.textContent = `${title}, ${members.length}`;
       fold.setAttribute("aria-expanded", String(!shut));
       fold.addEventListener("click", () => {
         const open = fold.getAttribute("aria-expanded") !== "true";
@@ -654,5 +655,12 @@
         : `${on} of ${rows.length} on`;
     }
   }
-  Object.assign(window, { ensureSettingsFoldAll, renderAccount, renderAutonomousReview, renderFeatureModelRows, renderToolSettings });
+  //: A tool row in a shut group opens the group (deep link, reveal, Settings find); true when it did.
+  function toolGroupOpen(el) {
+    const row = el?.closest("#tool-list > li.is-folded");
+    row?.parentElement.querySelector(`.tool-group-head[data-group="${row.dataset.group}"] .tool-group-fold`)?.click();
+    return Boolean(row);
+  }
+
+  Object.assign(window, { toolGroupOpen, ensureSettingsFoldAll, renderAccount, renderAutonomousReview, renderFeatureModelRows, renderToolSettings });
 })();

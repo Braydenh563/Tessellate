@@ -184,6 +184,7 @@
     });
     const typed = early ? $("palette-input").value : "";
     paletteGen.memo.q = "";
+    paletteGen.features = null;
     //: The Settings index is read once for this open (`settingRows`, settings-find.js).
     $("palette-overlay").dataset.opened = String(performance.now());
     $("palette-overlay").classList.remove("hidden");
@@ -199,6 +200,9 @@
     //: their notes (E2E shell, 2026-10-27: only "Search everything for" showed).
     paletteAskNotes($("palette-input").value);
     quickAddAttach($("palette-input"), "palette");
+    //: The Settings index (its lazy bundle) is fetched in an idle slot after the open, not by the first key (L-ui-modernisation-384:
+    //: the first key was 100 to 140 ms at 4x, the bundle's load and a second full draw when it landed).
+    if (!paletteGen.settingsAsked) setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => paletteSettingRows("")) : paletteSettingRows("")), 300);
 
     apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }), silent: true })
       .then((res) => {
@@ -371,7 +375,7 @@
   //: `memo`: the last words ranked and what they ranked (`paletteMatches`); opening the palette, the meaning
   //: tables and the usage counts drop it, as anything that can change the order. `words`: a row's words for
   //: the nearest-word scan, split once per distinct text.
-  const paletteGen = { acts: null, actsAsked: false, settings: false, settingsAsked: false, near: null, nearAsked: "", typed: { q: "", act: null, timer: 0 }, memo: { q: "", at: 0, pool: null, commands: [] }, words: new Map() };
+  const paletteGen = { acts: null, actsAsked: false, settings: false, settingsAsked: false, near: null, nearAsked: "", typed: { q: "", act: null, timer: 0 }, memo: { q: "", at: 0, pool: null, commands: [] }, words: new Map(), features: null };
 
   //: Other words for a row, by where it lands: the words people type that the
   //: row's own name does not use. A key is a reveal target, `tab:<tab>` or
@@ -439,17 +443,24 @@
   //: of them, so "note links" still finds its row.
   function paletteFeatureRows(commands) {
     const covered = new Set(commands.map(paletteTarget).filter(Boolean));
-    const said = commands.map((c) => paletteText(c.label));
+    //: One string of every hand-written name, so "does a command already say this" is one `includes` per item, not a pass over
+    //: ~120 labels (L-ui-modernisation-384: this ran at every key, a third of the 4x cost of one). A name holds no newline.
+    const said = commands.map((c) => paletteText(c.label)).join("\n");
+    //: The same hand-written rows as the last key: the same answer (the catalogue only changes with a reload).
+    const signature = `${said}\n${[...covered].join(",")}`;
+    if (paletteGen.features?.signature === signature) return paletteGen.features.rows;
     const items = featureCatalog().flatMap((group) => group.items);
     const landings = new Map();
     for (const item of items) landings.set(paletteTarget(item), (landings.get(paletteTarget(item)) || 0) + 1);
-    return items
+    const rows = items
       .filter((item) => {
         const target = paletteTarget(item);
-        if (said.some((label) => label.includes(paletteText(item.name)))) return false;
+        if (said.includes(paletteText(item.name))) return false;
         return !(target && covered.has(target) && landings.get(target) === 1);
       })
       .map((item) => ({ group: "Features", label: `ph:compass ${item.name}`, about: item.desc, reveal: item.reveal, tab: item.tab, run: item.run }));
+    paletteGen.features = { signature, rows };
+    return rows;
   }
 
   //: Every act Chat does from one sentence (`act_registry.palette_rows`), as a
@@ -540,6 +551,9 @@
       ensureModule("settingsUi").then((ok) => {
         paletteGen.settings = ok;
         paletteRefresh();
+        //: The first key read the Settings index cold (surface parse, ~100 ms at 4x CPU, -384): read it
+        //: now, in an idle slot, so a key finds it built.
+        if (ok) (window.requestIdleCallback || setTimeout)(() => findSettings("settings", 1));
       });
     }
     if (!paletteGen.settings) return [];

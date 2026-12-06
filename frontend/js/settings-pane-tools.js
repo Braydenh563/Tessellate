@@ -412,5 +412,17 @@
     }
   }
 
-  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
+  //: **A Help group is a closed fold** (L-ui-modernisation-384): thirteen heads over 9,833px of closed
+  //: topics; shut, the pane is its heads, and a search or a deep link opens what it holds. Remembered like the rest.
+  function helpGroupFold(head, list, title) {
+    const key = `help-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const fold = Object.assign(document.createElement("details"), { className: "settings-fold help-group-fold", open: prefs.json("settingsFolds", {})?.[key] === true });
+    const summary = document.createElement("summary");
+    summary.appendChild(head);
+    fold.dataset.foldKey = key;
+    fold.append(summary, list);
+    return fold;
+  }
+
+  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
 })();

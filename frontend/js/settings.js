@@ -285,9 +285,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       //: A deep link into a folded group opens the fold first (a closed
       //: `details.settings-fold` has no box, so the jump below would be
       //: skipped and the link would land on the section's top).
-      for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) {
-        fold.open = true;
-      }
+      for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+      window.toolGroupOpen?.(found);
       // **Scroll to what the user can see.** `enhanceSelect` replaces every
       // `<select>` with an opener button and keeps the native one as a 1x1
       // transparent box, so a deep link scrolled to nothing visible and flashed

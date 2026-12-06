@@ -17945,3 +17945,13 @@ body.wb-canvas-open #toast-box {
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--space-9) * 3);
   }
 }
+
+/* A Help group is a fold around its accordion (L-ui-modernisation-384): the topics' own summaries keep the
+   accordion's look, not the fold's bold and margin. The fold's head is the group's h3. */
+#help-topics > .help-group-fold > summary > h3 {
+  display: inline;
+  margin: 0;
+}
+#help-topics > .help-group-fold .help-accordion summary {
+  margin: 0;
+}
