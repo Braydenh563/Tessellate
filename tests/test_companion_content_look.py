@@ -24,6 +24,8 @@ def test_child_changes_in_a_tab_queue_a_look():
 def test_a_look_dropped_on_a_walk_is_asked_again():
     src = (JS / "avatars-place.js").read_text()
     body = src[src.index("function nameMarkBuddyCheck()"):]
-    walk = body.index('contains("nmb-walking") && !nmb.pinned')
+    # L-general-113: a poof under way is a walk here too (the look read the face mid-poof and restarted the move).
+    walk = body.index('contains("nmb-walking")) && !nmb.pinned')
+    assert 'classList.contains("nmb-poofing") || ' in body[walk - 60:walk]
     assert "setTimeout(queueNameMarkBuddyCheck, 300)" in body[walk:walk + 400]
     assert walk < body.index("nmb.pinned || nmb.away"), "the walk branch must come before the dropping gate"

@@ -297,7 +297,11 @@
     //: the figure while it was still walking to its perch, the look was dropped here, and nothing asked again until the next
     //: beat, 5s on). The walk's end is not a hook every walker shares, so the look comes back on a timer, as the two gates
     //: below do; while it still walks, this line drops it again.
-    if (buddy?.classList.contains("nmb-walking") && !nmb.pinned && !nmb.away && !nmb.visit && !nameMarkBuddyBehindCover()) {
+    //: **Nor on a poof** (L-general-113, the owner: "stuck moving a little left to right ... getting larger and then
+    //: smaller"): the face is read where it is drawn, still over the Ask/Agent pill, and the shape where it is going, so
+    //: each look stepped aside to where it was already going, the quarter-second beat moved it again and every move
+    //: restarted the poof from where it stood (forced 0.75 peek over the pill at 1440: 6 moves in 1.5s, 281 ms/s).
+    if ((buddy?.classList.contains("nmb-poofing") || buddy?.classList.contains("nmb-walking")) && !nmb.pinned && !nmb.away && !nmb.visit && !nameMarkBuddyBehindCover()) {
       clearTimeout(nmbFollow.recheck);
       nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
       return;
@@ -470,8 +474,8 @@
     nmb.placeTimer = 0;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nmb.pinned || nmb.away || nmb.visit) return;
-    //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf).
-    const busy = buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.hasAttribute("data-board-moving")
+    //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf); a poof (L-general-113).
+    const busy = buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing") || buddy.hasAttribute("data-board-moving")
       || nameMarkBuddyMenuOpen() || buddy.classList.contains("nmb-think") || nameMarkBuddyBehindCover();
     if (busy || document.hidden) {
       nameMarkBuddyQueuePlace();

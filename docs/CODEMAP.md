@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3754, tests 27126, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3755, tests 27130, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9459)
 
@@ -2613,16 +2613,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:469 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:473 |
 | `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:150 |
 | `nameMarkBuddyCheck` | frontend/js/avatars-place.js:283 |
 | `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:128 |
 | `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:153 |
 | `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:261 |
 | `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:120 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:465 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:402 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:454 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:469 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:406 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:458 |
 | `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:244 |
 | `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:80 |
 | `nameMarkBuddySupported` | frontend/js/avatars-place.js:30 |
@@ -2630,7 +2630,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmbTick` | frontend/js/avatars-place.js:227 |
 | `nmbTickArm` | frontend/js/avatars-place.js:206 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:424 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:428 |
 
 ### frontend/js/avatars-ride.js (14)
 
@@ -33886,7 +33886,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27126)
+## Tests (27130)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34509,6 +34509,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_life_l181.py | 3 |
 | tests/test_companion_live_1114.py | 6 |
 | tests/test_companion_lively_1107.py | 6 |
+| tests/test_companion_look_mid_move_113.py | 4 |
 | tests/test_companion_menu_bars_1111.py | 6 |
 | tests/test_companion_menu_choose_1554.py | 1 |
 | tests/test_companion_mind.py | 8 |
