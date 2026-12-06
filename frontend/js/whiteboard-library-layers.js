@@ -334,10 +334,90 @@
     box.append(list);
   }
 
+  const WB_LAYERS_CHUNK = 80;
+  let wbLayersLimit = WB_LAYERS_CHUNK;
+  let wbLayersBoard = null;
+
+  //: How many item rows must exist so the last selected row, or the keyboard-focused one, is built.
+  function wbLayersNeeded(rows, selected, activeKey) {
+    let count = 0;
+    let need = 0;
+    for (const row of rows) {
+      if (row.head) continue;
+      count += 1;
+      const key = row.group ? `group:${row.group}` : wbMultiKey(row.kind, row.item.id);
+      if (selected.has(key) || key === activeKey) need = count;
+    }
+    return need;
+  }
+
+  function wbLayersMoreSentinel(tree) {
+    const more = document.createElement("li");
+    more.className = "muted wb-lib-note wb-layers-more";
+    more.setAttribute("role", "none");
+    more.textContent = "More layers below";
+    tree.append(more);
+    const watch = new IntersectionObserver((hits) => {
+      if (!hits.some((h) => h.isIntersecting)) return;
+      watch.disconnect();
+      wbLayersLimit += WB_LAYERS_CHUNK * 2;
+      wbRenderLayers();
+    }, { root: tree.closest(".wb-sidebar-body, .wb-lib-panel") || null });
+    watch.observe(more);
+  }
+
+  //: One item row's content: state classes, eye and lock, fold button, label.
+  function wbFillItemRow(li, icon, name, row, selected) {
+    const key = wbMultiKey(row.kind, row.item.id);
+    li.dataset.key = key;
+    li.dataset.kind = row.kind;
+    li.dataset.id = String(row.item.id);
+    //: Out of sight only because a folded frame holds it (L-whiteboard-26): the row says folded, not hidden, and the eye
+    //: points at the frame, since showing the item would change nothing while the frame is folded.
+    const hidden = wbItemHidden(row.kind, row.item, { ignoreFold: true });
+    const foldFrame = hidden ? null : wbFmtState.structure?.foldFrame(row.kind, row.item);
+    const locked = wbIsLocked(row.kind, row.item);
+    li.draggable = true;
+    li.setAttribute("aria-selected", selected.has(key) ? "true" : "false");
+    icon.className = `ph ${wbLayerIcon(row.kind, row.item)} wb-layer-icon`;
+    const hideLayer = wbLayerOwning(row.kind, row.item, "hidden");
+    const lockLayer = wbLayerOwning(row.kind, row.item, "locked");
+    const eye = wbLayerButton("wb-layer-eye", hidden ? "ph-eye-slash" : "ph-eye",
+      hideLayer ? `Hidden by its layer, ${hideLayer.name}. Show the layer to see it.`
+        : foldFrame ? `Folded inside ${wbLayerName("object", foldFrame)}. Expand the frame to see it.` : hidden ? "Show it (H)" : "Hide it (H)");
+    const lock = wbLayerButton("wb-layer-lock", locked ? "ph-lock-simple" : "ph-lock-simple-open",
+      lockLayer ? `Locked by its layer, ${lockLayer.name}. Unlock the layer to edit it.` : locked ? "Unlock it (L)" : "Lock it (L)");
+    eye.classList.toggle("is-by-layer", Boolean(hideLayer || foldFrame));
+    li.classList.toggle("is-folded", Boolean(foldFrame));
+    lock.classList.toggle("is-by-layer", Boolean(lockLayer));
+    li.classList.toggle("is-hidden", hidden);
+    li.classList.toggle("is-locked", locked);
+    if (row.holds) {
+      //: A frame that holds items folds them (INBOX 824).
+      const folded = wbLayerFoldedFrames.has(row.item.id);
+      li.setAttribute("aria-expanded", folded ? "false" : "true");
+      li.classList.add("has-held");
+      const fold = wbLayerButton("wb-layer-fold", folded ? "ph-caret-right" : "ph-caret-down",
+        `${folded ? "Show" : "Hide"} the ${nounCount(row.holds, "item")} in this frame`);
+      fold.removeAttribute("aria-hidden");
+      fold.setAttribute("aria-label", fold.title);
+      name.textContent = `${row.name} \u00b7 ${row.holds}`;
+      li.append(fold, icon, name, eye, lock);
+    } else {
+      li.append(icon, name, eye, lock);
+    }
+    li.classList.toggle("is-held", Boolean(row.held));
+    li.setAttribute("aria-label", `${row.name}${row.holds ? `, holds ${row.holds}` : ""}${hidden ? ", hidden" : ""}${foldFrame ? ", folded in a frame" : ""}${locked ? ", locked" : ""}`);
+  }
+
   function wbRenderLayers() {
     const tree = document.getElementById("wb-layers-tree");
     if (!tree || tree.closest("[hidden]")) return;
     wbRenderNamedLayers(tree);
+    if (wbLayersBoard !== window.currentBoardId) {
+      wbLayersBoard = window.currentBoardId;
+      wbLayersLimit = WB_LAYERS_CHUNK;
+    }
     const map = wbIsMap();
     const activeKey = tree.querySelector("[tabindex='0']")?.dataset.key;
     tree.replaceChildren();
@@ -352,7 +432,15 @@
     const selected = new Set(wbMultiSelection);
     if (wbSelectedItem) selected.add(wbMultiKey(wbSelectedItem.kind, wbSelectedItem.id));
     wbLayersSelectedHead(selected.size);
-    for (const row of wbLayerRows()) {
+    //: Only the rows near the top are built; the rest follow as the list is scrolled to its foot (L-whiteboard-97: 500 rows
+    //: cost 110 to 154 ms per redraw). A selected row or the one holding focus is always built, so it can be seen and walked to.
+    const allRows = wbLayerRows();
+    let built = Math.max(wbLayersLimit, wbLayersNeeded(allRows, selected, activeKey));
+    for (const row of allRows) {
+      if (!row.head && built-- <= 0) {
+        wbLayersMoreSentinel(tree);
+        break;
+      }
       const li = document.createElement("li");
       if (row.head) {
         li.className = "wb-layer-head";
@@ -381,46 +469,7 @@
         tree.append(li);
         continue;
       }
-      const key = wbMultiKey(row.kind, row.item.id);
-      li.dataset.key = key;
-      li.dataset.kind = row.kind;
-      li.dataset.id = String(row.item.id);
-      //: Out of sight only because a folded frame holds it (L-whiteboard-26): the row says folded, not hidden, and the eye
-      //: points at the frame, since showing the item would change nothing while the frame is folded.
-      const hidden = wbItemHidden(row.kind, row.item, { ignoreFold: true });
-      const foldFrame = hidden ? null : wbFmtState.structure?.foldFrame(row.kind, row.item);
-      const locked = wbIsLocked(row.kind, row.item);
-      li.draggable = true;
-      li.setAttribute("aria-selected", selected.has(key) ? "true" : "false");
-      icon.className = `ph ${wbLayerIcon(row.kind, row.item)} wb-layer-icon`;
-      const hideLayer = wbLayerOwning(row.kind, row.item, "hidden");
-      const lockLayer = wbLayerOwning(row.kind, row.item, "locked");
-      const eye = wbLayerButton("wb-layer-eye", hidden ? "ph-eye-slash" : "ph-eye",
-        hideLayer ? `Hidden by its layer, ${hideLayer.name}. Show the layer to see it.`
-          : foldFrame ? `Folded inside ${wbLayerName("object", foldFrame)}. Expand the frame to see it.` : hidden ? "Show it (H)" : "Hide it (H)");
-      const lock = wbLayerButton("wb-layer-lock", locked ? "ph-lock-simple" : "ph-lock-simple-open",
-        lockLayer ? `Locked by its layer, ${lockLayer.name}. Unlock the layer to edit it.` : locked ? "Unlock it (L)" : "Lock it (L)");
-      eye.classList.toggle("is-by-layer", Boolean(hideLayer || foldFrame));
-      li.classList.toggle("is-folded", Boolean(foldFrame));
-      lock.classList.toggle("is-by-layer", Boolean(lockLayer));
-      li.classList.toggle("is-hidden", hidden);
-      li.classList.toggle("is-locked", locked);
-      if (row.holds) {
-        //: A frame that holds items folds them (INBOX 824).
-        const folded = wbLayerFoldedFrames.has(row.item.id);
-        li.setAttribute("aria-expanded", folded ? "false" : "true");
-        li.classList.add("has-held");
-        const fold = wbLayerButton("wb-layer-fold", folded ? "ph-caret-right" : "ph-caret-down",
-          `${folded ? "Show" : "Hide"} the ${nounCount(row.holds, "item")} in this frame`);
-        fold.removeAttribute("aria-hidden");
-        fold.setAttribute("aria-label", fold.title);
-        name.textContent = `${row.name} \u00b7 ${row.holds}`;
-        li.append(fold, icon, name, eye, lock);
-      } else {
-        li.append(icon, name, eye, lock);
-      }
-      li.classList.toggle("is-held", Boolean(row.held));
-      li.setAttribute("aria-label", `${row.name}${row.holds ? `, holds ${row.holds}` : ""}${hidden ? ", hidden" : ""}${foldFrame ? ", folded in a frame" : ""}${locked ? ", locked" : ""}`);
+      wbFillItemRow(li, icon, name, row, selected);
       tree.append(li);
     }
     const items = [...tree.querySelectorAll("[role='treeitem']")];
