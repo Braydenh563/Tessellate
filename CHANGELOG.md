@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph, the camera follows the keyboard: an arrow key that moves the focus to a note off the canvas pans the least that brings it in (at k 4 on 500 notes, focused note on screen 0 of 6 moves to 6 of 6). L-graph-39.
 - Graph, on a touch screen a drag that starts on a note moves the note again (it panned the map: `d3.pointer` reads no point from a TouchEvent); two fingers are always the pinch (390x844: note moved 0 to 75 world units, camera 77 px to 0; pinch ratio 3.5). L-graph-35.
 - Graph, a toast no longer sits on the zoom buttons: `toastLift` ran on every toast and took away the graph's lift; the graph now registers its lift with it (zoom buttons covered by a toast, 1440: 2 of 4 to 0, 390: 3 of 4 to 0). L-graph-34.
 - Graph, the note popup's Save over a newer save from another window now asks (Keep mine, Take theirs, Not now) instead of replacing it: the popup sends the hash it opened on (driven: PUT 409 then the conflict card, the other window's line kept). L-graph-33.

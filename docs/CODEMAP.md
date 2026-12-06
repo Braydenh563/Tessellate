@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9480, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3788, tests 27272, plan headings 701, app scripts 43, boot scripts 59, script files 608.
+Counts: frontend functions 9480, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3790, tests 27275, plan headings 701, app scripts 43, boot scripts 59, script files 608.
 
 ## Frontend functions (9480)
 
@@ -6578,7 +6578,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:658 |
+| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:662 |
 | `closeGraphPopup` | frontend/js/graph-popup-more.js:638 |
 | `graphLinkEnd` | frontend/js/graph-popup-more.js:383 |
 | `graphPopupActionList` | frontend/js/graph-popup-more.js:409 |
@@ -6586,18 +6586,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphPopupDragMove` | frontend/js/graph-popup-more.js:127 |
 | `graphPopupDragStart` | frontend/js/graph-popup-more.js:116 |
 | `graphPopupFollowSpot` | frontend/js/graph-popup-more.js:71 |
-| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:674 |
-| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:684 |
+| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:678 |
+| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:688 |
 | `graphShowNote` | frontend/js/graph-popup-more.js:174 |
 | `graphSuggestLinks` | frontend/js/graph-popup-more.js:389 |
 | `graphTopicFor` | frontend/js/graph-popup-more.js:230 |
-| `openGraphNewNote` | frontend/js/graph-popup-more.js:766 |
+| `openGraphNewNote` | frontend/js/graph-popup-more.js:770 |
 | `placeGraphPopup` | frontend/js/graph-popup-more.js:4 |
 | `renderGraphPopupActions` | frontend/js/graph-popup-more.js:581 |
 | `renderGraphPopupInfo` | frontend/js/graph-popup-more.js:314 |
 | `renderGraphPopupProps` | frontend/js/graph-popup-more.js:267 |
 | `renderGraphPopupTopic` | frontend/js/graph-popup-more.js:205 |
-| `saveGraphPopup` | frontend/js/graph-popup-more.js:699 |
+| `saveGraphPopup` | frontend/js/graph-popup-more.js:703 |
 | `showTopicInGraph` | frontend/js/graph-popup-more.js:249 |
 
 ### frontend/js/graph-popup.js (20)
@@ -6629,34 +6629,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyGraphHighlight` | frontend/js/graph-render.js:754 |
-| `fitGraphToView` | frontend/js/graph-render.js:552 |
+| `applyGraphHighlight` | frontend/js/graph-render.js:765 |
+| `fitGraphToView` | frontend/js/graph-render.js:563 |
 | `focusGraphNode` | frontend/js/graph-render.js:278 |
 | `graphCalmScheme` | frontend/js/graph-render.js:149 |
 | `graphCategoryScale` | frontend/js/graph-render.js:160 |
 | `graphEndpoint` | frontend/js/graph-render.js:198 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
 | `graphFill` | frontend/js/graph-render.js:224 |
-| `graphFitFrame` | frontend/js/graph-render.js:529 |
+| `graphFitFrame` | frontend/js/graph-render.js:540 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:318 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:329 |
 | `graphLocalQuery` | frontend/js/graph-render.js:189 |
 | `graphNeighbourInDirection` | frontend/js/graph-render.js:257 |
 | `graphNodeById` | frontend/js/graph-render.js:250 |
-| `graphNodeMatches` | frontend/js/graph-render.js:691 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:299 |
-| `graphPreviewLower` | frontend/js/graph-render.js:683 |
-| `graphReadPhrase` | frontend/js/graph-render.js:648 |
+| `graphNodeMatches` | frontend/js/graph-render.js:702 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:310 |
+| `graphPreviewLower` | frontend/js/graph-render.js:694 |
+| `graphReadPhrase` | frontend/js/graph-render.js:659 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
-| `graphSearchCountText` | frontend/js/graph-render.js:719 |
-| `graphSearchFor` | frontend/js/graph-render.js:702 |
-| `graphSearchNodes` | frontend/js/graph-render.js:714 |
-| `graphSearchRefresh` | frontend/js/graph-render.js:725 |
-| `graphSearchTyped` | frontend/js/graph-render.js:781 |
+| `graphSearchCountText` | frontend/js/graph-render.js:730 |
+| `graphSearchFor` | frontend/js/graph-render.js:713 |
+| `graphSearchNodes` | frontend/js/graph-render.js:725 |
+| `graphSearchRefresh` | frontend/js/graph-render.js:736 |
+| `graphSearchTyped` | frontend/js/graph-render.js:792 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:353 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:364 |
 | `renderGraph` | frontend/js/graph-render.js:165 |
 
 ### frontend/js/graph-tessellate.js (13)
@@ -33991,7 +33991,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27272)
+## Tests (27275)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35686,6 +35686,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_hub_crossings.py | 2 |
 | tests/test_graph_hub_neighbours_1111.py | 2 |
 | tests/test_graph_idle_1643.py | 3 |
+| tests/test_graph_keyboard_follow.py | 2 |
 | tests/test_graph_label_clarity.py | 10 |
 | tests/test_graph_label_frame_pf10.py | 7 |
 | tests/test_graph_layer_similarity.py | 6 |
@@ -35725,6 +35726,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_popup_follow.py | 5 |
 | tests/test_graph_popup_follow_y_1029b.py | 2 |
 | tests/test_graph_popup_head_1110.py | 4 |
+| tests/test_graph_popup_keyboard_resume.py | 1 |
 | tests/test_graph_popup_phone.py | 5 |
 | tests/test_graph_popup_props.py | 3 |
 | tests/test_graph_popup_room.py | 4 |
@@ -38211,12 +38213,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:243 |
+| Needs hardware | docs/roadmap/LEDGER.md:242 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:239 |
+| Owner calls | docs/roadmap/LEDGER.md:238 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38396,7 +38398,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:248 |
+| Plan session briefs | docs/roadmap/LEDGER.md:247 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38457,26 +38459,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4117 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:42 |
-| chat | docs/roadmap/LEDGER.md:264 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:348 |
-| documents | docs/roadmap/LEDGER.md:126 |
-| documents | docs/roadmap/LEDGER.md:288 |
-| general | docs/roadmap/LEDGER.md:221 |
+| chat | docs/roadmap/LEDGER.md:41 |
+| chat | docs/roadmap/LEDGER.md:263 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:347 |
+| documents | docs/roadmap/LEDGER.md:125 |
+| documents | docs/roadmap/LEDGER.md:287 |
+| general | docs/roadmap/LEDGER.md:220 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:252 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:360 |
+| graph | docs/roadmap/LEDGER.md:251 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:359 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:175 |
-| mindmap | docs/roadmap/LEDGER.md:300 |
-| timeline | docs/roadmap/LEDGER.md:217 |
-| timeline | docs/roadmap/LEDGER.md:324 |
-| ui-modernisation | docs/roadmap/LEDGER.md:177 |
-| ui-modernisation | docs/roadmap/LEDGER.md:312 |
-| whiteboard | docs/roadmap/LEDGER.md:103 |
-| whiteboard | docs/roadmap/LEDGER.md:276 |
-| world-class | docs/roadmap/LEDGER.md:219 |
-| world-class | docs/roadmap/LEDGER.md:336 |
+| mindmap | docs/roadmap/LEDGER.md:174 |
+| mindmap | docs/roadmap/LEDGER.md:299 |
+| timeline | docs/roadmap/LEDGER.md:216 |
+| timeline | docs/roadmap/LEDGER.md:323 |
+| ui-modernisation | docs/roadmap/LEDGER.md:176 |
+| ui-modernisation | docs/roadmap/LEDGER.md:311 |
+| whiteboard | docs/roadmap/LEDGER.md:102 |
+| whiteboard | docs/roadmap/LEDGER.md:275 |
+| world-class | docs/roadmap/LEDGER.md:218 |
+| world-class | docs/roadmap/LEDGER.md:335 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
