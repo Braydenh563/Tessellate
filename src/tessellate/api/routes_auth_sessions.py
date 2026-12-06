@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 from tessellate.core import vault
 from tessellate.core.config import ConfigManager
@@ -32,6 +32,7 @@ def session_id(token: str) -> str:
 
 @router.get("/sessions", dependencies=[Depends(require_unlock)])
 def list_sessions(
+    limit: int = Query(default=200, ge=1, le=500),
     config: ConfigManager = Depends(get_config),
     x_auth_token: str | None = Header(default=None),
 ) -> dict:
@@ -55,7 +56,7 @@ def list_sessions(
         ]
     rows.sort(key=lambda row: -row["last_used_at"])
     return {
-        "sessions": rows,
+        "sessions": rows[:limit],
         "idle_minutes": idle_ttl // 60,
         "max_days": _SESSION_MAX_AGE // 86400,
     }
