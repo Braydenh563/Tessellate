@@ -37,6 +37,8 @@ _NOTEBOOK = lazy_compile(r"\b(?:notes?|notebook|tags?|categor(?:y|ies)|reminders
 _QUESTION = lazy_compile(r"^(?:who|what|what's|whats|when|where|which|how|is|are|was|were|will|do|does|did)\b", re.I)
 #: "Who wrote Hamlet" asks for a person; "who is Sam" asks about one the notes may name.
 _WHO_DID = lazy_compile(r"^who\s+(?!(?:is|was|are|were|am)\b)\w+", re.I)
+#: "How do I change my flight": a how-to in the person's own words, whose verb is the world's to answer.
+_HOW_TO = lazy_compile(r"^how\s+(?:do|can|should|would|could)\s+(?:i|we)\s+(\w+)", re.I)
 _CAPITAL = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][\w']+")
 
 #: Topics only the world knows (live scores, trivia): with no name typed, these say a question is about the world.
@@ -76,6 +78,15 @@ def _verb_unsaid(result: dict, question: str, shown: str) -> bool:
     return bool(verb) and bool(result.get("grounding")) and not re.search(rf"\b{re.escape(verb)}", shown)
 
 
+def _how_to_unsaid(asked: str, result: dict, notes: list[dict]) -> bool:
+    """A how-to ("how do I change my flight") whose verb no note shown says: the notes hold
+    facts, not the steps, so a quoted note is not its answer (L-chat-370)."""
+    found = _HOW_TO.match(asked)
+    if not found or not result.get("grounding") or _NOTEBOOK.search(asked):
+        return False
+    return not re.search(rf"\b{re.escape(found.group(1).lower())}", _shown_text(result, notes))
+
+
 def kind(question: str, result: dict, notes: list[dict]) -> str:
     """"act", "world" or "" for an answer that stays as it was."""
     asked = " ".join((question or "").split()).strip(" ?.!")
@@ -89,6 +100,8 @@ def kind(question: str, result: dict, notes: list[dict]) -> str:
 def _about_the_world(asked: str, result: dict, notes: list[dict]) -> bool:
     """A question about the world: in no one's own words, naming none of the notebook's nouns, and
     with a typed name the notes shown lack, a who-did verb unsaid, or a world topic and nothing found."""
+    if _how_to_unsaid(asked, result, notes):
+        return True
     if result.get("shape") == "utility" or _PERSONAL.search(asked) or _NOTEBOOK.search(asked) or not _QUESTION.match(asked):
         return False
     shown = _shown_text(result, notes)
@@ -102,8 +115,10 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
     found = kind(question, result, notes)
     if not found or not result.get("parts"):
         return result
-    shown = bool(result.get("grounding"))
-    parts = list(result["parts"])
+    #: A how-to the notes cannot answer says so and shows no note: a fact is not its steps (L-chat-370).
+    howto = found == "world" and _how_to_unsaid(" ".join(question.split()).strip(" ?.!"), result, notes)
+    shown = bool(result.get("grounding")) and not howto
+    parts = [("template", PHRASES["ood_world"])] if howto else list(result["parts"])
     closest = [("template", " "), ("template", PHRASES["ood_closest"]), ("template", "\n\n")] if shown else []
     if found == "act":
         parts = [("template", PHRASES["ood_act"]), *closest, *parts] if shown else [("template", PHRASES["ood_act"])]
