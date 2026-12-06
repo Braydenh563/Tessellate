@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_threads, question_noise, realise
+from tessellate.ai import composer, composer_dialogue, composer_threads, question_noise, realise
 from tessellate.ai import composer_oneword
 from tessellate.ai import composer_clean
 from tessellate.ai import composer_chip_subject, composer_jokes
@@ -294,10 +294,7 @@ _NEXT_ABOUT = {
 
 
 def _ask_key(question: str) -> str:
-    """A question's words, so "What is the latest on X?" and "What's the
-    latest on X" are one chip, and the question just asked is none."""
-    words = re.sub(r"\bwhat's\b", "what is", question.lower())
-    return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"\b(?:the|my|a|an|last)\b", " ", words)))
+    return composer_dialogue.ask_key(question)
 
 
 def _plain_result(text: str, note_id: int | None) -> dict:

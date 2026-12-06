@@ -96,6 +96,13 @@ def _subject_pick(question: str, shape: str, terms: list[str], views: list[NoteV
     return None
 
 
+def ask_key(question: str) -> str:
+    """A question's words, so "What is the latest on X?" and "What's the latest on X" are
+    one ask, and the question just asked is no chip (L-chat-369)."""
+    words = re.sub(r"\bwhat's\b", "what is", question.lower())
+    return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"\b(?:the|my|a|an|last)\b", " ", words)))
+
+
 def _next_questions(question: str, shape: str, terms: list[str], views: list[NoteView], cited: set[int]) -> list[list[tuple]]:
     """Two or three questions the answer opens up, built from what it found and
     did not say (INBOX 725, 5): a tag of the notes it quoted that the question
@@ -112,7 +119,8 @@ def _next_questions(question: str, shape: str, terms: list[str], views: list[Not
         _subject_pick(question, shape, terms, views),
     )
     picks = [pick for pick in found if pick]
-    out = [p for p in picks if len("".join(part[1] for part in p)) <= NEXT_MAX_CHARS]
+    asked_key = ask_key(question)
+    out = [p for p in picks if len("".join(part[1] for part in p)) <= NEXT_MAX_CHARS and ask_key("".join(part[1] for part in p)) != asked_key]
     return out[:3]
 
 
