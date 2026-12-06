@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
 | chat | 0 | 51 | 0 | 0 | 0 | 51 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
-| documents | 0 | 41 | 0 | 0 | 0 | 41 |
+| documents | 0 | 40 | 0 | 0 | 0 | 40 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 188 | 0 | 0 | 0 | 188 |
+| all | 0 | 187 | 0 | 0 | 0 | 187 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -142,7 +142,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-144** `documents` open, S: Diagram announcements and labels read naturally and say connector. From Fable docs audit 2026-12-06. Evidence: row 20: 'Added lost.', Gantt aria-label, join vs connector
 - [ ] **L-documents-145** `documents` open, S: Slash menu shows No command matches. From Fable docs audit 2026-12-06. Evidence: row 21: /zzzz closes silently
 - [ ] **L-documents-146** `documents` open, M: Lock with an open document wipes it (run; any document type, md too). From deep audit 2026-12-06 code #1 (high, bug, data loss). Evidence: Type 16 characters, `lockNow()` 150 ms later (autosave fires at about 1.4 s). The purge empties the editor and title; the pending save then fails with "Couldn't save the document: Locked. The text is kept on this device." and writes `doc-edit-drafts` = `{"title":"","content":""}` (the typed text is gone, the toast is false). After unlock the editor is empty and says "Not saved"; leaving the docume
-- [ ] **L-documents-154** `documents` open, S: Minimap on. From deep audit 2026-12-06 code #9 (low, bug). Evidence: CSP console errors "Applying inline style violates ... style-src 'self'" (run): 14 on enable, 21 more per 1,500 px wheel, 383 in one session. The minimap still draws and its click jumps (1,500 -> 4,212).
 - [ ] **L-documents-155** `documents` open, S: Run console. From deep audit 2026-12-06 code #10 (low, missing). Evidence: `console.table`, `dir`, `assert`, `trace`, `count`, `time`, `group` print nothing (only log, info, warn, error, debug are overridden); `Map` and `Set` print as `{}`; `%c` is printed raw (run).
 - [ ] **L-documents-156** `documents` open, S: Sandboxed code can draw an input prompt in app chrome (run). From deep audit 2026-12-06 code #11 (low, security). Evidence: `postMessage({t:"input",prompt:"Enter your notebook password:"})` from an HTML preview shows an ask field in the run log. Log and table text is escaped (`window.pwned` 0).
 - [ ] **L-documents-157** `documents` open, S: A script with `setInterval` never times out (run). From deep audit 2026-12-06 code #12 (low, bug). Evidence: status "Waiting on timers" past 12 s, because `done` clears the 10 s timer. Stop and leaving the document end it.

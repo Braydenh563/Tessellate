@@ -44,6 +44,14 @@ node vim-build.mjs
   cat php.min.js
   echo ";Object.assign(window.CM6,{php:CM6Php});"
 } > "$OLDPWD/php.min.js"
+# Second patch: the minimap measures a token's font through a hidden line it
+# builds with a `style` attribute (setAttribute), which the app's CSP
+# (`style-src 'self'`) refuses with a console error per measured class. The
+# same hiding through the CSSOM (`el.style.display`) is allowed. Fails the build
+# if the expected text has moved (L-documents-154).
+grep -q 'style:"display: none"},n);' codemirror.min.js \
+  || { echo "minimap changed: the hidden-line CSP patch no longer applies" >&2; exit 1; }
+sed -i 's/r=F("div",{class:"cm-line",style:"display: none"},n);/r=F("div",{class:"cm-line"},n);r.style.display="none";/' codemirror.min.js
 {
   echo "/*! CodeMirror 6, MIT licence, see LICENSE beside this file. Built by build.sh from package.json. */"
   cat codemirror.min.js

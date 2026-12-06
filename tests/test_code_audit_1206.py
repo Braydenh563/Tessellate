@@ -83,3 +83,13 @@ def test_the_phone_dock_menu_carries_the_code_actions_the_bar_hides():
     for target in ("doc-code-format", "doc-code-snippets-open", "doc-code-assist-open"):
         row = next(ln for ln in menu.splitlines() if f'data-click-proxy="{target}"' in ln)
         assert "doc-phone-only" in row and 'type="button"' in row
+
+
+def test_the_minimap_bundle_hides_its_measuring_line_through_the_cssom():
+    """L-documents-154: the minimap built its hidden measuring line with a
+    `style` attribute, which `style-src 'self'` refuses with a console error."""
+    bundle = (ROOT / "frontend" / "vendor" / "codemirror" / "codemirror.min.js").read_text(encoding="utf-8")
+    assert 'class:"cm-line",style:"display: none"' not in bundle
+    assert 'r.style.display="none"' in bundle
+    build = (ROOT / "frontend" / "vendor" / "codemirror" / "build.sh").read_text(encoding="utf-8")
+    assert 'r.style.display="none"' in build
