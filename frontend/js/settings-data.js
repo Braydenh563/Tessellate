@@ -559,9 +559,13 @@
   function importSummary(result) {
     const made = result.imported ?? (result.ids || []).length;
     const already = result.already || 0;
-    const failed = (result.skipped || []).length;
+    //: An empty file is left out, not a failure: the status line beside this names it.
+    const left = result.skipped || [];
+    const empty = left.filter((line) => /: empty$/.test(line)).length;
+    const failed = left.length - empty;
     const parts = [`Imported ${nounCount(made, "note")}`];
     if (already) parts.push(`skipped ${already} already here`);
+    if (empty) parts.push(`${empty} empty ${empty === 1 ? "file" : "files"} left out`);
     if (failed) parts.push(`${failed} failed`);
     return `${parts.join(", ")}.`;
   }
