@@ -1613,6 +1613,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   pointer-events: auto;
 }
 
+/* The figure and the emote say `none` themselves, not by inheriting the face's value: the face's state (hush on a tab
+   switch, far, touring) is then one element's style, not the 950 parts under it (L-ui-modernisation-367: 17 to 24 ms
+   of style recalc a switch, twice, with Atlas on). The face is a box over the whole figure, so it takes the hit. */
+#nm-buddy .nm-buddy-face > :not(.nmb-size-grip) { pointer-events: none; }
+
 /* **The whole of it is the handle** (the owner: "I can only drag atlas
    around by the head, not the body"): the button's own box, the figure's
    64 by 92, and a transparent margin round it (more below when it hangs,
@@ -1654,7 +1659,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    nameMarkBuddyPointer.away; L-ui-modernisation-201): the grip and the
    standing or sitting handle included, which turn pointer events back on. */
 #nm-buddy[data-nmb-far],
-#nm-buddy[data-nmb-far] *,
+#nm-buddy[data-nmb-far] :is(.nm-buddy-face, .nmb-size-grip, .nm-say),
 #nm-buddy[data-nmb-far]:is([data-pose]) .nmb-size-grip,
 #nm-buddy[data-nmb-far]:is([data-pose]) .nm-buddy-face::after { pointer-events: none; }
 
@@ -1665,10 +1670,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    back the moment the tour closes. */
 /* The doubled id outranks every one-id rule that turns hits back on (the grip, the face on hover). */
 :root[data-touring] #nm-buddy#nm-buddy,
-:root[data-touring] #nm-buddy#nm-buddy *,
+:root[data-touring] #nm-buddy#nm-buddy :is(.nm-buddy-face, .nmb-size-grip, .nm-say),
 :root[data-touring] #nm-buddy#nm-buddy .nm-buddy-face::after,
 #nm-buddy#nm-buddy[data-nmb-hush],
-#nm-buddy#nm-buddy[data-nmb-hush] *,
+#nm-buddy#nm-buddy[data-nmb-hush] :is(.nm-buddy-face, .nmb-size-grip, .nm-say),
 #nm-buddy#nm-buddy[data-nmb-hush] .nm-buddy-face::after { pointer-events: none; }
 
 #nm-buddy .nm-buddy-face:active { cursor: grabbing; }
