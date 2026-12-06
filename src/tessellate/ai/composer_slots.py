@@ -19,7 +19,7 @@ from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_doings, composer_lists, realise, recognise
-from tessellate.ai import composer_ask
+from tessellate.ai import composer_ask, composer_table_rows
 from tessellate.ai import composer_body
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -1001,6 +1001,25 @@ def _weekday_fits(ask: Ask, view, sentence) -> int:  # noqa: ANN001
     return 1 if view.written and _WEEKDAYS[view.written.weekday()] == ask.day else 0
 
 
+#: Where a sentence splits into clauses: "pan fry 3 minutes, steam 6 minutes", "fry it; or steam it".
+_CLAUSE = re.compile(r"[,;:]\s|\s(?:or|but|then|while|whereas)\s", re.I)
+
+
+def _bound_value(slot: Slot, unit: str | None, view, text: str, stems: list[str]) -> tuple[int, str | None]:  # noqa: ANN001
+    """`(bound, value)`: the value read from the clause that holds most of the
+    asked words the note's title does not already give ("steam" in a note
+    titled Dumplings), else the sentence's first (L-chat-319)."""
+    head = set(view.title_words) | set(view.filed_words)
+    asked = [w for w in stems if not composer._holds(w, head)] or stems  # noqa: SLF001
+    best: tuple[int, str | None] = (-1, None)
+    for clause in _CLAUSE.split(text):
+        value = slot.read(clause, unit)
+        bound = sum(composer._holds(w, set(_norm(clause))) for w in asked) if value else -1  # noqa: SLF001
+        if bound > best[0]:
+            best = (bound, value)
+    return best if best[1] else (0, slot.read(text, unit))
+
+
 def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
     """The sentence of the notes that names the subject AND holds the slot's
     value; else the plain statement that none does, with the nearest note."""
@@ -1016,14 +1035,14 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
             if not score:
                 continue
             near.append((score, -view.rank, view, s))
-            value = slot.read(s.text, ask.unit)
+            bound, value = _bound_value(slot, ask.unit, view, s.text, stems)
             fit = _weekday_fits(ask, view, s)
             if value and fit >= 0:
-                held.append((score, fit, -view.rank, view, s, value))
+                held.append((score, bound, fit, -view.rank, view, s, value))
     if held and slot.plain:
         return False
     if held:
-        _score_, _fit, _rank, view, s, value = max(held, key=lambda h: h[:3])
+        *_key, view, s, value = max(held, key=lambda h: h[:4])
         line = f"Your notes say {value}, in {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
@@ -1235,7 +1254,7 @@ def _by_words(out, tokens: list[str], views: list, today: date, raw: str = "") -
         for slot in SLOTS:
             if (ask := slot.ask(tokens)) is not None:
                 return _value(out, slot, ask, views, today)
-    return True if tokens[:1] == ["how"] and _how(out, tokens, views, today, raw) else None
+    return True if tokens[:1] == ["how"] and (_how(out, tokens, views, today, raw) or composer_table_rows.answer(out, tokens, views)) else None
 
 
 def _how(out, tokens: list[str], views: list, today: date, raw: str = "") -> bool:  # noqa: ANN001

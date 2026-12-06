@@ -67,6 +67,10 @@ class Sentence:
     #: Sentences of other notes that say the same thing, dropped so the answer
     #: says it once, and counted: "(Your notes say this three times.)".
     echoes: list = field(default_factory=list)
+    #: A table row's cells and its table's header cells (L-chat-319): the row
+    #: reads as label and column, not as one run of figures.
+    cells: tuple = ()
+    columns: tuple = ()
 
     @property
     def key(self) -> tuple[int, int, int]:
@@ -96,6 +100,8 @@ class NoteView:
     #: "document", "file" or "web". Said in its citation and on its row, so
     #: the page opens it in its own place.
     kind: str = "note"
+    #: The header cells of the table being read, kept for its rows.
+    table_head: tuple = ()
 
     @property
     def id(self) -> int:
@@ -505,6 +511,9 @@ def _table_row(view: NoteView, content: str, line_start: int, line: str, header:
     (round 2 E1: a table was "only a title"). The header row and the rule
     under it name the columns and are no claim."""
     stripped = line.strip()
+    cells = tuple(c.strip() for c in stripped.strip("|").split("|"))
+    if header:
+        view.table_head = cells
     if header or is_table_rule(stripped):
         return
     lead = len(line) - len(line.lstrip())
@@ -514,6 +523,7 @@ def _table_row(view: NoteView, content: str, line_start: int, line: str, header:
     if unit:
         unit.text = " ".join(c for c in (cell.strip() for cell in unit.text.split("|")) if c)
         unit.words = _words(unit.text)
+        unit.cells, unit.columns = cells, view.table_head
         view.sentences.append(unit)
 
 

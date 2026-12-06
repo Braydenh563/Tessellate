@@ -115,7 +115,7 @@ def _times_in(text: str, forms: frozenset[str]) -> int:
 
 
 #: "This week I ran twice": a total over a stretch, not a doing on a day.
-_PERIOD = re.compile(r"\b(?:this|last|past|each|every|per|a) (?:week|month|year|fortnight)\b|\bso far\b|\b(?:weekly|monthly)\b", re.I)
+_PERIOD = re.compile(r"\b(?:this|last|past|each|every|per|a) (?:day|week|month|year|fortnight)\b|\bso far\b|\b(?:weekly|monthly)\b", re.I)
 _CALENDAR_DAY = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:" + "|".join(m[:3] for m in _MONTHS) + r")[a-z]*\b|\b(?:" + "|".join(m[:3] for m in _MONTHS) + r")[a-z]*\s+\d{1,2}\b", re.I)
 
 
@@ -142,6 +142,17 @@ def _done_of(view, s, forms: frozenset[str], says: bool, logs: bool, day: date) 
     return Done(day, view, s, _km(s.text), times, own)
 
 
+#: "Gym, bench 60 kg" in a dated note is a visit to the gym; "the gym was shut" is not.
+_GO = frozenset({"go", "went", "gone"})
+_NOT_THERE = re.compile(r"\b(?:closed|shut|skipped|skip|missed|miss|cancel\w*|no|not|never|didn'?t|won'?t|instead)\b", re.I)
+
+
+def _visit(text: str, forms: frozenset[str], obj: list[str]) -> bool:
+    """A line naming the place asked of "how many times did I go to the gym"
+    is a visit when it is not ahead or negated (L-chat-319)."""
+    return bool(_GO & forms and obj and _names(text, obj) and not _NOT_THERE.search(text) and not recognise_questions.says_ahead(text))
+
+
 def doings(views: list, forms: frozenset[str], obj: list[str], today: date) -> list[Done]:
     """Every line that says the doing was done, oldest first: a line told in
     the past that names the verb, and a dated line of a note kept as a log of
@@ -152,6 +163,7 @@ def doings(views: list, forms: frozenset[str], obj: list[str], today: date) -> l
         logged = _kept_under(view, forms)
         for s in view.sentences:
             says, logs = _reads_done(s, forms, logged)
+            says = says or _visit(s.text, forms, obj)
             if not (says or logs) or not _names(s.text, obj):
                 continue
             day = _day_of(view, s, today)
@@ -193,6 +205,43 @@ def _habit(views: list, obj: list[str]):  # noqa: ANN202
             if obj and _names(s.text, obj) and len(_WEEKDAY.findall(s.text)) > 1:
                 return view, s
     return None
+
+
+#: A stated rate: "twice a day", "3 times a week", "every three days", "daily".
+_RATE = re.compile(r"\b(?:(?:once|twice|\d{1,2}|two|three|four|five|six|seven) (?:times )?(?:a|per|each|every) (?:day|week|fortnight|month|year)"
+                   r"|every (?:(?:other|second|third|\d{1,2}|two|three|four|five|six|seven|few) )?(?:day|days|week|weeks|fortnight|month|months|morning|evening|night)"
+                   r"|daily|weekly|fortnightly|monthly|nightly)\b", re.I)
+
+
+def _rule(views: list, forms: frozenset[str], obj: list[str]):  # noqa: ANN202
+    """(view, sentence, rate) of a line that tells the doing at a stated rate
+    ("Mist mossy twice a day"): the habit, which a count of diary lines is not."""
+    for view in sorted(views, key=lambda v: v.rank):
+        for s in view.sentences:
+            rate = _RATE.search(s.text)
+            if rate and forms & set(re.findall(r"[a-z]+", s.text.lower())) and _names(s.text, obj):
+                return view, s, rate.group(0)
+    return None
+
+
+def _say_rule(out, views: list, forms: frozenset[str], obj: list[str], done: list[Done]) -> bool:  # noqa: ANN001
+    """How often by the stated rate (L-chat-319), with the last time a line logs it."""
+    got = _rule(views, forms, obj)
+    if got is None:
+        return False
+    view, s, rate = got
+    line = f"{rate[:1].upper()}{rate[1:]}, going by {_source(view)}: {s.text.strip()}"
+    logged = [d for d in done if d.sentence is not s]
+    if logged:
+        line += realise.localised_days(f" You last logged it on {logged[-1].day.day} {logged[-1].day:%B}.")
+    out.lines.append(line)
+    composer_lists._cite(out, view, s, line)  # noqa: SLF001
+    return True
+
+
+def _stated(out, views: list, forms: frozenset[str], obj: list[str], done: list[Done]) -> bool:  # noqa: ANN001
+    """A stated habit, a rate or the weekdays, beats a count of the lines that log it."""
+    return _say_rule(out, views, forms, obj, done) or _say_habit(out, views, obj, "often")
 
 
 def _source(view) -> str:  # noqa: ANN001
@@ -257,6 +306,10 @@ def first(text: str, views: list, today: date) -> tuple[str, Done] | None:
     return realise.localised_days(f"You {did} on {oldest.day.day} {oldest.day:%B}{km}."), oldest
 
 
+def _in_month(done: list[Done], month: tuple[int, int] | None) -> list[Done]:
+    return [d for d in done if (d.day.year, d.day.month) == month] if month else done
+
+
 def answer(out, text: str, views: list, today: date) -> bool:  # noqa: ANN001
     """Say how often, how many times or how much; False when the question is
     not one of these or no line says the doing."""
@@ -266,12 +319,12 @@ def answer(out, text: str, views: list, today: date) -> bool:  # noqa: ANN001
     shape, verb, rest = got
     _lemma, past, forms = _forms(verb)
     obj = _object(rest)
-    found_runs = doings(views, forms, obj, today)
     month = _month(rest, today)
-    if month:
-        found_runs = [d for d in found_runs if (d.day.year, d.day.month) == month]
+    found_runs = _in_month(doings(views, forms, obj, today), month)
     if shape == "total" and not any(d.km for d in found_runs):
         return False  # "how much did I spend": a sum of money, `composer_money`'s
+    if shape == "often" and not month and _stated(out, views, forms, obj or [verb], found_runs):
+        return True
     if not found_runs:
         return _say_habit(out, views, obj or [verb], shape)
     span = f" in {date(*month, 1):%B}" if month else ""
