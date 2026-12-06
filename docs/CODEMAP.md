@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9490, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13073, test files 3816, tests 27418, plan headings 702, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9493, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13073, test files 3817, tests 27421, plan headings 702, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9490)
+## Frontend functions (9493)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3652,48 +3652,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBlock` | frontend/js/diagram-builder.js:348 |
-| `beginEdit` | frontend/js/diagram-builder.js:390 |
+| `addBlock` | frontend/js/diagram-builder.js:347 |
+| `beginEdit` | frontend/js/diagram-builder.js:389 |
 | `blockEl` | frontend/js/diagram-builder.js:39 |
-| `blockItems` | frontend/js/diagram-builder.js:306 |
-| `blockKeys` | frontend/js/diagram-builder.js:141 |
-| `buildBlock` | frontend/js/diagram-builder.js:213 |
-| `buildPalette` | frontend/js/diagram-builder.js:554 |
-| `buildRow` | frontend/js/diagram-builder.js:226 |
+| `blockItems` | frontend/js/diagram-builder.js:310 |
+| `blockKeys` | frontend/js/diagram-builder.js:145 |
+| `buildBlock` | frontend/js/diagram-builder.js:217 |
+| `buildPalette` | frontend/js/diagram-builder.js:547 |
+| `buildRow` | frontend/js/diagram-builder.js:230 |
 | `commit` | frontend/js/diagram-builder.js:44 |
-| `drawPicture` | frontend/js/diagram-builder.js:59 |
+| `drawPicture` | frontend/js/diagram-builder.js:63 |
 | `el` | frontend/js/diagram-builder.js:22 |
-| `groupGlyph` | frontend/js/diagram-builder.js:284 |
-| `icon` | frontend/js/diagram-builder.js:143 |
-| `joinChip` | frontend/js/diagram-builder.js:289 |
-| `joinPick` | frontend/js/diagram-builder.js:516 |
-| `joins` | frontend/js/diagram-builder.js:512 |
-| `kindOf` | frontend/js/diagram-builder.js:655 |
-| `menuAt` | frontend/js/diagram-builder.js:496 |
-| `more` | frontend/js/diagram-builder.js:532 |
-| `mount` | frontend/js/diagram-builder.js:556 |
+| `groupGlyph` | frontend/js/diagram-builder.js:288 |
+| `icon` | frontend/js/diagram-builder.js:147 |
+| `joinChip` | frontend/js/diagram-builder.js:293 |
+| `joinPick` | frontend/js/diagram-builder.js:509 |
+| `joins` | frontend/js/diagram-builder.js:505 |
+| `kindOf` | frontend/js/diagram-builder.js:648 |
+| `menuAt` | frontend/js/diagram-builder.js:489 |
+| `more` | frontend/js/diagram-builder.js:525 |
+| `mount` | frontend/js/diagram-builder.js:549 |
 | `nameOf` | frontend/js/diagram-builder.js:37 |
-| `nameOnPicture` | frontend/js/diagram-builder.js:372 |
-| `nestBlock` | frontend/js/diagram-builder.js:428 |
-| `onKey` | frontend/js/diagram-builder.js:450 |
-| `reconcile` | frontend/js/diagram-builder.js:133 |
-| `refreshMore` | frontend/js/diagram-builder.js:543 |
-| `relabel` | frontend/js/diagram-builder.js:376 |
-| `removeBlock` | frontend/js/diagram-builder.js:436 |
-| `render` | frontend/js/diagram-builder.js:93 |
+| `nameOnPicture` | frontend/js/diagram-builder.js:371 |
+| `nestBlock` | frontend/js/diagram-builder.js:427 |
+| `onKey` | frontend/js/diagram-builder.js:443 |
+| `reconcile` | frontend/js/diagram-builder.js:137 |
+| `refreshMore` | frontend/js/diagram-builder.js:536 |
+| `relabel` | frontend/js/diagram-builder.js:375 |
+| `removeBlock` | frontend/js/diagram-builder.js:429 |
+| `render` | frontend/js/diagram-builder.js:97 |
 | `say` | frontend/js/diagram-builder.js:29 |
-| `select` | frontend/js/diagram-builder.js:334 |
-| `shapeButton` | frontend/js/diagram-builder.js:193 |
-| `shapeGlyph` | frontend/js/diagram-builder.js:149 |
-| `shapeItems` | frontend/js/diagram-builder.js:157 |
-| `shapeRow` | frontend/js/diagram-builder.js:172 |
-| `show` | frontend/js/diagram-builder.js:665 |
-| `stepBlock` | frontend/js/diagram-builder.js:426 |
-| `stops` | frontend/js/diagram-builder.js:121 |
-| `styleDo` | frontend/js/diagram-builder.js:518 |
-| `suggest` | frontend/js/diagram-builder.js:506 |
-| `suggestMenu` | frontend/js/diagram-builder.js:524 |
-| `sync` | frontend/js/diagram-builder.js:630 |
+| `select` | frontend/js/diagram-builder.js:333 |
+| `shapeButton` | frontend/js/diagram-builder.js:197 |
+| `shapeGlyph` | frontend/js/diagram-builder.js:153 |
+| `shapeItems` | frontend/js/diagram-builder.js:161 |
+| `shapeRow` | frontend/js/diagram-builder.js:176 |
+| `show` | frontend/js/diagram-builder.js:658 |
+| `stepBlock` | frontend/js/diagram-builder.js:425 |
+| `stops` | frontend/js/diagram-builder.js:125 |
+| `styleDo` | frontend/js/diagram-builder.js:511 |
+| `suggest` | frontend/js/diagram-builder.js:499 |
+| `suggestMenu` | frontend/js/diagram-builder.js:517 |
+| `sync` | frontend/js/diagram-builder.js:623 |
 | `titleOf` | frontend/js/diagram-builder.js:36 |
 
 ### frontend/js/diagram-canvas.js (7)
@@ -3976,20 +3976,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dgbUnjoin` | frontend/js/diagram-ops.js:195 |
 | `dgbWrap` | frontend/js/diagram-ops.js:322 |
 
-### frontend/js/diagram-outline.js (10)
+### frontend/js/diagram-outline.js (13)
 
 | Name | File:line |
 |---|---|
-| `box` | frontend/js/diagram-outline.js:140 |
-| `drop` | frontend/js/diagram-outline.js:131 |
+| `box` | frontend/js/diagram-outline.js:172 |
+| `drop` | frontend/js/diagram-outline.js:163 |
 | `flow` | frontend/js/diagram-outline.js:9 |
-| `move` | frontend/js/diagram-outline.js:123 |
+| `move` | frontend/js/diagram-outline.js:131 |
+| `moveRows` | frontend/js/diagram-outline.js:148 |
+| `nest` | frontend/js/diagram-outline.js:140 |
 | `offer` | frontend/js/diagram-outline.js:60 |
 | `order` | frontend/js/diagram-outline.js:35 |
 | `stuck` | frontend/js/diagram-outline.js:98 |
 | `swap` | frontend/js/diagram-outline.js:106 |
-| `tail` | frontend/js/diagram-outline.js:137 |
+| `tail` | frontend/js/diagram-outline.js:169 |
 | `whose` | frontend/js/diagram-outline.js:59 |
+| `whyNot` | frontend/js/diagram-outline.js:123 |
 
 ### frontend/js/diagram-overlay.js (1)
 
@@ -4116,9 +4119,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addSheet` | frontend/js/diagram-touch.js:11 |
-| `listSheet` | frontend/js/diagram-touch.js:49 |
-| `wire` | frontend/js/diagram-touch.js:62 |
+| `addMenu` | frontend/js/diagram-touch.js:11 |
+| `listSheet` | frontend/js/diagram-touch.js:36 |
+| `wire` | frontend/js/diagram-touch.js:49 |
 
 ### frontend/js/diagram-tree-canvas.js (15)
 
@@ -15982,7 +15985,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
 | frontend/css/desk-companion-lazy.css | 233 |
-| frontend/css/diagram-lazy.css | 2857 |
+| frontend/css/diagram-lazy.css | 2832 |
 | frontend/css/doc-agent-review-lazy.css | 45 |
 | frontend/css/doc-base-lazy.css | 306 |
 | frontend/css/doc-csv-grid-lazy.css | 182 |
@@ -34051,7 +34054,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27418)
+## Tests (27421)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35419,6 +35422,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_docs_site_matches_readme.py | 3 |
 | tests/test_docs_ui_1030.py | 2 |
 | tests/test_docs_vim_keymap.py | 7 |
+| tests/test_docs_worker_1206.py | 3 |
 | tests/test_doctor_offline.py | 4 |
 | tests/test_document_archive.py | 5 |
 | tests/test_document_bookmarks.py | 7 |
@@ -38299,12 +38303,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:204 |
+| Needs hardware | docs/roadmap/LEDGER.md:201 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:200 |
+| Owner calls | docs/roadmap/LEDGER.md:197 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38485,7 +38489,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:209 |
+| Plan session briefs | docs/roadmap/LEDGER.md:206 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38547,25 +38551,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:37 |
-| chat | docs/roadmap/LEDGER.md:225 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:309 |
+| chat | docs/roadmap/LEDGER.md:222 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:306 |
 | documents | docs/roadmap/LEDGER.md:90 |
-| documents | docs/roadmap/LEDGER.md:249 |
-| general | docs/roadmap/LEDGER.md:170 |
+| documents | docs/roadmap/LEDGER.md:246 |
+| general | docs/roadmap/LEDGER.md:167 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:213 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:321 |
+| graph | docs/roadmap/LEDGER.md:210 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:318 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:109 |
-| mindmap | docs/roadmap/LEDGER.md:261 |
-| timeline | docs/roadmap/LEDGER.md:166 |
-| timeline | docs/roadmap/LEDGER.md:285 |
-| ui-modernisation | docs/roadmap/LEDGER.md:111 |
-| ui-modernisation | docs/roadmap/LEDGER.md:273 |
+| mindmap | docs/roadmap/LEDGER.md:106 |
+| mindmap | docs/roadmap/LEDGER.md:258 |
+| timeline | docs/roadmap/LEDGER.md:163 |
+| timeline | docs/roadmap/LEDGER.md:282 |
+| ui-modernisation | docs/roadmap/LEDGER.md:108 |
+| ui-modernisation | docs/roadmap/LEDGER.md:270 |
 | whiteboard | docs/roadmap/LEDGER.md:77 |
-| whiteboard | docs/roadmap/LEDGER.md:237 |
-| world-class | docs/roadmap/LEDGER.md:168 |
-| world-class | docs/roadmap/LEDGER.md:297 |
+| whiteboard | docs/roadmap/LEDGER.md:234 |
+| world-class | docs/roadmap/LEDGER.md:165 |
+| world-class | docs/roadmap/LEDGER.md:294 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

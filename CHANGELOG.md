@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A kind's Add is the same dropdown menu as the flowchart's, not a modal sheet. L-documents-137.
+- The move rows live in diagram-outline.js (builder back under its 12 KB gzip budget). L-documents-170.
+- Block menu dims rows that cannot act; undo and redo name the change. L-documents-171.
 - Graph, a pin or a moved pinned note the server refuses to save is now said ("Couldn't pin that note: ..."), where it looked pinned and was gone after a reload. L-graph-48.
 - Graph, focus mode's toasts read "Focus mode on. Showing this note and its neighbours." and "Left focus mode." (were title case and US spelling). L-graph-44.
 - Graph, Enter then Escape on a note keeps the keyboard on that note; the next arrow key starts from it, not from the first note in the map (keyboard note after Escape: 1 to the note opened). L-graph-40.
