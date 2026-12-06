@@ -267,6 +267,7 @@
         await gcUnlinkPairs(made);
       });
     });
+    on("graph-selection-link-one", () => gcLinkSelectionToOne(s));
     //: The other half of Link together: every link between the selected
     //: notes goes, undoable (INBOX 690: links already made, before the undo
     //: above existed, can be taken back the same way they were made).
@@ -461,6 +462,36 @@
     document.querySelector(".action-menu:not(.hidden)")?.classList.add("graph-node-menu");
   }
 
+  //: **Link the selection to one note** (L-graph-29): choose the note, say how
+  //: they connect once (the dialog a drag uses), and every selected note gets
+  //: that link to it. Undoable as one step, like Link together.
+  async function gcLinkSelectionToOne(s) {
+    const nodes = gcSelectedNodes(s).filter((node) => Number.isInteger(node.id));
+    if (!nodes.length) return toast("Select the notes to link first.");
+    const target = await pickEntryDialog(`Link ${nounCount(nodes.length, "selected note")} to which note?`);
+    if (!target) return;
+    const fresh = nodes.filter((node) => node.id !== target.id && !s.adj.get(node.id)?.has(target.id));
+    if (!fresh.length) return toast("Those notes are already linked to it.");
+    const there = graphLinkEnd(target);
+    const details = await askLinkDetails({ preview: nounCount(fresh.length, "note") }, there);
+    if (!details) return; // cancelled: nothing is written
+    const made = [];
+    for (const node of fresh) {
+      const body = JSON.stringify({ target_id: target.id, reason: details.reason, link_type: details.link_type });
+      const ok = await apiJson(`/entries/${node.id}/links`, { method: "POST", body }).catch(() => null);
+      const linkId = ok?.links?.find((link) => link.entry_id === target.id)?.link_id;
+      if (linkId != null) made.push({ from: node.id, to: target.id, linkId, reason: details.reason, linkType: details.link_type });
+    }
+    renderGraph();
+    if (!made.length) return toast("Those notes could not be linked.", true, { action: ["Try again", () => gcLinkSelectionToOne(s)] });
+    const words = nounCount(made.length, "link");
+    const action = pushUndo(`Linked ${words} to “${there.preview}”`, () => gcUnlinkPairs(made), () => gcRelinkPairs(made));
+    toastAction(`Linked ${words} to “${there.preview}”.`, "Undo", async () => {
+      settleUndoFromToast(action);
+      await gcUnlinkPairs(made);
+    });
+  }
+
   //: Remove and remake a set of links by note pair (INBOX 690). A remade link
   //: gets a new id, written back so the next undo or redo finds it.
   async function gcUnlinkPairs(pairs) {
@@ -472,7 +503,7 @@
 
   async function gcRelinkPairs(pairs) {
     for (const pair of pairs) {
-      const body = JSON.stringify({ target_id: pair.to, reason: pair.reason || null });
+      const body = JSON.stringify({ target_id: pair.to, reason: pair.reason || null, link_type: pair.linkType || undefined });
       const made = await apiJson(`/entries/${pair.from}/links`, { method: "POST", body }).catch(() => null);
       pair.linkId = made?.links?.find((link) => link.entry_id === pair.to)?.link_id ?? pair.linkId;
     }

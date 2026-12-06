@@ -2337,6 +2337,14 @@ header#top-bar select,
   margin-top: var(--space-4);
 }
 
+/* The Next chips (a quiz's Hint, Skip, Stop) are a finger's target on a phone:
+   24px tall at 390 before, the touch floor now (L-chat-306). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .chat-followups .chip-interactive {
+    min-height: var(--target-min);
+  }
+}
+
 /* **Where a follow-on question came from** (INBOX 490, `followupTrail`): one muted
    line above the question, the trail's label and each earlier question as a
    link, a caret between them. A question is clipped to one line with its

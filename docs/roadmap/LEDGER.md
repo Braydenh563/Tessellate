@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,13 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 8 | 1 | 2 | 8 | 9 |
+| all | 0 | 7 | 1 | 2 | 8 | 8 |
 
 ## graph
-- [ ] **L-graph-29** `graph` open, M: Graph linking, the rest: click-to-link asks how notes connect, link a multi-selection to one note, Mentioned not linked on the map. From L-graph-27 survey. Evidence: frontend/js/graph-canvas-card.js:428 click-link completes without the type dialog
+- [ ] **L-graph-30** `graph` open, M: Graph: Mentioned, not linked on the map (a note's unlinked mentions as ghost links or a popup list, one click writes the [[link]]). From L-graph-29 build 2026-12-06. Evidence: frontend/js/connections.js:173 Mentioned, not linked reads GET /entries/{id}/backlinks (mentions rows, POST /entries/{id}/mentions/link); the map has no surface for it (graph-popup-more.js is at its cap, put it in a new or other file)
 
 ## chat
-- [ ] **L-chat-306** `chat` open, S: Quiz in Chat: one question shows a stray sources line, and the Hint, Skip, Stop chips are 24px tall on a phone. From L-chat-301 sweep 2026-12-06. Evidence: scratchpad sweep at 1440 dark: quiz question 4 of 6 (Explain Joins in your own words) carried a 'Sources: 1 note · attached' line no other question had; quiz chips measure 24px tall at 390 (under a 44px touch target)
 
 ## whiteboard
 

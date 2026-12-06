@@ -426,7 +426,7 @@
       return;
     }
     if (typeof linkSource !== "undefined" && linkSource !== null) {
-      beginOrCompleteLink(node);
+      gcCompleteClickLink(node);
       return;
     }
     if (graphPopupShows(node)) {
@@ -434,6 +434,24 @@
       return;
     }
     openGraphPopup(event || { clientX: 0, clientY: 0, stopPropagation() {} }, node);
+  }
+
+  //: **The second click of Link** (L-graph-29): it asks how the two notes connect,
+  //: in the dialog a drag and "Link to..." use (`askLinkDetails`), and writes
+  //: nothing on Cancel. It was a flat, unexplained link with only an Undo.
+  //: The Guide's "Start a link" (`"pick"`) and a private note stay with
+  //: `beginOrCompleteLink`, which says what they need.
+  async function gcCompleteClickLink(node) {
+    const sourceId = linkSource;
+    if (sourceId === "pick" || node.is_private || sourceId === node.id) {
+      beginOrCompleteLink(node);
+      return;
+    }
+    await linkCancel();
+    const drawn = gcTab.byId.get(sourceId);
+    const entry = typeof allEntries !== "undefined" ? allEntries.find((e) => e.id === sourceId) : null;
+    const from = drawn ? { id: sourceId, preview: drawn.preview } : entry ? graphLinkEnd(entry) : { id: sourceId, preview: "that note" };
+    await linkByDrop(from, { id: node.id, preview: node.preview });
   }
 
   //: What a file node or a document node opens: the file in the lightbox every

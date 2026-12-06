@@ -354,6 +354,7 @@ FAULTS = {
     },
     'graph-canvas-select.js': {
         '"The pins were not saved."': 'the selection bar\'s Pin or Unpin write failed: the pins shown are not the pins kept',
+        '"Those notes could not be linked."': 'every Link to one write failed: the map shows no new link and none was made',
     },
     'graph-canvas-regions.js': {
         '`The topics were not changed: ${e?.message || e}`': 'a topic merge, removal or reset request failed: the grouping shown is not the grouping kept',
