@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 6 | 1 | 2 | 3 | 7 |
-| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
+| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 15 | 1 | 2 | 8 | 16 |
+| all | 0 | 14 | 1 | 2 | 8 | 15 |
 
 ## graph
 
@@ -41,7 +41,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-308** `ui-modernisation` open, M: Owner lag log 12-05: forced layouts and slow /jobs/last-runs. From owner 2026-12-05 lag log. Evidence: Owner log forced layouts: phone-shell tab click 129 ms, router popstate 172 ms, ocrScheduleFitDock 169 ms, ocr-regions json 371 ms, diagram-suggest onload/onclick ~190 ms, settings-btn 107 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlasRigWakeFirstLook 52 ms, avatars-notice onpointermove 62 ms, atlas-motion idle 838 ms/s on reminders, /jobs/last-runs 3025 ms.
 
 ## timeline
-- [ ] **L-timeline-16** `timeline` open, M: Timeline still cannot scroll above today: with a set range and a timezone ahead of UTC the feed starts at last week. From owner 2026-12-05 screenshot (repeat of closed L-timeline-14). Evidence: Owner: 'I still cant scroll above today's date on the timeline'. L-timeline-14 was closed as not reproduced at day/week/month on fresh data. Owner's state: list view, week strip Mon 30 Nov to Sun 6 Dec with today Sun 6 (owner is in Australia, ahead of UTC: the server's UTC date was 5 Dec), range picker 'Nov to Dec 2026', 'Any year', Kinds: all, 55 items (42 notes, 3 maps, 8 documents, 2 reminders), 17 weeks. The feed's top row is 'Week of 23 Nov' (a reminder, Go to the Commonwealth Bank, 23 Nov), then 'Nothing written for 7 days'; no current week, no week ahead, nothing above. Reproduce with the owner's range, year and kind settings and a client timezone ahead of the server (Playwright timezoneId Australia/Sydney), not only fresh defaults.
 
 ## world-class
 
