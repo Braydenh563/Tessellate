@@ -47,3 +47,22 @@ def this_computer_only(request: Request) -> None:
     """A route dependency: 403 for any other device."""
     if is_another_device(request):
         raise HTTPException(status_code=403, detail=REFUSAL)
+
+
+def device_label(request: Request | None) -> str:
+    """A short, honest name for the browser that signed in: no address, no
+    full user-agent string."""
+    if request is None:
+        return "Unknown device"
+    agent = request.headers.get("user-agent", "")
+    system = next(
+        (name for key, name in (("Android", "Android"), ("iPhone", "iPhone"), ("iPad", "iPad"),
+                                ("Windows", "Windows"), ("Mac OS X", "Mac"), ("Linux", "Linux")) if key in agent),
+        "",
+    )
+    browser = next(
+        (name for key, name in (("Edg/", "Edge"), ("Firefox/", "Firefox"), ("Chrome/", "Chrome"),
+                                ("Safari/", "Safari")) if key in agent),
+        "",
+    )
+    return " on ".join(part for part in (browser, system) if part) or "Unknown device"

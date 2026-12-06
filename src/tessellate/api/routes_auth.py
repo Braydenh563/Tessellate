@@ -48,7 +48,7 @@ from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
 from tessellate.entry.manager import log_action
-from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
 from tessellate.repo import auth as auth_repo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -820,29 +820,6 @@ def end_every_session() -> int:
 _session_meta: dict[str, dict] = {}
 
 
-def device_label(request: Request | None) -> str:
-    """A short, honest name for the browser that signed in: no address, no
-    full user-agent string."""
-    if request is None:
-        return "Unknown device"
-    agent = request.headers.get("user-agent", "")
-    system = next(
-        (name for key, name in (("Android", "Android"), ("iPhone", "iPhone"), ("iPad", "iPad"),
-                                ("Windows", "Windows"), ("Mac OS X", "Mac"), ("Linux", "Linux")) if key in agent),
-        "",
-    )
-    browser = next(
-        (name for key, name in (("Edg/", "Edge"), ("Firefox/", "Firefox"), ("Chrome/", "Chrome"),
-                                ("Safari/", "Safari")) if key in agent),
-        "",
-    )
-    return " on ".join(part for part in (browser, system) if part) or "Unknown device"
-
-
-def session_id(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()[:16]
-
-
 def _issue_token(request: Request | None = None) -> str:
     token = secrets.token_hex(32)
     now = time.time()
@@ -856,60 +833,6 @@ def _issue_token(request: Request | None = None) -> str:
     #: moment after the answer, never beside it.
     afterunlock.fire()
     return token
-
-
-@router.get("/sessions", dependencies=[Depends(require_unlock)])
-def list_sessions(
-    config: ConfigManager = Depends(get_config),
-    x_auth_token: str | None = Header(default=None),
-) -> dict:
-    """Every open session, newest use first: which device, when it last did
-    anything, and how long an idle one lasts (L-general-138)."""
-    idle_ttl = config.get_preference("session_idle_ttl_minutes", _SESSION_IDLE_TTL // 60) * 60
-    _sweep_expired(idle_ttl)
-    with _token_lock:
-        for gone in [t for t in _session_meta if t not in _active_tokens]:
-            _session_meta.pop(gone, None)
-        rows = [
-            {
-                "id": session_id(token),
-                "device": (_session_meta.get(token) or {}).get("device", "Unknown device"),
-                "where": "another device" if (_session_meta.get(token) or {}).get("elsewhere") else "this computer",
-                "started_at": issued,
-                "last_used_at": seen,
-                "current": token == x_auth_token,
-            }
-            for token, (issued, seen) in _active_tokens.items()
-        ]
-    rows.sort(key=lambda row: -row["last_used_at"])
-    return {
-        "sessions": rows,
-        "idle_minutes": idle_ttl // 60,
-        "max_days": _SESSION_MAX_AGE // 86400,
-    }
-
-
-class SessionEndBody(BaseModel):
-    id: str = Field(min_length=1, max_length=64)
-
-
-@router.post("/sessions/end", dependencies=[Depends(require_unlock)])
-def end_session(body: SessionEndBody, x_auth_token: str | None = Header(default=None)) -> dict:
-    """End one other session. This one ends with Lock, so the button cannot
-    sign the person who pressed it out by a slip."""
-    with _token_lock:
-        token = next((t for t in _active_tokens if session_id(t) == body.id), None)
-        if token is None:
-            raise HTTPException(status_code=404, detail="That session has already ended.")
-        if token == x_auth_token:
-            raise HTTPException(status_code=400, detail="This is the session you are using. Lock the app to end it.")
-        _active_tokens.pop(token, None)
-        _session_meta.pop(token, None)
-        _forget_dead_tickets()
-    vault.revoke([token])
-    if not _active_tokens:
-        vault.close()
-    return {"ended": True, "active_sessions": len(_active_tokens)}
 
 
 @router.get("/status")
