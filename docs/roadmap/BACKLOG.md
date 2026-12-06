@@ -4472,3 +4472,12 @@ Owner decided 2026-12-06: moved to BACKLOG. Each row needs the owner's Windows d
 - **L-general-107** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: src/tessellate/core/ocr.py: theirs' _rapidocr_prepared kept, ours' _rapidocr_input removed; corners no longer divided by scale
 - **L-ui-modernisation-313** `ui-modernisation` blocked-hardware, S: Windows re-measure of the 12-05 lag-log handlers (L-ui-modernisation-312 follow-up). From L-ui-modernisation-312 measurement 2026-12-06. Evidence: Windows only: owner lag log 12-05 handlers (ocrScheduleFitDock 169 ms, popstate 172, phone-shell tab click 129, settings-btn 107, diagram-suggest ~190, ocr-regions json 371, nameMarkBuddyAfterCleanTask 89-103) did not reproduce on Linux Chromium at 1x (all under 50 ms, no read-after-write waste in LoAF forced-layout attribution); re-run scratchpad-style Event Timing plus long-animation-frame observer on the owner's Windows window and name the script and forced ms before changing code
 - **L-general-116** `general` blocked-hardware, S: Windows check of L-general-114: with a cold start slower than 10 s the late window closes, no assertion, and the custom companion look stays (not Atlas) while the app window is minimised. From owner 2026-12-05 log. Evidence: host.py _run, desk_companion.py _read_look; tests/test_overlay_late_start_114.py, tests/test_desk_look_fallback_114.py
+
+## Parked from LEDGER, 2026-12-06
+
+- **Seal a private note's tags** (L-general-121, Fable backend audit
+  2026-12-06): a private note's tag sits in plain text in the tag list, the
+  audit log, revisions, the search index, the WAL and a backup. The
+  recommendation taken was to say so now (the Guide's encryption topic does);
+  sealing them needs tags read through the vault on every surface that lists
+  them.
