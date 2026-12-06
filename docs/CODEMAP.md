@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9552, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13190, test files 3919, tests 27753, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9555, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13190, test files 3920, tests 27756, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9552)
+## Frontend functions (9555)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -295,7 +295,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `linkAppAddresses` | frontend/js/notes-list.js:894 |
 | `liveQueryIds` | frontend/js/notes-list.js:233 |
 | `loadEmbedDocuments` | frontend/js/notes-list.js:1454 |
-| `matchesSearch` | frontend/js/notes-list.js:472 |
+| `matchesSearch` | frontend/js/notes-list.js:474 |
 | `matchesTagCount` | frontend/js/notes-list.js:451 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:329 |
 | `noteEditedTime` | frontend/js/notes-list.js:1821 |
@@ -366,36 +366,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireCategoryDropTarget` | frontend/js/notes-list-view.js:620 |
 | `wireSidebarRowKeys` | frontend/js/notes-list-view.js:549 |
 
-### frontend/js/notes-list-load.js (26)
+### frontend/js/notes-list-load.js (29)
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list-load.js:127 |
+| `_loadEntries` | frontend/js/notes-list-load.js:151 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:672 |
-| `ensureCardCounts` | frontend/js/notes-list-load.js:484 |
-| `ensureMapChipsFor` | frontend/js/notes-list-load.js:530 |
-| `ensureOneCardCount` | frontend/js/notes-list-load.js:488 |
-| `entryListOrder` | frontend/js/notes-list-load.js:232 |
-| `loadEntries` | frontend/js/notes-list-load.js:116 |
-| `noteTopicChip` | frontend/js/notes-list-load.js:411 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:665 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:582 |
-| `notesRailSync` | frontend/js/notes-list-load.js:593 |
-| `notesRailWanted` | frontend/js/notes-list-load.js:610 |
-| `paintEntriesProgress` | frontend/js/notes-list-load.js:61 |
-| `referenceCountChip` | frontend/js/notes-list-load.js:340 |
-| `referenceCountText` | frontend/js/notes-list-load.js:328 |
-| `refreshEntries` | frontend/js/notes-list-load.js:240 |
-| `reminderCountChip` | frontend/js/notes-list-load.js:383 |
-| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:94 |
-| `renderNotesRail` | frontend/js/notes-list-load.js:629 |
-| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:109 |
-| `scheduleNotesRail` | frontend/js/notes-list-load.js:605 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:678 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:699 |
+| `ensureCardCounts` | frontend/js/notes-list-load.js:511 |
+| `ensureMapChipsFor` | frontend/js/notes-list-load.js:557 |
+| `ensureOneCardCount` | frontend/js/notes-list-load.js:515 |
+| `entryListOrder` | frontend/js/notes-list-load.js:259 |
+| `loadEntries` | frontend/js/notes-list-load.js:140 |
+| `noteFold` | frontend/js/notes-list-load.js:63 |
+| `noteTopicChip` | frontend/js/notes-list-load.js:438 |
+| `notesListIdle` | frontend/js/notes-list-load.js:57 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:692 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:609 |
+| `notesRailSync` | frontend/js/notes-list-load.js:620 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:637 |
+| `paintEntriesProgress` | frontend/js/notes-list-load.js:85 |
+| `referenceCountChip` | frontend/js/notes-list-load.js:367 |
+| `referenceCountText` | frontend/js/notes-list-load.js:355 |
+| `refreshEntries` | frontend/js/notes-list-load.js:267 |
+| `reminderCountChip` | frontend/js/notes-list-load.js:410 |
+| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:118 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:656 |
+| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:133 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:632 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:705 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
-| `syncNotesRailToggle` | frontend/js/notes-list-load.js:618 |
-| `topicRepeatsTag` | frontend/js/notes-list-load.js:405 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:645 |
+| `topicRepeatsTag` | frontend/js/notes-list-load.js:432 |
+| `warmNoteFilterIndex` | frontend/js/notes-list-load.js:74 |
 
 ### frontend/js/capture-ask.js (43)
 
@@ -2987,9 +2990,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `addCaptureItem` | frontend/js/capture-card.js:206 |
 | `buildCaptureCard` | frontend/js/capture-card.js:108 |
 | `captureCardButton` | frontend/js/capture-card.js:82 |
-| `captureCardContent` | frontend/js/capture-card.js:426 |
+| `captureCardContent` | frontend/js/capture-card.js:430 |
 | `captureCardCovers` | frontend/js/capture-card.js:161 |
-| `captureCardDraft` | frontend/js/capture-card.js:326 |
+| `captureCardDraft` | frontend/js/capture-card.js:330 |
 | `captureCardEl` | frontend/js/capture-card.js:75 |
 | `captureCardField` | frontend/js/capture-card.js:88 |
 | `captureCardItems` | frontend/js/capture-card.js:282 |
@@ -3002,22 +3005,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `captureItemsToLines` | frontend/js/capture-card.js:278 |
 | `captureLinesToItems` | frontend/js/capture-card.js:274 |
 | `captureModeSeg` | frontend/js/capture-card.js:98 |
-| `captureReminderText` | frontend/js/capture-card.js:513 |
-| `captureTagList` | frontend/js/capture-card.js:519 |
-| `closeCaptureCard` | frontend/js/capture-card.js:393 |
+| `captureReminderText` | frontend/js/capture-card.js:517 |
+| `captureTagList` | frontend/js/capture-card.js:523 |
+| `closeCaptureCard` | frontend/js/capture-card.js:397 |
 | `fillCaptureItems` | frontend/js/capture-card.js:286 |
-| `finishCaptureSave` | frontend/js/capture-card.js:499 |
-| `focusCaptureCard` | frontend/js/capture-card.js:313 |
-| `keepCaptureDraft` | frontend/js/capture-card.js:338 |
+| `finishCaptureSave` | frontend/js/capture-card.js:503 |
+| `focusCaptureCard` | frontend/js/capture-card.js:317 |
+| `keepCaptureDraft` | frontend/js/capture-card.js:342 |
 | `moveCaptureItem` | frontend/js/capture-card.js:223 |
-| `openCaptureCard` | frontend/js/capture-card.js:364 |
+| `openCaptureCard` | frontend/js/capture-card.js:368 |
 | `removeCaptureItem` | frontend/js/capture-card.js:214 |
-| `resetCaptureCard` | frontend/js/capture-card.js:408 |
-| `restoreCaptureDraft` | frontend/js/capture-card.js:345 |
-| `retryCaptureFiles` | frontend/js/capture-card.js:474 |
-| `saveCaptureCard` | frontend/js/capture-card.js:432 |
+| `resetCaptureCard` | frontend/js/capture-card.js:412 |
+| `restoreCaptureDraft` | frontend/js/capture-card.js:349 |
+| `retryCaptureFiles` | frontend/js/capture-card.js:478 |
+| `saveCaptureCard` | frontend/js/capture-card.js:436 |
 | `setCaptureMode` | frontend/js/capture-card.js:294 |
-| `showCaptureCard` | frontend/js/capture-card.js:379 |
+| `showCaptureCard` | frontend/js/capture-card.js:383 |
 | `wireCaptureCard` | frontend/js/capture-card.js:141 |
 
 ### frontend/js/capture-stage.js (11)
@@ -34341,7 +34344,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27753)
+## Tests (27756)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36845,6 +36848,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_last_card_open.py | 2 |
 | tests/test_notes_live_sync_l585.py | 5 |
 | tests/test_notes_menu_1518.py | 4 |
+| tests/test_notes_open_weight_336.py | 3 |
 | tests/test_notes_or_web_1696s.py | 11 |
 | tests/test_notes_polish_132.py | 6 |
 | tests/test_notes_press_sidebar_debt.py | 1 |
@@ -38692,12 +38696,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:65 |
+| Needs hardware | docs/roadmap/LEDGER.md:63 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:61 |
+| Owner calls | docs/roadmap/LEDGER.md:59 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38878,7 +38882,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:70 |
+| Plan session briefs | docs/roadmap/LEDGER.md:68 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38940,25 +38944,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:86 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:170 |
+| chat | docs/roadmap/LEDGER.md:84 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:168 |
 | documents | docs/roadmap/LEDGER.md:38 |
-| documents | docs/roadmap/LEDGER.md:110 |
-| general | docs/roadmap/LEDGER.md:55 |
+| documents | docs/roadmap/LEDGER.md:108 |
+| general | docs/roadmap/LEDGER.md:53 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:74 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:182 |
+| graph | docs/roadmap/LEDGER.md:72 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:180 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:42 |
-| mindmap | docs/roadmap/LEDGER.md:122 |
-| timeline | docs/roadmap/LEDGER.md:51 |
-| timeline | docs/roadmap/LEDGER.md:146 |
+| mindmap | docs/roadmap/LEDGER.md:120 |
+| timeline | docs/roadmap/LEDGER.md:49 |
+| timeline | docs/roadmap/LEDGER.md:144 |
 | ui-modernisation | docs/roadmap/LEDGER.md:44 |
-| ui-modernisation | docs/roadmap/LEDGER.md:134 |
+| ui-modernisation | docs/roadmap/LEDGER.md:132 |
 | whiteboard | docs/roadmap/LEDGER.md:36 |
-| whiteboard | docs/roadmap/LEDGER.md:98 |
-| world-class | docs/roadmap/LEDGER.md:53 |
-| world-class | docs/roadmap/LEDGER.md:158 |
+| whiteboard | docs/roadmap/LEDGER.md:96 |
+| world-class | docs/roadmap/LEDGER.md:51 |
+| world-class | docs/roadmap/LEDGER.md:156 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

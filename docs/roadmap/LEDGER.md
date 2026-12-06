@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
+| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 21 | 0 | 0 | 0 | 21 |
+| all | 0 | 19 | 0 | 0 | 0 | 19 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -43,9 +43,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-335** `ui-modernisation` open, M: Editing cost grows with the notebook: edit swaps one row, per-keystroke work debounced and scoped to the edited note. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: 4x CPU: inline edit open 1,187 ms at 221, 1,538 ms at 500 (whole list re-rendered; renderEditForm forced layout 136 ms); typing 23 chars 897 ms of long tasks at 221, 2,406 ms at 500 (note-edit-panels.js:559, documents-wiring.js mirror)
-- [ ] **L-ui-modernisation-336** `ui-modernisation` open, M: Notes tab and capture card open slowly: first page about 50 rows, rest on idle, filter index built early, no layout read between mount and focus. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: 4x CPU: Notes tab 621 ms at 221, 2,177 ms at 500 (15 long tasks, max 429); /entries?limit=200&preview=300 0.58 s 290 kB, next page 463 kB; first filter keystroke 372 ms; capture card open 955 ms (focusCaptureCard 259 ms in focus, navigation-scroll.js:286 124 ms)
 - [ ] **L-ui-modernisation-345** `ui-modernisation` open, S: Lazy surfaces (diagram builder, OCR workspace) block on open: paint the frame first, build the rest in idle slices. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: longtask: diagram builder open 129-183 ms plus 53-69 ms; OCR workspace 80 and 51 ms (1440, unthrottled)
-- [ ] **L-ui-modernisation-353** `ui-modernisation` open, M: Chat turn render under 100 ms per task, measured in a sweep. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #18: long tasks 196 to 344 ms per chat turn at 1x CPU (276 with the web panel)
 - [ ] **L-ui-modernisation-367** `ui-modernisation` open, M: Companion placement and pointer reads force layout on a page the last act dirtied (chip, Library press, dashboard hover), plus follow-on from L-ui-modernisation-319. From agent atlas-1206 lag probe 2026-12-06. Evidence: 4x CPU, event timing: chip pointerup 200 to 272 ms and click proc 38 to 72 ms (nameMarkBuddyHeadAt getBoundingClientRect 494 ms inclusive in a 6-chip profile, forced layout of the page the act just dirtied; avatars-notice.js onpointermove forced 108 ms); Library tab press frame 1133 ms (app.js Response.json.then 703 ms, forced 563 ms); nameMarkBuddyAfterCleanTask 287 ms forced 259 ms; dash-grid pointerout 120 to 152 ms on a near-empty dashboard (the owner's 952 ms needs a full dashboard); library-links onload forced layout not reproduced (11 ms, forced 0)
 
 ## timeline
