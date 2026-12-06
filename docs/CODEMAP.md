@@ -19132,7 +19132,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Cand` | src/tessellate/ai/composer_lines.py:23 |
-| `_heads` | src/tessellate/ai/composer_lines.py:508 |
+| `_heads` | src/tessellate/ai/composer_lines.py:519 |
 | `c` | src/tessellate/ai/composer_lines.py:30 |
 
 ### src/tessellate/ai/composer_links.py (7)
@@ -38070,12 +38070,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:48 |
+| Needs hardware | docs/roadmap/LEDGER.md:47 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:44 |
+| Owner calls | docs/roadmap/LEDGER.md:43 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38321,20 +38321,20 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:166 |
 | documents | docs/roadmap/LEDGER.md:28 |
 | documents | docs/roadmap/LEDGER.md:106 |
-| general | docs/roadmap/LEDGER.md:40 |
+| general | docs/roadmap/LEDGER.md:39 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:70 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:178 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:30 |
 | mindmap | docs/roadmap/LEDGER.md:118 |
-| timeline | docs/roadmap/LEDGER.md:36 |
+| timeline | docs/roadmap/LEDGER.md:35 |
 | timeline | docs/roadmap/LEDGER.md:142 |
 | ui-modernisation | docs/roadmap/LEDGER.md:32 |
 | ui-modernisation | docs/roadmap/LEDGER.md:130 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
 | whiteboard | docs/roadmap/LEDGER.md:94 |
-| world-class | docs/roadmap/LEDGER.md:38 |
+| world-class | docs/roadmap/LEDGER.md:37 |
 | world-class | docs/roadmap/LEDGER.md:154 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
