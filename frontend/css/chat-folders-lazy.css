@@ -11,6 +11,7 @@
   display: flex;
   flex: 1 1 auto;
   align-items: center;
+  justify-content: flex-start; /* a button centres its content: the head read centred (L-chat-305) */
   gap: var(--space-2);
   min-width: 0;
   min-height: var(--target-min);
@@ -44,8 +45,9 @@
   font: inherit;
   font-size: var(--text-lg);
 }
+/* One step in, under the folder's name: the chevron and the gap before the folder glyph (L-chat-305). */
 #conversation-list li.conv-in-folder {
-  margin-left: var(--space-4);
+  margin-left: var(--space-7);
 }
 /* A chat held over a row that would take it, and the one being carried. */
 #conversation-list li.conv-drop {

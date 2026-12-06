@@ -69,7 +69,7 @@ def test_an_ask_card_gains_around_this_note_and_chat_cards_do_not():
 def test_the_neighbourhood_is_linked_and_similar_rows_under_the_card_never_cards():
     body = BROWSER.split("function around(", 1)[1].split("\n  }\n", 1)[0]
     assert "/entries/${id}/connections" in body and "/entries/${id}/related" in body
-    assert "connectionRowEl(" in body and 'lazyScript("/js/connections.js")' in body and "ask-around" in body
+    assert "connectionRowEl(" in body and 'ensureModule("connections")' in body and "ask-around" in body
     assert "data-id" not in body and "dataset.id =" not in body  # a row is not a Matching records card
     assert "aria-expanded" in body
 

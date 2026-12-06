@@ -412,7 +412,7 @@
     list.setAttribute("role", "list");
     list.setAttribute("aria-label", head.textContent);
     box.append(head, list);
-    lazyScript("/js/connections.js").then((ok) => {
+    ensureModule("connections").then((ok) => {
       if (!ok) return;
       for (const note of brief.notes) {
         const row = connectionRowEl("ph:note", note.title, `Open ${note.title}`, "", (event) => {

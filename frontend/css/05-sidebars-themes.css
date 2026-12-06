@@ -2642,8 +2642,10 @@ body.resizing-sidebar {
 }
 /* One rule between the pinned block and the rest, so pinning reads as a
    section rather than an unexplained reordering. */
-.conv-divider {
+/* The id outranks `#conversation-list li`'s target height, which drew it as a 28px box (L-chat-305). */
+#conversation-list li.conv-divider {
   height: 1px;
+  min-height: 0;
   padding: 0;
   margin: 0.4rem 0.25rem;
   background: var(--border);

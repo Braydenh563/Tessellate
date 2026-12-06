@@ -184,7 +184,7 @@
     say("Looking for neighbours…");
     button.after(box);
     const [joined, like] = await Promise.all([
-      lazyScript("/js/connections.js").catch(() => null),
+      ensureModule("connections").catch(() => null), // its sheet too: rows without it were filled accent buttons (L-ui-modernisation-310)
       apiJson(`/entries/${id}/connections`, { silent: true }).catch(() => null),
       apiJson(`/entries/${id}/related`, { silent: true }).catch(() => null),
     ]).then(([, a, b]) => [a, b]);
