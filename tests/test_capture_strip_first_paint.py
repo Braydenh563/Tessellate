@@ -96,3 +96,13 @@ def test_the_folded_strips_view_well_is_the_fingers_44px_not_52():
         r"#tab-documents #doc-view-seg > button,\s*#note-toolbar #entry-view-seg > button\s*\{\s*min-height:\s*calc\(2\.75rem - 0\.5rem\);",
         block,
     )
+
+
+def test_showing_capture_fetches_the_bundle_that_mounts_the_strips_tools():
+    # L-ui-modernisation-305: More, line numbers and the fold chevron are
+    # mounted by the Library bundle, which was fetched on the box's first
+    # focus, so they were absent until the owner clicked in. Showing Capture
+    # fetches it, so they are there at rest.
+    nav = frontend_text("navigation-tabs.js")
+    body = nav.split("function showNotesSection(", 1)[1].split('if (name === "writing-room")', 1)[0]
+    assert 'ensureModule("library")' in body
