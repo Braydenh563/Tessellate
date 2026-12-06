@@ -36,7 +36,7 @@ TABLE = {
         "mark the dentist reminder done", "complete the dentist reminder", "tick off the dentist reminder",
         "check off the dentist reminder", "I finished the dentist reminder", "done with the dentist reminder",
         "finish the dentist reminder", "please complete the dentist reminder", "can you tick off the dentist reminder",
-        "mark the dentist reminder as done",
+        "mark the dentist reminder as done", "the dentist reminder is done", "dentist reminder done",
     ],
     "chat_rename": [
         "rename this chat to Mossy", "call this chat Mossy", "title this chat Mossy", "rename the current chat to Mossy",
@@ -277,6 +277,24 @@ MORE = {
         "go to reminders",
     ],
 }
+MORE.update({
+    "remember": [
+        "remember that I prefer dark mode", "remember I like short answers", "please remember that I want bullet points",
+        "keep in mind that I prefer tea", "remember that I like concise replies", "can you remember that I want tables",
+        "I prefer short answers, remember that", "from now on use British spelling", "bear in mind that I like metric units",
+        "note that I prefer metric units",
+    ],
+    "counter": [
+        "add 1 to coffee", "add one to coffee", "count 2 coffee", "plus one coffee", "increment coffee", "add 2 to water",
+        "log a coffee", "tally 3 coffee", "add 1 to the coffee counter", "bump coffee by 2",
+    ],
+    "append": [
+        "add milk to the shopping note", "append eggs to the shopping note", "put eggs on the shopping note",
+        "stick eggs in the shopping note", "tack eggs onto the shopping note", "update the shopping note with eggs",
+        "pop eggs on the shopping note", "write eggs in the shopping note", "jot eggs in the shopping note",
+        "add a line to the shopping note saying eggs",
+    ],
+})
 TABLE.update(MORE)
 
 
