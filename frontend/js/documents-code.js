@@ -461,7 +461,9 @@ window.addEventListener("message", (event) => {
   //: when its top level is and no timer of its own is pending (the worker
   //: counts them and says `idle` when the last one goes); a page stays live.
   if (data.t === "done") {
-    clearTimeout(docRun.timer);
+    //: A script that left a timer running is still running: its ten seconds go on (L-documents-157).
+    const waiting = data.pending > 0 && !docRun.debug && !docRun.tests && !docRun.dom.classList.contains("is-page") && !["css", "svg"].includes(docFileType().ext);
+    if (!waiting) clearTimeout(docRun.timer);
     if (docRun.debug) {
       docDebugEnded(String(data.ended || "done"));
       return;
@@ -480,6 +482,7 @@ window.addEventListener("message", (event) => {
     return;
   }
   if (data.t === "idle") {
+    clearTimeout(docRun.timer);
     if (docRun.running) docRunSetStatus("Finished.", false);
     return;
   }

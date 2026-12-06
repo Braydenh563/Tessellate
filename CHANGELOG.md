@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: a Run script that leaves a setInterval going now stops at the ten second limit instead of waiting on timers for ever (L-documents-157).
 - Fixed: an HTML preview can no longer draw an input prompt in the app's run log (L-documents-156).
 - Fixed: the Run console prints console.table, dir, assert, trace, count, time and group, shows Map and Set by their entries and drops %c (L-documents-155).
 - Fixed: the code editor minimap no longer logs a content security policy error for every font it measures (L-documents-154).

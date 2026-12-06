@@ -162,3 +162,14 @@ def test_only_the_python_runner_may_ask_for_input_in_the_log():
     code = frontend_text("documents-code.js")
     at = code.index('if (data.t === "input") {')
     assert "docRun.frame.dataset.runner === DOC_RUN_SANDBOX_PY_URL" in code[at : at + 200]
+
+
+def test_a_script_with_a_live_timer_keeps_its_ten_seconds():
+    """L-documents-157: `done` cleared the run's timer, so a `setInterval` left the status at "Waiting on timers" for ever."""
+    code = frontend_text("documents-code.js")
+    at = code.index('if (data.t === "done") {')
+    body = code[at : at + 700]
+    assert (
+        "const waiting = data.pending > 0" in body
+        and "if (!waiting) clearTimeout(docRun.timer)" in body
+    )
