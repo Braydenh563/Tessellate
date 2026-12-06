@@ -352,7 +352,7 @@
       toast("The default board cannot go in a note. Make a board first.");
       return;
     }
-    const row = (typeof mapBoardById === "function" && mapBoardById(boardId)) || null;
+    const row = mapBoardById(boardId) || null;
     const select = $("wb-board-select");
     const title =
       row?.title || select?.options?.[select.selectedIndex]?.textContent?.trim() || "This board";
