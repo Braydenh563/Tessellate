@@ -439,7 +439,7 @@
       captureCardStatus("Write something first, then save.", true);
       return;
     }
-    const tooLong = typeof noteOverLimit === "function" ? noteOverLimit(text) : "";
+    const tooLong = captureNeedsWords.overLimit(text);
     if (tooLong) {
       captureCardStatus(tooLong, true);
       return;

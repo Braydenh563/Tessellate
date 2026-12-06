@@ -622,11 +622,12 @@ function scheduleCaptureTagSuggestions() {
 //: cannot accumulate over a session of near-misses.
 //: **The note limit, said before Save** (L-ui-modernisation-331: 520,000 characters were accepted and the
 //: server refused them with a retry line that failed again). `MAX_NOTE_CONTENT` in api/schemas.py.
-const NOTE_MAX_CHARS = 500000;
-function noteOverLimit(text) {
-  const over = text.length - NOTE_MAX_CHARS;
-  return over > 0 ? `This note is ${over.toLocaleString()} characters over the ${NOTE_MAX_CHARS.toLocaleString()} limit. Shorten it or split it in two.` : "";
-}
+//: Hung on `captureNeedsWords` so the shared scope gains no name (tests/test_global_scope_ratchet.py).
+captureNeedsWords.maxChars = 500000;
+captureNeedsWords.overLimit = (text) => {
+  const over = text.length - captureNeedsWords.maxChars;
+  return over > 0 ? `This note is ${over.toLocaleString()} characters over the ${captureNeedsWords.maxChars.toLocaleString()} limit. Shorten it or split it in two.` : "";
+};
 function captureNeedsWords() {
   const status = $("save-status");
   status.textContent = "Write something first, then save.";
@@ -678,7 +679,7 @@ async function saveEntry() {
     captureNeedsWords();
     return;
   }
-  const tooLong = noteOverLimit(content);
+  const tooLong = captureNeedsWords.overLimit(content);
   if (tooLong) {
     status.textContent = tooLong;
     status.classList.add("error");
@@ -800,7 +801,7 @@ async function saveEntryAsDraft() {
     captureNeedsWords();
     return;
   }
-  const tooLong = noteOverLimit(content);
+  const tooLong = captureNeedsWords.overLimit(content);
   if (tooLong) {
     status.textContent = tooLong;
     status.classList.add("error");

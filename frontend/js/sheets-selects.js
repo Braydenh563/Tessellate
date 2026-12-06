@@ -71,8 +71,7 @@ function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
     menuRowFits(button, item.title || "");
     button.addEventListener("click", async (event) => {
       event.stopPropagation();
-      closeActionMenus();
-      await item.run();
+      await buildMenuItemButton.run(button, item.run);
     });
     menu.appendChild(button);
   }
@@ -816,8 +815,7 @@ kebabMenu.rows = (menu, items) => {
     if (item.disabled) button.setAttribute("aria-disabled", "true");
     button.addEventListener("click", async (event) => {
       event.stopPropagation();
-      closeActionMenus();
-      await item.run();
+      await buildMenuItemButton.run(button, item.run);
     });
     menu.appendChild(button);
   }
