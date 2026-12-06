@@ -94,7 +94,8 @@ def test_voice_model_preference_roundtrips(client):
 
 
 def test_an_unknown_voice_model_is_rejected(client):
-    assert client.put("/preferences", json={"voice_model": "huge"}).status_code == 422
+    refused = client.put("/preferences", json={"voice_model": "huge"})
+    assert refused.status_code == 422
 
 
 def test_the_chosen_voice_model_reaches_the_transcriber(client, monkeypatch):
