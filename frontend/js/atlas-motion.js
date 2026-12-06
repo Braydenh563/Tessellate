@@ -411,6 +411,9 @@
     if (box) box.atlasDirtyAt = performance.now();
     if (!rig) return;
     rig.dirty = true;
+    //: The hold's quarter second counts from this wake: a change can land on the probe frames later (a stretch's
+    //: held arms crossfade in over 0.18s), and a hold carried from the last rest stopped at the first look.
+    rig.heldAt = 0;
     if (!rig.observer && typeof MutationObserver === "function" && box.isConnected) {
       rig.host = box.closest("#nm-buddy") || box;
       //: A class record whose value is what it was (a `classList.add` of a class already

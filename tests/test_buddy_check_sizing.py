@@ -13,9 +13,16 @@ from pathlib import Path
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
+def _check_body(src: str) -> str:
+    """The whole of `nameMarkBuddyCheck`: its gates gained comments and an earlier walk gate, so a fixed-length slice
+    from its start lost the guard (the guard itself is unchanged)."""
+    start = src.index("function nameMarkBuddyCheck() {")
+    return src[start : src.index("\n  }\n", start)]
+
+
 def test_the_placement_check_waits_for_the_size_grip() -> None:
     check = (JS / "avatars-place.js").read_text(encoding="utf-8")
-    body = check[check.index("function nameMarkBuddyCheck() {"):][:1400]
+    body = _check_body(check)
     guard = body[body.index("if (!buddy || nmb.pinned"):][:420]
     assert 'buddy.classList.contains("nmb-sizing")' in guard
     # The class the guard reads is the one the grip sets and clears.
@@ -27,7 +34,7 @@ def test_the_placement_check_does_not_end_a_toss_in_the_air() -> None:
     """`nameMarkBuddyMoveTo` ends a flight where it is, so a look that moved the figure mid-toss left it with no
     landing and no kept spot (companioninteract failed 2 of 3 runs, traced to nameMarkBuddyPerchGone)."""
     check = (JS / "avatars-place.js").read_text(encoding="utf-8")
-    body = check[check.index("function nameMarkBuddyCheck() {"):][:1700]
+    body = _check_body(check)
     guard = body[body.index("if (!buddy || nmb.pinned"):][:420]
     assert "nmb.flight) return;" in guard
     travel = (JS / "avatars-travel.js").read_text(encoding="utf-8")

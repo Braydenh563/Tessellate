@@ -104,10 +104,17 @@ const BUSY = Number(process.env.BUSY || 12);
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
   await page.waitForTimeout(400);
   await page.mouse.move(700, 600);
+  //: The companion's own moves at each phase's start and end (CI run 15961171832: it walked 11 to 13px a frame
+  //: mid-wheel and ended 100px off the card; a step-aside from the top bar under its face, behind the clip line):
+  //: a count that grows names the decision (`nmb.moveWhy`), and a FAIL with none is the ride itself.
+  const marks = [];
+  const mark = async (at) => marks.push([at, ...(await page.evaluate(() => [nmb.moves || 0, nmb.moveWhy || '', Math.round(nmb.x), Math.round(nmb.y), !!nmb.ride, (nmb.faceBoxes?.boxes || []).map((b) => [Math.round(b.left), Math.round(b.top), Math.round(b.bottom)])]))]);
+  await mark('start');
   current = 'wheel';
   for (let i = 0; i < 40; i += 1) { await page.mouse.wheel(0, 8 + (i % 9)); await page.waitForTimeout(16); }
   for (let i = 0; i < 40; i += 1) { await page.mouse.wheel(0, -(8 + (i % 9))); await page.waitForTimeout(16); }
   await page.waitForTimeout(300);
+  await mark('wheel');
   current = 'smooth';
   for (let rep = 0; rep < 3; rep += 1) {
     await page.evaluate(() => { const c = document.querySelector('[data-probe-card]'); let s = c.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement; (s || document.scrollingElement).scrollBy({ top: 260, behavior: 'smooth' }); });
@@ -115,11 +122,13 @@ const BUSY = Number(process.env.BUSY || 12);
     await page.evaluate(() => { const c = document.querySelector('[data-probe-card]'); let s = c.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement; (s || document.scrollingElement).scrollBy({ top: -260, behavior: 'smooth' }); });
     await page.waitForTimeout(900);
   }
+  await mark('smooth');
   current = 'flick';
   for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, 40); await page.waitForTimeout(16); }
   for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, -40); await page.waitForTimeout(16); }
   await page.waitForTimeout(400);
   await cdp.send('Page.stopScreencast');
+  await mark('flick');
   await page.evaluate(() => { window.__busy = false; });
   const trace = await page.evaluate(() => window.__smoothTrace || []);
   // Decode each frame and find the card's top edge and the companion's
@@ -174,6 +183,7 @@ const BUSY = Number(process.env.BUSY || 12);
   }
   fs.writeFileSync(OUT, JSON.stringify({ setup, phases, frames: out }, null, 1));
   console.log(JSON.stringify(phases));
+  console.log('moves', JSON.stringify(marks));
   await browser.close();
   const bad = Object.values(phases).some((p) => p.offShare === null || p.offShare > 0.1 || p.framesWhereCardMoved < 3);
   //: Which frames were off, on every run with any (CI fails at 7 or 8 of about 70 and passes at 2 or 3; locally none):

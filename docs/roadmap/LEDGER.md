@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 1 | 2 | 4 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 0 | 0 | 0 | 0 | 0 |
+| world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 5 | 1 | 2 | 9 | 6 |
+| all | 0 | 6 | 1 | 2 | 9 | 7 |
 
 ## graph
 
@@ -35,6 +35,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## timeline
 
 ## world-class
+- [ ] **L-world-class-927** `world-class` open, S: companionreact private note: the hide act is gone (act empty) under 4x to 6x CPU. From companionreact sweep, 4x and 6x CPU. Evidence: 6 of 22 throttled runs (CPU 4 and 6, before and after 218185d9c): private note kind private but act empty; 0 at 1x and in CI
 
 ## general
 - [ ] **L-general-113** `general` open, M: In-app companion jitters and rescales in the chat corner; avatars-state.js timers burn 665 ms/s idle. From owner 2026-12-05 screenshot + log. Evidence: Owner: in-app companion is stuck moving a little left to right in the bottom corner getting larger and then smaller and looks like it is jumping. Screenshot: it sits on the chat dock over the Ask/Agent pill. Log: idle 665ms on chat: main thread 665 ms/s for 10 s with no input; timers: avatars-state.js 1759ms x53, avatars-follow.js nameMarkBuddyTempo 7ms x8, avatars-place.js nameMarkBuddyCheck 3ms x26; animations: #nm-buddy 11.

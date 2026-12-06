@@ -310,3 +310,26 @@ def test_lag_1657_selection_popup_does_not_read_text_of_a_caret():
     sel = (JS / "selection.js").read_text(encoding="utf-8")
     body = sel[sel.index("function syncSelectionPopup()"):sel.index("function initSelectionPopup()")]
     assert body.index("!selection.isCollapsed ? selection.toString()") > 0
+
+
+@needs_node
+def test_a_wake_keeps_looking_while_the_css_change_lands() -> None:
+    """A wake's change can reach the probe a few frames late: a stretch's held arms crossfade in over
+    `--motion-base` (0.18s) and the read takes the raised line only past half way. The hold's quarter
+    second counts from the wake: carried over from the last rest, the first look after the wake saw the
+    old pose, called it held and stopped, and the arms rose only at the next unrelated wake (companionblend.js:
+    a stretch's arms still 840ms in, then cut as they began, run 0.06 against cut 0.17 px/ms)."""
+    out = _node(
+        RIG
+        + r"""
+ctx.__wake(box);
+run(60);
+ctx.__wake(box);
+run(6);
+ang = 1;
+run(30);
+process.stdout.write(JSON.stringify({ seen: rig.reads.map((r) => +r.ang.toFixed(1)) }));
+""",
+        MOTION,
+    )
+    assert out["seen"] == [57.3, 57.3], out
