@@ -156,7 +156,7 @@ async function context(browser, opts = {}) {
   //: dashboard's greeting at 5 in the morning. A person in another time
   //: zone, not a faked clock.
   const ctx = await browser.newContext({
-    viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1,
+    viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 1),
     timezoneId: process.env.TZ_ID || 'Asia/Singapore', ...opts,
   });
   await ctx.addInitScript((graph) => {

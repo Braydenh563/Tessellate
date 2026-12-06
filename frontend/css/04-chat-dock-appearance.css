@@ -2005,7 +2005,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid transparent;
   border-radius: var(--radius);
   padding: 1rem 1rem 1rem;
-  margin-bottom: 1rem;
+  /* Both gaps of a stack of groups are the one token (L-ui-modernisation-290): the group above and the
+     group-after-a-list rule below read --space-6, so a density change moves them together. */
+  margin-bottom: var(--space-6);
 }
 
 /* One heading indent (L-world-class-84): a pane's title sat 11px in (the dock's

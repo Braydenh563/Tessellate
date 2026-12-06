@@ -12,7 +12,7 @@ Three things, all over standard input and output:
 - **Resources:** each note as `memorymap://note/<id>` (markdown). Private notes are never served.
 - **Prompts:** your saved skills, filled in the way a skill run fills them. A prompt is text for the client's model; it runs nothing.
 
-With default settings the server offers **28 tools**, all of them reads (of 73 in the registry). The write tools in the table below are offered only once you tick **Let that app add and change notes** (Settings, Tools it can use, Use these tools from another app; off by default), which makes it 55. Each tool carries `readOnlyHint`, so a client can auto-approve the reads.
+With default settings the server offers **32 tools**, all of them reads (of 87 in the registry). The write tools in the table below are offered only once you tick **Let that app add and change notes** (Settings, Tools it can use, Use these tools from another app; off by default), which makes it 64. Each tool carries `readOnlyHint`, so a client can auto-approve the reads.
 
 ### Tool list
 
@@ -28,6 +28,7 @@ With default settings the server offers **28 tools**, all of them reads (of 73 i
 | `get_note` | read | Read one note in full, by id. |
 | `list_categories` | read | List every category with how many notes it holds. |
 | `list_documents` | read | List the user's long-form documents, newest first, optionally filtered by a word in the title or body. |
+| `list_goals` | read | Goals and lists with progress. |
 | `list_library` | read | Find shapes, flowchart symbols, arrows, frames (Kanban, SWOT, retrospective), icons and the person's own saved items in the board's object library, by a word. |
 | `list_notes` | read | Walk through the user's notes, newest first, optionally by category, tag, age or untagged. |
 | `list_reminders` | read | List the user's reminders, soonest first. |
@@ -59,6 +60,9 @@ With default settings the server offers **28 tools**, all of them reads (of 73 i
 | `create_mindmap` | write | Create an empty mindmap with one root topic on it, for 'start a mind map about X'. |
 | `create_note` | write | Save a new note for the user. |
 | `edit_note` | write | Change a note's text, category, or replace its whole tag list. |
+| `edit_document` | write | Replace a document's whole text, by id, after get_document. The app shows each change to accept or skip before it is saved. |
+| `edit_chats` | write | Sort, group, rename, pin or file saved chats. |
+| `edit_goals` | write | Make or change a goal or list and its items. |
 | `generate_diagram` | write | Place a whole tree of notes on a whiteboard board in one call. |
 | `link_map_nodes` | write | Draw a cross-link between two existing nodes on one mindmap, what a tree can't express ('this depends on that'); read_mindmap gives their ids. |
 | `link_notes` | write | Connect a note to one or more related notes. |

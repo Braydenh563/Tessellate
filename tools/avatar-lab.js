@@ -66,7 +66,11 @@ const ROOT = location.protocol === "file:" ? "../frontend/" : "/";
     //: atlas-motion.js holds the blink and arm rig and companion-settings.js the
     //: look pickers since they left atlas.js and avatars.js; the app loads them
     //: lazily, the lab needs them up front.
-    return script("js/atlas.js").then(() => ensureModule("atlasMotion")).then(() => script("js/companion-settings.js"));
+    //: atlas.js is split (L-world-class-914): the sheet, head, ring and body are drawn by the five files
+    //: the app's `characters` bundle lists after it, so a lab without them throws "atlasSheet is not defined".
+    const parts = ["js/atlas-classic.js", "js/atlas-geo.js", "js/atlas-looks.js", "js/atlas-parts.js", "js/atlas-body.js"];
+    return script("js/atlas.js").then(() => parts.reduce((chain, file) => chain.then(() => script(file)), Promise.resolve()))
+      .then(() => ensureModule("atlasMotion")).then(() => script("js/companion-settings.js"));
   }).then(() => {
     //: Atlas reads its look from the app's storage first; the lab's choice
     //: must win without touching that storage.
