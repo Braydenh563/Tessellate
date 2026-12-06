@@ -918,5 +918,8 @@ def test_every_way_the_guide_lists_to_link_two_notes_exists() -> None:
     for way_id, (name, proof) in LINK_WAYS.items():
         text = (FRONTEND / "js" / name).read_text(encoding="utf-8")
         assert proof in text, f"{way_id}: {name} no longer has {proof!r}"
+    #: The Graph's Link to… and Suggest links, the middle of its line (L-graph-27).
+    popup = (FRONTEND / "js" / "graph-popup-more.js").read_text(encoding="utf-8")
+    assert 'word: "Link to…"' in popup and 'word: "Suggest links"' in popup
     #: The Graph's Alt-drag, the second half of its line.
     assert "node._dragAlt" in (FRONTEND / "js" / "graph-canvas-pointer.js").read_text(encoding="utf-8")

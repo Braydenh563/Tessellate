@@ -1117,7 +1117,7 @@ TOPIC_META: dict[str, dict] = {
     #: on the Graph the answer named only [[ and its button was Notes).
     "links": {"title": "Linking notes", "path": "Type [[ in a note", "ways": (
         ("editor", "notes", "Link one note to another by typing [[ and picking its title from the list."),
-        ("graph", "graph", "On the Graph, click a note, choose Link, then click the other note; or hold Alt and drag one note onto the other."),
+        ("graph", "graph", "On the Graph, click a note, then Link and click the other note, or open its ... menu and choose Link to… to pick the other by name; Suggest links there offers notes that mean something similar. Holding Alt and dragging one note onto another works too, and each way asks how the two connect."),
         ("note-menu", "", "A note's menu, Link to another, then Link on the other note."),
         ("library", "library", "In the Library, a note's menu, Link to…, then pick the other note."),
         ("mentions", "", "A note's Connections, Mentioned, not linked: Link turns those words into a link."),

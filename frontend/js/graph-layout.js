@@ -736,7 +736,7 @@ function pickTraceEnd(node) {
 
 //: What the next click does, said in the result line.
 function traceHint() {
-  if (traceFromNode) return "Click where to end, or click the start again to unpick it.";
+  if (traceFromNode) return "Click where to end, or click the start again or press Escape to unpick it.";
   return traceToNode ? "Click a note to start from." : "Click a note to start.";
 }
 

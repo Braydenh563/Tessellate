@@ -479,5 +479,34 @@
     renderGraph();
   }
 
-  Object.assign(GC, { gcDrawSelection, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
+  //: **A theme change fades the map instead of snapping it** (L-graph-28, the
+  //: owner: label grounds and node outlines "flash", "fade smoothly"). The old
+  //: frame is copied to a sibling canvas before the tokens change and fades out
+  //: over the app's own slow motion time (`--ui-slow`, 0 under reduced motion),
+  //: while the real canvas already holds the new theme beneath it: the first
+  //: frame shown is the old one whole and no frame is a mix drawn in the wrong
+  //: theme. The Web Animations API is used because the theme switch holds
+  //: `transition: none` on everything for two frames.
+  function gcThemeGhost(s, ms) {
+    const c = s.canvas;
+    if (!c || !c.width || !c.offsetWidth || !(ms > 0) || GC.gcStill()) return;
+    if (s.themeGhost) s.themeGhost.remove();
+    const g = document.createElement("canvas");
+    g.width = c.width;
+    g.height = c.height;
+    g.getContext("2d").drawImage(c, 0, 0);
+    g.className = "graph-theme-ghost";
+    g.setAttribute("aria-hidden", "true");
+    Object.assign(g.style, { left: `${c.offsetLeft}px`, top: `${c.offsetTop}px`, width: `${c.offsetWidth}px`, height: `${c.offsetHeight}px` });
+    c.after(g);
+    s.themeGhost = g;
+    const done = () => {
+      g.remove();
+      if (s.themeGhost === g) s.themeGhost = null;
+    };
+    if (g.animate) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease-out" }).onfinish = done;
+    else done();
+  }
+
+  Object.assign(GC, { gcThemeGhost, gcDrawSelection, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
 })();

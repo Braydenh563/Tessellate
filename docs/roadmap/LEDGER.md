@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 4 | 0 | 0 | 0 | 4 |
+| graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 3 | 0 | 0 | 0 | 3 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,13 +17,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 13 | 1 | 2 | 8 | 14 |
+| all | 0 | 10 | 1 | 2 | 8 | 11 |
 
 ## graph
-- [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
-- [ ] **L-graph-26** `graph` open, S: Graph: label backgrounds and node outlines keep the old theme until a refresh (re-report). From owner 2026-12-05 11:58 (re-report after L-graph-24 not reproduced). Evidence: Owner: 'the label backgrounds and node outlines dont update as well until I refresh when I change the light/dark theme'. L-graph-24 (11-30) was closed as not reproduced with graph-theme-switch.js; reproduce through the owner's route (theme button in the top bar and Settings, Appearance; with a node selected, hovered and with Trace on), measure label chip and outline colours before and after.
-- [ ] **L-graph-27** `graph` open, M: Graph: offer the relevant ways to link notes from the graph itself. From owner 2026-12-01 22:54 (audit found only a Guide answer). Evidence: Owner: 'there are many other ways to link notes and more relevant ways to link notes in the graph'. Only the Guide reply 'How do I link two notes?' changed (CHANGELOG 2026-12-01). Survey what linking the graph offers (drag node to node, link from a selection, suggested links by meaning, link types) against the note editor's ways, and add the missing relevant ones in the graph with the existing recipes.
-- [ ] **L-graph-28** `graph` open, S: Graph: label grounds and node outlines fade to the new theme, no flash. From owner 2026-12-06. Evidence: Owner verbatim: 'the graph label backgrounds and node outlines flash when I change the light/dark theme, but can it fade smoothly to be more professional??' Follows L-graph-26 (they now update without a refresh but snap, flashing). Wanted: on a theme change the canvas's label grounds, node outlines and other theme colours cross-fade over the app's theme transition time (reduced motion: instant), with no frame drawn in the wrong theme.
+- [ ] **L-graph-29** `graph` open, M: Graph linking, the rest: click-to-link asks how notes connect, link a multi-selection to one note, Mentioned not linked on the map. From L-graph-27 survey. Evidence: frontend/js/graph-canvas-card.js:428 click-link completes without the type dialog
 
 ## chat
 - [ ] **L-chat-303** `chat` open, M: Lists that roll over every day, week or month (repeating to-do lists). From owner 2026-12-06 (their mum's suggestion). Evidence: Owner verbatim: 'my mum just recommended having to do lists that roll over each specified time period like every day, week, month, etc.' Today Goal (kind goal or list, database.py:1391) has title, kind, target_date, done_at; GoalItem has text, done_at, reminder_id: no repeat. Wanted: a list set to repeat daily, weekly, monthly (and so on) that rolls over at each period: ticks clear for the new period, unfinished items carry over, past periods kept as history; the composer reads and acts on it like other lists.

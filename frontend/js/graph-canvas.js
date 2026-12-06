@@ -364,8 +364,10 @@
   //: reach, after the new attribute is set): no observer of its own, no
   //: polling, nothing per frame.
   function gcThemeChanged() {
+    const old = GC.s.gcTokens;
     GC.s.gcTokens = {};
     gcReadTokens(gcTab);
+    for (const s of [gcTab, GC.s.graphPaneSurface]) if (s && old.card && old.card !== GC.s.gcTokens.card) GC.gcThemeGhost(s, GC.s.gcTokens.fadeMs);
     gcSpriteCache.clear();
     gcHoverMark.cache.clear();
     for (const s of [gcTab, GC.s.graphPaneSurface]) if (s && s.ctx) GC.gcRequestDraw(s);

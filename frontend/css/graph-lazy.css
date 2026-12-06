@@ -610,3 +610,11 @@
 #graph-popup > .graph-popup-actions {
   flex: none;
 }
+
+/* **The old theme frame, fading out over the new one** (`gcThemeGhost`,
+   graph-canvas-select.js): a copy of the canvas laid exactly over it. The box
+   is set in JS; it must never take a pointer. */
+.graph-theme-ghost {
+  position: absolute;
+  pointer-events: none;
+}

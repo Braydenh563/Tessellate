@@ -426,6 +426,12 @@ function initGraphKeyboard() {
     }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      //: While Trace is on the key does what a click does: pick the note, or
+      //: take it back when it is already an end.
+      if (traceModeActive && !current.isGroup) {
+        pickTraceEnd(current);
+        return;
+      }
       if (graphPopupShows(current)) closeGraphPopup(true);
       else openGraphPopup({ ...graphNodeScreenPoint(current), stopPropagation() {} }, current);
       return;
@@ -446,6 +452,10 @@ function initGraphKeyboard() {
       return;
     }
     if (event.key === "Escape") {
+      if (traceEscape()) {
+        event.preventDefault();
+        return;
+      }
       box.blur();
     }
   });

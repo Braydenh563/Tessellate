@@ -379,6 +379,37 @@ function renderGraphPopupInfo(entry) {
 //: either way, so the two shapes cannot disagree about what a note can do.
 const GRAPH_POPUP_COMPACT = "(max-width: 599.98px), (hover: none)";
 
+//: The two ends `linkByDrop` takes: an id and the words the dialog names the note by.
+function graphLinkEnd(entry) {
+  return { id: entry.id, preview: entry.title || clipText(notePreviewText(entry.content), 60) };
+}
+
+//: **Suggested links by meaning** (the note editor's "Similar notes" chips, on
+//: the map): the notes the meaning engine ranks nearest, minus those already
+//: connected on this map, each one a chip whose press links it. Drawn under the
+//: action row and cleared the next time the row is.
+async function graphSuggestLinks(entry) {
+  const related = await apiJson(`/entries/${entry.id}/related`).catch(() => []);
+  const linked = graphAdjacency?.get(entry.id);
+  const fresh = related.filter((other) => !linked?.has(other.id));
+  if (!fresh.length) {
+    toast(related.length ? "Every similar note is already linked." : meaningEngineMissing() ? "No suggestions: the meaning engine is not ready. Set it up in Settings, Models." : "No similar notes to suggest.");
+    return;
+  }
+  await ensureModule("notePanels");
+  const actions = $("graph-popup-actions");
+  actions.parentElement.querySelector(".graph-popup-suggest")?.remove();
+  const strip = document.createElement("div");
+  strip.className = "entry-links graph-popup-suggest";
+  strip.setAttribute("aria-label", "Suggested links");
+  const again = async () => {
+    await loadEntries().catch(() => {});
+    renderGraph();
+  };
+  for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, again));
+  actions.after(strip);
+}
+
 function graphPopupActionList(entry) {
   const tracingFrom = Boolean(traceFromNode);
   const list = [
@@ -491,6 +522,34 @@ function graphPopupActionList(entry) {
         toast("Now click another note on the map to link them.");
       },
     },
+    //: The two ways the note editor links that a map lacked: choose the other
+    //: note by name (no hunting for its dot), and suggestions by meaning.
+    //: Both end in the same how-are-they-connected dialog as a drag.
+    {
+      key: "linkto",
+      group: "shape",
+      icon: "link-simple",
+      word: "Link to…",
+      title: "Link to a note you choose from your notes, and say how they connect",
+      run: async () => {
+        if (!(await closeGraphPopup())) return;
+        const picked = await pickEntryDialog("Link to which note?");
+        if (!picked) return;
+        if (picked.id === entry.id) {
+          toast("A note can't be linked to itself.");
+          return;
+        }
+        await linkByDrop(graphLinkEnd(entry), graphLinkEnd(picked));
+      },
+    },
+    {
+      key: "suggest",
+      group: "shape",
+      icon: "sparkle",
+      word: "Suggest links",
+      title: "Suggest notes that mean something similar, to link in one click",
+      run: () => graphSuggestLinks(entry),
+    },
     {
       key: "remind",
       group: "shape",
@@ -567,6 +626,7 @@ function renderGraphPopupActions(entry) {
   graphPopupActionsEntry = entry;
   const box = $("graph-popup-actions");
   box.replaceChildren();
+  box.parentElement.querySelector(".graph-popup-suggest")?.remove();
   const list = graphPopupActionList(entry);
   const compact = window.matchMedia(GRAPH_POPUP_COMPACT).matches;
   box.classList.toggle("is-compact", compact);
