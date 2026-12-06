@@ -7,7 +7,7 @@ from collections.abc import Iterable
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_dialogue, composer_threads, question_noise, realise
 from tessellate.ai import composer_oneword
-from tessellate.ai import composer_clean
+from tessellate.ai import composer_clean, composer_label_once
 from tessellate.ai import composer_chip_subject, composer_jokes
 from tessellate.search import query as query_understanding
 from tessellate.ai.composer_clause import trailing_clause
@@ -125,6 +125,11 @@ def _plain_marks(line: str) -> str:
     return _CODE_WORD.sub(r"\1", _ITALIC_MARK.sub(r"\1", line))
 
 
+#: Cue labels that said nothing in the audit ("How it went: study group met", "Prices: last week, you spent"); the
+#: others ("What you want", "Where you landed") stay, the gold answers use them (L-chat-332).
+_EMPTY_LABELS = frozenset({"how it went", "prices", "your schedule"})
+
+
 def _polish_out(out: _Out, kind: str) -> None:
     """The composed lines, said with the grammar pass. A web answer is the
     pages' own words under a one-line lead, so it is not touched."""
@@ -136,6 +141,7 @@ def _polish_out(out: _Out, kind: str) -> None:
     for lines in (out.lines, out.more, out.closing, out.next):
         lines[:] = [_plain_marks(composer_threads.own_words(polish(line, keep), pool)) for line in lines]
     _clean_out(out)
+    composer_label_once.once([out.lines, out.more], _EMPTY_LABELS)
     if out.offer and out.offer.get("label"):
         out.offer = {**out.offer, "label": polish(str(out.offer["label"]), keep)}
     _rows_as_polished(out, lambda t: _plain_marks(composer_threads.own_words(polish(t, keep), pool)))
