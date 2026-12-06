@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9595, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3942, tests 27902, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9595, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3942, tests 27903, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9595)
 
@@ -2299,21 +2299,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBurst` | frontend/js/avatars-go.js:710 |
-| `nameMarkBuddyFlip` | frontend/js/avatars-go.js:634 |
+| `nameMarkBuddyBurst` | frontend/js/avatars-go.js:714 |
+| `nameMarkBuddyFlip` | frontend/js/avatars-go.js:638 |
 | `nameMarkBuddyGo` | frontend/js/avatars-go.js:6 |
-| `nameMarkBuddyHover` | frontend/js/avatars-go.js:385 |
-| `nameMarkBuddyLandNear` | frontend/js/avatars-go.js:359 |
-| `nameMarkBuddyLedgeRuns` | frontend/js/avatars-go.js:307 |
-| `nameMarkBuddyPet` | frontend/js/avatars-go.js:407 |
-| `nameMarkBuddyPivot` | frontend/js/avatars-go.js:457 |
-| `nameMarkBuddyPoof` | frontend/js/avatars-go.js:658 |
-| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars-go.js:287 |
-| `nameMarkBuddyRubbed` | frontend/js/avatars-go.js:468 |
+| `nameMarkBuddyHover` | frontend/js/avatars-go.js:389 |
+| `nameMarkBuddyLandNear` | frontend/js/avatars-go.js:363 |
+| `nameMarkBuddyLedgeRuns` | frontend/js/avatars-go.js:311 |
+| `nameMarkBuddyPet` | frontend/js/avatars-go.js:411 |
+| `nameMarkBuddyPivot` | frontend/js/avatars-go.js:461 |
+| `nameMarkBuddyPoof` | frontend/js/avatars-go.js:662 |
+| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars-go.js:291 |
+| `nameMarkBuddyRubbed` | frontend/js/avatars-go.js:472 |
 | `nameMarkBuddySquash` | frontend/js/avatars-go.js:248 |
 | `nameMarkBuddyStride` | frontend/js/avatars-go.js:234 |
-| `nameMarkBuddyStrokes` | frontend/js/avatars-go.js:425 |
-| `nameMarkBuddyWorld` | frontend/js/avatars-go.js:320 |
+| `nameMarkBuddyStrokes` | frontend/js/avatars-go.js:429 |
+| `nameMarkBuddyWorld` | frontend/js/avatars-go.js:324 |
 
 ### frontend/js/avatars-lines.js (11)
 
@@ -34582,7 +34582,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27902)
+## Tests (27903)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35224,7 +35224,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_idle_1107.py | 3 |
 | tests/test_companion_idle_look_928.py | 5 |
 | tests/test_companion_inappdive_1107.py | 10 |
-| tests/test_companion_input_cost_l367.py | 3 |
+| tests/test_companion_input_cost_l367.py | 4 |
 | tests/test_companion_interact_atlas_l_ui_96.py | 2 |
 | tests/test_companion_interact_atlas_l_ui_98.py | 4 |
 | tests/test_companion_kept_spot_on_tab_switch.py | 1 |

@@ -43,3 +43,18 @@ def test_the_hover_reaction_waits_for_the_frame_that_shows_the_hover():
     # In the pointer event, its expression and look were written into the frame that drew the face's :hover.
     build = (JS / "avatars-build.js").read_text(encoding="utf-8")
     assert 'nmb.afterClean(() => { if (face.matches(":hover")) nameMarkBuddyHover(0); });' in build
+
+
+def test_a_pointer_passing_over_it_does_not_brighten_it():
+    # The brighten swaps the mood on every layer (a whole-figure restyle, and the swap back 1.8s later); a sweep
+    # across the companion paid both (companionlag pass at 4x CPU: +88ms over off). It waits for a resting pointer.
+    build = (JS / "avatars-build.js").read_text(encoding="utf-8")
+    go = (JS / "avatars-go.js").read_text(encoding="utf-8")
+    assert re.search(r"const NMB_NOTICE_MS = (\d+);", go) and 250 <= int(re.search(r"const NMB_NOTICE_MS = (\d+);", go)[1]) <= 600
+    enter = build[build.index('face.addEventListener("pointerenter"') :]
+    enter = enter[: enter.index("});\n    face.addEventListener")]
+    assert "notice = setTimeout(brighten, NMB_NOTICE_MS);" in enter
+    unpet = build[build.index("const unpet = () =>") :]
+    unpet = unpet[: unpet.index("\n")]
+    assert "[pet, notice].forEach(clearTimeout)" in unpet, "leaving the face before the wait is up cancels it"
+    assert 'face.addEventListener("pointerleave", unpet);' in build
