@@ -98,4 +98,4 @@ def test_376_timeline_day_heading_is_named_for_the_day():
 
 def test_372_settings_fills_a_phone_screen():
     """Settings fills a phone screen: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
-    assert "#settings-modal.modal-overlay > .modal-card {\n    width: 100%;" in CSS
+    assert "#settings-modal.modal-overlay > div {\n    width: 100%;" in CSS
