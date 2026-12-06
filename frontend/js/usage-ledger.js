@@ -95,7 +95,7 @@
     SURFACES.wire("pref-simple-mode", "change", (event) => applySimpleMode(event.target.checked));
     SURFACES.wire("usage-clear", "click", async () => {
       try {
-        const before = await apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }) }).catch(() => null);
+        const before = await apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }) });
         await apiJson("/usage", { method: "DELETE" });
         //: And the palette's learned order, which is the same habit kept per
         //: browser (app-palette.js `palettePick`, Brief 90).
