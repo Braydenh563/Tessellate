@@ -2,11 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-<<<<<<< HEAD
-Counts: frontend functions 9549, frontend ids 2925, CSS sections 557, backend routes 796, backend modules 13170, test files 3911, tests 27712, plan headings 702, app scripts 43, boot scripts 59, script files 611.
-=======
-Counts: frontend functions 9535, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13138, test files 3894, tests 27646, plan headings 702, app scripts 43, boot scripts 59, script files 611.
->>>>>>> origin/worker-r5-ca
+Counts: frontend functions 9549, frontend ids 2925, CSS sections 557, backend routes 796, backend modules 13175, test files 3912, tests 27720, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9549)
 
@@ -16927,11 +16923,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-<<<<<<< HEAD
-## Backend modules (13170)
-=======
-## Backend modules (13138)
->>>>>>> origin/worker-r5-ca
+## Backend modules (13175)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18021,132 +18013,81 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-<<<<<<< HEAD
-| `_a_schedule_day` | src/tessellate/ai/composer_body.py:1141 |
-| `_asked_span` | src/tessellate/ai/composer_body.py:717 |
-| `_body` | src/tessellate/ai/composer_body.py:947 |
-| `_broad_body` | src/tessellate/ai/composer_body.py:915 |
-| `_broad_pool` | src/tessellate/ai/composer_body.py:844 |
-=======
 | `_a_schedule_day` | src/tessellate/ai/composer_body.py:1144 |
-| `_asked_span` | src/tessellate/ai/composer_body.py:714 |
-| `_body` | src/tessellate/ai/composer_body.py:947 |
-| `_broad_body` | src/tessellate/ai/composer_body.py:912 |
-| `_broad_pool` | src/tessellate/ai/composer_body.py:841 |
->>>>>>> origin/worker-r5-ca
-| `_by_exact_title` | src/tessellate/ai/composer_body.py:440 |
+| `_asked_span` | src/tessellate/ai/composer_body.py:716 |
+| `_body` | src/tessellate/ai/composer_body.py:948 |
+| `_broad_body` | src/tessellate/ai/composer_body.py:914 |
+| `_broad_pool` | src/tessellate/ai/composer_body.py:843 |
+| `_by_exact_title` | src/tessellate/ai/composer_body.py:439 |
 | `_by_note` | src/tessellate/ai/composer_body.py:237 |
-| `_by_opening` | src/tessellate/ai/composer_body.py:449 |
-| `_capital` | src/tessellate/ai/composer_body.py:511 |
-| `_cased` | src/tessellate/ai/composer_body.py:485 |
+| `_by_opening` | src/tessellate/ai/composer_body.py:448 |
+| `_capital` | src/tessellate/ai/composer_body.py:510 |
+| `_cased` | src/tessellate/ai/composer_body.py:484 |
 | `_clusters` | src/tessellate/ai/composer_body.py:213 |
-| `_compare` | src/tessellate/ai/composer_body.py:619 |
-| `_compare_counts` | src/tessellate/ai/composer_body.py:530 |
-| `_compare_grid` | src/tessellate/ai/composer_body.py:606 |
-| `_compare_lead` | src/tessellate/ai/composer_body.py:515 |
-| `_compare_opening` | src/tessellate/ai/composer_body.py:613 |
-| `_compare_shares` | src/tessellate/ai/composer_body.py:594 |
-<<<<<<< HEAD
-| `_compare_side` | src/tessellate/ai/composer_body.py:659 |
-| `_confirmed_lead` | src/tessellate/ai/composer_body.py:754 |
-| `_dated_either_way` | src/tessellate/ai/composer_body.py:1097 |
-| `_days_named` | src/tessellate/ai/composer_body.py:1116 |
-=======
-| `_compare_side` | src/tessellate/ai/composer_body.py:656 |
-| `_confirmed_lead` | src/tessellate/ai/composer_body.py:751 |
+| `_compare` | src/tessellate/ai/composer_body.py:618 |
+| `_compare_counts` | src/tessellate/ai/composer_body.py:529 |
+| `_compare_grid` | src/tessellate/ai/composer_body.py:605 |
+| `_compare_lead` | src/tessellate/ai/composer_body.py:514 |
+| `_compare_opening` | src/tessellate/ai/composer_body.py:612 |
+| `_compare_shares` | src/tessellate/ai/composer_body.py:593 |
+| `_compare_side` | src/tessellate/ai/composer_body.py:658 |
+| `_confirmed_lead` | src/tessellate/ai/composer_body.py:753 |
 | `_dated_either_way` | src/tessellate/ai/composer_body.py:1100 |
 | `_days_named` | src/tessellate/ai/composer_body.py:1119 |
->>>>>>> origin/worker-r5-ca
-| `_disagreement` | src/tessellate/ai/composer_body.py:368 |
-| `_disagreements` | src/tessellate/ai/composer_body.py:376 |
-| `_earlier` | src/tessellate/ai/composer_body.py:336 |
-| `_fact_rest` | src/tessellate/ai/composer_body.py:935 |
+| `_disagreement` | src/tessellate/ai/composer_body.py:367 |
+| `_disagreements` | src/tessellate/ai/composer_body.py:375 |
+| `_earlier` | src/tessellate/ai/composer_body.py:335 |
+| `_fact_rest` | src/tessellate/ai/composer_body.py:936 |
 | `_fact_sentences` | src/tessellate/ai/composer_body.py:140 |
 | `_fresh_openers` | src/tessellate/ai/composer_body.py:103 |
-| `_insight_close` | src/tessellate/ai/composer_body.py:773 |
-| `_insight_lead` | src/tessellate/ai/composer_body.py:793 |
-| `_insights_for` | src/tessellate/ai/composer_body.py:733 |
-| `_joiners` | src/tessellate/ai/composer_body.py:295 |
-| `_kinds` | src/tessellate/ai/composer_body.py:413 |
+| `_insight_close` | src/tessellate/ai/composer_body.py:772 |
+| `_insight_lead` | src/tessellate/ai/composer_body.py:792 |
+| `_insights_for` | src/tessellate/ai/composer_body.py:732 |
+| `_joiners` | src/tessellate/ai/composer_body.py:296 |
+| `_kinds` | src/tessellate/ai/composer_body.py:412 |
 | `_lead_block` | src/tessellate/ai/composer_body.py:172 |
-| `_length_lead` | src/tessellate/ai/composer_body.py:545 |
-<<<<<<< HEAD
-| `_list_body` | src/tessellate/ai/composer_body.py:898 |
-| `_mentions` | src/tessellate/ai/composer_body.py:805 |
-| `_newest` | src/tessellate/ai/composer_body.py:1169 |
-| `_newest_lead` | src/tessellate/ai/composer_body.py:1161 |
-| `_notes_named_by` | src/tessellate/ai/composer_body.py:992 |
-=======
-| `_list_body` | src/tessellate/ai/composer_body.py:895 |
-| `_mentions` | src/tessellate/ai/composer_body.py:802 |
+| `_length_lead` | src/tessellate/ai/composer_body.py:544 |
+| `_list_body` | src/tessellate/ai/composer_body.py:897 |
+| `_mentions` | src/tessellate/ai/composer_body.py:804 |
 | `_newest` | src/tessellate/ai/composer_body.py:1172 |
 | `_newest_lead` | src/tessellate/ai/composer_body.py:1164 |
 | `_notes_named_by` | src/tessellate/ai/composer_body.py:995 |
->>>>>>> origin/worker-r5-ca
-| `_only_lead` | src/tessellate/ai/composer_body.py:496 |
+| `_only_lead` | src/tessellate/ai/composer_body.py:495 |
 | `_opener_options` | src/tessellate/ai/composer_body.py:79 |
 | `_opening` | src/tessellate/ai/composer_body.py:53 |
-| `_opening_wins` | src/tessellate/ai/composer_body.py:431 |
-| `_opens_at` | src/tessellate/ai/composer_body.py:426 |
-| `_other` | src/tessellate/ai/composer_body.py:265 |
-| `_other_subjects` | src/tessellate/ai/composer_body.py:358 |
+| `_opening_wins` | src/tessellate/ai/composer_body.py:430 |
+| `_opens_at` | src/tessellate/ai/composer_body.py:425 |
+| `_other` | src/tessellate/ai/composer_body.py:266 |
+| `_other_subjects` | src/tessellate/ai/composer_body.py:357 |
 | `_others` | src/tessellate/ai/composer_body.py:242 |
-<<<<<<< HEAD
-| `_overview_line` | src/tessellate/ai/composer_body.py:1208 |
-| `_overview_list` | src/tessellate/ai/composer_body.py:1229 |
-=======
 | `_overview_line` | src/tessellate/ai/composer_body.py:1211 |
 | `_overview_list` | src/tessellate/ai/composer_body.py:1232 |
->>>>>>> origin/worker-r5-ca
-| `_own_notes` | src/tessellate/ai/composer_body.py:400 |
-| `_parallel` | src/tessellate/ai/composer_body.py:417 |
+| `_own_notes` | src/tessellate/ai/composer_body.py:399 |
+| `_parallel` | src/tessellate/ai/composer_body.py:416 |
 | `_prose_block` | src/tessellate/ai/composer_body.py:163 |
 | `_relation` | src/tessellate/ai/composer_body.py:196 |
-| `_said_insight` | src/tessellate/ai/composer_body.py:747 |
-| `_said_once` | src/tessellate/ai/composer_body.py:582 |
-<<<<<<< HEAD
-| `_say_open` | src/tessellate/ai/composer_body.py:1045 |
-| `_say_open_notes` | src/tessellate/ai/composer_body.py:1012 |
-| `_say_until` | src/tessellate/ai/composer_body.py:1105 |
-| `_shared` | src/tessellate/ai/composer_body.py:641 |
-| `_side_picks` | src/tessellate/ai/composer_body.py:470 |
-| `_sides_own` | src/tessellate/ai/composer_body.py:458 |
-| `_span` | src/tessellate/ai/composer_body.py:113 |
-| `_status_body` | src/tessellate/ai/composer_body.py:881 |
-| `_still_open` | src/tessellate/ai/composer_body.py:1029 |
-| `_summary` | src/tessellate/ai/composer_body.py:824 |
-| `_timeline` | src/tessellate/ai/composer_body.py:314 |
-| `_topic_extras` | src/tessellate/ai/composer_body.py:865 |
-| `_until_note` | src/tessellate/ai/composer_body.py:1066 |
-| `_versus_answer` | src/tessellate/ai/composer_body.py:559 |
-| `_versus_lead` | src/tessellate/ai/composer_body.py:572 |
-| `_whole_list` | src/tessellate/ai/composer_body.py:154 |
-| `heading_name` | src/tessellate/ai/composer_body.py:653 |
-| `length_wish` | src/tessellate/ai/composer_body.py:700 |
-| `style_length` | src/tessellate/ai/composer_body.py:695 |
-| `told_as_past` | src/tessellate/ai/composer_body.py:1153 |
-=======
+| `_said_insight` | src/tessellate/ai/composer_body.py:746 |
+| `_said_once` | src/tessellate/ai/composer_body.py:581 |
 | `_say_open` | src/tessellate/ai/composer_body.py:1048 |
 | `_say_open_notes` | src/tessellate/ai/composer_body.py:1015 |
 | `_say_until` | src/tessellate/ai/composer_body.py:1108 |
-| `_shared` | src/tessellate/ai/composer_body.py:638 |
-| `_side_picks` | src/tessellate/ai/composer_body.py:470 |
-| `_sides_own` | src/tessellate/ai/composer_body.py:458 |
+| `_shared` | src/tessellate/ai/composer_body.py:640 |
+| `_side_picks` | src/tessellate/ai/composer_body.py:469 |
+| `_sides_own` | src/tessellate/ai/composer_body.py:457 |
 | `_span` | src/tessellate/ai/composer_body.py:113 |
-| `_status_body` | src/tessellate/ai/composer_body.py:878 |
+| `_status_body` | src/tessellate/ai/composer_body.py:880 |
 | `_still_open` | src/tessellate/ai/composer_body.py:1032 |
-| `_summary` | src/tessellate/ai/composer_body.py:821 |
-| `_timeline` | src/tessellate/ai/composer_body.py:314 |
-| `_topic_extras` | src/tessellate/ai/composer_body.py:862 |
+| `_summary` | src/tessellate/ai/composer_body.py:823 |
+| `_timeline` | src/tessellate/ai/composer_body.py:313 |
+| `_topic_extras` | src/tessellate/ai/composer_body.py:864 |
 | `_until_note` | src/tessellate/ai/composer_body.py:1069 |
-| `_versus_answer` | src/tessellate/ai/composer_body.py:559 |
-| `_versus_lead` | src/tessellate/ai/composer_body.py:572 |
+| `_versus_answer` | src/tessellate/ai/composer_body.py:558 |
+| `_versus_lead` | src/tessellate/ai/composer_body.py:571 |
 | `_whole_list` | src/tessellate/ai/composer_body.py:154 |
-| `heading_name` | src/tessellate/ai/composer_body.py:650 |
-| `length_wish` | src/tessellate/ai/composer_body.py:697 |
-| `style_length` | src/tessellate/ai/composer_body.py:692 |
+| `heading_name` | src/tessellate/ai/composer_body.py:652 |
+| `length_wish` | src/tessellate/ai/composer_body.py:699 |
+| `style_length` | src/tessellate/ai/composer_body.py:694 |
 | `told_as_past` | src/tessellate/ai/composer_body.py:1156 |
->>>>>>> origin/worker-r5-ca
 
 ### src/tessellate/ai/composer_brief.py (5)
 
@@ -18539,64 +18480,64 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_about` | src/tessellate/ai/composer_digest.py:795 |
 | `_against_aim` | src/tessellate/ai/composer_digest.py:427 |
 | `_aliases` | src/tessellate/ai/composer_digest.py:784 |
-| `_answer` | src/tessellate/ai/composer_digest.py:1502 |
+| `_answer` | src/tessellate/ai/composer_digest.py:1503 |
 | `_as_who` | src/tessellate/ai/composer_digest.py:1147 |
 | `_asked_which` | src/tessellate/ai/composer_digest.py:1138 |
 | `_begin` | src/tessellate/ai/composer_digest.py:950 |
 | `_best` | src/tessellate/ai/composer_digest.py:98 |
-| `_chosen` | src/tessellate/ai/composer_digest.py:1438 |
+| `_chosen` | src/tessellate/ai/composer_digest.py:1439 |
 | `_clause_cell` | src/tessellate/ai/composer_digest.py:832 |
 | `_compare` | src/tessellate/ai/composer_digest.py:871 |
 | `_compare_table` | src/tessellate/ai/composer_digest.py:855 |
 | `_compared` | src/tessellate/ai/composer_digest.py:969 |
 | `_compose_body` | src/tessellate/ai/composer_digest.py:1193 |
-| `_corrected_first` | src/tessellate/ai/composer_digest.py:1325 |
+| `_corrected_first` | src/tessellate/ai/composer_digest.py:1326 |
 | `_count_of_unwritten` | src/tessellate/ai/composer_digest.py:1082 |
 | `_cued` | src/tessellate/ai/composer_digest.py:327 |
 | `_dated_last` | src/tessellate/ai/composer_digest.py:230 |
-| `_defines` | src/tessellate/ai/composer_digest.py:1251 |
-| `_defining_first` | src/tessellate/ai/composer_digest.py:1277 |
+| `_defines` | src/tessellate/ai/composer_digest.py:1252 |
+| `_defining_first` | src/tessellate/ai/composer_digest.py:1278 |
 | `_drop_tasks` | src/tessellate/ai/composer_digest.py:487 |
 | `_early` | src/tessellate/ai/composer_digest.py:1172 |
 | `_event_lead` | src/tessellate/ai/composer_digest.py:245 |
 | `_exact_lookup` | src/tessellate/ai/composer_digest.py:1009 |
-| `_finish` | src/tessellate/ai/composer_digest.py:1217 |
+| `_finish` | src/tessellate/ai/composer_digest.py:1218 |
 | `_from_name` | src/tessellate/ai/composer_digest.py:181 |
 | `_full_names` | src/tessellate/ai/composer_digest.py:799 |
 | `_heard_heading` | src/tessellate/ai/composer_digest.py:625 |
-| `_in_a_place` | src/tessellate/ai/composer_digest.py:1307 |
-| `_kind_if_mine` | src/tessellate/ai/composer_digest.py:1424 |
+| `_in_a_place` | src/tessellate/ai/composer_digest.py:1308 |
+| `_kind_if_mine` | src/tessellate/ai/composer_digest.py:1425 |
 | `_label_asked` | src/tessellate/ai/composer_digest.py:529 |
-| `_lead_then_rest` | src/tessellate/ai/composer_digest.py:1294 |
+| `_lead_then_rest` | src/tessellate/ai/composer_digest.py:1295 |
 | `_leaning` | src/tessellate/ai/composer_digest.py:814 |
 | `_list_title` | src/tessellate/ai/composer_digest.py:1112 |
 | `_looked_up` | src/tessellate/ai/composer_digest.py:1001 |
 | `_name_said` | src/tessellate/ai/composer_digest.py:741 |
-| `_named_checklist` | src/tessellate/ai/composer_digest.py:1340 |
+| `_named_checklist` | src/tessellate/ai/composer_digest.py:1341 |
 | `_named_in_fragment` | src/tessellate/ai/composer_digest.py:675 |
-| `_named_list` | src/tessellate/ai/composer_digest.py:1368 |
-| `_named_note` | src/tessellate/ai/composer_digest.py:1352 |
+| `_named_list` | src/tessellate/ai/composer_digest.py:1369 |
+| `_named_note` | src/tessellate/ai/composer_digest.py:1353 |
 | `_names_whose` | src/tessellate/ai/composer_digest.py:581 |
 | `_no_number` | src/tessellate/ai/composer_digest.py:1162 |
 | `_no_place` | src/tessellate/ai/composer_digest.py:575 |
 | `_no_price` | src/tessellate/ai/composer_digest.py:615 |
 | `_one_name` | src/tessellate/ai/composer_digest.py:663 |
-| `_only_a_place` | src/tessellate/ai/composer_digest.py:1318 |
+| `_only_a_place` | src/tessellate/ai/composer_digest.py:1319 |
 | `_opinion_rest` | src/tessellate/ai/composer_digest.py:400 |
-| `_page_span` | src/tessellate/ai/composer_digest.py:1676 |
+| `_page_span` | src/tessellate/ai/composer_digest.py:1677 |
 | `_person_asked` | src/tessellate/ai/composer_digest.py:979 |
-| `_pick_members` | src/tessellate/ai/composer_digest.py:1407 |
-| `_points_block` | src/tessellate/ai/composer_digest.py:1578 |
-| `_points_word` | src/tessellate/ai/composer_digest.py:1569 |
+| `_pick_members` | src/tessellate/ai/composer_digest.py:1408 |
+| `_points_block` | src/tessellate/ai/composer_digest.py:1579 |
+| `_points_word` | src/tessellate/ai/composer_digest.py:1570 |
 | `_property_lead` | src/tessellate/ai/composer_digest.py:591 |
 | `_role_line` | src/tessellate/ai/composer_digest.py:748 |
-| `_routed_away` | src/tessellate/ai/composer_digest.py:1447 |
+| `_routed_away` | src/tessellate/ai/composer_digest.py:1448 |
 | `_same_label_asked` | src/tessellate/ai/composer_digest.py:522 |
 | `_say_fact` | src/tessellate/ai/composer_digest.py:213 |
 | `_say_fact_ahead` | src/tessellate/ai/composer_digest.py:361 |
 | `_say_list` | src/tessellate/ai/composer_digest.py:169 |
-| `_scope` | src/tessellate/ai/composer_digest.py:1237 |
-| `_show_checklist` | src/tessellate/ai/composer_digest.py:1379 |
+| `_scope` | src/tessellate/ai/composer_digest.py:1238 |
+| `_show_checklist` | src/tessellate/ai/composer_digest.py:1380 |
 | `_side_cells` | src/tessellate/ai/composer_digest.py:844 |
 | `_single` | src/tessellate/ai/composer_digest.py:630 |
 | `_single_close` | src/tessellate/ai/composer_digest.py:470 |
@@ -18608,12 +18549,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_stands_for` | src/tessellate/ai/composer_digest.py:902 |
 | `_states_it` | src/tessellate/ai/composer_digest.py:889 |
 | `_streak_start` | src/tessellate/ai/composer_digest.py:345 |
-| `_this` | src/tessellate/ai/composer_digest.py:1601 |
-| `_this_category` | src/tessellate/ai/composer_digest.py:1591 |
-| `_this_note` | src/tessellate/ai/composer_digest.py:1541 |
-| `_tie` | src/tessellate/ai/composer_digest.py:1624 |
-| `_tie_closing` | src/tessellate/ai/composer_digest.py:1418 |
-| `_title_holds` | src/tessellate/ai/composer_digest.py:1245 |
+| `_this` | src/tessellate/ai/composer_digest.py:1602 |
+| `_this_category` | src/tessellate/ai/composer_digest.py:1592 |
+| `_this_note` | src/tessellate/ai/composer_digest.py:1542 |
+| `_tie` | src/tessellate/ai/composer_digest.py:1625 |
+| `_tie_closing` | src/tessellate/ai/composer_digest.py:1419 |
+| `_title_holds` | src/tessellate/ai/composer_digest.py:1246 |
 | `_titled_body` | src/tessellate/ai/composer_digest.py:683 |
 | `_which_list` | src/tessellate/ai/composer_digest.py:1123 |
 | `_which_names` | src/tessellate/ai/composer_digest.py:1070 |
@@ -18623,11 +18564,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_who_many` | src/tessellate/ai/composer_digest.py:693 |
 | `_with_its_name` | src/tessellate/ai/composer_digest.py:203 |
 | `all_said` | src/tessellate/ai/composer_digest.py:924 |
-| `answer` | src/tessellate/ai/composer_digest.py:1480 |
+| `answer` | src/tessellate/ai/composer_digest.py:1481 |
 | `exact` | src/tessellate/ai/composer_digest.py:1036 |
 | `insight_level` | src/tessellate/ai/composer_digest.py:93 |
-| `web` | src/tessellate/ai/composer_digest.py:1690 |
-| `web_query` | src/tessellate/ai/composer_digest.py:1665 |
+| `web` | src/tessellate/ai/composer_digest.py:1691 |
+| `web_query` | src/tessellate/ai/composer_digest.py:1666 |
 
 ### src/tessellate/ai/composer_digest_chips.py (19)
 
@@ -19167,7 +19108,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_by_meaning` | src/tessellate/ai/composer_frame.py:688 |
 | `_by_word` | src/tessellate/ai/composer_frame.py:695 |
 | `_category_pairs` | src/tessellate/ai/composer_frame.py:137 |
-| `_clause_end` | src/tessellate/ai/composer_frame.py:356 |
 | `_components` | src/tessellate/ai/composer_frame.py:88 |
 | `_first_line` | src/tessellate/ai/composer_frame.py:546 |
 | `_flat_quote` | src/tessellate/ai/composer_frame.py:635 |
@@ -19195,7 +19135,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_title_of` | src/tessellate/ai/composer_frame.py:311 |
 | `_titled` | src/tessellate/ai/composer_frame.py:341 |
 | `bind_lower` | src/tessellate/ai/composer_frame.py:236 |
-| `clipped_words` | src/tessellate/ai/composer_frame.py:369 |
+| `clipped_words` | src/tessellate/ai/composer_frame.py:354 |
 | `echoed` | src/tessellate/ai/composer_frame.py:620 |
 | `group_line` | src/tessellate/ai/composer_frame.py:639 |
 | `groups` | src/tessellate/ai/composer_frame.py:180 |
@@ -19203,6 +19143,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `link_text` | src/tessellate/ai/composer_frame.py:391 |
 | `lower_name` | src/tessellate/ai/composer_frame.py:471 |
 | `name_of` | src/tessellate/ai/composer_frame.py:411 |
+| `name_rest` | src/tessellate/ai/composer_frame.py:377 |
 | `note_label` | src/tessellate/ai/composer_frame.py:458 |
 | `note_title` | src/tessellate/ai/composer_frame.py:448 |
 | `note_words` | src/tessellate/ai/composer_frame.py:221 |
@@ -19217,7 +19158,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `thread_name` | src/tessellate/ai/composer_frame.py:658 |
 | `title_line` | src/tessellate/ai/composer_frame.py:333 |
 | `topic_words` | src/tessellate/ai/composer_frame.py:675 |
-| `without_own_day` | src/tessellate/ai/composer_frame.py:385 |
+| `without_own_day` | src/tessellate/ai/composer_frame.py:371 |
 
 ### src/tessellate/ai/composer_free.py (3)
 
@@ -19723,19 +19664,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_about_the_world` | src/tessellate/ai/composer_ood.py:100 |
 | `_how_to_unsaid` | src/tessellate/ai/composer_ood.py:81 |
-<<<<<<< HEAD
 | `_lead_parts` | src/tessellate/ai/composer_ood.py:115 |
 | `_names` | src/tessellate/ai/composer_ood.py:67 |
 | `_shown_text` | src/tessellate/ai/composer_ood.py:60 |
 | `_verb_unsaid` | src/tessellate/ai/composer_ood.py:72 |
 | `framed` | src/tessellate/ai/composer_ood.py:130 |
-=======
-| `_lead_parts` | src/tessellate/ai/composer_ood.py:113 |
-| `_names` | src/tessellate/ai/composer_ood.py:67 |
-| `_shown_text` | src/tessellate/ai/composer_ood.py:60 |
-| `_verb_unsaid` | src/tessellate/ai/composer_ood.py:72 |
-| `framed` | src/tessellate/ai/composer_ood.py:128 |
->>>>>>> origin/worker-r5-ca
 | `kind` | src/tessellate/ai/composer_ood.py:90 |
 
 ### src/tessellate/ai/composer_open.py (14)
@@ -19941,19 +19874,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `decap` | src/tessellate/ai/composer_quote.py:323 |
 | `gap_before` | src/tessellate/ai/composer_quote.py:334 |
 
-<<<<<<< HEAD
-### src/tessellate/ai/composer_read.py (38)
-=======
-### src/tessellate/ai/composer_rank.py (3)
+### src/tessellate/ai/composer_rank.py (5)
 
 | Name | File:line |
 |---|---|
 | `_words` | src/tessellate/ai/composer_rank.py:18 |
+| `by_tier` | src/tessellate/ai/composer_rank.py:49 |
 | `ranked` | src/tessellate/ai/composer_rank.py:38 |
 | `tier` | src/tessellate/ai/composer_rank.py:22 |
+| `worded` | src/tessellate/ai/composer_rank.py:43 |
 
-### src/tessellate/ai/composer_read.py (36)
->>>>>>> origin/worker-r5-ca
+### src/tessellate/ai/composer_read.py (38)
 
 | Name | File:line |
 |---|---|
@@ -19996,41 +19927,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `source_kind` | src/tessellate/ai/composer_read.py:488 |
 | `title_is_content` | src/tessellate/ai/composer_read.py:584 |
 
-### src/tessellate/ai/composer_recall.py (31)
+### src/tessellate/ai/composer_recall.py (32)
 
 | Name | File:line |
 |---|---|
-| `_count_days` | src/tessellate/ai/composer_recall.py:75 |
-| `_label_line` | src/tessellate/ai/composer_recall.py:222 |
-| `_last_day` | src/tessellate/ai/composer_recall.py:167 |
-| `_month` | src/tessellate/ai/composer_recall.py:306 |
-| `_near_said` | src/tessellate/ai/composer_recall.py:71 |
-| `_nearest_first` | src/tessellate/ai/composer_recall.py:160 |
-| `_overview_answer` | src/tessellate/ai/composer_recall.py:262 |
-| `_overview_bullets` | src/tessellate/ai/composer_recall.py:403 |
-| `_overview_groups` | src/tessellate/ai/composer_recall.py:387 |
-| `_overview_lead` | src/tessellate/ai/composer_recall.py:362 |
-| `_overview_links` | src/tessellate/ai/composer_recall.py:422 |
-| `_overview_name_chip` | src/tessellate/ai/composer_recall.py:448 |
-| `_overview_next` | src/tessellate/ai/composer_recall.py:434 |
-| `_overview_over_broad` | src/tessellate/ai/composer_recall.py:336 |
-| `_overview_rest` | src/tessellate/ai/composer_recall.py:298 |
-| `_overview_subject` | src/tessellate/ai/composer_recall.py:313 |
-| `_overview_tag_chip` | src/tessellate/ai/composer_recall.py:460 |
-| `_own_words` | src/tessellate/ai/composer_recall.py:129 |
-| `_recall` | src/tessellate/ai/composer_recall.py:173 |
-| `_recall_count` | src/tessellate/ai/composer_recall.py:93 |
-| `_recall_lead` | src/tessellate/ai/composer_recall.py:79 |
-| `_recall_name` | src/tessellate/ai/composer_recall.py:105 |
-| `_recall_next` | src/tessellate/ai/composer_recall.py:472 |
-| `_recall_quoted` | src/tessellate/ai/composer_recall.py:143 |
-| `_recall_row` | src/tessellate/ai/composer_recall.py:196 |
-| `_restates_name` | src/tessellate/ai/composer_recall.py:216 |
-| `_span_of` | src/tessellate/ai/composer_recall.py:349 |
-| `_subject_stems` | src/tessellate/ai/composer_recall.py:330 |
-| `_with_matched` | src/tessellate/ai/composer_recall.py:253 |
-| `trivia` | src/tessellate/ai/composer_recall.py:120 |
-| `window_as_topic` | src/tessellate/ai/composer_recall.py:54 |
+| `_count_days` | src/tessellate/ai/composer_recall.py:76 |
+| `_label_line` | src/tessellate/ai/composer_recall.py:234 |
+| `_last_day` | src/tessellate/ai/composer_recall.py:168 |
+| `_month` | src/tessellate/ai/composer_recall.py:318 |
+| `_named_away` | src/tessellate/ai/composer_recall.py:217 |
+| `_near_said` | src/tessellate/ai/composer_recall.py:72 |
+| `_nearest_first` | src/tessellate/ai/composer_recall.py:161 |
+| `_overview_answer` | src/tessellate/ai/composer_recall.py:274 |
+| `_overview_bullets` | src/tessellate/ai/composer_recall.py:415 |
+| `_overview_groups` | src/tessellate/ai/composer_recall.py:399 |
+| `_overview_lead` | src/tessellate/ai/composer_recall.py:374 |
+| `_overview_links` | src/tessellate/ai/composer_recall.py:434 |
+| `_overview_name_chip` | src/tessellate/ai/composer_recall.py:460 |
+| `_overview_next` | src/tessellate/ai/composer_recall.py:446 |
+| `_overview_over_broad` | src/tessellate/ai/composer_recall.py:348 |
+| `_overview_rest` | src/tessellate/ai/composer_recall.py:310 |
+| `_overview_subject` | src/tessellate/ai/composer_recall.py:325 |
+| `_overview_tag_chip` | src/tessellate/ai/composer_recall.py:472 |
+| `_own_words` | src/tessellate/ai/composer_recall.py:130 |
+| `_recall` | src/tessellate/ai/composer_recall.py:174 |
+| `_recall_count` | src/tessellate/ai/composer_recall.py:94 |
+| `_recall_lead` | src/tessellate/ai/composer_recall.py:80 |
+| `_recall_name` | src/tessellate/ai/composer_recall.py:106 |
+| `_recall_next` | src/tessellate/ai/composer_recall.py:484 |
+| `_recall_quoted` | src/tessellate/ai/composer_recall.py:144 |
+| `_recall_row` | src/tessellate/ai/composer_recall.py:197 |
+| `_restates_name` | src/tessellate/ai/composer_recall.py:228 |
+| `_span_of` | src/tessellate/ai/composer_recall.py:361 |
+| `_subject_stems` | src/tessellate/ai/composer_recall.py:342 |
+| `_with_matched` | src/tessellate/ai/composer_recall.py:265 |
+| `trivia` | src/tessellate/ai/composer_recall.py:121 |
+| `window_as_topic` | src/tessellate/ai/composer_recall.py:55 |
 
 ### src/tessellate/ai/composer_refer.py (1)
 
@@ -20381,7 +20313,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `threads` | src/tessellate/ai/composer_story.py:452 |
 | `threads_of` | src/tessellate/ai/composer_story.py:457 |
 
-### src/tessellate/ai/composer_study.py (20)
+### src/tessellate/ai/composer_study.py (19)
 
 | Name | File:line |
 |---|---|
@@ -20389,21 +20321,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_in_chat` | src/tessellate/ai/composer_study.py:48 |
 | `_length_ask` | src/tessellate/ai/composer_study.py:98 |
 | `_list_said` | src/tessellate/ai/composer_study.py:128 |
-| `_lists_a_time` | src/tessellate/ai/composer_study.py:287 |
-| `_not_an_open` | src/tessellate/ai/composer_study.py:292 |
+| `_lists_a_time` | src/tessellate/ai/composer_study.py:276 |
+| `_not_an_open` | src/tessellate/ai/composer_study.py:281 |
 | `_retrying` | src/tessellate/ai/composer_study.py:109 |
 | `_several` | src/tessellate/ai/composer_study.py:155 |
 | `_stopped` | src/tessellate/ai/composer_study.py:121 |
 | `_subject` | src/tessellate/ai/composer_study.py:186 |
-| `_summaries` | src/tessellate/ai/composer_study.py:231 |
+| `_summaries` | src/tessellate/ai/composer_study.py:220 |
 | `_summary` | src/tessellate/ai/composer_study.py:166 |
-| `_summary_line` | src/tessellate/ai/composer_study.py:217 |
+| `_summary_line` | src/tessellate/ai/composer_study.py:206 |
 | `_summary_text` | src/tessellate/ai/composer_study.py:140 |
-| `_terms` | src/tessellate/ai/composer_study.py:257 |
+| `_terms` | src/tessellate/ai/composer_study.py:246 |
 | `_too_little` | src/tessellate/ai/composer_study.py:192 |
-| `_without_name` | src/tessellate/ai/composer_study.py:206 |
 | `answer` | src/tessellate/ai/composer_study.py:72 |
-| `open_named` | src/tessellate/ai/composer_study.py:306 |
+| `open_named` | src/tessellate/ai/composer_study.py:295 |
 | `owns` | src/tessellate/ai/composer_study.py:58 |
 
 ### src/tessellate/ai/composer_study_base.py (24)
@@ -34376,11 +34307,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-<<<<<<< HEAD
-## Tests (27712)
-=======
-## Tests (27646)
->>>>>>> origin/worker-r5-ca
+## Tests (27720)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34937,6 +34864,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ci_supply_chain.py | 3 |
 | tests/test_ci_sweeps.py | 5 |
 | tests/test_citation_after_heading.py | 2 |
+| tests/test_citation_ellipsis_333.py | 1 |
 | tests/test_citation_order_1029.py | 7 |
 | tests/test_citation_sentence_end_l26.py | 3 |
 | tests/test_cite_marks_evals.py | 1 |
@@ -35202,7 +35130,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_kind_l339.py | 5 |
 | tests/test_composer_l106_1112.py | 5 |
 | tests/test_composer_l337_l338b.py | 4 |
-| tests/test_composer_label_once_332.py | 2 |
+| tests/test_composer_label_once_332.py | 3 |
 | tests/test_composer_labels_1018.py | 2 |
 | tests/test_composer_learn_z59.py | 2 |
 | tests/test_composer_leftovers_1029c.py | 13 |
@@ -35228,7 +35156,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_noisy_l90.py | 2 |
 | tests/test_composer_none_lines_1114b.py | 3 |
 | tests/test_composer_none_yet_1114.py | 1 |
-| tests/test_composer_note_name_333.py | 3 |
+| tests/test_composer_note_name_333.py | 6 |
 | tests/test_composer_notes_1025.py | 8 |
 | tests/test_composer_numbered_1109.py | 4 |
 | tests/test_composer_offer_ids_1111.py | 6 |
@@ -35309,7 +35237,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_r9_tick_1109.py | 1 |
 | tests/test_composer_r9_typos_1109.py | 3 |
 | tests/test_composer_r9_values_1109.py | 5 |
-| tests/test_composer_rank_318.py | 3 |
+| tests/test_composer_rank_318.py | 4 |
 | tests/test_composer_ranker_1029.py | 12 |
 | tests/test_composer_read_cache_l157.py | 5 |
 | tests/test_composer_readers_1112.py | 16 |
@@ -38723,12 +38651,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:83 |
+| Needs hardware | docs/roadmap/LEDGER.md:80 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:79 |
+| Owner calls | docs/roadmap/LEDGER.md:76 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38909,7 +38837,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:88 |
+| Plan session briefs | docs/roadmap/LEDGER.md:85 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38971,25 +38899,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:104 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:188 |
-| documents | docs/roadmap/LEDGER.md:45 |
-| documents | docs/roadmap/LEDGER.md:128 |
-| general | docs/roadmap/LEDGER.md:67 |
+| chat | docs/roadmap/LEDGER.md:101 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:185 |
+| documents | docs/roadmap/LEDGER.md:42 |
+| documents | docs/roadmap/LEDGER.md:125 |
+| general | docs/roadmap/LEDGER.md:64 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:92 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:200 |
+| graph | docs/roadmap/LEDGER.md:89 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:197 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:53 |
-| mindmap | docs/roadmap/LEDGER.md:140 |
-| timeline | docs/roadmap/LEDGER.md:63 |
-| timeline | docs/roadmap/LEDGER.md:164 |
-| ui-modernisation | docs/roadmap/LEDGER.md:55 |
-| ui-modernisation | docs/roadmap/LEDGER.md:152 |
-| whiteboard | docs/roadmap/LEDGER.md:43 |
-| whiteboard | docs/roadmap/LEDGER.md:116 |
-| world-class | docs/roadmap/LEDGER.md:65 |
-| world-class | docs/roadmap/LEDGER.md:176 |
+| mindmap | docs/roadmap/LEDGER.md:50 |
+| mindmap | docs/roadmap/LEDGER.md:137 |
+| timeline | docs/roadmap/LEDGER.md:60 |
+| timeline | docs/roadmap/LEDGER.md:161 |
+| ui-modernisation | docs/roadmap/LEDGER.md:52 |
+| ui-modernisation | docs/roadmap/LEDGER.md:149 |
+| whiteboard | docs/roadmap/LEDGER.md:40 |
+| whiteboard | docs/roadmap/LEDGER.md:113 |
+| world-class | docs/roadmap/LEDGER.md:62 |
+| world-class | docs/roadmap/LEDGER.md:173 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

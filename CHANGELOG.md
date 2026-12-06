@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tests updated where their stated intent moved. L-chat-333.
+- No connector between unrelated notes; "your only note" only when it is. L-chat-332.
+- A title-only note is not told in "the latest" chronology; the topic lead uses composer_rank.by_tier. L-chat-318.
 - One idle callback per beat. L-general-166.
 - Each running model request is its own row with a Stop. L-general-149.
 - Polling access lines and repeat run lines stay out of the kept log; the pane prints the oldest kept record. L-general-146.
