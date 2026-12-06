@@ -68,9 +68,12 @@
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
     s.drawnCamera = { x: cam.x, y: cam.y, k: cam.k };
-    if (gcLightFrame(s)) return gcDrawLight(s);
-    if (!s.paintMode && GC.gcDrawLabels.frame(s)) return;
+    //: What the map's canvas showed under the hover layer, kept only by a composed frame (`gcHoverLayerPaint`).
+    if (!s.paintMode) [s.baseKeep, s.baseKey] = [s.baseKey, null];
+    if (gcLightFrame(s)) return GC.gcHoverLayerHide(s), gcDrawLight(s);
+    if (!s.paintMode && GC.gcDrawLabels.frame(s)) return GC.gcHoverLayerHide(s);
     if (!s.paintMode && gcDrawComposed(s)) return;
+    if (!s.paintMode) GC.gcHoverLayerHide(s);
     s.strokeMoving = Boolean(s.layoutRunning || s.dragNode);
     //: `paintMode` (`gcDrawComposed`): null paints the frame whole; "rest" and
     //: "dim" paint a scene layer offscreen; "over" paints the hover on top.
@@ -95,7 +98,9 @@
     const t = s.transform || d3.zoomIdentity;
     const k = t.k;
     const pad = s.paintPad || { x: 0, y: 0 };
-    ctx.setTransform(s.dpr, 0, 0, s.dpr, s.dpr * pad.x, s.dpr * pad.y);
+    //: The hover layer's canvas starts at its box, not at the map's corner.
+    const at = s.overOrigin || { x: 0, y: 0 };
+    ctx.setTransform(s.dpr, 0, 0, s.dpr, s.dpr * (pad.x - at.x), s.dpr * (pad.y - at.y));
     const band = s.paintBand;
     if (band) {
       ctx.beginPath();

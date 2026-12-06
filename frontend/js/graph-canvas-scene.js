@@ -166,6 +166,7 @@
     const h = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
+    s.layerPaints = (s.layerPaints || 0) + 1;
     //: Painted with no hover at all: the hover is the layer on top.
     const keep = { ctx: s.ctx, hoveredId: s.hoveredId, hoverTo: s.hoverTo, hoverFrom: s.hoverFrom, hoverEase: s.hoverEase, hoverEdge: s.hoverEdge };
     const ctx = canvas.getContext("2d");
@@ -287,6 +288,171 @@
   //: From this many notes a scaled layer is sampled by nearest neighbour while the camera moves.
   const GC_NEAREST_NODES = 1000;
 
+  //: **A big map's hover is painted on its own small canvas** (L-graph-37): a box round the notes it
+  //: lights, their names, rings and hot lines, laid over the map. While the camera rests the map under it
+  //: is not touched, so a hover frame commits that box, not the whole canvas (the full-canvas commit and
+  //: raster were 15 to 28 ms of each hover frame at 4x CPU on 2,000 notes).
+  const GC_HOVER_LAYER_PX = 32;
+
+  const GC_HOVER_LAYER_STEP = 256;
+
+  function gcHoverLayerHide(s) {
+    s.baseKey = s.dimKey = null;
+    for (const el of [s.hoverLayer, s.dimLayer]) if (el && !el.hidden) el.hidden = true;
+  }
+
+  //: A canvas laid over the map's (the dimmed map, then the hover), with the pointer passing through.
+  function gcOverCanvas(s, name, cls) {
+    let el = s[name];
+    if (!el) {
+      el = s[name] = document.createElement("canvas");
+      el.className = cls;
+      el.setAttribute("aria-hidden", "true");
+      //: Set here, not in the stylesheet: the graph's code loads with the tab, the boot CSS is capped.
+      Object.assign(el.style, { position: "absolute", left: "0", top: "0", pointerEvents: "none" });
+      //: The dimmed map sits right over the map's canvas, the hover over both.
+      (name === "hoverLayer" && s.dimLayer ? s.dimLayer : s.canvas).after(el);
+    }
+    //: Where the map's canvas sits in its box, read once per size: a read each frame after the
+    //: layers' own style writes would be a layout a frame.
+    if (s.hoverLayerFor !== s.dims) s.hoverLayerAt = { x: s.canvas.offsetLeft, y: s.canvas.offsetTop };
+    s.hoverLayerFor = s.dims;
+    return el;
+  }
+
+  //: **The hover's dimming is a canvas of the dimmed map faded by its opacity** (L-graph-37): a fade
+  //: frame was two full-canvas blends of the layers (10.8 ms of raster at 4x CPU on 2,000 notes, and
+  //: the fade frames were the slow tail of a hover); now it changes one number and draws nothing.
+  function gcDimLayer(s, scene, t, shown, key) {
+    const was = s.dimLayer;
+    if (!(shown > 0) || !scene.dim) {
+      if (was) was.hidden = true;
+      s.dimKey = null;
+      return;
+    }
+    const el = gcOverCanvas(s, "dimLayer", "graph-dim-layer");
+    if (!(s.dimKey && key.every((v, i) => v === s.dimKey[i]))) {
+      if (el.width !== s.canvas.width) el.width = s.canvas.width;
+      if (el.height !== s.canvas.height) el.height = s.canvas.height;
+      el.style.width = `${s.dims.w}px`;
+      el.style.height = `${s.dims.h}px`;
+      el.style.transform = `translate(${s.hoverLayerAt.x}px, ${s.hoverLayerAt.y}px)`;
+      gcComposeBase(s, scene, t, 1, el.getContext("2d"));
+      s.dimKey = key;
+    }
+    el.style.opacity = String(shown);
+    el.hidden = false;
+  }
+
+  //: The lit notes' screen box, each grown by its dot, its name (under, over or beside it) and a margin.
+  function gcHoverBox(s, t) {
+    const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    const add = (node, named) => {
+      if (!node || !Number.isFinite(node.x)) return;
+      const r = GC.gcDotR(node, s) * t.k * GC_HOVER_GROW_MAX;
+      const w = !named ? 0 : node._labelWidth && node._labelSize ? (node._labelWidth * 12) / node._labelSize : GC.gcLabelWidth(GC.gcLabelText(node, s), 12);
+      const x = t.x + t.k * node.x;
+      const y = t.y + t.k * node.y;
+      const dx = r + w + GC_HOVER_LAYER_PX;
+      const dy = r + (named ? 40 : 0) + GC_HOVER_LAYER_PX;
+      box.x0 = Math.min(box.x0, x - dx);
+      box.x1 = Math.max(box.x1, x + dx);
+      box.y0 = Math.min(box.y0, y - dy);
+      box.y1 = Math.max(box.y1, y + dy);
+    };
+    for (const id of s.overLit.keys()) add(s.byId.get(id), true);
+    for (const item of s.edgeHot || []) add(item.edge.source, false), add(item.edge.target, false);
+    if (s.hoverEdge) add(s.hoverEdge.source, false), add(s.hoverEdge.target, false);
+    const x = Math.max(0, Math.floor(box.x0));
+    const y = Math.max(0, Math.floor(box.y0));
+    const w = Math.min(s.dims.w, Math.ceil(box.x1)) - x;
+    const h = Math.min(s.dims.h, Math.ceil(box.y1)) - y;
+    return w > 0 && h > 0 ? { x, y, w, h } : null;
+  }
+
+  //: Paints the hover (`paintMode` "over") into the small canvas over the map; false leaves it to the map.
+  function gcHoverLayerPaint(s, t) {
+    if (s.searchOver) return false;
+    const box = gcHoverBox(s, t);
+    if (!box) {
+      if (s.hoverLayer) s.hoverLayer.hidden = true;
+      return true;
+    }
+    const el = gcOverCanvas(s, "hoverLayer", "graph-hover-layer");
+    //: Sized in steps and only grown while shown: a canvas resized each frame was reallocated and
+    //: re-composited each frame (hover p95 50 to 67 ms against 33 at 4x CPU on 2,000 notes).
+    const step = GC_HOVER_LAYER_STEP;
+    const held = !el.hidden && el._dims === s.dims ? el._size : { w: 0, h: 0 };
+    const size = {
+      w: Math.min(s.dims.w, Math.max(held.w, Math.ceil(box.w / step) * step)),
+      h: Math.min(s.dims.h, Math.max(held.h, Math.ceil(box.h / step) * step)),
+    };
+    const at = { x: Math.min(box.x, s.dims.w - size.w), y: Math.min(box.y, s.dims.h - size.h) };
+    const pw = Math.round(size.w * s.dpr);
+    const ph = Math.round(size.h * s.dpr);
+    if (el.width !== pw) el.width = pw;
+    if (el.height !== ph) el.height = ph;
+    if (held.w !== size.w || held.h !== size.h) {
+      el.style.width = `${size.w}px`;
+      el.style.height = `${size.h}px`;
+    }
+    el._size = size;
+    el._dims = s.dims;
+    el.style.transform = `translate(${s.hoverLayerAt.x + at.x}px, ${s.hoverLayerAt.y + at.y}px)`;
+    el.hidden = false;
+    const ctx = el.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pw, ph);
+    const main = s.ctx;
+    s.ctx = ctx;
+    s.overOrigin = at;
+    try {
+      GC.gcDraw(s);
+    } finally {
+      s.ctx = main;
+      s.overOrigin = null;
+    }
+    return true;
+  }
+
+  //: The map's two layers, rest and dimmed, blended by how far the hover has dimmed it.
+  function gcComposeBase(s, scene, t, shown, ctx = s.ctx) {
+    const r = t.k / scene.t.k;
+    const W = s.canvas.width;
+    const H = s.canvas.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    //: Only the part of a layer the frame shows is read, and the first layer
+    //: replaces the frame ("copy") rather than a clear and a blend over it.
+    let first = true;
+    for (const [layer, alpha] of [[scene.rest, 1 - shown], [scene.dim, shown]]) {
+      if (!layer || alpha <= 0) continue;
+      const sx = (r * (scene.t.x + layer.pad.x) - t.x) * (s.dpr / r);
+      const sy = (r * (scene.t.y + layer.pad.y) - t.y) * (s.dpr / r);
+      ctx.globalAlpha = alpha;
+      ctx.globalCompositeOperation = first && alpha >= 1 ? "copy" : "source-over";
+      if (first && alpha < 1) ctx.clearRect(0, 0, W, H);
+      //: At the layer's own scale the frame is a shifted copy, not a resample: `drawImage` with a source
+      //: rectangle took 11.5 ms (copy) and 21.4 ms (alpha) of raster at 4x CPU on 2,000 notes, the same
+      //: pixels placed by an offset 4.5 and 10.8 (L-graph-37), and a hover or a pan is always at scale 1.
+      if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);
+      else {
+        //: A big map's scaled layer is sampled by nearest neighbour: 11.3 ms of raster against 23.5 for
+        //: the bilinear copy at 4x CPU on 2,000 notes. It is on screen only until the camera is still
+        //: and the layer is rebuilt sharp in bands (L-graph-37).
+        ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);
+        ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
+      }
+      first = false;
+    }
+    ctx.imageSmoothingEnabled = true;
+    if (first) ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+
+  //: The hover grows a dot by at most this much (`gcHoverGrow`), and its ring a little past it.
+  const GC_HOVER_GROW_MAX = 2;
+
   function gcDrawComposed(s) {
     if (s.sceneStale || s.ctx.canvas !== s.canvas || !s.dims.w || !s.nodes.length) return false;
     const t = s.transform || d3.zoomIdentity;
@@ -358,39 +524,18 @@
     //: now, while nobody is typing, and the first key draws only its matches.
     if ((s.dimA > 0 || s.warmDim) && !scene.dim) scene.dim = (gcWarmFinish(s) && scene.dim) || gcPaintLayer(s, "dim", scene.spare);
     s.warmDim = false;
-    const ctx = s.ctx;
-    const r = t.k / scene.t.k;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     const shown = gcSmooth(s.dimA);
     const W = s.canvas.width;
     const H = s.canvas.height;
-    //: Only the part of a layer the frame shows is read, and the first layer
-    //: replaces the frame ("copy") rather than a clear and a blend over it.
-    let first = true;
-    for (const [layer, alpha] of [[scene.rest, 1 - shown], [scene.dim, shown]]) {
-      if (!layer || alpha <= 0) continue;
-      const sx = (r * (scene.t.x + layer.pad.x) - t.x) * (s.dpr / r);
-      const sy = (r * (scene.t.y + layer.pad.y) - t.y) * (s.dpr / r);
-      ctx.globalAlpha = alpha;
-      ctx.globalCompositeOperation = first && alpha >= 1 ? "copy" : "source-over";
-      if (first && alpha < 1) ctx.clearRect(0, 0, W, H);
-      //: At the layer's own scale the frame is a shifted copy, not a resample: `drawImage` with a source
-      //: rectangle took 11.5 ms (copy) and 21.4 ms (alpha) of raster at 4x CPU on 2,000 notes, the same
-      //: pixels placed by an offset 4.5 and 10.8 (L-graph-37), and a hover or a pan is always at scale 1.
-      if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);
-      else {
-        //: A big map's scaled layer is sampled by nearest neighbour: 11.3 ms of raster against 23.5 for
-        //: the bilinear copy at 4x CPU on 2,000 notes. It is on screen only until the camera is still
-        //: and the layer is rebuilt sharp in bands (L-graph-37).
-        ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);
-        ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
-      }
-      first = false;
-    }
-    ctx.imageSmoothingEnabled = true;
-    if (first) ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
+    //: The map under a big map's hover layer is drawn only when what it shows has changed.
+    const layered = s.size === "full" && s.nodes.length >= GC_SLICE_NODES && !s.searchOver;
+    const key = [scene, scene.rest, s.layerPaints, t.k, t.x, t.y, W, H];
+    const kept = layered && s.baseKeep && key.every((v, i) => v === s.baseKeep[i]);
+    s.baseKey = layered ? key : null;
+    if (!layered) gcHoverLayerHide(s);
+    //: A big map's canvas holds the map at rest; its dimming is the layer over it (`gcDimLayer`).
+    if (!kept) gcComposeBase(s, scene, t, layered ? 0 : shown);
+    if (layered) gcDimLayer(s, scene, t, shown, [scene, scene.dim, s.layerPaints, t.k, t.x, t.y, W, H]);
     //: The hover's labels fade on their own, apart from the scene's.
     const labels = [s.labelLit, s.labelGhosts];
     s.labelLit = s.overLabelLit;
@@ -398,7 +543,7 @@
     s.paintMode = "over";
     s.paintFade = step;
     try {
-      GC.gcDraw(s);
+      if (!layered || !gcHoverLayerPaint(s, t)) GC.gcDraw(s);
     } finally {
       s.overLabelLit = s.labelLit;
       s.overLabelGhosts = s.labelGhosts;
@@ -527,6 +672,6 @@
     ctx.globalAlpha = 1;
   }
 
-  Object.assign(GC, { gcDrawComposed, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
+  Object.assign(GC, { gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
   Object.assign(window, { gcExportPng, gcVisibleAtTime });
 })();
