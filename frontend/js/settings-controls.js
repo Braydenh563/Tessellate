@@ -1616,77 +1616,42 @@
     }
   }
 
-  async function applyChatModel() {
-    const select = $("chat-model-select");
-    const note = $("chat-model-note");
-    try {
-      await api("/models/chat-model", {
-        method: "POST",
-        body: JSON.stringify({ name: select.value }),
-      });
+  //: **A model pick is a step** (L-ui-modernisation-320: "everything should be
+  //: undo or redoable"): Undo puts back the model the last status said ran,
+  //: Redo picks again. `kind` names the route and the select; `said` words the
+  //: pick. The chat model has no "none", so an unknown earlier one is no step.
+  async function applyModelPick(kind, said, show = toast) {
+    const select = $(`${kind}-model-select`);
+    const before = modelStatus?.[`${kind}_model`] ?? (kind === "chat" ? null : "");
+    const pick = (name) => async () => {
+      await api(`/models/${kind}-model`, { method: "POST", body: JSON.stringify({ name }) });
+      select.value = name;
       delete select.dataset.userChosen; // applied: polling may reflect it now
-      note.textContent = `${aiNameNow()}, running ${select.value}: switched instantly, no re-index needed.`;
       refreshModelStatus();
-    } catch (error) {
-      note.textContent = error.message;
-    }
+    };
+    const name = select.value;
+    await pick(name)();
+    const line = said(name);
+    //: One toast: the pick's own words carry the Undo.
+    if (before === null || before === name || show !== toast) show(line);
+    if (before !== null && before !== name) offerUndo("Changed a model", line, pick(before), pick(name));
+  }
+
+  async function applyChatModel() {
+    const note = $("chat-model-note");
+    await applyModelPick("chat", (name) => `${aiNameNow()}, running ${name}: switched instantly, no re-index needed.`, (line) => (note.textContent = line)).catch((error) => (note.textContent = error.message));
   }
 
   async function applyOcrModel() {
-    const select = $("ocr-model-select");
-    try {
-      await api("/models/ocr-model", {
-        method: "POST",
-        body: JSON.stringify({ name: select.value }),
-      });
-      delete select.dataset.userChosen;
-      toast(
-        select.value
-          ? `Text will be read with ${select.value}.`
-          : "Reading text is automatic again."
-      );
-      refreshModelStatus();
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "set that model"), true);
-    }
+    await applyModelPick("ocr", (name) => (name ? `Text will be read with ${name}.` : "Reading text is automatic again.")).catch((error) => toast(error.message || voiceLine("failed", "set that model"), true));
   }
 
   async function applyUtilityModel() {
-    const select = $("utility-model-select");
-    try {
-      await api("/models/utility-model", {
-        method: "POST",
-        body: JSON.stringify({ name: select.value }),
-      });
-      delete select.dataset.userChosen;
-      toast(
-        select.value
-          ? `Background jobs now use ${select.value}.`
-          : "Background jobs now use the chat model."
-      );
-      refreshModelStatus();
-    } catch (error) {
-      toast(error.message, true);
-    }
+    await applyModelPick("utility", (name) => (name ? `Background jobs now use ${name}.` : "Background jobs now use the chat model.")).catch((error) => toast(error.message, true));
   }
 
   async function applyVisionModel() {
-    const select = $("vision-model-select");
-    try {
-      await api("/models/vision-model", {
-        method: "POST",
-        body: JSON.stringify({ name: select.value }),
-      });
-      delete select.dataset.userChosen;
-      toast(
-        select.value
-          ? `Images now go to ${select.value}.`
-          : "Images now use auto-detect."
-      );
-      refreshModelStatus();
-    } catch (error) {
-      toast(error.message, true);
-    }
+    await applyModelPick("vision", (name) => (name ? `Images now go to ${name}.` : "Images now use auto-detect.")).catch((error) => toast(error.message, true));
   }
 
   // ---- from spaces-find.js (search-boot-1005): addTemplate ----
