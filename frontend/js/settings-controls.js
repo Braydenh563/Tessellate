@@ -1601,16 +1601,21 @@
 
   async function resetAllFeatureModels() {
     try {
-      const body = await api("/models/feature-models/reset", { method: "POST" });
-      const cleared = Number(body.cleared || 0);
-      toast(
-        cleared === 0
-          ? "Nothing to reset: every feature was already on its default model."
-          : cleared === 1
-            ? "One feature is back on its default model."
-            : `${cleared} features are back on their default models.`
-      );
-      refreshModelStatus();
+      //: Undo sets each overridden row's choice back (L-ui-modernisation-320).
+      const was = featureModelRows.filter((row) => row.override_kind).map((row) => [row.key, row.override_kind === "model" ? row.override_value : featureModelFollow[row.override_kind]]);
+      const reset = async () => {
+        const body = await apiJson("/models/feature-models/reset", { method: "POST" });
+        refreshModelStatus();
+        return Number(body.cleared || 0);
+      };
+      const cleared = await reset();
+      const line = cleared === 0 ? "Nothing to reset: every feature was already on its default model." : cleared === 1 ? "One feature is back on its default model." : `${cleared} features are back on their default models.`;
+      if (!cleared || !was.length) return toast(line);
+      const back = async () => {
+        for (const [feature, name] of was) await api("/models/feature-model", { method: "POST", body: JSON.stringify({ feature, name }) });
+        refreshModelStatus();
+      };
+      offerUndo("Reset the feature models", line, back, reset);
     } catch (error) {
       toast(error.message || voiceLine("failed", "reset those models"), true);
     }

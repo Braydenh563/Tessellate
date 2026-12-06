@@ -690,7 +690,6 @@ EXEMPT: dict[str, str] = {
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
     "settings-controls.js:applyBackendChoice": "settings: a setting with its own Reset or the settings history",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:resetAllFeatureModels": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:restartMemoryMap": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:runEmbeddingFallback": "job: starts or stops work or a model; deletes no user data",
     "settings-controls-lan.js:submit": "auth: sign-in, recovery or lock; no user data",
@@ -775,7 +774,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 72, "settings": 24, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+EXEMPT_CAPS = {"job": 72, "settings": 23, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
 
 
 def test_exempt_does_not_grow():
@@ -914,3 +913,11 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
     assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
+
+
+def test_the_feature_model_reset_reads_its_count_and_can_be_undone():
+    """`api()` answers a Response, so `body.cleared` was always 0 and every reset said "Nothing to reset" (L-ui-modernisation-320)."""
+    text = frontend_text("settings-controls.js")
+    body = text[text.index("async function resetAllFeatureModels()"):][:1800]
+    assert 'apiJson("/models/feature-models/reset"' in body
+    assert 'offerUndo("Reset the feature models"' in body
