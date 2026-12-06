@@ -155,3 +155,10 @@ def test_the_run_console_prints_what_a_console_prints():
     assert text[6:9] == ["G", "  in", "out"]
     assert text[9] == '{"x":1}' and text[10] == "Timer none does not exist"
     assert text[11] == '{"k":[1,{"j":2}]}'
+
+
+def test_only_the_python_runner_may_ask_for_input_in_the_log():
+    """L-documents-156: an HTML preview posted `{t:"input", prompt}` and the app drew its own password field with the page's text."""
+    code = frontend_text("documents-code.js")
+    at = code.index('if (data.t === "input") {')
+    assert "docRun.frame.dataset.runner === DOC_RUN_SANDBOX_PY_URL" in code[at : at + 200]

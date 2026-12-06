@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: an HTML preview can no longer draw an input prompt in the app's run log (L-documents-156).
 - Fixed: the Run console prints console.table, dir, assert, trace, count, time and group, shows Map and Set by their entries and drops %c (L-documents-155).
 - Fixed: the code editor minimap no longer logs a content security policy error for every font it measures (L-documents-154).
 - Code editor, a test now holds the phone ⋯ menu to its three code rows (Format, Snippets, Assistant); the audit's claim that no menu reached them did not reproduce (L-documents-153).

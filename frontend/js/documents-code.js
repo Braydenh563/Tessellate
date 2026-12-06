@@ -446,8 +446,9 @@ window.addEventListener("message", (event) => {
   }
   //: input() past the Input box's lines, asked mid-run (Brief 70): the
   //: worker waits on D2's buffer for the answer, so the ten seconds wait too.
+  //: Only the Python runner asks (L-documents-156): an HTML preview can post the same words, and its text would be drawn as the app's own prompt.
   if (data.t === "input") {
-    docRunAsk(String(data.prompt || ""));
+    if (docRun.frame.dataset.runner === DOC_RUN_SANDBOX_PY_URL) docRunAsk(String(data.prompt || ""));
     return;
   }
   //: A debugger stop (D2, D3): the Debug tab shows it; the ten seconds wait.
