@@ -37,8 +37,10 @@ GROWING = (
 
 
 def _purge_note(client, entry_id: int) -> None:
-    assert client.delete(f"/entries/{entry_id}").status_code == 200
-    assert client.delete(f"/entries/{entry_id}/purge").status_code == 200
+    response = client.delete(f"/entries/{entry_id}")
+    assert response.status_code == 200
+    response = client.delete(f"/entries/{entry_id}/purge")
+    assert response.status_code == 200
 
 
 def test_a_purged_note_id_is_not_reused_and_its_history_is_gone(client):
@@ -55,8 +57,10 @@ def test_a_purged_note_id_is_not_reused_and_its_history_is_gone(client):
     assert history["items"] == [] or all("purged" not in i["content"] for i in history["items"])
     assert history["revisions"] == []
     for event_id in old_events:
-        assert client.post(f"/entries/{fresh}/restore/{event_id}").status_code == 404
-    assert client.get(f"/entries/{fresh}").json()["content"] == "an unrelated new note"
+        response = client.post(f"/entries/{fresh}/restore/{event_id}")
+        assert response.status_code == 404
+    response = client.get(f"/entries/{fresh}")
+    assert response.json()["content"] == "an unrelated new note"
 
 
 def test_a_purge_empties_the_events_of_a_plain_note_too(client, session):
@@ -75,8 +79,10 @@ def test_a_purge_empties_the_events_of_a_plain_note_too(client, session):
 def test_a_purged_document_id_is_not_reused(client):
     client.post("/documents", json={"title": "keeper", "content": "x"})
     doomed = client.post("/documents", json={"title": "doomed", "content": "y"}).json()["id"]
-    assert client.delete(f"/documents/{doomed}").status_code == 200
-    assert client.delete(f"/documents/{doomed}/purge").status_code == 200
+    response = client.delete(f"/documents/{doomed}")
+    assert response.status_code == 200
+    response = client.delete(f"/documents/{doomed}/purge")
+    assert response.status_code == 200
     fresh = client.post("/documents", json={"title": "new", "content": "z"}).json()["id"]
     assert fresh != doomed
 

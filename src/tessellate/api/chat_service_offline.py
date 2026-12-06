@@ -128,9 +128,16 @@ def _call_events(req: _StreamRequest) -> list[dict]:
     ask next as chips (an "ask" offer; the follow-on strip draws them)."""
     recent, seed = _reply_seed(req)
     line = composer_smalltalk.call(req.address.names, recent=recent, seed=seed, voice=_composer_voice())
+    asks = composer_smalltalk.call_asks(seed)
+    #: One bare word with no greeting may be a word the person meant to look up
+    #: and no note holds yet (or only a private one): the first chip searches it
+    #: (notes audit 2026-12-06, L-chat-316). "yo bro" stays a plain call.
+    names = req.address.names
+    if not req.address.greeting and len(names) == 1 and names[0].isalpha():
+        asks = [f"What do I know about {names[0]}?", *asks[:2]]
     return [
         {"type": "answer", "delta": line},
-        {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": composer_smalltalk.call_asks(seed)}},
+        {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}},
     ]
 
 
