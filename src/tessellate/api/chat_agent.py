@@ -21,6 +21,7 @@ from tessellate.ai.lazy import LazyModule
 from tessellate.ai.tools import tool_off
 from tessellate.api.chat_request import _StreamRequest, _in_full, _small_model_mode
 from tessellate.core import deps, stream_steps
+from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
 
 agent = LazyModule("tessellate.ai.agent")
@@ -280,6 +281,9 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     label = str((proposal or {}).get("label") or found["label"])
     what = label[:1].lower() + label[1:]
     if found["verdict"] == "no":
+        if session is not None:
+            manager.log_action(session, "ai_declined", "chat", detail=f"{label[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
+            session.commit()
         return [
             {"type": "answer", "delta": f"Cancelled: {what.rstrip('.')}. Nothing was changed."},
             {"type": "act", "cancel": True, "label": label, "consent_id": found["id"]},

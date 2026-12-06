@@ -245,6 +245,7 @@ def execute_tool(
     context_tokens: int | None = None,
     model: str | None = None,
     agent: str | None = None,
+    how: str = "",
 ) -> dict:
     """Run one tool call. Errors come back as {"error": ...} so the
     agent loop can hand them to the model instead of crashing.
@@ -280,7 +281,7 @@ def execute_tool(
         session,
         "ai_tool",
         "chat",
-        detail=f"{name} {json.dumps(arguments or {})[:200]}",
+        detail=f"{name} {json.dumps(arguments or {})[:200]}" + (f" ({how})" if how else ""),
         actor=_ai_actor(name, model),
     )
     session.commit()
