@@ -251,7 +251,19 @@ async function loadSemanticEntries(asked, generation) {
   //: is at most 50 hits, so nothing here needs paging; the list is then read
   //: by id, which is also what keeps the bin, the archive and the boards out
   //: of it (the index holds them, flagged), and put in the engine's order.
-  const found = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", asked))}&kind=note&limit=50`);
+  //: Meaning search not ready (a 503 while the engine warms up): the list falls back to the words and says so
+  //: (L-ui-modernisation-324), instead of a list that read "Your notebook is empty" on 220 notes.
+  let found;
+  try {
+    found = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", asked))}&kind=note&limit=50`, { silent: true });
+  } catch (error) {
+    if (generation !== _entriesLoadGeneration) return;
+    noteEngine.semanticDown = true;
+    toast("Meaning search is not ready yet, so this list matches your words.", "info");
+    return _loadEntries();
+  }
+  //: The notebook's size before the list became the engine's answer, for "N of M".
+  if (!noteSemanticLoaded()) noteEngine.fullTotal = allEntries.length;
   const order = (found.hits || []).map((hit) => hit.id);
   const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300`) : [];
   if (generation !== _entriesLoadGeneration) return; // a newer load took over

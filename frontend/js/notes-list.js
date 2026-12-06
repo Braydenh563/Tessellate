@@ -222,7 +222,7 @@ const ENGINE_QUERY_RE = /(^|\s)((?:kind|has|space|is(?=:(?:archived|done|open|ur
 //: (INBOX 1525): the rows hold a preview, `/search?ids_only` the whole text, and the rows answer until it has (and when
 //: it fails or says null).
 const noteEngine = {
-  q: "", ids: null, pending: "", capped: false, semanticFor: "", rank: new Map(), jumpId: null,
+  q: "", ids: null, pending: "", capped: false, semanticFor: "", semanticDown: false, fullTotal: 0, rank: new Map(), jumpId: null,
   //: The words to mark in the one note a search result opened (`flashEntry`).
   opened: { id: null, terms: [] },
   body: { q: "", ids: null, pending: "" },
