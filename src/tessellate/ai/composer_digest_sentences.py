@@ -80,8 +80,7 @@ _BASE = {
     #: two words between directly giving me what I can see from the notes
     #: on the right ... feels like the response is completely useless").
     #: Each a full clause, each from the dates or the notes, never a guess;
-    #: several wordings, picked by the question, so answers do not all read
-    #: the same.
+    #: several wordings, picked by the question, so answers do not all read the same.
     "gap": ("{gap} later, ", "{gap} on, ", "after {gap}, "),
     #: A note told as what happened (the owner, 2026-10-11): its event re-said
     #: from today, then its facts in one flowing sentence, never label lines.
@@ -650,8 +649,7 @@ _ASKS = {
 }
 
 
-#: A question that opens with none of these is a topic ("games notes"):
-#: an overview.
+#: A question that opens with none of these is a topic ("games notes"): an overview.
 _ASKED = lazy_compile(r"^(?:what|what's|whats|when|who|whom|whose|how|how's|do|does|did|is|are|was|were|where|why|which|can|could|should|will|have|has|had|tell|show|list|give|any)\b"
                     r"|^(?:the )?(?:latest|newest|most recent|news|updates?) (?:on|about|with)\b", re.I)
 
