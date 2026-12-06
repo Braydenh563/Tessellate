@@ -888,7 +888,7 @@ def _status_body(out: _Answer, chosen: list[Sentence], terms: list[str], questio
         out.t("latest_undated")
         _quotes(out, same or [lead], terms)
     out.cite(view)
-    _earlier(out, [s for s in ordered if s.note_id != lead.note_id and s.key not in skip], terms)
+    _earlier(out, composer_rank.worded([s for s in ordered if s.note_id != lead.note_id and s.key not in skip], out.views), terms)
     return lead
 
 
@@ -915,9 +915,8 @@ def _broad_body(
     firsts = _broad_pool(out, chosen, terms)
     rank = centrality(firsts, meaning)
     stems = {_stem(t) for t in terms}
-    #: The note named for the subject leads ("Sourdough log" for
-    #: sourdough); among the rest, the sentence the others lean towards.
-    #: One ranking rule (L-chat-318): title as asked, title holds it, tag, body; a title-only note never leads.
+    #: One ranking rule (composer_rank, L-chat-318) picks the lead ("Sourdough log" for sourdough;
+    #: never a title-only note); among equals, the sentence the others lean towards.
     tiers = {s.note_id: composer_rank.tier(out.views[s.note_id].note, " ".join(terms)) for s in firsts}
     lead = max(
         firsts,
@@ -965,9 +964,8 @@ def _body(
             return listed
     if broad:
         return _broad_body(out, shape, chosen, terms, question, meaning, skip)
-    if shape == "what":
-        #: A topic asked by its name leads with the note named for it (L-chat-318); a fact shape keeps its best sentence.
-        chosen = sorted(chosen, key=lambda s: composer_rank.tier(out.views[s.note_id].note, " ".join(terms)))
+    #: A topic asked by its name leads with the note named for it (L-chat-318); a fact shape keeps its best sentence.
+    chosen = composer_rank.by_tier(chosen, out.views, terms) if shape == "what" else chosen
     lead = chosen[0]
     _lead_block(out, shape, lead, chosen, terms, question)
     rest = [s for s in chosen if s.note_id != lead.note_id and s.key not in skip]

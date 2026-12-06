@@ -38,3 +38,14 @@ def tier(note: dict, subject: str) -> int:
 def ranked(notes: list[dict], subject: str) -> list[dict]:
     """`notes` in the one order, stable within a tier (the caller's order breaks ties)."""
     return sorted(notes, key=lambda n: tier(n, subject))
+
+
+def worded(sentences: list, views: dict) -> list:
+    """`sentences` without those of a note that is only a title: it has no words to quote or to tell in a
+    chronology ("Before that, on 4 December: Moss monster names"; L-chat-318, 333)."""
+    return [s for s in sentences if not composer_frame.own_title(str(views[s.note_id].note.get("content") or ""))]
+
+
+def by_tier(sentences: list, views: dict, terms: list[str]) -> list:
+    """`sentences` (each of a note in `views`) in the one order of their notes, stable within a tier."""
+    return sorted(sentences, key=lambda s: tier(views[s.note_id].note, " ".join(terms)))

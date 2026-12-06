@@ -51,3 +51,10 @@ def test_one_order_title_then_tag_then_body_and_a_title_only_note_last():
     order = [n["id"] for n in composer_rank.ranked([GYM[6], GYM[3], tagged, GYM[1], GYM[0]], "gym")]
     assert order == [11, 18, 14, 12, 17], order
     assert composer_rank.tier(GYM[0], "gym routine") == 0
+
+
+def test_a_title_only_note_is_not_told_in_the_latest_chronology():
+    # Before: "Before that, on 4 December: Moss monster names" under a 29 November lead.
+    notes = NOTES + [_note(3, "What if the dungeon had a moss monster that grows when you water it", "2026-11-29")]
+    text = composer.compose("what's the latest on moss monster", notes, today=TODAY)["text"]
+    assert "Moss monster names" not in text, text
