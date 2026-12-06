@@ -306,6 +306,9 @@ def _note_count(ctx: Ctx, topic: str) -> Reply | None:
     if not notes:
         return None
     body = str(notes[0].get("content") or "")
+    stated = _stated_length(notes, topic)
+    if stated:
+        return stated
     counted = utilities.counts(body)
     sents = len(study.sentences(body))
     words = counted["words"]
@@ -313,6 +316,25 @@ def _note_count(ctx: Ctx, topic: str) -> Reply | None:
     detail = f"{counted['chars']} characters and about {sents} sentence{'s' if sents != 1 else ''}{read}"
     return Reply(compose.frame("count_note", ctx.mood, link=f"[**{study.title_of(body)}**](#/notes/{notes[0]['id']})",
                              words=f"{words} word{'s' if words != 1 else ''}", detail=detail))
+
+
+#: A length a note gives for a thing ("must be 1500 words"), not the note's own.
+_STATED_WORDS = lazy_compile(r"(?<![\w.,])\d[\d,]*\s?(?:k\s)?words\b", re.I)
+
+
+def _stated_length(notes: list, topic: str) -> Reply | None:
+    """"How many words is the essay": the length a note states for the essay
+    beats the outline note's own count (L-chat-319); "this note" is counted."""
+    if not topic or re.match(r"^(?:this|that|the|my)?\s*(?:note|text|page)$", topic, re.I):
+        return None
+    asked = set(re.findall(r"[a-z]{3,}", topic.lower())) - {"the", "my", "this", "that", "draft"}
+    for note in notes[:3]:
+        for sentence in study.sentences(str(note.get("content") or "")):
+            found = _STATED_WORDS.search(sentence)
+            if found and asked & set(re.findall(r"[a-z]+", sentence.lower())):
+                link = f"[**{study.title_of(str(note.get('content') or ''))}**](#/notes/{note['id']})"
+                return Reply(f"Your notes say {found.group(0)}, in {link}: {sentence.strip()}")
+    return None
 
 
 def _read_said(compact: str) -> str:
