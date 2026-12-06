@@ -110,8 +110,12 @@ def test_events_about_a_private_note_stay_out_after_it_is_purged(client):
     response = client.get("/audit/export.csv")
     assert "PRIVATE-TITLE" not in response.text
     assert [r for r in _rows(response) if r["entity id"] == str(private_id)] == []
-    # An ordinary note's events survive its purge; what was sealed lost its body.
-    assert "PUBLIC-TITLE" in response.text
+    # An ordinary note's events survive its purge as a record that they happened, but a
+    # purge empties what they kept of the text (683ce5f8f, L-general-126); what was sealed
+    # lost its body and is left out.
+    assert "PUBLIC-TITLE" not in response.text
+    kept = [r for r in _rows(response) if r["entity id"] == str(public_id) and r["action"] == "edited"]
+    assert kept and all(not r["title"] for r in kept)
     with deps.get_db().session() as session:
         sealed = session.scalars(select(AuditLog).where(AuditLog.entity_id == private_id)).all()
         assert sealed and all(r.detail is None and r.payload == {"private": True} for r in sealed)
