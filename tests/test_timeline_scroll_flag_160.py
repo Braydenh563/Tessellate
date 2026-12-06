@@ -24,3 +24,11 @@ def test_no_root_flag_rule_names_a_timeline_row():
     root_rules = re.findall(r":root\[data-scrolling\][^{]*\{", CSS)
     assert root_rules
     assert not [r for r in root_rules if "timeline-row" in r]
+
+
+def test_the_empty_state_rule_does_not_hang_a_has_on_the_card():
+    # `.card:has(> #timeline-empty:not(.hidden))` re-matched on every row fill (a row replaced inside the card):
+    # style recalc over 15 ticks at 4x CPU 973 ms with it, 740 ms with the sibling form.
+    css = (ROOT / "frontend/css/06-timeline-dialogs.css").read_text(encoding="utf-8")
+    assert ".card:has(> #timeline-empty" not in css
+    assert ".timeline-body:has(+ #timeline-empty:not(.hidden))" in css

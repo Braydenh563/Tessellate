@@ -381,7 +381,7 @@
    2. Graph: the empty state's action stretched across the whole map (790px
       of button for "Capture a note"); it is its own width, like every other
       empty state's action. */
-.card:has(> #timeline-empty:not(.hidden)) > .timeline-body {
+.timeline-body:has(+ #timeline-empty:not(.hidden)) {
   flex: 0 0 auto;
 }
 .timeline-scrubber {
