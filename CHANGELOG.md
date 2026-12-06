@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "what do I know about X" leads with the defining note's facts. L-chat-317.
 - Sticky grip ink from its paper; layer row buttons named. L-whiteboard-103.
 - People check, one self-description, no retry copy on a first turn. L-chat-344.
 - One consent sentence and one result sentence, no ids. L-chat-341.

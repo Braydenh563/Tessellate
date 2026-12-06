@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 6 | 0 | 0 | 0 | 6 |
-| chat | 0 | 26 | 0 | 0 | 0 | 26 |
+| chat | 0 | 25 | 0 | 0 | 0 | 25 |
 | whiteboard | 0 | 3 | 0 | 0 | 0 | 3 |
 | documents | 0 | 5 | 0 | 0 | 0 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 22 | 0 | 0 | 0 | 22 |
-| all | 0 | 75 | 0 | 0 | 0 | 75 |
+| all | 0 | 74 | 0 | 0 | 0 | 74 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -28,7 +28,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-52** `graph` open, S: On a phone the fit at 500 and 2,000 notes stops at k 0.25. From deep audit 2026-12-06 graph #20 (low, phone). Evidence: median dot radius 1.9 px (drawn at the 2.5 px floor), largest 3.8 px, every note in a 362x698 box. A tap still finds a note through the 20 px slop, but which one is a guess at that density.
 
 ## chat
-- [ ] **L-chat-317** `chat` open, M: 'What do I know about X' writes when you wrote, not what you know: one about-X shape, defining note's facts first; chronology only for 'how has X gone'. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #1: 5 of 5 'what do I know about X' got the chronology (composer_digest_lines.py:1463,1486; composer_story.py:396-429)
 - [ ] **L-chat-318** `chat` open, M: One ranking rule for every shape (title match, title contains, tag, body); a title-only note never leads or is 'the latest'; caps cut from the tail. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #2: composer_study.py:206 notes[:6] newest first drops the defining note; 4 of 5 overviews, 2 of 3 summaries (relates L-chat-308)
 - [ ] **L-chat-319** `chat` open, L: Slot answers bind the figure to the clause holding the asked verb or noun; a stated habit beats a count; table rows read as label and column. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #3: steam dumplings 3 min (note 6), bench 55 kg (latest 70), mist once (twice a day); 5 of 9 (composer_slots.py, composer_figures.py, composer_tally.py)
 - [ ] **L-chat-320** `chat` open, M: Money sums add only amounts whose own clause names the asked item; labels from nouns; income never under spent; one amount per source. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #4: '$57 on dumplings' from $32 plus 'is costing me $25'; income listed as spent; 3 of 7 (composer_money.py, composer_amounts.py, composer_chips.py:124)

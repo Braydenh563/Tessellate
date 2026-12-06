@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13093, test files 3867, tests 27562, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13095, test files 3868, tests 27564, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -16897,7 +16897,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13093)
+## Backend modules (13095)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18585,23 +18585,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_weave_drift` | src/tessellate/ai/composer_digest_insight.py:165 |
 | `insight_bar` | src/tessellate/ai/composer_digest_insight.py:33 |
 
-### src/tessellate/ai/composer_digest_lines.py (109)
+### src/tessellate/ai/composer_digest_lines.py (111)
 
 | Name | File:line |
 |---|---|
 | `_a_sentence` | src/tessellate/ai/composer_digest_lines.py:941 |
 | `_action_of` | src/tessellate/ai/composer_digest_lines.py:148 |
-| `_ahead` | src/tessellate/ai/composer_digest_lines.py:1600 |
-| `_ahead_if` | src/tessellate/ai/composer_digest_lines.py:1618 |
+| `_ahead` | src/tessellate/ai/composer_digest_lines.py:1621 |
+| `_ahead_if` | src/tessellate/ai/composer_digest_lines.py:1639 |
 | `_all_headings` | src/tessellate/ai/composer_digest_lines.py:535 |
 | `_also_held` | src/tessellate/ai/composer_digest_lines.py:586 |
 | `_as_the_note_began` | src/tessellate/ai/composer_digest_lines.py:675 |
-| `_ask_stems` | src/tessellate/ai/composer_digest_lines.py:1664 |
-| `_behind_if` | src/tessellate/ai/composer_digest_lines.py:1611 |
+| `_ask_stems` | src/tessellate/ai/composer_digest_lines.py:1685 |
+| `_behind_if` | src/tessellate/ai/composer_digest_lines.py:1632 |
 | `_below_the_floor` | src/tessellate/ai/composer_digest_lines.py:1316 |
 | `_bodies_of` | src/tessellate/ai/composer_digest_lines.py:527 |
 | `_capitalised_items` | src/tessellate/ai/composer_digest_lines.py:671 |
-| `_chosen_members` | src/tessellate/ai/composer_digest_lines.py:1725 |
+| `_chosen_members` | src/tessellate/ai/composer_digest_lines.py:1746 |
 | `_clause` | src/tessellate/ai/composer_digest_lines.py:747 |
 | `_cleaned_body` | src/tessellate/ai/composer_digest_lines.py:416 |
 | `_contiguous` | src/tessellate/ai/composer_digest_lines.py:612 |
@@ -18610,17 +18610,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_dated_lead` | src/tessellate/ai/composer_digest_lines.py:403 |
 | `_dated_line` | src/tessellate/ai/composer_digest_lines.py:461 |
 | `_days_apart` | src/tessellate/ai/composer_digest_lines.py:539 |
+| `_defined` | src/tessellate/ai/composer_digest_lines.py:1485 |
+| `_definer_first` | src/tessellate/ai/composer_digest_lines.py:1492 |
 | `_drop_absolute_days` | src/tessellate/ai/composer_digest_lines.py:1266 |
 | `_each_says_its_day` | src/tessellate/ai/composer_digest_lines.py:1242 |
 | `_event` | src/tessellate/ai/composer_digest_lines.py:1068 |
 | `_event_clause` | src/tessellate/ai/composer_digest_lines.py:1104 |
 | `_event_lines` | src/tessellate/ai/composer_digest_lines.py:1212 |
-| `_fact_words` | src/tessellate/ai/composer_digest_lines.py:1680 |
+| `_fact_words` | src/tessellate/ai/composer_digest_lines.py:1701 |
 | `_facts` | src/tessellate/ai/composer_digest_lines.py:265 |
 | `_fold_past_budget` | src/tessellate/ai/composer_digest_lines.py:1430 |
 | `_framed` | src/tessellate/ai/composer_digest_lines.py:1325 |
 | `_gap_on` | src/tessellate/ai/composer_digest_lines.py:737 |
-| `_gone_quiet` | src/tessellate/ai/composer_digest_lines.py:1569 |
+| `_gone_quiet` | src/tessellate/ai/composer_digest_lines.py:1590 |
 | `_group_by_label` | src/tessellate/ai/composer_digest_lines.py:326 |
 | `_heading_line` | src/tessellate/ai/composer_digest_lines.py:474 |
 | `_in_named_category` | src/tessellate/ai/composer_digest_lines.py:1360 |
@@ -18636,9 +18638,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_line_of` | src/tessellate/ai/composer_digest_lines.py:543 |
 | `_line_row` | src/tessellate/ai/composer_digest_lines.py:573 |
 | `_lines` | src/tessellate/ai/composer_digest_lines.py:689 |
-| `_measures` | src/tessellate/ai/composer_digest_lines.py:1515 |
+| `_measures` | src/tessellate/ai/composer_digest_lines.py:1536 |
 | `_named_pronoun` | src/tessellate/ai/composer_digest_lines.py:517 |
-| `_names_it` | src/tessellate/ai/composer_digest_lines.py:1696 |
+| `_names_it` | src/tessellate/ai/composer_digest_lines.py:1717 |
 | `_narrate` | src/tessellate/ai/composer_digest_lines.py:1140 |
 | `_narrated_line` | src/tessellate/ai/composer_digest_lines.py:1127 |
 | `_next_gap` | src/tessellate/ai/composer_digest_lines.py:719 |
@@ -18648,9 +18650,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_one_note_lines` | src/tessellate/ai/composer_digest_lines.py:596 |
 | `_only_the_subject` | src/tessellate/ai/composer_digest_lines.py:194 |
 | `_opened` | src/tessellate/ai/composer_digest_lines.py:860 |
-| `_opening` | src/tessellate/ai/composer_digest_lines.py:1632 |
+| `_opening` | src/tessellate/ai/composer_digest_lines.py:1653 |
 | `_opening_line` | src/tessellate/ai/composer_digest_lines.py:1167 |
-| `_overview` | src/tessellate/ai/composer_digest_lines.py:1485 |
+| `_overview` | src/tessellate/ai/composer_digest_lines.py:1505 |
 | `_overview_opening` | src/tessellate/ai/composer_digest_lines.py:1296 |
 | `_overview_tail` | src/tessellate/ai/composer_digest_lines.py:1380 |
 | `_pattern` | src/tessellate/ai/composer_digest_lines.py:1010 |
@@ -18658,9 +18660,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_picture_of` | src/tessellate/ai/composer_digest_lines.py:232 |
 | `_picture_shows` | src/tessellate/ai/composer_digest_lines.py:109 |
 | `_pieces_of` | src/tessellate/ai/composer_digest_lines.py:162 |
-| `_predicate_stems` | src/tessellate/ai/composer_digest_lines.py:1658 |
+| `_predicate_stems` | src/tessellate/ai/composer_digest_lines.py:1679 |
 | `_price_gap` | src/tessellate/ai/composer_digest_lines.py:966 |
-| `_progress` | src/tessellate/ai/composer_digest_lines.py:1532 |
+| `_progress` | src/tessellate/ai/composer_digest_lines.py:1553 |
 | `_prose` | src/tessellate/ai/composer_digest_lines.py:868 |
 | `_prose_opening` | src/tessellate/ai/composer_digest_lines.py:774 |
 | `_recent` | src/tessellate/ai/composer_digest_lines.py:359 |
@@ -18669,11 +18671,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_said_as_written` | src/tessellate/ai/composer_digest_lines.py:436 |
 | `_said_body` | src/tessellate/ai/composer_digest_lines.py:486 |
 | `_said_piece` | src/tessellate/ai/composer_digest_lines.py:180 |
-| `_says_now` | src/tessellate/ai/composer_digest_lines.py:1627 |
-| `_says_the_ask` | src/tessellate/ai/composer_digest_lines.py:1686 |
+| `_says_now` | src/tessellate/ai/composer_digest_lines.py:1648 |
+| `_says_the_ask` | src/tessellate/ai/composer_digest_lines.py:1707 |
 | `_section_items` | src/tessellate/ai/composer_digest_lines.py:811 |
 | `_section_line` | src/tessellate/ai/composer_digest_lines.py:832 |
-| `_sentence_day` | src/tessellate/ai/composer_digest_lines.py:1674 |
+| `_sentence_day` | src/tessellate/ai/composer_digest_lines.py:1695 |
 | `_sentence_ends` | src/tessellate/ai/composer_digest_lines.py:641 |
 | `_sentence_facts` | src/tessellate/ai/composer_digest_lines.py:210 |
 | `_shape` | src/tessellate/ai/composer_digest_lines.py:732 |
@@ -18684,18 +18686,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_summarised` | src/tessellate/ai/composer_digest_lines.py:1420 |
 | `_summary_names` | src/tessellate/ai/composer_digest_lines.py:1409 |
 | `_tidy` | src/tessellate/ai/composer_digest_lines.py:93 |
-| `_title_is_subject` | src/tessellate/ai/composer_digest_lines.py:1718 |
-| `_titled_for_yes_no` | src/tessellate/ai/composer_digest_lines.py:1709 |
+| `_title_is_subject` | src/tessellate/ai/composer_digest_lines.py:1739 |
+| `_titled_for_yes_no` | src/tessellate/ai/composer_digest_lines.py:1730 |
 | `_told_by_day` | src/tessellate/ai/composer_digest_lines.py:346 |
 | `_told_in_past` | src/tessellate/ai/composer_digest_lines.py:1002 |
 | `_told_lines` | src/tessellate/ai/composer_digest_lines.py:1286 |
 | `_undated_past` | src/tessellate/ai/composer_digest_lines.py:1230 |
 | `_unfilled` | src/tessellate/ai/composer_digest_lines.py:88 |
-| `_week_written` | src/tessellate/ai/composer_digest_lines.py:1557 |
+| `_week_written` | src/tessellate/ai/composer_digest_lines.py:1578 |
 | `_when_now` | src/tessellate/ai/composer_digest_lines.py:1083 |
 | `_with_picture` | src/tessellate/ai/composer_digest_lines.py:290 |
 | `_woven` | src/tessellate/ai/composer_digest_lines.py:1115 |
-| `_yes_no` | src/tessellate/ai/composer_digest_lines.py:1703 |
+| `_yes_no` | src/tessellate/ai/composer_digest_lines.py:1724 |
 | `asks_for_a_topic` | src/tessellate/ai/composer_digest_lines.py:632 |
 | `whole_clause` | src/tessellate/ai/composer_digest_lines.py:652 |
 
@@ -20205,8 +20207,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_in_chat` | src/tessellate/ai/composer_study.py:48 |
 | `_length_ask` | src/tessellate/ai/composer_study.py:98 |
 | `_list_said` | src/tessellate/ai/composer_study.py:128 |
-| `_lists_a_time` | src/tessellate/ai/composer_study.py:275 |
-| `_not_an_open` | src/tessellate/ai/composer_study.py:280 |
+| `_lists_a_time` | src/tessellate/ai/composer_study.py:279 |
+| `_not_an_open` | src/tessellate/ai/composer_study.py:284 |
 | `_retrying` | src/tessellate/ai/composer_study.py:109 |
 | `_several` | src/tessellate/ai/composer_study.py:155 |
 | `_stopped` | src/tessellate/ai/composer_study.py:121 |
@@ -20215,10 +20217,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_summary` | src/tessellate/ai/composer_study.py:166 |
 | `_summary_line` | src/tessellate/ai/composer_study.py:206 |
 | `_summary_text` | src/tessellate/ai/composer_study.py:140 |
-| `_terms` | src/tessellate/ai/composer_study.py:245 |
+| `_terms` | src/tessellate/ai/composer_study.py:249 |
 | `_too_little` | src/tessellate/ai/composer_study.py:192 |
 | `answer` | src/tessellate/ai/composer_study.py:72 |
-| `open_named` | src/tessellate/ai/composer_study.py:294 |
+| `open_named` | src/tessellate/ai/composer_study.py:298 |
 | `owns` | src/tessellate/ai/composer_study.py:58 |
 
 ### src/tessellate/ai/composer_study_base.py (24)
@@ -34134,7 +34136,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27562)
+## Tests (27564)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34840,6 +34842,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_688.py | 40 |
 | tests/test_composer_725.py | 27 |
 | tests/test_composer_741.py | 5 |
+| tests/test_composer_about_shape_317.py | 2 |
 | tests/test_composer_acts_l341.py | 2 |
 | tests/test_composer_age_today_e17.py | 2 |
 | tests/test_composer_ai_actions.py | 5 |
@@ -38433,12 +38436,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:119 |
+| Needs hardware | docs/roadmap/LEDGER.md:118 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:115 |
+| Owner calls | docs/roadmap/LEDGER.md:114 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38619,7 +38622,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:124 |
+| Plan session briefs | docs/roadmap/LEDGER.md:123 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38681,25 +38684,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:30 |
-| chat | docs/roadmap/LEDGER.md:140 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:224 |
-| documents | docs/roadmap/LEDGER.md:63 |
-| documents | docs/roadmap/LEDGER.md:164 |
-| general | docs/roadmap/LEDGER.md:91 |
+| chat | docs/roadmap/LEDGER.md:139 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:223 |
+| documents | docs/roadmap/LEDGER.md:62 |
+| documents | docs/roadmap/LEDGER.md:163 |
+| general | docs/roadmap/LEDGER.md:90 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:128 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:236 |
+| graph | docs/roadmap/LEDGER.md:127 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:235 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:70 |
-| mindmap | docs/roadmap/LEDGER.md:176 |
-| timeline | docs/roadmap/LEDGER.md:87 |
-| timeline | docs/roadmap/LEDGER.md:200 |
-| ui-modernisation | docs/roadmap/LEDGER.md:72 |
-| ui-modernisation | docs/roadmap/LEDGER.md:188 |
-| whiteboard | docs/roadmap/LEDGER.md:58 |
-| whiteboard | docs/roadmap/LEDGER.md:152 |
-| world-class | docs/roadmap/LEDGER.md:89 |
-| world-class | docs/roadmap/LEDGER.md:212 |
+| mindmap | docs/roadmap/LEDGER.md:69 |
+| mindmap | docs/roadmap/LEDGER.md:175 |
+| timeline | docs/roadmap/LEDGER.md:86 |
+| timeline | docs/roadmap/LEDGER.md:199 |
+| ui-modernisation | docs/roadmap/LEDGER.md:71 |
+| ui-modernisation | docs/roadmap/LEDGER.md:187 |
+| whiteboard | docs/roadmap/LEDGER.md:57 |
+| whiteboard | docs/roadmap/LEDGER.md:151 |
+| world-class | docs/roadmap/LEDGER.md:88 |
+| world-class | docs/roadmap/LEDGER.md:211 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
