@@ -58,14 +58,14 @@ def _stated_clock(phrase: str, now: datetime) -> bool:
     return one is not None and (one.hour, one.minute) != (3, 17)
 
 
-def _stated_day(history: list[dict], answer: str) -> tuple[int, int] | None:
-    """(month, day) of the one date the last answer is about: its frame's single date (which
+def _stated_day(history: list[dict], answer: str) -> tuple[int, int, int] | None:
+    """(month, day, year or 0) of the one date the last answer is about: its frame's single date (which
     knows the subject even when the rows it lists state others), else the one it states."""
     framed = {str(d) for d in (((history or [{}])[-1].get("frame") or {}).get("dates") or [])}
     if len(framed) == 1:
-        _year, month, day = (int(part) for part in next(iter(framed)).split("-"))
-        return month, day
-    days = {(m, d) for _y, m, d, _w in recognise.date_mentions(answer) if m}
+        year, month, day = (int(part) for part in next(iter(framed)).split("-"))
+        return month, day, year
+    days = {(m, d, y or 0) for y, m, d, _w in recognise.date_mentions(answer) if m}
     return next(iter(days)) if len(days) == 1 else None
 
 
@@ -77,7 +77,12 @@ def _anchor(history: list[dict], last, now: datetime) -> tuple[datetime, str, st
         return (at, last.title, "", True) if at else None
     answer = _PLAIN.sub(lambda m: m.group(1) or "", str((history or [{}])[-1].get("answer") or ""))
     stated = _stated_day(history, answer)
-    at = recognise.resolve(f"{stated[1]} {calendar.month_name[stated[0]]}", now) if stated else None
+    #: A day with its year is that day (`resolve` rolls a past one a year on: "24 November" said in December is 2027), at nine
+    #: like the day it would have resolved to (L-chat-327).
+    if stated and stated[2]:
+        at = datetime(stated[2], stated[0], stated[1], 9, 0)
+    else:
+        at = recognise.resolve(f"{stated[1]} {calendar.month_name[stated[0]]}", now) if stated else None
     named = _FROM_NOTE.search(answer)
     return (at, "", (named.group("title") or named.group("bold")) if named else "", False) if at else None
 
@@ -111,6 +116,8 @@ def _relative(question: str, history: list[dict], last, now: datetime) -> Readin
     target = at + timedelta(days=span)
     if is_reminder:
         return f"remind me to {what} on {_day(target, now)} at {_clock(target)}", None
+    if target.date() <= now.date():
+        return None, "That day has already come, so there is nothing to remind you of before it."
     title = title or subject
     if not title:
         return None, phrasing.choose(_DATED_UNTITLED, said, [str(t.get("answer") or "") for t in history], "span").format(day=_day(target, now))
