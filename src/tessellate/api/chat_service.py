@@ -41,6 +41,7 @@ from tessellate.core.config import user_now
 from tessellate.core.logbuffer import safe_value
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
+from tessellate.api.chat_meta import check_meta
 from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
@@ -225,7 +226,7 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     for line in commanded if commanded is not None else _stream_lines(req):
         event = json.loads(line)
         if event.get("type") == "meta":
-            meta = event
+            meta = check_meta(event)  # the one shape the stream sends, read here the same way (L-chat-311)
         elif event.get("type") == "answer":
             text.append(event.get("delta") or "")
     skip = ("ai_response", "answered_by", "ollama_running", "raw_results", "search_mode")
