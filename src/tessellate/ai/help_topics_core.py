@@ -660,6 +660,7 @@ HELP_TOPICS: list[dict] = [
         "id": "studyhelp",
         "keywords": (
             "quiz me",
+            "quiz myself",
             "outline a note",
             "what did i write about",
             "flashcards",
@@ -675,8 +676,8 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "With no model running, Ask and Chat still help you study from your own notes. "
             "Quizzes run in Chat, model or none (Ask points there): “quiz me on lecture 5” asks from its definitions, bold terms and lists, "
-            "and “quiz me” alone asks which topic, category, tag or note: "
-            "answer in your own words; “hint”, “skip” and “stop” work at any time, and “retry the ones I missed” follows a score. Each quiz and deck "
+            "and “quiz me” alone offers notes with enough to ask; “yes” quizzes a mix. "
+            "Answer in your own words; “hint”, “skip” and “stop” work any time; after a score “yes” retries the misses. Each quiz and deck "
             "is kept in the Library (Quizzes, Flashcards) with its last score, and opens in Chat again. “Make flashcards from this note” (or a category such as “Uni”) writes cards; “study flashcards from” it shows one at a time: flip, then got it or again. “What are the key terms in lecture 5” lists them with the note's own definitions, and "
             "“summarise lecture 5” gives a short section-by-section version (say “more” or “shorter”). "
             "“What's due this week”, “what's left to do”, “plan my week”, “when is my exam” and “how long until the exam” read your reminders, the dates "

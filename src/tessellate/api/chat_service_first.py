@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_dialogue, composer_study
+from tessellate.ai import composer_dialogue, composer_study, composer_talk
 from tessellate.ai import (
     acts,
     intent,
@@ -259,7 +259,7 @@ def _quiz_said(events: list[dict]) -> bool:
     score, an ask for a source or a deck), not an older reader's answer to a
     message that only looked like a reply."""
     said = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
-    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "quiz yet", "to study from", "run in Chat now", "to retry", "**Flashcards from ", "Deck done"))
+    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "quiz yet", "to study from", "run in Chat now", "to retry", "**Flashcards from ", "Deck done", "enough to work with", "enough in it", "Say yes "))
 
 
 def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
@@ -397,7 +397,8 @@ def _follow_up(req: _StreamRequest):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
     composed = ((req.body.notes_only and req.body.answer_from == "notes") or not req.ollama.is_running()) and not (req.body.as_of and composer_dialogue.said_plainly(req.question))  # as of a day, "what did I write" is that notebook
     more = composer.follow_on(req.question, req.history) if composed else None
-    if more is not None and more.kind == "more":
+    #: "go on" after "Say yes to start a mixed quiz" takes the offer (L-chat-301), not more of the pick.
+    if more is not None and more.kind == "more" and not composer_talk.study_yes(req.question, req.history):
         #: A composed "tell me more" is the turn before again at more length,
         #: not a search for the note it cited: since every answer's links
         #: name its objects (audit 1030 Z53), "more" after a summary was

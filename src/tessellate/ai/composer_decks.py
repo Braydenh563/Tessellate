@@ -17,6 +17,7 @@ from tessellate.ai.composer_study_base import (
     _THIS,
     CARDS_SHOWN,
     MAX_QUIZ,
+    MIX,
     QUIZ_LENGTH,
     Ctx,
     Reply,
@@ -28,8 +29,11 @@ from tessellate.ai.composer_study_base import (
     _titled_as,
     _which_note,
     _which_source,
+    _nothing_askable,
+    askable,
     category_notes,
     pick,
+    too_thin,
     topic_notes,
 )
 from tessellate.core.lazyre import lazy_compile
@@ -99,8 +103,7 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
     note = notes[0]
     deck = [c for c in study.cards(str(note.get("content") or "")) if c.kind != "pair"] or study.cards(str(note.get("content") or ""))
     if not deck:
-        return Reply(f"{_link(note)} has no definitions, lists or bold terms I can turn into cards. "
-                     "Add a few lines like “Term: what it means” and ask again.")
+        return too_thin(ctx, _link(note), [note], "make flashcards from", "Make flashcards from")
     deck = study.ordered(deck, composer_frame.note_title(note), limit=24)
     label = "Save these as a note"
     shown = deck[:CARDS_SHOWN]
@@ -122,12 +125,15 @@ flashcards = _flashcards  #: the deck a cards run in Chat steps through (compose
 
 # --- the quiz ----------------------------------------------------------------------
 
-_HEADER = lazy_compile(r"\*\*Quiz on (?P<topic>.+?)\*\* · question (?P<n>\d+) of (?P<total>\d+)(?: · score (?P<score>\d+) of (?P<done>\d+))?(?: · retry (?P<retry>\d+(?:, \d+)*))?(?: · round (?P<round>\d+))?")
+_HEADER = lazy_compile(r"\*\*Quiz on (?P<topic>.+?)\*\* · question (?P<n>\d+) of (?P<total>\d+)(?: · score (?P<score>\d+) of (?P<done>\d+))?(?: · missed questions? (?P<missed>\d+(?:, \d+)*))?(?: · retry (?P<retry>\d+(?:, \d+)*))?(?: · round (?P<round>\d+))?")
 
 
-def _header(topic: str, n: int, total: int, score: int, done: int, rounds: int, retry: list[int] | None = None) -> str:
-    """The quiz's state line; `retry` names the missed questions a retry asks, by their place in the round's deck."""
+def _header(topic: str, n: int, total: int, score: int, done: int, rounds: int, retry: list[int] | None = None, missed: list[int] | None = None) -> str:
+    """The quiz's state line; `retry` names the missed questions a retry asks, by their place in the round's deck;
+    `missed` the questions this run got wrong so far, by number (L-chat-301: the page sends only the last few
+    turns, so a finish cannot replay the run from its start)."""
     return (f"**Quiz on {topic}** · question {n} of {total}" + (f" · score {score} of {done}" if done else "")
+            + (f" · missed question{'s' if len(missed) > 1 else ''} {', '.join(map(str, missed))}" if missed else "")
             + (f" · retry {', '.join(map(str, retry))}" if retry else "") + (f" · round {rounds}" if rounds > 1 else ""))
 
 
@@ -162,7 +168,10 @@ def _named_group(cleaned: str, ctx: Ctx) -> tuple[str, list[dict]] | None:
 
 
 def _quiz_set(ctx: Ctx, topic: str) -> tuple[str, list[dict]] | None:
-    """(name, notes) a quiz's topic reads as: a group, or one note."""
+    """(name, notes) a quiz's topic reads as: a mix, a group, or one note."""
+    if MIX.match(_FILLER.sub(" ", topic or "").strip(" ,")):
+        mixed = askable(ctx)
+        return ("your notes", mixed) if mixed else None
     if group := _group_source(topic, ctx):
         return group
     group = [] if topic_notes(topic, ctx, limit=1) else category_notes(topic.lstrip("#"), ctx)
@@ -199,12 +208,15 @@ def _deck(topic: str, ctx: Ctx, total: int, rounds: int = 1, retry: list[int] | 
 
 
 def _quiz_note(ctx: Ctx, topic: str) -> tuple[tuple[str, list[dict]] | None, Reply | None]:
+    cleaned = _FILLER.sub(" ", topic or "").strip(" ,")
+    if cleaned and MIX.match(cleaned):
+        found = _quiz_set(ctx, topic)
+        return (found, None) if found else (None, _nothing_askable(ctx, "quiz you on"))
     if _bare(ctx, topic):
         return None, _which_source(ctx, "quiz you on", "Quiz me on")
     found = _quiz_set(ctx, topic)
     if found:
         return found, None
-    cleaned = _FILLER.sub(" ", topic or "").strip(" ,")
     if not cleaned or _THIS.match(cleaned):
         notes = _newest_with_cards(ctx, count=1, need=3)
         if not notes:
@@ -223,8 +235,7 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
     deck = _set_cards(name, notes, total, rounds)
     where = _where(name, notes)
     if len(deck) < 2:
-        return Reply(f"{where} has too little I can ask about: I look for definitions (“X is Y”, “Term: meaning”), bold terms, lists under headings and Q: / A: pairs. "
-                     "Add a few and ask again.")
+        return too_thin(ctx, where, notes, "quiz you on", "Quiz me on")
     opener = pick(ctx.seed, f"quizopen{rounds}", (
         f"Quiz on {where}, {len(deck)} questions, from your own notes.",
         f"Let's go: {len(deck)} questions from {where}.",
@@ -266,22 +277,27 @@ def _quiz_place(ctx: Ctx, header: re.Match) -> tuple | None:
     index = next((i for i, c in enumerate(deck) if c.q == asked), None)
     if note is None or index is None:
         return None
-    return topic, n, total, score, done, (rounds, retry), note, deck, deck[index]
+    return topic, n, total, score, done, (rounds, retry, _numbers(header, "missed")), note, deck, deck[index]
 
 
 def _retry_of(header: re.Match) -> list[int] | None:
-    return [int(x) for x in header.group("retry").split(", ")] if header.group("retry") else None
+    return _numbers(header, "retry") or None
+
+
+def _numbers(header: re.Match, group: str) -> list[int]:
+    return [int(x) for x in header.group(group).split(", ")] if header.group(group) else []
 
 
 def _quiz_command(ctx: Ctx, reply: str, place: tuple) -> Reply | None:
-    topic, n, total, score, done, (rounds, retry), note, deck, card = place
-    head = _header(topic, n, total, score, done, rounds, retry)
+    topic, n, total, score, done, (rounds, retry, missed), note, deck, card = place
+    head = _header(topic, n, total, score, done, rounds, retry, missed)
+    #: The chips stay under a repeat or a hint too: they lost them (L-chat-301).
     if _AGAIN.match(reply):
-        return Reply(f"{head}\n\n{card.q}")
+        return Reply(f"{head}\n\n{card.q}", asks=QUIZ_CHIPS)
     if _HINT.match(reply):
-        return Reply(f"Hint: {study.hint(card)}\n\n{head}\n\n{card.q}")
+        return Reply(f"Hint: {study.hint(card)}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
     if _STOP.match(reply):
-        return _finish(ctx, topic, (rounds, retry), score, done, stopped=True)
+        return _finish(ctx, topic, (rounds, retry), score, done)
     return None
 
 
@@ -326,60 +342,71 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
     command = _quiz_command(ctx, reply, place)
     if command:
         return command
-    topic, n, total, score, done, (rounds, retry), note, deck, card = place
+    topic, n, total, score, done, (rounds, retry, missed), note, deck, card = place
     verdict, feedback = _grade(ctx, reply, card)
     score += 1 if verdict in ("right", "close") else 0
+    missed = missed + ([] if verdict in ("right", "close") else [n])
     done += 1
     if n >= len(deck):
         return _finish(ctx, topic, (rounds, retry), score, done, lead=feedback)
-    return Reply(f"{feedback}\n\n{_header(topic, n + 1, total, score, done, rounds, retry)}\n\n{deck[n].q}", asks=QUIZ_CHIPS)
+    return Reply(f"{feedback}\n\n{_header(topic, n + 1, total, score, done, rounds, retry, missed)}\n\n{deck[n].q}", asks=QUIZ_CHIPS)
 
 
-def _finish(ctx: Ctx, topic: str, run: tuple, score: int, answered: int, *, lead: str = "", stopped: bool = False) -> Reply:
+def _finish(ctx: Ctx, topic: str, run: tuple, score: int, answered: int, *, lead: str = "") -> Reply:
     """The score line; a quiz with misses offers to retry them (L-chat-286).
     `run` is (round, retry places); a retry's score is not the quiz's, so the
     Library keeps the first run's."""
-    note = (_quiz_set(ctx, topic) or ("", [{}]))[1][0]
     missed = _missed(ctx, topic, run[0], [*ctx.history, {"question": ctx.asked or ctx.question, "answer": ""}])
-    pct = round(100 * score / answered) if answered else 0
-    verdict = ("Strong." if pct >= 85 else "Solid." if pct >= 60 else "Worth another go.") if answered else ""
-    lines = [lead, ""] if lead else []
-    if stopped and not answered:
-        lines.append("Stopped before any answer, so no score.")
-    else:
-        lines.append(f"Quiz finished on {_link(note) if composer_frame.note_title(note) == topic else '**' + topic + '**'}: you got {score} of {answered} ({pct} percent). {verdict}".strip())
+    lines = [*([lead, ""] if lead else []), _score_line(ctx, topic, score, answered)]
     again = [f"Retry the {len(missed)} I missed"] if missed else []
+    if answered:
+        #: What a yes does next, said where the score is (L-chat-301).
+        lines += ["", f"Say yes to retry the {len(missed)} you missed." if missed else f"Say yes for another round on “{topic}”."]
     return Reply("\n".join(lines), asks=[*again, f"Quiz me on {topic}", f"Make flashcards from {topic}"],
                  study={"kind": "quiz", "name": topic, "score": score, "answered": answered} if answered and not run[1] else None)
 
 
-def _run_replies(history: list[dict]) -> list[tuple[str, str]]:
-    """(question asked, the reply to it) for the latest quiz run in the
-    dialogue, from its "question 1 of" on: each reply is the next turn's."""
-    heads = [(i, _last_header(str(t.get("answer") or ""))) for i, t in enumerate(history)]
-    starts = [i for i, h in heads if h is not None and h.group("n") == "1"]
-    if not starts:
-        return []
-    out = []
-    for i, head in heads[starts[-1]:]:
-        if head is not None and i + 1 < len(history):
-            out.append((_asked_question(str(history[i]["answer"]), head), " ".join(str(history[i + 1].get("question") or "").split())))
-    return out
+def _score_line(ctx: Ctx, topic: str, score: int, answered: int) -> str:
+    if not answered:
+        return "Stopped before any answer, so no score."
+    note = (_quiz_set(ctx, topic) or ("", [{}]))[1][0]
+    pct = round(100 * score / answered)
+    verdict = "Strong." if pct >= 85 else "Solid." if pct >= 60 else "Worth another go."
+    named = _link(note) if composer_frame.note_title(note) == topic else f"**{topic}**"
+    return f"Quiz finished on {named}: you got {score} of {answered} ({pct} percent). {verdict}"
 
 
 def _missed(ctx: Ctx, topic: str, rounds: int, history: list[dict]) -> list[int]:
     """The places, in the round's whole deck, of the questions the latest run
-    missed: graded again from the dialogue, so nothing new is stored."""
+    missed: those its last question's header names (`· missed questions 2, 4`)
+    and that question itself, graded again from the reply after it. Nothing new
+    is stored, and the page's last few turns are enough (L-chat-301: a replay
+    from "question 1 of" found no start past four turns, so no retry)."""
+    at = next((i for i in range(len(history) - 1, -1, -1) if _last_header(str(history[i].get("answer") or ""))), None)
+    if at is None:
+        return []
+    answer = str(history[at]["answer"])
+    head = _last_header(answer)
+    deck = _deck(topic, ctx, int(head.group("total")), rounds, _retry_of(head))[1]
+    reply = " ".join(str(history[at + 1].get("question") or "").split()) if at + 1 < len(history) else ""
+    card = next((c for c in deck if c.q == _asked_question(answer, head)), None)
+    numbers = _numbers(head, "missed") + ([int(head.group("n"))] if card and _missed_last(reply, card) else [])
+    return _places(ctx, topic, rounds, [deck[k - 1] for k in numbers if 0 < k <= len(deck)])
+
+
+def _places(ctx: Ctx, topic: str, rounds: int, cards: list[study.Card]) -> list[int]:
+    """Where `cards` sit in the round's whole deck, which a retry header names."""
     found = _quiz_set(ctx, topic)
-    whole = _set_cards(topic, found[1], MAX_QUIZ, rounds) if found else []
-    place = {c.q: i + 1 for i, c in enumerate(whole)}
-    right: dict[str, bool] = {}
-    for asked, reply in _run_replies(history):
-        if _STOP.match(reply):
-            break
-        if asked in place and not (_AGAIN.match(reply) or _HINT.match(reply)):
-            right[asked] = not _SKIP.match(reply) and study.grade(reply, whole[place[asked] - 1]) in ("right", "close")
-    return sorted(place[q] for q, ok in right.items() if not ok)
+    place = {c.q: i + 1 for i, c in enumerate(_set_cards(topic, found[1], MAX_QUIZ, rounds) if found else [])}
+    return sorted({place[c.q] for c in cards if c.q in place})
+
+
+def _missed_last(reply: str, card: study.Card) -> bool:
+    """Whether the reply after the run's last question missed it: a stop, a
+    repeat or a hint is not an answer, so not a miss."""
+    if not reply or _STOP.match(reply) or _AGAIN.match(reply) or _HINT.match(reply):
+        return False
+    return bool(_SKIP.match(reply)) or study.grade(reply, card) not in ("right", "close")
 
 
 _RETRY = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+)*(?:retry|redo|try again|go over|quiz me (?:again )?on|ask me)\b.*\b(?:missed|wrong)\b", re.I)
