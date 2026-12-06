@@ -826,7 +826,8 @@ MORE_TOPICS: list[dict] = [
             "(a different passphrase) is counted and left alone. A notebook folder copied to another computer has the "
             "same sync id and is refused, and so is a second copy writing the same file in the folder: on one copy, press "
             "Make a new sync id (Settings, Import & export, Sync between computers; computers paired with it pair again), "
-            "then sync again. The last-synced line under the group says when and which way."
+            "then sync again. A password change, Re-encrypt, Lock everywhere now or a restored backup on the other "
+            "computer ends the pairing: pair again. The last-synced line under the group says when and which way."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },

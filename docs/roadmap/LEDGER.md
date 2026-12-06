@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 32 | 0 | 0 | 0 | 32 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 1 | 0 | 0 | 0 | 1 |
-| general | 0 | 21 | 0 | 0 | 0 | 21 |
-| all | 0 | 96 | 0 | 0 | 0 | 96 |
+| world-class | 0 | 0 | 0 | 0 | 0 | 0 |
+| general | 0 | 20 | 0 | 0 | 0 | 20 |
+| all | 0 | 94 | 0 | 0 | 0 | 94 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -108,14 +108,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## timeline
 
 ## world-class
-- [ ] **L-world-class-929** `world-class` open, M: Security: POST /sync/pass hands any signed-in session the data key and a lasting pass with no password re-check; re-prove the password (throttled) and revoke passes on password change, lock-all, re-key and restore. From Fable backend audit 2026-12-06. Evidence: api/routes_sync.py:101-125, entry/sync_keys.py:41-44: {peer,want_key:true} plus any mm_device cookie returned pass and base64 data key; X-Sync-Pass then read /sync/segment and /sync/manifest 200 while locked, after lock-all, password change and restore
 
 ## general
-- [ ] **L-general-118** `general` open, M: Security: refuse Origin null on every state-changing or data-reading route (at least while no password exists). From Fable backend audit 2026-12-06. Evidence: core/security.py:333-395: Origin null with no Referer passed outside /auth/ on a fresh notebook: /import/markdown 201, /backups/bundle/restore 200 replaced the notebook and locked it with the bundle's password
 - [ ] **L-general-119** `general` open, M: Edit conflict check is not atomic: the later save silently overwrites; conditional UPDATE on the hash or a per-entry lock, for notes, documents and file text. From Fable backend audit 2026-12-06. Evidence: api/edit_conflicts.py:42-95, routes_entries.py:717-719: two concurrent PUT /entries/{id} with one base_hash gave 200 and 200 in 20 of 25 rounds
 - [ ] **L-general-120** `general` open, M: Slow or oversized routes at 650 notes: cache remarks until the notebook changes, page backlinks and connections, cap default list sizes. From Fable backend audit 2026-12-06. Evidence: routes_insights.py:457-472: /insights/remarks 646-780 ms warm every call; /entries/1/connections 274-698 ms 190 KB; /entries/1 137 KB with 602 unpaged backlinks; /changelog 2.86 MB; /entries default 1.39 MB; /help/topics 445 KB at ~650 notes
 - [ ] **L-general-121** `general` open, S: Private notes: tags stay plaintext while body is sealed; say so in help (recommendation), sealing to BACKLOG. From Fable backend audit 2026-12-06. Evidence: private note tag debtsecret found plaintext in entries, audit_log, entry_revisions, FTS, WAL, a backup and /tags. Recommendation taken (order 3): say so in the private note help and Settings now; sealing tags moves to BACKLOG
-- [ ] **L-general-122** `general` open, S: Five small wrong answers in auth recovery, logs folder, scope logging, idle TTL bound, origin hand-off. From Fable backend audit 2026-12-06. Evidence: routes_auth_recovery.py:392-413 names desktop-stdio.log when the code went to server.log; /system/open-logs-folder 500 with full data path (sibling 503); loopback refusals logged as scope internet; session_idle_ttl_minutes accepts 100000000; /origin-handoff/take with Origin null and no session cleared a held hand-off
+- [ ] **L-general-122** `general` open, S: Five small wrong answers in auth recovery, logs folder, scope logging, idle TTL bound, origin hand-off. From Fable backend audit 2026-12-06. Evidence: routes_auth_recovery.py:392-413 names desktop-stdio.log when the code went to server.log; /system/open-logs-folder 500 with full data path (sibling 503); loopback refusals logged as scope internet; session_idle_ttl_minutes accepts 100000000; /origin-handoff/take with Origin null and no session cleared a held hand-off (that item fixed in 66a80002f, tests/test_origin_null_everywhere.py; four left)
 - [ ] **L-general-123** `general` open, S: Optional pip extras install unpinned and without hashes; pin and --require-hashes. From Fable backend audit 2026-12-06. Evidence: core/extras_table.py:44-633: only pywhispercpp==1.5.1 and piper-tts==1.8.0 pinned
 - [ ] **L-general-124** `general` open, S: Link reason with no model running: 500 plus traceback; answer 503 quietly with the composer's reason or a plain line, and do not offer the AI reason when no model is up. From owner log paste 2026-12-06 ~18:00 local. Evidence: routes_entries_links.py:176-178: Ollama down gave ERROR with full traceback and HTTP 500 'Couldn't generate a reason right now.'; job log said 'Asked granite4.1:3b' first
 - [ ] **L-general-125** `general` open, S: LAN: set_flag and remember_current skip the missed-read hold and second look. From carets agent 2026-12-06, found not fixed. Evidence: lantrust.py set_flag and remember_current call refresh with a network they read themselves, skipping the missed-read hold and the second look (8029766e0); a None reading when the owner turns LAN mode on reads as unknown_network

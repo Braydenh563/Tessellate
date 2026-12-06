@@ -330,6 +330,25 @@ def _notebook_has_password() -> bool:
         return False
 
 
+#: The Python run sandbox's runtime (`api/run_sandbox.py`, `PYODIDE_PATH`): the page is
+#: `sandbox allow-scripts`, so its fetches of these files say `Origin: null`. They are the
+#: installed extra's own files, open without the unlock already, and hold nothing of the notebook.
+_SANDBOX_RUNTIME_PREFIX = "/documents/pyodide/"
+
+
+def _sandbox_runtime_read(scope) -> bool:  # noqa: ANN001  # an ASGI scope
+    """A GET or HEAD of one file directly under the sandbox runtime's folder."""
+    path = scope.get("path", "")
+    name = path[len(_SANDBOX_RUNTIME_PREFIX):]
+    return (
+        scope["method"].upper() in {"GET", "HEAD"}
+        and path.startswith(_SANDBOX_RUNTIME_PREFIX)
+        and bool(name)
+        and "/" not in name
+        and ".." not in name
+    )
+
+
 class OriginCheckMiddleware:
     """Refuse requests a *different* site's page caused a browser to send.
 
@@ -354,12 +373,16 @@ class OriginCheckMiddleware:
         if scope["type"] == "http" and scope["method"].upper() in _CHECKED_METHODS:
             headers = Headers(scope=scope)
             stated = headers.get("origin")
-            #: `Origin: null` is what a sandboxed iframe, a `data:` page or a
-            #: redirect chain sends, never this app's own page, which always
-            #: has a real origin. On the open `/auth/*` routes (setup, unlock,
-            #: lock) it is read as cross-site (SEC-05, audit 2026-10-05):
-            #: falling through to "no Origin" there let any site fire them.
-            if stated == "null" and scope.get("path", "").startswith("/auth/"):
+            #: `Origin: null` is what a sandboxed iframe, a `data:` or `file:` page
+            #: or a redirect chain sends, never this app's own page, which always
+            #: has a real origin. It is read as cross-site on every route (SEC-05,
+            #: audit 2026-10-05, for `/auth/*`; L-general-118, 2026-12-06, for the
+            #: rest): before a password exists every route is open, and falling
+            #: through to "no Origin" let any site's sandboxed frame import, empty
+            #: the bin, read the export and restore a bundle over the notebook.
+            #: The one caller that sends it on purpose is the Python run sandbox,
+            #: an opaque origin by design, reading its runtime files.
+            if stated == "null" and not _sandbox_runtime_read(scope):
                 refusal = JSONResponse(
                     status_code=403,
                     content={
