@@ -92,3 +92,22 @@ def span_facts(session: Session, base: list, tag: str, since: object, pairs: lis
         before = page_of_notes(session, [*base, Entry.created_at < low], tag, 0, 3)[0]
         facts["newest_before"] = [{**_note_summary(session, e), "written": written_on(e)} for e in before]
     return facts
+
+
+def count_matching(session: Session, query: str) -> dict:
+    """Notes that match the words, nothing else (L-chat-373). A query used to be
+    ignored, so the notebook's total came back as the matches. The newest-notes
+    fallback of a search that found nothing is not a match, a note only linked
+    to a match is not one, and a private note is never counted for a plain ask."""
+    from tessellate.ai import note_recency
+    from tessellate.core import deps
+    from tessellate.search import search_manager
+
+    found = search_manager.retrieve_detailed(session, query, deps.get_embeddings(), limit=500)
+    fell_back = found.mode == "recent" and note_recency.recency(query, bare=True) is None
+    hits = [] if fell_back else [
+        e for e in found.entries
+        if not e.is_private and not e.is_deleted and e.id not in found.connected_ids and mcp_scope.in_scope(e.id)
+    ]
+    clipped = query if len(query) <= 40 else query[:39] + "…"
+    return {"query": query, "count": len(hits), "label": f"ph:list-numbers Counted notes matching “{clipped}”"}

@@ -18,7 +18,7 @@ from tessellate.repo import memberships
 from tessellate.search import search_manager
 from tessellate.entry.properties import strip as strip_properties
 from datetime import timedelta
-from tessellate.ai.tools.tool_list_page import describe_filters, page_of_notes, span_facts, unknown_category_hint
+from tessellate.ai.tools.tool_list_page import count_matching, describe_filters, page_of_notes, span_facts, unknown_category_hint
 
 # --- handlers (session, args) -> result dict -----------------------------------
 # Results always include a human "label" on success; the UI shows it
@@ -607,10 +607,8 @@ def _list_notes(session: Session, args: dict) -> dict:
 def _count_notes(session: Session, args: dict) -> dict:
     """Cheap aggregate: numbers only, never note content.
 
-    Tag counts still need a Python-side pass because tags are stored as a
-    JSON text column: SQL can't GROUP BY individual tag values without a
-    virtual table or full-text index. Everything else uses SQL aggregation
-    so no rows are transferred to Python at all.
+    Tag counts still need a Python-side pass (tags are a JSON text column,
+    so SQL can't GROUP BY them). Everything else is SQL aggregation.
 
     **`untagged` and `since` are here so a skill can declare its own
     postcondition** (CHAT_PLAN decision 10b, and the open item
@@ -628,7 +626,8 @@ def _count_notes(session: Session, args: dict) -> dict:
     tag = str(args.get("tag") or "").strip()
     wanted = str(args.get("category") or "").strip()
     extra = _scope_filters(args)
-
+    if query := str(args.get("query") or "").strip():
+        return count_matching(session, query)
     if extra and not tag:
         return _count_scoped(session, args, wanted, extra)
     if tag:

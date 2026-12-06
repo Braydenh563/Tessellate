@@ -384,6 +384,10 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "string",
                         "description": "A window: 'this week', 'since Friday', or a number of days",
                     },
+                    "query": {
+                        "type": "string",
+                        "description": "Only notes matching these words",
+                    },
                 },
             },
             _count_notes,

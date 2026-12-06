@@ -241,3 +241,32 @@ def test_a_search_with_no_match_says_none_matched_and_labels_the_newest(ai_clien
     assert "not matches" in nothing["not_matches"]
     newest = tools.execute_tool(session, "search_notes", {"query": "my last note"})  # a recency ask: the newest is the answer
     assert newest["found"] == 2 and "not_matches" not in newest
+
+
+def test_count_notes_with_a_query_counts_matches_only_and_never_private(ai_client, session, monkeypatch):
+    # L-chat-373: a query was ignored, so the notebook's total came back as the matches.
+    from types import SimpleNamespace
+
+    from tessellate.ai import tools
+    from tessellate.core.database import Entry
+    from tessellate.search import search_manager
+
+    shown = [Entry(content=f"Plain note {n}") for n in range(5)]
+    secret = Entry(content="PRIVATEMARK bank PIN", is_private=True)
+    session.add_all([*shown, secret])
+    session.commit()
+    seen = {}
+
+    def fake(session_, query, *a, **k):
+        seen["query"] = query
+        fell = SimpleNamespace(entries=shown, mode="recent", connected_ids=set(), when_phrase="", since=None, until=None)
+        return fell
+
+    monkeypatch.setattr(search_manager, "retrieve_detailed", fake)
+    nothing = tools.execute_tool(session, "count_notes", {"query": "PRIVATEMARK bank PIN"})
+    assert seen["query"] == "PRIVATEMARK bank PIN"
+    assert nothing["count"] == 0 and "total" not in nothing
+    hit = SimpleNamespace(entries=shown[:2] + [secret], mode="hybrid", connected_ids={shown[1].id}, when_phrase="", since=None, until=None)
+    monkeypatch.setattr(search_manager, "retrieve_detailed", lambda *a, **k: hit)
+    two = tools.execute_tool(session, "count_notes", {"query": "plain"})
+    assert two["count"] == 1  # one match; the connected-only note and the private one are not counted

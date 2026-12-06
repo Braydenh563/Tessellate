@@ -255,3 +255,19 @@ def test_a_new_block_keeps_the_name_the_model_gave_it_when_an_earlier_add_is_dro
     assert dropped == 2 and [o.get("parent") for o in kept] == [None, "n1"]
     out = _node("er", ER, f"const r = dakApply(A, ko, m, {json.dumps(kept)}); return {{ r, printed: A.print(m) }};")
     assert out["r"]["done"] == 2 and "INVOICE {" in out["printed"]
+
+
+def test_a_small_model_reply_with_a_percent_or_a_title_as_parent_is_still_applied():
+    """L-chat-374 (fake transport, a realistic small-model reply; real inference is unverified here): "about a tenth" came
+    back as "10%" and a Gantt task was hung under the chart title u1, and each was dropped whole and answered by rule."""
+    pie = {"nodes": _node("pie", PIE, "return dakFlatten(A, ko, m);")}
+    kept, dropped = dak.checked("pie", [{"op": "add", "type": "s", "text": "Birds", "value": "10%"}], pie)
+    assert (len(kept), dropped, kept[0]["value"]) == (1, 0, "10")
+    assert dak.checked("pie", [{"op": "add", "type": "s", "text": "Birds", "value": "0%"}], pie)[1] == 1
+    gantt = {"nodes": _node("gantt", GANTT, "return dakFlatten(A, ko, m);")}
+    title = next(n["uid"] for n in gantt["nodes"] if n["type"] == "p")
+    kept, dropped = dak.checked("gantt", [{"op": "add", "type": "t", "text": "Testing", "parent": title, "value": "after Code, 3d"}], gantt)
+    assert (len(kept), dropped) == (1, 0) and "parent" not in kept[0]
+    assert dak.checked("gantt", [{"op": "add", "type": "t", "text": "Testing", "parent": "s9", "value": "3d"}], gantt)[1] == 1
+    out = _node("gantt", GANTT, f"const r = dakApply(A, ko, m, {json.dumps(kept)}); return {{ r, printed: A.print(m) }};")
+    assert out["r"]["done"] == 1 and "Testing" in out["printed"]
