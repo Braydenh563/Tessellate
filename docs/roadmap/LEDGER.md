@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 2 | 0 | 0 | 0 | 2 |
+| general | 0 | 0 | 0 | 0 | 0 | 0 |
+| all | 0 | 1 | 0 | 0 | 0 | 1 |
 
 ## graph
 
@@ -37,7 +37,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
-- [ ] **L-general-153** `general` open, M: 70 percent of the script bytes loaded at boot are in functions that never run before a gesture. From deep audit 2026-12-06 perf #2 (high, run). Evidence: Precise coverage on the landing tab, 14 s after load, no input: 1,179,119 bytes served, 820,673 in functions never called (1,843 of 2,509 functions). Largest eager files only a gesture reaches (never-run share, wire bytes): `editor.js` 92% (17.3 KB), `timeline.js` 93% (14.5 KB) and `timeline-scrubber.js` 96% (5.9 KB), `palette.js` 88% (10.5 KB), `capture-ask.js` 90% (9.8 KB), `skills.js` 90% (8.0 
 
 ## Owner calls
 

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Capture-ask.js sheds its gesture-only functions to a lazy file. L-general-153.
 - Cut the hover frame at 2,000 notes under 4x CPU. L-graph-37.
 - "When did I write about X" answers with the day the note was written, not its content. L-chat-375.
 - The palette's usage answer redraws only when it moves a row. L-ui-modernisation-384.
