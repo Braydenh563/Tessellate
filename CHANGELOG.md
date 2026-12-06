@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Window and list answers cite every note they found. L-chat-372.
 - One due line per due thing, a subject on every line, Overdue only from today. L-chat-336.
 - Two-window recall answers both weeks; time words read against the written day. L-chat-371.
 - Span pinning split out of _pin. L-chat-331.
