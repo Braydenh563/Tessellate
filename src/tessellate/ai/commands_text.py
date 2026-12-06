@@ -262,3 +262,14 @@ def _content_words(text: str) -> list[str]:
 
 
 _STOP = frozenset({"the", "a", "an", "my", "of", "and", "or", "to", "in", "on", "for", "with", "about", "all"})
+
+
+#: L-chat-347: chatter before the act ("hey, ", "ok, ", "atlas, ", "hey atlas ") is not part of it; any run
+#: of these words, each with its comma, goes once before every reader below.
+_CHATTER = lazy_compile(r"^\s*(?:(?:hey|hi|hello|hiya|yo|ok|okay|alright|um+|uh+|erm|atlas)\b[\s,.!:;-]*)+", re.I)
+
+
+def _without_chatter(text: str) -> str:
+    """`text` without its greeting, filler and the assistant's name; unchanged when nothing else is left."""
+    rest = _CHATTER.sub("", text, count=1)
+    return rest if rest.strip() else text

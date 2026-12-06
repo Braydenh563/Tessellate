@@ -366,3 +366,17 @@ def _move(text: str) -> dict | None:
     if not category:
         return None
     return {"intent": "move", **found, "category": category}
+
+
+def _move_or_reschedule(text: str, time_of) -> dict | None:  # noqa: ANN001
+    """"move the doctor appointment to Saturday" names a time, not a category: it
+    reschedules, and a move never makes a category called "Saturday" (L-chat-328)."""
+    found = _move(text)
+    if found is None or re.search(r"\b(?:category|folder)\b", text, re.I):
+        return found
+    due = time_of(found["category"])
+    if due is None:
+        return found
+    if found.get("these") or not found.get("about"):
+        return None
+    return {"intent": "reschedule", "about": found["about"], "due_at": due, "said": found["category"]}

@@ -105,6 +105,16 @@ def _note_lead(rest: str) -> tuple[str, bool]:
     return rest, False
 
 
+def _is_not_a_note(head: str, rest: str, needs_colon: bool) -> bool:
+    """A head that is not the start of a note: a preference of the person's (act_registry save_user_preference), a
+    colon-less head with no name, or "note to self is a good film" (a verb after the head)."""
+    if head == "remember that" and rest.lower().startswith(("i ", "i'm ", "i’m ", "i've ", "i’ve ")):
+        return True
+    if needs_colon and not rest.startswith(":") and not rest.lower().startswith((*_NAMED, "about ")):
+        return True
+    return head == "note to self" and bool(_NOT_AN_ACT_AFTER_HEAD.match(rest))
+
+
 def _new_note(text: str) -> dict | None:
     low = text.lower()
     if low.strip(" .:-") in _BARE_NOTE:
@@ -113,11 +123,7 @@ def _new_note(text: str) -> dict | None:
         if not (low.startswith(head + " ") or low.startswith(head + ":")):
             continue
         rest = text[len(head):].lstrip()
-        if head == "remember that" and rest.lower().startswith(("i ", "i'm ", "i’m ", "i've ", "i’ve ")):
-            return None  # a preference of the person's, never a note (act_registry save_user_preference)
-        if needs_colon and not rest.startswith(":") and not rest.lower().startswith((*_NAMED, "about ")):
-            return None
-        if head == "note to self" and _NOT_AN_ACT_AFTER_HEAD.match(rest):
+        if _is_not_a_note(head, rest, needs_colon):
             return None
         rest = rest.lstrip(" :-")
         if (wordless := _wordless_note(head, rest)) is not False:
