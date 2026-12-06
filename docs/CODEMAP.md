@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9485, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3788, tests 27285, plan headings 701, app scripts 43, boot scripts 59, script files 608.
+Counts: frontend functions 9485, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3789, tests 27288, plan headings 701, app scripts 43, boot scripts 59, script files 608.
 
 ## Frontend functions (9485)
 
@@ -442,29 +442,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:522 |
-| `atlasSuggestion` | frontend/js/chat.js:198 |
+| `applyCompression` | frontend/js/chat.js:519 |
+| `atlasSuggestion` | frontend/js/chat.js:195 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
-| `chatEmptySettle` | frontend/js/chat.js:220 |
-| `chatModeLine` | frontend/js/chat.js:239 |
-| `chatTranscriptText` | frontend/js/chat.js:453 |
-| `clearChatEmptyState` | frontend/js/chat.js:368 |
+| `chatEmptySettle` | frontend/js/chat.js:217 |
+| `chatModeLine` | frontend/js/chat.js:236 |
+| `chatTranscriptText` | frontend/js/chat.js:450 |
+| `clearChatEmptyState` | frontend/js/chat.js:365 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:482 |
-| `compressSizeText` | frontend/js/chat.js:503 |
-| `copyToClipboard` | frontend/js/chat.js:148 |
-| `copyViaTextarea` | frontend/js/chat.js:108 |
-| `flashCopied` | frontend/js/chat.js:130 |
-| `mountChatActionsMenu` | frontend/js/chat.js:397 |
-| `regenerateFromBubble` | frontend/js/chat.js:186 |
-| `regenerateLastAnswer` | frontend/js/chat.js:191 |
-| `renderChatEmptyState` | frontend/js/chat.js:252 |
-| `renderCompressionState` | frontend/js/chat.js:535 |
-| `showCompressReview` | frontend/js/chat.js:510 |
-| `syncChatModeLine` | frontend/js/chat.js:244 |
-| `webPageMarkdown` | frontend/js/chat.js:568 |
-| `webReaderIsOpen` | frontend/js/chat.js:554 |
+| `compressChatContext` | frontend/js/chat.js:479 |
+| `compressSizeText` | frontend/js/chat.js:500 |
+| `copyToClipboard` | frontend/js/chat.js:145 |
+| `copyViaTextarea` | frontend/js/chat.js:106 |
+| `flashCopied` | frontend/js/chat.js:127 |
+| `mountChatActionsMenu` | frontend/js/chat.js:394 |
+| `regenerateFromBubble` | frontend/js/chat.js:183 |
+| `regenerateLastAnswer` | frontend/js/chat.js:188 |
+| `renderChatEmptyState` | frontend/js/chat.js:249 |
+| `renderCompressionState` | frontend/js/chat.js:532 |
+| `showCompressReview` | frontend/js/chat.js:507 |
+| `syncChatModeLine` | frontend/js/chat.js:241 |
+| `webPageMarkdown` | frontend/js/chat.js:565 |
+| `webReaderIsOpen` | frontend/js/chat.js:551 |
 
 ### frontend/js/chat-model-panel.js (9)
 
@@ -3745,34 +3745,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `cleanTitle` | frontend/js/diagram-embed.js:233 |
-| `copyPicture` | frontend/js/diagram-embed.js:48 |
-| `copyText` | frontend/js/diagram-embed.js:63 |
-| `curveOf` | frontend/js/diagram-embed.js:206 |
-| `documentName` | frontend/js/diagram-embed.js:240 |
-| `draftForget` | frontend/js/diagram-embed.js:273 |
-| `draftKeep` | frontend/js/diagram-embed.js:263 |
-| `draftsRead` | frontend/js/diagram-embed.js:252 |
-| `draftsWrite` | frontend/js/diagram-embed.js:262 |
+| `cleanTitle` | frontend/js/diagram-embed.js:225 |
+| `copyPicture` | frontend/js/diagram-embed.js:43 |
+| `copyText` | frontend/js/diagram-embed.js:58 |
+| `curveOf` | frontend/js/diagram-embed.js:198 |
+| `documentName` | frontend/js/diagram-embed.js:232 |
+| `draftForget` | frontend/js/diagram-embed.js:265 |
+| `draftKeep` | frontend/js/diagram-embed.js:255 |
+| `draftsRead` | frontend/js/diagram-embed.js:244 |
+| `draftsWrite` | frontend/js/diagram-embed.js:254 |
 | `el` | frontend/js/diagram-embed.js:10 |
-| `expand` | frontend/js/diagram-embed.js:721 |
-| `freshTitle` | frontend/js/diagram-embed.js:234 |
-| `hashOf` | frontend/js/diagram-embed.js:281 |
-| `headExport` | frontend/js/diagram-embed.js:707 |
-| `historyKey` | frontend/js/diagram-embed.js:95 |
-| `link` | frontend/js/diagram-embed.js:138 |
-| `mount` | frontend/js/diagram-embed.js:314 |
-| `open` | frontend/js/diagram-embed.js:301 |
-| `out` | frontend/js/diagram-embed.js:68 |
-| `outDoc` | frontend/js/diagram-embed.js:84 |
-| `pngOf` | frontend/js/diagram-embed.js:28 |
-| `save` | frontend/js/diagram-embed.js:112 |
-| `spacingOf` | frontend/js/diagram-embed.js:174 |
-| `svgOf` | frontend/js/diagram-embed.js:19 |
-| `swapRange` | frontend/js/diagram-embed.js:106 |
-| `withCurve` | frontend/js/diagram-embed.js:210 |
-| `withLook` | frontend/js/diagram-embed.js:149 |
-| `withSpacing` | frontend/js/diagram-embed.js:178 |
+| `expand` | frontend/js/diagram-embed.js:713 |
+| `freshTitle` | frontend/js/diagram-embed.js:226 |
+| `hashOf` | frontend/js/diagram-embed.js:273 |
+| `headExport` | frontend/js/diagram-embed.js:699 |
+| `historyKey` | frontend/js/diagram-embed.js:87 |
+| `link` | frontend/js/diagram-embed.js:130 |
+| `mount` | frontend/js/diagram-embed.js:306 |
+| `open` | frontend/js/diagram-embed.js:293 |
+| `out` | frontend/js/diagram-embed.js:60 |
+| `outDoc` | frontend/js/diagram-embed.js:76 |
+| `pngOf` | frontend/js/diagram-embed.js:23 |
+| `save` | frontend/js/diagram-embed.js:104 |
+| `spacingOf` | frontend/js/diagram-embed.js:166 |
+| `svgOf` | frontend/js/diagram-embed.js:14 |
+| `swapRange` | frontend/js/diagram-embed.js:98 |
+| `withCurve` | frontend/js/diagram-embed.js:202 |
+| `withLook` | frontend/js/diagram-embed.js:141 |
+| `withSpacing` | frontend/js/diagram-embed.js:170 |
 
 ### frontend/js/diagram-joins.js (9)
 
@@ -33996,7 +33996,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27285)
+## Tests (27288)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35592,6 +35592,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_flow_pose_1683b.py | 7 |
 | tests/test_flow_reach_l_ui_100.py | 3 |
 | tests/test_focus_feedback_1029.py | 8 |
+| tests/test_focus_returns_l133.py | 3 |
 | tests/test_focus_timer.py | 7 |
 | tests/test_folder_roundtrip.py | 13 |
 | tests/test_folder_sync_q34.py | 39 |

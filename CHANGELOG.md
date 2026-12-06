@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Focus goes back where it came from after naming a box on the picture, a text copy and Replace in every document; it fell to the page (L-documents-133).
 - Fixed: Writing suggestions: a finding with one answer offers Change beside Ignore, and the fix button says how many of the listed it covers ("Fix 2 of 5") (L-documents-143).
 - Fixed: Diagram announcements name the item ("Added a lost message."), say connector rather than join, and a Gantt row is read once per fact (L-documents-144).
 - Fixed: A diagram's hint line names the builder's keys (Enter, Insert, Delete, Ctrl+Z) instead of the code file's Ctrl+J and Ctrl+Shift+Enter (L-documents-136).

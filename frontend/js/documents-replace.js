@@ -23,7 +23,7 @@
 // originals back the same way, so fifty documents change, or change back,
 // whole. Each changed document keeps the version it replaced in its history.
 (() => {
-  const docReplace = { matches: [], skipped: new Set(), timer: 0, late: 0, pool: null };
+  const docReplace = { matches: [], skipped: new Set(), timer: 0, late: 0, pool: null, opener: null };
 
   function docReplacePattern() {
     const find = $("doc-replace-find").value;
@@ -54,7 +54,7 @@
     if (docDirty) await saveDocument({ silent: true });
     const dialog = $("doc-replace-dialog");
     if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) (docReplace.opener = document.activeElement), dialog.showModal();
     const view = docCmView;
     const picked = view && !view.state.selection.main.empty ? view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to).split("\n")[0] : "";
     if (picked) $("doc-replace-find").value = picked;
@@ -223,6 +223,8 @@
       if (event.key === "Enter" && !$("doc-replace-run").disabled) runDocReplace();
     });
   });
+  //: Closed, focus goes back to what opened it, else the document's text: the menu row that opened it is gone (L-documents-133: BODY).
   $("doc-replace-dialog")?.addEventListener("close", () => { docReplace.pool = null; });
+  $("doc-replace-dialog")?.addEventListener("close", () => focusBackTo(docReplace.opener, docCmView?.contentDOM));
   Object.assign(window, { docReplaceOpen });
 })();

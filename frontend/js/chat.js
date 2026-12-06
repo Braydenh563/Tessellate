@@ -99,21 +99,16 @@ function compactTokens(n) {
   return n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n);
 }
 
-// Copying has to work in three descending steps. `navigator.clipboard` exists
-// only in a SECURE CONTEXT: fine on http://localhost, `undefined` on a LAN
-// address or a tunnel, which made every copy button a no-op (worst on the Logs
-// screen, where the text is the error you are reporting). So: the modern API,
-// then `execCommand` (works on plain http), then the text in a selected
-// textarea so Ctrl+C still gets it out.
+// Copying works in three steps. `navigator.clipboard` exists only in a secure
+// context: `undefined` on a LAN address or a tunnel, where every copy button was
+// a no-op. So: the modern API, then `execCommand` (plain http), then the text in
+// a selected textarea so Ctrl+C still gets it out.
 function copyViaTextarea(text) {
-  const staging = document.createElement("textarea");
+  const staging = document.createElement("textarea"), was = document.activeElement;
   staging.value = text;
-  // Off-screen rather than hidden: a display:none element cannot be selected,
-  // and the selection is the whole mechanism here.
+  // Off-screen, not hidden: display:none cannot be selected.
   staging.setAttribute("readonly", "");
-  staging.style.position = "fixed";
-  staging.style.top = "-1000px";
-  staging.style.opacity = "0";
+  Object.assign(staging.style, { position: "fixed", top: "-1000px", opacity: "0" });
   document.body.appendChild(staging);
   staging.select();
   staging.setSelectionRange(0, text.length);
@@ -123,7 +118,9 @@ function copyViaTextarea(text) {
   } catch {
     copied = false;
   }
+  //: It took focus; focus goes back (L-documents-133).
   staging.remove();
+  was?.focus?.();
   return copied;
 }
 
