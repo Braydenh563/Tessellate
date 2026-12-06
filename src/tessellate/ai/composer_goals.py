@@ -50,7 +50,7 @@ def _when(target: str, today: date) -> str:
         day = date.fromisoformat(target or "")
     except ValueError:
         return ""
-    said = f"{day.day} {_MONTHS[day.month - 1]}" + (f" {day.year}" if day.year != today.year else "")
+    said = realise.say_day(day, today, weekday=False)
     return f", was due {said}" if day < today else f", by {said}"
 
 

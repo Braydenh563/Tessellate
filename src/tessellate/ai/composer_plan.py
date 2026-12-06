@@ -564,7 +564,7 @@ def _item_chips(found: list[Event], today: date) -> list[str]:
     if named is None:
         return []
     title = _chip_title(named.title)
-    when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {named.day.day} {named.day:%B}"
+    when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
     return [f"Open the {title} note", f"Remind me about {title} {when}"]
 
 
