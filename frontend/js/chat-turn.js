@@ -1168,8 +1168,10 @@
   //: floated over its corner, a row lay over text (B2's review); a question's
   //: row stays under its bubble.
   assistantMessageActions.models = [];
+  //: L-chat-361: an embedding model cannot answer, so no "answer with" list offers one.
+  const chatCapableModels = (installed) => (installed || []).map((m) => m.name).filter((n) => n && !/embed/i.test(n));
   apiJson("/models/status", { cacheMs: 600, silent: true })
-    .then((s) => Object.assign(assistantMessageActions.models, (s.installed_models || []).map((m) => m.name), { current: s.chat_model }))
+    .then((s) => Object.assign(assistantMessageActions.models, chatCapableModels(s.installed_models), { current: s.chat_model }))
     .catch(() => {});
 
   //: L165: every version of an answer is kept; the pager (answer-versions.js) shows past one.
