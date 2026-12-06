@@ -28,7 +28,7 @@ def test_asking_for_the_graph_bundle_starts_its_worker_before_the_scripts() -> N
     """Source text: start order against the bundle's scripts needs a browser Worker; gwork.js measured the earlier frame in the running app."""
     body = _body(app_js_text(), "function ensureModule(name)")
     start = body.index('/js/graph-worker.js')
-    assert start < body.index("files.map(lazyScript)"), body
+    assert start < body.index("lazyFiles(files)"), body
     assert "ensureModule.graphWorker" in body
 
 

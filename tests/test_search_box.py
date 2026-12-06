@@ -207,7 +207,7 @@ def _text(name: str) -> str:
 
 def test_the_box_is_lazy_and_opened_through_a_stand_in():
     app = _text("app.js")
-    assert 'search: ["/css/search-lazy.css", "/js/search.js"]' in app
+    assert 'search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/search.js"]' in app
     entry = re.search(r"search: \[([^\]]*)\],\n", app[app.index("const LAZY_ENTRY_POINTS") :])
     assert entry and '"openFinder"' in entry.group(1)
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

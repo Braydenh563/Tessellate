@@ -86,7 +86,10 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
 def test_the_timeline_scroll_does_its_work_once_a_frame():
     source = frontend_text("timeline.js")
     listener = source[source.index('$("timeline-scroll").addEventListener("scroll"') :][:600]
-    assert "requestAnimationFrame" in listener
+    # L-general-160: the per-frame page-ask (a scroll read in a rAF) became an observer told after layout;
+    # the listener keeps only a hold toggle that does its work on the first event and the last, never per frame.
+    assert "new IntersectionObserver(" in source and 'rootMargin: "0px 0px 600px 0px"' in source
+    assert "requestAnimationFrame" not in listener and "scrollTop" not in listener
     assert "passive: true" in listener
     span = function_body(source, "timelineDensitySpan")
     assert "timelineSpanCache.density === timelineDensity" in span

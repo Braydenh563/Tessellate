@@ -34,7 +34,7 @@ def test_the_sheet_is_the_inbox_recipe_with_checkable_rows():
 
 def test_it_is_lazy_and_reached_from_the_dock():
     app = _read("app.js")
-    assert 'tidy: ["/css/tidy-lazy.css", "/js/tidy.js"]' in app
+    assert 'tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js"]' in app
     assert 'tidy: ["openTidySheet"]' in app
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     dock = html[html.index('data-dock-name="notes"') : html.index('id="batch-bar"')]
