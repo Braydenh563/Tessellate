@@ -6542,26 +6542,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:702 |
-| `closeGraphPopup` | frontend/js/graph-popup-more.js:682 |
+| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:696 |
+| `closeGraphPopup` | frontend/js/graph-popup-more.js:676 |
 | `graphLinkEnd` | frontend/js/graph-popup-more.js:383 |
-| `graphPopupActionList` | frontend/js/graph-popup-more.js:413 |
+| `graphPopupActionList` | frontend/js/graph-popup-more.js:408 |
 | `graphPopupDragEnd` | frontend/js/graph-popup-more.js:141 |
 | `graphPopupDragMove` | frontend/js/graph-popup-more.js:127 |
 | `graphPopupDragStart` | frontend/js/graph-popup-more.js:116 |
 | `graphPopupFollowSpot` | frontend/js/graph-popup-more.js:71 |
-| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:718 |
-| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:728 |
+| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:712 |
+| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:722 |
 | `graphShowNote` | frontend/js/graph-popup-more.js:174 |
-| `graphSuggestLinks` | frontend/js/graph-popup-more.js:391 |
+| `graphSuggestLinks` | frontend/js/graph-popup-more.js:389 |
 | `graphTopicFor` | frontend/js/graph-popup-more.js:230 |
-| `openGraphNewNote` | frontend/js/graph-popup-more.js:783 |
+| `openGraphNewNote` | frontend/js/graph-popup-more.js:777 |
 | `placeGraphPopup` | frontend/js/graph-popup-more.js:4 |
-| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:625 |
+| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:619 |
 | `renderGraphPopupInfo` | frontend/js/graph-popup-more.js:314 |
 | `renderGraphPopupProps` | frontend/js/graph-popup-more.js:267 |
 | `renderGraphPopupTopic` | frontend/js/graph-popup-more.js:205 |
-| `saveGraphPopup` | frontend/js/graph-popup-more.js:743 |
+| `saveGraphPopup` | frontend/js/graph-popup-more.js:737 |
 | `showTopicInGraph` | frontend/js/graph-popup-more.js:249 |
 
 ### frontend/js/graph-popup.js (20)

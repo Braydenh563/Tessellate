@@ -384,10 +384,8 @@ function graphLinkEnd(entry) {
   return { id: entry.id, preview: entry.title || clipText(notePreviewText(entry.content), 60) };
 }
 
-//: **Suggested links by meaning** (the note editor's "Similar notes" chips, on
-//: the map): the notes the meaning engine ranks nearest, minus those already
-//: connected on this map, each one a chip whose press links it. Drawn under the
-//: action row and cleared the next time the row is.
+//: **Suggested links by meaning** (the editor's "Similar notes" chips): the nearest notes not
+//: yet linked on this map, a chip each, under the action row until it is drawn again.
 async function graphSuggestLinks(entry) {
   const related = await apiJson(`/entries/${entry.id}/related`).catch(() => []);
   const linked = graphAdjacency?.get(entry.id);
@@ -402,10 +400,7 @@ async function graphSuggestLinks(entry) {
   const strip = document.createElement("div");
   strip.className = "entry-links graph-popup-suggest";
   strip.setAttribute("aria-label", "Suggested links");
-  const again = async () => {
-    await loadEntries().catch(() => {});
-    renderGraph();
-  };
+  const again = () => loadEntries().catch(() => {}).then(() => renderGraph());
   for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, again));
   actions.after(strip);
 }
@@ -522,9 +517,8 @@ function graphPopupActionList(entry) {
         toast("Now click another note on the map to link them.");
       },
     },
-    //: The two ways the note editor links that a map lacked: choose the other
-    //: note by name (no hunting for its dot), and suggestions by meaning.
-    //: Both end in the same how-are-they-connected dialog as a drag.
+    //: The editor's two link ways a map lacked: pick the other note by name, and suggestions
+    //: by meaning. Both end in the same how-are-they-connected dialog as a drag.
     {
       key: "linkto",
       group: "shape",
