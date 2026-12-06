@@ -642,6 +642,11 @@ button.reply-by {
   font: inherit;
   color: inherit;
   cursor: help;
+  /* The chip's own `overflow: hidden` (the ellipsis) clipped the shared
+     overhang to the 20px box. `clip` with a margin keeps the ellipsis and
+     lets the invisible hit area reach the target floor (L-ui-modernisation-352). */
+  overflow: clip;
+  overflow-clip-margin: padding-box calc((var(--target-min) - 1.25rem) / 2);
 }
 
 /* **A Matching records card** (INBOX 1735, the owner: "messy and

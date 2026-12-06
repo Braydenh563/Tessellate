@@ -4934,6 +4934,7 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
   color: var(--ink);
   font-size: var(--text-sm);
   cursor: pointer;
+  min-block-size: var(--target-min);
 }
 /* **Opaque on hover, because the pill floats over text.** Reported with a
    zoomed screenshot of the pill mid-hover with a line of the answer showing
