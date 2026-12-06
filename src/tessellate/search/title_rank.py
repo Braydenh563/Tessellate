@@ -58,6 +58,20 @@ def lifted(raw: float, best: float, level: int) -> float:
     return raw + best * _LIFT.get(level, 0.0) if best < 0 else raw
 
 
+def lift_rows(rows: list[dict], best: float, typed: str) -> tuple[list[dict], list[int]]:
+    """The rows with a title match's raw score lifted, and each row's tier (the list `listed` sorts by).
+
+    Lifted before the score is normalised, and the tier also leads the sort: normalised, a hundred notes holding
+    the words once all score the same, and only the tier tells them apart."""
+    levels = [tier(row["title"], typed) for row in rows]
+    return [{**row, "score": lifted(row["score"], best, level)} for row, level in zip(rows, levels, strict=True)], levels
+
+
+def listed(made: list) -> list:
+    """The hits of `(hit, tier)` pairs, best tier first, then by score; a tie lists by kind and the newest."""
+    return [hit for hit, _level in sorted(made, key=lambda pair: (-pair[1], -pair[0].score, pair[0].kind, -pair[0].ref_id))]
+
+
 def title_first(items: list, typed: str | None, title_of) -> list:  # noqa: ANN001
     """`items` with the exact-title ones, then the prefix ones, then the rest; each group keeps its order."""
     return sorted(items, key=lambda item: -tier(title_of(item), typed))

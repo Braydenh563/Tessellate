@@ -1443,13 +1443,7 @@ def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict
 def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, context: dict, hybrid: bool) -> list[Hit]:
     best_raw = min(row["score"] for row in rows)  # bm25: more negative is better
     filters_only = best_raw == 0 and not any(row.get("by_meaning") for row in rows)
-    #: The title that IS what was typed leads, then the titles that start with
-    #: it (L-general-127). The raw score is lifted before it is normalised,
-    #: and the tier also leads the sort: normalised, a hundred notes holding
-    #: the words once all score the same, and only the tier tells them apart.
-    typed = subject or q
-    levels = [title_rank.tier(row["title"], typed) for row in rows]
-    rows = [{**row, "score": title_rank.lifted(row["score"], best_raw, level)} for row, level in zip(rows, levels, strict=True)]
+    rows, levels = title_rank.lift_rows(rows, best_raw, subject or q)
     cosines: dict[int, float] = _cosine_scores(session, subject or q, rows) if hybrid else {}
     # Settings' "last search" line reads one record for both search paths.
     search_manager.note_search_mode("hybrid" if cosines else "keyword")
@@ -1460,8 +1454,7 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
         if note_ids:
             hops = _hops_from(session, int(open_entry), note_ids)
     made = [(_hit_for(row, best_raw, filters_only, cosines, hops, terms), level) for row, level in zip(rows, levels, strict=True)]
-    ranked = sorted(((hit, level) for hit, level in made if hit is not None), key=lambda pair: (-pair[1], -pair[0].score, pair[0].kind, -pair[0].ref_id))
-    return [hit for hit, _level in ranked]
+    return title_rank.listed([(hit, level) for hit, level in made if hit is not None])
 
 
 #: One term of the Notes list's filter box, read as written: a `-`, then a "quoted phrase" or a word.

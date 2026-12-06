@@ -8,10 +8,10 @@ from __future__ import annotations
 from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey, Integer, JSON, Float, String, Text, UniqueConstraint, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
-from tessellate.core.database_base import Base, DateTime, SealedText, SealedTitle, WorkspaceMixin, stamp
+from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
-class Document(Base, WorkspaceMixin):
+class Document(Base, WorkspaceMixin, PermanentIds):
     """A long-form document (the editor tab).
 
     Kept separate from Entry on purpose. A note is a captured thought, short,
@@ -21,7 +21,6 @@ class Document(Base, WorkspaceMixin):
     """
 
     __tablename__ = "documents"
-    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(SealedTitle(200, locked="Private document"), default="Untitled")
@@ -267,7 +266,7 @@ class BinnedReading(Base):
     deleted_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, index=True)
 
 
-class Recording(Base, WorkspaceMixin):
+class Recording(Base, WorkspaceMixin, PermanentIds):
     """A recording is an object, not an attachment (WORLD_CLASS_PLAN "Audio
     in the notebook", decision 2): its own identity, opened on its own, and
     pointed at from any number of notes, like a board or a map.
@@ -283,7 +282,6 @@ class Recording(Base, WorkspaceMixin):
     """
 
     __tablename__ = "recordings"
-    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(SealedTitle(200, locked="A private recording"), default="")
@@ -361,11 +359,10 @@ class DocumentRevision(Base):
     name: Mapped[str | None] = mapped_column(String(120), nullable=True, default=None)
 
 
-class WhiteboardNode(Base, WorkspaceMixin):
+class WhiteboardNode(Base, WorkspaceMixin, PermanentIds):
     """A note card placed on the whiteboard canvas."""
 
     __tablename__ = "whiteboard_nodes"
-    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     board_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"), default=None)
@@ -404,11 +401,10 @@ class WhiteboardNode(Base, WorkspaceMixin):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
 
-class WhiteboardSketch(Base, WorkspaceMixin):
+class WhiteboardSketch(Base, WorkspaceMixin, PermanentIds):
     """A freehand sketch placed on the whiteboard canvas."""
 
     __tablename__ = "whiteboard_sketches"
-    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     board_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"), default=None)
@@ -422,7 +418,7 @@ class WhiteboardSketch(Base, WorkspaceMixin):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
 
-class WhiteboardObject(Base, WorkspaceMixin):
+class WhiteboardObject(Base, WorkspaceMixin, PermanentIds):
     """A freeform item on the whiteboard that isn't tied to a note: a pasted/
     dropped/uploaded image, or a text box, the two things asked for
     directly ("I want the whiteboard to basically be like OneNote and
@@ -436,7 +432,6 @@ class WhiteboardObject(Base, WorkspaceMixin):
     """
 
     __tablename__ = "whiteboard_objects"
-    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     board_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"), default=None)
@@ -486,7 +481,7 @@ class WhiteboardObject(Base, WorkspaceMixin):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
 
-class MediaUpload(Base, WorkspaceMixin):
+class MediaUpload(Base, WorkspaceMixin, PermanentIds):
     """Every file `/media/upload` has ever produced: an image pasted or
     dropped into a *note's* own markdown, unlike a whiteboard image object
     (`WhiteboardObject`), had no row tracking it at all: nothing could list
@@ -498,7 +493,6 @@ class MediaUpload(Base, WorkspaceMixin):
     """
 
     __tablename__ = "media_uploads"
-    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     #: The stored, random filename, `/media/{filename}` serves it.
