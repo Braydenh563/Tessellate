@@ -196,7 +196,8 @@ def category_notes(topic: str, ctx: Ctx, limit: int = 6) -> list[dict]:
 
 
 def _link(note: dict) -> str:
-    return f"[**{composer_frame.note_title(note) or 'Untitled'}**](#/notes/{note['id']})"
+    #: One name for a note on every surface (L-chat-333): its heading, else six words and an ellipsis, never its whole text.
+    return f"[**{composer_frame.link_text(note) if (note.get('content') or '').strip() else 'Untitled'}**](#/notes/{note['id']})"
 
 
 def _newest_with_cards(ctx: Ctx, count: int = 3, need: int = 3) -> list[dict]:
