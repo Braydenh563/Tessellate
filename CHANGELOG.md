@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A selection of blocks moves as one. L-documents-178.
 - The desktop companion's idle tweens between its shipped frames. L-ui-modernisation-368.
 - Frame carries the window; "that week" reads the coming date; no chip repeats the ask; "9 Nov to 14 Nov" keeps one year. L-chat-327.
 - Window grammar reads lead-ins and open "from" forms; "during last week" is the calendar week. L-chat-326.
