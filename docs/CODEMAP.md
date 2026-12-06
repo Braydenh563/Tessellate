@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13117, test files 3884, tests 27607, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13117, test files 3884, tests 27609, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -18202,23 +18202,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_day_chips` | src/tessellate/ai/composer_chips.py:139 |
 | `_fact_chips` | src/tessellate/ai/composer_chips.py:113 |
-| `_frame_notes` | src/tessellate/ai/composer_chips.py:175 |
+| `_frame_notes` | src/tessellate/ai/composer_chips.py:177 |
 | `_named_by_notes` | src/tessellate/ai/composer_chips.py:79 |
 | `_person_chips` | src/tessellate/ai/composer_chips.py:105 |
 | `_rows_chips` | src/tessellate/ai/composer_chips.py:121 |
 | `_sentences` | src/tessellate/ai/composer_chips.py:101 |
 | `_subject_parts` | src/tessellate/ai/composer_chips.py:73 |
 | `_words` | src/tessellate/ai/composer_chips.py:52 |
-| `asks_time` | src/tessellate/ai/composer_chips.py:170 |
+| `asks_time` | src/tessellate/ai/composer_chips.py:172 |
 | `clean` | src/tessellate/ai/composer_chips.py:84 |
-| `frame_chips` | src/tessellate/ai/composer_chips.py:156 |
-| `kind` | src/tessellate/ai/composer_chips.py:203 |
-| `lead` | src/tessellate/ai/composer_chips.py:198 |
+| `frame_chips` | src/tessellate/ai/composer_chips.py:158 |
+| `kind` | src/tessellate/ai/composer_chips.py:205 |
+| `lead` | src/tessellate/ai/composer_chips.py:200 |
 | `norm` | src/tessellate/ai/composer_chips.py:46 |
-| `resume_chips` | src/tessellate/ai/composer_chips.py:186 |
-| `spent` | src/tessellate/ai/composer_chips.py:208 |
+| `resume_chips` | src/tessellate/ai/composer_chips.py:188 |
+| `spent` | src/tessellate/ai/composer_chips.py:210 |
 | `vocabulary` | src/tessellate/ai/composer_chips.py:60 |
-| `week_chips` | src/tessellate/ai/composer_chips.py:151 |
+| `week_chips` | src/tessellate/ai/composer_chips.py:153 |
 
 ### src/tessellate/ai/composer_clause.py (1)
 
@@ -18393,7 +18393,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_frames` | src/tessellate/ai/composer_dialogue.py:711 |
 | `_named_notes` | src/tessellate/ai/composer_dialogue.py:260 |
 | `_next_questions` | src/tessellate/ai/composer_dialogue.py:106 |
-| `_noun_span` | src/tessellate/ai/composer_dialogue.py:1050 |
+| `_noun_span` | src/tessellate/ai/composer_dialogue.py:1048 |
 | `_own_terms` | src/tessellate/ai/composer_dialogue.py:40 |
 | `_person` | src/tessellate/ai/composer_dialogue.py:1008 |
 | `_person_swap` | src/tessellate/ai/composer_dialogue.py:800 |
@@ -18419,10 +18419,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `follow_on` | src/tessellate/ai/composer_dialogue.py:323 |
 | `other_in_frames` | src/tessellate/ai/composer_dialogue.py:817 |
 | `refers_back` | src/tessellate/ai/composer_dialogue.py:169 |
-| `repeats` | src/tessellate/ai/composer_dialogue.py:1080 |
+| `repeats` | src/tessellate/ai/composer_dialogue.py:1078 |
 | `said_plainly` | src/tessellate/ai/composer_dialogue.py:308 |
-| `turn_frame` | src/tessellate/ai/composer_dialogue.py:1055 |
-| `voiced_chips` | src/tessellate/ai/composer_dialogue.py:1092 |
+| `turn_frame` | src/tessellate/ai/composer_dialogue.py:1053 |
+| `voiced_chips` | src/tessellate/ai/composer_dialogue.py:1090 |
 
 ### src/tessellate/ai/composer_digest.py (95)
 
@@ -19973,10 +19973,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_moved` | src/tessellate/ai/composer_shift.py:53 |
 | `_said` | src/tessellate/ai/composer_shift.py:43 |
 | `_shifted` | src/tessellate/ai/composer_shift.py:62 |
-| `_that_unit` | src/tessellate/ai/composer_shift.py:116 |
+| `_that_unit` | src/tessellate/ai/composer_shift.py:119 |
 | `_that_week` | src/tessellate/ai/composer_shift.py:86 |
-| `_unit_days` | src/tessellate/ai/composer_shift.py:101 |
-| `follow` | src/tessellate/ai/composer_shift.py:127 |
+| `_unit_days` | src/tessellate/ai/composer_shift.py:104 |
+| `follow` | src/tessellate/ai/composer_shift.py:130 |
 
 ### src/tessellate/ai/composer_sides.py (8)
 
@@ -34168,7 +34168,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27607)
+## Tests (27609)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34714,7 +34714,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_cheap_animations.py | 6 |
 | tests/test_checkpoint_list_refetch_l196.py | 1 |
 | tests/test_chip_not_asked_369.py | 2 |
-| tests/test_chip_round_trip_l327.py | 3 |
+| tests/test_chip_round_trip_l327.py | 5 |
 | tests/test_chip_sentence_case_l35.py | 4 |
 | tests/test_chip_target.py | 2 |
 | tests/test_chips_paced_z1c.py | 3 |
