@@ -38,7 +38,8 @@ _QUESTION = lazy_compile(r"^(?:who|what|what's|whats|when|where|which|how|is|are
 #: "Who wrote Hamlet" asks for a person; "who is Sam" asks about one the notes may name.
 _WHO_DID = lazy_compile(r"^who\s+(?!(?:is|was|are|were|am)\b)\w+", re.I)
 #: "How do I change my flight": a how-to in the person's own words, whose verb is the world's to answer.
-_HOW_TO = lazy_compile(r"^how\s+(?:do|can|should|would|could)\s+(?:i|we)\s+(\w+)", re.I)
+#: Its second group is the thing the how-to is about ("bread" in "how do I make the bread").
+_HOW_TO = lazy_compile(r"^how\s+(?:do|can|should|would|could)\s+(?:i|we)\s+(\w+)\s*(?:(?:my|the|a|an|our|some)\s+)?(\w*)", re.I)
 _CAPITAL = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][\w']+")
 
 #: Topics only the world knows (live scores, trivia): with no name typed, these say a question is about the world.
@@ -78,11 +79,26 @@ def _verb_unsaid(result: dict, question: str, shown: str) -> bool:
     return bool(verb) and bool(result.get("grounding")) and not re.search(rf"\b{re.escape(verb)}", shown)
 
 
+def _titled_for(thing: str, result: dict, notes: list[dict]) -> bool:
+    """A note shown whose title or heading names the thing ("# Bread" for "how do I make the bread"):
+    a note made for it is its how-to, whatever verb it uses."""
+    ids = {str(g.get("note_id")) for g in result.get("grounding") or []}
+    for n in notes:
+        if str(n.get("id")) in ids:
+            heading = (n.get("content") or "").lstrip()
+            title = f"{n.get('title') or ''} {heading.split(chr(10), 1)[0] if heading.startswith('#') else ''}".lower()
+            if re.search(rf"\b{re.escape(thing)}", title):
+                return True
+    return False
+
+
 def _how_to_unsaid(asked: str, result: dict, notes: list[dict]) -> bool:
     """A how-to ("how do I change my flight") whose verb no note shown says: the notes hold
     facts, not the steps, so a quoted note is not its answer (L-chat-370)."""
     found = _HOW_TO.match(asked)
     if not found or not result.get("grounding") or _NOTEBOOK.search(asked):
+        return False
+    if found.group(2) and _titled_for(found.group(2).lower(), result, notes):
         return False
     return not re.search(rf"\b{re.escape(found.group(1).lower())}", _shown_text(result, notes))
 
