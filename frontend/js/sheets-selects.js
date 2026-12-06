@@ -782,7 +782,7 @@ kebabMenu.rows = (menu, items) => {
     //: already flies out beside the row, clamps to the window, escapes a
     //: clipping ancestor, and opens in place in the phone's sheet.
     if (Array.isArray(item.items) && typeof buildMenuGroupButton === "function") {
-      menu.appendChild(buildMenuGroupButton(item.label, item.items));
+      menu.appendChild(buildMenuGroupButton(item.label, item.items, item.title));
       continue;
     }
     const button = document.createElement("button");

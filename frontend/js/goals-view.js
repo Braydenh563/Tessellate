@@ -37,10 +37,20 @@
     return loadGoals();
   }
 
-  //: A fixed set of choices for a goal's term or a list's repeat (L-chat-304, L-chat-303); "none" clears it.
-  async function pickSetting(goal, field, message, set, noneLabel) {
-    const picked = await editorChoiceDialog(message, [...set.map(([value, label]) => ({ value, label })), { value: "none", label: noneLabel }]);
-    if (picked) await change(() => send(`/${goal.id}`, "PATCH", { [field]: picked === "none" ? "" : picked }), `set that ${field}`);
+  //: A fixed set of choices for a goal's term or a list's repeat (L-chat-304, L-chat-303, L-ui-modernisation-316): a
+  //: submenu of radio rows in the card's own menu, the current one checked, "none" after a rule, one press sets and closes
+  //: (it was a modal of five filled buttons that overflowed its card and hid the current term).
+  function settingMenu(goal, field, label, title, set, noneLabel) {
+    const now = goal[field] || "";
+    const pick = (value) => () => (value === now ? undefined : change(() => send(`/${goal.id}`, "PATCH", { [field]: value }), `set that ${field}`));
+    return {
+      label,
+      title,
+      items: [
+        ...set.map(([value, text]) => ({ label: text, radio: true, current: value === now, group: "set", run: pick(value) })),
+        { label: noneLabel, radio: true, current: !now, group: "none", run: pick("") },
+      ],
+    };
   }
 
   //: A repeating list's past periods (`/goals/<id>/history`), shown under its card and hidden by the same menu line.
@@ -78,8 +88,8 @@
           const target = await promptDialog("Target day", goal.target_date, { type: "date" });
           if (target !== null && target !== undefined) await change(() => send(`/${goal.id}`, "PATCH", { target_date: target.trim() }), "set that day");
         } }] : []),
-        ...(goal.kind === "goal" ? [{ label: "ph:flag Term", title: "Short, medium, long or someday", run: () => pickSetting(goal, "term", `Term of “${goal.title}”`, TERMS, "No term") }] : []),
-        ...(goal.kind === "list" ? [{ label: "ph:repeat Repeat", title: "Roll over every day, week or month", run: () => pickSetting(goal, "repeat", `Repeat “${goal.title}”: ticks clear at each period and every line stays`, REPEATS, "Do not repeat") }] : []),
+        ...(goal.kind === "goal" ? [settingMenu(goal, "term", "ph:flag Term", "Short, medium, long or someday", TERMS, "No term")] : []),
+        ...(goal.kind === "list" ? [settingMenu(goal, "repeat", "ph:repeat Repeat", "Ticks clear at each period and every line stays", REPEATS, "Do not repeat")] : []),
         ...(goal.repeat ? [{ label: `ph:clock-counter-clockwise ${goalsView.history.has(goal.id) ? "Hide history" : "History"}`, title: `${goal.periods} past ${goal.periods === 1 ? "period" : "periods"}`, run: () => toggleHistory(goal) }] : []),
         goal.done_at
           ? { label: "ph:arrow-counter-clockwise Reopen", run: () => setDone(goal, false) }
@@ -121,10 +131,14 @@
       copy = await make();
       await loadGoals();
     });
-    if (goalsView.state === "done") {
-      goalsView.state = "open";
-      const show = document.getElementById("goals-show");
-      if (show) show.value = "open";
+    //: The copy is open, so a Finished view (or a Goals/Lists filter of the other kind) would hide it: Show goes back to All
+    //: through its own change handler, which sets state and kind and draws the face (there is no "open" option: `value = "open"`
+    //: left Show blank, measured 2026-12-06).
+    const show = document.getElementById("goals-show");
+    if (show && (goalsView.state === "done" || (goalsView.kind && goalsView.kind !== goal.kind))) {
+      show.value = "";
+      show.dispatchEvent(new Event("change", { bubbles: true }));
+      return;
     }
     await loadGoals();
   }

@@ -52,3 +52,22 @@ def test_a_copy_through_the_api_is_open_with_steps_unticked(client):
     copy = client.post("/goals", json={"title": "Trip (again)", "kind": "list", "items": [{"text": "Pack"}]}).json()
     assert [i["done"] for i in copy["items"]] == [False]
     assert copy["id"] in [g["id"] for g in client.get("/goals?state=open").json()["goals"]]
+
+
+def test_use_again_returns_show_through_its_own_change_handler():
+    """There is no "open" option in Show (All, Goals, Lists, Finished); `value = "open"` left it blank."""
+    body = _body("useAgain")
+    assert 'show.value = "open"' not in body.replace('`value = "open"`', '')
+    assert 'show.value = ""' in body and 'new Event("change"' in body
+
+
+def test_a_prompt_dialog_leaves_enter_and_escape_in_the_date_panel_alone():
+    """The typed phrase, a picked day and the calendar opener all take Enter; the dialog's capture
+    listener used to save the unchanged day first, and an Escape that shut the calendar cancelled the dialog."""
+    from tests._app_js import app_js_text
+
+    text = app_js_text()
+    start = text.index("function promptDialog(")
+    body = text[start:text.index("\nfunction ", start + 10)]
+    assert 'closest?.(".timeline-monthpop")' in body
+    assert body.index("inPanel") < body.index('event.key === "Enter") {')

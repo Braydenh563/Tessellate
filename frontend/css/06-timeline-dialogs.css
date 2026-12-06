@@ -1236,6 +1236,9 @@
 .confirm-actions {
   justify-content: flex-end;
   align-items: center;
+  /* Wraps: a dialog with several choices (editorChoiceDialog) drew them in one row that ran off the card's left edge
+     with the Cancel (L-ui-modernisation-316). */
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0;
 }
@@ -1244,9 +1247,6 @@
    actions share its row; the row wraps rather than squeezing a label. */
 .confirm-card.edit-conflict-card {
   width: min(44rem, 94vw);
-}
-.edit-conflict-card .confirm-actions {
-  flex-wrap: wrap;
 }
 .edit-conflict-compare {
   display: grid;
