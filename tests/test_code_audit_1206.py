@@ -5,7 +5,12 @@ The code editor audit of 2026-12-06 (L-documents-147 to 169), one test per row.
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tessellate.core import activity, jobruns
 
@@ -38,7 +43,9 @@ def test_the_run_prelude_removes_the_webrtc_constructors():
     """L-documents-151: the sandbox's no-network held for HTTP only; ICE sent STUN packets out."""
     from tessellate.api import run_sandbox
 
-    prelude_line = next(ln for ln in run_sandbox.RUN_SANDBOX_HTML.splitlines() if "'RTCPeerConnection'" in ln)
+    prelude_line = next(
+        ln for ln in run_sandbox.RUN_SANDBOX_HTML.splitlines() if "'RTCPeerConnection'" in ln
+    )
     assert "'webkitRTCPeerConnection'" in prelude_line and "value:undefined" in prelude_line
 
 
@@ -52,7 +59,10 @@ def test_a_code_file_is_not_scanned_for_front_matter_on_each_key():
 def test_the_bracket_colours_count_only_new_text_and_the_space_width_is_not_read_on_a_scroll():
     """L-documents-152: a scroll rescanned from offset 0 and forced a style read per frame."""
     emmet = frontend_text("documents-code-emmet.js")
-    assert "docBracketScan(cache, view.state, ranges[0].from, end, CM.language.syntaxTree(view.state))" in emmet
+    assert (
+        "docBracketScan(cache, view.state, ranges[0].from, end, CM.language.syntaxTree(view.state))"
+        in emmet
+    )
     assert "docBracketDepths(view.state.sliceDoc(0, end)" not in emmet
     assert "const faceKey = (view) =>" in emmet and "keys.get(view.contentDOM) === key" in emmet
 
@@ -73,7 +83,11 @@ def test_enter_is_a_newline_when_the_only_row_is_the_word_typed():
     """L-documents-150: Enter took `x` for `x` and added no newline."""
     emmet = frontend_text("documents-code-emmet.js")
     body = emmet[emmet.index("function docCompleteEnter(") :][:700]
-    assert "chosen.apply" in body and "view.state.sliceDoc(Math.max(0, head - chosen.label.length), head) !== chosen.label" in body
+    assert (
+        "chosen.apply" in body
+        and "view.state.sliceDoc(Math.max(0, head - chosen.label.length), head) !== chosen.label"
+        in body
+    )
 
 
 def test_the_phone_dock_menu_carries_the_code_actions_the_bar_hides():
@@ -88,8 +102,56 @@ def test_the_phone_dock_menu_carries_the_code_actions_the_bar_hides():
 def test_the_minimap_bundle_hides_its_measuring_line_through_the_cssom():
     """L-documents-154: the minimap built its hidden measuring line with a
     `style` attribute, which `style-src 'self'` refuses with a console error."""
-    bundle = (ROOT / "frontend" / "vendor" / "codemirror" / "codemirror.min.js").read_text(encoding="utf-8")
+    bundle = (ROOT / "frontend" / "vendor" / "codemirror" / "codemirror.min.js").read_text(
+        encoding="utf-8"
+    )
     assert 'class:"cm-line",style:"display: none"' not in bundle
     assert 'r.style.display="none"' in bundle
     build = (ROOT / "frontend" / "vendor" / "codemirror" / "build.sh").read_text(encoding="utf-8")
     assert 'r.style.display="none"' in build
+
+
+_CONSOLE_DRIVER = """
+const vm = require('vm'), fs = require('fs');
+const t = fs.readFileSync(process.argv[1], 'utf8');
+const src = t.slice(t.indexOf('function consoleShim'), t.indexOf('function stop()'));
+const ctx = vm.createContext({ performance, out: [] });
+ctx.self = ctx; ctx.addEventListener = () => {};
+vm.runInContext(src + ';this.code = prelude("function(m){out.push(m)}");', ctx);
+vm.runInContext(ctx.code, ctx);
+vm.runInContext(process.argv[2], ctx);
+console.log(JSON.stringify(ctx.out.map((m) => [m.level, m.text])));
+"""
+
+
+def _console(script: str) -> list[list[str]]:
+    page = ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets" / "sandbox_page.html"
+    done = subprocess.run(
+        ["node", "-e", _CONSOLE_DRIVER, str(page), script],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert done.returncode == 0, done.stderr[-600:]
+    return json.loads(done.stdout)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_run_console_prints_what_a_console_prints():
+    """L-documents-155: table, dir, assert, trace, count, time and group printed
+    nothing, Map and Set printed as `{}` and `%c` was printed raw."""
+    rows = _console(
+        "console.log(new Map([['a',1]]), new Set([1])); console.log('%chi%c there %s', 'color:red', '', 'you');"
+        "console.table([{a:1},{a:22}]); console.assert(false,'bad'); console.assert(true,'fine');"
+        "console.count(); console.count(); console.group('G'); console.log('in'); console.groupEnd(); console.log('out');"
+        "console.dir({x:1}); console.timeEnd('none'); console.log({k:[1,{j:2}]});"
+    )
+    text = [t for _, t in rows]
+    assert text[0] == 'Map(1) {"a" => 1} Set(1) {1}'
+    assert text[1] == "hi there you"
+    assert text[2].splitlines() == ["(index) | a", "--------+---", "0       | 1", "1       | 22"]
+    assert rows[3] == ["error", "Assertion failed: bad"]
+    assert text[4:6] == ["default: 1", "default: 2"]
+    assert text[6:9] == ["G", "  in", "out"]
+    assert text[9] == '{"x":1}' and text[10] == "Timer none does not exist"
+    assert text[11] == '{"k":[1,{"j":2}]}'

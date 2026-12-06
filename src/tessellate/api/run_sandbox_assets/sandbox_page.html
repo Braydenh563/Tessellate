@@ -14,18 +14,60 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     if (evalId) { msg.mmEval = evalId; if (msg.t === "eval-done") evalId = 0; }
     parent.postMessage(msg, "*");
   }
+  //: The run's console, as source for the run's own realm (L-documents-155). A value prints the way a console does:
+  //: Map and Set by their entries, `%s %d %i %f %o %O %j` filled and `%c` dropped, group indent, count and time labels,
+  //: a table as aligned text. `M` defines each method on `console` and reads the line from the method's own frame, so the
+  //: finder in `L` still sees the console method then the caller. Nothing here may contain a closing script tag.
+  function consoleShim() {
+    return "var C=(function(){var ind='',cnt={},tim={};" +
+      "function J(v,d){if(d>8)return '...';if(v instanceof Map){var m=[];v.forEach(function(x,k){m.push(J(k,d+1)+' => '+J(x,d+1))});return 'Map('+v.size+') {'+m.join(', ')+'}'}" +
+      "if(v instanceof Set){var t=[];v.forEach(function(x){t.push(J(x,d+1))});return 'Set('+v.size+') {'+t.join(', ')+'}'}" +
+      "if(v instanceof Error)return v.name+': '+v.message;if(typeof v==='function')return '[Function: '+(v.name||'anonymous')+']';" +
+      "if(typeof v==='bigint')return v+'n';if(typeof v==='symbol')return String(v);if(v===undefined)return 'undefined';" +
+      "if(Array.isArray(v))return '['+v.map(function(x){return J(x,d+1)}).join(',')+']';" +
+      "if(v&&typeof v==='object'&&!(v instanceof Date)&&typeof v.toJSON!=='function'){var o=[];for(var k in v)if(Object.prototype.hasOwnProperty.call(v,k))o.push(JSON.stringify(k)+':'+J(v[k],d+1));return '{'+o.join(',')+'}'}" +
+      "try{var s=JSON.stringify(v);return s===undefined?String(v):s}catch(e){return String(v)}}" +
+      "function F(v){return typeof v==='string'?v:J(v,0)}" +
+      "function fmt(a){var out='',i=0;if(typeof a[0]==='string'&&/%[sdifoOjc%]/.test(a[0])){i=1;out=a[0].replace(/%([sdifoOjc%])/g,function(m,c){if(c==='%')return '%';if(i>=a.length)return m;var v=a[i++];" +
+      "if(c==='c')return '';if(c==='s')return typeof v==='string'?v:J(v,1);if(c==='d'||c==='i'){var n=c==='i'?parseInt(v,10):Number(v);return String(n)}if(c==='f')return String(parseFloat(v));return J(v,0)})}" +
+      "var rest=[];for(;i<a.length;i++)rest.push(F(a[i]));return out&&rest.length?out+' '+rest.join(' '):out||rest.join(' ')}" +
+      "function table(a){var d=a[0];if(d===null||typeof d!=='object')return fmt(a);var rows=[],keys=[],prim=false;" +
+      "var ks=Array.isArray(d)?d.map(function(_,i){return String(i)}):d instanceof Map?[]:Object.keys(d);" +
+      "ks.slice(0,100).forEach(function(k){var r=d[k],row={};if(r!==null&&typeof r==='object'){Object.keys(r).forEach(function(c){if(keys.indexOf(c)<0)keys.push(c);row[c]=J(r[c],1)})}else{prim=true;row['Values']=J(r,1)}rows.push([k,row])});" +
+      "if(Array.isArray(a[1]))keys=a[1].map(String);if(prim)keys.push('Values');var head=['(index)'].concat(keys);" +
+      "var body=rows.map(function(r){return [r[0]].concat(keys.map(function(c){return c in r[1]?r[1][c]:''}))});" +
+      "var w=head.map(function(h,i){return Math.max(h.length,Math.max.apply(null,body.map(function(r){return r[i].length}).concat([0])))});" +
+      "function line(r){return r.map(function(c,i){return c+new Array(w[i]-c.length+1).join(' ')}).join(' | ').replace(/\\s+$/,'')}" +
+      "return [line(head),w.map(function(n){return new Array(n+1).join('-')}).join('-+-')].concat(body.map(line)).join('\\n')}" +
+      "function lab(a){return a.length&&a[0]!==undefined?String(a[0]):'default'}" +
+      "function ms(l){var t=tim[l];return t===undefined?null:(performance.now()-t)}" +
+      "function dur(l,x){return l+': '+(x<1000?x.toFixed(x<10?3:1)+'ms':(x/1000).toFixed(3)+'s')}" +
+      "return {show:function(v){return J(v,0)},fmt:fmt,table:table," +
+      "count:function(a){var l=lab(a);cnt[l]=(cnt[l]||0)+1;return l+': '+cnt[l]}," +
+      "countReset:function(a){cnt[lab(a)]=0;return null}," +
+      "time:function(a){tim[lab(a)]=performance.now();return null}," +
+      "timeLog:function(a){var l=lab(a),x=ms(l);return x===null?\"Timer \"+l+\" does not exist\":dur(l,x)+(a.length>1?' '+fmt(a.slice(1)):'')}," +
+      "timeEnd:function(a){var l=lab(a),x=ms(l);delete tim[l];return x===null?\"Timer \"+l+\" does not exist\":dur(l,x)}," +
+      "group:function(a){var t=a.length?fmt(a):null;ind+='  ';return t===null?null:t},groupEnd:function(){ind=ind.slice(2);return null}," +
+      "ind:function(){return ind}}})();" +
+      "function M(k,level,fn){console[k]=function(){var a=[].slice.call(arguments),t=fn(a);if(t===null)return;" +
+      "if(k==='group'||k==='groupCollapsed')t=C.ind().slice(2)+t;else t=C.ind()+t;P({t:'log',level:level,text:t,line:L()})}}";
+  }
   // The stack's frames are the finder, the console method, then the caller:
   // the first frame from the third on is the user's own source.
   function prelude(post) {
     //: The policy has no `webrtc` directive this browser reads (Chromium 158 says "Unrecognized"), and `connect-src 'none'`
     //: does not cover ICE: the run's page sent STUN packets to a local socket. So the run's own realm loses the constructors (L-documents-151).
     return "(function(){['RTCPeerConnection','webkitRTCPeerConnection'].forEach(function(k){try{Object.defineProperty(self,k,{value:undefined,writable:false,configurable:false})}catch(e){}});" +
-      "var P=" + post + ";function F(v){if(typeof v==='string')return v;" +
-      "if(v instanceof Error)return v.name+': '+v.message;try{var s=JSON.stringify(v);return s===undefined?String(v):s}catch(e){return String(v)}}" +
+      "var P=" + post + ";" + consoleShim() +
       "function L(){var s=(new Error().stack||'').split('\\n');if(/\\beval at /.test(s[3]||''))return null;for(var i=3;i<s.length;i++){var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);" +
       "if(m)return Number(m[1])}return null}" +
-      "['log','info','warn','error','debug'].forEach(function(k){console[k]=function(){var a=[].slice.call(arguments);" +
-      "P({t:'log',level:k,text:a.map(F).join(' '),line:L()})}});" +
+      "M('log','log',C.fmt);M('info','info',C.fmt);M('warn','warn',C.fmt);M('error','error',C.fmt);M('debug','debug',C.fmt);" +
+      "M('dir','log',function(a){return C.show(a[0])});M('dirxml','log',C.fmt);M('trace','log',function(a){return 'Trace: '+C.fmt(a)});" +
+      "M('assert','error',function(a){return a[0]?null:'Assertion failed'+(a.length>1?': '+C.fmt(a.slice(1)):'')});" +
+      "M('table','log',C.table);M('count','log',C.count);M('countReset','log',C.countReset);" +
+      "M('time','log',C.time);M('timeLog','log',C.timeLog);M('timeEnd','log',C.timeEnd);" +
+      "M('group','log',C.group);M('groupCollapsed','log',C.group);M('groupEnd','log',C.groupEnd);" +
       "self.addEventListener('unhandledrejection',function(e){var r=e.reason,s=String(r&&r.stack||'').split('\\n'),n=null;" +
       "for(var i=0;i<s.length&&n===null;i++){var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);if(m)n=Number(m[1])}" +
       "P({t:'log',level:'error',text:'Uncaught (in promise) '+F(r),line:n})});})();";
