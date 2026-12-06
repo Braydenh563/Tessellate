@@ -1,4 +1,6 @@
-"""The owner, 2026-12-06: "I pressed finish on a goal and it dissappeared but I cant undo or ctrl z it".
+"""Source text: the finish toast's undo is wired in goals-view.js; the test reads that a finish offers undo and that the menu call stays in load order, which needs a browser to drive.
+
+The owner, 2026-12-06: "I pressed finish on a goal and it dissappeared but I cant undo or ctrl z it".
 Finish and Reopen in the Goals tab go through `setDone`, which offers Undo (toast and Ctrl+Z, `offerUndo`
 pushes onto the undo stack) and says where a finished goal went; the API sets a goal back with done false."""
 

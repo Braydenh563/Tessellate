@@ -1,4 +1,6 @@
-"""A rename to nothing is refused at every PATCH body (L-general-135, audit B1).
+"""Source text: the refusals are checked on the request bodies themselves; the source half checks every rename prompt in the frontend asks for a required name, which no route call can see.
+
+A rename to nothing is refused at every PATCH body (L-general-135, audit B1).
 
 Spaces then Enter stored `title: ""` on a recording. Each body below takes its name, trims it, and wants one
 character left. A trimmed name is also what is stored, so " Sprint " is kept as "Sprint".

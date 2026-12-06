@@ -1,4 +1,6 @@
-"""The clip window files a page under the address the browser says sent it (L-general-134).
+"""Source text: the origin check lives in clip.js's message handler, which only a browser sends; the function's text is run in node, and the handler is read to show it passes the claim through that function.
+
+The clip window files a page under the address the browser says sent it (L-general-134).
 
 `clip.js` took the `url` in the message payload as the page's address. `sourceUrl` keeps it only when its
 origin is the message's `event.origin`; otherwise the sender's origin stands in. Run in node on the function's text.

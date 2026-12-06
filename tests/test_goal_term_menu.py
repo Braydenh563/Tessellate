@@ -1,4 +1,6 @@
-"""L-ui-modernisation-316 (the owner, 2026-12-06: "the term selection fo goals needs redesigning").
+"""Source text: the Term and Repeat submenus are built by the shared menu recipe; that they use kebabMenu radio items and not a private widget is a rule about the source (standing order 11).
+
+L-ui-modernisation-316 (the owner, 2026-12-06: "the term selection fo goals needs redesigning").
 
 Term (a goal) and Repeat (a list) were `editorChoiceDialog`: a modal of five equal filled buttons in one row that ran
 off the card's left edge, took the Cancel with it and never said which term was on. They are a submenu of the card's

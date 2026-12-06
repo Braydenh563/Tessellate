@@ -1,4 +1,6 @@
-"""Shell audit 2026-12-06: small fixes, one test each (LEDGER L-general-141 and 142, L-ui-modernisation-354 on)."""
+"""Source text: several of these fixes are client-side guards (a double click, an undo toast, a count label) in scripts the test client cannot run, so their wiring is read from the scripts; the server fixes are driven.
+
+Shell audit 2026-12-06: small fixes, one test each (LEDGER L-general-141 and 142, L-ui-modernisation-354 on)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""L-general-138: "Open sessions 47" said a number and nothing else.
+"""Source text: the session rows are driven through the client; the source half checks the Settings list names each session and offers sign-out, which needs a browser to render.
+
+L-general-138: "Open sessions 47" said a number and nothing else.
 
 Reloads do not mint sessions (measured); each fresh browser profile or
 password unlock does, and an abandoned one lives until the idle limit. So the
