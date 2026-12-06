@@ -108,6 +108,16 @@ _SALUTATION = lazy_compile(r"^(?:dear|hi|hello|hey)\s+(?:diary|journal|notebook)
 _REPEATED_STOP = lazy_compile(r"([!?])[!?]+")
 #: A line of code ("rent = 280", "print(rent + food)") keeps its case: quoted as written, never raised as prose (L-chat-330).
 _CODE_START = lazy_compile(r"^[a-z_][\w.]*(?:\(|\s*[-+*/]?=\s*\S)")
+def _tidy_prose(text: str, kind: str) -> str:
+    """Prose without its salutation and doubled stops (L-chat-331)."""
+    return _REPEATED_STOP.sub(r"\1", _SALUTATION.sub("", text, count=1)) if kind == "prose" else text
+
+
+def _raise_first(text: str) -> str:
+    """The first letter raised, except on a line of code (L-chat-330)."""
+    return text[0].upper() + text[1:] if text[0].islower() and not _CODE_START.match(text) else text
+
+
 _HEADING_LEAD = lazy_compile(r"[ \t]{0,3}#{1,6}[ \t]+")
 
 
@@ -295,16 +305,14 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     text = plain_words(" ".join(raw.split()))
     #: A salutation opens no claim ("Dear diary, today ...") and "!!" is one
     #: stop said twice (L-chat-331); both leave a span of the note itself.
-    if kind == "prose":
-        text = _REPEATED_STOP.sub(r"\1", _SALUTATION.sub("", text, count=1))
+    text = _tidy_prose(text, kind)
     if not text:
         return None
     if len(text) > MAX_QUOTE_CHARS:
         cut = text[:MAX_QUOTE_CHARS]
         space = cut.rfind(" ")
         text = (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
-    if text[0].islower() and not _CODE_START.match(text):
-        text = text[0].upper() + text[1:]
+    text = _raise_first(text)
     words = _words(text)
     #: A fragment of one or two words ("Booked.", "Ideas") is not a claim and
     #: reads as noise quoted on its own. A list item is read inside its list,
