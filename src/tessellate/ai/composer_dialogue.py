@@ -1028,6 +1028,10 @@ def _frame_days(text: str, today) -> list[str]:  # noqa: ANN001  # a date
     days: list[str] = []
     for _s, _e, phrase in when_words.find(lead):
         got = when_words.resolve(phrase, datetime.combine(today, time_type(9)))
+        #: A day with no year that `resolve` rolled a year ahead ("on 6 November" said on 10 November) was this
+        #: year's, said of the past: the frame keeps the day the answer meant (L-chat-327).
+        if got is not None and not re.search(r"\b\d{4}\b", phrase) and (got.date() - today).days > 300:
+            got = got.replace(year=got.year - 1)
         if got is not None and got.date().isoformat() not in days:
             days.append(got.date().isoformat())
     return days[:FRAME_NOTES]

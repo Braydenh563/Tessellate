@@ -95,7 +95,10 @@ def _that_week(text: str, last: dict, today: date) -> str | None:
     if found.group("unit").lower() != "week":
         return f"what's on {_said(day, today)}?"
     monday = day - timedelta(days=day.weekday())
-    return f"what is due between {_said(monday, today)} and {_said(monday + timedelta(days=6), today)}?"
+    sunday = monday + timedelta(days=6)
+    #: The year on the second end only: it belongs to both (`recognise_windows._shared_year`); on both ends the window misses.
+    first = _said(monday, today).removesuffix(f" {monday.year}")
+    return f"what is due between {first} and {_said(sunday, today)}?"
 
 
 def _unit_days(unit: str, first: date, last: date) -> tuple[date, date] | None:
