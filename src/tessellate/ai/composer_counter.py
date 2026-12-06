@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
+from tessellate.ai import realise
 from tessellate.ai.composer_clock import clean, computed
 from tessellate.ai.composer_study import Ctx, Reply
 
@@ -118,5 +119,5 @@ def answer(ctx: Ctx) -> Reply | None:
     title = title_of(note)
     return computed(
         f"{n} {found.group('name').strip()}, {said}." if when else f"{n} {found.group('name').strip()} so far, {said}.",
-        f"the dated lines of your note “{title}”" + (f" from {since:%-d %B} to {until:%-d %B %Y}" if since else ""),
+        f"the dated lines of your note “{title}”" + (f" from {realise.say_day(since, weekday=False)} to {realise.say_day(until, weekday=False)} {until.year}" if since else ""),
     )

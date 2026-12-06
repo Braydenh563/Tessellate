@@ -84,3 +84,12 @@ def test_a_reminder_day_follows_the_date_order(monkeypatch):
     _month_first(monkeypatch)
     #: Before, the reminders answer built its own "Friday 18 December" and never read the setting.
     assert composer_reminders._day_said(datetime(2026, 12, 18, 19, 0), NOW.date()) == "Friday December 18 at 7pm"
+
+
+def test_goal_and_chip_days_follow_the_date_order(monkeypatch):
+    from tessellate.ai import composer_goals
+
+    _month_first(monkeypatch)
+    today = NOW.date()
+    assert composer_goals._when("2026-12-31", today) == ", by December 31"
+    assert composer_goals._when("2027-01-05", today) == ", by January 5, 2027"
