@@ -87,11 +87,23 @@
     }
   }
 
+  //: **The page's claim of its own address is checked, not trusted** (L-general-134). `event.origin` is the
+  //: browser's word for who sent the message; a `url` of another origin is dropped for the sender's origin, so a
+  //: page cannot have its clip filed under another site's address.
+  function sourceUrl(claimed, origin) {
+    try {
+      if (new URL(claimed).origin === origin) return claimed;
+    } catch {
+      // Not a URL: falls to the origin below.
+    }
+    return origin && origin !== "null" ? origin : "";
+  }
+
   window.addEventListener("message", (event) => {
     if (!window.opener || event.source !== window.opener) return;
     const data = event.data;
     if (!data || data.type !== "memorymap-clip" || clip.html) return;
-    clip.url = String(data.url || clip.url).slice(0, 2000);
+    clip.url = sourceUrl(String(data.url || clip.url).slice(0, 2000), event.origin);
     clip.title = String(data.title || clip.title).slice(0, 300);
     clip.selection = String(data.selection || clip.selection).slice(0, 200_000);
     clip.html = String(data.html || "").slice(0, MAX_HTML);

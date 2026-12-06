@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9465, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 13000, test files 3767, tests 27184, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9466, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 13000, test files 3769, tests 27189, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
-## Frontend functions (9465)
+## Frontend functions (9466)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1768,17 +1768,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `closeForgotPassword` | frontend/js/account-recovery.js:109 |
 | `forgotChoose` | frontend/js/account-recovery.js:41 |
 | `forgotError` | frontend/js/account-recovery.js:118 |
-| `makeRecoveryKey` | frontend/js/account-recovery.js:406 |
-| `offerRecoveryKey` | frontend/js/account-recovery.js:345 |
+| `makeRecoveryKey` | frontend/js/account-recovery.js:436 |
+| `offerRecoveryKey` | frontend/js/account-recovery.js:373 |
 | `openForgotPassword` | frontend/js/account-recovery.js:90 |
 | `openResetLogs` | frontend/js/account-recovery.js:200 |
-| `recoveryAccountRow` | frontend/js/account-recovery.js:443 |
+| `recoveryAccountRow` | frontend/js/account-recovery.js:473 |
 | `recoveryFields` | frontend/js/account-recovery.js:31 |
 | `requestResetCode` | frontend/js/account-recovery.js:177 |
 | `saveRecoveryKeyFile` | frontend/js/account-recovery.js:263 |
-| `showRecoveryKey` | frontend/js/account-recovery.js:319 |
-| `showRecoveryOffer` | frontend/js/account-recovery.js:356 |
-| `showRestoreOffer` | frontend/js/account-recovery.js:457 |
+| `showRecoveryKey` | frontend/js/account-recovery.js:343 |
+| `showRecoveryOffer` | frontend/js/account-recovery.js:384 |
+| `showRestoreOffer` | frontend/js/account-recovery.js:487 |
 | `submitPasswordReset` | frontend/js/account-recovery.js:210 |
 | `submitRecovery` | frontend/js/account-recovery.js:126 |
 | `syncResetSubmit` | frontend/js/account-recovery.js:168 |
@@ -3274,17 +3274,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openCitationPeek` | frontend/js/citation-peek.js:56 |
 | `scheduleCitationPeekClose` | frontend/js/citation-peek.js:13 |
 
-### frontend/js/clip.js (11)
+### frontend/js/clip.js (12)
 
 | Name | File:line |
 |---|---|
 | `$` | frontend/js/clip.js:18 |
-| `call` | frontend/js/clip.js:102 |
+| `call` | frontend/js/clip.js:114 |
 | `describe` | frontend/js/clip.js:59 |
 | `fromFragment` | frontend/js/clip.js:77 |
 | `nounCount` | frontend/js/clip.js:28 |
 | `pageText` | frontend/js/clip.js:34 |
-| `save` | frontend/js/clip.js:109 |
+| `save` | frontend/js/clip.js:121 |
+| `sourceUrl` | frontend/js/clip.js:93 |
 | `status` | frontend/js/clip.js:53 |
 | `stored` | frontend/js/clip.js:44 |
 | `token` | frontend/js/clip.js:51 |
@@ -33895,7 +33896,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27184)
+## Tests (27189)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34445,6 +34446,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_clear_app_cache.py | 8 |
 | tests/test_client_key_idempotent.py | 2 |
 | tests/test_client_log_rate_limit.py | 2 |
+| tests/test_clip_origin_l134.py | 2 |
 | tests/test_clip_rings_ui43.py | 3 |
 | tests/test_clip_text.py | 1 |
 | tests/test_clipped_readers_1525c.py | 14 |
@@ -36712,6 +36714,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_recordings_library.py | 25 |
 | tests/test_recordings_retry_1030.py | 4 |
 | tests/test_records_a3.py | 16 |
+| tests/test_recovery_key_close_l133.py | 3 |
 | tests/test_recurring_rules_l493.py | 1 |
 | tests/test_recycle_bin.py | 18 |
 | tests/test_redate.py | 7 |
@@ -38094,12 +38097,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:138 |
+| Needs hardware | docs/roadmap/LEDGER.md:136 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:134 |
+| Owner calls | docs/roadmap/LEDGER.md:132 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38279,7 +38282,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:143 |
+| Plan session briefs | docs/roadmap/LEDGER.md:141 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38341,25 +38344,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:26 |
-| chat | docs/roadmap/LEDGER.md:159 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:243 |
+| chat | docs/roadmap/LEDGER.md:157 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:241 |
 | documents | docs/roadmap/LEDGER.md:68 |
-| documents | docs/roadmap/LEDGER.md:183 |
+| documents | docs/roadmap/LEDGER.md:181 |
 | general | docs/roadmap/LEDGER.md:112 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:147 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:255 |
+| graph | docs/roadmap/LEDGER.md:145 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:253 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:72 |
-| mindmap | docs/roadmap/LEDGER.md:195 |
+| mindmap | docs/roadmap/LEDGER.md:193 |
 | timeline | docs/roadmap/LEDGER.md:108 |
-| timeline | docs/roadmap/LEDGER.md:219 |
+| timeline | docs/roadmap/LEDGER.md:217 |
 | ui-modernisation | docs/roadmap/LEDGER.md:74 |
-| ui-modernisation | docs/roadmap/LEDGER.md:207 |
+| ui-modernisation | docs/roadmap/LEDGER.md:205 |
 | whiteboard | docs/roadmap/LEDGER.md:66 |
-| whiteboard | docs/roadmap/LEDGER.md:171 |
+| whiteboard | docs/roadmap/LEDGER.md:169 |
 | world-class | docs/roadmap/LEDGER.md:110 |
-| world-class | docs/roadmap/LEDGER.md:231 |
+| world-class | docs/roadmap/LEDGER.md:229 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
