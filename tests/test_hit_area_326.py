@@ -12,3 +12,23 @@ def test_the_overlay_covers_chips_swatches_and_wiki_links():
     for sel in (".chip-interactive", ".suggested-tag-take", ".wiki-link", ".swatch-option"):
         assert sel in block
     assert "calc((100% - max(var(--target-min), 1.5rem)) / 2)" in block
+
+
+def _read(name):
+    return (CSS / name).read_text(encoding="utf-8")
+
+
+def test_the_take_half_is_a_touch_floor_and_the_chip_overlay_is_off():
+    text = _read("01-forms-settings.css")
+    head = text.index("The take half's box is the touch floor too")
+    block = text[head : head + 900]
+    assert "min-height: var(--target-min)" in block
+    assert "margin-block: calc((1.5rem - var(--target-min)) / 2)" in block
+    assert ".entry-meta > .chip.suggested-tag::after" in block
+
+
+def test_the_capture_tags_field_and_link_pill_menu_reach_the_floor():
+    assert "min-height: var(--target-min)" in _read("capture-card-lazy.css").split(".capture-card-tags {", 1)[1][:400]
+    text = _read("07-whiteboard-misc.css")
+    assert "#entry-list > li .link-connection > .menu-wrap > button::after" in text
+    assert "inset: calc((var(--control-h-hit) - var(--target-min)) / 2) 0;" in text
