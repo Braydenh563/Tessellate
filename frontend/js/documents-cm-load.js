@@ -317,9 +317,16 @@
     //: A pattern that does not parse says so (L-documents-141: "(alpha" with Regexp said nothing).
     if (!query.valid) return "Not a valid pattern";
     let n = 0;
-    for (const cursor = query.getCursor(state); n < DOC_SEARCH_COUNT_CAP && !cursor.next().done;) n += 1;
+    let at = 0;
+    //: Which match the selection is on (L-documents-161), so the panel says "2 of 4" and not only "4 matches".
+    const { from, to } = state.selection.main;
+    for (const cursor = query.getCursor(state); n < DOC_SEARCH_COUNT_CAP && !cursor.next().done;) {
+      n += 1;
+      if (cursor.value.from === from && cursor.value.to === to) at = n;
+    }
     if (!n) return "No matches";
-    return n >= DOC_SEARCH_COUNT_CAP ? "1,000+ matches" : `${n} match${n === 1 ? "" : "es"}`;
+    if (n >= DOC_SEARCH_COUNT_CAP) return "1,000+ matches";
+    return at ? `${at} of ${n}` : `${n} match${n === 1 ? "" : "es"}`;
   }
   //: The panel's words come with its count: one extension the editor already takes (documents-view.js).
   function docCmSearchCount(CM) {
@@ -329,7 +336,7 @@
         const { view } = update;
         if (!CM.search.searchPanelOpen(view.state)) return void (this.query = null);
         const query = CM.search.getSearchQuery(view.state);
-        if (!update.docChanged && this.query?.eq(query)) return;
+        if (!update.docChanged && !update.selectionSet && this.query?.eq(query)) return;
         const panel = view.dom.querySelector(".cm-search");
         if (!panel) return;
         this.query = query;

@@ -287,7 +287,12 @@ def test_tab_accepts_the_suggestion_and_enter_stays_the_lists():
     assert 'key: "Tab"' in extras and "Prec.highest" in extras
     tab = _function("docCompleteTab")
     assert "acceptCompletion(view)" in tab and "docEmmetExpandAtCaret(view" in tab
-    assert "Enter" not in extras, "Enter belongs to the list's own keymap"
+    #: Intent moved (audit 1206 row 5): Enter is still the list's, except when the chosen row is the very word typed,
+    #: where taking it added no newline; `docCompleteEnter` closes the list then and lets the newline through.
+    assert extras.index("docCompleteEnterKeys(CM)") < extras.index("CM.autocomplete.autocompletion(config)"), "ahead of the list's own Enter"
+    assert 'key: "Enter", run: (view) => docCompleteEnter(view, CM)' in _function("docCompleteEnterKeys")
+    enter = _function("docCompleteEnter")
+    assert "closeCompletion(view)" in enter and "return false;" in enter and "acceptCompletion" not in enter
 
 
 def test_css_uses_its_own_source_in_place_of_the_packages():

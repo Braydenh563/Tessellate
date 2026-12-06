@@ -18,6 +18,8 @@ function docDebugExtension(CM) {
       const dot = document.createElement("span");
       dot.className = `cm-debug-bp${this.cond ? " is-cond" : ""}`;
       dot.title = this.cond ? `Breakpoint when ${this.cond}` : "Breakpoint";
+      dot.setAttribute("role", "img");
+      dot.setAttribute("aria-label", dot.title);
       return dot;
     }
   }
@@ -60,6 +62,12 @@ function docDebugExtension(CM) {
     markers: (view) => view.state.field(field),
     initialSpacer: () => new DebugMark(""),
     domEventHandlers: {
+      //: An empty cell says what a press does (L-documents-162), set on the first hover.
+      mouseover: (_view, _line, event) => {
+        const cell = event.target?.closest?.(".cm-gutterElement");
+        if (cell && !cell.title) cell.title = "Toggle a breakpoint (F9)";
+        return false;
+      },
       mousedown: (view, line, event) => {
         if (event.button !== 0) return false;
         docDebugToggleAt(view, line.from);
@@ -108,7 +116,9 @@ function docDebugToggleAt(view, pos, cond) {
     if (at === from) had = mark;
   });
   const on = cond !== undefined ? true : !had;
-  view.dispatch({ effects: parts.toggle.of({ pos: from, on, cond: cond ?? "" }) });
+  //: Said aloud as well as drawn (L-documents-162): F9 changed nothing a screen reader could hear.
+  const said = `${on ? (cond ? "Conditional breakpoint set" : "Breakpoint set") : "Breakpoint removed"} on line ${view.state.doc.lineAt(from).number}`;
+  view.dispatch({ effects: [parts.toggle.of({ pos: from, on, cond: cond ?? "" }), window.CM6.view.EditorView.announce.of(said)] });
   return true;
 }
 

@@ -14,6 +14,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph, on a touch screen a drag that starts on a note moves the note again (it panned the map: `d3.pointer` reads no point from a TouchEvent); two fingers are always the pinch (390x844: note moved 0 to 75 world units, camera 77 px to 0; pinch ratio 3.5). L-graph-35.
 - Graph, a toast no longer sits on the zoom buttons: `toastLift` ran on every toast and took away the graph's lift; the graph now registers its lift with it (zoom buttons covered by a toast, 1440: 2 of 4 to 0, 390: 3 of 4 to 0). L-graph-34.
 - Graph, the note popup's Save over a newer save from another window now asks (Keep mine, Take theirs, Not now) instead of replacing it: the popup sends the hash it opened on (driven: PUT 409 then the conflict card, the other window's line kept). L-graph-33.
+- Fixed: changing a document's file type says so and can be undone (L-documents-163).
+- Fixed: setting a breakpoint is announced to screen readers and the marker and empty lane say what they are (L-documents-162).
+- Fixed: the code find panel says which match it is on, such as 2 of 4 (L-documents-161).
+- Fixed: Ctrl+F in the second half of a split code view opens find there, not in the first half (L-documents-160).
+- Fixed: the Insert today's date command no longer shows a fixed example date in its name (L-documents-159).
+- Fixed: a code file's shortcut sheet and command palette no longer list prose commands that do nothing there (L-documents-158).
+- Fixed: a Run script that leaves a setInterval going now stops at the ten second limit instead of waiting on timers for ever (L-documents-157).
+- Fixed: an HTML preview can no longer draw an input prompt in the app's run log (L-documents-156).
+- Fixed: the Run console prints console.table, dir, assert, trace, count, time and group, shows Map and Set by their entries and drops %c (L-documents-155).
+- Fixed: the code editor minimap no longer logs a content security policy error for every font it measures (L-documents-154).
+- Code editor, a test now holds the phone ⋯ menu to its three code rows (Format, Snippets, Assistant); the audit's claim that no menu reached them did not reproduce (L-documents-153).
+- Code editor, Enter in a completion list that holds only the word already typed is a new line, no longer a no-op that glued the next line onto this one (L-documents-150).
+- Code editor, downloading a code document keeps the dot in its name: greet.py saves as greet.py, not greetpy.py (L-documents-149).
+- Code editor, a 20,000-line file scrolls and types lighter: bracket colours count only the text past the last scan instead of from offset 0, the space width is not re-read on a scroll, and a code file is no longer scanned for front matter on each key (L-documents-152).
+- Code editor, an HTML preview can no longer open a WebRTC connection from its own page (STUN packets to a local socket 4 to 0); a nested frame can still, which has its own ledger row (L-documents-151).
+- Code editor, typing in a type picker filter no longer moves the focus to a row: the menu type-ahead ignores keys typed in a text field, for every menu with a filter (L-documents-148).
+- Code editor, a run whose tab went away no longer stays in Activity as running: the lease prune now ends its ledger run as "ended: tab closed" (L-documents-147).
 - Companion, the corner figure no longer re-perches for each editor view or document you flick through: a perch gone or a control under it must hold for 0.6 s before it moves, and layout moves come once in 3 s at most (390 wide, 10 documents and 20 view switches in 15 s: 15 moves to 4, 83 position changes to 18; 1024 wide: 23 moves to 5). L-ui-modernisation-317.
 - Companion, the idle frame timing added for L-ui-modernisation-318 no longer runs under "Still when idle" (its first two quiet seconds were timed, a frame loop inside companionperf's idle window): Atlas idle +0.129 to +0.092 ms a frame, CI had 0.290 against 0.2.
 

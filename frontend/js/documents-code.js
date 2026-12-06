@@ -446,8 +446,9 @@ window.addEventListener("message", (event) => {
   }
   //: input() past the Input box's lines, asked mid-run (Brief 70): the
   //: worker waits on D2's buffer for the answer, so the ten seconds wait too.
+  //: Only the Python runner asks (L-documents-156): an HTML preview can post the same words, and its text would be drawn as the app's own prompt.
   if (data.t === "input") {
-    docRunAsk(String(data.prompt || ""));
+    if (docRun.frame.dataset.runner === DOC_RUN_SANDBOX_PY_URL) docRunAsk(String(data.prompt || ""));
     return;
   }
   //: A debugger stop (D2, D3): the Debug tab shows it; the ten seconds wait.
@@ -460,7 +461,9 @@ window.addEventListener("message", (event) => {
   //: when its top level is and no timer of its own is pending (the worker
   //: counts them and says `idle` when the last one goes); a page stays live.
   if (data.t === "done") {
-    clearTimeout(docRun.timer);
+    //: A script that left a timer running is still running: its ten seconds go on (L-documents-157).
+    const waiting = data.pending > 0 && !docRun.debug && !docRun.tests && !docRun.dom.classList.contains("is-page") && !["css", "svg"].includes(docFileType().ext);
+    if (!waiting) clearTimeout(docRun.timer);
     if (docRun.debug) {
       docDebugEnded(String(data.ended || "done"));
       return;
@@ -479,6 +482,7 @@ window.addEventListener("message", (event) => {
     return;
   }
   if (data.t === "idle") {
+    clearTimeout(docRun.timer);
     if (docRun.running) docRunSetStatus("Finished.", false);
     return;
   }
@@ -540,6 +544,8 @@ function docCompletionExtras(CM, type) {
   const config = { activateOnTyping: true, maxRenderedOptions: 60 };
   if (type.ext === "css") config.override = docCssSources(CM);
   return [
+    //: Before `autocompletion`: the list's own Enter is Prec.highest too, and the earlier extension answers first.
+    docCompleteEnterKeys(CM),
     CM.autocomplete.autocompletion(config),
     type.ext === "html" ? CM.html.htmlLanguage.data.of({ autocomplete: docEmmetSource(CM, "html") }) : [],
     //: The JSX dialect shares JavaScript's language data, so this reaches a

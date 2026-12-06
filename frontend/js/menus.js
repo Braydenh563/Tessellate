@@ -1129,7 +1129,8 @@
   //: Type-ahead (APG menu and listbox): letters typed within half a second make one prefix, and the next row starting with it takes the focus, after the current one so a repeated letter walks the matches. True when a row took it.
   wireMenuKeyboard.typeahead = function (menu, items, current, event) {
     const plain = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (!plain || (event.key === " " && !menu._typed)) return false;
+    //: A letter typed in the menu's own filter field is the field's, not a prefix to find a row by (it stole the focus).
+    if (!plain || (event.key === " " && !menu._typed) || event.target.closest?.("input, textarea")) return false;
     clearTimeout(menu._typedTimer);
     menu._typed = (menu._typed || "") + event.key.toLowerCase();
     menu._typedTimer = setTimeout(() => (menu._typed = ""), 500);

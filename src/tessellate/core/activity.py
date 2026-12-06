@@ -196,7 +196,11 @@ def start(
 def _prune() -> None:
     """Drop the leased jobs nobody renewed. Called with `_lock` held."""
     for job_id in [job_id for job_id, job in _jobs.items() if job.expired]:
-        del _jobs[job_id]
+        job = _jobs.pop(job_id)
+        #: Its ledger run ends too, or /tasks lists it as running for ever.
+        if job.run is not None:
+            job.run.cancel("ended: tab closed")
+            job.run.finish()
 
 
 def count(kind: str) -> int:

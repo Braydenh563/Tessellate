@@ -74,17 +74,20 @@
   //: saved at once (a mode that has visibly switched but not persisted is one
   //: reload away from silently reverting); on a blank page it is the type the
   //: first keystroke will create.
-  async function docTypeChoose(ext) {
+  async function docTypeChoose(ext, quiet = false) {
     if (!currentDoc) {
       docTypeState.pending = ext === "md" ? null : ext;
       docSetPlaceholder(docBlankPlaceholder());
       syncDocFileType({ prose: false });
       return;
     }
-    if ((currentDoc.file_type || "md") === ext) return;
+    const before = currentDoc.file_type || "md";
+    if (before === ext) return;
     currentDoc = { ...currentDoc, file_type: ext };
     syncDocFileType();
     await saveDocument({ silent: true });
+    //: A type change swaps the editor, the toolbar and the run panel, so it says so and can be taken back (L-documents-163).
+    if (!quiet) offerUndo(`Changed the file type to .${ext}`, `Now a .${ext} file.`, () => docTypeChoose(before, true), () => docTypeChoose(ext, true));
   }
 
   function docBlankPlaceholder() {
