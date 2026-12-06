@@ -197,9 +197,9 @@
 
   //: A query typed before the meaning tables landed is read again with them.
   document.addEventListener("meaning-ready", () => {
-    const box = $("settings-search");
+    const box = document.getElementById("settings-search");
     if (box?.value) filterSettings(box.value);
-    const help = $("help-search");
+    const help = document.getElementById("help-search");
     if (help?.value) helpApplySearch(help.value);
   });
 
@@ -283,9 +283,8 @@
     requestAnimationFrame(() => {
       const el = row.el;
       if (!el.isConnected) return;
-      for (let fold = el.closest("details"); fold; fold = fold.parentElement?.closest("details")) {
-        fold.open = true;
-      }
+      for (let fold = el.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+      window.toolGroupOpen?.(el);
       if (!el.getClientRects().length) return;
       const panel = el.closest(".appearance-panel-body");
       //: The panel scrolls inside the window, so "in the window" is not "in view" there.
@@ -941,8 +940,9 @@
         details.open = searching || (helpOpenBefore?.get(details) ?? details.open);
         if (searching || details._painted) helpTopicPaint(details, rx);
       }
-      list.classList.toggle("hidden", !any);
-      list.previousElementSibling?.classList.toggle("hidden", !any);
+      const fold = list.parentElement;
+      fold.classList.toggle("hidden", !any);
+      fold.open = searching ? any : (helpOpenBefore?.get(fold) ?? fold.open);
     }
     //: The tours and the Atlas row are sections of the page too.
     let others = 0;
@@ -1044,7 +1044,7 @@
           list.className = "help-accordion";
           list.dataset.helpGroup = group.title;
           for (const topic of group.topics) list.appendChild(helpTopicRow(topic));
-          parts.push(head, list);
+          parts.push(helpGroupFold(head, list, group.title));
         }
         box.replaceChildren(...parts);
         box.removeAttribute("aria-busy");

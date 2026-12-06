@@ -1,0 +1,45 @@
+"""Source text: heights and long tasks are measured in a browser (the 4x CPU sweeps); this pins what made them.
+
+L-ui-modernisation-384: Help and Tools panes fold, the palette's first key builds no Settings body."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(rel):
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def test_help_groups_are_closed_folds_remembered_by_key():
+    tools = read("frontend/js/settings-pane-tools.js")
+    body = tools[tools.index("function helpGroupFold") :][:700]
+    assert '"settings-fold help-group-fold"' in body
+    assert "=== true" in body and "fold.dataset.foldKey = key" in body
+    assert "parts.push(helpGroupFold(head, list, group.title))" in read("frontend/js/settings-find.js")
+    # A search opens a group holding a hit; clearing puts it back.
+    assert "fold.open = searching ? any" in read("frontend/js/settings-find.js")
+
+
+def test_credits_and_tool_groups_start_shut_at_every_width():
+    html = read("frontend/surfaces/settings.html")
+    assert re.search(r'<details class="settings-group settings-fold" data-fold-key="help-credits" id="credits-fold">', html)
+    panes = read("frontend/js/settings-controls-panes.js")
+    assert "const shut = true;" in panes
+    assert "function toolGroupOpen" in panes
+    # A deep link, a reveal and Settings find open the group a tool sits in.
+    for rel in ("frontend/js/settings.js", "frontend/js/settings-find.js", "frontend/js/reveal-targets.js"):
+        assert "toolGroupOpen" in read(rel), rel
+
+
+def test_meaning_ready_does_not_build_the_settings_body():
+    js = read("frontend/js/settings-find.js")
+    handler = js[js.index('addEventListener("meaning-ready"') :][:400]
+    assert 'document.getElementById("settings-search")' in handler
+    assert "$(" not in handler
+
+
+def test_palette_feature_rows_are_cached_per_signature():
+    js = read("frontend/js/app-palette.js")
+    body = js[js.index("function paletteFeatureRows") :][:1600]
+    assert "paletteGen.features" in body and "signature" in body

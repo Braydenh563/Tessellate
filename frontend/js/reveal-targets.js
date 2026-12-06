@@ -569,7 +569,8 @@
     if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
     const folded = el?.closest("details.dock-menu:not([open])");
     if (folded) folded.open = true;
-    return Boolean(folded);
+    const group = window.toolGroupOpen?.(el);
+    return Boolean(folded || group);
   }
 
   async function revealFeature(key, arg = "") {
