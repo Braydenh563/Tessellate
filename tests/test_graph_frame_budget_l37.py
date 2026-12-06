@@ -37,7 +37,9 @@ def _node(src: str):
 
 def test_a_vendored_library_never_goes_into_the_bundle_and_runs_first():
     app = app_js_text()
-    region = _between(app, "function lazyBundleUrl(files) {", "function ensureModule(name) {")
+    #: The loader moved to lazy-entries.js as lazyBundleRuns (a vendor file splits a run, L-general-156); the claim is the same.
+    start = app.index("function lazyBundleRuns(files) {")
+    region = app[start : app.index("\n}\n", app.index("function lazyFiles(", start)) + 3]
     out = _node(
         "const calls = []; const lazyFileLoads = new Map(); const lazyAssetStamp = () => '';\n"
         "const lazyScript = (f) => (calls.push(f), Promise.resolve(true));\n"
