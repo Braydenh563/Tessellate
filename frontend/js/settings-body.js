@@ -203,12 +203,33 @@ const SURFACES = Object.assign(new Map(), {
   //: build to move back (L676: a closed Settings kept up to 12,000 elements in the page).
   park(name) {
     const entry = SURFACES.get(name);
-    const host = document.getElementById(name);
-    if (!entry?.done || !host) return;
+    //: The host is the element the surface was built into (a nested one, the board, has no id of its own).
+    const host = entry?.host ?? document.getElementById(name);
+    if (!entry?.done || !host?.isConnected) return;
     const frag = document.createDocumentFragment();
     frag.append(...host.childNodes);
     host.append((entry.tpl = document.createElement("template")));
     Object.assign(entry, { frag, done: false });
+  },
+  //: **Closed for a minute, out of the page** (L-general-152): the board's 5,300 elements stayed in the page for the
+  //: rest of the session after one visit. A surface built and then not drawn for `ms` is parked; the next build
+  //: moves it back, and a `$` for one of its ids builds it again (`surfaceFind`), so nothing reads a null.
+  idlePark(name, ms = 60000) {
+    const entry = SURFACES.get(name);
+    if (!entry || entry.idle) return;
+    let since = 0;
+    entry.idle = setInterval(() => {
+      const host = entry.host;
+      if (!entry.done || !host?.isConnected) return (since = 0);
+      if (host.getClientRects().length) return (since = 0);
+      since ||= Date.now();
+      if (Date.now() - since < ms) return;
+      clearInterval(entry.idle);
+      entry.idle = null;
+      SURFACES.park(name);
+    }, Math.min(ms, 10000));
+    //: Not a reason for a script host (the tests run this file in Node) to stay up.
+    entry.idle.unref?.();
   },
   warmLater(delay) {
     const go = () => SURFACES.warm();
@@ -229,7 +250,7 @@ function surfaceBuild(name) {
   const { tpl } = entry;
   entry.done = true;
   entry.tpl = entry.frag = null;
-  const host = tpl.parentNode;
+  const host = (entry.host = tpl.parentNode);
   tpl.replaceWith(frag);
   // The sweeps the page ran over every element at boot, now over the ones that
   // just arrived: help popovers, closed dock-menu lists, tooltip chords.
@@ -246,6 +267,7 @@ function surfaceBuild(name) {
   //: The "Press / for blocks" hint went on the boxes present at DOM ready; this surface's are new.
   window.editorHintAllPlaceholders?.();
   for (const run of entry.after.splice(0)) try { run(); } catch (error) { console.error(error); }
+  if (name === "board") SURFACES.idlePark(name);
   return true;
 }
 
