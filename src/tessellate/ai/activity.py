@@ -140,7 +140,8 @@ def as_recap(text: str) -> str:
     while end and not (span[end - 1].isalnum() or span[end - 1] == "_"):
         end -= 1
     span = span[:end]
-    for said in (span, f"this {span}"):
+    #: "sum up my october": a bare month reads as "in october" (L-chat-337).
+    for said in (span, f"this {span}", f"in {span}"):
         times = when_words.find(said)
         if times and times[0][2].lower() == said.lower():
             return f"what did I do {said}"
@@ -542,6 +543,19 @@ def _named_on(session: Session, day: date) -> list[str]:
     return out
 
 
+def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | None:
+    """A "what did I do" over more than a week, said by theme, then what else changed (L-chat-337)."""
+    from tessellate.ai import period_themes
+
+    if asked.verb != "all" or (asked.end - asked.start).days + 1 < period_themes.MIN_DAYS:
+        return None
+    themed = period_themes.lines(session, rows)
+    other = [_clause(r[1], r[2], r[3]) for r in rows if not (r[1] == "made" and r[2] == "note")]
+    if themed and other:
+        themed.append("- **Also changed:** " + "; ".join(other[:_PER_DAY]) + (f"; and {_n(len(other) - _PER_DAY)} more" if len(other) > _PER_DAY else "") + ".")
+    return themed
+
+
 def answer(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity
     question with a window."""
@@ -560,10 +574,11 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
         return notebook_stats.StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
-    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *_recap_lines(rows, asked, today, glosses)]
+    themed = _themed(session, rows, asked)
+    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
-    if len(rows) > _LIMIT:
+    if len(rows) > _LIMIT and not themed:
         lines.append(f"And {len(rows) - _LIMIT} more.")
     facts = [{"when": r[0].isoformat(), "doing": r[1], "kind": r[2], "what": r[3]} for r in rows[:_LIMIT]]
     return notebook_stats.StatAnswer(kind="activity", text="\n".join(lines), facts=facts)

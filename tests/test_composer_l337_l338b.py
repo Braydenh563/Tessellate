@@ -48,4 +48,6 @@ def test_a_period_summary_answers_with_the_period_notes_not_nothing(client, sess
     _seed(session, *GYM, ("# Old plan\n\nSomething from September.", "2026-09-02T09:00"))
     for q in ("sum up my november", "summarise november", "sum up my notes from november"):
         said = _said(client, q)
-        assert "In November, you wrote three notes" in said and "Old plan" not in said, said
+        #: The month is the activity recap now (by theme past MIN_NOTES, L-chat-337 r9): its head, all three notes, not September's.
+        assert "In November you made three notes" in said and "Old plan" not in said, said
+        assert all(t in said for t in ("Gym routine", "Gym progress", "Meal prep")), said

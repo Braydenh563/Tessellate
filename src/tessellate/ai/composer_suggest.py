@@ -92,6 +92,8 @@ _ASK_FOR = {
     "rename": "Rename a note", "append": "Add a line to a note", "delete": "Delete a note", "find": "Find a note", "open": "Open a note",
     "navigate": "Open settings", "summarise": "Summarise my newest notes",
 }
+#: The offered chips above that name an act but no note: each asks which note, as the bare verb does (L-chat-337).
+_CHIP_KIND = {"link two notes": "link", "unlink two notes": "unlink", "take a tag off": "untag", "add a line to a note": "append"}
 #: Things worth trying, for a request with no direction. Runs with no model.
 _TRY = (
     "What did I write this week?", "Show my open tasks", "What's on today?", "Which notes are not linked to anything?",
@@ -184,6 +186,8 @@ def open_ended(question: str) -> str:
 
     if _VAGUE.match(q):
         return "" if capability.asks(q) else "vague"
+    if (chip := _CHIP_KIND.get(q.lower().rstrip("?.! "))):
+        return chip
     m = _BARE.match(q)
     return _bare_kind(m) if m else ""
 
@@ -309,6 +313,9 @@ _DETAIL = {
     "rename": "Which note, and what should it be called? For example: “rename the gym note to Strength plan”.",
     "move": "Which note, and which category? For example: “move the sourdough note to Cooking”.",
     "link": "Which two notes? For example: “link the gym note to the running note”.",
+    "unlink": "Which two notes? For example: “unlink the gym note from the running note”.",
+    "untag": "Which tag, and from which note? For example: “remove the tag urgent from the boiler note”.",
+    "append": "Which note, and what should it say? For example: “add buy chalk to the gym note”.",
     "reminder": "What should I remind you about, and when? For example: “remind me to call mum on Friday at 9”.",
     "new": "What should the note say? Start with “note:” and the words, for example “note: buy milk and eggs”.",
 }
