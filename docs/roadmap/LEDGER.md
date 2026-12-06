@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 2 | 0 | 0 | 0 | 2 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 5 | 0 | 0 | 0 | 5 |
+| general | 0 | 0 | 0 | 0 | 0 | 0 |
+| all | 0 | 2 | 0 | 0 | 0 | 2 |
 
 ## graph
 
@@ -26,8 +26,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## whiteboard
 
 ## documents
-- [ ] **L-documents-179** `documents` open, M: Lock leaves document drafts in clear when the seal is over its cap: seal them in parts, or drop private documents' drafts with a notice. From PR 222 review 6213806805 (2026-12-06). Evidence: vault-unlock.js keepTypedWords: on a failed first seal it drops @doc-edit-drafts and the retry leaves doc-edit-drafts in localStorage in clear after Lock
-- [ ] **L-documents-180** `documents` open, S: Mermaid frame: prove it cannot navigate itself while a private diagram is in flight, or make a frame per render. From PR 222 review 6213806805 (2026-12-06). Evidence: mermaid frame gets the diagram source by postMessage with targetOrigin *; frame is sandbox allow-scripts, CSP default-src none
 
 ## mindmap
 - [ ] **L-mindmap-31** `mindmap` open, M: Map branch drag with link sketches costs twice the plain drag (at the E2E budget's limit). From CI E2E budgets on 7d07fccea (job 146251018667). Evidence: map-budgets 200 topics at 4x: branch drag 34.6 ms plain, 71.4 ms with 300 link sketches (limit 2x plain = 69.2); on 81a2d2a76 25.4 vs 50.5 (1.99x): the linked drag sits at the limit on every run, so a slow runner fails it
@@ -40,7 +38,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
-- [ ] **L-general-171** `general` open, S: Pin that the Python sandbox never fetches a nested runtime path under Origin null (test loading its package list). From PR 222 review 6213806805 (2026-12-06). Evidence: core/security.py _sandbox_runtime_read allows only flat names under /documents/pyodide/; no test loads the sandbox package list through Origin null
 
 ## Owner calls
 

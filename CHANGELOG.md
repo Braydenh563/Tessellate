@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The null-origin test says it reads the worker as source text. L-general-171.
+- Keep mermaid-draw.js within its line cap. L-documents-180.
+- A private document's copy too big to seal is discarded at Lock. L-documents-179.
 - Hubs in a crowd are named on a leader, landmarks in view first. L-general-170.
 - The idle tween test no longer reads the step before (6 of 75 loaded runs failed, now 0): the overlay fake's `drained()` waits for queued presents.
 - The companion no longer stays hung over a tab's toolbar buttons after a tab switch (a look skipped while the page was being written counted as clear).
