@@ -1,4 +1,6 @@
-"""Two lists the owner found unstyled (2026-12-06, screenshots), measured in the app.
+"""Source text: the styling is a lazy sheet the browser loads; these read which bundle carries it, the sweep measured the result.
+
+Two lists the owner found unstyled (2026-12-06, screenshots), measured in the app.
 
 L-ui-modernisation-310: "Around this note" rows were filled accent buttons with
 centred text and the title running into its cue ("programsLinks here"):

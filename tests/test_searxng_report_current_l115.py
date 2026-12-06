@@ -1,4 +1,6 @@
-"""L-general-115 (the owner 2026-12-05): Settings read "Installed and ready:
+"""Source text: only the last test reads Settings' script, whose label renders in a browser; the rest call the code.
+
+L-general-115 (the owner 2026-12-05): Settings read "Installed and ready:
 press Start SearXNG" yet "What SearXNG reported" showed a traceback ("I havent
 even run it yet"): the log of an earlier session's run. And an engine that
 answered 403 filled the report and the Logs screen with a whole traceback.

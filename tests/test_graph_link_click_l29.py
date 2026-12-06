@@ -1,4 +1,6 @@
-"""Graph linking, click-to-link and Link to one (L-graph-29).
+"""Source text: the link dialog and selection bar run only in a browser over a laid-out map; these read the wiring, the sweep drives it.
+
+Graph linking, click-to-link and Link to one (L-graph-29).
 
 The second click of Link on the map used to write a flat link with no say in
 how the notes connect; it now opens the dialog a drag and "Link to..." use.

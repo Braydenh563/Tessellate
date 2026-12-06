@@ -57,7 +57,8 @@ def test_a_weekly_list_rolls_over_on_monday_clears_ticks_and_keeps_the_week(clie
     assert now["progress"] == {"total": 3, "done": 0, "percent": 0}, "ticks clear and every line carries over"
     assert [i["text"] for i in now["items"]] == ["Bins", "Laundry", "Hoover"]
     assert now["period_start"] == "2026-12-07" and now["periods"] == 1
-    past = client.get(f"/goals/{made['id']}/history").json()["periods"]
+    gid = made["id"]
+    past = client.get(f"/goals/{gid}/history").json()["periods"]
     assert past[0]["start"] == "2026-11-30" and past[0]["done"] == 1 and past[0]["total"] == 3
     assert [i["done"] for i in past[0]["items"]] == [True, False, False]
 

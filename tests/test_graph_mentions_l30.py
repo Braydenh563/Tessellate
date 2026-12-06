@@ -1,4 +1,6 @@
-"""A note's map popup lists notes that name it without a link, one click writes the link (L-graph-30)."""
+"""Source text: the popup file loads lazily in a browser over a laid-out map, so this reads its wiring.
+
+A note's map popup lists notes that name it without a link, one click writes the link (L-graph-30)."""
 
 from __future__ import annotations
 

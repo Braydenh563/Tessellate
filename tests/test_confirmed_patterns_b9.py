@@ -363,13 +363,14 @@ def test_a_card_on_other_notes_has_no_twins(client, session):
 
 def test_merge_folds_the_twin_into_the_card_and_unmerge_gives_it_back(client, session):
     one, two = _doubled(client, session)
-    done = client.post(f"/insights/confirmed/{one['id']}/merge", json={"from_id": two["id"]})
+    fid = one["id"]
+    done = client.post(f"/insights/confirmed/{fid}/merge", json={"from_id": two["id"]})
     assert done.status_code == 200
     items = client.get("/insights/confirmed").json()["items"]
     assert [i["id"] for i in items] == [one["id"]] and items[0]["twins"] == []
     #: The twin's tag still reaches the card that took it.
     assert "gym" in insights.memory(session).subjects()
-    back = client.post(f"/insights/confirmed/{one['id']}/unmerge", json={"from_id": two["id"]})
+    back = client.post(f"/insights/confirmed/{fid}/unmerge", json={"from_id": two["id"]})
     assert back.status_code == 200
     assert {i["id"] for i in client.get("/insights/confirmed").json()["items"]} == {one["id"], two["id"]}
     assert insights.memory(session).confirmed["recurrence:gym"]["id"] == two["id"]
