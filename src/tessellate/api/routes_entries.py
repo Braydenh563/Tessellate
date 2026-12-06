@@ -149,7 +149,7 @@ def _existing_entry(session: Session, entry_id: int):  # noqa: ANN202
 
 
 @router.post("", response_model=EntryOut, status_code=201)
-def create_entry(body: EntryCreate, session: Session = Depends(get_session)) -> EntryOut:
+def create_entry(body: EntryCreate, response: Response, session: Session = Depends(get_session)) -> EntryOut:
     """Save a new note (`capture.create`); the filing thread starts after the answer is shaped."""
     try:
         made = capture.create(session, body)
@@ -157,6 +157,9 @@ def create_entry(body: EntryCreate, session: Session = Depends(get_session)) -> 
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     out = entry_out.to_out(session, made.entry, filed_by=made.filed_by, similar=entry_out.similar_out(made.similar))
     capture.start_background(made)
+    if body.tags_clipped:
+        #: A tag over the limit was cut, not dropped: said, not silent (L-general-132).
+        response.headers["X-Tessellate-Notice"] = "A tag was longer than 60 characters and was shortened."
     return out
 
 

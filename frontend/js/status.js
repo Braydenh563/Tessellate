@@ -1136,13 +1136,16 @@ function toastHost() {
 // It lives here, not in app.js: app.js is at its gzip cap
 // (tests/test_static_compression.py) and this is only called at run time.
 const GENERIC_HTTP_DETAIL = /^(not found|method not allowed|internal error|internal server error|bad request|unprocessable entity|forbidden|bad gateway|service unavailable|gateway timeout)\.?$/i;
+//: Field names the screen words differently (mirrors LABELS in core/validation_copy.py).
+const FIELD_LABELS = { due_at: "due time", remind_at: "reminder time", starts_at: "start time", ends_at: "end time", entry_id: "note id", content: "text", category: "name", q: "search", up_to: "turn to stop at", models: "model list" };
 function plainHttpError(status, detail, fallback = "") {
   if (typeof detail === "string" && detail.trim() && !GENERIC_HTTP_DETAIL.test(detail.trim())) return detail;
   if (typeof detail?.message === "string" && detail.message.trim()) return detail.message;
   if (Array.isArray(detail) && detail.length) {
     const first = detail[0] || {};
     const loc = Array.isArray(first.loc) ? first.loc.filter((part) => part !== "body" && part !== "query" && typeof part !== "number") : [];
-    const field = loc.length ? String(loc.at(-1)).replace(/_/g, " ") : "";
+    const raw = loc.length ? String(loc.at(-1)) : "";
+    const field = FIELD_LABELS[raw] || raw.replace(/_/g, " ");
     return field ? `Check the ${field} and try again.` : "That was not accepted. Check what you entered and try again.";
   }
   if (fallback) return fallback;

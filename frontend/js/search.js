@@ -245,7 +245,7 @@ async function finderSearch(append = false) {
   //: is on, so the other chips still say how many of theirs the query
   //: found. A kind the index holds none of stays a zero either way.
   if (!finderKind) {
-    const found = {};
+    const found = hits.length ? {} : { ...(body.found || {}) };
     for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
