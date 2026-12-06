@@ -56,3 +56,12 @@ def test_every_diagram_copy_confirms():
     assert 'copyText(source, "Mermaid source")' in out and 'copyText(svg, "SVG")' in out
     copy = embed[embed.index("async function copyText(text, what)") :]
     assert copy.index("toast(") < copy.index("\n  }\n")
+
+
+def test_the_rename_field_takes_the_builders_font():
+    """L-documents-139 (row 15): the rename field on the picture was the browser's 13.33 px Arial, 152x21.
+    fontprobe.js at 1440 after: 14.72 px system-ui like the builder, 152x30; the builder's other inputs
+    (search, value fields) already had the app's font."""
+    css = (JS.parent / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    rule = css[css.index(".dgm-rename {") :]
+    assert "font: inherit;" in rule[: rule.index("}")]

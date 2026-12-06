@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: renaming a diagram block on the picture uses the app's font, not the browser's small default (L-documents-139).
 - Fixed: Copy as Mermaid and Copy as SVG on a diagram say they copied, as Copy as picture does (L-documents-134).
 - Fixed: diagram Undo and Redo (buttons, keys and menu) say "Undone." or "Nothing to undo.", and every diagram kind, not only flowcharts, shows its messages under the toolbar (L-documents-132).
 - Fixed: deleting, moving, grouping or reshaping one picked diagram block says "1 block", not "1 blocks" (L-documents-135).

@@ -2230,6 +2230,8 @@
   box-sizing: border-box;
   inline-size: 120px;
   pointer-events: auto;
+  /* A bare input takes the browser's 13.33 px Arial (L-documents-139); the builder's own words instead. */
+  font: inherit;
 }
 
 /* A sequence picture while a part is dragged (diagram-seq-canvas.js): one mark in the overlay, a 2 px accent line in a gap
