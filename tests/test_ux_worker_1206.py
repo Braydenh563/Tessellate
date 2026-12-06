@@ -60,3 +60,8 @@ def test_382_copy_has_no_trailing_ellipsis_in_placeholders_and_no_entry_word():
 
 def test_370_composer_row_is_a_finger_tall_under_touch():
     assert "--control-h-body: var(--target-min);" in CSS
+
+
+def test_369_help_popover_takes_focus_and_gives_it_back():
+    text = js("menus-help.js")
+    assert "panel.focus({ preventScroll: true })" in text and "trigger.focus({ preventScroll: true })" in text
