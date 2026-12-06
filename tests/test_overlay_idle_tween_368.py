@@ -8,8 +8,6 @@ Fixed clock, fake Win32."""
 
 from __future__ import annotations
 
-import time
-
 import numpy as np
 
 from tessellate.core.overlay import tween
@@ -33,13 +31,13 @@ def test_an_idle_step_shows_the_half_way_picture_then_the_new_one_half_a_step_la
     r.show()
     assert wait_for(lambda: r.host.visible)
     idle = _idle_out(r, clock)
-    r._apply(idle)
-    assert wait_for(lambda: fake.layered)
+    r._apply(idle)  # from the start's idle0 this step is itself a tween: its half-way picture is queued to the overlay thread
+    assert fake.drained()  # drawn before the count is read (a read before it saw it arrive as this step's picture)
     before = len(fake.layered)
     wake = r._apply(idle._replace(frame="idle4"))
     half = 0.5 / r.engine._idle_fps()
     assert wake is not None and 0.8 * half * 1000 <= wake <= 1.1 * half * 1000, wake  # one wake for the in-between, not 16 ms polls
-    assert wait_for(lambda: len(fake.layered) == before + 1)
+    assert fake.drained() and len(fake.layered) == before + 1
     a, b = r.sprites.frame("idle3", r._fdpi()), r.sprites.frame("idle4", r._fdpi())
     mid = sprites.mix(a, b, 0.5)
     assert mid is not None and fake.layered[-1]["size"] == (mid.width, mid.height)
@@ -48,7 +46,7 @@ def test_an_idle_step_shows_the_half_way_picture_then_the_new_one_half_a_step_la
     streams = r.engine.update(clock.t).flow or (1,) * 12
     after = r._apply(idle._replace(frame="idle4", flow=streams))
     assert r._last_key[8] is None  # the in-between wake built nothing: the newer streams wait for the next step
-    assert wait_for(lambda: len(fake.layered) == before + 2)
+    assert fake.drained() and len(fake.layered) == before + 2
     assert r._blend is None and (after is None or after > 100)  # the step ends on the new picture and goes back to the engine's wake
     whole, step = _alpha_delta(a.bgra, b.bgra), _alpha_delta(a.bgra, mid.bgra)
     print(f"idle step change: cut {whole}, tweened {step} and {_alpha_delta(mid.bgra, b.bgra)}")
@@ -63,10 +61,10 @@ def test_reduced_motion_cuts_the_idle_step() -> None:
     assert wait_for(lambda: r.host.visible)
     idle = _idle_out(r, clock)
     r._apply(idle)
-    assert wait_for(lambda: fake.layered)
+    assert fake.drained()
     before = len(fake.layered)
     wake = r._apply(idle._replace(frame="idle4"))
-    time.sleep(0.1)
+    assert fake.drained()
     assert len(fake.layered) - before <= 2 and r._blend is None and (wake is None or wake > 100)  # a cut: no in-between, no fast wake
     assert fake.layered[-1]["pixels"][: len(r._target.bgra)] == r._target.bgra
     r.stop()
