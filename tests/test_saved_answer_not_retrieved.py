@@ -8,7 +8,6 @@ of retrieval; publishing it makes it an ordinary note.
 
 from __future__ import annotations
 
-from tessellate.core.database import Entry
 from tessellate.search import search_manager
 
 
