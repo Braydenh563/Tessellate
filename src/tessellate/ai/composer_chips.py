@@ -141,7 +141,9 @@ def _day_chips(frame: dict, title: str, today: str) -> list[str]:
     and a summary ask is not offered one."""
     if _SUMMARY_ASK.search(str(frame.get("ask") or "")):
         return []
-    coming = any(d > today for d in frame.get("dates") or [])
+    dates = set(frame.get("dates") or [])
+    #: One day only: "the day before" of two dates (flights out and back) is not one day (L-chat-327).
+    coming = len(dates) == 1 and next(iter(dates)) > today
     return [f"Remind me about {title} the day before" if title else "Remind me the day before"] if coming else []
 
 
