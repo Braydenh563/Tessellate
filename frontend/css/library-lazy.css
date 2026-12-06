@@ -6203,6 +6203,13 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   white-space: normal;
 }
 
+/* The word shows whole up to 60% of the head (L-documents-177): the reason
+   wraps beside it and used to squeeze the word to 'markd...'. */
+.doc-suggest-head .doc-finding-words {
+  flex: 0 0 auto;
+  max-width: 60%;
+}
+
 .doc-suggest-none {
   margin: 0;
   padding: var(--space-1) var(--space-2);
