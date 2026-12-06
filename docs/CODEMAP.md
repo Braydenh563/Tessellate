@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9472, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3782, tests 27250, plan headings 701, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9473, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3782, tests 27251, plan headings 701, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9472)
+## Frontend functions (9473)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8409,19 +8409,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stripStagedUrls` | frontend/js/quick-note.js:85 |
 | `writeNoteOutbox` | frontend/js/quick-note.js:43 |
 
-### frontend/js/quickadd.js (44)
+### frontend/js/quickadd.js (45)
 
 | Name | File:line |
 |---|---|
 | `magicAddReminder` | frontend/js/quickadd.js:459 |
-| `noteOfferCalendar` | frontend/js/quickadd.js:832 |
-| `noteOfferKey` | frontend/js/quickadd.js:719 |
-| `noteOfferReplace` | frontend/js/quickadd.js:809 |
-| `noteOfferTake` | frontend/js/quickadd.js:837 |
-| `noteOffersAttach` | frontend/js/quickadd.js:727 |
-| `noteOffersDraw` | frontend/js/quickadd.js:788 |
-| `noteOffersFetch` | frontend/js/quickadd.js:758 |
-| `noteOffersSchedule` | frontend/js/quickadd.js:753 |
+| `noteOfferCalendar` | frontend/js/quickadd.js:845 |
+| `noteOfferKey` | frontend/js/quickadd.js:732 |
+| `noteOfferReplace` | frontend/js/quickadd.js:822 |
+| `noteOfferTake` | frontend/js/quickadd.js:850 |
+| `noteOffersAttach` | frontend/js/quickadd.js:740 |
+| `noteOffersDraw` | frontend/js/quickadd.js:801 |
+| `noteOffersFetch` | frontend/js/quickadd.js:771 |
+| `noteOffersSchedule` | frontend/js/quickadd.js:766 |
 | `qaChipValue` | frontend/js/quickadd.js:149 |
 | `qaChipWords` | frontend/js/quickadd.js:163 |
 | `qaDateTime` | frontend/js/quickadd.js:89 |
@@ -8436,8 +8436,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `qaMissing` | frontend/js/quickadd.js:375 |
 | `qaNow` | frontend/js/quickadd.js:54 |
 | `qaPad` | frontend/js/quickadd.js:85 |
-| `qaPaletteRemind` | frontend/js/quickadd.js:623 |
-| `qaPrewarm` | frontend/js/quickadd.js:654 |
+| `qaPaletteRemind` | frontend/js/quickadd.js:636 |
+| `qaPrewarm` | frontend/js/quickadd.js:667 |
 | `qaRange` | frontend/js/quickadd.js:136 |
 | `qaRead` | frontend/js/quickadd.js:222 |
 | `qaRecurring` | frontend/js/quickadd.js:123 |
@@ -8448,13 +8448,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `qaSlotsOf` | frontend/js/quickadd.js:308 |
 | `qaSpans` | frontend/js/quickadd.js:236 |
 | `qaStart` | frontend/js/quickadd.js:212 |
-| `qaTimelineEnter` | frontend/js/quickadd.js:555 |
+| `qaTimelineEnter` | frontend/js/quickadd.js:568 |
 | `quickAddAsk` | frontend/js/quickadd.js:401 |
 | `quickAddAttach` | frontend/js/quickadd.js:182 |
 | `quickAddClear` | frontend/js/quickadd.js:437 |
-| `quickAddPaletteRow` | frontend/js/quickadd.js:576 |
+| `quickAddPaletteRow` | frontend/js/quickadd.js:589 |
 | `quickAddSlots` | frontend/js/quickadd.js:390 |
-| `reminderComposeAdd` | frontend/js/quickadd.js:526 |
+| `reminderComposeAdd` | frontend/js/quickadd.js:529 |
+| `reminderComposeAddOnce` | frontend/js/quickadd.js:539 |
 | `reminderFormClear` | frontend/js/quickadd.js:518 |
 | `reminderFormError` | frontend/js/quickadd.js:508 |
 
@@ -33978,7 +33979,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27250)
+## Tests (27251)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37061,7 +37062,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sheet_host_reopen.py | 1 |
 | tests/test_sheet_modeless_resize.py | 2 |
 | tests/test_sheet_rows_1661.py | 1 |
-| tests/test_shell_audit_1206.py | 2 |
+| tests/test_shell_audit_1206.py | 3 |
 | tests/test_shell_fixes.py | 8 |
 | tests/test_shell_halfwindow.py | 9 |
 | tests/test_shell_ux_1030.py | 2 |
@@ -38192,12 +38193,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:165 |
+| Needs hardware | docs/roadmap/LEDGER.md:164 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:161 |
+| Owner calls | docs/roadmap/LEDGER.md:160 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38377,7 +38378,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:170 |
+| Plan session briefs | docs/roadmap/LEDGER.md:169 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38439,25 +38440,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:186 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:270 |
+| chat | docs/roadmap/LEDGER.md:185 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:269 |
 | documents | docs/roadmap/LEDGER.md:72 |
-| documents | docs/roadmap/LEDGER.md:210 |
-| general | docs/roadmap/LEDGER.md:151 |
+| documents | docs/roadmap/LEDGER.md:209 |
+| general | docs/roadmap/LEDGER.md:150 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:174 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:282 |
+| graph | docs/roadmap/LEDGER.md:173 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:281 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:97 |
-| mindmap | docs/roadmap/LEDGER.md:222 |
-| timeline | docs/roadmap/LEDGER.md:147 |
-| timeline | docs/roadmap/LEDGER.md:246 |
+| mindmap | docs/roadmap/LEDGER.md:221 |
+| timeline | docs/roadmap/LEDGER.md:146 |
+| timeline | docs/roadmap/LEDGER.md:245 |
 | ui-modernisation | docs/roadmap/LEDGER.md:99 |
-| ui-modernisation | docs/roadmap/LEDGER.md:234 |
+| ui-modernisation | docs/roadmap/LEDGER.md:233 |
 | whiteboard | docs/roadmap/LEDGER.md:70 |
-| whiteboard | docs/roadmap/LEDGER.md:198 |
-| world-class | docs/roadmap/LEDGER.md:149 |
-| world-class | docs/roadmap/LEDGER.md:258 |
+| whiteboard | docs/roadmap/LEDGER.md:197 |
+| world-class | docs/roadmap/LEDGER.md:148 |
+| world-class | docs/roadmap/LEDGER.md:257 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

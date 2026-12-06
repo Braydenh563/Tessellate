@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Reminders, Add pressed twice quickly makes one reminder (it made two; L-ui-modernisation-354).
 - Fixed: a first-run password of only spaces is refused by the server (it created the notebook, and 8 spaces unlocked it; L-general-142).
 - Fixed: typing a folder path under Settings, Import and export, imports instead of saying "Check the 1 and try again" (the path went out as a plain object, and the error reader named the list position as a field; L-general-141).
 - Fixed: a request with `Origin: null` (a sandboxed frame, a `data:` or `file:` page) is refused on every route, not only `/auth/*`, before and after a password exists; on a fresh notebook it could import, empty the bin, read the JSON export and restore a bundle over the notebook, and it could clear a held origin hand-off (L-general-118, L-general-122 in part). The Python run sandbox still reads its runtime from `/documents/pyodide/`

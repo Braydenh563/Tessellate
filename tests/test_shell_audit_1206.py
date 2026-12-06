@@ -35,3 +35,22 @@ def test_first_run_refuses_a_password_of_only_spaces(client: TestClient):
     assert "only spaces" in reply.json()["detail"]
     short = client.post("/auth/setup", json={"password": "abcde"})
     assert short.status_code == 400
+
+
+def test_reminder_add_ignores_a_second_click_while_the_first_runs():
+    text = (JS / "quickadd.js").read_text(encoding="utf-8")
+    start = text.index("  let reminderComposeBusy")
+    end = text.index("  //: The timeline's search: Enter")
+    body = text[start:end]
+    script = (
+        "const calls=[];const reminderComposeSheetClose=null;"
+        "const $=()=>({value:'tomorrow'});"
+        "const reminderFormClear=()=>{};const toLocalInputValue=()=>'';const quickAddClear=()=>{};"
+        "const setDue=()=>{};const defaultDueValue=()=>'';const reminderFormError=()=>{};"
+        "const quickAddSlots=async()=>null;"
+        "const addReminder=async()=>{calls.push(1);await new Promise(r=>setTimeout(r,5));};"
+        + body
+        + "(async()=>{const a=reminderComposeAdd();const b=reminderComposeAdd();await a;await b;"
+        "await reminderComposeAdd();console.log(calls.length);})();"
+    )
+    assert _node(script) == "2"

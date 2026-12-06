@@ -523,7 +523,20 @@
     }
   }
 
+  //: One Add at a time: a second click while the first is reading the words or posting would
+  //: make a second reminder (L-ui-modernisation-354).
+  let reminderComposeBusy = false;
   async function reminderComposeAdd() {
+    if (reminderComposeBusy) return;
+    reminderComposeBusy = true;
+    try {
+      await reminderComposeAddOnce();
+    } finally {
+      reminderComposeBusy = false;
+    }
+  }
+
+  async function reminderComposeAddOnce() {
     reminderFormClear();
     const box = $("reminder-text");
     let text = box.value.trim();
