@@ -16,8 +16,11 @@ def test_view_buttons_record_and_history_restores():
     click = js[js.index("function onTimelineViewPress(") :][:900]
     assert 'recordTabVisit("timeline", `view:${mode}`)' in click
     restore = js[js.index("async function openHistoryEntry(") :][:7000]
-    assert 'entry.tab === "timeline" && /^view:(feed|table|calendar)$/' in restore
-    assert 'prefs.set("timeline-view", entry.section.slice("view:".length))' in restore
+    # The restore is its own function now, which the history walk calls (grep'd call site below).
+    assert "else if (restoreTimelineView(entry)) {" in restore
+    helper = js[js.index("function restoreTimelineView(") :][:500]
+    assert 'entry.tab !== "timeline" || !/^view:(feed|table|calendar)$/' in helper
+    assert 'prefs.set("timeline-view", entry.section.slice("view:".length))' in helper
 
 
 def test_label_names_the_view():
