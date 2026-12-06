@@ -37,3 +37,12 @@ def test_the_seed_only_shrinks() -> None:
         f"now under {CAP} lines or gone; delete the row in js_size_seed.json:\n  "
         + "\n  ".join(stale)
     )
+
+
+#: The count of `file::name` bodies over 100 lines, measured 2026-12-06 (L-general-168): the 150-line seed alone let 381 long
+#: functions grow unseen up to the cap. The number only goes down; lower it in the commit that splits one.
+MAX_OVER_100 = 381
+
+
+def test_functions_over_100_lines_only_go_down() -> None:
+    assert len(sizes(100)) <= MAX_OVER_100
