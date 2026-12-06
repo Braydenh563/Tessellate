@@ -2,6 +2,7 @@
 
 from tests._app_js import frontend_text
 from tests import _js_scope
+from tests._js_scope import canvas_text
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -62,7 +63,8 @@ def test_a_selection_is_saved_by_one_request_per_gesture():
     for start, end in (
         ("async function wbFlushNudge() {", "function wbNudgeSelection"),
         ("async function wbSaveMultiSnapshot(rows) {", "function wbRenderMultiSelectionHandles"),
-        ("async function wbSaveBulkMove(origin) {", "// Copy/paste"),
+        #: The last function in whiteboard-gesture.js (L634): its body ends at the file's surface line.
+        ("async function wbSaveBulkMove(origin) {", "//: The file's surface"),
         ("async function wbFrameTurnEnd(d, primary) {", "function wbRotateGripTitle"),
     ):
         body = _between(wb, start, end)
@@ -78,7 +80,7 @@ def test_a_selection_is_saved_by_one_request_per_gesture():
 def test_one_note_added_to_a_big_map_does_not_heat_the_whole_map():
     # One note on 2,000 kept the layout running 15.8 s with 46 long tasks at 4x (GR5):
     # a note without a place made every render "not placed" and heated from 1.
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     body = _between(js, "function gcAdditionHolds(", "function gcStartWorker(")
     assert "prior.size < GC_ADD_MIN_NOTES" in body
     assert "added.length > GC_ADD_MAX" in body
@@ -91,7 +93,7 @@ def test_one_note_added_to_a_big_map_does_not_heat_the_whole_map():
 
 def test_the_minimap_paints_by_the_clock_while_the_layout_settles():
     # One paint in eight ticks was eight a second on a small map; each rewrites 1,400 elements.
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     assert "now - (s.minimapAt || 0) >= GC_MINIMAP_MS" in js
     assert "graphMinimapTick" not in js and "graphMinimapTick" not in frontend_text("graph.js")
 
@@ -124,11 +126,14 @@ def test_render_functions_do_not_add_page_level_listeners():
     found = []
     for path in sorted(root.glob("*.js")):
         text = path.read_text(encoding="utf-8")
-        for fn in re.finditer(r"(?ms)^(?:async )?function ((?:render|draw|paint|mount)\w*)\(.*?\n\}\n", text):
+        #: documents-focus.js is a wrapped piece (L-documents-117): its functions sit at two spaces, so the same line, indented, still sees them.
+        indent = " {2}" if path.name == "documents-focus.js" else ""
+        for fn in re.finditer(rf"(?ms)^{indent}(?:async )?function ((?:render|draw|paint|mount)\w*)\(.*?\n{indent}\}}\n", text):
             for line in fn.group(0).splitlines():
                 if re.search(r"\b(document|window)\.addEventListener\(", line) and "once" not in line:
                     found.append(f"{path.name}:{fn.group(1)}")
-    assert found == ["documents.js:mountDocToolbarControls"], found
+    #: Ratcheted down (L-world-class-323): the Documents toolbar key moved to module level.
+    assert found == [], found
 
 
 def test_link_offers_wait_two_seconds_in_the_middle_of_a_sentence():
@@ -153,15 +158,12 @@ def test_the_open_suggestions_panel_is_redrawn_at_most_every_400ms_while_typing(
 
 def test_the_library_bundle_is_not_fetched_at_boot_or_by_the_password():
     # 103 scripts and 6.5 MB decoded in the first nine seconds on a tab that opened
-    # nothing; now 85 and 3.6 MB. Typing the password is on the lock screen.
+    # nothing; now 85 and 3.6 MB. L-general-154: no idle warm after the first press either
+    # (a note box's focus pulled the graph bundle and d3); the tab's button starts its bundle.
     js = frontend_text("app.js")
-    warm = _between(frontend_text("lazy-entries.js"), "function warmLibraryAfterInput() {", "warmLibraryAfterInput();")
-    assert 'event.target?.closest?.("#lock-overlay")' in warm
-    # INBOX 1516: one file at a time, in a lull after the last press (not one idle
-    # callback that ran all twenty scripts in a press's frames).
-    assert "setTimeout(warmNext" in warm
-    assert "lazyScript(files.shift())" in warm
-    assert "LAZY_MODULES.library" in warm
+    entries = frontend_text("lazy-entries.js")
+    assert "warmLibraryAfterInput" not in entries
+    assert '"#tab-btn-library, #tab-library", "libraryList"' in entries
     boot = next(row for row in js.splitlines() if '"dragEdge", "search"' in row and "setTimeout" in row)
     assert "library" not in boot
 

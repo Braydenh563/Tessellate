@@ -19,9 +19,10 @@ import zipfile
 
 import pytest
 
-from tessellate.api import routes_settings, routes_settings_logs
+from tessellate.api import routes_settings_audit, routes_settings_logs
 from tessellate.core import deps, logbuffer
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, with_pieces
+from tests._js_scope import unwrapped
 
 
 @pytest.fixture(autouse=True)
@@ -133,9 +134,7 @@ def test_the_stream_is_ndjson_not_server_sent_events(client, _brief_stream):
     assert "ndjson" in response.headers["content-type"]
 
 
-def test_the_stream_opens_immediately_rather_than_waiting_for_a_record(
-    client, _brief_stream
-):
+def test_the_stream_opens_immediately_rather_than_waiting_for_a_record(client, _brief_stream):
     """A stream that says nothing until something is logged is
     indistinguishable from one that failed to connect."""
     events = _stream_events(client)
@@ -187,7 +186,7 @@ def test_the_stream_is_behind_the_unlock_gate(client):
 
 
 def test_the_stream_hands_back_rather_than_living_forever():
-    """A connection held open for a tab left open all week is a resource
+    """A connection held open for a tab kept up all week is a resource
     nothing ever reclaims; the client reconnects with its cursor, so the
     handover costs no records."""
     assert routes_settings_logs.LOG_STREAM_SECONDS <= 30 * 60
@@ -255,9 +254,7 @@ def test_the_bundle_carries_counts_but_never_content(client):
 def test_the_bundle_still_builds_when_a_probe_fails(client, monkeypatch):
     """The moment this is most needed is when something is already broken, so
     one failing probe must not take the whole file with it."""
-    monkeypatch.setattr(
-        routes_settings, "_models_status_snapshot", lambda: 1 / 0
-    )
+    monkeypatch.setattr(routes_settings_audit, "_models_status_snapshot", lambda: 1 / 0)
     status = json.loads(_bundle(client).read("status.json"))
     assert "error" in status["models"]
     assert status["app_version"]
@@ -312,9 +309,8 @@ def _app_js() -> str:
 
 
 def _settings_js() -> str:
-    from tessellate.api.app import FRONTEND_DIR
 
-    return (FRONTEND_DIR / "js" / "settings.js").read_text(encoding="utf-8")
+    return with_pieces("settings.js")
 
 
 def _function_body(source: str, name: str) -> str:
@@ -424,7 +420,7 @@ def test_every_copy_path_goes_through_the_fallback():
 
 
 def test_the_copy_button_says_what_it_will_copy():
-    """"Copy all" while a filter hides 400 records is a promise it does not
+    """ "Copy all" while a filter hides 400 records is a promise it does not
     keep, and the reader would not find out until they pasted it."""
     source = _settings_js()
     body = _function_body(source, "renderCopyLogsLabel")
@@ -537,9 +533,13 @@ def test_log_noise_filter_drops_windows_proactor_chatter():
     """The Windows asyncio Proactor error is benign and must not reach the
     log viewer, but real errors still must."""
     noise = logging.LogRecord(
-        "asyncio", logging.ERROR, __file__, 1,
+        "asyncio",
+        logging.ERROR,
+        __file__,
+        1,
         "Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)",
-        None, None,
+        None,
+        None,
     )
     real = logging.LogRecord(
         "memorymap", logging.ERROR, __file__, 1, "Something actually broke", None, None
@@ -547,3 +547,27 @@ def test_log_noise_filter_drops_windows_proactor_chatter():
     log_filter = logbuffer.NoiseFilter()
     assert log_filter.filter(noise) is False
     assert log_filter.filter(real) is True
+
+
+def test_a_draw_reuses_the_rows_it_already_built():
+    # L607: 113 draws of the list cost 5,046 ms under load because each rebuilt up to 200 rows.
+    from tessellate.api.app import FRONTEND_DIR
+
+    source = unwrapped((FRONTEND_DIR / "js" / "settings-log.js").read_text(encoding="utf-8"))
+    assert "const logNodeCache = new WeakMap();" in source
+    list_body = source[
+        source.index("function renderLogList()") : source.index("function logTerminalParts(")
+    ]
+    assert 'cachedLogNode(record, "row", sig, logRow)' in list_body
+    assert "list.appendChild(logRow(" not in list_body
+    term_body = source[
+        source.index("function renderLogTerminal()") : source.index(
+            "function renderLogs()"
+        )
+    ]
+    assert 'cachedLogNode(record, "line", sig, logTerminalRow)' in term_body
+    # A row's look depends on the source filter (the tag) and the clock setting, so both key the cache.
+    sig_body = source[
+        source.index("function logRowSignature()") : source.index("function cachedLogNode(")
+    ]
+    assert "log-source" in sig_body and "clockOptions()" in sig_body

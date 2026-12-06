@@ -8,10 +8,12 @@ from __future__ import annotations
 from pathlib import Path
 from tests import _js_scope
 from tests._js_scope import unwrapped
+from tests._app_js import index_html_text, with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = unwrapped((ROOT / "frontend/js/meetings.js").read_text(encoding="utf-8"))
-HTML = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+JS = frontend_text("meetings.js")
+HTML = index_html_text()
 
 
 def test_a_library_section_on_the_dock_recipe():
@@ -32,7 +34,7 @@ def test_markers_while_recording_by_button_and_key():
 
 def test_trim_writes_a_new_wav_object_pointing_at_its_original():
     block = JS.split("async function trimRecording(")[1].split("\n}\n")[0]
-    assert 'mime: "audio/wav", source_id: rec.id' in block
+    assert "/trim" in block and "decodeAudioData" not in block
     assert "mp3" not in JS.lower()
 
 
@@ -43,7 +45,7 @@ def test_a_recording_is_seekable_before_its_first_seek():
 def test_the_bin_restores_a_recording():
     """The bin's one restore route covers a recording (audit 1031 row 2a);
     `tests/test_content_protocol.py` drives it."""
-    lib = (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert 'if (kind === "recording") return { ...one, noun: "recording", bin: `/recordings/${item.id}`' in lib
 
 
@@ -82,7 +84,7 @@ def test_transcription_is_a_background_run_with_stop_and_a_notification():
     assert "/transcribe/start" in JS and "/transcribe/stop" in JS
     ended = JS.split("async function recordingTranscriptionEnded(rec, run, hooks) {")[1].split("\n}\n")[0]
     assert 'action: { open: "recording", id: rec.id }' in ended and "recordNotification(" in ended
-    status = (ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8")
+    status = unwrapped((ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8"))
     assert "recording: [(id) => apiJson(`/recordings/${id}`" in status and "openRecordings(id)" in status
     assert 'id="meeting-stop-transcribe"' in HTML
 
@@ -101,7 +103,7 @@ def test_the_microphone_is_chosen_cleaned_and_tested_in_one_set_of_controls():
     devices and ports etc need to be managable". Every recorder asks for
     the chosen device and the three cleanups; the controls are drawn once
     into the recorder's fold and into Settings."""
-    media = (ROOT / "frontend/js/media.js").read_text(encoding="utf-8")
+    media = (ROOT / "frontend/js/media.js").read_text(encoding="utf-8") + (ROOT / "frontend/js/media-late.js").read_text(encoding="utf-8")
     assert "function micAudioConstraints()" in media
     for key in ("micNoise", "micEcho", "micGain", "deviceId: { ideal: device }"):
         assert key in media
@@ -113,7 +115,7 @@ def test_the_microphone_is_chosen_cleaned_and_tested_in_one_set_of_controls():
         assert "getUserMedia({ audio: micAudioConstraints() })" in text
     assert "enumerateDevices" in JS and "const MIC_TEST_MS = 3000;" in JS
     assert 'id="mic-settings-controls"' in HTML and 'id="meeting-mic-controls"' in HTML
-    settings = unwrapped((ROOT / "frontend/js/settings-controls.js").read_text(encoding="utf-8"))
+    settings = with_pieces("settings-controls.js")
     assert 'micControlsInto($("mic-settings-controls"))' in settings
 
 
@@ -180,7 +182,7 @@ def test_live_captions_have_doors_where_people_look():
     assert 'id="meeting-captions"' in HTML and 'id="recordings-captions"' in HTML
     bar = HTML.split('data-dock-name="library-recordings"')[1].split("</section>")[0]
     assert 'id="recordings-captions"' in bar
-    assert '$("meeting-captions")' in JS and '$("recordings-captions")' in JS
+    assert '$("meeting-captions")' in JS and 'wire("recordings-captions"' in JS
     assert "function openLiveCaptionsFrom()" in JS
     features = (ROOT / "frontend/js/app-features.js").read_text(encoding="utf-8")
     assert 'name: "Live captions"' in features
@@ -217,16 +219,12 @@ def test_after_saving_the_dialog_shows_the_first_lines_and_open():
     assert 'setMeetingState("done")' in shown and "MEETING_DONE_LINES" in shown
 
 
-def test_a_long_take_says_what_a_trim_costs_before_it_is_made():
-    """A trim decodes the whole recording in the page (libr-1011 row 1219): a
-    take of twenty minutes or more says how much memory that is; a short one
-    stays quiet."""
-    assert "const RECORDING_TRIM_HEAVY_MINUTES = 20;" in JS
-    assert "const RECORDING_TRIM_MB_PER_MINUTE = 12;" in JS
+def test_a_trim_costs_the_page_nothing_so_it_warns_of_nothing():
+    """L632 moved the cut to the server: the sheet no longer says a long take
+    opens in this tab (the old weight note), because it no longer does."""
     sheet = JS.split("function openRecordingTrim(rec) {")[1].split("\n}\n")[0]
-    assert "minutes >= RECORDING_TRIM_HEAVY_MINUTES" in sheet
-    assert "Trimming opens the whole recording in this tab" in sheet
-    assert "card.append(start.row, end.row, kept, ...heavy, bar);" in sheet
+    assert "RECORDING_TRIM_HEAVY_MINUTES" not in JS and "Trimming opens the whole recording" not in sheet
+    assert "card.append(start.row, end.row, kept, bar);" in sheet
 
 
 CSS = (ROOT / "frontend/css/meetings-lazy.css").read_text(encoding="utf-8")

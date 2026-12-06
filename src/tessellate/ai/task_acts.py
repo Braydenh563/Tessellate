@@ -19,28 +19,29 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import meaning
+from tessellate.core.lazyre import lazy_compile
 
 _BOX = re.compile(r"^(?P<lead>[ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[ \][ \t]+(?P<item>\S.*?)[ \t]*$", re.MULTILINE)
 _LISTS = r"(?:to-?do|todo|to do|tasks?)"
 #: "to my to-do list", "on the task list", "onto my tasks"
-_ON_LIST = re.compile(rf"\s(?:to|on|onto|in|into)\s+(?:my |the |our )?{_LISTS}(?: list)?\b[ :,]*", re.IGNORECASE)
-_NEW_TASK = re.compile(
+_ON_LIST = lazy_compile(rf"\s(?:to|on|onto|in|into)\s+(?:my |the |our )?{_LISTS}(?: list)?\b[ :,]*", re.IGNORECASE)
+_NEW_TASK = lazy_compile(
     rf"^(?:(?:add|create|make|set up|start|put down)\s+(?:a |an |another |one more |my )?(?:new )?|new\s+){_LISTS}(?: item)?\b[ :,\-]*(?P<body>.*)$",
     re.IGNORECASE,
 )
-_LABELLED = re.compile(rf"^{_LISTS}\s*:\s*(?P<body>.+)$", re.IGNORECASE)
+_LABELLED = lazy_compile(rf"^{_LISTS}\s*:\s*(?P<body>.+)$", re.IGNORECASE)
 _PLACE_VERBS = ("add ", "put ", "pop ", "stick ", "throw ", "write ", "pencil ")
 _NOT_A_TASK_BODY = ("list", "lists", "manager", "app", "view", "page", "board", "feature", "tab", "widget")
 #: Words that open the sentence, left out of the task's own words.
 _LEAD_TO = ("to ", "that ", "for me to ")
 
 _DONE_WORD = r"(?:done|complete|completed|finished|ticked|checked|ticked off|checked off|crossed off|sorted|packed|bought|booked|paid|sent|handled|got)"
-_DONE_TAIL = re.compile(rf"(?<!\s)\s+(?:as |to be )?{_DONE_WORD}$", re.IGNORECASE)
-_OFF_TAIL = re.compile(r"\s+off(?:\s+(?:of\s+)?(?:my |the |this |that )?(?:list|checklist|to-?do list|todo list|task list|tasks))?$", re.IGNORECASE)
-_ON_LIST_TAIL = re.compile(r"\s+(?:on|from|in)\s+(?:my |the )?(?:list|checklist|to-?do list|todo list|task list)$", re.IGNORECASE)
-_ARTICLE = re.compile(r"^(?:the |my |our |this |that |a |an |your )+", re.IGNORECASE)
-_LEAD_KIND = re.compile(r"^(?:(?P<kind>reminder|task|to-?do|todo|check-?list item|list item|item)\s*(?:to |for |called |named |about |:)?\s*)", re.IGNORECASE)
-_TAIL_KIND = re.compile(r"(?<!\s)\s+(?P<kind>reminder|task|to-?do|todo|check-?list item|check-?list|list item|item)s?$", re.IGNORECASE)
+_DONE_TAIL = lazy_compile(rf"(?<!\s)\s+(?:as |to be )?{_DONE_WORD}$", re.IGNORECASE)
+_OFF_TAIL = lazy_compile(r"\s+off(?:\s+(?:of\s+)?(?:my |the |this |that )?(?:list|checklist|to-?do list|todo list|task list|tasks))?$", re.IGNORECASE)
+_ON_LIST_TAIL = lazy_compile(r"\s+(?:on|from|in)\s+(?:my |the )?(?:list|checklist|to-?do list|todo list|task list)$", re.IGNORECASE)
+_ARTICLE = lazy_compile(r"^(?:the |my |our |this |that |a |an |your )+", re.IGNORECASE)
+_LEAD_KIND = lazy_compile(r"^(?:(?P<kind>reminder|task|to-?do|todo|check-?list item|list item|item)\s*(?:to |for |called |named |about |:)?\s*)", re.IGNORECASE)
+_TAIL_KIND = lazy_compile(r"(?<!\s)\s+(?P<kind>reminder|task|to-?do|todo|check-?list item|check-?list|list item|item)s?$", re.IGNORECASE)
 
 _STOP = frozenset("the a an my our of and or to in on for with about this that it please".split())
 _KIND_WORDS = frozenset("task tasks reminder reminders todo item items checklist".split())
@@ -86,9 +87,26 @@ def _task_body(text: str) -> tuple[str, str] | None:
     return head, text[found.end():].strip()
 
 
+_LIST_SAID = r"(?:my |the )?(?:to-?do|todo|to do) list"
+#: "on my to do list, i need cleaning added" and "i need cleaning added to my to do list" (L-timeline-10): the
+#: verb comes last, so the sentence is said again in the order `_task_body` reads.
+_ADDED_LAST = re.compile(
+    rf"^(?:on {_LIST_SAID},? (?:i need|i want|please|can you|could you)?\s*(?P<a>[a-z][a-z' -]{{0,60}}?) (?:added|put on)"
+    rf"|(?:i need|i want|please|can you|could you)\s*(?P<b>[a-z][a-z' -]{{0,60}}?) (?:added|put) (?:to|on) {_LIST_SAID})[ ?.!]*$",
+    re.IGNORECASE,
+)
+
+
+def _verb_first(text: str) -> str:
+    """"add cleaning to my to do list" for a sentence that says the verb last, else `text`."""
+    found = _ADDED_LAST.match(" ".join((text or "").split()))
+    return f"add {found.group('a') or found.group('b')} to my to do list" if found else text
+
+
 def read_add(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The task a sentence adds, as the reminder it becomes (`reminder` is
     `commands._reminder` bound to the clock) with `task: True`, or None."""
+    asked, text = text, _verb_first(text)
     body = _task_body(text)
     if body is None:
         return None
@@ -99,12 +117,12 @@ def read_add(text: str, reminder) -> dict | None:  # noqa: ANN001
     found = reminder(f"remind me to {words} {tail}".strip())
     if not found:
         return None
-    #: "to my todo" names a list, so a task without a time is a line on it (R3-33).
-    return {**found, "task": True, "asked": text, **({"on_list": words} if _ON_LIST.search(text) and not tail else {})}
+    #: "to my to-do list" names a list, so a task without a time is a line on it (R3-33).
+    return {**found, "task": True, "asked": asked, **({"on_list": words} if _ON_LIST.search(text) and not tail else {})}
 
 
 #: "make a checklist note of milk, eggs and bread": the kind of list, then what it holds.
-_CHECKLIST_NOTE = re.compile(
+_CHECKLIST_NOTE = lazy_compile(
     r"^(?:make|create|start|write|build|set up|add)(?: me)? (?:a |an |the )?(?:new )?"
     r"(?P<kind>check-?list|to-?do list|todo list|shopping list|grocery list|packing list)(?: note)?"
     r"(?:\s+(?:called|named|titled)\s+(?P<name>.+?))?\s*(?P<join>of|for|with|containing|including|:)\s*(?P<items>.+)$",
@@ -121,7 +139,7 @@ def _checklist_items(said: str) -> list[str]:
 
 
 _CHECKLIST_TITLES = {"checklist": "Checklist", "todolist": "Todo list", "shoppinglist": "Shopping list", "grocerylist": "Grocery list", "packinglist": "Packing list"}
-_FOR_PLACE = re.compile(r"^(?:the |my |our |a |an )?(?P<place>[^:]{1,40}?)\s*:\s*(?P<items>.+)$", re.IGNORECASE)
+_FOR_PLACE = lazy_compile(r"^(?:the |my |our |a |an )?(?P<place>[^:]{1,40}?)\s*:\s*(?P<items>.+)$", re.IGNORECASE)
 
 
 def _checklist_title_items(found: re.Match) -> tuple[str, str]:
@@ -136,7 +154,7 @@ def _checklist_title_items(found: re.Match) -> tuple[str, str]:
     return title[:1].upper() + title[1:], said
 
 
-_SUBJECT_ONLY = re.compile(r"^(?:the |my |our |a |an )?(?P<subject>[\w'’-]+(?: [\w'’-]+){0,3})$")
+_SUBJECT_ONLY = lazy_compile(r"^(?:the |my |our |a |an )?(?P<subject>[\w'’-]+(?: [\w'’-]+){0,3})$")
 
 
 def _subject_checklist(found: re.Match, said: str) -> dict | None:
@@ -198,7 +216,7 @@ def plan_into_list(session: Session, parsed: dict, card) -> dict | None:  # noqa
     for item in new:
         content = act_steps.appended(content, item)
     label = f"Add {', '.join(f'“{i}”' for i in new)} to your {name} note"
-    return {"line": f"{label}.", "card": card(label, [{"name": "edit_note", "arguments": {"note_id": note.id, "content": content}}], items=[name])}
+    return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 
 
 def _complete_rest(text: str) -> str | None:
@@ -234,7 +252,7 @@ _DONE_LEADS = ("finish ", "i finished ", "i've finished ", "i have finished ", "
 
 #: "I've booked the car service" (R9-12): a deed that names an open task is that task ticked.
 #: Only verbs a task starts with, so "I've seen the film" is no act.
-_DEED = re.compile(r"^i(?:'ve|’ve| have)\s+(?P<verb>[a-z]+)\s+(?P<rest>.+)$", re.IGNORECASE)
+_DEED = lazy_compile(r"^i(?:'ve|’ve| have)\s+(?P<verb>[a-z]+)\s+(?P<rest>.+)$", re.IGNORECASE)
 _DEED_VERBS = {
     "booked": "book", "called": "call", "paid": "pay", "emailed": "email", "sent": "send", "bought": "buy", "renewed": "renew",
     "cleaned": "clean", "fixed": "fix", "ordered": "order", "posted": "post", "returned": "return", "submitted": "submit",
@@ -249,11 +267,18 @@ def _deed_rest(text: str) -> str | None:
     return f"{verb} {found.group('rest')}" if verb else None
 
 
+#: "the dentist reminder is done", "dentist reminder done": the kind word must be said, as for the loose leads (L-chat-346).
+_DONE_AFTER = lazy_compile(r"^(?:the |my )?(?P<r>.+?\b(?:reminder|task|todo|to-do))\s+(?:is |was |has been )?(?:done|finished|complete|completed|ticked off)[.!]*$", re.IGNORECASE)
+
+
 def read_complete(text: str) -> dict | None:
     """The task a sentence completes, as {"intent": "complete", "about",
     "kind"?}, or None. kind is "reminder" or "checklist" when the sentence
     says which, else both are looked in."""
     rest = _complete_rest(text)
+    if rest is None and (after := _DONE_AFTER.match(text.strip())):
+        about, said = _split_kind(after.group("r"))
+        return _task_found("complete", about, said) if said else None
     deed = _deed_rest(text) if rest is None else None
     if deed:
         about, said = _split_kind(deed)
@@ -270,15 +295,15 @@ def read_complete(text: str) -> dict | None:
     return _task_found("complete", about, said)
 
 
-_UNTICK = re.compile(r"^(?:please )?(?:un-?tick|un-?check|un-?cross|un-?strike|un-?complete|re-?open)\s+(?P<rest>.+)$", re.IGNORECASE)
+_UNTICK = lazy_compile(r"^(?:please )?(?:un-?tick|un-?check|un-?cross|un-?strike|un-?complete|re-?open)\s+(?P<rest>.+)$", re.IGNORECASE)
 _NOT_DONE = r"(?:not (?:done|finished|complete|completed|ticked|checked|crossed off)|undone|incomplete|unfinished|unticked|unchecked|open|still open|outstanding|to-?do)"
-_MARK_UNDONE = re.compile(rf"^(?:mark|set|flag)\s+(?P<rest>.+?)\s+(?:as |to be |back to |back as )?{_NOT_DONE}$", re.IGNORECASE)
+_MARK_UNDONE = lazy_compile(rf"^(?:mark|set|flag)\s+(?P<rest>.+?)\s+(?:as |to be |back to |back as )?{_NOT_DONE}$", re.IGNORECASE)
 
 
 def read_uncomplete(text: str) -> dict | None:
-    """The done task a sentence reopens ("untick bread", "mark the passport as
-    not done"), as {"intent": "uncomplete", "about", "kind"?}, or None. Read
-    before `read_complete`, whose "mark X ... done" would take "not done" as
+    """The done task a sentence reopens ("untick bread", or a mark with a negated state
+    ), as {"intent": "uncomplete", "about", "kind"?}, or None. Read
+    before `read_complete`, whose "mark X ... done" would take the negation as
     the end of the name."""
     found = _UNTICK.match(text.strip()) or _MARK_UNDONE.match(text.strip())
     if not found:
@@ -321,13 +346,13 @@ def _task_found(intent: str, about: str, said: str | None) -> dict | None:
     return found
 
 
-_CANCEL = re.compile(r"^(?:cancel|delete|remove|scrap|bin|trash|drop|take)\s+(?P<rest>.+)$", re.IGNORECASE)
+_CANCEL = lazy_compile(r"^(?:cancel|delete|remove|scrap|bin|trash|drop|take)\s+(?P<rest>.+)$", re.IGNORECASE)
 #: "buy milk from my tasks", "buy milk off the to-do list"
-_OFF_LIST = re.compile(
+_OFF_LIST = lazy_compile(
     r"\s+(?:off|from|out of|on)\s+(?:of\s+)?(?:my |the |our )?(?:task list|to-?do list|todo list|tasks|to-?dos|list|checklist)$", re.IGNORECASE
 )
 #: Words after the name that make it a note or something else, not a task.
-_NOT_TASK_TAIL = re.compile(r"\s(?:notes?|tags?|categor(?:y|ies)|documents?|boards?|maps?|meetings?)$", re.IGNORECASE)
+_NOT_TASK_TAIL = lazy_compile(r"\s(?:notes?|tags?|categor(?:y|ies)|documents?|boards?|maps?|meetings?)$", re.IGNORECASE)
 
 
 _CANCEL_LEADS = ("get rid of ", "never mind ", "clear ")
@@ -369,8 +394,8 @@ def read_cancel(text: str) -> dict | None:
     return _task_found("cancel", about, said)
 
 
-_SNOOZE = re.compile(r"^(?P<verb>snooze|postpone|delay|defer|reschedule|push(?: back)?|move)\s+(?P<rest>.+)$", re.IGNORECASE)
-_UNTIL = re.compile(r"\s(?:until|till|til|to|for|by)\s", re.IGNORECASE)
+_SNOOZE = lazy_compile(r"^(?P<verb>snooze|postpone|delay|defer|reschedule|push(?: back)?|move)\s+(?P<rest>.+)$", re.IGNORECASE)
+_UNTIL = lazy_compile(r"\s(?:until|till|til|to|for|by)\s", re.IGNORECASE)
 
 
 def _snooze_split(rest: str, resolve) -> tuple[str, str, object]:  # noqa: ANN001
@@ -404,7 +429,8 @@ def read_snooze(text: str, resolve) -> dict | None:  # noqa: ANN001
     verb = found.group("verb").lower()
     if (verb == "move" and not said) or not (verb == "snooze" or said or due is not None):
         return None
-    read = _task_found("snooze", about, said)
+    #: "reschedule" and "move" name a new time for the reminder, said as a move from the old one (L-chat-47); "snooze" and the rest keep the snooze.
+    read = _task_found("reschedule" if verb in ("reschedule", "move") else "snooze", about, said)
     return {**read, "due_at": due, "said": said_when} if read else None
 
 
@@ -470,7 +496,7 @@ def _ask(items: list[dict], about: str, partial: bool) -> str:
 #: "<item> on|in|from the <note> (note|list)": the item and the note it is on.
 #: Read on whitespace squashed to single spaces: words joined by one space
 #: leave no two ways to split a run of blanks, so the match stays linear.
-_ON_NOTE = re.compile(r"^(?P<item>\S+(?: \S+)*?) (?:on|in|from|off) (?:my|the) (?P<note>\S+(?: \S+)*?)(?: (?:note|list|checklist))?$", re.IGNORECASE)
+_ON_NOTE = lazy_compile(r"^(?P<item>\S+(?: \S+)*?) (?:on|in|from|off) (?:my|the) (?P<note>\S+(?: \S+)*?)(?: (?:note|list|checklist))?$", re.IGNORECASE)
 
 
 def pick(session: Session, parsed: dict, title) -> tuple[dict | None, str]:  # noqa: ANN001
@@ -559,8 +585,8 @@ def _match(items: list[dict], about: str, kind: str | None = None, what: str = "
 # --- planning -----------------------------------------------------------------------------------
 
 
-_ON_NOTE_TAIL = re.compile(r" on the .+$")
-_NAME_SPLIT = re.compile(r"\s*(?:,|;|&|\band\b|\bthen\b|\bplus\b|\balso\b)\s*", re.IGNORECASE)
+_ON_NOTE_TAIL = lazy_compile(r" on the .+$")
+_NAME_SPLIT = lazy_compile(r"\s*(?:,|;|&|\band\b|\bthen\b|\bplus\b|\balso\b)\s*", re.IGNORECASE)
 
 
 def _names_in(about: str) -> list[str]:
@@ -609,6 +635,8 @@ def _each_label(head: str, tail: str, items: list[dict]) -> str:
 def _each_steps(items: list[dict], reminder_step, rewrite) -> list[dict]:  # noqa: ANN001
     """One step per reminder, and one edit per note that holds checklist lines: two
     lines on one note are changed in one edit, or the second would undo the first."""
+    from tessellate.ai import act_steps
+
     steps: list[dict] = []
     edits: dict[int, dict] = {}
     for item in items:
@@ -617,7 +645,7 @@ def _each_steps(items: list[dict], reminder_step, rewrite) -> list[dict]:  # noq
             continue
         step = edits.get(item["id"])
         if step is None:
-            step = edits[item["id"]] = {"name": "edit_note", "arguments": {"note_id": item["id"], "content": item["content"]}}
+            step = edits[item["id"]] = act_steps.locked_edit(item["id"], item["content"], item["content"])
             steps.append(step)
         step["arguments"]["content"] = rewrite(step["arguments"]["content"], item["line"])
     return steps
@@ -684,7 +712,12 @@ def plan_snooze(session: Session, parsed: dict, card, title, said_when, now=None
     when = said_when(due)
     #: "for 2 hours, at 2pm", never "to in 2 hours" (audit 1029 C47).
     label = f"Snooze “{item['text']}” " + (f"for {when[3:]}" if when.startswith("in ") else f"to {when}")
+    if parsed["intent"] == "reschedule":
+        #: The old time is said, and is the undo's (the step's `was`).
+        label = f"Move “{item['text']}” from {said_when(item['due'].replace(tzinfo=None)).removeprefix('on ')} to {when.removeprefix('on ')}"
     arguments = {"reminder_id": item["id"], "due_at": due.isoformat(), "was": item["due"].isoformat()}
+    if parsed["intent"] == "reschedule":
+        arguments["moved"] = True
     return {"line": f"{label}.", "card": card(label, [{"name": "snooze_reminder", "arguments": arguments}])}
 
 
@@ -723,8 +756,8 @@ def run_step(session: Session, name: str, args: dict) -> dict:
         rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), session)
     except HTTPException as exc:
         return {"error": str(exc.detail)}
-    back = {"reminder_id": reminder_id, "due_at": args["was"], "was": args["due_at"]} if args.get("was") else None
-    return {"label": f"Snoozed reminder {_named(session, reminder_id)}", "undo": {"tool": "snooze_reminder", "arguments": back} if back else None}
+    back = {"reminder_id": reminder_id, "due_at": args["was"], "was": args["due_at"], **({"moved": True} if args.get("moved") else {})} if args.get("was") else None
+    return {"label": f"{'Moved' if args.get('moved') else 'Snoozed'} reminder {_named(session, reminder_id)}", "undo": {"tool": "snooze_reminder", "arguments": back} if back else None}
 
 
 def undo_step(name: str, args: dict) -> dict | None:
@@ -736,12 +769,12 @@ def undo_step(name: str, args: dict) -> dict | None:
 
 
 
-#: A note a "todo" is added to: its title, as a person names the list.
-_TODO_TITLE = re.compile(r"^(?:my |the )?(?:to-?do|to do|tasks?|check-?list)(?: list)?s?$", re.IGNORECASE)
+#: A note a to-do item is added to: its title, as a person names the list.
+_TODO_TITLE = lazy_compile(r"^(?:my |the )?(?:to-?do|to do|tasks?|check-?list)(?: list)?s?$", re.IGNORECASE)
 
 
 def todo_note(session: Session):  # noqa: ANN201
-    """The newest note called todo, to-do, tasks or checklist, or None."""
+    """The newest note titled by one of `_TODO_TITLE`'s names, or None."""
     from tessellate.core.database import Entry
 
     rows = session.scalars(
@@ -751,7 +784,7 @@ def todo_note(session: Session):  # noqa: ANN201
 
 
 def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict:  # noqa: ANN001
-    """"add buy stamps to my todo": a checklist line on the note called todo,
+    """The add-to-my-to-do ask: a checklist line on the to-do note,
     run at once with Undo; no such note is offered, never a reminder time asked
     (R3-33). `card` is `commands._card`, `confirm` its Confirm line."""
     from tessellate.ai import act_steps
@@ -770,14 +803,14 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
     last = next((x for x in reversed(body.split("\n")) if x.strip()), "")
     content = act_steps.appended(body, item) if re.match(r"\s*[-*+]\s+\[[ xX]\]", last) else f"{body}\n\n- [ ] {item}"
     label = f"Add “{item}” to your {name} note"
-    return {"line": f"{label}.", "card": card(label, [{"name": "edit_note", "arguments": {"note_id": note.id, "content": content}}], items=[name])}
+    return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 
 
 _ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "last": -1}
-_ORDINAL_NAME = re.compile(
+_ORDINAL_NAME = lazy_compile(
     rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(_ORDINAL_WORDS)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
 )
-_LIST_LINE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
+_LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
 
 
 NO_LIST = "I do not have a list in front of me to count from. Name the task, like: tick buy stamps."
@@ -805,8 +838,8 @@ def items_in(answer: str) -> list[str]:
     """Every list item the answer showed, in order, parsed once."""
     items = []
     for line in _LIST_LINE.finditer(answer or ""):
-        text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", line.group("item"))
-        text = re.sub(r"[*_`]+|\s*\[[^\]]*\]\s*$", "", text)
+        text = re.sub(r"\[([^\]]{1,300})\]\([^)]{0,1000}\)", r"\1", line.group("item"))
+        text = re.sub(r"[*_`]+|\s*\[[^\]]{0,300}\]\s*$", "", text)
         text = re.split(r"\s+\(|:\s", text, maxsplit=1)[0].strip(" .;")
         if text:
             items.append(text)

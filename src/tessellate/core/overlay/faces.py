@@ -108,7 +108,7 @@ MICRO_EVERY = (6.0, 16.0)
 ACT_FACES = {
     "yawn": "sleepy", "stretch": "content", "little_dance": "joy", "sway": "content", "wiggle": "smile", "bounce": "smile",
     "look_around": "curious", "ponder": "curious", "scan_horizon": "curious", "glance_pointer": "curious",
-    "peek_down": "curious", "pose_proud": "proud", "shake_off": "surprised", "wave_idle": "smile", "float_loop": "joy",
+    "peek_down": "curious", "pose_proud": "proud", "shake_off": "surprised", "wave_idle": "smile", "float_loop": "joy", "back_float": "content",
     "nod": "smile", "shrug": "smirk", "doze": "sleepy", "crouch_watch": "focus", "sit_down": "content",
     "groom": "content", "scratch": "smile", "snack": "content", "peer_at_cursor": "curious", "pace": "focus",
     "invent_game": "joy", "tinker": "focus", "dust_off": "surprised",
@@ -379,8 +379,8 @@ def _lid(patch: Any, g: Any, ex: float, ey: float, u: float, arc: bool, closure:
 
 
 def _erase_mouth(patch: Any, mx: float, my: float, u: float) -> None:
-    """The calm mouth the art has, painted out from the face around it, not with one flat tone: each row runs
-    from the skin just left of the mouth to the skin just right of it, and the edge is feathered (INBOX 1696
+    """The calm mouth the art has, painted out from the face around it, not with one flat tone: each column runs
+    from the skin just above the mouth to the skin just below it, and the edge is feathered (INBOX 1696
     hh, the owner: "white paste around its mouth": a flat disc of the between-the-eyes tone sat lighter than
     the chin's shading, with a hard edge)."""
     from PIL import Image, ImageDraw, ImageFilter
@@ -389,12 +389,14 @@ def _erase_mouth(patch: Any, mx: float, my: float, u: float) -> None:
     x0, x1 = int(mx - w) - int(2 * u), int(mx + w) + int(2 * u)
     y0, y1 = int(my - 3.5 * u), int(my + 4.5 * u)
     width, height = x1 - x0, y1 - y0
-    if width < 8 or height < 4 or x0 < 3 or x1 + 3 > patch.width or y1 > patch.height:
+    if width < 8 or height < 4 or y0 < 3 or y1 + 3 > patch.height or x0 < 0 or x1 > patch.width:
         return
-    left = patch.crop((x0 - 3, y0, x0, y1)).resize((1, height), Image.Resampling.BOX).resize((width, height))
-    right = patch.crop((x1, y0, x1 + 3, y1)).resize((1, height), Image.Resampling.BOX).resize((width, height))
-    across = Image.linear_gradient("L").transpose(Image.Transpose.ROTATE_90).resize((width, height))
-    fill = Image.composite(right, left, across)
+    #: From the skin above and below the mouth, not beside it: the art's blush sits a few px either side of the mouth, and a fill run
+    #: from the side columns carried it across as a pink band behind the line (L-ui-modernisation-322, the owner's pink patch).
+    top = patch.crop((x0, y0 - 3, x1, y0)).resize((width, 1), Image.Resampling.BOX).resize((width, height))
+    bottom = patch.crop((x0, y1, x1, y1 + 3)).resize((width, 1), Image.Resampling.BOX).resize((width, height))
+    down = Image.linear_gradient("L").resize((width, height))
+    fill = Image.composite(bottom, top, down)
     mask = Image.new("L", (width, height), 0)
     ImageDraw.Draw(mask).ellipse((int(2 * u), 0, width - int(2 * u), height - 1), fill=255)
     patch.paste(fill, (x0, y0), mask.filter(ImageFilter.GaussianBlur(1.0 * u)))

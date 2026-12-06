@@ -85,15 +85,15 @@ def test_the_bootloader_splash_is_asked_for_only_when_the_bootloader_made_one(mo
     import sys
     import types
 
-    from tessellate import __main__ as launcher
+    from tessellate import launcher_tools
 
     fake = types.ModuleType("pyi_splash")
     monkeypatch.setitem(sys.modules, "pyi_splash", fake)
     monkeypatch.delenv("_PYI_SPLASH_IPC", raising=False)
-    without = launcher._bootloader_splash()
+    without = launcher_tools._bootloader_splash()
     assert without is None
     monkeypatch.setenv("_PYI_SPLASH_IPC", "1")
-    with_ipc = launcher._bootloader_splash()
+    with_ipc = launcher_tools._bootloader_splash()
     assert with_ipc is fake
 
 
@@ -177,7 +177,8 @@ def test_the_lazy_bundles_are_read_from_app_js():
     The table has to be found and full, or the smoke would check nothing."""
     smoke = _smoke()
     app_js = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
-    lazy = smoke.lazy_module_urls(app_js)
+    entries_js = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    lazy = smoke.lazy_module_urls(app_js, entries_js)
     assert len(lazy) >= 40, lazy
     for name in ("drag-edge.js", "companion-menu.js", "atlas-life.js", "atlas-motion.js",
                  "note-edit-panels.js", "chord-guide.js", "library.js"):

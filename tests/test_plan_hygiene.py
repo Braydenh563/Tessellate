@@ -47,7 +47,9 @@ PLAN_LINE_CAPS = {
     "WHITEBOARD_PLAN.md": 1800,
     "WORLD_CLASS_PLAN.md": 4200,
     "ROADMAP.md": 600,
-    "BACKLOG.md": 4500,
+    # BACKLOG raised to 6,000 by the owner directly, 2026-11-22: an explicit
+    # owner order, the one exception to "only ratchet down".
+    "BACKLOG.md": 6000,
     "LEDGER.md": 1300,
 }
 
@@ -87,7 +89,7 @@ def test_handover_is_the_current_state_only() -> None:
 
 def test_inbox_holds_open_reports_only() -> None:
     """A resolved report (fixed, not reproduced, checked) moves to HISTORY.md's
-    "INBOX resolved" with its number; INBOX is what is still open."""
+    "INBOX resolved" with its number; INBOX holds only unresolved reports."""
     text = (ROADMAP / "INBOX.md").read_text(encoding="utf-8")
     resolved = [
         line for line in text.splitlines()

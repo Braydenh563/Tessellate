@@ -3,7 +3,7 @@ counted, so quick and said as counted, with no grounding heads-up under them."""
 
 from __future__ import annotations
 
-import time
+from tests._clock import cpu_time
 
 
 def _streamed(client, question):
@@ -36,6 +36,7 @@ def test_a_counted_answer_is_counted_quickly_on_a_bigger_notebook(client):
         session.add_all(Entry(content=f"note {i} about the harbor survey and the budget", tags='["work", "t%d"]' % (i % 9)) for i in range(400))
         session.commit()
         for question in ("how many notes do I have", "what are my top tags", "how many words have I written", "which notes are orphans"):
-            started = time.perf_counter()
-            assert notebook_stats.answer(question, session) is not None, question
-            assert time.perf_counter() - started < 0.3, question
+            with cpu_time() as cpu:
+                answered = notebook_stats.answer(question, session)
+            assert answered is not None, question
+            assert cpu.took < 0.3, question

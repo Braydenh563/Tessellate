@@ -16,9 +16,12 @@
       if (newConfidence !== null && newConfidence !== entry.ai_confidence) {
         flashConfidenceId = entry.id;
       }
-      inlineAction = { id: entry.id, kind: "reevaluate", data: result };
+      //: With no model there is nothing to show under the card ("Read: confidence now 0%" would be a made-up reading).
+      inlineAction = result.outcome === "no_model" ? null : { id: entry.id, kind: "reevaluate", data: result };
       busyEntryId = null;
       await loadEntries(); // reflect the refreshed confidence/category, then show suggestions
+      //: The job's one closing line (L-general-129), from the server's `job_line`: done, nothing to change, or no model.
+      if (result.line) toast(result.line, result.outcome === "no_model" ? "info" : false, { exempt: true });
     } catch (error) {
       busyEntryId = null;
       renderEntries();
@@ -69,7 +72,7 @@
   async function attachFromLibrary(entry) {
     const images = await apiJson("/media", { silent: true }).catch(() => null);
     if (!images) {
-      toast("Couldn't load the Library gallery.", true, { action: ["Try again", () => attachFromLibrary(entry)] });
+      toast(voiceLine("failed", "load the Library gallery"), true, { action: ["Try again", () => attachFromLibrary(entry)] });
       return;
     }
     if (!images.length) {
@@ -147,7 +150,7 @@
             method: "PUT",
             body: JSON.stringify({ content: nextContent }),
           });
-          toast(`Attached ${image.original_name}.`);
+          toast(voiceLine("done", `Attached ${image.original_name}`));
           done();
           await loadEntries();
           pushEntryPutUndo(
@@ -157,7 +160,7 @@
             { content: nextContent }
           );
         } catch (error) {
-          toast(error.message || "Couldn't attach that file.", true);
+          toast(error.message || voiceLine("failed", "attach that file"), true);
         }
       });
       const cap = document.createElement("figcaption");

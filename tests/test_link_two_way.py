@@ -14,6 +14,8 @@ from tests._help_text import help_chat_text
 
 import sqlite3
 from pathlib import Path
+from tests._app_js import with_pieces
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -103,8 +105,8 @@ def test_the_migration_adds_and_removes_the_column(tmp_path):
 
 
 def test_the_canvas_draws_no_arrow_on_a_two_way_link_and_the_menu_switches_it():
-    canvas = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
-    graph = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
+    graph = with_pieces("graph.js")
     assert 'else if (arrows && edge.kind === "link" && !edge.two_way) {' in canvas
     assert 'JSON.stringify({ two_way: next })' in graph
     assert 'direction.setAttribute("aria-pressed"' in graph

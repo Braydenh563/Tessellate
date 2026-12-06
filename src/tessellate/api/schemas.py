@@ -6,16 +6,18 @@ import re
 from datetime import date, datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
 
 from tessellate.core.validation_copy import Said
 from tessellate.entry.cleantext import is_blank
-from tessellate.entry.tagnames import normalise_tags
+from tessellate.entry.tagnames import MAX_TAG_LENGTH, normalise_tags
 
 
 def not_blank(value: str | None, what: str = "note") -> str | None:
     """Refuse text that holds nothing a reader can see: spaces, line breaks and
     zero-width characters alone. The text itself is kept as sent."""
+    if value is not None and "\x00" in value:
+        raise Said(f"That {what} has a null character in it, which can not be stored. Take it out and try again.")
     if value is not None and is_blank(value):
         raise Said(f"That {what} is blank. Write something first.")
     return value
@@ -89,6 +91,30 @@ class EntryCreate(BaseModel):
     tags: list[str] = Field(default_factory=list, max_length=200)
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
+
+    #: Set by `_answer_the_input`: a tag was cut to the tag limit, said in a response header.
+    tags_clipped: bool = Field(default=False, exclude=True)
+
+    #: Not a field a note has: sent, it is answered rather than dropped silently.
+    title: str | None = Field(default=None, exclude=True)
+
+    @field_validator("title")
+    @classmethod
+    def _no_title(cls, title: str | None) -> str | None:
+        if title is not None:
+            raise Said("A note has no title field. Its first line is its title.")
+        return title
+
+    @model_validator(mode="before")
+    @classmethod
+    def _answer_the_input(cls, data: object) -> object:
+        """A `title` is refused (a note's title is its first line), a long tag is flagged (L-general-132)."""
+        if not isinstance(data, dict):
+            return data
+        tags = data.get("tags")
+        if isinstance(tags, list) and any(isinstance(t, str) and len(t.strip().lstrip("#").strip()) > MAX_TAG_LENGTH for t in tags):
+            data = {**data, "tags_clipped": True}
+        return data
 
     @field_validator("content")
     @classmethod
@@ -204,6 +230,10 @@ class EntryUpdate(BaseModel):
     #: than silently overwriting it (api/edit_conflicts.py). Optional: a
     #: writer that sends none is not checked.
     base_hash: str | None = Field(default=None, max_length=64)
+    #: The tags this edit started from, for a writer that edits tags from a
+    #: copy it read earlier (the graph): refused (409) when the note's tags
+    #: have since changed to something else than what this save sets.
+    base_tags: list[str] | None = Field(default=None, max_length=200)
     #: The text includes an Atlas suggestion the person applied before saving
     #: (Improve writing in the form): the edit is recorded as theirs and
     #: Atlas's together, so the history can say so (INBOX 446).
@@ -239,6 +269,9 @@ class LinkOut(BaseModel):
     link_type: str | None = None
     link_label: str | None = None
     props: dict | None = None
+    #: The other end's space when it differs from this note's (a move keeps
+    #: the link), for the chip; null when they share one.
+    space_name: str | None = None
 
 
 class AttachmentOut(BaseModel):
@@ -286,8 +319,13 @@ class EntryDateOut(BaseModel):
 class EntryOut(BaseModel):
     id: int
     content: str
+    #: Only on `/entries/{id}/related`: why this note is offered beside the
+    #: one asked about (a shared tag, name or week, else "similar in meaning").
+    link_reason: str | None = None
     #: `content` is the first part only (`GET /entries?preview=`).
     content_truncated: bool = False
+    #: A long note's one-line gist for its card (`ai/composer_gist`); "" for a short one.
+    gist: str = ""
     #: What the whole text holds, for a row whose `content` is a part (`GET /entries?preview=`): the
     #: words (`core/cjk.word_count`, the page's own rule) and the `- [ ]` and `- [x]` task lines.
     #: None on a row that carries the whole text, where a caller counts it itself.
@@ -311,6 +349,12 @@ class EntryOut(BaseModel):
     # go out of sync with the content it's supposedly titling.
     title: str | None = None
     category: str
+    #: The categories a person also put the note in (L-world-class-173), never its own.
+    also_in: list[str] = []
+    #: The note groups it is in (L-world-class-172). Both lists are left out
+    #: of the reply when empty (`_drop_empty_memberships`): most notes have
+    #: neither, and `/entries` has a byte budget (tests/test_perf_budget.py).
+    groups: list[str] = []
     tags: list[str]
     ai_confidence: int
     #: Offered at filing, not yet taken or discarded (INBOX 440).
@@ -354,6 +398,10 @@ class EntryOut(BaseModel):
     #: "" for one written here. The Contents index groups on it, and the
     #: wiki-link resolver matches its filename, see `Entry.source_path`.
     source_path: str = ""
+    #: "url", "document", "file" or "audio" for a note that came from outside,
+    #: "" for one typed by hand, and its words (`entry/provenance.py`).
+    source_kind: str = ""
+    source_label: str = ""
     #: Which space this note is filed in. Added for INBOX 1a/38: notes
     #: carried this on the row (`Entry.workspace_id`) all along, but nothing
     #: sent it to the frontend, so a note card had no way to say which space
@@ -369,6 +417,8 @@ class EntryOut(BaseModel):
     deleted_at: datetime | None = None  # set only in the recycle-bin view
     archived_at: datetime | None = None  # set only when archived (BACKLOG §30b)
     links: list[LinkOut] = Field(default_factory=list)
+    #: Set only by `GET /entries/{id}`, which caps `links` at 100 (L-general-120); None means all are listed.
+    links_total: int | None = None
     attachments: list[AttachmentOut] = Field(default_factory=list)
     # Documents this note is attached to: [{"id": 3, "title": "Trip plan"}].
     documents: list["DocumentRefOut"] = Field(default_factory=list)
@@ -388,6 +438,14 @@ class EntryOut(BaseModel):
     # rewrite them (`POST /entries/{id}/wiki-rename`).
     wiki_rename: dict | None = None
 
+    @model_serializer(mode="wrap")
+    def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
+        out = handler(self)
+        for key in ("also_in", "groups"):
+            if key in out and not out[key]:
+                del out[key]
+        return out
+
 
 #: Lives here, not in chat_request, so routes_conversations can read it
 #: without importing the chat stack (tests/test_no_import_cycles.py).
@@ -399,6 +457,7 @@ class TurnFrame(BaseModel):
     note_ids: list[int] = Field(default_factory=list, max_length=5)
     subject: str = Field(default="", max_length=80)
     person: str = Field(default="", max_length=40)
+    place: str = Field(default="", max_length=60)
     ask: str = Field(default="", max_length=200)
     dates: list[Annotated[str, Field(max_length=10)]] = Field(default_factory=list, max_length=5)
     items: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=12)

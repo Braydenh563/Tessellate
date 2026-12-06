@@ -1,0 +1,135 @@
+"""Ids that are never handed out twice (L-general-126).
+
+SQLite gives a table without AUTOINCREMENT `max(id) + 1` for its next row, so
+purging the newest note made the next note take its id. The events log, links,
+nav history and the client all keep that id, so the new note inherited the
+purged one's history (restorable into it) and a stale link opened it.
+
+New databases get AUTOINCREMENT from the models (`sqlite_autoincrement`). An
+older one cannot be altered in place, so `make_ids_permanent` does the
+standard rebuild once per table: make the table with the right shape, copy the
+rows, swap the names, and seed the sequence above every id the history still
+names, so an id purged before this ran is not handed out either.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from sqlalchemy import MetaData
+from sqlalchemy.engine import Engine
+from sqlalchemy.schema import CreateTable
+
+_logger = logging.getLogger("tessellate.database")
+
+#: Each table whose id is stored somewhere else (events, links, nav history, the
+#: client), and the queries that find the highest id any such place remembers.
+HISTORY: dict[str, tuple[str, ...]] = {
+    "entries": (
+        "SELECT MAX(entity_id) FROM audit_log WHERE entity_type IN ('entry', 'note', 'entries', 'board', 'map')",
+        "SELECT MAX(entry_id) FROM entry_revisions",
+        "SELECT MAX(board_id) FROM whiteboard_nodes",
+    ),
+    "documents": (
+        "SELECT MAX(entity_id) FROM audit_log WHERE entity_type = 'document'",
+        "SELECT MAX(document_id) FROM document_revisions",
+    ),
+    "whiteboard_nodes": ("SELECT MAX(entity_id) FROM audit_log WHERE entity_type = 'whiteboard_node'",),
+    "whiteboard_objects": ("SELECT MAX(entity_id) FROM audit_log WHERE entity_type = 'whiteboard_object'",),
+    "whiteboard_sketches": ("SELECT MAX(entity_id) FROM audit_log WHERE entity_type = 'whiteboard_sketch'",),
+    "board_library_items": ("SELECT MAX(entity_id) FROM audit_log WHERE entity_type = 'library_item'",),
+    "categories": ("SELECT MAX(entity_id) FROM audit_log WHERE entity_type = 'category'",),
+    #: Uploads and attachments are in `/media/{id}` links, and a stored page
+    #: reading is keyed by the id alone.
+    "media_uploads": ("SELECT MAX(source_id) FROM page_reads WHERE kind = 'upload'",),
+    "attachments": ("SELECT MAX(source_id) FROM page_reads WHERE kind = 'attachment'",),
+    "conversations": (),
+    "reminders": (),
+    "goals": (),
+    "bookmarks": (),
+    "recordings": (),
+}
+
+
+def _highest_remembered(conn, table: str, tables: set[str]) -> int:  # noqa: ANN001
+    """The highest id this table ever held that a row or an event still names."""
+    top = conn.exec_driver_sql(f'SELECT COALESCE(MAX(id), 0) FROM "{table}"').scalar() or 0
+    for query in HISTORY.get(table, ()):
+        source = query.split(" FROM ", 1)[1].split()[0]
+        if source not in tables:
+            continue
+        top = max(top, conn.exec_driver_sql(query).scalar() or 0)
+    return int(top)
+
+
+def _rebuild(conn, table, tables: set[str]) -> None:  # noqa: ANN001
+    name = table.name
+    temp = f"{name}__ids"
+    # The model's own CREATE, under a temporary name (the table's foreign keys
+    # still name its real parents, and itself, which is what the swap restores).
+    create = str(CreateTable(table).compile(dialect=conn.dialect)).strip()
+    head = f"CREATE TABLE {conn.dialect.identifier_preparer.format_table(table)} ("
+    if not create.startswith(head):
+        raise ValueError(f"unexpected CREATE TABLE for {table.name}")
+    conn.exec_driver_sql(f'DROP TABLE IF EXISTS "{temp}"')
+    conn.exec_driver_sql(f'CREATE TABLE "{temp}" (' + create[len(head) :])
+    old = {row[1] for row in conn.exec_driver_sql(f'PRAGMA table_info("{name}")')}
+    columns = ", ".join(f'"{c.name}"' for c in table.columns if c.name in old)
+    conn.exec_driver_sql(f'INSERT INTO "{temp}" ({columns}) SELECT {columns} FROM "{name}"')
+    seed = _highest_remembered(conn, name, tables)
+    conn.exec_driver_sql(f'DROP TABLE "{name}"')
+    conn.exec_driver_sql(f'ALTER TABLE "{temp}" RENAME TO "{name}"')
+    conn.exec_driver_sql("DELETE FROM sqlite_sequence WHERE name = ?", (name,))
+    conn.exec_driver_sql("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", (name, seed))
+    for index in table.indexes:
+        conn.exec_driver_sql(str(_create_index(index, conn.dialect)))
+
+
+def _create_index(index, dialect):  # noqa: ANN001, ANN202
+    from sqlalchemy.schema import CreateIndex
+
+    return CreateIndex(index, if_not_exists=True).compile(dialect=dialect)
+
+
+def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
+    """Rebuild every table in `HISTORY` that lacks AUTOINCREMENT; the names rebuilt.
+
+    All in one transaction (SQLite DDL rolls back), so a failure leaves the
+    database as it was, with the old limitation, rather than half rebuilt: it
+    is logged and never stops the app from starting.
+    """
+    rebuilt: list[str] = []
+    with engine.connect() as raw:
+        conn = raw.execution_options(isolation_level="AUTOCOMMIT")
+        tables = {r[0] for r in conn.exec_driver_sql("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        due = [
+            metadata.tables[t]
+            for t in HISTORY
+            if t in tables
+            and "AUTOINCREMENT" not in (conn.exec_driver_sql("SELECT sql FROM sqlite_master WHERE name = ?", (t,)).scalar() or "").upper()
+        ]
+        if not due:
+            return rebuilt
+        try:
+            # Off for the swap (a dropped parent must not cascade into its
+            # children) and the legacy rename, so a view or trigger naming the
+            # table for that instant does not fail the rename's re-parse.
+            conn.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            conn.exec_driver_sql("PRAGMA legacy_alter_table=ON")
+            conn.exec_driver_sql("BEGIN IMMEDIATE")
+            try:
+                for table in due:
+                    _logger.info("rebuilding %s so its ids are never reused", table.name)
+                    _rebuild(conn, table, tables)
+                    rebuilt.append(table.name)
+                conn.exec_driver_sql("COMMIT")
+            except Exception:
+                conn.exec_driver_sql("ROLLBACK")
+                rebuilt.clear()
+                raise
+        except Exception:
+            _logger.warning("couldn't make ids permanent; purged ids may be reused on this database", exc_info=True)
+        finally:
+            conn.exec_driver_sql("PRAGMA legacy_alter_table=OFF")
+            conn.exec_driver_sql("PRAGMA foreign_keys=ON")
+    return rebuilt

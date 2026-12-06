@@ -18,7 +18,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+import json
+
+from pydantic import BaseModel, Field, field_validator
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from tessellate.api import paging
@@ -29,6 +31,7 @@ from tessellate.core import deps, undo_bin
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import visible_notes
+from tessellate.repo import audit as audit_repo
 
 router = APIRouter(prefix="/learned", tags=["learned"])
 
@@ -49,6 +52,19 @@ class CorrectionBody(BaseModel):
     #: The subject's own words, so a filing prompt can say what kind of note a
     #: rule is about. Clipped by `learning.record`.
     excerpt: str = ""
+
+    #: A correction is kept for the life of the notebook and read by every
+    #: later pass, so what it is about is bounded (sweep 1004): a signal is a
+    #: word, not a document, and a subject is a few ids and a question.
+    @field_validator("subject")
+    @classmethod
+    def _bounded(cls, subject: dict) -> dict:
+        signals = subject.get("signals", [])
+        if not isinstance(signals, list) or len(signals) > 16 or any(not isinstance(g, str) or len(g) > 40 for g in signals):
+            raise ValueError("signals are at most 16 names of at most 40 characters")
+        if len(json.dumps(subject, default=str)) > 8000:
+            raise ValueError("subject is over 8,000 characters")
+        return subject
 
 
 @router.post("/corrections", status_code=201)
@@ -129,6 +145,21 @@ def mark_answer_wrong(body: AnswerVerdictBody, session: Session = Depends(get_se
         raise HTTPException(status_code=422, detail="None of those notes could be found.")
     session.commit()
     return {"ids": ids, "count": len(ids)}
+
+
+@router.get("/answer-verdicts")
+def count_answer_verdicts(session: Session = Depends(get_session)) -> dict:
+    """How many answers-marked-not-right corrections this device holds (L225)."""
+    return {"count": len(learning.corrections(session, kind="wrong_answer"))}
+
+
+@router.delete("/answer-verdicts")
+def clear_answer_verdicts(session: Session = Depends(get_session)) -> dict:
+    """Settings' "Clear answers marked not right": every `wrong_answer` correction, no other kind (L225)."""
+    ids = [row.id for row in learning.corrections(session, kind="wrong_answer")]
+    audit_repo.delete_corrections(session, ids)
+    session.commit()
+    return {"removed": len(ids)}
 
 
 @router.get("/corrections")
@@ -364,19 +395,13 @@ def _unlearn_deletion(session: Session, row) -> None:  # noqa: ANN001
     Restoring a fact says the deletion was a slip; leaving the lesson behind
     would have the notebook learn from a mistake the person took back.
     """
-    from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog
 
-    rows = session.scalars(
-        select(AuditLog)
-        .where(AuditLog.action == "correction", AuditLog.detail.like("delete_fact:%"))
-        .order_by(AuditLog.id.desc())
-    ).all()
+    rows = audit_repo.delete_fact_corrections(session)
     for item in rows:
         subject = (item.payload or {}).get("subject") or {}
         if subject.get("fact_id") == row.id:
-            session.delete(item)
+            audit_repo.delete(session, item)
             break
 
 
@@ -416,6 +441,26 @@ def reset_fact(fact_id: int, session: Session = Depends(get_session)) -> dict:
     facts.reset(session, row)
     session.commit()
     return facts.as_json(row)
+
+
+@router.post("/{fact_id}/accept")
+def accept_fact(fact_id: int, session: Session = Depends(get_session)) -> dict:
+    """Act on a date (a reminder that day) or a duplicate (Tidy's merge); the fact then leaves
+    the list, and `/restore` plus the returned undo (a reminder id, a Tidy undo id) is the way back."""
+    from tessellate.ai import facts_accept
+
+    row = facts.visible(session, fact_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="That learned fact could not be found.")
+    if row.kind not in facts_accept.ACCEPTABLE:
+        raise HTTPException(status_code=422, detail="Only a date or a duplicate can be accepted.")
+    try:
+        done = facts_accept.accept(session, row, utcnow())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    facts.remove(session, row)
+    session.commit()
+    return done
 
 
 @router.delete("/{fact_id}", status_code=204)
@@ -460,11 +505,9 @@ def remove_correction(correction_id: int, session: Session = Depends(get_session
     Only a correction row, and only by the id the POST returned, so an Undo
     cannot reach any other event in the log.
     """
-    from tessellate.core.database import AuditLog
-
-    row = session.get(AuditLog, correction_id)
+    row = audit_repo.find(session, correction_id)
     if row is None or row.action != "correction":
         raise HTTPException(status_code=404, detail="That correction could not be found.")
-    session.delete(row)
+    audit_repo.delete(session, row)
     session.commit()
     return {"removed": correction_id}

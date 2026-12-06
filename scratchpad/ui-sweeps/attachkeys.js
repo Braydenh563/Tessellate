@@ -94,6 +94,8 @@ const focused = (page) => page.evaluate(() => {
     const esc = await page.evaluate(() => document.getElementById('note-picker-panel').classList.contains('hidden'));
     ok('Escape closes', esc);
 
+    //: What is ticked stays listed whatever the search (attach-to.js `isOn`), and Enter ticked a picture above.
+    await page.evaluate(() => { attachedImages = []; attachedNoteIds = []; renderAttachments(); });
     await page.click('#attach-note');
     await page.waitForTimeout(400);
     await page.fill('#note-picker-search', 'zzzqqq');

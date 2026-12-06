@@ -77,8 +77,8 @@ const { boot } = require('./lib.js');
       // A curved link's middle is the quadratic's, a quarter of each end and
       // half the control point.
       let mid = farEdge ? { x: (farEdge.source.x + farEdge.target.x) / 2, y: (farEdge.source.y + farEdge.target.y) / 2 } : null;
-      if (farEdge && gcCurvedLinks(s)) {
-        const c = gcBowPoint(farEdge.source, farEdge.target);
+      if (farEdge && renderGraphCanvas.sweep.curvedLinks(s)) {
+        const c = renderGraphCanvas.sweep.bowPoint(farEdge.source, farEdge.target);
         mid = { x: 0.25 * farEdge.source.x + 0.5 * c.x + 0.25 * farEdge.target.x, y: 0.25 * farEdge.source.y + 0.5 * c.y + 0.25 * farEdge.target.y };
       }
       const sample = () => ({

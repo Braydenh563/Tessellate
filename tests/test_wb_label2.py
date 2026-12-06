@@ -16,7 +16,7 @@ from tests import _js_scope
 from tests._app_js import frontend_text, script_file_text
 
 ROOT = Path(__file__).resolve().parents[1]
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 
 
 def _function(name: str) -> str:
@@ -105,7 +105,7 @@ def test_find_and_replace_all_read_the_second_label_too():
 
 
 def test_the_panel_the_rows_and_the_help_agree():
-    fmt = script_file_text("whiteboard-format.js")
+    fmt = frontend_text("whiteboard-format.js")
     assert '"tip", "loop", "label2", "label2-t"],' in fmt
     assert 'case "label2": return typeof s?.label2 === "string" ? s.label2 : "";' in fmt
     assert '["wb-fmt-label2", "label2", "label2"], ["wb-fmt-label2-t", "label2-t", "label2-t"]' in fmt

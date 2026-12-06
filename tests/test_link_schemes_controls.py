@@ -13,6 +13,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import documents_text
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -29,7 +31,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is no
 @pytest.mark.parametrize("url", ["java\tscript:alert(1)", "java\nscript:alert(1)", "\u0001javascript:alert(1)",
                                  " JAVASCRIPT:alert(1)", "data:text/html,x", "vbscript:x"])
 def test_a_hidden_script_scheme_is_refused(url):
-    safe = _function((JS / "notes-list.js").read_text(encoding="utf-8"), "function safeHref(")
+    safe = _function(frontend_text("notes-list.js"), "function safeHref(")
     out = subprocess.run(["node", "-e", safe + f"\nconsole.log(safeHref({json.dumps(url)}))"],
                          capture_output=True, text=True, timeout=30, check=True)
     assert out.stdout.strip() == "#"
@@ -38,7 +40,7 @@ def test_a_hidden_script_scheme_is_refused(url):
 @needs_node
 @pytest.mark.parametrize("url", ["https://example.com/a b", "/media/x.png", "#top", "notes/x", "mailto:a@b.c"])
 def test_ordinary_links_pass(url):
-    safe = _function((JS / "notes-list.js").read_text(encoding="utf-8"), "function safeHref(")
+    safe = _function(frontend_text("notes-list.js"), "function safeHref(")
     out = subprocess.run(["node", "-e", safe + f"\nconsole.log(safeHref({json.dumps(url)}))"],
                          capture_output=True, text=True, timeout=30, check=True)
     assert out.stdout.strip() == url
@@ -53,5 +55,5 @@ def test_open_link_uses_the_allowlist():
 
 
 def test_pasted_addresses_are_encoded_into_markdown():
-    source = (JS / "documents.js").read_text(encoding="utf-8")
+    source = documents_text()
     assert "value.replace(/[\\s()<>]/g, (c) => encodeURIComponent(c))" in source

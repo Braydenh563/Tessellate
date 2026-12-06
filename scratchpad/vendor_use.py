@@ -12,7 +12,7 @@ for the three browser bundles whose exports can only be read by running them
 (CodeMirror, D3, Emmet). p5's public API was dumped once in Chromium
 (`new Set(Object.getOwnPropertyNames(p5.prototype))`, functions not starting
 with an underscore) because p5 will not initialise outside a page; it is
-pinned to the vendored 1.9.4, so it changes only with the file.
+pinned to the vendored 1.11.13, so it changes only with the file.
 
 "Called" is a lower bound: a name built at run time (`"ph-" + name`) is not
 seen. The unused lists are therefore leads to check, not verdicts.
@@ -56,7 +56,12 @@ LIBRARY_KEYS = {
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
     "docx": "docx",
+    "perfect-freehand": "perfectfreehand",
     "draw.io stencils": "stencils",
+    #: Python packages the composer imports (L-chat-64), counted by the calls made.
+    "holidays": "holidays",
+    "inflect": "inflect",
+    "rapidfuzz": "rapidfuzz",
     #: A download extra (Settings, Packages), not vendored JS: the engine, its
     #: model and the parts compiled into its WASM are one capability, counted once.
     "Bergamot translator": "translate",
@@ -83,6 +88,10 @@ P5_FUNCTIONS = [
     "atan",
     "atan2",
     "background",
+    "baseColorShader",
+    "baseMaterialShader",
+    "baseNormalShader",
+    "baseStrokeShader",
     "beginClip",
     "beginContour",
     "beginGeometry",
@@ -132,6 +141,7 @@ P5_FUNCTIONS = [
     "createImage",
     "createImg",
     "createInput",
+    "createModel",
     "createNumberDict",
     "createP",
     "createRadio",
@@ -256,6 +266,7 @@ P5_FUNCTIONS = [
     "normalMaterial",
     "orbitControl",
     "ortho",
+    "paletteLerp",
     "panorama",
     "perspective",
     "pixelDensity",
@@ -372,7 +383,6 @@ P5_FUNCTIONS = [
 P5_CLASSES = [
     "Camera",
     "Color",
-    "ColorConversion",
     "DataArray",
     "Element",
     "File",
@@ -387,6 +397,7 @@ P5_CLASSES = [
     "MediaElement",
     "NumberDict",
     "PrintWriter",
+    "Quat",
     "RenderBuffer",
     "Renderer",
     "Renderer2D",
@@ -397,7 +408,6 @@ P5_CLASSES = [
     "TableRow",
     "Texture",
     "TypedDict",
-    "VERSION",
     "Vector",
     "XML",
 ]
@@ -605,14 +615,19 @@ def emmet_report(scripts: dict[str, str]) -> Report:
     exports = run_node_exports(VENDOR / "emmet" / "emmet.min.js", "EMMET")
     available = sorted(exports)
     paths: set[str] = set()
-    for text in scripts.values():
+    # `const E = window.EMMET` is read in one file and `E.expand` in another since
+    # documents-code.js was split (L-world-class-914): count the pieces as one text.
+    pieces = ("documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js")
+    whole = {k: v for k, v in scripts.items() if k not in pieces}
+    whole["documents-code.js"] = "\n".join(scripts.get(k, "") for k in pieces)
+    for text in whole.values():
         paths |= qualified_uses(text, ("EMMET",))
     # Syntaxes Emmet can expand; the app passes four (DOC_EMMET_SYNTAX).
     syntaxes = ["html", "css", "xml", "jsx", "scss", "sass", "stylus", "pug", "haml", "slim"]
     mapped = set(
         re.findall(
             r'\b(\w+):\s*"(\w+)"',
-            _read(FRONTEND / "js" / "documents-code.js")
+            _read(FRONTEND / "js" / "documents-code-css.js")
             .split("DOC_EMMET_SYNTAX = ", 1)[-1]
             .split("}", 1)[0],
         )
@@ -775,10 +790,10 @@ def phosphor_report() -> Report:
 
 #: Public surfaces a spelling word list could serve: (label, files, pattern).
 WORDLIST_CAPABILITIES = (
-    ("spell check in the documents editor", ("frontend/js/documents.js",), r"wordlist/en\.txt"),
+    ("spell check in the documents editor", ("frontend/js/documents.js", "frontend/js/documents-instruments.js"), r"wordlist/en\.txt"),
     (
         "ranked suggestions in the documents editor",
-        ("frontend/js/documents.js",),
+        ("frontend/js/documents.js", "frontend/js/documents-instruments.js", "frontend/js/documents-suggest-panel.js"),
         r"docSpellGuesses",
     ),
     (
@@ -805,12 +820,12 @@ WORDLIST_CAPABILITIES = (
     (
         "question noise real-word check (question_noise.py)",
         ("src/tessellate/ai/question_noise.py",),
-        r"wordlist|en\.txt",
+        r"is_english",
     ),
     (
         "search typo tolerance",
-        ("src/tessellate/api/routes_search.py", "src/tessellate/core/search.py"),
-        r"wordlist|en\.txt",
+        ("src/tessellate/api/routes_search.py", "src/tessellate/core/search.py", "src/tessellate/search/search_manager.py"),
+        r"wordlist|en\.txt|is_english",
     ),
 )
 
@@ -855,9 +870,9 @@ def spelling_report() -> Report:
 #: name's kind, signature and doc line) can drive in a Python document, and
 #: where each use would be read.
 PYSTDLIB_CAPABILITIES = (
-    ("completions after module.", ("frontend/js/documents-code.js",), r"autocomplete:.*docPyStdlibSource"),
-    ("hover card", ("frontend/js/documents-code.js",), r"docPyHover"),
-    ("signature help inside a call", ("frontend/js/documents-code.js",), r"docPySignature"),
+    ("completions after module.", ("frontend/js/documents-code.js", "frontend/js/documents-code-check.js", "frontend/js/documents-code-css.js", "frontend/js/documents-code-emmet.js", "frontend/js/documents-code-tools.js", "frontend/js/documents-code-debug.js", "frontend/js/documents-code-run.js"), r"autocomplete:.*docPyStdlibSource"),
+    ("hover card", ("frontend/js/documents-code.js", "frontend/js/documents-code-check.js", "frontend/js/documents-code-css.js", "frontend/js/documents-code-emmet.js", "frontend/js/documents-code-tools.js", "frontend/js/documents-code-debug.js", "frontend/js/documents-code-run.js"), r"docPyHover"),
+    ("signature help inside a call", ("frontend/js/documents-code.js", "frontend/js/documents-code-check.js", "frontend/js/documents-code-css.js", "frontend/js/documents-code-emmet.js", "frontend/js/documents-code-tools.js", "frontend/js/documents-code-debug.js", "frontend/js/documents-code-run.js"), r"docPySignature"),
 )
 
 
@@ -875,6 +890,31 @@ def pystdlib_report() -> Report:
     return _capability_report(
         "pystdlib", "Python standard library table", PYSTDLIB_CAPABILITIES, [f"{len(modules)} modules in stdlib.json"]
     )
+
+
+PYPKG_CAPABILITIES = {
+    "holidays": (
+        ("named holidays by country and year", ("src/tessellate/ai/recognise_windows.py",), r"country_holidays\(.*get_named"),
+        ("state and province holidays", ("src/tessellate/ai/recognise_windows.py",), r"subdiv="),
+        ("financial market calendars", ("src/tessellate/ai/recognise_windows.py",), r"financial_holidays\("),
+    ),
+    "inflect": (
+        ("plural nouns", ("src/tessellate/ai/realise.py",), r"\.plural_noun\("),
+        ("a or an by sound", ("src/tessellate/ai/realise.py",), r"_engine\(\)\.a\("),
+        ("ordinals", ("src/tessellate/ai/realise.py",), r"\.ordinal\("),
+        ("numbers to words", ("src/tessellate/ai/realise.py",), r"\.number_to_words\("),
+        ("singular nouns", ("src/tessellate/ai/realise.py",), r"\.singular_noun\("),
+    ),
+    "rapidfuzz": (
+        ("close names by weighted ratio", ("src/tessellate/ai/object_acts.py",), r"process\.extract\(.*fuzz\.WRatio"),
+        ("edit distance metrics", ("src/tessellate/ai/object_acts.py",), r"rapidfuzz\.distance"),
+        ("token set ratio", ("src/tessellate/ai/object_acts.py",), r"token_set_ratio"),
+    ),
+}
+
+
+def pypkg_reports() -> list[Report]:
+    return [_capability_report(key, key, caps, ["a pip dependency, not vendored"]) for key, caps in PYPKG_CAPABILITIES.items()]
 
 
 def atkinson_report() -> Report:
@@ -900,6 +940,16 @@ def mammoth_report(scripts: dict[str, str]) -> Report:
     text = scripts.get("documents-word.js", "")
     called = [name for name in MAMMOTH_API if re.search(rf"\bmammoth\.{name}\b", text)]
     return Report("mammoth", "Mammoth", list(MAMMOTH_API), called, {}, ["read in documents-word.js, a .docx brought into the Library"])
+
+
+#: perfect-freehand's exports (window.perfectFreehand); the whiteboard's ink calls getStroke (whiteboard-ink-more.js).
+PERFECT_FREEHAND_API = ["getStroke", "getStrokePoints", "getStrokeOutlinePoints"]
+
+
+def perfectfreehand_report(scripts: dict[str, str]) -> Report:
+    text = scripts.get("whiteboard-ink-more.js", "")
+    called = [name for name in PERFECT_FREEHAND_API if re.search(rf"\.{name}\b", text)]
+    return Report("perfectfreehand", "perfect-freehand", list(PERFECT_FREEHAND_API), called, {}, ["read in whiteboard-ink-more.js, the smoothed pen"])
 
 
 #: Mermaid's public API (mermaid.esm default export), read in mermaid-frame.js.
@@ -1122,7 +1172,9 @@ def collect() -> dict[str, Report]:
         mermaid_report(scripts),
         mathlive_report(),
         docx_report(scripts),
+        perfectfreehand_report(scripts),
         translate_report(scripts),
+        *pypkg_reports(),
     ]
     return {r.key: r for r in reports}
 

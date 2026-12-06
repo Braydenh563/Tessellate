@@ -3,6 +3,8 @@
 //   BASE=... PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers [W=1440] [THEME=dark] [ONLY=reminders] node qa1005-polish.js
 // Needs a notebook with reminders linked to notes (seed-showcase.py makes one).
 const { boot } = require('./lib.js');
+// The library check holds the boards' bundle and reads the placeholders before it lands; the re-run list's SWEEP_EAGER=1 loads it first.
+delete process.env.SWEEP_EAGER;
 
 const W = Number(process.env.W || 1440);
 const CHECKS = {
@@ -11,7 +13,7 @@ const CHECKS = {
   //: row, left the top half of the time showing above it.
   async reminders(page) {
     await page.evaluate(() => switchTab('reminders'));
-    await page.waitForSelector('#reminder-groups li[data-id] .entry-date', { timeout: 15000 });
+    await page.waitForSelector('#reminder-groups li[data-id] .entry-date', { state: 'attached', timeout: 15000 });
     await page.waitForTimeout(300);
     const ids = await page.evaluate(() => [...document.querySelectorAll('#reminder-groups li[data-id]')].slice(0, 6).map((li) => li.dataset.id));
     const out = [];
@@ -22,13 +24,18 @@ const CHECKS = {
       await page.waitForTimeout(350);
       const m = await page.evaluate((s) => {
         const li = document.querySelector(s);
-        const date = li.querySelector('.entry-meta > .entry-date')?.getBoundingClientRect();
+        const dateEl = li.querySelector('.entry-meta > .entry-date');
+        const date = dateEl?.getBoundingClientRect();
         const acts = li.querySelector('.entry-meta > .entry-actions')?.getBoundingClientRect();
         if (!date || !acts) return null;
         const pos = getComputedStyle(li.querySelector('.entry-meta > .entry-actions')).position;
-        return { pos, linked: Boolean(li.querySelector('.entry-links')), showing: Math.max(0, acts.top - date.top) + Math.max(0, date.bottom - acts.bottom) + Math.max(0, date.right - acts.right), date: [date.top, date.bottom, date.right].map(Math.round), acts: [acts.top, acts.bottom, acts.right].map(Math.round) };
+        //: The owner kept the hover swap (decision 9): the time leaves the row and the strip takes its place
+        //: in the flow (08-consistency.css), so nothing of the time can show; only a time still displayed beside an
+        //: absolute strip is measured for what pokes out.
+        const swapped = getComputedStyle(dateEl).display === 'none' && pos === 'static';
+        return { pos, swapped, linked: Boolean(li.querySelector('.entry-links')), showing: swapped ? 0 : Math.max(0, acts.top - date.top) + Math.max(0, date.bottom - acts.bottom) + Math.max(0, date.right - acts.right), date: [date.top, date.bottom, date.right].map(Math.round), acts: [acts.top, acts.bottom, acts.right].map(Math.round) };
       }, sel);
-      if (!m || m.pos !== "absolute") { if (process.env.DEBUG) console.log("skip", id, JSON.stringify(m)); continue; }
+      if (!m || !(m.swapped || m.pos === 'absolute')) { if (process.env.DEBUG) console.log("skip", id, JSON.stringify(m)); continue; }
       out.push(m);
     }
     const bad = out.filter((m) => m.showing > 0.5);
@@ -38,8 +45,11 @@ const CHECKS = {
   //: A note card's task lines draw as boxes, not as the "- [x]" they are
   //: written with (seed-showcase.py's "Harbor launch plan" has four).
   async tasks(page) {
+    //: seed-showcase.py's note, made here when the notebook is a fresh one (four task lines, one ticked).
+    await page.evaluate(async () => { const r = await (await api('/entries?limit=200')).json(); const list = Array.isArray(r) ? r : (r.entries || []); if (!list.some((e) => /Harbor launch plan/.test(e.content || ''))) await api('/entries', { method: 'POST', body: JSON.stringify({ content: '# Harbor launch plan\n\n- [x] Book the venue\n- [ ] Send the invitations\n- [ ] Print the signs\n- [ ] Confirm the caterer', tags: ['sweep'] }) }); });
     await page.evaluate(() => switchTab('notes'));
     await page.waitForSelector('#entry-list > li .entry-content', { timeout: 15000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('#entry-list > li')].some((l) => /Harbor launch plan/.test(l.textContent)), null, { timeout: 15000 });
     await page.evaluate(() => { const li = [...document.querySelectorAll('#entry-list > li')].find((l) => /Harbor launch plan/.test(l.textContent)); li?.querySelector('.entry-more')?.click(); });
     await page.waitForTimeout(400);
     const m = await page.evaluate(() => {
@@ -55,7 +65,8 @@ const CHECKS = {
   async library(page) {
     await page.route('**/library?*', async (r) => { await new Promise((x) => setTimeout(x, 3000)); await r.continue().catch(() => {}); });
     await page.route(/\/library$/, async (r) => { await new Promise((x) => setTimeout(x, 3000)); await r.continue().catch(() => {}); });
-    await page.route('**/js/whiteboard.js*', async (r) => { await new Promise((x) => setTimeout(x, 3000)); await r.continue().catch(() => {}); });
+    //: The boards' bundle is a run of files now (whiteboard-*.js, boards-*.js), not the one `whiteboard.js`.
+    await page.route(/\/js\/(whiteboard|boards)[a-z-]*\.js/, async (r) => { await new Promise((x) => setTimeout(x, 3000)); await r.continue().catch(() => {}); });
     await page.evaluate(() => switchTab('library'));
     await page.waitForFunction(() => typeof loadLibrary === 'function' && !String(loadLibrary).includes('ensureModule'), null, { timeout: 15000 });
     await page.waitForTimeout(300);
@@ -91,7 +102,8 @@ const CHECKS = {
             const name = (c) => c.id || c.getAttribute('aria-label') || c.className || c.tagName;
             for (let i = 0; i < ctrls.length; i++) {
               const c = ctrls[i];
-              if (c.matches('button, summary') && c.scrollWidth > c.clientWidth + 1) out.push(`${name(c)} squeezed: ${c.scrollWidth} in ${c.clientWidth}`);
+              //: A count hung on the corner on purpose (the Tidy broom's `.tab-badge`, 08-consistency.css) is out of the flow, not a squeeze.
+              if (c.matches('button, summary') && c.scrollWidth > c.clientWidth + 1 && ![...c.children].some((k) => k.classList.contains('tab-badge') && getComputedStyle(k).position === 'absolute')) out.push(`${name(c)} squeezed: ${c.scrollWidth} in ${c.clientWidth}`);
               for (let j = i + 1; j < ctrls.length; j++) {
                 const a = c.getBoundingClientRect(); const b = ctrls[j].getBoundingClientRect();
                 const ow = Math.min(a.right, b.right) - Math.max(a.left, b.left); const oh = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -178,7 +190,14 @@ const CHECKS = {
   //: A note card's connection pills are one line each, their words cut with
   //: an ellipsis (at 390 they wrapped to two 12px lines inside the pill).
   async linkpills(page) {
-    await page.evaluate(() => switchTab('notes'));
+    //: A fresh notebook has no linked notes, so the sweep links two (long titles, the case that wrapped) and shows the list again.
+    await page.evaluate(async () => {
+      const make = (content) => apiJson('/entries', { method: 'POST', body: JSON.stringify({ content }) });
+      const one = await make('# A long first title that the connection pill must cut with an ellipsis rather than wrap\n\nFirst of two linked notes.');
+      const two = await make('# A second long title that also has to stay on one line inside its pill on a phone\n\nSecond of two.');
+      await apiJson(`/entries/${one.id}/links`, { method: 'POST', body: JSON.stringify({ target_id: two.id, reason: 'Sweep: two notes about one thing' }) });
+    });
+    await page.evaluate(() => { switchTab('dashboard'); switchTab('notes'); });
     await page.waitForSelector('#entry-list .link-connection', { timeout: 15000 });
     const m = await page.evaluate(() => {
       const labels = [...document.querySelectorAll('#entry-list .link-connection > .chip.link > .ph-text')].filter((e) => e.getBoundingClientRect().height > 0);
@@ -201,7 +220,8 @@ const CHECKS = {
 };
 
 (async () => {
-  const { browser, page } = await boot({ viewport: { width: W, height: W < 600 ? 844 : 900 }, ...(W < 600 ? { hasTouch: true, isMobile: true } : {}) });
+  const { browser, page } = await boot({ //: `page.route` does not see what the service worker answers (OPEN 1108), so the library check's holds held nothing.
+    serviceWorkers: 'block', viewport: { width: W, height: W < 600 ? 844 : 900 }, ...(W < 600 ? { hasTouch: true, isMobile: true } : {}) });
   let findings = 0;
   for (const [name, check] of Object.entries(CHECKS)) {
     if (process.env.ONLY && process.env.ONLY !== name) continue;

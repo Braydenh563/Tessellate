@@ -44,6 +44,8 @@ _WHY = lazy_compile(r"^\s*(?:why|how come|what (?:made|makes|caused|causes)|expl
 _RECALL = lazy_compile(
     r"\bwhat (?:did|have|had) (?:i|we) (?:do|did|done|write|wrote|written|get up to|work on|worked on|note|noted|been up to)\b"
     r"|\bwhat (?:did|have|had) (?:i|we) (?:add|added|save|saved|make|made|jot|jotted|capture|captured)\b"
+    #: "what did I change last week", "notes I edited this week" (L-chat-310): a note changed in the window is in it.
+    r"|\bwhat (?:notes? )?(?:did|have|had) (?:i|we) (?:change|changed|edit|edited|update|updated|revise|revised|touch|touched)\b"
     r"|\banything (?:i|we) (?:added|saved|made|wrote|noted|jotted|did|captured)\b|\bdid (?:i|we) (?:add|write|save|make|note|jot) anything\b"
     r"|\bwhat happened\b|\bwhat was i (?:doing|up to)\b|\bwhat(?:'s| is| was) (?:been )?going on\b|\banything (?:new|happen)\b",
     re.I,
@@ -55,7 +57,7 @@ _RECALL = lazy_compile(
 _ANYTHING_ON = lazy_compile(r"^\W*(?:do i have|have i got|have i|got|is there|are there)\s+(?:anything|something)\b", re.I)
 
 
-_RECALL_VERBS = frozenset("add added save saved make made jot jotted capture captured anything write wrote note noted".split())
+_RECALL_VERBS = frozenset("add added save saved make made jot jotted capture captured anything write wrote note noted change changed edit edited update updated revise revised".split())
 
 
 _INSIGHT = lazy_compile(r"\b(?:patterns?|habits?|trends?|keeps? coming up|how often do i|what do i (?:keep|always))\b", re.I)
@@ -97,6 +99,57 @@ class Plan:
     #: side (INBOX 1739); `others` leaves that day itself out ("what else ...").
     around: date | None = None
     others: bool = False
+    #: "last week or the week before" (L-chat-371): each window asked, as
+    #: (first day, last day, how it is said), when there are two; `window` is then their union.
+    windows: list = field(default_factory=list)
+
+
+#: "... or the week before", "and the month before": the unit before the window just named.
+_BEFORE_IT = lazy_compile(
+    r"\b(?:or|and)\s+(?:what about\s+|how about\s+)?(?:in\s+|during\s+)?the\s+(?P<unit>day|week|month|year)\s+(?:before|prior)\b(?!\s+(?:last|that|it)\b)", re.I,
+)
+_JOINED = lazy_compile(r"^[\s?.!,]*(?:or|and)\s+(?:what about\s+|how about\s+)?(?:in\s+|during\s+|on\s+)?$", re.I)
+
+
+def _unit_before(first: date, last: date, unit: str) -> tuple[date, date]:
+    """The whole unit before a window: the Monday to Sunday week, the month, the day or the year before it."""
+    if unit == "week":
+        monday = first - timedelta(days=first.weekday())
+        return monday - timedelta(days=7), monday - timedelta(days=1)
+    if unit == "month":
+        end = first.replace(day=1) - timedelta(days=1)
+        return end.replace(day=1), end
+    if unit == "year":
+        return date(first.year - 1, 1, 1), date(first.year - 1, 12, 31)
+    return first - timedelta(days=1), first - timedelta(days=1)
+
+
+def two_windows(question: str, span: tuple | None, phrase: str, today: date) -> list:
+    """The two windows of "what did I do last week? or the week before?" (L-chat-371),
+    or [] for a question with one: a second time phrase joined by "or" or "and",
+    or "the <unit> before" the first."""
+    if not span or not phrase:
+        return []
+    first = (span[0], min(span[1], today), phrase)
+    found = when_words.find(question or "")
+    if len(found) >= 2 and _JOINED.match(question[found[0][1]:found[1][0]]):
+        other = when_words.span(found[1][2], today, "past")
+        return [first, (other[0], min(other[1], today), found[1][2])] if other else []
+    before = _BEFORE_IT.search(question or "", found[0][1] if found else 0)
+    if before is None:
+        return []
+    lo, hi = _unit_before(span[0], span[1], before.group("unit").lower())
+    return [first, (lo, hi, f"the {before.group('unit').lower()} before")]
+
+
+def _spans(question: str, span: tuple | None, phrase: str, today: date, kind: str, around: date | None) -> tuple:
+    """The window read and, for a recall that asks two, each of them (`two_windows`), the window then their union."""
+    if around:
+        return (around - timedelta(days=AROUND_DAYS), around + timedelta(days=AROUND_DAYS), span[2]), []
+    windows = two_windows(question, span, phrase, today) if kind == "recall" else []
+    if windows:
+        span = (min(w[0] for w in windows), max(w[1] for w in windows), span[2])
+    return span, windows
 
 
 #: The days either side of an "around <day>" question.
@@ -270,14 +323,14 @@ def plan(question: str, today: date | None = None, *, recent: bool = False, embe
     span, terms = _plan_window(question, terms, phrase, today)
     kind = _plan_kind(question, utility, shape, bool(span), bool(terms))
     around = _around(question, phrase, span, kind)
-    if around:
-        span = (around - timedelta(days=AROUND_DAYS), around + timedelta(days=AROUND_DAYS), span[2])
+    span, windows = _spans(question, span, phrase, today, kind, around)
     return Plan(
         kind=kind,
         shape=shape,
         terms=terms,
         around=around,
         others=bool(around and _OTHERS.search(question)),
+        windows=windows,
         window=(span[0], min(span[1], today)) if span else None,
         grain=span[2] if span else None,
         window_phrase=phrase if span else "",

@@ -92,7 +92,7 @@ def test_the_header_menu_is_not_a_second_more():
 def test_pressing_the_tab_you_are_on_goes_to_the_top():
     """A phone's convention: the active tab pressed again scrolls its page to
     the top."""
-    shell = (JS_DIR / "phone-shell.js").read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     assert "function tabPageScroller" in shell
     click = shell.split('for (const button of document.querySelectorAll("#tab-bar button"))', 1)[1][:1500]
     assert "tabPageScroller" in click and "scrollTo" in click

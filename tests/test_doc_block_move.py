@@ -18,9 +18,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import documents_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = (ROOT / "frontend" / "js" / "documents.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "documents-view.js").read_text(encoding="utf-8")
+DOCS = documents_text()
 
 
 #: The heading scan and the section range moved to documents-outline.js, one closure (doc24-1102).
@@ -98,6 +99,21 @@ eq("a section round trip", (() => {
   const a = move("## A\n\nbody a\n\n## B|\n\nbody b", -1).replace("|", "");
   return move(a.replace("## B", "## B|"), 1).replace("|", "");
 })(), "## A\n\nbody a\n\n## B\n\nbody b");
+// A selection moves as one (L-documents-178): a heading and three paragraphs below a fourth.
+function range(marked, delta) {
+  const a = marked.indexOf("["), b = marked.indexOf("]") - 1;
+  const text = marked.replace("[", "").replace("]", "");
+  const edit = docRangeMoveEdit(text, a, b, delta);
+  if (!edit) return null;
+  if (edit.noop) return { noop: true };
+  const next = text.slice(0, edit.from) + edit.insert + text.slice(edit.to);
+  return next.slice(0, edit.selFrom) + "[" + next.slice(edit.selFrom, edit.selTo) + "]" + next.slice(edit.selTo);
+}
+eq("four selected blocks go below a fifth", range("[## H\n\none\n\ntwo\n\nthree]\n\nfour\n", 1), "four\n\n[## H\n\none\n\ntwo\n\nthree]\n");
+eq("a partial selection takes whole blocks", range("[one\ntw]o\n\nb\n\nc\n", 1), "b\n\n[one\ntwo]\n\nc\n");
+eq("a selection up", range("a\n\n[b\n\nc]\n", -1), "[b\n\nc]\n\na\n");
+eq("a selection at the top stays", range("[a\n\nb]\n\nc\n", -1), { noop: true });
+eq("a selection round trip", range(range("a\n\n[b\n\nc]\n\nd\n", 1).replace("[", "[").replace(/^/, ""), -1), "a\n\n[b\n\nc]\n\nd\n");
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -106,7 +122,7 @@ def _run() -> list:
     node = shutil.which("node")
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
-    source = "\n".join(_fn(name) for name in ("docScanHeadings", "docSectionRange", "docBlockMoveEdit"))
+    source = "\n".join(_fn(name) for name in ("docScanHeadings", "docSectionRange", "docMoveBlocks", "docBlockMoveEdit", "docRangeMoveEdit"))
     out = subprocess.run([node, "-e", source + DRIVER], capture_output=True, text=True, timeout=60, check=False)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout)

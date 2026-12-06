@@ -10,13 +10,13 @@ before; 31/9 at best after, where what remains is the figure swap's and the blen
 from __future__ import annotations
 
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _src() -> str:
-    return unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+    return frontend_text("avatars.js")
 
 
 def _body(src: str, head: str) -> str:

@@ -33,6 +33,18 @@
     const dismiss = () => call(`${at}/dismiss`, "POST").then((done) => (undoIds = done.correction_ids || []));
     const items = [{ label: "ph:pencil-simple Edit", title: "Say it in your own words", run: edit("What should it say?", said, "sentence") }];
     if (subject) items.push({ label: "ph:tag Change what it is about", title: "Name what it is about; the tag it was found under still reaches it", run: edit("What is it about?", subject, "subject") });
+    //: A card resting on the same notes (made before Confirm learned to see one habit, Exercise and Gym) is one press
+    //: from folded in; its tag still reaches this card, and Undo gives it back (L-ui-modernisation-311).
+    for (const twin of (about.twins || []).slice(0, 3)) {
+      items.push({
+        label: `ph:arrows-merge Merge "${twin.sentence}" into this`,
+        title: "It rests on the same notes: keep one card, and the other's tag still reaches it",
+        run: () =>
+          call(`${at}/merge`, "POST", { from_id: twin.id })
+            .then(() => offerUndo("Merged two patterns", "Merged.", () => call(`${at}/unmerge`, "POST", { from_id: twin.id }), () => call(`${at}/merge`, "POST", { from_id: twin.id })))
+            .catch(fail),
+      });
+    }
     //: Not right is worded once, beside Confirm (`INSIGHT_VERDICT_ITEMS`, status.js).
     items.push(
       {

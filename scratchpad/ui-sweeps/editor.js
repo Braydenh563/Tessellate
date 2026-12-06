@@ -572,7 +572,7 @@ function ok(name, condition, detail) {
     });
     const pick = async (ext) => {
       if (!docFileTypes.some((t) => t.ext === ext)) return null;
-      await docTypeChoose(ext);
+      await docTypeState.choose(ext);
       await new Promise((r) => setTimeout(r, 1200));
       return read();
     };
@@ -873,7 +873,7 @@ function ok(name, condition, detail) {
   const gutterDoc = await makeDoc("Gutter sweep", GUTTER_LINES);
   await page.evaluate(() => localStorage.setItem("doc-gutter", "1"));
   await openDoc(gutterDoc.id);
-  await page.evaluate(() => setDocGutter(true));
+  await page.evaluate(() => docGutterPref.sweep.setDocGutter(true));
   await page.waitForTimeout(900);
   const docGutter = () => page.evaluate(() => {
     const s = docSurface();
@@ -1018,7 +1018,7 @@ function ok(name, condition, detail) {
     const made = await r.json();
     showNotesSection("browse");
     await loadEntries();
-    editingId = made.id;
+    setEditingNote(made.id);
     renderEntries();
     await new Promise((wait) => setTimeout(wait, 600));
     applyDocGutter();

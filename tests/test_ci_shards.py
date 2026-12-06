@@ -18,7 +18,7 @@ def _counts() -> dict[str, int]:
     return {p.name: max(1, len(re.findall(r"^\s*(?:async\s+)?def test_", p.read_text(encoding="utf-8"), re.M))) for p in TESTS.glob("test_*.py")}
 
 
-@pytest.mark.parametrize("count", [1, 2, 3])
+@pytest.mark.parametrize("count", [1, 2, 3, 4])
 def test_every_file_is_in_exactly_one_leg_and_the_split_is_stable(count: int) -> None:
     counts = _counts()
     first = _shard.assign(counts, count)
@@ -34,10 +34,11 @@ def test_the_ratchets_and_budgets_stay_together_in_the_first_leg() -> None:
     assert {legs[name] for name in held} == {0}
 
 
-def test_two_legs_are_within_a_fifth_of_each_other_by_estimated_seconds() -> None:
+@pytest.mark.parametrize("count", [2, 4])
+def test_the_legs_are_within_a_fifth_of_each_other_by_estimated_seconds(count: int) -> None:
     counts = _counts()
-    legs = _shard.assign(counts, 2)
-    load = [0.0, 0.0]
+    legs = _shard.assign(counts, count)
+    load = [0.0] * count
     for name, n in counts.items():
         load[legs[name]] += _shard.WEIGHTS.get(name, _shard.DEFAULT_PER_TEST * n)
     assert max(load) <= 1.2 * min(load), load
@@ -65,3 +66,20 @@ def test_the_ci_workflow_runs_every_leg_with_a_matching_count() -> None:
     numbers = [int(n) for n in legs.group(1).split(",")]
     assert numbers == list(range(1, len(numbers) + 1))
     assert f"--shard ${{{{ matrix.shard }}}}/{len(numbers)}" in text
+
+
+def test_the_ci_gate_job_runs_the_merge_gates_lint_set() -> None:
+    """A fast job runs the same lint set as scripts/gate.sh, read from the script so the two lists cannot drift."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "name: Gate (lint set)" in text
+    assert "scripts/gate.sh --list-lints" in text
+    gate = (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
+    assert '--list-lints) LIST=1' in gate
+
+
+def test_the_heavy_ci_jobs_wait_for_the_fast_lint_jobs() -> None:
+    """The account's 20 concurrent jobs are shared across projects: a red lint must stop the run before the heavy jobs take slots."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    for job in ("test", "pdf", "e2e", "e2e-budgets", "ui-sweeps"):
+        body = re.search(rf"^  {re.escape(job)}:\n((?:    .*\n|\s*\n)*)", text, re.M)
+        assert body and "needs: [lint, gate]" in body.group(1), job

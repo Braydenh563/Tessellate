@@ -8,6 +8,8 @@ order is the one it always had. Data only: no imports, no behaviour.
 
 from __future__ import annotations
 
+from tessellate.ai.help_topics_more_mid_late import MID_LATE_TOPICS
+
 #: **Every feature since 0.3.0, large and small** (INBOX 448 (1), the owner:
 #: "the help settings as well as the help info available to the agents needs
 #: more expansion for all the new features both large and small so people can
@@ -80,7 +82,7 @@ MID_TOPICS.extend(
                 "small box over whatever tab you are on: type, press Ctrl+Enter, "
                 "and the note is saved and filed in the background while you stay "
                 "where you were. Escape closes it and keeps the words for next "
-                "time; Open in Capture moves them to the full composer. Private, in "
+                "time; Open in Capture moves them to the full composer. A word you are typing is finished in grey (Tab takes it). Private, in "
                 "Quick note, Capture and the card's foot, seals just that one note (it starts "
                 "on when Settings says new notes start private). The "
                 "dashboard's Quick capture card is the same take-a-note bar as the top of "
@@ -124,6 +126,7 @@ MID_TOPICS.extend(
                 "paste a picture", "paste an image", "paste image", "paste a screenshot",
                 "drag and drop", "drop a file", "attach a file", "attached file",
                 "attachment card", "file card", "rename a file", "annotate", "describe with ai",
+                "picture to a note", "image to a note", "file to a note",
             ),
             "body": (
                 "Paste a picture into Capture or a note being edited, or drop a "
@@ -158,14 +161,23 @@ MID_TOPICS.extend(
             "keywords": (
                 "search chats", "search my chats", "find a chat", "find an old chat", "old chats",
                 "saved chats", "chat list", "chats list", "chat sidebar", "sort chats", "pin a chat",
+                "group chats", "group my chats", "tidy my chats",
             ),
             "body": (
-                "The Chats list beside the chat shows your last eight saved chats. "
+                "The Chats list beside the chat shows your latest saved chats. "
                 "The search box above it finds a chat by its title or by anything "
-                "said in it and lists up to 32 matches. Sort "
-                "puts them Recent, Most turns, Most tokens or A to Z, and a pinned "
-                "chat stays first. Each chat's menu renames, pins, archives or "
-                "deletes it. All in Library opens every chat, with the full search."
+                "said in it and lists up to 32 matches. The sort and group button beside it sorts by Recent, "
+                "Oldest, Name or Most messages, groups by day or week or shows One list, and "
+                "keeps pinned chats first; the choice is kept. Folders sit at the top whatever the grouping: the folder-plus "
+                "button makes one, drag a chat onto another chat to group the two in a new folder "
+                "(its name is ready to type) or onto a folder to file it, and a folder's menu renames it or "
+                "deletes it, asking whether its chats stay or go with it, with Undo. Each chat's menu "
+                "renames, pins, files it in a folder (Move to folder: pick one, New folder or Manage folders), archives or deletes it. In "
+                "Chat, say sort my chats by name, group my chats by "
+                "week, rename the chat about Paris to Trip plans, pin the chat "
+                "about Paris or move the chat about Paris to the folder Trips; "
+                "each waits for Confirm and has Undo. All in Library opens every chat. "
+                "The agent can also list chats sorted or grouped, or run the Tidy my chats skill."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -326,7 +338,8 @@ MID_TOPICS.extend(
                 "as one Merge above the list, and the count after a tag shows its "
                 "notes. Right-click a tag chip (or press the menu key on it) for "
                 "Show notes, Rename in all notes, Remove from this note "
-                "and Manage tags. The selection bar's Tags adds or removes tags on "
+                "and Manage tags; hover a tag chip on a note card to see how "
+                "many notes carry it. The selection bar's Tags adds or removes tags on "
                 "every selected note at once."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
@@ -352,7 +365,7 @@ MID_TOPICS.extend(
                     "rule that needs no AI, with its count and one line on what it finds, the ones with "
                     "nothing to tidy last; press a row to open that review and its back button to return to "
                     "the overview. The reviews: Links to explain (Add reasons gives a link that only says "
-                    "similar in meaning what the two notes share, a tag, a name or a week), Weak automatic "
+                    "similar in meaning what the two notes share, a tag, a name, a week or a sentence each that says the same), Weak automatic "
                     "links (Remove links), Tags Atlas added (tags written by Atlas or a background pass, "
                     "never changed by you, that fit their note poorly; Remove tags), Tags used once (Remove "
                     "tags), Tags that look alike (Merge tags), Notes without a category (Move notes, to the "
@@ -370,6 +383,29 @@ MID_TOPICS.extend(
                     " September), each with Confirm, which keeps it as your own word from then on, and Not "
                     "right, which never shows it or anything like it again;"
                 )
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        {
+            "id": "note-groups",
+            "keywords": (
+                "group notes", "groups", "note group", "note groups", "gather notes",
+                "collect notes", "put notes together", "group notes together",
+                "also file under", "more than one category", "two categories",
+                "multiple categories", "note in two categories", "second category",
+            ),
+            "body": (
+                "A group is a set of notes you gather by hand, apart from "
+                "categories and tags: nothing files into it and no sorting moves "
+                "a note out of it. Click a note's category chip and choose Add to "
+                "a group to put it in one (or make a new one); the Groups row in "
+                "the notes sidebar lists them, and a group's menu shows its notes, "
+                "renames it or deletes it (the notes are kept). In the Notes box, "
+                "group:\"Trip plans\" shows one group's notes. A note keeps the "
+                "one category it is filed under and can also sit in others: the "
+                "same chip menu's Also file under puts it in more categories, "
+                "which only you set. It then shows under each one in the sidebar "
+                "and in a category filter, search, Ask and exports."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -420,9 +456,10 @@ MID_TOPICS.extend(
                 "writing suggestion), with the exact time on hover, and any "
                 "earlier version can be put back; Then and now on an earlier "
                 "version sets what it said against what the note says today, "
-                "sentence by sentence (Changed, No longer says, Says now). In Ask, "
+                "sentence by sentence (Changed, Contradicts then, No longer says, "
+                "Says now); with a model on, the model judges each pair. In Ask, "
                 "the clock button answers from your notes as they were on a day "
-                "you pick, and Back to now returns to today. It also says who "
+                "you pick, by date or by sliding back through the days, and Back to now returns to today; its notes are grouped by the month each version was written. It also says who "
                 "filed the note "
                 "and how sure, and a change made by an AI tool names the model "
                 "that made it. When the same note or document is edited in two "
@@ -452,7 +489,8 @@ MID_TOPICS.extend(
                 "icons sit above the text, the rest behind More. Related notes "
                 "fold into one \"suggested links\" line until you open it. The foot "
                 "has Attach a link (pick a saved bookmark) and the word count at "
-                "the left and Cancel and Save at the right. On a focused note, F2 edits it, Delete deletes it, and "
+                "the left and Cancel and Save at the right. In the text, Ctrl+F finds and Ctrl+H replaces. "
+                "On a focused note, F2 edits it, Delete deletes it, and "
                 "Home and End jump to the ends of the list. In a window 1280 wide "
                 "or more, the note you are reading (the one you clicked, else the "
                 "one in view as you scroll) has a Connections column beside the "
@@ -519,23 +557,36 @@ MID_TOPICS.extend(
             "keywords": (
                 "bookmark", "bookmarks", "reading list", "saved links", "saved link",
                 "read later", "by site", "web links", "my links", "mark read",
-                "bookmark link",
+                "bookmark link", "link folder", "bookmark folder", "duplicate bookmarks", "cards view",
             ),
             "body": (
                 "Library, Bookmarks is a reading list of web links; Add bookmark "
                 "saves one. Unread and Pinned narrow the list (with counts), and "
-                "opening a link marks it read. Sort by newest, oldest, title or By "
-                "site, which groups links under their site in folds you can close. "
-                "Each link shows its kind, Details opens in place with a note "
-                "field, and selecting several offers Move to group, Mark read and "
+                "opening a link marks it read; the menu's Read later puts a read "
+                "link back. Sort by newest, oldest, title or By site, which groups "
+                "links under their site in folds you can close, and view the shelf "
+                "as a List or as Cards. Details opens a card: icon, title, "
+                "site, two lines of the page, the note, and Show page text, a "
+                "reading column with find. With "
+                "the web on (Settings, Web search) a save fetches the page for its "
+                "icon, excerpt and text, and Refresh fetches again; with it off "
+                "nothing is requested. Icon and colour, in a link's menu or its card, picks an icon "
+                "or emoji and a highlight colour; a folder has the same in its menu. "
+                "Folders: drag a link onto a folder chip, onto another link "
+                "(filed together) or onto All to take it out; drag a folder onto "
+                "another to nest it, one level; double-click or F2 renames in "
+                "place; New folder makes one. Duplicates appears when the same "
+                "address is saved twice (a www, a trailing slash or tracking marks "
+                "do not make it different) and Keep one of each deletes the extra "
+                "copies. Selecting several offers Move to folder, Mark read and "
                 "Pin; pinned links lead every order but By site, and every delete "
                 "has Undo. In a note or document, the / menu's Bookmark link "
                 "inserts a saved bookmark as a link. The ... menu's Import "
                 "bookmarks file adds the links of a file your browser exported, "
-                "folders as groups, skipping ones already saved, with Undo; "
+                "folders as folders, skipping ones already saved, with Undo; "
                 "Export bookmarks saves them all as a file a browser can import. "
                 "A link can carry tags (commas, in the Add form or Edit): each tag is a chip "
-                "that filters across groups, search finds them, and the file keeps them."
+                "that filters across folders, search finds them, and the file keeps them."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -548,7 +599,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Library, Contents is the whole notebook as a tree: pick By "
-                "category, By tag, By topic, By month or By folder in its Group by list, "
+                "category, By tag, By topic, By month, By folder or By type in its Group by list, "
                 "and each group folds at its heading. A document lists its "
                 "headings, so a press jumps straight to one. Expand all and "
                 "Collapse all, in the ⋯ menu, open or fold every group; folded, "
@@ -557,7 +608,9 @@ MID_TOPICS.extend(
                 "to the ends, and Enter opens. By month puts each document under "
                 "the month it was made, with that month's notes. By topic groups "
                 "notes by the subjects the graph finds in how they link; F2 or "
-                "right-click on a topic's heading renames it or shows it on the graph."
+                "right-click on a topic's heading renames it or shows it on the graph. "
+                "By type groups notes under their note type (Meeting, Book, your own), "
+                "and the notes with no type come last."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -631,7 +684,7 @@ MID_TOPICS.extend(
             "body": (
                 (
                     "Ask on the Notes tab has an AI switch beside its answer-length picker. On, your model writes the "
-                    "answer, with From your notes under it; off, the answer is From your notes, with no AI. It opens with the answer, or for"
+                    "answer, marked Atlas and the model's name; off, it is marked Composer, from your notes, with no AI. It opens with the answer, or for"
                     " a topic with how many notes and over which months (You have eleven notes about uni, and they follow one"
                     " semester, July to early November). Three or more dated notes then read as a few short paragraphs, notes that go together in one sentence, and one"
                     " closing insight (your slang is quoted, a finish congratulated). One source mark lights its note. "
@@ -647,7 +700,7 @@ MID_TOPICS.extend(
                     "mode is greyed unless the Needle extra can run it (the app's own tools go first). Every "
                     "sentence cites a note; the app adds only joining words and what it measured, and says "
                     "which of your words no note held. The badge by the name says who "
-                    "wrote it (From your notes, a model's name, or Composer); hover or click it for what "
+                    "wrote it (Composer, or Atlas with the model's name); hover or click it for what "
                     "that means. The No model connected line above the Chat box "
                     "and the Ask box has a close button: it hides that line until "
                     "the next time you start the app, a new session, and connecting a model in Settings, "
@@ -657,12 +710,28 @@ MID_TOPICS.extend(
             "badge": {"label": "Notes", "tab": "notes"},
         },
         {
+            #: L737 (owner, 2026-11-12): who answers plain Ask, as a Settings choice.
+            "id": "ask-answerer",
+            "keywords": (
+                "who answers ask", "who answers plain ask", "ask answered by", "ask use my model", "ask from my notes by default",
+                "default answerer", "notes answerer", "ask without the model", "small model ask",
+            ),
+            "body": (
+                "Settings, Models, Who answers plain Ask: Your model (the default) or Quoted from your notes. With your model, "
+                "Ask writes the answer and cites your notes. With Quoted from your notes, a plain question is answered by "
+                "the composer, quoting your notes with no AI; a small model (3B and under) answers best this way. It is "
+                "the Ask box's own switch beside the answer length, and this computer keeps its own choice. "
+                "With no model running the answer is always from your notes."
+            ),
+            "badge": {"label": "Models", "section": "models", "target": "ask-answerer-row"},
+        },
+        {
             "id": "follow-up-trail",
             "keywords": (
                 "follow-up", "follow up", "followup", "suggested question",
                 "ask next", "next question", "breadcrumb", "bread crumb",
                 "trail", "where did this question come from", "question chain",
-                "tell me more", "what about", "the second one", "two meanings",
+                "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
                 "Under a finished answer, Chat offers Next questions and Ask "
@@ -681,7 +750,9 @@ MID_TOPICS.extend(
                 "things in your notes (python the code, python the snake), "
                 "the answer takes the newer and offers one chip for the other. A "
                 "question the answer itself suggests (ask me \"...\") joins "
-                "them as a button that asks it."
+                "them as a button that asks it. A chip that reads Open "
+                "“title” opens that note or document at once, with or "
+                "without a model, and so does typing it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -695,14 +766,17 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Under an answer in Ask, in a Chat reply and in the popup agent's "
-                "answer is one row of quiet text buttons, each with a caret that "
-                "turns down when open (Sources, Cites, how many sentences "
-                "your notes back, Why this answer); the filled chips after "
+                "answer is one row of two quiet text buttons, each with a caret "
+                "that turns down when open: the sources (Sources or Cites), and "
+                "Evidence, with how many sentences your notes back, which opens "
+                "each sentence beside its passage and the folds under it "
+                "(patterns to check, elsewhere in your notebook, Why this "
+                "answer); the filled chips after "
                 "Next: are questions to ask. In Chat and the popup agent "
                 "the time ends it, the model being named in the answer's head, "
                 "where Copy and the reply's other actions sit at the end. "
                 "Each chip opens its part below, one at a time. "
-                "Why this answer opens the lines that "
+                "Why this answer, inside Evidence, opens the lines that "
                 "made it, each with the seconds since you asked: what the "
                 "question was read as, what was searched and how many notes "
                 "matched, who wrote it (Atlas from your notes with no model, "
@@ -712,7 +786,17 @@ MID_TOPICS.extend(
                 "Beside an Ask answer, each Matching records card is the "
                 "note's title, two lines of it (Show more for the rest), one "
                 "line of its category, date and match percentage, the reason "
-                "it was found, and N links, which opens the notes it links to."
+                "it was found, and N links, which opens the notes it links to. "
+                "When an answer tells a story of several threads, one chip per "
+                "thread sits above the cards: press one to show only its notes "
+                "(the heading says 3 of 9), press it again to show them all. "
+                "The answer itself does not change. "
+                "Around this note, on a card, opens the notes linked to it and "
+                "the notes like it right under that card; press it again to close. "
+                "Once you have narrowed to a thread or opened a note's "
+                "neighbours, a trail above the cards (Answer, thread, note) "
+                "shows where you are: its arrow, a step on it or the "
+                "browser's Back goes back one step."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -724,10 +808,11 @@ MID_TOPICS.extend(
                 "is this line right", "confirm a line",
             ),
             "body": (
-                "Press a numbered mark in an answer: under the note's words, "
-                "Is this line right? has Confirm and Not right. Not right "
-                "leaves those sentences of the note out of every answer from "
-                "the next one on, and no pattern that quotes them is offered. "
+                "Press a numbered mark in an answer, or open Show the evidence: "
+                "under the note's words, Is this line right? has Confirm and "
+                "Not right. Not right leaves those sentences of the note out "
+                "of every answer from the next one on, and out of what filing "
+                "reads, and no pattern that quotes them is offered. "
                 "Confirm pins them as true: answers say them as your word, "
                 "with the day you pinned them, and a model reads them that "
                 "way too. Each goes on the undo stack, and lists in Settings, "
@@ -749,14 +834,21 @@ MID_TOPICS.extend(
                 "reads more notes (5, then 10, 15, up to 20) and ignores a category the "
                 "question named, so a note the first read missed can come in. Regenerate "
                 "as lists your personas: the same question answered as one of them, for "
-                "this answer only, and the persona picker stays as it was. This answer "
+                "this answer only, and the persona picker stays as it was. Regenerate "
+                "with answers once with the same model, another installed one, or "
+                "without a model, from your notes alone. Every regenerate or edit and "
+                "resend keeps the earlier answer: a pager reading 1 of 2 under the "
+                "answer steps between versions, and the latest shows first. This answer "
                 "is wrong marks the whole answer wrong: the notes it cited come last for a "
                 "question like it, and are left out once you say so twice. It shows "
                 "only where the answer cites a note, never in a private chat, and Undo "
                 "takes it back. Editing your own question clears the replies after "
                 "it; in a saved chat with later replies, Keep the earlier version as "
                 "a copy (on by default) first saves the whole chat as a copy named "
-                "after it, \"before the edit\"."
+                "after it, \"before the edit\". In Ask, the same menu keeps the answer as a "
+                "note, a document, a mind map or flashcards, or sets a reminder to come back "
+                "to it, and rates it good or not good (kept in answer_gold.jsonl in your data "
+                "folder, never sent anywhere), each with Undo."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -779,7 +871,8 @@ MID_TOPICS.extend(
                 "In Chat, a run's What changed list has an Undo on each change, "
                 "and Undo the run puts back every note it changed at once, after "
                 "showing what will go back (a board item cannot be undone, and "
-                "the list says so)."
+                "the list says so). A muted line under the list says what the run "
+                "used of its steps, tokens and seconds."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -823,6 +916,7 @@ MID_TOPICS.extend(
                 "saved recently", "recently saved", "lately", "last note", "latest note",
                 "newest note", "newest notes", "what did i write", "what did i save",
                 "recent notes", "out of date", "newer note", "older note",
+                "that week", "follow-up", "week of", "made or changed", "edited that week",
             ),
             "body": (
                 "Ask and Chat read a note's time words as the note meant them: "
@@ -832,7 +926,14 @@ MID_TOPICS.extend(
                 "notebook rather than by searching for the words: \"What have I "
                 "saved recently?\", \"what did I write lately\" or \"my last "
                 "note\" lists your newest notes newest first, each cited with when "
-                "it was written, and works with no AI model running. When a newer "
+                "it was written, and works with no AI model running. A span reads "
+                "whole: \"the week of 11 November\", \"the weekend before the "
+                "3rd\", \"the month of October\" or \"between 3 and 11 "
+                "November\", and a note written earlier and edited in it counts, "
+                "with the day it changed. After a date answer the question box "
+                "says Ask a follow-up: type \"what else did I do that week\" or "
+                "\"what did I make or change that day\" and \"that week\" is the "
+                "week you just asked about. When a newer "
                 "note says something else about the same thing (\"my address is "
                 "now ...\"), the answer comes from the newer one and one line says "
                 "what the older said; and a note that says how long it holds "
@@ -851,7 +952,7 @@ MID_TOPICS.extend(
                 "installed models", "remove a model", "uninstall a model", "free disk space",
             ),
             "body": (
-                "Settings, Models, Suggested downloads: cards grouped by purpose "
+                "Settings, Models, Suggested downloads lists models to download as cards grouped by purpose "
                 "(chat and filing, bigger machines, search, images, reading "
                 "text), each with its size on disk, the memory it asks for, what "
                 "it is good at and whether it fits this computer, and one "
@@ -864,7 +965,10 @@ MID_TOPICS.extend(
                 "are in its menu. Hide models too big for this computer leaves "
                 "out the ones that will not fit. Download another model takes any "
                 "Ollama model name or a Hugging Face link and says what it is "
-                "before it downloads. Installed models shows the models you have "
+                "before it downloads. A card for a Hugging Face upload names its licence "
+                "(Apache-2.0 for the unsloth Gemma 4 and Qwen3-VL ones) and links the "
+                "model card that states it; a model under Google's Gemma terms, "
+                "EmbeddingGemma, asks you to accept them first. Installed models shows the models you have "
                 "as the same cards, with their size on this computer and what "
                 "each is in use for; a card's menu puts it to use, copies its "
                 "name or removes it (not while it is in use)."
@@ -932,7 +1036,7 @@ MID_TOPICS.extend(
                 "The tray in the status bar holds cards across pages: "
                 "drop one on it (held over, it opens) "
                 "or choose Add to tray, then drag cards out or click "
-                "one to paste it where you were typing, or attach it to the chat. "
+                "one to paste it where you typed, or attach it to the chat or open it. "
                 "In a long card menu a row "
                 "with an arrow (Text and description on a picture, Copy and arrange "
                 "on a board) opens a list beside it: rest the pointer on it, click it, "
@@ -958,8 +1062,9 @@ MID_TOPICS.extend(
                 "and the rest) can sit where you want it: drag its head to move it "
                 "and drag any edge or corner to resize it from that side. "
                 "The head always stays on screen, and the content scrolls inside "
-                "when the panel is small. A moved panel drops the dark backdrop so "
-                "you can see what is beside it. Each panel remembers its place and size "
+                "when the panel is small. A moved or docked panel drops the backdrop, "
+                "so the app beside it works. A click outside shuts a centred "
+                "panel not typed in. Each panel remembers its place and size "
                 "on this computer; Settings, Appearance, Panels open where you left "
                 "them, is the switch (off, every panel opens in the middle), and "
                 "the arrow button in a head names it. That button (Put back in "
@@ -1028,8 +1133,9 @@ MID_TOPICS.extend(
                 "Not yet marks it and moves on. Branches with topics under "
                 "them are asked, and then each topic that has a note: its note is the "
                 "answer, read out in the bar when you press Show. Nothing on the map changes. Your marks are kept "
-                "for that map on this device, a branch you missed says so next "
-                "time, and the end says how many you recalled. Esc stops. "
+                "for that map on this device, and the next run is spaced: what you missed first, then what is due "
+                "again (a day, 3, a week, 2, a month), then new ones; the palette's Study the map in map order "
+                "asks in the map's order. The end says how many you recalled. Esc stops. "
                 "Build up branch by branch shows the centre, then each branch a level at a time; Previous takes the last part away, End shows the whole map to take it apart; the map is not changed."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1105,7 +1211,8 @@ MID_TOPICS.extend(
                 "Emoji and icons… keeps it open: press one to place it "
                 "in the middle of the view, or drag it where it goes. An emoji lands "
                 "as a sticker (no card, resize it like any item), an icon as a shape "
-                "you can recolour; dropped on a map topic, either becomes that "
+                "you can recolour (select one with copies, then Insert, Emoji and icons, "
+                "Match all copies, makes every copy look like it; Swap everywhere changes an icon or an emoji in every place); dropped on a map topic, either becomes that "
                 "topic's icon. Each is one Undo step. In a note or a document, the "
                 "smiley in a note's formatting toolbar, the Insert button or "
                 "Emoji or icon in the / menu puts one at the caret: an emoji as "
@@ -1151,7 +1258,7 @@ MID_TOPICS.extend(
                 "the Text menu's Icon row has eleven, and More icons and emoji… "
                 "opens every Phosphor icon and about 470 emoji, searchable, with "
                 "your recent ones first; an emoji or an icon, one per topic. How this map looks, Colour every level, "
-                "gives each depth its own colour, and Show a legend draws the branch colours and the markers in use."
+                "gives each depth its own colour, and Show a legend draws the branch colours and the markers in use. Save this look there names a map's whole look to apply to another map. In a topic's text, bold, italic, code, an equation and a link written in Markdown draw as such; Ctrl+click opens a link."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1175,12 +1282,13 @@ MID_TOPICS.extend(
                 "removed, not checked; SQL runs against a SQLite database made for "
                 "the run, each statement's result a table, and a CSV document the "
                 "query names is a table in it (Sales 2026.csv is sales_2026, its "
-                "first row the columns); Python runs "
+                "first row the columns; a CSV's panel has Query as SQL, which opens a SQL "
+                "document selecting its first 50 rows); Python runs "
                 "once Python is installed in Settings, Packages (until then Run is "
                 "greyed and the line beside it goes there), and input() reads its "
                 "lines from the panel's Input box. HTML, CSS (over a sample page), "
                 "SVG and a p5.js sketch (New from a template, p5.js sketch) show as "
-                "a page, and a CSV or TSV as a read-only table (Run, the first 500 rows); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of "
+                "a page, and a CSV or TSV as a read-only table (Run, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of "
                 "tests (describe, it and expect in JavaScript or TypeScript; "
                 "unittest or test_ functions in Python) runs its tests, each "
                 "listed with its time and a failure underlined on its line; Run "
@@ -1193,6 +1301,27 @@ MID_TOPICS.extend(
                 "a .py file and JavaScript for the rest, Up recalling the last. "
                 "Debug (F5) steps "
                 "JavaScript, TypeScript and Python; see the debugger."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        #: L328 and L-documents-39: the csv and tsv grid (documents-csvgrid.js), in the words of its buttons and menu rows.
+        {
+            "id": "csv-grid",
+            "keywords": (
+                "csv grid", "grid", "csv", "tsv", "table editor", "sort a column", "sort the file",
+                "filter rows", "header row", "resize a column", "paste cells", "paste into a table",
+            ),
+            "body": (
+                "Grid edits a CSV or TSV as cells: Tab and the arrows move, Enter goes down, "
+                "Add and Delete row and column act on the cell you are in, and Ctrl+Z undoes. "
+                "A column's name sorts the view (A to Z, Z to A, then the file's own order) "
+                "and never changes the file; the column's ⋯ menu has Sort the file, which "
+                "rewrites the rows and can be undone. Filters adds a box under each name that "
+                "hides the rows without that text; they stay in the file. Header row says "
+                "whether row 1 is the header, kept for this document. Drag a column's edge to "
+                "resize it, or focus the edge and press Left or Right (Home resets it); widths "
+                "are not saved. Pasting tabbed text fills cells from the one you are in, adding "
+                "rows and columns as needed, as one undo step."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1214,21 +1343,21 @@ MID_TOPICS.extend(
                 "its breakpoints on this device after a reload. Press F5, or "
                 "Start debugging in the run panel's Debug tab; the stopped line is lit, and "
                 "the Debug tab shows Variables (the frame's names, then Globals; a "
-                "list, dict or object opens into its items), "
+                "list, dict or object opens into its items, three levels down; a Watch opens too), "
                 "Watch (type an expression under it; each stop evaluates it), the "
                 "Call stack (a row goes to its line) and Breakpoints. F10 steps "
                 "over a line, F11 into a call, Shift+F11 out of the function, F5 "
                 "continues and Shift+F5 stops; the same five are buttons at the "
                 "top of the tab. An error nothing catches stops on the line that "
                 "raised it, with its traceback and the frame's variables. A Python "
-                "file of tests debugs through its tests: a breakpoint inside one "
+                "file of tests, and a JavaScript or TypeScript one, debugs through its tests: a breakpoint inside one "
                 "stops there, and the Tests tab lists each result. Python's "
                 "input() asks in the panel mid-run. Python debugging needs a window "
                 "that gives SharedArrayBuffer (the app's own does); JavaScript is "
                 "stepped by an interpreter that reads ES5, so let, const, arrow "
-                "functions and template strings are rewritten for it, and a class, "
-                "destructuring or async code is named with its line and only Run "
-                "takes it. A script that uses the page debugs against a stand-in "
+                "functions, template strings, classes with fields, destructuring, "
+                "spread, getters and setters and private members are rewritten for it, "
+                "and generators, async and await, async generators, for await, top-level await, tagged templates and spread in new are stepped too. A script that uses the page debugs against a stand-in "
                 "document, so nothing is drawn."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1256,8 +1385,8 @@ MID_TOPICS.extend(
                 "a question those tools answer (format, run the tests, where a name "
                 "is used, the symbols) runs the tool, and any other goes to the "
                 "needle extra when it is installed; otherwise a Needs a model line "
-                "links to Settings. Explain, Write tests, Refactor and the inline "
-                "Ask bar (Ctrl+J) stay on screen, disabled, and a press says why. "
+                "links to Settings. Explain, Write tests, Refactor and the selection "
+                "bar's Ask row (Ctrl+J) stay on screen, disabled, and a press says why. "
                 "The Snippets tab lists the "
                 "built-in library and your own snippets, this file's language "
                 "first (Show every language for the rest); the search matches "
@@ -1280,3 +1409,4 @@ MID_TOPICS.extend(
         },
     ]
 )
+MID_TOPICS.extend(MID_LATE_TOPICS)

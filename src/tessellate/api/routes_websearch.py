@@ -135,27 +135,41 @@ _status_lock = threading.Lock()
 STATUS_BUDGET = 0.25
 
 
-@router.get("/websearch/searxng/status")
-def searxng_status() -> dict:
-    """Is a Tessellate-managed SearXNG installed, running, and answering?"""
+def _status_probe_for(data_dir):  # noqa: ANN001
     from tessellate.search import searxng_manager
-
-    data_dir = deps.get_config().data_dir
 
     def probe() -> dict:
         return {
             **searxng_manager.status(data_dir),
-            # What the instance itself last said. Its output used to go to
-            # DEVNULL, which is why a failed start could only ever be guessed at.
-            "output": searxng_manager.recent_output(data_dir),
+            # What the instance itself said in this session's run, and when.
+            # Its output used to go to DEVNULL, which is why a failed start
+            # could only ever be guessed at (L-general-115: never an older run's).
+            **searxng_manager.current_output(data_dir),
         }
 
+    with _status_lock:
+        latest = _status_latest.setdefault(str(data_dir), backend_hint.Latest(None))
+    return latest, probe
+
+
+def prewarm_status() -> None:
+    """Start the first status probe at launch, so the first Settings open has an answer.
+
+    Without it the first request on a cold start waits out STATUS_BUDGET and
+    gets the 503 below (the fonts-b sweep saw exactly that on a slow runner).
+    """
+    latest, probe = _status_probe_for(deps.get_config().data_dir)
+    latest.get(probe, budget=0)
+
+
+@router.get("/websearch/searxng/status")
+def searxng_status() -> dict:
+    """Is a Tessellate-managed SearXNG installed, running, and answering?"""
+    latest, probe = _status_probe_for(deps.get_config().data_dir)
     #: `status()` spawns `docker info`, which against a daemon that never
     #: answers holds a worker for its whole timeout: 5 s on every open of the
     #: chat tab and Settings (audit 1029 H6). Asked on a thread; a slow answer
     #: is served from the last one.
-    with _status_lock:
-        latest = _status_latest.setdefault(str(data_dir), backend_hint.Latest(None))
     answer = latest.get(probe, budget=STATUS_BUDGET)
     if answer is None:
         raise HTTPException(status_code=503, detail="Still checking whether Docker is up. Try again in a moment.")

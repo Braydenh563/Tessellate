@@ -28,15 +28,15 @@ import pytest
 from sqlalchemy import event
 
 from tessellate.core import deps
-from tessellate.core.database import (
-    AuditLog,
-    Conversation,
-    Document,
-    Entry,
-    MediaUpload,
-    Reminder,
-    utcnow,
-)
+from tessellate.core.database import Conversation, Document, Entry, MediaUpload, Reminder, utcnow
+from tessellate.core.database_models_more import AuditLog
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 #: route -> the ORDER BY each of its list statements must be served from.
 SORTED_LISTS = {

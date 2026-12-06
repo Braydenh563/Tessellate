@@ -15,11 +15,12 @@ from fastapi.exceptions import RequestValidationError
 
 from tessellate.api import bounds, paging
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import deps
-from tessellate.core.database import LIKE_ESCAPE, Conversation, like_escape, utcnow
+from tessellate.core import chat_view, deps
+from tessellate.core.conversation_text import conversation_matches
+from tessellate.core.database import Conversation, like_escape, utcnow
+from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
 from tessellate.ai import consent_store
@@ -28,6 +29,9 @@ from tessellate.ai.grounding import composed_support, support as grounding_suppo
 from tessellate.entry.manager import log_action
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
+
+#: How many versions of one answer a turn keeps (L165); the oldest is the first to go.
+VERSIONS_MAX = 20
 
 
 class TurnBody(BaseModel):
@@ -55,7 +59,7 @@ class TurnBody(BaseModel):
     # long it took, prompt→output counts, how full the window got, whether
     # those counts were measured or estimated.
     #
-    # Reported in IDEAS.md as "chat message metadata disappears on reload".
+    # Reported in the retired IDEAS.md as "chat message metadata disappears on reload".
     # `tokens` above is a sum, which is the right shape for the conversation
     # total and the wrong one for the per-message line, you cannot rebuild
     # "3.9k of 8k, 12 tok/s, llama3.2" from a single integer, so on reload the
@@ -68,6 +72,11 @@ class TurnBody(BaseModel):
     # something new. Bounded instead by only ever storing what the client sends
     # back from a `stats` event.
     stats: dict | None = None
+    #: The earlier versions of this answer when it is a regenerate or an edit and
+    #: resend (L165): each {text, sources, made_at}. The turn's own answer is
+    #: appended as the latest, so a checkpoint and the final save of one regenerate
+    #: send the same list and store one version, not two.
+    prior_versions: list[dict] | None = Field(default=None, max_length=VERSIONS_MAX - 1)
     # Wall-clock for the whole turn, measured by the client because it is the
     # only thing that saw all of it: the server reports per-round timings, and
     # an agent turn is several rounds plus the tool calls between them.
@@ -151,7 +160,7 @@ class TurnBody(BaseModel):
     #: there is nothing to migrate: a reply saved before this has no key and
     #: reads as the default assistant. Bounded as a name, not a prompt.
     persona: str | None = Field(default=None, max_length=80)
-    #: The question whose suggested follow-up this one was, as its words (INBOX
+    #: The question whose suggested follow-on this one was, as its words (INBOX
     #: 490: "hyperlinked bread crumbs ... if a suggested follow suggested
     #: question is used"). Words rather than a turn index, because deleting a
     #: turn renumbers every turn after it and an index would then point at the
@@ -207,6 +216,16 @@ class RenameBody(BaseModel):
 
 class PinBody(BaseModel):
     pinned: bool
+
+
+class FolderBody(BaseModel):
+    #: Blank takes the chat out of its folder.
+    folder: str = Field(default="", max_length=60)
+
+    @field_validator("folder")
+    @classmethod
+    def _trimmed(cls, value: str) -> str:
+        return " ".join(value.split())
 
 
 def _user_message(turn: TurnBody, asked: datetime) -> dict:
@@ -360,6 +379,64 @@ def _frame_fields(turn: TurnBody) -> dict:
     return {k: v for k, v in (("frame", frame if any(frame.values()) else None), ("objects", turn.objects)) if v}
 
 
+def _lean(source: dict) -> dict:
+    """A source as a version keeps it: the note's text cut, so ten versions stay small."""
+    return {**source, "content": str(source.get("content") or "")[:600]}
+
+
+def _versions(turn: TurnBody, now: datetime) -> list[dict]:
+    """The earlier versions as sent, bounded, then this answer as the latest."""
+    kept = [
+        {
+            "text": str(v.get("text") or "")[: bounds.TURN_TEXT_MAX],
+            "sources": [_lean(s) for s in (v.get("sources") or []) if isinstance(s, dict)][:40],
+            "made_at": str(v.get("made_at") or "")[:40],
+        }
+        for v in turn.prior_versions or []
+        if isinstance(v, dict)
+    ]
+    latest = {"text": turn.answer, "sources": [_lean(s) for s in (turn.raw_results or [])[:40]], "made_at": now.isoformat()}
+    return (kept + [latest])[-VERSIONS_MAX:]
+
+
+def _versions_field(turn: TurnBody, now: datetime) -> dict:
+    return {"versions": _versions(turn, now)} if turn.prior_versions else {}
+
+
+def _search_fields(turn: TurnBody) -> dict:
+    """The "N matching notes" disclosure's data, when the turn has raw results."""
+    if not turn.raw_results:
+        return {}
+    return {
+        "raw_results": turn.raw_results,
+        "search_mode": turn.search_mode,
+        "match_info": turn.match_info or {},
+        "connected_ids": turn.connected_ids or [],
+    }
+
+
+def _picture_fields(turn: TurnBody) -> dict:
+    """The words and sizes of the chat's own pictures, `/media/` urls only."""
+    out: dict = {}
+    if turn.picture_alts:
+        out["picture_alts"] = {
+            url[:300]: str(words)[:160] for url, words in turn.picture_alts.items() if url.startswith("/media/")
+        }
+    if turn.picture_sizes:
+        out["picture_sizes"] = {
+            url[:300]: [int(n) for n in size[:2]]
+            for url, size in turn.picture_sizes.items()
+            if url.startswith("/media/") and len(size) >= 2
+        }
+    return out
+
+
+def _by_field(turn: TurnBody) -> dict:
+    if not turn.by:
+        return {}
+    return {"by": {"composed": bool(turn.by.get("composed")), "model": str(turn.by.get("model") or "")[:120]}}
+
+
 def _turn_messages(turn: TurnBody) -> list[dict]:
     # Stamped here, not by the page: the turn is saved when the answer ends,
     # so the answer's time is now and the question's is now minus the
@@ -372,21 +449,8 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
     assistant.update({k: getattr(turn, k) for k in ("tools", "steps", "resume", "tokens", "stats", "why", "stopped", "wrote") if getattr(turn, k)})
     if turn.elapsed_ms is not None:
         assistant["elapsed_ms"] = turn.elapsed_ms
-    if turn.raw_results:
-        assistant["raw_results"] = turn.raw_results
-        assistant["search_mode"] = turn.search_mode
-        assistant["match_info"] = turn.match_info or {}
-        assistant["connected_ids"] = turn.connected_ids or []
-    if turn.picture_alts:
-        assistant["picture_alts"] = {
-            url[:300]: str(words)[:160] for url, words in turn.picture_alts.items() if url.startswith("/media/")
-        }
-    if turn.picture_sizes:
-        assistant["picture_sizes"] = {
-            url[:300]: [int(n) for n in size[:2]]
-            for url, size in turn.picture_sizes.items()
-            if url.startswith("/media/") and len(size) >= 2
-        }
+    assistant.update(_search_fields(turn))
+    assistant.update(_picture_fields(turn))
     if turn.sentence_grounding:
         assistant["sentence_grounding"] = turn.sentence_grounding
         #: How much of the answer the notebook backs, from the one counter
@@ -401,12 +465,8 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
     if persona:
         assistant["persona"] = persona
     assistant.update(_acts_field(turn))
-    assistant.update(_frame_fields(turn))
-    if turn.by:
-        assistant["by"] = {
-            "composed": bool(turn.by.get("composed")),
-            "model": str(turn.by.get("model") or "")[:120],
-        }
+    assistant.update(_frame_fields(turn) | _versions_field(turn, now))
+    assistant.update(_by_field(turn))
     return [_user_message(turn, asked), assistant]
 
 
@@ -421,6 +481,7 @@ def _summary(conversation: Conversation) -> dict:
         "updated_at": conversation.updated_at.isoformat(),
         "turns": len(messages) // 2,
         "pinned": bool(conversation.pinned),
+        "folder": conversation.folder or "",
         # A line of the first question, so the list says what a chat was
         # about when its title doesn't.
         "preview": first_question[:120],
@@ -449,24 +510,6 @@ def _process_committed_media(session: Session, turn: TurnBody) -> None:
     media_process.process_committed_upload_ids(
         session, deps.get_config().data_dir / "media", turn.image_media_ids or []
     )
-
-
-def conversation_matches(conversation: Conversation, term: str) -> bool:
-    """Does this chat actually mention `term`?
-
-    Not a LIKE against the `messages` column. That column holds JSON, so its
-    own keys are searchable text: "tent" is a substring of "content", which
-    made every single conversation match. The decoded message text is the
-    only thing a user means by "what was said".
-    """
-    lowered = term.lower()
-    if lowered in conversation.title.lower():
-        return True
-    try:
-        messages = json.loads(conversation.messages)
-    except ValueError:
-        return False
-    return any(lowered in str(m.get("content", "")).lower() for m in messages)
 
 
 #: A page of the chat list, not a ceiling on how many chats a notebook may
@@ -516,20 +559,8 @@ def list_conversations(
     # Archived chats are kept, but out of the way, same shape as an
     # archived note dropping out of the Notes tab. Reachable via the
     # Library's Shelved filter (routes_library._shelved), not this list.
-    live = Conversation.archived_at.is_(None)
-    order = (
-        Conversation.pinned.desc(),
-        Conversation.updated_at.desc(),
-        Conversation.id.desc(),
-    )
-
     if not term:
-        total = session.scalar(select(func.count(Conversation.id)).where(live)) or 0
-        rows = list(
-            session.scalars(
-                select(Conversation).where(live).order_by(*order).limit(limit).offset(offset)
-            )
-        )
+        total, rows = conversations_repo.live_page(session, limit, offset)
         response.headers["X-Total-Count"] = str(total)
         paging.finish(response, offset, limit, total)
         return [_summary(c) for c in rows]
@@ -539,20 +570,28 @@ def list_conversations(
     # taken *after* that check, never before: slicing first is what made the
     # old version answer "nothing found" for a chat it had simply not read.
     like = f"%{like_escape(term)}%"
-    candidates = session.scalars(
-        select(Conversation)
-        .where(
-            live,
-            Conversation.title.ilike(like, escape=LIKE_ESCAPE)
-            | Conversation.messages.ilike(like, escape=LIKE_ESCAPE),
-        )
-        .order_by(*order)
-        .limit(SEARCH_SCAN_CAP)
-    )
+    candidates = conversations_repo.search_candidates(session, like, SEARCH_SCAN_CAP)
     matched = [c for c in candidates if conversation_matches(c, term)]
     response.headers["X-Total-Count"] = str(len(matched))
     paging.finish(response, offset, limit, len(matched))
     return [_summary(c) for c in matched[offset : offset + limit]]
+
+
+class ViewBody(BaseModel):
+    sort: str | None = None
+    group: str | None = None
+    pinned: bool | None = None
+
+
+@router.get("/view")
+def get_chat_view() -> dict:
+    """How the sidebar lists chats (sort, grouping, pinned first): one stored view (`core/chat_view`)."""
+    return chat_view.read(deps.get_config())
+
+
+@router.put("/view")
+def put_chat_view(body: ViewBody) -> dict:
+    return chat_view.write(deps.get_config(), **body.model_dump())
 
 
 @router.put("/{conversation_id}/pin")
@@ -565,11 +604,19 @@ def pin_conversation(
     # chat as just-used, and unpinning would leave it at the top of the list
     # it was meant to drop back down. Passing the current value explicitly is
     # what suppresses the default: pinning is organising, not using.
-    session.execute(
-        update(Conversation)
-        .where(Conversation.id == conversation.id)
-        .values(pinned=body.pinned, updated_at=conversation.updated_at)
-    )
+    conversations_repo.set_quietly(session, conversation, pinned=body.pinned)
+    session.commit()
+    session.refresh(conversation)
+    return _summary(conversation)
+
+
+@router.put("/{conversation_id}/folder")
+def folder_conversation(
+    conversation_id: int, body: FolderBody, session: Session = Depends(get_session)
+) -> dict:
+    """Filing a chat is organising, not using it: `updated_at` is passed back as it was (as `pin_conversation`)."""
+    conversation = _existing(session, conversation_id)
+    conversations_repo.set_quietly(session, conversation, folder=body.folder)
     session.commit()
     session.refresh(conversation)
     return _summary(conversation)
@@ -587,11 +634,7 @@ def archive_conversation(
     if not conversation.archived_at:
         # Same suppression as pinning above: archiving is organising, not
         # using, so `updated_at` must not jump to now.
-        session.execute(
-            update(Conversation)
-            .where(Conversation.id == conversation.id)
-            .values(archived_at=utcnow(), updated_at=conversation.updated_at)
-        )
+        conversations_repo.set_quietly(session, conversation, archived_at=utcnow())
         log_action(session, "archived", "conversation", conversation.id)
         session.commit()
         session.refresh(conversation)
@@ -604,11 +647,7 @@ def unarchive_conversation(
 ) -> dict:
     conversation = _existing(session, conversation_id)
     if conversation.archived_at:
-        session.execute(
-            update(Conversation)
-            .where(Conversation.id == conversation.id)
-            .values(archived_at=None, updated_at=conversation.updated_at)
-        )
+        conversations_repo.set_quietly(session, conversation, archived_at=None)
         log_action(session, "unarchived", "conversation", conversation.id)
         session.commit()
         session.refresh(conversation)
@@ -622,8 +661,7 @@ def create_conversation(body: TurnBody, session: Session = Depends(get_session))
     conversation = Conversation(
         title=title, messages=json.dumps(_turn_messages(body))
     )
-    session.add(conversation)
-    session.flush()
+    conversations_repo.add(session, conversation)
     log_action(session, "created", "conversation", conversation.id)
     session.commit()
     _process_committed_media(session, body)
@@ -687,9 +725,7 @@ def _document_cards(session: Session, ids: set) -> dict:
 
 
 def _file_cards(session: Session, ids: set) -> dict:
-    from tessellate.core.database import Attachment
-
-    rows = session.query(Attachment).filter(Attachment.id.in_(ids)).all() if ids else []
+    rows = conversations_repo.attachments_by_ids(session, ids)
     return {a.id: {"id": a.id, "kind": "file", "name": a.filename} for a in rows}
 
 
@@ -703,14 +739,13 @@ def _entry_cards(session: Session, note_ids: set, board_ids: set) -> tuple[dict,
     deleted upload: the card disappears. Listing a private note's first line
     in a conversation would put it back on screen in the one place the
     private-notebook rule cannot reach. A map is held to the same."""
-    from tessellate.core.database import Entry
     from tessellate.entry import manager_text
     from tessellate.entry.properties import strip as strip_properties
 
     notes: dict = {}
     maps: dict = {}
     ids = note_ids | board_ids
-    for entry in session.query(Entry).filter(Entry.id.in_(ids)).all() if ids else []:
+    for entry in conversations_repo.entries_by_ids(session, ids):
         if entry.is_deleted or entry.is_private:
             continue
         if entry.id in note_ids:
@@ -865,7 +900,7 @@ def delete_turn(
         # The last turn takes the chat with it, so Undo needs the whole row.
         kept = _restore_row(conversation)
         log_action(session, "deleted", "conversation", conversation.id)
-        session.delete(conversation)
+        conversations_repo.delete(session, conversation)
         session.commit()
         return {"deleted": True, "conversation_deleted": True, "turns": 0, "restore": kept}
     conversation.messages = json.dumps(messages)
@@ -927,7 +962,7 @@ def truncate_conversation(
     if not keep:
         kept = _restore_row(conversation)
         log_action(session, "deleted", "conversation", conversation.id)
-        session.delete(conversation)
+        conversations_repo.delete(session, conversation)
         session.commit()
         return {"removed": removed, "conversation_deleted": True, "turns": 0, "restore": kept}
 
@@ -1015,7 +1050,7 @@ def fork_conversation(
         messages=json.dumps(messages),
         workspace_id=conversation.workspace_id,
     )
-    session.add(fork)
+    conversations_repo.add(session, fork)
     session.commit()
     log_action(session, "created", "conversation", fork.id)
     return _summary(fork)
@@ -1037,7 +1072,7 @@ def set_turn_followups(
     body: FollowupsBody,
     session: Session = Depends(get_session),
 ) -> dict:
-    """Remember the follow-up chips for one turn.
+    """Remember the follow-on chips for one turn.
 
     Reported directly: "suggested repsponse continuation prompts in chat doesnt
     persist and disappears once I switch chat sessions or quit the app." They
@@ -1073,11 +1108,7 @@ def set_turn_followups(
     # not a change, so the column is left out of the SET clause and `onupdate`
     # fills it in: which is the behaviour being avoided. `values()` puts it in
     # the statement explicitly, and an explicit value beats `onupdate`.
-    session.execute(
-        update(Conversation)
-        .where(Conversation.id == conversation.id)
-        .values(messages=json.dumps(messages), updated_at=conversation.updated_at)
-    )
+    conversations_repo.set_quietly(session, conversation, messages=json.dumps(messages))
     session.commit()
     return {"saved": True, "followups": cleaned}
 
@@ -1106,7 +1137,7 @@ def _may_become(card: dict, outcome: str) -> bool:
     return state == "done" and not card.get("outcome") and not card.get("done")
 
 
-def _apply_outcome(card: dict, body: ActOutcomeBody) -> None:
+def _apply_outcome(card: dict, body: ActOutcomeBody, session: Session) -> None:
     """The server-side effect of an outcome: spend the offer's id, keep the result and Undo, or decline the parked card."""
     key = card.get("consent_id") or ""
     if body.outcome == "done" and card.get("type") == "offer":
@@ -1118,6 +1149,8 @@ def _apply_outcome(card: dict, body: ActOutcomeBody) -> None:
         card["undo"] = [step for step in (result.get("undo") or []) if isinstance(step, dict)]
     elif body.outcome == "cancelled":
         consent_store.decline(key)
+        #: The press of Cancel is audited like a typed no (L-general-148).
+        log_action(session, "ai_declined", "chat", detail=f"{str(card.get('label') or '')[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
 
 
 @router.put("/{conversation_id}/turns/{index}/acts/{n}")
@@ -1143,11 +1176,9 @@ def set_turn_act_outcome(
         return {"saved": True, "state": body.outcome}
     if not _may_become(card, body.outcome):
         raise HTTPException(status_code=409, detail="That card was already answered.")
-    _apply_outcome(card, body)
+    _apply_outcome(card, body, session)
     card["outcome"] = body.outcome
-    session.execute(
-        update(Conversation).where(Conversation.id == conversation.id).values(messages=json.dumps(messages), updated_at=conversation.updated_at)
-    )
+    conversations_repo.set_quietly(session, conversation, messages=json.dumps(messages))
     session.commit()
     return {"saved": True, "state": body.outcome}
 
@@ -1241,6 +1272,7 @@ def _restore_row(conversation: Conversation) -> dict:
         "title": conversation.title,
         "messages": conversation.messages,
         "pinned": bool(conversation.pinned),
+        "folder": conversation.folder or "",
         "archived_at": iso(conversation.archived_at),
         "created_at": iso(conversation.created_at),
         "updated_at": iso(conversation.updated_at),
@@ -1255,7 +1287,7 @@ def delete_conversation(
     conversation = _existing(session, conversation_id)
     kept = _restore_row(conversation)
     log_action(session, "deleted", "conversation", conversation.id)
-    session.delete(conversation)
+    conversations_repo.delete(session, conversation)
     session.commit()
     return {"deleted": True, "restore": kept}
 
@@ -1265,6 +1297,7 @@ class RestoreBody(BaseModel):
     title: str = Field(max_length=120)
     messages: str
     pinned: bool = False
+    folder: str = Field(default="", max_length=60)
     archived_at: datetime | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -1282,22 +1315,20 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
         raise HTTPException(status_code=422, detail="That chat's turns could not be read.") from error
     if not isinstance(messages, list):
         raise HTTPException(status_code=422, detail="That chat's turns could not be read.")
-    table = Conversation.__table__
-    if session.execute(select(table.c.id).where(table.c.id == body.id)).first():
+    if conversations_repo.exists(session, body.id):
         raise HTTPException(status_code=409, detail="That conversation is already here.")
     def plain(when: datetime | None) -> datetime | None:
         return when.replace(tzinfo=None) if when else None
 
     conversation = Conversation(
-        id=body.id, title=body.title, messages=body.messages, pinned=body.pinned,
+        id=body.id, title=body.title, messages=body.messages, pinned=body.pinned, folder=body.folder,
         archived_at=plain(body.archived_at),
         created_at=plain(body.created_at) or utcnow(),
         updated_at=plain(body.updated_at) or utcnow(),
     )
     if body.workspace_id:
         conversation.workspace_id = body.workspace_id
-    session.add(conversation)
-    session.flush()
+    conversations_repo.add(session, conversation)
     log_action(session, "restored", "conversation", conversation.id)
     session.commit()
     return _summary(conversation)

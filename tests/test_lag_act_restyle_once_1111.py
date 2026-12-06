@@ -20,9 +20,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = frontend_text("avatars.js")
 
 
 def _block(src: str, head: str) -> str:
@@ -55,6 +56,8 @@ def test_the_variant_is_written_by_the_hand_over_not_ahead_of_it() -> None:
     assert len(re.findall(r"dataset\.variant\b", into)) == 2
     assert "if (variant) buddy.dataset.variant = variant;" in into and "delete buddy.dataset.variant;" in into
     # The pick (and its memory, so the next pick differs) stays where it was; only the write moved.
+    # The pick moved into `nameMarkBuddyNextVariant` (the size cap), so read it too.
+    act += _code(_block(AV, "function nameMarkBuddyNextVariant("))
     assert "variant = String(v);" in act and "nmb.variant = { ...(nmb.variant || {}), [act]: v };" in act
 
 

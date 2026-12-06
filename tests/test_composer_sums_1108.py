@@ -3,9 +3,8 @@ Fixed clock: Sunday 8 November 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
-import time
-
 import pytest
 
 from tessellate.ai import composer_extra, composer_study, composer_sums
@@ -64,6 +63,6 @@ def test_the_answer_ignores_the_model_voice_and_notes():
 
 @pytest.mark.parametrize("text", ["half of" + " " * 20000 + "9", "what is " * 3000, "factorial of " + "9" * 20000, "sqrt " + " " * 20000 + "4", "double" + " 1" * 9000])
 def test_a_20k_text_is_linear(text):
-    start = time.perf_counter()
+    start = cpu_now()
     composer_sums.answer(ctx(text))
-    assert time.perf_counter() - start < 0.5
+    assert cpu_now() - start < 0.5

@@ -11,11 +11,14 @@ room (Open, Focus, Pin, Link), two on a phone. DOM behaviour is measured by
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text, with_pieces
+
+from tests._css_paths import FORMER_10, sheets
 
 ROOT = Path(__file__).resolve().parents[1]
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-RESPONSIVE = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
+RESPONSIVE = sheets(*FORMER_10)
 
 
 def _body(name: str) -> str:
@@ -37,8 +40,11 @@ def test_every_action_has_a_word_and_a_title_in_one_list() -> None:
     body = _body("graphPopupActionList")
     keys = re.findall(r'key: "(\w+)"', body)
     #: "captions" is added after "trace" only for a note with a saved picture (d4e103578).
-    assert keys == ["open", "similar", "trace", "grow", "focus", "pin", "link", "remind", "favourite", "bin", "captions"]
-    assert len(re.findall(r"\bword:", body)) == 11 and len(re.findall(r"\btitle:", body)) == 11
+    #: "linkto" and "suggest" are the popup's Link to and Suggest links (L-graph-27).
+    assert keys == ["open", "similar", "trace", "grow", "focus", "pin", "link", "linkto", "suggest", "remind", "favourite", "bin", "captions"]
+    #: An action's own fields sit six spaces in; the focus action's `run` builds a `{ id, title }`
+    #: record deeper down (graphFocusNamed, L32) that is not a second title.
+    assert len(re.findall(r"^ {6}word:", body, re.M)) == 13 and len(re.findall(r"^ {6}title:", body, re.M)) == 13
     assert "danger: true" in body, "the bin stays the red row"
 
 
@@ -57,7 +63,7 @@ def test_the_fab_does_not_float_over_the_panels_kebab() -> None:
 def test_a_sheet_never_lands_focus_on_a_select_under_touch() -> None:
     """INBOX 885: tapping the graph's settings button opened the Layout
     dropdown by itself, because `openSheet` focused the first `select`."""
-    shell = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     start = shell.index("function openSheet(")
     body = shell[start : shell.index("\n}\n", start)]
     assert '(hover: none), (pointer: coarse)' in body

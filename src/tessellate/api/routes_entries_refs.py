@@ -9,27 +9,23 @@ from __future__ import annotations
 import json
 import re
 
-from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Entry,
-    WhiteboardNode,
-    WhiteboardObject,
     like_escape,
 )
 from tessellate.entry import manager_purge
 from tessellate.entry import manager_text
+from tessellate.entry.service import REFERENCE_SOURCES_MAX
 from tessellate.entry.mentions import MENTION_MIN_TITLE_CHARS, names_label
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import references as references_repo
 
 
-#: How many candidate sources a references scan will read, and how many rows
-#: it will answer with. The same two caps `routes_documents._backlinks` uses,
-#: and for the same reason: the scan is a LIKE over the notes and documents
-#: tables, which is fine at any notebook size and is not free at every one.
-REFERENCE_SOURCES_MAX = 400
+#: How many rows a references scan answers with; how many sources it reads is
+#: `REFERENCE_SOURCES_MAX`, kept beside the wiki-link reader in entry/service.py.
 REFERENCE_ROWS_MAX = 60
 
 
@@ -60,36 +56,25 @@ def _board_reference_rows_batch(session: Session, entry_ids: list[int]) -> dict[
     reads happened to return them in, and which makes the order a fact
     rather than the planner's choice.
     """
-    from tessellate.entry.manager_text import plain_label
-
     wanted = set(entry_ids)
-    seen_boards: dict[int, set[int]] = {i: set() for i in wanted}
-    found: dict[int, list[tuple[int, Entry]]] = {i: [] for i in wanted}
     if not wanted:
         return {}
-    for entry_id, board_id, board in session.execute(
-        select(WhiteboardNode.entry_id, WhiteboardNode.board_id, Entry)
-        .join(Entry, Entry.id == WhiteboardNode.board_id)
-        .where(
-            WhiteboardNode.entry_id.in_(wanted),
-            Entry.is_deleted.is_(False),
-        )
-        .order_by(WhiteboardNode.id)
-    ).all():
+    return {
+        entry_id: [_board_row(board_id, board) for board_id, board in boards][:REFERENCE_ROWS_MAX]
+        for entry_id, boards in _boards_by_note(session, wanted).items()
+    }
+
+
+def _boards_by_note(session: Session, wanted: set[int]) -> dict[int, list[tuple[int, Entry]]]:
+    """Each wanted note's (board id, board) pairs, a board once: its cards first, then the map objects."""
+    seen_boards: dict[int, set[int]] = {i: set() for i in wanted}
+    found: dict[int, list[tuple[int, Entry]]] = {i: [] for i in wanted}
+    for entry_id, board_id, board in references_repo.boards_holding_cards(session, wanted):
         if board_id is None or board_id in seen_boards[entry_id]:
             continue
         seen_boards[entry_id].add(board_id)
         found[entry_id].append((board_id, board))
-    for board_id, board, raw in session.execute(
-        select(WhiteboardObject.board_id, Entry, WhiteboardObject.data)
-        .join(Entry, Entry.id == WhiteboardObject.board_id)
-        .where(
-            WhiteboardObject.kind == "note",
-            func.json_extract(WhiteboardObject.data, "$.ref_id").in_(wanted),
-            Entry.is_deleted.is_(False),
-        )
-        .order_by(WhiteboardObject.id)
-    ).all():
+    for board_id, board, raw in references_repo.boards_holding_note_objects(session, wanted):
         try:
             ref_id = (json.loads(raw or "{}") or {}).get("ref_id")
         except (ValueError, AttributeError):
@@ -100,26 +85,25 @@ def _board_reference_rows_batch(session: Session, entry_ids: list[int]) -> dict[
             continue
         seen_boards[ref_id].add(board_id)
         found[ref_id].append((board_id, board))
+    return found
 
-    out: dict[int, list[dict]] = {}
-    for entry_id, boards in found.items():
-        rows: list[dict] = []
-        for board_id, board in boards:
-            #: `board_settings` says whether this is a whiteboard or a mind map,
-            #: and the owner asked for both by name, so the row says which.
-            #: Through `manager_purge.board_type_of` rather than parsed here: this app
-            #: already reads that column in four places and CodeQL caught the
-            #: fifth arriving with a bare `except: pass`, which is fair. One
-            #: reader, one decision about what a malformed value means.
-            kind = manager_purge.board_type_of(board)
-            rows.append({
-                "kind": kind,
-                "id": board_id,
-                "label": plain_label(board.content, 60) or ("Untitled map" if kind == "map" else "Untitled board"),
-                "how": "on it",
-            })
-        out[entry_id] = rows[:REFERENCE_ROWS_MAX]
-    return out
+
+def _board_row(board_id: int, board: Entry) -> dict:
+    from tessellate.entry.manager_text import plain_label
+
+    #: `board_settings` says whether this is a whiteboard or a mind map,
+    #: and the owner asked for both by name, so the row says which.
+    #: Through `manager_purge.board_type_of` rather than parsed here: this app
+    #: already reads that column in four places and CodeQL caught the
+    #: fifth arriving with a bare `except: pass`, which is fair. One
+    #: reader, one decision about what a malformed value means.
+    kind = manager_purge.board_type_of(board)
+    return {
+        "kind": kind,
+        "id": board_id,
+        "label": plain_label(board.content, 60) or ("Untitled map" if kind == "map" else "Untitled board"),
+        "how": "on it",
+    }
 
 
 def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, list[dict]]:
@@ -219,31 +203,8 @@ def _note_mentions(session: Session, distinct: list[str]) -> dict[str, list[tupl
 
 def _scan_note_group(session: Session, group: list[str], narrowed: dict, hits: dict[str, list[tuple[int, str]]]) -> None:
     flags = [Entry.content.like(_mention_like(label), escape=LIKE_ESCAPE) for label in group]
-    where = [
-        Entry.is_deleted.is_(False),
-        #: A private note is encrypted at rest, so its content could not
-        #: match the LIKE anyway; the filter is here so that stays true
-        #: by decision rather than by side effect. The same sentence
-        #: `routes_documents._backlinks` carries, for the same reason.
-        Entry.is_private.is_(False),
-        or_(*flags),
-    ]
-    if narrowed[group[0]] is not None:
-        where.append(
-            Entry.id.in_(
-                text(
-                    " UNION ".join(
-                        f"SELECT rowid FROM entries_fts WHERE entries_fts MATCH :p{i}"
-                        for i in range(len(group))
-                    )
-                ).bindparams(**{f"p{i}": narrowed[label] for i, label in enumerate(group)})
-            )
-        )
-    for row in session.execute(
-        select(Entry.id, Entry.content, *[f.label(f"m{i}") for i, f in enumerate(flags)])
-        .where(*where)
-        .order_by(Entry.id.desc())
-    ):
+    phrases = [narrowed[label] for label in group] if narrowed[group[0]] is not None else None
+    for row in references_repo.scan_notes(session, flags, phrases):
         for i, label in enumerate(group):
             #: One over the cap, because the note itself can be among its
             #: own label's matches and is dropped per note below: the cap

@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -27,7 +28,7 @@ from tessellate.api.routes_settings import QUICK_ACCESS_MAX
 
 ROOT = Path(__file__).resolve().parents[1]
 DASH = with_pieces("dashboard.js")
-EDIT = (ROOT / "frontend" / "js" / "quick-access.js").read_text(encoding="utf-8")
+EDIT = unwrapped((ROOT / "frontend" / "js" / "quick-access.js").read_text(encoding="utf-8"))
 APP = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
 
 DEFAULT_IDS = ["new-note", "ask-ai", "sketch", "remind-me", "meeting-notes"]

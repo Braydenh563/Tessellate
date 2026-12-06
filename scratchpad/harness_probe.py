@@ -16,8 +16,11 @@ from fastapi.testclient import TestClient
 from tessellate.ai import agent
 from tessellate.ai.openai_client import OpenAICompatClient
 from tessellate.api.app import create_app
+from tessellate.ai import wiring
 from tessellate.core import deps
 from tessellate.entry import manager
+
+wiring.register()
 
 logging.disable(logging.WARNING)
 URL, MODEL = os.environ["TESSELLATE_EVALS_URL"], os.environ["TESSELLATE_EVALS_MODEL"]

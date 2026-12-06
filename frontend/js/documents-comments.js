@@ -227,189 +227,6 @@
 
   // DOC-COMMENT-END
 
-  // DOC-THREADS-BEGIN
-
-  //: **A thread is a sidecar record, never text in the file** (DOCUMENTS_PLAN
-  //: DX24t; audit 1102 DX24, audit 1028 D26). The remark stays the inline
-  //: `%%remark%%` above, so a document still opens in Obsidian and an export
-  //: still carries it as a footnote; what the file cannot say (who wrote it,
-  //: when, what was answered, that it is settled) is a record in
-  //: `documents.threads` (core/docthreads.py). Everything between these
-  //: markers is pure (no DOM, no globals) and runs in node in
-  //: tests/test_document_thread_model.py.
-  //:
-  //: **The key** is the remark's text hash plus its place among remarks that
-  //: say the same thing (`2f9a41c3.1`), so a rename of the words around a
-  //: remark, or a move of the paragraph, changes nothing. FNV-1a, because it
-  //: is ten lines and a collision costs two threads swapping places.
-  const DOC_THREAD_UNDO_MS = 10 * 60 * 1000;
-
-  function docThreadHash(body) {
-    let hash = 0x811c9dc5;
-    for (let index = 0; index < body.length; index += 1) {
-      hash ^= body.charCodeAt(index);
-      hash = Math.imul(hash, 0x01000193) >>> 0;
-    }
-    return hash.toString(16).padStart(8, "0");
-  }
-
-  function docThreadKeys(comments) {
-    const seen = new Map();
-    return comments.map((comment) => {
-      const hash = docThreadHash(comment.body);
-      const nth = seen.get(hash) || 0;
-      seen.set(hash, nth + 1);
-      return `${hash}.${nth}`;
-    });
-  }
-
-  //: Match records to the remarks now in the text, in four passes, each only
-  //: over what the one before left: the key; the same words (a reopened thread
-  //: comes back with no key, and deleting one of two identical remarks shifts
-  //: the other's place); the one remark and the one open record left over (the
-  //: remark was edited, and a thread must follow its remark through the typing,
-  //: each keystroke being a new hash); then the rest. A remark with no record is
-  //: new and is stamped (`stamp.author`, `stamp.at`; both empty on the pass that
-  //: opens a document, so a remark written before threads existed claims no
-  //: author or time it does not have). A record whose remark is gone is dropped
-  //: if nobody answered it, and kept as resolved if they did: replies are never
-  //: lost to a deleted line. Returns the new list, the record of each remark by
-  //: comment id, and whether anything changed.
-  function docThreadsReconcile(threads, comments, stamp = {}) {
-    const keys = docThreadKeys(comments);
-    const open = (threads || []).filter((thread) => !thread.resolved);
-    const kept = (threads || []).filter((thread) => thread.resolved);
-    const made = stamp.id || (() => `t${Math.random().toString(36).slice(2, 10)}`);
-    const owner = new Array(comments.length).fill(null);
-    const used = new Set();
-    let changed = false;
-    const claim = (index, thread, patch = null) => {
-      owner[index] = patch ? { ...thread, ...patch } : thread;
-      used.add(thread);
-      if (patch) changed = true;
-    };
-
-    const byKey = new Map();
-    for (const thread of open) if (!byKey.has(thread.key)) byKey.set(thread.key, thread);
-    comments.forEach((comment, index) => {
-      const thread = byKey.get(keys[index]);
-      if (thread && !used.has(thread)) claim(index, thread);
-    });
-    comments.forEach((comment, index) => {
-      if (owner[index]) return;
-      const thread = open.find((candidate) => !used.has(candidate) && candidate.text === comment.body);
-      if (thread) claim(index, thread, { key: keys[index] });
-    });
-    const freeComments = comments.map((c, index) => index).filter((index) => !owner[index]);
-    const freeThreads = open.filter((thread) => !used.has(thread));
-    const reclaimed = new Set();
-    if (freeComments.length === 1 && freeThreads.length === 1) {
-      const index = freeComments[0];
-      claim(index, freeThreads[0], { key: keys[index], text: comments[index].body });
-    } else {
-      const now = Date.parse(stamp.at || "");
-      for (const index of freeComments) {
-        //: **Ctrl+Z after Resolve puts the remark back, and its thread with it.**
-        //: A remark that returns with the words of one resolved a moment ago is
-        //: that thread reopened, not a stranger: replies and all. Only a recent
-        //: one (`DOC_THREAD_UNDO_MS`), or writing the same words again next month
-        //: would resurrect a settled thread.
-        const back = Number.isNaN(now)
-          ? null
-          : (threads || [])
-              .filter((t) => t.resolved && !reclaimed.has(t) && t.text === comments[index].body && now - Date.parse(t.resolved_at || "") <= DOC_THREAD_UNDO_MS)
-              .sort((a, b) => Date.parse(b.resolved_at) - Date.parse(a.resolved_at))[0];
-        if (back) {
-          reclaimed.add(back);
-          owner[index] = { ...back, resolved: false, resolved_at: "", key: keys[index] };
-        } else {
-          owner[index] = {
-            id: made(),
-            key: keys[index],
-            author: stamp.author || "",
-            at: stamp.at || "",
-            text: comments[index].body,
-            replies: [],
-            resolved: false,
-            resolved_at: "",
-            target: "",
-            line: 1,
-            own: false,
-          };
-        }
-        changed = true;
-      }
-    }
-    const orphans = open.filter((thread) => !used.has(thread) && !owner.includes(thread));
-    const fallen = [];
-    for (const thread of orphans) {
-      changed = true;
-      if (thread.replies && thread.replies.length) fallen.push({ ...thread, resolved: true, resolved_at: thread.resolved_at || stamp.at || "" });
-    }
-    const byComment = {};
-    comments.forEach((comment, index) => {
-      byComment[comment.id] = owner[index];
-    });
-    //: Resolved records first, then the open ones in the order of the text: the
-    //: stored order is stable, which keeps a save from rewriting an unchanged list.
-    const next = [...kept.filter((thread) => !reclaimed.has(thread)), ...fallen, ...owner];
-    return { threads: next, byComment, changed };
-  }
-
-  function docThreadReply(threads, id, author, at, text) {
-    const said = String(text || "").trim();
-    if (!said || !threads.some((thread) => thread.id === id)) return threads;
-    return threads.map((thread) => (thread.id === id ? { ...thread, replies: [...thread.replies, { author: author || "", at: at || "", text: said }] } : thread));
-  }
-
-  //: What Reopen needs is kept on the record at the moment of resolving, when
-  //: the remark is still in the text: the words it was about, the line, and
-  //: whether it was alone on its line (`own`, which `docCommentResolveEdit`
-  //: removed whole).
-  function docThreadResolve(threads, id, comment, text, at) {
-    const edit = docCommentResolveEdit(text, comment);
-    const own = Boolean(edit) && text.slice(edit.from, edit.to).replace(/\n$/, "") === text.slice(comment.from, comment.to);
-    return threads.map((thread) =>
-      thread.id === id
-        ? { ...thread, resolved: true, resolved_at: at || "", text: comment.body, target: comment.target || "", line: comment.line || 1, own }
-        : thread
-    );
-  }
-
-  //: Reopened with no key, so the reconcile after the edit below finds the
-  //: remark by its words and the thread (replies and all) is back.
-  function docThreadReopen(threads, id) {
-    return threads.map((thread) => (thread.id === id ? { ...thread, resolved: false, resolved_at: "", key: "" } : thread));
-  }
-
-  //: The edit that puts a resolved remark back. Its words are looked for in the
-  //: text as it is now (the first place outside code and frontmatter) and
-  //: highlighted again; failing that, a standing remark goes where it was (its
-  //: own line, or the end of its line), and one in a place that is code now goes
-  //: to the end of the document. Nothing is lost if the words changed: the
-  //: remark comes back, attached to the line rather than the words.
-  function docThreadReopenEdit(text, thread) {
-    const body = typeof text === "string" ? text : "";
-    const remark = `%%${thread.text}%%`;
-    const skip = docCommentSkipMask(body);
-    if (thread.target) {
-      let at = body.indexOf(thread.target);
-      while (at !== -1 && skip[at] === 1) at = body.indexOf(thread.target, at + 1);
-      if (at !== -1) return { from: at, to: at + thread.target.length, insert: `==${thread.target}== ${remark}` };
-    }
-    const starts = [0];
-    for (let index = 0; index < body.length; index += 1) if (body[index] === "\n") starts.push(index + 1);
-    const line = Math.min(Math.max(1, thread.line || 1), starts.length);
-    const lineStart = starts[line - 1];
-    const lineEnd = line < starts.length ? starts[line] - 1 : body.length;
-    const end = { from: body.length, to: body.length, insert: `${body && !body.endsWith("\n") ? "\n" : ""}${remark}` };
-    if (skip[lineStart] === 1 || skip[Math.max(0, lineEnd - 1)] === 1) return end;
-    if (thread.own) return { from: lineStart, to: lineStart, insert: `${remark}\n` };
-    const lineText = body.slice(lineStart, lineEnd);
-    return { from: lineEnd, to: lineEnd, insert: lineText.trim() ? ` ${remark}` : remark };
-  }
-
-  // DOC-THREADS-END
 
   // --- the comments panel -------------------------------------------------------
   //
@@ -430,7 +247,7 @@
   // against 29px. The markup for the backlinks had already written the rule down
   // ("the sidebar already has two tabs too many for the space it has"), which is
   // the kind of decision this project keeps in the file it applies to precisely so
-  // that the next session does not have to rediscover it with a ruler.
+  // that whoever reads this next does not have to rediscover it with a ruler.
   //
   // A row does its work in place, which is DOCUMENTS_PLAN 12 D3's rule for the
   // writing panel arrived at from the other end: pressing a row jumps the
@@ -457,6 +274,8 @@
   let docThreadMap = {};
   let docThreadsResolvedOpen = false;
   let docCommentReplying = null;
+  //: The reply being reworded: `thread.id:index`, or null.
+  let docCommentEditing = null;
 
   function docThreadAuthor() {
     return ((typeof prefsCache === "object" && prefsCache?.display_name) || "").trim() || "You";
@@ -482,9 +301,10 @@
       docThreads = Array.isArray(currentDoc.threads) ? currentDoc.threads : [];
       docThreadsDoc = currentDoc.id;
       docCommentReplying = null;
+      docCommentEditing = null;
     }
     const stamp = opening ? { author: "", at: "" } : { author: docThreadAuthor(), at: new Date().toISOString() };
-    const result = docThreadsReconcile(docThreads, comments, stamp);
+    const result = renderDocComments.model.docThreadsReconcile(docThreads, comments, stamp);
     docThreads = result.threads;
     docThreadMap = result.byComment;
     //: Threads made or dropped by the reconcile are a change to save even when
@@ -522,24 +342,54 @@
   function docThreadReplies(thread) {
     const list = document.createElement("ol");
     list.className = "doc-comment-replies";
-    for (const reply of thread.replies) {
+    thread.replies.forEach((reply, index) => {
       const item = document.createElement("li");
       item.className = "doc-comment-reply";
       const who = document.createElement("span");
       who.className = "doc-comment-who";
       who.textContent = docThreadWho(reply.author, reply.at);
+      if (docCommentEditing === `${thread.id}:${index}`) {
+        item.append(who, docCommentReplyForm(thread, index));
+        list.appendChild(item);
+        return;
+      }
       const said = document.createElement("p");
       said.className = "doc-comment-body";
-      said.textContent = reply.text;
+      //: A reply may carry an attached link or `[[note]]`, so it is drawn as markdown.
+      renderMarkdown(said, reply.text);
+      //: Edit and Delete sit on the byline, icon only, like the head row's actions.
+      const edit = smallButton("ph:pencil-simple", "Edit this reply", () => {
+        docCommentEditing = `${thread.id}:${index}`;
+        renderDocComments();
+        document.querySelector("#doc-comments .doc-comment-reply-input")?.focus();
+      });
+      const drop = smallButton("ph:trash", "Delete this reply", () => docDeleteReply(thread, index));
+      for (const button of [edit, drop]) button.classList.add("doc-comment-action", "doc-comment-reply-action");
+      who.append(edit, drop);
       item.append(who, said);
       list.appendChild(item);
-    }
+    });
     return list;
   }
 
   //: One line and Enter to post, Escape to cancel: a reply is a sentence. The
   //: field is the app's plain text input, not a second editor.
-  function docCommentReplyForm(thread) {
+  //: With an `index` it rewords that reply instead of adding one.
+  //: What the picker handed back, as the markdown a reply draws: a link as `[label](url)`, a note
+  //: or document as `[[title]]`, a board as `[[board:id|title]]` (the board's own shapes).
+  function docReplyAttachMarkdown(chosen) {
+    const row = chosen.row || {};
+    const label = String(chosen.label || row.title || "").replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+    if (chosen.kind === "link") {
+      const url = String(row.url || "").replace(/ /g, "%20").replace(/\)/g, "%29");
+      return url ? `[${label || url}](${url})` : "";
+    }
+    if (chosen.kind === "board") return `[[${row.type === "board" ? "board" : "map"}:${chosen.id ?? row.id}|${label || "Board"}]]`;
+    return label ? `[[${label}]]` : "";
+  }
+
+  function docCommentReplyForm(thread, index = -1) {
+    const editing = index >= 0;
     const form = document.createElement("form");
     form.className = "doc-comment-reply-form";
     const input = document.createElement("input");
@@ -547,19 +397,34 @@
     input.className = "doc-comment-reply-input";
     input.maxLength = 2000;
     input.placeholder = "Write a reply";
-    input.setAttribute("aria-label", "Reply to this comment");
+    input.setAttribute("aria-label", editing ? "Edit this reply" : "Reply to this comment");
+    if (editing) input.value = thread.replies[index].text;
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       docCommentReplying = null;
+      docCommentEditing = null;
       renderDocComments();
     });
-    const post = smallButton("Post", "Post the reply", () => {}, false);
+    const post = smallButton(editing ? "Save" : "Post", editing ? "Save the reply" : "Post the reply", () => {}, false);
     post.type = "submit";
-    form.append(input, post);
+    //: Attach, as on the board's comments: the app's one-thing picker, written into the field as markdown.
+    const attach = smallButton("ph:paperclip", "Attach a bookmark, note, document or board", async () => {
+      const chosen = await pickLibraryItemDialog("Attach to this reply", { sources: ["link", "note", "document", "board"] });
+      const piece = chosen ? docReplyAttachMarkdown(chosen) : "";
+      if (!piece) return;
+      const at = input.selectionStart ?? input.value.length;
+      const before = input.value.slice(0, at);
+      const lead = before && !/\s$/.test(before) ? " " : "";
+      input.value = `${before}${lead}${piece} ${input.value.slice(input.selectionEnd ?? at)}`.slice(0, input.maxLength);
+      input.focus({ preventScroll: true });
+    });
+    attach.classList.add("doc-comment-action");
+    form.append(input, attach, post);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      docReplyToComment(thread, input.value);
+      if (editing) docEditReply(thread, index, input.value);
+      else docReplyToComment(thread, input.value);
     });
     return form;
   }
@@ -652,7 +517,14 @@
     context.textContent = thread.target || `Line ${thread.line}`;
     const reopen = smallButton("ph:arrow-counter-clockwise", "Reopen: put the remark back in the document", () => docReopenComment(thread));
     reopen.classList.add("doc-outline-row-action", "doc-comment-action");
-    head.append(context, reopen);
+    //: A resolved thread can still be answered: the reply stays on it, and it stays resolved.
+    const answer = smallButton("ph:arrow-bend-up-left", "Reply to this comment", () => {
+      docCommentReplying = thread.id;
+      renderDocComments();
+      document.querySelector("#doc-comments .doc-comment-reply-input")?.focus();
+    });
+    answer.classList.add("doc-outline-row-action", "doc-comment-action", "doc-comment-reply-open");
+    head.append(context, ...(docCommentReplying === thread.id ? [] : [answer]), reopen);
     const meta = document.createElement("span");
     meta.className = "doc-comment-who";
     meta.textContent = [docThreadWho(thread.author, thread.at), thread.resolved_at ? `resolved ${relativeTime(thread.resolved_at)}` : "resolved"].filter(Boolean).join(" \u00b7 ");
@@ -662,6 +534,7 @@
     body.title = thread.text;
     item.append(head, meta, body);
     if (thread.replies.length) item.append(docThreadReplies(thread));
+    if (docCommentReplying === thread.id) item.append(docCommentReplyForm(thread));
     return item;
   }
 
@@ -700,6 +573,7 @@
     //: A reply being typed is not redrawn under the person typing it: the facts
     //: pass runs on every edit and would swap the field out from under the caret.
     if (docCommentReplying && list.contains(document.activeElement) && document.activeElement.matches?.(".doc-comment-reply-input")) return;
+    if (docCommentEditing && list.contains(document.activeElement) && document.activeElement.matches?.(".doc-comment-reply-input")) return;
     const comments = currentDoc ? docComments() : [];
     docThreadsSync(comments);
     if (docCommentCurrent && !comments.some((c) => c.id === docCommentCurrent)) {
@@ -776,7 +650,7 @@
     const thread = docThreadMap[comment.id];
     //: The record first, from the text as it is before the edit: the words, the
     //: line and whether the remark had its line to itself are what Reopen needs.
-    if (thread) docThreads = docThreadResolve(docThreads, thread.id, comment, surface.text, new Date().toISOString());
+    if (thread) docThreads = renderDocComments.model.docThreadResolve(docThreads, thread.id, comment, surface.text, new Date().toISOString());
     docReplaceRange(surface, edit.from, edit.to, edit.insert);
     if (docCommentReplying === thread?.id) docCommentReplying = null;
     if (docCommentCurrent === comment.id) docCommentCurrent = null;
@@ -786,7 +660,7 @@
     renderDocCounts();
     //: Says where it went rather than only that it happened: the remark is gone
     //: from the text and the undo that brings it back is the ordinary one.
-    toast("Resolved. Ctrl+Z puts it back, or Show resolved lists it.");
+    toast(voiceLine("done", "Resolved. Ctrl+Z puts it back, or Show resolved lists it"));
   }
 
   //: The remark goes back into the text and the thread with it; the
@@ -794,18 +668,41 @@
   function docReopenComment(thread) {
     const surface = docSurface();
     if (!surface) return;
-    const edit = docThreadReopenEdit(surface.text, thread);
-    docThreads = docThreadReopen(docThreads, thread.id);
+    const edit = renderDocComments.model.docThreadReopenEdit(surface.text, thread);
+    docThreads = renderDocComments.model.docThreadReopen(docThreads, thread.id);
     docReplaceRange(surface, edit.from, edit.to, edit.insert);
     markDocDirty();
     renderDocComments();
     scheduleDocPreview();
     renderDocCounts();
-    toast("Reopened. Ctrl+Z puts it back.");
+    toast(voiceLine("done", "Reopened. Ctrl+Z puts it back"));
+  }
+
+  function docEditReply(thread, index, text) {
+    docCommentEditing = null;
+    const next = renderDocComments.model.docThreadEditReply(docThreads, thread.id, index, text);
+    if (next !== docThreads) {
+      docThreads = next;
+      markDocDirty();
+    }
+    renderDocComments();
+  }
+
+  function docDeleteReply(thread, index) {
+    const before = docThreads;
+    const next = renderDocComments.model.docThreadDeleteReply(before, thread.id, index);
+    if (next === before) return;
+    const apply = (list) => {
+      docThreads = list;
+      markDocDirty();
+      renderDocComments();
+    };
+    apply(next);
+    offerUndo("Deleted a reply", "Reply deleted.", () => apply(before), () => apply(next));
   }
 
   function docReplyToComment(thread, text) {
-    const next = docThreadReply(docThreads, thread.id, docThreadAuthor(), new Date().toISOString(), text);
+    const next = renderDocComments.model.docThreadReply(docThreads, thread.id, docThreadAuthor(), new Date().toISOString(), text);
     if (next === docThreads) return;
     docThreads = next;
     docCommentReplying = null;
@@ -871,9 +768,12 @@
   });
 
   //: The file's whole surface: what documents.js, documents-cm.js and documents-prose.js call.
+  //: The markdown an attached thing is written as, shared with the board's comments (whiteboard-comments.js).
+  renderDocComments.attachMarkdown = docReplyAttachMarkdown;
   Object.assign(window, { docCommentStrip, docCommentFootnotes, renderDocComments, docShowComment, docAnnotateSelection });
   //: What a save sends beside the text; a property of the panel's own entry point so it takes no name in the shared scope (tests/test_global_scope_ratchet.py).
   renderDocComments.threads = docThreadsForSave;
+  renderDocComments.edit = docCommentResolveEdit;
   //: The next draw reads the records from `currentDoc` again ("Take theirs" replaced them).
   renderDocComments.reload = () => {
     docThreadsDoc = null;

@@ -236,7 +236,7 @@ async function answerSuggestedTags(entry, body) {
       toast("Tags can be suggested for this note again.");
     } else if (body.take) {
       pushEntryPutUndo(entry.id, `Tagged a note #${tag}`, { tags: wasTags }, { tags: [...new Set([...wasTags, ...body.take])] });
-      toast(`Tagged #${tag}.`);
+      toast(voiceLine("done", `Tagged #${tag}`));
     } else if (body.restore) {
       pushUndo(`Allowed #${tag} to be suggested again`, post({ discard: body.restore }), post(body));
       toast(`#${tag} can be suggested for this note again.`);
@@ -244,7 +244,7 @@ async function answerSuggestedTags(entry, body) {
       offerUndo(`Turned down #${tag}`, `Won't suggest #${tag} for this note again.`, post({ restore: [tag] }), post(body), { record: false });
     }
   } catch (error) {
-    toast(error.message || "Couldn't change the tags.", true);
+    toast(error.message || voiceLine("failed", "change the tags"), true);
   }
 }
 
@@ -275,7 +275,7 @@ function closeNoteTagPopover({ restoreFocus = false } = {}) {
 //: list's heading.
 function noteTagFocusTarget(anchor, entryId) {
   if (anchor.isConnected) return anchor;
-  const card = document.querySelector(`li[data-id="${CSS.escape(String(entryId))}"]`);
+  const card = noteRowFor(entryId) || document.querySelector(`li[data-id="${CSS.escape(String(entryId))}"]`);
   const chip = card?.querySelector(".note-meta > .tag-add");
   if (chip) return chip;
   const target = card?.querySelector(".note-meta") || document.getElementById("entries-heading");
@@ -445,7 +445,7 @@ async function addTagTo(entry, tag) {
   try {
     await api(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ tags: [...entry.tags, tag] }) });
     pushEntryPutUndo(entry.id, `Tagged a note “${tag}”`, { tags: [...entry.tags] }, { tags: [...entry.tags, tag] });
-    toast(`Tagged “${tag}”.`);
+    toast(voiceLine("done", `Tagged “${tag}”`));
     loadEntries();
     return true;
   } catch (error) {
@@ -560,12 +560,12 @@ function renderReevaluateResult(entry, wrap) {
 
   if (!tags.length && !links.length && !categories.length) {
     const none = document.createElement("p");
-    none.className = "muted";
+    none.className = "muted empty-line";
     none.textContent = "No new tags, links or categories to suggest right now.";
     wrap.appendChild(none);
   } else if (!tags.length) {
     const noTags = document.createElement("p");
-    noTags.className = "muted";
+    noTags.className = "muted empty-line";
     noTags.textContent = "No tags to suggest for this one.";
     wrap.appendChild(noTags);
   }

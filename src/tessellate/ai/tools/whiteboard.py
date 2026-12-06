@@ -19,6 +19,7 @@ from tessellate.entry import manager
 from tessellate.entry import manager_text
 from tessellate.entry.properties import strip as strip_properties
 
+from .undo_inverses import board_card_removed, board_note_binned
 from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _limit_arg, _require_note, board_top_z, mark_outside
 
 def _whiteboard_board_filter(model, board_id: int | None):
@@ -329,7 +330,7 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
     "whiteboard content becomes searchable the same way notes are." Words,
     not meaning: an embedding index over text-box content needs a table, a
     backfill and a place in the embedding-refresh cycle, and nothing measured
-    asks for it (data-1011 decision: not built; the notes the cards stand for
+    asks for it (data-1011 decided against it; the notes the cards stand for
     are already searched by meaning). A keyword scan across every board's card
     previews and text boxes answers "which board did I put that on?".
     """
@@ -425,6 +426,7 @@ def _add_whiteboard_card(session: Session, args: dict) -> dict:
         "x": node.x,
         "y": node.y,
         "label": f"ph:folders Placed “{_clip(entry.content, 40)}” on the whiteboard",
+        "undo": board_card_removed(node.id),
     }
 
 
@@ -868,11 +870,19 @@ def _create_mindmap(session: Session, args: dict) -> dict:
     if not title:
         raise ToolError("title is required: what is this map about?")
     root_text = str(args.get("root_text") or "").strip() or title
+    plain = args.get("kind") == "board"
 
     entry = Entry(content=f"# {title}", is_board=True)
     # "tree-right", not the API's own "free" default: every position this
     # module computes is a tree-right ladder (`_next_position`), so telling
     # the client anything else would be describing a map it isn't.
+    if plain:
+        #: "make a board called Launch": an empty free board, nothing on it yet (L114).
+        _store_board_settings(entry, "board", "free")
+        _new_board(session, entry, title, "board", "free")
+        session.commit()
+        session.refresh(entry)
+        return {"board_id": entry.id, "title": title, "label": f"ph:chalkboard Created the board “{_clip(title, 40)}”", "undo": board_note_binned(entry.id)}
     _store_board_settings(entry, "map", "tree-right")
     # Two events, on two entities, the same pair a person creating this map
     # by hand records (`POST /boards` then `POST /boards/{id}/nodes`): the
@@ -900,6 +910,7 @@ def _create_mindmap(session: Session, args: dict) -> dict:
         "title": title,
         "next": "Add nodes with add_map_node, passing this board_id and parent_id.",
         "label": f"ph:tree-structure Created the mindmap “{_clip(title, 40)}”",
+        "undo": board_note_binned(entry.id),
     }
 
 
@@ -929,25 +940,12 @@ def _map_from_note(session: Session, args: dict) -> dict:
         "title": name,
         "nodes": count,
         "label": f"ph:tree-structure Made the mind map “{_clip(name, 40)}” from the note",
+        "undo": board_note_binned(board.id),
     }
 
 
-def _add_map_node(session: Session, args: dict) -> dict:
-    """One node, under one parent, per call.
-
-    The single-step shape on purpose (AGENT_SKILLS_REFORM Phase B): a bulk
-    "here is my whole tree" call already exists as `generate_diagram`, and
-    it exists precisely because the *card* version of this needed the model
-    to invent x/y across many chained calls. Here the model never sees a
-    coordinate at all, the server places the node beside its parent, so
-    the only thing it has to get right is which node is the parent.
-    """
-    from tessellate.api.routes_whiteboard import (
-        MAP_REFERENCE_KINDS,
-        MAP_TOPIC_KIND,
-        _next_position,
-    )
-    from tessellate.core.database import WhiteboardObject
+def _map_node_board_and_kind(session: Session, args: dict) -> tuple[int, str]:
+    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
 
     raw_board_id = args.get("board_id")
     if raw_board_id in (None, ""):
@@ -962,6 +960,11 @@ def _add_map_node(session: Session, args: dict) -> dict:
         raise ToolError(
             f"Unknown node kind '{kind}', use 'topic' for text, or 'note' to put an existing note on the map."
         )
+    return board_id, kind
+
+
+def _map_node_text_and_ref(session: Session, args: dict, kind: str) -> tuple[str, int | None]:
+    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS
 
     text = str(args.get("text") or "").strip()
     ref_id = None
@@ -981,16 +984,37 @@ def _add_map_node(session: Session, args: dict) -> dict:
         ref_id = int(raw_ref)
     elif not text:
         raise ToolError("text is required for a topic node.")
+    return text, ref_id
 
-    parent = None
+
+def _map_node_parent(session: Session, args: dict, board_id: int):  # noqa: ANN202
+    from tessellate.core.database import WhiteboardObject
+
     raw_parent = args.get("parent_id")
-    if raw_parent not in (None, ""):
-        parent = session.get(WhiteboardObject, int(raw_parent))
-        if parent is None or parent.board_id != board_id:
-            raise ToolError(
-                f"No node with id {raw_parent} on board {board_id}: call read_mindmap for the ids."
-            )
+    if raw_parent in (None, ""):
+        return None
+    parent = session.get(WhiteboardObject, int(raw_parent))
+    if parent is None or parent.board_id != board_id:
+        raise ToolError(f"No node with id {raw_parent} on board {board_id}: call read_mindmap for the ids.")
+    return parent
 
+
+def _add_map_node(session: Session, args: dict) -> dict:
+    """One node, under one parent, per call.
+
+    The single-step shape on purpose (AGENT_SKILLS_REFORM Phase B): a bulk
+    "here is my whole tree" call already exists as `generate_diagram`, and
+    it exists precisely because the *card* version of this needed the model
+    to invent x/y across many chained calls. Here the model never sees a
+    coordinate at all, the server places the node beside its parent, so
+    the only thing it has to get right is which node is the parent.
+    """
+    from tessellate.api.routes_whiteboard import _next_position
+    from tessellate.core.database import WhiteboardObject
+
+    board_id, kind = _map_node_board_and_kind(session, args)
+    text, ref_id = _map_node_text_and_ref(session, args, kind)
+    parent = _map_node_parent(session, args, board_id)
     x, y = _next_position(session, board_id, parent)
     data = {"content": text}
     if ref_id is not None:

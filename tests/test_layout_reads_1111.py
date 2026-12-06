@@ -74,11 +74,10 @@ def test_a_tab_change_asks_only_the_regions_last_seen_scrolled():
 
 def test_the_idle_warm_fetches_scripts_only_so_it_restyles_nothing():
     """library-lazy.css is 288 KB: adding it to the page restyled the Dashboard in whatever the person was
-    doing (125 to 159ms of style at 4x). Its first real ask (`ensureModule`) still brings every stylesheet."""
+    doing (125 to 159ms of style at 4x). Since L-general-154 there is no idle warm to add it: the graph and
+    library bundles start on intent, a tab button's hover or focus, with their stylesheets."""
     entries = frontend_text("lazy-entries.js")
-    assert 'LAZY_MODULES.library].filter((f) => f[1] > "c")' in entries
-    lazy = APP_JS.read_text(encoding="utf-8")
+    assert "warmLibraryAfterInput" not in entries and "requestIdleCallback" not in entries.split("function warmOnFirst", 1)[1]
+    lazy = APP_JS.read_text(encoding="utf-8") + entries
     for name in ("graph", "library"):
         assert re.search(rf"{name}: \[[^\]]*\"/css/\w+-lazy\.css\"", lazy), name
-    sample = ["/js/a.js", "/vendor/d3.js", "/css/a.css"]
-    assert [f for f in sample if f[1] > "c"] == ["/js/a.js", "/vendor/d3.js"]

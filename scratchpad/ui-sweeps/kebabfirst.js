@@ -73,6 +73,8 @@ const { boot } = require('./lib.js');
     await page.evaluate(() => {
       document.querySelectorAll('.action-menu:not(.hidden)').forEach((m) => m.classList.add('hidden'));
     });
+    //: Notes opens on Browse now, which has no enhanced select; Capture's category is one (2026-11-29).
+    await page.evaluate((kind) => showNotesSection(kind === 'select' ? 'capture' : 'browse'), kind);
     await page.waitForTimeout(500);
     const picked = await page.evaluate((kind) => {
       let menu = null;

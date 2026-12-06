@@ -16,12 +16,14 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-DESK = (ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+HTML = index_html_text()
+DESK = unwrapped((ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -61,7 +63,7 @@ def test_the_gate_runs_at_load_and_on_every_change_of_model():
 
 
 def test_a_note_menu_offers_translate_only_with_a_model():
-    menu = (ROOT / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8")
+    menu = unwrapped((ROOT / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8"))
     assert re.search(r"\.\.\.\(aiIsOff\(\) \? \[\] : \[\{\n\s+label: \"ph:translate Translate\"", menu)
 
 
@@ -93,7 +95,7 @@ def _gated(off: bool, value: str) -> dict:
 def test_with_no_model_the_select_loses_model_entries_and_moves_off_one_it_was_on():
     done = _gated(True, "continue")
     assert done["values"] == ["note", "tidy", "plain", "expand"] and done["value"] == "note"
-    assert done["events"] == ["change"] and not done["hidden"]
+    assert done["events"] == ["change"] and done["hidden"] is False
     assert _gated(True, "tidy")["events"] == []  # a kept choice stays, and says nothing
 
 

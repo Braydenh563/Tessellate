@@ -1,6 +1,8 @@
-"""One windowed list serves the Notes list and the Timeline feed (audit 1028 S16, S53).
+"""Source text: windowRows is frontend JS with no module to import, so the test unwraps row-window.js and checks the source it holds.
 
-`windowRows` (notes-list.js) holds every row as a one-element shell and builds
+One windowed list serves the Notes list and the Timeline feed (audit 1028 S16, S53).
+
+`windowRows` (row-window.js) holds every row as a one-element shell and builds
 only the ones near the reader. These tests run it under node against a small
 fake DOM, a fake `IntersectionObserver` and a fixed clock (timers are queued
 and fired by the test, never waited for), so the rules are pinned without a
@@ -19,6 +21,8 @@ import subprocess
 
 import pytest
 from tests._app_js import JS_DIR
+from tests import _js_scope
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -46,6 +50,9 @@ const innerHeight = 800;
 const timers = [];
 const setTimeout = (fn) => { timers.push(fn); return timers.length; };
 const clearTimeout = () => {};
+const frames = [];
+const afterFrames = (fn) => { frames.push(fn); };
+const runFrame = () => frames.splice(0).forEach((fn) => fn());
 let io = null;
 class IntersectionObserver {
   constructor(cb, opts) { this.cb = cb; this.opts = opts; this.seen = new Set(); io = this; }
@@ -63,7 +70,7 @@ function make(n, extra = {}) {
   const win = windowRows(root, {
     heights, guess: 50, keyOf: (item) => item.id,
     tag: (li, item) => { li.dataset.id = String(item.id); },
-    build: (item, i) => { built.push(item.id); const li = new El('li'); li.dataset.id = String(item.id); li.setAttribute('n', i); return li; },
+    build: (item, i) => { built.push(item.id); const li = new El('li'); li.height = 0; li.dataset.id = String(item.id); li.setAttribute('n', i); return li; },
     stays: (li) => li === document.activeElement,
     ...extra,
   });
@@ -75,9 +82,9 @@ const shells = (list) => list.kids.filter((k) => k.classList.contains('row-shell
 
 
 def _run(probes: str) -> dict:
-    source = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    source = _js_scope.unwrapped((JS_DIR / "row-window.js").read_text(encoding="utf-8"))
     match = re.search(r"^const ROW_WINDOW_MARGIN.*?^function windowRows\(.*?^\}\n", source, re.S | re.M)
-    assert match, "windowRows is gone from notes-list.js"
+    assert match, "windowRows is gone from row-window.js (moved out of notes-list.js whole)"
     script = HARNESS % {"source": match.group(0), "probes": probes}
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr[-800:]
@@ -99,20 +106,63 @@ process.stdout.write(JSON.stringify({
     assert out["hidden"] == "true" and out["keyed"] == "13"
 
 
-def test_a_shell_that_comes_near_is_built_with_the_rows_beyond_it():
+def test_shells_that_come_near_are_built_two_a_frame_nearest_the_window_first():
+    """L-world-class-844 N4: the observer used to build a shell and five beyond it in one callback (a long
+    task per frame at 4x); the stated intent (rows near the reader get built) is kept, the cost per frame is not."""
     out = _run("""
 const { items, list, win } = make(100);
 win.add(list, items, (item, i) => i < 2);
-const target = list.kids[50];
-io.cb([{ target, isIntersecting: true, boundingClientRect: { top: 500, height: 50 }, rootBounds: { top: 0 } }]);
-const upTarget = list.kids[80];
-io.cb([{ target: upTarget, isIntersecting: true, boundingClientRect: { top: -10, height: 50 }, rootBounds: { top: 0 } }]);
-process.stdout.write(JSON.stringify({
-  built: list.kids.map((k, i) => (k.classList.contains('row-shell') ? -1 : i)).filter((i) => i >= 0),
-}));
+list.kids.forEach((k, i) => { k.top = i * 100; k.height = 90; });          // the window is 0..800
+const near = [list.kids[40], list.kids[10], list.kids[9], list.kids[12]];  // 9 and 10 are the nearest
+io.cb(near.map((target) => ({ target, isIntersecting: true, boundingClientRect: { top: 0, height: 90 } })));
+const afterCallback = built.length;                                          // nothing built in the callback
+const order = [];
+let frames_run = 0;
+while (frames.length && frames_run < 10) {
+  const before = built.length; runFrame(); frames_run++; order.push(built.slice(before));
+}
+process.stdout.write(JSON.stringify({ afterCallback, order, frames_run }));
 """)
-    # 0 and 1 from the start, 50..55 reading downwards, 75..80 reading upwards.
-    assert out["built"] == [0, 1, 50, 51, 52, 53, 54, 55, 75, 76, 77, 78, 79, 80]
+    assert out["afterCallback"] == 2, "only the first two, built by add, exist: the callback itself builds nothing"
+    # Shells 9, 10 (ids 10, 11) are in the window; 12 (id 13) is just past it; 40 (id 41) is 3,200 px away
+    # and is let go. Two a frame, nearest first.
+    assert out["order"] == [[10, 11], [13]] and out["frames_run"] == 2
+
+
+def test_a_scroll_that_leaves_a_queued_shell_far_behind_drops_it_and_a_stopped_window_builds_nothing():
+    out = _run("""
+const { items, list, win } = make(100);
+win.add(list, items, (item, i) => i < 2);
+list.kids.forEach((k, i) => { k.top = i * 100; k.height = 90; });
+const far = list.kids[60];                       // 6,000 px down: past the margin
+io.cb([{ target: far, isIntersecting: true, boundingClientRect: { top: 0, height: 90 } }]);
+runFrame();
+const dropped = built.length === 2;
+io.cb([{ target: list.kids[5], isIntersecting: true, boundingClientRect: { top: 0, height: 90 } }]);
+win.stop();
+runFrame();
+process.stdout.write(JSON.stringify({ dropped, built: built.length }));
+""")
+    assert out == {"dropped": True, "built": 2}
+
+
+def test_rows_measured_in_the_first_draw_set_the_height_of_the_shells_made_from_the_guess():
+    """L-world-class-844 N4: a guess short of the real height (132 against 167 px) made a flick back up thrash."""
+    out = _run("""
+const { items, list, win } = make(40, { run: 10 });
+const guessed = items.slice(0, 1);
+// The three built rows lay out at 170 px; the shells and runs the same add made were cut at 50.
+const real = (el) => el.height === 0 ? 170 : el.height;
+const add = win.add;
+list.appendChild = function (node) { Object.getPrototypeOf(list).appendChild.call(this, node); this.kids.forEach((k) => { if (!k.classList.contains('row-shell')) k.height = 170; }); return node; };
+win.add(list, items, (item, i) => i < 3);
+runFrame();   // the retune reads after the frame that draws the rows (L-ui-modernisation-367), not inside `add`
+const runs = list.kids.filter((k) => k.classList.contains('row-run')).map((k) => k.style.cssText);
+process.stdout.write(JSON.stringify({ runs, measured: heights.size }));
+""")
+    assert out["measured"] == 3
+    # Runs of 10 rows at 170 px, not 50 px: 1,700 px each, the last of the 37 left holds 7.
+    assert all("height:calc(1700px" in run or "height:calc(1190px" in run for run in out["runs"]), out["runs"]
 
 
 def test_a_row_far_from_the_window_is_hollowed_once_the_scroll_settles_and_keeps_its_height():
@@ -154,3 +204,23 @@ process.stdout.write(JSON.stringify({
     assert out["rows"] == 10 and out["filledId"] == "10" and out["filledBuilt"] is True
     assert out["numbered"] == 9, "the second add numbers its rows on from the first"
     assert out["stillShell"] is True and out["off"] is True
+
+
+def test_a_table_body_gets_row_shells_of_its_own_tag():
+    """L491: the Timeline table windows its rows, and a `<li>` in a `<tbody>` is not a row."""
+    out = _run("""
+const { items, list, win } = make(300, { shell: 'tr' });
+win.add(list, items, (item, i) => i < 40);
+process.stdout.write(JSON.stringify({ tags: [...new Set(shells(list).map((k) => k.tag))], shells: shells(list).length, built: built.length }));
+""")
+    assert out == {"tags": ["tr"], "shells": 260, "built": 40}
+
+
+def test_the_timeline_table_paints_through_the_window():
+    """L491: `paintTimelineTable` adds its sorted rows to a window, not every row built."""
+    js = frontend_text("timeline.js")
+    paint = js[js.index("function paintTimelineTable(") :]
+    paint = paint[: paint.index("\n}\n")]
+    assert "win.add($(\"timeline-table-body\")" in paint or "win.add(body" in paint
+    assert "fragment.appendChild(timelineTableRow(row))" not in paint
+    assert 'shell: table ? "tr"' in js[js.index("function newTimelineWindow(") :][:1200]

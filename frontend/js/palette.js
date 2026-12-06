@@ -284,7 +284,7 @@ function agentOpenSubject() {
   if (openBoardId && wbView && !wbView.classList.contains("hidden") && showing("library")) {
     return asBoard(openBoardId) || { kind: "board", id: openBoardId, label: `board ${openBoardId}` };
   }
-  const noteId = editingId || lastOpenedEntryId;
+  const noteId = appState.get("note") || lastOpenedEntryId;
   if (!noteId) return null;
   const board = asBoard(noteId);
   if (board) return board;
@@ -504,7 +504,7 @@ cmdPaletteOverlay.addEventListener("click", (e) => {
 //: clear the chat and start over, idk what it can do, and even if it works".
 //: Every one of those was true of the same handler:
 //:
-//: - It sent `history: []` on every turn, so a follow-up ("now file that as a
+//: - It sent `history: []` on every turn, so a next question ("now file that as a
 //:   note") could not refer to the answer above it. It was a series of
 //:   unrelated one-shot questions in a window that looked like a chat.
 //: - There was no way to clear it, so the only reset was reloading the app.
@@ -558,7 +558,7 @@ async function cmdPaletteSaveAsChat() {
     //: have pushed the way in off the end of it. `toastAction` is the app's
     //: own recipe for "it is done, and here is the thing": the message names
     //: the conversation, the button opens it, and nothing switches tab
-    //: underneath a panel that is still open unless it is pressed.
+    //: underneath a panel that is still showing unless it is pressed.
     setLabel(status, "ph:check-circle Saved as a chat");
     let savedRow = null;
     pushUndo(
@@ -1029,6 +1029,19 @@ async function agentCommitFiles() {
   return sent;
 }
 
+//: **The "Finished N steps" fold of the palette's reply**: an empty `<details>` with its summary and body, the
+//: shape the Chat tab's answer folds its tool calls into. Lifted out of `cmdPaletteAsk` for the size cap.
+function cmdPaletteStepFold() {
+  const fold = document.createElement("details");
+  fold.className = "agent-step agent-step-group";
+  const summary = document.createElement("summary");
+  summary.className = "agent-step-group-summary";
+  const body = document.createElement("div");
+  body.className = "agent-step-group-body";
+  fold.append(summary, body);
+  return fold;
+}
+
 async function cmdPaletteAsk(text, { plan = null } = {}) {
   //: The reply's drawing (chat-turn.js, answer-kit.js) is lazy; fetched at the first key typed here (lazy-entries.js).
   if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
@@ -1161,13 +1174,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
   };
   const addStep = (event) => {
     if (!stepsFold) {
-      stepsFold = document.createElement("details");
-      stepsFold.className = "agent-step agent-step-group";
-      const summary = document.createElement("summary");
-      summary.className = "agent-step-group-summary";
-      const body = document.createElement("div");
-      body.className = "agent-step-group-body";
-      stepsFold.append(summary, body);
+      stepsFold = cmdPaletteStepFold();
       groupCount = 0;
       placeStep(stepsFold);
     }
@@ -1291,14 +1298,14 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
   //: status that says "Working…" over a thirty-second run is the app saying
   //: it is busy; this is the app saying what it is busy with, which is the
   //: difference between waiting and wondering.
-  const shortAsk = text.length > 48 ? `${text.slice(0, 47).trimEnd()}…` : text;
+  const shortAsk = text.length > 36 ? `${text.slice(0, 35).trimEnd()}…` : text;
   setLabel($("command-palette-status"), `ph:spin Working on: ${shortAsk}`);
   try {
     await streamChat({
       progress: askLine,
       question: text,
       // The same window the Ask box uses, and for the same reason: enough
-      // for a follow-up to mean something, short enough that a small local
+      // for a next question to mean something, short enough that a small local
       // model is not re-reading a transcript every turn.
       history: cmdPaletteTurns.slice(-MAX_CLIENT_HISTORY),
       //: **"Use the open note"** (decision 9). The subject is resolved at send
@@ -1400,9 +1407,9 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
           placeStep(spot);
           drawAnswerPanels(stepsHolder, panels, spot).then(() => spot.remove());
         }
+        cmdPaletteAsk.showBrowserPage(event);
         keepAtBottom(cmdPaletteResults);
-        // Something visible while a tool runs, so a long silence reads as
-        // work rather than as nothing happening.
+        // Something visible while a tool runs, so a long silence reads as work.
         //: `setLabel`, not `textContent`. A tool event's label carries this
         //: app's icon token, `ph:books Listed notes (…)`, and `setLabel` is
         //: the one function that turns that into the glyph. Writing it as text
@@ -1412,7 +1419,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         //: only recognised at the start of the string.
         setLabel(
           $("command-palette-status"),
-          event?.label ? `${event.label} …` : "Working…",
+          event?.label || "Working…",
         );
         lastToolLabel = (event?.label || "").replace(/^ph:[\w-]+\s*/, "");
         for (const item of event?.touched || []) {
@@ -1442,7 +1449,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         renderToolConfirm(stepsHolder, event);
       },
       onUnsupported: (e) => (why = e?.message || why),
-      onPanel: (event) => panels.push(event),
+      onPanel: (event) => { replyOpenNow(event); panels.push(event); },
       onWebSources: (event) => panels.push({ web: event.sources }),
       onWhy: (event) => (trail = event.lines),
       onHint: (e) => (why = why || e?.text || ""),
@@ -1568,6 +1575,11 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
     }
   }
 }
+
+//: A browser tool opened or moved a page: the Web panel shows it, as in Chat (L-world-class-629).
+cmdPaletteAsk.showBrowserPage = (event) => {
+  if (event.ok && /^https?:\/\//.test(event.panel_url || "") && event.tool !== "browser_read") ensureModule("webClip").then(() => { toggleWebPanel(true); openWebReader(event.panel_url); });
+};
 
 // The palette's input is a `<textarea>` (see index.html for why), so it has
 // to be told to behave like a command bar rather than a text box: Enter

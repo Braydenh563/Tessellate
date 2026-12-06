@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 from tessellate.ai import tools
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 from tests._app_js import with_pieces
 from tests import _js_scope
 
@@ -75,8 +75,8 @@ def test_the_calculator_works_out_through_the_chat_tools_reader(ai_client):
 def test_every_answer_surface_draws_the_panel_with_one_renderer():
     code = app_js_text()
     assert 'event.type === "panel" && onPanel' in code
-    assert re.search(r'replyKit: \["/css/key-grid-lazy\.css", "/css/reply-kit-lazy\.css", "/js/citation-peek\.js", "/js/documents-math\.js", "/js/reply-kit\.js"\]', code)
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    assert re.search(r'replyKit: \["/css/key-grid-lazy\.css", "/css/reply-kit-lazy\.css", "/js/citation-peek\.js", "/js/documents-math\.js", "/js/reply-kit\.js", "/js/reply-calc-tex\.js", "/js/reply-calc-panes\.js"\]', code)
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "function renderReplyPanel(holder, event)" in kit
     assert "onPanel:" in with_pieces("chat-attach.js")
     #: Ask and the popup agent draw theirs once the answer is final, through one drawer.
@@ -98,7 +98,7 @@ def test_web_results_are_cards_and_a_read_page_is_a_fold():
     just a url, and also if it does a url fetch, it has a dropdown that opens
     a semi large panel with the extracted and formatted contents inside as
     well as a link and data"."""
-    kit = (JS / "ask-compose.js").read_text(encoding="utf-8")
+    kit = frontend_text("ask-compose.js")
     assert 'item.className = "web-result-card";' in kit and "web-result-title card-open" in kit
     assert "function renderWebSources(holder, sources, { read = false } = {})" in kit
     #: The reader is the page's blocks as Markdown, with its facts line.
@@ -114,7 +114,7 @@ def test_the_calculator_is_one_sheet_reached_three_ways():
     """INBOX 1300 C06: "an interactive calculator popup that is accessible
     and also link it to the /calc command as well as other unit
     conversions"."""
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "calculator: (event) => replyCalcPanel(event)" in kit
     assert 'function openCalculator(input = "", mode = "work", { target = null } = {})' in kit and 'name: "calculator"' in kit and "openSheet({" in kit
     #: Accessible: a live result, a keypad that is one Tab stop walked by the
@@ -148,7 +148,7 @@ def test_a_note_a_reply_gives_is_previewed_on_every_surface():
     }
     for name, call in calls.items():
         assert call in with_pieces(name), name
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     #: The citation peek for every note link, and up to three cards in the
     #: document embed's recipe; a longer list keeps the peek only.
     assert "openCitationPeek(link, { noteId: id" in kit and "const REPLY_NOTE_CARDS = 3;" in kit
@@ -161,7 +161,7 @@ def test_a_wall_of_text_in_a_reply_folds_to_its_gist():
     """INBOX 1300 C08: "if it outputs a mass block of text like from the ocr
     of one of my note's images, maybe it could be in a collapsible subtle
     panel or smth or abrieviated/summarised by the composer somehow??"."""
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     #: The composer's text only: B1 (2026-11-05) found a model's own answer
     #: folded, and the fold was asked for the composer's output.
     assert "if (opts.composed) for (const answer of list) replyFoldLong(answer);" in kit
@@ -176,7 +176,7 @@ def test_a_composed_reply_takes_one_reveal_on_every_surface(ai_client, fake_olla
     """INBOX 1300 C28: one reveal for a reply no model wrote, on Chat, Ask,
     the popup agent and the Guide, with a switch under Interface animations
     and a quick fade under Reduce motion."""
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "if (opts.composed) replyReveal(list);" in kit
     body = kit[kit.index("function replyReveal(answers)") :].split("\n}\n", 1)[0]
     assert "still ? [{ opacity: 0 }, {}]" in body and "delay: still ? 0" in body
@@ -185,7 +185,7 @@ def test_a_composed_reply_takes_one_reveal_on_every_surface(ai_client, fake_olla
     chat = with_pieces("chat-attach.js")
     assert ".animate([{ opacity: 0, translate" not in chat
     #: The Guide says when no model wrote it, and then does not type it out.
-    guide = (JS / "help-chat.js").read_text(encoding="utf-8")
+    guide = with_pieces("help-chat.js")
     assert "composed: !!done?.composed," in guide and "result?.composed ? content :" in guide
     fake_ollama.running = False
     done = ai_client.post("/help/ask", json={"question": "how do I pin a note"}).json()
@@ -201,16 +201,16 @@ def test_who_wrote_a_reply_is_one_badge_on_every_surface():
     """INBOX 1300 C14: "Should 'composer' and the model should be a badge or
     smnth similar". One `chip item-label` beside the name on Chat, the popup
     agent and the Guide; Ask's `#answered-by` is the same chip."""
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert 'chip.className = "chip item-label answer-model reply-by";' in kit
     assert "if (opts.head && list.some((answer) => answer.textContent.trim())) replyByline(opts.head, opts);" in kit
     facts = kit[kit.index("function replyBylineFacts(") :].split("\n}\n", 1)[0]
-    assert '"From your notes"' in facts and '"Composer"' in facts and '"From the help"' in facts
+    assert '"Composer, from your notes"' in facts and "`Atlas, ${model}`" in facts and '"Composer"' in facts and '"From the help"' in facts
     chat = with_pieces("chat-attach.js")
     assert 'const head = bubble.querySelector(".msg-role");' in chat and "who.textContent" not in chat
     palette = (JS / "palette.js").read_text(encoding="utf-8")
     assert "head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta)" in palette
-    guide = (JS / "help-chat.js").read_text(encoding="utf-8")
+    guide = with_pieces("help-chat.js")
     assert 'head: answerRow.querySelector(".msg-role"), help: true' in guide
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="answered-by" class="chip item-label answer-model"' in html
@@ -223,7 +223,7 @@ def test_the_no_model_badge_opens_a_help_popover_1344():
     `data-help-for` recipe with its own `.help-body`; a model's name stays a
     plain chip. Hover opens it where hover exists; click, Enter and Space
     always do."""
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert 'chip.setAttribute("data-help-for", panel.id);' in kit
     assert "wireHelpPopover(chip, panel);" in kit
     assert "function replyByHelpPanel(" in kit and "written without an AI model" in kit
@@ -242,15 +242,17 @@ def test_the_slash_menu_clears_the_agent_popup_overlay_1333a():
     layer, not a second menu."""
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     rule = css[css.index("\n.editor-menu {") :].split("}", 1)[0]
-    assert "z-index: 2550;" in rule
+    from tests._layers import z_in
+
     overlay = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert "z-index: 2000;" in overlay
+    palette = overlay[overlay.index(".command-palette-overlay,\n.finder-overlay {") :].split("}", 1)[0]
+    assert z_in(rule) > z_in(palette), "the slash menu is drawn over the Agent popup's overlay"
 
 
 def test_the_badge_panel_waits_inside_the_head_not_between_the_bubbles_blocks():
     #: Measured 2026-10-27: the hidden panel after the head broke
     #: `.msg-role:has(+ .agent-steps)` and the bubble grew 2.4px on hover.
-    kit = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     body = kit[kit.index("function replyByline(") :].split("\n}\n", 1)[0]
     assert "head.appendChild(panel);" in body
     assert "head.after(panel)" not in body

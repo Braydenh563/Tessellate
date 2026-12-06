@@ -35,7 +35,9 @@ function measure({ roots, passB, excl }) {
   const opq = new Map();
   const eff = (el) => { if (!el || el.nodeType !== 1) return 1; if (opq.has(el)) return opq.get(el); const v = parseFloat(getComputedStyle(el).opacity) * eff(el.parentElement); opq.set(el, v); return v; };
   const vis = (el) => el && el.checkVisibility && el.checkVisibility({ visibilityProperty: true })
-    && el.getClientRects().length > 0 && eff(el) > 0.05;
+    && el.getClientRects().length > 0 && eff(el) > 0.05
+    // Text kept for a screen reader and clipped to nothing (`clip-path: inset(50%)`, the dock's section labels) is not drawn.
+    && !/inset\(50%\)/.test(getComputedStyle(el).clipPath);
   const R = (r) => [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
   const STATE = /^(active|hidden|open|is-[a-z-]+|has-[a-z-]+|selected|pressed|focus|hover|dragging|editing)$/;
   const desc = (el) => {
@@ -74,6 +76,8 @@ function measure({ roots, passB, excl }) {
       + '[class*="split"], [class*="toolbar"], [class*="-head"], [class*="-bar"], [class*="actions"], .btn-group, .dialog-foot, .card-foot';
     for (const el of visEls) {
       if (!el.matches(ONE_LINE)) continue;
+      // The expanded formatting strip (the default, INBOX 426) wraps by design; only the one-row mode must stay on one line.
+      if (el.matches('.doc-toolbar:not([data-toolbar-mode="row"])')) continue;
       const cs = getComputedStyle(el);
       if (!/flex/.test(cs.display) || /column/.test(cs.flexDirection)) continue;
       const kids = [...el.children].filter((k) => {
@@ -84,6 +88,8 @@ function measure({ roots, passB, excl }) {
         return r.width > 0 && r.height > 0;
       });
       if (kids.length < 2) continue;
+      //: The whiteboard tool dock wraps between its seven labelled sections by design (L-general-79; 06-timeline-dialogs.css).
+      if (el.id === 'wb-tool-group') continue;
       const rs = kids.map((k) => k.getBoundingClientRect());
       const tops = rs.map((r) => Math.round(r.top));
       // A real second line: some child starts at or below another child's bottom.
@@ -164,6 +170,9 @@ function measure({ roots, passB, excl }) {
       if (/^inline$|^contents$|table-cell|table-row/.test(cs.display)) continue;
       if (/auto|scroll/.test(cs.overflowX)) continue;
       if (/^(PRE|CODE|svg|path|IMG|CANVAS|VIDEO|TEXTAREA|INPUT|SELECT|OPTION)$/i.test(el.tagName)) continue;
+      // SVG text has no box model (the board thumbnails place and fit their own captions), and a document's page thumbnail
+      // is a 12rem leaf scaled down inside an overflow-hidden frame on purpose (library-lazy.css `.doc-list-page`).
+      if (el instanceof SVGElement || el.matches('.doc-list-page')) continue;
       if (cs.textOverflow === 'ellipsis') continue;
       if (el.clientWidth <= 2 || el.matches('.visually-hidden, .sr-only, .toolbar-word')) continue;
       const extra = el.scrollWidth - el.clientWidth;
@@ -221,7 +230,12 @@ function measure({ roots, passB, excl }) {
     }
   }
   // ---- overlap: a control over text that is not its own ----
-  const layerOf = (el) => el.closest('dialog, [popover], .action-menu, .dock-menu-list, .help-body, [role=dialog], [role=menu], [role=listbox], .toast, [class*="tooltip"], [class*="popover"]') || null;
+  // An opaque open drawer is a layer (L-general-82): a fixed or absolute box with a z-index, a solid
+  // background and full opacity hides what it covers, so a control or text on it is judged against its
+  // own layer, not against the page under it. Measured, not a selector: a see-through panel stays a finding.
+  const opaqueBg = (c) => { const m = c.match(/^(?:rgba?|color)\(([^)]+)\)/); if (!m) return false; const parts = m[1].split(/[ ,\/]+/).filter(Boolean); const slash = m[1].includes('/'); const a = slash || /^rgba/.test(c) ? Number(parts[parts.length - 1]) : 1; return a >= 0.98; };
+  const drawerOf = (el) => { for (let s = el; s && s !== document.body; s = s.parentElement) { const cs = getComputedStyle(s); if (/fixed|absolute/.test(cs.position) && cs.zIndex !== 'auto' && Number(cs.opacity) >= 0.98 && opaqueBg(cs.backgroundColor) && !s.matches('#wb-html-layer, #wb-html-layer *')) return s; } return null; };
+  const layerOf = (el) => el.closest('dialog, [popover], .action-menu, .dock-menu-list, .help-body, [role=dialog], [role=menu], [role=listbox], .toast, [class*="tooltip"], [class*="popover"]') || drawerOf(el) || null;
   const texts = [];
   for (const r of rootEls) {
     const tw = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
@@ -254,7 +268,9 @@ function measure({ roots, passB, excl }) {
     const sa = stickyOf(a), sb = stickyOf(b);
     if (sa === sb) return false;
     const sc = scrollerOf(sa || sb);
-    return !!(sc && sc.scrollTop > 0);
+    // A bottom-pinned foot lies over what is still below the fold until the scroller is at its end (pass B judges that end).
+    const pinned = getComputedStyle(sa || sb);
+    return !!(sc && (sc.scrollTop > 0 || (pinned.bottom !== 'auto' && sc.scrollTop < sc.scrollHeight - sc.clientHeight - 1)));
   };
   const INTER2 = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=menuitem]';
   const seen = new Set();
@@ -272,6 +288,8 @@ function measure({ roots, passB, excl }) {
     for (const t of texts) {
       if (el.contains(t.pe) || !vis(t.pe)) continue;
       if (layerOf(t.pe) !== L) continue;
+      // A floating panel over the board canvas covers the canvas's own objects by design; only page text is judged.
+      if (t.pe.closest('#wb-html-layer') && !el.closest('#wb-html-layer')) continue;
       const tr = t.tr;
       const ix = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
       const iy = Math.min(r.bottom, tr.bottom) - Math.max(r.top, tr.top);
@@ -280,6 +298,11 @@ function measure({ roots, passB, excl }) {
       if (pointClipped(t.pe, cx, cy) || pointClipped(el, cx, cy)) continue;
       if (!passB && scrolledUnder(el, t.pe)) continue;
       const hit = document.elementFromPoint(cx, cy);
+      // The same panel the other way round: a board item's button panned under
+      // a floating panel is covered by it, when the hit at the overlap is not
+      // the button (L-general-82: a map topic's + under the Map tab's stat
+      // line, the panel's own ground painted there, (30,30,28) dark).
+      if (el.closest('#wb-html-layer') && !t.pe.closest('#wb-html-layer') && !(hit && (el === hit || el.contains(hit)))) continue;
       // A label's <input> sits under its own text on purpose (custom checkbox);
       // a control that is the text's own label target is skipped too.
       if (t.pe.closest('label') && t.pe.closest('label').contains(el)) continue;
@@ -381,14 +404,16 @@ async function seed() {
     for (let i = 0; i < 4; i++) await post('/whiteboard/objects', { board_id: map.id, kind: 'topic', x: 300, y: 100 + i * 80, width: 170, height: 52, data: { content: `Topic ${i}` } }).catch(() => {});
     return out;
   }, { LONG_MD, CODE_JS, CODE_PY, MMD });
-  console.log(JSON.stringify(ids));
+  if (process.argv[2] === 'seed') console.log(JSON.stringify(ids));
   await browser.close();
+  return ids;
 }
 
 // ---- driver ----------------------------------------------------------------
 async function run() {
   const { boot } = require('./lib.js');
-  const ids = JSON.parse(fs.readFileSync(process.env.SEEDF, 'utf8'));
+  // With no SEEDF it seeds first (the two-step form above is for many runs on one seed).
+  const ids = process.env.SEEDF ? JSON.parse(fs.readFileSync(process.env.SEEDF, 'utf8')) : await seed();
   const which = (process.env.VPS || MATRIX.map((_, i) => i).join(',')).split(',').map(Number);
   const outf = process.env.OUTF || '/dev/stdout';
   const theme = process.env.THEME || 'light';
@@ -575,9 +600,9 @@ async function run() {
         await ev((t) => wbFormatOpen(t, { focus: false }), tab); await settle(700); }, [...LIB, '#wb-format'], tab === 'style' ? '#wb-format' : null);
     }
     await ev(() => document.getElementById('wb-format-close')?.click());
-    await S('wb/board/search', async () => { await wbB(); await ev(() => document.getElementById('wb-search-toggle')?.click()); await settle(400); await page.fill('#wb-search-input', 'desks').catch(() => {}); }, LIB);
+    await S('wb/board/search', async () => { await wbB(); await ev(() => wbOpenBoardSearch()); await settle(400); await page.fill('#wb-search-input', 'desks').catch(() => {}); }, LIB);
     await ev(() => document.getElementById('wb-search-close')?.click());
-    await S('wb/board/navigator', async () => { await wbB(); await ev(() => document.getElementById('wb-navigator-toggle')?.click()); await settle(500); }, LIB);
+    await S('wb/board/navigator', async () => { await wbB(); await ev(() => wbToggleNavigator()); await settle(500); }, LIB);
     await ev(() => document.getElementById('wb-navigator-close')?.click());
     await S('wb/board/help', async () => { await wbB(); await ev(() => document.getElementById('wb-help-btn')?.click()); await settle(600); }, ['#wb-help-overlay', ...LIB], '#wb-help-overlay');
     await ev(() => document.getElementById('wb-help-close')?.click());

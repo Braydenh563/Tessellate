@@ -8,17 +8,31 @@ away from coming back, and nothing else in the suite draws Atlas.
 """
 
 import re
+import os
+import tempfile
 from pathlib import Path
+from tests._app_js import with_pieces, frontend_text
 from tests._js_scope import unwrapped
+from tests._js_scope import raw_whole, unwrapped_whole
+from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parent.parent
 #: atlas.js and its lazy halves, atlas-motion.js (the blink clock and the arm
 #: rig) and atlas-life.js (the living tail and the rings' loops), read as one.
-ATLAS = "\n".join(unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas.js", "atlas-motion.js", "atlas-life.js"))
-CSS = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
-AVATARS = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+ATLAS = "\n".join([with_pieces("atlas.js")] + [unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas-motion.js", "atlas-life.js", "atlas-props.js")])
+CSS = css08_text()
+AVATARS = frontend_text("avatars.js")
 #: The large view's visit and home moved to companion-menu.js (boot budget).
 MENU = unwrapped((ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8"))
+
+
+def _atlas_joined() -> Path:
+    """atlas.js and its geometry, look and drawing pieces as one file, for the
+    node harnesses that load the character source from a path."""
+    handle, name = tempfile.mkstemp(suffix=".js")
+    with os.fdopen(handle, "w", encoding="utf-8") as out:
+        out.write(with_pieces("atlas.js"))
+    return Path(name)
 
 
 def _look(name: str) -> str:
@@ -41,13 +55,20 @@ def test_the_feminine_look_has_no_legs_and_one_spectral_tail():
     assert "fill: atlasStem(seg, width, { samples: 18, round: true, tip: hemTip })," in ATLAS
 
 
+# The roots' own loops (the front's shimmer, the skirt's and the nebula's
+# drift) run on the roots' boxes and stop under reduced motion.
+REDUCED_ROOTS = ':where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .atl-lw-root { animation: none !important; }'
+
+
 def test_the_skirt_sways_on_its_layer_root_only():
     # A transform animated inside an svg repaints it every frame; on the
-    # layer's root it is the compositor's.
+    # root's own box (`.atl-lw-root-lower`, an HTML box round the layer's
+    # root since L-ui-modernisation-201: no loop on an svg is composited) it
+    # is the compositor's.
     for name in ("atl-skirt-idle", "atl-lower-sway", "atl-lower-flick"):
         assert f"@keyframes {name}" in CSS
         for rule in re.findall(r"([^{}\n]+)\{[^{}]*animation:[^;{}]*\b" + name + r"\b", CSS):
-            assert ".atl-layer-lower" in rule, rule
+            assert ".atl-lw-root-lower" in rule, rule
     # The pose shapes the group inside, statically.
     assert '#nm-buddy[data-pose="sit"] .atl-figure .atl-lower { transform:' in CSS
 
@@ -89,10 +110,11 @@ def test_the_nebula_is_one_orbit_split_into_a_far_and_a_near_half_that_drift_tog
     single = ATLAS[ATLAS.index("function atlasDraw(size") :]
     assert single.index("atlasRing(rig, id, ring, k, true)") < single.index('atlasBand(rig, id, "front", look)')
     # Both halves on the one drift, so the ribbon never parts at a seam.
-    drift = re.findall(r"([^{}\n]+)\{[^{}]*animation: atl-neb-drift", CSS)
-    assert drift and all(".atl-layer-neb, .atl-layer-neb-front" in rule for rule in drift)
+    drift = re.findall(r"([^{}\n]+)\{[^{}]*animation: atl-neb-drift ([^;]*);", CSS)
+    assert [rule.strip() for rule, _ in drift] == ["& .atl-lw-root-neb", "& .atl-lw-root-neb-front"]
+    assert len({clock.split(" -")[0] + clock.split("s ", 2)[-1] for _, clock in drift}) == 1, drift
     # Held still under reduced motion.
-    assert "&:is(.atl-layer-neb, .atl-layer-neb-front), & .atl-mane, " in CSS
+    assert REDUCED_ROOTS in CSS
     # The halves meet where the ribbon turns edge-on (the pinch).
     assert "ATLAS_HELIX.near.reduce(" in ATLAS
 
@@ -100,9 +122,9 @@ def test_the_nebula_is_one_orbit_split_into_a_far_and_a_near_half_that_drift_tog
 def test_the_skirt_and_the_nebula_move_in_the_large_view_too():
     # The large view draws the layered figure (atlasFigure), so the loops
     # are written for every layered figure, not for #nm-buddy alone.
-    for loop in ("&.atl-layer-lower { animation: atl-skirt-idle", "&:is(.atl-layer-neb, .atl-layer-neb-front) { animation: atl-neb-drift"):
+    for loop in ("& .atl-lw-root-lower { animation: atl-skirt-idle", "& .atl-lw-root-neb { animation: atl-neb-drift"):
         assert loop in CSS
-    assert "#nm-buddy .atl-layer-neb" not in CSS
+    assert "#nm-buddy .atl-lw-root-neb" not in CSS
 
 
 def test_round_8_hands_feet_hair_waist_and_nebula():
@@ -124,7 +146,8 @@ def test_round_8_hands_feet_hair_waist_and_nebula():
     assert 'if (spec.lowers) torso.setAttribute("mask", `url(#${id}-waist)`);' in ATLAS
     # INBOX 535: the tail is the hips (its width read off the torso's flank).
     assert 'lowerTaper: "sower",' in _look("feminine")
-    assert "const torso = spec.torsoNow.match(" in ATLAS and "hipAt(atlasSegsAt(seg, t)[1])" in ATLAS
+    # (L-world-class-873: the flank is read by the shared `atlasTorsoFlank`.)
+    assert "atlasTorsoFlank(spec.torsoNow);" in ATLAS and "hipAt(atlasSegsAt(seg, t)[1])" in ATLAS
     # Round 8's wider ribbon (8.8 across), kept by round 9's orbit.
     assert "const base = 0.5 + 8.4 * Math.sin(" in ATLAS
 
@@ -153,7 +176,7 @@ def test_the_planets_orbit_on_the_compositor():
     # each planet's glow and swirl are Web Animations of transform, rotate,
     # scale and opacity only, paused with the tail's loop.
     assert "layers.back.svg.after(atlasRings(look, false));" in ATLAS
-    assert "layers.front.svg.after(atlasRings(look, true));" in ATLAS
+    assert "layers.front.svg.parentElement.after(atlasRings(look, true));" in ATLAS
     loops = re.search(r"function atlasRingLoops\(box\) \{(.*?)\n\}", ATLAS, re.S).group(1)
     assert set(re.findall(r"\{ (rotate|transform|scale|opacity|translate):", loops)) <= {"rotate", "transform", "scale", "opacity"}
     assert "for (const anim of box.atlasLoops || [])" in ATLAS
@@ -228,7 +251,7 @@ def test_secondary_motion_is_compositor_only_and_still_under_reduced_motion():
         assert not re.search(rf"&[^{{\n]*\.atl-layer[^{{\n]*\{{[^}}\n]*{name}", CSS), name
     assert "&.atl-full .atl-mane { animation: atl-hair-flow" in CSS
     assert "&.atl-layer :is(.atl-rig, .atl-blink.nm-blinks, .atl-blink.nm-blinks .atl-lid, .atl-blink.nm-blinks > :is(.atl-lashes,.atl-liner:not(.atl-liner-low)), .atl-sway, .atl-mane," in CSS
-    assert "&:is(.atl-layer-neb, .atl-layer-neb-front), & .atl-mane, " in CSS
+    assert REDUCED_ROOTS in CSS and "  & .atl-mane, & .atl-zf," in CSS
 
 
 
@@ -365,7 +388,7 @@ def test_a_blink_is_a_lid_sweeping_down_not_a_patch_fading_in():
             body = _keyframes(name).split("{", 1)[1]
             assert set(re.findall(r"([a-z-]+)\s*:", body)) == {"opacity"}, name
     assert ".nm-atlas.atl-layer-lidf-1.atl-blinking { animation: atl-blink-f1 320ms linear; }" in CSS
-    assert '"hair", "body", "lidf-1", "lidf-2", "lids",' in ATLAS
+    assert '"hair", "torso", "body", "head", "lidf-1", "lidf-2", "lids",' in ATLAS
     assert "atlasLids(layers[\"lidf-1\"].rig, look, 0.38);" in ATLAS and "atlasLids(layers[\"lidf-2\"].rig, look, 0.72);" in ATLAS
     body = _keyframes("atl-lid-blink").split("{", 1)[1]
     assert set(re.findall(r"([a-z-]+)\s*:", body)) <= {"translate", "animation-timing-function"}
@@ -478,7 +501,7 @@ def test_the_walks_tilt_and_way_do_not_inherit_either():
     assert "atl-lw-lower, .atl-layer-lower) { --nmb-lean: inherit" not in CSS
     way = AVATARS[AVATARS.index("function nameMarkBuddyWay"):][:420]
     assert 'buddy.style.setProperty("--nmb-lean", way);' in way
-    assert 'querySelectorAll(".atl-layer-lower")' in way and 'el.style.setProperty("--nmb-lean", way)' in way
+    assert 'querySelectorAll(".atl-lw-root-lower")' in way and 'el.style.setProperty("--nmb-lean", way)' in way
     # Nothing else writes the way straight onto the buddy.
     assert AVATARS.count('.setProperty("--nmb-lean"') == 2
     assert AVATARS.count("nameMarkBuddyWay(buddy,") == 5  # its definition, the three walks and the tumble in that set it
@@ -495,7 +518,7 @@ def test_the_lie_down_and_curl_frames_are_hooks_with_the_stream_as_a_bed():
     for pose in ("lie-1", "lie-2", "lie", "curl-1", "curl"):
         assert f'#nm-buddy[data-pose="{pose}"] .nm-figure {{ --nmb-lean-pose:' in CSS, pose
     # The stream turns back upright and flattens under the body.
-    assert '#nm-buddy[data-pose="lie"] :is(.atl-layer-neb, .atl-layer-neb-front) { rotate: calc(84deg - 168deg * var(--atl-v1)); scale:' in CSS
+    assert '#nm-buddy[data-pose="lie"] :is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(84deg - 168deg * var(--atl-v1)); scale:' in CSS
     # Per look: sprawled with an arm behind the head, or curled with hands
     # under the cheek and the skirt drawn up.
     # The look in `:where`, no weight, so an act's arms still outrank the pose's (INBOX 1589).
@@ -504,7 +527,7 @@ def test_the_lie_down_and_curl_frames_are_hooks_with_the_stream_as_a_bed():
     # INBOX 619 (the owner: "when sleeping etc, her lower body actually
     # rotates halfway off her upperbody which stays mostly upright"): the
     # lower body lies down with the torso, as one chain, not 42 degrees off it.
-    assert ".atl-layer-lower { rotate:" not in CSS
+    assert ".atl-layer-lower { rotate:" not in CSS and ".atl-lw-root-lower { rotate:" not in CSS
     # Variant 1 lies the other way round; the Zs and the rings stay upright.
     assert '#nm-buddy[data-pose="lie"] :is(.atl-layer-fx-1, .atl-layer-fx-2) { rotate: calc(84deg - 168deg * var(--atl-v1)); }' in CSS
     assert '#nm-buddy[data-pose="lie"] :is(.atl-layer-back, .atl-layer-front) { rotate: calc(84deg - 168deg * var(--atl-v1)); }' in CSS
@@ -579,7 +602,8 @@ def test_the_feminine_hair_is_a_side_swept_fringe_not_a_cap():
     cap = ATLAS[ATLAS.index("function atlasHairCap(") : ATLAS.index("function atlasEars(")]
     assert "spec.fringePaths" in cap and '"atl-skin atl-lock atl-fringe-lock"' in cap
     for gone in ("fringeShade", "atl-fringe-shade", "frontLocks:", "hairline:", "atl-strand-light", "atl-hairline-shade"):
-        assert gone not in ATLAS and gone not in CSS, gone
+        # Rules only: 07-whiteboard-misc.css, where 08's rules went too, says "not a hairline:" in a comment.
+        assert gone not in ATLAS and gone not in re.sub(r"/\*.*?\*/", "", CSS, flags=re.S), gone
     x, y, k = (float(v) for v in re.search(r"browStar: \[([^\]]+)\]", feminine).group(1).split(","))
     assert abs(x - 31) >= 6 and k <= 1.2, "a small star off centre, an ornament at the parting, not a badge"
     for gone in ("rootDust:", "circlet:", "spec.rootDust", "spec.circlet"):
@@ -639,7 +663,7 @@ const vm = require("vm");
 const fs = require("fs");
 const noop = () => {};
 const el = () => ({ setAttribute: noop, appendChild: noop, style: { setProperty: noop }, classList: { add: noop } });
-const ctx = { console, setInterval: noop, setTimeout: noop, clearInterval: noop, clearTimeout: noop, document: { addEventListener: noop, createElementNS: el, createElement: el, querySelectorAll: () => [], getElementById: () => null, documentElement: { hasAttribute: () => false, toggleAttribute: noop, dataset: {} } }, window: {} };
+const ctx = { console, onDomReady: noop, setInterval: noop, setTimeout: noop, clearInterval: noop, clearTimeout: noop, document: { addEventListener: noop, createElementNS: el, createElement: el, querySelectorAll: () => [], getElementById: () => null, documentElement: { hasAttribute: () => false, toggleAttribute: noop, dataset: {} } }, window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + "\n;globalThis.__L = ATLAS_LOOKS; globalThis.__at = atlasSegsAt;", ctx);
 const out = {};
@@ -683,7 +707,7 @@ def test_the_masculine_wisps_measure_as_drawn(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "wisps.js"
     script.write_text(_WISPS_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
 
@@ -770,6 +794,96 @@ def test_the_masculine_wisps_measure_as_drawn(tmp_path):
     assert len(got["feminine"]) == 1 and not got["feminine"][0]["main"]
 
 
+def _torso_width(d, y):
+    # The torso's width at height `y`: its left flank (every cubic drawn
+    # wholly left of the centre line x 31), sampled finely, mirrored.
+    nums = [float(n) for n in re.findall(r"-?[0-9.]+", d)]
+    at, pts = nums[:2], []
+    for i in range(2, len(nums) - 5, 6):
+        seg = [at, nums[i : i + 2], nums[i + 2 : i + 4], nums[i + 4 : i + 6]]
+        at = nums[i + 4 : i + 6]
+        if max(p[0] for p in seg) < 31:
+            for k in range(241):
+                u = k / 240
+                c = [(1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u * u, u**3]
+                pts.append((sum(c[j] * seg[j][1] for j in range(4)), sum(c[j] * seg[j][0] for j in range(4))))
+    pts.sort()
+    for (y0, x0), (y1, x1) in zip(pts, pts[1:]):
+        if y0 <= y <= y1:
+            return 2 * (31 - (x0 + (x1 - x0) * (y - y0) / max(1e-9, y1 - y0)))
+    raise AssertionError(y)
+
+
+def test_the_lower_fill_takes_the_torsos_width_at_the_join(tmp_path):
+    """L-world-class-873: at the join (y 54 to 56, the torso's fade into the
+    lower body) the lower fill stood up to 0.5 units inside the torso's
+    flank (1.12px at 2.2x, atlas615-join.js), because his cloak's root was
+    a fixed 9.4 across while the torso there is 9.7 to 10. Both looks now
+    read the lower body's root width off the torso's own taper, at the
+    torso's own width (`atlasTorsoFlank`), so the outline carries on."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    script = tmp_path / "wisps.js"
+    script.write_text(_WISPS_JS, encoding="utf-8")
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
+    assert run.returncode == 0, run.stderr
+    got = json.loads(run.stdout)
+    for look, top in (("masculine", 50.5), ("feminine", 51.2)):
+        main = got[look][0] if look == "feminine" else next(p for p in got[look] if p["main"])
+        for x, y, w in main["built"]:
+            if top <= y <= 56 and abs(x - 31) < 0.05:
+                want = _torso_width(got[f"{look}Torso"], y)
+                assert abs(w - want) <= 0.05, (look, y, w, want)
+    assert "atlasTorsoFlank(spec.torsoNow)" in ATLAS
+
+
+def test_the_lower_body_moves_about_the_join_and_never_slides_there():
+    """L-world-class-873, the rig half: the join is one shared point
+    (`atlasRigLower.join`). Weighed from the box's top, the hem's 10 Hz
+    morph slid the torso's rows 54 to 56 by up to 4.7 units (10.8 px idle);
+    the flow and the follow chain slid the whole box up to 0.77 units; and
+    the chest swelled 0.19 units a side past a lower body that did not."""
+    life = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
+    assert "atlasRigLower.join = [31, 55.5];" in life
+    assert "y0: Math.max(b.y0, atlasRigLower.join[1])," in life
+    parts = re.search(r"atlasRigLower\.flowParts = \{([^}]*)\}", life).group(1)
+    assert "boxes" not in parts, "no translate drift on the lower body's box"
+    assert "put(low.boxes" not in life, "the follow chain does not slide it either"
+    assert 'box.atlasJoins ||= [...box.querySelectorAll(".atl-lw-join")];' in life
+    assert "...box.atlasJoins.map((el) => start(el, frames))" in life, "her chest's swell, on the lower body's own box about the join"
+    assert 'wrap.className = "atl-lw-join";' in ATLAS
+
+
+def test_the_lower_body_bends_from_the_join_and_does_not_shear_there():
+    """L-world-class-873, the bend: every pose and loop on the lower body is a
+    rigid shear, stretch or turn about the join, so rows 54 to 56 moved by
+    the shear times 1.5 (sit, float, hang, lie 0.8 to 1.2 px at 2.2x). The
+    mechanism moved from a JS morph that took the box's transform back out
+    (and a timer that trailed the spring by a frame, 1.3 px worst) to the
+    drawing split at the join: the dress's top is drawn again in the body's
+    layer (`.atl-lower-band`), which takes the torso's transform on the
+    torso's own timeline, and fades out over 56.5 to 59 as the lower body's
+    drawing (`lowerrest`) fades in. The intent, no shear at the join, stands; the fade
+    was 56.5 to 66 until L-world-class-880 measured a 6.45px double edge in its rows."""
+    life = raw_whole(ROOT / "frontend" / "js" / "atlas-life.js")
+    for gone in ("morph.unbend", "morph.bend", "MutationObserver", "transitionrun", "setTimeout(frame"):
+        assert gone not in life, f"{gone}: the follow is the browser's own timeline now"
+    assert "atl-lower-band" in ATLAS and "-bandin" in ATLAS and "-lowerrest" in ATLAS
+    assert 'fade("bandin", 56.5, 59);' in ATLAS and 'fade("lowerrest", 59, 56.5);' in ATLAS
+    assert ".atl-lw-torso { transform-origin: 31px 60px;" in CSS, "the band swells and turns about the torso's own origin"
+    # The band is drawn before the torso, in the torso's layer (its box takes every pose, loop and swell), so it sits under it.
+    #: The band's drawing is its own function since the merge's size cap (`atlasLowerBand`), called on the torso's layer first.
+    assert ATLAS.index("atlasLowerBand(spec, torsoAt[kind], id)") < ATLAS.index('atlasGroup(torsoAt[kind], "nmb-torso")')
+    assert 'const band = atlasGroup(parent, "atl-lower-band");' in ATLAS
+
+
 def test_a_sleeping_atlas_keeps_its_arms_off_the_rings():
     # The owner: "no arm resting on the orbit rings". Measured by
     # scratchpad/ui-sweeps/atlasarms.js (MOODS=sleepy, and POSE=lie, sit):
@@ -824,8 +938,8 @@ def test_atlas_moves_by_its_own_look_and_its_rules_out_rank_the_generic_ones():
     for glide in ("atl-glide ", "atl-glide-heavy "):
         assert f"@keyframes {glide.strip()} {{" in CSS
     assert '&[data-atlas-figure="masculine"].nmb-walking .nm-buddy-char { animation: atl-glide-heavy' in CSS
-    assert "&.nmb-walking .nm-live .nm-atlas.atl-layer-lower {" in CSS
-    assert '&.nmb-walking .nm-live .nm-atlas.atl-layer-lower[data-atlas-look="masculine"] { animation: atl-lower-trail' in CSS
+    assert "&.nmb-walking .nm-live .atl-lw-root-lower {" in CSS
+    assert '&.nmb-walking .nm-live .atl-lw-root-lower[data-atlas-look="masculine"] { animation: atl-lower-trail' in CSS
     assert "&.nmb-act-wave .atl-figure .nmb-arm-r { animation: atl-buddy-wave 1.5s" in CSS
     assert '&.nmb-act-wave .atl-figure[data-atlas-look="feminine"] .nmb-arm-r { animation: atl-buddy-wave-f 1.5s' in CSS
     assert "animation-name: atl-buddy-wave" not in CSS
@@ -902,7 +1016,7 @@ def test_the_feminine_body_is_an_hourglass_that_flows_into_one_wide_tail(tmp_pat
         pytest.skip("node is not available")
     script = tmp_path / "wisps.js"
     script.write_text(_WISPS_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     built = got["feminine"][0]["built"]
@@ -973,7 +1087,10 @@ def test_the_feminine_body_is_an_hourglass_that_flows_into_one_wide_tail(tmp_pat
     for gone in ("atl-sower-inner", "atl-sower-light", "atl-sower-sparkle", "atl-hem-edge", "atl-hem-glow", "sparkles: [[0.3, 0.32]"):
         assert gone not in ATLAS and gone not in CSS, gone
     # The masculine look keeps its own torso and trail.
-    assert "sower" not in _look("masculine") and "wisps:" not in _look("masculine")
+    masculine = _look("masculine")
+    # L742 (the owner's call, 2026-11-12; atlas-3 051bc2900): the masculine look now carries a pair of back wisps that wrap
+    # behind the body, so `wisps:` is no longer absent; they are the low back ones only, and it still has no sower tail.
+    assert "sower" not in masculine and masculine.count("{ low: true, seg:") == 2 and "wisps:" in masculine
 
 
 def test_the_feminine_look_has_astral_wisps_that_drift_on_a_box():
@@ -1062,7 +1179,7 @@ const vm = require("vm");
 const fs = require("fs");
 const noop = () => {};
 const el = () => ({ setAttribute: noop, appendChild: noop, style: { setProperty: noop }, classList: { add: noop } });
-const ctx = { console, setInterval: noop, setTimeout: noop, clearInterval: noop, clearTimeout: noop, document: { addEventListener: noop, createElementNS: el, createElement: el, querySelectorAll: () => [], getElementById: () => null, documentElement: { hasAttribute: () => false, toggleAttribute: noop, dataset: {} } }, window: {} };
+const ctx = { console, onDomReady: noop, setInterval: noop, setTimeout: noop, clearInterval: noop, clearTimeout: noop, document: { addEventListener: noop, createElementNS: el, createElement: el, querySelectorAll: () => [], getElementById: () => null, documentElement: { hasAttribute: () => false, toggleAttribute: noop, dataset: {} } }, window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + "\n;globalThis.__stem = atlasStem;", ctx);
 // A straight stem pointing down, 4 wide at its tip; and one pointing right.
@@ -1090,7 +1207,7 @@ def test_a_capped_stem_ends_in_a_round_tip_not_a_notch(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "cap.js"
     script.write_text(_CAP_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     for name, axis in (("down", 1), ("right", 0)):
@@ -1116,7 +1233,7 @@ const vm = require("vm");
 const fs = require("fs");
 const noop = () => {};
 const el = () => ({ setAttribute: noop, appendChild: noop, style: { setProperty: noop }, classList: { add: noop } });
-const ctx = { console, setInterval: noop, setTimeout: noop, clearInterval: noop, clearTimeout: noop, document: { addEventListener: noop, createElementNS: el, createElement: el, querySelectorAll: () => [], getElementById: () => null, documentElement: { hasAttribute: () => false, toggleAttribute: noop, dataset: {} } }, window: {} };
+const ctx = { console, onDomReady: noop, setInterval: noop, setTimeout: noop, clearInterval: noop, clearTimeout: noop, document: { addEventListener: noop, createElementNS: el, createElement: el, querySelectorAll: () => [], getElementById: () => null, documentElement: { hasAttribute: () => false, toggleAttribute: noop, dataset: {} } }, window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + "\n;globalThis.__L = ATLAS_LOOKS; globalThis.__path = atlasArmPath; globalThis.__hand = atlasArmHand; globalThis.__stem = atlasStem; globalThis.__segs = atlasArmSegs;", ctx);
 const out = {};
@@ -1154,7 +1271,7 @@ def test_the_arm_is_a_jointed_chain_that_the_rig_eases(tmp_path):
         pytest.skip("node is not available")
     script = tmp_path / "rig.js"
     script.write_text(_RIG_JS, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(ROOT / "frontend" / "js" / "atlas.js")], capture_output=True, text=True, timeout=60, check=False)
+    run = subprocess.run([node, str(script), str(_atlas_joined())], capture_output=True, text=True, timeout=60, check=False)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)
     for look, arm in got.items():
@@ -1173,7 +1290,7 @@ def test_the_arm_is_a_jointed_chain_that_the_rig_eases(tmp_path):
     assert "Math.max(ATLAS_EL_UP, Math.min(135, j.el.x))" in rig and "Math.max(-35, Math.min(35, j.wr.x))" in rig
     # Counter-phase swing, anticipation, the head's lag, and no loop at rest
     # or under reduced motion.
-    assert '(arm.side === "r" ? 0 : Math.PI)' in rig and "arm.antic = { until: now + 90" in rig
+    assert '(side === "r" ? 0 : Math.PI)' in rig and "arm.antic = { until: now + 90" in rig
     assert 'querySelectorAll(".atl-head-lag")' in rig
     assert "if (live && rig.still < 6) rig.raf = requestAnimationFrame" in rig
     assert ".nm-atlas .nmb-arm.atl-rigged { transition: opacity var(--motion-base) var(--ease-out) !important; animation-name: none !important; }" in CSS
@@ -1184,7 +1301,7 @@ def test_the_hair_and_her_tail_move_on_the_compositor():
     # a layer of its own whose box trails the body's sway; her tail is drawn
     # as a root half and a tip half whose box sways a quarter behind (the
     # wave runs tipward); none of it under reduced motion.
-    assert '"hair", "body", "lidf-1", "lidf-2", "lids",' in ATLAS and 'hairBox.className = "atl-lw atl-lw-hair";' in ATLAS
+    assert '"hair", "torso", "body", "head", "lidf-1", "lidf-2", "lids",' in ATLAS and 'hairBox = atlasDrawFigure.box("atl-lw atl-lw-hair", look, pose);' in ATLAS
     assert 'tip.className = "atl-lw atl-lw-tip";' in ATLAS and "tailWave: { t: 0.5, zone: [0.42, 0.58] }," in _look("feminine")
     assert "& .atl-lw-tip { animation: atl-tail-wave 8.3s ease-in-out -2.05s infinite alternate; }" in CSS
     assert "& .atl-lw-tail { animation-delay: -4.15s; }" in CSS
@@ -1215,9 +1332,11 @@ def test_the_lower_body_takes_a_pose_for_what_it_is_doing():
         assert len(set(variants)) == len(variants), (state, "two variants alike")
         if state not in ("idle", "think", "sad"):
             assert 250 <= int(row.group(1)) <= 600, (state, "a change of state takes 300 to 600ms")
+    # L-chat-273: a pose names its curve in `NMB_CURVE` (avatars.js) instead of a literal; the overshoot rule reads the named curve.
     def curve(state):
-        found = re.search(rf'  {state}: \{{ ms: [0-9]+, ease: "cubic-bezier\(([^)]+)\)"', table)
-        return [float(v) for v in found.group(1).split(",")]
+        name = re.search(rf'  {state}: \{{ ms: [0-9]+, ease: "(\w+)"', table).group(1)
+        found = re.search(rf'\n\s*{name}: "cubic-bezier\(([^)]+)\)",', AVATARS)
+        return [float(v) for v in found.group(1).split(",")] if found else [0.42, 0, 0.58, 1]  # inOut
 
     assert curve("happy")[1] > 1 and curve("startle")[1] > 1, "a bouncy flick and a snap overshoot, then settle"
     assert curve("think")[1] <= 1, "a slow curl does not"
@@ -1231,7 +1350,7 @@ def test_the_lower_body_takes_a_pose_for_what_it_is_doing():
     # reduced motion sets the pose with none.
     for part in ("low.boxes", "low.wisps", "low.tails", "low.hair", "low.neb"):
         assert f"for (const el of {part}) go(el," in rig, part
-    assert 'el.style.transition = live ? `transform ${spec.ms + lag * 2}ms ${spec.ease} ${lag}ms` : "none";' in rig
+    assert 'el.style.transition = live ? `transform ${spec.ms + lag * 2}ms ${NMB_CURVE[spec.ease]} ${lag}ms` : "none";' in rig
     for state in ("idle", "walk", "sit", "lie", "gesture", "think", "happy", "sad", "startle"):
         assert f"{state}: [" in ATLAS[ATLAS.index("const ATLAS_HAIR_STATES"):ATLAS.index("function atlasRigLowerAttach(")], state
     assert ".atl-lw > .atl-lw-pose { position: absolute;" in CSS
@@ -1254,7 +1373,7 @@ def test_the_figure_head_never_pulses_and_its_loops_start_at_rest():
     for name in ("atl-hair-trail", "atl-tail-wave", "atl-hem-wind", "atl-wisp-drift", "atl-float"):
         for delay in re.findall(rf"animation: {name} [0-9.]+s ease-in-out (-?[0-9.]+)s", CSS):
             assert float(delay) < 0, (name, delay)
-    assert ":root[data-atlas-hidden] :is(.nm-atlas, .nm-atlas *, .atl-lw, .atl-lw-breathe)" in CSS
+    assert ":root[data-atlas-hidden] :is(.nm-atlas, .nm-atlas *, .atl-lw, .atl-lw-breathe, .atl-lw-root)" in CSS
 
 
 def test_the_lower_body_moves_with_the_torso_and_turns_about_the_join():
@@ -1269,8 +1388,10 @@ def test_the_lower_body_moves_with_the_torso_and_turns_about_the_join():
     assert "breathe.prepend(lowerBox);" in ATLAS
     assert ATLAS.count("lowerPivot: [31, 55.5],") == 2 and "spec.lowerPivot || [31, 55.5];" in ATLAS
     assert ".atl-lw-lower { transform-origin: 31px 55.5px; }" in CSS
-    assert ".nm-atlas.atl-layer-lower { transform-origin: 31px 55.5px;" in CSS
-    assert "for (const el of low.boxes) go(el, `skewX(${atlasFix((skew - rot) * way * 0.4)}deg) scale(1, ${(1 + (sy - 1) * 0.5).toFixed(3)})`);" in ATLAS
+    assert ".atl-lw-root-lower { transform-origin: 31px 55.5px;" in CSS
+    assert "for (const el of low.boxes) go(el, `skewX(${atlasFix((skew - rot) * way * shear)}deg) scale(1, ${(1 + (sy - 1) * stretch).toFixed(3)})`);" in ATLAS
+    # L173 (the owner's call): the shear and stretch come from the pose's `dress` gains, [0.4, 0.5] by default.
+    assert "const [shear, stretch] = spec.dress || [0.4, 0.5];" in ATLAS
     # Its idle loops shear about the join and never turn or slide there.
     for name in ("atl-hem-wind", "atl-skirt-idle", "atl-lower-sway", "atl-lower-sway-heavy", "atl-lower-flick"):
         frames = _keyframes(name).split("{", 1)[1]
@@ -1326,9 +1447,13 @@ def test_an_act_is_eased_into_as_well_as_out_of():
     # (lag 1111: `data-variant` is written first thing in `into`, so the page settles once after the hand-over's reads.)
     assert "const into = () => {\n    if (variant) buddy.dataset.variant = variant;\n    else delete buddy.dataset.variant;\n    buddy.classList.add(`nmb-act-${act}`, " in AVATARS
     # (INBOX 1634: the leave and the enter are one hand-over, the leave written inside the enter's change.)
-    assert 'if (act === "land" && nmb.afterLand) {' in AVATARS and "into();\n  } else nameMarkBuddyBlend(buddy, joined ? () => (leave(), into()) : into, NMB_BLEND_IN_MS);" in AVATARS
+    # (L-ui-modernisation-62: a lids-only act, a blink, glance or turn, eased
+    # nothing in every probed run yet paid the hand-over's reads, so it changes
+    # straight; every other act is still eased in.)
+    assert 'if (act === "land" && nmb.afterLand) {' in AVATARS
+    assert "const change = joined ? () => (leave(), into()) : into;\n    if (lidsOnly) change();\n    else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in AVATARS
     assert "const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n    buddy.classList.remove(`nmb-act-${was}`);" in AVATARS
-    ms = int(re.search(r"const NMB_BLEND_IN_MS = (\d+);", AVATARS).group(1))
+    ms = int(re.search(r"NMB_CURVE = \{\s*blend: (\d+),", AVATARS).group(1))
     assert 250 <= ms <= 500
 
 
@@ -1349,7 +1474,7 @@ def test_each_prop_has_a_small_motion_of_its_own_about_its_grip():
     frame = ATLAS[ATLAS.index("function atlasPropsFrame("):]
     assert "loop.anim.cancel();" in frame and ".pause()" not in frame.split("\n}\n", 1)[0]
     assert "figure.atlasPropLoops = atlasPropLoops(figure);" in ATLAS
-    assert "atlasPropsFrame(box, live, tail.tick);" in ATLAS
+    assert "atlasPropLoops.frame(box, live, tail.tick);" in ATLAS
     # Under the system's reduced motion the bell's ring holds still too.
     assert "#nm-buddy .nmp-bell { animation: none !important; }" in CSS
 
@@ -1360,7 +1485,7 @@ def test_the_living_tail_varies_each_behaviour_and_is_never_held_still():
     taken up jitters its swing, speed, curl and wave count about the table,
     and a third ripple on its own clock (1.73s) keeps the two main waves
     from reaching their turning points with nothing else moving."""
-    life = unwrapped((ROOT / "frontend" / "js" / "atlas-life.js").read_text(encoding="utf-8"))
+    life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     pick = life[life.index("function atlasTailPick"):life.index("function atlasTailFrame")]
     for k in ("curl:", "amp:", "period:", "k:"):
         assert k in pick.split("tail.goal = {")[1].split("};")[0]

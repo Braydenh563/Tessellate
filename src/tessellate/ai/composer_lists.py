@@ -18,6 +18,8 @@ from datetime import date, timedelta
 
 from tessellate.ai import composer, composer_done, composer_versus, filed_name, note_recency, realise, recognise, utilities
 from tessellate.ai import composer_body
+from tessellate.ai import composer_named_days
+from tessellate.core.lazyre import lazy_compile
 
 #: At most this many lines under the opening; the rest are on the right.
 SHOWN = 8
@@ -26,12 +28,12 @@ SHOWN = 8
 #: is a floor, and is said so.
 POOL_LIMIT = 300
 
-_ORDER = re.compile(
+_ORDER = lazy_compile(
     #: Word by word, so a run of blanks cannot be split every way (CodeQL).
     r"^(?:is|was|does|will)\s+(?:the\s+|my\s+)?(?P<a>[\w'-]+(?:\s[\w'-]+){0,7}?)\s+(?P<rel>before|after|earlier than|later than|sooner than)\s+(?:the\s+|my\s+)?(?P<b>[\w'-]+(?:\s[\w'-]+){0,7})$",
     re.I,
 )
-_MENTION = re.compile(
+_MENTION = lazy_compile(
     r"^how (?:many times|often) (?:did|do|have|had) i (?:mention(?:ed)?|(?:write|wrote|written|talk|talked|say|said|jot|jotted down) about)\s+(?:the\s+|my\s+)?(?P<what>[\w' -]{1,40})$",
     re.I,
 )
@@ -46,22 +48,22 @@ _NEWEST_FIRST = (
     r"newest first|latest first|most recent first|last to first|newest to (?:oldest|earliest)|latest to (?:oldest|earliest)|from (?:the )?newest(?: to (?:the )?oldest)?"
     r"|(?:in )?reverse(?: chronological)?(?: order|ly)?|backwards"
 )
-_ORDERED = re.compile(
+_ORDERED = lazy_compile(
     r"^(?:(?:can|could|would) you )?(?:please\s+)?(?:(?:list|show(?: me)?|give me|display|sort|order|put|see)\s+)?(?:all\s+)?(?:of\s+)?(?:my|the)\s+(?:notes|entries)"
     rf"(?:\s+(?:sorted|ordered|arranged|listed))?[,\s]*(?:(?:by|from)\s+)?(?P<old>{_OLDEST_FIRST})?(?P<new>{_NEWEST_FIRST})?(?:\s+(?:please|pls))?$",
     re.I,
 )
-_LIST_LEAD = re.compile(
+_LIST_LEAD = lazy_compile(
     r"^(?:please\s+)?(?:list|show(?: me)?|give me|display|what are|which are)\s+(?:all\s+|every\s+|everything\s+|each\s+)?(?:of\s+)?(?:my\s+|the\s+)?",
     re.I,
 )
-_BY_WORD = re.compile(
+_BY_WORD = lazy_compile(
     r"^(?:notes?\s+|entries\s+)?(?P<how>tagged(?: with)?(?: the)?|with the tag|in(?: my)?|under|filed under|from)\s+(?:the\s+)?(?P<name>[\w&' -]{1,40}?)(?:\s+(?:notes?|category|folder|tag))?$",
     re.I,
 )
-_NAME_NOTES = re.compile(r"^(?P<name>[\w&' -]{1,40}?)\s+(?:notes?|entries)$", re.I)
+_NAME_NOTES = lazy_compile(r"^(?P<name>[\w&' -]{1,40}?)\s+(?:notes?|entries)$", re.I)
 _NOT_A_NAME = frozenset({"notes", "note", "entries", "all", "the", "my", "everything", "me", "it", "them", "these", "those", "ones"})
-_DATES = re.compile(
+_DATES = lazy_compile(
     #: Only a time window may follow the due word: "what are the deadlines for
     #: the tax return" names a subject, so the digest answers it from that note
     #: (`_only_a_window` reads `rest`).
@@ -73,6 +75,9 @@ _DATES = re.compile(
     re.I,
 )
 
+#: "Label: the rest" (a heading and its words), read by the digest as `_PREFIX`.
+PREFIX = re.compile(r"^([^:.!?\n]{2,34}):\s+(\S.*)$")
+
 
 _NOT_A_FILING = frozenset({"your", "our", "their", "his", "her", "its", "recent", "latest", "newest", "last", "new", "old", "oldest", "some", "any", "other"})
 
@@ -80,13 +85,13 @@ _NOT_A_FILING = frozenset({"your", "our", "their", "his", "her", "its", "recent"
 #: Spoken shorthand a hurried hand types (stress run 2026-10-30): "whens" is
 #: "when's", and a repair at the end ("no the new one", "I mean the moved
 #: one") asks for the newer value, as "now" does.
-_NO_APOSTROPHE = re.compile(r"\b(when|where|what|who|how)s\b", re.I)
-_REPAIR = re.compile(r"[,;]? (?:no|nah|sorry|i mean|wait),? (?:wait,? )?(?:the )?(?:new|newer|latest|updated|moved|current|rescheduled) one$", re.I)
+_NO_APOSTROPHE = lazy_compile(r"\b(when|where|what|who|how)s\b", re.I)
+_REPAIR = lazy_compile(r"[,;]? (?:no|nah|sorry|i mean|wait),? (?:wait,? )?(?:the )?(?:new|newer|latest|updated|moved|current|rescheduled) one$", re.I)
 
 
 #: "plumbers number pls": a closing courtesy is not part of the ask (R9-14).
 #: Read after `clean` has made every gap one space, so the gap is a literal (no quantified whitespace: CodeQL).
-_COURTESY_TAIL = re.compile(r"(?:, ?| )(?:pls|plz|please|thanks|thx) ?([?.!]*)$", re.I)
+_COURTESY_TAIL = lazy_compile(r"(?:, ?| )(?:pls|plz|please|thanks|thx) ?([?.!]*)$", re.I)
 
 
 def clean(question: str) -> str:
@@ -132,6 +137,9 @@ def list_target(question: str) -> tuple[str, str] | None:
     #: listing is "list my X notes" and "notes tagged X".
     if filed_name.shows_the_lot(question):
         return None
+    kept = filed_name.kept_word(question)
+    if kept:
+        return kept, "either"
     lead = _LIST_LEAD.match(_q(question))
     if not lead:
         bare = filed_name.filed_listing(_q(question))
@@ -178,12 +186,12 @@ def _only_a_window(rest: str | None) -> bool:
 
 #: What a "what is due" question asks for besides the time: the kind of date
 #: ("exams") narrows the sentences, the rest names whose notes they come from.
-_DUE_TRIGGER = re.compile(
+_DUE_TRIGGER = lazy_compile(
     r"\b(?:due|deadlines?|coming up|upcoming|exams?|tests?|quizzes|quiz|assignments?|assessments?|presentations?|"
     r"hand(?:ed)?[ -]in|submit|submission|turn in|scheduled)\b",
     re.I,
 )
-_DUE_LEAD = re.compile(
+_DUE_LEAD = lazy_compile(
     r"^(?:(?:please|pls|hey|ok|okay|so|and|right|can you|could you|just)[, ]+)*"
     r"(?:what(?:'?s)?|which|any|anything|show|list|tell|give|do i have|have i got|i need to know|\w+ (?:deadlines?|exams?|tests?))\b",
     re.I,
@@ -191,7 +199,7 @@ _DUE_LEAD = re.compile(
 #: A question about the past or about what a thing is is not a list of dates.
 #: Nor is "what do my notes mentioning test say": the word "test" is the thing
 #: searched for, not a date asked after (audit 1031 C19).
-_DUE_NOT = re.compile(r"\b(?:did|was|were|wrote|written|had|mean|means|about|format|worth|weigh|cover|covers|covered|say|says|mention\w*|contain\w*|hold|holds|holding)\b", re.I)
+_DUE_NOT = lazy_compile(r"\b(?:did|was|were|wrote|written|had|mean|means|about|format|worth|weigh|cover|covers|covered|say|says|mention\w*|contain\w*|hold|holds|holding)\b", re.I)
 _KIND_WORDS = frozenset("exam test quiz quizz assignment assessment presentation essay".split())
 _DUE_FILLER = frozenset(
     "what what's whats which is are do does i have got any anything the my me our show list tell give need know to for of in on at by a an "
@@ -202,7 +210,7 @@ _DUE_FILLER = frozenset(
 )
 
 
-_DUE_WORD = re.compile(r"\b(?:due|deadlines?|coming up|upcoming)\b", re.I)
+_DUE_WORD = lazy_compile(r"\b(?:due|deadlines?|coming up|upcoming)\b", re.I)
 
 
 def due_ask(question: str) -> tuple[list[str], list[str], tuple[str, int] | None] | None:
@@ -248,7 +256,7 @@ def counted_order(question: str) -> tuple[bool, int, str] | None:
 #: "nothing about Lisbon": a word the notes must leave out (round 2 E2). The
 #: mark is the first of these after the lead; the words before it, less the
 #: ask's own, are the subject kept, and the words after it the subject dropped.
-_WITHOUT_MARK = re.compile(
+_WITHOUT_MARK = lazy_compile(
     r"(?:^|(?<=[,\s]))(?:but\s+(?:not|without)|and\s+not|not\s+(?:about|on|mentioning)|without|excluding|except(?:\s+for)?|other\s+than"
     r"|nothing\s+(?:about|on)|(?:that\s+)?(?:do|does)(?:n't|\s+not)\s+(?:mention|include|have|say\s+anything\s+about|talk\s+about)"
     r"|(?:are|is)(?:n't|\s+not)\s+(?:about|on)|not)\s+(?=\S)",
@@ -269,8 +277,10 @@ _METADATA_WORDS = frozenset(
 
 
 #: A question has to ask for notes (or say "about") before "not" is read as leaving a word out:
-#: "what is not done" and "why did I not go" are not.
-_WITHOUT_NOTES = re.compile(r"\b(?:notes?|entries|about)\b|^(?:nothing|without)\b", re.I)
+#: "what is not ticked" and "why did I not go" are not.
+_WITHOUT_NOTES = lazy_compile(r"\b(?:notes?|entries|about)\b|^(?:nothing|without|anything|everything)\b", re.I)
+#: "not tagged work": the word left out is a tag, read on the note's filing as well as its words (CHAT_PLAN U10).
+_TAGGED = lazy_compile(r"^(?:tagged|filed)(?:\s+(?:with|under|as))?\s+(?:the\s+)?(?:tag\s+)?#?", re.I)
 
 
 def without_ask(question: str) -> tuple[str, str] | None:
@@ -351,7 +361,7 @@ def _sentence_at(view, at: int):  # noqa: ANN001
 
 
 def _dated(view, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: ANN001
-    return composer_body._days_named(view, today, tense)
+    return composer_named_days._days_named(view, today, tense)
 
 
 def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
@@ -385,7 +395,7 @@ def _the(subject: str) -> str:
 
 #: "my passport expires" in "how many days until my passport expires": the
 #: verb is the sentence's own ("The passport expires 1586 days from today").
-_ENDING_VERB = re.compile(r"^(?P<noun>.+?) (?P<verb>expires|ends|starts|begins|arrives|happens|renews|finishes)$", re.I)
+_ENDING_VERB = lazy_compile(r"^(?P<noun>.+?) (?P<verb>expires|ends|starts|begins|arrives|happens|renews|finishes)$", re.I)
 
 
 def _the_and_verb(subject: str) -> tuple[str, str]:
@@ -543,7 +553,7 @@ def _trim(text: str, width: int = 110) -> str:
 
 #: A first line that is itself an item: a list with no title is named by
 #: where it is filed, never "[x] Milk" (stress run 2026-10-30).
-_LIST_LINE = re.compile(r"^\s*(?:(?:[-*+]|\d{1,3}[.)])\s+)?\[[ xX]\]|^\s*[-*+]\s")
+_LIST_LINE = lazy_compile(r"^\s*(?:(?:[-*+]|\d{1,3}[.)])\s+)?\[[ xX]\]|^\s*[-*+]\s")
 
 
 def _named_by_filing(view) -> str:  # noqa: ANN001
@@ -570,13 +580,18 @@ def _title(view) -> str:  # noqa: ANN001
     return _trim(first.strip().rstrip(":.!"), 70)
 
 
+def _and_titled(key: str, views: list, tagged: list) -> list:
+    """L254: for "goal" and "list", the notes headed so are filed there too."""
+    return tagged + [v for v in views if filed_name.titled(key, _title(v)) and v not in tagged]
+
+
 def _filed(name: str, how: str, views: list) -> tuple[list, str]:
     """The views filed under `name` and how that reads ("in Work" or
     "tagged launch")."""
     key = name.lower().strip()
     variants = {key, key.rstrip("s"), key + "s"}
     by_category = [v for v in views if str(v.note.get("category") or "").lower() in variants]
-    by_tag = [v for v in views if {str(t).lower() for t in v.note.get("tags") or []} & variants]
+    by_tag = _and_titled(key, views, [v for v in views if {str(t).lower() for t in v.note.get("tags") or []} & variants])
     if how == "tag" or (how == "either" and not by_category):
         return by_tag, f"tagged {name.lower()}"
     if by_category:
@@ -650,7 +665,7 @@ def _dates(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
-_BEFORE = re.compile(r"\b(before|by|until|till)\s+(?:the\s+)?(?:end of\s+)?(?P<when>[a-z0-9 ]{2,24}?)\s*[?.!]*$", re.I)
+_BEFORE = lazy_compile(r"\b(before|by|until|till)\s+(?:the\s+)?(?:end of\s+)?(?P<when>[a-z0-9 ]{2,24}?)\s*[?.!]*$", re.I)
 
 
 def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tuple[date, date, str]:
@@ -670,7 +685,8 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
         last = span[0] - timedelta(days=1) if bound.group(1).lower() == "before" else span[1]
         return today, last, f"{bound.group(1).lower()} {bound.group('when').strip()}"
     planned = composer_plan.window(asked, today)
-    if planned and planned[1] >= today:
+    #: A bare "coming up" names no day (`window` reads it as seven for the gate): the whole list.
+    if planned and planned[1] >= today and planned[2] != "coming up":
         return planned[0], planned[1], planned[2]
     return today, today + timedelta(days=3650), "ahead in your notes"
 
@@ -845,9 +861,9 @@ def _holding_items_of(view, kind: str) -> list:  # noqa: ANN001
     return [s for s in view.sentences if s.kind in ("item", "task")]
 
 
-_NUMBERED = re.compile(r"^\s*\d{1,3}[.)]\s")
+_NUMBERED = lazy_compile(r"^\s*\d{1,3}[.)]\s")
 #: A link to another note: a [[wiki link]] or a markdown link to a note's own address (W10 B31).
-_LINKS = re.compile(r"\[\[[^\]\n]{1,120}\]\]|\]\(#/notes/\d+\)")
+_LINKS = lazy_compile(r"\[\[[^\]\n]{1,120}\]\]|\]\(#/notes/\d+\)")
 
 
 def _line_of_item(view, sentence) -> str:  # noqa: ANN001
@@ -860,7 +876,7 @@ def _line_of_item(view, sentence) -> str:  # noqa: ANN001
     return "numbered" if _NUMBERED.match(line) else ""
 
 
-_TICK = re.compile(r"^\s*[-*+]\s*\[[ xX]\]\s*")
+_TICK = lazy_compile(r"^\s*[-*+]\s*\[[ xX]\]\s*")
 
 
 def _holding_detail(view, got: list, kind: str, today: date) -> str:  # noqa: ANN001
@@ -908,21 +924,42 @@ def _holds_all(view, words: list[str]) -> bool:  # noqa: ANN001
     return bool(words) and all(composer._holds(w, have) for w in words)  # noqa: SLF001
 
 
+def _without_members(views: list, kept_words: list, left_words: list, tagged: bool) -> list:
+    """The notes that hold `kept_words` and leave `left_words` out (as words, or as a tag)."""
+    def has_left(v) -> bool:  # noqa: ANN001
+        if tagged:
+            tags = " ".join(str(t).lower() for t in (v.note.get("tags") or []))
+            return all(w in tags for w in left_words)
+        return _holds_all(v, left_words)
+
+    members = [v for v in views if v.sentences and not has_left(v) and (not kept_words or _holds_all(v, kept_words))]
+    members.sort(key=lambda v: (v.written or date.min, -v.rank), reverse=True)
+    return members
+
+
+def _without_head(count: str, n: int, kept: str, left: str, tagged: bool) -> str:
+    if kept:
+        return f"{count} {'mentions' if n == 1 else 'mention'} {kept} and not {left}:"
+    if tagged:
+        return f"{count} {'is' if n == 1 else 'are'} not tagged {left}:"
+    return f"{count} {'does' if n == 1 else 'do'} not mention {left}:"
+
+
 def _without(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     """The notes that hold the subject asked about and leave the other out; with
     no subject asked about, every note that leaves it out (round 2 E2)."""
     kept, left = without_ask(asked)  # type: ignore[misc]
+    tagged = bool(_TAGGED.match(left))
+    left = _TAGGED.sub("", left)
     kept_words, left_words = composer._words(kept), composer._words(left)  # noqa: SLF001
     if not left_words:
         return False
-    members = [v for v in views if v.sentences and not _holds_all(v, left_words) and (not kept_words or _holds_all(v, kept_words))]
-    members.sort(key=lambda v: (v.written or date.min, -v.rank), reverse=True)
+    members = _without_members(views, kept_words, left_words, tagged)
     if not members:
         out.lines.append(f"Every note I looked through that mentions {kept} also mentions {left}." if kept_words else f"Every note I looked through mentions {left}.")
         return True
-    verb = "does" if len(members) == 1 else "do"
-    head = f"{_plural_words(len(members), 'note').capitalize()} {'mentions' if len(members) == 1 else 'mention'} {kept} and not {left}:" if kept_words else (
-        f"{_plural_words(len(members), 'note').capitalize()} {verb} not mention {left}:")
+    count = _plural_words(len(members), "note").capitalize()
+    head = _without_head(count, len(members), kept if kept_words else "", left, tagged)
     lines = [(f"{_title(v)}, {_day(v.written, today)}" if v.written else _title(v), v, v.sentences[0]) for v in members[:SHOWN]]
     _block(out, head, lines)
     if len(members) > SHOWN:
@@ -949,13 +986,13 @@ def holds_days(notes: list[dict], today: date) -> bool:
 
 _COUNT_LEAD = r"^how many (?:(?P<pre>[\w&' -]{1,30}?)\s+)?(?:notes|entries)"
 _COUNT_TAIL = r"(?:\s+(?:do i have|have i (?:got|written|saved|made)|are there|did i (?:write|save|make)))?"
-_COUNTED = re.compile(
+_COUNTED = lazy_compile(
     _COUNT_LEAD + _COUNT_TAIL + r"(?:\s+(?:are\s+)?(?:about|in|on|under|for|tagged(?: with)?|filed under)\s+(?:the\s+|my\s+)?(?P<post>[\w&' -]{1,40}?))?" + r"(?:\s+(?:category|folder|tag))?$",
     re.I,
 )
 
 
-_THINGS = re.compile(
+_THINGS = lazy_compile(
     r"^how many (?P<name>[a-z][\w&' -]{1,30}?)\s+(?:do i have|have i (?:got|saved|written|kept|filed)|are there|did i (?:save|write|keep|file))"
     r"(?:\s+(?:saved|written down|in my notes|so far))?$",
     re.I,
@@ -996,6 +1033,7 @@ def counted_filing(question: str) -> str | None:
 #: The shapes `kind` tries first, in this order. Defined last so that every
 #: test it names (`holding_ask` is near the end) exists by then.
 _ASKED_IN_ORDER = (
+    ("listed", filed_name.kept_word),  # L254: "show my lists" is not a "holding" question
     ("without", without_ask),
     ("until", utilities.until_subject),
     ("ordered", list_order),
@@ -1005,3 +1043,22 @@ _ASKED_IN_ORDER = (
     ("which", composer_versus.asks),
     ("holding", holding_ask),
 )
+
+
+def open_lists(question: str, views) -> list:  # noqa: ANN001
+    """The notes' lists of three or more things as (view, sentence, heading
+    match); for "what do I need to buy", only the shopping ones."""
+    buying = re.search(r"\b(buy|shop|get)\b", question, re.I)
+    #: "what do I want to read": the list headed "to read", not any list of three (W7b B7b); "do" and "get" name nothing.
+    verb = re.search(r"\b(?:need|have|want|plan|hope|like) to ([a-z]{3,})", question, re.I)
+    verb = verb.group(1).lower()[:4] if verb and verb.group(1).lower() not in {"buy", "get", "shop", "do", "bring", "pack", "take"} else ""
+    lists = []
+    for v in views:
+        for s in v.sentences:
+            head = PREFIX.match(s.text.strip())
+            if not (head and len(head.group(2).split(",")) >= 3):
+                continue
+            shop = re.search(r"\b(grocer|shopping|buy|list)", head.group(1) + " " + " ".join(v.note.get("tags") or []) + " " + str(v.note.get("category") or ""), re.I)
+            if (shop or not buying) and (not verb or verb in head.group(1).lower()):
+                lists.append((v, s, head))
+    return lists

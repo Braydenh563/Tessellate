@@ -24,17 +24,17 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_documents, routes_entries
 from tessellate.api.schemas import EntryUpdate
-from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
+from tessellate.core.database import Entry, like_escape
 from tessellate.core.deps import get_session
 from tessellate.repo import documents as documents_repo, relations as relations_repo
 from tessellate.entry import manager
 from tessellate.entry import manager_wiki
 from tessellate.entry.manager_text import WIKI_LINK, plain_label
+from tessellate.repo import notes as notes_repo
 from tessellate.entry.mentions import (
     BACKLINK_ROWS_MAX,
     BACKLINK_SOURCES_MAX,
@@ -84,6 +84,49 @@ def note_names(entry: Entry) -> list[str]:
     return names
 
 
+def _backlink_sources(session: Session, entry: Entry, names: list[str]) -> tuple[list[tuple[str, int, str, str]], set[int]]:
+    """Every document and note whose text may name this one, and the ids whose stored wiki link lands here."""
+    likes = [f"%{like_escape(name)}%" for name in names]
+    sources: list[tuple[str, int, str, str]] = []
+    sources.extend(
+        ("document", row.id, row.title or "Untitled", row.content or "")
+        for row in documents_repo.mentioning_names(session, likes, BACKLINK_SOURCES_MAX)
+    )
+    #: The notes whose stored wiki link lands here, whatever they typed (a
+    #: prefix of the name resolves too), and the notes whose text holds a name.
+    linked_ids = set(relations_repo.wiki_sources(session, entry.id))
+    note_rows = notes_repo.mentioning(
+        session, likes, BACKLINK_SOURCES_MAX, linked_ids=linked_ids, except_id=entry.id
+    )
+    sources.extend(
+        ("note", row.id, plain_label(row.content, 60) or "Untitled note", row.content or "")
+        for row in note_rows
+    )
+    return sources, linked_ids
+
+
+def _sort_source(kind: str, source_id: int, label: str, content: str, names: list[str], points_here) -> tuple[list[dict], list[dict]]:
+    """(link rows, mention rows) for one source: its links here when it has any, else its unlinked mentions."""
+    linked = [m.span() for m in WIKI_LINK.finditer(content) if points_here(m.group(1))]
+    if linked:
+        return backlink_rows(kind, source_id, label, content, linked), []
+    spans: list[tuple[int, int]] = []
+    for name in names:
+        if len(name) < MENTION_MIN_TITLE_CHARS:
+            continue
+        for span in backlink_spans(content, name)[1]:
+            if not any(span[0] < end and start < span[1] for start, end in spans):
+                spans.append(span)
+    mentions: list[dict] = []
+    for row in backlink_rows(kind, source_id, label, content, sorted(spans)):
+        ok = not LINK_UNSAFE.search(content[row["start"] : row["end"]])
+        row["linkable"] = ok
+        if not ok:
+            row["why"] = LINK_UNSAFE_WHY
+        mentions.append(row)
+    return [], mentions
+
+
 def _backlinks(session: Session, entry: Entry) -> dict:
     names = note_names(entry)
     if not names:
@@ -97,51 +140,13 @@ def _backlinks(session: Session, entry: Entry) -> dict:
             resolved[name] = bool(name) and manager_wiki.find_by_wiki_name(session, name) is entry
         return resolved[name]
 
-    likes = [f"%{like_escape(name)}%" for name in names]
-    sources: list[tuple[str, int, str, str]] = []
-    sources.extend(
-        ("document", row.id, row.title or "Untitled", row.content or "")
-        for row in documents_repo.mentioning_names(session, likes, BACKLINK_SOURCES_MAX)
-    )
-    #: The notes whose stored wiki link lands here, whatever they typed (a
-    #: prefix of the name resolves too), and the notes whose text holds a name.
-    linked_ids = set(relations_repo.wiki_sources(session, entry.id))
-    note_rows = session.scalars(
-        select(Entry)
-        .where(
-            Entry.id != entry.id,
-            Entry.is_deleted.is_(False),
-            Entry.is_private.is_(False),
-            or_(Entry.id.in_(linked_ids), *[Entry.content.ilike(like, escape=LIKE_ESCAPE) for like in likes]),
-        )
-        .order_by(Entry.id.desc())
-        .limit(BACKLINK_SOURCES_MAX)
-    )
-    sources.extend(
-        ("note", row.id, plain_label(row.content, 60) or "Untitled note", row.content or "")
-        for row in note_rows
-    )
-
+    sources, linked_ids = _backlink_sources(session, entry, names)
     links: list[dict] = []
     mentions: list[dict] = []
     for kind, source_id, label, content in sources:
-        linked = [m.span() for m in WIKI_LINK.finditer(content) if points_here(m.group(1))]
-        if linked:
-            links.extend(backlink_rows(kind, source_id, label, content, linked))
-            continue
-        spans: list[tuple[int, int]] = []
-        for name in names:
-            if len(name) < MENTION_MIN_TITLE_CHARS:
-                continue
-            for span in backlink_spans(content, name)[1]:
-                if not any(span[0] < end and start < span[1] for start, end in spans):
-                    spans.append(span)
-        for row in backlink_rows(kind, source_id, label, content, sorted(spans)):
-            ok = not LINK_UNSAFE.search(content[row["start"] : row["end"]])
-            row["linkable"] = ok
-            if not ok:
-                row["why"] = LINK_UNSAFE_WHY
-            mentions.append(row)
+        source_links, source_mentions = _sort_source(kind, source_id, label, content, names, points_here)
+        links.extend(source_links)
+        mentions.extend(source_mentions)
     links += _sealed_sources(session, linked_ids)
     return {"name": names[0], "links": links[:BACKLINK_ROWS_MAX], "mentions": mentions[:BACKLINK_ROWS_MAX]}
 
@@ -172,6 +177,21 @@ class MentionLinkIn(BaseModel):
 
 
 
+def _mention_source_text(session: Session, entry: Entry, body: MentionLinkIn) -> str:
+    """The text of the note or document the Link button was pressed on; 404 or 400 when it cannot be linked from."""
+    if body.kind == "note":
+        source = notes_repo.find(session, body.id)
+        if source is None or source.is_deleted:
+            raise HTTPException(status_code=404, detail="That note could not be found.")
+        if source.is_private or source.id == entry.id:
+            raise HTTPException(status_code=400, detail="That note can't be linked from here.")
+        return source.content or ""
+    document = documents_repo.find(session, body.id)
+    if document is None or document.archived_at is not None:
+        raise HTTPException(status_code=404, detail="That document could not be found.")
+    return document.content or ""
+
+
 @router.post("/{entry_id}/mentions/link")
 def link_mention(entry_id: int, body: MentionLinkIn, session: Session = Depends(get_session)) -> dict:
     """Turn one unlinked mention into `[[the words as written]]`, saved
@@ -180,18 +200,7 @@ def link_mention(entry_id: int, body: MentionLinkIn, session: Session = Depends(
     them: a name resolves whatever its case, and the sentence still reads."""
     entry = routes_entries._existing_entry(session, entry_id)
     names = {name.casefold() for name in note_names(entry)}
-    if body.kind == "note":
-        source = session.get(Entry, body.id)
-        if source is None or source.is_deleted:
-            raise HTTPException(status_code=404, detail="That note could not be found.")
-        if source.is_private or source.id == entry.id:
-            raise HTTPException(status_code=400, detail="That note can't be linked from here.")
-        text = source.content or ""
-    else:
-        document = documents_repo.find(session, body.id)
-        if document is None or document.archived_at is not None:
-            raise HTTPException(status_code=404, detail="That document could not be found.")
-        text = document.content or ""
+    text = _mention_source_text(session, entry, body)
     start, end = body.start, body.end
     words = text[start:end] if end <= len(text) and start < end else ""
     inside = any(s < end and start < e for s, e in (m.span() for m in WIKI_LINK.finditer(text)))

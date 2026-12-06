@@ -39,7 +39,7 @@ class _Ollama:
 
 def test_a_model_that_is_not_installed_is_not_warmed(caplog):
     ollama = _Ollama(["qwen3:4b"])
-    with caplog.at_level("INFO", logger="memorymap.janitor"):
+    with caplog.at_level("INFO", logger="tessellate.janitor"):
         janitor.warm_filing_model(_Models("llama3.2"), ollama)
     assert ollama.chats == []
     assert not [r for r in caplog.records if r.levelname == "WARNING"]

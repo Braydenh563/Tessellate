@@ -2,9 +2,43 @@
 // of dashboard.js (Brief bootdiet, 2026-10-10): about 195 lines of strings the
 // first screen never reads. Lazy (app.js `LAZY_MODULES.appPalette`); the
 // palette's bundle names it too, so `paletteFeatureRows` always finds it, and
-// `openFeatures`, Quick access and `paletteAbouts` (settings-panes.js) wait
+// `openFeatures`, Quick access and `paletteAbouts` (below) wait
 // for it. It is not a `LAZY_ENTRY_POINTS` stand-in on purpose: its callers read
 // the array straight away, and a stand-in returns a promise.
+//: Two of the palette's row helpers live here, not in settings-panes.js (boot): every caller
+//: (the palette, Quick access, Tools and features) loads this file first, and the boot
+//: scripts have no room (test_static_compression.py).
+//: **A row's keycap: the way to run it without the palette.** A chord the
+//: row declares by its registry name (`chord`, read from the live
+//: `shortcuts` table, so a rebinding shows here as it is), the editor's own
+//: rows' `keys`, and for a tab the "t" then a letter jump. A palette that only
+//: performs an action teaches nobody the key for it.
+function paletteKeys(match) {
+  if (match.keys) return match.keys;
+  if (match.chord && typeof shortcuts !== "undefined") return shortcuts[match.chord]?.keys || "";
+  if (match.tab && typeof TAB_JUMP_KEYS !== "undefined") {
+    const letter = Object.keys(TAB_JUMP_KEYS).find((key) => TAB_JUMP_KEYS[key] === match.tab);
+    if (letter) return `T ${letter.toUpperCase()}`;
+  }
+  return "";
+}
+
+//: **A row's one line of what it does.** Its own `about` first; then the
+//: line "Tools and features" already writes for the same place (the rows
+//: share their `reveal` with `featureCatalog`, so the two lists cannot
+//: describe one control two ways); then the shortcut registry's label.
+function paletteAbouts() {
+  const abouts = new Map();
+  const catalog = featureCatalog();
+  for (const group of catalog) {
+    for (const item of group.items || []) {
+      if (item.reveal && item.desc && !abouts.has(item.reveal)) abouts.set(item.reveal, item.desc);
+    }
+  }
+  return abouts;
+}
+
+
 // --- the "everything this app does" browser ----------------------------------
 // Grouped, searchable, and every entry either jumps you there or explains
 // itself: the fastest way to discover features you didn't know existed.
@@ -47,7 +81,7 @@ function featureCatalog() {
       //: INBOX 691: the tidying tools, each findable here (the owner: "no use
       //: having them if the user doesnt know about them").
       { name: "Tidy", desc: "Reviews with no AI: weak links, stray tags, notes without a category, duplicates, old reminders.", reveal: "tidy" },
-      { name: "Specific link reasons", desc: "Name what two linked notes share, a tag, a name or a week, instead of “similar in meaning”.", reveal: "tidy-links" },
+      { name: "Specific link reasons", desc: "Name what two linked notes share, a tag, a name, a week or a sentence each, instead of “similar in meaning”.", reveal: "tidy-links" },
       { name: "Find duplicates", desc: "Notes that say much the same thing, merged into one with nothing lost.", reveal: "tidy-duplicates" },
       { name: "Manage tags", desc: "Rename, merge or remove tags across every note.", reveal: "tag-manager" },
       { name: "Filings to check", desc: "Notes Atlas filed with little certainty, each with Accept, Refile and Split.", reveal: "notes-review" },
@@ -155,11 +189,12 @@ function featureCatalog() {
       { name: "Rediscover", desc: "Three faded notes a day, with the reason each one surfaced.", reveal: "widget-rediscover" },
       { name: "Loose ends", desc: "How much of the notebook is connected, and the oldest notes that are not.", reveal: "widget-orphans" },
       { name: "Unfinished", desc: "Notes with checklist items still waiting to be ticked.", reveal: "widget-unfinished" },
+      { name: "Category mix", desc: "What share of your notes each category holds, as a pie.", reveal: "widget-mix" },
       { name: "Writing pace", desc: "How many words you have written each day this fortnight.", reveal: "widget-pace" },
       { name: "Activity heatmap", desc: "A year of capture activity at a glance.", reveal: "widget-heatmap" },
       { name: "The manual", desc: "Every help topic on one page, to search or print.", reveal: "manual" },
       { name: "Statistics", desc: "Your notebook, reminders and usage, counted, with this week against last.", reveal: "statistics" },
-      { name: "This week", desc: "Notes made, words written and reminders done, against last week.", reveal: "widget-week" },
+      { name: "This week", desc: "Notes made, words written and reminders done, against last week, and one feature not used lately.", reveal: "widget-week" },
       { name: "Streaks", desc: "How many days in a row you've captured something.", reveal: "widget-streak" },
     ]},
     { group: "Make it yours", items: [
@@ -288,6 +323,21 @@ function renderToolShortcutList(list) {
   }
 }
 
+//: The palette's filter rows: the fastest route to "the notes I mean" without remembering the operator syntax (`paletteCommands`).
+function paletteFilterRows() {
+  return [
+    ["ph:star Show favourites", "is:favourite"],
+    ["ph:tag Show untagged notes", "is:untagged"],
+    ["ph:lock Show private notes", "is:private"],
+    ["ph:link Show linked notes", "is:linked"],
+    ["ph:check-square Show filings to check", "is:review"],
+  ].map(([label, query]) => ({
+    label,
+    about: `The notes list, filtered to ${query}.`,
+    act: () => showNotesFilter(query),
+  }));
+}
+
 //: **The palette's registry, and the Quick access row that reads it** (boot diet
 //: 3, 2026-11-01): `paletteCommands` and the dashboard's Quick access draw were
 //: 5 KB and 3 KB gzipped of boot script that only a dashboard draw, the palette
@@ -295,25 +345,21 @@ function renderToolShortcutList(list) {
 //: `LAZY_ENTRY_POINTS` stand-in (bundle `featureRows`, nobody reads its return),
 //: so the dashboard draws the tiles once this file is in, as it did before when
 //: it waited for `featureCatalog`.
+//: The bell's count in words, for the palette's Open notifications row (L693).
+function notificationsUnreadSaid() {
+  const readAt = notificationsReadAt();
+  const forced = forcedUnreadIds();
+  const n = storedNotifications().filter((item) => isNotificationUnread(item, readAt, forced)).length;
+  return n ? `${n} unread.` : "All caught up.";
+}
+
+//: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).
 function paletteCommands() {
-  //: **The documents editor's own commands, at the top, while one is open**
-  //: (DOCUMENTS_PLAN Phase 4 item 4). The plan named `Ctrl+K` for an editor
-  //: palette of its own, which is the chord this one already has: two
-  //: palettes on one key is the collision the agent palette's comment records
-  //: being caught twice. So the editor contributes a group here instead, and
-  //: `docPaletteCommands` (documents.js) returns nothing at all unless the
-  //: Documents tab is showing with a document in it. Guarded by `typeof`
-  //: because that file is in the Library's lazy bundle and the palette opens
-  //: from every tab, including before it has ever been fetched.
-  const editor = typeof docPaletteCommands === "function" ? docPaletteCommands() : [];
+  const [editor, board] = paletteCommands.groups();
   //: And an open map's (whiteboard-map.js, lazy for the same reason).
   if (typeof mapPaletteCommands === "function") editor.push(...mapPaletteCommands());
-  //: The open board's commands, the same way (FEAT-11, whiteboard-commands.js):
-  //: nothing unless a board is on screen, which needs the bundle in.
-  const board = typeof wbPaletteCommands === "function" ? wbPaletteCommands() : [];
-  //: Every row below declares where it goes (tests/test_catalogue_reveal.py)
-  //: and `catalogueRun` makes its `run`; the editor's rows are commands on
-  //: the document already open, so they keep their own.
+  //: Every row below declares where it goes (tests/test_catalogue_reveal.py) and `catalogueRun` makes its `run`;
+  //: the editor's rows are commands on the document already open, so they keep their own.
   return [
     ...editor,
     ...board,
@@ -375,7 +421,7 @@ function paletteCommands() {
     //, but was reachable only by already knowing that chord. This palette
     // is the app's own "what can I do here" list; it belongs in it.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
-    { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch" },
+    { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "draw drawing keep note save picture", about: "Draw something and keep it as a note." },
     //: A command, not a search (INBOX 666: the palette is commands and
     //: places; finding a meeting is Find anything's). INBOX 644: there was
     //: no way to start a meeting note by name anywhere in the app.
@@ -403,7 +449,7 @@ function paletteCommands() {
       // started from a file you had already found, which is no answer to "I
       // want to read something". `openPageReader` (library.js) opens it on what
       // you were last reading, else your newest readable file; the decision and
-      // what was deliberately not built is in UI_MODERNISATION_PLAN.md, "how
+      // what was deliberately left out is in UI_MODERNISATION_PLAN.md, "how
       // the page reader is reached".
       //: "OCR" in the words (the owner, 2026-10-10: searching "ocr" in the
       //: palette, Find anything and Quick access's list found nothing).
@@ -436,10 +482,13 @@ function paletteCommands() {
       label: "ph:paperclip Browse files",
       reveal: "library-files",
     },
-    {
-      label: "ph:link Browse links",
-      reveal: "library-links",
-    },
+    //: Named as the Library's tab names it (reach.js, L-world-class-132: "Library >
+    //: Bookmarks" had no command, the row said "links").
+    { label: "ph:link Browse bookmarks", reveal: "library-links", keywords: "links saved pages" },
+    { label: "ph:folders Browse boards and maps", reveal: "library-boards", keywords: "boards whiteboards maps mind maps library gallery", about: "Every board and mind map, in the Library." },
+    { label: "ph:waveform Browse recordings", reveal: "library-recordings", keywords: "recordings audio meetings library", about: "Every recording, in the Library." },
+    { label: "ph:lightning Browse skills", reveal: "library-skills", keywords: "skills library run", about: "The skills you can run, in the Library." },
+    { label: "ph:list-bullets Library contents", reveal: "library-contents", keywords: "contents table category tag library", about: "A table of contents for the whole notebook." },
     {
       //: The whole list of what the app can do, from the list of what the app
       //: can do: the features browser was reachable from a dashboard button
@@ -476,22 +525,16 @@ function paletteCommands() {
       label: "ph:folders New workspace",
       reveal: "workspace-new",
     },
+    { label: "ph:pencil-simple Rename space", reveal: "space-rename", keywords: "workspace name icon private edit", about: "Change this space's name, icon or privacy." },
+    { label: "ph:stack Board layers", reveal: "board-layers", keywords: "order front back paint sidebar", about: "The open board's layers: what sits in front, hide and lock." },
+    { label: "ph:globe Browse the web in Chat", reveal: "chat-web-search", keywords: "web search online internet turn on off", about: "Chat's Web switch: search the web here, opt-in." },
     // Filters as commands: the fastest route to "the notes I mean" without
     // remembering the operator syntax.
-    ...[
-      ["ph:star Show favourites", "is:favourite"],
-      ["ph:tag Show untagged notes", "is:untagged"],
-      ["ph:lock Show private notes", "is:private"],
-      ["ph:link Show linked notes", "is:linked"],
-      ["ph:check-square Show filings to check", "is:review"],
-    ].map(([label, query]) => ({
-      label,
-      about: `The notes list, filtered to ${query}.`,
-      act: () => showNotesFilter(query),
-    })),
+    ...paletteFilterRows(),
     //: UX-08: places Ctrl+K could not reach (tests/test_palette_synonyms.py).
     { label: "ph:trash Open the bin", reveal: "library-bin", keywords: "bin trash deleted binned restore recover", about: "Everything you threw away, in the Library, ready to restore." },
     { label: "ph:question Questions your notes ask", reveal: "notes-questions", keywords: "questions open questions", about: "The open questions found in your notes." },
+    { label: "ph:target Goals and lists", reveal: "notes-goals", keywords: "goals lists checklist shopping packing progress", about: "Goals with steps and progress, and lists you tick off." },
     { label: "ph:chat-text Ask your notes", reveal: "notes-ask", keywords: "ask question answer search my notes", about: "An answer quoted from your own notes, with or without a model." },
     //: The Guide had no row: "guide" found the tour (CHAT_PLAN 9 row 3).
     { label: "ph:question Ask the Guide", reveal: "atlas-help", keywords: "guide help how do i how does where is question", about: "Ask how anything in the app works; it answers from the app's own help." },
@@ -520,6 +563,9 @@ function paletteCommands() {
     { label: "ph:shield-check Settings, Account & security", reveal: "settings:account", about: "The password, the lock and when it asks for it." },
     { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "The two things that can go online, both off by default." },
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
+    { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
+    { label: "ph:lightbulb Settings, What it learned", reveal: "settings:learned", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
+    { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },
     { label: "ph:heartbeat Health", reveal: "settings:about", keywords: "integrity check last backup last error data folder size status storage disk space files", about: "How the notebook is: last backup, last error, what is running, size, integrity." },
     { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage week review growth", about: "Your notebook, reminders and usage, counted, with this week against last.", act: () => openStatistics() },
     { label: "ph:book-open-text Open the manual", reveal: "manual" },
@@ -533,10 +579,18 @@ function paletteCommands() {
     { label: "ph:pi Symbols", keywords: "symbol symbols arrow greek currency euro degree copyright maths character insert", about: "Arrows, maths, Greek, currency and writing marks; one goes where you were writing, or is copied.", keys: "Ctrl+'", act: () => popupToolMaths.glyph("symbol") },
     //: Over a note, Chat or a board's text; an open document has its own "Insert an equation" row (docPaletteCommands), so this one steps aside there.
     ...(editor.some((c) => /equation/i.test(c.label)) ? [] : [{ label: "ph:function Insert equation", keywords: "equation formula maths math latex fraction root integral matrix insert write", about: "The equation editor, over the box you were writing in: Insert puts it there as TeX, or Copy takes it.", keys: "Alt+=", act: () => openMathEditor({ target: popupToolMaths.box(paletteCaughtNow().target) }) }]),
+    //: A list with ticks on screen (L-ui-modernisation-25): the three keys navigation.js answers, as palette rows, through the same scope.
+    ...(openSelectionScope() ? [
+      { label: "ph:checks Select all in this list", keywords: "select all tick every row batch", about: "Ticks every row of the list on screen.", keys: "Ctrl+A", act: () => openSelectionScope()?.selectAll() },
+      { label: "ph:x-square Clear the selection", keywords: "deselect untick clear selection none", about: "Unticks every row.", keys: "Esc", act: () => openSelectionScope()?.clear() },
+      { label: "ph:trash Delete what is selected", keywords: "delete remove selected ticked rows bin", about: "The ticked rows, with the same confirm or Undo as the bar's Delete.", keys: "Delete", act: () => openSelectionScope()?.remove() },
+    ] : []),
     { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
     { label: "ph:text-aa Count words", keywords: "word count characters letters reading time selection length", about: "Words, characters and reading time of the selected text, or of the editor.", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("utilities").then(() => countSelection(caught)); } },
-    { label: "ph:translate Translate this", keywords: "translate translation spanish language offline selection passage", about: "The selected passage into Spanish, offline (a package).", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("translate").then(() => translateCaught(caught)); } },
+    { label: "ph:translate Translate this", keywords: "translate translation spanish french german italian portuguese language offline selection passage", about: "The selected passage into another language, offline (a package).", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("translate").then(() => translateCaught(caught)); } },
     { label: "ph:activity Activity", keywords: "running jobs stop background model unload memory agent runs", about: "Every job running now, with Stop, and the agent's runs.", act: () => openActivity("running") },
+    { label: "ph:activity Activity, Agent runs", keywords: "agent runs plans steps past tasks", about: "The agent's runs this session, step by step.", act: () => openActivity("runs") },
+    { label: "ph:clock-counter-clockwise Activity, History", keywords: "history finished jobs past background done", about: "Every run since the app started.", act: () => openActivity("history") },
     { label: "ph:stop-circle Stop the model", keywords: "unload free memory model stop generating", about: "Stop any answer and unload the model from memory.", act: () => ensureModule("activity").then(() => window.stopActivityModel()) },
     { label: "ph:package Settings, Packages", reveal: "settings:extras", about: "Optional parts: speech, reading pages, better search." },
     { label: "ph:tree-evergreen Settings, Logs", reveal: "settings:logs", about: "What happened, for when something did not work." },
@@ -562,11 +616,30 @@ function paletteCommands() {
     { label: "ph:clock-counter-clockwise Where you left off", keywords: "unsaved typed draft recent resume pick up", about: "Every box that holds words you typed and have not saved, one press to jump back to it.", act: () => typedWords("open") },
     //: The top bar's other controls, so each is in the palette too (ledger 1410).
     { label: "ph:gear Open Settings", chord: "settings", act: () => openSettingsModal() },
-    { label: "ph:bell Open notifications", keywords: "bell", act: () => openNotifications() },
+    { label: "ph:bell Open notifications", keywords: "bell unread", about: notificationsUnreadSaid(), act: () => openNotifications() },
     { label: "ph:squares-four Switch space", act: () => $("space-switcher-btn")?.click() },
+    { label: "ph:shield-check Privacy record", keywords: "local offline online chip what left this device", about: "What has and has not left this device.", act: () => openSettingsModal("privacy") },
+    { label: "ph:pulse What Atlas is doing", keywords: "ai status dot model busy idle", about: "The status dot: what the model is doing right now.", act: () => $("ai-status")?.click() },
     { label: "ph:power Quit Tessellate", act: () => quitApp() },
   ].map(catalogueRun);
 }
+//: The open document's, map's and board's own commands, split from `paletteCommands`.
+paletteCommands.groups = () => {
+  //: **The documents editor's own commands, at the top, while one is open**
+  //: (DOCUMENTS_PLAN Phase 4 item 4). The plan named `Ctrl+K` for an editor
+  //: palette of its own, which is the chord this one already has: two
+  //: palettes on one key is the collision the agent palette's comment records
+  //: being caught twice. So the editor contributes a group here instead, and
+  //: `docPaletteCommands` (documents.js) returns nothing at all unless the
+  //: Documents tab is showing with a document in it. Guarded by `typeof`
+  //: because that file is in the Library's lazy bundle and the palette opens
+  //: from every tab, including before it has ever been fetched.
+  const editor = typeof docPaletteCommands === "function" ? docPaletteCommands() : [];
+  //: The open board's commands, the same way (FEAT-11, whiteboard-commands.js):
+  //: nothing unless a board is on screen, which needs the bundle in.
+  const board = typeof wbPaletteCommands === "function" ? wbPaletteCommands() : [];
+  return [editor, board];
+};
 
 //: **Quick access** (INBOX 461; the owner of the Start something row: "make
 //: this a quick access section ... what is there can be default"). Up to
@@ -590,7 +663,7 @@ function quickCatalogue(only = null) {
     //: A row that is an act (no tab, no reveal) is a tile only when it says so
     //: with `quick`, a short stable name: Live captions is one (libr-1011 1220).
     const key = row.keys && !row.quick ? "" : row.tab ? `tab:${row.tab}` : row.reveal ? `reveal:${row.reveal}` : row.quick ? `act:${row.quick}` : "";
-    //: `only`: the ids a caller will look up. The parts of the other ~300 rows are not built (5 to 19 ms at 4x
+    //: `only`: the ids a caller will look up. The parts of the other ~300 rows are skipped (5 to 19 ms at 4x
     //: on every return to the dashboard, which asked for five tiles; INBOX 1778 d).
     if (only && !only.has(key)) continue;
     const parts = key && paletteRowParts(row, abouts);
@@ -638,4 +711,18 @@ function renderQuickLinks() {
   group.append(head, row);
   box.replaceChildren(group);
   window.edgeFadeWire?.(row);
+}
+
+function paletteRowParts(match, abouts) {
+  const { icon, text } = richPickerSplitLabel(match.label);
+  const chordLabel = match.chord && typeof shortcuts !== "undefined" ? shortcuts[match.chord]?.label : "";
+  return {
+    icon: icon || "ph:dot-outline",
+    //: Atlas's own face stands in its tile (the owner: "find anything
+    //: search" should have the avatar too).
+    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : null,
+    label: text,
+    about: match.about || abouts.get(match.reveal) || chordLabel || "",
+    keys: paletteKeys(match),
+  };
 }

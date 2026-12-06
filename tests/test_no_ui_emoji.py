@@ -87,7 +87,7 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
             "has no Phosphor font, never drawn in the app",
         ),
     ],
-    "frontend/js/documents.js": [
+    "frontend/js/documents-richpaste.js": [
         (
             "const DOC_RICH_TAGS",
             "the bullet marks a pasted Word paragraph starts with, matched to read it as "
@@ -100,11 +100,6 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
         ),
     ],
     "frontend/js/documents-prose.js": [
-        (
-            "block:const DOC_EMOJI_SOURCE",
-            "the Markdown :shortcode: table (user content: `:fire:` renders an emoji); "
-            "marked unslop-ignore in the file",
-        ),
         (
             "const PASTE_BULLET",
             "the bullet marks a pasted list arrives with (Word, Docs, web pages), "
@@ -140,14 +135,14 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
     "frontend/js/dashboard.js": [
         ("LEADING_EMOJI", "a regex that strips a leading emoji a person typed into a title"),
     ],
-    "frontend/js/status.js": [
+    "frontend/js/status-ai-pill.js": [
         (
             "const AI_STATUS_GLYPH",
             "the colour-blind-safe status mark set, documented at the declaration: the "
             "glyph is the redundant channel and the four marks must read as one family",
         ),
     ],
-    "frontend/js/whiteboard.js": [
+    "frontend/js/whiteboard-export.js": [
         (
             "obj.data?.task",
             "the exported SVG's task box: the icon font does not travel into the file "
@@ -162,24 +157,26 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
         ("block:const DOC_MATH_OPERATORS", "character data: what the math macros mean"),
         ('"\\u23de" : "\\u23df"', "character data: the stretchy brace \\overbrace and \\underbrace draw, and the test that finds it again (INBOX 1579)"),
     ],
-    "frontend/js/documents-cm.js": [
+    "frontend/js/documents-cm-widgets.js": [
         (
             r'replace(/\{\s*\}/g, "{\u25a1}")',
             "an empty slot inside a TeX string, drawn by the math renderer (the equation field's dotted box), not the UI",
         ),
+    ],
+    "frontend/js/documents-cm.js": [
         (
             "const LOOK",
             "the bullet marks a pasted list arrives with (a Unicode dash, \"•\", \"◦\", \"▪\"), "
             "matched to become a Markdown item; never drawn",
         ),
     ],
-    "frontend/js/reply-kit.js": [
+    "frontend/js/reply-calc-tex.js": [
         ('const slot = "\\u25a1"', "an empty slot in the calculator's typeset sum, drawn by the math renderer, not the UI (INBOX 1579)"),
     ],
     "frontend/index.html": [
         ("⋯ menu", "help prose naming the kebab control, which is a word here, not an icon"),
     ],
-    "frontend/js/library.js": [
+    "frontend/js/library-render.js": [
         ("⋯ menu", "help prose naming the kebab control, which is a word here, not an icon"),
     ],
 }

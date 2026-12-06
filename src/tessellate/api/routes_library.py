@@ -25,27 +25,24 @@ import json
 import re
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import cjk
+from tessellate.core import cjk, filetypes
 from tessellate.core.database import (
-    Attachment,
-    AuditLog,
-    Category,
     Conversation,
     Entry,
-    LIKE_ESCAPE,
     like_escape,
 )
-from tessellate.core import events, reading_bin, recordings
+from tessellate.core import reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry.manager import shown_tags
 from tessellate.entry.manager_text import extract_title, join_blocks, readable_embeds, remove_title, strip_inline_markdown
 from tessellate.entry.properties import strip as strip_properties
+from tessellate.api import study_sets
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
 
 router = APIRouter(tags=["library"])
@@ -133,7 +130,7 @@ _CAPTION_ECHO = re.compile(r"^([^\n!][^\n]{0,200})\n+!\[\1\]\([^)\n]{0,500}\)[ \
 
 def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
     # A note's or document's `---` properties block is data about it, never
-    # its opening words (GRAPH_PLAN, "Still open after KG1 to KG9").
+    # its opening words (GRAPH_PLAN, "After KG1 to KG9").
     text = _CAPTION_ECHO.sub(r"\1", readable_embeds(strip_properties(text or "")))
     if len(text) > CLIP_WINDOW:
         end = text.rfind("\n", 0, CLIP_WINDOW)
@@ -229,20 +226,33 @@ def _entry_kind(entry: Entry) -> str:
     return entry.board_kind or "note"
 
 
+def _code_detail(doc) -> str:
+    lines = filetypes.code_lines(doc.content)
+    return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
+
+
 def _documents(session: Session, q: str = "") -> list[dict]:
     rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
     items = []
     for doc in rows:
         words = cjk.word_count(doc.content)
+        studied = study_sets.marked(doc)
+        #: A code file is its lines and its type, as its Documents row says (L-documents-165).
+        code = not studied and filetypes.is_code(doc.file_type)
         items.append(
             {
-                #: A diagram is a document of the `mmd` type (1546 D5), listed and counted apart.
-                "kind": "diagram" if doc.file_type == DIAGRAM_FILE_TYPE else "document",
+                #: A diagram is a document of the `mmd` type (1546 D5), and a quiz or deck one Chat
+                #: keeps (L-chat-285), each listed and counted apart.
+                "kind": studied["kind"] if studied else "diagram" if doc.file_type == DIAGRAM_FILE_TYPE else "document",
                 "id": doc.id,
                 "title": doc.title or "Untitled",
-                "preview": _clip(doc.content),
+                #: A quiz's card shows its questions, never the answers.
+                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else doc.content),
                 "updated_at": doc.updated_at.isoformat(),
-                "detail": f"{words:,} word{'' if words == 1 else 's'}",
+                "detail": study_sets.detail(studied) if studied else _code_detail(doc) if code else f"{words:,} word{'' if words == 1 else 's'}",
+                "file_type": filetypes.normalise(doc.file_type),
+                #: The words that take the quiz or deck again in Chat.
+                "retake": studied.get("retake", "") if studied else None,
                 # What "biggest" means for this kind. Deliberately not
                 # normalised across kinds: comparing a document's words with
                 # an image's bytes would be a number that sorts and means
@@ -258,22 +268,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
 
 
 def _chats(session: Session, q: str = "") -> list[dict]:
-    stmt = select(Conversation)
-    if q:
-        # `messages` is the turns' JSON, so this also matches a key name like
-        # "role"; harmless, since every chat has one and a person searching for
-        # "role" among their chats gets them all, which is what they asked.
-        stmt = stmt.where(
-            or_(
-                Conversation.title.ilike(_like(q), escape=LIKE_ESCAPE),
-                Conversation.messages.ilike(_like(q), escape=LIKE_ESCAPE),
-            )
-        )
-    rows = session.scalars(
-        stmt
-        .order_by(Conversation.pinned.desc(), Conversation.updated_at.desc())
-        .limit(PER_KIND_LIMIT)
-    )
+    rows = library_repo.chats(session, _like(q) if q else None, PER_KIND_LIMIT)
     items = []
     for chat in rows:
         try:
@@ -286,9 +281,20 @@ def _chats(session: Session, q: str = "") -> list[dict]:
             (m.get("content", "") for m in messages if m.get("role") == "user"), ""
         )
         turns = len(messages) // 2
+        needle = q.casefold()
+        #: Which message holds the words searched for (L78), so the hit opens there.
+        turn = next(
+            (
+                at
+                for at, m in enumerate(messages)
+                if needle and isinstance(m, dict) and needle in str(m.get("content", "")).casefold()
+            ),
+            None,
+        )
         items.append(
             {
                 "kind": "chat",
+                "turn": turn,
                 "id": chat.id,
                 "title": chat.title or "Untitled chat",
                 # The first question, because you remember what you asked far
@@ -296,6 +302,7 @@ def _chats(session: Session, q: str = "") -> list[dict]:
                 # same reasoning the conversation list already used.
                 "preview": _clip(first_question),
                 "updated_at": chat.updated_at.isoformat(),
+                "last_at": _last_at(chat, messages),
                 "detail": f"{turns} turn{'' if turns == 1 else 's'}",
                 "size": turns,
                 "entry_id": None,
@@ -313,19 +320,7 @@ def _images(session: Session) -> list[dict]:
     silently hid the PDF beside it would be lying about what it holds. The
     filter is called Files for that reason, and images are what it mostly is.
     """
-    rows = session.execute(
-        select(Attachment, Entry)
-        .join(Entry, Attachment.entry_id == Entry.id)
-        .where(
-            Entry.is_deleted == False,  # noqa: E712
-            # An attachment on a private note is as private as the note. The
-            # Library is a browsing surface and would otherwise be the one
-            # place a locked-away note's contents show up in plain sight.
-            Entry.is_private == False,  # noqa: E712
-        )
-        .order_by(Attachment.created_at.desc())
-        .limit(PER_KIND_LIMIT)
-    ).all()
+    rows = library_repo.attached_files(session, PER_KIND_LIMIT)
     items = []
     for attachment, entry in rows:
         # Reported: "sketches appear in the files section in the library all
@@ -369,15 +364,7 @@ def _archive(session: Session) -> list[dict]:
     word matches would give the user two places deleted notes might be; showing
     the bin here is the same list from the surface built for finding things.
     """
-    rows = session.scalars(
-        select(Entry)
-        .where(
-            Entry.is_deleted == True,  # noqa: E712
-            Entry.is_private == False,  # noqa: E712
-        )
-        .order_by(Entry.created_at.desc())
-        .limit(PER_KIND_LIMIT)
-    ).all()
+    rows = library_repo.binned_notes(session, PER_KIND_LIMIT)
     # Same reasoning as `_notes()` below: a bin card showed a sketch's
     # drawing (a real Attachment) but nothing for a pasted-image note (inline
     # markdown, no Attachment): the bin shouldn't be less consistent than
@@ -475,24 +462,22 @@ def _first_image_by_entry(session: Session, entry_ids: list[int]) -> dict[int, i
     """The first image attachment of each note, one query for the page."""
     thumb_by_entry: dict[int, int] = {}
     if entry_ids:
-        thumb_rows = session.execute(
-            select(Attachment.entry_id, Attachment.id)
-            .where(Attachment.entry_id.in_(entry_ids), Attachment.mime.like("image/%"))
-            .order_by(Attachment.created_at.asc())
-        ).all()
+        thumb_rows = library_repo.first_images(session, entry_ids)
         for owner_id, attachment_id in thumb_rows:
             thumb_by_entry.setdefault(owner_id, attachment_id)
     return thumb_by_entry
 
 
+def _last_at(chat: Conversation, messages: list) -> str:
+    """When the chat was last spoken in: the last message's own stamp, else the row's time.
+    `updated_at` also moves on a pin or a rename, so the card shows this one (L512)."""
+    last = messages[-1].get("at") if messages and isinstance(messages[-1], dict) else None
+    return str(last or chat.updated_at.isoformat())
+
+
 def _shelved_chats(session: Session) -> list[dict]:
     items = []
-    for chat in session.scalars(
-        select(Conversation)
-        .where(Conversation.archived_at.is_not(None))
-        .order_by(Conversation.archived_at.desc())
-        .limit(PER_KIND_LIMIT)
-    ).all():
+    for chat in library_repo.shelved_chats(session, PER_KIND_LIMIT):
         try:
             messages = json.loads(chat.messages)
         except (ValueError, TypeError):
@@ -508,6 +493,7 @@ def _shelved_chats(session: Session) -> list[dict]:
                 "title": chat.title or "Untitled chat",
                 "preview": _clip(first_question),
                 "updated_at": chat.archived_at.isoformat(),
+                "last_at": _last_at(chat, messages),
                 "detail": "archived",
                 "size": len(messages) // 2,
                 "entry_id": None,
@@ -560,16 +546,7 @@ def _shelved(session: Session) -> list[dict]:
     `"note"`/`"chat"`/`"document"`, since `"kind": "shelved"` alone no
     longer says which unarchive route or menu the frontend should use.
     """
-    rows = session.scalars(
-        select(Entry)
-        .where(
-            Entry.archived_at.is_not(None),
-            Entry.is_deleted == False,  # noqa: E712
-            Entry.is_private == False,  # noqa: E712
-        )
-        .order_by(Entry.archived_at.desc())
-        .limit(PER_KIND_LIMIT)
-    ).all()
+    rows = library_repo.shelved_notes(session, PER_KIND_LIMIT)
     # Same reasoning as `_notes()`/`_archive()`: this shouldn't be less
     # consistent about sketch vs. pasted-image thumbnails than either.
     entry_ids = [entry.id for entry in rows]
@@ -593,15 +570,6 @@ def _shelved(session: Session) -> list[dict]:
         for doc in documents_repo.shelved(session, PER_KIND_LIMIT)
     )
     return items
-
-
-#: The rows `_notes` lists, as a where-clause, so its page and its total can
-#: never disagree about what counts as a live note.
-_LIVE_NOTE = (
-    Entry.is_deleted == False,  # noqa: E712
-    Entry.archived_at.is_(None),
-    Entry.is_draft == False,  # noqa: E712
-)
 
 
 def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # noqa: ANN001
@@ -669,31 +637,7 @@ def _notes(session: Session, q: str = "") -> list[dict]:
     entirely would make the Library quietly disagree with the notebook's own
     total, and showing their text would defeat the encryption.
     """
-    rows = session.execute(
-        select(Entry, Category.name)
-        .outerjoin(Category, Entry.category_id == Category.id)
-        # A draft is unfinished by definition, the Notes tab's own browse
-        # list already keeps every draft out of "All notes" and every
-        # category filter (`app.js`'s `!e.is_draft` throughout) for exactly
-        # that reason. This query didn't match it: an unfinished draft was
-        # showing up as a first-class card in Library → "Everything",
-        # reported directly ("draft notes appear as regular notes in the
-        # main library section").
-        .where(*_LIVE_NOTE)
-        # A search matches before the page is cut, so it reaches a note older
-        # than the newest PER_KIND_LIMIT (INBOX 424). Never a private note:
-        # its content is ciphertext, and a match on it would say something
-        # about what the encryption is hiding.
-        .where(
-            *(
-                (Entry.is_private == False, Entry.content.ilike(_like(q), escape=LIKE_ESCAPE))  # noqa: E712
-                if q
-                else ()
-            )
-        )
-        .order_by(Entry.pinned.desc(), Entry.created_at.desc())
-        .limit(PER_KIND_LIMIT)
-    ).all()
+    rows = library_repo.notes(session, _like(q) if q else None, PER_KIND_LIMIT)
     # A sketch is a note whose actual content is an Attachment, not text, the
     # caption is all `preview` had to show, which is why a sketch card in the
     # Library read as a bare title with nothing under it. One bulk query for
@@ -724,17 +668,7 @@ def _highlights(session: Session, q: str = "") -> list[dict]:
     here. One item per passage, `entry_id` pointing at its note, which is what
     pressing the card opens.
     """
-    rows = session.execute(
-        select(Entry)
-        .where(
-            *_LIVE_NOTE,
-            Entry.is_board == False,  # noqa: E712
-            Entry.is_private == False,  # noqa: E712
-            Entry.content.contains("=="),
-        )
-        .order_by(Entry.created_at.desc())
-        .limit(HIGHLIGHT_NOTES_SCANNED)
-    ).scalars()
+    rows = library_repo.notes_with_marks(session, HIGHLIGHT_NOTES_SCANNED)
     wanted = q.lower()
     items: list[dict] = []
     for entry in rows:
@@ -801,6 +735,8 @@ _ENTITY_WORDS = {
     #: A saved element, shape or template in the board library.
     "library_item": "a library item",
     "space": "a space",
+    #: A set of notes gathered by hand (routes_groups.py, L-world-class-172).
+    "group": "a group",
     "category": "a category",
     "document": "a document",
     "conversation": "a chat",
@@ -849,17 +785,7 @@ def _drafts(session: Session) -> list[dict]:
     note is in, not a different kind of object, so it belongs in the filter
     row beside Notes and Documents rather than in a tab of its own.
     """
-    rows = session.execute(
-        select(Entry, Category.name)
-        .outerjoin(Category, Entry.category_id == Category.id)
-        .where(
-            Entry.is_deleted == False,  # noqa: E712
-            Entry.archived_at.is_(None),
-            Entry.is_draft == True,  # noqa: E712
-        )
-        .order_by(Entry.created_at.desc())
-        .limit(PER_KIND_LIMIT)
-    ).all()
+    rows = library_repo.drafts(session, PER_KIND_LIMIT)
 
     items = []
     for entry, category in rows:
@@ -898,42 +824,7 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     space hook narrows every other read; a row about anything else is the
     notebook's and shows in every space.
     """
-    query = (
-        select(
-            AuditLog.id,
-            AuditLog.action,
-            AuditLog.entity_type,
-            AuditLog.entity_id,
-            AuditLog.detail,
-            AuditLog.created_at,
-        )
-        # The bookkeeping events (a version snapshotted before an edit, the
-        # dates re-resolved because the text changed) always accompany the
-        # edit that caused them, so a feed that shows both says everything
-        # twice and buries the half a person recognises.
-        .where(AuditLog.action.notin_(sorted(events.QUIET_ACTIONS)))
-    )
-    workspace = session.info.get("workspace_id")
-    scoped = bool((workspace and workspace != "all") or session.info.get("hidden_workspaces"))
-    if q or scoped:
-        query = query.outerjoin(
-            Entry, and_(AuditLog.entity_type == "entry", Entry.id == AuditLog.entity_id)
-        )
-    if scoped:
-        query = query.where(or_(AuditLog.entity_type != "entry", Entry.id.is_not(None)))
-    if q:
-        # A note's own events carry no sentence (its words are the note), so
-        # a row about a note matches on the note's text as well.
-        pattern = f"%{like_escape(q)}%"
-        query = query.where(
-            or_(
-                AuditLog.detail.ilike(pattern, escape=LIKE_ESCAPE),
-                Entry.content.ilike(pattern, escape=LIKE_ESCAPE),
-            )
-        )
-    rows = session.execute(
-        query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(PER_KIND_LIMIT)
-    ).all()
+    rows = library_repo.activity(session, q, PER_KIND_LIMIT)
     items = []
     for row in rows:
         word = _ACTION_WORDS.get(row.action, row.action.capitalize())
@@ -1028,17 +919,12 @@ def _totals(session: Session) -> dict[str, int]:
     """The real size of the kinds that grow past a page: live notes,
     documents and chats. Everything else stays well under PER_KIND_LIMIT in
     any notebook this app has seen, and is counted from the page as before."""
-    def count(stmt) -> int:
-        return int(session.scalar(stmt) or 0)
-
     diagrams = documents_repo.count(session, DIAGRAM_FILE_TYPE)
     return {
-        "note": count(
-            select(func.count(Entry.id)).where(*_LIVE_NOTE, Entry.is_board == False)  # noqa: E712
-        ),
-        "document": documents_repo.count(session) - diagrams,
+        "note": library_repo.live_note_count(session),
+        "document": documents_repo.count(session) - diagrams - study_sets.count(session),
         "diagram": diagrams,
-        "chat": count(select(func.count(Conversation.id))),
+        "chat": library_repo.chat_count(session),
     }
 
 

@@ -17,7 +17,7 @@ import pytest
 from tessellate.ai import composer, composer_read
 from tessellate.ai import composer_phrases
 from tests import _composer_eval as ev
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 TODAY = date(2026, 10, 6)
 #: Spelled by its code point: the lint reads this file too.
@@ -236,12 +236,9 @@ def test_a_list_of_plain_phrases_reads_in_sentence_case():
 def test_compare_draws_two_sides_with_measured_counts():
     result = ask("Compare Lisbon and Porto")
     text = result["text"]
-    assert text.startswith(
-        tuple(
-            f"{lead}one mentions Lisbon and one mentions Porto.\n\n**Lisbon**\n"
-            for lead in composer_phrases.phrase_options("of_found") + composer_phrases.phrase_options("across_found")
-        )
-    ), text
+    #: Intent unchanged (the lead names only what follows); the "Of the notes found," opener is gone: the counts open it (L205, D20).
+    assert text.startswith("One note mentions Lisbon and one mentions Porto.\n\n**Lisbon**\n"), text
+    assert not any(text.startswith(lead) for lead in composer_phrases.phrase_options("of_found") + composer_phrases.phrase_options("across_found")), text
     #: The lead names only what follows (probe P15, ledger row 443): no
     #: sentence promising the sides before the sides, under 14 words.
     assert len(text.split("\n", 1)[0].split()) <= 14, text
@@ -277,7 +274,7 @@ def test_yes_no_never_answers_yes_or_no():
     #: INBOX 741: a sentence holding every word asked is said as the notes'
     #: answer ("Going by your notes, ..."), never as a yes or a no.
     assert first.startswith(
-        tuple(text for key in ("closest_a", "closest_b", "going_by", "notes_have") for text in composer_phrases.phrase_options(key))
+        tuple(text for key in ("closest_a", "closest_b", "going_by", "notes_have", "not_that", "only_plan") for text in composer_phrases.phrase_options(key))
     )
     assert "Beta testers did not know Harbor works offline." in first
     assert not re.search(r"\b(yes|no)\b[,.]", result["text"].split("\n\n", 1)[0], re.I)
@@ -460,7 +457,7 @@ def test_an_answer_no_model_wrote_says_so_in_its_support_notice() -> None:
     """INBOX 724: "this message needs to be altered as a model wasnt used"."""
     from pathlib import Path
 
-    routes = Path("src/tessellate/api/routes_chat.py").read_text(encoding="utf-8")
+    routes = __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
     #: The mark moved into `grounding.composed_support` (INBOX 1706), which the
     #: live and the saved turn both call, so the route must call it.
     grounding = Path("src/tessellate/ai/grounding.py").read_text(encoding="utf-8")
@@ -485,9 +482,8 @@ def test_citations_are_numbered_marks_and_no_bracketed_title_is_written_or_linke
     """Q1 (the owner, 2026-11-10; built by D25): the mark is the citation. The
     bracketed "[**Title**]" is no longer written and `linkCitedTitles`, which
     only ever matched it, is gone; a quoted sentence still takes its style."""
-    from pathlib import Path
 
-    assert "linkCitedTitles" not in Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    assert "linkCitedTitles" not in frontend_text("ask-compose.js")
     caller = with_pieces("capture-ask.js")
     assert "linkCitedTitles" not in caller
     assert "markSaidSentences(targets, sentences)" in caller

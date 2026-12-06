@@ -12,12 +12,18 @@ from __future__ import annotations
 import contextvars
 import functools
 import re
-import unicodedata
 
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
-from tessellate.ai import common_words, composer_sides, composer_tables, question_noise, recognise as rec, variants
+from tessellate.ai import common_words, composer_sides, composer_tables, question_noise, recognise as rec
+from tessellate.ai.composer_stem import (  # noqa: F401
+    IRREGULAR_PAST,
+    _NOT_PLURAL,
+    _stem,
+    _stem_plain,
+    _unaccented,
+)
 from tessellate.search import query as query_understanding
 
 
@@ -219,6 +225,34 @@ def what_is(text: str) -> str:
     return _DEFINE.sub(r"what is \1", " ".join(text.split()))
 
 
+_RECAP_PERIOD = lazy_compile(
+    r"^(?:please\s+)?(?:sum up|summari[sz]e|recap|round up|give me a (?:summary|recap) of)\s+(?:my\s+)?(?:notes\s+(?:from|in|of)\s+)?(?:the\s+)?"
+    #: Month names only: "summarise this week" is the week in review (`review_words`, audit 2 G4), as "summarise my week" is.
+    r"(?P<m>january|february|march|april|may|june|july|august|september|october|november|december)\s*[?.!]*$",
+    re.I,
+)
+
+
+def recap_as_recall(text: str) -> str:
+    """"sum up my november" asks what the month held, by theme, as "what did I do in November" does (L-chat-337)."""
+    found = _RECAP_PERIOD.match(text.strip())
+    if not found:
+        return text
+    return f"what did I do in {found.group('m')}"
+
+
+_OWNED = lazy_compile(r"\b(?:the|a|an|my|our|your|his|her|their|this|that)$", re.I)
+
+
+def _without_trailer(text: str) -> str:
+    """The text without a sign-off ("thanks", "bro"); "feed the dog" keeps its dog (L-chat-329):
+    a word after an article or "my" is the thing asked about, not who is addressed."""
+    found = _TRAILERS.search(text)
+    if found is None or _OWNED.search(text[: found.start()]):
+        return text
+    return _TRAILERS.sub(r"\1", text)
+
+
 def rephrase(question: str) -> str:
     """The question with its casual wrapper off: "hey, can you remind me
     when the dentist is please?" reads as "when the dentist is?". Text-speak
@@ -230,7 +264,7 @@ def rephrase(question: str) -> str:
         before = text
         for pattern in _WRAPPERS:
             text = pattern.sub("", text)
-        text = _TRAILERS.sub(r"\1", text)
+        text = _without_trailer(text)
         for pattern, spelled in _CONTRACTIONS:
             text = pattern.sub(spelled, text)
         if text == before:
@@ -267,24 +301,6 @@ def classify(question: str, embed=None) -> str:  # noqa: ANN001
     return "what"
 
 
-#: Words whose final "s" is not a plural: "news" is not "new", "lens" not
-#: "len" (the stemmer's own rule, below; found by the 2026-10-10 triage).
-_NOT_PLURAL = frozenset("atlas canvas news lens gas yes always perhaps series species means mathematics physics".split())
-
-
-_VOWELS = "aeiou"
-
-
-def _one_syllable_cvc(w: str) -> bool:
-    """A stem of one vowel group ending consonant, vowel, consonant ("hir",
-    "mak", "writ"): the shape that lost a silent "e" to its suffix (Porter's
-    *o rule, held to one syllable so "open" never becomes "opene")."""
-    if len(w) < 3 or w[-1] in _VOWELS + "wxy" or w[-2] not in _VOWELS or w[-3] in _VOWELS:
-        return False
-    groups = re.findall(r"[aeiou]+", w)
-    return len(groups) == 1
-
-
 @functools.cache
 def _overview():
     """composer_overview, imported on the first overview question rather than
@@ -294,89 +310,10 @@ def _overview():
     return composer_overview
 
 
-@functools.lru_cache(maxsize=1 << 16)
-def _unaccented(word: str) -> str:
-    """"josé" as "jose": the key a word is matched on, so a name typed on a
-    phone keyboard without its accents meets the note that has them (E14)."""
-    if word.isascii():
-        return word
-    return "".join(c for c in unicodedata.normalize("NFKD", word) if not unicodedata.combining(c))
-
-
-def _stem(word: str) -> str:
-    """A light stem, so "testers" meets "tester" and "booked" meets "book".
-
-    Suffixes only, and only on words long enough that taking one off leaves a
-    word: a stemmer that turned "news" into "new" would match the wrong notes.
-    A word without a suffix is left whole, so "same" is never "sam" (engine
-    probe P1: "who is Sam" quoted "Same breakfast as the long runs"); the
-    silent "e" a suffix took ("hiring", "making") is put back instead.
-    """
-    #: One key for the UK and US spellings ("colour" meets "color", INBOX
-    #: 895); the answer is still made from the note's own words.
-    return _stem_plain(variants.canonical(_unaccented(word.lower())))
-
-
-#: Plurals whose singular ends in f or fe: "find notes about knives" must meet
-#: "Knife sharpening" (grading round 1324).
-_F_PLURALS = {"knives": "knife", "wives": "wife", "shelves": "shelf", "loaves": "loaf", "leaves": "leaf", "halves": "half", "calves": "calf"}
-
-
-#: Past forms no suffix rule folds, so a question that says "run" meets the
-#: note that says "Ran" (audit 1030 Z4: "when did I run 8 km" answered with
-#: another run's sentence). Only forms that are rarely another word: not
-#: "saw", "left", "found", "felt".
-IRREGULAR_PAST = variants.IRREGULAR_PAST
-
-
-def _stem_plain(word: str) -> str:
-    """`_stem` without the spelling key: what the import-time tables use, so
-    importing the composer never loads the English list."""
-    w = word.lower()
-    if w in _NOT_PLURAL:
-        return w
-    if w in IRREGULAR_PAST:
-        return IRREGULAR_PAST[w]
-    if w in _F_PLURALS:
-        return _F_PLURALS[w]
-    return _strip_suffix(w)
-
-
-def _suffix_fits(w: str, suffix: str, least: int) -> bool:
-    """`w` ends in `suffix` and keeps a stem of `least` letters (or is a
-    "baked", "liked", "named": a three-letter stem that lost a silent "e";
-    it ends in a consonant; "ahead" and "bread" do not qualify)."""
-    short_ed = suffix == "ed" and len(w) == 5 and w[2] not in "aeiou" + "y" and w[-3] not in _VOWELS and _one_syllable_cvc(w[:-2])
-    return w.endswith(suffix) and (len(w) - len(suffix) >= least or short_ed)
-
-
-def _after_suffix(w: str, suffix: str) -> str:
-    """"running" is "run" and "stopped" is "stop": the doubled last
-    consonant a suffix brought is taken off with it (INBOX 725, measured:
-    "what do my notes say about running" missed every note that says "run"
-    or is tagged it); "baked" gets its "e" back."""
-    if suffix not in ("ing", "ed"):
-        return w
-    if len(w) >= 3 and w[-1] == w[-2] and w[-1] not in "aeioulsz":
-        return w[:-1]
-    return w + "e" if _one_syllable_cvc(w) else w
-
-
-def _strip_suffix(w: str) -> str:
-    for suffix, keep, least in (("ies", "y", 4), ("ing", "", 3), ("ed", "", 4), ("es", "", 3), ("s", "", 3)):
-        if not _suffix_fits(w, suffix, least):
-            continue
-        if suffix == "s" and w.endswith(("ss", "us", "is")):
-            break
-        if suffix == "es" and not w.endswith(("ches", "shes", "sses", "xes", "zes")):
-            continue
-        w = w[: len(w) - len(suffix)] + keep
-        #: A plural of an "-ing" or "-ed" word folds like the word: "meetings"
-        #: and "meeting" are one key (audit 1031 C8).
-        if suffix in ("s", "es") and w.endswith(("ing", "ed")):
-            return _strip_suffix(w)
-        return _after_suffix(w, suffix)
-    return w
+def asked_whole(question: str) -> bool:
+    """A question, or a subject asked about as a whole ("an overview of my
+    sourdough notes"): no bare name to ask "which do you mean" about (L-chat-31)."""
+    return bool(_ASKS_FIRST.match(rephrase(question)) or _overview().topic(question))
 
 
 #: Words that name the same thing in a notebook, so "how much will the trip
@@ -622,6 +559,7 @@ _COMPARE_EXTRA = lazy_compile(composer_tables.COMPARE_SHAPE_EXTRA, re.I)
 
 
 _NOTES_NOUNS = ("note", "notes", "entries")
+_TODO_NAMES = frozenset(("todo", "to-do", "to do", "todos", "to dos"))
 
 
 _SIDE_NUMBERS = r"one|two|three|four|five|1|2|3|4|5|first|second|third|a|b|c|old|new"
@@ -714,7 +652,8 @@ def compare_sides(question: str) -> tuple[str, ...] | None:
         #: "the Porto and Lisbon notes": one "notes" names every side.
         shared = bool(raw) and raw[-1].rpartition(" ")[2].casefold() in _NOTES_NOUNS
         sides = [_bare_side(side, shared_noun=shared) for side in raw]
-        sides = [side for side in sides if subject_terms(side)]
+        #: The `_TODO_NAMES` are a note's name here, though the parser reads them as the command (L-chat-6).
+        sides = [side for side in sides if subject_terms(side) or side.casefold().strip() in _TODO_NAMES]
         if len(sides) >= composer_sides.MIN_SIDES:
             return None if _one_category(tuple(sides)) else tuple(sides[: composer_sides.MAX_SIDES])
     pair = _lower_pair(text)
@@ -796,3 +735,7 @@ def asks_time(question: str | None) -> bool:
 
 def asks_written_when(question: str) -> bool:
     return bool(_WRITTEN_WHEN.search(question or "")) and not _NOT_ONE_NOTE.search(question or "")
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['SHAPES', 'SYNONYM_WEIGHT', 'IRREGULAR_PAST', '_NOT_PLURAL', '_stem', '_stem_plain', '_unaccented']

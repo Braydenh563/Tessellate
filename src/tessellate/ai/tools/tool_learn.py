@@ -8,7 +8,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from sqlalchemy.orm import Session
-from tessellate.ai.tools._common import ToolError
+import tessellate.ai.tools._common as _common
 from tessellate.core import deps, private_turn
 from tessellate.ai import memory
 from sqlalchemy import select
@@ -38,12 +38,12 @@ def _save_user_preference(session: Session, args: dict) -> dict:
     if private_turn.active():
         #: The agent is not offered this tool in a private chat; this is the
         #: write's own refusal, for a path that offers the whole registry.
-        raise ToolError("Nothing is saved from a private chat.")
+        raise _common.ToolError("Nothing is saved from a private chat.")
     pref = str(args.get("preference") or "").strip()
     if not pref:
-        raise ToolError("Must provide 'preference'.")
+        raise _common.ToolError("Must provide 'preference'.")
     if len(pref) > MAX_PREFERENCE_CHARS:
-        raise ToolError(
+        raise _common.ToolError(
             f"That preference is too long, keep it under {MAX_PREFERENCE_CHARS} "
             "characters. Save the rule, not the explanation."
         )
@@ -59,7 +59,7 @@ def _save_user_preference(session: Session, args: dict) -> dict:
         }
     active = [row for row in existing if row.active]
     if len(active) >= MAX_ACTIVE_PREFERENCES:
-        raise ToolError(
+        raise _common.ToolError(
             f"There are already {len(active)} saved preferences, which is the "
             "limit. Ask the user which one to drop before saving another."
         )
@@ -77,7 +77,7 @@ def _save_user_preference(session: Session, args: dict) -> dict:
     # the prompt, and the chat and Settings both show it as waiting for an
     # answer. The model is told plainly that it is not in force yet, so it does
     # not go on to behave as though it were.
-    row = UserPreference(content=pref, active=False, proposed=True)
+    row = UserPreference(content=pref, active=False, proposed=True, source=_common.proposer())
     session.add(row)
     session.commit()
     session.refresh(row)
@@ -118,8 +118,28 @@ def _audit_link_reasons(session: Session, args: dict) -> dict:
     from tessellate.ai import links
 
     limit = int(args.get("limit", 50))
-    updated = links.audit_vague_links(session, deps.get_model_manager(), deps.get_ollama(), limit)
-    return {"updated": updated, "message": f"Successfully audited and rewrote {updated} link reasons."}
+    batch: dict = {}
+    updated = links.audit_vague_links(session, deps.get_model_manager(), deps.get_ollama(), limit, batch)
+    result = {"updated": updated, "message": f"Successfully audited and rewrote {updated} link reasons."}
+    if batch.get("log_id"):
+        result["undo"] = {"tool": "restore_link_reasons", "arguments": {"log_id": batch["log_id"]}}
+    return result
+
+
+def _restore_link_reasons(session: Session, args: dict) -> dict:
+    """The undo `audit_link_reasons` hands back: its batch's old reasons, from the audit-log row it wrote."""
+    from tessellate.ai import links
+
+    restored = links.restore_link_reasons(session, int(args.get("log_id") or 0))
+    return {"restored": restored, "message": f"Put back {restored} link reasons."}
+
+
+RESTORE_LINK_REASONS = _common.ToolSpec(
+    "restore_link_reasons",
+    "Put back link reasons an audit rewrote. Pass the log_id its undo gave; only for undoing an audit.",
+    {"type": "object", "properties": {"log_id": {"type": "integer", "description": "The undo's log id"}}, "required": ["log_id"]},
+    _restore_link_reasons,
+)
 
 def _check_learned(session: Session, args: dict) -> dict:
     """Check what it learned (decision 68, `ai/learned_audit_run.py`): re-read
@@ -156,7 +176,7 @@ def _find_contradictions(session: Session, args: dict) -> dict:
     `override_ai(...)` fake reaches this tool the same way.
     """
     from tessellate.ai import tensions
-    from tessellate.ai.embeddings import similar_pairs
+    from tessellate.ai.embeddings_pairs import similar_pairs
 
     ollama = deps.get_ollama()
     if not ollama.is_running():

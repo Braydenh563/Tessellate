@@ -24,12 +24,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import with_pieces
+from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
-LIFE = unwrapped((JS / "atlas-life.js").read_text(encoding="utf-8"))
+MOTION = unwrapped_whole(JS / "atlas-motion.js")
+LIFE = unwrapped_whole(JS / "atlas-life.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -139,8 +141,8 @@ def test_the_wake_marks_the_figure_for_a_fresh_read() -> None:
 
 @needs_node
 def test_the_breath_reads_the_rise_clock_once_not_each_step() -> None:
-    # Intent moved (atlasidle2): the breath is a Web Animation set once, so the
-    # rise's clock is read at the start (and a retune), never per step.
+    # Intent moved (atlasidle2, then L138, then the merge of #230): the breath is a Web Animation set once and eased
+    # through `NMB_CURVE`, so the rise's clock is read at the start (and a retune), never per step.
     swell = re.search(r"^const ATLAS_BREATH_SWELL = .*;$", LIFE, re.M).group(0)
     out = _node(
         swell
@@ -151,6 +153,7 @@ let gets = 0;
 const rise = { effect: { getComputedTiming: () => ({ duration: 4600 }) }, startTime: 0 };
 Object.defineProperty(rise, "currentTime", { get() { gets += 1; return 0; } });
 Object.defineProperty(rise, "playState", { get() { gets += 1; return "running"; } });
+const NMB_CURVE = { inOut: "ease-in-out" };
 const torso = { animate: () => ({ cancel() {} }) };
 const box = { dataset: { atlasLook: "masculine" }, querySelectorAll: () => [torso], querySelector: () => ({ getAnimations: () => { gets += 1; return [rise]; } }) };
 for (let t = 0; t <= 4600; t += 100) atlasBreathFrame(box, true);
@@ -214,7 +217,7 @@ def test_lag_1657_tail_path_numbers_are_rounded_with_math_round():
     """INBOX 1657: the tail's paths are rounded ~3,000 times a draw; `toFixed`
     plus a unary plus made `atlasTailPaths` 2.8 to 3.9 ms a draw at 4x CPU,
     `Math.round(v * 100) / 100` 1.7 to 1.8 (same two decimals)."""
-    atlas = (JS / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     assert "const atlasFix = (v) => Math.round(v * 100) / 100;" in atlas
     assert "toFixed" not in atlas[atlas.index("function atlasStem("):atlas.index("//: **Hands and feet**")]
 
@@ -222,7 +225,7 @@ def test_lag_1657_tail_path_numbers_are_rounded_with_math_round():
 def test_lag_1657_character_jobs_run_one_task_each():
     """INBOX 1657: the seven jobs the characters' arrival releases were one
     161 ms task at 4x CPU (47 ms forced layout); each is its own task now."""
-    atlas = (JS / "atlas.js").read_text(encoding="utf-8")
+    atlas = with_pieces("atlas.js")
     body = atlas[atlas.index("function charactersArrived()"):]
     assert "const step = () => {" in body and "setTimeout(step, 0)" in body
     assert "for (const fn of waiting)" not in body
@@ -233,7 +236,7 @@ def _tail_kit(src: str) -> str:
     match = re.search(r"^const atlasTailKit = \(\(\) => \{$.*?^\}\)\(\);$", src, re.S | re.M)
     assert match, "atlasTailKit"
     return match.group(0) + "\nconst { paths: atlasTailPaths, num: atlasTailNum } = atlasTailKit;"
-ATLAS_JS = (JS / "atlas.js").read_text(encoding="utf-8")
+ATLAS_JS = with_pieces("atlas.js")
 
 
 def _tail_script(body: str) -> str:
@@ -307,3 +310,26 @@ def test_lag_1657_selection_popup_does_not_read_text_of_a_caret():
     sel = (JS / "selection.js").read_text(encoding="utf-8")
     body = sel[sel.index("function syncSelectionPopup()"):sel.index("function initSelectionPopup()")]
     assert body.index("!selection.isCollapsed ? selection.toString()") > 0
+
+
+@needs_node
+def test_a_wake_keeps_looking_while_the_css_change_lands() -> None:
+    """A wake's change can reach the probe a few frames late: a stretch's held arms crossfade in over
+    `--motion-base` (0.18s) and the read takes the raised line only past half way. The hold's quarter
+    second counts from the wake: carried over from the last rest, the first look after the wake saw the
+    old pose, called it held and stopped, and the arms rose only at the next unrelated wake (companionblend.js:
+    a stretch's arms still 840ms in, then cut as they began, run 0.06 against cut 0.17 px/ms)."""
+    out = _node(
+        RIG
+        + r"""
+ctx.__wake(box);
+run(60);
+ctx.__wake(box);
+run(6);
+ang = 1;
+run(30);
+process.stdout.write(JSON.stringify({ seen: rig.reads.map((r) => +r.ang.toFixed(1)) }));
+""",
+        MOTION,
+    )
+    assert out["seen"] == [57.3, 57.3], out

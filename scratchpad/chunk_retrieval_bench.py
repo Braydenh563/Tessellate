@@ -34,9 +34,12 @@ from pathlib import Path
 import numpy as np
 
 from tessellate.ai.embeddings import EmbeddingService
+from tessellate.ai import wiring
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.search import chunks, search_manager
+
+wiring.register()
 
 DIM = 384
 

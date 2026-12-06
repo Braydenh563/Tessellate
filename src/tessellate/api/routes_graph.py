@@ -16,27 +16,30 @@ import json
 import re
 import threading
 from typing import Annotated
-from datetime import datetime, timezone
+from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.embeddings import bytes_to_vector, similar_pairs
-from tessellate.api import bounds
-from tessellate.core import cjk, companion_events
+from tessellate.core import clock
+from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
+from tessellate.ai.embeddings_pairs import similar_pairs
+from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
-from tessellate.core.database import Attachment, EmbeddingRecord, Entry, NoteType
+from tessellate.core.database import (
+    Entry,
+    writes,
+)
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, paths
 from tessellate.entry import manager_wiki
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import properties as properties_repo
+from tessellate.repo import graph_layers
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import relation_types
 from tessellate.repo import relations as relations_repo
@@ -44,7 +47,6 @@ from tessellate.entry import topics as topic_finder
 from tessellate.search import search_manager
 
 router = APIRouter(tags=["graph"])
-
 
 
 def _age_days(created_at, now) -> int:  # noqa: ANN001  # datetime, kept off the signature for the import
@@ -103,13 +105,13 @@ SIMILAR_PER_NODE = 4
 # a deleted top id to the next row, so remove-then-add kept it (measured).
 _cache_lock = threading.Lock()
 _cache: dict[str, tuple] = {}
+_building: dict[str, threading.Lock] = {}
 #: KG6: topic summaries by their members and versions, newest last, capped.
 _summaries: dict[tuple, str] = {}
 SUMMARY_CACHE_MAX = 200
 
 
 def _graph_fingerprint(session: Session) -> tuple:
-    live = Entry.is_deleted == False  # noqa: E712
     return (
         # Which notebook. The cache is process-global while the counts below
         # are emphatically not unique, two notebooks holding three notes each
@@ -122,8 +124,9 @@ def _graph_fingerprint(session: Session) -> tuple:
         # an equal newest edit would otherwise share one centrality.
         str(session.info.get("workspace_id") or ""),
         tuple(sorted(session.info.get("hidden_workspaces") or ())),
-        session.scalar(select(func.count(Entry.id)).where(live)) or 0,
-        session.scalar(select(func.max(Entry.updated_at)).where(live)),
+        *graph_layers.live_count_and_newest(session),
+        # Two note writes in one clock tick share a newest edit.
+        writes(Entry),
         relations_repo.count(session),
         relations_repo.newest(session),
     )
@@ -140,9 +143,18 @@ def _cached(name: str, fingerprint: tuple, build):  # noqa: ANN001
         hit = _cache.get(name)
         if hit is not None and hit[0] == fingerprint:
             return hit[1]
-    value = build()
-    with _cache_lock:
-        _cache[name] = (fingerprint, value)
+        building = _building.setdefault(name, threading.Lock())
+    #: L-world-class-626: one build per name at a time. Eight clients asking
+    #: while notes changed each ran community detection on the same version;
+    #: the ones behind the first now wait and read its result.
+    with building:
+        with _cache_lock:
+            hit = _cache.get(name)
+            if hit is not None and hit[0] == fingerprint:
+                return hit[1]
+        value = build()
+        with _cache_lock:
+            _cache[name] = (fingerprint, value)
     return value
 
 
@@ -279,7 +291,7 @@ def _similarity_edges(
     invalidate this even when no note changed.
     """
     backend = deps.get_embeddings().backend_id()
-    fingerprint = (*_graph_fingerprint(session), backend)
+    fingerprint = _vector_fingerprint(session, backend)
 
     #: **One sweep, over the map's notes, whoever asks** (GRAPH_PLAN, 2026-10-05).
     #: The build used to read the caller's `node_ids` while the slot's key did
@@ -290,23 +302,7 @@ def _similarity_edges(
     #: pairs inside its own set: one sweep per version of the notebook, and
     #: the same answer in any order.
     def build() -> list[tuple[int, int, float]]:
-        wanted = set(
-            session.scalars(
-                select(Entry.id).where(
-                    Entry.is_deleted == False,  # noqa: E712
-                    Entry.is_draft == False,  # noqa: E712
-                    Entry.is_board == False,  # noqa: E712
-                )
-            )
-        )
-        records = session.scalars(
-            select(EmbeddingRecord).where(EmbeddingRecord.model_version == backend)
-        )
-        vectors = {
-            r.entry_id: bytes_to_vector(r.embedding)
-            for r in records
-            if r.entry_id in wanted
-        }
+        vectors = _note_vectors(session, backend)
         return similar_pairs(vectors, SIMILARITY_EDGE_THRESHOLD, per_node=SIMILAR_PER_NODE)
 
     # Already sorted best-first, so the cap below keeps the strongest edges.
@@ -318,7 +314,96 @@ def _similarity_edges(
     return scored[:MAX_SIMILARITY_EDGES]
 
 
-def _centrality(session: Session, similarity: bool, maps: bool) -> dict:
+def _vector_fingerprint(session: Session, backend: str) -> tuple:
+    """The key of anything computed from stored vectors: the notebook's
+    version, the backend, and the vectors themselves, since an embedding
+    written after a note's last edit moves no `updated_at`."""
+    return (*_graph_fingerprint(session), backend, *graph_layers.embedding_fingerprint(session, backend))
+
+
+def _note_vectors(session: Session, backend: str) -> dict:
+    """The stored vectors of the notes a similarity line means something for:
+    live, not a draft, not a board. A private note has none (`store_for_entry`
+    never writes one), so nothing sealed reaches a sweep from here."""
+    wanted = graph_layers.vector_note_ids(session)
+    records = graph_layers.vectors_for(session, backend)
+    return {r.entry_id: bytes_to_vector(r.embedding) for r in records if r.entry_id in wanted}
+
+
+def _layer_members(session: Session, documents: bool, entities: bool) -> dict[str, set[int]]:
+    """Which notes make up each document and entity node (`document:N`,
+    `entity:N`): the notes attached to a document, the notes naming an entity.
+    A private document is left out: its title and text are sealed, so it
+    gets no similarity line."""
+    members: dict[str, set[int]] = {}
+    if documents:
+        for document_id, entry_id in documents_repo.open_link_pairs(session):
+            members.setdefault(f"document:{document_id}", set()).add(entry_id)
+    if entities:
+        for entity_id, entry_id in graph_layers.mention_pairs(session):
+            members.setdefault(f"entity:{entity_id}", set()).add(entry_id)
+    return members
+
+
+def _layer_similarity_edges(
+    session: Session, documents: bool, entities: bool, present: set[str] | None = None
+) -> list[dict]:
+    """"Reads alike" lines for document and entity nodes (owner, 2026-11-12).
+
+    These nodes have no vector of their own: a document's is the mean of its
+    attached notes' vectors, an entity's the mean of the notes naming it, so
+    the line is *derived* (`"derived": true` on the edge) and says "about the
+    same things as". Only stored note vectors are averaged, and a private note
+    has none, so a sealed note can never lend a document its meaning, locked
+    vault or open. A node is never lined to a note it is already joined to.
+    `present` keeps only lines whose layer ends are on the map.
+    """
+    if not (documents or entities):
+        return []
+    backend = deps.get_embeddings().backend_id()
+    fingerprint = (*_vector_fingerprint(session, backend), *_layer_fingerprint(session, documents, entities))
+
+    def build() -> list[tuple]:
+        import numpy as np
+
+        vectors = _note_vectors(session, backend)
+        derived: dict[str, np.ndarray] = {}
+        joined: set[tuple[str, int]] = set()
+        for node, notes in _layer_members(session, documents, entities).items():
+            rows = []
+            for note in notes:
+                vector = vectors.get(note)
+                norm = float(np.linalg.norm(vector)) if vector is not None else 0.0
+                if norm:
+                    rows.append(vector / norm)
+                    joined.add((node, note))
+            if rows:
+                derived[node] = np.mean(rows, axis=0)
+        return derive_pairs(derived, vectors, SIMILARITY_EDGE_THRESHOLD, SIMILAR_PER_NODE, joined)
+
+    scored = [
+        {"source": a, "target": b, "kind": "similar", "score": round(score, 2), "derived": True}
+        for a, b, score in _cached(f"layer_similarity_{int(documents)}{int(entities)}", fingerprint, build)
+        if present is None or all(end in present for end in (a, b) if isinstance(end, str))
+    ]
+    return scored[:MAX_SIMILARITY_EDGES]
+
+
+def _layer_fingerprint(session: Session, documents: bool, entities: bool) -> tuple:
+    """What the document and entity layers add to a cache key: neither table
+    moves `_graph_fingerprint` (a link or a mention is not a note edit), so an
+    attach, a detach, an archive or a new mention must show here."""
+    key: tuple = ()
+    if documents:
+        key += documents_repo.link_fingerprint(session)
+    if entities:
+        key += graph_layers.mention_fingerprint(session)
+    return key
+
+
+def _centrality(
+    session: Session, similarity: bool, maps: bool, documents: bool = False, entities: bool = False
+) -> dict:
     """PageRank over the map's own picture, once per version of the notebook.
 
     **One number per note, the map's** (GRAPH_PLAN, "Decision made,
@@ -333,32 +418,33 @@ def _centrality(session: Session, similarity: bool, maps: bool) -> dict:
     on, built here from columns (`paths.build_light`) and never from a
     caller's index. A note is the same size in focus mode as on the map.
 
+    With `documents` / `entities` (owner, 2026-11-12) those nodes join the
+    ranked graph under their prefixed ids, so a document two notes share
+    lends them rank and carries its own; `/graph/local` never asks for them.
+
     Not a PageRank of the focus neighbourhood: centrality is a global
     property, and a local one would make the centre of every focus view its
     biggest dot whatever the notebook says about it.
     """
     use_similarity = similarity and not deps.get_config().get_preference("battery_efficient_mode")
-    fingerprint = (*_graph_fingerprint(session), use_similarity, maps)
+    fingerprint = (*_graph_fingerprint(session), use_similarity, maps, *_layer_fingerprint(session, documents, entities))
     if use_similarity:
-        fingerprint = (*fingerprint, deps.get_embeddings().backend_id())
+        backend = deps.get_embeddings().backend_id()
+        fingerprint = (*fingerprint, backend, *graph_layers.embedding_fingerprint(session, backend))
 
     def build() -> dict:
         extra: list[dict] = []
         if use_similarity:
-            ids = set(
-                session.scalars(
-                    select(Entry.id).where(
-                        Entry.is_deleted == False,  # noqa: E712
-                        Entry.is_draft == False,  # noqa: E712
-                        *(() if maps else (Entry.is_board == False,)),  # noqa: E712
-                    )
-                )
-            )
+            ids = graph_layers.similarity_note_ids(session, boards=maps)
             extra = _similarity_edges(session, ids, set())
-        index = paths.build_light(session, extra_edges=extra, drafts=False, boards=maps)
+            extra += _layer_similarity_edges(session, documents, entities)
+        index = paths.build_light(
+            session, extra_edges=extra, drafts=False, boards=maps, documents=documents, entities=entities
+        )
         return paths.pagerank(index)
 
-    return _cached(f"centrality_{int(use_similarity)}_{int(maps)}", fingerprint, build)
+    name = f"centrality_{int(use_similarity)}_{int(maps)}_{int(documents)}{int(entities)}"
+    return _cached(name, fingerprint, build)
 
 
 @router.get("/graph/match")
@@ -395,20 +481,11 @@ def _add_entity_nodes(
     an Entry id, which is what lets this be opt-in without breaking a
     consumer that assumes every node id is a note.
     """
-    from tessellate.core.database import Entity, EntityMention
 
-    mentions = list(
-        session.execute(
-            select(EntityMention.entity_id, EntityMention.entry_id).where(
-                EntityMention.entry_id.in_(node_ids)
-            )
-        )
-    )
+    mentions = graph_layers.mentions_in(session, node_ids)
     entity_ids = {m.entity_id for m in mentions}
     if entity_ids:
-        entities = {
-            e.id: e for e in session.scalars(select(Entity).where(Entity.id.in_(entity_ids)))
-        }
+        entities = graph_layers.entities_by_id(session, entity_ids)
         for entity_id, entity in entities.items():
             nodes.append(
                 {
@@ -459,9 +536,9 @@ def _add_document_nodes(
     """The documents attached to the notes, as their own nodes and edges.
 
     Lifted out of `graph` unchanged (WORLD_CLASS_PLAN A5). Same shape and
-    same reason as `_add_entity_nodes`: a prefixed id, an edge per real
-    `DocumentLink`, and nothing wired into centrality or the path index,
-    both of which are built entirely around Entry.
+    same reason as `_add_entity_nodes`: a prefixed id and an edge per real
+    `DocumentLink`; centrality and the path index take the same links
+    (`paths._add_layer_edges`).
     """
     doc_links = documents_repo.link_pairs(session, node_ids)
     #: **Every live document, not only the attached ones** (the owner: "the
@@ -499,7 +576,6 @@ def _add_document_nodes(
             for link in doc_links
             if link.document_id in documents
         )
-
 
 
 def _add_map_edges(
@@ -552,7 +628,6 @@ def _mark_board_nodes(entries: list, nodes: list[dict], board_ids: set[int]) -> 
 def _add_map_member_edges(
     session: Session, maps: set[int], edges: list[dict], node_ids: set[int], taken: set[frozenset[int]]
 ) -> None:
-    from tessellate.core.database import WhiteboardObject
 
     #: **`kind == "note"` only, and this is not a tidiness
     #: preference.** The first version queried every
@@ -565,12 +640,7 @@ def _add_map_member_edges(
     #: target: 1}`, a map joined to *itself* through a document
     #: node: on the second row it was ever given. An id is only
     #: meaningful with its table, and the kind is the table.
-    rows = session.execute(
-        select(WhiteboardObject.board_id, WhiteboardObject.data).where(
-            WhiteboardObject.board_id.in_(maps),
-            WhiteboardObject.kind == "note",
-        )
-    )
+    rows = graph_layers.map_note_rows(session, maps)
     for board_id, raw in rows:
         try:
             ref_id = (json.loads(raw or "{}") or {}).get("ref_id")
@@ -622,11 +692,7 @@ def _add_unresolved_nodes(
     """
     from bisect import bisect_left
 
-    live = session.execute(
-        select(Entry.content, Entry.source_path).where(
-            Entry.is_deleted == False, Entry.is_private == False  # noqa: E712
-        )
-    ).all()
+    live = graph_layers.wiki_sources(session)
     openings = sorted(manager_wiki.wiki_opening(content) for content, _ in live)
     stems = {
         (path or "").rsplit("/", 1)[-1].lower().removesuffix(".md").removesuffix(".markdown")
@@ -654,12 +720,7 @@ def _add_attachment_nodes(
     session: Session, nodes: list[dict], edges: list[dict], node_ids: set[int]
 ) -> None:
     """GRAPH_PLAN 514 (6): each file or picture on a note, as its own node."""
-    rows = session.scalars(
-        select(Attachment)
-        .where(Attachment.entry_id.in_(node_ids))
-        .order_by(Attachment.created_at.desc())
-        .limit(GRAPH_DOCUMENT_CAP)
-    )
+    rows = graph_layers.attachments_on(session, node_ids, GRAPH_DOCUMENT_CAP)
     for row in rows:
         key = f"attachment:{row.id}"
         nodes.append(
@@ -676,34 +737,10 @@ def _word_count(text: str | None) -> int:
     return cjk.word_count(text)
 
 
-#: What `/graph` reads of a note: the node's fields, the label's text (the
-#: memo below decides whether it is read), and what the opt-in layers need
-#: (a board's settings, a vault file's path for unwritten links).
-_GRAPH_COLUMNS = (
-    Entry.id,
-    Entry.content,
-    Entry.tags,
-    Entry.workspace_id,
-    Entry.category_id,
-    Entry.created_at,
-    Entry.updated_at,
-    Entry.edited_at,
-    Entry.access_count,
-    Entry.pinned,
-    Entry.graph_pin_x,
-    Entry.graph_pin_y,
-    Entry.parent_id,
-    Entry.is_board,
-    Entry.is_private,
-    Entry.board_settings,
-    Entry.source_path,
-)
-
-
 def _payload_key(session: Session, similarity: bool, include_maps: bool, include_tags: bool) -> tuple:
     """Everything the default `/graph` payload is made of, as one digest.
 
-    GRAPH_PLAN "Still open": the payload at 5,000 notes is 0.7 to 1.0 s warm
+    GRAPH_PLAN (the slow-payload item this answers): the payload at 5,000 notes is 0.7 to 1.0 s warm
     and 3 MB, and the fingerprint the centrality cache uses (counts and the
     newest edit) misses what moves a node without editing a note: a pin, an
     access count, an attachment, a note put on a map, a link's reason, the
@@ -713,7 +750,6 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
     the ORM so the space filter applies, as the payload's own reads do.
     """
     from tessellate.core import vault
-    from tessellate.core.database import WhiteboardObject
 
     digest = hashlib.blake2b(digest_size=16)
 
@@ -722,37 +758,21 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
             digest.update(repr(tuple(row)).encode())
         digest.update(b"|")
 
-    feed(
-        session.execute(
-            select(
-                Entry.id, Entry.updated_at, Entry.access_count, Entry.pinned, Entry.graph_pin_x,
-                Entry.graph_pin_y, Entry.category_id, Entry.tags, Entry.is_private, Entry.workspace_id,
-                Entry.parent_id, Entry.is_board, Entry.board_settings, Entry.source_path, Entry.created_at,
-            )
-            .where(Entry.is_deleted == False, Entry.is_draft == False)  # noqa: E712
-            .order_by(Entry.id)
-        )
-    )
+    feed(graph_layers.fingerprint_notes(session))
     feed(categories_repo.id_names(session))
     feed(relations_repo.columns(session, ordered=True))
-    feed(session.execute(select(Attachment.entry_id).distinct().order_by(Attachment.entry_id)))
-    feed(
-        session.execute(
-            select(WhiteboardObject.id, WhiteboardObject.board_id, WhiteboardObject.data)
-            .where(WhiteboardObject.kind == "note")
-            .order_by(WhiteboardObject.id)
-        )
-    )
+    feed(graph_layers.fingerprint_attachments(session))
+    feed(graph_layers.fingerprint_map_objects(session))
     digest.update(repr(sorted(relation_types.kinds(session).items())).encode())
     config = deps.get_config()
     with_similarity = similarity and not config.get_preference("battery_efficient_mode")
     if with_similarity:
-        feed(session.execute(select(func.count(EmbeddingRecord.id), func.max(EmbeddingRecord.created_at))))
+        feed(graph_layers.fingerprint_embeddings(session))
         #: Vectors from two models live in different spaces: a switch is a new
         #: payload though no note changed.
         digest.update(str(deps.get_embeddings().backend_id()).encode())
     #: A note type's name and colour paint the "Note type" rule (`type_colours`).
-    feed(session.execute(select(NoteType.id, NoteType.name, NoteType.colour).order_by(NoteType.id)))
+    feed(graph_layers.fingerprint_note_types(session))
     vault_key = vault.key()
     return (
         _graph_fingerprint(session),
@@ -761,7 +781,7 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
         include_maps,
         include_tags,
         # A node's `age_days` counts from today.
-        datetime.now(timezone.utc).date().isoformat(),
+        clock.utc().date().isoformat(),
         # A private note's label is its text while this request may read it,
         # a placeholder otherwise; a new key reads differently again.
         hashlib.blake2b(vault_key, digest_size=8).hexdigest() if vault_key else None,
@@ -825,11 +845,7 @@ def _graph_entries(session: Session, include_maps: bool) -> list:
     #: below) were half of a warm call's time in the ORM's instance
     #: bookkeeping alone; a row answers `e.id`, `e.content`, `e.is_board` the
     #: same way, so every helper below takes it unchanged.
-    entries = list(
-        session.execute(
-            manager.note_filter(select(*_GRAPH_COLUMNS), boards=manager.BOARDS_INCLUDE)
-        )
-    )
+    entries = graph_layers.graph_note_rows(session)
     #: **A board is an `Entry`, so "off" has to mean "not on the map at all".**
     #: Reported (INBOX 185, the owner): "Things that I have turned off in the
     #: graph for not showing them like the mindmap and entities still show
@@ -850,58 +866,18 @@ def _graph_entries(session: Session, include_maps: bool) -> list:
     return entries
 
 
-def _maps_of(session: Session) -> dict[int, list[int]]:
-    # GRAPH_PLAN Phase 5: which mind maps a note is on, from the map nodes'
-    # own data (a note node stores `ref_id`), one query for the whole
-    # payload. `map_ids` is what "has a map" colours by and what the local
-    # pane will list; it is here whether or not maps are drawn as nodes.
-    maps_of: dict[int, list[int]] = {}
-    from tessellate.core.database import WhiteboardObject
-
-    for board_id, raw in session.execute(
-        select(WhiteboardObject.board_id, WhiteboardObject.data).where(
-            WhiteboardObject.kind == "note", WhiteboardObject.board_id.is_not(None)
-        )
-    ):
-        try:
-            ref_id = (json.loads(raw or "{}") or {}).get("ref_id")
-        except (TypeError, ValueError):
-            continue
-        if isinstance(ref_id, int) and board_id is not None:
-            maps_of.setdefault(ref_id, []).append(board_id)
-    return maps_of
-
-
-def _note_types_of(session: Session, node_ids: set[int]) -> dict[int, str]:
-    #: WORLD_CLASS_PLAN row 10 (D5): a note's type, for the "Note type" colour
-    #: rule, read from the properties index KG4 keeps (one query, the `type`
-    #: key's first value per note), never by parsing every note's block. A
-    #: private note has no index rows, so it carries none.
-    #: A note may spell its type in its own case ("type: book"); the node
-    #: carries the type's own name when Note types has it, so "book" and
-    #: "Book" are one colour and one legend row, not two.
-    canonical: dict[str, str] = {}
-    for name in session.scalars(select(NoteType.name)):
-        canonical[name.casefold()] = name
-    type_of: dict[int, str] = {}
-    for entry_id, value in properties_repo.types(session):
-        if entry_id in node_ids and value:
-            type_of.setdefault(entry_id, canonical.get(value.casefold(), value))
-    return type_of
-
-
 def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dict]:
     category_names = manager.bulk_category_names(session, entries)
     # GRAPH_PLAN Phase 3: "colour by" is a rule picker (category, cluster,
     # kind, age, space, tag, has a file), so every note carries the fields
     # each rule reads. One query for the file rule rather than a join per
     # node; tags are the column's JSON list, never the raw string.
-    with_files = set(session.scalars(select(Attachment.entry_id).distinct()))
-    maps_of = _maps_of(session)
-    now = datetime.now(timezone.utc)
+    with_files = graph_layers.attached_note_ids(session)
+    maps_of = graph_layers.maps_of(session)
+    now = clock.utc()
     #: Each note's label and word count, read once per version (`_note_texts`).
     labels = _note_texts(entries)
-    type_of = _note_types_of(session, node_ids)
+    type_of = graph_layers.note_types_of(session, node_ids)
     return [
         {
             "id": e.id,
@@ -1058,6 +1034,22 @@ def _add_degree(nodes: list[dict], edges: list[dict], centrality_scores: dict) -
     return categories
 
 
+def _stamp_layer_nodes(nodes: list[dict], edges: list[dict], scores: dict, flags: dict[str, bool]) -> None:
+    """Degree and centrality for the document and entity nodes `_add_degree`
+    ran before. Notes keep the degree they had (the hub colour reads it);
+    these nodes' own degree counts the edges the payload carries."""
+    if not (flags["documents"] or flags["entities"]):
+        return
+    degree: dict = {}
+    for edge in edges:
+        degree[edge["source"]] = degree.get(edge["source"], 0) + 1
+        degree[edge["target"]] = degree.get(edge["target"], 0) + 1
+    for node in nodes:
+        if node.get("type") in ("document", "entity") and "centrality" not in node:
+            node["degree"] = degree.get(node["id"], 0)
+            node["centrality"] = scores.get(node["id"], 0)
+
+
 def _add_optional_layers(
     session: Session,
     entries: list,
@@ -1084,11 +1076,12 @@ def _add_optional_layers(
     # already has a real connection to the notes it draws on; this is that
     # relationship rendered, not a new one invented for the graph.
     #
-    # Deliberately not wired into centrality, similarity, or the trace-path
-    # BFS (paths.build/_centrality) this pass: both are built entirely
-    # around Entry, and extending either to a second node type is a
-    # materially bigger, separate change from making a document visible and
-    # connected in the first place.
+    # Owner, 2026-11-12: document and entity nodes join centrality (`_centrality`
+    # ranks them with the notes) and the trace path (`/graph/path?documents=`
+    # / `entities=`, via `paths.build`), each under its prefixed id, so
+    # nothing that reads an Entry id sees them unasked. Similarity stays
+    # note-to-note: it is cosine over note embeddings, and a document has no
+    # vector (the embeddings table is keyed by entry id).
     if flags["documents"]:
         _add_document_nodes(session, nodes, edges, node_ids)
     #: **A mind map, and the notes it is made of** (MINDMAP_PLAN.md §5 item
@@ -1148,7 +1141,7 @@ def _build_graph(
 
     #: The map's PageRank, shared with focus mode (`_centrality`); a warm call
     #: no longer builds an index at all.
-    centrality_scores = _centrality(session, similarity, include_maps)
+    centrality_scores = _centrality(session, similarity, include_maps, include_documents, include_entities)
     categories = _add_degree(nodes, edges, centrality_scores)
     flags = {
         "entities": include_entities,
@@ -1159,10 +1152,14 @@ def _build_graph(
         "attachments": include_attachments,
     }
     _add_optional_layers(session, entries, nodes, edges, node_ids, taken, flags)
+    if with_similarity:
+        on_map = {n["id"] for n in nodes if n.get("type") in ("document", "entity")}
+        edges.extend(_layer_similarity_edges(session, include_documents, include_entities, on_map))
+    _stamp_layer_nodes(nodes, edges, centrality_scores, flags)
     _add_sealed_link_nodes(session, nodes, edges, node_ids)
     #: A type's own colour, so "Note type" paints a Person the colour the
     #: person gave Person rather than the next one in the scheme.
-    type_colours = {row.name: row.colour for row in session.scalars(select(NoteType)) if row.colour}
+    type_colours = graph_layers.type_colours(session)
     # **Encoded here, on the worker thread** (audit 2026-10-05, ARCH-14).
     # A sync route's returned dict is encoded by FastAPI on the event loop
     # (py-spy: `serialize_response`), so a 2.4 MB graph at 5,000 notes held
@@ -1189,7 +1186,7 @@ def _build_graph(
 
 
 #: **The slim payload** (`/graph?slim=1`, the map's own read; GRAPH_PLAN
-#: "Still open after KG1 to KG9", a slimmer node). Measured at 5,000 notes
+#: "After KG1 to KG9", a slimmer node). Measured at 5,000 notes
 #: (`scratchpad/kg1005_graph_bench.py`): 3.1 MB, of which about a third was
 #: a value every note carries at its default and an unreasoned link's three
 #: nulls, plus timestamps to the microsecond. A note node leaves out each key
@@ -1209,11 +1206,16 @@ _NOTE_DEFAULTS = {
     "tags": [],
     "access_count": 0,
     "edited_at": None,
+    "space_id": "default",
 }
+#: Read by no graph code: the notes lists get their ages from their own endpoints (L-graph-20 G28).
+_NOTE_UNREAD = ("age_days",)
 _LINK_DEFAULTS = ("reason", "reason_confidence", "link_type")
 
 
 def _slim_note(node: dict) -> None:
+    for key in _NOTE_UNREAD:
+        node.pop(key, None)
     for key, default in _NOTE_DEFAULTS.items():
         if key in node and node[key] == default and type(node[key]) is type(default):
             del node[key]
@@ -1234,20 +1236,15 @@ def _slim(nodes: list[dict], edges: list[dict]) -> None:
             for key in _LINK_DEFAULTS:
                 if key in edge and edge[key] is None:
                     del edge[key]
+            if edge.get("two_way") is False:
+                del edge["two_way"]  # `!edge.two_way` reads it the same; `graphFill` puts it back
 
 def _load_entries(session: Session, ids) -> dict[int, Entry]:  # noqa: ANN001
     """The live notes with these ids, read in chunks (SQLite's variable cap)."""
-    wanted = list(ids)
-    found: dict[int, Entry] = {}
-    for start in range(0, len(wanted), 500):
-        rows = session.scalars(
-            select(Entry).where(Entry.id.in_(wanted[start : start + 500]), Entry.is_deleted == False)  # noqa: E712
-        )
-        found.update((e.id, e) for e in rows)
-    return found
+    return graph_layers.live_by_ids_chunked(session, ids)
 
 
-def _local_topology(session: Session, similarity: bool) -> tuple[paths.Connections, dict, bool]:
+def _local_topology(session: Session, similarity: bool, maps: bool = False) -> tuple[paths.Connections, dict, bool]:
     """Who is joined to whom, and which way each line runs, once per version.
 
     BACKLOG 29b item 4: focus mode loaded every note as an ORM object, built
@@ -1262,18 +1259,18 @@ def _local_topology(session: Session, similarity: bool) -> tuple[paths.Connectio
     one value can be handed to concurrent requests.
     """
     use_similarity = similarity and not deps.get_config().get_preference("battery_efficient_mode")
-    key = (*_graph_fingerprint(session), use_similarity)
+    key = (*_graph_fingerprint(session), use_similarity, maps)
     if use_similarity:
         key = (*key, deps.get_embeddings().backend_id())
 
     def build() -> tuple[paths.Connections, dict, bool]:
         extra_edges: list[dict] = []
         if use_similarity:
-            node_ids = set(
-                session.scalars(select(Entry.id).where(Entry.is_deleted == False))  # noqa: E712
-            )
+            node_ids = graph_layers.live_note_ids(session)
             extra_edges = _similarity_edges(session, node_ids, set())
-        index = paths.build_light(session, extra_edges=extra_edges)
+        #: L-graph-8: boards are walked only with the map's Maps switch on,
+        #: as on `/graph`, so a board no longer joins two notes it holds.
+        index = paths.build_light(session, extra_edges=extra_edges, boards=maps)
         #: Which way each link and thread runs. The index keeps one step per
         #: direction, so the stored row says which end wrote it (a thread runs
         #: from the note to its reply, as on `/graph`); tags and similarity
@@ -1286,7 +1283,7 @@ def _local_topology(session: Session, similarity: bool) -> tuple[paths.Connectio
                 directed.setdefault(frozenset((entry.parent_id, entry.id)), (entry.parent_id, entry.id))
         return index, directed, bool(extra_edges)
 
-    return _cached(f"local_topology_{use_similarity}", key, build)
+    return _cached(f"local_topology_{use_similarity}_{maps}", key, build)
 
 
 def _ring_edges(index: paths.Connections, oriented, distance: dict[int, int], taken: set) -> list[dict]:
@@ -1372,10 +1369,14 @@ def graph_local(
     incoming: bool = True,
     outgoing: bool = True,
     neighbours: bool = True,
+    include_maps: bool = False,
     session: Session = Depends(get_session)
 ) -> dict:
     """Focus Mode API: Gets the local neighborhood up to N degrees."""
-    index, directed, _with_similarity = _local_topology(session, similarity)
+    index, directed, _with_similarity = _local_topology(session, similarity, include_maps)
+    if entry_id not in index.entries and not include_maps:
+        # Focus on a board itself: its own neighbourhood, boards and all.
+        index, directed, _with_similarity = _local_topology(session, similarity, True)
 
     if entry_id not in index.entries:
         raise HTTPException(status_code=404, detail="No such note.")
@@ -1458,10 +1459,29 @@ def graph_structure(
     found = _cached("topics", fingerprint, lambda: _build_topics(session))
     #: INBOX 547: the names the person gave, laid over after the cache, so a
     #: rename shows at once without recomputing a single topic.
-    named = topic_finder.apply_names(
-        found["topics"], deps.get_config().get_preference(TOPIC_NAMES_KEY, [])
-    )
-    return {**structure, **found, "topics": named}
+    named, topic_of, edits = _topics_laid(found)
+    return {
+        **structure,
+        "topics": named,
+        "topic_of": topic_of,
+        "topic_edits": {"merges": len(edits["merges"]), "removed": len(edits["excluded"])},
+    }
+
+
+#: The preference holding merges and removals: `{"merges": [[ids]], "excluded": [ids]}`.
+TOPIC_EDITS_KEY = "graph_topic_edits"
+
+
+def _topics_laid(found: dict) -> tuple[list[dict], dict, dict]:
+    """The cached topics with the person's removals, merges and names laid
+    over, after the cache so each shows at once without recomputing a topic
+    (INBOX 547, ledger L711). Also the note -> topic map of the result."""
+    config = deps.get_config()
+    edits = topic_finder.clean_edits(config.get_preference(TOPIC_EDITS_KEY, {}))
+    edited = topic_finder.apply_edits(found["topics"], edits)
+    named = topic_finder.apply_names(edited, config.get_preference(TOPIC_NAMES_KEY, []))
+    named = topic_finder.with_categories(named, found.get("category_of", {}))
+    return named, topic_finder.topic_of(named), edits
 
 
 #: The preference holding renamed topics: `[{"ids": [...], "name": "..."}]`.
@@ -1488,13 +1508,11 @@ def graph_topics_of(
         return {"topics": {}}
     fingerprint = _graph_fingerprint(session)
     found = _cached("topics", fingerprint, lambda: _build_topics(session))
-    named = topic_finder.apply_names(
-        found["topics"], deps.get_config().get_preference(TOPIC_NAMES_KEY, [])
-    )
+    named, topic_of, _ = _topics_laid(found)
     by_id = {topic["id"]: topic for topic in named}
     out = {}
     for note in wanted:
-        topic = by_id.get(found["topic_of"].get(str(note)))
+        topic = by_id.get(topic_of.get(str(note)))
         if topic is not None:
             row = {"id": topic["id"], "name": topic["name"], "size": topic["size"]}
             #: The words that named it, for the chip's hover (INBOX 1620: "idk
@@ -1522,6 +1540,45 @@ def name_topic(body: TopicNameBody) -> dict:
     stored = config.get_preference(TOPIC_NAMES_KEY, [])
     config.set_preference(TOPIC_NAMES_KEY, topic_finder.store_name(stored, body.ids, name))
     return {"name": name}
+
+
+class TopicIdsBody(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=5000)
+
+
+class TopicEditsBody(BaseModel):
+    merges: list[list[int]] = Field(default_factory=list, max_length=100)
+    excluded: list[int] = Field(default_factory=list, max_length=5000)
+
+
+def _save_edits(edits: dict, was: dict) -> dict:
+    deps.get_config().set_preference(TOPIC_EDITS_KEY, edits)
+    return {"edits": edits, "was": was}
+
+
+@router.post("/graph/topics/merge")
+def merge_topics(body: TopicIdsBody) -> dict:
+    """Join topics: `ids` is the notes of every topic being joined. Saved as an
+    override on top of the worked-out topics (ledger L711, owner 2026-11-12);
+    `was` is the state before, which the same `PUT /graph/topics/edits` puts back."""
+    was = topic_finder.clean_edits(deps.get_config().get_preference(TOPIC_EDITS_KEY, {}))
+    return _save_edits(topic_finder.store_merge(was, body.ids), was)
+
+
+@router.post("/graph/topics/remove")
+def remove_topic(body: TopicIdsBody) -> dict:
+    """Take a topic's notes out of every topic (the notes stay; only the
+    grouping goes). Saved like a merge, and undone like one."""
+    was = topic_finder.clean_edits(deps.get_config().get_preference(TOPIC_EDITS_KEY, {}))
+    return _save_edits(topic_finder.store_remove(was, body.ids), was)
+
+
+@router.put("/graph/topics/edits")
+def set_topic_edits(body: TopicEditsBody) -> dict:
+    """Put the merges and removals back to a given state: Undo, Redo, and the
+    reset (both lists empty) that brings the automatic grouping back."""
+    was = topic_finder.clean_edits(deps.get_config().get_preference(TOPIC_EDITS_KEY, {}))
+    return _save_edits(topic_finder.clean_edits(body.model_dump()), was)
 
 
 class TopicSummaryBody(BaseModel):
@@ -1556,9 +1613,7 @@ def topic_summary(body: TopicSummaryBody, session: Session = Depends(get_session
     so the model is asked again next time. Cancelling is the browser's: an
     abandoned request still caches what it got, for the next ask.
     """
-    rows = list(
-        session.scalars(select(Entry).where(Entry.id.in_(body.ids), Entry.is_deleted.is_(False)))
-    )
+    rows = graph_layers.live_entries_by_ids(session, body.ids)
     if not rows:
         raise HTTPException(status_code=404, detail="Those notes could not be found.")
     readable = sorted((e for e in rows if not e.is_private), key=lambda e: e.id)
@@ -1576,13 +1631,15 @@ def topic_summary(body: TopicSummaryBody, session: Session = Depends(get_session
         lines.append(f"- {text[: topic_finder.SUMMARY_CHARS]}")
     hint = f"They share: {', '.join(body.terms[:5])}.\n" if body.terms else ""
     try:
-        reply = ollama.chat(
-            deps.get_model_manager().utility_model(),
-            [
-                {"role": "system", "content": topic_finder.SUMMARY_SYSTEM},
-                {"role": "user", "content": f"{hint}The notes:\n" + "\n".join(lines)},
-            ],
-        )
+        #: Listed while the model writes, as a Chat answer is (activity contract, rule 5).
+        with activity.track("generation", "Summarising a topic", stoppable=False):
+            reply = ollama.chat(
+                deps.get_model_manager().utility_model(),
+                [
+                    {"role": "system", "content": topic_finder.SUMMARY_SYSTEM},
+                    {"role": "user", "content": f"{hint}The notes:\n" + "\n".join(lines)},
+                ],
+            )
         # Small local models write `&#39;` and `&amp;` (B71, Qwen2.5-1.5B): shown as the characters meant.
         summary = " ".join(html.unescape(str(reply.get("content") or "")).split()).strip("\"' ")
     except Exception:  # noqa: BLE001  # any model failure reads as "no model"
@@ -1604,7 +1661,6 @@ def _build_topics(session: Session) -> dict:
     """`entry/topics.build` over the same index as the clusters, with each
     readable note's tags, entities and title words as the naming terms. A
     private note is in a topic (its links are not secret) and lends no word."""
-    from tessellate.core.database import Entity, EntityMention
     from tessellate.search.query import STOPWORDS
 
     index = paths.build(session)
@@ -1619,14 +1675,25 @@ def _build_topics(session: Session) -> dict:
             if word not in STOPWORDS:
                 terms.add(("word", word))
         terms_of[entry.id] = terms
-    for name, entry_id in session.execute(
-        select(Entity.name, EntityMention.entry_id).join(Entity, Entity.id == EntityMention.entity_id)
-    ):
+    for name, entry_id in graph_layers.entity_name_mentions(session):
         if entry_id in terms_of and name and name.strip():
             terms_of[entry_id].add(("entity", name.strip()))
     found = topic_finder.build(index, terms_of, titles)
     topic_of = {str(node): topic["id"] for topic in found for node in topic["ids"]}
-    return {"topics": found, "topic_of": topic_of}
+    category_of = _category_of(session, index)
+    return {"topics": found, "topic_of": topic_of, "category_of": category_of}
+
+
+def _category_of(session: Session, index) -> dict[str, str]:  # noqa: ANN001
+    """Which category each readable note is filed in (a private note's is not
+    said, nor is "Uncategorised"), for the topic card's "mostly in" line (L11)."""
+    readable = [e for e in index.entries.values() if not e.is_private and e.category_id is not None]
+    names = manager.bulk_category_names(session, readable)
+    return {
+        str(e.id): names[e.category_id]
+        for e in readable
+        if names.get(e.category_id) not in (None, manager.UNCATEGORISED)
+    }
 
 
 def _build_structure(session: Session) -> dict:
@@ -1675,333 +1742,3 @@ def _build_structure(session: Session) -> dict:
         "orphan_count": len(loose),
         "hub_tags": index.hub_tags,
     }
-
-
-@router.get("/graph/path")
-def graph_path(
-    source: int,
-    target: int,
-    similarity: bool = False,
-    routes: int = paths.MAX_ALTERNATE_PATHS,
-    session: Session = Depends(get_session),
-) -> dict:
-    """The chain of connections between two notes (§9).
-
-    The one question a graph answers better than a list, and the one the view
-    could not answer: *how are these two related?* Returns the notes in order
-    with the reason for each step, or `found: false` and: this is the part
-    that makes it usable, **why** there is no path, since "no" is only a
-    useful answer when it says what to do about it.
-
-    Deliberately a GET with two ids: it reads nothing but the notebook's own
-    structure, so it is cacheable, linkable and safe to re-issue.
-
-    `similarity=true` additionally lets the chain hop along "these read alike"
-    edges, which finds a route between notes nothing actually connects. It is
-    opt-in and off by default for two reasons: it costs a full vector sweep of
-    the notebook, which is not what "cacheable and safe to re-issue" above
-    describes; and a path made of similarity edges answers a weaker question
-    than the one asked, `SIMILAR_WEIGHT` makes them the last resort within a
-    route, but a route made only of them is "these are both about cooking"
-    dressed up as a connection the user made.
-    """
-    extra_edges = []
-    if similarity and not deps.get_config().get_preference("battery_efficient_mode"):
-        node_ids = set(
-            session.scalars(
-                select(Entry.id).where(Entry.is_deleted == False)  # noqa: E712
-            )
-        )
-        extra_edges = _similarity_edges(session, node_ids, set())
-
-    index = paths.build(session, extra_edges=extra_edges)
-    refused = _path_refusal(index, source, target)
-    if refused:
-        return {"found": False, "source": source, "target": target, "reason": refused}
-
-    #: Asked for directly: "allow for multiple paths to be displayed if they
-    #: exist." `find_many`'s first entry *is* `find`'s answer: they share one
-    #: Dijkstra: so the single-path shape below is unchanged and the extras
-    #: ride alongside it. `routes=1` gets the old behaviour exactly, for a
-    #: caller that does not want to pay for the alternatives.
-    wanted = max(1, min(int(routes or 1), paths.MAX_ALTERNATE_PATHS))
-    chains = paths.find_many(index, source, target, limit=wanted)
-    chain = chains[0] if chains else None
-    if chain is None:
-        return {
-            "found": False,
-            "source": source,
-            "target": target,
-            "reason": _no_route_reason(index, source, target),
-        }
-
-    #: Every note on *any* of the routes, named once. `bulk_category_names` is
-    #: a query, so calling it per route would issue three where one does.
-    everywhere: list[int] = []
-    for one in chains:
-        for note_id in [source] + [step.target for step in one]:
-            if note_id not in everywhere:
-                everywhere.append(note_id)
-    category_names = manager.bulk_category_names(
-        session, [index.entries[note_id] for note_id in everywhere]
-    )
-
-    also = _hop_reasons(session, index, [(step.source, step.target) for one in chains for step in one])
-
-    def rendered(one: list) -> dict:
-        order = [source] + [step.target for step in one]
-        return {
-            "hops": len(one),
-            "cost": sum(step.weight for step in one),
-            "nodes": [
-                _path_node(index.entries[note_id], category_names) for note_id in order
-            ],
-            "steps": [
-                {
-                    "source": step.source,
-                    "target": step.target,
-                    "kind": step.kind,
-                    "how": step.how,
-                    "also": also.get((step.source, step.target), []),
-                }
-                for step in one
-            ],
-        }
-
-    routes_out = [rendered(one) for one in chains]
-    best = routes_out[0]
-    return {
-        "found": True,
-        "source": source,
-        "target": target,
-        #: The best route, spelled at the top level exactly as it always was, 
-        #: every existing caller and test reads `nodes`/`steps`/`hops` from
-        #: here, and moving them into `routes[0]` would be a breaking change
-        #: for no gain.
-        "hops": best["hops"],
-        "nodes": best["nodes"],
-        "steps": best["steps"],
-        #: …and all of them, best first. Always at least one element when
-        #: `found` is true, so the UI has one shape to render rather than two.
-        "routes": routes_out,
-    }
-
-
-def _path_refusal(index: paths.Connections, source: int, target: int) -> str | None:
-    """Why a path is not even asked for: an end is not in the map, or both ends are one note."""
-    missing = [note_id for note_id in (source, target) if note_id not in index.entries]
-    if missing:
-        return (
-            "That note isn't in the map, it may have been deleted."
-            if len(missing) == 1
-            else "Neither note is in the map."
-        )
-    return "Those are the same note." if source == target else None
-
-
-def _no_route_reason(index: paths.Connections, source: int, target: int) -> str:
-    """Why two notes in the map have no route between them, so "no" says what to do about it."""
-    lonely = [note_id for note_id in (source, target) if paths.degree(index, note_id) == 0]
-    if lonely:
-        reason = (
-            "Neither note is connected to anything yet."
-            if len(lonely) == 2
-            else "One of these notes isn't connected to anything yet."
-        )
-    else:
-        reason = (
-            "They're both connected to other notes, but there's no route "
-            f"between them within {paths.MAX_PATH_HOPS} steps."
-        )
-    if index.hub_tags:
-        # Said plainly, because otherwise this reads as a wrong answer: the
-        # two notes may well share a tag and still get "no path" back.
-        listed = ", ".join("#" + tag for tag in index.hub_tags[:3])
-        reason += (
-            f" Tags on more than {paths.HUB_TAG_NOTES} notes ({listed}) are "
-            "treated as filing rather than as a connection."
-        )
-    return reason
-
-
-def _hop_reasons(session: Session, index: paths.Connections, pairs: list[tuple[int, int]]) -> dict:
-    """GRAPH_PLAN KG8: every structural reason each hop's two notes relate,
-    beside the edge the route took (`relations.explain_pair`, the sentences
-    the link suggestions use). Nothing for a hop with a private end: its tags
-    and entities come from its text."""
-    from tessellate.ai import relations
-    from tessellate.core.database import Entity, EntityMention
-
-    readable = {
-        node: entry for node, entry in index.entries.items() if not entry.is_private
-    }
-    wanted = {node for pair in pairs for node in pair if node in readable}
-    if not wanted:
-        return {}
-    notes = {
-        node: relations.NoteFacts(
-            label=manager_text.plain_label(entry.content, 40) or "Untitled note",
-            tags=frozenset(tag.lower() for tag in _tags_of(entry)),
-        )
-        for node, entry in readable.items()
-    }
-    neighbours: dict[int, set[int]] = {}
-    for node, steps in index.edges.items():
-        for other, step in steps.items():
-            if step.kind in ("link", "thread"):
-                neighbours.setdefault(node, set()).add(other)
-    entity_ids = set(session.scalars(select(EntityMention.entity_id).where(EntityMention.entry_id.in_(wanted))))
-    entity_notes: dict[str, set[int]] = {}
-    if entity_ids:
-        for name, entry_id in session.execute(
-            select(Entity.name, EntityMention.entry_id)
-            .join(Entity, Entity.id == EntityMention.entity_id)
-            .where(EntityMention.entity_id.in_(entity_ids))
-        ):
-            entity_notes.setdefault((name or "").strip(), set()).add(entry_id)
-    return {
-        (a, b): relations.explain_pair(a, b, notes, neighbours, entity_notes)
-        for a, b in pairs
-        if a in readable and b in readable
-    }
-
-
-class PinBody(BaseModel):
-    # Both set or both null, never one alone. `x`/`y` rather than reusing
-    # `graph_pin_x`/`graph_pin_y` verbatim: the column names carry "graph_"
-    # because they live on the shared `Entry` table, but this endpoint is
-    # already scoped to the graph by its own path.
-    #: No NaN or infinity: SQLite keeps an infinity, and the graph's response
-    #: then cannot be encoded, so one bad pin broke the whole tab.
-    x: bounds.PinCoord | None = None
-    y: bounds.PinCoord | None = None
-
-
-def _pin_target(node_id: object) -> tuple[str, int] | None:
-    """`("", note id)` or `("document", id)` for a drawn node id, else None.
-    ASCII digits only and a length an id can have: `str.isdigit` is true for
-    "²" and `int` then raises, and a 30-digit number overflows SQLite."""
-    kind, _, number = str(node_id).rpartition(":")
-    if kind not in ("", "document") or not number.isascii() or not number.isdigit() or len(number) > 15:
-        return None
-    return kind, int(number)
-
-
-@router.put("/graph/pin/{node_id}")
-def pin_node(
-    node_id: str, body: PinBody, session: Session = Depends(get_session)
-) -> dict:
-    """Hold a node in place, or release it, the persistence half of the
-    Graph tab's double-click pin (graph.js), which used to live only on the
-    in-memory D3 node object and vanish the moment `/graph` was refetched
-    (ROADMAP §87.1's own audit named this gap directly).
-
-    `node_id` is the id the graph draws: a note's number, or `document:N`
-    for a document node (B78: `PUT /graph/pin/document:2` was a 422 because
-    the path was an integer). Those are the two with a row to keep a pin on;
-    a tag, an entity or a file is refused with a plain 404 rather than
-    accepted and forgotten.
-
-    `x`/`y` both null clears the pin; both set pins it there. One set and
-    one null is refused rather than silently coerced, a lone coordinate is
-    not a position, and guessing which axis was meant would be worse than
-    asking again.
-    """
-    if (body.x is None) != (body.y is None):
-        raise HTTPException(
-            status_code=400, detail="A pin needs both x and y, or neither."
-        )
-    target = _pin_target(node_id)
-    if target is None:
-        raise HTTPException(status_code=404, detail="That node cannot be pinned.")
-    kind, number = target
-    if kind == "document":
-        document = documents_repo.find(session, number)
-        if document is None or document.deleted_at is not None:
-            raise HTTPException(status_code=404, detail="No such document.")
-        document.graph_pin_x = body.x
-        document.graph_pin_y = body.y
-        session.commit()
-        return {"id": node_id, "graph_pin_x": document.graph_pin_x, "graph_pin_y": document.graph_pin_y}
-    entry = session.get(Entry, number)
-    if entry is None or entry.is_deleted:
-        raise HTTPException(status_code=404, detail="No such note.")
-    entry.graph_pin_x = body.x
-    entry.graph_pin_y = body.y
-    session.commit()
-    return {"id": entry.id, "graph_pin_x": entry.graph_pin_x, "graph_pin_y": entry.graph_pin_y}
-
-
-class PinRow(BaseModel):
-    #: A note's number, or `document:N` for a document node (B78); the topic
-    #: "Document" is a ring of them, so a drag of it carries both kinds.
-    id: int | str
-    x: bounds.PinCoord
-    y: bounds.PinCoord
-
-
-class PinsBody(BaseModel):
-    pins: list[PinRow] = Field(min_length=1, max_length=5000)
-
-
-@router.put("/graph/pins")
-def pin_nodes(body: PinsBody, session: Session = Depends(get_session)) -> dict:
-    """Pin several nodes in one write: a topic dragged by its name moves and
-    pins every member (the owner, 2026-10-10: "I want to be able to drag
-    whole topics around on the graph"), which was one `PUT /graph/pin` a
-    member. Both coordinates are required here (a release is `pin_node` or
-    Unpin all), and a node that is gone, or has no row to keep a pin on, is
-    skipped rather than failing the rest."""
-    notes: dict[int, PinRow] = {}
-    documents: dict[int, PinRow] = {}
-    for row in body.pins:
-        target = _pin_target(row.id)
-        if target is None:
-            continue
-        kind, number = target
-        (notes if kind == "" else documents)[number] = row
-    entries = (
-        session.query(Entry)
-        .filter(Entry.id.in_(notes), Entry.is_deleted == False)  # noqa: E712
-        .all()
-    )
-    for entry in entries:
-        entry.graph_pin_x = notes[entry.id].x
-        entry.graph_pin_y = notes[entry.id].y
-    held = documents_repo.held(session, documents)
-    for document in held:
-        document.graph_pin_x = documents[document.id].x
-        document.graph_pin_y = documents[document.id].y
-    session.commit()
-    return {"pinned": len(entries) + len(held)}
-
-
-@router.post("/graph/unpin-all")
-def unpin_all_nodes(session: Session = Depends(get_session)) -> dict:
-    """Release every pinned node at once, direct instruction: "I want to be
-    able to unroot and reset the graph to free float if I want with a
-    button." `pin_node` above only ever clears one note at a time, which is
-    fine for the drag-to-place gesture it serves but not for "start over,"
-    which would otherwise mean tracking down and double-clicking every
-    pinned node individually.
-
-    Scoped by the ordinary session (the same `WorkspaceMixin` scoping every
-    other query in this app already gets) rather than an explicit
-    workspace filter here: this route has no more reason to reach across
-    spaces than `pin_node` above does.
-    """
-    pinned = (
-        session.query(Entry)
-        .filter(Entry.is_deleted == False, Entry.graph_pin_x.is_not(None))  # noqa: E712
-        .all()
-    )
-    held = documents_repo.pinned(session)
-    # Every pin cleared, documents and nodes a filter hides included, so the
-    # Undo puts back exactly what this released (K9, K10).
-    released = [{"id": e.id, "x": e.graph_pin_x, "y": e.graph_pin_y} for e in pinned]
-    released += [{"id": f"document:{d.id}", "x": d.graph_pin_x, "y": d.graph_pin_y} for d in held]
-    for row in (*pinned, *held):
-        row.graph_pin_x = None
-        row.graph_pin_y = None
-    session.commit()
-    return {"unpinned": len(released), "released": released}

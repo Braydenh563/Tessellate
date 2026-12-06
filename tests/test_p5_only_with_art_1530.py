@@ -23,7 +23,7 @@ def test_no_boot_script_names_p5():
 
 def test_the_constellation_is_a_lazy_bundle_behind_a_stand_in():
     entries = frontend_text("lazy-entries.js")
-    assert 'dashArt: ["/js/dash-art.js"],' in entries
+    assert 'dashArt: ["/js/dash-art-still.js", "/js/dash-art.js"],' in entries  # the still canvas split out, L624
     assert 'dashArt: ["renderArtWidget"],' in entries
     art = frontend_text("dash-art.js")
     assert "Object.assign(window, { renderArtWidget, dashArtStop: stopArt, dashArtRefresh: refreshArtForTheme });" in art
@@ -46,8 +46,9 @@ def test_p5_is_fetched_only_with_background_art_on():
 
 def test_the_still_sky_uses_p5s_random_generator():
     art = frontend_text("dash-art.js")
-    still = art[art.index("function artStill(sketch, holder) {") :]
-    still = still[: still.index("\n}\n")]  # unwrapped, as above
+    #: artStill moved to dash-art-still.js (L624 size cap); frontend_text joins it on.
+    still = art[art.index("window.dashArtStill = function artStill(sketch, holder) {") :]
+    still = still[: still.index("\n};\n")]  # unwrapped, as above
     assert "seed = (1664525 * seed + 1013904223) % M;" in still and "const M = 4294967296;" in still
     assert "Math.ceil(window.devicePixelRatio) || 1" in still
     assert "new p5(" not in still

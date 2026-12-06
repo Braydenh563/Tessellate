@@ -17,10 +17,11 @@ from tests._app_js import documents_text
 
 import re
 from pathlib import Path
+from tests._css_paths import css_glob_text
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = documents_text()
-CSS = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
+CSS = css_glob_text()
 
 
 def _rule(selector: str) -> str:
@@ -66,7 +67,8 @@ def test_the_caret_line_is_marked_in_the_textarea_column():
 
 
 def test_the_editor_views_number_themselves_with_the_same_look():
-    theme = _function("docCmTheme")
+    # The editor chrome rules of docCmTheme (split by job, L-world-class-843).
+    theme = _function("docCmChromeRules")
     block = theme[theme.index('".cm-lineNumbers .cm-gutterElement"') :]
     block = block[: block.index("}")]
     # 0.8em figures in a 2em line box: 1.6 of the text's size, its own row.
@@ -88,7 +90,8 @@ def test_the_caret_line_is_washed_only_while_the_numbers_show():
     """INBOX 651: `highlightActiveLine()` rides with the gutter, never alone."""
     assert "highlightActiveLine()" in _function("docCmGutter")
     assert "highlightActiveLine()" in _function("noteSurfaceGutter")
-    theme = _function("docCmTheme")
+    # The editor chrome rules of docCmTheme (split by job, L-world-class-843).
+    theme = _function("docCmChromeRules")
     # Half the veil (INBOX 684: "a little too strong").
     assert '"&.cm-focused .cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--hover-veil) 50%, transparent)" }' in theme
     # Nowhere else adds the extension, so numbers off means no line carries the class.

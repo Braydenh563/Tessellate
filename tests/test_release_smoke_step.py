@@ -97,13 +97,13 @@ def test_windows_job_uploads_the_exe():
 
 
 def test_the_msi_is_off_and_the_upload_step_does_not_expect_one():
-    """The MSI build is `if: false` for now (2026-09-21): WiX Toolset v7
+    """The MSI build is off for now (2026-09-21): WiX Toolset v7
     refuses to build at all without accepting the Open Source Maintenance
     Fee EULA (WIX7015), and a failed step in this job took the working .exe
     upload down with it, since the upload step never runs after one.
 
     This is deliberately "the .msi glob is absent", not "the .msi steps are
-    gone": the build steps stay in the file with `if: false` and a comment
+    gone": the build steps stay in the file behind an unset switch and a comment
     naming the two real fixes, so re-enabling one of them is a one-line
     change rather than writing the job back from scratch.
     """
@@ -111,8 +111,10 @@ def test_the_msi_is_off_and_the_upload_step_does_not_expect_one():
     msi_step = job[
         job.index("Build the .msi installer") : job.index("Upload installers to the release")
     ]
-    assert "if: false" in msi_step, (
-        "the .msi build step should be disabled (if: false) until WIX7015 "
+    #: Off unless the repository variable is set, since a constant `if: false`
+    #: fails actionlint (L-general-2's workflow lint); the intent is unchanged.
+    assert "if: vars.TESSELLATE_MSI == 'on'" in msi_step, (
+        "the .msi build step should be off by default (TESSELLATE_MSI unset) until WIX7015 "
         "is resolved, not deleted or silently re-enabled"
     )
     upload = job[job.index("Upload installers to the release") :]
@@ -275,13 +277,15 @@ def test_reinstall_is_wired_into_main_and_never_touches_notes():
     process this suite does not start."""
     import ast
 
-    tree = ast.parse(MAIN_PY.read_text(encoding="utf-8"))
+    # `_repair_install` moved to launcher_tools.py with the launcher split (L-world-class-914).
+    tools = MAIN_PY.with_name("launcher_tools.py")
     functions = {
         node.name: node
-        for node in ast.walk(tree)
+        for path in (MAIN_PY, tools)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     }
-    assert "_repair_install" in functions, "no _repair_install() in __main__.py"
+    assert "_repair_install" in functions, "no _repair_install() in launcher_tools.py"
     repair_fn = functions["_repair_install"]
     # The CODE, not the docstring explaining what it deliberately does not
     # touch: that sentence would otherwise fail this exact check for
@@ -294,7 +298,9 @@ def test_reinstall_is_wired_into_main_and_never_touches_notes():
         assert off_limits not in repair_code, (off_limits, repair_code)
     assert "webview" in repair_code  # the one thing it is allowed to clear
 
-    main_src = ast.get_source_segment(MAIN_PY.read_text(encoding="utf-8"), functions["main"])
+    main_text = MAIN_PY.read_text(encoding="utf-8")
+    main_node = next(n for n in ast.walk(ast.parse(main_text)) if isinstance(n, ast.FunctionDef) and n.name == "main")
+    main_src = ast.get_source_segment(main_text, main_node)
     assert "args.reinstall" in main_src
     assert "_repair_install()" in main_src
     # Falls through to the ordinary startup path: a repair that does not
@@ -330,24 +336,22 @@ def test_the_msi_carries_the_same_repair_shortcut_as_the_exe_installer():
 
 def _release_notes(changelog_dir: Path, version: str, tmp_path: Path) -> str:
     """The notes step's own script, run in bash on `changelog_dir`'s
-    CHANGELOG.md (read only), and the `notes` output it writes."""
+    CHANGELOG.md (read only), and the notes file it writes for
+    `gh release create --notes-file` (a file since the zizmor fix: no notes
+    text is expanded into a script)."""
     import subprocess
     import textwrap
 
     step = WORKFLOW[WORKFLOW.index("Extract changelog entry for this version") :]
-    block = step[step.index("run: |\n") + len("run: |\n") : step.index("\n      - name:")]
-    script = textwrap.dedent(block).replace("${{ needs.resolve-version.outputs.version }}", version)
-    output = tmp_path / "github_output"
+    script = textwrap.dedent(step[step.index("run: |\n") + len("run: |\n") : step.index("\n      - name:")])
+    assert "VERSION: ${{ needs.resolve-version.outputs.version }}" in step.split("run: |", 1)[0]
     subprocess.run(
         ["bash", "-c", script],
         cwd=changelog_dir,
-        env={"GITHUB_OUTPUT": str(output), "GITHUB_REPOSITORY": "o/r", "PATH": "/usr/bin:/bin"},
+        env={"VERSION": version, "RUNNER_TEMP": str(tmp_path), "GITHUB_REPOSITORY": "o/r", "PATH": "/usr/bin:/bin"},
         check=True,
     )
-    lines = output.read_text(encoding="utf-8").splitlines()
-    delim = lines[0].split("<<", 1)[1]
-    assert lines[-1] == delim
-    return "\n".join(lines[1:-1])
+    return (tmp_path / "notes.md").read_text(encoding="utf-8").rstrip("\n")
 
 
 def test_the_release_notes_are_the_versions_changelog_section(tmp_path):
@@ -387,3 +391,19 @@ def test_a_long_release_section_is_cut_under_githubs_body_cap(tmp_path):
     assert body.splitlines()[-1].endswith("enough to be long"), "cut mid-line"
     assert "- old" not in notes
 
+
+
+def test_only_the_jobs_that_write_the_release_may_write_contents() -> None:
+    """zizmor's excessive-permissions: the workflow reads, and each job that
+    creates or uploads to the Release asks for write itself. Text, not YAML:
+    PyYAML is not a dependency."""
+    import re
+
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    head, jobs = text.split("\njobs:\n", 1)
+    assert re.search(r"^permissions:\n  contents: read$", head, re.M)
+    for job in re.split(r"\n(?=  [a-z0-9-]+:\n)", jobs):
+        name = job.strip().split(":", 1)[0]
+        uploads = "action-gh-release@" in job or "gh release create" in job or "gh release upload" in job
+        writes = bool(re.search(r"^    permissions:\n      contents: write$", job, re.M))
+        assert uploads == writes, name

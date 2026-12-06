@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
 from tests._js_functions import function_spans
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
@@ -30,31 +31,33 @@ _NEW = "a new note from text typed, heard, read or answered here, never from a r
 ALLOWED = {
     #: A map's note node (wbMapOpenNote.save): `before` and the box were filled by wbMapOpenNote.load's whole
     #: `/entries/{id}` read, and the box stays read-only until that read lands, so `after` is the whole note edited.
-    "whiteboard-map.js:<top>": "wbMapOpenNote.save writes the box wbMapOpenNote.load filled from the whole note, read-only until it lands",
+    "whiteboard-map-notes.js:<top>": "wbMapOpenNote.save writes the box wbMapOpenNote.load filled from the whole note, read-only until it lands",
     #: The writers' own plumbing: what they store is checked at every caller.
     "status.js:pushEntryPutUndo": "the undo store itself replays the bodies its callers gave it",
     "undo-kit.js:putEach": "pushEntriesPutUndo replays the bodies its callers gave it",
     "quick-note.js:flushNoteOutbox": "sends edits the editor queued from the whole text while offline",
     "quick-note.js:createNoteSafely": "the create path every new note goes through; its callers pass fresh text",
-    "skills.js:batchPut": "its callers pass flag bodies only ({pinned}, {is_draft}), never content",
-    "graph-canvas.js:gcWireSelectionDock": "the undo list holds tag bodies only, built just above it",
+    "documents-prose.js:docSelectionToNote": "its POST makes a new note from the selection (nothing to lose); the Add to note path reads the note whole first",
+    "batch-more.js:batchPut": "its callers pass flag bodies only ({pinned}, {is_draft}), never content",
+    "graph-canvas-select.js:gcWireSelectionDock": "the undo list holds tag bodies only, built just above it",
     #: Edits of text read whole somewhere this lint cannot follow.
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
     "selection.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
-    "graph.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
+    "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
     #: New notes: the text is the person's, not a clipped row's.
     "ask-compose.js:digestOffer": _NEW,
     "capture-ask.js:saveEntry": _NEW,
     "capture-ask.js:saveEntryAsDraft": _NEW,
     "chat-edit.js:chatTooLong": _NEW,
-    "editor.js:offerToCreateWikiTarget": _NEW,
-    "graph-canvas.js:gcWriteUnresolved": _NEW,
-    "graph.js:saveGraphNewNote": _NEW,
-    "library.js:<top>": _NEW,
+    "editor-inline-ai.js:offerToCreateWikiTarget": _NEW,
+    "graph-canvas-card.js:gcWriteUnresolved": _NEW,
+    "graph-minimap.js:saveGraphNewNote": _NEW,
+    "library-ocr-edit.js:<top>": _NEW,
     "entry-card.js:renderInlineAction": _NEW,
     "media.js:saveSketch": _NEW,
+    "whiteboard-convert.js:cvKeepEmf": "a new note made to hold an imported EMF file, its text only the file's name",
     "meetings.js:saveVoiceNoteText": _NEW,
-    "meetings.js:transcribeRecording": _NEW,
+    "meetings-recordings-more.js:transcribeRecording": _NEW,
     "note-properties.js:openNoteTypesSheet": _NEW,
     "quick-note.js:saveChatAnswerAsNote": _NEW,
     "selection.js:saveSelectionAsNote": _NEW,
@@ -202,10 +205,11 @@ def test_the_probe_sees_the_shapes_the_first_lint_missed():
 
 def test_the_list_asks_for_the_preview_and_the_screens_read_the_flag_and_the_server_numbers():
     files = {path.name: path.read_text(encoding="utf-8") for path in JS.glob("*.js")}
-    assert files["notes-list.js"].count("preview=300") >= 2  # the page read and the by-id refresh
+    notes_list = files["notes-list.js"] + files["notes-list-view.js"] + files["notes-list-load.js"]
+    assert notes_list.count("preview=300") >= 2  # the page read and the by-id refresh
     assert "preview=300" in files["notes-lazy.js"]  # the Semantic list
     #: The clamp: a clipped row is long whatever its 300 characters look like.
     assert "entry.content_truncated" in files["entry-card.js"]
     #: The dashboard counts words and open tasks on the server, over the whole text.
-    dash = files["dashboard.js"]
+    dash = frontend_text("dashboard.js")
     assert "entry.word_count ??" in dash and "entry.tasks_open ??" in dash and "entry.tasks_done ??" in dash

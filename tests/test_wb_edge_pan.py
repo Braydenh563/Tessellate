@@ -7,21 +7,24 @@ second; the item stays under the pointer) was a one-off sweep, retired with
 INBOX 1556 to hold the scratchpad cap. These pin the wiring it depended on.
 """
 
+from tests._app_js import frontend_text
 from tests._help_text import help_chat_text
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 
 
 def _section() -> str:
+    #: The edge pan's state, its wanted/speed/tick functions and the listeners that arm it, one block inside
+    #: the pointer wiring (whiteboard-pointer.js; the separate `wbInitEdgePanPointer` chunk is folded back in).
     start = WB.index("const wbEdgePan = {")
-    return WB[start:WB.index("// Anchor points weren't discoverable", start)]
+    return WB[start : WB.index("// Anchor points weren't discoverable", start)]
 
 
 def test_edge_pan_runs_for_a_marquee_and_an_item_drag_only():
     body = _section()
-    assert "wbMarqueeEl && wbMarqueeStart && !wbMarqueeStart.pending" in body
+    assert "wbInitPointerState.wbMarqueeEl && wbInitPointerState.wbMarqueeStart && !wbInitPointerState.wbMarqueeStart.pending" in body
     # Not while the dragged item is over the delete target (INBOX 660): the
     # board scrolling under it would carry it off the target.
     assert "wbGesture && !wbGesture.cancelled && !wbGesture.overTrash && !wbEdgePan.turn" in body

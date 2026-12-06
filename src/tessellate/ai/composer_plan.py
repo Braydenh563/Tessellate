@@ -2,7 +2,7 @@
 week", "how long until the exam" (INBOX 1351).
 
 The week is read from three places and nothing is guessed: the person's
-reminders (not done, not binned), the dates their notes give in a sentence
+reminders (unfinished, not binned), the dates their notes give in a sentence
 ("Exam on 12 November.", read against the day the note was written, so
 "tomorrow" in an old note is not today's tomorrow), and the open checklist
 items in their notes. Every line of an answer is a reminder's text, a note's
@@ -18,40 +18,45 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
-from tessellate.ai import recognise_questions
+from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
+from tessellate.ai import recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
+from tessellate.ai import composer_due_lines as due_lines
 from tessellate.ai import note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
+from tessellate.core.lazyre import lazy_compile
 
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"“(\[])")
-_DONE = re.compile(r"^\s*[-*+]\s+\[[xX]\]")
+_SENTENCE = lazy_compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"“(\[])")
+_DONE = lazy_compile(r"^\s*[-*+]\s+\[[xX]\]")
 #: Only these verbs of a sentence make it a thing to do or attend; "Went to
 #: Lisbon on 3 June" in an old note never lands in a future window anyway.
 MAX_ITEMS = 14
 
 _LEAD = r"(?:(?:please|pls|can you|could you|hey|ok|okay|so|and|right)[, ]+)*"
-_DUE = re.compile(
+_DUE = lazy_compile(
     rf"^{_LEAD}(?:what(?:'s|’s| is| are| do i have| have i got| have i)?|which|any|anything|show me|show|list|tell me|give me|do i have|have i got|i need to know|check)?\W*"
     r"(?:\w+\W+){0,6}?(?:due|deadlines?|coming up|upcoming|on my plate|happening|scheduled|ahead|on the calendar|on the horizon|to hand in|to submit|to do)\b", re.I)
 #: "what's on", "am I busy": only a question when a time window is also named (`window`).
-_BUSY = re.compile(rf"^{_LEAD}(?:what(?:'s|’s| is)|what do i have|what have i got|anything|am i busy|how busy am i|how busy is|what does|what am i (?:doing|up to)|what are we (?:doing|up to)|(?:do|have) (?:i|we) (?:have|got) (?:anything|something)|is there (?:anything|something))\b", re.I)
+_BUSY = lazy_compile(rf"^{_LEAD}(?:what(?:'s|’s| is)|what do i have|what have i got|anything|am i busy|how busy am i|how busy is|what does|what am i (?:doing|up to)|what are we (?:doing|up to)|(?:do|have) (?:i|we) (?:have|got) (?:anything|something)|is there (?:anything|something))\b", re.I)
 #: "what is overdue", "anything overdue", "show me overdue reminders": the
 #: overdue reminders alone, never every reminder. Each optional part opens with
 #: its own word, so the match is linear.
-_OVERDUE = re.compile(
+_OVERDUE = lazy_compile(
     rf"^{_LEAD}(?:what(?:'s|’s| is| are)?|which|anything|any|show me|show|list|tell me|give me|do i have|have i got|is there anything|is anything)?"
     r"(?: what(?:'s|’s| is| are)?)?(?: (?:the|my|any|all|every))*(?: (?:reminders?|tasks?|items?|things?))?(?: (?:that|which))?(?: (?:is|are))?(?: now)? ?(?:overdue|past due)"
     r"(?: (?:reminders?|tasks?|items?|things?))?(?: for me)?\W*$", re.I)
 #: "what have I got on", "what's on": the agenda with no day named (R9-8).
-_BARE_ON = re.compile(rf"^{_LEAD}what(?:'s|’s| is)? (?:(?:do )?i (?:have|got)|have i got|am i doing) on\W*$|^{_LEAD}what(?:'s|’s) on\W*$", re.I)
+_BARE_ON = lazy_compile(rf"^{_LEAD}what(?:'s|’s| is)? (?:(?:do )?i (?:have|got)|have i got|am i doing) on\W*$|^{_LEAD}what(?:'s|’s) on\W*$", re.I)
 #: What the dated list can be narrowed to: "any birthdays coming up" (R9-8).
 _KINDS = {"birthday": "birthday", "appointment": "appointment", "meeting": "meeting", "event": "event", "booking": "booking", "trip": "trip", "holiday": "holiday"}
-_PLAN = re.compile(
+_PLAN = lazy_compile(
     rf"^{_LEAD}(?:help me |can you |could you |let'?s |lets )?(?:plan|organi[sz]e|schedule|map out|sort out|prioriti[sz]e|structure|arrange|lay out)\s+(?:out\s+)?(?P<t>.*)$|"
     rf"^{_LEAD}what should i (?:do|work on|focus on|tackle|start with)(?P<s>.*)$|"
+    #: "what is most important right now", "what's urgent", "what matters most" (L155): the day's plan.
+    rf"^{_LEAD}what(?:'s|’s| is| are)? (?:(?:the|my) )?(?P<imp>(?:most |more )?(?:important|urgent|pressing)(?: (?:thing|things|task|tasks|item|items|job|jobs))?(?: to do)?|(?:top |main |biggest )?priorit(?:y|ies)|matters? most)(?: (?:{recognise.now_scope()}))?\W*$|"
+    rf"^{_LEAD}what(?:'s|’s| is)? my (?P<imp2>most (?:important|urgent|pressing) (?:thing|task|item|job))(?: to do)?(?: (?:{recognise.now_scope(short=True)}))?\W*$|"
     #: "spread these over the week", "how should I spread my tasks this week" (audit 1030 Z57).
     rf"^{_LEAD}(?:how (?:should|do|can|could) i |help me |can you )?spread (?:out )?(?P<sp>.*)$|"
     rf"^{_LEAD}(?:what does|how does) (?P<w>my (?:week|day|schedule|weekend|month))(?: look| looks)?(?: like)?.*$|"
@@ -59,46 +64,57 @@ _PLAN = re.compile(
     rf"^{_LEAD}(?:give me |show me )?(?:an? )?(?:agenda|schedule|plan|timetable) for (?P<g>.+)$|"
     #: "make a study plan": no model writes it, so the notes' own dated items are laid out (F13 g).
     rf"^{_LEAD}(?:(?:can|could) you )?(?:make|create|build|write|draft|put together|give|get)(?: me)? (?:an? |my )?(?:study|revision|exam) (?:plan|schedule|timetable)(?P<st>.*)$", re.I)
-_UNTIL = re.compile(
+#: "organise everything about the harbor", "sort out my boiler stuff": a topic to file or read, not a week to plan (L-chat-32).
+_TOPIC = lazy_compile(r"\b(?:everything|all (?:my |the )?(?:notes?|things?|stuff)|anything) (?:about|on|to do with|regarding|related to)\b|\b(?:notes?|stuff|things) (?:about|on|to do with|regarding|related to)\b|^(?:my |the )?\w+ (?:stuff|things)$", re.I)
+
+
+def _topic_target(plan: re.Match | None) -> bool:
+    """True when the verb form of `_PLAN` was given a topic and no time to plan it in."""
+    target = (plan.group("t") if plan else None) or ""
+    return bool(target and _TOPIC.search(target) and not recognise.names_a_time(target))
+
+
+_UNTIL = lazy_compile(
     r"^(?:so |and |hey |ok |okay )*(?:how (?:long|many days|many weeks|much time|far)(?: is it| is there| do i have| have i got| have we got| left)?(?: until| till| to| before| left until| left till)"
     r"|(?:days|weeks) (?:until|till|to|before|left until)|countdown (?:to|until|for)|time (?:until|till|left until|left before)|how soon is|how close is)\s+(?:my |the |our |this )?(?P<t>.+?)\W*$", re.I)
 
-_LEFT = re.compile(
+_LEFT = lazy_compile(
     rf"^{_LEAD}(?:what(?:'s| is| do i have| have i got| have i| else)?\s+(?:still\s+)?(?:left|outstanding|open|unfinished|incomplete|remaining|pending|undone)(?:\s+to\s+do)?"
     r"|what(?:'s| is)?\s+(?:left\s+)?(?:on\s+)?(?:my\s+)?(?:to-?do|todo)(?:\s+list)?"
-    #: "what's still to do" (INBOX 1357, class I: it listed the newest notes).
+    #: "what's left to do" (INBOX 1357, class I: it listed the newest notes).
     r"|what(?:'s| is)?\s+(?:still|left)\s+to\s+do"
     r"|what\s+(?:do|should)\s+i\s+(?:still\s+)?(?:have|need)\s+to\s+(?:do|finish|get done|tick off)"
     r"|(?:show|list|give)\s+(?:me\s+)?(?:all\s+)?(?:my\s+)?(?:open|unfinished|outstanding|remaining|unticked)\s+(?:tasks|items|to-?dos|checklists?|checklist items)"
     #: "what tasks do I have", "what needs doing", "my tasks" (R9-8).
     r"|what\s+(?:tasks?|to-?dos?|chores|jobs)\s+(?:do i have|have i got|are there|are open|are left)(?:\s+(?:open|left|outstanding|to do))?"
+    r"|which\s+(?:of\s+)?(?:my\s+)?(?:tasks|to-?dos|items|chores)\s+(?:are|is)\s+(?:still\s+)?(?:open|left|outstanding|unfinished|undone)"
     r"|what\s+needs\s+(?:doing|to be done|done)|(?:show|list)\s+(?:me\s+)?my\s+(?:tasks|to-?dos)|my\s+(?:tasks|to-?dos))\W*$", re.I)
-_WHEN_IS = re.compile(rf"^{_LEAD}when(?:'s|’s| is| are| was)\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
+_WHEN_IS = lazy_compile(rf"^{_LEAD}when(?:'s|’s| is| are| was)\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
 #: The other ways to ask when a thing is: "what date is my exam", "when do I
 #: have my exam", "what day is the lab".
-_WHEN_IS_ALT = re.compile(
+_WHEN_IS_ALT = lazy_compile(
     rf"^{_LEAD}(?:what (?:date|day|time)(?:'s| is| are| was)(?: it)?(?: for)?|when (?:do|did|will|shall) (?:i|we) (?:have|sit|take|do)|when am i (?:sitting|having|taking|doing))"
     r"\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
 #: "What's my next exam", "exam date", "my exam day": the same ask as "when
 #: is my exam" (composer5); a reminder must name the subject, else the notes'
 #: reader answers.
 #: "when do the bins go out": the reminder names the thing; a reminder-only ask (audit 2 G3).
-_WHEN_DO = re.compile(rf"^{_LEAD}when (?:do|does|will|shall) (?:the |my |our )(?P<t>.+?)\W*$", re.I)
-_WHEN_IS_NEXT = re.compile(
+_WHEN_DO = lazy_compile(rf"^{_LEAD}when (?:do|does|will|shall) (?:the |my |our )(?P<t>.+?)\W*$", re.I)
+_WHEN_IS_NEXT = lazy_compile(
     rf"^{_LEAD}(?:what(?:'s|’s| is| are) (?:my |the |our )?next\s+(?P<t>.+?)"
     r"|(?:my |the |our )?(?P<t2>\S.*?) (?:date|day|deadline|time))\W*$", re.I)
 #: "the next 7 days", "next two weeks", "the coming month", "the rest of this
 #: week": a span in units. Every part is a fixed word, so the match is linear.
 _UNIT_N = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "few": 3, "couple of": 2}
-_SPAN_WORDS = re.compile(
+_SPAN_WORDS = lazy_compile(
     r"\b(?P<the>the )?(?P<lead>next|coming|following|upcoming) (?:(?P<n>\d{1,2}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|few|couple of) )?(?P<unit>day|week|month)s?\b"
     r"|\b(?:the )?rest of (?:the|this) week\b", re.I)
 #: "before December", "by 15 November", "until Friday": the word and what follows.
-_BOUND = re.compile(r"\b(before|by|until|till)\b", re.I)
-_PAST_SAID = re.compile(r"\b(?:was|were|did|had|happened|wrote|made|went|saw|doing|done|been)\b", re.I)
+_BOUND = lazy_compile(r"\b(before|by|until|till)\b", re.I)
+_PAST_SAID = lazy_compile(r"\b(?:was|were|did|had|happened|wrote|made|went|saw|doing|done|been)\b", re.I)
 #: "What do I have on the 17th", "what am I doing on the 17th" ask of days to
 #: come, the present tense of a plan (2026-10-30 sweep: read as 17 October).
-_AHEAD_SAID = re.compile(r"\b(?:will|going to|coming|upcoming|due|next|ahead|deadlines?|remind(?:er|ers|me)?)\b|"
+_AHEAD_SAID = lazy_compile(r"\b(?:will|going to|coming|upcoming|due|next|ahead|deadlines?|remind(?:er|ers|me)?)\b|"
                          r"\b(?:am i|are we) (?:doing|up to)\b|\b(?:do i|do we) have\b|\bhave (?:i|we) got\b", re.I)
 _FILLER_STEMS = frozenset(study.stem(w) for w in (
     "what whats is are do have got any anything due deadlines deadline coming up upcoming on my plate the this next week today tomorrow "
@@ -114,7 +130,7 @@ _LIGHT_STEMS = frozenset(study.stem(w) for w in "go goes going out happen happen
 class Event:
     day: date
     text: str
-    kind: str  # reminder | note
+    kind: str  # reminder | note | goal
     note_id: int | None = None
     title: str = ""
     at: str = ""
@@ -127,7 +143,10 @@ class Event:
         tail = ""
         if self.kind == "reminder":
             when = f"was due {_short(self.day)}, {self.at}" if overdue else self.at
-            tail = f" (reminder{', ' + when if when else ''}{', high priority' if self.priority == 'high' else ''})"
+            note = f", [{self.shown or self.title}](#/notes/{self.note_id})" if self.note_id is not None and self.title else ""
+            tail = f" (reminder{', ' + when if when else ''}{', high priority' if self.priority == 'high' else ''}{note})"
+        elif self.kind == "goal":
+            tail = f" (goal, was due {_short(self.day)})" if overdue else " (goal)"
         elif self.note_id is not None and self.title:
             if self._is_title():
                 #: The row is the note's own first line, so the link wraps all of it; a second, shortened name beside it would say it twice.
@@ -152,11 +171,11 @@ def _name(day: date, today: date) -> str:
 
 
 def _long(day: date) -> str:
-    return f"{day:%A} {day.day} {day:%B}"
+    return realise.say_day(day)
 
 
 def _short(day: date) -> str:
-    return f"{day:%a} {day.day} {day:%b}"
+    return realise.say_day(day, short=True)
 
 
 def _add_months(day: date, n: int) -> date:
@@ -171,7 +190,7 @@ def _unit_span(low: str, today: date) -> tuple[date, date, str] | None:
     if not found:
         return None
     if found.group("unit") is None:
-        return today, today + timedelta(days=6 - today.weekday()), "the rest of this week"
+        return today, recognise_windows.week_bounds(today)[1], "the rest of this week"
     raw = found.group("n")
     if raw is None and not (found.group("the") or found.group("lead").lower() != "next"):
         return None  # a bare "next week" is the calendar's (when_words)
@@ -217,6 +236,9 @@ def _dated_phrase(phrase: str, low: str, today: date) -> tuple[date, date] | Non
     return gone[:2] if (today - gone[1]).days < (ahead[0] - today).days else ahead[:2]
 
 
+_COMING_UP = re.compile(r"\bcoming\s+up\b|\bon\s+the\s+horizon\b", re.I)
+
+
 def window(question: str, today: date) -> tuple[date, date, str] | None:
     """(first day, last day, how it was said) for the time a question names: the
     one reader every date shape uses. A window ahead is cut at today (the past
@@ -226,6 +248,9 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
     span = _unit_span(low, today) or _bounded(low, today)
     if span:
         return span
+    #: A bare "what is coming up" names no day: the next seven.
+    if _COMING_UP.search(low) and not when_words.find(low):
+        return today, today + timedelta(days=6), "coming up"
     for _s, _e, phrase in when_words.find(low):
         #: "anything about Christmas" is a topic to search, not a day to list.
         found = None if recognise.a_topic_phrase(low, phrase, holiday=False) else _dated_phrase(phrase, low, today)
@@ -240,6 +265,7 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
         # two; a student asking on Sunday night means the next seven
         # (dogfood 2026-10-25 round 2, item 4).
         if phrase == "this week" and (found[1] - start).days <= 1:
+            #: The coming seven days, not the next calendar week: a weekend ask is the days ahead (C50).
             return start, start + timedelta(days=6), phrase
         return start, found[1], phrase
     return None
@@ -267,7 +293,7 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
         if key in seen:
             continue
         seen.add(key)
-        at = f"{due:%H:%M}"
+        at = clock_words.clock_time(due)
         ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), "", at, str(r.get("priority") or ""))
         if due.date() < ctx.now.date():
             overdue.append(ev)
@@ -301,19 +327,18 @@ def _sentence_day(sentence: str, anchor: datetime) -> date | None:
     return None
 
 
-_PRONOUN_LEAD = re.compile(r"(?:he|she|it) (?=(?:is|was|will|has)\b)", re.I)
-_WEEKDAY_ONLY = re.compile(r"^(?:on |this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day$", re.I)
+_WEEKDAY_ONLY = lazy_compile(r"^(?:on |this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day$", re.I)
 
 
 #: Where a line written without full stops runs one thing into the next:
 #: "landlord called back, plumber is coming thursday between 8 and 10".
-_CLAUSE_SPLIT = re.compile(r"(,\s+|\s+and\s+|(?<=[.!?])\s+(?=[a-z]))")
+_CLAUSE_SPLIT = lazy_compile(r"(,\s+|\s+and\s+|(?<=[.!?])\s+(?=[a-z]))")
 #: A clause with a verb of its own is a thing that can be dated apart from
 #: its neighbours; "Tuesday" or "3pm" after a comma, or the 10 of "between 8
 #: and 10", is a detail of the last one.
-_HAS_VERB = re.compile(r"\b(?:is|are|was|were|will|has|have|had|am|be|need|needs|needed|want|wants|must|should|got|get|gets|due|booked)\b|\b[a-z]{3,}(?:ed|ing)\b", re.I)
+_HAS_VERB = lazy_compile(r"\b(?:is|are|was|were|will|has|have|had|am|be|need|needs|needed|want|wants|must|should|got|get|gets|due|booked)\b|\b[a-z]{3,}(?:ed|ing)\b", re.I)
 #: A feeling ("feeling pretty tired today") says how the writer is, not what is to be done, even when "today" dates it.
-_MOOD = re.compile(r"^\W*(?:i(?:'|’)?m |i am |im )?(?:feeling|feel|felt|so|really|very|pretty)\b", re.I)
+_MOOD = lazy_compile(r"^\W*(?:i(?:'|’)?m |i am |im )?(?:feeling|feel|felt|so|really|very|pretty)\b", re.I)
 
 
 def _clauses(sentence: str) -> list[str]:
@@ -349,8 +374,15 @@ _CACHE_MAX = 1200
 
 def _not_due(sentence: str, title: str) -> bool:
     """A day gone ("Wednesday bench 60kg." in a gym log, E20) or a habit ("Gym on Monday, Wednesday and Friday",
-    bt-compcomp-1109 item 8): neither is a day that falls due."""
-    return bool(recognise_questions.logged_day(sentence, title) or recognise.recurring_schedule(sentence))
+    bt-compcomp-1109 item 8): neither is a day that falls due. A one-off plan's "Friday: hand in the essay." is its
+    arranged day, not the "Monday: push" habit (L-chat-321) it looks like."""
+    if recognise_questions.logged_day(sentence, title):
+        return True
+    return recognise.recurring_schedule(sentence) and not (_ONE_OFF_PLAN.search(title or "") and _DAY_LINE.match(sentence))
+
+
+_ONE_OFF_PLAN = lazy_compile(r"\b(?:plan|plans|agenda|to-?do|itinerary)\b", re.I)
+_DAY_LINE = lazy_compile(r"\s*(?:[-*]\s*)?(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*:", re.I)
 
 
 def _sentence_case(text: str) -> str:
@@ -377,9 +409,7 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
         day = _sentence_day(sentence, anchor)
         text = _plain(sentence.lstrip("# ") if sentence.strip().startswith("#") else sentence)
         #: "He is coming Wednesday" in the note titled "Plumber" is "Plumber is coming Wednesday" (R9-6).
-        lead = _PRONOUN_LEAD.match(text)
-        if lead and title and len(title.split()) <= 4 and not title.endswith("…"):
-            text = f"{title} {text[lead.end():]}"
+        text = due_lines.with_subject(text, title)
         if day is not None and 3 <= len(text) <= 160:
             found.append((day, _sentence_case(text)))
     if len(_DAYS_CACHE) >= _CACHE_MAX:
@@ -407,25 +437,35 @@ def _stems(text: str) -> set[str]:
     return set(study.content_stems(text))
 
 
-def _merge(reminders: list[Event], notes: list[Event]) -> list[Event]:
-    """A reminder made from a note's sentence is one line, not two."""
-    kept = list(reminders)
-    seen = {(e.day, frozenset(_stems(e.text))) for e in reminders}
-    for e in notes:
-        stems = _stems(e.text)
-        if any(d == e.day and stems and len(stems & s) / max(1, min(len(stems), len(s))) >= 0.7 for d, s in seen):
-            continue
-        key = (e.day, frozenset(stems))
-        if key in seen:
-            continue
-        seen.add(key)
-        kept.append(e)
-    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
+def open_goal_days(goals: list[dict]) -> list[tuple[date, str]]:
+    """`(target day, title)` for each open goal (not a list, not achieved) with a target day, soonest first:
+    the agenda says the goal's own title, the words the Goals tab does (L-chat-281)."""
+    days = [(d, str(g.get("title") or "").strip()) for g in goals or [] if g.get("kind") == "goal" and not g.get("done_at") and (d := _iso_day(g.get("target_date")))]
+    return sorted(f for f in days if f[1])
+
+
+def _iso_day(text: object) -> date | None:
+    return date.fromisoformat(str(text)[:10]) if re.fullmatch(r"\d{4}-\d\d-\d\d", str(text or "")) else None
+
+
+def _goal_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
+    """The open goals' target days as agenda events: those in [start, end] from today on, and those overdue."""
+    found, today = open_goal_days(ctx.goals), ctx.now.date()
+    return [Event(d, t, "goal") for d, t in found if d >= today and start <= d <= end], [Event(d, t, "goal") for d, t in found if d < today]
 
 
 def events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
     coming, overdue = _reminder_events(ctx, start, end)
-    return _merge(coming, note_events(ctx, start, end)), overdue
+    goal_coming, goal_overdue = _goal_events(ctx, start, end)
+    return due_lines.merge(coming + goal_coming, note_events(ctx, start, end)), overdue + goal_overdue
+
+
+def _events_now(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event], list[Event]]:
+    """`events`, with the overdue items kept for a window from today on and dropped for one ahead:
+    Overdue belongs to today, this week and a plain "what's due", never to a day ahead (L-chat-336).
+    The third list is every overdue item, kept or not."""
+    found, late = events(ctx, start, end)
+    return found, (late if start <= ctx.now.date() else []), late
 
 
 # --- the answers ------------------------------------------------------------------------
@@ -493,7 +533,7 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
 def _due(ctx: Ctx, win: tuple[date, date, str]) -> Reply | None:
     start, end, said = win
     today = ctx.now.date()
-    found, overdue = events(ctx, start, end)
+    found, overdue, late = _events_now(ctx, start, end)
     if start == end:
         found = [*found, *(h for h in _habit_events(ctx, start) if h.text not in {e.text for e in found})]
     span = _range_words(start, end, said, today)
@@ -502,13 +542,14 @@ def _due(ctx: Ctx, win: tuple[date, date, str]) -> Reply | None:
         # reminder outside it, or the next day the notes give
         # (tests/test_due_in_ask_1018.py). A window it does not know (a
         # weekday, "the next 7 days") has no such path, so it is said here.
-        return None if recognise.ahead_window(said) else _nothing_due(ctx, end, span)
+        #: A day ahead whose only items are overdue is said as nothing due then, not the reminders table.
+        return None if recognise.ahead_window(said) and not late else _nothing_due(ctx, end, span)
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found \
         else compose.frame("due_overdue", ctx.mood, span=span)
     head = compose.sentence_case(head)
     lines = [head, *_grouped(found, today, headed=start != end)]
     if overdue:
-        lines += ["", "**Overdue**"] + [e.line(overdue=True) for e in overdue[:5]]
+        lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
     return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])])
@@ -523,7 +564,7 @@ def _item_chips(found: list[Event], today: date) -> list[str]:
     if named is None:
         return []
     title = _chip_title(named.title)
-    when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {named.day.day} {named.day:%B}"
+    when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
     return [f"Open the {title} note", f"Remind me about {title} {when}"]
 
 
@@ -540,11 +581,11 @@ AHEAD_CHIPS = ["What's due this week?", "What's due next week?"]
 
 def _overdue(ctx: Ctx) -> Reply:
     """The reminders past their day, oldest first; nothing else."""
-    late = sorted(_reminder_events(ctx, ctx.now.date(), ctx.now.date())[1], key=lambda e: (e.day, e.at))
+    late = sorted(_reminder_events(ctx, ctx.now.date(), ctx.now.date())[1] + _goal_events(ctx, ctx.now.date(), ctx.now.date())[1], key=lambda e: (e.day, e.at))
     if not late:
         return Reply("Nothing is overdue.", asks=AHEAD_CHIPS)
     n = len(late)
-    lines = [f"{n} reminder{'s are' if n != 1 else ' is'} overdue:", ""]
+    lines = [f"{n} item{'s are' if n != 1 else ' is'} overdue:" if any(e.kind == "goal" for e in late) else f"{n} reminder{'s are' if n != 1 else ' is'} overdue:", ""]
     lines += [e.line(overdue=True) for e in late[:MAX_ITEMS]]
     if n > MAX_ITEMS:
         lines += ["", f"And {n - MAX_ITEMS} more."]
@@ -611,11 +652,12 @@ def _task_groups(tasks: list) -> list[str]:
 def _units(undated: list) -> list[str]:
     """The open items grouped by their note, as one errand each: a shopping
     list is one trip, not four (audit 1030 Z57). A note's one item is said
-    as itself, more as the note's title and how many."""
+    as itself, more as a task, "the four items on Shopping list", never the
+    bare title (L-chat-340)."""
     by_note: dict[int, list] = {}
     for task, note, _d in undated:
         by_note.setdefault(note["id"], [note]).append(task)
-    return [rows[1] if len(rows) == 2 else f"{composer_frame.name_of(rows[0])} ({len(rows) - 1})" for rows in by_note.values()]
+    return [rows[1] if len(rows) == 2 else f"the {realise.count_word(len(rows) - 1)} items on {composer_frame.name_of(rows[0])}" for rows in by_note.values()]
 
 
 def _spread_line(undated: list, days: list[date], load: dict) -> list[str]:
@@ -646,7 +688,7 @@ def _task_lines(tasks: list, days: list[date], load: dict) -> list[str]:
 def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
     start, end, said = win
     today = ctx.now.date()
-    found, overdue = events(ctx, start, end)
+    found, overdue, _late = _events_now(ctx, start, end)
     tasks = _tasks(ctx, start, end)
     days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
     load = {d: sum(1 for e in found if e.day == d) for d in days}
@@ -654,7 +696,7 @@ def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
     lines = [compose.sentence_case(compose.frame("plan", ctx.mood, span=span))]
     lines += _grouped(found, today, limit=10) if found else ["", "Nothing is dated in that time."]
     if overdue:
-        lines += ["", "**Overdue**"] + [e.line(overdue=True) for e in overdue[:4]]
+        lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 4)
     if len(days) > 1 and found and (busy := _busiest(found, days, load)):
         lines += ["", busy]
     if tasks:
@@ -717,7 +759,7 @@ def _plan_window(text: str, said: str, today: date) -> tuple[date, date, str]:
         return today, today, "today"
     #: A weekend's "my week" is the coming seven days, as `window` reads "this
     #: week" there (audit 1031 C50).
-    end = today + timedelta(days=6 - today.weekday())
+    end = recognise_windows.week_bounds(today)[1]
     return today, end if (end - today).days > 1 else today + timedelta(days=6), "this week"
 
 
@@ -733,7 +775,15 @@ def ahead_default(today: date) -> tuple[date, date, str]:
     return today, today + timedelta(days=AHEAD_DAYS - 1), AHEAD_SAID
 
 
-_KIND_STEMS = {study.stem(k) for k in _KINDS}
+#: Each kind's stems, singular and plural: the stemmer reads "meetings" as "meetin" and "meeting" as "meet".
+_KIND_OF = {stem: k for k in _KINDS for stem in (study.stem(k), study.stem(f"{k}s"))}
+_KIND_STEMS = set(_KIND_OF)
+
+
+def _kind_stems(stems: set[str]) -> set[str]:
+    """Every stem of the kinds `stems` name ("meetin" brings "meet" too)."""
+    kinds = {_KIND_OF[s] for s in stems if s in _KIND_OF}
+    return {s for s, k in _KIND_OF.items() if k in kinds}
 
 
 def _kind_due(ctx: Ctx, kinds: set[str], today: date) -> Reply | None:
@@ -742,9 +792,20 @@ def _kind_due(ctx: Ctx, kinds: set[str], today: date) -> Reply | None:
     kept = [e for e in found if kinds & _stems(e.text)]
     if not kept:
         return None
-    noun = next(k for k in _KINDS if study.stem(k) in kinds)
+    noun = next(_KIND_OF[s] for s in kinds if s in _KIND_OF)
     head = f"{len(kept)} {noun}{'s' if len(kept) != 1 else ''} ahead in your notes:"
     return Reply("\n".join([head, *_grouped(kept, today)]), asks=_item_chips(kept, today))
+
+
+def _meetings_ahead(ctx: Ctx, today: date) -> Reply | None:
+    """"share my meeting schedule", "what meetings are coming up": the dated meetings, or, with none, that said and
+    the schedule itself, never the web or a stray meeting note (L-timeline-11)."""
+    meetings = _kind_due(ctx, _kind_stems({study.stem("meeting")}), today)
+    if meetings is not None:
+        return meetings
+    rest = _due(ctx, ahead_default(today))
+    lead = "No meeting is dated ahead in your notes."
+    return Reply(f"{lead} {rest.text}", rest.offer, rest.asks) if rest else Reply(lead)
 
 
 def _subject_stems(text: str, win) -> set[str]:  # noqa: ANN001
@@ -759,14 +820,17 @@ def _subject_stems(text: str, win) -> set[str]:  # noqa: ANN001
 
 
 def _due_reply(ctx: Ctx, text: str, today: date) -> Reply | None:
+    if schedule := _SCHEDULE.match(text):
+        return _meetings_ahead(ctx, today) if schedule.group("meet") else _due(ctx, ahead_default(today))
     win = window(text, today)
     leftover = _subject_stems(text, win)
     kind = {k for k in leftover if k in _KIND_STEMS}
     if kind and leftover == kind and not ctx.open_ids:
-        return _kind_due(ctx, kind, today)
+        return _meetings_ahead(ctx, today) if {_KIND_OF[k] for k in kind} == {"meeting"} else _kind_due(ctx, _kind_stems(kind), today)
     if leftover or (win is None and ctx.open_ids):
         return None  # a subject, or "what is the deadline?" with a note open: the notes' (composer_open)
-    return _due(ctx, win or ahead_default(today))
+    #: A bare "coming up" names no day: it is the one default window (Z27), though `window` reads it as seven days.
+    return _due(ctx, ahead_default(today) if not win or win[2] == "coming up" else win)
 
 
 # --- what is left ----------------------------------------------------------------------
@@ -805,7 +869,7 @@ def _open_tasks(ctx: Ctx, limit: int = OPEN_LIMIT) -> list[tuple[str, dict]]:
 
 def _not_done_later(ctx: Ctx, tasks: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
     """Leaves out an unticked line a later note records as done: "what is
-    still open" agrees with "is X still on my list" (fable-eye F15). The
+    left" agrees with "is X still on my list" (fable-eye F15). The
     notes are read only when there is an open line to check."""
     if not tasks:
         return tasks
@@ -828,13 +892,22 @@ def _open_reminders(ctx: Ctx) -> list[dict]:
 def _reminder_line(r: dict, today: date) -> str:
     due = r["due_at"]
     late = ", overdue" if due.date() < today else ""
-    return f"- {str(r.get('text') or '').strip()} ({_short(due.date())}, {due:%H:%M}{late})"
+    return f"- {str(r.get('text') or '').strip()} ({_short(due.date())}, {clock_words.clock_time(due)}{late})"
 
 
 def _not_reminded(reminders: list[dict], tasks: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
     """A reminder and a checklist line with the same words are one thing to do (G14 b)."""
     said = {study.clean(str(r.get("text") or "")).lower() for r in reminders}
     return [(task, note) for task, note in tasks if study.clean(task).lower() not in said]
+
+
+#: "my to-do list" names the to-do note when there is one (its own items, L103); else every open item.
+_TODO_LIST = re.compile(r"\bto[- ]?do list\b", re.I)
+
+
+def _has_todo_note(ctx: Ctx) -> bool:
+    first = lambda n: re.sub(r"^#+\s*", "", str(n.get("title") or str(n.get("content") or "").split("\n", 1)[0]).strip())  # noqa: E731
+    return any(re.fullmatch(r"to[- ]?do", first(n), re.I) for n in ctx.notes[:300])
 
 
 def _left(ctx: Ctx) -> Reply | None:
@@ -854,7 +927,7 @@ def _left(ctx: Ctx) -> Reply | None:
     else:
         lines = [compose.frame("left", ctx.mood, r=r, t=t)]
     if reminders:
-        lines += ["", "**Reminders**"] + [_reminder_line(x, today) for x in reminders[:MAX_ITEMS]]
+        lines += ["", "**Reminders**"] + realise.capped([_reminder_line(x, today) for x in reminders], MAX_ITEMS)
     if tasks:
         lines += ["", "**Open checklist items**"]
         lines += [f"- {task} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for task, note in tasks]
@@ -872,7 +945,7 @@ def _when_is(ctx: Ctx, subject: str) -> Reply | None:
         return None
     today = ctx.now.date()
     due = mine[0]["due_at"]
-    when = f"{_name(due.date(), today)} at {due:%H:%M}"
+    when = f"{_name(due.date(), today)} at {clock_words.clock_time(due)}"
     lines = [pick(ctx.seed, "whenhead", PHRASES["when_head"]).format(what=str(mine[0].get("text") or "").strip(), when=when)]
     far = today + timedelta(days=900)
     #: The note's own sentence, not the merged list: `_merge` folds a note
@@ -910,14 +983,27 @@ def _written_from(text: str, today: date) -> bool:
 #: "what do I know about tomorrow": a day that has not come holds no notes
 #: written then; what the notebook knows of it is what is on it. Only a day
 #: named relative to now, never a holiday or a month (those are topics, C3).
-_KNOW_AHEAD = re.compile(
+_KNOW_AHEAD = lazy_compile(
     rf"^{_LEAD}(?:what do i know|what can you tell me|tell me|anything|what have i got|what is there|what(?:'s|’s) there|what do my notes have|"
     r"what (?:do|does) my (?:notes?|notebook|diary|journal) (?:say|tell me|show|have))\s+"
     r"(?:about|on|for|regarding)\s+(?:the )?" + recognise.AHEAD_DAY_WORDS + r"\W*$", re.I)
 
 
+#: "share my meeting schedule with me", "show me my calendar" (L-timeline-11): the schedule is the dated items ahead.
+_SCHEDULE = re.compile(
+    rf"^{_LEAD}(?:share|show|go over|go through|walk me through|read(?: out)?|tell me|give me|what(?:'s|’s| is) (?:on|in))?\s*(?:me\s+)?"
+    r"(?:my|the)\s+(?:(?P<meet>meeting)\s+|work\s+)?(?:schedule|calendar|agenda|diary|planner)(?:\s+with me)?(?:\s+please)?\W*$", re.I)
+
+
+def asks_schedule(text: str) -> bool:
+    """"go over my meeting schedule": the schedule, not a summary of notes about it."""
+    return bool(_SCHEDULE.match(" ".join((text or "").split())))
+
+
 def _asks_due(text: str, today: date) -> bool:
     """"What is due", or a bare span ("the next 7 days"), or "what's on" with a window."""
+    if _SCHEDULE.match(text):
+        return True
     if _KNOW_AHEAD.match(text):
         win = window(text, today)
         return win is not None and win[1] >= today
@@ -927,8 +1013,8 @@ def _asks_due(text: str, today: date) -> bool:
     return bool((_SPAN_WORDS.search(text) or _BUSY.match(text)) and win is not None and win[1] >= today and not _written_from(text, today))
 
 
-#: "what is in my todo" names the note called Todo (R3-8), not the next two weeks' dated items.
-_IN_TODO = re.compile(r"^(?:what(?:'s|’s| is| are)?|show me|read me)\s+(?:in|inside)\s+(?:my |the |our )?(?:to-?do|todo|to do)(?:\s+(?:list|note))?\W*$", re.I)
+#: The in-my-to-do ask (`_IN_TODO`) names the to-do note (R3-8), not the next two weeks' dated items.
+_IN_TODO = lazy_compile(r"^(?:what(?:'s|’s| is| are)?|show me|read me)\s+(?:in|inside)\s+(?:my |the |our )?(?:to-?do|todo|to do)(?:\s+(?:list|note))?\W*$", re.I)
 
 
 def answer(ctx: Ctx) -> Reply | None:
@@ -940,8 +1026,9 @@ def answer(ctx: Ctx) -> Reply | None:
         return None
     if day := composer_event_verdict.day_question(text):
         #: "are we meeting on Tuesday" asks of the day: its list, led by Yes or by what is missing.
-        reply = _answer_text(ctx, day)
-        return reply and Reply(f"{composer_event_verdict.lead(text, reply.text)} {reply.text}", reply.offer, reply.asks)
+        #: Nothing dated in the window is the answer too: never a meeting note from another day (CHAT_PLAN, placed 2026-10-30, item 3).
+        reply = _answer_text(ctx, day) or Reply("")
+        return Reply(f"{composer_event_verdict.lead(text, reply.text)} {reply.text}".strip(), reply.offer, reply.asks)
     #: As typed first; then with the casual wrapper and text-speak off ("whats on tmrw", R9-8, R9-14).
     return _answer_text(ctx, text) or (_answer_text(ctx, spelled) if (spelled := rephrase(text)) and spelled != text else None)
 
@@ -954,7 +1041,7 @@ def _answer_text(ctx: Ctx, text: str) -> Reply | None:
     if _BARE_ON.match(text):
         return _due(ctx, ahead_default(today))
     if _LEFT.match(text):
-        return _left(ctx)
+        return None if _TODO_LIST.search(text) and _has_todo_note(ctx) else _left(ctx)
     if _OVERDUE.match(text):
         return _overdue(ctx)
     until = _UNTIL.match(text)
@@ -963,8 +1050,17 @@ def _answer_text(ctx: Ctx, text: str) -> Reply | None:
     if (reply := _when_reply(ctx, text)) is not None:
         return reply
     plan = _PLAN.match(text)
-    if plan and plan.group("st") is not None:
-        return _plan(ctx, ahead_default(today))
     if plan:
-        return _plan(ctx, _plan_window(text, " ".join(g for g in plan.groups() if g) or "this week", today))
+        return _plan_reply(ctx, text, plan, today)
     return _due_reply(ctx, text, today) if _asks_due(text, today) else None
+
+
+def _plan_reply(ctx: Ctx, text: str, plan: re.Match, today: date) -> Reply | None:
+    """The plan a `_PLAN` match asks for; None for a topic to organise, which is no week (L-chat-32)."""
+    if _topic_target(plan):
+        return None
+    if plan.group("st") is not None:
+        return _plan(ctx, ahead_default(today))
+    if plan.group("imp") or plan.group("imp2"):
+        return _plan(ctx, (today, today, "today"))
+    return _plan(ctx, _plan_window(text, " ".join(g for g in plan.groups() if g) or "this week", today))

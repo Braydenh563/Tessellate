@@ -24,7 +24,7 @@
 // notes it retrieved like any other, so the citation marks on screen are the
 // app's own. It runs only for those two shots, so nothing else on screen
 // (the dashboard's greeting, a digest) is ever written by it.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -35,12 +35,16 @@ const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8861';
 const OUT = process.env.OUT || 'docs/screenshots';
 const ROOT = path.resolve(__dirname, '..', '..');
-const PY = process.env.SWEEP_PY || require('path').resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+const PY = process.env.SWEEP_PY || require('./lib.js').venvPython();
 const FAKE_PORT = Number(process.env.FAKE_PORT || 8872);
 const MODEL = 'local-model';
 const only = new Set((process.env.ONLY || '').split(',').filter(Boolean));
 const skip = new Set((process.env.SKIP || '').split(',').filter(Boolean));
 const wanted = (file) => (!only.size || only.has(file)) && !skip.has(file);
+
+//: The page the OCR shot reads: a stand-up's whiteboard, typed so the read
+//: is checkable against the words written here.
+const OCR_PAGE = `<!doctype html><meta charset="utf-8"><body style="margin:0;width:900px;height:560px;background:#fbfaf6;font-family:Arial,sans-serif;color:#1b1b1b"><div style="padding:44px 56px;font-size:30px;line-height:1.55"><b style="font-size:38px">Harbor stand-up, Tuesday</b><br>Ship the offline banner by Friday.<br>Priya reviews the import report.<br>Book the demo room for 3 pm.<br>Next: price the beta and email the pilot users.</div></body>`;
 
 const SHOTS = [
   { file: 'dashboard', tab: 'dashboard' },
@@ -52,6 +56,7 @@ const SHOTS = [
   { file: 'reminders', tab: 'reminders' },
   { file: 'documents', tab: 'library', sub: 'documents' },
   { file: 'focus', tab: 'library', sub: 'focus' },
+  { file: 'ocr', tab: 'library', sub: 'ocr' },
   { file: 'whiteboard', tab: 'library', sub: 'board', board: 'Harbor launch board' },
   { file: 'map', tab: 'library', sub: 'board', board: 'Portugal trip' },
   { file: 'palette', tab: 'notes', sub: 'palette' },
@@ -113,7 +118,9 @@ async function signIn(page) {
   //: which saves the answer so it never comes back on this data dir. Left
   //: open it sat over the dashboard shot.
   const dont = page.getByRole('button', { name: "Don't check" });
-  if (await dont.isVisible().catch(() => false)) {
+  //: It can arrive after the 3.5 s settle (it sat over the palette shot on
+  //: 2026-11-21), so wait for it rather than glance once.
+  if (await dont.waitFor({ state: 'visible', timeout: 12000 }).then(() => true, () => false)) {
     await dont.click();
     await page.waitForTimeout(800);
   }
@@ -149,7 +156,7 @@ async function context(browser, opts = {}) {
   //: dashboard's greeting at 5 in the morning. A person in another time
   //: zone, not a faked clock.
   const ctx = await browser.newContext({
-    viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1,
+    viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 1),
     timezoneId: process.env.TZ_ID || 'Asia/Singapore', ...opts,
   });
   await ctx.addInitScript((graph) => {
@@ -182,11 +189,11 @@ async function openBoard(page, name) {
 async function setBuddy(page, value) {
   await page.evaluate((v) => {
     openSettingsModal('appearance');
-    const select = document.getElementById('avatar-buddy');
+    const select = $('avatar-buddy');
     select.value = v;
     select.dispatchEvent(new Event('change', { bubbles: true }));
     if (v !== 'off') {
-      const size = document.getElementById('avatar-buddy-size');
+      const size = $('avatar-buddy-size');
       size.value = '1.3';
       size.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -266,7 +273,45 @@ async function stage(page, shot) {
       await page.evaluate(() => wbZoomToFit({ animate: false }));
       await page.waitForTimeout(1500);
       break;
+    case 'ocr': {
+      //: A real read (L917): a page drawn here, uploaded the way the
+      //: Library's Upload does, and read by the Tesseract program, which this
+      //: shot needs on PATH with pytesseract (`apt-get install tesseract-ocr`).
+      const scan = await (await page.context().browser().newContext()).newPage();
+      await scan.setViewportSize({ width: 900, height: 560 });
+      await scan.setContent(OCR_PAGE);
+      const png = (await scan.screenshot({ type: 'png' })).toString('base64');
+      await scan.context().close();
+      const media = await page.evaluate(async (b64) => {
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const fd = new FormData();
+        fd.append('file', new File([bytes], 'harbor-standup-whiteboard.png', { type: 'image/png' }));
+        fd.append('direct', 'true');
+        const r = await fetch('/media/upload', { method: 'POST', body: fd, headers: { 'X-Auth-Token': authToken(), 'X-Workspace-ID': activeSpaceId() } });
+        return r.json();
+      }, png);
+      await page.evaluate(async (m) => {
+        const row = await apiJson(`/media/meta/${encodeURIComponent(m.url.split('/').pop())}`);
+        openOcrWorkspace({ ...row, _isImage: true }, [{ ...row, _isImage: true }]);
+      }, media);
+      await page.waitForTimeout(2500);
+      await page.evaluate(() => document.getElementById('ocr-read-page').click());
+      await page.waitForFunction(() => !document.getElementById('ocr-read-page').disabled
+        && document.querySelectorAll('#ocr-region-list > li').length >= 1, null, { timeout: 30000 });
+      //: Checked, not assumed: the shot is only of a read that matches the page.
+      const read = await page.evaluate(() => document.getElementById('ocr-region-list').textContent.replace(/\s+/g, ' '));
+      if (!/Harbor stand-up, Tuesday Ship the offline banner by Friday\. Priya reviews the import report\./.test(read)) throw new Error(`ocr read: ${read}`);
+      console.log('ocr read:', read.trim());
+      //: On a fresh data dir the update question can land after sign-in's
+      //: answer (it did, over this shot); answered here as signIn answers it.
+      await page.getByRole('button', { name: "Don't check" }).click({ timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      break;
+    }
     case 'palette':
+      //: The Notes sidebar fills after the tab opens; shot before it did, the
+      //: palette sat over an empty Categories column (2026-11-21).
+      await page.waitForSelector('#category-list > li', { timeout: 15000 }).catch(() => {});
       await page.evaluate(() => openPalette());
       await page.waitForTimeout(700);
       //: Typed: the palette is commands and places (INBOX 666), so a word

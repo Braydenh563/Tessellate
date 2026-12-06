@@ -18,10 +18,8 @@ import base64
 import hashlib
 import ipaddress
 import logging
-import os
 import re
 import secrets
-import sys
 import threading
 import time
 import urllib.parse
@@ -31,31 +29,27 @@ import bcrypt
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import (
     afterunlock,
-    crypto,
-    desktop_dialog,
     diskspace,
     hellostore,
-    lanlive,
     lantrust,
     netbind,
-    password_reset,
-    reset_code,
     pinstore,
     reminder_token,
     security,
+    sync_state,
     vault,
 )
+from tessellate.core import lantrust_names
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
-from tessellate.core.database import Entry, User, Vault
-from tessellate.entry import manager_private
+from tessellate.core.database import User
 from tessellate.entry.manager import log_action
-from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
+from tessellate.repo import auth as auth_repo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -634,6 +628,8 @@ def _new_password_problem(password: str) -> str | None:
     """Why a new password is refused, or None."""
     if len(password) < NEW_PASSWORD_MIN_CHARS:
         return f"Use at least {NEW_PASSWORD_MIN_CHARS} characters for a new password."
+    if not password.strip():
+        return "A password cannot be only spaces."
     return None
 
 
@@ -677,7 +673,7 @@ class PasswordBody(BaseModel):
 
 
 def _get_user(session: Session) -> User | None:
-    return session.scalar(select(User))
+    return auth_repo.user(session)
 
 
 #: **The gate's "is there a password" answer, remembered for a few seconds,
@@ -758,7 +754,7 @@ def require_unlock(
     `/jobs/stream`) is not a request in flight that a restore must wait for
     (audit 1031 BK5)."""
     if _no_password_yet_now(request):
-        return  # setup not done yet, nothing to protect
+        return  # setup not finished yet, nothing to protect
     idle_ttl = config.get_preference("session_idle_ttl_minutes", _SESSION_IDLE_TTL // 60) * 60
     if not _token_valid(x_auth_token, idle_ttl):
         raise HTTPException(status_code=401, detail="The app is locked. Unlock it first.")
@@ -812,6 +808,7 @@ def end_every_session() -> int:
     _owner_seen.clear()
     vault.revoke_all()
     vault.close()
+    sync_state.revoke_passes(get_config().data_dir)  # a pass is a lasting session (L-world-class-929)
     # The PIN is bound to the vault row being replaced (`pinstore.binding`):
     # it could open nothing now, so it goes rather than lingering as five
     # strikes' worth of guesses at a record that is already dead.
@@ -820,10 +817,20 @@ def end_every_session() -> int:
     return ended
 
 
-def _issue_token() -> str:
+#: token -> what the session list shows for it (L-general-138). Never sent
+#: out with the token; `/auth/sessions` offers a hash of it instead.
+_session_meta: dict[str, dict] = {}
+
+
+def _issue_token(request: Request | None = None) -> str:
     token = secrets.token_hex(32)
     now = time.time()
     _active_tokens[token] = [now, now]
+    with _token_lock:
+        _session_meta[token] = {
+            "device": device_label(request),
+            "elsewhere": bool(request is not None and is_another_device(request)),
+        }
     #: The launch's heavy work was held for this (INBOX 1492): released a
     #: moment after the answer, never beside it.
     afterunlock.fire()
@@ -883,13 +890,13 @@ def setup(body: PasswordBody, request: Request, response: Response, session: Ses
     if problem:
         raise HTTPException(status_code=400, detail=problem)
     password_hash = _hash_password(body.password)
-    session.add(User(username="owner", password_hash=password_hash))
+    auth_repo.create_owner(session, password_hash)
     # Create the vault now, while the password is in hand. Deferring it would
     # mean a second prompt later, and a second chance to lose access.
     vault.create(session, body.password)
     log_action(session, "created", "user", detail="password set")
     session.commit()
-    token = _issue_token()
+    token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
     return {"token": token, "warning": password_warning(body.password)}
@@ -930,8 +937,11 @@ def _device_cookie(request: Request) -> str:
     return raw if 20 <= len(raw) <= 100 and raw.replace("-", "").replace("_", "").isalnum() else ""
 
 
-def _set_device_cookie(response: Response, raw: str) -> None:
-    #: Only the LAN port is https, and only a device on the network has one.
+def _set_device_cookie(response: Response, raw: str, *, secure: bool = True) -> None:
+    #: A device on the network has one. Over the LAN port's https it is
+    #: `Secure`; in plain-http mode (`secure=False`, `_cookie_secure`) a
+    #: `Secure` cookie is dropped by the phone, which was then asked about
+    #: on every sign-in (review 5883463715).
     #: Written only with an id this server minted, never echoed back from a
     #: request (CodeQL: cookie built from user input), so it lasts 400 days
     #: from first issue and an older device is asked about once again.
@@ -939,7 +949,7 @@ def _set_device_cookie(response: Response, raw: str) -> None:
         return
     response.set_cookie(
         lantrust.DEVICE_COOKIE, raw, max_age=400 * 24 * 3600, path="/auth",
-        httponly=True, secure=True, samesite="strict",
+        httponly=True, secure=secure, samesite="strict",
     )
 
 
@@ -969,7 +979,7 @@ def _hold_new_device(request: Request, device: str, config: ConfigManager) -> JS
     """Hold this sign-in until this computer answers; None once allowed."""
     minted = "" if device else secrets.token_urlsafe(32)
     raw = device or minted
-    lantrust.hold(raw, lantrust.device_name(request.headers.get("user-agent")), _client_key(request))
+    lantrust.hold(raw, lantrust_names.device_name(request.headers.get("user-agent")), _client_key(request), config.data_dir)
     decision = None
     if _device_waits.acquire(blocking=False):
         try:
@@ -990,12 +1000,12 @@ def _hold_new_device(request: Request, device: str, config: ConfigManager) -> JS
         )
     refused = JSONResponse(status_code=403, content={"detail": detail, "device_pending": decision is None})
     if minted:
-        _set_device_cookie(refused, minted)
+        _set_device_cookie(refused, minted, secure=_cookie_secure(request))
     return refused
 
 
 def _pin_binding(session: Session, user: User) -> bytes | None:
-    row = session.scalar(select(Vault))
+    row = auth_repo.vault(session)
     if row is None:
         return None
     return pinstore.binding(user.password_hash, bytes(row.kdf_salt), bytes(row.wrapped_dek))
@@ -1105,7 +1115,7 @@ def _finish_unlock(
         logging.getLogger("tessellate.auth").warning(
             "unlocked without writing the audit line: the disk is full"
         )
-    token = _issue_token()
+    token = _issue_token(request)
     if vault_open:
         vault.grant(token)
     _grant_media(request, response, token)
@@ -1173,7 +1183,7 @@ def auto_session(
     if x_auth_token and _token_valid(x_auth_token, idle_ttl):
         token = x_auth_token
     else:
-        token = _issue_token()
+        token = _issue_token(request)
         user = _get_user(session)
         try:
             log_action(session, "unlocked", "user", user.id, "without a password (sign-in is off)")
@@ -1278,128 +1288,6 @@ def set_password_on_open(
     return {"password_on_open": body.enabled}
 
 
-class LanAccessBody(BaseModel):
-    enabled: bool
-    current_password: str | None = Field(default=None, max_length=MAX_PASSWORD_CHARS)
-
-
-def _lan_state(config: ConfigManager, request: Request) -> dict:
-    """The switch, who can reach the app, and the certificate's fingerprint
-    (core/lancert.py), which a phone user compares with the warning."""
-    from tessellate.core import lancert
-
-    info = lancert.read(config.data_dir)
-    trust = lantrust.load(config.data_dir)
-    here = _from_this_computer(request)
-    here_key = _current_network_key(config)
-    return {
-        "allow_lan": netbind.lan_enabled(config),
-        **netbind.describe(config, request.url.port),
-        "certificate": info.public() if info else None,
-        #: INBOX 867: the overrides, the remembered networks and devices, and
-        #: who is waiting. Devices and requests are this computer's to see.
-        "any_network": trust["any_network"],
-        "ask_new_devices": trust["ask_new_devices"],
-        #: One row per network (`lantrust.listed`): a Wi-Fi name over its
-        #: subnet, whichever of its records were read more or less fully.
-        "networks": lantrust.listed(trust["networks"], here_key),
-        "devices": lantrust.devices(config.data_dir) if here else [],
-        "pending": lantrust.pending() if here else [],
-        #: INBOX 896: networks the port stayed closed on, and those the
-        #: person stopped trusting (`blocked`), to trust or forget.
-        "untrusted": [
-            {**n, "blocked": bool(n.get("blocked"))}
-            for n in lantrust.listed([{**n, "blocked": bool(n.get("blocked"))} for n in trust["untrusted"]], here_key)
-        ],
-        "current_network": here_key,
-        #: INBOX 900: the switch applies while the app runs.
-        "live": lanlive.attached(),
-        #: When LAN mode last switched itself off for lack of use (a date).
-        "switched_off": trust["switched_off"],
-        "unused_days": lantrust.UNUSED_DAYS,
-        #: The short name and the proxy's domain names (WORLD_CLASS_PLAN design requests).
-        "names": netbind.saved_address_names(config),
-    }
-
-
-def _current_network_key(config: ConfigManager) -> str:
-    network = lantrust.current_network() if not netbind.is_loopback_bind() else None
-    if network is None and netbind.lan_enabled(config):
-        network = lantrust.network_for_display()
-    return network.key if network is not None else ""
-
-
-@router.get("/lan-access", dependencies=[Depends(require_unlock)])
-def lan_access(request: Request, config: ConfigManager = Depends(get_config)) -> dict:
-    """What Settings says about "Allow other devices on this network"."""
-    return _lan_state(config, request)
-
-
-@router.get("/lan-certificate.pem")
-def download_lan_certificate(config: ConfigManager = Depends(get_config)) -> Response:
-    """The authority's certificate, for a phone to install and trust (never a key).
-
-    No unlock (INBOX 866): Settings' button is a plain navigation, because
-    iOS installs a profile only from one, and a navigation carries no
-    X-Auth-Token, so behind the lock it was a 401 every time. Nothing here is
-    secret: every TLS handshake on the LAN port already sends this certificate.
-    """
-    from tessellate.core import lancert
-
-    pem = lancert.authority_pem(config.data_dir)
-    if pem is None:
-        raise HTTPException(status_code=404, detail="No certificate yet. Turn on other devices first.")
-    return Response(
-        pem,
-        media_type="application/x-x509-ca-cert",
-        headers={"Content-Disposition": 'attachment; filename="memorymap-lan.crt"'},
-    )
-
-
-@router.post("/lan-certificate", dependencies=[Depends(require_unlock), Depends(this_computer_only)])
-def regenerate_lan_certificate(
-    request: Request,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """Settings, Other devices, "Regenerate certificate": a new key and
-    certificate (core/lancert.py), handed to the running HTTPS listener so
-    the next connection uses it. Every device that trusted the old one sees
-    the warning once more, with the new fingerprint to compare."""
-    from tessellate.core import lancert
-
-    info = lancert.generate(config.data_dir)
-    lancert.reload(info)
-    log_action(session, "edited", "user", None, "made a new certificate for other devices")
-    session.commit()
-    return _lan_state(config, request)
-
-
-def _check_password_for_lan(request: Request, session: Session, password: str | None) -> User:
-    """Every loosening of LAN mode asks for the password, like the switch."""
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="Set a password first.")
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not password or not _password_matches(password, user.password_hash):
-        if password:
-            _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
-    return user
-
-
-class LanPasswordBody(BaseModel):
-    current_password: str | None = Field(default=None, max_length=MAX_PASSWORD_CHARS)
-
-
-class LanOptionBody(BaseModel):
-    name: str = Field(pattern="^(any_network|ask_new_devices)$")
-    enabled: bool
-    current_password: str | None = Field(default=None, max_length=MAX_PASSWORD_CHARS)
-
-
 def _require_this_computer(request: Request) -> None:
     """Stricter than `this_computer_only` (the Host is checked too), and the
     same sentence, so a phone reads one refusal whichever guard said no."""
@@ -1407,279 +1295,7 @@ def _require_this_computer(request: Request) -> None:
         raise HTTPException(status_code=403, detail=REFUSAL)
 
 
-@router.post("/lan-networks/allow", dependencies=[Depends(require_unlock)])
-def allow_this_network(
-    body: LanPasswordBody,
-    request: Request,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """"Allow on this network": remembered, and the LAN port opens now.
-    Only ever a loosening, so only from this computer (secscan-1011): a
-    phone with the password must not open the port on a network the person
-    at the computer never chose."""
-    _require_this_computer(request)
-    user = _check_password_for_lan(request, session, body.current_password)
-    trust = lantrust.allow_current(config.data_dir)
-    label = (trust.get("network") or {}).get("label") or "an unknown network"
-    log_action(session, "edited", "user", user.id, f"allowed other devices on {label}")
-    session.commit()
-    return _lan_state(config, request)
-
-
-@router.delete("/lan-networks/{key}", dependencies=[Depends(require_unlock)])
-def forget_network(key: str, request: Request, config: ConfigManager = Depends(get_config)) -> dict:
-    """Forget a network, trusted or not: only ever lets fewer in, so no
-    password, but the lists are this computer's to manage (INBOX 896), as
-    Stop trusting is: a phone never edits them."""
-    _require_this_computer(request)
-    if not lantrust.forget_network(config.data_dir, key):
-        raise HTTPException(status_code=404, detail="That network is not on the list.")
-    return _lan_state(config, request)
-
-
-@router.post("/lan-networks/{key}/trust", dependencies=[Depends(require_unlock)])
-def trust_network(
-    key: str,
-    body: LanPasswordBody,
-    request: Request,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """Trust a network from the untrusted list (INBOX 896): a loosening, so
-    this computer only and with the password, like "Allow on this network"."""
-    _require_this_computer(request)
-    user = _check_password_for_lan(request, session, body.current_password)
-    if not lantrust.trust_network(config.data_dir, key):
-        raise HTTPException(status_code=404, detail="That network is not on the list.")
-    log_action(session, "edited", "user", user.id, "trusted a network for other devices")
-    session.commit()
-    return _lan_state(config, request)
-
-
-@router.post("/lan-networks/{key}/untrust", dependencies=[Depends(require_unlock)])
-def untrust_network(key: str, request: Request, config: ConfigManager = Depends(get_config)) -> dict:
-    """"Stop trusting" (INBOX 896): only ever lets fewer in, so no password,
-    but this computer's list is managed from this computer."""
-    _require_this_computer(request)
-    if not lantrust.untrust_network(config.data_dir, key):
-        raise HTTPException(status_code=404, detail="That network is not on the list.")
-    return _lan_state(config, request)
-
-
-@router.post("/lan-notice/dismiss", dependencies=[Depends(require_unlock)])
-def dismiss_lan_notice(request: Request, config: ConfigManager = Depends(get_config)) -> dict:
-    """The "switched itself off after 14 days" notice was read."""
-    _require_this_computer(request)
-    lantrust.clear_switched_off(config.data_dir)
-    return _lan_state(config, request)
-
-
-@router.post("/lan-options", dependencies=[Depends(require_unlock)])
-def set_lan_option(
-    body: LanOptionBody,
-    request: Request,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """"Allow on any network" and "Ask before a new device signs in". The
-    looser setting of each asks for the password; the safer needs nothing."""
-    looser = body.enabled if body.name == "any_network" else not body.enabled
-    if looser:
-        # The looser direction is this computer's call (secscan-1011), as
-        # `answer_device` is; the safer one is open to any signed-in device.
-        _require_this_computer(request)
-        user = _check_password_for_lan(request, session, body.current_password)
-        log_action(session, "edited", "user", user.id, f"other devices: {body.name.replace('_', ' ')} {'on' if body.enabled else 'off'}")
-        session.commit()
-    lantrust.set_flag(config.data_dir, body.name, body.enabled)
-    return _lan_state(config, request)
-
-
-class AddressNamesBody(BaseModel):
-    local_name: str = Field(default="", max_length=63)
-    allowed_hosts: list[str] = Field(default_factory=list, max_length=netbind.MAX_ALLOWED_HOSTS * 2)
-    current_password: str | None = Field(default=None, max_length=MAX_PASSWORD_CHARS)
-
-
-@router.post("/address-names", dependencies=[Depends(require_unlock)])
-def set_address_names(
-    body: AddressNamesBody,
-    request: Request,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """**A name instead of localhost, and a domain behind a proxy** (the owner,
-    "customise the domain name"): the short name the window opens
-    (`<name>.localhost`, loopback only) and the host names a reverse proxy
-    forwards (`TESSELLATE_ALLOWED_HOSTS` from Settings). This computer's call,
-    like the rest of the network pane. A new domain loosens the rebinding
-    guard, so it asks for the password; removing one, or the short name, does not.
-    """
-    _require_this_computer(request)
-    raw_label = body.local_name.strip()
-    label = netbind.clean_label(raw_label)
-    if raw_label and not label:
-        raise HTTPException(status_code=400, detail="Use letters, digits and hyphens for the short name, up to 63.")
-    hosts = netbind.parse_hosts(body.allowed_hosts)
-    typed = [t for t in body.allowed_hosts if str(t).strip()]
-    for token in typed:
-        if not netbind.parse_host(token):
-            raise HTTPException(status_code=400, detail=f"“{str(token).strip()[:60]}” isn't a domain name. Use a name like notes.example.com.")
-    if len(hosts) > netbind.MAX_ALLOWED_HOSTS:
-        raise HTTPException(status_code=400, detail=f"At most {netbind.MAX_ALLOWED_HOSTS} domain names.")
-    added = [h for h in hosts if h not in netbind.extra_allowed_hosts()]
-    user = None
-    if added:
-        user = _check_password_for_lan(request, session, body.current_password)
-    config.set_preference(netbind.LOCAL_NAME_PREF, label)
-    config.set_preference(netbind.ALLOWED_HOSTS_PREF, hosts)
-    netbind.apply_address_prefs(config)
-    user = user or _get_user(session)
-    if user is not None:
-        log_action(
-            session, "edited", "user", user.id,
-            f"address names: short name {label or 'none'}, domains {', '.join(hosts) or 'none'}",
-        )
-        session.commit()
-    return _lan_state(config, request)
-
-
-@router.post("/lan-devices/{device_id}/{verdict}", dependencies=[Depends(require_unlock)])
-def answer_device(
-    device_id: str,
-    verdict: str,
-    request: Request,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """Allow or Deny a device waiting to sign in: this computer only, since
-    the point is that someone here says yes."""
-    _require_this_computer(request)
-    if verdict not in ("allow", "deny"):
-        raise HTTPException(status_code=404, detail="Allow or deny.")
-    held = {p["id"]: p for p in lantrust.pending()}.get(device_id)
-    if held is None or not lantrust.decide(config.data_dir, device_id, verdict == "allow"):
-        raise HTTPException(status_code=404, detail="That device is no longer waiting.")
-    log_action(session, "edited", "user", None, f"{'allowed' if verdict == 'allow' else 'refused'} {held['name']} at {held['address']}")
-    session.commit()
-    return _lan_state(config, request)
-
-
-@router.delete("/lan-devices/{device_id}", dependencies=[Depends(require_unlock)])
-def forget_device(device_id: str, request: Request, config: ConfigManager = Depends(get_config)) -> dict:
-    """Remove an allowed device: it asks again next time, and its open
-    sessions end now."""
-    if not lantrust.forget_device(config.data_dir, device_id):
-        raise HTTPException(status_code=404, detail="That device is not on the list.")
-    for token in [t for t, owner in list(_device_tokens.items()) if owner == device_id]:
-        _device_tokens.pop(token, None)
-        _active_tokens.pop(token, None)
-        vault.revoke([token])
-    _forget_dead_tickets()
-    return _lan_state(config, request)
-
-
 WATCH_SECONDS = 25.0
-WATCH_SLICE_SECONDS = 5.0
-
-
-@router.get("/lan-watch", dependencies=[Depends(require_unlock)])
-async def lan_watch(request: Request, since: int = -1, config: ConfigManager = Depends(get_config)) -> dict:
-    """This computer's window waits here for a device to ask, or the network
-    to change, so its notice comes at once rather than at the next poll. No
-    thread is held while it waits."""
-    _require_this_computer(request)
-    deadline = time.monotonic() + WATCH_SECONDS
-    #: Woken by the change itself; the slices only let a closed tab end the wait.
-    while time.monotonic() < deadline and not await request.is_disconnected():
-        if await lantrust.wait_version_change(since, min(WATCH_SLICE_SECONDS, deadline - time.monotonic())):
-            break
-    trust = lantrust.status()
-    serving = not netbind.is_loopback_bind() and trust["reason"] != "off"
-    return {
-        "version": lantrust.version(),
-        "serving": serving,
-        "held": None if trust["open"] or not serving else trust,
-        "pending": lantrust.pending(),
-        #: The status bar's LAN icon (INBOX 896): on, open, the reason it is
-        #: closed, and a switched-off notice; the window waits here, so a
-        #: network change reaches the icon within the watch's own beat.
-        "allow_lan": netbind.lan_enabled(config),
-        "live": lanlive.attached(),
-        "error": lanlive.last_error(),
-        "network": (trust["network"] or {}).get("label", "") if serving else "",
-        "reason": trust["reason"] if serving else "",
-        "switched_off": lantrust.load(config.data_dir)["switched_off"],
-    }
-
-
-@router.post("/lan-access", dependencies=[Depends(require_unlock)])
-def set_lan_access(
-    body: LanAccessBody,
-    request: Request,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """Turn LAN mode on or off, for the next launch (WORLD_CLASS_PLAN §12).
-
-    On needs the current password, checked and throttled like an unlock, for
-    the reason `/auth/password-on-open` gives: an unlocked screen is not proof
-    of knowing it, and this is the switch that puts the notebook on the
-    network. Off needs nothing, since it only ever lets fewer in. The bind
-    happens at launch (`__main__._run_server`), so the answer says whether a
-    restart is still needed; nothing here opens a socket.
-    """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="Set a password first.")
-    if body.enabled:
-        this_computer_only(request)  # opening the network is this computer's call
-        client = _client_key(request)
-        _refuse_if_throttled(client)
-        if not body.current_password or not _password_matches(
-            body.current_password, user.password_hash
-        ):
-            if body.current_password:
-                _unlock_failed(client)
-            raise HTTPException(status_code=401, detail="That isn't your current password.")
-        _unlock_succeeded(client)
-        # A password from before the eight-character floor can be a 4-digit
-        # PIN, which the throttle slows but a network full of strangers (a
-        # campus wifi) has all day to try. The password is in hand only here.
-        if len(body.current_password) < NEW_PASSWORD_MIN_CHARS:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Change your password to at least {NEW_PASSWORD_MIN_CHARS} characters before letting other devices in.",
-            )
-    config.set_preference(netbind.LAN_PREF, body.enabled)
-    ended = 0
-    if body.enabled:
-        # Made now, so Settings can show the fingerprint before a phone ever
-        # connects (core/lancert.py).
-        from tessellate.core import lancert
-
-        lancert.ensure(config.data_dir)
-        # INBOX 867: the network it was turned on in is the one it opens on.
-        lantrust.remember_current(config.data_dir)
-        lantrust.mark_turned_on(config.data_dir)
-    else:
-        # Off means off now: every other device is signed out, and the
-        # listener below drops their connections (INBOX 900).
-        ended = _end_network_sessions()
-    #: INBOX 900: the launcher's supervisor opens or closes the LAN port now;
-    #: the answer waits for it, so `restart_required` says what is true.
-    live = lanlive.attached()
-    if live:
-        lanlive.wait_pass(lanlive.wake())
-    log_action(
-        session, "edited", "user", user.id,
-        f"allow other devices on this network: {'on' if body.enabled else 'off'}"
-        + ("" if live else " (from the next launch)")
-        + (f", {ended} other device(s) signed out" if ended else ""),
-    )
-    session.commit()
-    return _lan_state(config, request)
 
 
 @router.post("/lock")
@@ -1837,7 +1453,8 @@ def change_password(
     _active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
-    token = _issue_token()
+    sync_state.revoke_passes(get_config().data_dir)  # a paired computer pairs again with the new password
+    token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
     return {
@@ -1935,158 +1552,6 @@ def forget_pin(
     return {"forgotten": forgotten}
 
 
-class RotateVaultKeyBody(BaseModel):
-    current_password: str = Field(min_length=1, max_length=MAX_PASSWORD_CHARS)
-
-
-@router.post("/rotate-vault-key", dependencies=[Depends(require_unlock)])
-def rotate_vault_key(
-    body: RotateVaultKeyBody,
-    request: Request,
-    response: Response,
-    session: Session = Depends(get_session),
-    x_auth_token: str | None = Header(default=None),
-) -> dict:
-    """Re-key the vault: a fresh DEK, with every private note moved onto it.
-
-    `/change-password` deliberately does NOT do this, see crypto.py's own
-    design note. It only re-wraps the DEK (32 bytes); the DEK ITSELF never
-    changes, on purpose, so an ordinary password change can't touch a single
-    note. That is the right trade for that endpoint, but it leaves exactly
-    one long-lived secret in this app that nothing ever rotates: the key
-    that actually encrypts every private note. If an old wrapped-DEK ever
-    got out: a stolen backup made before a password change, a copied
-    database file: it still opens *today's* notes, because they are still
-    under the very same DEK the backup was wrapped around. This endpoint is
-    the fix for that: generate a new DEK and move every note onto it, so an
-    old exposure stops mattering.
-
-    All-or-nothing, deliberately paranoid (this is the HIGH RISK direction
-    CLAUDE.md calls out for this exact feature): every note is decrypted
-    with the OLD key and re-encrypted with the NEW one entirely in memory
-    first; nothing is written to the database, and the in-memory key is not
-    swapped, until every note round-trips cleanly under the new key AND the
-    vault row's re-wrap succeeds: all inside the one commit below. A
-    DecryptionError, a crash, or any other exception before that commit
-    leaves the OLD key and OLD ciphertext exactly as they were; there is no
-    step where a note is only half-migrated.
-    """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    # SEC-04 (audit 2026-10-05): the unlock throttle, or a session that never
-    # gave the password (sign-in off) could guess it here at bcrypt speed.
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
-
-    if not vault.exists(session):
-        raise HTTPException(status_code=400, detail="There are no private notes to re-encrypt yet.")
-    if vault.key() is None:
-        vault.open_with(session, body.current_password)  # see change-password
-        vault.grant(x_auth_token)
-    old_key = vault.key()
-    if old_key is None:
-        raise HTTPException(
-            status_code=409,
-            detail="Unlock the app before rotating the encryption key.",
-        )
-
-    # "all": every note in every workspace, deleted or not, a note this
-    # misses would be left encrypted under the OLD key forever, because the
-    # vault row (and therefore the only wrapped copy of that key) is about to
-    # point at the NEW one instead.
-    session.info["workspace_id"] = "all"
-    private_entries = [
-        entry
-        for entry in session.scalars(select(Entry))
-        if crypto.is_encrypted(entry.content)
-    ]
-
-    new_key = crypto.new_dek()
-
-    # Decrypt with the OLD key and re-encrypt with the NEW one, entirely in
-    # memory, before a single ORM object is touched.
-    #
-    # **A note the current key cannot open is left exactly as it is** (INBOX
-    # 663). Until the reset was a button on the lock screen this raised, and
-    # a notebook reset without its recovery key could never re-key again: its
-    # sealed private notes were made under the vault the reset removed, so
-    # the current key opens none of them, and one was enough for a 500
-    # (measured on the forgotpw.js data dir, 2026-10-06). Leaving such a note
-    # is safe in the one direction this guard exists for: it is unreadable by
-    # the current key before the re-key and after it, so nothing that could
-    # be read becomes unreadable. Its ciphertext is not touched, so its own
-    # old key (in an old backup's vault row) still opens it.
-    rewritten = []
-    sealed = 0
-    for entry in private_entries:
-        try:
-            plaintext = crypto.decrypt(old_key, entry.content)
-        except crypto.DecryptionError:
-            sealed += 1
-            continue
-        rewritten.append((entry, plaintext, crypto.encrypt(new_key, plaintext)))
-
-    # Verify the round trip against the REAL ciphertext just produced, not a
-    # throwaway marker, before any of it becomes the only copy on disk.
-    for entry, plaintext, new_ciphertext in rewritten:
-        if crypto.decrypt(new_key, new_ciphertext) != plaintext:
-            raise HTTPException(
-                status_code=500,
-                detail="The re-encrypted notes did not check out, so nothing was changed.",
-            )
-
-    for entry, _plaintext, new_ciphertext in rewritten:
-        entry.content = new_ciphertext
-    manager_private.rekey_private_extras(session, old_key, new_key)
-
-    vault_row = session.scalar(select(Vault))
-    new_salt = crypto.new_salt()
-    vault_row.kdf_salt = new_salt
-    vault_row.wrapped_dek = crypto.wrap_dek(new_key, body.current_password, new_salt)
-    # The recovery key wraps the OLD key, and the old key is exactly what a
-    # re-key exists to make worthless (INBOX 663). So a notebook that had one
-    # is handed its successor, wrapping the new key, in the same commit; the
-    # old one is dead from here. One without a key stays without.
-    recovery_key = vault.issue_recovery(session, new_key) if vault_row.recovery_wrapped_dek else None
-
-    log_action(
-        session, "edited", "vault",
-        detail=f"encryption key rotated ({len(rewritten)} note(s) re-encrypted)",
-    )
-    session.commit()  # one transaction: every note and the vault row, or none
-
-    # Only now, after the commit that made it real, does memory follow.
-    vault.set_key(new_key)
-    # The PIN wraps the old key, which is what a re-key exists to retire.
-    pinstore.forget(get_config().data_dir)
-    hellostore.forget(get_config().data_dir)  # bound the same way as the PIN
-
-    # Same reasoning as change-password: rotating a key you suspect is
-    # compromised should not leave anything already open still trusted on
-    # the old one.
-    _active_tokens.pop(x_auth_token or "", None)
-    ended = len(_active_tokens)
-    _active_tokens.clear()
-    _media_tickets.clear()
-    vault.revoke_all()
-    token = _issue_token()
-    vault.grant(token)
-    _grant_media(request, response, token)
-    return {
-        "rotated": True,
-        "notes_reencrypted": len(rewritten),
-        "notes_sealed": sealed,
-        "token": token,
-        "other_sessions_ended": ended,
-        "recovery_key": recovery_key,
-    }
-
-
 # --- forgot your password? (INBOX 663) --------------------------------------
 #
 # Three routes. `/recovery-key` makes or replaces the key from Settings (or
@@ -2109,275 +1574,6 @@ def rotate_vault_key(
 # "this notebook has no recovery key". A missing key and a wrong one are the
 # same 401, so a passer-by learns nothing by trying.
 
-RESET_WORD = "RESET"
-_RECOVERY_KEY_MAX_CHARS = 200  # a key is 39 with its dashes; room for spaces
-
-
-class RecoveryKeyBody(BaseModel):
-    current_password: str = Field(min_length=1, max_length=MAX_PASSWORD_CHARS)
-
-
-class RecoverBody(BaseModel):
-    recovery_key: str = Field(min_length=1, max_length=_RECOVERY_KEY_MAX_CHARS)
-    new_password: str = Field(min_length=1, max_length=MAX_PASSWORD_CHARS)
-
-
-class ResetBody(BaseModel):
-    confirm: str = Field(default="", max_length=32)
-    #: The six digits the server printed to its terminal (INBOX 1424).
-    code: str = Field(default="", max_length=16)
-
-
-def _refuse_unless_this_computer(request: Request) -> None:
-    if not _from_this_computer(request):
-        raise HTTPException(
-            status_code=403,
-            detail="Reset your password on the computer this notebook lives on.",
-        )
-
-
-def _end_sessions_and_issue(request: Request, response: Response) -> str:
-    """Every session and every vault grant ends; the caller gets a new one."""
-    _active_tokens.clear()
-    _media_tickets.clear()
-    vault.revoke_all()
-    token = _issue_token()
-    vault.grant(token)
-    _grant_media(request, response, token)
-    return token
-
-
-@router.post("/recovery-key", dependencies=[Depends(require_unlock)])
-def make_recovery_key(
-    body: RecoveryKeyBody,
-    request: Request,
-    session: Session = Depends(get_session),
-    x_auth_token: str | None = Header(default=None),
-) -> dict:
-    """Make a recovery key, or replace the one there is. Shown once.
-
-    The current password, checked and throttled like an unlock, for the
-    reason `/auth/change-password` gives: an unlocked screen is not proof of
-    knowing it, and this hands out a second way into private notes.
-    """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
-    if vault.key() is None:
-        # A session without the password (sign-in off): the one just checked
-        # opens the vault for it, as change-password does.
-        vault.open_with(session, body.current_password)
-        vault.grant(x_auth_token)
-    recovery_key = vault.issue_recovery(session, vault.key())
-    if recovery_key is None:
-        raise HTTPException(status_code=409, detail="Unlock the app before making a recovery key.")
-    log_action(session, "edited", "vault", detail="recovery key made")
-    session.commit()
-    return {
-        "recovery_key": recovery_key,
-        "recovery_key_created_at": _iso(vault.recovery_created_at(session)),
-    }
-
-
-class SaveRecoveryKeyBody(BaseModel):
-    #: The text of the .txt the page built: the key and a few lines on what it
-    #: is for. Short by construction; the cap only bounds a stray request.
-    text: str = Field(min_length=1, max_length=4000)
-
-
-RECOVERY_KEY_FILE = "tessellate-recovery-key.txt"
-
-
-@router.post("/recovery-key/save", dependencies=[Depends(require_unlock), Depends(this_computer_only)])
-def save_recovery_key(body: SaveRecoveryKeyBody, config: ConfigManager = Depends(get_config)) -> dict:
-    """Download .txt in the desktop window: a native Save dialog (INBOX 671).
-
-    Never `/files/save`, whose exports folder sits inside the data dir: a key
-    beside the notebook opens its private notes for whoever copies the folder.
-    The dialog starts in Documents, and a place inside the data dir is refused
-    even when chosen by hand. A browser tab never comes here; it downloads.
-    The text is written and forgotten: not logged, not in the audit trail.
-    """
-    if os.getenv("TESSELLATE_DESKTOP") != "1":
-        raise HTTPException(status_code=409, detail="Only the desktop app shows a Save dialog.")
-
-    chosen = desktop_dialog.save_dialog(RECOVERY_KEY_FILE, desktop_dialog.documents_folder())
-    if chosen is None:
-        return {"saved": False}
-    target = chosen.expanduser().resolve()
-    notebook = Path(config.data_dir).expanduser().resolve()
-    if target == notebook or notebook in target.parents:
-        raise HTTPException(
-            status_code=400,
-            detail="Save it outside the notebook's own folder, or anyone who copies the folder gets the key.",
-        )
-    try:
-        target.write_text(body.text, encoding="utf-8")
-    except OSError:
-        raise HTTPException(status_code=400, detail="Couldn't save there. Choose another folder.") from None
-    return {"saved": True, "path": str(target)}
-
-
-@router.post("/recover")
-def recover(
-    body: RecoverBody,
-    request: Request,
-    response: Response,
-    session: Session = Depends(get_session),
-) -> dict:
-    """"I have my recovery key": a new password, private notes kept.
-
-    In this order, each step refusing before anything is written: this
-    computer, the wait a run of wrong guesses has earned, the new password's
-    own rules (a 400 that says nothing about the key), the key's shape (a 400
-    that says nothing about the notebook), then the key itself. On success,
-    in one commit: the DEK the key unwrapped is wrapped by the new password,
-    the hash changes, and a new recovery key replaces the used one. Then
-    every session and vault grant ends, and the caller is handed a new one.
-    """
-    _refuse_unless_this_computer(request)
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    problem = _new_password_problem(body.new_password)
-    if problem:
-        raise HTTPException(status_code=400, detail=problem)
-    if crypto.normalise_recovery_key(body.recovery_key) is None:
-        raise HTTPException(
-            status_code=400,
-            detail="A recovery key is 32 letters and digits in eight groups of four. Check it and try again.",
-        )
-    dek = vault.open_with_recovery(session, body.recovery_key)
-    if dek is None:
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That recovery key is wrong.")
-    _unlock_succeeded(client)
-    vault.rewrap_with(session, dek, body.new_password)
-    user.password_hash = _hash_password(body.new_password)
-    # Spent: its wrap is overwritten by the successor's in this commit.
-    new_key = vault.issue_recovery(session, dek)
-    log_action(session, "edited", "user", user.id, "password reset with the recovery key")
-    session.commit()
-    vault.set_key(dek)  # only after the commit, as `rotate_vault_key` does
-    pinstore.forget(get_config().data_dir)  # bound to the old password hash
-    hellostore.forget(get_config().data_dir)  # bound the same way as the PIN
-    _owner_seen.clear()
-    token = _end_sessions_and_issue(request, response)
-    return {
-        "token": token,
-        "vault_open": True,
-        "recovery_key": new_key,
-        "warning": password_warning(body.new_password),
-    }
-
-
-@router.post("/reset-code")
-def request_reset_code(request: Request, session: Session = Depends(get_session)) -> dict:
-    """Print a six-digit reset code on the server's terminal (INBOX 1424).
-
-    This computer only, like the reset itself. The answer says how long the
-    code lasts and nothing else: the code is never in a response or the log
-    buffer. Asking again replaces the live code, and wrong tries are counted
-    by the login throttle, so asking again does not buy more guesses.
-    """
-    _refuse_unless_this_computer(request)
-    if _get_user(session) is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    try:
-        expires_in = reset_code.issue()
-    except reset_code.TooSoon as soon:
-        raise HTTPException(
-            status_code=429,
-            detail=f"A code was just printed. Look for it, or ask again in {soon.retry_after} seconds.",
-            headers={"Retry-After": str(soon.retry_after)},
-        ) from None
-    if reset_code.stderr_is_terminal():
-        return {"expires_in": expires_in, "where": "terminal"}
-    return {"expires_in": expires_in, "where": "log", "log_file": _stderr_log_name()}
-
-
-def _stderr_log_name() -> str:
-    """The file name (never the path) the code went to when there is no terminal."""
-    name = Path(str(getattr(sys.stderr, "name", ""))).name
-    if name.endswith(".log"):
-        return name
-    from tessellate.core import maintenance
-
-    logs = sorted(maintenance.logs_dir(get_config().data_dir).glob("launcher-*.log"), key=lambda f: f.stat().st_mtime)
-    return logs[-1].name if logs else "desktop-stdio.log"
-
-
-@router.post("/reset-code/open-logs")
-def open_reset_code_logs(request: Request) -> dict:
-    """Open the logs folder for the lock card when the code went to a log file.
-
-    This computer only, the same guard as the code. It opens a file manager
-    window and answers `ok` and nothing else, so no path leaks to a locked page.
-    """
-    _refuse_unless_this_computer(request)
-    from tessellate.api.routes_files import reveal_folder
-    from tessellate.core import maintenance
-
-    folder = maintenance.logs_dir(get_config().data_dir)
-    try:
-        reveal_folder(folder, "the launcher logs")
-    except HTTPException:
-        # reveal_folder's detail names the path; a locked page gets a fixed line.
-        logging.getLogger("tessellate.auth").warning("couldn't open the launcher logs at %s", folder)
-        #: 503, not 500: no file manager here is the environment, not a fault
-        #: of the server (audit 1030 Y13).
-        raise HTTPException(
-            status_code=503, detail="Couldn't open the logs folder. Look in the logs folder inside your data folder."
-        ) from None
-    return {"ok": True}
-
-
-@router.post("/reset")
-def reset(
-    body: ResetBody,
-    request: Request,
-    response: Response,
-    session: Session = Depends(get_session),
-    config: ConfigManager = Depends(get_config),
-) -> dict:
-    """"I don't have it": the terminal's `--reset-password`, from the card.
-
-    `core.password_reset.reset_password` does the work for both doors, so the
-    notebook they leave is the same. Then every session ends here, the key
-    in memory is forgotten, and the app goes to first-run setup.
-    """
-    _refuse_unless_this_computer(request)
-    if body.confirm.strip() != RESET_WORD:
-        raise HTTPException(status_code=400, detail="Type RESET to confirm.")
-    if _get_user(session) is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    # The code is the credential (INBOX 1424): read from the server's own
-    # terminal, so a local program that can only send requests cannot reset.
-    # A wrong one earns the same waits as a wrong password.
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not reset_code.check(body.code):
-        _unlock_failed(client)
-        raise HTTPException(
-            status_code=401,
-            detail="That code is wrong or has run out. Ask for a new one.",
-        )
-    _unlock_succeeded(client)
-    password_reset.reset_password(session, config)
-    end_every_session()
-    _revoke_media(request, response)
-    _clear_unlock_failures()
-    return {"reset": True}
-
-
 @router.post("/lock-all", dependencies=[Depends(require_unlock)])
 def lock_all(request: Request, response: Response) -> dict:
     """End every session, including this one. The panic button."""
@@ -2388,6 +1584,7 @@ def lock_all(request: Request, response: Response) -> dict:
     _media_tickets.clear()
     _revoke_media(request, response)
     vault.close()
+    sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
     return {"locked": True, "sessions_ended": ended}
 
 

@@ -55,3 +55,14 @@
 .dash-list li.digest-day-said {
   cursor: default;
 }
+
+/* L-ui-modernisation-29: the linked phrases of a day digest sentence and the
+   offer line (dash-day.js) were 18px tall, the line box, under the 24px WCAG 2.2
+   target minimum. They take --target-min as a box; the negative block margin
+   cancels the extra so the sentence's own line height does not move. */
+.digest-day-open {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  margin-block: calc((1lh - var(--target-min)) / 2);
+}

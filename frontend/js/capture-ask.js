@@ -26,7 +26,7 @@ function offerJumpToNewNote(saved, status) {
   if (allEntries.length === 1) status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notebook; the answer comes from your notes", openAskFromDashboard));
 }
 
-// A deferred note's filing runs after its POST returns, so the composer has
+// A note's put-off filing runs after its POST returns, so the composer has
 // to find out where it landed some other way. It polls this one endpoint, 
 // three fields, no joins, on a widening interval, because the answer
 // arrives either in well under a second (a semantic match, no model call)
@@ -232,7 +232,7 @@ function filedByText(saved) {
     //: UX-17 (audit 2026-10-05): with no model known to be running, the
     //: background filing is by the notes already filed, so it says so rather
     //: than promising the AI the status bar says is off.
-    return modelStatus?.ollama_running
+    return modelStatus?.model_ready
       ? "Saved. Filing it in the background, keep writing."
       : "Saved. Filing it by your other notes, keep writing.";
   }
@@ -439,28 +439,47 @@ const NOTE_TEMPLATE_CURSOR = "{{cursor}}";
 //: app uses everywhere else ("Oct 31, 2026"), not the numeric "10/31/2026".
 const stampDate = (when) => when.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-function noteTemplateText(raw, clipboard = "[clipboard]") {
+//: **More variables, and fields** (L-world-class-22). `{{title}}` is the
+//: Capture title field's text, `{{weekday}}` the day's name, `{{space}}` the
+//: space the window is in (empty under All spaces). `${Label}` is a prompted
+//: field, the documents' `${Name}` (`docSectionFill`) for a note: asked for
+//: once and filled at every place it stands (`noteTemplateForUse`).
+function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
   const now = new Date();
   return String(raw || "")
     .replace(/\{\{?date\}\}?/g, stampDate(now))
-    .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
-    .replaceAll("{{clipboard}}", clipboard);
+    .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }))
+    .replaceAll("{{weekday}}", now.toLocaleDateString(undefined, { weekday: "long" }))
+    .replaceAll("{{title}}", document.getElementById("entry-title")?.value.trim() || "")
+    .replaceAll("{{space}}", activeSpaceId() === SPACE_ALL ? "" : (spacesCache.find((space) => space.id === activeSpaceId())?.name || ""))
+    .replaceAll("{{clipboard}}", clipboard)
+    //: Last, so an answer is text and never a variable.
+    .replace(/\$\{([^}]+)\}/g, (whole, label) => (Object.hasOwn(fields, label.trim()) ? fields[label.trim()] : whole));
 }
 
 //: The text and the caret for Use this template: the clipboard read only
 //: when the template asks for it, an unreadable one (refused, empty, no
-//: permission) filled as nothing and said once.
+//: permission) filled as nothing and said once. A field is asked through
+//: `promptDialog`; cancelling (or leaving empty) any one cancels the use (null).
 async function noteTemplateForUse(template) {
   const raw = String(template?.content || "");
+  const fields = {};
+  //: Each label once, in the order it first appears: `${Who}` twice is one question.
+  const labels = [...new Set([...raw.matchAll(/\$\{([^}]+)\}/g)].map((hit) => hit[1].trim()).filter(Boolean))];
+  for (const label of labels) {
+    const answer = await promptDialog(label, "", { confirmLabel: "Use" });
+    if (!answer) return null; // the dialog answers "" for Cancel, so an empty answer is a cancel too
+    fields[label] = answer;
+  }
   let clipboard = "";
   if (raw.includes("{{clipboard}}")) {
     try {
       clipboard = (await navigator.clipboard.readText()) || "";
     } catch {
-      toast("Couldn't read the clipboard, so that part of the template is empty.", "info");
+      toast(voiceLine("failed", "read the clipboard") + " That part of the template is empty.", "info");
     }
   }
-  const full = noteTemplateText(raw, clipboard);
+  const full = noteTemplateText(raw, clipboard, fields);
   const caret = full.indexOf(NOTE_TEMPLATE_CURSOR);
   return { text: full.replaceAll(NOTE_TEMPLATE_CURSOR, ""), caret };
 }
@@ -601,6 +620,12 @@ function scheduleCaptureTagSuggestions() {
 //: once per complaint rather than at startup, so a composer that never
 //: errored carries no listener at all, and `{ once: true }` means the pair
 //: cannot accumulate over a session of near-misses.
+//: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
+captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
+  const over = text.length - 500000; // MAX_NOTE_CONTENT, api/schemas.py
+  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+  return over > 0;
+};
 function captureNeedsWords() {
   const status = $("save-status");
   status.textContent = "Write something first, then save.";
@@ -615,16 +640,19 @@ function captureNeedsWords() {
 }
 
 //: **The server is gone, not the note** (INBOX 434): held in the outbox
-//: (quick-note.js) and the box cleared. Staged files cannot be held, so then
-//: the words stay, saying why. Answers whether it said anything.
+//: (quick-note.js) and the box cleared; staged pictures and files go with it
+//: (IndexedDB, L-world-class-115). When storage refuses, the words stay, saying
+//: why. Answers whether it said anything.
 async function heldOffline(error, body, contentBox, titleBox) {
   if (!(error instanceof TypeError)) return false;
   const status = $("save-status");
-  if (captureStagedImages.length || captureStagedFiles.length || !(await noteOutboxAdd(body))) {
+  if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }))) {
     status.textContent = "The server is not answering. Your note is kept here; save again when it is back.";
     status.classList.add("error");
     return true;
   }
+  clearStagedImages();
+  captureStagedFiles = [];
   resetCaptureForm(contentBox, titleBox);
   focusCaptureBox();
   status.textContent = "Saved on this device. It goes into your notebook as soon as the server answers.";
@@ -649,6 +677,7 @@ async function saveEntry() {
     captureNeedsWords();
     return;
   }
+  if (captureNeedsWords.overLimit(content)) return;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
   const category = await resolveCategoryChoice($("entry-category"));
   if (category === undefined) return;
@@ -765,6 +794,7 @@ async function saveEntryAsDraft() {
     captureNeedsWords();
     return;
   }
+  if (captureNeedsWords.overLimit(content)) return;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
   const payload = { content, tags, document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
@@ -799,11 +829,11 @@ async function saveEntryAsDraft() {
 
 // --- ask ----------------------------------------------------------------------
 
-// Follow-up memory (Round 1): the running conversation, sent back so the
+// Conversation memory (Round 1): the running conversation, sent back so the
 // model can handle "and what about…". Capped so requests stay small.
 let conversation = [];
 //: Indexes into `conversation` the question on screen followed on from, and
-//: the chain a pressed follow-up chip hands the next question (INBOX 490).
+//: the chain a pressed next-question chip hands the next question (INBOX 490).
 let askTrail = [];
 let askTrailPending = null;
 const MAX_CLIENT_HISTORY = 4;
@@ -833,6 +863,9 @@ const SEARCH_MODE_LABELS = {
   //: The question named a category ("notes in Health"): its notes, newest
   //: first (search_manager._named_category).
   category: "that category",
+  //: The notes written in the asked time ("what did I write this week"): it
+  //: rendered raw, "Sources: 6 notes · window" (L-chat-299).
+  window: "written then",
 };
 
 // Say something to a screen reader without putting anything on screen. Used
@@ -874,7 +907,7 @@ let lastOpenedEntryId = null;
 //: Nearest-scroller pattern per DESIGN.md: `scrollIntoView` walks every
 //: ancestor to the page, including the page itself, which is not what we want.
 function scrollEditingEntryIntoView(id) {
-  const li = document.querySelector(`#entry-list li[data-id="${id}"]`);
+  const li = noteRowFor(id);
   if (!li) return;
   let node = li.parentElement;
   while (node && node !== document.body) {
@@ -898,8 +931,10 @@ function scrollEditingEntryIntoView(id) {
   if (rect.top < 0) window.scrollBy(0, rect.top - 8);
 }
 
-async function flashEntry(id) {
+async function flashEntry(id, { terms = [] } = {}) {
   lastOpenedEntryId = id;
+  //: Cleared with the filter below, so the finder hands its words over: that note's card marks them.
+  noteEngine.opened = { id, terms };
   switchTab("notes");
   // The Notes tab is split into sub-tabs, and the note list lives in "browse".
   // Without this the card is found and scrolled to while its whole section is
@@ -940,7 +975,7 @@ async function flashEntry(id) {
     noteEngine.jumpId = null;
   }
   requestAnimationFrame(() => {
-    const card = document.querySelector(`#entry-list li[data-id="${id}"]`);
+    const card = noteRowFor(id);
     if (!card) {
       //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
       recordTabVisit("notes", "browse", "", { refine: true });
@@ -956,7 +991,7 @@ async function flashEntry(id) {
     const far = Math.abs(card.getBoundingClientRect().top) > 2 * window.innerHeight;
     card.scrollIntoView({ behavior: reduced || far ? "auto" : "smooth", block: "center" });
     if (far) requestAnimationFrame(() => requestAnimationFrame(() => {
-      document.querySelector(`#entry-list li[data-id="${id}"]`)?.scrollIntoView({ block: "center" });
+      noteRowFor(id)?.scrollIntoView({ block: "center" });
     }));
     // Restart the animation even when the same note is jumped to twice in a
     // row: without the reflow the class is already there and nothing replays.
@@ -1049,7 +1084,7 @@ const CITATION_WORD_CHAR = /[\p{L}\p{N}]/u;
 //: Where the marker goes once the sentence's last letter is found: after the
 //: punctuation that closes it, and outside any bold or italic the sentence
 //: ended inside, so the digit is not drawn bold because the last word was.
-const CITATION_CLOSING = /[.!?:;,)\]"'”’。！？）」』】〕]/
+const CITATION_CLOSING = /[.!?:;,)\]"'”’…。！？）」』】〕]/
 const CITATION_INLINE_TAGS = new Set(["STRONG", "EM", "B", "I", "A", "CODE", "MARK", "S", "DEL", "SPAN"]);
 //: **One mark per run, at its end** (the owner, 2026-09-24: "the amount of
 //: intext referencing like with the 1's is a little excessive"; a four-sentence
@@ -1058,25 +1093,6 @@ const CITATION_INLINE_TAGS = new Set(["STRONG", "EM", "B", "I", "A", "CODE", "MA
 //: the set of notes or the paragraph changes, and its hover passage moves to
 //: the run's last mark.
 const CITATION_BLOCK = "p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6, dd";
-//: **The citation peek** (INBOX 80): what a numbered mark stands for, next
-//: to the mark. A `.help-popover` in everything but its content: lifted to
-//: `<body>`, placed and flipped by `placeHelpPopover`, the shared popover
-//: shell, caret and tier (DESIGN.md, "A preview of a cited source"). One at a
-//: time, so moving along a line of marks swaps the preview rather than
-//: stacking them.
-//:
-//: The body is the passage the sentence was grounded on, marked, with a
-//: little of the note either side so it reads as part of something; a mark
-//: with no passage (a note a tool read mid-turn) shows the note's opening
-//: words. Characters, never rendered Markdown: the slice is taken at
-//: character offsets and can begin mid-emphasis.
-function evidenceSpan(className, text = "", tag = "span") {
-  const el = document.createElement(tag);
-  el.className = className;
-  el.textContent = text;
-  return el;
-}
-
 //: **A cited note's pictures beside its citation** (INBOX 502): up to three
 //: lazy thumbnails after the chip; one opens the note's pictures in the
 //: lightbox. Alt: the caption or reading (`picture_alts`), else the Markdown's.
@@ -1115,7 +1131,7 @@ function holdPictureTokens(text) {
 //: **What the Ask tab draws under an answer** (CHAT_PLAN Phase 3, decision 8:
 //: "Ask = Chat in single-turn mode"). Three components, none of them written
 //: for this surface: `renderRelatedElsewhere`, `chatSourcesPanel` and the
-//: follow-up strip are the Chat tab's, called here with the same object.
+//: next-question strip are the Chat tab's, called here with the same object.
 //:
 //: Each gets its own container, which is the fix for a bug this restructuring
 //: found: related items and grounding chips were both written into
@@ -1142,7 +1158,7 @@ function clearAskAnswerFoot() {
   }
 }
 
-//: **A follow-up is a question that keeps the answer above it** (decision 8:
+//: **A next question is a question that keeps the answer above it** (decision 8:
 //: "'Ask again' chips become follow-ups that carry the previous answer as
 //: context"). The chips themselves are `/chat/followups`, the same second
 //: model call the Chat tab makes after a turn is on screen, and clicking one
@@ -1285,6 +1301,8 @@ function newChat() {
   $("new-chat-btn").classList.add("hidden");
   $("ask-status").textContent = "";
   $("question").value = "";
+  const box = $("question");
+  if (box.dataset.idlePlaceholder) box.placeholder = box.dataset.idlePlaceholder;
   loadSuggestions();
 }
 
@@ -1373,28 +1391,13 @@ onSurface("notes", () => {
 //: answer switch). The Ask scope it sets stays here: `askQuestion` reads it.
 let askScope = null;
 
-function showAskAsOf(on) {
-  const row = $("ask-as-of-row");
-  const box = $("ask-as-of");
-  if (!row || !box) return;
-  row.classList.toggle("hidden", !on);
-  $("ask-time-travel")?.setAttribute("aria-pressed", on ? "true" : "false");
-  if (on) {
-    //: Nothing after today: the future has no notes to read.
-    const today = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    box.max = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-    box.focus();
-  } else {
-    box.value = "";
-  }
-}
+//: `showAskAsOf` is in the lazy gesture-kit.js (a stand-in, lazy-entries.js).
 
 //: From app.js (its cap), 2026-10-06; read at call time only.
 // --- capture templates (Wave B) ---------------------------------------------------
 
 const BUILTIN_TEMPLATES = [
-  { name: "Journal", content: "Journal: {date}\n\nToday I " },
+  { name: "Journal", content: "Journal: {weekday} {date}\n\nToday I " },
   { name: "Recipe", content: "Recipe: \n\nIngredients:\n- \n\nSteps:\n1. " },
   { name: "Contact", content: "Contact: \nPhone/email: \nWhere we met: \nNotes: " },
   { name: "Meeting", content: "---\ntype: Meeting\n---\n## Agenda\n\n1. {{cursor}}\n\n## Notes\n\n## Decisions\n\n- \n\n## Action items\n\n- [ ] \n" },

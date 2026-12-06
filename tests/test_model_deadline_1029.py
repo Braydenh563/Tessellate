@@ -31,7 +31,12 @@ class HangingModel:
         self.url = f"http://127.0.0.1:{self.server.getsockname()[1]}"
         self.closed_by_client = 0
         self.held = 0
+        #: Set when a request is held and when a client closes one: the tests
+        #: wait on these, not on a wall-clock poll a loaded runner can miss.
+        self.holding = threading.Event()
+        self.client_closed = threading.Event()
         self._stop = False
+        self._held: list[socket.socket] = []
         threading.Thread(target=self._accept, daemon=True).start()
 
     def _accept(self) -> None:
@@ -56,19 +61,31 @@ class HangingModel:
                 conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
                 return
             self.held += 1
+            self.holding.set()
+            #: Held until the client closes it, however long (L-general-70): a fake
+            #: that let go after its own 10 s would end an uncut call inside the guard.
+            conn.settimeout(None)
+            self._held.append(conn)
             while True:
                 chunk = conn.recv(65536)  # the rest of the body, then silence
                 if not chunk:
                     self.closed_by_client += 1
+                    self.client_closed.set()
                     return
         except OSError:
             self.closed_by_client += 1
+            self.client_closed.set()
         finally:
             conn.close()
 
     def close(self) -> None:
         self._stop = True
         self.server.close()
+        for conn in self._held:
+            try:
+                conn.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass  # the client already hung up, so nothing is left to wake
 
 
 @pytest.fixture()
@@ -78,24 +95,81 @@ def hanging():
     model.close()
 
 
-def _wait(check, seconds=3.0) -> bool:
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
-        if check():
-            return True
-        time.sleep(0.02)
-    return check()
+#: Only a guard against a hung test, never a speed claim: the deadline claims
+#: are outcomes (the model is still held when the answer comes back).
+HANG_GUARD = 30.0
+
+
+def _answered(call):  # noqa: ANN001, ANN202
+    """The call's result, from a thread that must finish inside the guard."""
+    out: list = []
+    worker = threading.Thread(target=lambda: out.append(call()), daemon=True)
+    worker.start()
+    worker.join(HANG_GUARD)
+    assert out, "the call waited on the held model"
+    return out[0]
+
+
+def _seen(event: threading.Event) -> bool:
+    return event.wait(HANG_GUARD)
+
+
+
+@pytest.fixture()
+def causes(monkeypatch):
+    """Why a call ended, not how long it took (L-general-70). `fired` holds the
+    seconds of each route deadline that went off (the route's own timer, so its
+    budget is the table's number); `cut` holds each model call the flag cut.
+    A route that answered while its model was held, with its deadline fired and
+    the call cut, answered on its deadline: the held model never lets go."""
+    fired: list[float] = []
+    cut: list[str] = []
+
+    class Timer(threading.Timer):
+        def __init__(self, seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
+            def go():
+                fired.append(seconds)
+                fn()
+
+            super().__init__(seconds, go, *args, **kwargs)
+
+    monkeypatch.setattr(deadline.threading, "Timer", Timer)
+    real = provider_http._send
+
+    def send(method, url, kwargs):  # noqa: ANN001, ANN202
+        try:
+            return real(method, url, kwargs)
+        except provider_http.Cancelled:
+            cut.append(url)
+            raise
+        except provider_http.RequestException:
+            # Any other ending of a held call is the model letting go (its 10 s
+            # socket guard): a route that waited for it. The app's own mm- threads
+            # (jobs, late filing) are not the route.
+            if not threading.current_thread().name.startswith("mm-"):
+                waited.append(url)
+            raise
+
+    waited: list[str] = []
+    monkeypatch.setattr(provider_http, "_send", send)
+    yield fired, cut, waited
+
 
 
 def test_stop_cuts_a_call_still_waiting_for_the_first_byte(hanging):
     event = activity.StopEvent()
     job = activity.Job("generation", "t", None, True, None, event)
-    threading.Timer(0.3, event.set).start()
-    started = time.monotonic()
-    with activity.bind(job), pytest.raises(provider_http.RequestException):
+    # Stop is pressed once the model holds the call, and the call ends as
+    # Cancelled, not on its own 60 s read timeout (L-general-70).
+
+    def press_stop():  # named, not a lambda using a None result: CodeQL's implicit-None query timed out on that shape (as 1ef1937ef)
+        if _seen(hanging.holding):
+            event.set()
+
+    threading.Thread(target=press_stop, daemon=True).start()
+    with activity.bind(job), pytest.raises(provider_http.Cancelled):
         provider_http.post(f"{hanging.url}/api/chat", json={"x": 1}, stream=True, timeout=(3, 60))
-    assert time.monotonic() - started < 2.0
-    assert _wait(lambda: hanging.closed_by_client == 1)
+    assert _seen(hanging.client_closed) and hanging.closed_by_client == 1
 
 
 def test_a_call_with_no_flag_is_the_plain_request_path(hanging, monkeypatch):
@@ -111,19 +185,17 @@ def test_one_table_names_every_deadline():
     assert all(0 < seconds <= 60 for seconds in deadline.DEADLINES.values())
 
 
-def test_a_utility_route_answers_within_its_deadline_and_cuts_the_model(app_state, hanging, monkeypatch):
+def test_a_utility_route_answers_within_its_deadline_and_cuts_the_model(app_state, hanging, monkeypatch, causes):
     from tessellate.api.app import create_app
 
     monkeypatch.setitem(deadline.DEADLINES, ("POST", "/drafts/title"), 0.6)
     deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
     api = TestClient(create_app())
-    api.get("/health")  # the app's first request pays its own warm-up; time the route alone
-    started = time.monotonic()
+    fired, cut, waited = causes
     response = api.post("/drafts/title", json={"draft": "A draft about the garden and the spring plan."})
-    took = time.monotonic() - started
     assert response.status_code == 200 and response.json()["title"] == ""
-    assert took < 4.0
-    assert hanging.held >= 1 and _wait(lambda: hanging.closed_by_client >= 1)
+    assert 0.6 in fired and cut and not waited
+    assert hanging.held >= 1 and _seen(hanging.client_closed)
 
 
 def test_a_route_with_no_fallback_answers_504_after_its_deadline(app_state, hanging, monkeypatch):
@@ -161,11 +233,11 @@ def test_a_stopped_chat_stream_ends_and_the_model_sees_the_close(app_state, hang
 
     worker = threading.Thread(target=run)
     worker.start()
-    assert _wait(lambda: hanging.held == 1)
+    assert _seen(hanging.holding) and hanging.held == 1
     event.set()
-    worker.join(3)
+    worker.join(HANG_GUARD)
     assert not worker.is_alive() and seen
-    assert _wait(lambda: hanging.closed_by_client == 1)
+    assert _seen(hanging.client_closed) and hanging.closed_by_client == 1
 
 
 def test_a_closed_browser_sets_the_flag(app_state, monkeypatch):
@@ -202,27 +274,89 @@ def silent():
     model.close()
 
 
-def _timed(api, path):
-    started = time.monotonic()
-    response = api.get(path)
-    return response, time.monotonic() - started
+#: The provider calls that reach the runner. A decorating route may only ask
+#: them from a probe or list thread of its own (`backend_hint`, `models-list`,
+#: the model manager's jobs), never on the thread serving the request.
+_NETWORK = {
+    "show", "capabilities", "is_running", "loaded_models", "unload", "list_models", "pull",
+    "delete", "chat", "chat_stream", "chat_tools_stream", "chat_tools", "embed",
+}
+_OFF_REQUEST = ("backend probe", "models-list", "mm-job-")
+
+
+class _Recorded(ollama_client.OllamaClient):
+    """The real client against the silent runner, noting which thread made each call."""
+
+    def __init__(self, base_url: str) -> None:
+        super().__init__(base_url=base_url)
+        self.calls: list[tuple[str, str]] = []
+
+    def __getattribute__(self, name):  # noqa: ANN001, ANN204
+        attr = super().__getattribute__(name)
+        if name not in _NETWORK:
+            return attr
+        calls = super().__getattribute__("calls")
+
+        def call(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+            calls.append((name, threading.current_thread().name))
+            return attr(*args, **kwargs)
+
+        return call
+
+
+class _HeldProbe(ollama_client.OllamaClient):
+    """A backend whose liveness probe never returns until released."""
+
+    def __init__(self) -> None:
+        super().__init__(base_url="http://127.0.0.1:9")
+        self.release = threading.Event()
+        self.callers: list[str] = []
+
+    def is_running(self) -> bool:
+        self.callers.append(threading.current_thread().name)
+        self.release.wait(HANG_GUARD)
+        return True
+
+
+def test_the_tensions_route_answers_while_the_backend_probe_is_still_held(app_state):
+    """No wall clock: the route answers twice while the only probe is still
+    blocked, the probe ran on its own thread, and nothing past the probe ran."""
+    from tessellate.api.app import create_app
+
+    held = _HeldProbe()
+    deps.override_ai(ollama=held)
+    readied = []
+    deps.get_embeddings().is_ready = lambda: readied.append(1) or True
+    api = TestClient(create_app())
+    try:
+        for _ in range(2):
+            response = api.get("/entries/tensions")
+            assert response.status_code == 200 and response.json()["status"] == "no_model"
+        assert not held.release.is_set()
+        assert held.callers == ["backend probe"] and readied == []
+    finally:
+        held.release.set()
 
 
 def test_decorating_routes_do_not_wait_on_a_silent_backend(app_state, silent):
+    """Intent, not a wall clock: no call to the silent runner is made on the
+    request's own thread (CI 137088970825: `/embedding-models/choices` probed
+    there and waited the 1 s probe read once the quiet mark lapsed)."""
     from tessellate.api.app import create_app
 
-    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=silent.url))
+    client = _Recorded(silent.url)
+    deps.override_ai(ollama=client)
     api = TestClient(create_app())
     paths = [
         "/models/hardware", "/activity", "/embedding-models/choices", "/entries/tensions",
         "/insights/greeting", "/support-bundle",
     ]
-    for path in paths:  # the first pass may pay one short budget; the second is the steady state
-        _timed(api, path)
-    for path in paths:
-        response, took = _timed(api, path)
-        assert response.status_code == 200, path
-        assert took < 0.75, (path, took)  # they waited 1 to 5 s; room for a loaded runner
+    for _ in range(2):  # the second pass is the steady state, with every cache warm
+        for path in paths:
+            client.calls.clear()
+            assert api.get(path).status_code == 200, path
+            on_request = [call for call in client.calls if not call[1].startswith(_OFF_REQUEST)]
+            assert on_request == [], (path, on_request)
 
 
 def test_the_searxng_status_does_not_wait_on_a_docker_that_hangs(app_state, monkeypatch):
@@ -231,33 +365,122 @@ def test_the_searxng_status_does_not_wait_on_a_docker_that_hangs(app_state, monk
     from tessellate.search import searxng_manager
 
     release = threading.Event()
-    monkeypatch.setattr(searxng_manager, "docker_available", lambda: release.wait(10) and False)
+    answered = threading.Event()
+
+    def docker_available() -> bool:
+        release.wait(HANG_GUARD)
+        answered.set()
+        return False
+
+    monkeypatch.setattr(searxng_manager, "docker_available", docker_available)
     monkeypatch.setattr(routes_websearch, "STATUS_BUDGET", 0.1)
     api = TestClient(create_app())
     # The app's first request pays its own start-up; on a loaded CI runner that
     # alone was 2.3 s, so it is paid before the timed one (any route will do).
     api.get("/health")
-    first, took = _timed(api, "/websearch/searxng/status")
-    # Far under the 10 s hang, with room for a loaded runner (-n auto).
-    assert first.status_code == 503 and took < 2.0
+    # Held by an event, not timed (L-general-70): the route answered while the
+    # docker probe was still held.
+    first = api.get("/websearch/searxng/status")
+    assert first.status_code == 503 and not answered.is_set()
     release.set()
-    assert _wait(lambda: api.get("/websearch/searxng/status").status_code == 200)
-    second, took = _timed(api, "/websearch/searxng/status")
-    assert second.status_code == 200 and took < 1.0
+    assert _seen(answered)
+    # The probe has answered; its result is stored a moment after it returns.
+    for _ in range(600):
+        if api.get("/websearch/searxng/status").status_code == 200:
+            break
+        time.sleep(0.05)
+    else:
+        pytest.fail("the stored probe answer never reached the route")
+    # The stored answer is served while a fresh probe is held again.
+    release.clear()
+    answered.clear()
+    try:
+        second = api.get("/websearch/searxng/status")
+        assert second.status_code == 200 and not answered.is_set()
+    finally:
+        release.set()
 
 
-def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(app_state, hanging, monkeypatch):
+def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(app_state, hanging, monkeypatch, causes):
     """Audit 1031 HR3: `POST /chat` waited the hung runner's whole 25 s."""
     from tessellate.api.app import create_app
 
     assert deadline.seconds_for("POST", "/chat") == 60.0
     monkeypatch.setitem(deadline.DEADLINES, ("POST", "/chat"), 0.6)
-    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
     api = TestClient(create_app(), raise_server_exceptions=False)
+    # The note is filed before the held model is set: its filing call, held
+    # until the fake's socket timeout, reads as a refusal and marks the server
+    # down, and /chat then answers from the notes without asking the model.
     api.post("/entries", json={"content": "The sourdough starter needs feeding every morning."})
-    started = time.monotonic()
+    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
+    assert ollama_client.OllamaClient(base_url=hanging.url).is_running()
+    fired, cut, waited = causes
+    for seen in causes:
+        seen.clear()  # the filing above refused fast on no model: only /chat counts
+    # The route's 0.6 s deadline goes off once the model holds one of its
+    # calls, not before: on a slow runner /chat's own setup can outlast 0.6 s,
+    # and the cut then lands before any call reaches the model (PR 333 CI,
+    # py3.11, held == 0). The budget is unchanged; only its start is fixed.
+    counting = deadline.threading.Timer
+
+    class ChatHeldFirst(counting):
+        def __init__(self, seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
+            def go(*a, **k):  # noqa: ANN002, ANN003, ANN202
+                if seconds == 0.6:
+                    _seen(hanging.holding)
+                return fn(*a, **k)
+
+            super().__init__(seconds, go, *args, **kwargs)
+
+    monkeypatch.setattr(deadline.threading, "Timer", ChatHeldFirst)
+    # Which answer calls the route itself made (not the app's mm- jobs, nor the
+    # status probe): under load the route can answer from the notes alone after
+    # its deadline fired, with no model call to cut (PR 333 CI, py3.12).
+    asked: list[str] = []
+    counted = provider_http._send
+
+    def spy(method, url, kwargs):  # noqa: ANN001, ANN202
+        if not threading.current_thread().name.startswith("mm-") and url.endswith(("/api/chat", "/api/generate")):
+            asked.append(url)
+        return counted(method, url, kwargs)
+
+    monkeypatch.setattr(provider_http, "_send", spy)
     response = api.post("/chat", json={"question": "what did I write about the starter", "use_tools": False})
-    took = time.monotonic() - started
     assert response.status_code in (200, 504), response.text[:200]
-    assert took < 5.0
-    assert hanging.held >= 1 and _wait(lambda: hanging.closed_by_client >= 1)
+    # The route asked the model, its deadline cut the call, and it never
+    # waited for the held model to let go.
+    assert asked and cut and 0.6 in fired and not waited
+    assert bool(asked) == bool(cut)
+    assert hanging.held >= 1 and _seen(hanging.client_closed)
+
+
+def test_a_probe_already_out_is_not_waited_on_again(monkeypatch):
+    """No wall clock: while one probe is held, a second call returns the last
+    answer without waiting; only the call that started the probe waits."""
+    from types import SimpleNamespace
+
+    from tessellate.ai import backend_hint
+
+    waits = []
+
+    class _Counted(threading.Event):
+        def wait(self, timeout=None):  # noqa: ANN001, ANN201
+            waits.append(timeout)
+            return super().wait(0)
+
+    release, started = threading.Event(), []  # made before the spy: it really holds
+    #: Its own namespace, not `threading` itself: Thread.start waits on an Event too.
+    monkeypatch.setattr(backend_hint, "threading", SimpleNamespace(Event=_Counted, Lock=threading.Lock))
+    latest = backend_hint.Latest(False)
+
+    def probe():  # noqa: ANN202
+        started.append(1)
+        release.wait(HANG_GUARD)
+        return True
+
+    try:
+        assert latest.get(probe) is False
+        assert latest.get(probe) is False
+        assert len(waits) == 1 and started == [1]
+    finally:
+        release.set()

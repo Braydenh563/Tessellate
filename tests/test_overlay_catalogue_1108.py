@@ -10,7 +10,7 @@ from tests._cat_node import run
 
 
 def test_the_loader_returns_every_entry() -> None:
-    assert len(catalogue.entries()) == 322  # intent moved: E3 and E5 added entries, then P7 added react.note_milestone
+    assert len(catalogue.entries()) == 324  # intent moved: E3 and E5 added entries, P7 added react.note_milestone, L-chat-7 react.writing_stretch, L173 lower.float
     assert catalogue.load()["moods"]
 
 
@@ -145,6 +145,8 @@ def _longest_hold(seed: int, gait: str, secs: float = 600.0, force: str = "") ->
         t += 0.25
         e.update(t, None)
         cur = (e.state, e.act, e.facing, e.mind.shifts, round(e.x / 4), round(e.y / 4))
+        if e.afield_until is not None:  # out (L-ui-modernisation-287): unseen, so no picture held; a new one each tick
+            cur = (t,)
         if cur != sig:
             if sig is not None and t - since > longest:
                 longest, who = t - since, sig

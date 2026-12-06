@@ -17,9 +17,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-NAV = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+NAV = frontend_text("navigation.js")
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -37,6 +38,7 @@ const settingsModalOpen = () => modalOpen;
 const closeSettingsModal = () => {{ modalOpen = false; calls.push("close"); }};
 const openSettingsModal = async () => calls.push("openSettings");
 const paintTabHistory = () => {{}};
+const restoreTimelineView = () => false; // the timeline branch, its own function now (navigation.js)
 const switchTab = async (name) => calls.push("switchTab:" + name);
 {fn.group(0)}
 openHistoryEntry({json.dumps(entry)}, {json.dumps({"from": from_entry}) if from_entry else "undefined"})

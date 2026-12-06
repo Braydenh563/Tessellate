@@ -20,6 +20,9 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
+
+from tests._app_js import documents_text
 
 import pytest
 
@@ -34,7 +37,7 @@ END = "// DOC-BLOCKS-END"
 
 
 def _region(path: Path, begin: str, end: str) -> str:
-    text = path.read_text(encoding="utf-8")
+    text = unwrapped(path.read_text(encoding="utf-8"))
     start = text.find(begin)
     stop = text.find(end)
     assert start != -1, f"{begin} marker is missing from {path.name}"
@@ -54,7 +57,7 @@ def blocks_source() -> str:
 #: is the order `applyMarkdownAction` writes them in for every `block` action,
 #: which is what puts the selection on the placeholder.
 def inserted_columns() -> str:
-    text = DOCUMENTS_JS.read_text(encoding="utf-8")
+    text = documents_text()
     entry = re.search(
         r"\n  columns: \{(.*?)\n  \},", text, re.S
     )

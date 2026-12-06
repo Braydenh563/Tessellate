@@ -18,15 +18,17 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-NOTES = (JS / "notes-list.js").read_text(encoding="utf-8")
+NOTES = frontend_text("notes-list.js")
 DOCS = (JS / "documents.js").read_text(encoding="utf-8")
-CM = (JS / "documents-cm.js").read_text(encoding="utf-8")
-EXPORT = (JS / "documents-export.js").read_text(encoding="utf-8")
+CM = frontend_text("documents-cm.js")
+EXPORT = unwrapped((JS / "documents-export.js").read_text(encoding="utf-8"))
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
 
@@ -130,7 +132,7 @@ def test_export_embeds_the_glyphs_and_the_font_only_when_an_icon_is_present():
     body = EXPORT[EXPORT.index("docExportHtmlDocument.icons = async") :]
     assert "i.md-inline-icon" in body
     assert 'getComputedStyle(icon, "::before").content' in body
-    assert "/vendor/phosphor/Phosphor.woff2" in body
+    assert "/vendor/phosphor/Phosphor-full.woff2" in body
     # no icon, no font: the early return comes before the fetch
     assert body.index("return \"\"") < body.index("fetch(")
     assert "${DOC_EXPORT_CSS}${extraCss}" in EXPORT

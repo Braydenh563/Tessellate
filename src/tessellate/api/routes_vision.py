@@ -25,20 +25,24 @@ each of these proposes or counts, and a person decides.
 from __future__ import annotations
 
 import difflib
+import logging
 import re
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.core import deps
-from tessellate.core.database import AuditLog, Category, Entry, EntryOpen, utcnow
+from tessellate.core.database import Category, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import vision as vision_repo
 from tessellate.entry import manager
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["vision"])
 
@@ -87,9 +91,7 @@ def review_queue(
     limit: int = Query(default=500, ge=1, le=2000), session: Session = Depends(get_session)
 ) -> dict:
     """The notes to check, newest first, and how many there are."""
-    base = select(Entry.id).outerjoin(Category, Category.id == Entry.category_id).where(review_filter())
-    total = session.scalar(select(func.count()).select_from(base.subquery())) or 0
-    ids = list(session.scalars(base.order_by(Entry.created_at.desc(), Entry.id.desc()).limit(limit)))
+    total, ids = vision_repo.review_page(session, review_filter(), limit)
     return {"count": int(total), "ids": ids, "below": REVIEW_BELOW}
 
 
@@ -97,7 +99,7 @@ def review_queue(
 def accept_filing(entry_id: int, session: Session = Depends(get_session)) -> dict:
     """Keep the category it is in: the filing becomes the person's, so the
     queue lets it go and a re-evaluation leaves it where it is."""
-    entry = session.get(Entry, entry_id)
+    entry = notes_repo.find(session, entry_id)
     if entry is None or entry.is_deleted:
         raise HTTPException(status_code=404, detail="That note could not be found.")
     entry.user_filed = True
@@ -118,23 +120,14 @@ def most_opened(
     session: Session = Depends(get_session),
 ) -> list[dict]:
     """The notes opened most in the last `days` days, with how often."""
-    from tessellate.api.routes_entries import _to_out_bulk
+    from tessellate.api.entry_out import to_out_bulk
 
     since = (utcnow().date() - timedelta(days=days - 1)).isoformat()
-    opened = func.sum(EntryOpen.count).label("opened")
-    rows = session.execute(
-        select(EntryOpen.entry_id, opened)
-        .join(Entry, Entry.id == EntryOpen.entry_id)
-        .where(EntryOpen.day >= since, *_live_notes())
-        .group_by(EntryOpen.entry_id)
-        .order_by(opened.desc(), EntryOpen.entry_id.desc())
-        .limit(limit)
-    ).all()
-    counts = {entry_id: int(n) for entry_id, n in rows}
-    entries = {e.id: e for e in session.scalars(select(Entry).where(Entry.id.in_(list(counts))))}
+    counts = vision_repo.most_opened(session, since, _live_notes(), limit)
+    entries = vision_repo.entries_by_ids(session, list(counts))
     ordered = [entries[i] for i in counts if i in entries]
     out = []
-    for item in _to_out_bulk(session, ordered):
+    for item in to_out_bulk(session, ordered):
         data = item.model_dump(mode="json")
         data["opened"] = counts.get(item.id, 0)
         out.append(data)
@@ -156,15 +149,7 @@ def _pair_key(a: str, b: str) -> str:
 
 def _renamed_by_person(session: Session) -> set[int]:
     """Categories a person renamed: their name is a choice, never merged away."""
-    rows = session.scalars(
-        select(AuditLog.entity_id).where(
-            AuditLog.entity_type == "category",
-            AuditLog.action == "edited",
-            AuditLog.actor == "user",
-            AuditLog.detail.like("%→%"),
-        )
-    )
-    return {int(i) for i in rows if i is not None}
+    return vision_repo.renamed_by_person(session)
 
 
 def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
@@ -177,6 +162,7 @@ def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
             return {}
         vectors = embeddings.embed_many(names)
     except Exception:  # noqa: BLE001 - names alone still propose
+        logging.getLogger(__name__).debug("_meaning_alike: names alone still propose", exc_info=True)
         return {}
     #: Here, not at the top: importing the app must not load numpy before a
     #: request needs it (tests/test_lazy_heavy_imports.py).
@@ -194,21 +180,17 @@ def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
     return out
 
 
-@router.get("/tidy-proposals")
-def tidy_proposals(session: Session = Depends(get_session)) -> dict:
-    """Merges and removals the librarian proposes; nothing is changed here."""
-    categories = categories_repo.all_rows(session)
-    counts = dict(
-        session.execute(
-            select(Entry.category_id, func.count(Entry.id))
-            .where(Entry.is_deleted == False)  # noqa: E712
-            .group_by(Entry.category_id)
-        ).all()
-    )
-    dismissed = set(deps.get_config().get_preference(TIDY_DISMISSED_PREF, []) or [])
-    renamed = _renamed_by_person(session)
-    usable = [c for c in categories if c.name != manager.UNCATEGORISED]
-    meaning = _meaning_alike([c.name for c in usable])
+def _merge_pair(a, b, counts: dict, renamed: set[int]) -> tuple | None:
+    """(keep, merge) for two categories: the larger is kept, a person's rename is never merged away, None when both are."""
+    keep, merge = (a, b) if counts.get(a.id, 0) >= counts.get(b.id, 0) else (b, a)
+    if merge.id in renamed:
+        if keep.id in renamed:
+            return None
+        keep, merge = merge, keep
+    return keep, merge
+
+
+def _merge_proposals(usable: list, counts: dict, dismissed: set, renamed: set[int], meaning: dict) -> list[dict]:
     merges = []
     for i, a in enumerate(usable):
         for j in range(i + 1, len(usable)):
@@ -221,11 +203,10 @@ def tidy_proposals(session: Session = Depends(get_session)) -> dict:
             close = meaning.get((i, j), 0.0)
             if ratio < NAME_RATIO and close < 0.92:
                 continue
-            keep, merge = (a, b) if counts.get(a.id, 0) >= counts.get(b.id, 0) else (b, a)
-            if merge.id in renamed:
-                if keep.id in renamed:
-                    continue
-                keep, merge = merge, keep
+            pair = _merge_pair(a, b, counts, renamed)
+            if pair is None:
+                continue
+            keep, merge = pair
             why = f"names alike ({round(ratio * 100)}%)" if ratio >= NAME_RATIO else f"names mean the same ({round(close * 100)}%)"
             merges.append(
                 {
@@ -234,6 +215,19 @@ def tidy_proposals(session: Session = Depends(get_session)) -> dict:
                     "why": why,
                 }
             )
+    return merges
+
+
+@router.get("/tidy-proposals")
+def tidy_proposals(session: Session = Depends(get_session)) -> dict:
+    """Merges and removals the librarian proposes; nothing is changed here."""
+    categories = categories_repo.all_rows(session)
+    counts = vision_repo.counts_by_category(session)
+    dismissed = set(deps.get_config().get_preference(TIDY_DISMISSED_PREF, []) or [])
+    renamed = _renamed_by_person(session)
+    usable = [c for c in categories if c.name != manager.UNCATEGORISED]
+    meaning = _meaning_alike([c.name for c in usable])
+    merges = _merge_proposals(usable, counts, dismissed, renamed, meaning)
     cutoff = utcnow() - timedelta(days=EMPTY_DAYS)
     empty = [
         {"id": c.id, "name": c.name, "created_at": c.created_at.isoformat()}
@@ -303,7 +297,7 @@ def parse_chart_question(question: str, today: date | None = None) -> dict | Non
     text = " ".join(question.lower().split())
     if not _COUNTING.search(text) or not _ABOUT_NOTES.search(text):
         return None
-    today = today or datetime.now(timezone.utc).date()
+    today = today or clock.utc().date()
     since, until, words = _period(text, today)
     if re.search(r"\bcategor", text):
         by = "category"
@@ -371,7 +365,7 @@ def count_notes(session: Session, by: str, since: date | None, until: date | Non
         filters.append(Entry.created_at >= datetime(since.year, since.month, since.day, tzinfo=timezone.utc))
     if until:
         filters.append(Entry.created_at < datetime(until.year, until.month, until.day, tzinfo=timezone.utc))
-    entries = list(session.scalars(select(Entry).where(*filters)))
+    entries = vision_repo.notes_where(session, filters)
     if by == "category":
         names = manager.bulk_category_names(session, entries)
         return _top_twenty(Counter(names.get(entry.category_id, manager.UNCATEGORISED) for entry in entries))

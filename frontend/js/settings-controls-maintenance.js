@@ -1,0 +1,354 @@
+// settings-controls-maintenance.js: the maintenance pane and the theme preview helpers.
+// Split out of settings-controls.js (L-world-class-914): wrapped, sharing `window.SettingsControlsKit` (`SC`) with its siblings, loaded after it in the `settingsControls` bundle (lazy-entries.js), in the order that list gives.
+
+(() => {
+  const SC = window.SettingsControlsKit;
+  const { restartMemoryMap, wire } = SC;
+  // ---- Settings, About, Maintenance (core/maintenance.py, core/doctor.py) ----
+  //: The owner, 2026-10-11: "Can you add like buttons in settings to run them
+  //: in like the about page??", about doctor, reinstall, tools and uninstall.
+  //: Every route is this computer only (api/this_computer.py): on a phone the
+  //: first read is refused, the buttons go off and the status line carries the
+  //: server's own sentence.
+  const MAINTENANCE_MARKS = {
+    ok: ["check-circle", "Passed"],
+    warn: ["warning", "Worth a look"],
+    x: ["x-circle", "Needs fixing"],
+  };
+
+  function maintenanceSay(text) {
+    $("maintenance-status").textContent = text;
+  }
+
+  async function renderMaintenance() {
+    const buttons = [...$("maintenance-actions").querySelectorAll("button")];
+    let state;
+    try {
+      state = await apiJson("/system/maintenance");
+    } catch (error) {
+      for (const button of buttons) button.disabled = true;
+      $("maintenance-reinstall-row").classList.add("hidden");
+      maintenanceSay(error.message || "Couldn't read this computer's state.");
+      return;
+    }
+    for (const button of buttons) button.disabled = false;
+    //: The installer's copy has no .venv to rebuild: no button, and the '?'
+    //: says its Repair shortcut is the way.
+    $("maintenance-reinstall").classList.toggle("hidden", !state.source);
+    $("maintenance-reinstall-row").classList.toggle("hidden", !(state.source && state.reinstall_pending));
+    $("maintenance-uninstall").dataset.plan = JSON.stringify(state.uninstall || {});
+    maintenanceSay("");
+  }
+
+  function maintenanceDoctorRow(row) {
+    const el = document.createElement("div");
+    el.className = "setting-row doctor-row";
+    const label = document.createElement("div");
+    label.className = "setting-label";
+    const name = document.createElement("span");
+    const [icon, words] = MAINTENANCE_MARKS[row.status] || MAINTENANCE_MARKS.warn;
+    const mark = document.createElement("i");
+    mark.className = `ph ph-${icon} doctor-mark is-${row.status in MAINTENANCE_MARKS ? row.status : "warn"}`;
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", words);
+    name.append(mark, document.createTextNode(` ${row.label}`));
+    label.appendChild(name);
+    if (row.fix) {
+      const fix = document.createElement("small");
+      fix.className = "muted";
+      fix.textContent = row.fix;
+      label.appendChild(fix);
+    }
+    const value = document.createElement("span");
+    value.className = "setting-control muted";
+    value.textContent = row.value;
+    el.append(label, value);
+    return el;
+  }
+
+  async function runMaintenanceDoctor() {
+    const button = $("maintenance-doctor");
+    const box = $("maintenance-doctor-rows");
+    button.disabled = true;
+    maintenanceSay("Checking…");
+    try {
+      const result = await apiJson("/system/doctor");
+      box.replaceChildren(...result.rows.map(maintenanceDoctorRow));
+      box.classList.remove("hidden");
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() });
+      const worth = result.rows.filter((row) => row.status === "warn").length;
+      maintenanceSay(
+        result.failed
+          ? `Checked at ${time}. Something below needs fixing: each cross says what to do.`
+          : worth
+            ? `Checked at ${time}. Nothing is broken; ${worth} worth a look.`
+            : `Checked at ${time}. Everything checks out.`
+      );
+    } catch (error) {
+      maintenanceSay(error.message || "Couldn't run the checks.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function setMaintenanceReinstall(enabled) {
+    try {
+      const result = await apiJson("/system/reinstall-on-start", {
+        method: "POST",
+        body: JSON.stringify({ enabled }),
+      });
+      $("maintenance-reinstall-row").classList.toggle("hidden", !result.reinstall_pending);
+      maintenanceSay(result.reinstall_pending ? "" : "Reinstall cancelled. The next start is an ordinary one.");
+    } catch (error) {
+      maintenanceSay(error.message || "Couldn't set the reinstall.");
+    }
+  }
+
+  async function openMaintenanceFolder() {
+    try {
+      const result = await apiJson("/system/open-logs-folder", { method: "POST" });
+      maintenanceSay(`Opened ${result.path}`);
+    } catch (error) {
+      maintenanceSay(error.message || "Couldn't open the launcher logs.");
+    }
+  }
+
+  async function makeMaintenanceShortcut() {
+    try {
+      const result = await apiJson("/system/desktop-shortcut", { method: "POST" });
+      maintenanceSay(`Shortcut made: ${result.desktop_copy || result.path}`);
+    } catch (error) {
+      maintenanceSay(error.message || "Couldn't make the shortcut.");
+    }
+  }
+
+  //: **Uninstall is never one click** (the brief): a dialog with the steps,
+  //: the command for this computer with Copy, and Export my notes first.
+  function openUninstallSteps() {
+    let plan = {};
+    try {
+      plan = JSON.parse($("maintenance-uninstall").dataset.plan || "{}");
+    } catch {
+      plan = {};
+    }
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay confirm-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Uninstall");
+    const card = document.createElement("div");
+    card.className = "card modal-card confirm-card uninstall-card";
+    const returnFocus = document.activeElement;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    const close = () => {
+      document.removeEventListener("keydown", onKey, true);
+      overlay.remove();
+      returnFocus?.focus?.();
+    };
+    const blurb = document.createElement("p");
+    blurb.className = "muted empty-line";
+    blurb.textContent = "Nothing is removed from here. These are the steps for this computer.";
+    const steps = document.createElement("ol");
+    steps.className = "uninstall-steps";
+    for (const step of plan.steps || []) {
+      const li = document.createElement("li");
+      li.textContent = step;
+      steps.appendChild(li);
+    }
+    card.append(dialogHead("Uninstall", close), blurb, steps);
+    if (plan.command) {
+      const row = document.createElement("div");
+      row.className = "row uninstall-command-row";
+      const code = document.createElement("code");
+      code.className = "uninstall-command";
+      code.textContent = plan.command;
+      const copy = smallButton("ph:copy Copy", "Copy the command", () => copyToClipboard(plan.command, copy));
+      row.append(code, copy);
+      card.appendChild(row);
+    }
+    const footer = document.createElement("div");
+    footer.className = "row confirm-actions";
+    footer.append(
+      smallButton("Close", "Close", close),
+      smallButton("ph:export Export my notes first", "Open Settings, Import & export", () => {
+        close();
+        openSettingsModal("data", "export-folder");
+      }, false)
+    );
+    card.appendChild(footer);
+    overlay.appendChild(card);
+    wireBackdropClose(overlay, close);
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(overlay);
+    footer.querySelector("button:last-child")?.focus();
+  }
+
+  wire("maintenance-doctor").addEventListener("click", runMaintenanceDoctor);
+  wire("maintenance-reinstall").addEventListener("click", () => setMaintenanceReinstall(true));
+  wire("maintenance-reinstall-cancel").addEventListener("click", () => setMaintenanceReinstall(false));
+  //: One restart mechanism (`restartMemoryMap`, `#about-restart`'s).
+  wire("maintenance-restart").addEventListener("click", () => restartMemoryMap());
+  wire("maintenance-logs").addEventListener("click", openMaintenanceFolder);
+  wire("maintenance-shortcut").addEventListener("click", makeMaintenanceShortcut);
+  wire("maintenance-uninstall").addEventListener("click", openUninstallSteps);
+  //: Settings, Appearance, Themes (ledger 1451, 1452; INBOX 1300 C21, the
+  //: owner: "if the eye preview buttons are there on the themes then the hover
+  //: preview doesn't need to be a thing ... make sure that the preview ...
+  //: undoes if the user switches tabs"). The eye in a card's corner shows its
+  //: theme on the whole app and holds it under a notice with Apply and Cancel;
+  //: closing Settings, another section, leaving the window, Escape or a card
+  //: chosen ends it. No hover preview. The preview is `settingsLook.themePreview`
+  //: (settings.js), read ahead of the manual layer and never stored.
+  function previewTheme(name) {
+    if (settingsLook.themePreview === name) return;
+    settingsLook.themePreview = name;
+    applyAppearance();
+    applyThemeChoice(appearancePref("theme"), false);
+    applyPalette(appearancePref("palette"), false);
+  }
+  function releaseThemeHold() {
+    settingsControlState.themeHold = "";
+    for (const b of document.querySelectorAll("#theme-presets .theme-eye")) {
+      b.setAttribute("aria-pressed", "false");
+      b.classList.remove("is-on");
+    }
+    const note = settingsControlState.themeNotice;
+    settingsControlState.themeNotice = null;
+    if (note) dismissToast(note);
+    previewTheme("");
+  }
+  //: The held preview's notice: the toast recipe with two actions, kept up
+  //: until one is pressed (unstamped, so the stack never folds it away).
+  function themePreviewNotice(name, label) {
+    if (settingsControlState.themeNotice) dismissToast(settingsControlState.themeNotice);
+    const box = toastHost();
+    const note = document.createElement("div");
+    note.className = "toast theme-preview-notice";
+    note.setAttribute("role", "status");
+    const text = document.createElement("span");
+    text.className = "toast-msg";
+    text.textContent = `Previewing the ${label} theme.`;
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "small toast-action";
+    apply.textContent = "Apply";
+    apply.addEventListener("click", () => {
+      releaseThemeHold();
+      applyThemePreset(name, true);
+      renderAppearance();
+    });
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ghost small";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", releaseThemeHold);
+    note.append(text, toastActions(apply, cancel));
+    settingsControlState.themeNotice = note;
+    toastStack(box, () => box.appendChild(note));
+  }
+  function themeEyeButton(name, label) {
+    const eye = document.createElement("button");
+    eye.type = "button";
+    eye.className = "theme-eye icon-only ghost small";
+    eye.dataset.preset = name;
+    eye.title = `Preview the ${label} theme`;
+    eye.setAttribute("aria-label", `Preview the ${label} theme`);
+    const held = settingsControlState.themeHold === name;
+    eye.setAttribute("aria-pressed", String(held));
+    eye.classList.toggle("is-on", held);
+    const icon = document.createElement("i");
+    icon.className = "ph ph-eye";
+    icon.setAttribute("aria-hidden", "true");
+    eye.appendChild(icon);
+    eye.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const wasHeld = settingsControlState.themeHold === name;
+      releaseThemeHold();
+      if (wasHeld) return;
+      settingsControlState.themeHold = name;
+      eye.setAttribute("aria-pressed", "true");
+      eye.classList.add("is-on");
+      previewTheme(name);
+      themePreviewNotice(name, label);
+    });
+    return eye;
+  }
+  function decorateThemeCards() {
+    for (const card of document.querySelectorAll("#theme-presets > .theme-card")) {
+      const cell = document.createElement("span");
+      cell.className = "theme-card-cell";
+      card.before(cell);
+      cell.append(card, themeEyeButton(card.dataset.preset, card.querySelector(".theme-card-name")?.textContent || ""));
+    }
+  }
+  (() => {
+    //: The cards are redrawn by settings.js on every Appearance render.
+    const draw = renderThemePresets;
+    renderThemePresets = function renderThemePresetsWithEyes() {
+      draw();
+      decorateThemeCards();
+    };
+    decorateThemeCards();
+    //: The ways out that are not the notice's buttons.
+    const close = closeSettingsModal;
+    closeSettingsModal = function closeSettingsModalEndingPreview() {
+      if (settingsControlState.themeHold) releaseThemeHold();
+      //: Closed, the window keeps no pane in the page (L676): a moment on, each built pane is parked.
+      setTimeout(() => {
+        if ($("settings-modal").classList.contains("hidden")) for (const name of SETTINGS_SECTIONS) SURFACES.park(`settings-${name}`);
+      }, 600);
+      return close();
+    };
+    const show = showSettingsSection;
+    showSettingsSection = function showSettingsSectionEndingPreview(name) {
+      if (settingsControlState.themeHold && name !== currentSettingsSection) releaseThemeHold();
+      return show(name);
+    };
+    //: settings.js hangs helpers on the function (`showSettingsSection.loadCurrencyRates`) and calls them through the global name, which is now this wrapper: copy them over or opening Search and index throws.
+    Object.assign(showSettingsSection, show);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && settingsControlState.themeHold) releaseThemeHold();
+    });
+    //: Capture: a card chosen ends the preview before its own click applies it.
+    wire("theme-presets").addEventListener("click", (event) => {
+      if (settingsControlState.themeHold && !event.target.closest?.(".theme-eye")) releaseThemeHold();
+    }, true);
+  })();
+  wire("theme-surprise").addEventListener("click", () => {
+    const active = activeThemePreset();
+    const names = Object.keys(THEME_PRESETS).filter((n) => n !== active);
+    const pick = names[Math.floor(Math.random() * names.length)];
+    applyThemePreset(pick, true);
+    renderAppearance();
+    toast(`${THEME_PRESETS[pick].label} theme. Press Random theme again for another.`, "info");
+  });
+
+  //: Logs, from a job history row and the empty log (moved out of boot code, the
+  //: gzip budget): the row's button awaits this file through openSettingsModal.
+  async function openTaskLog(item) {
+    await openSettingsModal("logs");
+    const filter = $("log-filter");
+    //: The run's id, which its log lines carry in brackets (jobruns.py), so the
+    //: lines shown are this run's. An older entry without one falls back to words.
+    settingsLook.logFilterFromRun = !!item.run_id;
+    filter.value = item.run_id ? `[${item.run_id}]` : /\(([^)]+)\)/.exec(item.label || "")?.[1] || item.name || item.label || "";
+    filter.dispatchEvent(new Event("input"));
+    //: The button that sent us here is in the pane just left: the keyboard goes
+    //: to the filter, which is what the pane now shows (audit 1031 HR21).
+    filter.focus({ preventScroll: true });
+  }
+
+  wire("logs-empty-clear").addEventListener("click", () => {
+    settingsLook.logFilterFromRun = false;
+    $("log-filter").value = "";
+    $("log-level").value = "all";
+    $("log-source").value = "all";
+    renderActiveLogView();
+  });
+  Object.assign(window, { openTaskLog, releaseThemeHold, renderMaintenance });
+})();

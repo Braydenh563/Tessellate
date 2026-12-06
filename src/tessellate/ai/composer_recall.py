@@ -9,8 +9,10 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables
@@ -22,7 +24,7 @@ from tessellate.ai.composer_empty import _as_typed, window_said
 from tessellate.ai.composer_help import _in_window, _result
 from tessellate.ai.composer_intent import AROUND_DAYS, Plan, plan
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_read import NoteView, Sentence, _ITEM, _distinct_ids, _heading_text, _title, _unit, read_note
+from tessellate.ai.composer_read import NoteView, Sentence, _ITEM, _distinct_ids, _heading_text, _title, _unit, as_written, read_note
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -92,13 +94,14 @@ def _recall_lead(out: _Answer, p: Plan, inside: list[NoteView], said: str, wrote
 
 def _recall_count(out: _Answer, notes: list[NoteView], docs: list[NoteView], said: str) -> None:
     """"You wrote two notes and made one document on <day>": notes and documents, each named as what it is."""
+    lead = "recall_a_changed" if any(v.note.get("changed_in_window") for v in notes) else "recall_a"
     if docs and notes:
-        out.t("recall_a").m(out.count(len(notes))).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
+        out.t(lead).m(out.count(len(notes))).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
         out.m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     elif docs:
         out.t("recall_made").m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     else:
-        out.t("recall_a").m(out.count(len(notes))).t("recall_note" if len(notes) == 1 else "recall_notes").asked(said)
+        out.t(lead).m(out.count(len(notes))).t("recall_note" if len(notes) == 1 else "recall_notes").asked(said)
 
 
 def _recall_name(out: _Answer, view: NoteView) -> None:
@@ -149,9 +152,10 @@ def _recall_quoted(out: _Answer, view: NoteView, units: list[Sentence]) -> None:
         out.written_about(view, about, top=True) if about else out.m(out.day(view.written))
     out.t("colon", "open_quote")
     before, out.verbatim = out.verbatim, True
+    content = str(view.note.get("content") or "")
     for i, unit in enumerate(units):
         out.t("space") if i else None
-        out.q(unit, [])
+        out.q(replace(unit, text=as_written(unit, content)), [])
     out.verbatim = before
     out.t("close_quote")
 
@@ -163,16 +167,42 @@ def _nearest_first(out: _Answer, p: Plan, inside: list[NoteView]) -> tuple[list[
     return kept, _near_said(out, p)
 
 
+def _last_day(view: NoteView) -> date:
+    """The day a note last belonged to the window: the day it changed, else the day it was written."""
+    changed = str(view.note.get("changed_in_window") or "")[:10]
+    return date.fromisoformat(changed) if changed else (view.written or date.min)
+
+
 def _recall(out: _Answer, p: Plan, views: list[NoteView], question: str) -> None:
     """Recall by time (decision 31's schema): the notes in the window, newest
-    first, grouped by day, under the count; "nothing from then" when none."""
+    first, grouped by day, under the count; "nothing from then" when none.
+    Two windows asked ("last week or the week before", L-chat-371) are each
+    answered, in the order asked."""
+    if not p.windows:
+        _recall_window(out, p, views, question)
+        return
+    for index, (first, last, phrase) in enumerate(p.windows):
+        if index:
+            out.t("para")
+        one = replace(p, window=(first, last), window_phrase=phrase, windows=[])
+        _recall_window(out, one, views, question, said=None if index == 0 else _span_said(out, phrase, first, last))
+
+
+def _span_said(out: _Answer, phrase: str, first: date, last: date) -> str:
+    """"the week before, 23 to 29 November": a window named off another one says its days."""
+    lo = out.day(first)
+    lo = lo.split(" ")[0] if first.month == last.month and first.year == last.year and lo[:1].isdigit() else lo
+    return f"{phrase}, {lo} to {out.day(last)}" if first != last else f"on {out.day(first)}"
+
+
+def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, said: str | None = None) -> None:
     wrote = bool(_WROTE_VERB.search(question or ""))
     #: A board or a mind map is made, not written: it is no "note" in the count.
     inside = sorted(
         (v for v in views if _in_window(v, p.window, mentions=not wrote) and str(v.note.get("kind") or "note") not in ("board", "map")),
-        key=lambda v: (v.written, -v.rank), reverse=True,
+        key=lambda v: (_last_day(v), -v.rank), reverse=True,
     )
-    said = window_said(_as_typed(p.window_phrase, question), p.window)
+    said = said or window_said(_as_typed(p.window_phrase, question), p.window)
     if p.around:
         inside, said = _nearest_first(out, p, inside)
     if not inside:
@@ -184,6 +214,8 @@ def _recall(out: _Answer, p: Plan, views: list[NoteView], question: str) -> None
         _recall_row(out, view)
     if len(inside) > RECALL_NOTES:
         out.t("para", "recall_more_a").m(out.count(len(inside) - RECALL_NOTES)).t("recall_more_b")
+        for view in inside[RECALL_NOTES:]:
+            out.listed(view)
 
 
 def _recall_row(out: _Answer, view: NoteView) -> None:
@@ -198,12 +230,29 @@ def _recall_row(out: _Answer, view: NoteView) -> None:
     _recall_name(out, view)
     #: A picture's note as what it shows and its words; a note's
     #: heading with the sentence after it (INBOX 787).
-    units = _overview().best_line(view.sentences, set()) or _label_line(view)
-    if not units:
+    units = _named_away(view, _overview().best_line(view.sentences, set()) or _label_line(view))
+    if not units or _restates_name(view, units):
         out.t("stop")
         return
     out.t("colon")
     _overview_line(out, units, set())
+
+
+def _named_away(view: NoteView, units: list[Sentence]) -> list[Sentence]:
+    """`units` without the words a title-less note's name already says: “gym today. squats 80 kg, legs…”
+    (25 November) is followed by the rest, not "Gym today. squats 80 kg" again (L-chat-333)."""
+    if view.titled or not units:
+        return units
+    rest = composer_frame.name_rest(view.note, units[0].text)
+    if rest == units[0].text.strip():
+        return units
+    return ([dataclasses.replace(units[0], text=rest)] if rest else []) + units[1:]
+
+
+def _restates_name(view: NoteView, units: list[Sentence]) -> bool:
+    """A line that is only the note's name again (“milk” (27 October): Milk.): the name already says it (E18)."""
+    plain = lambda text: re.sub(r"[\W_]+", " ", text).strip().lower()  # noqa: E731
+    return plain(" ".join(u.text for u in units)) == plain(composer_frame.name_of(view.note))
 
 
 def _label_line(view: NoteView) -> list[Sentence]:
@@ -465,4 +514,9 @@ def _recall_next(window: tuple, views: list[NoteView]) -> list[list[tuple]]:
         for label, held in _overview().themes(inside, set(), _stem, views)
     ]
     picks += _overview_tag_chip(inside, "")
-    return [p for p in picks if len("".join(part[1] for part in p)) <= NEXT_MAX_CHARS][:3]
+    picks = [p for p in picks if len("".join(part[1] for part in p)) <= NEXT_MAX_CHARS][:3]
+    #: A day's answer offers its week, made or changed (L-chat-310): the typed
+    #: follow-up "that week" reads as that day's week (`composer_shift`).
+    if window and window[0] == window[1]:
+        picks = [*picks[:2], [("template", PHRASES["next_that_week"])]]
+    return picks

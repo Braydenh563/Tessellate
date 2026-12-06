@@ -33,42 +33,74 @@ from __future__ import annotations
 import re
 import zlib
 from collections import Counter
-from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import composer, composer_doings, composer_done, composer_frame, composer_threads, composer_lists, composer_money, composer_slots, composer_sum, composer_tables, glossary, question_noise, realise
+from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import composer, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_oneword, composer_property, composer_small
-from tessellate.ai import composer_ahead, composer_ask, composer_clean, composer_event_verdict, factgraph
-from tessellate.ai import composer_aliases, composer_chip_subject, composer_overview
-from tessellate.ai import composer_select
+from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
+from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
 from tessellate.ai.composer_lists import clean
 from tessellate.ai import recognise as recogniser, recognise_questions
-from tessellate.search import query as query_understanding
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
-    _DAYS_PLURAL, _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _PREFIX, _RATING,
-    _REMINDABLE, _REVIEWED_WORDS, _SEED, _STILL_TO, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
-    _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _dictionary, _feeling,
+    _DAYS_PLURAL, _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
+    _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
+    _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
     _fragment, _from_source, _isolated, _lead_day, _note_called, _said_day, _says_day,
-    _second_person, _set_timing, _span, _spans, _title_only, _unlinked, _vary, _when_gone,
+    _second_person, _set_timing, _span, _spans, _title_only, _vary, _when_gone,
     _your_note, about_this, kind_of, named_category,
 )
 from tessellate.ai.composer_digest_lines import (
-    MORE_LINES, _kind_of_note, _AM_DOING, _CJK_ENDS, _CJK_STOP, _DAY_NAME, _DID, _GOING, _HEARD, _LAST_ONE,
-    _LATEST_ASK, _NAMES_A_THING, _PLANNED, _WEEKDAYS, _WEEKDAY_WORDS, _WHEN_DID, _WHEN_LAST,
-    _WHEN_NOW, _ahead_if, _answered, _ask_stems, _behind_if, _context_note, _count, _fact_words,
-    _facts, _label_names, _lines, _measures, _members, _missing, _names_it, _narrate, _offer,
-    _opening, _overview, _pool, _predicate_stems, _prose, _row, _said_in_a_frame, _says_now,
-    _says_the_ask, _scored_members, _sentence_day, _subject, _subject_facts, _tidy,
-    _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _week_written, _yes_no,
+    MORE_LINES, _kind_of_note, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
+    _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
+    _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
+    _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
+    _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _week_written, _yes_no,
     asks_for_a_topic,
 )
+from tessellate.ai.composer_digest_members import (
+    _WHEN_DID,
+    _answered,
+    _members,
+    _missing,
+    _offer,
+    _pool,
+    _scored_members,
+    _subject,
+)
+from tessellate.ai.composer_digest_tense import _said_in_a_frame
+from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _TO_TRY,
+    _kind_offer,
+    _left,
+    _note_offer,
+    _reviewed_word,
+)
+from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _one_word_result,
+    _plain_result,
+    _result,
+)
+from tessellate.ai.composer_digest_insight import (  # noqa: F401  (re-exported: callers and tests read them here)
+    INSIGHT_LEVELS,
+    _confirmed_first,
+    _volunteer,
+)
+
+
+def insight_level(value: str) -> str:
+    """The `insight_level` preference as a level this module knows, else "one" (CHAT_PLAN decision 73)."""
+    return value if value in INSIGHT_LEVELS else "one"
 
 
 def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fact | None:
     #: Without the asking words: "what day did I run 8 km" is not about a "day".
     stems = set(_subject(question))
+    picked = composer_jokes.pick(facts, stems)
+    if picked is not None:
+        return picked
     asks = _ask_stems(question) if not _LATEST_ASK.search(question) else set()
     predicate = _predicate_stems(question)
     if isinstance(cue, _MoneyCue):
@@ -106,7 +138,8 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         same_figure = bool(figures & composer_answer.figures_of(f.sentence.text))
         #: Between sources that say it equally well, the one the search ranked first.
         #: Of the notes that fit the subject equally, the newest one for a "latest" ask.
-        newest = (f.view.written or date.min) if latest else date.min
+        #: A title-only note says nothing new, so it is never "the latest" (L-chat-318).
+        newest = (f.view.written or date.min) if latest and not _title_only(f.view) else date.min
         newest_own = _sentence_day(f) if latest else date.min
         #: The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2).
         says_it = _says_the_ask(f, words, asks, stems, predicate)
@@ -164,7 +197,7 @@ def _from_name(lead: Fact, body: str, today: date) -> str:
     return f"From {name}{day}: {body}."
 
 
-_PRONOUN_SAID = re.compile(r"(?:he|she|it)\s+(?=(?:is|was|will|has|had|[a-z]{3,}s)\b)(?!also\b|then\b|still\b)", re.I)
+_PRONOUN_SAID = lazy_compile(r"(?:he|she|it)\s+(?=(?:is|was|will|has|had|[a-z]{3,}s)\b)(?!also\b|then\b|still\b)", re.I)
 
 
 def _with_its_name(lead: Fact) -> str:
@@ -191,7 +224,7 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
 
 
 #: "When did I last write about Harbor?" is answered with the day, not only with the note (F5).
-_LAST_WROTE = re.compile(r"^\s*when did i last (?:write|wrote|note|jot|save|mention) (?:about |on |down )?(?P<subject>.+?)\s*\??\s*$", re.I)
+_LAST_WROTE = lazy_compile(r"^\s*when did i last (?:write|wrote|note|jot|save|mention) (?:about |on |down )?(?P<subject>.+?)\s*\??\s*$", re.I)
 
 
 def _dated_last(out: _Out, lead: Fact, today: date, question: str) -> None:
@@ -202,11 +235,11 @@ def _dated_last(out: _Out, lead: Fact, today: date, question: str) -> None:
 
 
 #: "have bought", "'ve got": said in the past once its day leads.
-_PERFECT = re.compile(r"(?:'ve|(?<!\s)\s+have|(?<!\s)\s+has)\s+(?=(?:\w+ed|bought|got|gone|made|found|sold|paid|spent|won|lost|had|taken|seen|met|left|done|read|heard|sent|built|kept|written)\b)", re.I)
+_PERFECT = lazy_compile(r"(?:'ve|(?<!\s)\s+have|(?<!\s)\s+has)\s+(?=(?:\w+ed|bought|got|gone|made|found|sold|paid|spent|won|lost|had|taken|seen|met|left|done|read|heard|sent|built|kept|written)\b)", re.I)
 _PARTICIPLE = {"gone": "went", "taken": "took", "seen": "saw", "done": "did", "written": "wrote"}
 
 
-_AIMED_AT = re.compile(r"\b(?:for|until|till|by|before|ahead of|in time for)\s*$", re.I)
+_AIMED_AT = lazy_compile(r"\b(?:for|until|till|by|before|ahead of|in time for)\s*$", re.I)
 
 
 def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
@@ -305,8 +338,8 @@ _SINGLE_CUES = {
 }
 
 
-_IN_A_ROW = re.compile(r"\b(\d{1,4})\s+days?\s+(?:in a row|running|straight)\b", re.I)
-_STARTED = re.compile(r"\b(?:start|started|begin|began|begun)\b", re.I)
+_IN_A_ROW = lazy_compile(r"\b(\d{1,4})\s+days?\s+(?:in a row|running|straight)\b", re.I)
+_STARTED = lazy_compile(r"\b(?:start|started|begin|began|begun)\b", re.I)
 
 
 def _streak_start(out: _Out, lead: Fact, rest: list[Fact], question: str, today: date) -> list[Fact] | None:
@@ -329,7 +362,7 @@ def _say_fact_ahead(out: _Out, lead: Fact, today: date, question: str) -> None:
     """`_say_fact` for a "when" ask, where a day still ahead is said by its distance (R9-17), not by the write date."""
     token = _WHEN_ASK.set(True)
     try:
-        _say_fact(out, lead, today, question)
+        composer_notime.say_noted(_say_fact, out, lead, today, clean(question), question)
     finally:
         _WHEN_ASK.reset(token)
 
@@ -346,6 +379,10 @@ def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: 
         line, done = began
         out.lines.append(line)
         out.rows.append(_row(line, Fact(done.view, done.sentence, "Started", done.sentence.text, "")))
+        return []
+    latest = composer_doings.last(clean(question), list(_VIEWS.get()), today)
+    #: "when did I last go to the gym": the newest line that says it was done, never "skipped gym" (L-chat-321).
+    if latest is not None and _event_lead(out, Fact(latest.view, latest.sentence, "Done", latest.sentence.text, ""), today):
         return []
     if _WHEN_DID.match(clean(question)) and _event_lead(out, lead, today):
         return []
@@ -448,7 +485,7 @@ def _single_close(out: _Out, kind: str, rest: list[Fact], members, question: str
         out.lines.append(PHRASES["only_note"] if noun == "note" else PHRASES["only_kind"].format(noun=noun))
 
 
-_TASKY = re.compile(r"\b(?:to-?do|tasks?|checklist|left|open|unfinished)\b", re.I)
+_TASKY = lazy_compile(r"\b(?:to-?do|tasks?|checklist|left|open|unfinished)\b", re.I)
 
 
 def _drop_tasks(kind: str, lead: Fact, rest: list[Fact], question: str) -> list[Fact]:
@@ -464,14 +501,14 @@ def _drop_tasks(kind: str, lead: Fact, rest: list[Fact], question: str) -> list[
 #: the subject ("Next book is Piranesi"; 2026-10-30 sweep).
 #: "What does Priya do", "what is Tom's job": the sentence that says the
 #: work leads, not the note's first line (audit 1030 Z12).
-_ROLE_ASK = re.compile(
+_ROLE_ASK = lazy_compile(
     r"^\s*(?:what (?:does|did) [\w' -]+ do(?: for (?:a )?(?:living|work))?|what(?:'s| is) [\w' -]+'s? (?:job|role|work|title|job title|position|occupation)"
     r"|where (?:does|did) [\w' -]+ work)\s*\??$",
     re.I,
 )
 _ROLE_CUE = re.compile(r"\b(?:works?|worked|job|role|position|employed|is (?:a|an|the|our) )", re.I)
-_WHERE_ASK = re.compile(r"^\s*where(?:'s| is| are| was| were| do| does| did| can| should)?\b", re.I)
-_WHERE_CUE = re.compile(
+_WHERE_ASK = lazy_compile(r"^\s*where(?:'s| is| are| was| were| do| does| did| can| should)?\b", re.I)
+_WHERE_CUE = lazy_compile(
     r"\b(?:at|in|on|near|under|behind|beside|inside|above|below|next to|outside|by)\s+(?:the\s+|my\s+|a\s+|an\s+|our\s+)?[\w'-]+", re.I
 )
 
@@ -509,11 +546,11 @@ class _MoneyCue:
         return recogniser.says_shape("money", text)
 
 
-_MONEY_ASK = re.compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
+_MONEY_ASK = lazy_compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
 
 
 #: "how long do I bake it": the lead is the sentence that holds a length of time (audit 1031 C16).
-_HOW_LONG = re.compile(r"^\s*how long\s+(?:do|does|did|will|would|should|can|could|is|are|was|were)\b", re.I)
+_HOW_LONG = lazy_compile(r"^\s*how long\s+(?:do|does|did|will|would|should|can|could|is|are|was|were)\b", re.I)
 #: "2h50" and "1h 30m" are a length of time too: the journey time of a timetable line.
 _DURATION = re.compile(
     r"\b(?:\d+(?:[.,]\d+)?\s*(?:-\s*\d+\s*)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a few|several)\s+)"
@@ -576,7 +613,7 @@ def _property_lead(out: _Out, question: str, members, facts: list[Fact], lead: F
     return None
 
 
-_PRICE_WORDS = re.compile(r"\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
+_PRICE_WORDS = lazy_compile(r"\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
 
 
 def _no_price(out: _Out, cue, question: str, members) -> bool:  # noqa: ANN001
@@ -616,6 +653,10 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
     else:
         _say_fact(out, lead, today, question)
         rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
+        #: "the skeleton joke" is that one, not the noodle joke listed under it.
+        stems = set(_subject(question))
+        if stems - composer_jokes.CONTEXT_STEMS and composer_jokes.pick([lead], stems) is lead:
+            rest = []
     _lines(out, rest, LINES.get(kind, 2))
     _single_close(out, kind, rest, members, question)
 
@@ -656,7 +697,7 @@ def _titled_body(view, name: str, sentence) -> str:  # noqa: ANN001
 def _who_many(out: _Out, name: str, found: list, today: date) -> None:
     """Every note that names the person: how many, then a line from each."""
     out.lines.append(PHRASES["who_many"].format(name=_name_said(name), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today)))
-    said: set[str] = set()
+    said, told = set[str](), list[str]()  # the lines read as one paragraph (L210)
     for v, s2 in found[:LINES["overview"]]:
         body = _titled_body(v, name, s2) or _tidy(_second_person(composer_refer.resolved(v, s2)), v.written)
         if not _TIMED.get() and body.lower() in said:
@@ -666,10 +707,13 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
         if v.title and re.match(rf"{re.escape(name)}\s*:", body, re.I) and not _defines(v, name.split()):
             body = f"your {v.title} note has {body}"
         body = re.sub(r"^(You|Your)\b", lambda m: m.group().lower(), body)
-        out.lines.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
+        told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
         #: Each line cites its own note (second eye F2: one row, for the lead,
         #: stood behind sentences taken from several notes).
         out.rows.append({"sentence": body, "note_id": v.note.get("source_id", v.id), "source": s2.text, "start": s2.start, "end": s2.end, "score": 1.0, "digest": True})
+    out.lines.append(" ".join(told))
+    if line := composer_entity.card(name, found, today):
+        out.closing.append(line)
 
 
 def _who_found(name: str, views) -> list:  # noqa: ANN001
@@ -684,7 +728,7 @@ def _who_found(name: str, views) -> list:  # noqa: ANN001
     return found or _named_in_fragment(name, views)
 
 
-_PRONOUN_LEAD = re.compile(r"(?:mine|yours|it|he|she|they|his|hers|its|this|that)\b", re.I)
+_PRONOUN_LEAD = lazy_compile(r"(?:mine|yours|it|he|she|they|his|hers|its|this|that)\b", re.I)
 
 
 def _who_fact(view, s) -> str:  # noqa: ANN001
@@ -732,6 +776,8 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
         out.lines.append(role or PHRASES["who_once"].format(name=_name_said(name), day=_day(view.written, today), fact=fact))
         if not role:
             out.closing.append(PHRASES["only_names"].format(name=_name_said(name, first=not name.lower().startswith("my "))))
+            if line := composer_entity.card(name, found, today):
+                out.closing.append(line)
     else:
         _who_many(out, name, found, today)
         return True
@@ -766,7 +812,7 @@ def _full_names(sentences: list, a: str, b: str) -> dict[str, str]:
     return full
 
 
-_LEANING = re.compile(r"\b(leaning towards|prefer|decided on|going with|chose|picked)\s+(?:the\s+)?(\w+)", re.I)
+_LEANING = lazy_compile(r"\b(leaning towards|prefer|decided on|going with|chose|picked)\s+(?:the\s+)?(\w+)", re.I)
 
 
 def _leaning(sentences: list, sides: dict[str, set[str]], a: str, b: str, names: set[str]) -> tuple[str, object, str]:
@@ -987,7 +1033,7 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
     return bool(computed and composer_lists.answer(out, computed, asked, views, today))
 
 
-_DENIAL = re.compile(r"(?:I found (?:no|nothing)|None of (?:your|these) notes|Your notes do not|There's nothing in your notes|No note )", re.I)
+_DENIAL = lazy_compile(r"(?:I found (?:no|nothing)|None of (?:your|these) notes|Your notes do not|There's nothing in your notes|No note )", re.I)
 
 
 @_isolated
@@ -1013,12 +1059,12 @@ def exact(question: str, notes: list[dict], *, today: date | None = None) -> dic
     return _result(out, "fact", asked)
 
 
-_HOW_MET = re.compile(r"^(?:how|where|when) (?:did|do) (?:i|we) (?:first )?(?:meet|know|get to know) (?P<name>.+?)(?: (?:again|from|first))*$", re.I)
+_HOW_MET = lazy_compile(r"^(?:how|where|when) (?:did|do) (?:i|we) (?:first )?(?:meet|know|get to know) (?P<name>.+?)(?: (?:again|from|first))*$", re.I)
 
 
 #: "Which note mentions Dr Patel": the notes that name someone, which is what
 #: "who is" lists; so it is said that way (audit 1030 Z13).
-_WHICH_NAMES = re.compile(
+_WHICH_NAMES = lazy_compile(
     r"^which (?:of my )?(?:notes?|entries|entry) (?:mentions?|names?|has|have|contains?|says? anything about|talks? about|refers? to)"
     r" (?!the (?:word|phrase)\b)(?:(?:the|a|an|my) )?(?P<name>[\w.' -]{2,40})$",
     re.I,
@@ -1032,7 +1078,7 @@ def _which_names(kind: str, asked: str) -> tuple[str, str]:
 
 
 #: "how many cells", "number of cells": one counted noun and nothing else.
-_COUNTED = re.compile(r"^(?:how many|(?:the )?number of) (?P<noun>[a-z]{3,})(?: (?:do i have|are there|have i got))?$", re.I)
+_COUNTED = lazy_compile(r"^(?:how many|(?:the )?number of) (?P<noun>[a-z]{3,})(?: (?:do i have|are there|have i got))?$", re.I)
 #: Nouns other readers count (notes, words, days): never answered here.
 _COUNTED_ELSEWHERE = frozenset({"notes", "entries", "words", "characters", "letters", "sentences", "days", "weeks", "months", "years", "hours", "minutes", "nights", "times", "items", "tasks", "reminders", "lists", "files", "documents", "boards", "pictures", "tags", "categories", "things"})
 
@@ -1061,10 +1107,10 @@ def _count_of_unwritten(asked: str, views: list) -> str:
     return f"{realise.count_word(len(mentioning)).capitalize()} of your notes mention {noun}."
 
 
-_MY_LIST = re.compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
+_MY_LIST = lazy_compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
 
 
-_LIST_ITEM_LINE = re.compile(r"(?:[-*+]|\d{1,3}[.)])\s|\[[ xX]\]")
+_LIST_ITEM_LINE = lazy_compile(r"(?:[-*+]|\d{1,3}[.)])\s|\[[ xX]\]")
 
 
 def _list_title(note: dict) -> str:
@@ -1132,7 +1178,7 @@ def _early(out: _Out, kind: str, asked: str, question: str, views: list, today: 
     stands for, who someone is, a comparison, what a category holds): the
     result, None when the ask fits but nothing answers it, or `_ORDINARY`."""
     names = _NAMES.get()
-    if _no_number(out, question, views) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views):
+    if _no_number(out, question, views) or composer_assign.answer(out, asked, views, today) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views):
         return _result(out, "fact", asked)
     kind, asked = _which_names(kind, asked)
     kind, asked = _as_who(kind, asked, names, views)
@@ -1156,7 +1202,8 @@ def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[F
     elif kind in ("overview", "likes") and (told := _narrate(out, members[0], facts, today)):
         #: One note with an event: told as what happened, then the rest.
         _lines(out, [f for f in facts if f.sentence.key not in told], 2)
-        if asks_for_a_topic(asked):
+        #: Not after one note of several that hold the topic (L-chat-332: "your only note on it" after a list).
+        if asks_for_a_topic(asked) and len(_scored_members(_subject(asked), _VIEWS.get())) <= 1:
             out.lines.append(PHRASES["only_note"])
     elif kind in ("overview", "likes"):
         _single(out, "fact", asked, members, facts, today)
@@ -1211,7 +1258,8 @@ def _defines(view, words: list[str]) -> float:
     subject ("Sara", "Uni"), 1 when an opening sentence says what it is
     ("Sara is my sister") or it is filed under the subject, else 0 (a passing
     mention). Saying what it is (1.5) outranks being filed under it (1)."""
-    if not words:
+    #: "Tell me one of my jokes": the top matching record is the one said (`composer_jokes`).
+    if composer_jokes.only_context(words):
         return 0
     title = re.sub(r"^(?:the|my|a|an)\s+", "", (view.title or "").strip().lower()) if getattr(view, "titled", False) else ""
     if title and (title == " ".join(words).lower() or composer._words(title) == composer._words(" ".join(words))):
@@ -1258,7 +1306,7 @@ def _lead_then_rest(members: list, rank: dict, best: int, terms: list[str]) -> l
     return [lead] + sorted((v for v in rest if id(v) not in place), key=lambda v: -rank[id(v)]) + [v for v in rest if id(v) in place]
 
 
-_PLACE_BEFORE = re.compile(r"\b(?:in|under|on|near|from|to|inside|behind|at|by) (?:the |my |our )?(?:\w+ )?$", re.I)
+_PLACE_BEFORE = lazy_compile(r"\b(?:in|under|on|near|from|to|inside|behind|at|by) (?:the |my |our )?(?:\w+ )?$", re.I)
 
 
 def _in_a_place(text: str, stems: set[str]) -> bool:
@@ -1319,7 +1367,7 @@ def _named_note(kind: str, asked: str, members: list):  # noqa: ANN202
 
 #: "What's in", "what goes in", "what do I need for": a question for what a
 #: note holds, which a list note answers whole (audit 1030 Z46).
-_HOLDS_ASK = re.compile(r"^\W*what(?:'s| is| goes| go)? in(?:to)?\b|^\W*what do (?:i|you) need (?:for|to make)\b|\bingredients\b", re.I)
+_HOLDS_ASK = lazy_compile(r"^\W*what(?:'s| is| goes| go)? in(?:to)?\b|^\W*what do (?:i|you) need (?:for|to make)\b|\bingredients\b", re.I)
 
 
 def _named_list(kind: str, asked: str, members: list) -> bool:
@@ -1361,12 +1409,13 @@ def _show_checklist(out: _Out, view: composer.NoteView) -> None:
 _KIND_WORDS = frozenset({"list", "checklist", "note", "tasklist"})
 
 
-def _pick_members(asked: str, views: list, wants_context: bool) -> list:
-    """The notes the question is about, oldest first."""
+def _pick_members(asked: str, views: list, wants_context: bool, kind: str = "") -> list:
+    """The notes the question is about, oldest first; jokes and quotes in the search's order, so
+    the top matching record is the one said (the owner's 2026-10-10 jokes bug, L-chat-19)."""
     if wants_context:
         members = [v for v in views if _context_note(v) or any(composer._holds(st, v.words) for st in composer._words(asked))]
-    else:
-        members = _members(asked, views)
+        return sorted(members, key=lambda v: v.rank)
+    members = _members(asked, views, either=kind == "overview")
     members.sort(key=lambda v: (v.written or date.min, v.rank))
     return members
 
@@ -1384,14 +1433,17 @@ def _kind_if_mine(asked: str) -> str | None:
     note would say one side and drop the other."""
     if not asked or composer.asks_written_when(asked):
         return None  # a note's own day is the composer's, not a digest of its words (E6)
+    #: "walked compared to ran" is two sums and a subtraction, not two words to list side by side (L-chat-234).
+    if composer_money.sums_a_measure(asked):
+        return "fact"
     kind = kind_of(asked)
     return None if kind != "compare" and composer.compare_sides(asked) else kind
 
 
-def _chosen(asked: str, kind: str, views: list, wants_context: bool) -> tuple[list, tuple | None]:
+def _chosen(asked: str, kind: str, views: list, wants_context: bool, question: str = "") -> tuple[list, tuple | None]:
     """The notes the answer is about, the defining one first, and the tie an
     overview splits on (None when there is none)."""
-    members = _corrected_first(asked, _defining_first(asked, _pick_members(asked, views, wants_context)))
+    members = composer_close.close_by_meaning(kind, question or asked, views, _corrected_first(asked, _defining_first(asked, _pick_members(asked, views, wants_context, kind))))
     tie = _tie(asked, members) if members and kind == "overview" else None
     return (tie[0] if tie else members), tie
 
@@ -1461,6 +1513,7 @@ def _answer(
     if reply is not _ORDINARY:
         return reply
     kind = _kind_if_mine(asked)
+    kind = "overview" if kind == "fact" and composer_jokes.wants_all(question) else kind
     #: An act ("rename my gym log") is not a topic to digest: with its verb off
     #: the subject, it would find the gym log and summarise it.
     if kind is None or composer._lead_act_verb(question):
@@ -1474,7 +1527,7 @@ def _answer(
     early = _early(out, kind, asked, question, views, today)
     if early is not _ORDINARY:
         return early
-    members, tie = _chosen(asked, kind, views, wants_context)
+    members, tie = _chosen(asked, kind, views, wants_context, question)
     if _named_list(kind, asked, members):
         return None
     if checklist := _named_checklist(kind, asked, members):
@@ -1488,167 +1541,6 @@ def _answer(
     if not _compose_body(out, kind, asked, members, facts, today):
         return None
     return _finish(out, kind, asked, members, facts, tie, notes, today, insight, learned)
-
-
-#: Volunteered insight (CHAT_PLAN decision 73): "off", "one" line, or "all"
-#: as found. What it may say: a pattern, a plan gone quiet, a change of mind,
-#: from `ai/insights`' measured rules, each over these notes only.
-INSIGHT_LEVELS = ("off", "one", "all")
-#: How much of an insight must rest on the notes the answer is about, before
-#: any dismissal; each "Not right" raises it, so a person who keeps
-#: dismissing hears fewer, and only the closest.
-INSIGHT_BAR = 0.5
-INSIGHT_STEP = 0.1
-
-
-def insight_bar(learned) -> float:  # noqa: ANN001
-    dismissed = len(getattr(learned, "dismissed", ()) or ())
-    return min(1.0, INSIGHT_BAR + INSIGHT_STEP * dismissed)
-
-
-def _restates(item, said: str) -> bool:  # noqa: ANN001
-    """Whether an insight quotes a note the answer has already told: "Since 9
-    August, no later note picks up this plan: need to lock-in for my
-    assignments" after the line that said it says one note twice (INBOX 1665 f)."""
-    payload = str((getattr(item, "slots", None) or {}).get("plan") or str(getattr(item, "text", "")).split(". ")[0].rpartition(": ")[2]).lower()
-    words = set(re.findall(r"[a-z]{4,}", payload))
-    return len(words) >= 3 and sum(w in said for w in words) / len(words) >= 0.6
-
-
-def _old_news(item, members, said: str) -> bool:  # noqa: ANN001
-    """Whether the opening already said what `item` says: "you have written
-    about uni 4 times" after "You have four notes about uni" says nothing
-    new, and a "N times" that is not the opening's count would be a second,
-    disagreeing count of the same subject (C6). A hobby forming is the one
-    exception to the first: the count is old news, the hobby is not."""
-    if _restates(item, said):
-        return True
-    if item.rule not in ("recurrence", "streak"):
-        return False
-    if item.slots.get("hedge") == composer_tables.INSIGHT_HEDGES["hobby"]:
-        return False
-    count = int(item.slots.get("count") or 0)
-    #: Its own count too: "ten notes" then "10 times" said one count twice (1461).
-    said_counts = {realise.count_word(len(members)), realise.count_word(count)}
-    if any(re.search(rf"\b{c}\b", said, re.I) for c in said_counts):
-        return True
-    return item.rule == "recurrence" and _opening_count(said) not in (None, count)
-
-
-def _scored_insights(found: list, ids: set, members, said: str, learned) -> list:  # noqa: ANN001
-    """The insights worth saying as (relevance, item), best first: not
-    dismissed, not what the person ruled out, not news the opening gave, and
-    resting enough on the answer's own notes."""
-    from tessellate.ai import insights
-
-    dismissed = getattr(learned, "dismissed", frozenset()) or frozenset()
-    known = _KNOWN.get()
-    scored = []
-    for item in found:
-        if insights.key(item) in dismissed or not item.note_ids:
-            continue
-        #: The person's word on a sentence beats an inference that quotes it.
-        #: (The plan a drift rests on is the line's own words, which the
-        #: insight's text only paraphrases.)
-        if known and (known.quoted_in(item.text) or known.quoted_in(str(item.slots.get("plan") or ""))):
-            continue
-        if _old_news(item, members, said):
-            continue
-        relevance = len(set(item.note_ids) & ids) / len(item.note_ids)
-        if relevance >= insight_bar(learned):
-            scored.append((relevance, item))
-    scored.sort(key=lambda pair: -pair[0])
-    return scored
-
-
-def _opening_count(said: str) -> int | None:
-    """The count the answer's opening gave, in any of its wordings ("You have
-    three notes about uni", "Your notes on uni: three notes", "you've
-    written three notes"), or None when it gave none (audit 1031 C25: a
-    retry's frame must not let a second, different count in)."""
-    words = "|".join(realise.count_word(n) for n in range(21))
-    found = re.search(rf"\b(\d+|{words}) notes?\b", said, re.I)
-    if not found:
-        return None
-    word = found.group(1).lower()
-    return int(word) if word.isdigit() else next((n for n in range(21) if realise.count_word(n) == word), None)
-
-
-def _say_insight(out: _Out, item, row: dict, members, said: str) -> None:  # noqa: ANN001
-    """One insight said where it belongs: woven into the line that tells its
-    plan, as the hedge after the count, or as a closing line."""
-    if item.rule == "drift" and _weave_drift(out, str(item.slots.get("plan") or "")):
-        #: Said once, in the line that already tells the plan (the owner,
-        #: 2026-10-11); the row under the answer only asks if it is right.
-        row["in_answer"] = True
-    elif item.rule == "recurrence" and realise.count_word(len(members)) in said:
-        #: The count is the opening's; what is new is the hedge.
-        hedge = str(item.slots.get("hedge") or "")
-        if hedge != composer_tables.INSIGHT_HEDGES["recurs"]:
-            out.closing.insert(0, hedge[:1].upper() + hedge[1:] + ".")
-        row["in_answer"] = True
-    else:
-        out.closing.insert(0, item.text)
-    out.insights.append(row)
-
-
-def _volunteer(out: _Out, asked: str, members, notes: list[dict], today: date, level: str, learned) -> None:  # noqa: ANN001, ARG001
-    """At most one measured insight (all, at "all") the answer has not
-    already said, scored by how much of it rests on the answer's notes."""
-    if level not in INSIGHT_LEVELS or level == "off":
-        return
-    from tessellate.ai import insights
-
-    ids = {v.note.get("source_id", v.id) for v in members}
-    #: The route's notes carry their day as `written` words; the rules read
-    #: an ISO `created_at` (the composer's `_insights_for` does the same).
-    own = [{**v.note, "id": v.note.get("source_id", v.id), "created_at": v.written.isoformat()} if v.written else v.note for v in members]
-    topic = _topic(asked, members)
-    found = [*insights.for_subject(topic, own, today, asked), *insights.drift(own, today), *insights.contrast(own, today)]
-    said = " ".join([*out.lines, *out.more]).lower()
-    for _, item in _scored_insights(found, ids, members, said, learned)[: 1 if level == "one" else 3]:
-        row = insights.as_row(item, learned)
-        if not row["confirmed"]:
-            _say_insight(out, item, row, members, said)
-            continue
-        #: The person's word, said as theirs, once (and first when it is
-        #: about the subject asked, `_confirmed_first`).
-        if row["text"] not in out.lines:
-            out.closing.insert(0, row["text"])
-        out.insights.append(row)
-
-
-def _confirmed_first(out: _Out, asked: str, members, learned) -> None:  # noqa: ANN001
-    """A subject the person confirmed an insight on opens with their word,
-    as a fact (decision 60, as `composer._confirmed_lead` does)."""
-    confirmed = getattr(learned, "subjects", None)
-    if not callable(confirmed):
-        return
-    from tessellate.ai import insights
-
-    about = {insights._stems(_topic(asked, members)), *(insights._stems(t) for t in _subject(asked))}
-    for subject, line in confirmed().items():
-        if subject in about:
-            out.lines.insert(0, line)
-            return
-
-
-def _weave_drift(out: _Out, plan: str) -> bool:
-    """A plan no later note picks up, said as a clause of the line that
-    tells the plan. False when no line tells it."""
-    words = re.findall(r"[a-z0-9]+", re.sub(r"^(?:i'?m |i am )?going to ", "", plan.lower()))
-    if len(words) < 3:
-        return False
-    tail = r"\W+".join(words[-4:])
-    for i, line in enumerate(out.lines):
-        if i and re.search(tail, line.lower()) and not line.startswith("**"):
-            out.lines[i] = line.rstrip(".") + ", " + PHRASES["drift_woven"] + "."
-            #: The line's mark goes at its end, so its row says all of it.
-            for row in out.rows:
-                if row.get("sentence") and line.rstrip(".").endswith(row["sentence"]):
-                    row["sentence"] = out.lines[i].rstrip(".")
-            return True
-    return False
 
 
 def _this_note(out: _Out, v, facts: list[Fact], names: set[str], today: date) -> None:  # noqa: ANN001
@@ -1765,513 +1657,14 @@ def _tie(question: str, members: list) -> tuple[list, str, list] | None:
     return first, b, second
 
 
-_PLACE = re.compile(r"\b(?:the )?(driving range|range|gym|pool|court|course|track|studio|climbing wall|park)\b", re.I)
-_REVIEWED = re.compile(rf"\b({_REVIEWED_WORDS})s?\b", re.I)
-
-
-def _note_offer(label: str, text: str) -> dict:
-    return {"kind": "note", "label": label, "text": text}
-
-
-def _likes_offer(text: str) -> dict | None:
-    places = sorted({m.group(1).lower() for m in _PLACE.finditer(text)}, key=len, reverse=True)
-    if not places:
-        return None
-    where = "the " + places[0]
-    return {"kind": "reminder", "label": PHRASES["go_again"].format(place=where), "text": f"Go to {where}"}
-
-
-#: What to do with each kind of thing reviewed: a book is read, not watched.
-_REVIEW_VERB = {"book": "read", "album": "listen to", "game": "play"}
-
-
-def _reviewed_word(question: str, members, text: str = "") -> str:  # noqa: ANN001
-    """What the opinion is about ("film", "book"), from the question, the
-    tags and the notes' words; "" when none names it. A review was called a
-    "film review" whatever it was (audit 1029 C5: a book), so the word is
-    never assumed."""
-    tags = " ".join(str(t) for v in members for t in (v.note.get("tags") or []))
-    own = " ".join(s.text for v in members for s in v.sentences)
-    found = _REVIEWED.search(f"{question} {tags} {text or own}")
-    return {"movie": "film"}.get(found.group(1).lower(), found.group(1).lower()) if found else ""
-
-
-def _opinion_offer(question: str, members, text: str) -> dict | None:  # noqa: ANN001
-    noun_word = _reviewed_word(question, members, text)
-    if not noun_word:
-        return None
-    verb = _REVIEW_VERB.get(noun_word, "watch")
-    return _note_offer(PHRASES["start_list"].format(noun=noun_word, verb=verb), f"{noun_word.capitalize()}s to {verb} next\n\n- [ ] ")
-
-
-def _count_offer(question: str, text: str) -> dict | None:
-    #: Asked about spending, not about a price: "how much do the flights cost"
-    #: is no cue to track spending (audit 1031 C20).
-    if re.search(r"\$\s?\d", text) and re.search(r"\b(spen[dt]|spending|budget)", question, re.I):
-        return {"kind": "reminder", "label": PHRASES["log_weekly"], "text": "Log your spending every Sunday"}
-    return None
-
-
-#: A question that asks for things still to try, want or do: only there is
-#: the first listed item a thing to be reminded of ("words I have learned" is not).
-_TO_TRY = re.compile(r"\b(?:want|wanna|should|plan(?:ning)?|hope|hoping|wish|meaning|going) to\b|\b(?:to try|to do|to see|to visit|to watch|to read|ideas?|bucket|wish ?list|next)\b", re.I)
-
-
-def _fact_offer(out: _Out, question: str = "") -> dict | None:
-    if not _TO_TRY.search(question):
-        return None
-    listed = re.search(r"^\w+, from [^:]+: (.+)\.$", out.lines[0]) if out.lines else None
-    if not listed:
-        return None
-    first = re.split(r",(?!\d)\s*| and ", listed.group(1))[0].strip()
-    if not first[:1].islower() or first.split()[0].lower() in _NAMES.get():
-        #: "Remind you to try Sara?": a name is not a thing to try (C3).
-        return None
-    return {"kind": "reminder", "label": PHRASES["try_one"].format(item=first), "text": f"Try {first}"}
-
-
-def _overview_offer(kind: str, question: str, members, facts: list[Fact], today: date) -> dict | None:  # noqa: ANN001
-    """What an overview suggests: gathering jokes or quotes into one note, a
-    table to track a lift, or the pick a comparison landed on."""
-    if kind == "overview" and members and all(_context_note(v) for v in members) and len(members) >= 2:
-        topic = _topic(question, members)
-        return _note_offer(PHRASES["gather"], f"{topic[:1].upper() + topic[1:]}\n\n" + "\n\n".join(f.body for f in facts))
-    table = _lift_table(members, today) if kind == "overview" and _GOING.search(question) else None
-    if table:
-        return _note_offer(PHRASES["track_table"].format(what=table[0]), table[1])
-    landed = next((f for f in facts if f.label == "Where you landed"), None)
-    side = re.search(r"towards (?:the )?(.+)$", landed.body) if landed else None
-    if side:
-        return _note_offer(PHRASES["pick_note"].format(side=side.group(1).strip()), f"My pick: the {side.group(1).strip()}")
-    return None
-
-
-def _kind_offer(kind: str, question: str, members, facts: list[Fact], today: date, out: _Out) -> dict | None:  # noqa: ANN001
-    """The one acting offer when the notes name no to-do of their own (B12):
-    what the kind of question suggests doing with the answer, each one a
-    thing the app does in one press (a reminder or a note)."""
-    text = " ".join(s.text for v in members for s in v.sentences)
-    if kind == "opinion":
-        return _opinion_offer(question, members, text)
-    offer = {"likes": lambda: _likes_offer(text), "count": lambda: _count_offer(question, text), "fact": lambda: _fact_offer(out, question)}.get(kind)
-    return (offer() if offer else None) or _overview_offer(kind, question, members, facts, today)
-
-
-def _lift_table(members, today: date) -> tuple[str, str] | None:
-    """Each dated note's measures as one table row ("Track your lifts in a
-    table?"): the columns are the measures any note gives."""
-    rows, columns = [], []
-    for v in members:
-        found = {}
-        for s in v.sentences:
-            for word, _value, figure, unit in _measures(s.text):
-                found.setdefault(word, f"{figure} {unit}")
-        if found and v.written:
-            rows.append((v.written, found))
-            columns += [c for c in found if c not in columns]
-    if len(rows) < 2:
-        return None
-    what = "lifts" if any(r[1].endswith("kg") for _, f in rows for r in [tuple(f.items())[0]]) else "numbers"
-    head = "| Day | " + " | ".join(c.capitalize() for c in columns) + " |"
-    rule = "| --- |" + " --- |" * len(columns)
-    body = ["| " + _day(d, today) + " | " + " | ".join(f.get(c, "") for c in columns) + " |" for d, f in rows]
-    return what, "\n".join([what.capitalize(), "", head, rule, *body])
-
-
-def _open_lists(question: str, views) -> list:  # noqa: ANN001
-    """The notes' lists of three or more things as (view, sentence, heading
-    match); for "what do I need to buy", only the shopping ones."""
-    buying = re.search(r"\b(buy|shop|get)\b", question, re.I)
-    #: "what do I want to read": the list headed "to read", not any list of three (W7b B7b); "do" and "get" name nothing.
-    verb = re.search(r"\b(?:need|have|want|plan|hope|like) to ([a-z]{3,})", question, re.I)
-    verb = verb.group(1).lower()[:4] if verb and verb.group(1).lower() not in {"buy", "get", "shop", "do", "bring", "pack", "take"} else ""
-    lists = []
-    for v in views:
-        for s in v.sentences:
-            head = _PREFIX.match(s.text.strip())
-            if not (head and len(head.group(2).split(",")) >= 3):
-                continue
-            shop = re.search(r"\b(grocer|shopping|buy|list)", head.group(1) + " " + " ".join(v.note.get("tags") or []) + " " + str(v.note.get("category") or ""), re.I)
-            if (shop or not buying) and (not verb or verb in head.group(1).lower()):
-                lists.append((v, s, head))
-    return lists
-
-
-def _still_open(views, listed) -> list[str]:  # noqa: ANN001
-    """The other things still to do that notes besides the list name."""
-    open_bits = []
-    for w in views:
-        for t in w.sentences:
-            still = _STILL_TO.search(t.text)
-            if still and w is not listed:
-                topic = next((str(x) for x in (w.note.get("tags") or []) if str(x).lower() not in still.group(1).lower()), "")
-                #: "the Camping the tent" doubled the article.
-                what = re.sub(r"^(the|a|an) ", "", still.group(1).lower()) if topic else still.group(1).lower()
-                open_bits.append(f"the {topic[:1].upper() + topic[1:] + ' ' if topic else ''}{what}")
-    return open_bits
-
-
-def _left(out: _Out, question: str, members, views, names: set[str], today: date) -> bool:  # noqa: ANN001
-    """"What do I need to buy": the open list first, then the other things
-    still to do the notes name."""
-    lists = _open_lists(question, views)
-    if not lists:
-        return False
-    v, s, head = lists[-1]
-    #: "..., and Piranesi": the list's own "and" is not part of its last item (W7 B7).
-    items = [re.sub(r"^and\s+", "", i.strip().rstrip("."), flags=re.I) for i in head.group(2).split(",") if i.strip()]
-    what = re.sub(r"^(?:want|need|have|plan)s? to ", "to ", head.group(1).strip().lower())
-    #: A note with a name of its own is named by it, not by the day it was written.
-    source = f"your {v.title} note" if v.titled and v.title and v.title.lower() != what else f"your list of {_day(v.written, today)}"
-    #: Decision 71: what is left is a checklist, the opening then a box an
-    #: item, so the list reads down rather than along one sentence.
-    opening = f"{realise.count_word(len(items)).capitalize()} {what}, from {source}"
-    out.lines.append(opening + ":\n" + "\n".join(f"- [ ] {item}" for item in items))
-    out.rows.append({"sentence": opening, "note_id": v.note.get("source_id", v.id), "source": s.text,
-                     "start": s.start, "end": s.end, "score": 1.0, "digest": True})
-    open_bits = _still_open(views, v)
-    if open_bits:
-        left = open_bits[:2]
-        out.lines.append(f"{realise.join_items(left)[:1].upper()}{realise.join_items(left)[1:]} {'is' if len(left) == 1 else 'are'} also still open.")
-    out.offer = {"kind": "checklist", "label": PHRASES["checklist"], "text": head.group(1).strip(), "items": items}
-    return True
-
-
-def _more(out: _Out) -> dict | None:
-    """What the page folds: the More lines by their labels (the bold words
-    each opens with), and the button's words."""
-    if not out.more:
-        return None
-    labels = [m.group(1) for line in out.more if (m := re.match(r"\*\*(.+?):\*\*", line))]
-    #: A line said as prose has no label (the owner, 2026-10-11): the page
-    #: finds every folded line by the words it opens with.
-    starts = [" ".join(re.sub(r"\*\*", "", line).split()[:5]) for line in out.more]
-    return {"labels": labels, "starts": starts, "label": PHRASES["more_show"].format(count=realise.count_word(len(out.more))), "lines": list(out.more)}
-
-
-def _lead_figure(line: str) -> str | None:
-    """The figure a count opens with ("$84", "90 kg", "12"), as the
-    recogniser reads it, for the page to draw large (`digestShape`): the
-    page finds it by its text and never reads a figure itself."""
-    lead = re.sub(r"\*\*", "", line)
-    found = next((s for s in _spans(lead, None) if s.kind in ("money", "quantity", "number", "duration")), None)
-    return found.text if found and found.start <= len("You've spent ") else None
-
-
-_DAY_OF_MONTH = re.compile(r"\b(?:(\d{1,2}(?:st|nd|rd|th)?) (may|march)|(may|march) (\d{1,2})(?:st|nd|rd|th)?)\b(?!:\d)", re.I)
-_SET_ASIDE = re.compile(
-    r"“[^”]*”|\"[^\"\n]*\"|`[^`]*`|\[[^\]]*\]\([^)]*\)|https?://\S+|\S+@\S+|"
-    r"[\w-]+\.(?:txt|md|pdf|docx?|pptx?|xlsx?|csv|json|png|jpe?g|gif|zip|py|js|html?)\b|^>.*$",
-    re.M,
-)
-#: A sentence opens at a line start or after a full stop; "e.g." and "5 p.m."
-#: do not end one.
-_SENTENCE_START = re.compile(r"(?:^|(?<=[.!?] ))(\*\*)?([a-z][a-z']*)(?!\w)", re.M)
-_NOT_AN_END = re.compile(r"(?:\b(?:e\.g|i\.e|etc|vs|approx|dr|mr|mrs|ms|st|no|cf)|\b[ap]\.m)\. $", re.I)
-_VERB_TO = r"(?:go|goes|going|went|gone|head|heads|heading|headed|walk|walks|walking|walked|drive|drives|driving|drove|run|runs|running|ran|come|comes|coming|came|nip|nipped|pop|popped|back)"
-#: Places said with "the". Not school, work, bed, church, hospital, uni,
-#: college or town, which are said bare.
-_PLACES = (
-    "gym|shop|shops|supermarket|store|bank|library|pharmacy|chemist|chemists|dentist|doctor|cinema|beach|park|airport|station|"
-    "market|mall|barber|barbers|hairdresser|hairdressers|salon|bakery|butcher|butchers|pool|post office|optician|opticians|vet|office"
-)
-#: What may follow the place: the phrase must end there, so "gym class" and
-#: "bank holiday" (a noun on it) are left alone.
-_AFTER_WORDS = (
-    "and", "or", "but", "then", "on", "at", "in", "after", "before", "every", "today", "tonight", "tomorrow",
-    "yesterday", "this", "next", "last", "again", "for", "with", "so", "when", "if", "as", "by", "from", "until",
-    "once", "twice", "daily", "weekly", "early", "late", "now", "soon", "later", "instead", "still", "too", "to",
-)
-_AFTER_PLACE = rf"(?=\s*(?:$|[.,;:!?)]|(?i:{'|'.join(_AFTER_WORDS)}|{_WEEKDAYS})\b))"
-_NEEDS_THE = re.compile(rf"\b((?i:{_VERB_TO}(?: back)?)) to ({_PLACES}){_AFTER_PLACE}")
-
-
-def _capital(m: re.Match) -> str:
-    word = m.group(2)
-    if _NOT_AN_END.search(m.string[max(0, m.start() - 12):m.start()]):
-        return m.group(0)
-    known = _dictionary()
-    if word in ("a", "i") or word in _WEEKDAY_WORDS or (known and len(word) > 1 and word in known):
-        return f"{m.group(1) or ''}{word[0].upper()}{word[1:]}"
-    return m.group(0)
-
-
-def polish(text: str, keep: Iterable[str] = ()) -> str:
-    """`text`, composed by the app, with its lead capitals, day and month
-    names and "to gym" (to the gym) fixed. `keep` holds sentences that are the
-    person's own words (a joke, a quote), left exactly as they are."""
-    held: list[str] = []
-    text = _unlinked(text)
-
-    def hold(m: re.Match) -> str:
-        held.append(m.group(0))
-        return f"{len(held) - 1}"
-
-    for phrase in sorted({k.strip() for k in keep if k and k.strip()}, key=len, reverse=True):
-        text = re.sub(re.escape(phrase), hold, text, flags=re.I)
-    text = _SET_ASIDE.sub(hold, text)
-    text = _NEEDS_THE.sub(r"\1 to the \2", text)
-    text = _DAY_NAME.sub(lambda m: m.group(0).capitalize(), text)
-    text = _DAY_OF_MONTH.sub(lambda m: m.group(0).title() if m.group(1) or m.group(3) else m.group(0), text)
-    text = _SENTENCE_START.sub(_capital, text)
-    return realise.mend_stops(re.sub("(\\d+)", lambda m: held[int(m.group(1))], text))
-
-
-#: A note's own emphasis marks (`*Bring wine*`, a one-word `cash` code span)
-#: show as plain words in a quote: the answer's own bold stays (round 2, research row 11).
-_ITALIC_MARK = re.compile(r"(?<![*\w])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![*\w])")
-_CODE_WORD = re.compile(r"`(\w+)`")
-
-
-def _plain_marks(line: str) -> str:
-    return _CODE_WORD.sub(r"\1", _ITALIC_MARK.sub(r"\1", line))
-
-
-def _polish_out(out: _Out, kind: str) -> None:
-    """The composed lines, said with the grammar pass. A web answer is the
-    pages' own words under a one-line lead, so it is not touched."""
-    if kind == "web":
-        return
-    keep = []
-    for v in _VIEWS.get():
-        for s in v.sentences if _context_note(v) else ():
-            text = s.text.strip().rstrip(".!")
-            #: Said without its "Joke:" label, so the words alone are kept too.
-            head = _PREFIX.match(text)
-            keep += [text, head.group(2)] if head else [text]
-    #: A quote is the note's own words, whatever frame said it (INBOX 1515).
-    pool = [t for v in _VIEWS.get() for t in (str(v.note.get("content") or ""), *map(str, (v.note.get("link_reasons") or {}).values()))]
-    for lines in (out.lines, out.more, out.closing, out.next):
-        lines[:] = [_plain_marks(composer_threads.own_words(polish(line, keep), pool)) for line in lines]
-    _clean_out(out)
-    if out.offer and out.offer.get("label"):
-        out.offer = {**out.offer, "label": polish(str(out.offer["label"]), keep)}
-    _rows_as_polished(out, lambda t: _plain_marks(composer_threads.own_words(polish(t, keep), pool)))
-
-
-def _clean_out(out: _Out) -> None:
-    """What an answer never says (`composer_clean`, INBOX 1705): a line with an unfit quote goes."""
-    for lines in (out.lines, out.more, out.closing):
-        lines[:] = [kept for kept in map(composer_clean.line, lines) if kept]
-
-
-def _rows_as_polished(out: _Out, said_as=_plain_marks) -> None:
-    """A row is the sentence as the answer now reads it ("tuesday" became "Tuesday",
-    "to gym" "to the gym"), else the card finds no words (INBOX 1665 f, 1767 c)."""
-    whole = "\n".join([*out.lines, *out.more, *out.closing, *out.next])
-    for row in out.rows:
-        said = said_as(str(row.get("sentence") or ""))
-        row["sentence"] = said
-        found = re.search(re.escape(said), whole, re.IGNORECASE) if said and said not in whole else None
-        if found:
-            row["sentence"] = found.group(0)
-
-
-#: Shapes whose chips are their own (a web answer, a "more" turn).
-_OWN_NEXT = frozenset({"web", "more"})
-
-
-#: The verb a question leaves on its subject ("sara like jazz", "tokyo trip cost"): no name to ask about.
-#: The question's own verb in a topic: no chip is built from it (D19, R3-36).
-_OWN_VERB = re.compile(r"\b(?:am|is|are|was|were|do|does|did|have|has|had|i)\b", re.I)
-_TAIL_VERB = re.compile(r"\b(?:likes?|loves?|wants?|needs?|costs?|owes?)\b", re.I)
-
-
-def _topic_chips(kind: str, topic: str) -> list[str]:
-    """The chips about `topic`; none when it carries the question's own verb ("book am I
-    reading") and so is no name to ask about (R3-36, D19)."""
-    if _OWN_VERB.search(topic) or _TAIL_VERB.search(topic):
-        return []
-    return [q.format(t=topic) for q in _NEXT_ABOUT.get(kind, _NEXT_ABOUT["fact"])]
-
-
-def _next_asks(kind: str, question: str, rows: list[dict]) -> list[str]:
-    """Two or three questions to ask next, built the way a composed answer
-    builds them (`composer._next_questions`): a thread through the notes
-    found, a note found and not quoted, the latest on the subject (INBOX
-    1466: a digest handed none, so under it only "Why this answer" showed)."""
-    if kind in _OWN_NEXT:
-        return []
-    cited = {r.get("note_id") for r in rows}
-    views = list(_VIEWS.get())
-    picks = composer._next_questions(question, kind, composer.subject_terms(question), views, cited)
-    said = ["".join(part[1] for part in p) for p in picks]
-    members = [v for v in views if v.id in cited]
-    topic = _topic(question, members) if members else ""
-    if topic and topic != "this" and len(topic) <= 40 and not question_noise.filler_subject(topic) and query_understanding.is_chip_subject(topic):
-        topic = composer_chip_subject.clean(_chip_subject(topic, question), views, question)
-        said += _topic_chips(kind, topic) if topic else []
-    return _fresh_chips(said, question)[:3]
-
-
-def _asked(offer: dict) -> dict:
-    """The offer with its prose: the sentence reads "Shall I remind you to X?" while the button
-    keeps its pinned label "Remind you to X?" (Q4)."""
-    label = str(offer["label"])
-    return {**offer, "line": "Shall I remind you " + label[len("Remind you "):]} if label.startswith("Remind you ") else offer
-
-
-def _fresh_chips(said: list[str], question: str) -> list[str]:
-    """The chips not the question just asked, a name in its capitals ("about
-    Tom", never "about tom": the who path lower-cases the name it asked
-    about), one of each kind: "the latest on social connections" and "the
-    latest on conversation" are one ask said twice (audit 1031 C42)."""
-    seen = {_ask_key(question)}
-    frames: set[str] = set()
-    out = []
-    names = _NAMES.get()
-    views = list(_VIEWS.get())
-    for q in said:
-        q = composer_chip_subject.fix_chip(q, views, question)
-        q = re.sub(r"\b[a-z]+\b", lambda m: m.group(0).capitalize() if m.group(0) in names else m.group(0), q)
-        if q and _ask_key(q) not in seen and _chip_frame(q) not in frames:
-            seen.add(_ask_key(q))
-            frames.add(_chip_frame(q))
-            out.append(q)
-    return out
-
-
-_FRAME_CUT = re.compile(r"\s(?:about|on|in|with)\s|[“\"]")
-
-
-def _chip_frame(chip: str) -> str:
-    """A chip's words before its subject: its kind of ask."""
-    return _FRAME_CUT.split(re.sub(r"\bwhat's\b", "what is", chip.lower()))[0].strip()
-
-
-#: Nouns for a person, said with "my" in a chip when the question gave
-#: none ("uni friend" is "my uni friend").
-_PERSON_NOUNS = frozenset(
-    "friend mate mum mom dad brother sister partner boss teacher tutor girlfriend boyfriend wife husband flatmate "
-    "roommate housemate cousin aunt uncle son daughter colleague coworker mentor therapist coach grandma grandpa nan".split())
-_CHIP_WORD = re.compile(r"[\w'&-]+")
-
-
-def _chip_hits(wanted: list[str], lower: list[str]) -> list[int]:
-    """Where in the question the topic's words were typed; none unless each one was."""
-
-    def means(term: str, word: str) -> bool:
-        return word == term or composer._stem(word) == composer._stem(term) or term in composer.subject_terms(word)  # noqa: SLF001
-
-    hits = [i for i, w in enumerate(lower) if any(means(t, w) for t in wanted)]
-    if not hits or not all(any(means(t, lower[i]) for i in hits) for t in wanted):
-        return []
-    return hits
-
-
-def _chip_owner(lower: list[str], first: int, last: int) -> str:
-    """The "my" or "the" a chip's subject carries, from the word before it."""
-    before = lower[first - 1] if first else ""
-    owner = {"my": "my", "your": "my", "our": "our", "the": "the"}.get(before, "")
-    return "my" if not owner and lower[last] in _PERSON_NOUNS else owner
-
-
-def _chip_subject(topic: str, question: str) -> str:
-    """The subject a chip asks about, in the person's own words (INBOX 1483:
-    "What's the latest on university friend?" for "my uni friend"): the
-    words they typed for it, with their "my" or "the", never the search's
-    expansion ("university" for "uni") or the verb they did ("miss bus" for
-    "did I miss the bus" is "the bus"). A chip is the person speaking, so
-    their "my" stays "my"."""
-    asked = _CHIP_WORD.findall(question)
-    lower = [w.lower() for w in asked]
-    hits = _chip_hits(topic.lower().split(), lower)
-    if not hits:
-        return topic
-    #: "did I miss the bus": what they did is not what it is about.
-    while len(hits) > 1 and lower[hits[0] - 1 : hits[0]] == ["i"]:
-        hits = hits[1:]
-    first, last = hits[0], hits[-1]
-    if last - first > 4:
-        return topic
-    cased = {w.lower(): w for w in topic.split()}
-    span = " ".join(cased.get(w.lower(), w) for w in asked[first : last + 1])
-    return f"{_chip_owner(lower, first, last)} {span}".strip()
-
-
-#: Questions about the subject asked, by the answer's shape: what an answer
-#: of that shape leaves to ask (INBOX 1466).
-_NEXT_ABOUT = {
-    "overview": ("What's the latest on {t}?", "When did I last write about {t}?"),
-    "when": ("What else have I saved about {t}?", "What's the latest on {t}?"),
-    "fact": ("What else have I saved about {t}?", "When did I last write about {t}?"),
-}
-
-
-def _ask_key(question: str) -> str:
-    """A question's words, so "What is the latest on X?" and "What's the
-    latest on X" are one chip, and the question just asked is none."""
-    words = re.sub(r"\bwhat's\b", "what is", question.lower())
-    return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"\b(?:the|my|a|an|last)\b", " ", words)))
-
-
-def _plain_result(text: str, note_id: int | None) -> dict:
-    """A one-line reply, cited to the note it read an age from (none when no note says one)."""
-    out = _Out()
-    out.lines.append(text)
-    if note_id is not None:
-        out.rows.append({"sentence": text, "note_id": note_id, "source": text, "start": 0, "end": len(text), "score": 1.0, "digest": True, "kind": "note"})
-    return _result(out, "fact", "")
-
-
-def _one_word_result(note: dict) -> dict:
-    """The answer for a note that is one word, cited to that note (round 2 E11)."""
-    out = _Out()
-    out.lines.append(composer_oneword.say(note))
-    text = out.lines[0]
-    word = " ".join(str(note.get("content") or "").split())
-    out.rows.append({
-        "sentence": text, "note_id": note.get("source_id", note.get("id")), "source": word, "start": 0, "end": len(word),
-        "score": 1.0, "digest": True, "kind": "note",
-    })
-    return _result(out, "fact", "")
-
-
-def _result(out: _Out, kind: str, question: str) -> dict:
-    if not out.next:
-        out.next = _next_asks(kind, question, out.rows)
-    _polish_out(out, kind)
-    #: One paragraph a line: a single newline inside a paragraph is a space
-    #: to every markdown reader, so the labelled lines ran together.
-    paragraphs = composer_clean.paragraphs(list(out.lines) + out.more + out.closing[: 2 + len(out.insights)])
-    #: A reminder is offered to a question about a date or a task, never to "how much is the budget".
-    if out.offer and out.offer.get("kind") == "reminder" and _ASKED_AS.get() is not None and not _REMINDABLE.search(_ASKED_AS.get() or ""):
-        out.offer = None
-    if out.offer:
-        out.offer = _asked(out.offer)
-        paragraphs.append(out.offer.get("line") or out.offer["label"])
-    #: A full-width stop or closing bracket already ends the quoted sentence,
-    #: so no ASCII stop follows it ("（笑）." read as a stray dot, INBOX 1524);
-    #: after a bare CJK character the stop is the full-width one.
-    text = _CJK_STOP.sub(lambda m: m.group(1) + ("" if m.group(1) in _CJK_ENDS else "。"), "\n\n".join(paragraphs))
-    n = len(out.rows)
-    return {
-        "text": text,
-        "grounding": out.rows,
-        #: `digest` and `offer` ride on the support too: it is what the Ask
-        #: box hands its grounding renderer, which then draws one mark a line
-        #: and no chips or count under the answer.
-        "support": {"supported": n, "sentences": n, "unsupported": [], "digest": True, "offer": out.offer, "shape": kind, "more": _more(out),
-                    "figure": _lead_figure(out.lines[0]) if kind == "count" and out.lines else None},
-        "shape": f"digest:{kind}",
-        "parts": [("template", text)],
-        "next": list(out.next),
-        "next_parts": [[("template", n)] for n in out.next],
-        "insights": list(out.insights),
-        "broad": kind == "overview",
-        "digest": True,
-        "offer": out.offer,
-    }
-
-
 #: "search the web for X", "look up X": the words that ask, not the subject.
-_WEB_ASK = re.compile(r"^(?:(?:hey|hi|ok|okay),? )?(?:(?:can|could|will) (?:you|u) )?(?:(?:please|pls|plz) )?(?:search (?:the )?(?:web|internet|online) (?:for|about)|search up|look up|google|find (?:on|from) the web|web search(?: for)?)\s+", re.I)
+_WEB_ASK = lazy_compile(r"^(?:(?:hey|hi|ok|okay),? )?(?:(?:can|could|will) (?:you|u) )?(?:(?:please|pls|plz) )?(?:search (?:the )?(?:web|internet|online) (?:for|about)|search up|look up|google|find (?:on|from) the web|web search(?: for)?)\s+", re.I)
 
 
 #: A question whose answer depends on where the person is ("the weather
 #: today", "pharmacies near me") and that names no place itself.
-_LOCAL = re.compile(r"\b(?:weather|forecast|temperature|rain(?:ing)?|sunrise|sunset|near me|nearby|open now)\b", re.I)
-_NAMES_PLACE = re.compile(r"\b(?:in|at|for|near) (?-i:[A-Z])\w+")
+_LOCAL = lazy_compile(r"\b(?:weather|forecast|temperature|rain(?:ing)?|sunrise|sunset|near me|nearby|open now)\b", re.I)
+_NAMES_PLACE = lazy_compile(r"\b(?:in|at|for|near) (?-i:[A-Z])\w+")
 
 
 def web_query(question: str, place: str = "") -> str:

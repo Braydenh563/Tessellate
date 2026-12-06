@@ -24,24 +24,28 @@ from __future__ import annotations
 
 import base64
 import binascii
-from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from functools import partial
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import Select, String, and_, func, or_, select
-from sqlalchemy.orm import Session, aliased
+from sqlalchemy import Select, and_, func, or_
+from sqlalchemy.orm import Session
 
 from tessellate.core import cjk
-from tessellate.core.database import Entry, EntryDate, Space, utcnow
+from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import goals as goals_repo
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo import timeline as timeline_repo
 from tessellate.repo.documents import Document
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry import manager_text
 from tessellate.entry import properties as note_properties
+
+from tessellate.api.timeline_bands import _bands, _clip
+from tessellate.api.timeline_span import SPAN_DIGEST_MAX_DAYS, SPAN_NOTES_MAX, _span_said_in_time
 
 router = APIRouter(prefix="/timeline", tags=["timeline"])
 
@@ -50,18 +54,7 @@ router = APIRouter(prefix="/timeline", tags=["timeline"])
 # notebook has enough of.
 SCALES = {"day": 1, "week": 7, "month": 30, "year": 365}
 
-# One band per category or tag, plus "everything else", a chart with forty
-# lanes is not a chart. The cut-off is by note count, so the bands are the
-# ones the user actually writes in.
-MAX_BANDS = 8
-OTHER_BAND = "Everything else"
 
-#: A row's title is the first line of this, and the row's own CSS ellipsis is
-#: what should cut it, at the row's edge. At 120 the cut came first: at 1440 a
-#: 1248px title ended "...borrows as loans. #learn…" at x=896, with 430px of
-#: empty row before the time (INBOX 464). 240 fills the widest row; the grid
-#: and the band cards clamp their own lines.
-PREVIEW_CHARS = 240
 
 #: How many rows one request draws, and the ceiling on asking for more.
 #:
@@ -75,15 +68,6 @@ PAGE_SIZE = 300
 MAX_PAGE = 1000
 
 
-def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
-    """A preview that says it's a preview. A bare `text[:limit]` slice: 
-    what this used to be, cuts a note off mid-word with nothing to say so,
-    which is the "no ellipsis" the grid view was reported for: the card
-    genuinely had less text than the note, and nothing on screen said that.
-    """
-    return text if len(text) <= limit else text[: limit - 1] + "…"
-
-
 def _decode_cursor(cursor: str) -> str:
     return base64.urlsafe_b64decode(cursor.encode()).decode()
 
@@ -94,12 +78,12 @@ def _decode_cursor(cursor: str) -> str:
 #: about any of them. Boards were always here and were always shaped like
 #: notes (a board *is* an `Entry`, MINDMAP_PLAN.md §2); documents and reminders
 #: are their own tables and join the feed here.
-KINDS = ("note", "board", "document", "reminder")
+KINDS = ("note", "board", "document", "reminder", "goal")
 
 #: Which table each kind is read from. Notes and boards share one, which is why
 #: the cursor is per *source* rather than per kind: one query serves both.
-_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder"}
-_SOURCES = ("entry", "document", "reminder")
+_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder", "goal": "goal"}
+_SOURCES = ("entry", "document", "reminder", "goal")
 
 
 def _requested_kinds(kind: str | None) -> tuple[str, ...]:
@@ -226,6 +210,9 @@ def _place_notes(
                 "date": at.date().isoformat(),
                 "time": at.strftime("%H:%M") if timed else None,
                 "all_day": not timed,
+                #: A written range's last day (decision 13): the row sits on
+                #: the first and the calendar draws it through to this one.
+                "until": until.date().isoformat() if (until := getattr(mention, "until", None)) else None,
             }
         else:
             when = {"at": at.isoformat()}
@@ -374,6 +361,87 @@ def _place_reminders(reminders_found: list, placed: list[dict], scale: str, spac
     )
 
 
+def _place_goals(goals_found: list, placed: list[dict], scale: str) -> None:
+    """One feed row per open goal that has a target day, placed on that day (L-timeline-15). All day,
+    like a meeting with no time: the row says `due`, as a reminder does, because it is here for the
+    day it is about."""
+    for goal, progress, day in goals_found:
+        at = datetime.combine(day, time.min)
+        left = progress["total"] - progress["done"]
+        placed.append(
+            {
+                "id": goal.id,
+                "kind": "goal",
+                "key": f"goal:{goal.id}",
+                "_at": at,
+                "at": at.isoformat(),
+                "bucket": _bucket_start(at, scale),
+                "placed_by": "due",
+                "phrase": "",
+                "written_at": goal.created_at.isoformat(),
+                "category": "",
+                "tags": [],
+                "parent_id": None,
+                "pinned": False,
+                "space": "",
+                "words": len(goal.title.split()),
+                "links": 0,
+                "preview": f"{progress['done']} of {progress['total']} steps done" if progress["total"] else "No steps yet",
+                "title": goal.title,
+                "done": False,
+                "priority": None,
+                "entry_id": None,
+                "all_day": True,
+                "progress": progress,
+                "steps_left": left,
+            }
+        )
+
+
+def _goal_days_in(session: Session, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
+    """The open targeted goals whose day is in the window, by the same rules `_in_range` gives the
+    other sources (a goal's day is a date, so the window compares dates)."""
+    kept = []
+    for goal, progress, day in goals_repo.targeted(session):
+        if since is not None and day < since.date():
+            continue
+        if until is not None and day > until.date():
+            continue
+        if on and (day.strftime("%m-%d") != on or day.isoformat() == today_here):
+            continue
+        kept.append((goal, progress, day))
+    return kept
+
+
+def _goal_page(session: Session, marks: dict, limit: int, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
+    """The goals source's next `limit + 1` rows, latest target day first, past its mark."""
+    mark = marks.get("goal")
+    kept = _goal_days_in(session, since, until, on, today_here)
+    if mark is not None:
+        kept = [
+            row for row in kept
+            if (datetime.combine(row[2], time.min), row[0].id) < mark
+        ]
+    kept.sort(key=lambda row: (row[2], row[0].id), reverse=True)
+    return kept[: limit + 1]
+
+
+def _marks_from(cursor: str | None) -> dict[str, tuple[datetime, int]]:
+    """The page marks a cursor carries, none for the first page; a bad one is a clean 422, not a 500."""
+    if not cursor:
+        return {}
+    try:
+        return _decode_marks(cursor)
+    except (ValueError, binascii.Error, TypeError):
+        raise HTTPException(status_code=422, detail="That page marker is not valid. Reload the timeline and try again.")
+
+
+def _add_goal_density(session: Session, window: tuple, density: dict) -> None:
+    """One tick on each day an open goal is due in the window (since, until, on, today_here)."""
+    for _goal, _progress, day in _goal_days_in(session, *window):
+        density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
+
+
 @router.get("")
 def timeline(
     # Days by default: a month bucket puts a whole month of notes in one
@@ -394,7 +462,7 @@ def timeline(
     limit: int = PAGE_SIZE,
     cursor: str | None = None,
     #: Which kinds of thing the feed holds (TIMELINE_PLAN decision 9). Comma
-    #: separated, omitted for all four.
+    #: separated, omitted for all five.
     kind: str | None = None,
     #: "On this day" (TIMELINE_PLAN section 8): `MM-DD`, what was written on
     #: that calendar day in an earlier month or year, in the reader's own day
@@ -418,10 +486,7 @@ def timeline(
     kinds = _requested_kinds(kind)
     _check_params(scale, group, limit)
 
-    query = select(Entry).where(
-        Entry.is_deleted == False,  # noqa: E712
-        Entry.is_private == False,  # noqa: E712  # private text stays out of a view
-    )
+    query = timeline_repo.visible_notes()  # private text stays out of a view
     #: A board is an `Entry` with `is_board` set, so "notes only" and "boards
     #: only" are one query with a flag rather than two code paths.
     if "note" in kinds and "board" not in kinds:
@@ -460,19 +525,21 @@ def timeline(
     #: offset: an offset shifts under a note saved while someone is reading,
     #: which shows a row twice or skips one, and a single mark cannot describe
     #: where a merge of three tables got to (see `_encode_marks`).
-    marks: dict[str, tuple[datetime, int]] = {}
-    if cursor:
-        try:
-            marks = _decode_marks(cursor)
-        except (ValueError, binascii.Error, TypeError):
-            raise HTTPException(status_code=422, detail="That page marker is not valid. Reload the timeline and try again.")
+    marks = _marks_from(cursor)
 
     found = _source_pages(session, kinds, query, in_range, marks, limit)
-    entries_found, documents_found, reminders_found = found
+    goals_found: list = []
+    if "goal" in kinds:
+        goals_found = _goal_page(session, marks, limit, since, until, on, today_here)
+        found = (*found, goals_found)
+    entries_found, documents_found, reminders_found = found[:3]
     if not cursor:
         _add_source_density(session, kinds, in_range, density)
+        if "goal" in kinds:
+            _add_goal_density(session, (since, until, on, today_here), density)
 
     placed = _placed_rows(session, entries_found, documents_found, reminders_found, scale)
+    _place_goals(goals_found, placed, scale)
     placed, has_more, next_cursor = _cut_page(placed, found, marks, limit)
 
     return {
@@ -563,9 +630,7 @@ def _page_of(session: Session, statement: Select, column, id_column, marks: dict
     clause = _older_than(column, id_column, marks.get(source))
     if clause is not None:
         statement = statement.where(clause)
-    return list(
-        session.scalars(statement.order_by(column.desc(), id_column.desc()).limit(limit + 1))
-    )
+    return timeline_repo.page_of(session, statement, column, id_column, limit)
 
 
 def _source_pages(session: Session, kinds, query: Select, in_range, marks: dict, limit: int) -> tuple[list, list, list]:  # noqa: ANN001
@@ -611,12 +676,7 @@ def _dates_of(session: Session, entries: list) -> tuple[dict[int, EntryDate], di
     resolved: dict[int, EntryDate] = {}
     every: dict[int, list[str]] = {}
     if entries:
-        rows = session.scalars(
-            select(EntryDate)
-            .where(EntryDate.entry_id.in_([entry.id for entry in entries]))
-            .order_by(EntryDate.id)
-        )
-        for row in rows:
+        for row in timeline_repo.dates_of(session, [entry.id for entry in entries]):
             resolved.setdefault(row.entry_id, row)
             every.setdefault(row.entry_id, []).append(row.at.date().isoformat())
     return resolved, every
@@ -634,7 +694,7 @@ def _placed_rows(session: Session, entries: list, documents_found: list, reminde
     # one query each for the whole page rather than one per row, the same
     # batching `resolved` above uses: a timeline over a year of writing is
     # hundreds of rows and this endpoint is drawn on every visit to the tab.
-    spaces = {space.id: space.name for space in session.scalars(select(Space))}
+    spaces = timeline_repo.space_names(session)
     links = manager.links_count_bulk(session, [entry.id for entry in entries])
 
     placed: list[dict] = []
@@ -646,7 +706,7 @@ def _placed_rows(session: Session, entries: list, documents_found: list, reminde
 
 
 def _cut_page(
-    placed: list[dict], found: tuple[list, list, list], marks: dict, limit: int
+    placed: list[dict], found: tuple, marks: dict, limit: int
 ) -> tuple[list[dict], bool, str | None]:
     """**The merge.** Three sources, each already in order, cut to one page
     here rather than in SQL: a UNION over three tables with three different
@@ -699,13 +759,7 @@ def _with_placement(query: Select) -> tuple[Select, object, object]:
     placement four times, so a 5,000-note range read 40 ms of SQL on this
     alone and the cost grew with the notebook, not the page.
     """
-    first_pick = (
-        select(EntryDate.entry_id.label("entry_id"), func.min(EntryDate.id).label("pick"))
-        .group_by(EntryDate.entry_id)
-        .subquery("first_mention")
-    )
-    mention = aliased(EntryDate)
-    joined = query.outerjoin(first_pick, first_pick.c.entry_id == Entry.id).outerjoin(mention, mention.id == first_pick.c.pick)
+    joined, mention = timeline_repo.with_first_mention(query)
     joined, own_date = properties_repo.join_meeting_date(joined, Entry.id)
     return joined, mention.at, own_date
 
@@ -744,10 +798,11 @@ def _entries_in_window(query: Select, since: datetime | None, until: datetime | 
     placed += [first <= until + wall] if until is not None else []
     clauses = [and_(first.is_(None), *written), and_(first.is_not(None), *placed)]
     if also:
-        named = [EntryDate.entry_id == Entry.id]
-        named += [EntryDate.at >= since + wall] if since is not None else []
-        named += [EntryDate.at <= until + wall] if until is not None else []
-        clauses.append(select(EntryDate.id).where(*named).correlate(Entry).exists())
+        clauses.append(
+            timeline_repo.names_a_date_between(
+                since + wall if since is not None else None, until + wall if until is not None else None
+            )
+        )
     return query.where(or_(*clauses))
 
 
@@ -766,91 +821,38 @@ def _density(session: Session, ranged: Select, mention_at) -> dict[str, int]:
     #: date (lowest id, as before) is a correlated read served by the
     #: `entry_id` index; dates are stored as naive UTC text, so the day is its
     #: first ten characters, which is what `.date()` gave on the row.
-    day = func.substr(func.coalesce(mention_at, Entry.created_at), 1, 10, type_=String)
-    rows = session.execute(
-        ranged.with_only_columns(day.label("day"), func.count()).select_from(Entry).order_by(None).group_by("day")
-    ).all()
-    return {str(when): int(count) for when, count in rows if when}
+    return timeline_repo.day_counts(session, ranged, mention_at)
 
 
-def _bands(notes: list[dict], group: str) -> list[dict]:
-    """The lanes, biggest first, with a lane for the long tail."""
-    if group == "none":
-        return [{"name": "All notes", "count": len(notes), "ids": [n["id"] for n in notes]}]
-    if group == "thread":
-        return _thread_bands(notes)
+@router.get("/digest")
+def span_digest(start: str, end: str, session: Session = Depends(get_session)) -> dict:
+    """What was written from `start` to `end` (L-timeline-2): the review, said
+    by the model when one is running and by the composer (`review_digest.span`)
+    otherwise or when the call fails, and the notes in it, oldest first, which
+    the sheet lists beside the review (CHAT_PLAN decision 75: both paths)."""
+    from datetime import date
 
-    members: dict[str, list[int]] = defaultdict(list)
-    for note in notes:
-        if group == "category":
-            members[note["category"]].append(note["id"])
-        else:
-            for tag in note["tags"] or ["untagged"]:
-                members[tag].append(note["id"])
+    from tessellate.ai import activity, review_digest
+    from tessellate.core import deps
+    from tessellate.core.config import user_now
 
-    ranked = sorted(members.items(), key=lambda pair: (-len(pair[1]), pair[0]))
-    bands = [
-        {"name": name, "count": len(ids), "ids": ids} for name, ids in ranked[:MAX_BANDS]
-    ]
-    tail = ranked[MAX_BANDS:]
-    if tail:
-        ids = sorted({note_id for _, group_ids in tail for note_id in group_ids})
-        bands.append({"name": OTHER_BAND, "count": len(ids), "ids": ids})
-    return bands
-
-
-THREAD_BAND = "Single notes & smaller threads"
-
-
-def _thread_bands(notes: list[dict]) -> list[dict]:
-    """One lane per thread, a root note and everything that continues it
-    (`Entry.parent_id`), the one grouping a grid genuinely cannot show at
-    all: a conversation with itself, spread across days or months (§87.6: 
-    IDEAS.md's "branching line with offshoots", joined with the thread
-    structure `parent_id` already stores). A parent outside the currently
-    loaded window (out of the date range, private, or deleted) makes its
-    child a root of its own rather than a second query reaching further
-    back: the same honest simplification the `days` filter already asks
-    the rest of this view to accept.
-
-    A note with no children is not a thread, so it does not get its own
-    lane: every such note, plus any real thread beyond the lane cap,
-    folds into one shared band, the same shape category/tag grouping
-    already uses for its own long tail.
-    """
-    by_id = {note["id"]: note for note in notes}
-
-    def root_of(note: dict) -> dict:
-        seen = {note["id"]}
-        current = note
-        # A parent chain is at most as deep as the notebook has notes; this
-        # caps the walk defensively rather than trusting that shape holds.
-        for _ in range(200):
-            parent = by_id.get(current.get("parent_id"))
-            if parent is None or parent["id"] in seen:
-                return current
-            seen.add(parent["id"])
-            current = parent
-        return current
-
-    members: dict[int, list[int]] = defaultdict(list)
-    roots: dict[int, dict] = {}
-    for note in notes:
-        root = root_of(note)
-        members[root["id"]].append(note["id"])
-        roots[root["id"]] = root
-
-    threads = sorted(
-        (item for item in members.items() if len(item[1]) > 1),
-        key=lambda pair: (-len(pair[1]), pair[0]),
-    )
-    bands = [
-        {"name": _clip(roots[root_id]["preview"], 40) or f"Note #{root_id}", "count": len(ids), "ids": ids}
-        for root_id, ids in threads[:MAX_BANDS]
-    ]
-    solo_ids = {i for root_id, ids in members.items() if len(ids) == 1 for i in ids}
-    overflow_ids = {i for _, ids in threads[MAX_BANDS:] for i in ids}
-    other = solo_ids | overflow_ids
-    if other:
-        bands.append({"name": THREAD_BAND, "count": len(other), "ids": sorted(other)})
-    return bands
+    try:
+        first, last = date.fromisoformat(start), date.fromisoformat(end)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Pick a first day and a last day.") from exc
+    if last < first or (last - first).days >= SPAN_DIGEST_MAX_DAYS:
+        raise HTTPException(status_code=422, detail=f"Pick a last day after the first, at most {SPAN_DIGEST_MAX_DAYS} days on.")
+    now = user_now(deps.get_config())
+    text, notes = review_digest.span(session, first, last, now)
+    said = _span_said_in_time(notes, first, last, now)
+    return {
+        "start": first.isoformat(),
+        "end": last.isoformat(),
+        "text": said or text,
+        "composed": not said,
+        "notes": [
+            {"id": n["id"], "title": activity._note_name(n["content"]), "day": n["created_at"][:10], "category": n["category"]}
+            for n in notes[:SPAN_NOTES_MAX]
+        ],
+        "more": max(0, len(notes) - SPAN_NOTES_MAX),
+    }

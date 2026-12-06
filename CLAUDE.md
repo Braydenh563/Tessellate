@@ -44,7 +44,7 @@ latest dated additions are at the top of
 5. **Quality does not drop with the model:** tests first, measure before
    claiming, one commit per step, push per batch, five-line reports.
 5a. **Speed without losing quality:** targeted tests plus `scripts/gate.sh`
-   per step; the full suite only at session end or for changes targeted tests
+   per step; never push while the head's CI Tests run is unfinished unless it is red (a push cancels it), at most one push per 45 minutes; the full suite only at session end or for changes targeted tests
    cannot see (migrations, event bus, conftest), never by agents (four cores);
    run merged agents' tests serially (the repo-`data/` guard and some ratchets
    fail only serially); agents landing close together are merged, gated and
@@ -119,11 +119,11 @@ Run targeted tests against the base branch first.
 ## 7. Working here
 
 - No torch or `sentence-transformers`; the venv recipe is in WORKING.md.
-  `PYTHONPATH=src` to run the app. The suite is about 9,000 tests, under 9
-  minutes with `-n auto`.
+  `PYTHONPATH=src` to run the app. The suite collects 61,121 tests (measured
+  2026-12-06); time it with `-n auto` before quoting one.
 - `scripts/gate.sh` (`--changed`, `--staged`, `--full`, `--sweeps`) is the
   merge gate; `node --check` after JS edits.
-- The app's code is 29 classic scripts sharing one global scope (index.html
+- The app's code is 43 classic scripts sharing one global scope (index.html
   order); a file calls only upwards at load. Tests read `app_js_text()` from
   `tests/_app_js.py`, never `frontend/js/app.js`. Only `frontend/sw.js` stays
   at the root. `python scripts/codemap.py` regenerates CODEMAP
@@ -137,7 +137,7 @@ Run targeted tests against the base branch first.
 
 Quality first; never downgrade for quality-sensitive work. Cost is turns times
 context: batch tool calls, grep then read line ranges, no screenshots where a
-number will do, a fresh session per PR (mandatory), compact past 150k per turn (the dash budget), and past 200k a turn, or at the second compaction of a session, stop at the next step boundary (HANDOVER Now, push, end; the 200k line alone left five lines at 198k to 202k: it was read after compactions);
+number will do, a fresh session per PR (mandatory: a hub gives each new PR's task to a new worker session, never to the worker that finished the last), compact past 150k per turn (the dash budget), and past 200k a turn, or at the second compaction of a session, stop at the next step boundary (HANDOVER Now, push, end; the 200k line alone left five lines at 198k to 202k: it was read after compactions);
 an idle gap over an hour rewrites the cache (avoid idle check-ins).
 `python scripts/usage_report.py` prints a session's split.
 

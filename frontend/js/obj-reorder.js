@@ -27,6 +27,7 @@
     {
       scope: "docs", list: "#library-docs-list", unit: "li", select: "library-docs-sort",
       all: () => [...libraryDocsAll].sort(LIBRARY_DOC_SORTS[libraryDocSort()]).map((doc) => `document:${doc.id}`),
+      partial: () => Boolean(window.libraryDocsScroll?.cursor), fill: () => window.libraryDocsScroll.fill(),
     },
     {
       scope: "boards", list: "#library-boards-grid", unit: ".library-board-card", select: "library-boards-sort",
@@ -83,6 +84,11 @@
   //: and nothing at all changed, when the list would look the same afterwards (a
   //: drag round a pinned note: pinned notes stay on top in every order).
   function objReorderCommit(def, ref, keys, from, to, quiet = false) {
+    if (def.partial?.()) {
+      def.fill();
+      toast("Loading every document first. Move it again in a moment.");
+      return false;
+    }
     const stored = objOrderLoad(def.scope);
     const whole = def.all?.() || [];
     const next = objMergeOrder(whole.length ? whole : stored, keys, objMoveKey(keys, from, to));
@@ -194,7 +200,7 @@
     const from = keys.indexOf(objKey(ref));
     const to = from + dir;
     if (to < 0 || to >= keys.length) return announce(`${ref.title} is already ${dir < 0 ? "first" : "last"}.`);
-    if (!objReorderCommit(hit.def, ref, keys, from, to, byKey)) return announce(`${ref.title} cannot move there.`);
+    if (!objReorderCommit(hit.def, ref, keys, from, to, byKey)) return announce(`${ref.title} is already in that place for this sort.`);
     if (byKey) announce(`Moved ${ref.title} to place ${to + 1} of ${keys.length}. Ctrl+Z undoes it.`);
   }
 

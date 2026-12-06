@@ -21,8 +21,13 @@ _EXT = {"image/webp": "webp", "image/jpeg": "jpg"}
 _MIME = {v: k for k, v in _EXT.items()}
 
 
+def _unset_data_dir() -> Path:
+    raise RuntimeError("board_thumbs.data_dir_source not set")
+
+
 #: Where the data folder is read from. core/deps.py sets it: this module does not import deps (a cycle).
-data_dir_source: Callable[[], Path] = lambda: Path(".")  # noqa: E731
+#: Unset it raises: a private board's thumbnail must never land in the working folder.
+data_dir_source: Callable[[], Path] = _unset_data_dir
 
 
 def thumb_dir(data_dir: Path) -> Path:

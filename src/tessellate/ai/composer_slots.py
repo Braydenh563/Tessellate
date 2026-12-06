@@ -17,9 +17,11 @@ from collections.abc import Callable
 from datetime import date
 from typing import NamedTuple
 
+from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_doings, composer_lists, realise, recognise
-from tessellate.ai import composer_ask
+from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body
+from tessellate.ai import composer_named_days
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
@@ -49,11 +51,15 @@ _SINCE = re.compile(r"^how\s+long\s+(?:has\s+it\s+been\s+)?since\s+(?:i|we)\s+(?
 _MARKERS = (" for ", " before ", " to ", " on ", " at ")
 
 
+#: "to-do list" and "to do list" name the to-do note (L103).
+_TODO_LIST = re.compile(r"\bto[- ]dos?(?= list\b)")
+
+
 def _list_subject(rest: str) -> list[str]:
     """The stems of what a "left" question names: "on the Lisbon packing
     list" -> lisbon, pack; "to do for Atlas" -> atlas (the verb before the
     marker is the asking, not the subject)."""
-    rest = " " + " ".join(rest.lower().split()) + " "
+    rest = " " + _TODO_LIST.sub("todo", " ".join(rest.lower().split())) + " "
     cut = [rest.find(m) for m in _MARKERS if rest.find(m) >= 0]
     if cut and not rest.strip().startswith(("on ", "for ", "at ")):
         rest = rest[min(cut):]
@@ -72,7 +78,7 @@ _VERB_LISTS = {"buy": (["shop"], ["grocer"]), "bought": (["shop"], ["grocer"]), 
 def _tasks(views: list, stems: list[str]) -> tuple[list, list]:
     """`(open, done)` task sentences of the best note the stems name: one
     whose title holds every stem first, then one filed or worded so
-    (`composer_body._notes_named_by`, the reader "still open" questions share)."""
+    (`composer_body._notes_named_by`, the reader the open-items questions share)."""
     for want in (stems, *_VERB_LISTS.get(stems[0], ())) if stems else ():
         named = composer_body._notes_named_by(views, set(want))  # noqa: SLF001
         for view in sorted(named, key=lambda v: (not _title_holds(v, want), v.rank)):
@@ -87,7 +93,7 @@ def _tasks(views: list, stems: list[str]) -> tuple[list, list]:
 
 #: A sentence that sets something to do: "Book the train to Leeds",
 #: "Need to call the bank".
-_TO_DO = re.compile(r"^\s*(?:[-*]\s*)?(?:(?:i\s+)?(?:need|have|want|plan) to\s+|remember to\s+|don't forget to\s+)?(?:go|buy|call|book|get|ask|pay|send|bring|check|email|text|draft|write|pack|order|fix|renew|sort|finish|print|post|return|clean)\b", re.I)
+_TO_DO = lazy_compile(r"^\s*(?:[-*]\s*)?(?:(?:i\s+)?(?:need|have|want|plan) to\s+|remember to\s+|don't forget to\s+)?(?:go|buy|call|book|get|ask|pay|send|bring|check|email|text|draft|write|pack|order|fix|renew|sort|finish|print|post|return|clean)\b", re.I)
 
 
 def _left_in_prose(out, stems: list[str], views: list) -> bool:  # noqa: ANN001
@@ -97,10 +103,10 @@ def _left_in_prose(out, stems: list[str], views: list) -> bool:  # noqa: ANN001
     for view in sorted(views, key=lambda v: v.rank):
         if not all(st in view.title_words or st in view.words for st in stems):
             continue
-        todo = [s for s in view.sentences if s.kind == "prose" and _TO_DO.match(s.text)]
-        if todo:
+        to_do_lines = [s for s in view.sentences if s.kind == "prose" and _TO_DO.match(s.text)]
+        if to_do_lines:
             header = f"There is no checklist for it, but {composer_lists._title(view)} has this to do:"  # noqa: SLF001
-            composer_lists._block(out, header, [(s.text.strip(), view, s) for s in todo[:6]])  # noqa: SLF001
+            composer_lists._block(out, header, [(s.text.strip(), view, s) for s in to_do_lines[:6]])  # noqa: SLF001
             return True
     return False
 
@@ -109,19 +115,19 @@ def _left(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     stems = _list_subject(rest)
     if not stems:
         return False
-    open_, done = _tasks(views, stems)
+    open_, finished = _tasks(views, stems)
     #: No list the subject names ("what do I need to buy" names a verb, not a
     #: list): the composer's own readers answer, as they did before the slots.
-    if not open_ and not done:
+    if not open_ and not finished:
         return _left_in_prose(out, stems, views)
-    view = open_[0][0] if open_ else done[0][0]
+    view = open_[0][0] if open_ else finished[0][0]
     title = composer_lists._title(view)  # noqa: SLF001
     if not open_:
-        out.lines.append(f"Nothing is left on {title}: all {len(done)} items are done.")
+        out.lines.append(f"Nothing is left on {title}: all {len(finished)} items are done.")
     else:
         items = [(re.sub(r"^\s*[-*]\s*\[ \]\s*", "", task.text).strip(), v, task) for v, task in open_[:12]]
         composer_lists._block(out, f"{len(open_)} still to do on {title}:", items)  # noqa: SLF001
-    _say_recorded(out, views, done, today)
+    _say_recorded(out, views, finished, today)
     return True
 
 
@@ -142,9 +148,9 @@ _COUNT_FILLER = frozenset({"of", "the", "my", "items", "item", "things", "thing"
 
 def _counted_ask(q: str) -> tuple[list[str], bool] | None:
     """"How many grocery items are checked off" -> (grocery stems, True);
-    "how many things on the packing list are still open" -> (packing, False).
+    the same ask about the open ones -> (packing, False).
     Read word by word (CodeQL)."""
-    tokens = re.sub(r"[^\w' ]", " ", q.lower()).split()
+    tokens = _TODO_LIST.sub("todo", re.sub(r"[^\w' -]", " ", q.lower())).replace("-", " ").split()
     if tokens[:2] != ["how", "many"]:
         return None
     at = next((i for i, t in enumerate(tokens) if i > 1 and t in _COUNT_VERBS), None)
@@ -152,23 +158,32 @@ def _counted_ask(q: str) -> tuple[list[str], bool] | None:
     ticked, still = bool(tail & _TICKED_WORDS), bool(tail & _OPEN_WORDS) or "to do" in " ".join(tokens[at or 0:])
     if at is None or ticked == still:
         return None
-    stems = _stems(" ".join(t for t in tokens[2:at] if t not in _COUNT_FILLER))
+    stems = _stems(" ".join(t for t in tokens[2:at] if t not in _COUNT_FILLER)) or _list_after_state(tokens, at)
     return (stems, ticked) if stems else None
 
 
+def _list_after_state(tokens: list[str], at: int) -> list[str]:
+    """"How many items are left on the shopping list": the list is named after the state (L103)."""
+    marked = next((i for i, t in enumerate(tokens) if i > at and t in ("on", "in", "from")), None)
+    if marked is None:
+        return []
+    after = [t for t in tokens[marked + 1 :] if t not in _COUNT_FILLER]
+    return _stems(" ".join(after)) or [w for w in ("todo", "checklist") if w in after]
+
+
 def _counted(out, q: str, views: list) -> bool:  # noqa: ANN001
-    """How many of a checklist's items are ticked, or still open, named."""
+    """How many of a checklist's items are ticked, or left unticked, named."""
     asked = _counted_ask(q)
     if not asked:
         return False
-    open_, done = _tasks(views, asked[0])
-    if not open_ and not done:
+    open_, finished = _tasks(views, asked[0])
+    if not open_ and not finished:
         return False
-    picked = done if asked[1] else open_
-    view = (open_ or done)[0][0]
+    picked = finished if asked[1] else open_
+    view = (open_ or finished)[0][0]
     names = [re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", t.text).strip().rstrip(".") for _v, t in picked]
     state = "ticked off" if asked[1] else "still open"
-    total = len(open_) + len(done)
+    total = len(open_) + len(finished)
     line = f"{realise.count_word(len(picked)).capitalize()} of {realise.count_word(total)} {'is' if len(picked) == 1 else 'are'} {state} on {composer_lists._title(view)}"  # noqa: SLF001
     line += f": {realise.join_items(names)}." if names else "."
     out.lines.append(line)
@@ -181,15 +196,15 @@ def _counted(out, q: str, views: list) -> bool:  # noqa: ANN001
 #: "what have I ticked off": one checklist state, read the same by every
 #: phrasing (audit 1030 Z56).
 _STATE = r"packed|bought|ticked(?:\s+off)?|checked(?:\s+off)?|done|finished|completed|sorted|booked|crossed\s+off"
-_IS_STATE = re.compile(rf"^(?:is|are|has|have)\s+(?:all\s+(?:of\s+)?)?(?P<obj>.+?)\s+(?:been\s+)?(?P<verb>{_STATE})(?:\s+(?:yet|already))?$", re.I)
-_UN_STATE = re.compile(r"^what(?:'s|\s+is|\s+are)?\s+(?:still\s+)?(?:un(?P<un>packed|ticked|checked|bought|done)|(?:not|isn['’]?t|aren['’]?t)\s+(?P<not>packed|ticked|checked|bought|done)(?:\s+(?:off|yet))?)(?:\s+(?:in|on|from|of)\s+(?:my\s+|the\s+|our\s+)?(?P<place>\S.*?))?$", re.I)
-_TICKED_SO_FAR = re.compile(r"^what(?:'s|\s+have\s+i|\s+did\s+i|\s+i've)\s+(?:i\s+)?(?:tick(?:ed)?|check(?:ed)?|cross(?:ed)?)(?:\s+off)?(?:\s+(?:so\s+far|already|yet))?$|"
+_IS_STATE = lazy_compile(rf"^(?:is|are|has|have)\s+(?:all\s+(?:of\s+)?)?(?P<obj>.+?)\s+(?:been\s+)?(?P<verb>{_STATE})(?:\s+(?:yet|already))?$", re.I)
+_UN_STATE = lazy_compile(r"^what(?:'s|\s+is|\s+are)?\s+(?:still\s+)?(?:un(?P<un>packed|ticked|checked|bought|done)|(?:not|isn['’]?t|aren['’]?t)\s+(?P<not>packed|ticked|checked|bought|done)(?:\s+(?:off|yet))?)(?:\s+(?:in|on|from|of)\s+(?:my\s+|the\s+|our\s+)?(?P<place>\S.*?))?$", re.I)
+_TICKED_SO_FAR = lazy_compile(r"^what(?:'s|\s+have\s+i|\s+did\s+i|\s+i've)\s+(?:i\s+)?(?:tick(?:ed)?|check(?:ed)?|cross(?:ed)?)(?:\s+off)?(?:\s+(?:so\s+far|already|yet))?$|"
     r"^(?:which|what)\s+(?:tasks|items|things|todos)\s+(?:(?:are|is|have\s+i|did\s+i)\s+(?:now\s+)?(?:done|tick(?:ed)?|check(?:ed)?|complete(?:d)?|finish(?:ed)?|cross(?:ed)?)(?:\s+off)?(?:\s+(?:so\s+far|already|yet))?)$|"
     r"^(?:show|list|give|find|what\s+are)(?:\s+me)?\s+(?:all\s+)?(?:of\s+)?(?:my|the)\s+(?:done|ticked(?:\s+off)?|completed|finished|checked(?:\s+off)?)\s+(?:items?|tasks?|todos?|things)$", re.I)
-#: "What is not done", "what is left to do", "what haven't I finished": the
+#: "What is left to do", "what haven't I finished": the
 #: open items of every checklist, no list named (round 2 E21).
 _BARE_STATE = frozenset({"ticked", "checked", "done"})
-_ALL_OPEN = re.compile(r"^(?:what|which)\s+(?:tasks|items|things|todos)\s+(?:are|is)\s+(?:still\s+)?(?:open|outstanding|left|unticked|remaining|pending|not\s+done)$|^what(?:'s|\s+is|\s+are)?\s+(?:still\s+)?(?:left|outstanding|remaining)(?:\s+to\s+do)?$|^what\s+(?:haven't|have\s+not|hasn't)\s+i\s+(?:done|finished|ticked(?:\s+off)?|completed|checked(?:\s+off)?|packed|bought)(?:\s+yet)?$", re.I)
+_ALL_OPEN = lazy_compile(r"^(?:what|which)\s+(?:tasks|items|things|todos)\s+(?:are|is)\s+(?:still\s+)?(?:open|outstanding|left|unticked|remaining|pending|not\s+done)$|^what(?:'s|\s+is|\s+are)?\s+(?:still\s+)?(?:left|outstanding|remaining)(?:\s+to\s+do)?$|^what\s+(?:haven't|have\s+not|hasn't)\s+i\s+(?:done|finished|ticked(?:\s+off)?|completed|checked(?:\s+off)?|packed|bought)(?:\s+yet)?$", re.I)
 _EVERYTHING = frozenset({"everything", "all", "it all", "all of it", "everything on the list"})
 
 
@@ -270,7 +285,7 @@ def asks_state(question: str) -> bool:
 #: "Is the library membership renewed", "is the laptop backed up", "is the
 #: invoice paid": the be-verb and a participle ask what "did I renew it" asks
 #: (second eye F9).
-_IS_PASSIVE = re.compile(
+_IS_PASSIVE = lazy_compile(
     r"^(?:is|are|was|were|has|have)\s+(?:the\s+|my\s+|our\s+)?(?P<thing>.+?)\s+(?:been\s+)?(?P<verb>\w{3,}ed|paid|sent|bought|made|done|written|taken)(?:\s+(?:up|off|out|in|away|down))?(?:\s+(?:yet|already))?$",
     re.I,
 )
@@ -294,7 +309,7 @@ def _state(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001
         return _was_done(out, m, views, today)
     if m := _UN_STATE.match(q):
         bare = m.group("un") or m.group("not")
-        #: A list named ("what is not done in Todo"): its open items, not every checklist's.
+        #: A list named (the `place` group): its open items, not every checklist's.
         if m.group("place"):
             return _left(out, f"on {m.group('place')}", views, today)
         return _open_everywhere(out, views) if bare.lower() in _BARE_STATE else _left(out, bare, views, today)
@@ -345,7 +360,7 @@ def _first_did(views: list, verb: frozenset[str], obj):  # noqa: ANN001
     return next(filter(None, (said, task, _titled_sentence(views, verb, obj))), None)
 
 
-_OPEN_BOX = re.compile(r"^\s*[-*]\s*\[ \]\s*(.+)$", re.M)
+_OPEN_BOX = lazy_compile(r"^\s*[-*]\s*\[ \]\s*(.+)$", re.M)
 
 
 def open_doings(content: str) -> list[str]:
@@ -403,7 +418,7 @@ def _imperative_of(text: str, verb_word: str) -> bool:
 
 
 #: A line that lists what is still to come ("Three gates before then: ... the pricing page signed off") is a plan, not a record.
-_GATE = re.compile(r"\b(?:gates?|before then|criteria|requirements?|conditions?|still to)\b", re.I)
+_GATE = lazy_compile(r"\b(?:gates?|before then|criteria|requirements?|conditions?|still to)\b", re.I)
 
 
 def _newest_saying(views: list, verb: frozenset[str], obj, best):  # noqa: ANN001, ANN202
@@ -422,7 +437,7 @@ def _say_did(out, view, s, verb_word: str, today: date) -> None:  # noqa: ANN001
         _verdict(out, view, s, verb_word)
     elif _UNDONE.search(s.text):
         _say_line(out, view, s, f"No, {_note_of(view, today)} says")
-    elif planned(s.text) or _GATE.search(s.text) or _imperative_of(s.text, verb_word):
+    elif planned(s.text) or _GATE.search(s.text) or recognise_reminders.scheduled_for_later(s.text) or _imperative_of(s.text, verb_word):
         _say_line(out, view, s, f"Not yet, as far as your notes go. {_cap(_note_of(view, today))} only plans it")
     else:
         _say_line(out, view, s, f"Yes, {_note_of(view, today)} says so", via=_title_of(view, s))
@@ -462,9 +477,8 @@ def _titled_any(views: list, obj: list[str]):  # noqa: ANN202
 
 
 def _yours(thing: str) -> str:
-    """"my Q1 running goal" said back is "your Q1 running goal"."""
-    swap = {"my": "your", "mine": "yours", "me": "you", "i": "you", "myself": "yourself"}
-    return re.sub(r"\b(?:my|mine|me|i|myself)\b", lambda m: swap[m.group(0).lower()], thing, flags=re.I)
+    """"my Q1 running goal" said back is "your Q1 running goal" (the one shifter, L-chat-331)."""
+    return realise.shift_person(thing)
 
 
 def _titled_for(view, obj: list[str]) -> bool:  # noqa: ANN001
@@ -507,7 +521,7 @@ def _nearest(views: list, obj: list[str]):  # noqa: ANN202
 _TASTE = frozenset({"like", "enjoy", "love", "hate", "rate", "mind"})
 
 
-_VERDICT = re.compile(
+_VERDICT = lazy_compile(
     r"\b(?:lov|lik|enjoy|hat|dislik|great|good|bad|boring|amazing|favou?rite|meh|okay|brilliant|terrible|awful|excellent|disappoint)\w*"
     r"|\b\d+(?:\.\d)?\s*/\s*(?:10|5)\b|\bstars?\b",
     re.I,
@@ -635,7 +649,7 @@ def _one_line(found):  # noqa: ANN001, ANN202
 
 
 def _when_said(view, sentence, today: date) -> date | None:  # noqa: ANN001
-    for day, at in composer_body._days_named(view, today, "past"):  # noqa: SLF001
+    for day, at in composer_named_days._days_named(view, today, "past"):  # noqa: SLF001
         if sentence.start <= at < sentence.end:
             return day
     return view.written
@@ -683,7 +697,7 @@ def _since(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
 
 #: "compare the two X notes", "what changed between the two X notes",
 #: "the difference between my two X notes" (2026-10-30 sweep).
-_PAIR_LEAD = re.compile(
+_PAIR_LEAD = lazy_compile(
     r"^(?:compare|what(?:'s| is| are)? (?:changed|different|the differences?) between|(?:the )?differences? between) (?:the |my )?two "
 )
 
@@ -983,6 +997,25 @@ def _weekday_fits(ask: Ask, view, sentence) -> int:  # noqa: ANN001
     return 1 if view.written and _WEEKDAYS[view.written.weekday()] == ask.day else 0
 
 
+#: Where a sentence splits into clauses: "pan fry 3 minutes, steam 6 minutes", "fry it; or steam it".
+_CLAUSE = re.compile(r"[,;:]\s|\s(?:or|but|then|while|whereas)\s", re.I)
+
+
+def _bound_value(slot: Slot, unit: str | None, view, text: str, stems: list[str]) -> tuple[int, str | None]:  # noqa: ANN001
+    """`(bound, value)`: the value read from the clause that holds most of the
+    asked words the note's title does not already give ("steam" in a note
+    titled Dumplings), else the sentence's first (L-chat-319)."""
+    head = set(view.title_words) | set(view.filed_words)
+    asked = [w for w in stems if not composer._holds(w, head)] or stems  # noqa: SLF001
+    best: tuple[int, str | None] = (-1, None)
+    for clause in _CLAUSE.split(text):
+        value = slot.read(clause, unit)
+        bound = sum(composer._holds(w, set(_norm(clause))) for w in asked) if value else -1  # noqa: SLF001
+        if bound > best[0]:
+            best = (bound, value)
+    return best if best[1] else (0, slot.read(text, unit))
+
+
 def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
     """The sentence of the notes that names the subject AND holds the slot's
     value; else the plain statement that none does, with the nearest note."""
@@ -998,14 +1031,14 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
             if not score:
                 continue
             near.append((score, -view.rank, view, s))
-            value = slot.read(s.text, ask.unit)
+            bound, value = _bound_value(slot, ask.unit, view, s.text, stems)
             fit = _weekday_fits(ask, view, s)
             if value and fit >= 0:
-                held.append((score, fit, -view.rank, view, s, value))
+                held.append((score, bound, fit, -view.rank, view, s, value))
     if held and slot.plain:
         return False
     if held:
-        _score_, _fit, _rank, view, s, value = max(held, key=lambda h: h[:3])
+        *_key, view, s, value = max(held, key=lambda h: h[:4])
         line = f"Your notes say {value}, in {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
@@ -1090,13 +1123,13 @@ def _start_day(view, today: date) -> tuple[date, object] | None:  # noqa: ANN001
     for s in view.sentences:
         if not _START & set(_norm(s.text)):
             continue
-        for day, at in composer_body._days_named(view, today, "past"):  # noqa: SLF001
+        for day, at in composer_named_days._days_named(view, today, "past"):  # noqa: SLF001
             if s.start <= at < s.end:
                 found.append((day, s))
     return min(found, key=lambda f: f[0]) if found else None
 
 
-_WORD = re.compile(r"[\w'\u2019-]+")
+_WORD = lazy_compile(r"[\w'\u2019-]+")
 _YEARS_OLD = re.compile(r"\b(?:\d{1,3}\s+years?\s+old|aged?\s+\d{1,3}|turned\s+\d{1,3}|turns\s+\d{1,3})\b", re.I)
 _BIRTHDAY = re.compile(r"\b(?:birthday|born)\b", re.I)
 
@@ -1129,7 +1162,7 @@ def _age_of(out, name: str, named: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
-_BORN = re.compile(r"\b(?i:born)(?: in| on)? (?:(?P<d>\d{1,2}) )?(?:(?P<m>[A-Z][a-z]{2,8}) )?(?P<y>(?:19|20)\d\d)\b")
+_BORN = lazy_compile(r"\b(?i:born)(?: in| on)? (?:(?P<d>\d{1,2}) )?(?:(?P<m>[A-Z][a-z]{2,8}) )?(?P<y>(?:19|20)\d\d)\b")
 _MONTH_NUMBER = {m: n for n, m in enumerate("January February March April May June July August September October November December".split(), 1)}
 
 
@@ -1185,7 +1218,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
             return True
     view = named[0]
     first = next((x for x in view.sentences if x.kind in ("prose", "item", "task")), None)
-    line = f"Your notes do not say when your {subject} was started, so I cannot work out its age. The nearest is {composer_lists._title(view)}."  # noqa: SLF001
+    line = f"Your notes do not say how long you have had your {subject}, so I cannot work out its age. The nearest is {composer_lists._title(view)}."  # noqa: SLF001
     out.lines.append(line)
     if first is not None:
         composer_lists._cite(out, view, first, line)  # noqa: SLF001
@@ -1217,7 +1250,7 @@ def _by_words(out, tokens: list[str], views: list, today: date, raw: str = "") -
         for slot in SLOTS:
             if (ask := slot.ask(tokens)) is not None:
                 return _value(out, slot, ask, views, today)
-    return True if tokens[:1] == ["how"] and _how(out, tokens, views, today, raw) else None
+    return True if tokens[:1] == ["how"] and (_how(out, tokens, views, today, raw) or composer_table_rows.answer(out, tokens, views)) else None
 
 
 def _how(out, tokens: list[str], views: list, today: date, raw: str = "") -> bool:  # noqa: ANN001

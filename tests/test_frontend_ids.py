@@ -16,9 +16,10 @@ from __future__ import annotations
 import re
 from collections import Counter
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._css_paths import css_text
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 
@@ -61,6 +62,7 @@ RUNTIME_IDS = {
     "doc-new-diagram",
     "doc-export-svg",
     "library-docs-new-diagram",
+    "library-docs-today",
     "library-docs-empty-diagram",
 }
 
@@ -98,19 +100,19 @@ def _frontend_js() -> str:
     files' own $("...") lookups.
     """
     app = app_js_text()
-    whiteboard = (INDEX.parent / "js" / "whiteboard.js").read_text(encoding="utf-8")
+    whiteboard = frontend_text("whiteboard.js")
     graph = (INDEX.parent / "js" / "graph.js").read_text(encoding="utf-8")
     documents = (INDEX.parent / "js" / "documents.js").read_text(encoding="utf-8")
     library = (INDEX.parent / "js" / "library.js").read_text(encoding="utf-8")
-    dashboard = (INDEX.parent / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     settings = (INDEX.parent / "js" / "settings.js").read_text(encoding="utf-8")
     timeline = (INDEX.parent / "js" / "timeline.js").read_text(encoding="utf-8")
     palette = (INDEX.parent / "js" / "palette.js").read_text(encoding="utf-8")
-    avatars = (INDEX.parent / "js" / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     avatars += "\n" + (INDEX.parent / "js" / "atlas.js").read_text(encoding="utf-8")
     documents_code = (INDEX.parent / "js" / "documents-code.js").read_text(encoding="utf-8")
-    documents_prose = (INDEX.parent / "js" / "documents-prose.js").read_text(encoding="utf-8")
-    whiteboard_map = (INDEX.parent / "js" / "whiteboard-map.js").read_text(encoding="utf-8")
+    documents_prose = unwrapped((INDEX.parent / "js" / "documents-prose.js").read_text(encoding="utf-8"))
+    whiteboard_map = frontend_text("whiteboard-map.js")
     #: The board's command table and its sidebar (2026-10-05).
     whiteboard_extras = "\n".join(
         (INDEX.parent / "js" / name).read_text(encoding="utf-8")
@@ -213,7 +215,7 @@ def test_rediscover_never_offers_the_note_it_is_already_showing():
     # which is where this guard still belongs. Pointed at the function that
     # holds the behaviour rather than relaxed: the "Another" button is exactly
     # as broken as it ever was if it can hand back the note on screen.
-    app = (INDEX.parent / "js" / "dashboard.js").read_text(encoding="utf-8")
+    app = frontend_text("dashboard.js")
     start = app.index("async function renderRandomShuffle(")
     body = app[start : start + 2200]
     assert "entries.filter(" in body, "the current note is not excluded from the pool"
@@ -224,7 +226,7 @@ def test_rediscover_disables_another_when_there_is_nothing_else_to_show():
     """A live-looking button that cannot do anything is the exact shape of
     "this control is broken", trap 12, arriving by a new route."""
     # renderRandomShuffle holds the shuffle now, see the note above.
-    app = (INDEX.parent / "js" / "dashboard.js").read_text(encoding="utf-8")
+    app = frontend_text("dashboard.js")
     start = app.index("async function renderRandomShuffle(")
     # The end of the function, not a fixed character count. A 2600-char window
     # was doing this job and a comment added inside the function pushed the
@@ -421,12 +423,11 @@ def test_the_digest_is_never_off_for_want_of_a_model():
     model the composer says the week (`review_digest.week`), so the widget carries
     no model gate and no offline line. The shared line the status poll fills
     (`[data-offline-line]`, with the Settings link) stays for the others."""
-    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    dashboard = (js / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     widget = dashboard[dashboard.index("async function renderDigestWidget(") :]
     widget = widget[: widget.index("\n}\n")]
     assert "needsModel" not in widget and "offlineLine" not in widget
-    status = (js / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     sync = status[status.index("function syncModelGatedControls(") :]
     sync = sync[: sync.index("\n}\n")]
     assert '"[data-offline-line]"' in sync and "renderAiOfflineNotice(line" in sync
@@ -438,5 +439,5 @@ def test_a_browser_download_says_so():
     save = skills[skills.index("async function saveFile(") :]
     save = save[: save.index("\n}\n")]
     browser_half = save[save.index("downloadBlob(blob, filename)") :]
-    assert "toast(`Downloaded ${filename}" in browser_half
+    assert "toast(voiceLine(\"done\", `Downloaded ${filename}" in browser_half
 

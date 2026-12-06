@@ -4,10 +4,11 @@ virtual authenticator (hasPrf); these hold the wiring in place."""
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 from pathlib import Path
 
 from tessellate.ai import help_chat
-from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -54,7 +55,7 @@ def test_settings_has_the_switch_with_its_help_beside_the_pin():
         "initHelpToggles(head);",
     ):
         assert needle in HELLO, needle
-    controls = unwrapped((JS / "settings-controls.js").read_text(encoding="utf-8"))
+    controls = with_pieces("settings-controls.js")
     assert 'privateSpaces("hello", "settings", info.hello)' in controls
 
 

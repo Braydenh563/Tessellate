@@ -20,15 +20,15 @@ import subprocess
 
 from pathlib import Path
 
-from tests._js_scope import unwrapped
 
 import pytest
 
 from tests.test_companion_landing_1683k import landing_js
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: the throw itself moved to the lazy companion-throw.js (INBOX 1301 D6).
-AV = "\n".join(unwrapped((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8")) for n in ("avatars.js", "companion-throw.js"))
+AV = "\n".join(frontend_text(n) for n in ("avatars.js", "companion-throw.js"))
 HELP = help_more_text()
 
 
@@ -146,14 +146,15 @@ def test_the_flight_is_one_frame_loop_on_transforms_and_lands_as_a_drop() -> Non
     # round the old spot (`nameMarkBuddyThrowSpot`, worked out before the last
     # frame's writes), and kept as the tab's spot.
     spot = _fn("nameMarkBuddyThrowSpot")
-    assert "nameMarkBuddyDrop(s.x, s.y)" in spot and "nameMarkBuddyChoose" not in land + spot
+    assert "nameMarkBuddyDrop(s.x, s.y" in spot and "nameMarkBuddyChoose" not in land + spot
     assert "spots[tab] = nameMarkBuddySpotFor(spot);" in land
     # Any landing on a surface it cannot stand on steps along it a little way,
     # never up to the top bar (seed 2 of throwfates.js; INBOX 1302 widened it
     # from splats); further than that, the nearest open air (INBOX 1402: it
     # went "across the screen" along the bar, so the reach is no longer the
     # window's width).
-    assert "s.on && spot.y < s.y - 40" in spot and "nameMarkBuddyDrop(s.x, s.y, NMB_LAND_NEAR)" in spot
+    # (Moved, 1402 again: the bounded drop at NMB_LAND_REACH replaces the retry.)
+    assert "nameMarkBuddyDrop(s.x, s.y, NMB_LAND_REACH, true)" in spot
     assert "nameMarkBuddyLandNear(s.x, s.y, spot)" in spot and "innerWidth" not in spot
     assert "nameMarkBuddyToss" not in AV
 

@@ -136,7 +136,7 @@ def test_an_arrow_end_drags_to_another_block_and_the_reconnect_is_one_change():
     assert "is already connected to" in PICK and '"Escape"' in PICK and "setPointerCapture" in PICK
     end = CSS[CSS.index(".dgm-end {") : CSS.index("}", CSS.index(".dgm-end {"))]
     assert "pointer-events: auto;" in end and "touch-action: none;" in end and "inline-size: 12px;" in end
-    assert "inline-size: 44px;" in CSS[CSS.index("@media (pointer: coarse) {\n  .dgm-end {") :][:120]
+    assert "inline-size: var(--target-min);" in CSS[CSS.index("@media (pointer: coarse) {\n  .dgm-end {") :][:120]
 
 
 @needs_node

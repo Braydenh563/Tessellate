@@ -69,18 +69,22 @@
     // The model-size choice only means anything once faster-whisper is
     // actually there to load one.
     const voiceExtra = body.extras.find((e) => e.id === "voice");
+    //: A fresh read, not the cached one: other surfaces leave `prefsCache` holding a few keys
+    //: (desk-companion.js). The three option rows are on screen whether or not faster-whisper
+    //: is installed (only the size picker waits for it), so they read the saved values either
+    //: way: unfilled, the skip switch showed off over a saved on (L-ui-modernisation-82).
+    prefsCache = (await apiJson("/preferences").catch(() => null)) || prefsCache;
+    $("voice-skip-silence").checked = prefsCache?.voice_skip_silence ?? true;
+    $("voice-language-select").value = prefsCache?.voice_language || "";
+    $("voice-vocabulary").value = prefsCache?.voice_vocabulary || "";
     const wrap = $("voice-model-wrap");
     if (wrap) {
       wrap.classList.toggle("hidden", !voiceExtra?.installed);
       $("voice-model-state")?.classList.toggle("hidden", !voiceExtra?.installed);
       if (voiceExtra?.installed) {
-        if (!prefsCache) prefsCache = await apiJson("/preferences").catch(() => null);
         $("voice-model-select").value = prefsCache?.voice_model || "base";
         voiceModelsWire();
         voiceModelsPaint();
-        $("voice-skip-silence").checked = prefsCache?.voice_skip_silence ?? true;
-        $("voice-language-select").value = prefsCache?.voice_language || "";
-        $("voice-vocabulary").value = prefsCache?.voice_vocabulary || "";
       }
     }
   }
@@ -165,7 +169,7 @@
         const done = await apiJson(`/voice/models/${encodeURIComponent(size)}`, { method: "DELETE" });
         toast(done.message);
       } catch (error) {
-        toast(error.message || "Couldn't remove that model.", true);
+        toast(error.message || voiceLine("failed", "remove that model"), true);
       }
       voiceModelsPaint();
     });
@@ -179,9 +183,23 @@
   //: measured). A row whose state is unchanged is kept as it is; the one
   //: installing only has its step text swapped; a changed row replaces itself.
   function packagesRowKey(extra, body) {
-    const { step, ...rest } = extra;
+    const { step, fraction, ...rest } = extra;
     const item = packagesUi.bulkSeen && !body.bulk?.running ? (body.bulk?.items || []).find((row) => row.id === extra.id) : null;
     return JSON.stringify([rest, Boolean(body.running), item]);
+  }
+
+  //: A download knows its bytes, so its bar is a real fraction (0 to 1, from
+  //: `/extras`); pip does not, so a bar with no value stays the moving one.
+  function packagesSetBar(bar, fraction) {
+    if (!bar) return;
+    if (typeof fraction === "number" && fraction >= 0 && fraction <= 1) {
+      bar.max = 1;
+      bar.value = fraction;
+      bar.title = `${Math.round(fraction * 100)}%`;
+    } else {
+      bar.removeAttribute("value");
+      bar.removeAttribute("title");
+    }
   }
 
   function packagesPaintRows(list, body) {
@@ -190,7 +208,10 @@
       const key = packagesRowKey(extra, body);
       const kept = old.get(`extra-row-${extra.id}`);
       if (kept && kept._packagesKey === key) {
-        if (extra.installing) kept.querySelector(".extras-install-progress-text").textContent = extra.step || "Installing…";
+        if (extra.installing) {
+          kept.querySelector(".extras-install-progress-text").textContent = extra.step || "Installing…";
+          packagesSetBar(kept.querySelector(".extras-install-progress-bar"), extra.fraction);
+        }
         const pick = kept.querySelector(".extras-pick");
         if (pick) pick.checked = packagesUi.selected.has(extra.id);
         return kept;
@@ -302,6 +323,16 @@
           );
           install.dataset.packagesFocus = `bundle-install-${bundle.id}`;
           actions.appendChild(install);
+        } else if (installed < members.length && !body.running) {
+          //: Audit 1029 W24 (L518): a count short of whole with no Install said
+          //: nothing about why; the package's own reason does.
+          const why = members.find((extra) => !extra.installed && extra.unavailable)?.unavailable;
+          if (why) {
+            const said = document.createElement("span");
+            said.className = "muted text-sm extras-bundle-why";
+            said.textContent = why;
+            actions.appendChild(said);
+          }
         }
         const reinstallable = members.filter((extra) => packagesCan(extra, "reinstall"));
         const removable = members.filter((extra) => packagesCan(extra, "uninstall"));
@@ -355,7 +386,9 @@
         const meta = document.createElement("p");
         meta.className = "muted extras-meta";
         meta.textContent = members.map((extra) => String(extra.packages[0] || extra.id).split(/[[\s]/)[0]).join(", ");
-        li.append(about, meta);
+        const more = packagesMore();
+        more.append(about, meta);
+        li.append(more);
         //: No Install above when every missing package cannot be installed in one click: say so (W24).
         if (!missing.length && members.some((extra) => extra.unavailable && !extra.installed)) {
           const why = document.createElement("p");
@@ -417,6 +450,17 @@
     return pick;
   }
 
+  //: A closed "Details" fold below 600px, open above it (set once, when the row is drawn).
+  function packagesMore() {
+    const more = document.createElement("details");
+    more.className = "extras-more";
+    more.open = !matchMedia("(max-width: 599.98px)").matches;
+    const summary = document.createElement("summary");
+    summary.textContent = "Details";
+    more.append(summary);
+    return more;
+  }
+
   function packagesRow(extra, body) {
     const li = document.createElement("li");
     li.className = "extras-row";
@@ -455,6 +499,7 @@
       text.textContent = extra.step || "Installing…";
       const bar = document.createElement("progress");
       bar.className = "task-progress extras-install-progress-bar";
+      packagesSetBar(bar, extra.fraction);
       busy.append(text, bar);
       actions.appendChild(busy);
     } else if (extra.queued) {
@@ -486,7 +531,10 @@
     const enables = document.createElement("p");
     enables.className = "muted extras-enables";
     enables.textContent = extra.enables;
-    li.appendChild(enables);
+    //: On a phone the description and facts fold under a "Details" line: 29 rows of 300px made Extras 12,557px
+    //: tall (L-ui-modernisation-372). Open at desktop widths, where they cost a line or two.
+    const more = packagesMore();
+    more.append(enables);
 
     //: Installed, the row says what is there: its version and the size of its
     //: own files (never its dependencies', core/extras.footprint). Before,
@@ -497,7 +545,8 @@
       ? [extra.packages.join(", "), extra.version ? `version ${extra.version}` : "", extra.disk_bytes ? `${formatFileSize(extra.disk_bytes)} on disk` : ""]
       : [extra.packages.join(", "), extra.size];
     meta.textContent = [...facts, extra.licence].filter(Boolean).join(" · ");
-    li.appendChild(meta);
+    more.append(meta);
+    li.appendChild(more);
 
     //: How it ended in the bulk action this screen started: a failure or a
     //: skip in its own words, under the row it is about.
@@ -518,14 +567,14 @@
       const caveat = document.createElement("p");
       caveat.className = "muted extras-caveat";
       setLabel(caveat, `ph:warning ${extra.caveat}`);
-      li.appendChild(caveat);
+      more.appendChild(caveat);
     }
     // The reason the button is grey, in full: also enforced by core/extras.py.
     if (extra.unavailable) {
       const why = document.createElement("p");
       why.className = "muted extras-caveat";
       setLabel(why, `ph:traffic-cone ${extra.unavailable}`);
-      li.appendChild(why);
+      more.appendChild(why);
     }
     return li;
   }

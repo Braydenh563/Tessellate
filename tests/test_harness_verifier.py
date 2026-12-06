@@ -379,13 +379,13 @@ def test_a_second_move_is_not_a_second_correction(app_state, session):
 
 
 def _actions(session) -> list[str]:
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return [row.action for row in session.query(AuditLog).order_by(AuditLog.id.desc()).all()]
 
 
 def test_the_correction_carries_both_categories_and_the_note(app_state, session):
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     _correct(session, "ring the landlord back", "Work", "House")
     row = (
@@ -429,10 +429,9 @@ def test_a_category_with_no_corrections_adds_nothing_to_the_prompt(app_state, se
 
 
 def _refile_as(monkeypatch, category: str, method: str) -> None:
-    from tessellate.api import routes_entries
-
+    from tessellate.entry import assist
     monkeypatch.setattr(
-        routes_entries.janitor, "categorise", lambda *a, **k: (category, 81, method)
+        assist.janitor, "categorise", lambda *a, **k: (category, 81, method)
     )
 
 

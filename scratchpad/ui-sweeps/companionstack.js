@@ -17,7 +17,7 @@
 //   overBot   rows inside the bottom bar's rect;
 //   pastClip  rows outside the perch's own clip box (its scroll area's
 //             visible box under the top bar and any bar sticking in it, over
-//             the bottom bar: `nameMarkBuddyBand`).
+//             the bottom bar: `nmb.sweep.nameMarkBuddyBand`).
 // Each is judged only on the frames its perch (the card's top edge) has
 // itself gone under that line: "exactly like its perch". At rest, a head
 // over a bar is drawn whole, by design (the band is widened for it), so
@@ -57,7 +57,7 @@ const CARD = {
       }
     }, 32 - docs);
   }
-  await page.evaluate((k) => { const b = document.getElementById('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, KIND);
+  await page.evaluate((k) => { const b = $('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, KIND);
   await page.evaluate(() => localStorage.removeItem('nm-buddy-spots'));
   if (SCALE !== 1) await page.evaluate((s) => nameMarkBuddySetSize(s, true), SCALE);
   let bad = 0;
@@ -68,7 +68,9 @@ const CARD = {
     if (tab === 'notes') await page.evaluate(() => typeof loadEntries === 'function' && loadEntries()).catch(() => {});
     if (tab === 'library') await page.evaluate(async () => { await ensureModule('library'); await loadLibrary(); }).catch(() => {});
     if (tab === 'chat') {
-      await page.evaluate(() => {
+      // addBubble is chat-turn.js's, a lazy bundle (lazy-entries.js chatTurn) a send would fetch.
+      await page.evaluate(async () => {
+        await ensureModule('chatTurn');
         if (document.querySelectorAll('#chat-messages > .msg').length > 20) return;
         for (let i = 0; i < 14; i += 1) {
           addBubble('user', `Question number ${i} about my notes, with a few more words`);
@@ -81,12 +83,12 @@ const CARD = {
       const setup = await page.evaluate(({ sel, where }) => {
         const cards = [...document.querySelectorAll(sel)].filter((el) => el.getBoundingClientRect().width > 200);
         if (!cards.length) return { error: `no ${sel}` };
-        const scroller = nameMarkBuddyScroller(cards[0]);
+        const scroller = nmb.sweep.nameMarkBuddyScroller(cards[0]);
         if (!scroller) return { error: 'no scroller', n: cards.length };
         const card = cards[Math.min(cards.length - 1, Math.floor(cards.length * 0.5))];
         // The line its perch is cut at: the area's visible box, under the top
         // bar and any bar that sticks in the area, over the bottom bar.
-        const { lo: clipTop, hi: clipBot } = nameMarkBuddyBand(scroller, card);
+        const { lo: clipTop, hi: clipBot } = nmb.sweep.nameMarkBuddyBand(scroller, card);
         // A card half way down the list, scrolled to where the case wants
         // its top edge: 260px under the area's top (low), or 20px (high), so
         // its figure's head is over whatever is above the area.
@@ -181,8 +183,11 @@ const CARD = {
       };
       results.push(sum);
       console.log(JSON.stringify(sum));
-      if (!ride.length || sum.overTopMax > 0 || sum.overBotMax > 0 || sum.pastClipMax > 0) bad += 1;
-      await page.evaluate(() => { const s = nameMarkBuddyScroller(document.querySelector('[data-probe-card]')); if (s) s.scrollTop = 0; });
+      //: Dropped low over a card that ends near the bottom bar, it can perch on the bar (`edge: "bar"`), which
+      //: does not scroll: nothing rides, so that drop is reported and the ride is asked of the other.
+      const onBar = sum.landed?.edge === 'bar';
+      if ((!ride.length && !onBar) || sum.overTopMax > 0 || sum.overBotMax > 0 || sum.pastClipMax > 0) bad += 1;
+      await page.evaluate(() => { const s = nmb.sweep.nameMarkBuddyScroller(document.querySelector('[data-probe-card]')); if (s) s.scrollTop = 0; });
       await page.waitForTimeout(400);
     }
   }
@@ -191,8 +196,8 @@ const CARD = {
     const buddy = document.getElementById('nm-buddy');
     const { top } = nameMarkBuddyLedges();
     nameMarkBuddyIndexReset();
-    const obstacles = nameMarkBuddyObstacles(nameMarkBuddyTab());
-    const landed = nameMarkBuddyPerches(nameMarkBuddyTab()).find((p) => p.kind === 'hang' && !nameMarkBuddyHits(p.x, p.y, p.pose, obstacles, p.legs));
+    const obstacles = nmb.sweep.nameMarkBuddyObstacles(nameMarkBuddyTab());
+    const landed = nmb.sweep.nameMarkBuddyPerches(nameMarkBuddyTab()).find((p) => p.kind === 'hang' && !nmb.sweep.nameMarkBuddyHits(p.x, p.y, p.pose, obstacles, p.legs));
     if (!landed) return { error: 'no hang perch' };
     nameMarkBuddyMoveTo(buddy, landed, true);
     const band = document.getElementById('nm-buddy-band');
@@ -208,6 +213,8 @@ const CARD = {
   console.log('bar', JSON.stringify(bar));
   if (bar.error || bar.riding || bar.bandZ <= bar.barZ) bad += 1;
   await browser.close();
+  //: Every tab still has a perch that rides.
+  for (const tab of new Set(results.map((r) => r.tab))) if (results.filter((r) => r.tab === tab).every((r) => !r.ridingFrames)) bad += 1;
   console.log(bad ? `FAIL ${bad}` : 'ok');
   process.exit(bad ? 1 : 0);
 })();

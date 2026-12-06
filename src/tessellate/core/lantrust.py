@@ -39,14 +39,17 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import hashlib
 import json
+import logging
 import os
 import threading
 import time
 from pathlib import Path
 
 from tessellate.core import netid
+from tessellate.core.lantrust_names import device_hash, plain_address  # noqa: F401  # re-exported
+
+log = logging.getLogger(__name__)
 
 FILE_NAME = "lan-trust.json"
 DEVICE_COOKIE = "mm_device"
@@ -66,7 +69,35 @@ _changed = threading.Condition(_lock)
 _gate: dict = {"open": False, "reason": "off", "network": None, "checked": 0.0}
 #: A holder rather than a bare module global: CodeQL read the global as unused.
 _run: dict[str, dict | None] = {"allowance": None}
+#: How long, from the first read that found the route but not the router's
+#: hardware address (an ARP entry aged out on a quiet link), the last network
+#: is kept. Without it one stale entry shut the port and reset every open
+#: connection (CI, PR 223 ca77baf3). It is time, not a count of reads: an
+#: address change makes the accept loop read at once, again and again, and a
+#: count was spent in a second (CI, #226 477cbe0a). A different router
+#: answers at once, and no route at all is `no_network` at once, so only a
+#: silent router waits. It never carries over a restart (module state starts
+#: empty) or a listener start (`fresh`).
+MISSED_KEEP_SECONDS = 75.0
+_missed: dict = {"since": None}
+#: The pause before a second look when a live reading finds no address at all
+#: while the port is open (L-general-93). An address list read empty for an
+#: instant (CI: a TLS handshake reset after two good requests) shut the port and
+#: reset every connection in the kernel's backlog. With no address no other
+#: device can reach the port, so the second look costs nothing; a real loss of
+#: the network still shuts it on that look.
+OFFLINE_RECHECK_SECONDS = 0.25
+
+
+def _now() -> float:
+    return time.monotonic()
+
+
 _pending: dict[str, dict] = {}
+#: The data folder the held requests are kept in (`lan-pending.json`), set the
+#: first time a call names it, so a restart gives the phone's wait back.
+_home: dict[str, Path | None] = {"dir": None}
+PENDING_FILE = "lan-pending.json"
 _version = 0
 #: Event-loop waiters (`wait_version_change`), woken by `_bump` rather than
 #: polling: a watch held open for 25 s used to wake 50 times to ask "yet?".
@@ -141,11 +172,26 @@ def load(data_dir: Path) -> dict:
         # Only a literal True opens anything; only a literal False stops asking.
         "any_network": raw.get("any_network") is True,
         "ask_new_devices": raw.get("ask_new_devices") is not False,
+        #: Brief 40: the app over plain http on this network, off unless a literal True.
+        "plain_http": raw.get("plain_http") is True,
         "untrusted": untrusted[:MAX_NETWORKS],
         "turned_on": when("turned_on"),
         "last_used": when("last_used"),
         "switched_off": switched_off if isinstance(switched_off, str) else "",
     }
+
+
+#: data dir -> the plain-http flag: the LAN port asks it on every connection,
+#: on the event loop, so it is read from disk once and again after each save
+#: (review 5883463715), not parsed per connection.
+_plain_http: dict[str, bool] = {}
+
+
+def plain_http_on(data_dir: Path) -> bool:
+    key = str(data_dir)
+    if key not in _plain_http:
+        _plain_http[key] = load(data_dir)["plain_http"]
+    return _plain_http[key]
 
 
 def save(data_dir: Path, state: dict) -> None:
@@ -156,6 +202,7 @@ def save(data_dir: Path, state: dict) -> None:
     with os.fdopen(fd, "w", encoding="utf-8") as out:
         json.dump(state, out, indent=1)
     os.replace(partial, path)
+    _plain_http.pop(str(data_dir), None)
     with contextlib.suppress(OSError):
         os.chmod(path, 0o600)
 
@@ -258,15 +305,75 @@ def _online() -> bool:
         return False
 
 
+#: This computer's addresses now; netbind sets it, as with `online_probe`.
+addresses_probe = None
+
+
+def _here(last: netid.Network | None) -> bool | None:
+    """Whether this computer is still on `last`: its address held and no other readable
+    gateway (another Wi-Fi hands out the same address, review of PR 253); None, cannot tell."""
+    if last is None or not last.address or addresses_probe is None:
+        return None
+    if netid.gateway() not in ("", last.gateway):
+        return False
+    try:
+        return last.address in addresses_probe()
+    except OSError:
+        return None
+
+
+def _held_reading() -> netid.Network | None:
+    """The last reading while a fresh one finds nothing but `_here` holds (L-world-class-240):
+    a router mid-ARP (`/proc/net/arp` flags 0x0) read as an unknown network, closed the port and
+    dropped every open connection. `_read_network` bounds the hold by MISSED_KEEP_SECONDS."""
+    last = _gate["network"]
+    return last if _here(last) else None
+
+
+def _address_gone() -> bool:
+    """Another network or none, so the stale-router grace does not hold it either
+    (L-world-class-240 with L-whiteboard-33's 75 s grace)."""
+    return _here(_gate["network"]) is False
+
+
 _UNREAD = object()
 
 
-def refresh(data_dir: Path, network=_UNREAD, *, online: bool | None = None) -> dict:  # noqa: ANN001  # a netid.Network, None, or unread
+def _look(online: bool | None, fresh: bool) -> tuple[netid.Network | None, netid.Network | None, bool]:
+    """One reading: the network, the last one `_here` still holds, and whether any address is up."""
+    network = netid.read()
+    held = None if network is not None or fresh else _held_reading()
+    if online is None:
+        online = network is not None or held is not None or _online()
+    return network, held, online
+
+
+def _read_network(online: bool | None, *, fresh: bool = False) -> tuple[netid.Network | None, bool | None]:
+    """A live reading, with the last network kept for MISSED_KEEP_SECONDS
+    while reads find the route but not the router; `fresh` keeps nothing.
+    No address at all under an open gate is looked at twice (OFFLINE_RECHECK_SECONDS)."""
+    network, held, seen = _look(online, fresh)
+    if online is None and not fresh and not seen and _gate["open"]:
+        time.sleep(OFFLINE_RECHECK_SECONDS)
+        network, held, seen = _look(online, fresh)
+    online = seen
+    with _lock:  # the accept loop and a listener start both refresh
+        if network is None and not fresh and _gate["network"] is not None and (held is not None or (online and not _address_gone())):
+            since = _missed["since"] if _missed["since"] is not None else _now()
+            _missed["since"] = since
+            if _now() - since < MISSED_KEEP_SECONDS:
+                return _gate["network"], online
+        _missed["since"] = None
+    return network, online
+
+
+def refresh(data_dir: Path, network=_UNREAD, *, online: bool | None = None, fresh: bool = False) -> dict:  # noqa: ANN001  # a netid.Network, None, or unread
     """Read the network again and decide whether the LAN port may be open."""
     if network is _UNREAD:
-        network = netid.read()
+        network, online = _read_network(online, fresh=fresh)
     if online is None:
         online = network is not None or _online()
+    adopt(data_dir)  # the requests a restart interrupted come back with the LAN listener
     with _lock:
         state = load(data_dir)
         allowance = _run["allowance"]
@@ -284,6 +391,10 @@ def refresh(data_dir: Path, network=_UNREAD, *, online: bool | None = None) -> d
         before = (_gate["open"], _gate["reason"], _gate["network"] and _gate["network"].key)
         _gate.update(open=opened, reason=reason, network=network, checked=time.time())
         if before != (opened, reason, network and network.key):
+            # Reason only: the network's names stay out of the log. Beside the
+            # listener's lines, this tells a gate that shut under an open
+            # connection from a connection that closed on its own (L133 LAN row).
+            log.info("Other devices: the gate is %s (%s).", "open" if opened else "shut", reason)
             _bump()
         return status()
 
@@ -328,7 +439,7 @@ def remember_current(data_dir: Path) -> dict:
             if not any(n["key"] == network.key and n.get("blocked") for n in state["untrusted"]):
                 _remember(state, network)
                 save(data_dir, state)
-    return refresh(data_dir, network)
+    return refresh(data_dir)  # reads again through the missed-read hold, not with this one bare reading
 
 
 def allow_current(data_dir: Path) -> dict:
@@ -547,33 +658,21 @@ def touch_version() -> None:
 
 
 def set_flag(data_dir: Path, name: str, value: bool) -> None:
-    if name not in ("any_network", "ask_new_devices"):
+    if name not in ("any_network", "ask_new_devices", "plain_http"):
         raise ValueError(name)
     with _lock:
         state = load(data_dir)
         state[name] = bool(value)
         save(data_dir, state)
-    refresh(data_dir, _gate["network"])
+    refresh(data_dir, _gate["network"])  # a flag does not change the network: the gate's own reading stands
 
 
 # --- devices -------------------------------------------------------------------
 
 
-def device_hash(raw: str | None) -> str:
-    if not raw:
-        return ""
-    return hashlib.sha256(raw.encode("utf-8", "replace")).hexdigest()[:32]
-
-
 def device_known(data_dir: Path, raw: str | None) -> bool:
     found = device_hash(raw)
     return bool(found) and any(d["id"] == found for d in load(data_dir)["devices"])
-
-
-def plain_address(address: str) -> str:
-    """An IPv4 client on a dual-stack socket arrives as ::ffff:10.1.0.15; the
-    person reads, and the lists keep, 10.1.0.15."""
-    return address[7:] if address[:7].lower() == "::ffff:" and "." in address else address
 
 
 def touch_device(data_dir: Path, raw: str | None, address: str) -> None:
@@ -607,39 +706,70 @@ def remember_device(data_dir: Path, raw: str, name: str, address: str) -> str:
     return found
 
 
-def device_name(user_agent: str | None) -> str:
-    """"iPhone, Safari": enough to tell which device is asking."""
-    ua = user_agent or ""
-    kind = "A device"
-    for needle, name in (
-        ("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android device"),
-        ("Macintosh", "Mac"), ("Windows", "Windows computer"), ("CrOS", "Chromebook"),
-        ("Linux", "Linux computer"),
-    ):
-        if needle in ua:
-            kind = name
-            break
-    browser = ""
-    for needle, name in (
-        ("Edg/", "Edge"), ("Firefox/", "Firefox"), ("FxiOS", "Firefox"), ("CriOS", "Chrome"),
-        ("Chrome/", "Chrome"), ("Safari/", "Safari"),
-    ):
-        if needle in ua:
-            browser = name
-            break
-    return f"{kind}, {browser}" if browser else kind
+def _write_pending() -> None:
+    """Keep the held requests on disk (0600, like the trust file); best effort."""
+    home = _home["dir"]
+    if home is None:
+        return
+    path = Path(home) / PENDING_FILE
+    try:
+        if not _pending:
+            path.unlink(missing_ok=True)
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(f".{os.getpid()}.part")
+        fd = os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as out:
+            json.dump(list(_pending.values()), out)
+        os.replace(partial, path)
+    except OSError:
+        pass  # a request that is not kept only costs the phone one more tap after a restart
+
+
+def adopt(data_dir: Path) -> None:
+    """Bind to `data_dir` and take back the requests a restart interrupted
+    (those not yet past `PENDING_SECONDS`). Cheap after the first call."""
+    with _lock:
+        if _home["dir"] is not None and Path(_home["dir"]) == Path(data_dir):
+            return
+        _home["dir"] = Path(data_dir)
+        try:
+            raw = json.loads((Path(data_dir) / PENDING_FILE).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        now = time.time()
+        for held in raw if isinstance(raw, list) else []:
+            if (
+                isinstance(held, dict)
+                and isinstance(held.get("id"), str)
+                and isinstance(held.get("at"), (int, float))
+                and now - held["at"] <= PENDING_SECONDS
+                and held.get("decision") in (None, "allowed", "denied")
+            ):
+                _pending.setdefault(
+                    held["id"],
+                    {k: held.get(k, "") for k in ("id", "name", "address")}
+                    | {"at": float(held["at"]), "decision": held["decision"]},
+                )
+        if _pending:
+            _bump()
 
 
 def _expire(now: float) -> None:
-    for key in [k for k, p in _pending.items() if now - p["at"] > PENDING_SECONDS]:
+    gone = [k for k, p in _pending.items() if now - p["at"] > PENDING_SECONDS]
+    for key in gone:
         del _pending[key]
+    if gone:
+        _write_pending()
 
 
-def hold(raw: str, name: str, address: str) -> dict:
+def hold(raw: str, name: str, address: str, data_dir: Path | None = None) -> dict:
     """Hold a sign-in from a new device until this computer answers."""
     found = device_hash(raw)
     address = plain_address(address)
     now = time.time()
+    if data_dir is not None:
+        adopt(data_dir)
     with _lock:
         _expire(now)
         held = _pending.get(found)
@@ -651,6 +781,7 @@ def hold(raw: str, name: str, address: str) -> dict:
                 del _pending[oldest]
             held = {"id": found, "name": name, "address": address, "at": now, "decision": None}
             _pending[found] = held
+            _write_pending()
             _bump()
         return dict(held)
 
@@ -672,6 +803,8 @@ def decide(data_dir: Path, device_id: str, allow: bool) -> bool:
         if held is None or held["decision"] is not None:
             return False
         held["decision"] = "allowed" if allow else "denied"
+        adopt(data_dir)
+        _write_pending()
         if allow:
             state = load(data_dir)
             if not any(d["id"] == device_id for d in state["devices"]):
@@ -707,6 +840,7 @@ def settle(raw: str) -> None:
     """The held sign-in got its answer to the device: forget the request."""
     with _lock:
         if _pending.pop(device_hash(raw), None) is not None:
+            _write_pending()
             _bump()
 
 
@@ -725,7 +859,8 @@ def forget_device(data_dir: Path, device_id: str) -> bool:
             return False
         state["devices"] = kept
         save(data_dir, state)
-        _pending.pop(device_id, None)
+        if _pending.pop(device_id, None) is not None:
+            _write_pending()
         _bump()
     return True
 
@@ -734,6 +869,8 @@ def reset_for_tests() -> None:
     with _lock:
         _gate.update(open=False, reason="off", network=None, checked=0.0)
         _run["allowance"] = None
+        _missed["since"] = None
         _pending.clear()
+        _home["dir"] = None
         _used.update(at=0.0, written=0.0)
         _bump()

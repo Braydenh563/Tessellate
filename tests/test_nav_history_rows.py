@@ -32,11 +32,13 @@ JS = ROOT / "frontend" / "js"
 NAV_HISTORY = _js_scope.unwrapped((JS / "nav-history.js").read_text(encoding="utf-8"))
 #: Every script the helpers could live in: the boot list ends before the
 #: dashboard, and `noteRowImage` is the dashboard rows' own.
-SOURCE = app_js_text() + "\n" + (JS / "dashboard.js").read_text(encoding="utf-8")
+def _source() -> str:
+    """Built per use, not held from collection on: the app's code plus a file is 27 MB a copy."""
+    return app_js_text() + "\n" + frontend_text("dashboard.js")
 
 
 def _grab(pattern: str, what: str) -> str:
-    match = re.search(pattern, SOURCE, re.S | re.M)
+    match = re.search(pattern, _source(), re.S | re.M)
     assert match, f"{what} is gone from the app's scripts"
     return match.group(0)
 
@@ -136,7 +138,7 @@ def test_the_list_is_capped_and_says_how_much_is_left():
 def test_the_rows_are_a_lazy_bundle_with_its_own_stylesheet():
     app = (JS / "app.js").read_text(encoding="utf-8")
     assert 'navHistory: ["/css/nav-history-lazy.css", "/js/nav-history.js"]' in app
-    nav = (JS / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "function renderNavHistoryMenu" not in nav, "the rows moved out of the boot script"
     opener = re.search(r"async function openNavHistoryMenu\(anchorEl\) \{(.*?)\n\}", nav, re.S)
     assert opener, "openNavHistoryMenu must be async: it fetches the rows first"

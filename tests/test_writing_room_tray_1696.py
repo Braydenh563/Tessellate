@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._objmove_node import needs_node, run
 
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _adder() -> str:
-    src = (ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+    src = unwrapped((ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8"))
     return re.search(r"^function addDraftSource\(entry\) \{.*?^\}", src, re.S | re.M).group(0)
 
 

@@ -43,6 +43,25 @@ RELATIVE_FLOOR = 0.3
 #: more when the heading holds every one of them: "Harbor launch plan" is the
 #: note about the Harbor launch plan, whatever its sentences repeat.
 TITLE_WEIGHT = 1.0
+#: A note named for the subject lends its name to every sentence, so a long
+#: dated list under it would fill the answer (INBOX 1544): of the sentences
+#: that score on the name alone, this many are kept from one note.
+TITLE_ONLY_PER_NOTE = 2
+#: Only a dated line is a list entry in that sense ("Crown fitting on 2 June");
+#: an undated sentence under the name is a fact about it ("Rent is $1,200").
+_DATED = re.compile(
+    r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{4}-\d\d-\d\d\b",
+    re.I,
+)
+
+
+def _note_is_full(s: Sentence, counts: Counter[int], by_name: Counter[int], per_note: int) -> bool:
+    return counts[s.note_id] >= per_note or (_lent_by_name(s) and by_name[s.note_id] >= TITLE_ONLY_PER_NOTE)
+
+
+def _lent_by_name(s: Sentence) -> bool:
+    """A dated line that scores on its note's name alone (the list the cap keeps short)."""
+    return not s.own and bool(_DATED.search(s.text))
 
 
 #: A note holding no more than this share of the question's words is about
@@ -148,7 +167,7 @@ def superseded(terms: list[str], views: list) -> set[int]:
     return {id(v) for v in views if v.written and v.written < newest and any(_holds(_stem(t), v.words | v.title_words) for t in terms)}
 
 
-def _score(shape: str, terms: list[str], views: list[NoteView]) -> list[Sentence]:
+def _score(shape: str, terms: list[str], views: list[NoteView], *, carrier: bool = False) -> list[Sentence]:
     """Every sentence scored: BM25 over the sentences of the notes found, plus
     the note's title, the question's shape and the note's retrieval rank.
 
@@ -160,7 +179,7 @@ def _score(shape: str, terms: list[str], views: list[NoteView]) -> list[Sentence
     pool = [s for view in views for s in view.sentences]
     if not pool:
         return []
-    scorer = _Scorer(shape, terms, views, pool)
+    scorer = _Scorer(shape, terms, views, pool, carrier)
     for s in pool:
         s.score = scorer.score(s)
     return [s for s in pool if s.score > 0]
@@ -172,8 +191,10 @@ class _Scorer:
     synonyms), how many sentences hold each word, the notes' recency and the
     notes a newer one corrects. `score` is then one sentence's number."""
 
-    def __init__(self, shape: str, terms: list[str], views: list[NoteView], pool: list[Sentence]) -> None:
+    def __init__(self, shape: str, terms: list[str], views: list[NoteView], pool: list[Sentence], carrier: bool = False) -> None:
         self.shape = shape
+        #: The model's brief: a title's weight goes only to the sentences that carry its words (L500).
+        self.carrier = carrier
         self.stems = [_stem(t) for t in terms]
         self.term_weight = _term_weights(self.stems)
         self.whole_title = sum(self.term_weight[term] for term in self.stems)
@@ -186,6 +207,7 @@ class _Scorer:
         self.idf: dict[str, float] = {}
         self.by_id = {view.id: view for view in views}
         self.headings: dict[int, tuple[float, float]] = {}
+        self.carriers: dict[int, bool] = {}
         self.outdated = _outdated(terms, views)
         dated = sorted((v for v in views if v.written), key=lambda v: v.written, reverse=True)
         self.recency = {v.id: 1.0 - i / max(1, len(dated)) for i, v in enumerate(dated)}
@@ -211,6 +233,15 @@ class _Scorer:
             total += best * self.term_weight[term]
         return total
 
+    def _carries(self, view: NoteView) -> bool:
+        """Whether some sentence of the note holds a question word that is also in its title."""
+        found = self.carriers.get(view.id)
+        if found is None:
+            found = self.carriers[view.id] = any(
+                _holds(t, view.title_words) and _holds(t, set(x.words)) for x in view.sentences for t in self.stems
+            )
+        return found
+
     def relevance(self, s: Sentence, view: NoteView) -> float:
         """BM25 plus the note's headings. A sentence under a heading that
         names the subject is about it even when it does not repeat the words:
@@ -220,8 +251,18 @@ class _Scorer:
         if hits is None:
             hits = self.headings[view.id] = _heading_hits(view, self.stems, self.term_weight)
         title_hits, filed_hits = hits
-        relevance = self.bm25(s) + TITLE_WEIGHT * title_hits + FILED_WEIGHT * filed_hits
-        if self.stems and title_hits == self.whole_title:
+        whole = bool(self.stems) and title_hits == self.whole_title
+        if self.carrier and title_hits and self._carries(view):
+            #: The model's brief: only the sentence that says the title's words takes the weight, so a
+            #: titled note's every sentence does not outrank an untitled note's best one (L500). A note
+            #: no sentence of which says them keeps the weight on all, or the brief would drop it.
+            words = set(s.words)
+            title_hits = sum(self.term_weight[t] for t in self.stems if _holds(t, view.title_words) and _holds(t, words))
+            whole = whole and title_hits == self.whole_title
+        own = self.bm25(s)
+        s.own = own > 0
+        relevance = own + TITLE_WEIGHT * title_hits + FILED_WEIGHT * filed_hits
+        if whole:
             relevance += TITLE_WEIGHT
         return relevance
 
@@ -275,6 +316,21 @@ def _jaccard(a: list[str], b: list[str]) -> float:
     return len(sa & sb) / len(sa | sb) if sa and sb else 0.0
 
 
+def _covering(stems: set[str], views: list[NoteView]) -> list[NoteView]:
+    """The notes that hold more than `NOTE_COVERAGE` of the question's words; every note when none does
+    (a question the notes only half answer). A question met only on everyday words is
+    `composer_empty.stray_match`'s, after the choice (CHAT_PLAN item 3)."""
+    if len(stems) < 2:
+        return views
+    covering = [
+        v for v in views
+        if sum(1 for t in stems if _holds(t, v.words | v.title_words | v.filed_words)) / len(stems) > NOTE_COVERAGE
+    ]
+    #: None covering is a question the notes only half answer: every note
+    #: stays in, and the closing line says which words none of them hold.
+    return covering or views
+
+
 def select(
     shape: str,
     terms: list[str],
@@ -284,6 +340,7 @@ def select(
     meaning: "_Meaning | None" = None,
     per_note: int = MAX_PER_NOTE,
     said: str = "",
+    carrier: bool = False,
 ) -> list[Sentence]:
     """The sentences worth quoting, best first: over the floor, no two saying
     the same thing, no more than `per_note` from one note.
@@ -293,23 +350,20 @@ def select(
     notes say it. `said` is an earlier answer's text ("tell me more"): a
     sentence it already quoted is left for something new."""
     stems = {_stem(t) for t in terms}
-    if len(stems) >= 2:
-        covering = [
-            v for v in views
-            if sum(1 for t in stems if _holds(t, v.words | v.title_words | v.filed_words)) / len(stems) > NOTE_COVERAGE
-        ]
-        #: None covering is a question the notes only half answer: every note
-        #: stays in, and the closing line says which words none of them hold.
-        views = covering or views
-    scored = sorted(_score(shape, terms, views), key=lambda s: (-s.score, s.rank, s.order))
+    views = _covering(stems, views)
+    scored = sorted(_score(shape, terms, views, carrier=carrier), key=lambda s: (-s.score, s.rank, s.order))
     if said:
         scored = [s for s in scored if not _was_said(s, said)]
     if not scored:
         return []
     meaning = meaning or _Meaning(scored[:MEANING_POOL], None)
-    floor = scored[0].score * RELATIVE_FLOOR
+    return _choose(scored, meaning, scored[0].score * RELATIVE_FLOOR, limit, per_note)
+
+
+def _choose(scored: list[Sentence], meaning: "_Meaning", floor: float, limit: int, per_note: int) -> list[Sentence]:
     chosen: list[Sentence] = []
     counts: Counter[int] = Counter()
+    by_name: Counter[int] = Counter()
     for s in scored:
         if s.score < floor:
             break
@@ -321,10 +375,11 @@ def select(
             if s.note_id != twin.note_id and s.note_id not in {e.note_id for e in twin.echoes}:
                 twin.echoes.append(s)
             continue
-        if len(chosen) >= limit or counts[s.note_id] >= per_note:
+        if len(chosen) >= limit or _note_is_full(s, counts, by_name, per_note):
             continue
         chosen.append(s)
         counts[s.note_id] += 1
+        by_name[s.note_id] += _lent_by_name(s)
     return chosen
 
 
@@ -338,8 +393,10 @@ MEANING_POOL = 24
 #: Two sentences this alike say the same thing (cosine over the embedder's
 #: vectors). Above the paraphrase line of the small sentence models, below
 #: the near-identical: "The launch is on the 14th" and "We launch on the
-#: 14th" are one claim, said twice.
-SAME_COSINE = 0.9
+#: 14th" are one claim, said twice. Measured with bge-small (L-chat-63,
+#: tests/test_composer_cosine_evals.py): one-claim pairs 0.904 to 0.991,
+#: same-subject different claims at most 0.813; 0.86 is the gap's middle.
+SAME_COSINE = 0.86
 
 
 #: ...and share at least this much of their words (token Jaccard over stems):
@@ -349,7 +406,9 @@ SAME_WORDS = 0.34
 
 #: Two sentences this alike are about the same thing, the line between
 #: "also" and "separately" (cosine, then token Jaccard over the words that are
-#: not the question's own, which every candidate shares).
+#: not the question's own, which every candidate shares). Measured with
+#: bge-small (L-chat-63): different subjects at most 0.538, one subject from
+#: 0.433; 0.539 to 0.565 all misread 4 of 28 pairs, the fewest, so 0.55 stays.
 TOPIC_COSINE = 0.55
 
 

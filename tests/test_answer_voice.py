@@ -8,6 +8,8 @@ not open the same way five turns running.
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import json
 import re
 from pathlib import Path
@@ -30,7 +32,7 @@ def test_settings_offers_the_four_voices_with_a_sample():
 
 
 def test_the_settings_sample_is_the_engines_own():
-    js = (ROOT / "frontend/js/settings-controls.js").read_text(encoding="utf-8")
+    js = with_pieces("settings-controls.js")
     for voice in composer_digest_sentences.VOICES:
         assert f"  {voice}: {json.dumps(composer_digest_sentences.sample(voice))}," in js, voice
 

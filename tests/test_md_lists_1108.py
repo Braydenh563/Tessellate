@@ -18,12 +18,13 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKDOWN_JS = ROOT / "frontend" / "js" / "markdown.js"
-NAVIGATION_JS = ROOT / "frontend" / "js" / "navigation.js"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -45,6 +46,8 @@ out.alphaNotA = item("b. alone");
 out.romanStart = item("i. first");
 out.romanNext = item("ii. second", { key: "ol-i-dot", count: 1, indent: "" });
 out.romanFour = item("iv. fourth", { key: "ol-i-dot", count: 3, indent: "" });
+out.romanSixty = item("lx. sixtieth", { key: "ol-i-dot", count: 59, indent: "" });
+out.romanLong = item("lxxxviii. eighty-eighth", { key: "ol-i-dot", count: 87, indent: "" });
 out.iAfterH = item("i. ninth letter", { key: "ol-a-dot", count: 8, indent: "" });
 out.notRoman = item("iiii. nope", { key: "ol-i-dot", count: 3, indent: "" });
 out.sentence = item("A. Smith wrote it");
@@ -95,6 +98,9 @@ def test_letters_and_roman_numerals_are_a_list_only_as_a_run(r):
     assert r["iAfterH"]["key"] == "ol-a-dot" and not r["iAfterH"]["fresh"]
     #: A letter that is neither the start nor the next one is text.
     assert r["alphaGap"] is None and r["alphaNotA"] is None
+    # L307: the numeral keeps counting past 59 (it stopped at "l" before).
+    assert r["romanSixty"]["key"] == "ol-i-dot" and not r["romanSixty"]["fresh"]
+    assert r["romanLong"]["key"] == "ol-i-dot" and not r["romanLong"]["fresh"]
     assert r["notRoman"] is None and r["sentence"] is None and r["word"] is None
     #: A letter item under a deeper indent than the list is not a new list.
     assert r["nestedLetter"] is None
@@ -108,7 +114,7 @@ def test_what_is_not_a_marker_stays_text(r):
 
 
 def test_the_renderer_reads_every_line_through_the_one_parser():
-    nav = NAVIGATION_JS.read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "const entry = at(line);" in nav and "mdList.item(l, list" in nav
     #: The old pair of regexes is gone: one parser, not two beside each other.
     assert "line.match(/^\\s*[-*+]\\s+(.*)$/)" not in nav
@@ -121,7 +127,7 @@ def test_the_renderer_reads_every_line_through_the_one_parser():
 
 def test_every_key_has_a_marker_rule_in_the_app_and_the_export():
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    export = (ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8")
+    export = unwrapped((ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8"))
     for cls in ("md-ul-circle", "md-ul-square", "md-ul-dash", "md-ol-a-dot", "md-ol-i-dot", "md-ol-1-paren"):
         assert f".{cls}" in css, cls
         assert f".{cls}" in export, cls

@@ -29,22 +29,27 @@ const WIDTH = Number(process.env.VIEW || 1440);
     const list = p.querySelector(".math-editor-list");
     const field = p.querySelector("math-field");
     const input = p.querySelector(".math-field-latex");
-    const wide = [...p.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > r.right + 1 && !el.closest(".math-editor-preview math")).length;
+    //: A row that scrolls sideways by design (the group jump row, `.math-editor-jump`) holds
+    //: tiles past its edge; what counts is the pane itself scrolling sideways, and anything else past it.
+    const wide = [...p.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > r.right + 1 && !el.closest(".math-editor-preview math") && !el.closest(".math-editor-jump")).length + (p.scrollWidth > p.clientWidth ? 1 : 0);
     return {
       box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
       inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1,
       pageScrollX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      listScrolls: list.scrollHeight > list.clientHeight,
+      paneScrolls: p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY),
       listH: list.clientHeight,
       tiles: p.querySelectorAll(".math-editor-tile").length,
       mathTiles: p.querySelectorAll(".math-editor-tile math").length,
-      groups: [...p.querySelectorAll(".math-editor-group")].map((g) => g.textContent).join(","),
+      //: Joined on "|": group names carry commas ("Greek, lower case").
+      groups: [...p.querySelectorAll(".math-editor-group")].map((g) => g.textContent).join("|"),
       spill: wide,
       value: input.value,
       field: field.getValue("latex"),
       latexHidden: input.classList.contains("hidden"),
       focus: p.contains(document.activeElement) || field.matches(":focus-within"),
-      title: p.querySelector(".dialog-head-title").textContent,
+      //: The editor is the calculator's Equation tab now (math-editor.js `openMathEditor`): an equation being
+      //: edited says so on its action, Update for Insert (`mathEditorMount` view.label), not in a title.
+      title: [...(p.closest("[role=dialog]") || p).querySelectorAll("button")].map((b) => b.textContent.trim()).find((t) => t === "Insert" || t === "Update") || null,
       tileMin: Math.round(Math.min(...[...p.querySelectorAll(".math-editor-tile")].slice(0, 40).map((t) => t.getBoundingClientRect().height))),
     };
   });
@@ -96,8 +101,10 @@ const WIDTH = Number(process.env.VIEW || 1440);
       if (!s) continue;
       check(`${surface}: in the window, no page scroll`, s.inView && s.pageScrollX <= 0, { box: s.box, x: s.pageScrollX });
       check(`${surface}: nothing spills sideways`, s.spill === 0, s.spill);
-      check(`${surface}: palette`, s.tiles > 60 && s.mathTiles >= 40 && s.groups.split(",").length === 21, { tiles: s.tiles, math: s.mathTiles, groups: s.groups });
-      check(`${surface}: palette scrolls in itself`, s.listScrolls && s.listH >= 100, s.listH);
+      check(`${surface}: palette`, s.tiles > 60 && s.mathTiles >= 40 && s.groups.split("|").filter((g) => g !== "Recent").length === 21, { tiles: s.tiles, math: s.mathTiles, groups: s.groups });
+      //: The Calculator's panes scroll, so the palette does not scroll again inside them (math-editor-lazy.css:
+      //: a scroll in a scroll traps a thumb): the pane is the scroller, and it holds the whole palette.
+      check(`${surface}: the pane scrolls the palette`, s.paneScrolls && s.listH >= 100, { listH: s.listH, paneScrolls: s.paneScrolls });
       check(`${surface}: tiles meet the target`, s.tileMin >= 24, s.tileMin);
       check(`${surface}: focus in the field`, s.focus);
       check(`${surface}: LaTeX box hidden until asked`, s.latexHidden);
@@ -113,6 +120,8 @@ const WIDTH = Number(process.env.VIEW || 1440);
       s = await panel();
       check(`${surface}: the box redraws the field`, s.field === "\\frac{a}{b}+x^{2}+\\alpha", s.field);
       await page.click('.math-editor-tile[aria-label="square root"]');
+      //: MathLive sends the insert's `input` (which rewrites the LaTeX box) a frame or more later.
+      await page.waitForTimeout(300);
       s = await panel();
       check(`${surface}: a tile inserts a structure with a box`, /\\sqrt\{\\placeholder\{\}\}/.test(s.field) && /\\sqrt\{\}/.test(s.value), [s.field, s.value]);
       await page.keyboard.type("9");
@@ -131,7 +140,7 @@ const WIDTH = Number(process.env.VIEW || 1440);
         await page.keyboard.press("Alt+Equal");
         await page.waitForTimeout(600);
         s = await panel();
-        check(`${surface}: reopens to edit`, s && s.title === "Edit equation" && s.value === "\\frac{a}{b}+x^{2}+\\alpha\\pi", s && [s.title, s.value]);
+        check(`${surface}: reopens to edit`, s && s.title === "Update" && s.value === "\\frac{a}{b}+x^{2}+\\alpha\\pi", s && [s.title, s.value]);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(300);
         check(`${surface}: Escape closes`, !(await panel()));

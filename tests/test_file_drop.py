@@ -13,11 +13,14 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
+from tests import _js_scope
+
 ROOT = Path(__file__).resolve().parents[1]
-DROP = (ROOT / "frontend/js/file-drop.js").read_text(encoding="utf-8")
+DROP = _js_scope.unwrapped((ROOT / "frontend/js/file-drop.js").read_text(encoding="utf-8"))
 WIRING = (ROOT / "frontend/js/settings-wiring.js").read_text(encoding="utf-8")
 APP = (ROOT / "frontend/js/app.js").read_text(encoding="utf-8")
 
@@ -110,7 +113,7 @@ def test_a_notice_about_a_pdf_opens_library_files_not_images():
     filled; the bell reopens it from the stored `go.media`."""
     assert 'go: { tab: "library", media: where }' in DROP
     assert 'lands.add(/\\.pdf$/i.test(file.name) ? "files" : "images")' in DROP
-    bell = (ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8")
+    bell = unwrapped((ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8"))
     assert 'data-media-kind="${action.media}"' in bell
     kept = (ROOT / "frontend/js/chat-docs.js").read_text(encoding="utf-8")
     assert '{ go: { tab: "library", media: "files" } }' in kept

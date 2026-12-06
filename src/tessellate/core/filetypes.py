@@ -104,6 +104,9 @@ FILE_TYPES: tuple[FileType, ...] = (
     FileType("sql", "SQL", line_comment="--", block_comment=("/* ", " */"), indent="    ", icon="file-sql"),
     #: Brief 69 (D6): an SVG previews in the run panel; it edits as XML.
     FileType("svg", "SVG", line_comment="", block_comment=("<!-- ", " -->"), icon="file-svg"),
+    #: Indented Sass and Stylus: no braces, so Emmet's `sass` and `stylus` forms (no highlighter is bundled, so plain text).
+    FileType("sass", "Sass", line_comment="//", indent="  "),
+    FileType("styl", "Stylus", line_comment="//", indent="  "),
     FileType("swift", "Swift", line_comment="//", indent="    "),
     FileType("ts", "TypeScript", line_comment="//", block_comment=("/* ", " */"), icon="file-ts"),
     FileType("vbs", "VBScript", line_comment="'", indent="    "),
@@ -133,7 +136,11 @@ ALIASES = {
     "tsx": "ts",
     "htm": "html",
     "scss": "css",
-    "sass": "css",
+    #: Less and SCSS open as CSS (braces and semicolons, so their rules,
+    #: comments and Emmet shorthands work). Indented Sass and Stylus are types
+    #: of their own (L-documents-76): Emmet writes them without braces.
+    "less": "css",
+    "stylus": "styl",
     "patch": "diff",
 }
 
@@ -170,6 +177,27 @@ def require(value: str) -> str:
     if known is None:
         raise Said(f"Unknown file type. Use one of: {', '.join(sorted(_BY_EXT))}.")
     return known
+
+
+def is_code(value: str | None) -> bool:
+    """A file the Library names by its lines and shows as source: not the
+    rendered markdown and not a diagram (the one rule `docSizeText` draws)."""
+    ft = get(value)
+    return not ft.previewable and ft.ext != "mmd"
+
+
+def code_lines(content: str | None) -> int:
+    """Lines as the status bar counts them: a last newline ends a line."""
+    text = content or ""
+    return text.count("\n") + (0 if text.endswith("\n") else 1) if text else 0
+
+
+def code_preview(content: str | None, limit: int = 240, rows: int = 6) -> str:
+    """The first lines of a file as written (newlines, indentation and comment
+    marks kept), for a card drawn in monospace. Blank lines at the top go."""
+    lines = (content or "").lstrip("\n").split("\n")[:rows]
+    text = "\n".join(line.rstrip() for line in lines).rstrip()
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def get(value: str | None) -> FileType:

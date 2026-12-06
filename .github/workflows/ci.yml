@@ -23,9 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -35,10 +37,62 @@ jobs:
       - name: Lint
         run: ruff check .
 
+  dockerfile:
+    # L-general-5: the Dockerfile is never built in CI (no image is published),
+    # so this is the check a first real build would otherwise be. The official
+    # action, at its default threshold.
+    name: Lint (hadolint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
+        with:
+          dockerfile: docker/Dockerfile
+
+  gate:
+    # The merge gate's lint set (scripts/gate.sh, about 2 minutes), on its own so a ratchet or lint failure shows in
+    # minutes rather than at the end of a 20-minute test leg; most red runs on 2026-12-06 were these. Leg 1 still runs
+    # the same files, so this job adds a fast signal and removes nothing.
+    name: Gate (lint set)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e ".[test]"
+
+      - name: Run the lint set
+        run: |
+          mapfile -t lints < <(bash scripts/gate.sh --list-lints)
+          python -m pytest -q -n auto -p no:warnings "${lints[@]}"
+
   test:
     # Two legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
-    # together in leg 1): one leg of the 48,000 tests took 44 to 50 minutes on 3.11 and 3.12 (W24).
+    # together in leg 1). Four legs were tried (2026-12-06) and put back: the free plan's 20 concurrent jobs are shared
+    # by every repo on the account, so twelve test jobs starved the other project's CI for the same runner-minutes.
     name: Tests (Python ${{ matrix.python-version }}, leg ${{ matrix.shard }} of 2)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -47,9 +101,11 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -60,15 +116,16 @@ jobs:
       # all, on any job, which is the shape of a test that cannot fail (audit
       # A9). No npm install: `node --check` and the helpers need the runtime
       # and nothing else, so this costs a few seconds per matrix leg.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
+      # The test extra (pyproject.toml) brings Pillow: 46 test files skip without it.
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install -e .
+          pip install -e ".[test]"
 
       # --durations=0 with a one-second floor names every slow test; the junit file is summed by test file below,
       # so one run shows the whole tail and not only the fifteen slowest (OPEN W24).
@@ -104,12 +161,17 @@ jobs:
     # gated on it: the point is that the code runs somewhere on every push,
     # not that the whole suite runs twice.
     name: Tests (PDF extra)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -118,8 +180,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install -e .
-          pip install pypdfium2 Pillow
+          pip install -e ".[test]"
+          pip install pypdfium2
 
       - name: The rasteriser is really there
         run: python -c "from tessellate.core import pdfpages; assert pdfpages.available()"
@@ -128,6 +190,7 @@ jobs:
         run: |
           python -m pytest \
             tests/test_pdfpages.py \
+            tests/test_pdf_password_133.py \
             tests/test_docview.py \
             tests/test_files_describe.py \
             tests/test_media_api.py \
@@ -151,12 +214,17 @@ jobs:
     # docs/roadmap/agent-remaining/e2e-1005.md). No model: the no-model
     # filing path and the extractive Ask are what is asserted.
     name: E2E flows (Playwright)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -167,7 +235,7 @@ jobs:
           pip install -r requirements.txt
           pip install -e .
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -187,14 +255,151 @@ jobs:
 
       # The budgets time the app, so they run alone, one worker, nothing else
       # on the runner's cores.
+      # Its own report folder: in one folder the budgets' report replaced the flows', so a
+      # flow that failed once and passed on retry left no trace to read (#224, boards.spec.js:34).
       - name: Run the budgets alone
         working-directory: tests-e2e
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-budgets
         run: npx playwright test specs/budgets.spec.js --project=notebook --workers=1
+
+      # H9 (WORLD_CLASS_PLAN): what the app costs to start, from a real
+      # browser on a fresh notebook (scripts parsed, KB over the wire, repeated
+      # fetches, page errors, first paint). Fails on a page error or a crash;
+      # the numbers go to the job summary, they are not yet a threshold
+      # (tests/test_boot_budget.py holds the byte caps).
+      - name: Run the boot sweep (boottime.js)
+        run: |
+          mkdir -p "$RUNNER_TEMP/boot-data"
+          PYTHONPATH=src TESSELLATE_NO_AUTO_INSTALL=1 TESSELLATE_DATA_DIR="$RUNNER_TEMP/boot-data" \
+            nohup python -m uvicorn tessellate.api.app:create_app --factory --port 8791 > "$RUNNER_TEMP/boot-server.log" 2>&1 &
+          for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8791/ && break; sleep 1; done
+          BASE=http://127.0.0.1:8791 SCRATCH="$RUNNER_TEMP" FIRST_PAINT_RUNS=3 NODE_PATH="$PWD/tests-e2e/node_modules" \
+            node scratchpad/ui-sweeps/boottime.js | tee "$RUNNER_TEMP/boottime.txt"
+          { echo '### boottime.js'; echo '```'; cat "$RUNNER_TEMP/boottime.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -Eq '^pageerrors +0 ' "$RUNNER_TEMP/boottime.txt"
 
       - name: Upload the report on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
+          path: |
+            tests-e2e/playwright-report/
+            tests-e2e/playwright-report-budgets/
+          retention-days: 7
+
+  e2e-budgets:
+    # The CPU-time budgets (tab lag, the mind map at 50, 200 and 500 topics)
+    # take about 8 minutes alone, one worker; after the flows they outran the
+    # e2e job's 15 (2026-11-22), so they have a runner of their own.
+    name: E2E budgets (Playwright)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+
+      - name: Install Playwright + browser
+        working-directory: tests-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the CPU budgets alone
+        working-directory: tests-e2e
+        run: npx playwright test specs/tab-budgets.spec.js specs/map-budgets.spec.js --project=notebook --workers=1
+
+      - name: Upload the report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-budgets-report
           path: tests-e2e/playwright-report/
+          retention-days: 7
+
+  ui-sweeps:
+    # The stable ui sweeps against a real server (L-general-20):
+    # before this they ran only through a local `gate.sh --sweeps`. The list is
+    # scratchpad/ui-sweeps/stable.txt; scripts/ci_sweeps.sh says how a sweep
+    # gets on it and comes off it.
+    # Over an hour of runs in all, so four jobs each run a share balanced by
+    # the list's seconds (SLICE in scripts/ci_sweeps.sh).
+    name: UI sweeps (stable list, ${{ matrix.slice }} of 4)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+
+      # The sweeps require Playwright from the dev container's path
+      # (scratchpad/ui-sweeps/lib.js), so the lockfile's copy is linked there.
+      - name: Install Playwright + browser
+        working-directory: tests-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/node22/lib/node_modules
+          sudo ln -sfn "$PWD/node_modules/playwright" /opt/node22/lib/node_modules/playwright
+
+      - name: Run the sweeps
+        env:
+          SWEEP_LOGS: ${{ runner.temp }}/sweeps
+          # lib.js and errors.js require('playwright') by name; this is where it is linked above.
+          NODE_PATH: /opt/node22/lib/node_modules
+          SLICE: ${{ matrix.slice }}/4
+        run: VENV="$pythonLocation" bash scripts/ci_sweeps.sh
+
+      - name: Upload the sweep logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-sweep-logs-${{ matrix.slice }}
+          path: ${{ runner.temp }}/sweeps/
           retention-days: 7

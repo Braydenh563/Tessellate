@@ -269,7 +269,8 @@ def test_the_skills_endpoint_serves_built_ins_and_your_own(client, app_state):
     body = client.get("/skills").json()
     names = [skill["name"] for skill in body["skills"]]
     assert "Mine" in names
-    assert len(names) == len(skills.BUILTIN_SKILLS) + 1
+    web = [b for b in skills.BUILTIN_SKILLS if skills.web_refusal(b, False)]
+    assert len(names) == len(skills.BUILTIN_SKILLS) - len(web) + 1
     assert body["limits"]["steps"] == skills.MAX_STEPS
 
 
@@ -615,7 +616,7 @@ def test_what_changed_comes_back_as_a_list_with_a_way_to_undo_it(
     # And the undo actually undoes it, through the endpoint the UI uses.
     ai_client.post(
         "/chat/tools/execute",
-        json={"name": change["undo"]["tool"], "arguments": change["undo"]["arguments"]},
+        json={"name": change["undo"]["tool"], "arguments": change["undo"]["arguments"], "sig": change["undo"]["sig"]},
     )
     assert ai_client.get(f"/entries/{note['id']}").json()["tags"] == []
 
@@ -623,7 +624,7 @@ def test_what_changed_comes_back_as_a_list_with_a_way_to_undo_it(
 # --- manual (step-through) mode ----------------------------------------------
 #
 # "a manual mode", asked for directly, and named in ROADMAP.md as "the
-# single most-requested unbuilt thing on the list": a pause after every
+# single most-requested missing thing on the list": a pause after every
 # completed step with a Continue button, so a person can add what the agent
 # missed or answer a question it raised before the next step starts, rather
 # than the run barrelling straight through five steps unattended.
@@ -1217,7 +1218,8 @@ def test_no_built_in_step_asks_the_model_for_the_time_to_set_a_reminder():
 
 
 def _agent_intent_words() -> set[str]:
-    source = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "skills.js").read_text(encoding="utf-8")
+    # The nudge's patterns load on demand from chat-nudge.js (moved out of skills.js).
+    source = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "chat-nudge.js").read_text(encoding="utf-8")
     block = source.split("const AGENT_INTENT_RE = new RegExp(", 1)[1].split('"i"', 1)[0]
     joined = "".join(re.findall(r'^\s*"([^"]*)"', block, re.M))
     return set(joined.replace("\\\\b(?:", "").replace(")\\\\b", "").split("|"))
@@ -1237,7 +1239,9 @@ def test_the_skill_nudge_waits_for_a_model_and_tools() -> None:
     still suggests skills". The offer is gated on both, and the skills button
     carries the model gate every other AI control uses."""
     app = app_js_text()
-    nudge = app.split("function renderChatNudge(", 1)[1].split("\nfunction ", 1)[0]
+    # The offer is drawn by chat-nudge.js's drawChatNudge, loaded on demand behind
+    # skills.js's renderChatNudge stand-in.
+    nudge = app.split("function drawChatNudge(", 1)[1].split("\nfunction ", 1)[0]
     skill_offer = nudge.split('chatNudgeDismissed.has("skill")', 1)
     assert len(skill_offer) == 2, "the skill offer moved; this test must follow it"
     gate = skill_offer[1].split("{", 1)[0]
@@ -1256,7 +1260,7 @@ def test_a_skill_that_needs_a_model_is_greyed_with_why() -> None:
     my categories and it didnt work": a disabled row looked like the others and said nothing on a
     pick. The row is greyed, its tooltip says why, and the menu says it in a line under the list."""
     fill = app_js_text().split("function fillSkillSelect(", 1)[1].split("\nfunction ", 1)[0]
-    assert "Unavailable while no model is connected" in fill
+    assert "option.title = runSkill.why" in fill and 'runSkill.why = "Unavailable while no model is connected' in app_js_text()
     assert "chat-skills-note" in fill
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
     rule = css.split("select option:disabled", 1)[1].split("}", 1)[0]

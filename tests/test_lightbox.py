@@ -29,7 +29,7 @@ from tests._app_js import app_js_text, frontend_text
 
 JS = app_js_text()
 CSS = Path("frontend/css/lightbox-lazy.css").read_text(encoding="utf-8") + Path("frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
-LIGHTBOX = JS.split("function openLightbox(")[1].split("\n// ")[0]
+LIGHTBOX = frontend_text("lightbox-view.js")
 
 
 def test_the_arrows_share_a_positioned_box_with_the_image():
@@ -38,7 +38,7 @@ def test_the_arrows_share_a_positioned_box_with_the_image():
     `getBoundingClientRect` written back on every `show()`, and both were
     wrong the moment anything else in the dialog had height."""
     assert "lightbox-stage" in LIGHTBOX
-    assert "stage.append(img, broken);" in LIGHTBOX
+    assert "lb.stage.append(lb.img, lb.broken);" in LIGHTBOX
     stage = CSS.split(".lightbox-stage {")[1].split("}")[0]
     assert "position: relative" in stage
     nav = CSS.split(".lightbox-nav {")[1].split("}")[0]
@@ -127,7 +127,7 @@ def test_the_upload_list_carries_the_date_the_panel_shows():
     routes = Path("src/tessellate/api/routes_files.py").read_text(encoding="utf-8")
     assert "created_at: str = \"\"" in routes
     assert "created_at=u.created_at.isoformat()" in routes
-    library = Path("frontend/js/library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert "addedAt: i.created_at" in library
 
 
@@ -135,8 +135,10 @@ def test_the_panel_is_readable_over_whatever_is_behind_it():
     """At 0.45 the Library grid showed straight through a paragraph of
     transcribed text."""
     block = CSS.split(".lightbox-info {")[1].split("}")[0]
-    assert "rgba(10, 12, 20, 0.86)" in block
     assert "backdrop-filter" in block
+    # Its colours live in the themes file with the lightbox's other fixed inks (L-ui-modernisation-256).
+    themes = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    assert "rgba(10, 12, 20, 0.86)" in themes.split("\n.lightbox-info {")[1].split("}")[0]
 
 
 def test_every_other_caller_still_passes_only_what_it_always_did():
@@ -209,9 +211,9 @@ def test_the_stepper_and_the_chips_are_cleared_between_files():
 
 def test_the_workspace_opens_at_the_page_on_screen():
     """Phase 7.1's "a way into the OCR Workspace at that page"."""
-    assert "const atPage = docPageCount ? docPage : 0;" in LIGHTBOX
+    assert "const atPage = lb.docPageCount ? lb.docPage : 0;" in LIGHTBOX
     assert "window.openOcrWorkspace(target, [], atPage);" in LIGHTBOX
-    library = Path("frontend/js/library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert "function openOcrWorkspace(image, images, page = 0)" in library
     assert "ocrLoadPage(image, startPage)" in library
 
@@ -231,12 +233,12 @@ def test_the_lightbox_leaves_before_the_workspace_arrives():
     local first, since `close()` empties the lightbox's state. Ordering is what
     this guards, because both lines on their own look correct.
     """
-    body = LIGHTBOX[LIGHTBOX.index("const readWithAiBtn") :]
+    body = LIGHTBOX[LIGHTBOX.index("lb.readWithAiBtn = lb.actionBtn(") :]
     body = body[: body.index("window.openOcrWorkspace(target, [], atPage);")]
-    assert "const target = lightboxOcrTarget;" in body, (
+    assert "const target = lb.lightboxOcrTarget;" in body, (
         "the target is read after the dismiss, which has already cleared it"
     )
-    assert body.rindex("close();") > body.rindex("const atPage"), (
+    assert body.rindex("lb.close();") > body.rindex("const atPage"), (
         "the lightbox is still up when the workspace opens, which is the report"
     )
 
@@ -267,8 +269,8 @@ def test_a_picture_after_a_pdf_zooms_the_picture():
     """Found with the C30 redesign: the image path hid the document but left
     its page column showing inside it, so `zoomTarget()` still answered the
     page column and a picture paged to from a PDF zoomed the PDF."""
-    image_path = LIGHTBOX[LIGHTBOX.index('    doc.classList.add("hidden");\n    //: The page column too') :][:400]
-    assert 'pdfPages.classList.add("hidden");' in image_path
+    image_path = LIGHTBOX[LIGHTBOX.index('    lb.doc.classList.add("hidden");\n    //: The page column too') :][:400]
+    assert 'lb.pdfPages.classList.add("hidden");' in image_path
 
 
 def test_the_viewer_keys_leave_typing_alone():
@@ -285,5 +287,14 @@ def test_actual_size_shows_pressed_when_the_picture_is_already_there():
     it in the lightbox? rn it doesnt". A picture smaller than the window fits at
     1:1, so the button changes nothing; it now reads pressed at actual size,
     as Back to fit does at fit, and the dock's pressed style shows it."""
-    assert 'actualBtn.setAttribute("aria-pressed", String(Math.abs(zoom - actualZoom()) < 0.01));' in JS
+    assert 'lb.actualBtn.setAttribute("aria-pressed", String(Math.abs(lb.zoom - lb.actualZoom()) < 0.01));' in LIGHTBOX
     assert '.lightbox .lightbox-dock button[aria-pressed="true"]' in CSS
+
+
+def test_escape_closing_the_viewer_marks_the_event_spent_for_the_full_screen_handler():
+    """L-graph-13: the viewer closes in the capture phase, so by the bubble the
+    graph's own Escape handler saw no overlay and left full screen too."""
+    onkey = JS[JS.index("const onKey = (e) => {") :][:900]
+    assert "e.overlaySpent = true" in onkey
+    wiring = frontend_text("js/wiring.js")
+    assert "event.overlaySpent" in wiring[wiring.index("Escape leaves full screen") :][:900]

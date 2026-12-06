@@ -12,15 +12,17 @@ same with one on.
 
 from __future__ import annotations
 
+import functools
 import re
 from datetime import date, timedelta
 from typing import NamedTuple
 
-from tessellate.ai import composer, composer_frame, composer_lists, recognise, recognise_units
+from tessellate.ai import composer, composer_frame, composer_lists, recognise
+from tessellate.core.lazyre import lazy_compile
 
 #: "How much money have I recorded I've spent" and "what have I spent so far"
 #: are the same total: the ask can say where the figures are kept.
-_SPENT = re.compile(
+_SPENT = lazy_compile(
     r"^(?:how much|what) (?:money )?(?:have|did|do|has) (?:i|we) "
     r"(?:(?:really|actually|ever|just|already|even) )?(?:(?:recorded|logged|noted|tracked|written(?: down)?|put down)(?: (?:that|as))? (?:(?:i|we)(?:'ve| have|ve)? )?)?"
     r"(?:spen[dt]|paid|pay|spending)\b(.*)$",
@@ -28,9 +30,9 @@ _SPENT = re.compile(
 )
 #: "How much grocery spending have I recorded", "what's my recorded travel
 #: spending": the subject sits before the noun (stress run 2026-10-30).
-_KIND_SPENT = re.compile(r"^(?:how much|what(?:'s|s| is)?) (?:my |our )?(?:recorded |paid )?(?P<tail>\S.*)$", re.I)
+_KIND_SPENT = lazy_compile(r"^(?:how much|what(?:'s|s| is)?) (?:my |our )?(?:recorded |paid )?(?P<tail>\S.*)$", re.I)
 _KIND_NOUNS = frozenset({"spending", "expense", "expenses", "cost", "costs"})
-_KIND_RECORDED = re.compile(r"^(?:have|did|do) (?:i|we) (?:recorded|logged|noted|tracked|got|have)\b", re.I)
+_KIND_RECORDED = lazy_compile(r"^(?:have|did|do) (?:i|we) (?:recorded|logged|noted|tracked|got|have)\b", re.I)
 
 
 def _kind_spent(q: str) -> tuple[str, str] | None:
@@ -48,52 +50,52 @@ def _kind_spent(q: str) -> tuple[str, str] | None:
 
 
 #: "What's my total spending", "total spent in October".
-_TOTAL = re.compile(
+_TOTAL = lazy_compile(
     r"^(?:and )?(?:what(?:'s|s| is| was)? )?(?:my |our |the )?(?:total|net|gross) (?:of )?(?:all )?(?:(?:what|that) (?:i|we)(?:'ve| have)? )?(?:my |the )?(?:recorded )?(?:outgoing )?"
     r"(?:spend(?:ing)?|spent|expenses?|payments?|purchases?)\b(.*)$",
     re.I,
 )
 #: "What do my October payments add up to", "how much was the hotel altogether".
-_ADD_UP = re.compile(
+_ADD_UP = lazy_compile(
     r"^what do (?:my|the|our) (?P<subject>(?:(?!(?:payments|expenses|purchases|spending|costs)\b)[\w'-]+ )*)(?:payments|expenses|purchases|spending|costs) (?:add up to|come to|total)\b(?P<rest>.*)$"
     r"|^how much (?:was|were|did) (?:the|my|our) (?P<thing>(?:(?!(?:cost|altogether|in|all|overall)\b)[\w'-]+ )*(?!(?:cost|altogether|in|all|overall)\b)[\w'-]+) (?:cost )?(?P<all>altogether|in total|all up|overall)\??$",
     re.I,
 )
 #: "How much is left on my hotel bill", "how much travel money is still unpaid".
-_DUE_ASK = re.compile(
+_DUE_ASK = lazy_compile(
     r"^how much (?P<subject>(?:(?!(?:money|is|do)\b)[\w'-]+ )*)(?:money )?(?:is|do i have) (?:still )?(?:explicitly )?(?:left (?:to pay )?(?:on|for)|owing|unpaid|outstanding|due)\b(?P<rest>.*)$",
     re.I,
 )
 #: A question about a word, not an amount: "what did I mean by recorded spending".
-_ABOUT_WORDS = re.compile(r"\b(?:mean|meant|meaning|referring|refer|stand for|define|definition)\b", re.I)
-_MOST = re.compile(r"^what(?:'s| is| was| were)? (?:my|the|our) (biggest|largest|highest|smallest|cheapest|lowest|priciest) (.+)$", re.I)
+_ABOUT_WORDS = lazy_compile(r"\b(?:mean|meant|meaning|referring|refer|stand for|define|definition)\b", re.I)
+_MOST = lazy_compile(r"^what(?:'s| is| was| were)? (?:my|the|our) (biggest|largest|highest|smallest|cheapest|lowest|priciest) (.+)$", re.I)
 _MONEY_NOUNS = frozenset({"expense", "expenses", "cost", "costs", "bill", "bills", "purchase", "purchases", "payment", "payments", "spend", "spending"})
 _SMALL = frozenset({"smallest", "cheapest", "lowest"})
 #: Clauses about money that is not spent: owed, earned, a target, a budget,
 #: an asking price, a balance still due, or an amount the note denies ("not
 #: $320 each way"). A refund is read apart (`_REFUND`) and taken off.
-_NOT_SPENT = re.compile(
+_NOT_SPENT = lazy_compile(
     r"\b(?:owes?|owed|lent|lend|borrow\w*|earn\w*|salary|income|refund\w*|saved|savings|save|goal|targets?|budget\w*"
     r"|listing|listed|asking|quoted|due|balance|unpaid|reached|aim\w*|limit|cap)\b|\bnot\s+(?:[A-Z]{3}\s*)?[$£€]"
     #: "keep food under $100" is the aim, not money spent (gold answer 15).
     r"|\bkeep(?:\s+\w+){0,4}\s+(?:under|below)\b",
     re.I,
 )
-_REFUND = re.compile(r"\brefund\w*\b", re.I)
+_REFUND = lazy_compile(r"\brefund\w*\b", re.I)
 #: A goal or a plan is not a measure done: "Q1: run a 10k" adds nothing.
-_PLANNED = re.compile(r"\b(?:goals?|plan(?:s|ned|ning)?|targets?|want(?:s|ed)? to|aim(?:s|ing)? to|hope to|going to|will|should|wishlist)\b", re.I)
+_PLANNED = lazy_compile(r"\b(?:goals?|plan(?:s|ned|ning)?|targets?|want(?:s|ed)? to|aim(?:s|ing)? to|hope to|going to|will|should|wishlist)\b", re.I)
 #: A stretch still to come, said of any quantity: "another 5 hours to go".
-_DUE_LEFT = re.compile(
+_DUE_LEFT = lazy_compile(
     r"\b(?:due|unpaid|owing|outstanding|remaining|to go|still (?:to|need|left|owed)|left (?:to|over|on|until|before))\b", re.I,
 )
 #: Words that make a clause no quantity done: a plan, a goal or budget, a
 #: balance still to come, a refund (read apart and taken off).
-_NOT_DONE = re.compile(_PLANNED.pattern + r"|\bbudget\w*|\blimits?\b|\baim\w*|" + _REFUND.pattern + "|" + _DUE_LEFT.pattern, re.I)
+_NOT_DONE = lazy_compile(_PLANNED.pattern + r"|\bbudget\w*|\blimits?\b|\baim\w*|" + _REFUND.pattern + "|" + _DUE_LEFT.pattern, re.I)
 #: A balance still owed, said beside the total so it is not mistaken as missed.
-_STILL_DUE = re.compile(r"\b(?:due|unpaid|balance|haven't paid|not paid)\b", re.I)
+_STILL_DUE = lazy_compile(r"\b(?:due|unpaid|balance|haven't paid|not paid)\b", re.I)
 #: A note is a spending note when its title or text says so.
-_SPENDING = re.compile(r"\b(?:spen[dt]\w*|expenses?|costs?|paid|bought|purchases?|bills?|receipts?|shop\w*)\b", re.I)
-_DATE_TAIL = re.compile(r"(?<!\s)\s+(?:on|in|at|from|for)\s+.*$", re.I)
+_SPENDING = lazy_compile(r"\b(?:spen[dt]\w*|expenses?|costs?|paid|bought|purchases?|bills?|receipts?|shop\w*)\b", re.I)
+_DATE_TAIL = lazy_compile(r"(?<!\s)\s+(?:on|in|at|from|for)\s+.*$", re.I)
 
 
 class Item(NamedTuple):
@@ -104,9 +106,9 @@ class Item(NamedTuple):
     sentence: object
 
 
-_VERB = re.compile(r"^(?:i\s+)?(?:paid|spent|bought|cost|was|were|aud|usd|gbp|eur|nzd|cad)\b\s*", re.I)
+_VERB = lazy_compile(r"^(?:i\s+)?(?:paid|spent|bought|cost|was|were|aud|usd|gbp|eur|nzd|cad)\b\s*", re.I)
 #: Word by word: a blank run is split one way only (CodeQL).
-_AFTER = re.compile(r"^\s*(?:for|on|at|to)\s+(?P<what>[\w'-]+(?:\s+[\w'-]+)*?)(?:\s+(?:to|because|as|in|on)\b.*)?\s*$", re.I)
+_AFTER = lazy_compile(r"^\s*(?:for|on|at|to)\s+(?P<what>[\w'-]+(?:\s+[\w'-]+)*?)(?:\s+(?:to|because|as|in|on)\b.*)?\s*$", re.I)
 
 
 #: A clause longer than this has no label to read after its amount: `_AFTER` tries a connector word at every
@@ -118,7 +120,7 @@ def _after_what(rest: str):
     return _AFTER.match(rest) if len(rest) <= AFTER_MAX else None
 
 
-_LABEL_TAIL = frozenset({"is", "are", "was", "were", "cost", "costs", "about"})
+_LABEL_TAIL = frozenset({"is", "are", "was", "were", "cost", "costs", "costing", "about", "me", "us"})
 
 
 def _what(clause: str, at: int, end: int, last: str) -> str:
@@ -133,7 +135,8 @@ def _what(clause: str, at: int, end: int, last: str) -> str:
     while words and words[-1].lower() in _LABEL_TAIL:
         words.pop()
     if words:
-        return " ".join(words[-3:])
+        #: "Paid rent: rent $280" is rent, said once.
+        return " ".join(dict.fromkeys(words[-3:]))
     after = _after_what(clause[end:])
     #: "$112 on the 17th" is when, not what: it keeps the clause before's label.
     #: "$84 on groceries this week" is groceries: a window after the thing is dropped, not the label.
@@ -310,17 +313,31 @@ def _is_done(view, sentence, dimension: str, forms: frozenset) -> bool:  # noqa:
     return (not forms or bool(forms & said)) and not _PLANNED.search(sentence.text + " " + str(view.title))
 
 
+def _names_subject(label: str, subject: list[str] | None) -> bool:
+    return bool(subject) and any(st in set(composer._words(label)) for st in subject)  # noqa: SLF001
+
+
+def _view_items(view, subject: list[str] | None, refunds: bool, test, dimension: str, forms: frozenset) -> list[Item]:  # noqa: ANN001
+    """One note's amounts about the subject. A note that names it in one sentence does not lend it to another that
+    never says it ("The wok is costing me $25" under a "Dumpling night" title)."""
+    kept = []
+    for sentence in view.sentences:
+        if _about(view, sentence, subject or [], test) and _is_done(view, sentence, dimension, forms):
+            items = _clause_items(view, sentence, refunds, dimension)
+            #: "$84 on groceries and $35 on fuel": the sentence is about groceries, its fuel is not.
+            named = [i for i in items if _names_subject(i.label, subject)]
+            kept.append((sentence, named or items, bool(named)))
+    #: Money only: a note's times are all spent on what it is about ("Rested the dough for 12 hours" under "# Sourdough loaf").
+    said = dimension == "money" and any(named for _, _, named in kept)
+    return [i for sentence, items, named in kept for i in items if named or not said or _names_subject(" ".join(sentence.words), subject)]
+
+
 def _items_by(views: list, win: _Win | None, subject: list[str] | None, refunds: bool, test, dimension: str = "money", forms: frozenset = frozenset()) -> list[Item]:  # noqa: ANN001
     found = []
     for view in sorted(_noted(views, dimension), key=lambda v: v.rank):
-        if _in_window(view, win):
-            for sentence in view.sentences:
-                if _about(view, sentence, subject or [], test) and _is_done(view, sentence, dimension, forms):
-                    items = _clause_items(view, sentence, refunds, dimension)
-                    #: "$84 on groceries and $35 on fuel": the sentence is
-                    #: about groceries, its fuel is not.
-                    named = [i for i in items if subject and any(st in set(composer._words(i.label)) for st in subject)]  # noqa: SLF001
-                    found.extend(named or items)
+        if not _in_window(view, win):
+            continue
+        found.extend(_view_items(view, subject, refunds, test, dimension, forms))
     return found
 
 
@@ -330,7 +347,7 @@ def _still_due(views: list, win: _Win | None, subject: list[str], dimension: str
 
 #: A balance or a stretch still to come: money says "another $160 is due",
 #: any other quantity "another 5 hours to go" or "8 km left".
-_DUE_CLAUSE = re.compile(r"\b(?:another|balance|due|unpaid)\b", re.I)
+_DUE_CLAUSE = lazy_compile(r"\b(?:another|balance|due|unpaid)\b", re.I)
 
 
 def _due_by(views: list, win: _Win | None, subject: list[str], test, dimension: str = "money") -> list[Item]:  # noqa: ANN001
@@ -364,13 +381,16 @@ def _cite_all(out, items: list[Item], said: str) -> None:  # noqa: ANN001
 
 
 #: The words of a money question that set its window or its manner, not its subject.
-_WINDOW = re.compile(
+_WINDOW = lazy_compile(
     r"\b(?:so far|altogether|all up|in total|overall|"
     r"(?:before|after) refunds?|across the notebook|in (?:these|my) notes|(?:have i |i've )?recorded|actually|explicitly|"
     r"net|gross|total|(?:that )?(?:have|has|with) amounts?|(?:in |during |for |on |over |across |throughout )?(?:" + "|".join(sorted(recognise.MONTH_NAMES - {"may"})) + r")(?:\s+(?:of\s+)?20\d\d)?|(?:in |of |during )?(?:this|last) year|(?:in |of )20\d\d)\b",
     re.I,
 )
-_STOP = frozenset(composer._words("me my i in on for of the a an to have has did do is it that from all money spent spend spending paid pay amounts amount outgoing payments payment expenses expense notes note these this and with you your"))  # noqa: SLF001
+#: Built at the first question, not at import: stemming loads the English list (about 160 ms).
+@functools.cache
+def _stop() -> frozenset[str]:
+    return frozenset(composer._words("me my i in on for of the a an to have has did do is it that from all money spent spend spending paid pay amounts amount outgoing payments payment expenses expense notes note these this and with you your"))  # noqa: SLF001
 
 
 _AUX = frozenset("is are was were am be been being do does did have has had there it actually really recorded logged noted tracked".split())
@@ -384,7 +404,7 @@ def _subject(rest: str) -> tuple[list[str], str]:
     #: "book spending is actually recorded": the subject stops at the verb.
     words = said.split()
     said = " ".join(words[:next((i for i, w in enumerate(words) if w.lower() in _AUX), len(words))])
-    stems = [w for w in composer._words(said) if w not in _STOP]  # noqa: SLF001
+    stems = [w for w in composer._words(said) if w not in _stop()]  # noqa: SLF001
     return stems, said if stems else ""
 
 
@@ -393,10 +413,13 @@ def _listed(parts: list[str]) -> str:
 
 
 def _one_of_several(items: list, views: list, win: _Win | None, subject: list[str]) -> bool:
-    """One amount in a note of several, with no refund or balance beside it:
-    nothing to add up, so the digest says it with its week and what sits
-    beside it (gold answer 15)."""
+    """One amount in a note of several, with no refund or balance beside it: nothing to add up, so the digest says it
+    with its week and what sits beside it (gold answer 15). Another sentence's spend makes it a sum of one (L-chat-320)."""
     if len(items) != 1 or len(_read(" ".join(s.text for s in items[0].view.sentences))) <= 1:
+        return False
+    #: "Rent is $300 a week" beside "Paid rent $280": the sum says both, the paid and the standing amount.
+    view, said = items[0].view, items[0].sentence
+    if any(not _a_rate(i) for s in view.sentences if s is not said for i in _clause_items(view, s, False)) or any(r[1].sentence is not said for r in _rates([view], subject)):
         return False
     return not _items(views, win, subject, refunds=True) and not _still_due(views, win, subject)
 
@@ -404,14 +427,14 @@ def _one_of_several(items: list, views: list, win: _Win | None, subject: list[st
 #: What an untitled note says was bought ("I just bought a new gaming mouse
 #: discounted from $150 to $68": "a new gaming mouse"), its name in a list of
 #: spending rather than the whole sentence with its old price (INBOX 1456).
-_BOUGHT = re.compile(
+_BOUGHT = lazy_compile(
     r"\b(?:bought|purchased|ordered|got|paid for)\s+(?P<what>(?:(?!for|at|from|on|discounted|reduced|marked|haha|lol)[\w'-]+\s?){1,5})",
     re.I,
 )
 
 
 #: A figure and its unit in a name ("5km", "a 10 km run"): the answer says the figure once, in its own place.
-_FIGURE_IN_NAME = re.compile(r"\b\d[\d.,]*\s?(?:[a-zA-Zµ]+\b)?")
+_FIGURE_IN_NAME = lazy_compile(r"\b\d[\d.,]*\s?(?:[a-zA-Zµ]+\b)?")
 
 
 #: A first word that says when or where, not what, after "bought".
@@ -419,7 +442,7 @@ _WHEN_WORDS = frozenset("in on at from since by last this next yesterday today t
 
 
 #: "My phone is ...", "The car was ...": a short subject before its verb.
-_SUBJECT = re.compile(r"((?:my|your|the)\s+[\w-]+(?:\s[\w-]+){0,2}?)\s+(?:is|are|was|were)\b", re.I)
+_SUBJECT = lazy_compile(r"((?:my|your|the)\s+[\w-]+(?:\s[\w-]+){0,2}?)\s+(?:is|are|was|were)\b", re.I)
 
 
 def _note_name(view) -> str:  # noqa: ANN001
@@ -472,7 +495,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
     return f"Your notes record {_money(symbol, total)} spent{on}{when}: {listed}.", total
 
 
-_PAID = re.compile(r"\b(?:paid|spent|bought|booked|purchased|ordered|charged|got)\b", re.I)
+_PAID = lazy_compile(r"\b(?:paid|spent|bought|booked|purchased|ordered|charged|got)\b", re.I)
 
 
 def _planned(view, today: date) -> bool:  # noqa: ANN001
@@ -499,11 +522,21 @@ def _only_priced(out, items: list[Item]) -> bool:  # noqa: ANN001
 
 #: "Rent is $1,200 a month", "groceries about $80 a week": a standing amount,
 #: said as the rate it is, never as money paid (audit 1031 C30).
-_RATE = re.compile(r"(?P<sign>[$£€¥])\s?(?P<n>\d[\d,]*(?:\.\d+)?)\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year)\b", re.I)
-_APPROX = re.compile(r"\b(?:about|around|roughly|approximately|approx|~)\b", re.I)
-_RATE_FILLER = re.compile(r"\b(?:is|are|was|were|cost|costs|runs|about|around|roughly|approximately|approx|at|of|comes to|come to)\b|~", re.I)
+_RATE = lazy_compile(r"(?P<sign>[$£€¥])\s?(?P<n>\d[\d,]*(?:\.\d+)?)\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year)\b", re.I)
+_APPROX = lazy_compile(r"\b(?:about|around|roughly|approximately|approx|~)\b", re.I)
+_RATE_FILLER = lazy_compile(r"\b(?:is|are|was|were|cost|costs|runs|about|around|roughly|approximately|approx|at|of|comes to|come to)\b|~", re.I)
 #: A period typed with the ask ("what do I spend on rent a month") is no part of the subject.
-_PERIOD_ASKED = re.compile(r"\b(?:(?:a|per|each|every) (?:day|week|fortnight|month|quarter|year)|daily|weekly|monthly|yearly|annually)\b", re.I)
+_PERIOD_ASKED = lazy_compile(r"\b(?:(?:a|per|each|every) (?:day|week|fortnight|month|quarter|year)|daily|weekly|monthly|yearly|annually)\b", re.I)
+
+
+def _a_rate(item: Item) -> bool:
+    """"Rent is $300 a week": a standing amount, never added to what was paid (L-chat-320)."""
+    return any(float(m["n"].replace(",", "")) == item.value for m in _RATE.finditer(item.sentence.text))
+
+
+def _clause_at(text: str, hit: re.Match) -> str:
+    """The clause before a standing amount: "Rent is $300 a week and I earn $420 a week" is two (L-chat-320)."""
+    return re.split(r"[;,]|\band\b", text[: hit.start()])[-1]
 
 
 def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
@@ -512,10 +545,10 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     found: list[tuple[str, Item]] = []
     for view in views:
         for sentence in view.sentences:
-            hit = _RATE.search(sentence.text)
+            hit = next((h for h in _RATE.finditer(sentence.text) if not _NOT_SPENT.search(_clause_at(sentence.text, h) + h[0])), None)
             if not hit or not _about(view, sentence, subject):
                 continue
-            before = sentence.text[: hit.start()]
+            before = _clause_at(sentence.text, hit)
             label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view)  # noqa: SLF001
             said = f"{label.lower()} {'about ' if _APPROX.search(before) else ''}{hit['sign']}{hit['n']} a {hit['per'].lower()}"
             found.append((said, Item(label, hit["sign"], float(hit["n"].replace(",", "")), view, sentence)))
@@ -564,7 +597,7 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
     every = _items(views, win, subject)
-    items = spent_only(every, today)
+    items = [i for i in spent_only(every, today) if not _a_rate(i)]
     on = f" on {said}" if said else ""
     when = f" {win.said}" if win else ""
     if not items:
@@ -573,7 +606,7 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)
     #: A budget note's "rent $1,200 a month" is spending the sum above leaves out (audit 1031 C30).
-    if not win and (rates := [r for r in _rates(views, subject) if all(r[1].view is not i.view for i in items)]):
+    if not win and (rates := [r for r in _rates(views, subject) if all(r[1].sentence is not i.sentence for i in items)]):
         _say_rates(out, rates, "Your notes also give a regular amount:")
     return True
 
@@ -643,6 +676,9 @@ def _total_rest(q: str):  # noqa: ANN202
     if m := _SPENT.match(q) or _TOTAL.match(q):
         return m.group(1)
     if (m := _ADD_UP.match(q)):
+        #: Two named things ("the dentist and the car service") are summed by composer_sum, not scoped here.
+        if " and " in (m.group("thing") or ""):
+            return None
         return " ".join(x for x in (m.group("subject"), m.group("rest"), m.group("thing"), m.group("all")) if x)
     if (kind := _kind_spent(q)) and not re.search(r"\b(?:did|do|does|i|we)\b", kind[0], re.I):
         return f"{kind[0]} {kind[1]}"
@@ -653,7 +689,7 @@ def _total_rest(q: str):  # noqa: ANN202
 
 #: "What expenses have I recorded", "list my purchases", "what have I bought"
 #: (INBOX 1456): a list of what was spent is the sum with its items named.
-_LISTING = re.compile(
+_LISTING = lazy_compile(
     r"^(?:what|which) ([\w'-]+ )?(?:expenses|purchases|payments|costs|bills|spending) (?:have|did|do) (?:i|we) "
     r"(?:recorded|logged|noted|tracked|made|had|written down|got)\b(.*)$"
     r"|^(?:list|show)(?: me)? (?:all )?(?:my|our|the) (?:recorded )?([\w'-]+ )?(?:expenses|purchases|payments|spending)\b(.*)$"
@@ -708,19 +744,19 @@ def _due(out, rest: str, views: list, today: date, dimension: str = "money", ask
 
 #: A measure asked by its dimension's word or by a unit: "how far did I run",
 #: "how many km have I walked", "what's my total distance".
-_MEASURE = re.compile(
+_MEASURE = lazy_compile(
     r"^(?:how (?P<far>far)|how (?:many|much) (?P<unit>[a-zµ]+)|how (?P<long>long)(?= (?:have|did) (?:i|we) (?:spen[dt]|practi[sc]ed|worked|studied)\b)"
     r"|what(?:'s|s| is| was)? (?:my |our |the )?total (?P<noun>distance|weight|time))(?P<rest>(?: .*)?)$",
     re.I,
 )
 _CALENDAR = frozenset({"day", "days", "week", "weeks", "fortnight", "fortnights", "month", "months", "year", "years"})
 _DIMENSION_WORDS = {"far": "length", "distance": "length", "weight": "mass", "time": "time", "long": "time"}
-_DOER = re.compile(r"^\s*(?:(?:did|have|had|do) (?:i|we)|i've|i have|we've|i|we) (?P<verb>[a-z]+)\b(?P<after>.*)$", re.I)
+_DOER = lazy_compile(r"^\s*(?:(?:did|have|had|do) (?:i|we)|i've|i have|we've|i|we) (?P<verb>[a-z]+)\b(?P<after>.*)$", re.I)
 #: Verbs that say a measure was recorded, not what was done: no filter.
 _ANY_VERB = frozenset({"spend", "spent", "been", "got", "get", "done", "do", "logged", "recorded", "noted", "tracked", "put", "had", "have", "go", "went", "gone"})
 #: "how far in total", "how many km altogether": the sum asked with no doing
 #: word; what follows ("for running") names the subject.
-_TOTAL_TAIL = re.compile(r"(?:in total|altogether|overall|all up|in all|in sum)\b(?P<after>[^?!.]*)", re.I)
+_TOTAL_TAIL = lazy_compile(r"(?:in total|altogether|overall|all up|in all|in sum)\b(?P<after>[^?!.]*)", re.I)
 _PAST = {"run": ("ran", "run"), "swim": ("swam", "swum"), "ride": ("rode", "ridden"), "drive": ("drove", "driven"), "lose": ("lost", "lost"), "gain": ("gained", "gained")}
 _BASE = {forms[0]: verb for verb, forms in _PAST.items()} | {forms[1]: verb for verb, forms in _PAST.items()}
 
@@ -740,13 +776,13 @@ def _one_day(rest: str) -> bool:
 
 def _dimension_of(word: str) -> tuple[str | None, bool]:
     """"far" is a length and "km" one by the unit table; "pounds" is money's."""
-    named = recognise_units.UNITS.get(word) if word not in recognise_units.CURRENCY_NAMES and len(word) > 1 else None
+    named = recognise.UNITS.get(word) if word not in recognise.CURRENCY_NAMES and len(word) > 1 else None
     return _DIMENSION_WORDS.get(word) or (named[0] if named and named[0] != "temperature" else None), bool(named)
 
 
 #: "Total time", "how much time in total", "how long altogether": the same
 #: bare total as "what is my total time".
-_BARE_TOTAL = re.compile(r"^(?:(?:my|our|the) )?total (?P<noun>distance|weight|time)(?P<rest>(?: [^?!.]*)?)$|^how (?:much time|long) (?:in total|altogether|overall|all up)$", re.I)
+_BARE_TOTAL = lazy_compile(r"^(?:(?:my|our|the) )?total (?P<noun>distance|weight|time)(?P<rest>(?: [^?!.]*)?)$|^how (?:much time|long) (?:in total|altogether|overall|all up)$", re.I)
 
 
 def _without_trailing_punctuation(text: str) -> str:
@@ -812,12 +848,12 @@ def _done(verb: str) -> str:
 
 
 def _figure(value: float, unit: str) -> str:
-    size = recognise_units.UNITS[unit][1]
+    size = recognise.UNITS[unit][1]
     shown = f"{value / size:,.2f}".rstrip("0").rstrip(".")
     #: "10k" is said "10 km"; another glued letter by its name ("800m", 800 metres).
-    name = unit if len(unit) > 1 else "km" if unit == "k" else recognise_units.UNITS[unit][2]
+    name = unit if len(unit) > 1 else "km" if unit == "k" else recognise.UNITS[unit][2]
     #: "40 hour goal" is said "40 hours".
-    name = recognise_units.UNITS[unit][2] if len(unit) > 1 and recognise_units.UNITS[unit][2] == unit + "s" else name
+    name = recognise.UNITS[unit][2] if len(unit) > 1 and recognise.UNITS[unit][2] == unit + "s" else name
     return f"{shown} {name[:-1] if shown == '1' and name.endswith('s') and len(name) > 3 else name}"
 
 
@@ -828,7 +864,9 @@ def _measures_line(items: list[Item], unit: str, tail: str) -> str:
         by_note[name] = by_note.get(name, 0) + item.value
     total = _figure(sum(by_note.values()), unit)
     if len(by_note) == 1:
-        return f"Your notes record {total}{tail}, going by {next(iter(by_note))}: {_listed([_figure(i.value, i.symbol) for i in items])}."
+        #: One figure is said once ("14 km cycled, going by Bike commute"), several are listed after it.
+        listed = f": {_listed([_figure(i.value, i.symbol) for i in items])}" if len(items) > 1 else ""
+        return f"Your notes record {total}{tail}, going by {next(iter(by_note))}{listed}."
     ranked = sorted(by_note.items(), key=lambda kv: -kv[1])
     return f"Your notes record {total}{tail}: {_listed([f'{name} {_figure(v, unit)}' for name, v in ranked])}."
 
@@ -871,13 +909,13 @@ _DIMENSION_NOUN = {"length": "distance", "mass": "weight", "time": "time", "volu
 #: A stretch or a balance asked as what is left: "how many hours are left on
 #: the deck", "how many hours do I have left", "how much time is still to go".
 #: Money's own wording is `_DUE_ASK`.
-_LEFT_ASK = re.compile(
+_LEFT_ASK = lazy_compile(
     r"^how (?:(?P<far>far)|(?:many|much) (?P<unit>[a-zµ]+))\b(?P<subject>(?: (?!(?:is|are|do|does|have|has|will|would|can|did|left|remain|remains)\b)[\w'-]+)*?)"
     r"(?: (?:is|are|do i have|do we have|have i got|remain|remains))? (?:still )?(?:left|remaining|remain|to go|outstanding|owing|due)\b(?P<rest>.*)$",
     re.I,
 )
 #: "How many days are left until Christmas" is a day, not a stretch to go.
-_UNTIL = re.compile(r"\b(?:until|till|before|by)\b", re.I)
+_UNTIL = lazy_compile(r"\b(?:until|till|before|by)\b", re.I)
 
 
 def _left_asked(q: str) -> tuple[str, str, str] | None:
@@ -895,11 +933,11 @@ def _left_asked(q: str) -> tuple[str, str, str] | None:
 
 _DEFAULT_UNIT = {"length": "km", "mass": "kg", "time": "hours", "volume": "litres", "money": "$"}
 _CEILING = frozenset({"budget", "limit", "cap"})
-_TARGET_WORD = re.compile(r"\b(goal|target|budget|limit|cap|aim)s?\b", re.I)
-_TARGET_ASK = re.compile(r"^(?:and )?how (?P<head>far|many|much|long|close|near)\b(?P<rest>.*)$", re.I)
+_TARGET_WORD = lazy_compile(r"\b(goal|target|budget|limit|cap|aim)s?\b", re.I)
+_TARGET_ASK = lazy_compile(r"^(?:and )?how (?P<head>far|many|much|long|close|near)\b(?P<rest>.*)$", re.I)
 #: What makes "how much is my budget" a question about a figure, and "how far
 #: am I from my goal" one about the distance left to it.
-_TARGET_CUE = re.compile(
+_TARGET_CUE = lazy_compile(
     r"\b(?:short|left|remain\w*|to go|further|farther|more|away|off|until|before|toward\w*|from|reach\w*|hit|get(?:ting)? to|need|close|near|under|over|within|behind|ahead|past|beyond|exceed\w*|used|used up|against|spent|spend)\b",
     re.I,
 )
@@ -972,7 +1010,7 @@ def _says_kind(text: str, noun: str) -> bool:
     return any(_KIND.get(w.lower().rstrip("s")) == _KIND.get(noun) for w in _TARGET_WORD.findall(text))
 
 
-def _goal_in(views: list, dimension: str, noun: str = "") -> Item | None:
+def _goal_in(views: list, dimension: str, noun: str = "", aim: float | None = None) -> Item | None:
     """The newest figure a note sets as the goal, target or budget asked for.
     A sentence of another kind ("Overdraft limit £500" is not a budget) does
     not count, and a note titled for it counts only when it holds one figure
@@ -985,6 +1023,12 @@ def _goal_in(views: list, dimension: str, noun: str = "") -> Item | None:
             titled = _says_kind(str(view.title), noun) if noun else bool(_TARGET_WORD.search(str(view.title)))
             if named or (titled and len(figures) == 1):
                 goals += [(named, view.written or date.min, Item(_note_name(view), m[2], m[1], view, sentence)) for m in _read(sentence.text, dimension)]  # noqa: SLF001
+    return _newest_goal(goals, aim)
+
+
+def _newest_goal(goals: list, aim: float | None) -> Item | None:
+    """The newest goal; a question that names the figure ("my 10k goal") means the goal that sets it."""
+    goals = [g for g in goals if aim is None or g[2].value == aim] or goals
     return max(goals, key=lambda g: g[:2])[2] if goals else None
 
 
@@ -1001,6 +1045,16 @@ def _verdict(noun: str, aim: str, left: float, unit: str) -> str:
     return f"You are {_say(unit, left)} short of your {aim} {noun}." if left > 0 else f"You are {_say(unit, -left)} past your {aim} {noun}." if left < 0 else f"You have just reached your {aim} {noun}."
 
 
+def _goal_forms(goal: Item | None, dimension: str) -> frozenset:
+    """The doing a goal's own sentence names ("Run a 10k", "50 km walked a month"), for a question that names
+    none: "how close am I to my 10k goal" counts the runs, not every distance written."""
+    for word in re.findall(r"[a-z]+", str(getattr(goal and goal.sentence, "text", "")).lower()):
+        for verb, kind in _VERB_DIMENSION.items():
+            if kind == dimension and dimension != "money" and word in _forms(verb):
+                return frozenset(_forms(verb))
+    return frozenset()
+
+
 def _toward(out, ask: _Target, views: list, today: date) -> bool:  # noqa: ANN001
     """What is left of a goal, target or budget: the figure aimed at less the
     quantity the notes record, both cited."""
@@ -1012,7 +1066,7 @@ def _toward(out, ask: _Target, views: list, today: date) -> bool:  # noqa: ANN00
             out.lines.append(f"I found no {ask.noun} figure in your notes.")
             return True
         aim = goal.value
-    items = _items(views, win, [], dimension=ask.dimension, forms=ask.forms)
+    items = _items(views, win, [], dimension=ask.dimension, forms=ask.forms or _goal_forms(goal or _goal_in(views, ask.dimension, ask.noun, ask.value), ask.dimension))
     pool = items or ([goal] if goal else [])
     unit = _unit_of(pool, ask.dimension, ask.unit) if pool else ask.unit or _DEFAULT_UNIT[ask.dimension]
     left: list[Item] = []
@@ -1036,9 +1090,9 @@ def _toward(out, ask: _Target, views: list, today: date) -> bool:  # noqa: ANN00
 #: September", "how much heavier am I this month than last month".
 #: DOTALL and no `$`: the rest always matches, so a failed start cannot
 #: rescan the tail (CodeQL 1873, polynomial on "than vs vs ...").
-_LINK = re.compile(r"\s(?P<link>than|compared (?:to|with)|versus|vs\.?)\s+(?P<other>\S.*)", re.I | re.S)
-_HOW = re.compile(r"^(?:and )?how (?:much|many)\b(?P<body>.*)$", re.I)
-_DOING = re.compile(r"\b(?:did|have|had|do) (?:i|we) (?P<verb>[a-z]+)\b", re.I)
+_LINK = lazy_compile(r"\s(?P<link>than|compared (?:to|with)|versus|vs\.?)\s+(?P<other>\S.*)", re.I | re.S)
+_HOW = lazy_compile(r"^(?:and )?how (?:much|many)\b(?P<body>.*)$", re.I)
+_DOING = lazy_compile(r"\b(?:did|have|had|do) (?:i|we) (?P<verb>[a-z]+)\b", re.I)
 _MORE = {"more": "less", "further": "less", "farther": "less", "longer": "less", "heavier": "lighter"}
 _LESS = {"less": "more", "fewer": "more", "lighter": "heavier", "shorter": "longer"}
 _COMPARATIVE_DIMENSION = {"further": "length", "farther": "length", "heavier": "mass", "lighter": "mass", "longer": "time"}
@@ -1073,7 +1127,7 @@ def _unit_named(body: str) -> tuple[str, str] | None:
     "m" are units only glued to a number."""
     for word in re.findall(r"[a-zµ]+", body.lower()):
         dimension, named = _dimension_of(word)
-        if named and dimension and word not in _CALENDAR and word not in recognise_units.GLUED_ONLY:
+        if named and dimension and word not in _CALENDAR and word not in recognise.GLUED_ONLY:
             return dimension, word
     return None
 
@@ -1202,9 +1256,72 @@ def _difference(out, d: _Diff, views: list, today: date) -> bool:  # noqa: ANN00
     return True
 
 
+#: "how much more did I walk than run": the same notes, two doings (L-chat-234). Not a window after "than", so
+#: it is not `_difference_asked`'s.
+_VERSUS = re.compile(
+    r"^(?:and )?how (?:much|many) (?:(?P<cmp>more|less|further|farther|longer|fewer) )?(?:did|have|do) (?:i|we) (?P<a>[a-z]+)"
+    r"(?: (?:a lot|so much))? (?:than|compared (?:to|with)|versus|vs\.?) (?:(?:i|we) (?:have |had |did )?)?(?P<b>[a-z]+)\W*$",
+    re.I,
+)
+
+
+#: "walked compared to ran", "my walks versus my runs": the same difference with no "how much" in front. Read here,
+#: before `composer_ask.compare_sides` takes it for two words to list (L-chat-234).
+_VERSUS_BARE = re.compile(
+    r"^(?:and )?(?P<cmp>)(?:(?:my|our|the) )?(?P<a>[a-z]+) (?:than|compared (?:to|with)|versus|vs\.?) (?:(?:my|our|the) )?(?P<b>[a-z]+)\W*$",
+    re.I,
+)
+
+
+class _Versus(NamedTuple):
+    dimension: str
+    comparative: str
+    a: str
+    b: str
+
+
+def _doing(word: str) -> str:
+    """"walks", "ran", "running" as the verb the dimension table holds ("walk", "run"); the word itself when none."""
+    w = _BASE.get(_SPENT_FORMS.get(word, word), _SPENT_FORMS.get(word, word))
+    return next((v for v in _VERB_DIMENSION if w in _forms(v)), w)
+
+
+def _versus_asked(q: str) -> _Versus | None:
+    m = _VERSUS.match(q) or _VERSUS_BARE.match(q)
+    if not m:
+        return None
+    a, b = (_doing(m.group(side).lower()) for side in ("a", "b"))
+    dimension = _VERB_DIMENSION.get(a)
+    #: "how much more did I read than write": two doings with no amount the engine measures; said, not listed as notes.
+    if m.re is _VERSUS and a not in _VERB_DIMENSION and b not in _VERB_DIMENSION and a != b:
+        return _Versus("", (m.group("cmp") or "more").lower(), m.group("a").lower(), m.group("b").lower())
+    if not dimension or dimension == "money" or _VERB_DIMENSION.get(b) != dimension or a == b:
+        return None
+    return _Versus(dimension, (m.group("cmp") or "more").lower(), a, b)
+
+
+def _versus(out, v: _Versus, views: list) -> bool:  # noqa: ANN001
+    """Two sums, one per doing, and their difference, both cited."""
+    if not v.dimension:
+        out.lines.append(f"I can only subtract amounts I can measure (distance, time, weight), and your notes give none for {v.a} or {v.b}.")
+        return True
+    sides = [_items(views, None, [], dimension=v.dimension, forms=frozenset(_forms(verb))) for verb in (v.a, v.b)]
+    if not sides[0] and not sides[1]:
+        out.lines.append(f"I found no {_DIMENSION_NOUN.get(v.dimension, 'amounts')} for {_done(v.a)} or {_done(v.b)} in your notes.")
+        return True
+    unit = _unit_of(sides[0] + sides[1], v.dimension)
+    gap = sum(i.value for i in sides[0]) - sum(i.value for i in sides[1])
+    first, second = _past(v.a, v.dimension), _past(v.b, v.dimension)
+    out.lines.append(f"You {first} {_say(unit, abs(gap))} {_word_for(v.comparative, gap)} than you {second}." if gap else f"You {first} and {second} the same, {_say(unit, sum(i.value for i in sides[0]))}.")
+    both = " against ".join(f"{_say(unit, sum(i.value for i in items))} {past}" + (f" ({_listed(sorted({_note_name(i.view) for i in items}))})" if items else "") for items, past in zip(sides, (_done(v.a), _done(v.b)), strict=True))
+    out.lines.append(f"That is {both}.")
+    _cite_all(out, sides[0] + sides[1], out.lines[-1])
+    return True
+
+
 def asks(question: str) -> bool:
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
-    if _total_asked(q) is not None or _DUE_ASK.match(q) or _measure_asked(q) or _left_asked(q) or _target_asked(q) or _difference_asked(q):
+    if _total_asked(q) is not None or _DUE_ASK.match(q) or _measure_asked(q) or _left_asked(q) or _target_asked(q) or _difference_asked(q) or _versus_asked(q):
         return True
     m = _MOST.match(q)
     return bool(m and set(m.group(2).lower().rstrip("?. ").split()) & _MONEY_NOUNS)
@@ -1214,7 +1331,7 @@ def sums_a_measure(question: str) -> bool:
     """"How many km have I run" is a sum, asked before the one-value slots
     ("how many km is the walk") read a single sentence."""
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
-    return _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None
+    return _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
 
 
 #: The notes the money path reads: a page at a time, newest first, so a
@@ -1251,6 +1368,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     q = " ".join(composer_lists._q(asked).split())  # noqa: SLF001
     if (diff := _difference_asked(q)) and _difference(out, diff, views, today):
         return True
+    if verses := _versus_asked(q):
+        return _versus(out, verses, views)
     if target := _target_asked(q):
         return _toward(out, target, views, today)
     if left := _left_asked(q):

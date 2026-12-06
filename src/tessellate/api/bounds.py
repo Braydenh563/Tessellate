@@ -10,11 +10,17 @@ import re
 from typing import Annotated
 
 from fastapi import HTTPException
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 #: A stored display name (an attachment, a media upload): long enough for any
 #: real filename, short enough to be a readable row and an aria-label.
 NAME_MAX = 120
+
+
+def name_of(max_length: int):
+    """A name that is trimmed and not blank (L-general-135): spaces then Enter in a Rename box stored
+    `title: ""` on a recording. `min_length` alone passes "   ", so the strip comes first."""
+    return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)]
 
 #: Prior chat turns a request may carry. The page sends at most five
 #: (`MAX_CLIENT_HISTORY`, capture-ask.js); the server clips again to fit the
@@ -88,6 +94,10 @@ def _is_its_type(head: bytes, suffix: str) -> bool:
         return head[4:8] == b"ftyp"
     if suffix == ".pdf":
         return b"%PDF-" in head
+    if suffix == ".mp4":
+        return head[4:8] == b"ftyp"
+    if suffix == ".webm":
+        return head.startswith(b"\x1a\x45\xdf\xa3")
     opens = _OPENS_WITH.get(suffix)
     return opens is None or head.startswith(opens)
 
@@ -98,4 +108,5 @@ def check_image_upload(head: bytes, size: int, suffix: str = "") -> None:
     if size <= 0:
         raise HTTPException(status_code=422, detail="That file is empty.")
     if head.lstrip()[:1] == b"<" or not _is_its_type(head, suffix):
-        raise HTTPException(status_code=415, detail="That file is not an image or PDF.")
+        what = "a video" if suffix in (".mp4", ".webm") else "an image or PDF"
+        raise HTTPException(status_code=415, detail=f"That file is not {what}.")

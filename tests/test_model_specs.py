@@ -27,6 +27,9 @@ from tessellate.ai.ollama_client import OllamaClient
 from tessellate.ai.openai_client import OpenAICompatClient
 from tessellate.ai.provider import known_context
 
+#: Every client here reads the config, whose default is the repo's `data/` (L-general-71).
+pytestmark = pytest.mark.usefixtures("app_state")
+
 
 @pytest.fixture
 def ollama():
@@ -175,6 +178,18 @@ def test_a_sparse_server_reports_what_little_it_has():
     assert spec["context_length"] == known_context("qwen3")
 
 
+def test_llama_server_modalities_object_is_not_a_family():
+    """Found on a real qwen2.5-1.5b via llama-server (L724, 2026-11-14): its
+    catalogue row carries `architecture` as an object of input and output
+    modalities, which the panel printed as "Family [object Object]"."""
+    c = OpenAICompatClient(base_url="http://localhost:8080/v1")
+    c._catalog = [{"id": "q", "architecture": {"input_modalities": ["text"]}, "size": 11}]
+    c._props = {}
+    spec = c.model_spec("q")
+    assert spec["family"] is None
+    assert spec["parameters"] is None
+
+
 def test_the_openai_dialect_admits_it_cannot_report_capabilities():
     """No OpenAI-compatible server reports them in a standard way. Saying
     "unknown" keeps the existing behaviour, offer tools, and find out from
@@ -212,3 +227,24 @@ def test_unknown_capabilities_serialise_as_null_not_false(ai_client):
     and JSON `false` would erase that distinction."""
     body = ai_client.get("/models/spec", params={"name": "llama3.2"}).json()
     assert body["supports_tools"] is None
+
+
+def test_a_failed_show_is_not_asked_again_by_the_next_client(monkeypatch):
+    """L-chat-356: a client is made per turn; a slow /api/show cost every turn its full wait."""
+    import requests
+
+    from tessellate.ai import ollama_client
+
+    ollama_client._down_until.clear()
+    seen = []
+
+    def slow(url, json=None, timeout=None):
+        seen.append(timeout)
+        raise requests.ReadTimeout("slow")
+
+    monkeypatch.setattr(ollama_client.requests, "post", slow)
+    for _ in range(3):
+        client = OllamaClient(base_url="http://127.0.0.1:1")
+        assert client.show("m") == {} and client.supports("m", "tools") is None
+    ollama_client._down_until.clear()
+    assert len(seen) == 1 and seen[0][1] <= 2

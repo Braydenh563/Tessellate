@@ -19,10 +19,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKDOWN_JS = ROOT / "frontend" / "js" / "markdown.js"
-NAVIGATION_JS = ROOT / "frontend" / "js" / "navigation.js"
 
 BEGIN = "// MD-FOOTNOTE-BEGIN"
 END = "// MD-FOOTNOTE-END"
@@ -92,6 +92,6 @@ def test_an_indented_continuation_belongs_to_its_note():
 
 def test_render_markdown_runs_the_footnote_passes():
     """The DOM half is wired: `renderMarkdown` prepares and finishes."""
-    nav = NAVIGATION_JS.read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert "mdFootnotePrepare(" in nav
     assert "mdFootnotesFinish(container" in nav

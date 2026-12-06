@@ -1,0 +1,643 @@
+"""The chat turn: the blocking flow behind `POST /chat` and the streamed flow
+behind `POST /chat/stream`, moved whole out of `routes_chat.py`
+(L-world-class-634, the routes there are now thin handlers).
+
+Plain `def` so the blocking LLM call runs in FastAPI's threadpool. Imports the
+`chat_*` helper layers (`chat_attach` ... `chat_turn`, see `routes_chat.py`'s
+docstring) and never `routes_chat`. Tests patch names here, e.g.
+`chat_service._prepare`, `chat_service._stream_lines`.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Iterator
+from dataclasses import replace as with_changes
+from datetime import date
+from itertools import chain
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import cite_marks, composer_story, consent, recognise, timetravel, why
+from tessellate.ai import (
+    acts,
+    intent,
+    librarian,
+    question_noise,
+    source_check,
+    starter_acts,
+    validate,
+)
+from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
+from tessellate.api import chat_degrade, chat_extra, chat_turn_kind
+from tessellate.core import activity, deps, model_gate, private_turn
+from tessellate.core.config import user_now
+from tessellate.search import chunks as search_chunks
+from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
+from tessellate.api.chat_meta import check_meta
+from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
+from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources
+from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
+from tessellate.api.chat_agent import HEARTBEAT_SECONDS, stop_when_gone, _agent_events, consent_events, _first_agent_event
+from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
+from tessellate.api import chat_turn
+from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _cited_scope, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _searched_question, _trim_answer, _uncut, _verdicts, _why, _will_answer
+
+from collections.abc import AsyncIterator
+from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
+from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _composer_voice, _meaning_off, _composer_embed, _assist, WEB_PAGES_DEADLINE, _web_pages, _web_answer, _web_events, _notes_answer_due, _reminder_window_args, _tool_read_events  # noqa: F401
+from tessellate.api.chat_service_offline import _capability_response, _welcome, _hello_reply, _social_reply, _repair_reply, _call_events, _app_said, _stats_events, _exact_events, _fact_events, _no_notes_line, _with_older, _changed_line, _with_lapsed, _small_talk_events, _conversational_messages, _personal_unsearched, _unplaced_events, _no_notes_events, _no_notes_answer  # noqa: F401
+from tessellate.api.chat_service_composed import _digest_for, _told_sources, _earlier_rows, _compose_for, _compose_over, _composed_result, _composed_grounding_event, _with_next_step, _composed_events, _world_reply, _composed_text, _missed_events, _asked_back_events, _web_events_or_down  # noqa: F401
+from tessellate.api.chat_service_slash import _guarded_slash_lines, _slash_lines  # noqa: F401
+from tessellate.api.chat_service_first import _early_events, _no_model_events, _plain_events, _pre_answer_events, _act_events, _act_planned_events, _forced_notes, _BULK_DELETE, _this_note_said, _extra_events, _this_note_events, _app_first_events, _quiz_turn, _first_events, _starter_events, _spoken_act, _exact_note_events, _note_tool_read, _follow_up, _tools_provider  # noqa: F401
+
+
+def _prepare(
+    session: Session,
+    question: str,
+    note_ids: list[int] | None = None,
+    force_notes_intent: bool = False,
+    attached_notes_only: bool = False,
+    document_ids: list[int] | None = None,
+    file_ids: list[int] | None = None, media_file_ids: list[int] | None = None,
+    board_ids: list[int] | None = None,
+    surface: str = ASK_SURFACE,
+    as_of: "date | None" = None,
+    locale: str | None = None,
+    skip_search: bool = False,
+    composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
+) -> dict:
+    """The shared first half of both chat endpoints: retrieve entries,
+    bump their usage counters, log the question, gather AI settings.
+
+    A message that isn't about the notebook skips retrieval entirely, there's
+    nothing to search for, and searching anyway is what made "hey" come back
+    with a list of notes.
+    """
+    recognise.note_locale(locale)  # the browser's own language and region: which half of the year "summer" is
+    attached = _attached_notes(session, note_ids or [])
+    attached_docs = _attached_documents(session, document_ids or [])
+    attached_files = _attached_files(session, file_ids or []) + _attached_media_files(session, media_file_ids or [])
+    attached_boards = _attached_boards(session, board_ids or [])
+    detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
+    detected = _notes_first(session, question, detected)
+    detected, stats = _computed_answer(session, question, detected, as_of, attached)
+    found = _Found(detected=detected, stats=stats)
+    #: `skip_search`: the app's own reader has already answered this turn (a
+    #: plan, a countdown, a quiz), so the search and the hydration of every
+    #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
+    if not skip_search:
+        _retrieve_ranked(session, question, found, attached, attached_notes_only, as_of, locale, composed, bool(attached_docs or attached_boards), widen)
+    notes = _context_notes(session, found, attached, attached_docs, attached_files, attached_boards, as_of)
+    #: Only the notes: a document or a file row has another table's id.
+    _frame_matches(session, question, notes[: len(found.entries)], found.match_info, found.mode)
+    if not (attached or attached_docs or attached_files or attached_boards or skip_search) and found.stats is None and as_of is None:
+        notes = _with_sources(session, question, notes, found.mode) + _window_documents(session, found)
+    config = deps.get_config()
+
+    _log_question(session, found, question, surface)
+    return _chat_payload(session, found, notes, config, as_of)
+
+
+def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
+    _check_refs(session, body)
+    _apply_scope(session, body)
+    _apply_open(session, body)
+    if _composes_offline(body):
+        return _composed_chat(body, session)
+    prepared = _prepare(
+        session,
+        body.question,
+        body.note_ids,
+        attached_notes_only=body.attached_notes_only,
+        document_ids=body.document_ids,
+        file_ids=body.file_ids, media_file_ids=body.media_file_ids,
+        board_ids=body.board_ids,
+        # This endpoint has no tool loop, it retrieves and answers, nothing
+        # else: so every turn through it is an ask by construction.
+        surface=ASK_SURFACE,
+        # Row 23: the same time travel the stream takes.
+        as_of=body.as_of,
+        locale=body.locale, widen=body.attempt,
+    )
+    #: This surface's own model, if one is set (model_manager.FEATURES).
+    #: A view over the same manager, so everything downstream, the agent
+    #: loop included, goes on asking for `chat_model()` and gets this
+    #: surface's answer without knowing features exist.
+    model_manager = one_turn_models(body, _feature_for(body))
+    ollama = one_turn_provider(body)
+    ollama_running = ollama.is_running()
+    #: Captioned once: the capability check below reuses these rather than asking the model again.
+    seen = _chat_images(session, body, model_manager, ollama)
+    if (plain := _capability_response(body, session, prepared, ollama_running, seen)) is not None:
+        return plain
+    conversational = not intent.needs_retrieval(prepared["intent"])
+    mode = _resolve_mode(body.mode)
+    images_raw, images, image_context = seen
+    #: A counted answer *is* an answer, and it does not need a model running to
+    #: be one: which is the whole point of computing it. Without this the
+    #: response would carry a correct sentence and simultaneously report that
+    #: nothing had been answered.
+    answered = prepared["stats"] is not None or (
+        (conversational or bool(prepared["notes"]) or bool(images_raw)) and ollama_running
+    )
+    shared = {
+        "style": prepared["style"],
+        "profile": prepared["profile"],
+        "history": [turn.model_dump(exclude_none=True) for turn in body.history],
+        "persona_prompt": _resolve_persona(body.persona, session),
+    }
+    ai_response, ai_thinking = _chat_reply(
+        body, prepared, model_manager, ollama, mode, images, image_context, shared, conversational
+    )
+    # Direct Q&A only: conversational replies aren't grounded in retrieved
+    # notes at all (there may be none), and grounding one would attach a
+    # note to a sentence that has nothing to do with it.
+    sentence_grounding = (
+        ground_answer_sentences(
+            ai_response, prepared["notes"],
+            meaning=search_chunks.meaning_scorer(session, deps.get_embeddings()),
+        )
+        if not conversational and answered
+        else []
+    )
+    return ChatResponse(
+        ai_response=ai_response,
+        ai_thinking=ai_thinking,
+        raw_results=prepared["raw_results"],
+        picture_alts=prepared.get("picture_alts") or {},
+        picture_sizes=prepared.get("picture_sizes") or {},
+        search_mode=prepared["search_mode"],
+        connected_ids=prepared["connected_ids"],
+        match_info=prepared["match_info"],
+        when_phrase=prepared["when_phrase"],
+        #: **A counted answer was not answered by a model, and must not say it
+        #: was.** `answered` is true for one (see its own note above) but
+        #: `answered_by` names *who* wrote the sentence, and for these the
+        #: honest answer is nobody, the numbers came from rows. Naming the
+        #: chat model here would put its name under a sentence it never saw,
+        #: which is exactly the kind of small false claim this app cannot
+        #: afford to make about its own AI.
+        answered_by=(
+            None
+            if prepared["stats"] is not None
+            else (model_manager.served_chat_model(ollama) if answered else None)
+        ),
+        ollama_running=ollama_running,
+        sentence_grounding=sentence_grounding,
+    )
+
+
+def _chat_images(session: Session, body: ChatRequest, model_manager, ollama) -> tuple[list, list[str], str]:  # noqa: ANN001
+    """The attached pictures, those the chat model sees itself, and the
+    captions written for a model that cannot see them."""
+    images_raw = _resolve_chat_images(session, body.image_media_ids)
+    chat_sees_images = bool(images_raw) and _chat_model_sees_images(model_manager, ollama)
+    images = [uri for _, uri in images_raw] if chat_sees_images else []
+    image_context = "" if chat_sees_images else _image_caption_context(images_raw, model_manager, ollama)
+    return images_raw, images, image_context
+
+
+def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
+    """The non-streaming answer when no model runs: the stream's own turn (the
+    composer, the counted answers, the slash commands), read to its end, under
+    a line that says why. It used to be an apology over the matching notes
+    while the same question in the Chat tab got a composed answer (audit 1031
+    AI6)."""
+    req = _stream_request(body, session)
+    #: This route has no tool loop, so every turn through it is an ask: logged
+    #: on the Ask surface, which is what "Ask again" reads back.
+    req.use_tools = False
+    lead = librarian.offline_message(req.ollama)
+    cause = (
+        "The AI did not answer in time, so this comes from your notes alone."
+        if lead == librarian.BUSY_MESSAGE
+        else "The AI is not running, so this comes from your notes alone."
+    )
+    meta: dict = {}
+    text: list[str] = []
+    commanded = _guarded_slash_lines(req)
+    for line in commanded if commanded is not None else _stream_lines(req):
+        event = json.loads(line)
+        if event.get("type") == "meta":
+            meta = check_meta(event)  # the one shape the stream sends, read here the same way (L-chat-311)
+        elif event.get("type") == "answer":
+            text.append(event.get("delta") or "")
+    skip = ("ai_response", "answered_by", "ollama_running", "raw_results", "search_mode")
+    fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
+    return ChatResponse(
+        ai_response=f"{cause}\n\n{''.join(text)}".strip(),
+        raw_results=meta.get("raw_results") or [],
+        search_mode=meta.get("search_mode") or "keyword",
+        ollama_running=False,
+        **fields,
+    )
+
+
+def _stream_prepare(req: _StreamRequest) -> dict:
+    """Retrieval happens INSIDE the stream, not before it: that is the whole
+    latency win. Nothing before this touches the model.
+
+    **A follow-on read against the turn before** (INBOX 725): "tell me more"
+    or "the second one" means nothing searched on its own. Only for a turn the
+    composer answers (Ask's From your notes, or any turn with no model), and
+    only with a turn before it: a model reads the history itself, and the
+    routing (`_composed`) is unchanged by it."""
+    recognise.note_locale(req.body.locale)
+    follow = _follow_up(req)
+    charted = None if req.skill or req.images_raw or req.body.note_ids or req.body.document_ids else composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
+    early = charted or _app_first_events(req, follow, req.ollama.is_running())
+    chat_turn_kind.person_by_kind(req, follow)
+    scoped = _cited_scope(req, follow)
+    prepared = _prepare(
+        req.session,
+        _searched_question(req, follow),
+        scoped or req.body.note_ids,
+        force_notes_intent=_forced_notes(req, follow),
+        attached_notes_only=bool(scoped) or req.body.attached_notes_only,
+        document_ids=req.body.document_ids,
+        file_ids=req.body.file_ids, media_file_ids=req.body.media_file_ids,
+        board_ids=req.body.board_ids,
+        # Asking vs requesting, decided from what the caller can already
+        # do rather than from a new flag: `notes_only` is the Notes tab's
+        # Ask box, and tools-off is the Chat tab's Ask mode. Anything that
+        # can reach for a tool, Request mode, the palette, a skill or plan
+        # run: is a request. `use_tools` is resolved above, so the saved
+        # preference is accounted for and an unset flag cannot land a
+        # Request turn in the chip row.
+        surface=ASK_SURFACE if (req.body.notes_only or not req.use_tools) else AGENT_SURFACE,
+        as_of=None if req.skill else req.body.as_of or timetravel.as_of_in(req.question or "", user_now(deps.get_config())),
+        locale=req.body.locale,
+        skip_search=early is not None,
+        composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
+    )
+    prepared.update(follow_on=follow, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
+    return prepared
+
+
+def _offered_open(req: _StreamRequest) -> bool:
+    """"Open the note about <title>", one of the choices the app itself
+    offered (`composer_suggest.reply`), is done by the app with a model up
+    too: the note is named exactly, and a small model sent it to a search for
+    another note's words (INBOX 1455)."""
+    parsed = acts.parse(req.question or "", user_now(deps.get_config()))
+    if not parsed or parsed.get("intent") != "open" or not parsed.get("about"):
+        return False
+    asked = _uncut(parsed["about"])
+    #: A cut choice ("I had work today…") is a prefix: one offered under an
+    #: older cut still names the note now called by its whole first sentence
+    #: (audit 1030 Z38). Without the cut mark the title must be whole.
+    cut = (req.question or "").rstrip(" ?.").endswith("…")
+    return any(name == asked or (cut and name.startswith(asked)) for name in map(_uncut, _newest_titles(req.session)))
+
+
+def _plan_turn(req: _StreamRequest, prepared: dict) -> _Turn:
+    t = _Turn()
+    t.ollama_running = req.ollama.is_running()
+    if prepared["intent"] == intent.ACT and t.ollama_running and req.use_tools and not req.body.notes_only and not _offered_open(req):
+        #: With a model in Agent mode, an act is the agent's: its tools are the
+        #: same, and it can ask and plan (decision 38 is for no model).
+        prepared["intent"] = intent.NOTES
+    t.composed = _composed(req, t.ollama_running)
+    _note_tool_read(req, prepared, t)
+    t.tools_provider = _tools_provider(req, prepared, t.ollama_running)
+    t.tools_only = t.tools_provider is not req.ollama
+    t.composing = _is_composing(prepared, t.composed, t.ollama_running, t.tools_only)
+    t.conversational = not intent.needs_retrieval(prepared["intent"])
+    t.facts = _facts_turn(req, prepared, t)
+    t.will_answer = t.facts or _will_answer(req, prepared, t)
+    return t
+
+
+def _prime_model_notes(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
+    if t.will_answer and not t.tools_only:
+        _assist(req, prepared)
+    if t.will_answer:
+        #: B31, B32: the model reads the notes with the person's verdicts
+        #: written in, as context; grounding reads them as they are.
+        known = _verdicts(req.session)
+        if known:
+            prepared["model_notes"] = verdicts.for_model(prepared.get("model_notes", prepared["notes"]), known)
+
+
+def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
+    """The turn's event source, and the notice to send first (or None).
+
+    Small talk never goes near the agent: "hey" is not a request to do
+    anything, and handing it a toolbox invites it to invent an errand."""
+    if (named := chat_extra.name_events(req.session, req.question or "")) is not None:
+        return iter(named), None  # the person's name, model up or not (G7)
+    if t.facts:
+        return _fact_events(req, prepared, t), None
+    events = _first_events(req, prepared, t.ollama_running, t.tools_only)
+    can_agent = (
+        not t.composed
+        and not prepared.get("tool_read") and prepared.get("early_events") is None  # a chart, or a quiz (L-chat-283)
+        and (t.ollama_running or t.tools_only)
+        and req.use_tools
+        and intent.needs_retrieval(prepared["intent"])
+    )
+    if not can_agent:
+        return events, None
+    agent_events = _agent_events(req, prepared, t.tools_provider)
+    first = _first_agent_event(req, agent_events)
+    if first is None or first.get("type") == "unsupported":
+        # The active model can't do tool calls, plain Q&A, never a hard
+        # dependency. INBOX 272 part 1: this used to be a silent `pass`, so
+        # Agent mode was asked for and downgraded with nothing on screen to
+        # say so or how to fix it. `first` (built in ai/agent.py) already
+        # carries the remedy; the caller forwards it before the plain stream.
+        return events, first
+    t.agentic = True
+    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False)), None
+
+
+def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    """**The model proposes, the engine decides** (CHAT_PLAN decision 53): a
+    model's plain answer passes the same validators as the engine's, so a
+    number or name in none of the notes it was given, nor the question, is
+    said under it. The agent path checks its own (`agent.py`, H2). A model that
+    stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
+    words, not the model's."""
+    #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
+    if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text or not (t.ollama_running or t.tools_only):
+        return
+    if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
+        return
+    t.model_checks = validate.check_model_answer(
+        t.answer_text,
+        [
+            req.question,
+            str(req.image_context or ""),
+            #: The date the prompt told the model, so "today is 10 October" is backed.
+            user_now(deps.get_config()).strftime("%A %d %B %Y %H:%M"),
+            *(_note_with_hint(n) for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]),
+        ],
+        question=req.question or "",
+    )
+    if t.model_checks["unbacked"]:
+        heads = source_check.heads_up(t.model_checks["unbacked"])
+        t.answer_text += heads
+        yield _event({"type": "answer", "delta": heads})
+
+
+def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
+    """The rows the saved turn carries and the `grounding` event for them
+    (INBOX 241). A conversational turn, or one nothing could be grounded
+    against, saves an empty list, which is the truth about that answer."""
+    candidates = _grounding_candidates(req.session, prepared["notes"], t.touched_note_ids)
+    grounding: list[dict] = list(t.exact_grounding or [])
+    if t.exact_grounding is not None or t.conversational or not candidates or not t.answer_text:
+        return grounding, None
+    meaning = search_chunks.meaning_scorer(req.session, deps.get_embeddings())
+    grounding = ground_answer_sentences(t.answer_text, candidates, numbered=len(prepared["notes"]), meaning=meaning) or []
+    #: The model's own `[Sn]` marks name rows too (L-chat-59).
+    grounding = cite_marks.with_cited(t.answer_text, grounding, prepared.get("mark_scrubber"), {n["id"] for n in candidates})
+    if not grounding:
+        return grounding, None
+    # A touched note is not in `raw_results`, so the client has no text to
+    # name it by; the label rides on each entry.
+    labels = {note["id"]: " ".join(str(note.get("content") or "").split())[:60] for note in candidates}
+    for row in grounding:
+        row["label"] = labels.get(row["note_id"], "")
+    #: How much of the answer the notebook backs, beside which sentences it
+    #: backs (CHAT_PLAN Phase 1): the threshold travels with the numbers
+    #: rather than being picked again in the frontend.
+    return grounding, {
+        "type": "grounding",
+        "sentences": grounding,
+        "support": {**grounding_support(t.answer_text, grounding), **composer_story.thread_chips(candidates, grounding)},
+        **({"checks": t.model_checks["findings"]} if t.model_checks else {}),
+    }
+
+
+def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    """A model that answered small talk with nothing at all ("hello" under an
+    empty reply) leaves a blank bubble: the app's own reply stands in (Z71).
+    A turn that already said what it is for (the Ask box's hint) asked no
+    model, so nothing is unsaid."""
+    if t.conversational and t.ollama_running and not t.answer_text.strip() and "hint" not in t.sent_kinds:
+        t.answer_text = _social_reply(req, prepared)
+        yield _event({"type": "answer", "delta": t.answer_text})
+
+
+def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    yield from _unsaid_greeting(req, prepared, t)
+    yield from _trim_answer(t)
+    yield from _check_model_prose(req, prepared, t)
+    grounding, grounding_event = _ground_final(req, prepared, t)
+    if grounding_event is not None:
+        yield _event(grounding_event)
+    yield from map(_event, model_chips(req.session, t, grounding))
+    if req.body.notes_only and t.answer_text and not req.body.peek and not private_turn.active():
+        _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=t.written_by_app)
+    #: A model that wrote a counted answer's words still gets its panel
+    #: (INBOX 1300 C06; decision 75: the panel assists, the model leads).
+    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds))
+    if tail := why.web_failed_tail(t.web_failed, t.answer_text):
+        t.answer_text += tail
+        yield _event({"type": "answer", "delta": tail})
+    if t.answer_text:
+        t.marks["done"] = time.perf_counter() - t.started
+        yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
+    yield _event({"type": "done"})
+
+
+def _stream_lines(req: _StreamRequest) -> Iterator[str]:
+    # Flush a first byte immediately. The semantic search below can be a
+    # slow cold start (loading the embedding model, warming the index);
+    # emitting this now means the browser's stream opens right away and
+    # its "typing…" indicator keeps animating instead of looking frozen
+    # while the whole request blocks (user-reported lag).
+    yield _event({"type": "status", "stage": "searching"})
+    started = time.perf_counter()
+    #: A typed yes or no to the card that waits, model on or off: nothing else reads it (`ai/consent.py`).
+    if (found := consent.read(req.body.question or "", req.history)) is not None:
+        for event in consent_events(req.session, found):
+            yield _event(event)
+        yield _event({"type": "done"})
+        return
+    prepared = _stream_prepare(req)
+    t = _plan_turn(req, prepared)
+    t.started = started
+    t.marks["read"] = t.marks["searched"] = time.perf_counter() - started
+    _prime_model_notes(req, prepared, t)
+    yield _event(_meta_event(req, prepared, t))
+    events, notice = _choose_events(req, prepared, t)
+    if notice is not None:
+        yield _event(notice)
+    yield from _relay_events(req, prepared, t, events)
+    yield from chat_turn.save_power_events(t)
+    yield from _settle_turn(req, prepared, t)
+
+
+def _asked(body: ChatRequest, session: Session, skill: dict | None) -> tuple:
+    """The question the app reads, the name it was addressed by, and the whole
+    of a question the app only read the start of (else None).
+
+    Cleaned before anything reads it (INBOX 801): a stray backslash, a run of
+    spaces, a sentence typed in capitals (`question_noise.tidy`). Everything
+    that routes, searches or plans reads its first `composer_intent.PLAN_CHARS`
+    characters (those passes cost words x length: 38 s for a 20,000-character
+    paste); the model is given all of it (`_in_full`)."""
+    head, tail = body.question[: composer_intent.PLAN_CHARS], body.question[composer_intent.PLAN_CHARS :]
+    #: Filler ("errrmmm. hi") is read past before anything reads it (INBOX 1485).
+    question, address = _address(skill["question"] if skill else question_noise.media_kind(question_noise.new_notes_as_newest(question_noise.drop_filler(question_noise.tidy(head)))) or head, session, skill)
+    question = recognise.spell_asked_days(question, user_now(deps.get_config()).date(), body.locale, not skill)  # W8 B18
+    return question, address, None if skill else (body.raw_question or (question + tail if tail else None))
+
+
+def _address(question: str, session: Session, skill: dict | None) -> tuple:
+    """The question and a name in address position (a `vocative.Address`,
+    or None), taken off before anything reads the question, so "brotato
+    what's on today" searches for today, not for brotato, and "yo
+    brotatockiibidyrizzler" is a call, never a search. A skill's question
+    is its own."""
+    #: Keys pressed at random are not a nickname for the assistant.
+    #: "thxxx" is "thx", never a nickname "Thxxx" (INBOX 1459).
+    plain = question_noise.destretch(question)
+    address = None if skill or intent.is_mash(question) or intent.is_test(question) else vocative.split(plain, in_notes=_in_notes(session))
+    if address is None or not address.names:
+        return question, None
+    #: A bare word that a note holds is that note's name, not a call.
+    if address.call and _in_notes(session)(address.names[0].lower()):
+        return question, None
+    #: A slipped word at the end of a command is the command's, not a name:
+    #: "pin the dentist noe" lost "noe" as a nickname and pinned nothing (O3).
+    now = user_now(deps.get_config())
+    if acts.parse(question, now) is not None and acts.parse(address.question, now) is None:
+        return question, None
+    return address.question, address
+
+
+def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = None) -> _StreamRequest:
+    """What one chat turn settles before it answers: the same for the stream and
+    for the non-streaming route when no model runs."""
+    ollama = one_turn_provider(body)
+    #: This surface's own model, if one is set (model_manager.FEATURES).
+    #: A view over the same manager, so everything downstream, the agent
+    #: loop included, goes on asking for `chat_model()` and gets this
+    #: surface's answer without knowing features exist.
+    model_manager = one_turn_models(body, _feature_for(body))
+    history = [turn.model_dump(exclude_none=True) for turn in body.history]
+    persona_prompt = _resolve_persona(body.persona, session)
+    mode = _resolve_mode(body.mode)
+    images_raw, images, image_context = seen or _chat_images(session, body, model_manager, ollama)
+    use_tools = (
+        body.use_tools
+        if body.use_tools is not None
+        else bool(deps.get_config().get_preference("tools_enabled", True))
+    )
+    # A skill run replaces the question with the skill's own instruction: 
+    # steps, values and declared tools included, and narrows the toolbox to
+    # what it declared. Retrieval runs on that instruction too, so a skill
+    # gets the notes its own words find rather than the ones the chip's label
+    # happens to match.
+    # A plan run goes down exactly the same path as a skill run, the runner
+    # cannot tell them apart, which is what gives a plan the ticked steps, the
+    # change list and the Undo on each without a second implementation.
+    skill = _resolve_skill(body) or _resolve_plan(body)
+    if body.as_of is not None and not skill:
+        use_tools = False
+    question, address, full_question = _asked(body, session, skill)
+    question = question if skill else chat_extra.slot_reply(session, question, history)
+    allowed_tools = skill["tools"] if skill else None
+    if skill and skill["acts"]:
+        # An action skill without tools is just a paragraph, so the route
+        # insists whatever the caller asked for. The frontend now switches the
+        # mode itself before it sends (INBOX 39: it announces the switch and
+        # leaves it switched), so in the app this branch no longer changes
+        # anything; it stays because the API is public and a caller that posts
+        # `use_tools: false` with an action skill still means the skill.
+        use_tools = True
+
+    return _StreamRequest(
+        body=body,
+        session=session,
+        ollama=ollama,
+        model_manager=model_manager,
+        history=history,
+        persona_prompt=persona_prompt,
+        mode=mode,
+        images_raw=images_raw,
+        images=images,
+        image_context=image_context,
+        use_tools=use_tools,
+        skill=skill,
+        question=question,
+        allowed_tools=allowed_tools,
+        address=address,
+        full_question=full_question,
+    )
+
+
+def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
+    """The streamed turn's NDJSON lines for `POST /chat/stream`: refs checked,
+    scope and open note applied, then the turn run on a worker thread and
+    stopped when the browser goes."""
+    _check_refs(session, body)
+    if body.peek:
+        body.answer_from = "notes"
+    _apply_scope(session, body)
+    _apply_open(session, body)
+    req = _stream_request(body, session)
+    return _stop_when_gone(req, private_turn.stepped(_answer_lines(req), body.private))
+
+
+async def _stop_when_gone(req, lines):  # noqa: ANN001
+    """The chat turn's lines, with the browser's Stop made the model's Stop (audit 1028 E3);
+    the body is `chat_agent.stop_when_gone`, shared with the Guide and the writing room (L889)."""
+    async for line in stop_when_gone(req.stop, lines, heartbeat=HEARTBEAT_SECONDS):
+        yield line
+
+
+def _interactive_lines(req):  # noqa: ANN001, ANN202
+    """`_stream_lines`, marked as an interactive model call while it runs, so
+    background model work waits between its calls (`core/model_gate.py`,
+    ARCH-09). Entered on the first line, left when the stream ends or the
+    client goes: a generator closed early still runs its `finally`."""
+    #: Listed in Activity while it streams, and Stop there ends it (rule 5).
+    label = "Running a skill" if req.skill else "Answering in Chat"
+    with model_gate.interactive():
+        yield from activity.tracked_stream(
+            "generation", label, _lines_for(req), title=_run_title(req), stop_event=req.stop,
+            stopped_line=activity.STOPPED_DONE,
+        )
+
+
+def _lines_for(req):  # noqa: ANN001, ANN202
+    """A skill with no model is the composer's (O7, `_skill_lines`); every
+    other turn is `_stream_lines`."""
+    return _skill_lines(req) if req.skill and not req.ollama.is_running() else _stream_lines(req)
+
+
+def _answer_lines(req: _StreamRequest) -> Iterator[str]:
+    """The turn's stream: a slash command's exact lines, else the full turn."""
+    commanded = _guarded_slash_lines(req)
+    return iter(commanded) if commanded is not None else _interactive_lines(req)
+
+
+def _skill_lines(req: _StreamRequest) -> Iterator[str]:
+    """**A skill with no model running** (O7, `ai/skill_composer.py`): the
+    composer runs the ones whose job is a reading of the notebook, and the
+    rest say they need a model, instead of a model-less runner answering the
+    skill's instruction as if it were a question about the notes."""
+    from tessellate.ai import skill_composer
+
+    skill = req.skill["skill"]
+    run = skill_composer.plan(skill, req.body.skill_inputs)
+    if run is None:
+        yield from _composed_lines(req, [{"type": "answer", "delta": skill_composer.needs_a_model(skill)}])
+    elif run[0] == "ask":
+        asked = req.body.model_copy(update={"question": run[1], "skill": None, "skill_inputs": None})
+        yield from _stream_lines(with_changes(req, body=asked, skill=None, question=run[1], use_tools=False, allowed_tools=None))
+    elif run[0] == "starter":
+        now = user_now(deps.get_config())
+        said = starter_acts.events(req.session, run[1], {}, now, req.body.note_ids, req.history, document_ids=req.body.document_ids, board_ids=req.body.board_ids)
+        yield from _composed_lines(req, said)
+    else:
+        yield from _composed_lines(req, [{"type": "answer", "delta": skill_composer.REPORTS[run[1]](req.session)}])
+
+__all__ = ['composer_digest', '_resolve_plan', '_worked_out', '_from_records', '_activity', '_computed_answer', '_recall_window', '_search_notes', '_retrieve_for', '_rewind_as_of', '_placed', '_context_note', '_context_notes', '_retrieve_ranked', '_answer_voice', '_chat_voice', '_composer_voice', '_meaning_off', '_composer_embed', '_assist', 'WEB_PAGES_DEADLINE', '_web_pages', '_web_answer', '_web_events', '_notes_answer_due', '_reminder_window_args', '_tool_read_events', '_capability_response', '_welcome', '_hello_reply', '_social_reply', '_repair_reply', '_call_events', '_app_said', '_stats_events', '_exact_events', '_fact_events', '_no_notes_line', '_with_older', '_changed_line', '_with_lapsed', '_small_talk_events', '_conversational_messages', '_personal_unsearched', '_unplaced_events', '_no_notes_events', '_no_notes_answer', '_digest_for', '_told_sources', '_earlier_rows', '_compose_for', '_compose_over', '_composed_result', '_composed_grounding_event', '_with_next_step', '_composed_events', '_world_reply', '_composed_text', '_missed_events', '_asked_back_events', '_web_events_or_down', '_early_events', '_no_model_events', '_plain_events', '_pre_answer_events', '_act_events', '_act_planned_events', '_forced_notes', '_BULK_DELETE', '_this_note_said', '_extra_events', '_this_note_events', '_app_first_events', '_first_events', '_starter_events', '_spoken_act', '_exact_note_events', '_note_tool_read', '_follow_up', '_tools_provider']

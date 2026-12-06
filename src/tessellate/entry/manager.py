@@ -144,13 +144,18 @@ PRIVATE_SPACE_NOTE = "A private note"
 
 MAX_CATEGORY_LENGTH = 100
 
+#: A broken bar where "&" belongs ("Food ¦ drink"), written by some model's
+#: output or an import (LEDGER L803; the writer was never found, so every
+#: name is mended where it is stored and once on load).
+BROKEN_BAR = "\u00a6"
 
 def category_label(name: str | None) -> str:
     """A category name as it is stored (audit 1031 N6): invisible characters
     gone, spacing collapsed, ends trimmed, clipped to 100, and a blank name is
     Uncategorised. The one rule every writer shares, as `normalise_tags` is for
     tags, so a note route cannot make a name `/categories` would refuse."""
-    return clean_name(name)[:MAX_CATEGORY_LENGTH].strip() or UNCATEGORISED
+    return clean_name((name or "").replace(BROKEN_BAR, "&"))[:MAX_CATEGORY_LENGTH].strip() or UNCATEGORISED
+
 
 
 def get_or_create_category(
@@ -835,12 +840,14 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
             try:
                 now = user_now(deps.get_config())
             except Exception:  # noqa: BLE001  # no app state (a script, a test)
-                now = datetime.now()
-        #: An imported note's words were written on its own day, not today:
-        #: "tomorrow" in a 2024 export is a day in 2024 (CHAT_PLAN section 2,
-        #: the import row). `app_import.write` sets that day and calls this
-        #: again.
-        if entry.source_path and entry.created_at is not None and entry.created_at.date() < now.date():
+                # Still through the seam: a raw `datetime.now()` here read the
+                # real day under a pinned test clock (2026-11-21, "the 17th").
+                now = user_now(None)
+        #: A note's words were written on its own day, not the day it was last
+        #: saved: "tomorrow" in a 2024 export is a day in 2024 (CHAT_PLAN
+        #: section 2, the import row), and "today" in a note written 4 August
+        #: and edited yesterday is 4 August, never yesterday (L-chat-371).
+        if entry.created_at is not None and entry.created_at.date() < now.date():
             now = entry.created_at
         session.execute(delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch"))
         resolved = []
@@ -855,6 +862,7 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
                     # every mention a day early west of UTC (UX-02).
                     at=datetime.combine(mention.at, mention.time or datetime.min.time()),
                     precision=mention.precision,
+                    until=datetime.combine(mention.until, datetime.min.time()) if mention.until else None,
                 )
             )
             resolved.append(
@@ -1261,7 +1269,7 @@ def document_came_from_outside(session: Session, document_id: int) -> bool:
     """A document made by importing a file (the "imported" event its import
     logged), as opposed to one written here. Events are never deleted
     (`events.compact` strips payloads, not rows), so the answer lasts."""
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return (
         session.scalar(

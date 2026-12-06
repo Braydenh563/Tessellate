@@ -12,6 +12,7 @@ at load wires its elements except through `onSurface`.
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -21,11 +22,12 @@ from pathlib import Path
 import pytest
 
 from tests import _js_scope
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
 JS = FRONTEND / "js"
-INDEX = (FRONTEND / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 #: surface -> (its live root's id, globs of the files whose load-time wiring may
@@ -36,7 +38,7 @@ SURFACES = {
         ("whiteboard*.js",),
         ("wbShowCanvasView", "initWhiteboard"),
         ("whiteboard-container", "wb-tools-panel", "wb-format", "wb-outline-tree", "wb-back-to-boards"),
-    ),    "ocr": ("ocr-workspace", ("library.js",), ("openOcrWorkspace",), ("ocr-close", "ocr-stage", "ocr-rail", "ocr-page-pane")),
+    ),    "ocr": ("ocr-workspace", ("library.js", "library-ocr-*.js"), ("openOcrWorkspace",), ("ocr-close", "ocr-stage", "ocr-rail", "ocr-page-pane")),
     "quickNote": (
         "quick-note",
         ("quick-note.js", "field-clear.js", "editor.js", "capture-ask.js"),
@@ -51,25 +53,25 @@ SURFACES = {
     ),
     "reminders": (
         "tab-reminders",
-        ("shell-reminders.js", "reminder-*.js", "quickadd.js", "phone-shell.js", "dashboard.js", "palette.js", "wiring.js", "navigation.js"),
+        ("shell-reminders.js", "reminder-*.js", "quickadd.js", "phone-shell.js", "dashboard.js", "palette.js", "wiring.js", "navigation*.js"),
         ("switchTab",),
-        ("reminder-compose", "reminder-magic", "reminder-groups", "reminders-empty", "reminders-done-pagination"),
+        ("reminder-compose", "reminder-magic", "reminder-groups", "reminders-empty"),
     ),
     "timeline": (
         "tab-timeline",
-        ("timeline*.js", "quickadd.js", "skills.js", "wiring.js", "navigation.js", "phone-shell.js", "dashboard.js", "palette.js"),
+        ("timeline*.js", "quickadd.js", "skills.js", "wiring.js", "navigation*.js", "phone-shell.js", "dashboard.js", "palette.js"),
         ("switchTab",),
         ("timeline-scroll", "timeline-scrubber", "timeline-view-seg", "timeline-search", "timeline-table-head", "timeline-jump-today"),
     ),
     "graph": (
         "tab-graph",
-        ("wiring.js", "navigation.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js"),
+        ("wiring.js", "navigation*.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js"),
         ("switchTab",),
         ("graph-card", "graph-box", "graph-options", "graph-layout", "graph-popup", "graph-refresh"),
     ),
     "documents": (
         "tab-documents",
-        ("wiring.js", "navigation.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js", "editor.js", "chat.js", "notes-list.js", "capture-ask.js", "menus.js", "skills.js", "status.js"),
+        ("wiring.js", "navigation*.js", "settings-wiring.js", "reveal-targets.js", "phone-shell.js", "dashboard.js", "palette.js", "editor.js", "chat.js", "notes-list.js", "capture-ask.js", "menus.js", "skills.js", "status.js"),
         ("switchTab",),
         ("doc-editor", "doc-title", "doc-list", "doc-toolbar", "doc-new"),
     ),
@@ -81,25 +83,80 @@ SURFACES = {
     ),
     "library": (
         "tab-library",
-        ("<boot>",),
+        ("<boot>", "library.js", "boards-gallery.js"),
         ("switchTab",),
         ("library-subtabs", "library-boards-grid", "library-bulk-delete", "library-binbar", "library-activitybar"),
     ),
     "notes": (
         "tab-notes",
-        ("<boot>",),
+        ("<boot>", "documents-focus.js", "library.js", "boards-gallery.js"),
         ("switchTab",),
         ("entry-content", "entry-list", "sidebar", "category-list", "note-sort"),
     ),
     "palette": (
         "command-palette-overlay",
-        ("palette.js", "app-palette.js", "editor.js", "field-clear.js", "status.js", "wiring.js", "settings-wiring.js", "lazy-entries.js", "dashboard.js", "navigation.js"),
+        ("palette.js", "app-palette.js", "editor.js", "field-clear.js", "status.js", "wiring.js", "settings-wiring.js", "lazy-entries.js", "dashboard.js", "navigation*.js"),
         ("toggleAgentPalette",),
         ("command-palette-close", "command-palette-input", "command-palette-send", "command-palette-results", "command-palette-status"),
     ),
+    "meeting": (
+        "meeting-overlay",
+        ("meetings.js", "router-overlays.js", "reveal-targets.js", "settings-wiring.js", "phone-shell.js"),
+        ("openMeetingRecorder",),
+        ("meeting-card", "meeting-close", "meeting-title", "meeting-transcript", "meeting-done"),
+    ),
+    #: L-world-class-530: the hidden dialogs built on first open.
+    "finder": (
+        "finder-overlay",
+        ("search.js", "wiring.js", "settings-wiring.js", "router-overlays.js", "reveal-targets.js", "spaces-find.js"),
+        ("openFinder",),
+        ("finder-input", "finder-results", "finder-summary", "finder-sort", "finder-save", "finder-close", "finder-filters"),
+    ),
+    "agentMonitor": (
+        "agent-monitor",
+        ("agent-activity.js", "dashboard.js", "status.js", "phone-shell.js"),
+        ("setAgentMonitorVisible",),
+        ("agent-monitor-runs", "agent-monitor-logs", "agent-monitor-close", "agent-monitor-clear", "activity-tabs", "activity-list"),
+    ),
+    "lockForgot": (
+        "lock-forgot-card",
+        ("account-recovery.js", "settings-wiring.js", "utility-tools.js"),
+        ("openForgotPassword",),
+        ("lock-forgot-close", "lock-recovery-key", "lock-reset-submit", "lock-forgot-error"),
+    ),
+    "recoveryKey": (
+        "recovery-key-dialog",
+        ("account-recovery.js", "settings-controls.js"),
+        ("wireRecoveryDialog",),
+        ("recovery-key-title", "recovery-key-value", "recovery-key-done", "recovery-key-offer"),
+    ),
+    "docReplace": (
+        "doc-replace-dialog",
+        ("documents-replace.js", "documents*.js"),
+        ("docReplaceOpen",),
+        ("doc-replace-find", "doc-replace-with", "doc-replace-run", "doc-replace-list", "doc-replace-summary"),
+    ),
+    "spaceDelete": (
+        "space-delete-dialog",
+        ("batch-space.js", "private-spaces.js", "spaces-find.js"),
+        ("rmSpace",),
+        ("space-delete-id", "space-delete-fate", "space-delete-submit", "space-delete-confirm"),
+    ),
+    "wbTemplate": (
+        "wb-template-dialog",
+        ("whiteboard*.js",),
+        ("wbOpenTemplateGallery",),
+        ("wb-template-list", "wb-template-preview", "wb-template-name", "wb-template-create"),
+    ),
+    "wbImport": (
+        "wb-import-dialog",
+        ("whiteboard*.js",),
+        ("wbOpenImportDialog",),
+        ("wb-import-text", "wb-import-file", "wb-import-go", "wb-import-choose"),
+    ),
     "shortcuts": (
         "shortcuts-overlay",
-        ("reveal-targets.js", "settings-wiring.js"),
+        ("reveal-targets.js", "shortcut-sheet.js", "settings-wiring.js"),
         ("openShortcuts",),
         ("shortcuts-card", "shortcuts-close", "shortcut-list", "shortcut-list-whiteboard"),
     ),
@@ -109,8 +166,9 @@ SURFACES = {
 #: (file, surface) of a partial IIFE the lint reads whole but whose chat-pane ids sit only inside
 #: functions that run later (atlas.js `retireOlder` reads the bubbles when a face rests, never at load)
 #: or inside `onSurface("chat", ...)` (answer-kit.js watches the message list once the pane is built).
+#: meetings.js loads on first use and builds the meeting card as its first statement, so its wiring reads it built.
 #: vault-unlock.js reads TYPED_IDS (chat, library, notes fields) only at lock time, inside functions.
-INSIDE_FUNCTIONS = {("atlas.js", "chat"), ("answer-kit.js", "chat"), ("vault-unlock.js", "chat")}
+INSIDE_FUNCTIONS = {("meetings.js", "meeting"), ("atlas.js", "chat"), ("answer-kit.js", "chat"), ("vault-unlock.js", "chat")}
 
 
 def _template(name: str) -> tuple[str, str]:
@@ -130,9 +188,12 @@ def _boot_scripts() -> tuple[str, ...]:
 
 
 def _files(globs: tuple[str, ...]) -> list[Path]:
-    if globs == ("<boot>",):
-        globs = _boot_scripts()
-    return sorted({p for g in globs for p in JS.glob(g)})
+    #: `<boot>` stands for the scripts loaded at boot; names beside it are lazy files a Documents open runs
+    #: (L-documents-83), which must not build the Notes or Library page at their load either.
+    globs = tuple(g2 for g in globs for g2 in (_boot_scripts() if g == "<boot>" else (g,)))
+    found = {p for g in globs for p in JS.glob(g)}
+    #: A file folded whole into another (L-general-111) is read as its own file, as before the fold.
+    return sorted(found | {JS / name for name, host in _js_scope.FOLDED.items() if JS / host in found})
 
 
 def _src(name: str) -> str:
@@ -142,7 +203,7 @@ def _src(name: str) -> str:
 def _unwrapped(path: Path) -> str:
     """The file with its one outer `(() => {` ... `})();` wrapper taken off and its body dedented, so the
     statements that run at load, and the functions they call, are top-level again for the checks below."""
-    return _js_scope.unwrapped(path.read_text(encoding="utf-8"))
+    return _js_scope.unwrapped(_js_scope.js_text(path))
 
 
 @pytest.mark.parametrize("name", SURFACES)
@@ -151,7 +212,7 @@ def test_the_surface_sits_in_one_template_inside_its_live_root(name):
     before, body = _template(name)
     # The root stays live (checks of "is it open" never build it); the template
     # is its first child, comments aside.
-    opening = re.search(rf'<(?:div|dialog)\b[^>]*\bid="{root}"[^>]*>\s*(?:<!--.*?-->\s*)*$', before, re.S)
+    opening = re.search(rf'<(?:div|dialog|sheet-host)\b[^>]*\bid="{root}"[^>]*>\s*(?:<!--.*?-->\s*)*$', before, re.S)
     assert opening, f"the {name} template is not the first child of #{root}"
     ids = _ids(body)
     assert root not in ids
@@ -182,15 +243,18 @@ def test_opening_the_surface_builds_it_before_reading_it(name):
 
 def _load_time_blocks(text: str):
     """Top-level statements that run when the file loads: `onDomReady(...)`
-    blocks, bare `document.getElementById(...)` and `$(...)` lines and IIFEs, with their text."""
+    blocks, bare `document.getElementById(...)` and `$(...)` lines, IIFEs and top-level `for` loops, with their text.
+
+    The loop is the owner's 2026-11-22 report: `for (const button of document.querySelectorAll("#chat-mode-seg
+    button"))` ran at load over the unbuilt chat surface, bound nothing, and Ask could not be chosen."""
     lines = text.split("\n")
     i = 0
     while i < len(lines):
         line = lines[i]
-        if line.startswith(("onDomReady(", "document.getElementById(", "$(", "onSurface(", "(function", "(() =>", "try {")):
-            # The statement ends at the first unindented line closing it (a `try`, at its closing brace).
+        if line.startswith(("onDomReady(", "document.getElementById(", "$(", "onSurface(", "(function", "(() =>", "try {", "for (")):
+            # The statement ends at the first unindented line closing it (a `try` or a `for`, at its closing brace).
             j = i
-            if line.startswith("try {"):
+            if line.startswith(("try {", "for (")) and line.rstrip().endswith("{"):
                 while j < len(lines) - 1 and not (lines[j] == "}" and j > i):
                     j += 1
             else:
@@ -240,12 +304,16 @@ def test_load_time_wiring_of_the_surface_waits_for_it(name):
         text = _unwrapped(path)
         functions = _top_level_functions(text)
         for number, head, block in _load_time_blocks(text):
-            if head.startswith(f'onSurface("{name}"'):
+            if head.startswith((f'onSurface("{name}"', f'onDomReady(() => onSurface("{name}"')):
                 continue
             if (path.name, name) in INSIDE_FUNCTIONS:
                 continue
             reached = block + "".join(functions.get(f, "") for f in set(re.findall(r"\b(\w+)\(", block)))
-            if head.startswith("onSurface("):
+            if head.startswith("for ("):
+                # Only a query in the loop's head runs over the page at load; its body binds handlers that
+                # run later, and a selector handed on (`warmOnFirst`) is matched at event time.
+                reached = " ".join(re.findall(r"""querySelector(?:All)?\(\s*["'`].*?["'`]\s*\)""", head))
+            if head.startswith(("onSurface(", "onDomReady(() => onSurface(")):
                 # Another surface's hook runs later, when a user opens it, and what its handlers call runs later
                 # still: only the hook's own text counts. `document.getElementById` never builds this one, so only `$` is the harm.
                 reached = block
@@ -315,7 +383,7 @@ def test_the_sweeps_the_page_runs_at_boot_take_the_stamped_host():
     """Row 21 review: a stamped surface got the help sweep only. The closed dock-menu lists (the OCR reader
     menu), the Mac chord on static titles and the table-driven shortcut titles (the board's tooltips) are
     swept over the host that just arrived, so each takes a root and defaults to the document."""
-    nav = _src("navigation.js")
+    nav = frontend_text("navigation.js")
     assert "function hideClosedDockMenuLists(root = document) {" in nav
     wiring = _src("settings-wiring.js")
     assert "function stampShortcutTitles(root = document) {" in wiring
@@ -327,17 +395,54 @@ def test_the_sweeps_the_page_runs_at_boot_take_the_stamped_host():
 def test_a_resize_before_the_first_board_open_does_not_read_the_unbuilt_canvas():
     """e2e editor-keys at 700 px: a window resize ran `wbScheduleCull`, whose canvas read threw on the board's
     template not yet stamped (`getBoundingClientRect` of null, two page errors per resize)."""
-    js = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+    js = frontend_text("whiteboard.js")
     body = js[js.index("function wbCanvasOriginRect() {") :][:500]
-    assert 'getElementById("whiteboard-container")?.getBoundingClientRect() ?? null' in body
+    assert 'wbInstances.container()?.getBoundingClientRect() ?? null' in body
     assert "if (rect) wbCullNow(undefined, { width: rect.width, height: rect.height });" in js
 
 
 def test_unlocking_does_not_build_the_notes_pane_to_look_at_its_strip():
     """audit 1030 Y5: `resetNavigationToDefaults` runs from `lockOpened` and asked `$("notes-subtabs")`, which builds
-    the Notes template (about 1,000 nodes) on every unlock. A strip that is not in the page is not built, so there
+    the Notes template (about 1,000 nodes) on every unlock. A strip that is not in the page is not made, so there
     is nothing to put back on its front page: the question is `getElementById`, which builds nothing."""
-    nav = _src("navigation.js")
+    nav = frontend_text("navigation.js")
     body = nav[nav.index("function resetNavigationToDefaults() {") :][:1400]
     assert 'document.getElementById("notes-subtabs")?.dataset.ready' in body
     assert '$("notes-subtabs")' not in body
+
+
+def test_a_documents_open_does_not_build_the_notes_or_library_pages():
+    """L-documents-83: `switchTab` forgot the last card with `$("entry-list")`, which built the Notes page (1,092
+    elements) on any other tab, and the Documents files wired notes and library ids with a bare `$` at load.
+    The load-time lint above reads those files; these are the two calls it cannot see."""
+    nav = frontend_text("navigation.js")
+    assert 'document.getElementById("entry-list")?.dataset.lastCard' in nav
+    assert '$("entry-list")?.dataset.lastCard' not in nav
+    focus = _src("documents-focus.js")
+    assert 'onSurface("notes", () => {' in focus and "#tab-notes .doc-toolbar" in focus
+
+
+@needs_node
+def test_a_fill_for_a_control_of_a_nested_surface_waits_for_that_surface_not_its_parent():
+    """The Ask answerer select (settings-models.js) is filled while Settings is unparsed, so only the parent
+    can name the id; building the parent left it in a nested surface not yet drawn, and the fill ran on a
+    null element ("Cannot set properties of null (setting 'value')")."""
+    result = _run(
+        """
+        const seen = [];
+        SURFACES.set('outer', { tpl: { dataset: {}, text: ' id="x"' }, after: [], done: false });
+        SURFACES.fill('x', (el) => seen.push(el && el.id));
+        const outer = SURFACES.get('outer');
+        outer.done = true;
+        SURFACES.set('inner', { tpl: { dataset: {}, text: ' id="x"' }, after: [], parent: 'outer', done: false });
+        let thrown = null;
+        try { outer.after.splice(0).forEach((run) => run()); } catch (error) { thrown = error.message; }
+        const before = seen.slice();
+        live.add('x');
+        const inner = SURFACES.get('inner');
+        inner.done = true;
+        inner.after.splice(0).forEach((run) => run());
+        console.log(JSON.stringify({ thrown, before, seen }));
+        """
+    )
+    assert result == {"thrown": None, "before": [], "seen": ["x"]}, result

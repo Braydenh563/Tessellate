@@ -27,10 +27,13 @@ from tessellate.core.database import (
     DerivedFact,
     DocumentLink,
     EntryBookmark,
+    EntryCategory,
     EntryDate,
     EntryOpen,
     EntryLink,
+    GoalNote,
     EntryProperty,
+    NoteGroupMember,
     EntryRevision,
     NoteScore,
     Reminder,
@@ -87,7 +90,7 @@ def seal_private_events(session: Session, ids: list[int]) -> None:
     """Mark every event about these (private) notes as sealed, and empty it.
 
     The activity export leaves out events about a private note by looking the
-    note up (`routes_settings._not_private_events`), and a purged note is
+    note up (`repo.audit.not_private`), and a purged note is
     gone, so that lookup stops matching and its events, which carry a title or
     a clip of it in `detail` and the whole text in `payload`, would be handed
     over. A purge seals them first: `detail` dropped, `payload` replaced by
@@ -96,13 +99,39 @@ def seal_private_events(session: Session, ids: list[int]) -> None:
     """
     if not ids:
         return
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     session.flush()
     session.execute(
         update(AuditLog)
         .where(AuditLog.entity_type.in_(("entry", "note", "entries")), AuditLog.entity_id.in_(ids))
         .values(detail=None, payload={"private": True})
+    )
+
+
+def empty_events(session: Session, entity_types: tuple[str, ...], ids: list[int]) -> None:
+    """Empty what the log kept about rows that are gone (L-general-126).
+
+    An event holds a title or a clip of the text in `detail` and the whole text
+    in `payload`; a purged row's history cannot be replayed or undone, so
+    nothing is kept of it. The `purged` event itself stays (the record that it
+    happened, with ids only), and events already sealed as private keep their
+    flag. Ids are never reused now, so this is privacy, not a collision guard.
+    """
+    if not ids:
+        return
+    from tessellate.core.database_models_more import AuditLog
+
+    session.flush()
+    session.execute(
+        update(AuditLog)
+        .where(
+            AuditLog.entity_type.in_(entity_types),
+            AuditLog.entity_id.in_(ids),
+            AuditLog.action != "purged",
+            AuditLog.payload["private"].as_boolean().is_not(True) | AuditLog.payload.is_(None),
+        )
+        .values(detail=None, payload=None)
     )
 
 
@@ -197,6 +226,9 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     session.execute(delete(EntryProperty).where(EntryProperty.entry_id.in_(ids)))
     # Section 17 row 5: the day-by-day open counts are about the note.
     session.execute(delete(EntryOpen).where(EntryOpen.entry_id.in_(ids)))
+    # L-world-class-172/173: a note's groups and further categories are about the note.
+    session.execute(delete(EntryCategory).where(EntryCategory.entry_id.in_(ids)))
+    session.execute(delete(NoteGroupMember).where(NoteGroupMember.entry_id.in_(ids)))
     # An eighth, added with the derived facts table (I9): what the app
     # worked out about a note is about the note, so it goes when the note
     # does. Keeping it would also leave the "what the notebook learned"
@@ -205,6 +237,8 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     # A whiteboard card *is* its note, with the note gone there is nothing
     # left to show, so the card goes with it, same as a sketch's own delete.
     session.execute(delete(WhiteboardNode).where(WhiteboardNode.entry_id.in_(ids)))
+    # L-chat-279: a goal's link to a note points at the note; the goal keeps its steps.
+    session.execute(delete(GoalNote).where(GoalNote.entry_id.in_(ids)))
 
 
 def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path | None) -> None:
@@ -296,6 +330,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         return 0
     _forget_board_thumbs(uploads_dir, ids)
     seal_private_events(session, [e.id for e in entries if e.is_private])
+    empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)
     _detach_board_contents(session, ids, uploads_dir)
@@ -314,8 +349,32 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         .where(Entry.parent_id.in_(ids))
         .values(parent_id=None)
     )
+    # The filer's "looks like a duplicate of" pointer is no foreign key, and an
+    # id is handed to the next note made (it was, before L-general-126): left set, it would
+    # name an unrelated new note as the duplicate.
+    session.execute(
+        Entry.__table__.update()
+        .where(Entry.filing_similar_id.in_(ids))
+        .values(filing_similar_id=None)
+    )
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
     return len(ids)
+
+
+def clear_dangling_filing_similar(session: Session) -> int:
+    """Clear `filing_similar_id` values whose note is gone. Commits.
+
+    Run once per launch beside the bin's auto-clear: `_hard_delete` clears the
+    pointer as it deletes, and this catches the ones left by an older build or
+    by a whole space purged at once, before a reused id gives them a new meaning.
+    """
+    result = session.execute(
+        Entry.__table__.update()
+        .where(Entry.filing_similar_id.is_not(None), Entry.filing_similar_id.not_in(select(Entry.id).correlate(None).scalar_subquery()))
+        .values(filing_similar_id=None)
+    )
+    session.commit()
+    return result.rowcount or 0
 
 
 @events.writes("entry", "purged")

@@ -41,6 +41,8 @@ function prefsStore() {
 }
 
 const prefs = {
+  //: Counts writes, so a reader may keep a value until it moves (docGutterPref).
+  writes: 0,
   //: The stored string, the schema's default, or `fallback`, in that order.
   get(key, fallback = "") {
     let raw = null;
@@ -97,6 +99,7 @@ const prefs = {
     try {
       const store = prefsStore();
       if (!store) return false;
+      prefs.writes += 1;
       store.setItem(key, String(value));
       return true;
     } catch {
@@ -113,6 +116,7 @@ const prefs = {
     return prefs.set(key, text);
   },
   remove(key) {
+    prefs.writes += 1;
     try {
       prefsStore()?.removeItem(key);
     } catch {
@@ -122,6 +126,45 @@ const prefs = {
 };
 
 //: Run each schema key's `migrate` once per version bump.
+//: **One 12 or 24 hour setting for every clock** (WORLD_CLASS_PLAN 22.2): the
+//: `time_format` preference ("auto" follows the browser's region, "12", "24").
+//: Every time formatter spreads `clockOptions()` into its options, or is made
+//: with `clockOptions.formatter()` (built once and again only when the setting
+//: changes); `tests/test_time_format.py` fails on one that does neither. One
+//: shared name (the global-scope ratchet), the rest hang off it.
+//: `hourCycle`, not `hour12`: `hour12: false` prints midnight as 24:00.
+function clockOptions() {
+  const choice = clockOptions.choice();
+  if (choice === "12") return { hourCycle: "h12" };
+  if (choice === "24") return { hourCycle: "h23" };
+  return {};
+}
+
+//: `prefsCache` is a `let` in settings-panes.js, not a window property, and
+//: is in its temporal dead zone until that script has run.
+clockOptions.choice = () => {
+  try {
+    return prefsCache?.time_format || "auto";
+  } catch {
+    return "auto";
+  }
+};
+
+clockOptions.formatter = (options) => {
+  let made;
+  let madeFor;
+  return {
+    format(date) {
+      const choice = clockOptions.choice();
+      if (madeFor !== choice) {
+        made = new Intl.DateTimeFormat(undefined, { ...options, ...clockOptions() });
+        madeFor = choice;
+      }
+      return made.format(date);
+    },
+  };
+};
+
 function prefsMigrate() {
   const done = prefs.json("prefs-versions", {});
   let changed = false;
@@ -201,4 +244,39 @@ function shortcutTitle(base, action) {
 //: A count in words goes through this, never `${n} notes` (tests/test_plural_helper.py).
 function nounCount(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+//: **One second's clock for every ticking display** (L-world-class-15): the
+//: chat's answer timer, the focus timer, the meeting recorder and the status
+//: bar clock each ran their own one-second interval, four wakes a second
+//: where one does. A display adds its paint while it shows and removes it
+//: when it stops; the interval runs only while one is added.
+const secondTick = {
+  fns: new Set(),
+  id: 0,
+  add(fn) {
+    this.fns.add(fn);
+    if (!this.id) this.id = setInterval(() => this.fns.forEach((paint) => {
+      try {
+        paint();
+      } catch (err) {
+        console.error(err);
+      }
+    }), 1000);
+  },
+  remove(fn) {
+    this.fns.delete(fn);
+    if (!this.fns.size && this.id) {
+      clearInterval(this.id);
+      this.id = 0;
+    }
+  },
+};
+
+//: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for
+//: "after it has drawn" (tests/test_frontend_wake_sources.py counts them). **Here, with the first file both pages load**
+//: (ledger L744): the desk companion's page loads avatars.js and atlas.js, which call it after every mood change, but
+//: not dashboard.js, where it was declared ("afterFrames is not defined" on the desk, found measuring its CPU).
+function afterFrames(fn, count = 2) {
+  requestAnimationFrame(() => (count > 1 ? afterFrames(fn, count - 1) : fn()));
 }

@@ -41,18 +41,24 @@ class WordBand:
     """The per-topic phrase index and the score it gives a question."""
 
     def __init__(self, topics: Iterable[dict], word: re.Pattern, stop: frozenset[str], keyword_in: Callable[[str, str], bool]) -> None:
-        topics = list(topics)
-        self._total = len(topics)
+        self._topics = list(topics)
+        self._total = len(self._topics)
         self._word = word
         self._stop = stop
         self._keyword_in = keyword_in
         self._phrases: dict[str, list[tuple[str, frozenset[str]]]] = {}
         self._topics_with: dict[str, int] = {}
-        for topic in topics:
+        self._built = False
+
+    def _build(self) -> None:
+        """The index, at the first question: stemming every keyword of every
+        topic is about 15 ms, and most runs never ask the Guide."""
+        for topic in self._topics:
             sets = [(k, self._words(k)) for k in topic["keywords"]]
             self._phrases[topic["id"]] = [(k, ws) for k, ws in sets if len(ws) >= 2]
             for w in set().union(*(ws for _, ws in sets)):
                 self._topics_with[w] = self._topics_with.get(w, 0) + 1
+        self._built = True
 
     def _words(self, text: str) -> frozenset[str]:
         return frozenset(stem(w) for w in self._word.findall(text.lower()) if w not in self._stop and len(w) > 2)
@@ -60,6 +66,8 @@ class WordBand:
     def score(self, question_words: Iterable[str], lowered: str, topic_id: str) -> float:
         """The best keyword phrase of the topic that the question holds two or
         more rare words of, short of the whole phrase (which scores on its own)."""
+        if not self._built:
+            self._build()
         asked = {stem(w) for w in question_words if len(w) > 2}
         best = 0.0
         for keyword, words in self._phrases[topic_id]:
@@ -67,6 +75,13 @@ class WordBand:
             if len(held) >= 2 and not self._keyword_in(keyword, lowered):
                 best = max(best, BAND * sum(1.0 + math.log(self._total / self._topics_with[w]) for w in held))
         return best
+
+
+def typo_of(word: str, keyword: str, english: frozenset[str] | set[str], least: int) -> bool:
+    """`word` read as a typo of `keyword`. A real word is not a swapped letter
+    ("mount" is not "count", L-chat-38); one letter more or less still reads
+    ("phone" for "iphone")."""
+    return len(word) >= least and not (word in english and len(word) == len(keyword)) and one_edit_apart(word, keyword)
 
 
 def one_edit_apart(a: str, b: str) -> bool:
@@ -94,3 +109,45 @@ def one_edit_apart(a: str, b: str) -> bool:
     while k < len(a) and a[k] == b[k]:
         k += 1
     return a[k:] == b[k + 1 :]
+
+
+# --- a word the English list does not hold (VC15) ----------------------------------
+
+
+def _within(a: str, b: str, limit: int) -> int | None:
+    """The edit distance between `a` and `b` (insert, delete, substitute, swap
+    of neighbours) when it is at most `limit`, else None."""
+    if abs(len(a) - len(b)) > limit:
+        return None
+    prev2: list[int] | None = None
+    prev = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        row = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            row[j] = min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] != b[j - 1]))
+            if prev2 is not None and i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                row[j] = min(row[j], prev2[j - 2] + 1)
+        prev2, prev = prev, row
+    return prev[-1] if prev[-1] <= limit else None
+
+
+def forgive(words: Iterable[str], vocabulary: Iterable[str], english: frozenset[str]) -> dict[str, str]:
+    """Each word that is not English, and is no topic's own word, mapped to the
+    nearest word the topics use (two edits for a word of seven letters or more,
+    one for five or six). A word the list holds is never touched: "quick
+    thoughts" is spelt right, "thuoght" is not (CHAT_PLAN VC15, the word list
+    `frontend/vendor/wordlist/en.txt`)."""
+    vocab = sorted(set(vocabulary))
+    fixes: dict[str, str] = {}
+    for word in words:
+        if len(word) < 5 or not word.isalpha() or word in english or word in vocab:
+            continue
+        limit = 2 if len(word) >= 7 else 1
+        best: tuple[int, str] | None = None
+        for candidate in vocab:
+            distance = _within(word, candidate, limit)
+            if distance is not None and (best is None or distance < best[0]):
+                best = (distance, candidate)
+        if best:
+            fixes[word] = best[1]
+    return fixes

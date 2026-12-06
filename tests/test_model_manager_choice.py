@@ -52,7 +52,7 @@ def test_a_fresh_install_warms_the_model_it_chose_from_those_installed(app_state
 def test_nothing_installed_warms_nothing_and_reports_nothing(app_state, caplog):
     import logging
 
-    with caplog.at_level(logging.INFO, logger="memorymap.janitor"):
+    with caplog.at_level(logging.INFO, logger="tessellate.janitor"):
         fake = _warm(app_state, [])
     assert fake.chat_models == []
     assert not [r for r in caplog.records if r.levelno >= logging.WARNING]

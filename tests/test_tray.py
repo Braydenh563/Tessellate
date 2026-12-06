@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from tests._app_js import frontend_text
 
-SOURCE = Path("src/tessellate/__main__.py").read_text(encoding="utf-8")
+SOURCE = Path("src/tessellate/__main__.py").read_text(encoding="utf-8") + "\n" + Path("src/tessellate/launcher_relaunch.py").read_text(encoding="utf-8")
 
 
 def _parser() -> argparse.ArgumentParser:

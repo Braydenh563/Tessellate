@@ -24,9 +24,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-LIBRARY = ROOT / "frontend" / "js" / "library.js"
 
 
 def _function(source: str, head: str) -> str:
@@ -37,7 +37,7 @@ def _function(source: str, head: str) -> str:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_late_cross_fade_does_not_draw_over_a_newer_render():
-    source = LIBRARY.read_text(encoding="utf-8")
+    source = frontend_text("library.js")
     declarations = "\n".join(
         line for line in source.splitlines() if line.startswith("let libraryRenderGen")
     )
@@ -70,6 +70,7 @@ function libraryColumnCount() { return 1; }
 function libraryView() { return "cards"; }
 function librarySorted(items) { return items; }
 function renderLibraryContextBars() {}
+function libraryDockCount() {}
 function ensureLibraryGridStop() {}
 function libraryCard(item) { return item.id; }
 function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
@@ -78,6 +79,9 @@ function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
         + "\n"
         + render
         + """
+// The keyed fade (L462) passes each card through; it is not what is tested.
+renderLibrary.rows = { begin() {}, row(key, side, make) { return make(); }, end() {} };
+function libraryKeyOf(item) { return `${item.kind}:${item.id}`; }
 // The reveal's tick: a render with the fade, before the list has loaded.
 renderLibrary();
 // The load answers: a quiet render draws at once.

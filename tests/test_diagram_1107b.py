@@ -149,7 +149,7 @@ def test_the_new_diagram_window_has_a_title_that_names_the_document_and_the_expo
     assert 'const titleField = named ? el("input", "dgm-title") : null' in EMBED
     assert "get name() { return titleField?.value.trim() || title; }" in EMBED
     # Review round: the name given to Done is cleaned and made unique first (tests/test_diagram_1107c.py); Done still calls `onDone` once.
-    assert 'onDone(next, changed, titleField ? await documentName(typed) : "")' in EMBED
+    assert 'onDone(next, changed, titleField ? await diagramModel.name(next, typed) : "")' in EMBED
     assert "dialog.append(head, ...(titlebar ? [titlebar] : []), viewbar, body, foot)" in EMBED
     door = _js("documents-mermaid.js")
     assert door.count("named: true") == 2 and "onDone: async (next, _changed, name)" in door
@@ -185,7 +185,8 @@ def test_the_hand_drawn_look_is_front_matter_that_keeps_the_rest_and_clean_remov
     themed = "---\nconfig:\n  theme: dark\n---\nflowchart TD\n  A --> B\n"
     assert _look(themed, True) == "---\nconfig:\n  look: handDrawn\n  theme: dark\n---\nflowchart TD\n  A --> B\n"
     assert _look(_look(themed, True), False) == themed
-    assert 'makeMenuItem("ph:pencil-line Hand-drawn look"' in EMBED and 'makeMenuItem("ph:rectangle Clean look"' in EMBED
+    #: The look is one checkbox row in the Look submenu (current when on); pressing it again is the clean look.
+    assert 'makeMenuItem("ph:pencil-line Hand-drawn look"' in EMBED and "setLook(!hand)" in EMBED
 
 
 def test_source_typing_redraws_after_a_quarter_second_of_quiet():

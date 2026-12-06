@@ -17,11 +17,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _function(file: str, name: str) -> str:
-    text = (JS / file).read_text(encoding="utf-8")
+    pieces = (file, "notes-list-view.js", "notes-list-load.js") if file == "notes-list.js" else (file, file[:-3] + "-late.js") if (JS / (file[:-3] + "-late.js")).exists() else (file,)
+    text = unwrapped("\n".join((JS / piece).read_text(encoding="utf-8") for piece in pieces))
     start = re.search(rf"^(async )?function {name}\(", text, re.M).start()
     end = text.index("\n}\n", start)
     return text[start:end]

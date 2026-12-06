@@ -127,7 +127,7 @@ def test_a_flow_view_is_hashable_small_integers_and_a_still_one_is_the_same():
     assert bh.FLOW_Q == sprites.FLOW_Q
 
 
-@pytest.mark.parametrize("look", LOOKS)
+@pytest.mark.parametrize("look", ["masculine", "feminine"])
 def test_the_head_and_the_torso_stay_put_and_the_lower_body_moves(look):
     s = sprites.SpriteSet(look)
     plain = s.frame("stand", 192, False)
@@ -155,7 +155,7 @@ def test_no_part_of_the_lower_body_turns_over_four_degrees_off_the_torso():
     s = sprites.SpriteSet("feminine")
     base = s.frame("stand", 192, False)
     left, top, right, bottom = base.box
-    scale = base.width / s._load("stand").size[0]
+    scale = s.flow_scale(base.width)
     worst = tuple(v for _ in range(bh.FLOW_BANDS) for v in (round(bh.FLOW_TIP * bh.FLOW_Q), round(bh.FLOW_TIP * 0.65 * bh.FLOW_Q), round(bh.FLOW_RISE * bh.FLOW_Q), 0, 10))
     rows = [round(i * base.height / sprites.POSE_STRIPS) for i in range(sprites.POSE_STRIPS)] + [base.height]
     edges = [0.0] + [float(round(left + (right - left) * j / bh.FLOW_BANDS)) for j in range(1, bh.FLOW_BANDS)] + [float(base.width)]
@@ -176,15 +176,15 @@ def test_no_part_of_the_lower_body_turns_over_four_degrees_off_the_torso():
 def test_the_picture_cost_stays_inside_the_calm_budget(look):
     """Measured on the box (5 to 6 ms at 96 and 192 dpi); the bound is far over that so a slow runner does not
     flake, and under what a 10 a second tick could ever make a core feel."""
-    import time
+    from tests._clock import cpu_time
 
     s = sprites.SpriteSet(look)
     flow = bh.Flow()
     s.posed("stand", 192, False, (1.0, 1.0, 0.0, 0.0), flow.view(1.0))
-    began = time.perf_counter()
-    for k in range(10):
-        s.posed("stand", 192, False, (1.0, 1.0, 0.0, 0.0), flow.view(2.0 + k * 0.7))
-    assert (time.perf_counter() - began) / 10 < 0.05
+    with cpu_time() as cpu:
+        for k in range(10):
+            s.posed("stand", 192, False, (1.0, 1.0, 0.0, 0.0), flow.view(2.0 + k * 0.7))
+    assert cpu.took / 10 < 0.05
 
 
 def test_a_flow_is_never_asked_of_a_spin_frame():

@@ -18,9 +18,7 @@ The two cover different halves and neither substitutes for the other.
 
 from __future__ import annotations
 
-import hashlib
-import re
-from base64 import b64encode
+import logging
 from pathlib import Path
 from urllib.parse import urlparse, urlsplit
 
@@ -325,7 +323,27 @@ def _notebook_has_password() -> bool:
     try:
         return bool(has_password())
     except Exception:  # noqa: BLE001  # any failure means "do not serve the network"
+        logging.getLogger(__name__).debug("_notebook_has_password: any failure means 'do not serve the network'", exc_info=True)
         return False
+
+
+#: The Python run sandbox's runtime (`api/run_sandbox.py`, `PYODIDE_PATH`): the page is
+#: `sandbox allow-scripts`, so its fetches of these files say `Origin: null`. They are the
+#: installed extra's own files, open without the unlock already, and hold nothing of the notebook.
+_SANDBOX_RUNTIME_PREFIX = "/documents/pyodide/"
+
+
+def _sandbox_runtime_read(scope) -> bool:  # noqa: ANN001  # an ASGI scope
+    """A GET or HEAD of one file directly under the sandbox runtime's folder."""
+    path = scope.get("path", "")
+    name = path[len(_SANDBOX_RUNTIME_PREFIX):]
+    return (
+        scope["method"].upper() in {"GET", "HEAD"}
+        and path.startswith(_SANDBOX_RUNTIME_PREFIX)
+        and bool(name)
+        and "/" not in name
+        and ".." not in name
+    )
 
 
 class OriginCheckMiddleware:
@@ -352,12 +370,16 @@ class OriginCheckMiddleware:
         if scope["type"] == "http" and scope["method"].upper() in _CHECKED_METHODS:
             headers = Headers(scope=scope)
             stated = headers.get("origin")
-            #: `Origin: null` is what a sandboxed iframe, a `data:` page or a
-            #: redirect chain sends, never this app's own page, which always
-            #: has a real origin. On the open `/auth/*` routes (setup, unlock,
-            #: lock) it is read as cross-site (SEC-05, audit 2026-10-05):
-            #: falling through to "no Origin" there let any site fire them.
-            if stated == "null" and scope.get("path", "").startswith("/auth/"):
+            #: `Origin: null` is what a sandboxed iframe, a `data:` or `file:` page
+            #: or a redirect chain sends, never this app's own page, which always
+            #: has a real origin. It is read as cross-site on every route (SEC-05,
+            #: audit 2026-10-05, for `/auth/*`; L-general-118, 2026-12-06, for the
+            #: rest): before a password exists every route is open, and falling
+            #: through to "no Origin" let any site's sandboxed frame import, empty
+            #: the bin, read the export and restore a bundle over the notebook.
+            #: The one caller that sends it on purpose is the Python run sandbox,
+            #: an opaque origin by design, reading its runtime files.
+            if stated == "null" and not _sandbox_runtime_read(scope):
                 refusal = JSONResponse(
                     status_code=403,
                     content={
@@ -394,76 +416,7 @@ class OriginCheckMiddleware:
 
 # --- Content-Security-Policy ------------------------------------------------
 
-# **index.html has no inline script any more, and this machinery is what is
-# left of the reason it does not.** The anti-flash theme bootstrap used to be
-# an inline block here, allowed by the hash of its own contents. That worked,
-# and it kept going wrong in the field: a hash is a second copy of the script,
-# and any path that pairs one version of the page with the other version's
-# header refuses it: reported as "[browser/csp] blocked script-src-elem:
-# inline", which lands as the app opening in its default look with the saved
-# theme never applied. The block now lives in `frontend/js/theme-boot.js`, which
-# `script-src 'self'` covers unconditionally, and
-# `test_static_freshness.py::test_the_page_has_no_inline_script_left` holds
-# the page that way.
-#
-# This is kept rather than deleted because it is what makes that rule safe to
-# rely on: if an inline block ever comes back, it is hashed and works, instead
-# of being silently refused.
-# Two loosenesses here were flagged by CodeQL (`py/bad-tag-filter`), and the
-# *reported* risk does not apply while the real bug does, worth writing down
-# so the next person does not re-litigate it.
-#
-# **Not an XSS filter.** This reads `frontend/index.html`, a file shipped with
-# the app, to compute the hash of its own inline script. Nothing user-supplied
-# reaches it, so "an attacker crafts markup that slips past the regex" has no
-# route in. Parsing HTML with a regex is only defensible for exactly that
-# reason.
-#
-# **But the failure mode is real, and it is a blank page.** If the pattern
-# misses the script, its hash never enters the CSP and the browser refuses to
-# run it: which is the pre-paint theme block, so the app opens unstyled. Both
-# gaps below did that:
-#
-#   - `</script >`, HTML permits whitespace before the closing `>`, and the
-#     old pattern required them adjacent, so the match failed outright.
-#   - `src = "…"`, the old exclusion looked for `src=` with no spaces, so a
-#     spaced attribute made an *external* script look inline and contributed a
-#     hash of the empty string.
-#
-# `\s*` in both places closes them. It is still not an HTML parser and is not
-# trying to be; it is a deliberately narrow reader of one known file.
-_HTML_COMMENT = re.compile(rb"<!--.*?-->", re.DOTALL)
-#: Not a `<script type="text/x-surface">`: a data block (a surface's markup kept as raw
-#: text, settings-body.js) that no browser runs and `script-src` does not judge.
-_INLINE_SCRIPT = re.compile(
-    rb"<script(?![^>]*\ssrc\s*=)(?!\s+type=\"text/x-surface\"[\s>])[^>]*>(.*?)</script(?:\s+[^>]*)?>",
-    re.DOTALL | re.IGNORECASE,
-)
-
-
-def inline_script_hashes(html_path: Path) -> list[str]:
-    """CSP source expressions for every inline script in a page."""
-    try:
-        html = html_path.read_bytes()
-    except OSError:
-        return []
-    # **Comments first, and this is not tidiness.** `_INLINE_SCRIPT` is a
-    # regex, so a comment that merely *mentions* a script tag opens a match
-    # for it: and because the pattern then runs to the next `</script`, it
-    # swallows the real tags in between. Caught live: a comment added above
-    # the head's own `<script src=…>` (explaining why the theme bootstrap is
-    # a file rather than an inline block) produced one phantom hash and, in
-    # doing so, hid the tag it was written about. A phantom hash is harmless
-    # on its own; a real inline script hidden by one would be served with no
-    # hash at all and refused by the browser, which is the exact failure this
-    # module exists to prevent.
-    html = _HTML_COMMENT.sub(b"", html)
-    hashes = []
-    for body in _INLINE_SCRIPT.findall(html):
-        digest = hashlib.sha256(body).digest()
-        hashes.append(f"'sha256-{b64encode(digest).decode('ascii')}'")
-    return hashes
-
+from tessellate.core.security_csp_hash import inline_script_hashes  # noqa: E402,F401  # moved out whole (L624); `security.inline_script_hashes` stays
 
 def build_csp(script_hashes: list[str]) -> str:
     """The policy. Every source is 'self' or a hash: no host is named at all.
@@ -546,12 +499,20 @@ def build_csp(script_hashes: list[str]) -> str:
 #:   external, no inline script and no eval.
 #: - `img-src data:`, `font-src 'self'`: nothing else may be fetched
 #:   (`default-src 'none'` catches the rest, connect-src included).
+#: - `sandbox allow-scripts`: an opaque origin, so the frame can run in a process of its own.
 #: - `frame-ancestors 'self'`: named because `default-src 'none'` would
 #:   otherwise forbid the app framing it; see HTML_PREVIEW_CSP's comment.
 MERMAID_FRAME_CSP = (
-    "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
+    "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
     "font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 )
+
+#: The two scripts the frame loads. The frame is sandboxed without its origin (`sandbox
+#: allow-scripts` here and on the element), so the browser can lay diagrams out in another
+#: process and a cold 40-box flowchart no longer stalls the app for a second at 4x CPU
+#: (L-documents-130); to that opaque origin these are cross-origin reads, which the default
+#: `same-origin` resource policy refuses. Public library code, no notebook data.
+MERMAID_FRAME_SCRIPTS = frozenset({"/vendor/mermaid/mermaid.min.js", "/js/mermaid-frame.js"})
 
 #: The frame's page. No inline script: the main policy hashes inline scripts,
 #: and this response carries a policy of its own.
@@ -664,6 +625,8 @@ class SecurityHeadersMiddleware:
                 # again. Loopback is plain http and is never told this.
                 if scope.get("scheme") == "https":
                     headers.setdefault("Strict-Transport-Security", "max-age=15552000")
+                if scope.get("path") in MERMAID_FRAME_SCRIPTS:
+                    headers.setdefault("Cross-Origin-Resource-Policy", "cross-origin")
                 headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
                 # API answers hold note text: a shared phone's back/forward
                 # cache or a proxy must not keep them after lock (audit 1028
@@ -781,7 +744,9 @@ def _backend_addresses(host: str) -> list:
         raw = _resolve(host)
         finished.set()
 
-    threading.Thread(target=_probe, name=f"dns-{host}", daemon=True).start()
+    from tessellate.core import jobs
+
+    jobs.thread(f"dns-{host}", _probe)
     if not finished.wait(_DNS_TIMEOUT_SECONDS):
         return []
     found = []
@@ -793,11 +758,27 @@ def _backend_addresses(host: str) -> list:
     return found
 
 
+#: NAT64 prefixes (RFC 6052 well-known /96, RFC 8215 local-use /48): the
+#: last 32 bits are an IPv4 address a translator reaches on the caller's
+#: behalf, so 64:ff9b::a9fe:a9fe is the metadata address by another road.
+_NAT64 = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"))
+
+
+def embedded_ipv4(address):  # noqa: ANN001, ANN201  # an ipaddress object
+    """The IPv4 address an IPv6 one stands for (IPv4-mapped or NAT64), else
+    the address itself: each check judges where a connection really lands."""
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped:
+            return address.ipv4_mapped
+        if any(address in net for net in _NAT64):
+            return ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
+    return address
+
+
 def _refuses(address) -> str | None:
     """Why this address can't be a model backend, or None if it can be."""
-    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
-        # ::ffff:169.254.169.254 is the metadata address wearing a hat.
-        address = address.ipv4_mapped
+    # ::ffff:169.254.169.254 and 64:ff9b::a9fe:a9fe are the metadata address wearing a hat.
+    address = embedded_ipv4(address)
     # The order of these three blocks is load-bearing, because Python's
     # categories overlap in two places that would each flip an answer:
     #
@@ -919,6 +900,20 @@ class UnsafeUrl(ValueError):
     """A URL that must not be fetched, with a sentence fit to show a person."""
 
 
+#: The NAT64 well-known prefix (RFC 6052): its last 32 bits are an IPv4 address the
+#: gateway reaches for us, so 64:ff9b::7f00:1 is 127.0.0.1. Python 3.11 and 3.12
+#: report the whole prefix as global, which let NAT64 forms of loopback and the
+#: cloud metadata address through.
+_NAT64_WELL_KNOWN = ipaddress.ip_network("64:ff9b::/96")
+
+
+def _nat64_embedded(address):  # noqa: ANN001, ANN202  # ipaddress objects
+    """The IPv4 address a NAT64 address stands for, or None for any other address."""
+    if address.version == 6 and address in _NAT64_WELL_KNOWN:
+        return ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
+    return None
+
+
 def is_internal_address(address) -> bool:  # noqa: ANN001  # an ipaddress object
     """True for anything on this machine or the local network.
 
@@ -926,8 +921,11 @@ def is_internal_address(address) -> bool:  # noqa: ANN001  # an ipaddress object
     URL that resolves to one of these, and `search/websearch.py` requires it
     of a self-hosted SearXNG instance, which must be local and nowhere else.
     One definition, so the two cannot drift apart and leave a hole in the
-    half nobody re-read.
+    half nobody re-read. A NAT64 or IPv4-mapped address is judged by the
+    IPv4 address it reaches (`embedded_ipv4`).
     """
+    # The wrapped IPv4 address decides, both ways (IPv4-mapped, NAT64): Python 3.13 calls the prefix itself not global.
+    address = embedded_ipv4(address)
     return (
         address.is_private
         or address.is_loopback

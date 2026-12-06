@@ -280,7 +280,8 @@ def test_the_template_dialog_is_the_dialog_of_choices_recipe_with_one_filled_but
     code = SUGGEST.read_text(encoding="utf-8")
     for fragment in ("doc-template-choice", 'role", "radiogroup"', '"radio"', "aria-checked", "doc-template-body", "doc-template-preview", "space-dialog-actions", "dialogHead("):
         assert fragment in code, fragment
-    assert code.count('go.classList.add("accent")') == 1 and "ghost" in code
+    #: Intent unchanged, the file gained the sheet of diagrams (R12), a second dialog of choices with its one filled button.
+    assert code.count('go.classList.add("accent")') == 2 and "ghost" in code
     # Choosing is not making: a double click or Enter uses the row, a click only chooses.
     assert 'addEventListener("dblclick", use)' in code and 'addEventListener("click", () => choose(t))' in code
 
@@ -306,5 +307,35 @@ def test_the_template_picker_filters_and_the_door_offers_the_existing_diagrams()
     assert 'listFilter(list, { label: "Search the templates"' in suggest
     embed = (ROOT / "frontend" / "js" / "diagram-embed.js").read_text(encoding="utf-8")
     assert "existing" in embed and "Open an existing diagram" in embed
+    #: Intent unchanged, the list moved (R12): the open-an-existing button asks the sheet, which lists the mmd documents (diagram-suggest.js).
     mermaid = (ROOT / "frontend" / "js" / "documents-mermaid.js").read_text(encoding="utf-8")
-    assert 'file_type === "mmd"' in mermaid and "pickerDialog(" in mermaid
+    #: L-documents-122: the same door also lists diagrams written inside documents (`embedded`).
+    assert 'file_type === "mmd"' in suggest and "chooseDiagram({ fresh: false, embedded: true })" in mermaid
+
+
+def test_templates_are_offered_most_used_first():
+    """W18's last row: the templates come most used first, ties in the file's order, and a
+    use is counted per browser (a count stored for a removed template is ignored)."""
+    got = _node(
+        "const rows = [{id: 'a'}, {id: 'b'}, {id: 'c'}, {id: 'd'}];"
+        " const uses = {c: 3, b: 1, d: 1, gone: 9, a: 'x'};"
+        " console.log(JSON.stringify({"
+        " order: dgsByUse(rows, uses).map((t) => t.id),"
+        " none: dgsByUse(rows, null).map((t) => t.id),"
+        " bumped: dgsBumpUse({c: 3, gone: 9}, 'b', rows),"
+        " kept: rows.map((t) => t.id) }));"
+    )
+    assert got["order"] == ["c", "b", "d", "a"]
+    assert got["none"] == ["a", "b", "c", "d"]
+    assert got["bumped"] == {"c": 3, "b": 1}
+    assert got["kept"] == ["a", "b", "c", "d"]
+
+
+def test_the_dialog_orders_and_counts_through_the_helpers():
+    """The dialog's wiring: a source check, because the dialog needs the whole builder and
+    a browser; the ordering itself is asserted in node above."""
+    body = SUGGEST.read_text(encoding="utf-8")
+    start = body.index("async function templates(S, h)")
+    templates = body[start : body.index("\n  }\n", start)]
+    assert "dgsByUse(" in templates and "dgsBumpUse(" in templates
+    assert 'prefs.json("diagram.templateUses"' in templates

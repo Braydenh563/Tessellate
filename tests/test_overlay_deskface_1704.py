@@ -20,6 +20,7 @@ import pytest
 from tessellate.core.overlay import behaviour as bh
 from tessellate.core.overlay import faces
 from tessellate.core.overlay import sprites as sp
+from tessellate.core.overlay.sprites_taper import CUT_WIDTH
 
 LOOKS = ("feminine", "masculine")
 DPI = 192
@@ -179,7 +180,7 @@ def _last_row_solid(f: sp.Frame) -> int:
 def test_no_frame_ends_in_a_flat_cut(spr: sp.SpriteSet, dpi: int) -> None:
     for name in spr.available():
         for flip in (False, True):
-            assert _last_row_solid(spr.frame(name, dpi, flip)) < sp.CUT_WIDTH * dpi / 96, (name, dpi, flip)
+            assert _last_row_solid(spr.frame(name, dpi, flip)) < CUT_WIDTH * dpi / 96, (name, dpi, flip)
 
 
 def _extreme_tails() -> list[tuple[int, ...]]:
@@ -197,7 +198,7 @@ def test_the_tail_layer_never_leaves_the_canvas_bottom_or_cuts_the_flow(spr: sp.
                 f = spr.tailed(body, name, DPI, flip, tail)
                 a = _rgba(f)[..., 3]
                 assert a[-1].max() < sp.ALPHA_FLOOR, (name, flow is None, tail[:2])
-                assert _last_row_solid(f) < sp.CUT_WIDTH * 2, (name, flip, tail[:2], "a flat edge ends the tail")
+                assert _last_row_solid(f) < CUT_WIDTH * 2, (name, flip, tail[:2], "a flat edge ends the tail")
 
 
 def test_the_flow_centre_line_has_no_gap(spr: sp.SpriteSet) -> None:

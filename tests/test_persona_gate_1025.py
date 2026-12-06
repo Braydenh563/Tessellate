@@ -7,9 +7,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import with_pieces
+from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 CHAT = with_pieces("chat.js")
 
 
@@ -20,7 +22,7 @@ def test_the_persona_picker_names_why_it_needs_a_model():
 
 def test_rebuilding_the_options_keeps_the_reason_while_gated():
     assert "select.dataset.enabledTitle !== undefined" in CHAT
-    assert "syncModelGatedControls" in (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    assert "syncModelGatedControls" in frontend_text("status.js")
 
 
 def test_the_help_says_the_picker_waits_for_a_model():

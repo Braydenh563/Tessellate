@@ -17,6 +17,7 @@ and find no tests in it.
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
@@ -34,7 +35,6 @@ CSS_FILES = [
     CSS_DIR / "05-sidebars-themes.css",
     CSS_DIR / "06-timeline-dialogs.css",
     CSS_DIR / "07-whiteboard-misc.css",
-    CSS_DIR / "08-consistency.css",
     #: The documents editor's own layout (DOCUMENTS_PLAN Phase 2). Appended
     #: rather than inserted: it is linked last in index.html, and this list is
     #: load order, which is what makes the concatenation above meaningful.
@@ -43,6 +43,11 @@ CSS_FILES = [
     #: Not linked by index.html: loaded with the Library bundle (app.js
     #: `LAZY_MODULES.library`), and so after every file above.
     CSS_DIR / "library-lazy.css",
+    #: The Activity panel's run list and the Connections sheet, moved out of 07 (L-world-class-350); each loads with its bundle.
+    CSS_DIR / "agent-runs-lazy.css",
+    CSS_DIR / "connections-lazy.css",
+    #: Loaded with the boards bundle, after the Library's (`LAZY_MODULES.boards`).
+    CSS_DIR / "board-lazy.css",
     #: Loaded with the back/forward list's rows (`LAZY_MODULES.navHistory`).
     CSS_DIR / "nav-history-lazy.css",
     #: Not linked by index.html either: loaded with the icon picker (app.js
@@ -69,12 +74,17 @@ CSS_FILES = [
     CSS_DIR / "answer-foot-lazy.css",
     #: The chat context pill's popover (usage-ledger.js loads it).
     CSS_DIR / "usage-lazy.css",
+    #: The overdue triage sheet (reminder-triage.js loads it).
+    CSS_DIR / "triage-lazy.css",
     #: The Guide's streamed bubble (help-chat.js loads it).
     CSS_DIR / "help-chat-lazy.css",
     #: The chips under a quick-add field (quickadd.js, CHAT_PLAN decision 50).
     CSS_DIR / "quickadd-lazy.css",
     #: The search box's kind chip, Show more and saved-search rows (search.js).
     CSS_DIR / "search-lazy.css",
+    #: The faces, the companion and Atlas (`LAZY_MODULES.characters`, UI plan
+    #: 13b): linked before atlas-lazy.css, which atlas.js asks for once it runs.
+    CSS_DIR / "characters-lazy.css",
     #: Atlas's faces at 28 and 20px (atlas.js `atlasSheet`, Brief 34 continues).
     CSS_DIR / "atlas-lazy.css",
     #: The Statistics page and This week (statistics.js, Brief 89).
@@ -85,12 +95,20 @@ CSS_FILES = [
     CSS_DIR / "key-grid-lazy.css",
     #: The staged chip's upload bar (chat-attach.js `attachmentChip` loads it).
     CSS_DIR / "chip-bar-lazy.css",
+    #: The sidebar's group headings (chat-order.js, L-world-class-180).
+    CSS_DIR / "chat-order-lazy.css",
+    #: The sidebar's folders (chat-folders.js, L-chat-300).
+    CSS_DIR / "chat-folders-lazy.css",
+    #: An agent edit marked in the open document (doc-agent-review.js, L-documents-41).
+    CSS_DIR / "doc-agent-review-lazy.css",
     #: The composer's model picker (`LAZY_MODULES.modelMenu`, INBOX 1477).
     CSS_DIR / "model-menu-lazy.css",
     #: The live captions dock (captions.js, Brief 82).
     CSS_DIR / "captions-lazy.css",
     #: The Notes tab's Questions view (questions-view.js loads it).
     CSS_DIR / "questions-lazy.css",
+    #: The Notes tab's Goals view (goals-view.js loads it, Brief 98).
+    CSS_DIR / "goals-lazy.css",
     #: The voice-note recorder and Library, Recordings (meetings.js, Brief 80).
     CSS_DIR / "meetings-lazy.css",
     #: What a click shows fades in and out (`LAZY_MODULES.uiReveal`, INBOX 1565).
@@ -98,6 +116,8 @@ CSS_FILES = [
     #: The ```graph and ```base blocks of a document (`LAZY_MODULES.docGraph`, `LAZY_MODULES.docBase`).
     CSS_DIR / "doc-graph-lazy.css",
     CSS_DIR / "doc-base-lazy.css",
+    #: The csv and tsv grid (`LAZY_MODULES.docCsvGrid`, L328).
+    CSS_DIR / "doc-csv-grid-lazy.css",
     #: The quoted span a source opens at (`LAZY_MODULES.reveal`, Brief 88).
     CSS_DIR / "reveal-lazy.css",
     #: The manual (manual.js loads it, WORLD_CLASS_PLAN 25c).
@@ -173,11 +193,52 @@ CSS_FILES = [
 ]
 
 
+@lru_cache(maxsize=1)
 def css_text() -> str:
-    """All of CSS_FILES, concatenated in load order.
+    """All of CSS_FILES, concatenated in load order (one shared copy: a str per caller was 7 MB a worker each).
 
     Byte-for-byte what `frontend/style.css` used to return from
     `.read_text()`, see the split's own diff, or diff this against a
     `cat`'d concatenation of CSS_FILES, to confirm.
     """
     return "".join(p.read_text(encoding="utf-8") for p in CSS_FILES)
+
+
+#: Where 08-consistency.css's rules went when UI plan 13b dissolved it: each
+#: beside its component's rules, the faces and Atlas to the lazy characters
+#: bundle. A test that read 08 for more than one component reads these.
+FORMER_08 = (
+    "00-tokens-shell.css", "01-forms-settings.css", "02-chat-graph.css", "03-dashboard-widgets.css",
+    "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css",
+    "07-whiteboard-misc.css", "characters-lazy.css",
+)
+#: Where 10-responsive.css's component rules went (UI plan 13b, decision 19):
+#: the boot component files; 10 keeps the shell bands.
+FORMER_10 = (
+    "00-tokens-shell.css", "01-forms-settings.css", "02-chat-graph.css", "03-dashboard-widgets.css",
+    "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css",
+    "07-whiteboard-misc.css", "09-editor.css", "10-responsive.css",
+)
+
+
+def sheets(*names: str) -> str:
+    """The named files of CSS_FILES, joined in load order.
+
+    UI plan 13b dissolved 08-consistency.css into the component files and
+    characters-lazy.css, so a test that read 08 now reads the files its
+    rules went to.
+    """
+    order = [p.name for p in CSS_FILES]
+    return "\n".join((CSS_DIR / n).read_text(encoding="utf-8") for n in sorted(names, key=order.index))
+
+
+def css08_text() -> str:
+    """Every sheet 08-consistency.css's rules went to (UI plan 13b), the Atlas and companion ones included (L-world-class-364)."""
+    return sheets(*FORMER_08)
+
+
+@lru_cache(maxsize=1)
+def css_glob_text() -> str:
+    """Every CSS file joined by newlines in name order (not load order), as the modules that scan
+    all of it read it: one shared copy."""
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(CSS_DIR.glob("*.css")))

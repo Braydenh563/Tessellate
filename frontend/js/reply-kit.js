@@ -15,10 +15,14 @@
 //: "timeline": the strip under /today, /recent and a day with nothing in it
 //: (INBOX 1333): notes over the span, the Statistics card's spark line.
 (() => {
+  window.ReplyKit = window.ReplyKit || {};
+  const Kit = window.ReplyKit;
+
   const REPLY_PANELS = {
     statistics: () => replyStatsPanel(),
     timeline: (event) => replyTimelinePanel(event),
     calculator: (event) => replyCalcPanel(event),
+    open_items: (event) => replyOpenPanel(event),
   };
 
   function renderReplyPanel(holder, event) {
@@ -259,6 +263,38 @@
     ];
   }
 
+  //: "Open the document Test Document" (owner, 2026-12-05): one button per thing the name matched, each opened by the
+  //: Library's own path (`openLibraryItem`: a note flashes in the list, a document and a board open where they are worked).
+  const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map" };
+  function replyOpenPanel(event) {
+    const items = event.items || [];
+    const { panel } = replyPanelShell("reply-open", items.length === 1 ? "Open it" : "Open one", "ph:arrow-square-out");
+    const rows = document.createElement("div");
+    rows.className = "reply-open-rows";
+    for (const item of items) {
+      const row = document.createElement("div");
+      row.className = "reply-open-row";
+      const kind = document.createElement("span");
+      kind.className = "muted reply-open-kind";
+      kind.textContent = OPEN_KIND[item.kind] || "Item";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = items.length === 1 ? "small reply-open-button" : "ghost small reply-open-button";
+      open.dataset.openKind = item.kind;
+      open.dataset.openId = item.id;
+      open.title = `Open the ${(OPEN_KIND[item.kind] || "item").toLowerCase()}`;
+      setLabel(open, `ph:arrow-square-out Open ${item.title}`);
+      open.addEventListener("click", async () => {
+        await ensureModule("libraryList").catch(() => {});
+        openLibraryItem({ kind: item.kind, id: item.id });
+      });
+      row.append(kind, open);
+      rows.appendChild(row);
+    }
+    panel.appendChild(rows);
+    return panel;
+  }
+
   function replyStatsPanel() {
     const { panel, head } = replyPanelShell("reply-stats", "Your notebook", "ph:chart-bar");
     const open = document.createElement("button");
@@ -317,7 +353,7 @@
   //: `tabs`: the dialog's, in order: sums, conversions, and the equation editor, all named for what they hold (INBOX 1530 g L4: a verb, a verb and a noun read as three tools). `opened` numbers the dialogs, for ids that never collide with one still leaving.
   const replyCalc = { units: null, opened: 0, tabs: [["work", "Sum"], ["convert", "Units"], ["equation", "Equation"]],
     //: **The history, one list per tab** (INBOX 1541), kept in this browser's prefs store as `{work, convert, equation}`; `calcTex.log` holds its rules.
-    load: (tab) => calcTex.log.clean(prefs.json("calc-history", {})[tab]),
+    load: (tab) => Kit.calcTex.log.clean(prefs.json("calc-history", {})[tab]),
     save: (tab, list) => prefs.setJSON("calc-history", { ...prefs.json("calc-history", {}), [tab]: list }),
     //: **The scientific keys** (INBOX 1579): four columns like the keypad, each inserting what it shows ("sin(" waits for its number), the last row the memory.
     sciKeys: [
@@ -469,8 +505,8 @@
     modes.setAttribute("role", "tablist");
     modes.setAttribute("aria-label", "Calculator mode");
     const actions = replyCalcActions(target, close, inline);
-    const equation = inline ? null : replyCalcEquation(target, close, actions);
-    const made = { work: () => replyCalcWorkPane(input, actions), convert: () => replyCalcConvertPane(actions), equation: () => equation.pane };
+    const equation = inline ? null : Kit.replyCalcEquation(target, close, actions);
+    const made = { work: () => Kit.replyCalcWorkPane(input, actions), convert: () => Kit.replyCalcConvertPane(actions), equation: () => equation.pane };
     const panes = Object.fromEntries(kinds.map(([key]) => [key, made[key]()]));
     //: Where focus goes when a tab is chosen with a press; an arrow keeps it on the strip (INBOX 1530 g M4: the first arrow onto Equation put the caret in the math field, so the next arrow moved inside the equation instead of on to the tab after it).
     const focusIn = {
@@ -605,7 +641,7 @@
       const text = equation ? p.equation() : p.text();
       await ensureModule("mathEditor");
       if (mathEditorWrite(target, text, { plain: !equation })) close();
-      else toast("Couldn't write into that box.", "info");
+      else toast(voiceLine("failed", "write into that box"), "info");
     };
     const act = (kind) => {
       const why = blocked(kind);
@@ -613,7 +649,7 @@
       const p = current();
       if (kind === "copy") {
         if (p.copy) return p.copy();
-        return navigator.clipboard?.writeText(p.text()).then(() => toast("Result copied."), () => toast("Couldn't copy the result.", "info"));
+        return navigator.clipboard?.writeText(p.text()).then(() => toast("Result copied."), () => toast(voiceLine("failed", "copy the result"), "info"));
       }
       if (p.insert) return p.insert();
       return write(kind === "equation");
@@ -662,323 +698,10 @@
         insertTitle: "Write the result into the text",
         ready: () => Boolean(read()),
         text: () => calcFigure(read().answer, true),
-        equation: () => calcTex.toTex(read().input, calcFigure(read().answer, true)),
+        equation: () => Kit.calcTex.toTex(read().input, calcFigure(read().answer, true)),
       }),
     };
   }
-
-  // CALC-TEX-BEGIN
-  const calcTex = {
-    //: An equation's TeX as the sum Work out reads ("\frac{1}{2}+3" to
-    //: "((1)/(2))+3"), or null when it is not made of numbers and the signs the
-    //: evaluator reads (a letter, a root, a symbol), so a number-free equation
-    //: shows no value.
-    toSum(tex) {
-      let sum = String(tex || "").replace(/\\left|\\right/g, "").replace(/\\[,;: ]/g, " ");
-      sum = sum.replace(/\\cdot|\\times/g, "*").replace(/\\div/g, "/").replace(/\\%/g, "%");
-      //: The innermost fraction first, so a nested one unwinds from the inside.
-      for (let i = 0; i < 8 && sum.includes("\\frac"); i++) sum = sum.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
-      sum = sum.replace(/\^\{([^{}]*)\}/g, "^($1)").replace(/\{/g, "(").replace(/\}/g, ")");
-      const plain = /^[0-9+\-*/^().,%\s]+$/.test(sum) && /\d/.test(sum);
-      return plain && /[+\-*/^%]/.test(sum.replace(/^\s*-/, "")) ? sum.trim() : null;
-    },
-
-    //: Whether a typed sum is still being written: it ends in a sign, a joining word ("5 km to") or has a bracket left open. Such a sum is not an error yet (INBOX 1579).
-    pending(text) {
-      const sum = String(text || "").trim();
-      if (!sum) return false;
-      const open = (sum.match(/\(/g) || []).length > (sum.match(/\)/g) || []).length;
-      return open || /[-+*/×÷^(√∛]$/.test(sum) || /\b(?:of|to|in|into|as|from|plus|minus|times|over|by|and|per|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|ln|log|sqrt|cbrt|exp|abs)$/i.test(sum);
-    },
-
-    //: **The sum as typeset maths, as it is typed** (INBOX 1579): `12*(3+4)` as 12 × (3 + 4), `2^10` with a raised 10, `sqrt(16)` under a root, `pi` as π, `sin(30)` upright, words in text. It reads whatever is typed, unfinished or not, and never throws: a sign with nothing after it leaves an empty box, not a failure. The raw text stays in the field; this is only what is drawn under it. Returns TeX, "" for nothing.
-    live(text) {
-      const names = {
-        sin: "\\sin", cos: "\\cos", tan: "\\tan", sinh: "\\sinh", cosh: "\\cosh", tanh: "\\tanh", ln: "\\ln", log: "\\log", lg: "\\lg", exp: "\\exp",
-        asin: "\\arcsin", arcsin: "\\arcsin", acos: "\\arccos", arccos: "\\arccos", atan: "\\arctan", arctan: "\\arctan", log2: "\\log_{2}", log10: "\\log_{10}",
-      };
-      const consts = { pi: "\\pi", π: "\\pi", tau: "\\tau", τ: "\\tau", e: "e" };
-      //: The empty box the math renderer draws where a sign has nothing after it yet.
-      const slot = "\u25a1";
-      //: The bracket that opens at `from`: its inside and where it ends (a bracket still open runs to the end).
-      const inside = (s, from) => {
-        let depth = 0;
-        for (let j = from; j < s.length; j++) {
-          if (s[j] === "(") depth++;
-          else if (s[j] === ")" && !--depth) return [s.slice(from + 1, j), j + 1];
-        }
-        return [s.slice(from + 1), s.length];
-      };
-      //: What a root or a power takes: a bracket, or the number or name right after it.
-      const operand = (s, at) => {
-        if (s[at] === "(") {
-          const [body, end] = inside(s, at);
-          return [walk(body) || slot, end];
-        }
-        const m = /^(?:-?\d[\d.]*|[A-Za-z]+|[πτ])/.exec(s.slice(at));
-        if (!m) return [slot, at];
-        const w = m[0].toLowerCase();
-        return [w in consts ? consts[w] : m[0], at + m[0].length];
-      };
-      const known = (w) => w in names || w in consts || w === "sqrt" || w === "cbrt";
-      const walk = (s) => {
-        let out = "";
-        let word = "";
-        const flush = () => {
-          if (word) out += `${out ? "\\;" : ""}\\text{${word}}\\;`;
-          word = "";
-        };
-        for (let i = 0; i < s.length; ) {
-          const c = s[i];
-          const rest = s.slice(i);
-          let m;
-          if (/\s/.test(c)) i++;
-          else if ((m = /^[A-Za-z]+[0-9]{0,2}|^[πτ]/.exec(rest))) {
-            //: A whole word, or a name with figures run on ("log10", "e2"); never the front of a longer word ("tangent").
-            let w = m[0].toLowerCase();
-            if (!known(w)) w = w.replace(/[0-9]+$/, "");
-            if (!known(w)) {
-              word += `${word ? " " : ""}${m[0]}`;
-              i += m[0].length;
-              continue;
-            }
-            flush();
-            i += w.length;
-            if (w === "sqrt" || w === "cbrt") {
-              const [body, end] = operand(s, i);
-              out += w === "cbrt" ? `\\sqrt[3]{${body}}` : `\\sqrt{${body}}`;
-              i = end;
-            } else out += w in names ? `${names[w]} ` : consts[w];
-          } else {
-            flush();
-            i++;
-            if (/\d|\./.test(c)) {
-              const n = /^(?:\d[\d,]*\.?\d*|\.\d+)/.exec(rest)?.[0] || c;
-              out += n.replace(/,/g, "");
-              i += n.length - 1;
-            } else if ("*×·⋅".includes(c)) out += " \\times ";
-            else if ("/÷".includes(c)) out += " \\div ";
-            else if (c === "−" || c === "-") out += "−";
-            else if ("+=()!".includes(c)) out += c;
-            else if (c === "%") out += "\\%";
-            else if (c === "²" || c === "³") out += c === "²" ? "^{2}" : "^{3}";
-            else if (c === "°") out += "^{\\circ}";
-            else if (c === "^") {
-              const [body, end] = operand(s, i);
-              out += `^{${body}}`;
-              i = end;
-            } else if (c === "√" || c === "∛") {
-              const [body, end] = operand(s, i);
-              out += c === "∛" ? `\\sqrt[3]{${body}}` : `\\sqrt{${body}}`;
-              i = end;
-            } else if (/[^\x00-\x7f]/.test(c)) out += `\\text{${c}}`;
-          }
-        }
-        flush();
-        return out.replace(/(?:\\;)+$/, "").trim();
-      };
-      return walk(String(text || ""));
-    },
-
-    //: A worked-out sum as an equation to write: "12 * (3 + 4)" and "84" to
-    //: "12 \times (3 + 4) = 84"; words ("15% of 80", "5 km to miles") stay words
-    //: in `\text`.
-    toTex(input, figure) {
-      const escapes = { "%": "\\%", $: "\\$", "&": "\\&", "#": "\\#", _: "\\_", "{": "\\{", "}": "\\}", "\\": "\\textbackslash{}", "^": "\\^{}", "~": "\\~{}" };
-      const words = (text) => `\\text{${text.replace(/[%$&#_{}\\^~]/g, (c) => escapes[c])}}`;
-      const side = (text) => {
-        if (!/^[0-9+\-*/^().,%\s×÷]+$/.test(text) || !/\d/.test(text)) return words(text);
-        const group = String.raw`(\d[\d.,]*|\([^()]*\))`;
-        const bare = (part) => (part.startsWith("(") ? part.slice(1, -1) : part);
-        return text
-          .replace(/\s*[*×]\s*/g, () => " \\times ")
-          .replace(new RegExp(`${group}\\s*[/÷]\\s*${group}`, "g"), (_all, top, bottom) => `\\frac{${bare(top)}}{${bare(bottom)}}`)
-          .replace(/\s*[/÷]\s*/g, " \\div ")
-          .replace(new RegExp(String.raw`\^\s*(-?\d[\d.,]*|\([^()]*\))`, "g"), (_all, power) => `^{${bare(power)}}`)
-          .replace(/%/g, "\\%")
-          .trim();
-      };
-      return `${side(String(input || "").trim())} = ${side(String(figure || "").trim())}`;
-    },
-  };
-
-  //: **The scientific reader** (INBOX 1579): a sum with functions, constants and a factorial, read by a small
-  //: tokenizer and a recursive descent, never `eval` or `Function`. `evaluate(text, {angle})` answers
-  //: `{value, angled}` or throws an `Error` whose `.sci` is true: `.notMath` when the text is not a sum at all
-  //: (words, units: the server's reader gets it) and a message otherwise ("divide by zero").
-  calcTex.sci = {
-    functions: {
-      sin: "trig", cos: "trig", tan: "trig", asin: "arc", acos: "arc", atan: "arc",
-      sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
-      ln: Math.log, log: Math.log10, log2: Math.log2, lg: Math.log10, sqrt: Math.sqrt, cbrt: Math.cbrt,
-      abs: Math.abs, exp: Math.exp, floor: Math.floor, ceil: Math.ceil, round: Math.round,
-    },
-    aliases: { arcsin: "asin", arccos: "acos", arctan: "atan", log10: "log", "√": "sqrt", "∛": "cbrt" },
-    constants: { pi: Math.PI, π: Math.PI, e: Math.E, tau: 2 * Math.PI, τ: 2 * Math.PI },
-
-    tokens(text) {
-      const out = [];
-      const src = String(text).replace(/(\d),(?=\d{3}\b)/g, "$1").replace(/²/g, "^2").replace(/³/g, "^3").replace(/[−–]/g, "-").replace(/[×·⋅]/g, "*").replace(/÷/g, "/");
-      const bad = (words, notMath) => Object.assign(new Error(words), { sci: true, notMath });
-      for (let i = 0; i < src.length; ) {
-        const c = src[i];
-        if (/\s/.test(c)) i++;
-        else if (/[0-9.]/.test(c)) {
-          const m = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+(?![\w]))?/.exec(src.slice(i));
-          if (!m) throw bad("A number is not finished.", false);
-          out.push({ n: Number(m[0]) });
-          i += m[0].length;
-        } else if (/[a-zA-Zπτ√∛]/.test(c)) {
-          const word = /^(?:[a-zA-Z]+[0-9]{0,2}|[πτ√∛])/.exec(src.slice(i))[0];
-          const sci = calcTex.sci;
-          const known = (w) => w in sci.functions || w in sci.aliases || w in sci.constants;
-          //: A word may run into what follows ("sin30", "sinpi"): the longest known name first.
-          let cut = word.length;
-          while (cut > 0 && !known(word.slice(0, cut).toLowerCase())) cut--;
-          if (!cut) throw bad("Not a sum.", true);
-          const low = word.slice(0, cut).toLowerCase();
-          out.push(low in sci.constants ? { n: sci.constants[low], c: true } : { f: sci.aliases[low] || low });
-          i += cut;
-        } else if ("+-*/^()!%".includes(c)) {
-          out.push({ op: c });
-          i++;
-        } else throw bad("Not a sum.", true);
-      }
-      return out;
-    },
-
-    evaluate(text, { angle = "deg" } = {}) {
-      const sci = calcTex.sci;
-      const tokens = sci.tokens(text);
-      const bad = (words) => Object.assign(new Error(words), { sci: true });
-      let at = 0;
-      let angled = false;
-      const peek = () => tokens[at];
-      const isOp = (...ops) => peek()?.op !== undefined && ops.includes(peek().op);
-      const starts = (t) => t && (t.n !== undefined || t.f !== undefined || t.op === "(");
-      //: What may follow a value with no sign between ("2pi", "3(4)", "2sin(30)"); two plain numbers side by side are not a product.
-      const joins = (t) => t && (t.c || t.f !== undefined || t.op === "(");
-      const toRad = (x) => (angle === "deg" ? (x * Math.PI) / 180 : x);
-      const fromRad = (x) => (angle === "deg" ? (x * 180) / Math.PI : x);
-      const fact = (x) => {
-        if (!Number.isInteger(x) || x < 0 || x > 170) throw bad("A factorial needs a whole number from 0 to 170.");
-        let r = 1;
-        for (let k = 2; k <= x; k++) r *= k;
-        return r;
-      };
-      const apply = (name, x) => {
-        const f = sci.functions[name];
-        if (!f) throw bad(`${name} is not a function here.`);
-        if (f === "trig") {
-          angled = true;
-          const r = toRad(x);
-          if (name === "tan" && Math.abs(Math.cos(r)) < 1e-12) throw bad("tan is undefined there.");
-          const v = Math[name](r);
-          return Math.abs(v) < 1e-12 ? 0 : v;
-        }
-        if (f === "arc") {
-          angled = true;
-          if (Math.abs(x) > 1 && name !== "atan") throw bad(`${name} needs a number from -1 to 1.`);
-          return fromRad(Math[name](x));
-        }
-        if ((name === "ln" || name === "log" || name === "log2" || name === "lg") && x <= 0) throw bad("A logarithm needs a number above 0.");
-        if (name === "sqrt" && x < 0) throw bad("There is no real square root of a negative number.");
-        return f(x);
-      };
-      const primary = () => {
-        const t = tokens[at++];
-        if (!t) throw bad("The sum is not finished.");
-        if (t.n !== undefined) return t.n;
-        if (t.f) {
-          //: A function takes its bracket, or the one number, constant or function after it ("sin 30", "sqrt16").
-          if (isOp("(")) return apply(t.f, primary());
-          if (starts(peek()) && !isOp("(")) return apply(t.f, postfix(true));
-          throw bad(`${t.f} needs a number after it.`);
-        }
-        if (t.op === "(") {
-          const v = expr();
-          if (!isOp(")")) throw bad("A bracket is not closed.");
-          at++;
-          return v;
-        }
-        throw bad(t.op === ")" ? "A bracket closes with none open." : "The sum is not finished.");
-      };
-      const postfix = (bare = false) => {
-        let v = primary();
-        while (true) {
-          if (isOp("!")) {
-            at++;
-            v = fact(v);
-          } else if (!bare && isOp("%") && !starts(tokens[at + 1])) {
-            at++;
-            v /= 100;
-          } else return v;
-        }
-      };
-      const power = () => {
-        const base = postfix();
-        if (!isOp("^")) return base;
-        at++;
-        return base ** unary();
-      };
-      const unary = () => {
-        if (isOp("-")) return (at++, -unary());
-        if (isOp("+")) return (at++, unary());
-        return power();
-      };
-      const term = () => {
-        let v = unary();
-        while (true) {
-          if (isOp("*")) (at++, (v *= unary()));
-          else if (isOp("/")) {
-            at++;
-            const d = unary();
-            if (d === 0) throw bad("Cannot divide by zero.");
-            v /= d;
-          } else if (isOp("%") && starts(tokens[at + 1])) {
-            at++;
-            const d = unary();
-            if (d === 0) throw bad("Cannot divide by zero.");
-            v %= d;
-          } else if (joins(peek())) v *= unary();
-          else return v;
-        }
-      };
-      const expr = () => {
-        let v = term();
-        while (isOp("+", "-")) v = tokens[at++].op === "+" ? v + term() : v - term();
-        return v;
-      };
-      if (!tokens.length) throw Object.assign(new Error("Nothing to work out."), { sci: true, notMath: true });
-      const value = expr();
-      if (at < tokens.length) throw bad(tokens[at].op === ")" ? "A bracket closes with none open." : "Put a sign between the numbers.");
-      if (!Number.isFinite(value)) throw bad("That is too large to show.");
-      return { value, angled };
-    },
-
-    //: A value in the words the server's reader uses: twelve significant figures, no float dust ("0.1 + 0.2" is 0.3), commas by thousands.
-    format(value) {
-      const v = Number(value.toPrecision(12));
-      if (Math.abs(v) >= 1e15 || (v !== 0 && Math.abs(v) < 1e-6)) return String(v).replace("e+", "e");
-      return v.toLocaleString("en-GB", { maximumFractionDigits: 12 });
-    },
-  };
-
-  //: **What a history keeps** (INBOX 1541): newest first, twenty rows, a row told from another by its `key` (the words of a sum, the TeX of an equation). `replacing` is the key of a row being edited: the new row takes its place in the list rather than joining the top, and a row that is gone just adds.
-  calcTex.log = {
-    max: 20,
-    add(list, entry, replacing = "") {
-      const at = replacing ? list.findIndex((row) => row.key === replacing) : -1;
-      const rest = list.filter((row) => row.key !== entry.key && row.key !== replacing);
-      if (at < 0) return [entry, ...rest].slice(0, calcTex.log.max);
-      rest.splice(list.slice(0, at).filter((row) => row.key !== entry.key && row.key !== replacing).length, 0, entry);
-      return rest.slice(0, calcTex.log.max);
-    },
-    remove: (list, key) => list.filter((row) => row.key !== key),
-    //: What was stored, as a list of rows: anything else (a hand-edited value, an older shape) is no history.
-    clean: (raw) => (Array.isArray(raw) ? raw.filter((row) => row && typeof row.key === "string" && row.key).slice(0, calcTex.log.max) : []),
-  };
-  // CALC-TEX-END
 
   //: **The result** (INBOX 1530 g L1). The figure is worded as a preview while it
   //: is one ("Preview. Enter keeps it."), not only greyed, and it is not itself
@@ -999,7 +722,7 @@
     //: An answer is copied from where it is (INBOX 1541); an equation's value line reads "= 3.5" and copies "3.5".
     const copy = smallButton("ph:copy", "Copy the result", () => {
       const text = figure.textContent.replace(/^=\s*/, "");
-      if (text) navigator.clipboard?.writeText(text).then(() => toast("Result copied."), () => toast("Couldn't copy the result.", "info"));
+      if (text) navigator.clipboard?.writeText(text).then(() => toast("Result copied."), () => toast(voiceLine("failed", "copy the result"), "info"));
     });
     copy.classList.add("calc-copy");
     copy.hidden = true;
@@ -1049,537 +772,6 @@
     out.querySelector(".calc-tag").hidden = final || Boolean(got.error);
     out.querySelector(".calc-copy").hidden = !figure.textContent;
     announce([figure.textContent, read.textContent].filter(Boolean).join(". ") + (final || got.error ? "" : ". Preview"));
-  }
-
-  function replyCalcWorkPane(input, actions) {
-    const pane = document.createElement("div");
-    pane.className = "calc-pane";
-    const box = document.createElement("input");
-    box.type = "text";
-    box.className = "calc-input";
-    box.setAttribute("aria-label", "A sum, a percentage or a conversion");
-    box.placeholder = "12 * (3 + 4), 15% of 80, 5 km to miles";
-    box.autocomplete = "off";
-    box.spellcheck = false;
-    box.value = input;
-    //: **Standard or Scientific** (INBOX 1579): two choices in view, remembered with the angle unit and the memory in this browser's prefs. Scientific adds the function keys and reads sums with trig, logs, powers, roots, a factorial, pi and e (`calcTex.sci`, no `eval`); anything it does not read as a sum (a percentage of, a conversion, a date) still goes to the app's own reader.
-    const saved = prefs.json("calc-sci", {});
-    const mode = { on: saved.on === true, angle: saved.angle === "rad" ? "rad" : "deg", memory: Number.isFinite(saved.memory) ? saved.memory : 0 };
-    const keep = () => prefs.setJSON("calc-sci", mode);
-    //: **One head row** (INBOX 1584): the kind at the start, the angle unit beside it in Scientific only, the memory's value at the end. The angle unit's words shorten to Deg and Rad below 26rem (a third element of a choice) so the row stays one row at 390.
-    const head = document.createElement("div");
-    head.className = "calc-head";
-    const kind = replyCalc.seg("Calculator kind", [["standard", "Standard"], ["scientific", "Scientific"]], mode.on ? "scientific" : "standard", (value) => setMode(value === "scientific"));
-    const angle = replyCalc.seg("Angle unit", [["deg", "Degrees", "Deg"], ["rad", "Radians", "Rad"]], mode.angle, (value) => {
-      mode.angle = value;
-      keep();
-      angle.sync(value);
-      rerun();
-    });
-    const memory = document.createElement("span");
-    memory.className = "muted calc-memory";
-    memory.setAttribute("role", "status");
-    head.append(kind.seg, angle.seg, memory);
-    //: **The sum as typeset maths, as it is typed** (INBOX 1579): × ÷ − and raised powers drawn by the document renderer, under the field. The field keeps the raw text, which is what is edited and read aloud, so this is hidden from a screen reader.
-    const typeset = document.createElement("div");
-    typeset.className = "calc-typeset";
-    typeset.setAttribute("aria-hidden", "true");
-    const paint = () => {
-      const tex = calcTex.live(box.value);
-      let drawn = null;
-      //: `docMathRender` is in this bundle (documents-math.js, listed before this file), never a guard.
-      if (tex) {
-        try {
-          drawn = docMathRender(tex, false);
-        } catch {
-          drawn = null;
-        }
-      }
-      typeset.replaceChildren(...(drawn ? [drawn] : []));
-    };
-    box.addEventListener("input", paint);
-    paint();
-    const out = replyCalcResult();
-    //: Restoring puts the sum back in the box (a preview, not a keep), in the kind it was worked out in; Copy writes the figure.
-    const history = replyCalcHistory("work", {
-      label: (row) => `${row.input} = ${calcFigure(row.answer, false)}`,
-      copy: (row) => calcFigure(row.answer, true),
-      restore: (row) => {
-        if (row.sci && !mode.on) setMode(true);
-        box.value = row.input;
-        box.dispatchEvent(new Event("input"));
-        box.focus();
-      },
-    });
-    let timer = 0;
-    let asked = 0;
-    //: The result on show, for the action row.
-    let last = null;
-    //: A sum read by the scientific reader, in the server's shape (`answer` "sin(30) is 0.5."); null when the text is not a sum at all, which the app's reader then takes.
-    const sciRead = (text) => {
-      try {
-        const got = calcTex.sci.evaluate(text, { angle: mode.angle });
-        return { answer: `${text.trim()} is ${calcTex.sci.format(got.value)}.`, read_as: got.angled ? `angles in ${mode.angle === "deg" ? "degrees" : "radians"}` : "" };
-      } catch (error) {
-        if (error.sci) return error.notMath ? null : { error: error.message };
-        throw error;
-      }
-    };
-    const rerun = () => {
-      if (!box.value.trim()) return;
-      clearTimeout(timer);
-      run(false);
-    };
-    const showMemory = () => {
-      memory.textContent = mode.on && mode.memory ? `Memory ${calcTex.sci.format(mode.memory)}` : "";
-    };
-    //: MC clears, MR types the stored number, M+ and M− add or take away the value of what is in the box.
-    const onKey = (act) => {
-      if (act === "mc") mode.memory = 0;
-      else if (act === "mr") return String(mode.memory);
-      else if (act === "m+" || act === "m-") {
-        const got = sciRead(box.value);
-        const value = got && !got.error ? calcTex.sci.evaluate(box.value, { angle: mode.angle }).value : null;
-        if (value === null) {
-          toast("Work out a sum first, then store it.", "info");
-          return false;
-        }
-        mode.memory = Number((mode.memory + (act === "m+" ? value : -value)).toPrecision(12));
-      } else return undefined;
-      keep();
-      showMemory();
-      return false;
-    };
-    actions.provide("work", actions.result(() => last, { what: "the result", needs: "a result", first: "Work out a sum first." }));
-    const run = async (final) => {
-      const mine = ++asked;
-      clearTimeout(out._late);
-      //: **No error while a sum is being typed** (INBOX 1579, "55*9+" showed "That is not a sum"): a sum that ends in a sign or an open bracket is unfinished, not wrong, so the preview waits for the next key; any other error waits for a pause (about 800 ms with the key delay), or Enter, which says the sum is unfinished.
-      if (!final && calcTex.pending(box.value)) {
-        replyCalcShow(out, null);
-        last = null;
-        return actions.sync();
-      }
-      try {
-        const got = (mode.on && sciRead(box.value)) || (await replyCalcWork(box.value));
-        if (mine !== asked) return;
-        if (final && got?.error && calcTex.pending(box.value)) got.error = "That sum is not finished. Add what comes after the last sign.";
-        if (!final && got?.error) {
-          replyCalcShow(out, null);
-          last = null;
-          actions.sync();
-          out._late = setTimeout(() => mine === asked && replyCalcShow(out, got, { final }), 550);
-          return;
-        }
-        replyCalcShow(out, got, { final, now: final });
-        last = got?.answer && !got.error ? { input: box.value.trim(), answer: got.answer } : null;
-        actions.sync();
-        if (final && last) history.record({ key: last.input, input: last.input, answer: last.answer, ...(mode.on ? { sci: true } : {}) });
-      } catch (error) {
-        if (mine !== asked) return;
-        replyCalcShow(out, { error: error.message }, { final, now: final });
-        last = null;
-        actions.sync();
-      }
-    };
-    box.addEventListener("input", () => {
-      clearTimeout(timer);
-      clearTimeout(out._late);
-      timer = setTimeout(() => run(false), 250);
-    });
-    box.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      clearTimeout(timer);
-      run(true);
-    });
-    const equals = () => {
-      clearTimeout(timer);
-      run(true);
-    };
-    const keys = replyCalcKeypad(box, equals);
-    const sciKeys = replyCalcKeypad(box, equals, { keys: replyCalc.sciKeys, names: replyCalc.sciNames, label: "Scientific keys", extra: "calc-keys-sci", onKey });
-    const setMode = (on) => {
-      mode.on = on;
-      keep();
-      sciKeys.classList.toggle("hidden", !on);
-      //: Scientific lays the function keys beside the digits when the card is wide enough (reply-kit-lazy.css, `.is-sci`), so its card is no taller than Standard's.
-      pane.classList.toggle("is-sci", on);
-      angle.seg.classList.toggle("hidden", !on);
-      kind.sync(on ? "scientific" : "standard");
-      showMemory();
-      box.placeholder = on ? "sin(30), 2 * pi, sqrt(16), 5!" : "12 * (3 + 4), 15% of 80, 5 km to miles";
-      rerun();
-    };
-    setMode(mode.on);
-    pane.append(box, typeset, head, out, sciKeys, keys, history.el);
-    if (input) run(true);
-    return pane;
-  }
-
-  //: **The Equation tab** (INBOX 1527): the pane the editor is built into the
-  //: first time the tab opens (its library is the heavy part), with the value
-  //: of an equation made of numbers under the field, worked out by the same
-  //: reader as Work out. `mount()` builds it, or puts focus back in it.
-  function replyCalcEquation(target, close, actions) {
-    const pane = document.createElement("div");
-    pane.className = "calc-pane calc-equation";
-    const note = replyCalcResult();
-    note.classList.add("hidden");
-    let editor = null;
-    let loading = null;
-    let timer = 0;
-    let asked = 0;
-    //: The history (INBOX 1541): an equation is kept when it is copied or inserted, and a moment after the last change (not for the one the editor opened with).
-    let history = null;
-    let settle = 0;
-    let changed = false;
-    const keep = (auto = false) => {
-      const row = editor?.entry();
-      if (row) history?.record(row, auto);
-    };
-    //: The action row's Copy and Insert are the editor's own (it knows the display mode, the equation being edited and the box).
-    actions.provide("equation", {
-      what: "the equation",
-      needs: "an equation",
-      first: "Type an equation first.",
-      copyTitle: "Copy the equation, between dollar signs",
-      insertTitle: "Write the equation into the text (Ctrl+Enter)",
-      ready: () => Boolean(editor?.ready()),
-      label: () => editor?.label || "Insert",
-      copy: () => (keep(), editor.copy()),
-      insert: () => (keep(), editor.insert()),
-    });
-    const onTex = (tex) => {
-      actions.sync();
-      clearTimeout(settle);
-      if (changed) settle = setTimeout(() => keep(true), 2500);
-      changed = true;
-      clearTimeout(timer);
-      const sum = calcTex.toSum(tex);
-      const mine = ++asked;
-      if (!sum) return note.classList.add("hidden");
-      timer = setTimeout(async () => {
-        let got = null;
-        try {
-          got = await replyCalcWork(sum);
-        } catch {
-          got = null;
-        }
-        if (mine !== asked) return;
-        if (!got?.answer || got.error) return note.classList.add("hidden");
-        replyCalcShow(note, { answer: got.answer }, { final: true });
-        note.querySelector(".calc-figure").textContent = `= ${calcFigure(got.answer, true)}`;
-        note.classList.remove("hidden");
-      }, 250);
-    };
-    const say = (words) => {
-      const line = document.createElement("p");
-      line.className = "muted calc-note";
-      line.textContent = words;
-      pane.replaceChildren(line);
-    };
-    const mount = ({ focus = true } = {}) => {
-      if (editor) return focus ? editor.focus() : undefined;
-      if (!loading) {
-        say("Loading the equation editor.");
-        loading = ensureModule("mathEditor")
-          .then((ok) => {
-            //: Its rows are drawn by the editor's own tile face, so this waits for the editor to be loaded.
-            history = ok
-              ? replyCalcHistory("equation", {
-                  label: (row) => mathEditorTileFace({ sample: row.tex }),
-                  copy: (row) => mathEditorOutput(row.tex, row.display),
-                  restore: (row) => editor?.load(row),
-                })
-              : null;
-            editor = ok && typeof mathEditorMount === "function" ? mathEditorMount({ host: pane, target, done: close, note, onTex, focus, log: history?.el }) : null;
-            changed = false;
-            if (!editor) throw new Error("not loaded");
-          })
-          .catch(() => {
-            loading = null;
-            say("The equation editor could not load. Open this tab again to retry.");
-          });
-      }
-      return loading;
-    };
-    return { pane, mount };
-  }
-
-  //: The keypad: one Tab stop (a roving `tabindex`), the arrows walk its four
-  //: columns, Home and End its row; each key says what it does to a screen
-  //: reader ("Times", not the icon's name).
-  function replyCalcKeypad(box, equals, { keys: layout = REPLY_CALC_KEYS, names = REPLY_CALC_NAMES, label = "Keypad", extra = "", onKey = null } = {}) {
-    const pad = document.createElement("div");
-    pad.className = `key-grid calc-keys ${extra}`.trim();
-    pad.setAttribute("role", "group");
-    pad.setAttribute("aria-label", label);
-    const keys = layout.map(([face, act], i) => {
-      const key = document.createElement("button");
-      key.type = "button";
-      // A key of a `.key-grid`: the quiet inset fill, operators tinted, and `=` the grid's one filled key (the dialog's own is Insert, in the foot).
-      key.className = `calc-key${/^[-+*/%]$/.test(act) ? " is-op" : ""}${act === "equals" ? " is-equals" : ""}`;
-      setLabel(key, face);
-      key.tabIndex = i === 0 ? 0 : -1;
-      if (names[act]) key.setAttribute("aria-label", names[act]);
-      key.addEventListener("click", () => {
-        if (act === "equals") return equals();
-        //: A key with its own work (the memory) answers `false` when it typed nothing, or the text to type instead.
-        const handled = onKey ? onKey(act) : undefined;
-        if (handled === false) return;
-        const text = typeof handled === "string" ? handled : act;
-        if (text === "clear") box.value = "";
-        else {
-          const start = box.selectionStart ?? box.value.length;
-          const end = box.selectionEnd ?? box.value.length;
-          box.setRangeText(text, start, end, "end");
-        }
-        box.dispatchEvent(new Event("input"));
-      });
-      pad.appendChild(key);
-      return key;
-    });
-    pad.addEventListener("keydown", (event) => {
-      const at = keys.indexOf(document.activeElement);
-      if (at < 0) return;
-      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 }[event.key];
-      let next = step === undefined ? -1 : at + step;
-      if (event.key === "Home") next = at - (at % 4);
-      if (event.key === "End") next = at - (at % 4) + 3;
-      if (next < 0 || next >= keys.length) return;
-      event.preventDefault();
-      keys[at].tabIndex = -1;
-      keys[next].tabIndex = 0;
-      keys[next].focus();
-    });
-    return pad;
-  }
-
-  //: **A tab's history** (INBOX 1541, the owner: "calculation, conversion and equation history ... an easy way to copy the answers ... if the user clicks on a history thing, they will be reentered in the fields ... clear or edit the history"). A bar under the pane, "History" with its count and Clear, closed until opened (kept per browser) so the keypad keeps its room; the rows newest first, each a button that puts it back in the fields (`restore`), then Copy (`copy` says what), Edit (the same, and the next keep replaces that row instead of adding one) and Remove. Clear and Remove can be undone from the toast. `record(row, auto)` adds a row; `auto` is a row kept after a pause (Units, the Equation), which replaces the last one made within eight seconds so typing does not fill the list.
-  function replyCalcHistory(tab, { label, copy, restore }) {
-    let list = replyCalc.load(tab);
-    let replacing = "";
-    let editing = false;
-    let lastKey = "";
-    let lastAt = 0;
-    let open = prefs.bool("calc-history-open", false);
-    const el = document.createElement("div");
-    el.className = "calc-log";
-    const bar = document.createElement("div");
-    bar.className = "calc-log-bar";
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "ghost small disclosure-row calc-log-toggle";
-    const count = document.createElement("span");
-    count.className = "calc-log-count";
-    const note = document.createElement("span");
-    note.className = "muted calc-log-note";
-    const clear = smallButton("Clear", "Clear the history", () => {
-      const before = list;
-      set([]);
-      toastAction("History cleared.", "Undo", () => set(before), { ms: 10000, record: false });
-    });
-    clear.classList.add("quiet");
-    const rows = document.createElement("ul");
-    rows.className = "calc-history";
-    rows.id = `calc-history-${tab}-${replyCalc.opened}`;
-    rows.setAttribute("aria-label", "Earlier answers");
-    toggle.setAttribute("aria-controls", rows.id);
-    //: The one disclosure row (DESIGN.md): the caret first, History, its count as a muted badge, and Clear at the end of the same line as the quiet text action.
-    const caret = document.createElement("i");
-    caret.className = "ph ph-caret-down contents-caret";
-    caret.setAttribute("aria-hidden", "true");
-    toggle.append(caret, "History", count);
-    bar.append(toggle, clear);
-    el.append(bar, note, rows);
-    const set = (next) => {
-      list = next;
-      if (!list.some((row) => row.key === replacing)) {
-        replacing = "";
-        editing = false;
-      }
-      replyCalc.save(tab, list);
-      draw();
-    };
-    const row = (item) => {
-      const li = document.createElement("li");
-      li.classList.toggle("is-editing", editing && item.key === replacing);
-      const again = document.createElement("button");
-      again.type = "button";
-      again.className = "ghost quiet small calc-again";
-      again.replaceChildren(label(item));
-      again.title = "Put this back in the fields";
-      again.addEventListener("click", () => restore(item));
-      const text = () => copy(item);
-      const out = smallButton("ph:copy", "Copy this answer", () => navigator.clipboard?.writeText(text()).then(() => toast("Copied."), () => toast("Couldn't copy it.", "info")));
-      const edit = smallButton("ph:pencil-simple", "Edit this one", () => {
-        replacing = item.key;
-        editing = true;
-        restore(item);
-        draw();
-      });
-      const drop = smallButton("ph:x", "Remove from the history", () => {
-        const before = list;
-        set(calcTex.log.remove(list, item.key));
-        toastAction("Removed from the history.", "Undo", () => set(before), { ms: 10000, record: false });
-      });
-      li.append(again, out, edit, drop);
-      return li;
-    };
-    function draw() {
-      el.classList.toggle("hidden", !list.length);
-      count.textContent = String(list.length);
-      toggle.setAttribute("aria-expanded", String(open));
-      rows.hidden = !open;
-      clear.hidden = !open;
-      note.textContent = editing && open ? "Editing a saved row: keeping a result replaces it." : "";
-      rows.replaceChildren(...(open ? list.map(row) : []));
-    }
-    toggle.addEventListener("click", () => {
-      open = !open;
-      prefs.set("calc-history-open", open ? "1" : "0");
-      draw();
-      //: One setting for the dialog: the other tabs' bars follow (each one's click lands here once, and stops when it matches).
-      for (const other of el.closest(".calc-card")?.querySelectorAll(".calc-log-toggle") || []) {
-        if (other !== toggle && other.getAttribute("aria-expanded") !== String(open)) other.click();
-      }
-    });
-    draw();
-    return {
-      el,
-      record(item, auto = false) {
-        const now = Date.now();
-        //: A row kept after a pause replaces the last one made so, within eight seconds, and a row being edited is replaced where it stands.
-        const prior = auto && lastKey && now - lastAt < 8000 ? lastKey : "";
-        list = calcTex.log.add(list, item, replacing || prior);
-        if (editing && auto) replacing = item.key;
-        else {
-          replacing = "";
-          editing = false;
-        }
-        lastKey = auto ? item.key : "";
-        lastAt = now;
-        replyCalc.save(tab, list);
-        draw();
-      },
-    };
-  }
-
-  function replyCalcConvertPane(actions) {
-    const pane = document.createElement("div");
-    pane.className = "calc-pane calc-convert";
-    const amount = document.createElement("input");
-    amount.type = "number";
-    amount.step = "any";
-    amount.value = "1";
-    amount.className = "calc-amount";
-    amount.setAttribute("aria-label", "Amount");
-    const kind = document.createElement("select");
-    kind.className = "small-select calc-kind";
-    kind.setAttribute("aria-label", "What to convert");
-    const from = document.createElement("select");
-    from.className = "small-select calc-from";
-    from.setAttribute("aria-label", "From");
-    const to = document.createElement("select");
-    to.className = "small-select calc-to";
-    to.setAttribute("aria-label", "To");
-    const swap = document.createElement("button");
-    swap.type = "button";
-    swap.className = "ghost small icon-only calc-swap";
-    setLabel(swap, "ph:arrows-left-right");
-    swap.setAttribute("aria-label", "Swap the two units");
-    swap.title = "Swap";
-    const out = replyCalcResult();
-    const note = document.createElement("p");
-    note.className = "muted calc-note";
-    const fill = (select, names, pick) => {
-      select.replaceChildren(...names.map((name) => new Option(name, name)));
-      select.value = names.includes(pick) ? pick : names[0];
-    };
-    //: The conversion on show, for the action row (the same shape as Sum's).
-    let last = null;
-    actions.provide("convert", actions.result(() => last, { what: "the result", needs: "a result", first: "Pick an amount and two units first." }));
-    //: Kept a moment after the last change (the conversion runs on every key); a row puts the kind, the amount and both units back.
-    let seen = 0;
-    let settle = 0;
-    //: Nothing is kept for the conversion the pane opens with: only after a press or a change in it.
-    let touched = false;
-    for (const type of ["input", "change", "click"]) pane.addEventListener(type, () => (touched = true), true);
-    const history = replyCalcHistory("convert", {
-      label: (row) => `${row.input} = ${calcFigure(row.answer, false)}`,
-      copy: (row) => calcFigure(row.answer, true),
-      restore: (row) => {
-        if (!replyCalc.units?.[row.kind]) return;
-        kind.value = row.kind;
-        fillKind();
-        [from.value, to.value, amount.value] = [row.from, row.to, row.amount];
-        run();
-      },
-    });
-    const run = async () => {
-      const mine = ++seen;
-      clearTimeout(settle);
-      last = null;
-      if (!from.value || !to.value || amount.value === "") {
-        replyCalcShow(out, null);
-        return actions.sync();
-      }
-      const asked = `${amount.value} ${from.value} to ${to.value}`;
-      try {
-        const got = await replyCalcWork(asked);
-        if (mine !== seen) return;
-        replyCalcShow(out, got, { final: true });
-        last = got?.answer && !got.error ? { input: asked, answer: got.answer } : null;
-        if (last && touched) {
-          const row = { key: asked, input: asked, answer: got.answer, kind: kind.value, amount: amount.value, from: from.value, to: to.value };
-          settle = setTimeout(() => history.record(row, true), 1500);
-        }
-      } catch (error) {
-        if (mine !== seen) return;
-        replyCalcShow(out, { error: error.message }, { final: true });
-      }
-      actions.sync();
-    };
-    const fillKind = () => {
-      //: A time zone takes a time of day, not a number; the type follows the kind and the figure starts at a morning.
-      const zone = kind.value === "timezone";
-      if (zone !== (amount.type === "time")) {
-        amount.type = zone ? "time" : "number";
-        amount.value = zone ? "09:00" : "1";
-        amount.setAttribute("aria-label", zone ? "Time of day" : "Amount");
-      }
-      const names = replyCalc.units?.[kind.value] || [];
-      const [one, two] = REPLY_CALC_PAIRS[kind.value] || [];
-      fill(from, names, one);
-      fill(to, names, two || names[1]);
-      const dated = new Date(`${replyCalc.units?.rates_date}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-      note.textContent = kind.value === "currency" ? `Rates from ${dated}, set by hand: not today's rate.` : zone ? "Today's date, read from this computer's clock." : "";
-    };
-    const pickKind = () => {
-      fillKind();
-      run();
-    };
-    kind.addEventListener("change", pickKind);
-    for (const box of [amount, from, to]) box.addEventListener("input", run);
-    swap.addEventListener("click", () => {
-      [from.value, to.value] = [to.value, from.value];
-      run();
-    });
-    const row = document.createElement("div");
-    row.className = "calc-convert-row";
-    row.append(amount, from, swap, to);
-    pane.append(kind, row, out, note, history.el);
-    (replyCalc.units ? Promise.resolve(replyCalc.units) : apiJson("/utilities/units"))
-      .then((units) => {
-        replyCalc.units = units;
-        const kinds = Object.keys(units).filter((key) => Array.isArray(units[key]));
-        kind.replaceChildren(...kinds.map((key) => new Option(key === "timezone" ? "Time zone" : key[0].toUpperCase() + key.slice(1), key)));
-        kind.value = kinds.includes("length") ? "length" : kinds[0];
-        pickKind();
-      })
-      .catch((error) => replyCalcShow(out, { error: error.message }, { final: true }));
-    return pane;
   }
 
   // --- finishing a reply -------------------------------------------------------------
@@ -1681,6 +873,21 @@
       });
       links.before(toggle);
     };
+    //: Ask's cards only (L-chat-58): the notes linked to and like this one, in place under the card.
+    const around = (li) => {
+      if (list.id !== "raw-results" || li.querySelector(":scope > .record-around")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ghost small disclosure-row record-links-toggle record-around";
+      button.textContent = "Around this note";
+      button.setAttribute("aria-expanded", "false");
+      button.title = "Show the notes linked to this one and the notes like it, here";
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        ensureModule("askCompose").then(() => digestMore.around(li, button)).catch(() => {});
+      });
+      li.append(button);
+    };
     for (const li of list.querySelectorAll(":scope > li[data-id]")) {
       const old = li.querySelector(":scope > .entry-meta");
       if (!li.classList.contains("record-card") && old && byId.has(li.dataset.id)) {
@@ -1718,6 +925,7 @@
         li.querySelector(":scope > .entry-why")?.remove();
         excerpt(li);
         folded(li);
+        around(li);
       }
       const why = info?.[li.dataset.id]?.why;
       if (why && !li.querySelector(":scope > .record-why")) {
@@ -1771,9 +979,9 @@
     if (composed) {
       return help
         ? ["From the help", "No model answered: this is the app's own help for what you asked", "help"]
-        : ["From your notes", "Answered from your notes with no model: every sentence comes from a note", "notes"];
+        : ["Composer, from your notes", "The composer answered from your notes with no model: every sentence comes from a note", "notes"];
     }
-    if (model) return [model, `Answered by ${model}`];
+    if (model) return [`Atlas, ${model}`, `Atlas answered with ${model}`];
     if (engine) return ["Composer", "The app answered this itself, with no model", "engine"];
     return null;
   }
@@ -2116,7 +1324,6 @@
       })
     );
   };
-
-  //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  Object.assign(Kit, { REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();

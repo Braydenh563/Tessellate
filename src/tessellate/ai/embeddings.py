@@ -23,11 +23,18 @@ from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.embeddings_pairs import cosine_similarity, derived_pairs, similar_pairs
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import jobs
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
+from tessellate.search import matrix_hooks
+
+# Read from here, not from embeddings_pairs: manager_links and the search engine reach this module through
+# importlib (to dodge an import cycle), routes_graph aliases `derived_pairs`, and
+# tests/test_lazy_heavy_imports.py runs `from tessellate.ai.embeddings import ...` in a subprocess.
+__all__ = ["cosine_similarity", "derived_pairs", "similar_pairs"]
 
 if TYPE_CHECKING:
     # Only for the annotations below, which `from __future__ import
@@ -36,7 +43,7 @@ if TYPE_CHECKING:
     # method that actually calls `np.*`, so importing this module (which
     # `core/deps.py` always does, to wire up the `EmbeddingService` class)
     # never pulls numpy into a process that has not embedded anything yet.
-    # Same shape as `_load_builtin_model`'s own deferred `fastembed` import
+    # Same shape as `_load_builtin_model`'s own lazy `fastembed` import
     # just below, one step further out.
     import numpy as np
 
@@ -89,7 +96,7 @@ logger = logging.getLogger("tessellate.embeddings")
 
 # Warm-up bookkeeping so the UI can tell "still loading" from "failed"
 # (a silently failed load used to look like eternal "warming up…").
-_warmup = {"running": False, "started": False, "error": False}
+_warmup = {"running": False, "started": False, "error": False, "cancel": False}
 
 
 #: How long the warm-up waits before touching the model. Two seconds is longer
@@ -157,6 +164,7 @@ def _notebook_has_notes(session_factory) -> bool:  # noqa: ANN001
         finally:
             session.close()
     except Exception:  # noqa: BLE001  # see the docstring
+        logger.debug("_notebook_has_notes: see the docstring", exc_info=True)
         return True
 
 
@@ -166,7 +174,7 @@ def start_warmup(service: "EmbeddingService", session_factory=None) -> None:  # 
 
     The session factory is passed in rather than looked up. This module is
     imported by the dependency container, so reaching back into it would make
-    the import cycle real instead of merely deferred.
+    the import cycle real instead of merely loaded late.
     """
     if _warmup["started"]:
         return
@@ -200,6 +208,7 @@ def start_warmup(service: "EmbeddingService", session_factory=None) -> None:  # 
             return
         _warmup["running"] = True
         _warmup["error"] = False
+        _warmup["cancel"] = False
         started = time.monotonic()
         try:
             service.embed_text("warm up")
@@ -220,8 +229,17 @@ def start_warmup(service: "EmbeddingService", session_factory=None) -> None:  # 
                     duration_ms=(time.monotonic() - started) * 1000,
                 )
         # Now that the model is up, catch any notes that missed out.
+        #: A Stop pressed during the load (L650) lands here: the load itself
+        #: is one blocking call, so the model stays loaded but nothing more is
+        #: started on this thread.
+        if _warmup["cancel"]:
+            logging.getLogger("tessellate.embeddings").info("embedding warm-up stopped after the model load")
+            return
         if session_factory is not None and not _warmup["error"]:
-            backfill_missing(service, session_factory)
+            from tessellate.core import jobruns
+
+            with jobruns.started_by("schedule", "Search by meaning came ready, so notes it missed were filled in."):
+                backfill_missing(service, session_factory)
             # ...and build the retrieval engine's vector matrix once, here,
             # on the thread that already waited for the model rather than on
             # whichever request happens to be first (Brief 11). Before the
@@ -230,15 +248,10 @@ def start_warmup(service: "EmbeddingService", session_factory=None) -> None:  # 
             # `create_app`. A failure is logged and dropped: a cold matrix
             # means "no similarity yet", never a failed startup.
             try:
-                # `importlib`, not an `import` statement: this module is a
-                # leaf that `search/engine.py` sits on top of (through
-                # `search_manager`), so naming the engine here closes
-                # `ai.embeddings -> search.engine -> search.search_manager ->
-                # ai.embeddings`. `tests/test_no_import_cycles.py` counts the
-                # statement wherever it sits, because CodeQL does.
-                import importlib
-
-                search_engine = importlib.import_module("tessellate.search.engine")
+                # Through `matrix_hooks`: this module is a leaf that
+                # `search/engine.py` sits on top of (through `search_manager`),
+                # so naming the engine here would close a cycle.
+                search_engine = matrix_hooks.engine()
 
                 session = session_factory()
                 try:
@@ -335,7 +348,7 @@ def warm_then_backfill(service, session_factory) -> int:  # noqa: ANN001
 
 
 def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa: ANN001
-    from sqlalchemy import select
+    from sqlalchemy import func, select
 
     from tessellate.core import jobruns
     from tessellate.core.database import EmbeddingRecord, Entry
@@ -344,6 +357,7 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
     try:
         session = session_factory()
     except Exception:  # noqa: BLE001  # startup helper, never fatal
+        logger.debug("_backfill_missing: startup helper, never fatal", exc_info=True)
         run.fail("Could not open the database.")
         return 0
     try:
@@ -353,6 +367,12 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         #: model chosen earlier that now reads as the default) is filled here
         #: like a note with none.
         current = service.backend_id()
+        #: A malformed blob (empty, or neither whole float32s nor the half-width
+        #: form, `core/packed_vector.py`: a 0x01 marker and an odd length) is
+        #: skipped by search and so is missing too; `_write_vector` replaces it.
+        size = func.length(EmbeddingRecord.embedding)
+        packed = (size % 2 == 1) & (size >= 3) & (func.hex(func.substr(EmbeddingRecord.embedding, 1, 1)) == "01")
+        malformed = (size == 0) | ((size % 4 != 0) & ~packed)
         missing = session.scalars(
             select(Entry)
             .outerjoin(
@@ -362,7 +382,7 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
             .where(
                 Entry.is_deleted == False,  # noqa: E712
                 Entry.is_private == False,  # noqa: E712
-                EmbeddingRecord.id.is_(None),
+                EmbeddingRecord.id.is_(None) | malformed,
             )
             .limit(limit)
         ).all()
@@ -457,6 +477,21 @@ def warmup_running() -> bool:
 
 def warmup_failed() -> bool:
     return _warmup["error"]
+
+
+def stop_warmup(_name: str = "") -> tuple[bool, str]:
+    """Quit on the "Loading the embedding model" row (`jobs.CANCELLERS`):
+    (acted, message). Cooperative, like the re-index: a model download in
+    progress stops after its current file (`embedmodels.cancel`), and once
+    the load returns the warm-up does not go on to fill missing vectors or
+    build the retrieval matrix. The load call itself cannot be interrupted."""
+    if not _warmup["running"]:
+        return False, "The embedding model is not loading."
+    _warmup["cancel"] = True
+    import importlib
+
+    importlib.import_module("tessellate.core.embedmodels").cancel()
+    return True, "Asked the embedding model load to stop; it ends after the step it is on."
 
 
 def clean_orphaned_vectors(session_factory) -> int:  # noqa: ANN001
@@ -633,91 +668,29 @@ def bytes_to_vector(blob: bytes) -> np.ndarray:
     return np.frombuffer(blob, dtype="float32")
 
 
-def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
-    """1.0 = same direction, 0.0 = unrelated. Zero vectors score 0."""
-    import numpy as np
+def vector_from_blob(blob: bytes | None) -> np.ndarray | None:
+    """The stored vector, or None for a blob that is not one.
 
-    norms = float(np.linalg.norm(a)) * float(np.linalg.norm(b))
-    if norms == 0.0:
-        return 0.0
-    return float(np.dot(a, b) / norms)
-
-
-#: How many notes' vectors to compare against the rest at a time.
-#:
-#: "All pairs at once" is the obvious way to write this and the reason it is
-#: not written that way: `vectors @ vectors.T` allocates an N×N float matrix,
-#: and `np.triu` of it allocates a second. At 5,000 notes that is 400 MB for a
-#: graph refresh, at 10,000 it is 1.6 GB, and the notebook this app is built
-#: for is explicitly allowed to get that big (ANALYSIS.md §34 scale-tests it).
-#: A row block at a time is the same arithmetic with a ceiling on the memory.
-SIMILARITY_BLOCK = 512
-
-
-def similar_pairs(
-    vectors: dict[int, np.ndarray], threshold: float, per_node: int | None = None
-) -> list[tuple[int, int, float]]:
-    """Every pair of ids scoring at or above `threshold`, best first.
-
-    `per_node` keeps only each id's `per_node` best partners (a pair stays if
-    it is in either end's), found block by block, so the result is at most
-    n * per_node pairs rather than up to n^2 / 2 (GRAPH_PLAN 518 (4)).
-
-    Vectors of a width other than the majority's are dropped rather than
-    stacked: a notebook part-way through an embedding-model change holds both
-    widths at once, and `np.stack` on a ragged list raises, which took out the
-    graph and the link suggestions entirely rather than degrading them.
+    An empty blob, or one whose length is not a whole number of float32s,
+    made `np.frombuffer` raise and took the whole retrieval matrix down with
+    it (owner's log, 2026-11-30). The caller skips it; the backfill counts the
+    row as missing (`_backfill_missing`) and embeds the note again.
     """
-    if not vectors:
-        return []
-
     import numpy as np
 
-    by_width: dict[int, list[int]] = {}
-    for node_id, vector in vectors.items():
-        by_width.setdefault(vector.shape[0], []).append(node_id)
-    # The width most of the notebook is on. Everything else is mid-reindex.
-    widest = max(by_width, key=lambda w: len(by_width[w]))
-    ids = sorted(by_width[widest])
-    if len(ids) < 2:
-        return []
+    if not blob or len(blob) % 4:
+        return None
+    return np.frombuffer(blob, dtype="float32")
 
-    matrix = np.stack([vectors[node_id] for node_id in ids]).astype("float32")
-    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
-    matrix /= np.where(norms == 0, 1.0, norms)
 
-    found: list[tuple[int, int, float]] = []
-    if per_node:
-        keep = min(per_node, len(ids) - 1)
-        best: dict[tuple[int, int], float] = {}
-        for start in range(0, len(ids), SIMILARITY_BLOCK):
-            scores = matrix[start : start + SIMILARITY_BLOCK] @ matrix.T
-            rows = np.arange(scores.shape[0])
-            scores[rows, rows + start] = -np.inf
-            top = np.argpartition(-scores, keep - 1, axis=1)[:, :keep]
-            for row, cols in enumerate(top):
-                for col in cols:
-                    score = float(scores[row, col])
-                    if score >= threshold:
-                        left, right = sorted((start + row, int(col)))
-                        best[(left, right)] = score
-        found = [(ids[a], ids[b], score) for (a, b), score in best.items()]
-        found.sort(key=lambda pair: pair[2], reverse=True)
-        return found
-    for start in range(0, len(ids), SIMILARITY_BLOCK):
-        block = matrix[start : start + SIMILARITY_BLOCK]
-        scores = block @ matrix.T
-        # Keep each pair once: only look to the right of the diagonal.
-        rows, cols = np.where(scores >= threshold)
-        for row, col in zip(rows, cols):
-            left = start + int(row)
-            right = int(col)
-            if right <= left:
-                continue
-            found.append((ids[left], ids[right], float(scores[row, col])))
+def usable_vector(vector: np.ndarray | None) -> bool:
+    """A one-dimensional vector with something in it: the only kind stored.
 
-    found.sort(key=lambda pair: pair[2], reverse=True)
-    return found
+    An embedding backend that answers `[]` (an Ollama model that does not
+    embed) gave an empty vector, which `_write_vector` stored as an empty
+    blob that every later load then had to survive.
+    """
+    return vector is not None and getattr(vector, "ndim", 0) == 1 and vector.shape[0] > 0
 
 
 #: How many times a model whose files would not load is fetched again before
@@ -1013,9 +986,13 @@ class EmbeddingService:
             import numpy as np
 
             try:
-                vector = self._ollama.embed(self._models.embedding_model(), text)
+                vector = np.asarray(self._ollama.embed(self._models.embedding_model(), text), dtype="float32")
+                if not usable_vector(vector):
+                    # Stored, an empty answer became an empty blob (see `usable_vector`).
+                    self.last_error = "the embedding model answered with no vector"
+                    return None
                 self.last_error = None
-                return np.asarray(vector, dtype="float32")
+                return vector
             except OllamaError as exc:
                 self.last_error = str(exc)
                 return None
@@ -1042,8 +1019,7 @@ class EmbeddingService:
         if not self._download_allowed() and not (_package_present() and self._model_on_disk(repo)):
             self.awaiting_consent = True
             raise EmbeddingNeedsConsent(
-                "Search by meaning is not installed yet; search uses keywords until you allow the download "
-                "in Settings, Search and index (or Reinstall in Settings, Models)."
+                "Search by meaning is not installed yet; search uses keywords until you allow the download in Settings, Search and index."
             )
         from fastembed import TextEmbedding
 
@@ -1180,7 +1156,7 @@ class EmbeddingService:
                 return None  # don't re-stall every save while it's broken
         try:
             if self._st_model is None:
-                # Deferred so the app starts fast and still runs if the
+                # Loaded on first use so the app starts fast and still runs if the
                 # package is missing.
                 self._st_model = self._load_builtin_model()
                 self._was_loaded = True
@@ -1194,8 +1170,9 @@ class EmbeddingService:
         except EmbeddingNeedsConsent as exc:
             #: Asked for, not failed: no cooldown (a yes takes effect on the
             #: next save), no traceback, the sentence for the Models screen.
-            self.last_error = str(exc)
-            logger.info("search by meaning waits for a yes before downloading")
+            before_error, self.last_error = self.last_error, str(exc)
+            if self.last_error != before_error:  # said once, not on every search
+                logger.info("search by meaning waits for a yes before downloading")
             return None
         except Exception as exc:
             # No semantic features right now; the rest of the app must
@@ -1307,9 +1284,7 @@ class EmbeddingService:
         # pool worker held that long with captions queued behind it is the
         # pool starving itself, the exact failure a queue is supposed to
         # prevent. One per process, at most once ever (`_auto_install_attempted`).
-        threading.Thread(
-            target=_retry_once_installed, name="embedding-auto-install-watch", daemon=True
-        ).start()
+        jobs.thread("embedding-auto-install-watch", _retry_once_installed)
 
     def store_for_entry(self, session: Session, entry: Entry) -> bool:
         """Save an entry's vector. Returns False on failure, which only
@@ -1322,7 +1297,7 @@ class EmbeddingService:
         if getattr(entry, "is_private", False):
             return False
         vector = self.embed_text(embedding_text(session, entry))
-        if vector is None:
+        if not usable_vector(vector):
             return False
         self._write_vector(session, entry, vector)
         session.commit()
@@ -1345,7 +1320,7 @@ class EmbeddingService:
         vectors = self.embed_many([embedding_text(session, entry) for entry in eligible])
         stored = 0
         for entry, vector in zip(eligible, vectors):
-            if vector is None:
+            if not usable_vector(vector):
                 continue
             self._write_vector(session, entry, vector)
             stored += 1

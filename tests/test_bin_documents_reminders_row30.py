@@ -10,11 +10,23 @@ their id, purged by hand, by Empty the bin, or after the bin's days.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
+import pytest
+
+from tests._app_js import documents_text
+from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
+
 
 
 def _soon() -> str:
-    return (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+    return (SUITE_NOW + timedelta(hours=2)).isoformat()
 
 
 def _bin(client):
@@ -100,11 +112,12 @@ def test_the_frontend_restores_rather_than_recreating():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    documents = (root / "documents.js").read_text(encoding="utf-8")
+    documents = documents_text()
     undo = documents.split("async function deleteDocumentWithUndo(", 1)[1].split("\n}\n", 1)[0]
     assert "/restore" in undo and 'method: "POST",\n      body' not in undo
-    reminders = (root / "shell-reminders.js").read_text(encoding="utf-8")
-    row = reminders.split("const deleteReminder = async () => {", 1)[1].split("const menuItems", 1)[0]
+    # The row's Delete loads its handler on the press (reminder-edit.js, boot scripts' cap).
+    reminders = (root / "reminder-edit.js").read_text(encoding="utf-8")
+    row = reminders.split("loadReminders.binOne = async function (reminder) {", 1)[1].split("\n  };\n", 1)[0]
     assert "/restore" in row
-    library = (root / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert "function binRoutes(" in library

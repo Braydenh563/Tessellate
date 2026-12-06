@@ -46,7 +46,7 @@ const { check, summary } = checker();
   const into = await screenOf(302, 50);
   await page.mouse.move(tip.x - 1, tip.y, { steps: 2 });
   await page.waitForTimeout(150);
-  const before = await page.evaluate(() => ({ n: wbState.sketches.length, undo: wbUndoStack.length }));
+  const before = await page.evaluate(() => ({ n: wbState.sketches.length, undo: wbPushUndo.sweep.undoDepth }));
   await page.mouse.down();
   await page.mouse.move((tip.x + into.x) / 2, tip.y + 10, { steps: 6 });
   const preview = await page.evaluate(() => Boolean(document.querySelector(".wb-port-preview")));
@@ -58,7 +58,7 @@ const { check, summary } = checker();
     const diamond = wbItemBBox("sketch", wbFindItem("sketch", ids.diamond));
     return {
       link: link?.data, selected: wbSelectedItem?.id === link?.id,
-      undo: wbUndoStack.length - before.undo, diamondMoved: Math.round(diamond.minX) !== 0,
+      undo: wbPushUndo.sweep.undoDepth - before.undo, diamondMoved: Math.round(diamond.minX) !== 0,
       preview: Boolean(document.querySelector(".wb-port-preview")),
     };
   }, [ids, before]);

@@ -15,6 +15,8 @@ silent.
 
 from __future__ import annotations
 
+import re
+
 
 class Said(ValueError):
     """A validator's refusal written for the person, passed through as is.
@@ -34,7 +36,46 @@ LABELS: dict[str, str] = {
     "content": "text",
     "category": "name",
     "q": "search",
+    "up_to": "turn to stop at",
+    #: The bench's body: "The models is missing." (L-general-150).
+    "models": "model list",
+    "session_idle_ttl_minutes": "idle sign-out time in minutes",
 }
+
+
+#: Preference keys named in the activity log: the words the Settings screen
+#: uses ("Web search: on", not "web_search_enabled=True"; L-general-139).
+PREFERENCE_LABELS: dict[str, str] = {
+    "web_search_enabled": "Web search",
+    "web_store_enabled": "Keeping web pages",
+    "mcp_writes_enabled": "Writes from other apps",
+    "update_check_enabled": "Update checks",
+    "auto_update_enabled": "Automatic updates",
+    "tools_enabled": "Atlas tools",
+    "profile_enabled": "Profile",
+    "autonomous_tasks_enabled": "Background librarian",
+    "small_model_mode": "Small model mode",
+    "auto_tag_enabled": "Automatic tags",
+    "auto_link_enabled": "Automatic links",
+    "auto_dedupe_enabled": "Duplicate finding",
+    "auto_stale_review_enabled": "Stale note review",
+    "learned_audit_enabled": "Learned facts review",
+    "auto_capture_enabled": "Automatic capture",
+    "smart_model_routing_enabled": "Smart model choice",
+}
+
+
+def preference_label(key: str) -> str:
+    """A preference key as the words Settings uses (sentence case)."""
+    text = PREFERENCE_LABELS.get(key) or key.removesuffix("_enabled").replace("_", " ")
+    return text[:1].upper() + text[1:]
+
+
+def preference_value(value: object) -> str:
+    """A stored value as a person says it: on and off for a switch."""
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    return str(value)
 
 
 def label(field: str) -> str:
@@ -94,6 +135,9 @@ def sentence(kind: str, field: str, ctx: dict | None = None) -> str:
     text = _length(kind, name, ctx)
     if text:
         return text
+    if kind == "missing" and re.search(r"[^s]s$", name):
+        #: A plural field takes "are" (L-general-150): "The tags are missing."
+        return f"The {name} are missing."
     if kind in _PLAIN:
         return _PLAIN[kind].format(name=name)
     if kind.startswith(("datetime_", "date_", "time_")) and "parsing" in kind:

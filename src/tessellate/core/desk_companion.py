@@ -40,6 +40,39 @@ from typing import Any, Callable
 
 from tessellate.core import jobs
 from tessellate.core.overlay import capture, sizing
+from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported: callers and tests read them here)
+    COMPANION_ATLAS,
+    COMPANION_KIND,
+    COMPANION_PRESET,
+    COMPANION_SCRIPT,
+    NEW_REMINDER_SCRIPT,
+    REMINDERS_SCRIPT,
+    SETTINGS_SCRIPT,
+    SIZE_SCRIPT,
+    TODAY_SCRIPT,
+    WALK_SCRIPT,
+)
+from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported: callers and tests read them here)
+    HWND_TOPMOST,
+    LOOK_SCRIPT,
+    SWP_FLAGS,
+    SWP_PLACE,
+    SW_HIDE,
+    SW_RESTORE,
+    SW_SHOWNOACTIVATE,
+    _SnoozeTimer,
+    _look_answer,
+    _system_dpi,
+    clamp_corner,
+    companion_ex_style,
+    hit_script,
+    panel_corner,
+    panel_placement,
+    physical_rect,
+    pick_area,
+    to_logical,
+    window_handle,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,18 +81,15 @@ PREF = "desktop_companion"
 #: Where the person dragged it: the bottom-right corner of the resting window.
 POS_PREF = "desktop_companion_pos"
 
-#: The resting window, and the bounds a page may resize it within (a panel for
-#: a note or a search is the biggest it gets).
-#: The resting window is the character's own box (96 by 138 drawn, plus a
-#: margin) and no bigger: a window cannot let clicks through its clear parts
-#: without a native region, so the least it covers is what it leaves clickable.
+#: The resting window is the character's own box (96 by 138 drawn, plus a margin) and no bigger: a window cannot let
+#: clicks through its clear parts without a native region, so the least it covers is what it leaves clickable. A page
+#: resizes it within MIN_SIZE and MAX_SIZE (a panel for a note or a search is the biggest it gets).
 REST_SIZE = (112, 152)
 MIN_SIZE = (96, 96)
 MAX_SIZE = (480, 560)
 #: Clear of the screen's edge and of the taskbar's.
 MARGIN = 12
-#: The overlay's saved place: its top-left in physical pixels (the card's POS_PREF
-#: is a logical bottom-right corner, a different thing).
+#: The overlay's saved place: its top-left in physical pixels (the card's POS_PREF is a logical bottom-right corner).
 OVERLAY_POS_PREF = "desktop_companion_overlay_pos"
 #: "Roam over windows" (right-click menu): on by default, a pref the person can turn off.
 ROAM_PREF = "desktop_companion_roam"
@@ -73,28 +103,18 @@ SNOOZE_MINUTES = 10
 #: The menu's Small, Medium and Large: the in-app steps (`NMB_SIZES` in avatars.js; a test holds them equal).
 SIZE_PRESETS = {"small": 0.8, "medium": 1.0, "large": 1.3}
 FIGURE_COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch")
-#: The look and motion a readable (unlocked) app window last gave. A locked
-#: window has not read its prefs and answers the default look, so these stand
-#: until it is unlocked (INBOX 1670: masculine until unlocked).
+#: The look and motion a readable (unlocked) app window last gave. A locked window has not read its prefs and answers
+#: the default look, so these stand until it is unlocked (INBOX 1670: masculine until unlocked).
 LOOK_PREF = "desktop_companion_look"
 MOTION_PREF = "desktop_companion_motion"
-#: What a click on a reminder's card runs in the app window: the Reminders tab, behind
-#: the same lock guard as the tray's items and a notification's own click.
-REMINDERS_SCRIPT = (
-    "if (document.getElementById('lock-overlay')?.classList.contains('hidden')"
-    " && typeof switchTab === 'function') { switchTab('reminders'); }"
-)
-#: The quick panel opened by a click on the overlay figure, and its gap to it.
-#: The size the panel window is made and shown at, by the click that opened it: the
-#: page then measures its own menu and asks for the exact height (`menuHeight` in
-#: desk-companion.js), so this only has to be close, never the other menu's size.
+#: The quick panel a click on the overlay figure opens is made and shown at this size; the page then measures its menu
+#: and asks for the exact height (`menuHeight` in desk-companion.js), so this only has to be close.
 #: INBOX 1683: close was not enough. The guesses were 168 and 124 while the rows measure 516 (11 rows of 38 px and
 #: two separators) and 306 (6 rows), so the first open after a start showed a fraction of the menu; they are the
 #: measured heights now, and the page's first report refits the window if it still differs by `REFIT_PX`.
 PANEL_SIZES = {"menu": (248, 516), "context": (248, 306)}
 #: A first height report this far from what the window was placed at refits it, once per menu kind.
 REFIT_PX = 12
-PANEL_GAP = 8
 LOOK_WAIT = 1.5
 #: A companion whose frames failed to draw is tried again after this many seconds.
 RENDER_RETRY = 300.0
@@ -103,8 +123,7 @@ RENDER_RETRY = 300.0
 FIGURE_READS = 4
 #: A see-through figure that could not start is tried again when the app window next comes forward and goes
 #: away again, this many times in all (INBOX 1692 k: one slow start put the card up for good).
-OVERLAY_TRIES = 3
-#: ...and, in a sync that is due, no sooner than this many seconds after the failure.
+OVERLAY_TRIES = 3  # ...and, in a sync that is due, no sooner than OVERLAY_RETRY_GAP seconds after the failure.
 OVERLAY_RETRY_GAP = 20.0
 #: A runner that died is brought back where it stood only this soon after (its retry waits `OVERLAY_RETRY_GAP` at
 #: least); later, or a second start, uses the saved place, which an arrival home keeps current.
@@ -112,84 +131,11 @@ LAST_PLACE_KEEP = 3 * OVERLAY_RETRY_GAP
 FIGURE_GAP = 0.4
 NOTE_DRAWING = "Summoning your companion to the desk. Atlas keeps you company until it arrives."
 NOTE_FAILED = "Your companion could not be summoned to the desk yet, so Atlas stays. It will try again."
-#: A click on the figure this soon after the panel closed itself on losing focus
-#: is the press that took the focus: it closes the panel, it does not reopen it.
+#: A click this soon after the panel closed itself on losing focus is the press that took the focus: it does not reopen it.
 BLUR_GRACE = 0.6
-#: Asks the app window which companion it draws (Atlas and its look, or one of the person's own and a hash of
-#: how it looks, `capture.FIGURE_JS`) and how the companion may move
-#: (Appearance > Companion movement, resolved by `nameMarkBuddyMotion`), in one
-#: round trip; empty when it cannot say. A bare look string is still understood.
-LOOK_SCRIPT = (
-    "(function(){try{const lk=document.getElementById('lock-overlay');return JSON.stringify({"
-    "locked:!!(lk&&!lk.classList.contains('hidden')),"
-    "look:typeof atlasLook==='function'?atlasLook():'',"
-    "who:typeof appearancePref==='function'?appearancePref('avatar-buddy','off'):'off',"
-    "figure:" + capture.FIGURE_JS + ","
-    "size:typeof nameMarkBuddyScaleSaved==='function'?nameMarkBuddyScaleSaved():1,"
-    "motion:typeof nameMarkBuddyMotion==='function'?nameMarkBuddyMotion():null})}catch(e){return ''}})()"
-)
-#: Appearance > Companion size, written as the app's own handle writes it (`nameMarkBuddySetSize`: the pref, the select
-#: that shows "As you sized it", the in-app figure), from the desk figure's handle. `%s` is a number.
-SIZE_SCRIPT = (
-    "(function(){try{const v=%s;if(typeof nameMarkBuddySetSize==='function')nameMarkBuddySetSize(v,true);"
-    "else prefs.set('avatar-buddy-size',String(v));return true}catch(e){return false}})()"
-)
-#: "Let it walk": the app's own setting set to Always, as its menu would, then the
-#: setting's hint refreshed. True when the app window did it.
-WALK_SCRIPT = (
-    "(function(){try{prefs.set('avatar-buddy-motion','always');"
-    "if(typeof nameMarkBuddyMotionApply==='function')nameMarkBuddyMotionApply();return true}catch(e){return false}})()"
-)
-#: What the right-click "Companion" panel needs of the app window: whether it is locked
-#: and the choices the app's own menu and Appearance keep (`avatar-buddy`: off, me,
-#: persona, atlas, custom; `atlas-look`; the saved companions in `avatar-buddy-presets`).
-COMPANION_LOCK = (
-    "const lk=document.getElementById('lock-overlay');"
-    "if(lk&&!lk.classList.contains('hidden'))return 'locked';"
-)
-COMPANION_SCRIPT = (
-    "(function(){try{const lk=document.getElementById('lock-overlay');"
-    "const locked=!!(lk&&!lk.classList.contains('hidden'));let presets=[];"
-    "try{const l=prefs.json('avatar-buddy-presets',[]);if(Array.isArray(l))presets=l.map(function(p){"
-    "const v=(p&&p.values)||{};return {name:String((p&&p.name)||'').slice(0,30),who:String(v['avatar-buddy']||''),look:String(v['atlas-look']||'')}})}catch(e){}"
-    "return JSON.stringify({locked:locked,who:prefs.get('avatar-buddy',null)||'off',"
-    "look:typeof appearancePref==='function'?appearancePref('atlas-look'):'auto',presets:presets})}catch(e){return ''}})()"
-)
-#: Writes the app's own prefs for an Atlas choice, as its Companion menu does (the select's
-#: change handlers: `avatar-buddy`, then the custom row, the corner companion and the size row
-#: follow; `atlas-look` repaints), and says "ok". A locked app is refused.
-COMPANION_ATLAS = (
-    "(function(){try{" + COMPANION_LOCK + "prefs.set('avatar-buddy','atlas');prefs.set('atlas-look',%s);"
-    "if(typeof mountBuddyCustom==='function')mountBuddyCustom();"
-    "if(typeof atlasRepaint==='function')atlasRepaint();"
-    "if(typeof syncNameMarkBuddy==='function')syncNameMarkBuddy();"
-    "if(typeof nameMarkBuddySizeSelect==='function')nameMarkBuddySizeSelect();return 'ok'}catch(e){return 'error'}})()"
-)
-#: One of the person's own companions (`me`, `persona`, `custom`): the same writes, without an Atlas look.
-COMPANION_KIND = (
-    "(function(){try{" + COMPANION_LOCK + "prefs.set('avatar-buddy',%s);"
-    "if(typeof mountBuddyCustom==='function')mountBuddyCustom();"
-    "if(typeof syncNameMarkBuddy==='function')syncNameMarkBuddy();"
-    "if(typeof nameMarkBuddySizeSelect==='function')nameMarkBuddySizeSelect();return 'ok'}catch(e){return 'error'}})()"
-)
-#: A saved companion applied by its own function when the app has loaded it; else its two
-#: prefs the overlay shows are written at once and the rest follows when the module loads.
-COMPANION_PRESET = (
-    "(function(){try{" + COMPANION_LOCK + "const p=(prefs.json('avatar-buddy-presets',[])||[])[%d];"
-    "if(!p||p.name!==%s)return 'gone';const v=p.values||{};"
-    "if(typeof nameMarkBuddyApplyPreset==='function'){nameMarkBuddyApplyPreset(p);return 'ok'}"
-    "prefs.set('avatar-buddy',v['avatar-buddy']||'off');"
-    "if(v['atlas-look'])prefs.set('atlas-look',v['atlas-look']);else prefs.remove('atlas-look');"
-    "if(typeof syncNameMarkBuddy==='function')syncNameMarkBuddy();"
-    "if(typeof ensureModule==='function')ensureModule('companionMenu').then(function(){"
-    "if(typeof nameMarkBuddyApplyPreset==='function')nameMarkBuddyApplyPreset(p)});return 'ok'}catch(e){return 'error'}})()"
-)
 _CHOICE_KEY = re.compile(r"atlas:(masculine|feminine|auto)|me|persona|custom|preset:\d{1,2}")
 MOTION_MODES = ("full", "fades", "still")
 MOTION_REASONS = ("", "os", "app", "setting", "avatar", "perf-ignored", "app-ignored", "os-ignored")
-
-_KIND = re.compile(r"[a-z]{1,16}")
-
 
 def companion_options(data: Any) -> list[dict[str, Any]]:
     """The right-click "Companion" panel's rows from what the app window said (`COMPANION_SCRIPT`):
@@ -248,20 +194,6 @@ def _set_pref(key: str, value: Any) -> None:
     except Exception:  # noqa: BLE001 - remembering is a nicety, the window still works
         logger.warning("could not save %s", key, exc_info=True)
 
-def _look_answer(answer: Any) -> dict[str, Any] | None:
-    """The app window's answer to LOOK_SCRIPT as a dict, or None when it gave
-    none (a bare look string is the older answer)."""
-    if isinstance(answer, str) and answer.startswith("{"):
-        try:
-            data = json.loads(answer)
-        except ValueError:
-            return None
-        return data if isinstance(data, dict) else None
-    if answer in ("masculine", "feminine"):
-        return {"look": answer}
-    return None
-
-
 def _motion_of(mode: Any, reason: Any) -> tuple[bool, str] | None:
     """(reduced, reason) for a motion mode, or None for an unknown mode."""
     if mode not in MOTION_MODES:
@@ -310,6 +242,21 @@ def _motion_label(motion: tuple[bool, str] | None) -> str:
     return f"{word} ()"
 
 
+def _drawable_look(saved: Any) -> bool:
+    """A saved look that can be drawn now: an Atlas look, or your companion's frames on disk."""
+    return saved in ("masculine", "feminine") or (isinstance(saved, str) and capture.is_key(saved) and capture.complete(saved))
+
+
+def _locked_look(saved_look: Any, look: str, motion: tuple[bool, str] | None) -> tuple[str, tuple[bool, str] | None]:
+    """A locked window's answer: the last look and motion an unlocked one gave stand, when they can be drawn."""
+    if not _drawable_look(saved_look):
+        return look, motion
+    saved = _pref(MOTION_PREF, None)
+    if isinstance(saved, (list, tuple)) and len(saved) == 2 and saved[0] in MOTION_MODES:
+        motion = _motion_of(saved[0], saved[1])
+    return saved_look, motion
+
+
 def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, str] | None]:
     """The look and motion an answer stands for. A locked app window has not
     read its prefs and answers the default look (INBOX 1670), so the last
@@ -325,47 +272,18 @@ def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, st
     m = data.get("motion")
     motion = _motion_of(m.get("mode"), m.get("reason")) if isinstance(m, dict) else None
     saved_look = _pref(LOOK_PREF, None)
+    #: Your own companion is chosen but the window has not drawn it (minimised, or still starting): the last drawn one stands,
+    #: and is not overwritten with Atlas (L-general-114: "it goes to atlas").
+    undrawn = key is None and _figure_unsettled(data) and _drawable_look(saved_look) and capture.is_key(saved_look)
+    if undrawn:
+        look = saved_look
     if data.get("locked") is True:
-        if saved_look in ("masculine", "feminine") or (capture.is_key(saved_look) and capture.complete(saved_look)):
-            look = saved_look
-            saved = _pref(MOTION_PREF, None)
-            if isinstance(saved, (list, tuple)) and len(saved) == 2 and saved[0] in MOTION_MODES:
-                motion = _motion_of(saved[0], saved[1])
-        return look, motion
-    _set_pref(LOOK_PREF, look)
+        return _locked_look(saved_look, look, motion)
+    if not undrawn:
+        _set_pref(LOOK_PREF, look)
     if motion is not None and isinstance(m, dict):
         _set_pref(MOTION_PREF, [m["mode"], motion[1]])
     return look, motion
-
-
-
-def to_logical(area: tuple[int, int, int, int], dpi: Any) -> tuple[int, int, int, int]:
-    """A Win32 rectangle (physical pixels: pywebview makes the process DPI aware)
-    in the logical pixels pywebview's `create_window` and `move` take, which it
-    multiplies by the display's scale (winforms.py, `Location` and `move`).
-
-    **Why the companion was never seen** (the owner, 2026-11-04, INBOX 1633: the
-    log said "window made at (2436, 1340)", "shown", "raised above the desktop:
-    True"): that corner was physical, pywebview scaled it again, and at 125% or
-    150% the window sat past the screen's right edge. A dpi that is missing or
-    not sane reads as 96 (no scaling)."""
-    try:
-        scale = float(dpi) / 96.0
-    except (TypeError, ValueError):
-        scale = 1.0
-    if not 0.5 <= scale <= 5.0:
-        scale = 1.0
-    return tuple(int(round(v / scale)) for v in area)  # type: ignore[return-value]
-
-
-def _system_dpi() -> int:
-    try:
-        import ctypes
-
-        return int(ctypes.windll.user32.GetDpiForSystem())
-    except Exception:  # noqa: BLE001 - before Windows 10 1607
-        logger.debug("could not read the system dpi", exc_info=True)
-        return 96
 
 
 def _linux_areas() -> list[tuple[int, int, int, int]]:
@@ -460,18 +378,6 @@ def monitor_areas() -> list[tuple[int, int, int, int]]:
         return []
 
 
-def pick_area(
-    corner: tuple[int, int], areas: list[tuple[int, int, int, int]]
-) -> tuple[int, int, int, int] | None:
-    """The work area a bottom-right `corner` belongs to: the one that holds it
-    (its right and bottom edges count), else the primary (first), so a place saved
-    on a monitor that has been unplugged comes back onto one that is there."""
-    for left, top, right, bottom in areas:
-        if left < corner[0] <= right and top < corner[1] <= bottom:
-            return left, top, right, bottom
-    return areas[0] if areas else None
-
-
 def _screen_area(webview: Any, corner: tuple[int, int] | None = None) -> tuple[int, int, int, int]:
     areas = monitor_areas()
     if areas:
@@ -485,136 +391,16 @@ def _screen_area(webview: Any, corner: tuple[int, int] | None = None) -> tuple[i
         screen = webview.screens[0]
         return 0, 0, int(screen.width), int(screen.height)
     except Exception:  # noqa: BLE001 - an older pywebview, or no screens
+        logger.debug("_screen_area: an older pywebview, or no screens", exc_info=True)
         return 0, 0, 1280, 720
 
 
-def clamp_corner(corner: tuple[int, int], size: tuple[int, int], area: tuple[int, int, int, int]) -> tuple[int, int]:
-    """The bottom-right corner moved the least that keeps a `size` window
-    wholly inside `area` (a saved place can be on a screen that is gone)."""
-    left, top, right, bottom = area
-    x = min(max(int(corner[0]), left + size[0]), right)
-    y = min(max(int(corner[1]), top + size[1]), bottom)
-    return x, y
-
-
-def panel_corner(
-    pet: tuple[int, int, int, int], size: tuple[int, int], area: tuple[int, int, int, int]
-) -> tuple[int, int]:
-    """The bottom-right corner for a `size` panel beside the figure `pet`
-    (x, y, width, height, logical pixels: the drawn pixels' box, not the window): to its left when that fits inside
-    `area`, else to its right, bottoms level; held inside `area` either way."""
-    x, y, w, h = pet
-    right = x - PANEL_GAP
-    if right - size[0] < area[0]:
-        right = x + w + PANEL_GAP + size[0]
-    return clamp_corner((right, y + h), size, area)
-
-
-def monitor_for(
-    point: tuple[int, int], monitors: list[tuple[tuple[int, int, int, int], int]]
-) -> tuple[tuple[int, int, int, int], int]:
-    """The (physical work area, dpi) holding a physical point, else the nearest."""
-    def gap(m: tuple[tuple[int, int, int, int], int]) -> int:
-        left, top, right, bottom = m[0]
-        dx, dy = max(left - point[0], 0, point[0] - right + 1), max(top - point[1], 0, point[1] - bottom + 1)
-        return dx * dx + dy * dy
-
-    return min(monitors, key=gap)
-
-
-def panel_placement(
-    pet: tuple[int, int, int, int],
-    size: tuple[int, int],
-    monitors: list[tuple[tuple[int, int, int, int], int]],
-    dpi: int | None = None,
-) -> tuple[tuple[int, int, int, int], int]:
-    """Where the quick panel goes, in physical pixels: ((x, y, width, height), dpi).
-
-    `pet` is the figure's physical rectangle, `size` the panel's logical size,
-    `monitors` each work area (physical) with its dpi, and `dpi` the scale of the
-    monitor the panel lands on when Windows said (MonitorFromPoint, then
-    GetDpiForMonitor); without it the monitor list's own dpi for that monitor is
-    used. **Why all in physical pixels** (the owner asked for mixed-dpi screens): a
-    logical corner means one scale for the whole desktop, but a 100 percent monitor
-    left of a 150 percent primary has no single one, and the panel's own window
-    reports the scale of the monitor it last sat on, not the one it lands on. The
-    panel is beside the figure, left when that fits on the monitor, else right,
-    bottoms level, and held inside that monitor's work area."""
-    x, y, w, h = pet
-    area, own = monitor_for((x + w // 2, y + h), monitors)
-    scale = (dpi or own or 96) / 96.0
-    pw, ph = max(1, round(size[0] * scale)), max(1, round(size[1] * scale))
-    gap = round(PANEL_GAP * scale)
-    right = x - gap
-    if right - pw < area[0]:
-        right = x + w + gap + pw
-    bottom = y + h
-    right = min(max(right, area[0] + pw), area[2])
-    bottom = min(max(bottom, area[1] + ph), area[3])
-    return (right - pw, bottom - ph, pw, ph), int(round(scale * 96))
-
-
-#: Win32 extended window styles. A tool window has no taskbar button and no
-#: Alt+Tab entry; no-activate means showing it never steals the keyboard from
-#: what the person is typing in. APPWINDOW would force a taskbar button back.
-WS_EX_TOOLWINDOW = 0x00000080
-WS_EX_NOACTIVATE = 0x08000000
-WS_EX_APPWINDOW = 0x00040000
-
-
-def companion_ex_style(style: int) -> int:
-    """`style` (a window's extended style) as the companion needs it: a tool
-    window that does not take focus, never an app window."""
-    return (int(style) | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & ~WS_EX_APPWINDOW
-
-
-#: SetWindowPos: HWND_TOPMOST, and the flags that move nothing, resize nothing,
-#: take no focus, show the window and do not wait for its thread
-#: (SWP_ASYNCWINDOWPOS; see `raise_on_desktop`).
-HWND_TOPMOST = -1
-SWP_FLAGS = 0x0001 | 0x0002 | 0x0010 | 0x0040 | 0x4000  # NOSIZE | NOMOVE | NOACTIVATE | SHOWWINDOW | ASYNCWINDOWPOS
-SW_HIDE = 0
-SW_RESTORE = 9
-SW_SHOWNOACTIVATE = 4
 #: How long a show or hide waits for another one before it gives up (seconds):
 #: a stuck window never holds the tray's menu with it.
 LOCK_WAIT = 5.0
 #: How long quitting waits for a window still starting up before destroying it. Destroying a
 #: web view mid-start made pywebview log "WebView2 initialization failed ... E_ABORT" (INBOX 1666).
 LOADED_WAIT = 1.5
-
-
-def window_handle(window: Any) -> int | None:
-    """The native handle of a pywebview window on Windows (its WinForms form), or None.
-    Read only once the window is shown, so the handle already exists: reading it
-    earlier would make the form on this (worker) thread."""
-    try:
-        return int(window.native.Handle.ToInt64())
-    except Exception as exc:  # noqa: BLE001 - not WinForms, or not built yet
-        logger.debug("desk companion: no native handle (%s); the window stays an ordinary one", exc)
-        return None
-
-
-#: SetWindowPos for an exact place: no activate, show, async (never waits on the
-#: window's own thread); size and position both applied.
-SWP_PLACE = 0x0010 | 0x0040 | 0x4000
-
-
-def physical_rect(rect: tuple[int, int, int, int], dpi: Any) -> tuple[int, int, int, int]:
-    """A logical (x, y, width, height) in the physical pixels SetWindowPos takes.
-
-    **Why it is set by hand** (the owner, 2026-11-04, 200% scaling: the companion
-    showed as a card twice its size running off the screen's right edge, its
-    left edge in the right place): pywebview sets the form's size in physical
-    pixels and WinForms' `AutoScaleMode.Dpi` scales it again when the form first
-    shows. The place after every show is the one this returns."""
-    try:
-        scale = float(dpi) / 96.0
-    except (TypeError, ValueError):
-        scale = 1.0
-    if not 0.5 <= scale <= 5.0:
-        scale = 1.0
-    return tuple(int(round(v * scale)) for v in rect)  # type: ignore[return-value]
 
 
 #: Click-away without focus (INBOX 1689): the panel closes on losing focus, but a click on the figure
@@ -801,69 +587,6 @@ def clean_size(width: Any, height: Any) -> tuple[int, int]:
         min(max(w, MIN_SIZE[0]), MAX_SIZE[0]),
         min(max(h, MIN_SIZE[1]), MAX_SIZE[1]),
     )
-
-
-def hit_script(kind: Any, ident: Any) -> str:
-    """The one line of script that opens a search hit in the app window, or
-    "" for anything that is not a known kind and a whole number. Both are
-    checked here: the page is not trusted with a script of the app's."""
-    from tessellate.search import index as search_index
-
-    if not isinstance(kind, str) or not _KIND.fullmatch(kind) or kind not in search_index.KINDS:
-        return ""
-    if isinstance(ident, bool) or not isinstance(ident, int) or ident < 0:
-        return ""
-    return (
-        "if (typeof routeHashFor === 'function') {"
-        f" const h = routeHashFor({json.dumps(kind)}, {ident}); if (h) location.hash = h; }}"
-    )
-
-
-#: Settings, only past the lock screen, as the tray's own items go.
-SETTINGS_SCRIPT = (
-    "if (document.getElementById('lock-overlay')?.classList.contains('hidden')"
-    " && typeof openSettingsModal === 'function') { openSettingsModal('models', 'avatar-buddy'); }"
-)
-
-
-#: New reminder and Open today: the Reminders tab with its quick field focused, and the dashboard,
-#: both only past the lock screen like Settings.
-NEW_REMINDER_SCRIPT = (
-    "if (document.getElementById('lock-overlay')?.classList.contains('hidden')"
-    " && typeof switchTab === 'function') { switchTab('reminders');"
-    " setTimeout(() => document.getElementById('reminder-magic')?.focus(), 400); }"
-)
-TODAY_SCRIPT = (
-    "if (document.getElementById('lock-overlay')?.classList.contains('hidden')"
-    " && typeof switchTab === 'function') { switchTab('dashboard'); }"
-)
-
-
-class _SnoozeTimer:
-    """The snooze countdown as a listed thread Job (`jobs.thread`) with the `threading.Timer` surface
-    (`start`, `cancel`, `join`, `is_alive`): cancel wakes the wait at once, so closing never lingers."""
-
-    def __init__(self, delay: float, fire: Callable[[], None]) -> None:
-        self._delay, self._fire = delay, fire
-        self._cancelled = threading.Event()
-        self._thread: threading.Thread | None = None
-
-    def start(self) -> None:
-        self._thread = jobs.thread("desk-snooze", self._run, stop=self._cancelled.set)
-
-    def _run(self) -> None:
-        if not self._cancelled.wait(self._delay):
-            self._fire()
-
-    def cancel(self) -> None:
-        self._cancelled.set()
-
-    def join(self, timeout: float | None = None) -> None:
-        if self._thread is not None:
-            self._thread.join(timeout)
-
-    def is_alive(self) -> bool:
-        return self._thread is not None and self._thread.is_alive()
 
 
 def _lively_pref() -> str:
@@ -1197,7 +920,11 @@ class DeskCompanion:
         if data is not None and isinstance(data.get("size"), (int, float)) and not isinstance(data.get("size"), bool) and self._size_unsent is None and self._now() >= self._size_held:
             self.size_pref = sizing.clamp(data["size"])
         if data is None:
-            logger.info("desk companion: the app window gave no look, keeping %s", _look_label(self.look))
+            #: A minimised or undrawn window does not answer (a hidden webview runs no script): its last look is the owner's.
+            #: Also after an answer was read once: a start that fell back to Atlas set `self.look` to Atlas, not the saved look.
+            if _drawable_look(saved := _pref(LOOK_PREF, None)):
+                look = saved
+            logger.info("desk companion: the app window gave no look, keeping %s", _look_label(look))
         else:
             look, motion = _look_in_force(data, look)
             self._explain_figure(data)
@@ -1425,6 +1152,12 @@ class DeskCompanion:
             "still": still, "reason": str(reason or ""), "roam": bool(_pref(ROAM_PREF, True)), "stay": bool(_pref(STAY_PREF, False)),
             "lively": _lively_pref(), "size": self.size_pref, "asleep": getattr(engine, "state", "") == "sleep", "figure": runner is not None and hasattr(runner, "command"),
         }
+        perch_free = getattr(engine, "perch_free", None)
+        if callable(perch_free):
+            out["perch"] = perch_free()  # "Sit on a window" greyed when it cannot be done (L-ui-modernisation-22)
+        left = int(self.snooze_until - self._now())
+        if left > 0:
+            out["snooze_left"] = left  # seconds; the menu says how long the figure is still away
         doing = getattr(engine, "doing", None)
         if callable(doing) and (said := doing()):
             out["doing"] = said  # the menu's first line while a prop or spell is in hand (INBOX 1718 b)
@@ -1476,12 +1209,28 @@ class DeskCompanion:
         """"Hide for 10 minutes": the figure goes now and comes back by itself, as long as it is
         still turned on and the app window is still away. The clock is the injected one."""
         self.snooze_until = self._now() + SNOOZE_MINUTES * 60
-        timer = _SnoozeTimer(SNOOZE_MINUTES * 60 + 1, lambda: self._dispatch("desk-companion", self.sync))
+        timer = _SnoozeTimer(SNOOZE_MINUTES * 60 + 1, lambda: (_refresh_tray(), self._dispatch("desk-companion", self.sync)))
         with _lock:
             old, self._snooze_timer = self._snooze_timer, timer
         if old is not None:
             old.cancel()
         timer.start()
+        _refresh_tray()
+        self._dispatch("desk-companion", self.sync)
+        return True
+
+    def snoozed_for(self) -> float:
+        """Seconds left of "Hide for 10 minutes" (0 when it is not hidden that way)."""
+        return max(0.0, self.snooze_until - self._now())
+
+    def end_snooze(self) -> bool:
+        """The tray's "show it now": the snooze ends and the figure comes back, if it may."""
+        self.snooze_until = -1e9
+        with _lock:
+            timer, self._snooze_timer = self._snooze_timer, None
+        if timer is not None:
+            timer.cancel()
+        _refresh_tray()
         self._dispatch("desk-companion", self.sync)
         return True
 
@@ -1504,8 +1253,8 @@ class DeskCompanion:
     def let_it_walk(self) -> bool:
         """The menu's "Let it walk": the app's Companion movement set to Always
         (through its own window), and the figure restarted moving."""
-        done = self._ask_main(WALK_SCRIPT, "the walk setting") is True
-        return self._restart_shown("let it walk", walk_forced=not done)
+        walking = self._ask_main(WALK_SCRIPT, "the walk setting") is True
+        return self._restart_shown("let it walk", walk_forced=not walking)
 
     def _restart_shown(self, what: str, walk_forced: bool | None = None) -> bool:
         """The runner restarted for whatever the app window now says (look, motion), where
@@ -2138,3 +1887,82 @@ def tray_menu_item(pystray: Any) -> Any:
                 logger.debug("could not show the companion balloon", exc_info=True)
 
     return pystray.MenuItem("Show desktop companion", _toggle, checked=lambda item: enabled())
+
+#: A message id of the app's own on the tray's window (WM_APP + 0x51; pystray uses WM_USER + 10 and 11).
+WM_TRAY_MENU = 0x8000 + 0x51
+
+
+def tray_marshal(icon: Any, post: "Callable[..., Any] | None" = None) -> "Callable[[], Any] | None":
+    """The tray's `update_menu`, called where the backend wants it.
+
+    pystray's win32 backend rebuilds the menu (DestroyMenu, then a new one) on
+    whatever thread calls it, which raced the tray thread showing that menu
+    (review 5899359161); there the call is posted to the tray's own window and
+    runs in its message loop. GTK and AppIndicator already hop to their main
+    loop, Xorg has no menu, so those are called as they are.
+    """
+    update = getattr(icon, "update_menu", None)
+    if update is None:
+        return None
+    handlers = getattr(icon, "_message_handlers", None)
+    if not isinstance(handlers, dict):
+        return update
+    if post is None:
+        #: Private to pystray (pinned in the desktop extra); a pystray that
+        #: moves it gets the plain call, as on the backends that marshal.
+        try:
+            from pystray._util import win32  # noqa: PLC0415 - Windows only, pystray is optional
+        except ImportError:
+            return update
+        post = win32.PostMessage
+    handlers[WM_TRAY_MENU] = lambda wparam, lparam: update()
+
+    def refresh() -> None:
+        #: None until the tray runs; its first menu is built then anyway.
+        if getattr(icon, "_hwnd", None):
+            post(icon._hwnd, WM_TRAY_MENU, 0, 0)
+
+    return refresh
+
+
+#: The tray icon's `update_menu`: a backend without dynamic menus redraws the snooze line only when told.
+_tray_refresh: "Callable[[], Any] | None" = None
+
+
+def set_tray_refresh(refresh: "Callable[[], Any] | None") -> None:
+    global _tray_refresh  # noqa: PLW0603 - one tray per process
+    _tray_refresh = refresh
+
+
+def _refresh_tray() -> None:
+    refresh = _tray_refresh
+    if refresh is None:
+        return
+    try:
+        refresh()
+    except Exception:  # noqa: BLE001 - a tray that cannot redraw keeps its old line
+        logger.debug("could not refresh the tray menu", exc_info=True)
+
+
+def _clock_text(seconds_from_now: float) -> str:
+    """The wall time a snooze ends, for the tray's line ("at 14:32")."""
+    return time.strftime("at %H:%M", time.localtime(time.time() + seconds_from_now))
+
+
+def tray_snooze_item(pystray: Any) -> Any:
+    """Shown only while "Hide for 10 minutes" runs: when the figure comes back, and a way to bring it now."""
+
+    def _left() -> float:
+        with _lock:
+            companion = _active
+        return companion.snoozed_for() if companion is not None else 0.0
+
+    def _wake(icon: Any, item: Any) -> None:
+        with _lock:
+            companion = _active
+        if companion is not None:
+            companion.end_snooze()
+
+    return pystray.MenuItem(
+        lambda item: f"Companion back {_clock_text(_left())}: show it now", _wake, visible=lambda item: _left() > 0
+    )

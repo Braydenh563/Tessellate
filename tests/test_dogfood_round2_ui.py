@@ -7,7 +7,8 @@ Chromium (numbers in the commit).
 from __future__ import annotations
 
 from pathlib import Path
-from tests._app_js import with_pieces
+from tests._app_js import documents_text, with_pieces
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -22,8 +23,10 @@ def test_month_calendar_scrolls_today_into_view():
 def test_reminder_rows_show_the_day_and_the_relative_time():
     # 8: "in 5 days" alone said nothing about which day.
     src = (JS / "shell-reminders.js").read_text()
-    assert 'weekday: "short"' in src.split("due.textContent")[1][:300]
-    assert "relativeWhen(reminder.due_at)" in src.split("due.textContent")[1][:300]
+    row = src.split("due.textContent")[1][:300]
+    #: The day is `reminderDueText`'s, the one reminder date format (L-ui-modernisation-361).
+    assert "reminderDueText(reminder.due_at)" in row and "relativeWhen(reminder.due_at)" in row
+    assert 'weekday: "short"' in src.split("function reminderDueText")[1][:300]
 
 
 def test_a_title_ending_in_due_keeps_its_day_word():
@@ -52,11 +55,15 @@ def test_create_with_an_empty_title_is_answered_and_the_h1_is_not_doubled():
     # 15: promptDialog's Create closed silently on an empty name, and a new
     # document began with a "# Title" line under its own title field.
     app = (JS / "app.js").read_text()
-    assert app.count("input.reportValidity() && close(input.value.trim())") == 2
+    dialog = app[app.index("function promptDialog"):]
+    dialog = dialog[: dialog.index("\n}\n")]
+    #: Save and Enter share one `accept`, which validates before it closes (L-general-135).
+    assert "if (input.reportValidity()) close(input.value.trim());" in dialog
+    assert "accept();" in dialog and "smallButton(confirmLabel, confirmLabel, accept," in dialog
     assert "required = true" in with_pieces("capture-ask.js")
     for name in ("capture-ask.js", "editor.js"):
-        assert "content: `# ${" not in (JS / name).read_text().split("apiJson(\"/documents\"")[1][:200]
-    assert "A blank line is inside nothing" in (JS / "documents.js").read_text()
+        assert "content: `# ${" not in frontend_text(name).split("apiJson(\"/documents\"")[1][:200]
+    assert "A blank line is inside nothing" in documents_text()
 
 
 def test_a_leading_hash_is_not_part_of_a_tag():
@@ -77,20 +84,23 @@ def test_chat_with_no_model_does_not_name_one_or_send_you_to_notes_ask():
 
 def test_settings_search_opens_the_first_match():
     # 18: "phone" listed results while the pane stayed on Models.
-    src = (JS / "settings.js").read_text()
-    assert "findSettings(query, 1)[0]?.section" in src
+    src = (JS / "settings.js").read_text() + (JS / "settings-pane-tools.js").read_text()
+    # The first row of the list already drawn, not a second search (L-world-class-359: 24 of 60 ms of a key at 4x).
+    assert "renderSettingResults.found[0]?.section" in src
+    assert "findSettings(query, 1)" not in src
+    assert "renderSettingResults.found = found;" in (JS / "settings-find.js").read_text()
 
 
 def test_chat_hint_is_left_off_a_one_row_box_in_a_narrow_window():
     # 20: at 700px "Press / for blocks and commands." was cut to "Press / for bl".
-    assert "innerWidth < 800" in (JS / "editor.js").read_text()
+    assert "innerWidth < 800" in frontend_text("editor.js")
 
 
 def test_a_formatting_toolbar_is_one_tab_stop():
     # 21: Tab from the note title walked every toolbar button before the editor.
     #: INBOX 1722: the function moved to documents-mermaid.js so the diagram builder opens without the Library bundle.
     assert "function wireToolbarRoving" in (JS / "documents-mermaid.js").read_text()
-    src = (JS / "documents.js").read_text()
+    src = documents_text()
     assert "wireToolbarRoving(bar);" in src.split("function wireMarkdownToolbar")[1][:400]
 
 

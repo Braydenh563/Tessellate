@@ -3,9 +3,8 @@ Fixed clock: Sunday 8 November 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
-import time
-
 import pytest
 
 from tessellate.ai import composer_clock, composer_extra, composer_study
@@ -46,8 +45,8 @@ def test_leap_year_totals():
 
 
 def test_tomorrow_and_yesterday():
-    assert said("what's tomorrow's date") == "Tomorrow is Monday 9 November 2026.\n\n_Read as tomorrow as Monday 9 November 2026._"
-    assert said("what was yesterday's date") == "Yesterday was Saturday 7 November 2026.\n\n_Read as yesterday as Saturday 7 November 2026._"
+    assert said("what's tomorrow's date") == "Tomorrow is Monday 9 November 2026.\n\n_Read as the day after today._"
+    assert said("what was yesterday's date") == "Yesterday was Saturday 7 November 2026.\n\n_Read as the day before today._"
     assert said("what was the date yesterday").startswith("Yesterday was Saturday 7 November 2026.")
 
 
@@ -69,9 +68,9 @@ def test_the_answer_ignores_the_model_voice_and_notes():
 
 @pytest.mark.parametrize("text", ["what week" + " " * 20000 + "x", "what " * 4000, "tomorrow" + " " * 20000 + "date", "what day of the year" + " is" * 7000])
 def test_a_20k_text_is_linear(text):
-    start = time.perf_counter()
+    start = cpu_now()
     composer_clock.answer(ctx(text))
-    assert time.perf_counter() - start < 0.5
+    assert cpu_now() - start < 0.5
 
 
 WEEK_LEAP_LEFT = [
@@ -106,6 +105,16 @@ def test_week_of_edge_cases_are_left_alone_or_current(q):
 
 @pytest.mark.parametrize("text", ["what week is" + " " * 20000 + "x", "is " + "a " * 9000 + "leap year", "how many days " * 2000, "week number of " + "3 " * 9000])
 def test_a_20k_text_is_linear_for_the_date_readers(text):
-    start = time.perf_counter()
+    start = cpu_now()
     composer_clock.answer(ctx(text))
-    assert time.perf_counter() - start < 0.5
+    assert cpu_now() - start < 0.5
+
+
+def test_a_read_as_line_never_repeats_the_answer_it_follows():
+    """L89 (Z49): the line says how the question was read, not the answer again.
+    Decision 54 keeps the line; these two only echoed their own sentence."""
+    from tessellate.ai import utilities
+
+    assert "Monday 9 November 2026" not in said("what's tomorrow's date").split("_Read as")[1]
+    assert "Saturday 7 November 2026" not in said("what was yesterday's date").split("_Read as")[1]
+    assert utilities._CLOCK_READ[1] == "\nRead as this computer's clock."

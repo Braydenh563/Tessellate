@@ -13,14 +13,17 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
+from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
-from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
+from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry, like_escape, LIKE_ESCAPE, MediaUpload
+from tessellate.core.database import Entry, like_escape, writes
+from tessellate.repo import chat_pool as chat_pool_repo
+from tessellate.repo import memberships
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relations as relations_repo
@@ -51,11 +54,10 @@ _GLOSSARY: dict[str, object] = {"key": None, "terms": {}}
 def _glossary(session: Session) -> dict[str, str]:
     """`ai/glossary.learn` over every note (CHAT_PLAN B7): "CC" is Cloud
     Computing because the notes say so, or name it in full beside it."""
-    live = Entry.is_deleted == False  # noqa: E712
-    key = session.execute(select(func.count(Entry.id), func.max(Entry.updated_at)).where(live)).one()
-    if _GLOSSARY["key"] != tuple(key):
-        texts = session.execute(select(Entry.content).where(live)).scalars()
-        _GLOSSARY.update(key=tuple(key), terms=glossary.learn(texts))
+    key = (writes(Entry), *chat_pool_repo.glossary_key(session))
+    if _GLOSSARY["key"] != key:
+        texts = chat_pool_repo.live_texts(session)
+        _GLOSSARY.update(key=key, terms=glossary.learn(texts))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
 
 
@@ -114,27 +116,21 @@ def _with_neighbours(session: Session, question: str, entries: list, scope: str 
     rows = tags_repo.tagged(session, limit=2000)
     chosen = neighbours.pick([e.id for e in entries[:NEIGHBOUR_SEEDS]], rows)
     have = {e.id for e in entries}
-    extra = [session.get(Entry, i) for i in chosen if i not in have]
+    extra = [notes_repo.find(session, i) for i in chosen if i not in have]
     return entries + [e for e in extra if e is not None]
 
 
 def _with_open(session: Session, question: str, entries: list) -> list:
     """For "what do I need to buy" and "what's left", the notes that hold
-    something still open: an unticked box, "still to" or "need to", and, for
+    something outstanding: an unticked box, "still to" or "need to", and, for
     buying, the shopping notes by tag or category. Search by the words of the
     question ("buy") finds none of them."""
     clauses = [Entry.content.like("%- [ ]%"), Entry.content.like("%still to %"), Entry.content.like("%need to %")]
     if re.search(r"\b(buy|shop|get)\b", question, re.I):
         shops = ("grocer", "shopping", "shop list")
         clauses += tags_repo.mentioning(list(shops))
-        named = select(Category.id).where(or_(*(func.lower(Category.name).like(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in shops)))
-        clauses.append(Entry.category_id.in_(named))
-    found = session.scalars(
-        select(Entry)
-        .where(Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False, or_(*clauses))  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(NEIGHBOUR_ROOM)
-    )
+        clauses.append(memberships.in_any_category(chat_pool_repo.category_ids_named(f"%{like_escape(w)}%" for w in shops)))
+    found = chat_pool_repo.outstanding(session, clauses, NEIGHBOUR_ROOM)
     have = {e.id for e in entries}
     return entries + [e for e in found if e.id not in have]
 
@@ -159,15 +155,8 @@ def _filed_under(session: Session, terms: list[str], limit: int = OVERVIEW_LIMIT
     clauses = tags_repo.mentioning(words, whole_start=True)
     #: A word at the start of the name or after a space in it ("study" is in "Courses & study").
     said = [like_escape(w.rstrip("s")) for w in words]
-    named = select(Category.id).where(or_(*(func.lower(Category.name).like(pattern, escape=LIKE_ESCAPE) for w in said for pattern in (f"{w}%", f"% {w}%"))))
-    clauses.append(Entry.category_id.in_(named))
-    query = (
-        select(Entry)
-        .where(Entry.is_deleted == False, Entry.is_private == False, or_(*clauses))  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(limit)
-    )
-    return list(session.scalars(query))
+    clauses.append(memberships.in_any_category(chat_pool_repo.category_ids_named(pattern for w in said for pattern in (f"{w}%", f"% {w}%"))))
+    return chat_pool_repo.filed_under(session, clauses, limit)
 
 
 def _picture_notes(session: Session, terms: list[str]) -> list:
@@ -176,14 +165,10 @@ def _picture_notes(session: Session, terms: list[str]) -> list:
     words = [t.lower() for t in terms if len(t) >= 3][:4]
     if not words:
         return []
-    said = func.lower(func.coalesce(MediaUpload.caption, "") + " " + func.coalesce(MediaUpload.vision_ocr_text, "") + " " + func.coalesce(MediaUpload.ocr_text, ""))
-    names = list(session.scalars(
-        select(MediaUpload.filename).where(*(said.like(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in words)).limit(PICTURE_MATCHES)
-    ))
+    names = chat_pool_repo.picture_filenames(session, words, PICTURE_MATCHES)
     if not names:
         return []
-    holding = or_(*(Entry.content.like(f"%{like_escape(name)}%", escape=LIKE_ESCAPE) for name in names))
-    return list(session.scalars(select(Entry).where(Entry.is_deleted == False, holding).limit(PICTURE_MATCHES)))  # noqa: E712
+    return chat_pool_repo.notes_naming(session, names, PICTURE_MATCHES)
 
 
 @dataclass
@@ -209,6 +194,8 @@ class _Found:
     as_of_then: dict = field(default_factory=dict)
     #: The days a time recall asked about, so the documents made then are read beside the notes.
     window: tuple | None = None
+    #: Notes written before the window and edited in it (L-chat-310).
+    changed: set = field(default_factory=set)
 
 
 @dataclass
@@ -225,6 +212,8 @@ class _NoteCtx:
     as_of: "date | None"
     #: Category names for every entry in one query, not one per note.
     category_names: dict = field(default_factory=dict)
+    #: The categories a person also put each note in (L-world-class-173).
+    also_in: dict = field(default_factory=dict)
 
 
 def _in_window(found: _Found, session: Session, asked, question: str) -> None:  # noqa: ANN001
@@ -232,7 +221,8 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
     only words are its window and the question's verb."""
     archived = question_noise.asks_archived(question)
     if asked.kind == "recall":
-        found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived)
+        found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived, changed=True)
+        found.changed = {e.id for e in found.entries if not (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])}
     else:
         #: "How much did I save in October": the question's own verb is no
         #: term, so nothing was searched; the window's notes are the pool the
@@ -305,11 +295,7 @@ def _titled_entry(session: Session, side: str):  # noqa: ANN202
     core = re.sub(r"^(?:the|my|our)\s+|\s+notes?$", "", " ".join(side.lower().split()), flags=re.I).strip()
     if len(core) < 3:
         return None
-    rows = session.scalars(
-        select(Entry).where(
-            Entry.content.ilike(f"#%{like_escape(core)}%", escape=LIKE_ESCAPE), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False),
-        ).limit(20)
-    ).all()
+    rows = chat_pool_repo.titled_like(session, core, 20)
     return next((e for e in rows if re.sub(r"^(?:the|a|an)\s+", "", composer_frame.note_title(e.content).lower().strip()) == core), None)
 
 
@@ -371,7 +357,6 @@ def _records_beside(session: Session, question: str, attached: list, locale: str
     return [e for e in _with_records(session, question, list(attached), locale) if e.id not in have]
 
 
-_CHECKBOX = re.compile(r"^\s*[-*]\s*\[[ xX]\]", re.M)
 
 
 def _whole_pool(session: Session, question: str, found: _Found) -> None:
@@ -384,7 +369,7 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     if composer_money.asks(question) or composer_sum.asks_most(question):
         holds = lambda text: composer_money.records_amounts(text) or composer_sum.holds_amount(question, text)  # noqa: E731
     elif composer_slots.asks_state(question):
-        holds, mode = (lambda text: bool(_CHECKBOX.search(text))), "checklist"  # noqa: E731
+        holds, mode = (lambda text: bool(line_kind.TASK_LINE.search(text))), "checklist"  # noqa: E731
     else:
         return
     if recorded := _scan_notes(session, holds):
@@ -432,8 +417,10 @@ def _note_content(ctx: _NoteCtx, entry) -> str:  # noqa: ANN001
         # worth the extra characters: doing this for all ten search hits would
         # spend the notes budget on pictures nobody asked about.
         return f"{content}{_media_readings(session, content)}{_attachment_readings(session, entry.id)}"
+    #: A picture held as an attached file, by its stored caption (phase 5 d).
+    held = _file_pictures(ctx.files_on.get(entry.id, []))
     if _mostly_pictures(content):
-        return f"{content}{_media_readings(session, content)}"
+        return f"{content}{_media_readings(session, content)}{held}"
     if _MEDIA_REF.search(content or ""):
         #: **A picture's caption is the note's content** (CHAT_PLAN decision
         #: 37; the owner: "Note captions arent counted as note content"): every
@@ -441,8 +428,8 @@ def _note_content(ctx: _NoteCtx, entry) -> str:  # noqa: ANN001
         #: each, so an answer can quote the caption. The text read in them stays
         #: for a note that is mostly pictures or was picked by hand: it can run
         #: to pages.
-        return f"{content}{_media_readings(session, content, captions_only=True)}"
-    return content
+        return f"{content}{_media_readings(session, content, captions_only=True)}{held}"
+    return f"{content}{held}" if held else content
 
 
 def _document_row(document, session: Session | None = None) -> dict:  # noqa: ANN001
@@ -474,17 +461,30 @@ def _stats_out(stats) -> dict | None:  # noqa: ANN001
     return {"kind": stats.kind, "text": stats.text, "facts": stats.facts, "offer": stats.offer}
 
 
-def _raw_results(session: Session, found: _Found) -> list:
-    from tessellate.api.routes_entries import _to_out_bulk  # avoids a route-module cycle
+def _raw_results(session: Session, found: _Found, notes: list[dict] | None = None) -> list:
+    from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
 
     rows = []
-    #: In a fixed number of queries: one `_to_out` per note was five queries
+    #: In a fixed number of queries: one `to_out` per note was five queries
     #: each, 120 for a 24-note answer (2026-11-02).
-    for entry, out in zip(found.entries, _to_out_bulk(session, list(found.entries)), strict=True):
+    for entry, out in zip(found.entries, to_out_bulk(session, list(found.entries)), strict=True):
         if entry.id in found.as_of_then:
             out = out.model_copy(update={"content": found.as_of_then[entry.id].text})
         rows.append(out)
-    return rows
+    return rows + _source_boards(session, found, notes or [])
+
+
+def _source_boards(session: Session, found: _Found, notes: list[dict]) -> list:
+    """The maps and boards the answer read, as rows of `raw_results` so Ask draws
+    each as a map or board card with an open link (L112, the owner's taken
+    recommendation). Only the ones `_with_sources` brought in: attached ones are
+    the person's own pick and keep their own chip."""
+    from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
+
+    have = {e.id for e in found.entries}
+    ids = [n["id"] for n in notes if n.get("kind") in ("map", "board") and not n.get("attached") and n["id"] not in have]
+    boards = [e for e in (notes_repo.find(session, i) for i in dict.fromkeys(ids)) if e is not None and not e.is_deleted and not e.is_private]
+    return list(to_out_bulk(session, boards)) if boards else []
 
 
 def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as_of) -> dict:  # noqa: ANN001
@@ -501,11 +501,13 @@ def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as
         #: matched, said with the answer.
         "meaning_loading": found.meaning_loading,
         "meaning_off": found.meaning_off,
-        "raw_results": _raw_results(session, found),
+        "raw_results": _raw_results(session, found, notes),
         #: The day asked about and, per note, the revision its text came from
         #: (None for a note that read the same then as now).
         "as_of": as_of.isoformat() if as_of is not None else None,
         "as_of_revisions": {str(i): then.revision_id for i, then in found.as_of_then.items()},
+        #: When each note's version then was written: Ask groups the cards by its month (H8).
+        "as_of_written": {str(i): then.since.isoformat() if then.since else None for i, then in found.as_of_then.items()},
         #: Words for each retrieved note's pictures, for the thumbnails an
         #: answer draws beside a citation (INBOX 502, `_picture_alts`).
         "picture_alts": _picture_alts(session, found.entries),

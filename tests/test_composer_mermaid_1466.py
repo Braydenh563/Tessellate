@@ -10,6 +10,7 @@ itself parses them is measured in the running app (the agent's sweep).
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import re
 from datetime import date
 
@@ -164,8 +165,8 @@ def test_notes_become_a_timeline_by_the_day_each_was_written():
 def test_notes_become_a_mind_map_with_each_note_a_branch():
     made = cm.diagram("", want="", notes=NOTES, subject="Home")
     branches = _mindmap(made.source)
-    # Each note under the composer's own name for it (`composer_write.note_name`): a title, else the first clause in quotes (owner 2026-11-10).
-    assert [w for d, w in branches if d == 1] == ["Boiler", "\u201cGarden: tomatoes went in\u201d", "\u201cPlumber call\u201d"]
+    # Each note under the composer's own name for it (`composer_write.note_name`): a title, else the first line cut to six words in quotes (owner, L-chat-333).
+    assert [w for d, w in branches if d == 1] == ["Boiler", "\u201cGarden: tomatoes went in. The beans\u2026\u201d", "\u201cPlumber call. He fixed the leak\u2026\u201d"]
     assert any(d == 2 and "beans need poles" in w for d, w in branches)
 
 
@@ -299,3 +300,51 @@ def test_with_a_model_the_model_draws_it(ai_client, fake_ollama):
     ai_client.post("/entries", json={"content": "# Garden\nTomatoes went in on 2 April."})
     fake_ollama.librarian_reply = "From the model."
     assert "drawn by plain rule" not in _answer(ai_client, "make a diagram of my notes on the garden")
+
+
+def test_the_line_readers_are_linear_on_long_tab_runs():
+    """CodeQL (PR 234): `(.*\\S)\\s*$` and `\\s+...\\s+` went quadratic on many tabs. The readers take
+    right-stripped lines and single-spaced sentences now; doubling the run at most about doubles the time."""
+
+    from tessellate.ai import composer_mermaid
+
+    def took(n: int) -> float:
+        texts = ["\t" * n + "x" + "\t" * n, "*\t" + "\t\t" * n + "x", "*\t[ ]\t" + "\t\t" * n + "y", "a" + "\t" * n + "b then c" + "\t" * n]
+        start = cpu_now()
+        for t in texts:
+            composer_mermaid.steps(t)
+        return cpu_now() - start
+
+    took(1000)
+    small, big = min(took(20000) for _ in range(3)), min(took(40000) for _ in range(3))
+    assert big < small * 3 + 0.01, (small, big)
+    assert big < 0.5, big
+
+
+def test_no_line_pattern_has_nested_or_adjacent_unbounded_repeats():
+    """CodeQL (PR 234): a repeat inside a repeat, or two unbounded repeats that can match the same
+    characters side by side, backtrack polynomially. Read off the patterns' own source."""
+    from tessellate.ai import composer_mermaid
+
+    unbounded = r"(?:\\s|\.|\[[^\]]*\]|\\S|\\w)[*+]"
+    adjacent = re.compile(rf"{unbounded}\)?\??{unbounded}")
+    nested = re.compile(r"\((?:[^()]|\([^()]*\))*[*+]\)[*+]")
+    for name in ("_HEADING", "_ITEM", "_TASK", "_THEN", "_STEP_WORD"):
+        source = getattr(composer_mermaid, name).pattern
+        assert not adjacent.search(source), (name, source)
+        assert not nested.search(source), (name, source)
+
+
+def test_a_50k_adversarial_note_is_read_quickly():
+    """Every reader on 50,000 characters built to backtrack: tabs, spaces and list marks with no word."""
+
+    from tessellate.ai import composer_mermaid
+
+    texts = ["\t" * 50_000 + "x", "* " + " \t" * 25_000, "- [ ]" + " " * 50_000 + "!", "#" + " " * 50_000, "a," + " then" * 10_000]
+    start = cpu_now()
+    for t in texts:
+        composer_mermaid.steps(t)
+        composer_mermaid.dated(t)
+        composer_mermaid.tree(t)
+    assert cpu_now() - start < 2.0
+    assert composer_mermaid.INPUT_CHARS == 50_000

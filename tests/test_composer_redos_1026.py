@@ -4,17 +4,16 @@ same lines as before."""
 
 from __future__ import annotations
 
-import time
-
+from tests._clock import cpu_now
 from tessellate.ai import composer_read
 
 RUN = "\t" * 40_000
 
 
 def _fast(call) -> None:
-    started = time.perf_counter()
+    started = cpu_now()
     call()
-    assert time.perf_counter() - started < 1.0
+    assert cpu_now() - started < 1.0
 
 
 def test_whitespace_runs_stay_linear():

@@ -228,6 +228,20 @@ def frame(ability: str, mood: Mood, **facts: object) -> str:
     return _fill((chosen or pool[0]).text, facts)
 
 
+def said_plain(ability: str, asked: str = "", voice: str | None = None, **facts: object) -> str:
+    """A fixed line of the chat (a "none", a "did you mean") composed in the voice
+    of the Settings choice, or of `voice` (L-chat-270). The seed is the ability and
+    the words asked, so the same ask is said the same way."""
+    if voice is None:
+        try:
+            from tessellate.core import deps
+
+            voice = str(deps.get_config().get_preference("composer_voice", "natural") or "natural")
+        except Exception:  # noqa: BLE001  # no preference is the default voice
+            voice = "natural"
+    return frame(ability, mood_of(asked, voice=voice, seed=f"{ability}|{asked}", intent="none"), **facts)
+
+
 def _fill(text: str, facts: dict) -> str:
     """`text` with `facts` in it. A day word a span opens with ("Tomorrow,
     Friday 30 October") is capital only where the frame starts with it
@@ -246,7 +260,7 @@ def _fill(text: str, facts: dict) -> str:
 
 #: Abilities whose frames carry their own greeting or are clauses of one:
 #: a generic "Sure." before "Good morning." would be wrong.
-_NO_AROUND = frozenset({"next_due", "social_how", "social_sorry", "social_laugh", "social_reaction", "social_confused", "social_ack", "social_compliment", "quiz_right", "quiz_close", "quiz_wrong", "quiz_skip", "close_next", "close_cited", "act_card", "hello", "welcome_new", "w_due", "w_last", "w_streak", "w_quiet"})
+_NO_AROUND = frozenset({"next_due", "social_how", "social_sorry", "social_laugh", "social_reaction", "social_confused", "social_ack", "social_compliment", "quiz_right", "quiz_close", "quiz_wrong", "quiz_skip", "close_next", "close_cited", "act_card", "hello", "welcome_new", "w_due", "w_last", "w_streak", "w_quiet", "study_which_source"})
 
 
 #: Abilities that take only their own openers and closers (an act's

@@ -95,10 +95,10 @@ def test_each_phrase_reads_inside_its_budget():
     rec.recognise("warm up", now=NOW, locale="en-GB")
     best = None
     for _ in range(5):
-        start = clock.perf_counter()
+        start = clock.process_time()
         for row in FIXTURE["rows"]:
             rec.recognise(row["text"], now=NOW, locale=row["locale"])
-        took = (clock.perf_counter() - start) / len(FIXTURE["rows"])
+        took = (clock.process_time() - start) / len(FIXTURE["rows"])
         best = took if best is None else min(best, took)
     assert best < 0.005, f"{best * 1000:.2f} ms a phrase"
 
@@ -123,13 +123,20 @@ def test_no_network_and_no_app_imports():
     names = imported("src/tessellate/ai/recognise.py")
     # tessellate.ai.recognise_windows (2026-11-11, K24): the span-of-days half moved out whole; it follows the same rule.
     # The units, reminders and questions halves (2026-11-11, K24/BK11) moved out whole under the same rule: standard library, lazyre and the recogniser's own layers.
-    layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units"}
+    # tessellate.ai.recognise_around (2026-12-06, L-chat-315): a unit of days around a day, the same rule, checked below.
+    layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units", "tessellate.ai.recognise_around"}
     assert names <= {"__future__", "re", "dataclasses", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre"} | layers, names
+    # tessellate.ai.recognise_holidays (L-chat-326): the holiday prepositions moved out of recognise_windows to keep it under its size cap, same layer.
+    assert imported("src/tessellate/ai/recognise_years.py") <= {"__future__", "datetime"}
+    assert imported("src/tessellate/ai/recognise_holidays.py") <= {"__future__", "re", "datetime", "tessellate.core.lazyre"}
+    assert imported("src/tessellate/ai/recognise_around.py") <= {"__future__", "re", "calendar", "datetime", "tessellate.core.lazyre"}
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
         assert got <= {"__future__", "re", "datetime", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows"}, (upper, got)
     windows = imported("src/tessellate/ai/recognise_windows.py")
-    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre"}, windows
+    # "holidays" (MIT, offline calendar tables, imported lazily) is the one outside
+    # name allowed: the test guards against network and app imports, and it has neither.
+    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "holidays", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
     assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
 
 
@@ -305,3 +312,20 @@ def test_an_alert_can_be_changed_and_cleared_by_the_edit(client):
     assert cleared["alert_minutes"] is None and not cleared.get("alert_words")
     added = client.put(f"/reminders/{made['id']}", json={"alert_minutes": 10080}).json()
     assert added["alert_minutes"] == 10080
+
+
+def test_count_kind_reads_counted_things_only_when_asked_for():
+    """L501: `count` is a kind of `recognise` the fact layer delegates to; other readers leave it off."""
+    now = datetime(2026, 11, 12, 12)
+    spans = rec.recognise("Baked 3 loaves of Sourdough. Did five sets.", now=now, counts=True)
+    got = [(s.kind, s.text, s.value) for s in spans if s.kind == "count"]
+    assert got == [("count", "3 loaves of Sourdough", (3, "loaves", "Sourdough")), ("count", "five sets", (5, "sets", None))]
+    assert [s.json()["value"] for s in spans if s.kind == "count"][0] == {"amount": 3, "noun": "loaves", "of": "Sourdough"}
+    assert not [s for s in rec.recognise("Baked 3 loaves and did five sets.", now=now) if s.kind == "count"]
+    assert not [s for s in rec.recognise("Ran 5 km in 20 minutes", now=now, counts=True) if s.kind == "count"]
+
+
+def test_the_fact_layer_has_no_quantity_pattern_of_its_own():
+    from tessellate.ai import factgraph
+
+    assert not hasattr(factgraph, "_QUANTITY")

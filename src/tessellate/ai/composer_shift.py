@@ -14,7 +14,7 @@ import calendar
 import re
 from datetime import date, timedelta
 
-from tessellate.ai import recognise_questions
+from tessellate.ai import realise, recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
 _NUMBERS = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
@@ -35,10 +35,13 @@ _NEAR = lazy_compile(
     re.I,
 )
 _BACK = {"before", "earlier", "prior", "previous", "preceding"}
+#: "what else did I do that week", "notes I made or updated that day" (L-chat-310):
+#: the unit of the window the turn before asked about, said as its days.
+_THAT_UNIT = lazy_compile(r"\b(?:(?:during|in|on|over|for|across|throughout) )?(?:that|the same) (?P<unit>day|week|weekend|fortnight|month)\b", re.I)
 
 
 def _said(day: date, today: date) -> str:
-    return f"{day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
+    return realise.localised_days(f"{day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}"))
 
 
 def _months(day: date, count: int) -> date:
@@ -80,21 +83,62 @@ def _around(text: str, previous: str, today: date) -> str | None:
     return f"what else did I write around {_said(first + (last - first) / 2, today)}?"
 
 
+def frame_window(asked: str, today: date) -> list[str]:
+    """The window the question named, as [first, last] ISO days for the turn's frame, [] when it named none."""
+    window = recognise_questions.question_day(asked, today)
+    return [window[0].isoformat(), window[1].isoformat()] if window else []
+
+
+def _week_day(frame: dict, today: date) -> date | None:
+    """The day "that week" is of: the first date still to come (the week the chip offers), else the first date, else the window's start."""
+    days = [d for d in frame.get("dates") or [] if isinstance(d, str)]
+    days = sorted(d for d in days if d > today.isoformat())[:1] or days or [d for d in frame.get("window") or [] if isinstance(d, str)][:1]
+    try:
+        return date.fromisoformat(days[0]) if days else None
+    except ValueError:
+        return None
+
+
 def _that_week(text: str, last: dict, today: date) -> str | None:
     found = _THAT.match(text)
-    days = [d for d in ((last or {}).get("frame") or {}).get("dates") or [] if isinstance(d, str)]
-    if not found or not days:
-        return None
-    try:
-        day = date.fromisoformat(days[0])
-    except ValueError:
+    day = _week_day((last or {}).get("frame") or {}, today) if found else None
+    if not found or day is None:
         return None
     if found.group("unit").lower() != "week":
         return f"what's on {_said(day, today)}?"
     monday = day - timedelta(days=day.weekday())
-    return f"what is due between {_said(monday, today)} and {_said(monday + timedelta(days=6), today)}?"
+    sunday = monday + timedelta(days=6)
+    #: The year on the second end only: it belongs to both (`recognise_windows._shared_year`); on both ends the window misses.
+    first = _said(monday, today).removesuffix(f" {monday.year}")
+    return f"what is due between {first} and {_said(sunday, today)}?"
+
+
+def _unit_days(unit: str, first: date, last: date) -> tuple[date, date] | None:
+    """The days "that <unit>" names after a window of `first` to `last`: the
+    window itself when it is already that long, else the unit holding its first day."""
+    if unit == "day":
+        return (first, last) if first == last else None
+    if unit == "week":
+        return (first, last) if 1 <= (last - first).days <= 7 else (first - timedelta(days=first.weekday()), first - timedelta(days=first.weekday()) + timedelta(days=6))
+    if unit == "fortnight":
+        return (first, last) if 7 < (last - first).days <= 14 else (first - timedelta(days=first.weekday()), first - timedelta(days=first.weekday()) + timedelta(days=13))
+    if unit == "weekend":
+        saturday = first - timedelta(days=1) if first.weekday() == 6 else first + timedelta(days=(5 - first.weekday()) % 7)
+        return saturday, saturday + timedelta(days=1)
+    return first.replace(day=1), date(first.year, first.month, calendar.monthrange(first.year, first.month)[1])
+
+
+def _that_unit(text: str, previous: str, today: date) -> str | None:
+    found = _THAT_UNIT.search(text)
+    window = recognise_questions.question_day(previous, today) if found else None
+    days = _unit_days(found.group("unit").lower(), window[0], window[1]) if window else None
+    if not days:
+        return None
+    first, last = days
+    said = f"on {_said(first, today)}" if first == last else f"from {_said(first, today)} to {_said(last, today)}"
+    return " ".join(f"{text[:found.start()]} {said} {text[found.end():]}".split()).rstrip(" ?.!") + "?"
 
 
 def follow(text: str, previous: str, last: dict, today: date) -> str | None:
     """The plain question `text` stands for after `previous`, or None."""
-    return _shifted(text, previous, today) or _that_week(text, last, today) or _around(text, previous, today)
+    return _shifted(text, previous, today) or _that_week(text, last, today) or _around(text, previous, today) or _that_unit(text, previous, today)

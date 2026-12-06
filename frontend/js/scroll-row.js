@@ -19,6 +19,7 @@
         button.dataset.side = side === 1 ? "end" : "start";
         button.tabIndex = -1;
         button.setAttribute("aria-hidden", "true");
+        button.setAttribute("aria-label", side === 1 ? "Scroll right" : "Scroll left");
         button.append(Object.assign(document.createElement("i"), { className: `ph ph-caret-${side === 1 ? "right" : "left"}` }));
         button.addEventListener("click", () => {
           bar.scrollBy({ left: side * bar.clientWidth * 0.8, behavior: reducedMotionWanted() ? "auto" : "smooth" });

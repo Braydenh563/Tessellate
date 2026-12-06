@@ -675,7 +675,7 @@
 
   async function docSnippetRename(entry) {
     const shown = [entry.name, ...entry.tags.map((t) => `#${t}`)].join(" ");
-    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename" });
+    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename", required: true });
     if (answer === null || answer === undefined || answer.trim() === shown) return;
     const { name, tags } = docKitSplitName(answer);
     if (!name) return toast(`A ${docKitNoun()} needs a name.`, "info");
@@ -725,7 +725,7 @@
   //: `controller` the ask in flight.
   const docAssist = { proposal: null, controller: null };
 
-  const docAssistModelOff = () => Boolean(modelStatus && modelStatus.ollama_running === false);
+  const docAssistModelOff = () => aiIsOff(true);
 
   //: What an ask is about: the selected lines, widened to whole lines so a
   //: change replaces what it was shown, or the whole file.

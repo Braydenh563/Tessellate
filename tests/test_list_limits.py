@@ -1,4 +1,6 @@
-"""Every list endpoint takes a limit, or says in writing why it does not.
+"""Source text: the rule is that each list route's source names a bound or says why not, which is a property of the code and not of one response.
+
+Every list endpoint takes a limit, or says in writing why it does not.
 
 WORLD_CLASS_PLAN section 10, F2: "25 list endpoints, 3 accept `limit`. Every
 list is O(notebook)." The count in that row was taken with `grep`, which
@@ -34,6 +36,10 @@ BOUNDED = {
     "/chat/tools",
     # The slash commands (ai/slash.py): a registry in code, like the modes.
     "/chat/commands",
+    # MCP tokens: at most MAX_CLIENTS live (20), revoked rows pruned after a while;
+    # sign-in requests: at most MAX_PENDING (20), each gone after ten minutes.
+    "/mcp-clients",
+    "/mcp-oauth/requests",
     "/skills",
     "/extras",
     # The document file types the importer accepts: also a literal.
@@ -101,3 +107,30 @@ def test_the_allowlist_names_routes_that_exist(app_state):
     app = create_app()
     served = {path for _route, path in _routes(app)}
     assert not (BOUNDED - served), f"BOUNDED names routes the app does not serve: {sorted(BOUNDED - served)}"
+
+
+#: Lists that are not named `list_*`, so the walk above does not see them
+#: (WORLD_CLASS_PLAN ARCH-04, L-world-class-11). Each names the line in its
+#: route file that bounds it, or why the whole notebook is the answer.
+NAMED = {
+    "/chat/suggestions": ("routes_chat_meta.py", "return _fill(candidates, asked)"),  # SUGGESTIONS_SHOWN
+    "/entries/link-suggestions": ("routes_entries_relations.py", "if len(suggestions) == 12:"),
+    "/documents/outline": ("routes_documents.py", "document_repo.live(session, limit=OUTLINE_DOCUMENTS)"),
+    # The rows drawn are capped; `ids` stays whole on purpose: it is the Notes
+    # filter's answer, and a filter that drops matches hides notes.
+    "/entries/query": ("../entry/listing.py", "shown = ids[:QUERY_ROWS_MAX]"),
+    "/entries/changes": ("../entry/listing.py", ".limit(CHANGES_IDS_MAX + 1)"),
+    # The graph draws every note by design; documents are capped and the
+    # encoded payload is cached while nothing moves (`_payload_key`).
+    "/graph": ("routes_graph.py", "documents_repo.unshelved(session, GRAPH_DOCUMENT_CAP)"),
+}
+
+
+def test_lists_outside_the_list_name_say_what_bounds_them(app_state):
+    from pathlib import Path
+
+    api = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "api"
+    served = {path for _route, path in _routes(create_app())}
+    for path, (name, bound) in NAMED.items():
+        assert path in served, f"{path} is no longer served; drop it from NAMED"
+        assert bound in (api / name).read_text(encoding="utf-8"), f"{path}: its bound `{bound}` left {name}"

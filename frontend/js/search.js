@@ -67,7 +67,7 @@ let finderCounts = {};
 let finderIndexTotals = {};
 //: The corrected query the hits are for, if the route fixed a typo.
 //: `page` and `more`: the route's paging, for "Show more".
-const finderState = { corrected: "", notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
+const finderState = { total: null, corrected: "", notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
 //: The box's private counters live on `finderState` rather than as four more
 //: top-level lets (tests/test_global_scope_ratchet.py): `timer` the typing
 //: pause, `run` so a slow answer cannot paint over a newer one, `active` the
@@ -82,7 +82,7 @@ const finderState = { corrected: "", notices: [], page: 1, more: false, timer: n
 //: function already knows a board opens its board and not the empty note the
 //: board is stored in, which is exactly the mistake a fresh copy would make.
 const FINDER_OPEN = {
-  note: (hit) => { switchTab("notes"); flashEntry(hit.id); },
+  note: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
   document: (hit) => { switchTab("documents"); openDocument(hit.id); },
   board: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "board", id: hit.id })),
   map: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "map", id: hit.id })),
@@ -98,10 +98,23 @@ const FINDER_OPEN = {
       showNotesSection("ask");
       viewAskHistoryTurn(hit.id);
     } else {
+      //: L562: the index holds one row per chat, so the hit cannot say which turn matched. The chat opens, then
+      //: the first bubble holding a typed word is rung and scrolled to (`flashRevealed`), as a note hit marks its words.
       switchTab("chat");
-      openConversation(hit.id);
+      openConversation(hit.id).then(() => {
+        const terms = finderState.terms().map((term) => term.toLowerCase());
+        const bubbles = [...(document.getElementById("chat-messages")?.children || [])];
+        const turn = terms.length && bubbles.find((bubble) => terms.some((term) => (bubble.textContent || "").toLowerCase().includes(term)));
+        if (turn) flashRevealed(turn);
+      });
     }
   },
+};
+
+//: The query's words and phrases, as the Notes filter would mark them.
+finderState.terms = () => {
+  const query = parseNoteQuery(finderQuery);
+  return [...query.phrases, ...query.words].filter((t) => t.length > 1);
 };
 
 function finderOverlay() { return document.getElementById("finder-overlay"); }
@@ -119,12 +132,15 @@ function finderActions(query) {
       id: label,
       title: label,
       snippet: "",
-      explain: ["an action in the app"],
+      explain: [],
       //: Ranked just under a real content hit on purpose: someone typing
       //: "sourdough" wants their notes, and someone typing "zoom in" gets no
       //: content hits at all, so the ordering only matters in the case where
       //: content exists and should win.
       score: 0.5,
+      //: The place the words name in full goes above content (L-ui-modernisation-32):
+      //: "graph" is Go to Graph before a note called Graph theory.
+      place: Boolean(command.place),
       written: "",
       run: command.run,
     };
@@ -132,6 +148,35 @@ function finderActions(query) {
 }
 
 async function finderSearch(append = false) {
+  //: The composed one-line answer above the results when the query is a
+  //: question (CHAT_PLAN composer everywhere, row 4); asked after the results
+  //: are drawn so it never holds them up, and dropped if a newer search runs.
+  async function finderAnswerLine(query, run) {
+    const line = document.getElementById("finder-answer");
+    if (!line) return;
+    line.classList.add("hidden");
+    line.replaceChildren();
+    if (!/\?\s*$|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query)) return;
+    const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
+    if (run !== finderState.run || !got || !got.answer) return;
+    const text = document.createElement("span");
+    text.textContent = got.answer.text;
+    line.appendChild(text);
+    const id = (got.answer.sources || [])[0];
+    if (id) {
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "ghost small finder-answer-open";
+      open.textContent = "Open the note";
+      open.addEventListener("click", () => {
+        closeFinder();
+        FINDER_OPEN.note({ id });
+      });
+      line.appendChild(open);
+    }
+    line.classList.remove("hidden");
+  }
+
   const run = ++finderState.run;
   finderState.page = append ? finderState.page + 1 : 1;
   const query = finderQuery.trim();
@@ -142,6 +187,7 @@ async function finderSearch(append = false) {
     finderHits = [];
     finderCounts = {};
     finderRenderEmpty();
+    document.getElementById("finder-answer")?.classList.add("hidden");
     return;
   }
   //: **No "Searching" flash.** Reported: "the 'searching...' text keeps
@@ -178,6 +224,7 @@ async function finderSearch(append = false) {
   finderState.corrected = body.corrected || "";
   finderState.notices = body.notices || [];
   finderState.more = Boolean(body.more);
+  if (body.total != null) finderState.total = body.total; // page 1 only: later pages keep it
   if (append) {
     finderHits = [...finderHits.filter((hit) => hit.kind !== "action"), ...(body.hits || []), ...finderHits.filter((hit) => hit.kind === "action")];
     finderRender();
@@ -198,7 +245,7 @@ async function finderSearch(append = false) {
   //: is on, so the other chips still say how many of theirs the query
   //: found. A kind the index holds none of stays a zero either way.
   if (!finderKind) {
-    const found = {};
+    const found = hits.length ? {} : { ...(body.found || {}) };
     for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
@@ -207,6 +254,7 @@ async function finderSearch(append = false) {
   }
   finderHits = [...hits, ...actions];
   finderRender();
+  finderAnswerLine(query, run);
 }
 
 //: Sorting is done here rather than asked of the route because two of the
@@ -216,7 +264,7 @@ async function finderSearch(append = false) {
 function finderSorted() {
   const rows = [...finderHits];
   const sort = document.getElementById("finder-sort")?.value || "best";
-  if (sort === "best" || sort === "category") return rows.sort((a, b) => (b.score || 0) - (a.score || 0));
+  if (sort === "best" || sort === "category") return rows.sort((a, b) => Number(Boolean(b.place)) - Number(Boolean(a.place)) || (b.score || 0) - (a.score || 0));
   const dir = sort === "newest" ? -1 : 1;
   return rows.sort((a, b) => {
     //: An action has no date, and an undated row sorted as the empty string
@@ -233,6 +281,8 @@ function finderSorted() {
 //: which may keep the name "Results".
 function finderResultsRole(results, listing) {
   results.setAttribute("role", listing ? "listbox" : "group");
+  //: A redrawn list has no chosen row yet: the input names none (L-ui-modernisation-357).
+  document.getElementById("finder-input")?.removeAttribute("aria-activedescendant");
 }
 
 function finderRenderEmpty() {
@@ -431,22 +481,31 @@ function finderRenderFilters() {
   });
 }
 
+//: Where a row's group goes when grouped by kind: a place named in full first
+//: (L-ui-modernisation-32), then the chips' order, an unknown kind last.
+function finderGroupAt(hit) {
+  if (hit.place) return -1;
+  const i = FINDER_KINDS.findIndex((k) => k.key === hit.kind);
+  return i < 0 ? 99 : i;
+}
+
+//: The summary says "30 of 152 results" (the route's `total`) and "Nothing matched." at zero, both in the live region (L-ui-modernisation-330).
 function finderRender() {
   const results = document.getElementById("finder-results");
   const summary = document.getElementById("finder-summary");
   if (!results) return;
   finderRenderFilters();
   let rows = finderSorted();
-  results.replaceChildren();
+  results.replaceChildren(); results.parentNode.querySelector(":scope > .finder-more")?.remove();
   finderState.active = -1;
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
     finderRenderNothing(results);
-    if (summary) summary.textContent = finderState.notices.join(" ");
+    if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ");
     return;
   }
   if (summary) {
-    summary.textContent = `${nounCount(rows.length, "result")}${
+    summary.textContent = `${finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result")}${
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
     }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
   }
@@ -469,14 +528,13 @@ function finderRender() {
   //: the category it is filed in, anything else under its kind, in the order of
   //: each group's best row, which is the order `finderSorted` left them in.
   const byCategory = sortMode === "category";
-  const groupOf = (hit) => (byCategory && hit.kind === "note" ? `c:${hit.category || "Uncategorised"}` : `k:${hit.kind}`);
+  const groupOf = (hit) => (hit.place ? "k:place" : byCategory && hit.kind === "note" ? `c:${hit.category || "Uncategorised"}` : `k:${hit.kind}`);
   const grouped = (sortMode === "best" && kinds.length > 1) || (byCategory && new Set(rows.map(groupOf)).size > 1);
   if (grouped && !byCategory) {
-    //: By kind in the chips' own order, and within a kind by the score the
-    //: sort already put them in. A stable sort is what keeps that second
-    //: half true without sorting twice.
-    const rank = Object.fromEntries(FINDER_KINDS.map((k, i) => [k.key, i]));
-    rows = [...rows].sort((a, b) => (rank[a.kind] ?? 99) - (rank[b.kind] ?? 99));
+    //: A place named in full first, under Go to (L-ui-modernisation-32); then by kind in the chips'
+    //: own order, and within a kind by the score the sort already put them
+    //: in. A stable sort is what keeps that last part true without sorting twice.
+    rows = [...rows].sort((a, b) => finderGroupAt(a) - finderGroupAt(b));
   } else if (grouped) {
     const first = new Map();
     rows.forEach((hit) => first.has(groupOf(hit)) || first.set(groupOf(hit), first.size));
@@ -494,7 +552,7 @@ function finderRender() {
       //: nouns ("3 notes"), and printed alone they read as lowercase labels
       //: once the uppercase transform went (the owner: "all lowercase and
       //: hard to see"). The group's size beside it, muted.
-      const word = byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
+      const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
       const label = document.createElement("span");
       label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
       const count = document.createElement("span");
@@ -513,9 +571,9 @@ function finderRender() {
     row.className = "finder-row";
     row.setAttribute("role", "option");
     row.setAttribute("aria-selected", "false");
-    row.dataset.index = String(index);
+    row.id = `finder-option-${index}`; // the input's aria-activedescendant names it (L-ui-modernisation-357)
     //: What a drag or a copy reads the row as (obj-ref.js); a kind that is not an object is skipped there.
-    if (hit.id != null) Object.assign(row.dataset, { obj: `${hit.kind}:${hit.id}`, objTitle: hit.title || "" });
+    Object.assign(row.dataset, { index: String(index) }, hit.id != null ? { obj: `${hit.kind}:${hit.id}`, objTitle: hit.title || "" } : {});
     const head = document.createElement("span");
     head.className = "finder-row-head";
     const title = document.createElement("span");
@@ -599,14 +657,14 @@ function finderRender() {
     results.appendChild(row);
   });
   if (finderState.more) {
-    //: Past the list's options, not one of them: a listbox holds results, and
-    //: this is an action on the list, reached by Tab or the pointer.
+    //: Past the list's options, not one of them: a listbox holds results only (axe aria-required-children),
+    //: so this action on the list is the listbox's next sibling, reached by Tab or the pointer.
     const more = document.createElement("button");
     more.type = "button";
     more.className = "ghost small finder-more";
     setLabel(more, "ph:caret-down Show more results");
     more.addEventListener("click", () => finderSearch(true));
-    results.appendChild(more);
+    results.after(more);
   }
 }
 
@@ -632,6 +690,7 @@ function finderMove(step) {
   finderState.active = next;
   row.setAttribute("aria-selected", "true");
   row.classList.add("is-active");
+  document.getElementById("finder-input")?.setAttribute("aria-activedescendant", row.id);
   //: The list's own `scrollTop`, never `scrollIntoView`, which walks every
   //: scrolling ancestor including the page (DESIGN.md, the recipe index).
   if (top < seen.top) box.scrollTop = top;
@@ -642,6 +701,7 @@ function finderMove(step) {
 //: asks for documents); a caller cannot set `finderKind` itself before this
 //: file has loaded.
 function openFinder(prefill = "", opts = {}) {
+  surfaceBuild("finder");
   const overlay = finderOverlay();
   if (!overlay) return;
   if (typeof opts.kind === "string") finderKind = opts.kind;
@@ -688,30 +748,36 @@ function syncFinderStar() {
 
 function wireFinder() {
   const overlay = finderOverlay();
-  const input = document.getElementById("finder-input");
-  if (!overlay || !input) return;
-  input.addEventListener("input", () => {
-    finderQuery = input.value;
-    syncFinderStar();
-    clearTimeout(finderState.timer);
-    //: Long enough that a typist does not fire a query per letter, short
-    //: enough that the list feels attached to the keyboard. The abort is the
-    //: `finderState.run` counter rather than an AbortController because the route
-    //: is cheap and a cancelled fetch mid-index-read is not.
-    finderState.timer = setTimeout(finderSearch, 180);
+  if (!overlay) return;
+  //: The box's own controls are wired when its surface is built (the first open, L-world-class-530);
+  //: the overlay's backdrop and Escape are live from load.
+  onSurface("finder", () => {
+    const input = document.getElementById("finder-input");
+    input.addEventListener("input", () => {
+      finderQuery = input.value;
+      syncFinderStar();
+      clearTimeout(finderState.timer);
+      //: Long enough that a typist does not fire a query per letter (keys land
+      //: about 150 ms apart), short enough for the list under 150 ms from the last
+      //: key: the route answers in 10 to 30 ms, so 180 here was the whole wait
+      //: (UI_MODERNISATION Find anything row 2). The abort is the
+      //: `finderState.run` counter rather than an AbortController because the route
+      //: is cheap and a cancelled fetch mid-index-read is not.
+      finderState.timer = setTimeout(finderSearch, 90);
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") { event.preventDefault(); finderMove(1); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); finderMove(-1); }
+      else if (event.key === "Enter") {
+        const rows = [...document.querySelectorAll("#finder-results .finder-row")];
+        const row = rows[finderState.active] || rows[0];
+        if (row) { event.preventDefault(); row.click(); }
+      }
+    });
+    document.getElementById("finder-sort")?.addEventListener("change", finderRender);
+    document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
+    document.getElementById("finder-close")?.addEventListener("click", closeFinder);
   });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowDown") { event.preventDefault(); finderMove(1); }
-    else if (event.key === "ArrowUp") { event.preventDefault(); finderMove(-1); }
-    else if (event.key === "Enter") {
-      const rows = [...document.querySelectorAll("#finder-results .finder-row")];
-      const row = rows[finderState.active] || rows[0];
-      if (row) { event.preventDefault(); row.click(); }
-    }
-  });
-  document.getElementById("finder-sort")?.addEventListener("change", finderRender);
-  document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
-  document.getElementById("finder-close")?.addEventListener("click", closeFinder);
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) closeFinder();
   });
@@ -760,7 +826,7 @@ async function saveFinderSearch() {
   const already = finderSavedAs(query);
   if (already.length) {
     await persistSavedFinds(savedFinds().filter((item) => !already.includes(item)));
-    toast("Removed the saved search.");
+    toast(voiceLine("done", "Removed the saved search"));
     return;
   }
   const name = await promptDialog("Name this search", query.slice(0, 40), { confirmLabel: "Save search" });
@@ -773,7 +839,7 @@ async function saveFinderSearch() {
 }
 
 async function renameSavedFind(item) {
-  const name = await promptDialog("Rename this search", item.name, { confirmLabel: "Rename" });
+  const name = await promptDialog("Rename this search", item.name, { confirmLabel: "Rename", required: true });
   if (!name || name === item.name) return;
   const next = savedFinds()
     .filter((other) => other.name !== name)
@@ -826,3 +892,23 @@ function renderSavedFinds() {
   }
 }
 renderSavedFinds();
+
+//: L592: the Notes sidebar's field. Enter hands its words to the finder, Escape clears it. The notes
+//: surface is built lazily, so the field is wired when it appears (or now, if it already has).
+//: A statement, not a named function: the shared scope is capped (test_global_scope_ratchet).
+onSurface("notes", () => {
+  renderSavedFinds(); // the sidebar list is built with the surface, after this file may have run (L-world-class-160)
+  const box = document.getElementById("sidebar-find");
+  if (!box || box.dataset.wired) return;
+  box.dataset.wired = "1";
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      openFinder(box.value.trim(), { kind: "" });
+      box.value = "";
+    } else if (event.key === "Escape" && box.value) {
+      event.stopPropagation();
+      box.value = "";
+    }
+  });
+});

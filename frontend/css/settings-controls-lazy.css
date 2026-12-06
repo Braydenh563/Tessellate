@@ -76,6 +76,28 @@
 #settings-modal :is(.select-shell > .setting-reset, .select-shell + .setting-reset) {
   margin-inline-start: var(--space-2);
 }
+/* A form row keeps its reset's slot from 820 up (L416): the Bin row at 820
+   had 12px to spare, so the 28px reset that appears on a change wrapped to a
+   line of its own (the row 32 to 57px), and at 1440 the label gave way and
+   the field moved 37px. Every form row reserves the slot, so the fields keep
+   one right edge and a reset appears without moving anything: the per-row
+   mark of a changed setting. */
+@media (min-width: 820px) {
+  #settings-modal .settings-section .row:has(> label:first-child:not(.setting-check):not(.check-row):not(.checkbox-label)) {
+    position: relative;
+    padding-inline-end: calc(var(--control-h-dense) + var(--space-2));
+  }
+  #settings-modal .settings-section .row:has(> label:first-child:not(.setting-check):not(.check-row):not(.checkbox-label)) > .setting-reset {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  /* The label's 16rem floor gives the slot back, or every row wraps at 820. */
+  #settings-modal .settings-section .row > label:first-child:not(.setting-check):not(.check-row):not(.checkbox-label) {
+    flex-basis: calc(16rem - var(--control-h-dense) - var(--space-2));
+  }
+}
 /* On a phone the actions are ordered after the title (`order: 2`); the reset
    goes after them, so the '?' stays to its left. */
 @media (max-width: 599.98px) {
@@ -105,7 +127,7 @@
 }
 
 /* A backup row's origin label sits on three tints, like Skills' rows (the
-   rule for those is in 08-consistency.css): "Automatic daily backup" measured
+   rule for those is in 07-whiteboard-misc.css): "Automatic daily backup" measured
    4.27:1 in light, muted on rgb(219, 219, 221) (UX audit 2026-10-19). It takes
    the ink. The warn label keeps its tone. */
 #backup-list > li .chip.item-label:not(.is-yours, .is-ok, .is-warn) {
@@ -279,6 +301,17 @@
   margin-inline-start: 0;
 }
 
+/* A notice's action is not a text action under a sentence: it ends the notice's row
+   at the right (08-consistency.css, `.notice`), which the outdent above undid once the
+   row wrapped at 360 (Open packages at the left, 205px short of the edge). */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: auto;
+}
+
 /* A collapsed hint keeps no gap under the title (1610: controls sat 6px low). */
 .setting-label > .setting-hint.is-collapsed {
   margin-top: calc(-1 * var(--space-1));
@@ -338,4 +371,131 @@
 }
 .searxng-host > .searxng-diy[open] > summary {
   margin-bottom: var(--space-3);
+}
+/* --- what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) ---
+   Rows on `.entry-item`, the list recipe, so this needs only what makes a
+   derived fact read as one: the text large enough to judge, the provenance
+   quiet under it, and the row's actions where every other list already puts
+   them. Nothing here sets a colour, a radius or a spacing that is not a
+   token. */
+.learned-row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
+  grid-template-areas: "head text acts" "head meta acts";
+  column-gap: var(--space-3);
+  align-items: center;
+}
+.learned-row > .learned-acts {
+  grid-area: acts;
+}
+.learned-row-head {
+  grid-area: head;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.learned-text {
+  grid-area: text;
+  margin: 0;
+  /* The claim is the row. A note title elsewhere in the app is `--text-lg`
+     inside a list row; a derived sentence is body copy, and reading it is
+     the whole action this screen asks for. */
+  font-size: var(--text-body);
+  color: var(--ink);
+  /* One derived claim can be three hundred characters (facts.py's
+     MAX_SENTENCE_CHARS) and can hold a pasted identifier with no spaces in
+     it, which would otherwise widen the row, the list and the modal. */
+  overflow-wrap: anywhere;
+}
+.learned-meta {
+  grid-area: meta;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+@media (max-width: 599.98px) {
+  .learned-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "text" "meta" "acts";
+    row-gap: var(--space-2);
+  }
+}
+/* A row with no kind chip (the confirmed patterns) has no head column: text and
+   meta at the left, the actions at the right (L-ui-modernisation-306: a ~160px
+   empty column pushed the text right and left Edit at the card's top left). */
+@media (min-width: 600px) {
+  .learned-row-solo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "text acts" "meta acts";
+  }
+}
+@media (max-width: 599.98px) {
+  .learned-row-solo {
+    grid-template-areas: "text" "meta" "acts";
+  }
+}
+/* The pager sits under the list, not beside it: the count belongs between
+   its two buttons, which is where a reader looks for "where am I". */
+#learned-pager {
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-2);
+}
+/* Each switch is a `.setting-check`, the app's own on/off recipe (DESIGN.md's
+   index), which already owns the row's padding, radius, hover and
+   fill-when-on. Settings' own `.setting-check + .setting-check` rule supplies
+   the gap between them, so all this group adds is the master's separation. */
+/* The master is not one of the seven and must not look like one: it is the
+   answer to "stop all of this now", and a person looking for that should not
+   have to read seven rows to find it. A gap is the whole separation, because
+   the seven below it are a stack (08-consistency.css: hairline between,
+   rounded at the two outer ends) and the master is a row on its own, which
+   that contract already draws correctly once it is not adjacent to them.
+   `.learned-switch-stack` in the markup is what makes it not adjacent. */
+#learned-switches .learned-master {
+  margin-bottom: var(--space-3);
+}
+
+/* About's facts as tiles (L-ui-modernisation-36): one fact per tile, the name over its value, two columns
+   from the tablet width and one on a phone. The lead paragraph above is the only running text. */
+.about-lead {
+  margin: 0 0 var(--space-6);
+}
+
+.about-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  text-align: left;
+}
+
+@media (min-width: 600px) {
+  .about-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.about-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+}
+
+.about-fact dt {
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+
+.about-fact dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+/* The licence tile carries a sentence and a link, so it takes the full row. */
+.about-fact:last-child {
+  grid-column: 1 / -1;
 }

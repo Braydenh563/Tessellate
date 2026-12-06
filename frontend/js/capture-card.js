@@ -124,7 +124,7 @@
     const foot = captureCardEl("div", "capture-card-foot");
     const close = captureCardEl("button", "ghost small", { type: "button", "data-cc": "close", title: "Close (Esc)" });
     close.textContent = "Close";
-    const save = captureCardEl("button", "accent small", { type: "button", "data-cc": "save", title: "Save (Ctrl+Enter)" });
+    const save = captureCardEl("button", "accent small", { type: "button", "data-cc": "save", title: "Save (Ctrl+Enter or Ctrl+S)" });
     save.textContent = "Save";
     foot.append(captureModeSeg(), captureCardEl("span", "capture-card-spacer"), close, save);
     root.append(
@@ -149,8 +149,21 @@
       const mode = event.target.closest(".capture-card-modes button")?.dataset.mode;
       if (mode) setCaptureMode(mode);
     });
-    captureCardField("close").addEventListener("click", closeCaptureCard);
+    captureCardField("close").addEventListener("click", () => closeCaptureCard());
+    document.addEventListener("focusin", captureCardCovers);
     captureCardField("save").addEventListener("click", saveCaptureCard);
+  }
+
+  //: **A Tab out of the card never lands under it** (WCAG 2.4.11; zoom.js at
+  //: 320x256: the empty list's "Capture a note" sat under the open card, 370px
+  //: of a 256px window). The card floats over the list, so a control it covers
+  //: that takes the focus shuts it, the draft kept, the focus left where it went.
+  function captureCardCovers(event) {
+    const { root, host } = captureCard;
+    if (!root || root.hidden || !host || host.contains(event.target) || !event.target.getBoundingClientRect) return;
+    const a = root.getBoundingClientRect();
+    const b = event.target.getBoundingClientRect();
+    if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) closeCaptureCard(false);
   }
 
   function captureCardKeys(event) {
@@ -158,7 +171,8 @@
       event.preventDefault();
       event.stopPropagation();
       closeCaptureCard();
-    } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    } else if ((event.key === "Enter" || event.key.toLowerCase() === "s") && (event.ctrlKey || event.metaKey) && !event.altKey) {
+      //: Ctrl+S too (L-ui-modernisation-329): the Capture tab's button names it, so the card takes both.
       event.preventDefault();
       saveCaptureCard();
     }
@@ -296,15 +310,19 @@
     captureCard.settle();
   }
 
+  //: **No layout between mounting and focus** (L-ui-modernisation-336: focus 259 ms at 4x, and the scroll it
+  //: started read the page again in navigation-scroll.js). The caret is placed before the focus, which keeps
+  //: it, and the focus does not scroll: the card is in the bar just pressed, and `settle` brings it fully
+  //: into view once the layout has settled.
   function focusCaptureCard() {
     if (captureCard.mode === "todo") {
       const inputs = [...captureCardField("rows").querySelectorAll("input")];
-      (inputs.find((input) => !input.value) || inputs.at(-1))?.focus();
+      (inputs.find((input) => !input.value) || inputs.at(-1))?.focus({ preventScroll: true });
       return;
     }
     const body = captureCardField("body");
-    body.focus();
     body.setSelectionRange(body.value.length, body.value.length);
+    body.focus({ preventScroll: true });
   }
 
   // --- The draft ---------------------------------------------------------------
@@ -372,15 +390,17 @@
     captureCard.root.hidden = false;
     captureCard.host.classList.add("is-open");
     //: A bar's To-do icon opens the card as a list; anything else keeps the mode the draft was in.
-    setCaptureMode(from?.closest?.(".capture-bar-todo") ? "todo" : captureCard.mode);
+    setCaptureMode(from?.closest?.(".capture-bar-list") ? "todo" : captureCard.mode);
   }
 
-  function closeCaptureCard() {
+  //: `refocus` false when the focus has already gone on to something else (`captureCardCovers`).
+  function closeCaptureCard(refocus = true) {
     //: The desk's note is a window that rests when it closes: what it held back goes with it.
     if (captureCard.discardOnClose && captureCard.root.dataset.stage) discardCaptureStage();
     keepCaptureDraft();
     captureCard.root.hidden = true;
     captureCard.host.classList.remove("is-open");
+    if (refocus !== true) return captureCard.settle();
     captureCard.returning = true;
     captureCard.host.querySelector(".capture-bar-input")?.focus({ preventScroll: true });
     setTimeout(() => {
@@ -423,6 +443,7 @@
       captureCardStatus("Write something first, then save.", true);
       return;
     }
+    if (captureNeedsWords.overLimit(text, (message) => captureCardStatus(message, true))) return;
     captureCard.saving = true;
     const button = captureCardField("save");
     button.disabled = true;

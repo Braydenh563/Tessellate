@@ -15,11 +15,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text, worker_text
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
-WORKER = (ROOT / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+CANVAS = canvas_text()
+WORKER = worker_text()
 
 
 def _function(text: str, name: str) -> str:
@@ -97,7 +97,7 @@ def test_the_label_pass_never_keeps_two_overlapping_names() -> None:
             "alts": [{"x": x, "y": y - 15, "left": x - w / 2, "right": x + w / 2, "top": y - 22, "bottom": y - 8}],
         })
     discs = [{"id": it["id"], "x": it["x"], "y": it["y"] - 15, "r": 5} for it in items]
-    fn = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox")
+    fn = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcLabelRing") + _function(CANVAS, "gcClampBox") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
     out = _run(fn + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps(items)}, {json.dumps(discs)})))")
     assert 0 < len(out) < len(items)  # some culled, some named
     for i, a in enumerate(out):

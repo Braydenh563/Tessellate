@@ -1,0 +1,471 @@
+// chat-turn.js, part 3: the stages after the stream (failure, teardown, painting the answer, saving it, the checkpoint). Shares the ChatTurnKit object with chat-turn.js.
+(() => {
+  const Kit = window.ChatTurnKit;
+
+
+  // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
+  Object.assign(Kit.chatSendTurn.stage, {
+    // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
+    fail(t, error) {
+      const { status, timeline, viewing } = t;
+      if (error.name === "AbortError") {
+        t.stopped = true;
+        if (viewing()) status.textContent = "Stopped.";
+      } else {
+        // The timeline is this turn's own, detached or not, so it is always
+        // marked failed; only the shared status line is conditional.
+        //: The step names what failed, in the server's own plain sentence
+        //: (owner, 2026-10-17: the old fixed line said nothing). A message
+        //: too long to be a sentence, or none, falls back to a line that still
+        //: says what to do next.
+        t.miss = error instanceof TypeError;
+        const said = String(error.message || "").trim();
+        timeline.failRunningStep(
+          said && said.length <= 160 ? said : "The model stopped before it finished. Try again, or check Settings, Models."
+        );
+        t.failure = said && said.length <= 160 ? said : "The model stopped before it finished.";
+        if (viewing()) {
+          status.textContent = error.message;
+          status.classList.add("error");
+        }
+      }
+    },
+    // Runs however the stream ended: queue released, chrome reset, the run closed.
+    teardown(t) {
+      const { opts, input, bubble, timeline, pending, controller, convRef, viewing } = t;
+      clearTimeout(t.slowLoad);
+      //: Until `sendChatMessage` returns, a message sent here is queued, not a second turn racing this save.
+      chatQueue.finishing.add(convRef);
+      opts.finishing = convRef;
+      // Whatever happened, answered, stopped, errored, the turn is no longer
+      // generating, so the signal that says it is has to come down here rather
+      // than on any one success path.
+      bubble.classList.remove("is-generating");
+      // The one place the trailing progress line is taken down, the turn is
+      // genuinely over here, whether it ended, errored or was aborted. The flag
+      // goes up *first*: see `clearPending` for the callback that used to run
+      // after this line and put the node straight back.
+      t.turnEnded = true;
+      pending.remove();
+      //: **Every visual "still working" state comes down here, on every exit.**
+      //:
+      //: Reported with a screenshot of a finished skill run still showing both
+      //: the streaming caret and "Writing the answer…". `finalise()` was called
+      //: on the success path only, so a turn that ended any other way, an
+      //: error, a stop, the round limit, kept the caret blinking on prose that
+      //: had stopped arriving. It is idempotent, so calling it here as well
+      //: costs nothing and closes every path at once, which is the property the
+      //: success-path-only version could never have.
+      timeline.finalise?.();
+      //: Whatever step group is unfinished stops saying "Working", see
+      //: `agentTimeline.finish`.
+      timeline.finish?.();
+      //: …and the same for this turn's row in the activity panel, on the same
+      //: every-exit reasoning: a row still saying "Running" after the turn
+      //: errored or was stopped is the panel telling a lie for the rest of the
+      //: session. `stoppedAtStep`/`pausedForManual` come from the `result`
+      //: event, so the row can say *how* it ended rather than only that it did.
+      const endState = t.stopped
+        ? "stalled"
+        : t.pausedForManual
+          ? "paused"
+          : typeof t.stoppedAtStep === "number"
+            ? t.activityRun?.steps?.[t.stoppedAtStep]?.state === "failed"
+              ? "failed"
+              : "stalled"
+            : "done";
+      endAgentRun(t.activityRun, { state: endState });
+      //: The transcript is not a live region (deltas every 66 ms would be read
+      //: word by word), so a finished answer is said once (audit 1028 E35).
+      if (endState === "done" && viewing()) announce(timeline.text());
+      //: …and Atlas's face says how it went, for a moment.
+      if (typeof setAtlasMood === "function") {
+        setAtlasMood(endState === "done" ? "happy" : endState === "failed" ? "surprised" : "calm", 5000);
+      }
+      // Only if it is still ours. Switching away and sending a second message
+      // installs a new controller, and this line firing late would null it, 
+      // leaving Stop wired to nothing while a stream was genuinely running.
+      if (chatController === controller) {
+        chatController = null;
+        matchReasonBadge.reveal();
+        $("chat-messages").removeAttribute("aria-busy"); // end, error and Stop all land here
+        Kit.stopChatTimer();
+        syncEmblemBusy();
+        // The turn is over: it is saved (or about to be) and a reload of this
+        // thread will render it like any other. Re-attaching these nodes after
+        // that point would show it twice.
+        if (chatStreaming?.conv === convRef) chatStreaming = null;
+      }
+      // The composer belongs to whatever conversation is on screen. A turn that
+      // finishes after the reader has moved on must not re-enable, refocus or
+      // re-label the box they are now typing into, releaseChatComposer already
+      // put it back when they switched.
+      if (viewing()) {
+        input.disabled = false;
+        show("chat-send");
+        //: The focus goes back to the box only from the Stop button (which
+        //: took it when the answer began, `sendChatMessage`) or from nowhere:
+        //: a reader who moved to the search box or the sidebar while the
+        //: answer streamed keeps their place, rather than having the box take
+        //: it as the answer ends (the review, 2026-09-27).
+        const fromStop = document.activeElement === $("chat-stop") || document.activeElement === document.body;
+        hide("chat-stop");
+        //: Without a scroll (L-ui-modernisation-353): the box is in the dock, always on screen, and a focus
+        //: that scrolls lays out the page the answer has just grown, in the turn's last task.
+        if (fromStop) input.focus({ preventScroll: true });
+      }
+    },
+    // The finished answer drawn: sources, citations, why trail, footer, resume controls.
+    paint(t) {
+      const { opts, question, bubble, recordsHolder, timeline, startedAt, toolEvents, touchedItems, effectiveUseTools, clearPending } = t;
+      clearPending();
+      timeline.finalise();
+      //: **The citations go back in after the final render.** Same defect as the
+      //: Ask box's, one surface over and for the same reason: `onGrounding` writes
+      //: the markers straight into the answer during the stream, and `finalise()`
+      //: re-renders every prose step from its raw markdown, throwing all of them
+      //: away a few milliseconds later. The grounding event always arrives before
+      //: `done`, so this was true of every answer that had any.
+      //: Built once, here, and handed to both the citation pass and the panel,
+      //: so the digit in the prose and the digit on the row are the same number
+      //: by construction rather than by two functions agreeing about order.
+      const turnSources = chatSourcesFrom({
+        meta: t.meta,
+        toolEvents,
+        touched: [...touchedItems.values()],
+        sentences: t.groundingSentences,
+        composed: Boolean(t.meta?.composed),
+      });
+      //: The page this turn went out to read, for a spoken ask about that page
+      //: (`webFollowUp`, web-clip.js).
+      chatWeb.lastUrl = turnSources.find((source) => source.kind === "web" && source.url)?.url || null;
+      if (t.groundingSentences?.length) {
+        addInlineCitations(
+          bubble.querySelectorAll(".bubble-answer"),
+          t.groundingSentences,
+          t.meta?.raw_results || [],
+          turnSources
+        );
+      }
+      const answerEls = bubble.querySelectorAll(".bubble-answer");
+      placeAnswerFigures(answerEls, t.meta, question);
+      //: Who wrote it (INBOX 1300 C14), as a badge beside the name in the head.
+      const head = bubble.querySelector(".msg-role");
+      const model = t.stats?.model || t.meta?.answered_by;
+      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped });
+      //: An answer's one acting offer, the Ask box's (`digestOffer`): a place's link.
+      if (t.chatOffer) ensureModule("askCompose").then(() => digestOffer([...bubble.querySelectorAll(".bubble-answer")].pop(), t.chatOffer)).catch(() => {});
+      const answerRaw = timeline.text();
+      const thinkingRaw = timeline.thinkingText();
+      //: **The Sources panel replaces the old "N matching notes" disclosure here.**
+      //: It is a superset, it carries the same retrieved notes and adds the
+      //: files and pages the turn read and the things it opened, which had no
+      //: home at all. `renderRecordsDetails` stays for the Ask tab, which has one
+      //: answer rather than a thread and no tool events to fold in.
+      const sourcesPanel = chatSourcesPanel({
+        meta: t.meta,
+        toolEvents,
+        touched: [...touchedItems.values()],
+        sources: turnSources,
+      });
+      if (sourcesPanel) recordsHolder.appendChild(sourcesPanel);
+      if (t.chatTip) {
+        const tip = document.createElement("p");
+        tip.className = "muted answer-tip";
+        tip.textContent = t.chatTip;
+        recordsHolder.prepend(tip);
+      }
+      //: Why this answer (B30), the Ask box's own fold, after the sources.
+      if (t.whyLines) ensureModule("askCompose").then(() => drawWhyTrail(recordsHolder, t.whyLines)).catch(() => {});
+      // INBOX 272 part 1: drawn once the stream is over, same reason
+      // `groundingSentences` waits (a notice inserted mid-stream is inside a
+      // bubble the live renderer is about to rebuild from raw markdown).
+      //: Drawn by `replyFinish` (`finishReply` above), above the facts line.
+      // What this answer cost: model, wall-clock time, tokens, speed.
+      const elapsedMs = Math.round(performance.now() - startedAt);
+      //: For the status bar's AI dot (Placed 2026-09-09 item 99 (c)).
+      if (t.stats) {
+        lastAnswerFacts = { model: model || "", ms: elapsedMs, used: Number(t.stats.prompt_tokens) || 0, window: Number(t.stats.context_tokens) || 0 };
+        renderAiPill();
+      }
+      // A turn that only ran tools still cost time and tokens, so it gets a meta
+      // line too: previously an agent turn with no prose showed nothing at all.
+      //: **Who wrote it, in the head** (the owner, 2026-10-10: "should say if the
+      //: composer or a specific ai model generated it"; INBOX 1300 C14: "a badge
+      //: or smnth similar"): the `replyByline` chip through `finishReply` above,
+      //: From your notes, the model, or Composer when the app answered itself.
+      //: Stop before the first word left a bubble with a name and no body
+      //: (HR9); it says what happened where the answer would have been.
+      if (t.stopped && !answerRaw && !toolEvents.length) {
+        bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent: "Stopped before an answer." }));
+      }
+      if (answerRaw || toolEvents.length) {
+        bubble.appendChild(
+          messageMetaLine({
+            model,
+            elapsedMs,
+            stats: t.stats,
+            toolCount: toolEvents.length,
+            rounds: t.stats?.round || 0,
+            usedTools: effectiveUseTools,
+            stopped: t.stopped,
+          })
+        );
+      }
+      // A turn that stopped short offers the way onward, in the two shapes it can
+      // take. Not shown when the user pressed Stop, they know why it ended, and
+      // not when a skill run finished every step it had.
+      // A run that stopped early is exactly the kind of thing you find out about
+      // ten minutes later, having walked away from a long job (§36E). The Resume
+      // button below is the fix in the moment; this is the record afterwards.
+      // A deliberate manual-mode pause is not a failure and not something to
+      // notify about ten minutes later, the person is sitting right here
+      // waiting for the Continue button, which is the whole point of asking for
+      // it. Only an *unplanned* stop (a real failure, or running out of rounds)
+      // earns the notification.
+      if (!t.stopped && !t.pausedForManual && (t.stoppedAtStep !== null || t.ranOutOfRounds)) {
+        recordNotification({
+          kind: "run",
+          title: opts.skill ? `“${opts.skill}” stopped early` : "A long answer stopped early",
+          detail:
+            t.stoppedAtStep !== null
+              ? `Got as far as step ${t.stoppedAtStep + 1}. Reopen the chat to resume.`
+              : "It ran out of rounds. Reopen the chat to continue.",
+          key: `run:${opts.skill || "answer"}:${Date.now()}`,
+          action: { tab: "chat" },
+        });
+      }
+      //: **A run you stopped can be picked up again** ("cant continue canceled
+      //: skills??"): the `!stopped` guard belongs on the notification above, not on
+      //: the resume button; Stop means "not right now". A rewrite of the step that
+      //: stalled (Phase D) runs that step alone, so the rest can still resume.
+      //: Built from this turn's state or, on reopen, the copy saved with the turn.
+      const resumeState = {
+        skill: opts.skill || null,
+        skillInputs: opts.skillInputs || {},
+        stopped: t.stopped,
+        stoppedAtStep: t.stoppedAtStep,
+        pausedForManual: t.pausedForManual,
+        ranOutOfRounds: t.ranOutOfRounds,
+        hasTools: toolEvents.length,
+        cutWords: Boolean(answerRaw), // a plain stopped answer offers Continue (E60)
+        useTools: effectiveUseTools,
+      };
+      Kit.appendRunResumeControls(bubble, { ...resumeState, timeline });
+      chatScrollToEnd();
+      Object.assign(t, { answerRaw, thinkingRaw, turnSources, elapsedMs, resumeState, model });
+    },
+    // What the turn started or changed: refresh after tool writes, and a skill handed over to the page.
+    settle(t) {
+      const { recordsHolder } = t;
+      if (t.toolsActed) refreshAfterToolChanges(); // the AI changed real data
+      if (t.handoff) {
+        // Start the run as its own message, down the same path the Skill dropdown
+        // uses: so the plan, the ticked steps, the change list and every Undo
+        // work here exactly as they do when the user picks the skill themselves.
+        // Run in a later task because this turn is still finishing: it re-enables
+        // the input box in `finally`, and the run needs to disable it again.
+        //: A plan the model drew waits for Run the plan (row 3: approved once,
+        //: with each step's writes listed); a skill the person saved starts.
+        const plan = t.handoff;
+        //: A skill by sentence or by the model asks the same way (decision 75): a press or a typed yes is the consent.
+        //: A typed yes already agreed (`consented`, `ai/consent.py`), so it starts with no card.
+        const start = plan.type === "run_plan" ? () => startPlannedRun(plan.goal, plan.steps) : () => startSkill({ name: plan.skill }, plan.inputs || {});
+        const ask = plan.type === "run_plan" ? plan : { goal: `Run the skill “${plan.skill}”?`, steps: plan.changes_notes ? ["It can change your notes. Each change can be undone."] : [], runLabel: "Run the skill", running: `Starting “${plan.skill}”`, consent_id: plan.consent_id, ask_label: plan.ask_label };
+        if (plan.consented) start();
+        else showWaiting(recordsHolder, planProposalCard, ask, start);
+      }
+    },
+    // The model returned nothing: restore the old answer, or say why and offer a way forward.
+    empty(t) {
+      const { opts, bubble, timeline, model } = t;
+      // The model returned nothing. This used to return early and leave the
+      // bubble sitting there with the notes disclosure, no answer, no error and
+      // no buttons: a dead end with nothing to click and nothing explaining it.
+      if (opts.replaceLast) {
+        //: No new answer: the old one goes back (audit 1029 H7).
+        bubble.remove();
+        if (opts.restore) $("chat-messages").appendChild(opts.restore);
+        toast("The model returned nothing that time. Try again.", "info");
+        return;
+      }
+      // A turn that ended by starting a skill said nothing on purpose, the run
+      // below is the answer. Complaining that the model wrote nothing would be
+      // wrong, and the retry button would re-run the choosing turn rather than
+      // the skill.
+      if (!t.stopped && !t.handoff && !t.asked) {
+        const note = document.createElement("p");
+        note.className = "muted";
+        //: A failed turn says why (the server's own sentence) and offers the
+        //: way out: Try again, and Settings, Models (audit 1031 HR2, AI6).
+        note.textContent = t.miss
+          ? "Can't reach the app. Is it open?"
+          : t.failure || "The model wrote nothing. Try again, or ask it another way.";
+        timeline.ensureAnswerBox().replaceChildren(note);
+        // Retry and delete at minimum, so there's always a way forward.
+        (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
+          chatMessageActions([
+            { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer() },
+            ...(t.failure ? [{ label: "ph:gear", title: "Open Settings, Models", onClick: () => openSettingsModal("models") }] : []),
+            { label: "ph:trash", title: "Delete this message", onClick: () => Kit.removeChatBubble(bubble) },
+          ])
+        );
+        chatScrollToEnd();
+      }
+    },
+    // The finished turn kept in memory and saved to the conversation, replacing or appending.
+    async persist(t) {
+      const { opts, question, bubble, convRef, viewing, answerRaw, turnSources } = t;
+      // Per-message actions: one shared list with the reopened-conversation path,
+      // see `assistantMessageActions` for why that matters (it places the row).
+      Kit.assistantMessageActions({ bubble, text: answerRaw, question });
+      bubble.answerSources = t.meta?.raw_results || [];
+      if (opts.priorVersions?.length) {
+        Kit.assistantMessageActions.pager(bubble, [...opts.priorVersions, { text: answerRaw, sources: bubble.answerSources, made_at: new Date().toISOString() }]);
+      }
+
+      // Regenerate replaces the last turn; a normal send appends a new one.
+      chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
+      const turnRecord = { question, answer: answerRaw, objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}) };
+      if (opts.replaceLast && convRef.turns.length) convRef.turns[convRef.turns.length - 1] = turnRecord;
+      else convRef.turns.push(turnRecord);
+      // Persist the finished turn so the chat survives restarts. A checkpoint
+      // still on its way is let land first, so this sees its id and replaces its
+      // row rather than racing it to create a second conversation.
+      if (t.checkpointRun) await t.checkpointRun;
+      try {
+        const payload = Kit.chatTurnPayload(t, turnRecord);
+        if (convRef.private) {
+        } else if (convRef.id === null) {
+          const created = await apiJson("/conversations", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          convRef.id = created.id;
+          if (viewing()) {
+            $("chat-title").textContent = created.title;
+            renderChatUsage(created.tokens);
+          }
+          // A name typed before the first message was sent beats both the
+          // question-derived title and the model's. See `renameCurrentConversation`.
+          const namedByHand = applyPendingChatTitle(created.id, viewing());
+          // Let the AI name the thread once there's something to name. Silent
+          // best-effort: the question-derived title stays if the model can't.
+          if (!namedByHand) {
+            apiJson(`/conversations/${created.id}/retitle`, { method: "POST", silent: true })
+              .then((named) => {
+                if (chatConv.id === created.id) $("chat-title").textContent = named.title;
+                loadConversationList();
+              })
+              .catch(() => {});
+          }
+        } else if (opts.replaceLast || t.checkpointed) {
+          // `checkpointed` matters as much as `replaceLast` here: a long agent
+          // turn has already written a row for this exchange (see checkpointTurn),
+          // so appending would leave the conversation holding the same question
+          // twice: once half-finished and once complete.
+          const saved = await apiJson(`/conversations/${convRef.id}/turns/last`, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          });
+          if (viewing()) renderChatUsage(saved.tokens);
+        } else {
+          const saved = await apiJson(`/conversations/${convRef.id}/turns`, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          if (viewing()) renderChatUsage(saved.tokens);
+        }
+        bubble.turnIndex = convRef.turns.length - 1;
+        for (const send of bubble.saving.splice(0)) send();
+        loadConversationList();
+      } catch {
+        toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(answerRaw)] });
+      }
+    },
+    afterAnswer(t) {
+      const { question, bubble, answerRaw } = t;
+      // Last, and deliberately not awaited: the answer is already on screen and
+      // saved, and this is a second model call. See offerFollowups. A composed
+      // answer (no model running) brings its own next questions (INBOX 725). One
+      // frame later (`CLIP_LIMITS.afterAnswer`), not in the task that painted the answer.
+      CLIP_LIMITS.afterAnswer(() => {
+        loadRecentQuestions();
+        loadMostUsed();
+        Kit.offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);
+        Kit.offerReminder(bubble, question);
+      });
+    },
+
+    // A long turn is written as it goes, so a dropped connection loses minutes, not the turn.
+    // Write what the turn has so far. Called at each agent round boundary, so a
+    // ten-minute run that dies at minute nine leaves nine minutes of work in the
+    // conversation instead of nothing.
+    //
+    // One in flight at a time: rounds can finish close together, and two
+    // creates racing each other would make two conversations out of one thread.
+    checkpointTurn(t) {
+      if (t.checkpointInFlight || t.convRef.private) return t.checkpointRun;
+      t.checkpointInFlight = true;
+      t.checkpointRun = Kit.chatSendTurn.stage.writeCheckpoint(t);
+      return t.checkpointRun;
+    },
+    async writeCheckpoint(t) {
+      const { question, opts, timeline, toolEvents, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentAttachments, sentBoards, followupOf, sentPersona, convRef, viewing } = t;
+      try {
+        const partial = {
+          prior_versions: opts.priorVersions?.length ? opts.priorVersions : null,
+          question,
+          // A turn that ended by asking saves the question as its answer, so a
+          // reloaded thread shows what was asked rather than an empty bubble
+          // (INBOX 171: "all the ai responses dissappeared"; the question
+          // lives in the bubble's output area, which is not a serialised step).
+          answer: timeline.text() || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""),
+          thinking: timeline.thinkingText() || null,
+          tools: toolEvents.length ? toolEvents : null,
+          steps: timeline.serialise(),
+          // No stats or elapsed yet, the turn is not over, and a half-turn's
+          // numbers reported as final would be wrong rather than incomplete.
+          image_media_ids: sentImages.length ? sentImages : null,
+          document_ids: sentDocuments.length ? sentDocuments : null,
+          file_ids: sentFiles.length ? sentFiles : null,
+          media_file_ids: sentMediaFiles.length ? sentMediaFiles : null,
+          note_ids: sentAttachments.length ? sentAttachments : null,
+          board_ids: sentBoards.length ? sentBoards : null,
+          followup_of: followupOf,
+          persona: savedPersona(sentPersona),
+        };
+        if (convRef.id === null) {
+          const created = await apiJson("/conversations", {
+            method: "POST",
+            body: JSON.stringify(partial),
+            silent: true,
+          });
+          convRef.id = created.id;
+          if (viewing()) $("chat-title").textContent = created.title;
+          applyPendingChatTitle(created.id, viewing());
+          loadConversationList();
+        } else if (t.checkpointed || opts.replaceLast) {
+          await apiJson(`/conversations/${convRef.id}/turns/last`, {
+            method: "PUT",
+            body: JSON.stringify(partial),
+            silent: true,
+          });
+        } else {
+          await apiJson(`/conversations/${convRef.id}/turns`, {
+            method: "POST",
+            body: JSON.stringify(partial),
+            silent: true,
+          });
+        }
+        t.checkpointed = true;
+      } catch {
+        // Deliberately silent. This is insurance running behind a live answer;
+        // a toast here would interrupt the thing it exists to protect, and the
+        // save at the end of the turn reports its own failure.
+      } finally {
+        t.checkpointInFlight = false;
+      }
+    },
+  });
+})();

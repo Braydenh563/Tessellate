@@ -11,7 +11,6 @@ from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache, wraps
-from pathlib import Path
 from tessellate.ai import (
     composer,
     composer_ahead,
@@ -20,11 +19,12 @@ from tessellate.ai import (
     composer_property,
     filed_name,
     realise,
-    recognise as recogniser,
+    recognise as recogniser, recognise_questions,
     when as when_words,
 )
-from tessellate.ai import recognise_questions
-from tessellate.ai.composer_lists import clean
+from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
+from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _FUNCTION_WORDS, _a_name, _dictionary, _verb_led
+from tessellate.core.lazyre import lazy_compile
 
 
 #: The connecting words, one table (decision 72: a voice swaps this, never
@@ -39,7 +39,7 @@ _BASE = {
     "who_once": "{name} comes up once‹, on {day}›: {fact}.",
     "who_many": "{name} comes up in {count}‹, {span}›.",
     "pick": "The {side}, by your notes: {why}.",
-    "more_right": "{count} more on the right.",
+    "more_right": "{count} more besides.",
     "more_named": "The others are {names}.",
     "more_named_one": "The other is {names}.",
     "more_show": "Show {count} more",
@@ -80,8 +80,7 @@ _BASE = {
     #: two words between directly giving me what I can see from the notes
     #: on the right ... feels like the response is completely useless").
     #: Each a full clause, each from the dates or the notes, never a guess;
-    #: several wordings, picked by the question, so answers do not all read
-    #: the same.
+    #: several wordings, picked by the question, so answers do not all read the same.
     "gap": ("{gap} later, ", "{gap} on, ", "after {gap}, "),
     #: A note told as what happened (the owner, 2026-10-11): its event re-said
     #: from today, then its facts in one flowing sentence, never label lines.
@@ -255,7 +254,7 @@ _TIMED: ContextVar[bool] = ContextVar("digest_timed", default=True)
 _CURRENT: ContextVar[bool] = ContextVar("digest_current", default=True)
 #: "Do I like golf?" asks how a taste stands now, so old notes say their
 #: age; "what do I like to cook?" asks for a list, not a verdict.
-_ASKS_CURRENT = re.compile(
+_ASKS_CURRENT = lazy_compile(
     r"\b(?:latest|current(?:ly)?|up to date|still|now|stale|how old|recent(?:ly)?|newest|lately)\b|"
     r"^\W*(?:so,? )?(?:do|am) i (?:really )?(?:like|love|enjoy|prefer|hate|into)\b", re.I)
 
@@ -281,18 +280,18 @@ _SAY_WHEN: dict[str, dict[str, str]] = {
     "ago": {"close": "{rel}", "week": "{rel}, {on_weekday}", "near": "{rel}, {on}", "far": "{rel}, {on}", "distant": "{rel}, {on}"},
 }
 #: "When did I ...", "what date ...": the exact date first, every time.
-_EXACT = re.compile(r"^\W*(?:when (?:did|was|were|have|had|is|are)|what (?:date|day)|which (?:date|day))\b", re.I)
-_AGO = re.compile(r"\bhow long (?:ago|since|has it been)\b", re.I)
+_EXACT = lazy_compile(r"^\W*(?:when (?:did|was|were|have|had|is|are)|what (?:date|day)|which (?:date|day))\b", re.I)
+_AGO = lazy_compile(r"\bhow long (?:ago|since|has it been)\b", re.I)
 #: A question said casually, or with a relative time of its own, is
 #: answered in kind ("what did I do last week", "yooo what's been going on").
-_CASUAL = re.compile(
+_CASUAL = lazy_compile(
     r"\b(?:yo+|lol|haha|gonna|wanna|kinda|lately|been up to|going on|what'?s up|the other day|recently|"
     r"last (?:week|month|weekend|night)|yesterday|this (?:week|month)|on (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b",
     re.I,
 )
 #: The person's own time words, said back when the day falls in them: they
 #: said "last week", the answer says "last week" (the owner, 2026-10-31).
-_ECHO_WORDS = re.compile(r"\b(today|yesterday|this week|last week|this month|last month)\b", re.I)
+_ECHO_WORDS = lazy_compile(r"\b(today|yesterday|this week|last week|this month|last month)\b", re.I)
 _ECHO: ContextVar[tuple] = ContextVar("digest_echo", default=())
 
 
@@ -416,7 +415,7 @@ def _lead_day(day: date | None, today: date | None, capital: bool = True) -> str
 #: A phrase's date clause, marked ‹...› whole: kept when the question is
 #: about time, dropped with every word of it otherwise ("You have six notes
 #: about hobbies." says the count; "the last on {day}" never leaves "the last").
-_DATE_CLAUSE = re.compile(r"‹([^›]*)›")
+_DATE_CLAUSE = lazy_compile(r"‹([^›]*)›")
 
 
 def _vary(key: str) -> _Capitals:
@@ -562,23 +561,23 @@ FACETS: tuple[tuple[str, re.Pattern, tuple[tuple[str, re.Pattern], ...]], ...] =
 
 _DAYS_PLURAL = re.compile(r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?(?:\s+(?:and|or|,)\s+|,\s*)?)+\b", re.I)
 _RELATIVE = re.compile(r"(?<!\s)\s*\b(?:before |by |until )?(?:next|this|last) (?:week|month|weekend)\b", re.I)
-_PREFIX = re.compile(r"^([^:.!?\n]{2,34}):\s+(\S.*)$")
+_PREFIX = _LIST_PREFIX
 _TIME_LABEL = re.compile(r"^((?:this|next|last) (?:semester|term|year|month|week|weekend)),?\s+(.+)$", re.I)
 _ACTION = re.compile(r"(?:^|,\s*|;\s*|\band\s+)((?:ask|call|email|text|book|buy|order|read|check|remember to|pay|send|bring)\b[^.;,]*)$", re.I)
 _STILL_TO = re.compile(r"\b([a-z]+(?: [a-z]+)?) (?:are |is )?still to (book|buy|pay|do|send|order|sort)\b", re.I)
-_PAST_START = re.compile(
+_PAST_START = lazy_compile(
     r"^(went|hit|got|saw|had|did|made|tried|watched|closed|opened|finished|started|played|bought|ate|met|"
     r"wrote|ran|walked|visited|spent|called|rang|rung|booked|fixed|cooked|cleaned|learnt|took)\b",
     re.I,
 )
 _RATING = re.compile(r"\b(\d+(?:\.\d+)?)\s*(?:out of|/)\s*(10|5|100)\b", re.I)
 _WORK = re.compile(r"^(?:watched|saw|read|played|finished|listened to)\s+(.+?)\.?$", re.I)
-_GOOD = re.compile(r"\b(incredible|amazing|great|loved|love|brilliant|beautiful|fun|good|excellent|fantastic|enjoyed|perfect)\b", re.I)
-_BAD = re.compile(r"\b(dragged|boring|bad|hated|awful|terrible|slow|meh|disappointing|too long|weak|annoying)\b", re.I)
+_GOOD = lazy_compile(r"\b(incredible|amazing|great|loved|love|brilliant|beautiful|fun|good|excellent|fantastic|enjoyed|perfect)\b", re.I)
+_BAD = lazy_compile(r"\b(dragged|boring|bad|hated|awful|terrible|slow|meh|disappointing|too long|weak|annoying)\b", re.I)
 
 #: What a feeling question looks for in a sentence (audit 1030 Z20: "how did
 #: I feel on Saturday" dropped "Felt happy."), and how such a question is asked.
-_FELT_LINE = re.compile(r"\b(?:felt|feel|feels|happy|sad|calm|calmer|tired|anxious|stressed|glad|proud|relaxed|annoyed|excited|liked|enjoyed)\b", re.I)
+_FELT_LINE = lazy_compile(r"\b(?:felt|feel|feels|happy|sad|calm|calmer|tired|anxious|stressed|glad|proud|relaxed|annoyed|excited|liked|enjoyed)\b", re.I)
 _FEELING_ASK = re.compile(r"\b(?:feel|feeling|felt|happy|sad|calm|tired|anxious|stressed|mood|enjoy|enjoyed|like|liked|think of|think about)\b", re.I)
 
 
@@ -630,7 +629,7 @@ _ASKS = {
     "compare": re.compile(r"^\s*+(?:the\s+)?(?P<a>[\w' -]{2,30}?)\s+or\s+(?:the\s+)?(?P<b>[\w' -]{2,30}?)\s*\??\s*$", re.I),
     #: "who is coming for Christmas" asks who does something: its first word is a verb in -ing, not a name.
     "who": re.compile(r"^\s*who(?:'s| is| was)\s+(?!\w+ing\s)(?P<name>[A-Za-z][\w' -]{0,30}?)\s*\??\s*$", re.I),
-    "when": re.compile(r"^\s*(?:when|what (?:days?|dates?)|which (?:days?|dates?))\b", re.I),
+    "when": re.compile(r"^\s*(?:when|what (?:days?|dates?|times?)|which (?:days?|dates?))\b", re.I),
     #: "How many notes mention Lisbon" counts notes: the overview, which leads
     #: with that count (2026-10-30 sweep: it answered with a dated line).
     "count": re.compile(r"^\s*how (?:much|many)\b(?! (?:of my )?(?:notes|entries)\b)", re.I),
@@ -638,11 +637,11 @@ _ASKS = {
     "opinion": re.compile(r"\bwhat did i (?:think|make) of\b|\bhow did i (?:find|like)\b|\bmy (?:review|opinion|thoughts) (?:of|on)\b", re.I),
     "left": re.compile(r"\bwhat do i (?:still )?(?:need|have|want|plan|hope) to\b|\bwhat would i like to\b|\bwhat(?:'s| is) (?:left|outstanding|still to do)\b|\bto buy\b", re.I),
     "overview": re.compile(
-        r"\bwhat (?:have|did) i (?:saved|save|written|write|noted|got|kept)\b|\bwhat(?:'s| is) there\b|\bwhat do i have\b|"
-        r"\bwhat \w+(?: \w+)? (?:have|did) i (?:saved|save|written|write|kept|got|noted)\b|\bwhat (?:do|does|did) (?:my|the) (?:notes|entries) (?:say|tell me|have|mention|know|cover)\b|\btell me about\b|\beverything (?:about|on)\b|\bsummari[sz]e\b|\bwhat(?:'s| is) the plan\b|"
+        r"\bwhat (?:have|did) i (?:saved|save|written|write|noted|got|kept)\b|\bwhat(?: else)?(?:'s| is) there\b|\bwhat (?:else )?do i have\b|"
+        r"\bwhat \w+(?: \w+)? (?:have|did) i (?:saved|save|written|write|kept|got|noted)\b|\bwhat (?:else )?(?:do|does|did) (?:my|the) (?:notes|entries) (?:say|tell me|have|mention|know|cover)\b|\btell me about\b|\beverything (?:about|on)\b|\bsummari[sz]e\b|\bwhat(?:'s| is) the plan\b|"
         r"\bplans? for\b|^\s*how(?:'s| is| are) (?:my |the )?.+ going\b|\bwhat have i (?:learned|learnt)\b|^\s*how many (?:of my )?(?:notes|entries)\b|"
         #: "what about social connections" asks for the lot (INBOX 1420).
-        r"^\s*(?:and |so )?what about (?:my |the )?\w+(?: \w+)?\s*\??\s*$|\bwhat do i know (?:about|on)\b|"
+        r"^\s*(?:and |so )?what about (?:my |the )?\w+(?: \w+)?\s*\??\s*$|\bwhat (?:else )?do i know (?:about|on)\b|"
         #: "show me my study notes": the notes on a subject, said whole, not one fact from one of them.
         + _SHOW_NOTES,
         re.I,
@@ -650,15 +649,14 @@ _ASKS = {
 }
 
 
-#: A question that opens with none of these is a topic ("games notes"):
-#: an overview.
-_ASKED = re.compile(r"^(?:what|what's|whats|when|who|whom|whose|how|how's|do|does|did|is|are|was|were|where|why|which|can|could|should|will|have|has|had|tell|show|list|give|any)\b"
+#: A question that opens with none of these is a topic ("games notes"): an overview.
+_ASKED = lazy_compile(r"^(?:what|what's|whats|when|who|whom|whose|how|how's|do|does|did|is|are|was|were|where|why|which|can|could|should|will|have|has|had|tell|show|list|give|any)\b"
                     r"|^(?:the )?(?:latest|newest|most recent|news|updates?) (?:on|about|with)\b", re.I)
 
 
 #: "Summarise this", "what's this about", "tl;dr" (B10): a question about
 #: whatever is open where it was asked, with no subject of its own.
-_THIS = re.compile(
+_THIS = lazy_compile(
     r"^(?:(?:can|could) you |please )?(?:"
     r"(?:summari[sz]e|sum up|recap|give me the gist of|what(?:'s| is| are) the (?:gist|main points) of)"
     r"(?: (?:this|it|these|this note|the note|this page|this category|what(?:'s| is| i have) open))?"
@@ -666,14 +664,17 @@ _THIS = re.compile(
     #: Every demonstrative is the open note (audit 1030 Z54): "what is this",
     #: "what's in here", "explain this", "describe this note", "what is here".
     r"|what(?:'s| is) (?:this|here)(?: note| page)?|what(?:'s| is) in (?:here|this(?: note| page)?)"
+    r"|what(?:'s| is) (?:going on|happening)(?: in)? (?:here|this(?: note| page)?)|what happened(?: in)? (?:here|this(?: note| page)?)"
     r"|(?:explain|describe|read(?: out)?|go (?:over|through)|run (?:me )?through) (?:this|it)(?: note| page)?"
+    #: "tell me about this", "give me a summary of this note" (L46): a request for the open note, said as a request.
+    r"|(?:tell|talk|walk) me (?:about|through) this(?: note| page| one)?|give me (?:a |an |the )?(?:summary|overview|rundown) of this(?: note| page| one)?"
     r"|what(?:'s| is) (?:the )?(?:main|key|big|core) (?:point|idea|takeaway)s?(?: of (?:this|it))?|(?:the )?(?:main|key) (?:points?|ideas?|takeaways?)|(?:key )?take-?aways?"
     r")(?: for me| please)?$",
     re.I,
 )
 #: "summarise Travel", "what's in Uni?", "what do I have in my Work notes":
 #: a category by its name (B10), matched against the notebook's own names.
-_IN_CATEGORY = re.compile(
+_IN_CATEGORY = lazy_compile(
     r"^(?:(?:can|could) you |please )?(?:summari[sz]e|sum up|recap|what(?:'s| is) in|what do i have in|what have i got in|show me)"
     r" (?:my |the )?(?P<name>[\w&' -]{2,60}?)(?: notes| category| folder)?$",
     re.I,
@@ -682,7 +683,7 @@ _IN_CATEGORY = re.compile(
 
 #: "tell me more", "what else": with a note open and nothing said before, more
 #: of the only thing in view (audit 1030 Z54).
-_MORE_OF_THIS = re.compile(r"^(?:(?:please )?(?:tell|show|give) me (?:some )?more(?: about (?:this|it|that))?|more(?: please)?|what else|anything else)$", re.I)
+_MORE_OF_THIS = lazy_compile(r"^(?:(?:please )?(?:tell|show|give) me (?:some )?more(?: about (?:this|it|that))?|more(?: please)?|what else|anything else)$", re.I)
 
 
 def more_of_this(question: str) -> bool:
@@ -740,17 +741,17 @@ class _Out:
     #: are, said once, before the offer.
     closing: list[str] = field(default_factory=list)
     #: Lines past the short answer (B5): sent, cited, and folded behind one
-    #: "Show two more" the page draws, so the answer is short by default and
-    #: the rest is a press away rather than only in the notes on the right.
+    #: "Show two more" the page draws; the rest is a press away.
     more: list[str] = field(default_factory=list)
     #: The one clarifying chip (B9): the other reading, shown only on a tie.
     next: list[str] = field(default_factory=list)
     #: Volunteered insights said (decision 73), for Confirm and Not right.
     insights: list[dict] = field(default_factory=list)
-    #: Said by theme (INBOX 1310): a facet gap on one note is not the answer's.
+    #: Said by theme (INBOX 1310).
     framed: bool = False
     #: The insight a woven overview keeps in reserve (INBOX 1743): (line, row).
     spare: tuple = ()
+    threads: list = field(default_factory=list)  # the page's thread chips (L-chat-58): {label, note_ids}
 
 
 _KIND_NOUN = {"document": "document", "board": "board", "map": "mind map", "picture": "picture"}
@@ -857,34 +858,19 @@ def _capitalised_inside(views: list[composer.NoteView]) -> set[str]:
     return names
 
 
-@lru_cache(maxsize=1)
-def _dictionary() -> frozenset[str]:
-    """The shipped English word list (the one spelling uses), read once; a
-    word not in it ("Minecraft") is a name and keeps its capital."""
-    root = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) if getattr(sys, "frozen", False) \
-        else Path(__file__).resolve().parents[3]
-    try:
-        return frozenset((root / "frontend/vendor/wordlist/en.txt").read_text(encoding="utf-8").split())
-    except OSError:
-        return frozenset()
-
-
 # --- naming and fragments (audit 1029 C1, C2, C3, C8, C38, C39) ---------------------
 #: One rule for every frame the answer puts a note's words in: a fragment
 #: keeps a name's or a title's capital, a verb frame ("you still need to",
 #: "Remind you to", "you planned to") goes only before a verb, a title is
 #: named and never said as if spoken, and "[[x]]" is said as x.
 
-_WIKI = re.compile(r"\[\[([^\]|\n]{1,120})(?:\|([^\]\n]{1,120}))?\]\]")
+_WIKI = lazy_compile(r"\[\[([^\]|\n]{1,120})(?:\|([^\]\n]{1,120}))?\]\]")
 
 
 def _unlinked(text: str) -> str:
     """"Check [[Reading list]] later" as "Check Reading list later"; an
     alias ("[[Trips|the trip note]]") is said as the alias."""
     return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
-
-
-_CALENDAR_WORD = re.compile(r"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|January|February|March|April|May|June|July|August|September|October|November|December)\b")
 
 
 def _titles() -> list[str]:
@@ -918,14 +904,6 @@ def _title_capitals() -> set[str]:
     return {w.lower() for t in mixed for w in re.findall(r"(?<=\s)[A-Z][\w'-]*", t)}
 
 
-#: Words that open a clause, never a title: "At Mia's barbecue" is lowered
-#: though a name follows; "The Overstory" is not.
-_FUNCTION_WORDS = frozenset("""
-at in on with for to from by of and but or so after before when while if then this that these those my your his her our
-their it we they he she you a an as about into over under during since until because there here
-""".split())
-
-
 def _keeps_capital(word: str, names: set[str]) -> bool:
     return word == "I" or word.lower() in names | _title_capitals() or any(c.isupper() for c in word[1:])
 
@@ -940,7 +918,7 @@ def _starts_a_title(text: str, verb: bool) -> bool:
     return any(text.startswith(t) for t in _titles())
 
 
-_CITED = re.compile(r"[A-Z][\w'-]+(?: [A-Z][\w'-]+)?,? \(?(?:1[5-9]|20)\d\d[a-z]?\b")
+_CITED = lazy_compile(r"[A-Z][\w'-]+(?: [A-Z][\w'-]+)?,? \(?(?:1[5-9]|20)\d\d[a-z]?\b")
 
 
 def _fragment(text: str, names: set[str]) -> str:
@@ -964,53 +942,6 @@ def _fragment(text: str, names: set[str]) -> str:
     if known and (word.lower() not in known or _a_name(word.lower(), known)):
         return text
     return text[0].lower() + text[1:]
-
-
-def _a_name(word: str, known: frozenset[str]) -> bool:
-    """Whether a capitalised word the shipped list holds is a name all the
-    same ("Lisbon", "Tokyo", "Sara"): the list is lower case, so a name
-    and a word look alike in it; a word has its kin there ("glaze", "glazes",
-    "glazed"), a name has none, and it is not one of the common words.
-    Calendar words are names in English (hub, 2026-10-31: "proper-noun
-    casing must survive the clause rewrite")."""
-    from tessellate.ai import common_words
-
-    if _CALENDAR_WORD.fullmatch(word.capitalize()):
-        return True
-    if word in common_words.WORDS or len(word) < 3:
-        return False
-    kin = {word + end for end in ("s", "es", "ed", "d", "ing", "er", "ers", "ly", "al", "y")}
-    kin |= {word[: -len(end)] + add for end, add in (("s", ""), ("es", ""), ("ed", ""), ("ed", "e"), ("ing", ""), ("ing", "e"), ("y", "ies")) if word.endswith(end)}
-    return not kin & known
-
-
-#: The verbs a to-do or a piece of advice starts with. A list item that does
-#: not start with one ("passport", "Tom to draft the spec", "pay cut") is a
-#: thing, never put after "you still need to" (C3).
-_LEAD_VERBS = frozenset("""
-ask book buy call cancel change charge check clean collect compare confirm cook count decide do draft drop email
-file fill find finish fix follow get give go invite keep learn listen look make meet message move order organise organize
-pack pay phone pick plan post practise practice prepare print protect read register remember renew reply research
-return review revise ring schedule sell send ship sign sort start stop study submit suggest take text tidy try update
-use visit wash watch water write bring breathe arrange apply back focus feed hand note plant print prep put
-set share slow smile stay walk wait sweep save see spend
-""".split())
-#: A verb that is also the first half of a noun ("pay cut", "book club",
-#: "check list"): the item is the noun.
-_NOUN_AFTER = frozenset("cut cuts rise raise slip day date list club form centre center room line rate card shop shelf store".split())
-
-
-def _verb_led(text: str) -> bool:
-    """Whether `text` starts with a verb, so a verb frame fits it."""
-    words = re.findall(r"[A-Za-z][\w'-]*", text or "")
-    if not words or words[0].lower() not in _LEAD_VERBS:
-        return False
-    # "Do not buy perfume again" is a rule to quote, and "Order 4471 from Amazon" names a thing: neither fits "you planned to" (R3-10).
-    if len(words) >= 2 and words[0].lower() == "do" and words[1].lower() in ("not", "nt"):
-        return False
-    if re.match(r"\s*[A-Za-z][\w'-]*\s+#?\d{3,}\b", text or ""):
-        return False
-    return not (len(words) >= 2 and words[1].lower() in _NOUN_AFTER)
 
 
 def _note_called(title: str) -> str:
@@ -1042,7 +973,7 @@ def _title_only(view) -> bool:  # noqa: ANN001
 
 #: A diary line's "-ing" start is what the writer was doing then, but only
 #: before a lower-case word: "Thinking, Fast and Slow" is a book (C39).
-_DOING_NOW = re.compile(r"^(?:thinking|planning|looking|hoping|considering|saving up|trying|learning|getting into)\s+(?=[a-z])", re.I)
+_DOING_NOW = lazy_compile(r"^(?:thinking|planning|looking|hoping|considering|saving up|trying|learning|getting into)\s+(?=[a-z])", re.I)
 #: "-ed" words that describe the writer rather than say what they did.
 _FELT = frozenset("""
 tired bored excited scared stressed worried interested pleased relieved annoyed surprised confused exhausted motivated
@@ -1083,7 +1014,7 @@ def _fresh(written: date | None) -> bool:
 def _second_person(text: str, written: date | None = None) -> str:
     """The writer's words said to them: "I'm doing" to "you're doing", and a
     diary line with no subject ("Went to the range") given its "you"."""
-    text = realise.shift_person(text)
+    text = realise.mend_splice(realise.shift_person(text))
     if _DOING_NOW.match(text):
         #: "thinking of buying the mouse": what the writer was doing then,
         #: or still is when the note is recent.
@@ -1116,10 +1047,12 @@ _SUBJECT_STEMS: ContextVar[frozenset] = ContextVar("digest_subject_stems", defau
 #: The person's word on sentences (B31, B32; `ai/verdicts.py`): one marked
 #: wrong is not quoted, one pinned is said as theirs.
 _KNOWN: ContextVar = ContextVar("digest_known", default=None)
-_PIN = re.compile(
-    r"\b(?P<pre>(?:before|by|until|in|from) )?(?:the (?P<nth>\d{1,2})(?:st|nd|rd|th) of )?(?P<which>next|this|last) (?P<unit>week|month|weekend)\b",
+_PIN = lazy_compile(
+    r"\b(?P<pre>(?:before|by|until|in|from) )?(?:the (?P<nth>\d{1,2})(?:st|nd|rd|th) of )?(?P<which>next|this|last) (?P<unit>week|month|weekend)\b(?! of\b)",
     re.I,
 )
+#: "the last week of term", "the next month of training": a span of something else, not a day to pin (L-chat-331).
+_OF_SOMETHING = lazy_compile(r"^\s+of\b", re.I)
 
 
 def _pin(text: str, written: date) -> str:
@@ -1161,23 +1094,42 @@ def _pin(text: str, written: date) -> str:
             return gone[-1]
         return f"{pre}the week of {_day(monday, today)}"
 
-    text = _PIN.sub(said, text)
-    #: "Trimmed my first bowl today", written 2 September, is "on 2
-    #: September"; under that day's own label the day is dropped (`_lines`).
+    text, planned = _pin_spans(_PIN.sub(said, text), written, today, gone)
+    return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
+
+
+def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[str, bool]:
+    """"Trimmed my first bowl today", written 2 September, is "on 2
+    September"; under that day's own label the day is dropped (`_lines`).
+    The flag says a gone tomorrow or tonight was pinned: a plan, said as one."""
+    planned = False
     for found in reversed(_spans(text, written)):
-        if _in_a_title(text, found):
+        if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]):
             continue
-        if found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (found.text.lower() == "tomorrow" and written != today)):
+        if found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and _RELATIVE_TIME.match(found.text))):
             day = found.value.date() if isinstance(found.value, datetime) else found.value
             if day == today and written == today:
                 #: Today's "today" and "tonight" are still true (INBOX 1461).
                 continue
-            on = f"on {_day(day, today)}"
+            #: "Tomorrow at 3pm" keeps its clock time: "on 6 October at 3pm" (L94).
+            at = re.search(r" at .+$", found.text, re.I) if found.kind == "datetime" else None
+            on = f"on {_day(day, today)}{at.group(0) if at else ''}"
             if day < today:
                 gone.append(_when_gone(on, day, today))
                 on = gone[-1]
+                planned = planned or bool(re.match(r"(?:tomorrow|tonight|later today)\b", found.text, re.I))
             text = f"{text[:found.start].rstrip()} {on}{text[found.end:]}"
-    return _said_gone(_pin_weekdays(text, written, today, gone), gone)
+    return text, planned
+
+
+#: A plain present verb after the writer: "you start", "I finish" (not "you were", "you started").
+_PLAIN_DOING = lazy_compile(r"\b(I|you) (?!(?:am|are|was|were|had|have|has|will|would|could|should|can|did|do|does|might|must|may|need|want|plan|still|just|also|never)\b)([a-z]+)\b(?<!ed)(?<!'s)", re.I)
+
+
+def _was_going(text: str) -> str:
+    """"Tomorrow I start the first one" in a note of 20 October, read in December: that start
+    was a plan, said as one ("you were going to start"), not a present that is no longer true (L-chat-331)."""
+    return _PLAIN_DOING.sub(lambda m: f"{m.group(1)} {'was' if m.group(1) == 'I' else 'were'} going to {m.group(2)}", text, count=1)
 
 
 def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
@@ -1189,8 +1141,8 @@ def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
 
 #: A weekday said alone ("moved to Friday", "on Monday", "next Tuesday"):
 #: the note's week tells which, so it is said with its date once read.
-_WEEK_SAID = re.compile(r"\s*,?\s*(?:(?:in )?the week of|back in|[\w-]+ (?:weeks?|months?|years?) ago|(?:mornings|afternoons|evenings|nights)\b|(?:next|this|last) week|\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
-_WEEKDAY_ALONE = re.compile(r"^(?P<pre>on )?(?:(?:this|next|last) )?(?P<day>(?:mon|tues|wednes|thurs|fri|satur|sun)day)$", re.I)
+_WEEK_SAID = lazy_compile(r"\s*,?\s*(?:(?:in )?the week of|back in|[\w-]+ (?:weeks?|months?|years?) ago|(?:mornings|afternoons|evenings|nights)\b|(?:next|this|last) week|\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
+_WEEKDAY_ALONE = lazy_compile(r"^(?P<pre>on )?(?:(?:this|next|last) )?(?P<day>(?:mon|tues|wednes|thurs|fri|satur|sun)day)$", re.I)
 
 
 def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str:
@@ -1201,7 +1153,7 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
     (composer-1031, item 4). A note of today keeps its weekday as said."""
     #: "My uni days are Tuesday and Thursday": two weekdays are a schedule,
     #: every week's, never one week's days.
-    if written == today or len(re.findall(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", text, re.I)) > 1:
+    if written == today or len(re.findall(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", text, re.I)) > 1 or recogniser.recurring_schedule(text):
         return text
     tense = "past" if recognise_questions.told_as_past(text) else None
     for found in reversed(_spans(text, written, tense)):
@@ -1234,7 +1186,9 @@ def _said_gone(text: str, gone: list[str]) -> str:
         return text
     text = re.sub(r"\b(is|are|am)\b", lambda m: _COPULA_PAST[m.group(1).lower()], text)
     phrase = gone[0]
-    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text:
+    #: Only a day of the first clause leads: "you skipped gym, knee hurts after the run yesterday" keeps the
+    #: run's day where it is, never as the day of the skip (L-chat-321).
+    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text and not re.search(r"[,;]", text[: text.index(phrase)]):
         rest = re.sub(r"\s{2,}", " ", text.replace(f" {phrase}", "", 1)).strip(" ,")
         return f"{phrase}, {rest[:1].lower()}{rest[1:]}"
     for phrase in gone:
@@ -1247,9 +1201,10 @@ def _said_gone(text: str, gone: list[str]) -> str:
 
 #: The words for the day a note was written, said as that day once read:
 #: the recogniser gives the day each means from the note's own date.
-#: "Tomorrow" is said as its day too once that day is past (INBOX 1357, class
-#: D: "tomorrow you pick up your student card" from a July note).
+#: "Tomorrow" is said as its day too once that day is past (INBOX 1357).
 _DEICTIC = frozenset(("today", "tonight", "yesterday"))
+#: Time words true only on the day written: "tomorrow (at 3pm)", "in 3 days", "two weeks ago" (L94).
+_RELATIVE_TIME = re.compile(r"(?:tomorrow|yesterday)(?: at .+)?$|in \w+ (?:days?|weeks?)$|\w+ (?:days?|weeks?) ago$", re.I)
 
 
 @lru_cache(maxsize=4096)

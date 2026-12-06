@@ -82,10 +82,70 @@ def summary(data_dir: Path, known: list[str] | None = None, today: date | None =
         name for name in (known or [])
         if NAME.match(name) and (name not in ledger or str(ledger[name].get("last") or "") < cutoff)
     ]
-    return {"features": rows, "unused": unused, "unused_days": UNUSED_DAYS}
+    #: The notebook's own age in the ledger: the first day anything was counted, so "not used in 90 days" is only claimed
+    #: once the ledger reaches back that far (L-ui-modernisation-347).
+    firsts = [r["first"] for r in rows if r["first"]]
+    return {"features": rows, "unused": unused, "unused_days": UNUSED_DAYS, "since": min(firsts) if firsts else None}
+
+
+def restore(data_dir: Path, rows: list[dict]) -> int:
+    """Put cleared counts back (the Undo of `clear`): only well-formed rows, capped at MAX_FEATURES."""
+    ledger: dict[str, dict] = {}
+    for row in rows[:MAX_FEATURES]:
+        name = row.get("name")
+        if not isinstance(name, str) or not NAME.match(name):
+            continue
+        ledger[name] = {"count": max(0, int(row.get("count") or 0)), "first": str(row.get("first") or ""), "last": str(row.get("last") or "")}
+    with _lock:
+        atomic_write_text(_path(data_dir), json.dumps(ledger, sort_keys=True))
+    return len(ledger)
+
+
+OFFER_EVERY_DAYS = 7
+
+
+def _offers(data_dir: Path) -> Path:
+    return Path(data_dir) / "usage_offer.json"
+
+
+def _older_than_window(ledger: dict, day: date) -> bool:
+    """A new notebook has "used" nothing yet, so it is offered nothing."""
+    firsts = [str(v.get("first") or "") for v in ledger.values() if v.get("first")]
+    return bool(firsts) and min(firsts) < (day - timedelta(days=UNUSED_DAYS)).isoformat()
+
+
+def _offer_state(data_dir: Path) -> dict:
+    try:
+        return json.loads(_offers(data_dir).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def weekly_offer(data_dir: Path, known: list[str], today: date | None = None) -> str | None:
+    """The one unused feature to offer this week (CHAT_PLAN section 9 row 5), or
+    None: not within seven days of the last offer, not while the ledger is
+    younger than the ninety-day window (a new notebook has "used" nothing), and
+    never one already offered until every unused one has been. Names only."""
+    day = today or clock.today()
+    ledger = read(data_dir)
+    if not _older_than_window(ledger, day):
+        return None
+    state = _offer_state(data_dir)
+    if state.get("on") and (day - date.fromisoformat(state["on"])).days < OFFER_EVERY_DAYS:
+        return None
+    unused = sorted(n for n in summary(data_dir, known, day)["unused"])
+    if not unused:
+        return None
+    given = [n for n in state.get("given", []) if n in unused]
+    fresh = [n for n in unused if n not in given] or unused
+    name = fresh[0]
+    with _lock:
+        atomic_write_text(_offers(data_dir), json.dumps({"on": day.isoformat(), "given": ([] if fresh is unused else given) + [name]}))
+    return name
 
 
 def clear(data_dir: Path) -> None:
     with _lock:
         #: Nothing counted yet is already clear.
         _path(data_dir).unlink(missing_ok=True)
+        _offers(data_dir).unlink(missing_ok=True)

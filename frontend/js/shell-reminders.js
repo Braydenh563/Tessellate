@@ -11,7 +11,7 @@
 // no sense of "now" at all (user-reported).
 function tickClocks() {
   const now = new Date();
-  const time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
   const date = now.toLocaleDateString([], {
     weekday: "long",
     month: "long",
@@ -94,8 +94,23 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-startClockTicker();
-tickClocks();
+//: **The first paint waits for ICU, set up in a worker** (L-world-class-354, 624): the page's first Intl call
+//: is 73 to 281 ms of ICU set-up at 4x CPU, whichever formatter comes first, and its caches are the process's,
+//: so intl-warm.js makes that call off the main thread and the clocks paint when it answers (the first
+//: `toLocaleTimeString` here is then 0 to 3 ms). The timer is the paint for a page with no worker, or one that
+//: never answers; `startClockTicker` paints once whichever comes first.
+try {
+  const warm = new Worker(`/js/intl-warm.js${lazyAssetStamp("/js/intl-warm.js")}`);
+  warm.onmessage = warm.onerror = () => {
+    warm.terminate();
+    startClockTicker();
+  };
+} catch {
+  // No worker (CSP or an old engine): the timer below paints.
+}
+setTimeout(function firstClockPaint() {
+  startClockTicker();
+}, 2000);
 
 window.addEventListener("resize", () => {
   //: Guarded with `typeof` (88bfe5341 removed it, 87139afcf put it back, and
@@ -147,7 +162,9 @@ function tabRowSpace() {
   let others = 0;
   let siblings = 0;
   for (const child of header.children) {
-    if (child === bar || child.classList.contains("hidden")) continue;
+    //: An item with no box takes no flex gap: the header's `display: none`
+    //: h1 was charged one, 7.2px the strip never lost (844x390, L466).
+    if (child === bar || !child.getClientRects().length) continue;
     others += child.getBoundingClientRect().width;
     siblings += 1;
   }
@@ -257,8 +274,12 @@ function syncTabOverflowFade() {
     //: previous class, so 1500 wrapped where 1440 centred depending on the
     //: resize order. No feedback to damp: none of the three numbers moves
     //: with the mode (topbarmode.js sweep).
+    //: A phone on its side (under 500px tall) keeps one header row and lets
+    //: the strip scroll under its edge fade: the second row measured 108px of a
+    //: 390px screen (L-ui-modernisation-363).
+    const low = window.innerHeight < 500 && window.matchMedia("(pointer: coarse)").matches;
     const mode = tabBarMode(needed, space, tabCentreSpace());
-    header.classList.toggle("tabs-wrapped", mode === "wrapped");
+    header.classList.toggle("tabs-wrapped", mode === "wrapped" && !low);
     header.classList.toggle("tabs-centred", mode === "centred");
   }
   syncEdgeFade(bar);
@@ -294,7 +315,7 @@ $("tab-bar")?.addEventListener("scroll", syncTabOverflowFade);
 
 //: **One sliding indicator for every strip** (the owner, 2026-10-04: "a
 //: slight css sliding animation ... cheap but looks professional", and
-//: 2026-10-05: "Also like the smooth slide across tabs"; 08-consistency.css,
+//: 2026-10-05: "Also like the smooth slide across tabs"; 07-whiteboard-misc.css,
 //: "one sliding indicator"). The top bar, the sub-tab strips, every
 //: segmented control, the Settings sections and a pane's groups: the strip's
 //: `::before` takes the chosen option's place and size at once (custom
@@ -451,10 +472,14 @@ function edgeFadeWire(bar) {
   const seen = new ResizeObserver(() => syncEdgeFade(bar));
   for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]")]) seen.observe(box);
   bar.addEventListener("scroll", () => syncEdgeFade(bar));
-  bar.addEventListener("click", (event) => {
+  //: And the tab the keyboard reaches (L419): `focus()` leaves a half-shown
+  //: tab where it is, its ring cut by the strip's edge. Both events, as
+  //: Safari does not focus a pressed button.
+  const reveal = (event) => {
     const pick = event.target.closest?.("button, [role=tab]");
     if (pick && bar.contains(pick) && /(^|\s)fade-(start|end)(\s|$)/.test(bar.className)) pick.scrollIntoView({ block: "nearest", inline: "nearest" });
-  });
+  };
+  for (const type of ["click", "focusin"]) bar.addEventListener(type, reveal);
 }
 
 // The observer in edgeFadeWire also fires when a hidden (0-width) strip becomes
@@ -655,7 +680,13 @@ document.addEventListener("scroll", onScrollEdge, { capture: true, passive: true
 let pageScrollingTimer = 0;
 document.addEventListener(
   "scroll",
-  () => {
+  (event) => {
+    //: Settings holds none of those rows, and the attribute restyles every `li` in the page (`#entry-list > li`
+    //: names the tag): a pane switch scrolls its pane to the top, a 38 to 73 ms frame at 4x CPU (2026-11-21).
+    if (event.target.closest?.("#settings-modal")) return;
+    //: Nor does the Timeline's feed: its 2,000 row shells are `li`s, so the flag cost 300 ms of style recalc over 15
+    //: wheel ticks at 4x CPU (1,375 to 1,060), and its rows' hover fade is two properties on one row (L-general-160).
+    if (event.target.id === "timeline-scroll") return;
     if (pageScrollingTimer) clearTimeout(pageScrollingTimer);
     else document.documentElement.setAttribute("data-scrolling", "");
     pageScrollingTimer = setTimeout(() => {
@@ -918,21 +949,23 @@ function notePreviewText(content) {
 
 let reminderFilter = "open"; // open | all | done
 
-// BACKLOG §77's pattern, extended to Reminders (§89 item 1): deliberately
-// narrower than Notes' own version. Applies only to the Done group; see the
-// note on #reminders-page-size in index.html for why Overdue/Today/Upcoming
-// are never paginated in any filter.
-let remindersPageSize = prefs.get("reminders-page-size", null) || "all";
-let remindersDonePage = 1;
+//: The Done section pages by cursor as the reader scrolls (L-world-class-68):
+//: the open set is read whole (the tab badge, status bar and due timer count
+//: it), the done rows a page at a time with `only_done`, so a notebook with
+//: thousands of ticked-off reminders no longer fetches and draws them all.
+const remindersDone = { page: 50, cursor: null, token: 0 };
+
+//: The tab badge and the due timer follow the reminders slice (store.js), so
+//: any read of it repaints them: a reminder just made or moved is the soonest
+//: one, and the due timer follows.
+appState.subscribe("reminders", (rows) => {
+  armReminderTimer(rows);
+  updateReminderBadge(rows);
+});
+
+const reminderRows = windowRows.keyed();
 
 async function loadReminders() {
-  //: Every reminder, not the first page. `/reminders` is ordered `due_at`
-  //: ascending, so the first page is the *oldest* rows with the ticked-off
-  //: ones among them: a notebook whose oldest two hundred are all done would
-  //: push everything upcoming off the list, which is exactly the silent loss
-  //: paging was added to prevent. Reading to the end keeps the grouping below
-  //: unchanged and loses nothing; a real pager is the better answer at
-  //: thousands and is written up in `archive/agent-remaining/list-paging.md`.
   //: A sentinel, not `[]`: "you have no reminders" and "the reminders could
   //: not be read" are different facts and only one of them is about the
   //: person. See `surfaceFailed`.
@@ -941,32 +974,34 @@ async function loadReminders() {
   //: empty list and every reload drew them into it). A reload keeps what is
   //: on screen until the answer replaces it.
   if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
-  const all = await apiPagedList("/reminders", 200).catch(() => null);
-  //: A reminder just made or moved is the soonest one: the due timer follows.
-  if (all) {
-    loadReminders.loaded = true;
-    armReminderTimer(all);
-  }
+  //: Open whole always (badge, status bar and timer read it, and it is
+  //: small); done one page (a single row when the Open filter hides them,
+  //: for the total that keeps "Clear completed" and the empty state honest).
+  const token = ++remindersDone.token;
+  const wantDone = reminderFilter !== "open";
+  const [openRows, donePage] = await Promise.all([
+    openReminders(0).catch(() => null),
+    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}`)
+      .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
+      .catch(() => null),
+  ]);
+  if (token !== remindersDone.token) return;
   clearSkeletons($("reminder-groups"));
-  if (!all) {
-    surfaceFailed($("reminders-empty"), "your reminders", loadReminders);
-    return;
-  }
+  if (!openRows || !donePage) return surfaceFailed($("reminders-empty"), "your reminders", loadReminders);
+  loadReminders.loaded = true;
   surfaceRecovered($("reminders-empty"));
-  //: Anything that changes a reminder ends up here (setting, ticking off,
-  //: deleting, undoing), and every one of those changes a note card's
-  //: reminder chip (INBOX 309). Cleared rather than tracked per reminder:
-  //: this list is the whole table, so working out *which* note moved would
-  //: be a second model of the same data.
+  remindersDone.cursor = wantDone ? donePage.cursor : null;
   reminderCountsCache.clear();
   const groupsBox = $("reminder-groups");
+  //: The focused row's key, kept across the redraw: a ticked reminder moves group and its row is rebuilt,
+  //: which dropped focus to the page's body (L-ui-modernisation-359).
+  const held = reminderFocusHeld(groupsBox);
+  reminderRows.begin(reminderFilter, groupsBox);
   groupsBox.replaceChildren();
-
-  const reminders = all.filter((r) => reminderFilter === "all" || (reminderFilter === "done" ? r.done : !r.done));
-  $("reminders-empty").classList.toggle("hidden", all.length > 0);
-  $("reminder-clear-done").classList.toggle("hidden", !all.some((r) => r.done));
-  // Surface anything due on the tab itself, from wherever you are.
-  updateReminderBadge(all);
+  const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
+  const everything = openRows.length + donePage.total;
+  $("reminders-empty").classList.toggle("hidden", everything > 0);
+  $("reminder-clear-done").classList.toggle("hidden", !donePage.total);
 
   const now = new Date();
   const endOfToday = new Date(now);
@@ -981,7 +1016,7 @@ async function loadReminders() {
   }
 
   // Nothing in this filter, but reminders do exist elsewhere.
-  if (all.length && !reminders.length) {
+  if (everything && !reminders.length) {
     const none = document.createElement("p");
     none.className = "muted";
     none.textContent =
@@ -991,7 +1026,6 @@ async function loadReminders() {
     groupsBox.appendChild(none);
   }
 
-  const donePagination = $("reminders-done-pagination");
   for (const label of ["Overdue", "Today", "Upcoming", "Done"]) {
     const items = groups[label];
     if (!items.length) continue;
@@ -1001,42 +1035,85 @@ async function loadReminders() {
     text.textContent = label;
     const count = document.createElement("span");
     count.className = "group-count";
-    count.textContent = items.length;
+    //: Done counts the server's total, not the page on screen.
+    count.textContent = label === "Done" ? donePage.total : items.length;
     heading.append(text, count);
+    if (label === "Overdue") {
+      const triage = smallButton("ph:funnel Triage", "Keep, drop or reschedule each", () =>
+        loadReminders.act("triage", items)
+      );
+      heading.appendChild(triage);
+    }
     groupsBox.appendChild(heading);
     const ul = document.createElement("ul");
     ul.className = "entry-list";
-    // Done is the one group this app ever slices, see remindersPageSize's
-    // own comment. Every other group renders in full, always, regardless of
-    // this control's value.
-    const shown =
-      label === "Done" ? paginateDoneReminders(items) : items;
-    for (const reminder of shown) ul.appendChild(reminderItem(reminder, label));
+    ul.dataset.group = label;
+    //: Keyed by id (L462): an unchanged row is the node already drawn, so only a changed row is rebuilt.
+    //: The signature carries what the row shows that the reminder does not: its group, its "in 5 minutes", the edit form.
+    for (const reminder of items) {
+      const sig = `${label}|${editingReminderId === reminder.id}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
+      ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
+    }
     groupsBox.appendChild(ul);
+    if (label === "Done") remindersDone.watch(ul);
   }
-  // The bar only means something under a Done group that actually rendered
-  // one: paginateDoneReminders already hid/showed it for that case, but a
-  // filter with no Done items at all (Open) has to hide it too, since the
-  // loop above never reaches the branch that would.
-  if (!groups.Done.length) donePagination.classList.add("hidden");
+  reminderRows.end(groupsBox);
+  reminderFocusBack(groupsBox, held);
 }
 
-function paginateDoneReminders(items) {
-  const bar = $("reminders-done-pagination");
-  if (remindersPageSize === "all") {
-    bar.classList.add("hidden");
-    return items;
-  }
-  const pageSize = Number(remindersPageSize);
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-  remindersDonePage = Math.min(Math.max(1, remindersDonePage), totalPages);
-  const start = (remindersDonePage - 1) * pageSize;
-  bar.classList.remove("hidden");
-  $("reminders-done-page-status").textContent = `Page ${remindersDonePage} of ${totalPages}`;
-  $("reminders-done-page-prev").disabled = remindersDonePage <= 1;
-  $("reminders-done-page-next").disabled = remindersDonePage >= totalPages;
-  return items.slice(start, start + pageSize);
+//: Which row holds focus, by id, its place in the list and whether it is the tick box.
+function reminderFocusHeld(box) {
+  const rows = [...box.querySelectorAll("li[data-id]")];
+  const row = document.activeElement?.closest?.("li[data-id]");
+  if (!row || !box.contains(row)) return null;
+  return { id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
 }
+
+//: Puts focus back on the same row's control, or the row now in its place when that one has left the list.
+function reminderFocusBack(box, held) {
+  const now = document.activeElement;
+  if (!held || (now && now !== document.body && box.contains(now))) return;
+  const rows = [...box.querySelectorAll("li[data-id]")];
+  const row = rows.find((li) => li.dataset.id === held.id) || rows[Math.min(held.index, rows.length - 1)];
+  (row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row)?.focus({ preventScroll: true });
+}
+
+//: The next page of done reminders when the end of the list scrolls into view
+//: (a button too, for a keyboard and for a browser with no observer).
+remindersDone.watch = function (ul) {
+  const mine = remindersDone.token;
+  if (!remindersDone.cursor) return;
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "ghost small reminders-done-more";
+  more.textContent = "Show more completed";
+  ul.after(more);
+  let busy = false;
+  const observer = "IntersectionObserver" in window
+    ? new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) next(); }, { rootMargin: "200px" })
+    : null;
+  async function next() {
+    if (busy || mine !== remindersDone.token || !remindersDone.cursor) return;
+    busy = true;
+    try {
+      const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
+      const rows = await response.json();
+      if (mine !== remindersDone.token) return;
+      remindersDone.cursor = response.headers.get("X-Next-Cursor");
+      for (const reminder of rows) ul.appendChild(reminderItem(reminder, "Done"));
+    } catch {
+      return;
+    } finally {
+      busy = false;
+    }
+    if (!remindersDone.cursor) {
+      observer?.disconnect();
+      more.remove();
+    }
+  }
+  more.addEventListener("click", next);
+  observer?.observe(more);
+};
 
 // A count of due-or-overdue reminders on the Reminders tab button, so you
 // notice them from any tab.
@@ -1070,46 +1147,10 @@ function updateReminderBadge(reminders) {
   badge.title = `${nounCount(due, "reminder")} due`;
 }
 
-async function clearDoneReminders() {
-  //: To the end, or this clears the first page's done rows and reports that
-  //: count as if it were all of them.
-  const all = await apiPagedList("/reminders", 200).catch(() => null);
-  if (!all) return toast("Couldn't load your reminders. Try again.", true, { action: ["Try again", clearDoneReminders] });
-  const done = all.filter((r) => r.done);
-  if (!done.length) return;
-  if (!(await confirmDialog(`Delete ${done.length} completed reminder${done.length === 1 ? "" : "s"}?`))) {
-    return;
-  }
-  //: One Undo for the lot (INBOX 537): they go to the recycle bin and come
-  //: back from it (WORLD_CLASS_PLAN 5 item 10).
-  //: Every delete is tried; how many failed is said once (audit 2026-10-05,
-  //: FE-12), where a silent catch let them come back unexplained, with a Try
-  //: again for just those rows.
-  const drop = async (rows = done) => {
-    const results = await Promise.all(
-      rows.map((r) => api(`/reminders/${r.id}`, { method: "DELETE" }).then(() => true, () => false))
-    );
-    const left = rows.filter((_, i) => !results[i]);
-    if (left.length) toast(`Couldn't delete ${left.length} of the reminders.`, true, { action: ["Try again", () => drop(left)] });
-    loadReminders();
-  };
-  const remake = async (rows = done) => {
-    const results = await Promise.all(
-      rows.map((r) => api(`/reminders/${r.id}/restore`, { method: "POST" }).then(() => true, () => false))
-    );
-    const left = rows.filter((_, i) => !results[i]);
-    if (left.length) toast(`Couldn't bring back ${left.length} of the reminders.`, true, { action: ["Try again", () => remake(left)] });
-    loadReminders();
-  };
-  await drop();
-  const action = pushUndo(`Cleared ${done.length} completed reminders`, remake, drop);
-  toastAction(`Cleared ${done.length} completed reminder${done.length === 1 ? "" : "s"}.`, "Undo", async () => {
-    settleUndoFromToast(action);
-    await remake().catch((e) => toast(e.message, true));
-  });
-}
-
 let editingReminderId = null;
+
+//: Lazy acts (reminder-triage.js) arrive as events, so the file adds no global names.
+loadReminders.act = (name, detail) => lazyScript("/js/reminder-triage.js").then(() => document.dispatchEvent(new CustomEvent(`reminders:${name}`, { detail })));
 
 function reminderItem(reminder, label) {
   const li = document.createElement("li");
@@ -1151,12 +1192,16 @@ function reminderItem(reminder, label) {
       };
       pushUndo("Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: false }));
       loadReminders();
-      toast(`Rescheduled to ${whenText(rolled.due_at)}.`);
+      toast(voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
+      reminder.entry_id && loadReminders.act("outcome", reminder);
       return;
     }
     await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked });
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
-    if (checkbox.checked) atlasOn("done");
+    if (checkbox.checked) {
+      atlasOn("done");
+      reminder.entry_id && loadReminders.act("outcome", reminder);
+    }
   });
   row.appendChild(checkbox);
 
@@ -1200,7 +1245,7 @@ function reminderItem(reminder, label) {
   const due = document.createElement("span");
   due.className = "entry-date";
   //: The day and clock, then how far off (dog2 item 8).
-  due.textContent = `${parseServerTime(reminder.due_at)?.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · ${relativeWhen(reminder.due_at)}`;
+  due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
   row.appendChild(due);
 
   const actions = document.createElement("span");
@@ -1229,24 +1274,8 @@ function reminderItem(reminder, label) {
   //: is touched for; four same-sized icons were one more than a row reads.
   //: A deleted reminder goes to the recycle bin (WORLD_CLASS_PLAN 5 item
   //: 10); Undo restores the same reminder, its id and its target kept.
-  const deleteReminder = async () => {
-    await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
-    loadReminders();
-    const restore = async () => {
-      await apiJson(`/reminders/${reminder.id}/restore`, { method: "POST" });
-      loadReminders();
-    };
-    const rebin = async () => {
-      await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
-      loadReminders();
-    };
-    const action = pushUndo("Moved a reminder to the bin", restore, rebin);
-    toastAction(`Moved ${toastName(reminder.text, "the reminder")} to the bin.`, "Undo", async () => {
-      settleUndoFromToast(action);
-      await restore().catch((e) => toast(e.message, true));
-      toast(`Restored ${toastName(reminder.text, "the reminder")}.`);
-    });
-  };
+  //: Bin with Undo, in the lazy reminder-edit.js: only a press needs it.
+  const deleteReminder = () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.binOne(reminder));
   const menuItems = [];
   const target = reminderTarget(reminder);
   if (target) menuItems.push({ label: target.label, run: target.open, group: "go" });
@@ -1264,7 +1293,7 @@ function reminderItem(reminder, label) {
     {
       label: "ph:copy Copy text",
       run: async () => {
-        if (await copyToClipboard(reminder.text)) toast("Copied.");
+        if (await copyToClipboard(reminder.text)) toast(voiceLine("done", "Copied"));
       },
       group: "go",
     },
@@ -1321,7 +1350,7 @@ async function openCalendarPage(id, provider) {
     else window.open(links[provider], "_blank", "noopener,noreferrer");
   } catch (error) {
     tab?.close();
-    toast(error.message || "Couldn't open the calendar page.", true);
+    toast(error.message || voiceLine("failed", "open the calendar page"), true);
   }
 }
 
@@ -1348,6 +1377,12 @@ function reminderTarget(reminder) {
 // (past). relativeTime() only handles the past, which is wrong for reminders.
 //: Through `parseServerTime`, like every other reader of a server time
 //: (audit 2026-10-05, FE-16): the server keeps a zone-less `due_at` as UTC.
+//: The one way a reminder's time is written, in its row and in every toast about it ("Tue, Dec 8, 8:43 AM"; L-ui-modernisation-361).
+function reminderDueText(value) {
+  const when = value instanceof Date ? value : parseServerTime(value);
+  return when?.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+}
+
 function relativeWhen(iso) {
   const when = parseServerTime(iso);
   if (!when) return "";
@@ -1464,6 +1499,7 @@ function updateDueReadout() {
     month: "short",
     hour: "numeric",
     minute: "2-digit",
+    ...clockOptions(),
   });
   let relative;
   if (minutes < 0) relative = "in the past";
@@ -1519,7 +1555,7 @@ async function reminderPutUndoably(id, label, before, after) {
   };
   await put(after)();
   //: `restore`: the time it goes back to may be past (an overdue one edited).
-  pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
+  return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
 }
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the
@@ -1690,8 +1726,9 @@ function curtainShell(ready) {
       loadCharactersIdle();
     }));
   };
-  //: And the dashboard's widgets, when it is the first tab (`dashSettled`).
-  Promise.resolve(ready).then(() => window.dashSettled).then(lift, lift);
+  //: And the dashboard, when it is the first tab (`dashShown`): its widgets,
+  //: its hero line and its first steps (L-world-class-879).
+  Promise.resolve(ready).then(() => window.dashShown || window.dashSettled).then(lift, lift);
   setTimeout(lift, SHELL_CURTAIN_MAX_MS);
 }
 

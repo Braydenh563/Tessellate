@@ -21,7 +21,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 
 [![Last commit](https://img.shields.io/github/last-commit/Braydenh563/Tessellate)](https://github.com/Braydenh563/Tessellate/commits/main)
-[![Tests](https://img.shields.io/badge/tests-21%2C000%2B%20offline-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-27%2C000%2B%20offline-brightgreen)](tests)
 [![Complexity](https://github.com/Braydenh563/Tessellate/actions/workflows/complexity.yml/badge.svg)](https://github.com/Braydenh563/Tessellate/actions/workflows/complexity.yml)
 [![Performance](https://github.com/Braydenh563/Tessellate/actions/workflows/performance.yml/badge.svg)](https://github.com/Braydenh563/Tessellate/actions/workflows/performance.yml)
 
@@ -33,13 +33,11 @@
 
 > [!NOTE]
 > **Tessellate is in beta.** It works and it is tested, but some parts are
-> still rough: you may meet lag in places (long note lists, the graph and mind
-> maps), screens that need more polish, and features that are planned but not
-> built yet. Your notes stay on your machine and are kept safe by backups, but
-> please keep your own copy of anything important while we are in beta. We are
-> working through the rough edges release by release, so updates come often.
-> If something is slow, broken or missing, [open an issue](https://github.com/Braydenh563/Tessellate/issues)
-> and say what you were doing: it is the fastest way to get it fixed.
+> still rough: long note lists, the graph and mind maps can lag, and some
+> screens need more polish. Your notes stay on your computer and are backed
+> up, but keep your own copy of anything important for now. If something is
+> slow, broken or missing, [open an issue](https://github.com/Braydenh563/Tessellate/issues)
+> and say what you were doing.
 
 <details>
 <summary><b>Installed it before it was called Tessellate? Open this first.</b></summary>
@@ -68,43 +66,111 @@ finds them. If it does not, close it and copy your saved folder back to
 
 ## What it is
 
-Type a thought and a local AI files it, tags it and links it to what you
-already wrote. Ask a question later and get an answer with the notes behind
-it.
+Tessellate is a notebook that runs on your own computer. Type a thought and it
+is filed, tagged and linked to what you already wrote. Ask a question later and
+get an answer that names the notes behind it.
 
 ```
 capture a thought  ->  it files itself  ->  ask a question  ->  an answer, with its sources
 ```
 
 - **Files itself.** Every note lands in a category with tags and links, and
-  says how sure it is.
+  says how sure it was.
 - **Answers you can check.** Each sentence of an answer cites the note it came
   from.
 - **Private by design.** One SQLite file on your computer: no account, no
-  cloud, no telemetry. The AI runs on your machine. A local model is
-  recommended but optional: [Ollama](https://ollama.com), LM Studio or
-  llama.cpp's `llama-server` all work.
-- **Works without AI.** With no model, Atlas still answers from your notes
-  (dates, tasks, reminders, how-to questions) with citations, and the app
-  files, searches and keeps every feature working.
-- **Quick unlock.** A PIN, or Windows Hello on Windows, unlocks the notebook
-  on this computer, kept in the system's protected store; the password still
-  works everywhere.
+  cloud, no telemetry. The AI runs on your machine.
+- **A model is optional.** A local model ([Ollama](https://ollama.com), LM Studio
+  or llama.cpp's `llama-server`) makes filing and answers richer.
+  With no model, Atlas still answers from your notes (dates, tasks, reminders,
+  how-to questions) with citations, and every other feature keeps working.
 - **More than notes.** Documents, whiteboards and mind maps, a graph of your
-  ideas, a timeline and reminders, in one app.
+  ideas, a timeline, reminders and goals, in one app.
 
-## New in 0.7.0
+## New in 0.8.0
 
-- **Atlas on your desktop.** On Windows and Linux (X11) the companion can live
-  on the desktop while Tessellate is minimised: it walks, runs, glides and steps
-  through portals, perches on window tops and rides them, hangs from title bars,
-  naps, comes when called and brings you a card when a reminder falls due. Its
-  menu opens a quick note, a quick search or the app.
-- **A diagram builder.** Build a flowchart by pointing at the picture: each
-  block is outlined as you hover, and arrows join blocks by their real outline.
-- **Steadier answers.** Ask's two columns start level with matching heads,
-  every fold (thinking, steps, sources) is full width open or closed, and the
-  chat Attach panel lists your Library uploads as well as note attachments.
+- **Answers with no model.** Chat and Ask handle small talk, catch-up recaps,
+  app help, sums, dates and reminders from your notebook alone, and the chips
+  under an answer continue the conversation.
+- **Boards closer to draw.io.** Edit shape and connection points, page frames,
+  entity relation connectors, layer order and Replace in find; the diagram
+  builder takes a sentence and turns it into flowchart edits.
+- **Documents do more.** A graph block plots curves, a notes table lists notes
+  by their properties, recordings play inline and a board embed edits in place.
+- **Sync between computers.** Over the home network, or through a folder you
+  choose, such as a USB stick or a cloud drive.
+- **Privacy.** Unlock with Windows Hello on Windows, and new notes can start
+  private.
+
+See the [CHANGELOG](CHANGELOG.md) for everything in 0.8.0.
+
+## Quick start
+
+Pick the way that suits you. Only the last needs a terminal.
+
+**Windows.** Download `Tessellate-Setup-*.exe` from the
+[latest release](https://github.com/Braydenh563/Tessellate/releases/latest)
+and run it. The app opens in its own window. Windows shows a "protected your
+PC" screen because the installer is not code-signed yet:
+[what to click](docs/INSTALL.md#windows-installer).
+
+**Linux.** Download `Tessellate-*-linux-x86_64.tar.gz` from the same page,
+unpack it with `tar -xzf` and run `Tessellate`. Use the tarball rather than
+the `.zip` beside it: a zip may drop the executable bit and leave a launcher
+that will not start. The window needs GTK and WebKit (`python3-gi` and
+`gir1.2-webkit2-4.1` on Debian and Ubuntu).
+
+**macOS, or any platform from source.** Clone the repository and run
+`./start-desktop.sh` for the app's own window, or `./start.sh` for a browser
+tab (on Windows, `start-desktop.bat` or `start.bat`). The launcher builds a
+private Python environment, installs everything and opens
+<http://localhost:8000>. Add `--doctor` to check the machine and print a fix
+for each problem. Each action is also one double-click: `doctor`, `reinstall`
+(rebuilds the Python environment; your notes are untouched) and `tools` (a
+menu of every launcher action), as `.sh` and `.bat`. The same actions are in the app, under Settings, About, Maintenance. [docs/INSTALL.md](docs/INSTALL.md) has a step-by-step
+version for first-time terminal users.
+
+**First run.**
+
+1. Choose a password when the app first opens. It signs you in and protects
+   your private notes. A PIN, or Windows Hello on Windows, can unlock this
+   computer afterwards; the password still works everywhere.
+2. Write a note in Notes. Atlas files it into a category with tags, and you can
+   change either afterwards.
+3. Ask about it in Notes, Ask. With no model connected the answer comes from your
+   notes with citations; with one, it is a fuller written answer.
+4. Optional: connect a model. Install [Ollama](https://ollama.com) and pull one
+   that fits your machine (`ollama pull llama3.2` in a terminal is a safe
+   start; [docs/MODELS.md](docs/MODELS.md) says which suits a laptop with no GPU
+   upwards). LM Studio, llama.cpp's `llama-server`, Jan and vLLM work through
+   Settings, Models.
+5. Optional: Settings, Help has a guided tour of the real controls.
+
+**A first install needs the internet once.** The first setup downloads the packages you chose; after that Tessellate works offline. Search by meaning is a separate download that waits for your yes.
+
+**Search by meaning asks before it downloads.** Search and filing by meaning
+use a built-in model that needs the `fastembed` package (ONNX Runtime, no
+PyTorch) and a small model from huggingface.co: about 130 MB, once. Nothing is
+fetched until you say yes. The first saved note offers it once (Download or No
+thanks), and Settings, Search and index, Download search by meaning turns it on
+later; until then search uses keywords. To avoid the download, pull
+`nomic-embed-text` in Ollama and pick it in the same place.
+
+## The main surfaces
+
+| Tab | What it is for |
+| --- | --- |
+| Dashboard | A greeting, your capture streak, reminders, recent notes and the widgets you choose |
+| Notes | Capture, categories, tags and Ask, the question box over your own notes |
+| Chat | Saved conversations with Atlas, with skills, web search, plans and Agent mode |
+| Graph | Your notes as a map, coloured by category, with the reason for each link |
+| Library | Every note, document, chat, board, mind map, image and bookmark in one grid, and the Activity log |
+| Timeline | Notes and reminders on a time axis |
+| Reminders | Due dates with priority and repeats, in plain language ("call Sam tomorrow evening") |
+
+Documents (a long-form editor), boards and mind maps open from the Library.
+`Ctrl`/`Cmd`+`K` opens the command palette from anywhere, and Settings (the gear in
+the top bar) holds everything you can change.
 
 ## Features
 
@@ -163,13 +229,10 @@ Open a section for the detail.
   model, reading your notes, thinking, writing, or the tool in use.
 - Questions collects the questions your notes ask in passing, and marks one
   answered when a later note answers it.
-- In Agent mode the assistant has 73 tools to search, link, organise and act on
-  your notebook. Anything destructive asks first, as does any change or web
-  request after it has read a web page or an imported note. Every step is
-  shown.
-- 22 built-in skills (and your own) run multi-step jobs as a visible
-  checklist. Small models are first-class: a small-model mode gives a 4B model
-  one step and one tool at a time.
+- Goals keeps your goals and lists as cards with a progress bar and items you
+  tick off; Chat can make, tick and finish them too.
+- In Agent mode, anything destructive asks first, as does any change or web
+  request after it has read a web page or an imported note.
 - A command palette (`Ctrl`/`Cmd`+`K`) runs any command or goes to any place
   (typed words it cannot match go to Find anything, `Ctrl`+`P`, which
   searches notes and documents), and a popup agent (`Ctrl`+`Shift`+`A`) does things from any tab. Reminders
@@ -250,6 +313,26 @@ Open a section for the detail.
 
 </details>
 
+## The AI
+
+Tessellate talks to a model server you run yourself, by default on this
+computer. Nothing is sent to a cloud service, and a setting that is on by
+default refuses a model address that is not on your computer or network.
+
+- **No model.** The composer and Ask answer from your notes alone: small talk,
+  catch-up recaps, app help, sums, dates and reminders, with a citation per
+  sentence. Filing and tags fall back to the notes most like the new one.
+- **A local model.** Settings, Models connects Ollama, LM Studio, llama.cpp's
+  `llama-server`, Jan or vLLM. Which one suits your machine is in
+  [docs/MODELS.md](docs/MODELS.md); the table under Requirements shows which
+  ways in the test suite covers and when.
+- **Agent mode.** The assistant has 87 tools to search, link, organise and act
+  on your notebook, and 29 built-in skills (and your own) run multi-step jobs as
+  a visible checklist. Anything destructive asks first, and every step is shown.
+  A small-model mode hands a 4B model one step and one tool at a time.
+- **Search by meaning.** An optional built-in model, downloaded once with your
+  yes; until then search uses keywords.
+
 ## Screenshots
 
 Captured from the app in the dark theme at 1440 by 900.
@@ -274,8 +357,13 @@ Captured from the app in the dark theme at 1440 by 900.
 </p>
 
 <details>
-<summary><b>Seventeen more</b>: the Library and its Activity view, Timeline, Reminders, Documents and focus mode, a board, a mind map, the command palette, Tools and features, Settings, Your look, the popup agent, the corner companion, Atlas, light and dark side by side, and a phone</summary>
+<summary><b>Twenty more</b>: Chat with no model connected, the Library and its Activity view, Timeline, Reminders, Documents and focus mode, the page reader, the OCR workspace, a board, a mind map, the command palette, Tools and features, Settings, Your look, the popup agent, the corner companion, Atlas, light and dark side by side, and a phone</summary>
 <br>
+
+<p align="center">
+  <img src="docs/screenshots/chat-empty.png" alt="Chat with no model connected: an empty conversation with starter questions to try, saved chats beside it, and a line above the box saying that chat answers from your notes until a model is connected" width="850">
+  <br><sub><b>No model needed</b>: chat still answers from your notes, and says what waits for a model</sub>
+</p>
 
 <p align="center">
   <img src="docs/screenshots/library.png" alt="Library: chats, boards, mind maps, documents and notes as cards in one grid, with a filter chip per kind and its count" width="850">
@@ -308,6 +396,16 @@ Captured from the app in the dark theme at 1440 by 900.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with the regions Tesseract found outlined, and its reading beside it with a confidence for each region" width="850">
+  <br><sub><b>Page reader</b>: a scanned PDF, page by page, with the text read from each page beside it</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a scanned invoice: each block of text outlined on the picture, and the recognised text beside it in five numbered regions with a confidence each, Read again, Copy all and Save as note below" width="850">
+  <br><sub><b>OCR workspace</b>: the text Tesseract read from a picture, region by region, ready to correct, copy or save as a note</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/whiteboard.png" alt="A board: a banner, coloured cards in two columns, and a release flow of shapes with text inside them, joined by connectors labelled yes, no and after a week" width="850">
   <br><sub><b>Boards</b>: cards, shapes that hold text, and connectors that carry a label</sub>
 </p>
@@ -318,7 +416,7 @@ Captured from the app in the dark theme at 1440 by 900.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/palette.png" alt="The command palette: the word new matching the create commands, a preview of the chosen one, and a last row that searches everything" width="850">
+  <img src="docs/screenshots/palette.png" alt="The command palette: the word new matching the create commands, new note first, with a preview of the chosen one" width="850">
   <br><sub><b>Command palette</b>: Ctrl/⌘-K runs a command or goes to a place, and hands a search to Find anything</sub>
 </p>
 
@@ -364,58 +462,26 @@ Captured from the app in the dark theme at 1440 by 900.
 
 </details>
 
-## Quick start
-
-Pick the way that suits you. Only the last needs a terminal.
-
-**Windows.** Download `Tessellate-Setup-*.exe` from the
-[latest release](https://github.com/Braydenh563/Tessellate/releases/latest)
-and run it. The app opens in its own window. Windows shows a "protected your
-PC" screen because the installer is not code-signed yet:
-[what to click](docs/INSTALL.md#windows-installer).
-
-**Linux.** Download `Tessellate-*-linux-x86_64.tar.gz` from the same page,
-unpack it with `tar -xzf` and run `Tessellate`. Use the tarball rather than
-the `.zip` beside it: a zip may drop the executable bit and leave a launcher
-that will not start. The window needs GTK and WebKit (`python3-gi` and
-`gir1.2-webkit2-4.1` on Debian and Ubuntu).
-
-**macOS, or any platform from source.** Clone the repository and run
-`./start-desktop.sh` for the app's own window, or `./start.sh` for a browser
-tab (on Windows, `start-desktop.bat` or `start.bat`). The launcher builds a
-private Python environment, installs everything and opens
-<http://localhost:8000>. Add `--doctor` to check the machine and print a fix
-for each problem. Each action is also one double-click: `doctor`, `reinstall`
-(rebuilds the Python environment; your notes are untouched) and `tools` (a
-menu of every launcher action), as `.sh` and `.bat`. The same actions are in the app, under Settings, About, Maintenance. [docs/INSTALL.md](docs/INSTALL.md) has a step-by-step
-version for first-time terminal users.
-
-**Then:**
-
-1. Choose a password when the app first opens.
-2. Add the AI. Install [Ollama](https://ollama.com) and pull a model that fits
-   your machine; `ollama pull llama3.2` through your computer's terminal is a safe start. Which model, from
-   "runs on a laptop with no GPU" upwards, is in [docs/MODELS.md](docs/MODELS.md).
-   LM Studio, llama.cpp's `llama-server`, Jan and vLLM work too, through
-   Settings, Models.
-3. Write a note, then ask about it in Notes, Ask.
-
-**A first install needs the internet once.** The first setup downloads the packages you chose; after that Tessellate works offline. Search by meaning is a separate download that waits for your yes.
-
-**Search by meaning asks before it downloads.** Search and filing by meaning
-use a built-in model that needs the `fastembed` package (ONNX Runtime, no
-PyTorch) and a small model from huggingface.co: about 130 MB, once. Nothing is
-fetched until you say yes. The first saved note offers it once (Download or No
-thanks), and Settings, Search and index, Download search by meaning turns it on
-later; until then search uses keywords. To avoid the download, pull
-`nomic-embed-text` in Ollama and pick it in the same place.
-
 ## Requirements and optional extras
 
 - **To run it:** the Windows installer and the Linux tarball need nothing else.
   From source you need Python 3.11 or newer (CI runs 3.11 to 3.13).
-- **For the AI:** [Ollama](https://ollama.com) or any OpenAI-compatible server.
-  The app is useful without one.
+- **For the AI:** [Ollama](https://ollama.com) or any OpenAI-compatible server,
+  and neither is required. Each way in is run against a fake transport by the
+  test suite; a real model is run only when you point `TESSELLATE_EVALS_URL` at
+  one (`pytest -m evals`), and the table says which.
+
+| Server | Dialect | Tool calling | Streaming | Fake transport last run | Real model last run |
+| --- | --- | --- | --- | --- | --- |
+| Ollama | native | probed per model | yes | 2026-11-14 | the author's own setup |
+| Ollama, OpenAI-compatible | `/v1` | probed per model | yes | 2026-11-14 | not run |
+| LM Studio | `/v1` | probed per model | yes | 2026-11-14 | not run |
+| llama.cpp `llama-server` | `/v1` | probed per model | yes | 2026-11-14 | not run |
+| Any other OpenAI-compatible server | `/v1` | probed per model | yes | 2026-11-14 | not run |
+| No model | none | not needed | not needed | 2026-11-14 | not needed |
+
+A model that cannot call tools is probed once and then asked in plain
+questions and answers, and the app says so in one line.
 - **Optional extras.** Settings, Packages installs each one from inside the
   app, with no terminal. None is needed for the core.
 
@@ -431,13 +497,17 @@ later; until then search uses keywords. To avoid the download, pull
 | A second grammar checker (LanguageTool) | Grammar and style findings from a local Java program, merged with the built-in checker's; about 252 MB, needs Java already installed |
 | French, German and Spanish spelling (Hunspell) | Spelling checks for a document whose language is set to one of them; a pinned download of 237 to 343 KB each that works offline |
 | Run Python files (Pyodide) | Runs a `.py` document in a sandbox; a pinned download that works offline |
+| Python lint (Ruff) | Underlines unused imports and undefined names in a `.py` document; a pinned download that works offline |
 | Tool calling without Ollama (needle) | A small built-in model that picks tools when no model server is running; a pinned download that works offline |
 | Speaker labels, engine (sherpa-onnx) | Tells voices apart in a recording so a transcript reads Speaker 1, Speaker 2; the Speakers bundle installs it with its models |
 | Speaker labels, models (pyannote and WeSpeaker) | The two small models it reads, a pinned 34 MB download kept in the data folder; works offline |
 | Translate offline (Bergamot, English to Spanish) | Translate this, in the command palette, with no model; a pinned 27 MB download that works offline |
+| Translate offline, Spanish to English, French, German, Italian, Portuguese (Bergamot) | One translation package per language, both ways (Spanish the way back), 26 to 53 MB each, added to the translator's picker; the More translation languages bundle installs them all |
 | Live captions, engine (whisper.cpp) | Words appear as you speak into the microphone, on this computer; the Live captions bundle installs it with its model in one click |
 | Live captions, model (tiny.en) | The small English speech model the engine reads; a pinned 32 MB download kept in the data folder; works offline |
 | Natural voice, engine (Piper) | Reads notes and a spoken overview aloud in a natural voice, on this computer; the Natural voice bundle installs it with its voice in one click |
+| Speech detection, engine (onnxruntime) | Finds where speech is in a recording, on this computer; the Speech detection bundle installs it with its model in one click |
+| Speech detection, model (Silero VAD) | The small model that tells speech from silence; a pinned 2.3 MB download kept in the data folder; works offline |
 | Natural voice, voice (LJ Speech) | The public-domain US English voice the engine speaks with; a pinned 64 MB download kept in the data folder; works offline |
 
 ## Privacy
@@ -472,38 +542,71 @@ password. Every import keeps a report naming anything it left out.
 browser protections and what to do if you forget your password. To report a
 vulnerability, see [SECURITY.md](SECURITY.md).
 
+## Using it from a phone or another computer
+
+Off by default: the server listens on this computer only. Turn on Settings,
+Account & security, Other devices, and a phone or another computer on the same
+network can open the notebook in its browser at the address shown there.
+Nothing installs on the other device.
+
+- It always asks for your password, over HTTPS on its own port (8443, beside
+  the usual 8000), with a certificate made on this computer. The device warns
+  the first time; compare the fingerprint in its certificate details with the
+  one Settings shows before you continue.
+- A new network stays closed until you allow it, and a device's first sign-in
+  can wait for your Allow on this computer. Allowed devices are listed with
+  Remove.
+- Turning it off signs every other device out, and it turns itself off after 14
+  days unused.
+- To keep two computers level, Settings, Import & export has sync between
+  computers, over the home network or through a folder you choose.
+
+[docs/PRIVACY.md](docs/PRIVACY.md) has the full model, and
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) covers a phone that cannot
+connect.
+
 ## Performance
 
 Each interaction has a time budget, held by a test that fails when it is
 exceeded (`tests/test_budgets.py` for the server, `tests-e2e/specs/budgets.spec.js`
 in a real browser; the table is `BUDGETS` in `src/tessellate/api/routes_bench.py`).
-Measured in headless Chromium on a four-core machine under load, on a 500-note
+Measured in headless Chromium on a four-core machine at idle (load under 2 before each run), on a 500-note
 notebook with a board of 500 objects and a document of 50,000 words. Each
 measured figure is the slowest of four runs' medians; the budget is 1.5 times it.
 
 | Interaction | Measured (ms) | Budget (ms) |
 | --- | --- | --- |
-| Boot to first paint | 713 | 1070 |
-| First interaction | 4639 | 6960 |
-| List paint | 139 | 210 |
-| Search | 30 | 50 |
+| Boot to first paint | 302 | 460 |
+| First interaction | 2035 | 3060 |
+| List paint | 65 | 100 |
+| Search | 23 | 40 |
 | Board open | 108 | 170 |
-| Document open | 359 | 540 |
+| Document open | 116 | 180 |
 
 The same figures as bars, slowest first (first interaction left out, as it would
 dwarf the rest):
 
 | Interaction | Measured | |
 | --- | --- | --- |
-| Boot to first paint | 713 ms | ██████████████ |
-| Document open | 359 ms | ███████ |
-| List paint | 139 ms | ███ |
+| Boot to first paint | 302 ms | ██████ |
+| Document open | 116 ms | ██ |
 | Board open | 108 ms | ██ |
-| Search | 30 ms | █ |
+| List paint | 65 ms | █ |
+| Search | 23 ms | █ |
 
 The first interaction is the first click the app answers after a cold start,
 with the session kept. `GET /models/bench/budgets?live=true` times the server's
 share of each against your own notebook.
+
+The budget's boot is a cold start at desktop width. The second start and a phone
+are faster. These were measured on the same notebook in one run, at machine load 1.4, as the p50 of five
+(`tests-e2e/boot-warm-measure.js`):
+
+| Start | First paint | App ready |
+| --- | --- | --- |
+| Cold, 1440x900 | 256 ms | 1549 ms |
+| Warm, the service worker and cache | 180 ms | 1115 ms |
+| Cold, phone 390x844 | 207 ms | 1414 ms |
 
 ## Documentation
 
@@ -511,6 +614,7 @@ share of each against your own notebook.
 | --- | --- |
 | [INSTALL](docs/INSTALL.md) | The Windows installer, the launcher, manual setup, updating and uninstalling |
 | [DOCKER](docs/DOCKER.md) | Running Tessellate in Docker: compose, volumes, ports, a model server on the host |
+| [VS Code extension](editors/vscode/README.md) | Save a selection, search notes and open one read only from VS Code |
 | [MCP](docs/MCP.md) | The MCP server: tools, resources, client config, security |
 | [MODELS](docs/MODELS.md) | Which model suits your machine, and using a server other than Ollama |
 | [PRIVACY](docs/PRIVACY.md) | What touches the network, private-note encryption, sessions |
@@ -518,11 +622,11 @@ share of each against your own notebook.
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit, and where to change any given thing |
 | [DESIGN](docs/DESIGN.md) | The design system every screen is written against |
 | [RELEASING](docs/RELEASING.md) | How a version is cut and published |
-| [ROADMAP](docs/ROADMAP.md) | What is open, and in what order |
+| [ROADMAP](docs/ROADMAP.md) | The direction, the policies and the index of plans (open work is in LEDGER and the plans) |
 | [CHANGELOG](CHANGELOG.md) | What changed, release by release |
 | [SECURITY](SECURITY.md) | How to report a vulnerability |
 
-**Status.** Version 0.7.0. This is a beta (`0.x`). Capture, chat with
+**Status.** Version 0.8.0. This is a beta (`0.x`). Capture, chat with
 checkable answers, the graph, documents, boards and mind maps, the OCR
 workspace, private notes and themes are built and stable, with desktop builds
 for Windows and Linux. Settings, Help has a guided tour of the real controls.
@@ -533,7 +637,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: the
 one rule is that every feature must work with no cloud service. In short:
 
 ```
-pytest -n auto                  # 21,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 27,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests that name your files
 ruff check .                    # what CI lints with
 ```

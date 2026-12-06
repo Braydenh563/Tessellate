@@ -1,620 +1,9 @@
-// sheets-selects.js: resizable sidebars, sheets and their dismissal, the select
-// menu recipe. Moved out of app.js on 2026-09-26 as one contiguous range (INBOX
+// sheets-selects.js: the select menu recipe, the ⋯ menus, the chat list and the persona names (the resizable
+// sidebars and the web panel's edge are in sidebar-resize.js). Moved out of app.js on 2026-09-26 as one contiguous range (INBOX
 // 426 cc, docs/roadmap/agent-remaining/appjs-split.md). A classic script
 // sharing app.js's globals, loaded in app.js's old order; nothing in an earlier
 // file calls into it while the page loads (scratchpad/appjs-map.js --check).
 
-// --- resizable sidebars ----------------------------------------------------------
-// Both sidebars were a fixed 230px. In the chat list that left about four
-// characters of a conversation's name visible, which is no name at all, and
-// how much room a sidebar deserves depends on your screen and your titles,
-// not on a number picked once.
-//
-// Drag the edge to resize. The width is remembered per sidebar, and there's a
-// keyboard path because a mouse-only control is one that some people simply
-// cannot use.
-
-const SIDEBAR_MIN = 170;
-const SIDEBAR_MAX = 520;
-// Per-sidebar starting widths. The chat list carries the most text per row, 
-// a title, then a date/turns/tokens line, so it starts wider than a list of
-// one-word category names.
-const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
-const sidebarDefault = (id) => SIDEBAR_DEFAULTS[id] || 260;
-
-function sidebarWidth(id, fallback = 260) {
-  const saved = Number(prefs.get(`sidebarWidth:${id}`, null));
-  return Number.isFinite(saved) && saved >= SIDEBAR_MIN ? saved : fallback;
-}
-
-// Below this the layout stacks into one column and there is no column to size.
-//
-// **Moved from 720 to 820** (UI_MODERNISATION_PLAN.md Phase 9, band 3: an
-// iPad in portrait is 768 or 810 CSS px). The number has to move here and in
-// the stylesheet together, and this is the half that is easy to forget:
-// `applySidebarWidth` writes an inline `grid-template-columns` when the
-// layout is *not* stacked, and an inline style beats a media query, so a CSS
-// breakpoint at 820 with this constant left at 720 would have left every
-// width from 721 to 819 silently two-column with a stylesheet that said
-// otherwise. Verified at 721, 780 and 819 after the move.
-const STACKED_LAYOUT = "(max-width: 819.98px)";
-
-function layoutIsStacked() {
-  return window.matchMedia(STACKED_LAYOUT).matches;
-}
-
-//: The most of the window a sidebar may take. Reported directly: "the ui
-//: needs to seemlessly adapt and perfect itself on any resolution and not
-//: just be squashed but still fit somehow."
-//:
-//: Measured before this existed: the sidebar was its saved pixel width at
-//: *every* viewport: 260px at 1920 (14% of the window, fine) and 260px at
-//: 820 (32%, leaving the notes column 459px). The sidebar never gave up a
-//: pixel, so the content absorbed the entire difference. That is the
-//: "squashed but still fit somehow" feeling, and its cause is a stored
-//: absolute width applied to a relative space.
-//:
-//: A stylesheet `clamp()` cannot fix it: the width is written as an inline
-//: `grid-template-columns` on the parent (below), and an inline style beats
-//: every rule. So the cap belongs here, where the number is decided.
-const SIDEBAR_VIEWPORT_SHARE = 0.24;
-
-//: The iPad-landscape band (UI_MODERNISATION_PLAN.md Phase 9, 820-1100).
-//:
-//: The share above is a ratio, and a ratio alone gets this band wrong in
-//: both directions: 24% of 1024 is 246px, which is a desktop sidebar on a
-//: tablet, and 24% of 820 is 197px, which is a different sidebar again on
-//: the same device held the other way. A band is supposed to look like one
-//: design, so this one names an absolute ceiling instead: 12rem, the width
-//: at which a category name and a conversation title still read.
-//:
-//: It has to live here rather than in the stylesheet. The sidebar's width is
-//: written as an inline `grid-template-columns` on the parent (see
-//: applySidebarWidth below), and an inline style beats every rule in every
-//: file, media query or not. A `clamp()` in CSS would have looked correct,
-//: passed review, and done nothing at all.
-const SIDEBAR_TABLET_MAX = 192;
-const SIDEBAR_TABLET_BAND = "(min-width: 820px) and (max-width: 1099.98px)";
-
-//: What the sidebar may actually occupy right now, the user's own width
-//: where there is room for it, less where there is not, never below the
-//: floor a category name needs to stay readable.
-function sidebarFittedWidth(saved) {
-  const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * SIDEBAR_VIEWPORT_SHARE));
-  const banded = window.matchMedia(SIDEBAR_TABLET_BAND).matches ? Math.min(cap, SIDEBAR_TABLET_MAX) : cap;
-  return Math.min(saved, banded);
-}
-
-//: The skill logs sidebar sits *after* `main` in `.skills-split`
-//: (INBOX 430), where every other resizable sidebar sits before it in its
-//: own grid: a template written "column, then 1fr" put the width where the
-//: content should stretch and the content where the sidebar should sit,
-//: which is why this set exists rather than reading DOM order at call time
-//: (an aside mid-resize is not necessarily still where it started).
-const RIGHT_SIDE_SIDEBARS = new Set(["skills-sidebar"]);
-
-function applySidebarWidth(aside, width, { remember = true } = {}) {
-  const clamped = Math.min(Math.max(Math.round(width), SIDEBAR_MIN), SIDEBAR_MAX);
-  // **The user's choice is stored, the fitted width is applied**, and the
-  // split matters: storing the fitted one would mean dragging a window
-  // narrow permanently shrank a preference the user set on a wide screen,
-  // with no way to notice it had happened. Widening the window restores it.
-  // `remember: false` is for the re-fit on resize, which is the app
-  // reacting rather than the user choosing.
-  if (remember) prefs.set(`sidebarWidth:${aside.id}`, String(clamped));
-  aside.style.setProperty("--saved-width", `${clamped}px`);
-  //: The documents list as focus mode's side panel is not a grid column, so
-  //: its width is the page's own property (INBOX 1408): one number, the one
-  //: the windowed editor's grip sets, held to 40vw as the stylesheet holds it.
-  if (aside.id === "doc-sidebar") aside.closest("#tab-documents")?.style.setProperty("--doc-focus-sidebar-w", `min(${clamped}px, 40vw)`);
-
-  if (layoutIsStacked()) {
-    aside.parentElement.style.removeProperty("grid-template-columns");
-    return clamped;
-  }
-
-  const onRight = RIGHT_SIDE_SIDEBARS.has(aside.id);
-  const rail = "48px";
-  const fitted = `${sidebarFittedWidth(clamped)}px`;
-  if (aside.classList.contains("sidebar-collapsed")) {
-    aside.parentElement.style.gridTemplateColumns = onRight
-      ? `minmax(0, 1fr) ${rail}`
-      : `${rail} minmax(0, 1fr)`;
-  } else {
-    aside.parentElement.style.gridTemplateColumns = onRight
-      ? `minmax(0, 1fr) ${fitted}`
-      : `${fitted} minmax(0, 1fr)`;
-  }
-  return clamped;
-}
-
-//: Re-fit every sidebar as the window changes size, not only when it crosses
-//: the one stacking breakpoint below. Without this the cap above would apply
-//: at load and then go stale the moment anyone resized a window, which is
-//: the normal way a desktop app is used, and exactly the case the report was
-//: about. `remember: false`: this is not the user choosing a width.
-let sidebarRefitTimer = null;
-window.addEventListener("resize", () => {
-  clearTimeout(sidebarRefitTimer);
-  sidebarRefitTimer = setTimeout(() => {
-    for (const id of ["sidebar", "chat-sidebar", "doc-sidebar", "skills-sidebar"]) {
-      const aside = $(id);
-      if (aside?.dataset.resizable) {
-        applySidebarWidth(aside, sidebarWidth(id, sidebarDefault(id)), { remember: false });
-      }
-    }
-  }, 120);
-});
-
-// Rotating a phone, or dragging a desktop window narrow, crosses the
-// threshold without reloading: so re-decide then too.
-// Rotating a phone, or dragging a desktop window narrow, crosses a band
-// boundary without reloading, so both boundaries re-decide the width. The
-// tablet band is listed with the stacking one because forgetting it is
-// exactly the failure the band exists to prevent: an iPad turned from
-// portrait to landscape would come back with the portrait sheet's width.
-for (const query of [STACKED_LAYOUT, SIDEBAR_TABLET_BAND]) {
-  window.matchMedia(query).addEventListener("change", () => {
-    applySidebarSheetMode(layoutIsStacked());
-    for (const id of SIDEBAR_IDS) {
-      const aside = document.getElementById(id);
-      if (aside?.dataset.resizable) {
-        applySidebarWidth(aside, sidebarWidth(id, sidebarDefault(id)), { remember: false });
-      }
-    }
-  });
-}
-
-// --- the sidebars, as sheets (Phase 9, bands 3 and 4) -------------------------
-// Stacked, a sidebar used to sit *above* the content: at 390 the Notes
-// categories card was 48px of chrome before the first note and the chat list
-// was 99px before the first message, and on a tablet in portrait it is worse
-// because there is more of it. A panel you are not using should not cost the
-// panel you are using any height at all.
-//
-// So below 820 the three sidebars leave the flow and become sheets that slide
-// in from the left, over the content, with a rail left showing that carries
-// the collapse toggle they already have. No new control, no new gesture: the
-// button that opens and closes a sidebar on a desktop opens and closes the
-// sheet on a tablet.
-//
-// The state is a class of its own rather than a reuse of `.sidebar-collapsed`,
-// and the reason is worth writing down. `.sidebar-collapsed` means something
-// specific on a desktop, a 48px rail with a hover-peek, and it carries
-// `width: 48px !important` plus a `:hover` rule at higher specificity that
-// re-expands it. Reusing it here would mean fighting two `!important`
-// declarations from a later block, and a touch-hold would have triggered the
-// hover-peek. Instead the desktop classes are taken off while stacked and put
-// back on the way out, so none of those rules apply and there is nothing to
-// fight.
-const SIDEBAR_IDS = ["sidebar", "chat-sidebar", "doc-sidebar", "skills-sidebar"];
-
-function eachSidebar(fn) {
-  for (const id of SIDEBAR_IDS) {
-    const aside = document.getElementById(id);
-    if (aside) fn(aside, id);
-  }
-}
-
-//: **A parked sidebar cannot be reached** (AI16, SH19: the off-canvas chat and
-//: category sheets stayed in the Tab order and the accessibility tree, their
-//: rows and a button 84 px past the viewport). Below 600 a sidebar that is not
-//: open is `inert`; above it the sidebar is a rail. Every open and close goes
-//: through `setSidebarSheet`, so no observer has to watch the class.
-const SIDEBAR_PHONE = "(max-width: 599.98px)";
-function syncSidebarInert() {
-  const phone = window.matchMedia(SIDEBAR_PHONE).matches;
-  eachSidebar((aside) => { aside.inert = phone && !aside.classList.contains("sidebar-sheet-open"); });
-}
-function setSidebarSheet(aside, open) {
-  aside.classList.toggle("sidebar-sheet-open", open);
-  syncSidebarInert();
-  return open;
-}
-
-function applySidebarSheetMode(stacked) {
-  eachSidebar((aside) => {
-    if (stacked) {
-      // Remember the desktop state exactly once, so a second call inside the
-      // band cannot record "not collapsed" over the user's real preference.
-      if (aside.dataset.deskCollapsed === undefined) {
-        aside.dataset.deskCollapsed = aside.classList.contains("sidebar-collapsed") ? "1" : "";
-      }
-      aside.classList.remove("sidebar-collapsed");
-      aside.parentElement?.classList.remove("layout-sidebar-collapsed");
-      // A sheet opens closed. Arriving with the content already covered is
-      // the failure a sheet exists to avoid.
-      setSidebarSheet(aside, false);
-    } else {
-      setSidebarSheet(aside, false);
-      if (aside.dataset.deskCollapsed) {
-        aside.classList.add("sidebar-collapsed");
-        aside.parentElement?.classList.add("layout-sidebar-collapsed");
-      }
-      delete aside.dataset.deskCollapsed;
-    }
-  });
-}
-
-// --- the dismissal every sheet keeps, wherever it is built -------------------
-// UI_MODERNISATION_PLAN.md Phase 11. `openSheet` builds a modal bottom sheet
-// out of nothing and owns its own listeners for the life of that one overlay.
-// The two sheets that predate it are a different object: an element that is
-// already on the page and *becomes* a sheet inside a band (the three sidebars
-// below 600, the graph's popup at the bottom of the map). Those cannot be built
-// by `openSheet` without losing what each was built for, and the reason is
-// written in DESIGN.md's index rather than rediscovered: the sidebar sheet
-// keeps a rail on screen with its own opener on it, which is the way back, and
-// the graph's is deliberately not modal, because the map it came from has to
-// stay visible for the sheet to have an origin.
-//
-// What they must share is the *dismissal*, which is the half a hand-built sheet
-// always gets wrong: Escape, a press outside, and the focus going back to the
-// control that opened it. This is that half, in one place, so a third in-place
-// sheet inherits all three rather than inventing them.
-//
-// Captured, both of them, which is the one behavioural change this extraction
-// makes: the sidebar sheet's Escape was a bubbling listener, so any handler
-// bound further down the page that stops an Escape took it first. `openSheet`
-// has always captured for exactly that reason.
-function wireInPlaceSheetDismissal({ find, close }) {
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    const open = find();
-    if (!open) return;
-    event.stopPropagation();
-    close(open);
-  }, true);
-  document.addEventListener("pointerdown", (event) => {
-    const open = find();
-    if (!open || open.contains(event.target)) return;
-    close(open);
-  }, true);
-}
-
-// Escape closes an open sheet, and a tap on the content behind it does too.
-// Both are what a sheet means; without them the only way back is the rail,
-// which is the half of the panel the sheet is covering.
-function initSidebarSheetDismissal() {
-  wireInPlaceSheetDismissal({
-    find: () => document.querySelector(".sidebar-sheet-open"),
-    close: (open) => {
-      setSidebarSheet(open, false);
-      //: The rail's own button is the opener, so focus goes back to it: the
-      //: same contract `openSheet`'s `returnFocus` keeps.
-      const opener = open.querySelector(".sidebar-collapse-toggle");
-      opener?.setAttribute("aria-expanded", "false");
-      opener?.focus();
-      //: Below 600 that toggle is not on the page once the sheet is shut
-      //: (the head's `.phone-sidebar-opener` stands for it), so the focus
-      //: went nowhere, measured by `sheetdismiss.js` at 390: activeElement
-      //: was the body. The phone's own opener takes it there.
-      const phoneOpener = open.id
-        ? document.querySelector(`.phone-sidebar-opener[aria-controls="${CSS.escape(open.id)}"]`)
-        : null;
-      if (phoneOpener) {
-        phoneOpener.setAttribute("aria-expanded", "false");
-        if (document.activeElement !== opener) phoneOpener.focus();
-      }
-    },
-  });
-}
-
-//: The name a folded sidebar shows on its rail (see makeSidebarResizable).
-const SIDEBAR_RAIL_NAMES = {
-  sidebar: "Categories",
-  "chat-sidebar": "Chats",
-  "doc-sidebar": "Documents",
-  "skills-sidebar": "Skill logs",
-};
-
-//: A resize grip says its value (WCAG 4.1.2: a focusable separator requires
-//: `aria-valuenow`). Read by an observer, so every way of resizing reports it.
-function trackSeparatorValue(handle, panel, min, max, axis = "width") {
-  handle.setAttribute("aria-valuemin", min);
-  handle.setAttribute("aria-valuemax", max);
-  //: A horizontal separator (the code editor's output panel) reports its height.
-  const tall = axis === "height";
-  const size = () => (tall ? panel.getBoundingClientRect().height : panel.getBoundingClientRect().width);
-  const write = (px) => {
-    const now = Math.round(px);
-    if (!now) return; // hidden or folded away: keep the last real value
-    handle.setAttribute("aria-valuenow", Math.min(Math.max(now, min), max));
-    handle.setAttribute("aria-valuetext", `${now} pixels ${tall ? "tall" : "wide"}`);
-  };
-  write(size() || min);
-  if (typeof ResizeObserver === "function") {
-    new ResizeObserver((entries) => {
-      const box = entries[entries.length - 1].borderBoxSize?.[0];
-      write((tall ? box?.blockSize : box?.inlineSize) ?? size());
-    }).observe(panel);
-  }
-}
-
-function makeSidebarResizable(aside) {
-  if (!aside || aside.dataset.resizable) return;
-  aside.dataset.resizable = "1";
-  applySidebarWidth(aside, sidebarWidth(aside.id, sidebarDefault(aside.id)));
-
-  const handle = document.createElement("div");
-  handle.className = "sidebar-resize";
-  // A real slider: screen readers announce it, and arrows resize it.
-  handle.setAttribute("role", "separator");
-  handle.setAttribute("aria-orientation", "vertical");
-  handle.setAttribute("tabindex", "0");
-  handle.setAttribute("aria-label", "Resize the sidebar: arrow keys, or drag");
-  aside.appendChild(handle);
-  trackSeparatorValue(handle, aside, SIDEBAR_MIN, SIDEBAR_MAX);
-
-  const collapseBtn = document.createElement("button");
-  collapseBtn.className = "sidebar-collapse-toggle";
-  // Sentence case (DESIGN.md copy rules), and a name that is not the
-  // whitespace between the three icons (INBOX 424).
-  collapseBtn.type = "button";
-  collapseBtn.title = "Hide or show the sidebar";
-  collapseBtn.setAttribute("aria-label", "Hide or show the sidebar");
-  collapseBtn.innerHTML = `
-    <svg class="icon-expanded" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-      <line x1="9" y1="3" x2="9" y2="21"></line>
-    </svg>
-    <svg class="icon-collapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-      <line x1="15" y1="3" x2="15" y2="21"></line>
-    </svg>
-    <i class="ph ph-push-pin icon-peek" aria-hidden="true"></i>
-  `;
-  //: The peek's icon is a pin, "keep it open": it was drawn as a bell, the
-  //: notifications glyph (INBOX 432).
-  collapseBtn.addEventListener("click", () => {
-    // Stacked, this same button is the sheet's opener. The desktop classes
-    // are not applied in that band (applySidebarSheetMode takes them off), so
-    // toggling them here would put back exactly the rules the sheet was built
-    // to avoid fighting.
-    if (layoutIsStacked()) {
-      const open = setSidebarSheet(aside, !aside.classList.contains("sidebar-sheet-open"));
-      collapseBtn.setAttribute("aria-expanded", open);
-      return;
-    }
-    const folded = aside.classList.toggle("sidebar-collapsed");
-    aside.parentElement.classList.toggle("layout-sidebar-collapsed", folded);
-    //: Remembered, like its width (INBOX 432: a reload unfolded it).
-    try {
-      prefs.set(`sidebarCollapsed:${aside.id}`, folded ? "1" : "0");
-    } catch {
-      /* storage blocked: this session only */
-    }
-
-    // The grid column, for whichever side this sidebar is on (INBOX 430):
-    // routed through applySidebarWidth so the left/right branch lives in one
-    // place rather than being re-decided here, which is how a right-side
-    // sidebar's collapse used to put its rail column on the wrong edge.
-    const saved = Number(prefs.get(`sidebarWidth:${aside.id}`, null)) || sidebarDefault(aside.id);
-    applySidebarWidth(aside, saved, { remember: false });
-  });
-  // First in flow so it can stick with Notes' sticky head (INBOX 1311).
-  if (aside.id === "sidebar") aside.prepend(collapseBtn);
-  else aside.appendChild(collapseBtn);
-  let foldedBefore = false;
-  try {
-    foldedBefore = prefs.get(`sidebarCollapsed:${aside.id}`, null) === "1";
-  } catch {
-    /* storage blocked */
-  }
-  if (foldedBefore && !layoutIsStacked() && !aside.classList.contains("sidebar-collapsed")) collapseBtn.click();
-
-  //: What a folded sidebar shows (INBOX 425, the owner: the collapsed
-  //: sidebars were "white plain"). A 48px column with one button in it read
-  //: as an empty panel rather than as the sidebar, put away. Its name, set
-  //: sideways under the button, says which sidebar it is and is a second way
-  //: to open it; the same recipe as the skill logs' folded column.
-  const railName = SIDEBAR_RAIL_NAMES[aside.id];
-  if (railName) {
-    const rail = document.createElement("button");
-    rail.type = "button";
-    rail.className = "sidebar-rail-name";
-    rail.textContent = railName;
-    rail.title = `Show ${railName.toLowerCase()}`;
-    rail.tabIndex = -1; // the toggle above is the keyboard's way in
-    rail.addEventListener("click", () => collapseBtn.click());
-    aside.appendChild(rail);
-  }
-
-  //: A right-side sidebar's handle sits on its *left* edge (the one
-  //: touching `main`, see the CSS override next to `.sidebar-resize`), so
-  //: the same rightward drag that widens a left-side sidebar narrows one on
-  //: the right: the pointer is moving away from the content either way, but
-  //: which direction "away" is depends on which side the content is on.
-  const onRight = RIGHT_SIDE_SIDEBARS.has(aside.id);
-  const startDrag = (event) => {
-    event.preventDefault();
-    const startX = event.clientX;
-    const startWidth = aside.getBoundingClientRect().width;
-    document.body.classList.add("resizing-sidebar");
-
-    const move = (e) => {
-      const delta = e.clientX - startX;
-      applySidebarWidth(aside, startWidth + (onRight ? -delta : delta));
-    };
-    const stop = () => {
-      document.body.classList.remove("resizing-sidebar");
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", stop);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", stop);
-  };
-  handle.addEventListener("pointerdown", startDrag);
-
-  handle.addEventListener("keydown", (event) => {
-    const step = event.shiftKey ? 40 : 12;
-    const current = aside.getBoundingClientRect().width;
-    // Same reasoning as the drag: Left/Right name a screen direction, and
-    // which way that grows a right-side sidebar is the mirror of a left one.
-    const grow = onRight ? "ArrowLeft" : "ArrowRight";
-    const shrink = onRight ? "ArrowRight" : "ArrowLeft";
-    if (event.key === shrink) {
-      event.preventDefault();
-      applySidebarWidth(aside, current - step);
-    } else if (event.key === grow) {
-      event.preventDefault();
-      applySidebarWidth(aside, current + step);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      applySidebarWidth(aside, sidebarDefault(aside.id)); // back to the default
-    }
-  });
-  // Double-click the handle to reset, the convention everywhere else.
-  handle.addEventListener("dblclick", () =>
-    applySidebarWidth(aside, sidebarDefault(aside.id))
-  );
-}
-
-function initResizableSidebars() {
-  //: Not `$`: a sidebar inside a surface template is wired when its pane is built.
-  const wire = () => {
-    eachSidebar(makeSidebarResizable);
-    applySidebarSheetMode(layoutIsStacked());
-    syncSidebarInert();
-  };
-  wire();
-  for (const name of ["documents", "chat", "library"]) onSurface(name, wire);
-  onSurface("chat", () => makeWebPanelResizable($("web-panel")));
-  window.matchMedia(SIDEBAR_PHONE).addEventListener("change", syncSidebarInert);
-  initSidebarSheetDismissal();
-}
-
-// The Notes sidebar used to mirror `main`'s height into its own `min-height`
-// via a ResizeObserver watching `main`. That's exactly backwards for a grid
-// row with `align-items: stretch`: setting the sidebar's height taller grows
-// the shared row, which stretches `main` to fill it, which re-fires the
-// observer with a bigger `main.offsetHeight`, an unbounded feedback loop
-// (reported as the sidebar "continuously expanding"). The chat sidebar never
-// needed this: it just sets `height: 100%` and lets the grid resolve it (see
-// `#chat-sidebar` in style.css). Removed here too: `.layout`'s own
-// `align-items: stretch` plus the `min-height: var(--page-sticky-h)` floor in
-// style.css already produces the right height with no JS and nothing to loop.
-
-// The web panel (§36G) isn't a grid column like the three sidebars above, it
-// is a flex sibling of #chat-main inside <main>, sized by `flex-basis:
-// clamp(19rem, 30%, 26rem)` (see style.css). That clamp is a considered
-// default, not a placeholder, it keeps the column readable without a drag , 
-// so unlike the sidebars, this only overrides it once the user actually asks
-// to, and "reset" removes the inline style entirely rather than reapplying a
-// remembered default. Below WEB_PANEL_NARROW the panel takes the whole of
-// <main> (see the media query in style.css); an inline flex-basis would beat
-// that stylesheet rule regardless of the media query; so it stays suppressed
-// there and comes back once the window is wide enough again.
-const WEB_PANEL_MIN = 280;
-const WEB_PANEL_MAX = 900;
-const WEB_PANEL_NARROW = "(max-width: 1100px)";
-
-function webPanelIsNarrow() {
-  return window.matchMedia(WEB_PANEL_NARROW).matches;
-}
-
-//: The widest the panel may be is also bounded by the conversation beside
-//: it. `innerWidth * 0.6` alone let the panel take 864px of a 1440 window
-//: whose <main> is about 1,100px, which left the chat 210px wide with its
-//: composer folded into a column (measured, `scratchpad/ui-sweeps/webpanel.js`).
-const WEB_PANEL_CHAT_MIN = 360;
-
-function webPanelMaxWidth(panel) {
-  const main = panel.parentElement;
-  const room = main ? main.getBoundingClientRect().width - WEB_PANEL_CHAT_MIN : Infinity;
-  return Math.max(WEB_PANEL_MIN, Math.min(WEB_PANEL_MAX, window.innerWidth * 0.6, room));
-}
-
-function applyWebPanelWidth(panel, width) {
-  const clamped = Math.min(Math.max(Math.round(width), WEB_PANEL_MIN), webPanelMaxWidth(panel));
-  try {
-    prefs.set("webPanelWidth", String(clamped));
-  } catch {
-    /* blocked storage: the width holds for this session */
-  }
-  if (webPanelIsNarrow()) {
-    panel.style.removeProperty("flex");
-    panel.style.removeProperty("width");
-  } else {
-    // 0 0 prevents flex shrinkage so the drag math stays pixel-perfect
-    panel.style.flex = `0 0 ${clamped}px`;
-    panel.style.width = `${clamped}px`;
-  }
-  return clamped;
-}
-
-function resetWebPanelWidth(panel) {
-  prefs.remove("webPanelWidth");
-  panel.style.removeProperty("flex");
-  panel.style.removeProperty("width");
-}
-
-window.matchMedia(WEB_PANEL_NARROW).addEventListener("change", () => {
-  const panel = $("web-panel");
-  if (!panel?.dataset.resizable) return;
-  const saved = Number(prefs.get("webPanelWidth", null));
-  if (Number.isFinite(saved) && saved >= WEB_PANEL_MIN && !webPanelIsNarrow()) {
-    panel.style.flex = `0 0 ${saved}px`;
-    panel.style.width = `${saved}px`;
-  } else {
-    panel.style.removeProperty("flex");
-    panel.style.removeProperty("width");
-  }
-});
-
-function makeWebPanelResizable(panel) {
-  if (!panel || panel.dataset.resizable) return;
-  panel.dataset.resizable = "1";
-
-  const saved = Number(prefs.get("webPanelWidth", null));
-  if (Number.isFinite(saved) && saved >= WEB_PANEL_MIN) applyWebPanelWidth(panel, saved);
-
-  const handle = document.createElement("div");
-  handle.className = "sidebar-resize web-panel-resize";
-  handle.setAttribute("role", "separator");
-  handle.setAttribute("aria-orientation", "vertical");
-  handle.setAttribute("tabindex", "0");
-  handle.setAttribute("aria-label", "Resize the web panel, arrow keys, or drag");
-  panel.appendChild(handle);
-  trackSeparatorValue(handle, panel, WEB_PANEL_MIN, WEB_PANEL_MAX);
-
-  const startDrag = (event) => {
-    event.preventDefault();
-    const startX = event.clientX;
-    const startWidth = panel.getBoundingClientRect().width;
-    document.body.classList.add("resizing-sidebar");
-
-    // The panel sits to the *right* of the conversation, so dragging the
-    // handle left (a negative clientX delta) is what widens it, the mirror
-    // image of the sidebars, whose handle is on their trailing (right) edge.
-    const move = (e) => applyWebPanelWidth(panel, startWidth - (e.clientX - startX));
-    const stop = () => {
-      document.body.classList.remove("resizing-sidebar");
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", stop);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", stop);
-  };
-  handle.addEventListener("pointerdown", startDrag);
-
-  handle.addEventListener("keydown", (event) => {
-    const step = event.shiftKey ? 40 : 12;
-    const current = panel.getBoundingClientRect().width;
-    // Same mirrored direction as the drag: ArrowLeft widens, ArrowRight narrows.
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      applyWebPanelWidth(panel, current + step);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      applyWebPanelWidth(panel, current - step);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      resetWebPanelWidth(panel);
-    }
-  });
-  handle.addEventListener("dblclick", () => resetWebPanelWidth(panel));
-}
 
 // A ⋯ button that opens a small menu. Built from the same pieces as the note
 // overflow menu so the two behave identically, one open at a time, click away
@@ -682,8 +71,7 @@ function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
     menuRowFits(button, item.title || "");
     button.addEventListener("click", async (event) => {
       event.stopPropagation();
-      closeActionMenus();
-      await item.run();
+      await buildMenuItemButton.run(button, item.run);
     });
     menu.appendChild(button);
   }
@@ -732,6 +120,8 @@ function selectFaceText(option, resync) {
   return short && NARROW_FACE.matches ? short : option.textContent.trim();
 }
 
+//: Its opener's arrow keys do nothing as a row of an open menu (Notes, Sort and view): the menu's arrows walk
+//: past it (navigation.js), and opening here too left its list up, orphaned, once Escape closed the menu (L-world-class-875).
 function enhanceSelect(select) {
   if (!select || select.hasAttribute(SELECT_ENHANCED)) return;
   // A multi-select is a different control with different semantics, and
@@ -801,6 +191,10 @@ function enhanceSelect(select) {
   select.classList.add("select-native-hidden");
   select.tabIndex = -1;
   select.setAttribute("aria-hidden", "true");
+  //: `select.focus()` anywhere in the app focused nothing, because the native
+  //: control is out of the tab order; it goes to the opener, which is what a
+  //: person would tab to.
+  select.focus = (options) => opener.focus(options);
 
   //: The name the select already has, wherever it was given: its own
   //: `aria-label`, the element `aria-labelledby` points at, or the `<label
@@ -956,7 +350,7 @@ function enhanceSelect(select) {
   //: APG select-only combobox: ↓ and ↑ on the closed button open the list on the chosen row (Enter and Space already do, as a click).
   opener.addEventListener("keydown", (event) => {
     if ((event.key !== "ArrowDown" && event.key !== "ArrowUp") || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!menu.classList.contains("hidden")) return;
+    if (!menu.classList.contains("hidden") || opener.closest(".doc-dock-menu-list, [role='menu']")) return;
     event.preventDefault();
     opener.click();
   });
@@ -1099,7 +493,7 @@ function enhanceAllSelects(root) {
 function dateFieldFace(value, isTime) {
   if (isTime) {
     const [h, m] = value.split(":").map(Number);
-    return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   }
   const day = new Date(`${value}T00:00:00`);
   const year = day.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
@@ -1182,13 +576,21 @@ function focusSelect(select) {
 // New selects appear whenever a panel renders, so watch for them rather
 // than asking every render path to remember to call this.
 function watchForSelects() {
-  enhanceAllSelects(document);
+  //: **Settings panes wrap their selects as each is shown** (`showSettingsSection`
+  //: calls `enhanceAllSelects` on the pane), not here: the boot pass wrapped 99
+  //: selects, about 50 ms, most in panes nobody opened (WORLD_CLASS_PLAN 19,
+  //: L-world-class-14).
+  for (const select of document.querySelectorAll("select")) if (!select.closest("#settings-modal")) enhanceSelect(select);
+  enhanceAllSelects.stampSwitches?.(document);
   for (const field of document.querySelectorAll('input:is([type="date"], [type="time"])')) enhanceDateField(field);
   annotateSliders(document);
   new MutationObserver((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (node.nodeType !== 1) continue;
+        //: The shell `enhanceSelect` itself puts in, and the option rows it fills: nothing in them to enhance, yet each was four
+        //: more queries here (69 of the 231 ms of Appearance's first visit at 4x CPU, L-world-class-621).
+        if (node.classList.contains("select-shell") || node.closest(".select-shell")) continue;
         if (node.tagName === "SELECT") enhanceSelect(node);
         else enhanceAllSelects(node);
         //: A date or time field drawn after boot (the document properties
@@ -1217,51 +619,7 @@ function watchForSelects() {
 // stays where the finger held.
 const PHONE_ACTION_SHEET = "(max-width: 599.98px)";
 
-function openKebabSheet(menu, opener, label) {
-  closeActionMenus();
-  const home = menu.parentElement;
-  let closeSheet = null;
-  let sheetCard = null;
-  // A group's row and a level's back row move inside the sheet (`buildMenuGroupButton`), so they leave it open.
-  const onRow = (event) => {
-    const row = event.target.closest(".menu-item");
-    if (row && !row.matches(".has-submenu, .menu-back") && closeSheet) closeSheet();
-  };
-  closeSheet = openSheet({
-    label,
-    name: "action-menu",
-    returnFocus: opener,
-    build: (card) => {
-      card.classList.add("action-menu-card");
-      sheetCard = card;
-      menu._inSheet = true;
-      menu.style.left = "";
-      menu.style.top = "";
-      menu.classList.remove("hidden", "action-menu-flip", "action-menu-escaped");
-      card.appendChild(menu);
-      card.addEventListener("click", onRow, true);
-    },
-    onClose: () => {
-      closeSheet = null;
-      opener.setAttribute("aria-expanded", "false");
-    },
-    //: After the sheet's exit (`openSheet`'s `onGone`), so the card is not an
-    //: empty rectangle while it leaves. Skipped when the menu has already
-    //: been taken into a newer sheet (the same ⋯ pressed again inside the
-    //: exit window): sending it home then would empty the sheet that is open.
-    onGone: () => {
-      if (menu.parentElement !== sheetCard) return;
-      menu.classList.add("hidden");
-      if (home) home.appendChild(menu);
-      // After the observer has seen the class change above, so it does not
-      // escape a menu that is on its way home.
-      queueMicrotask(() => {
-        menu._inSheet = false;
-      });
-    },
-  });
-  opener.setAttribute("aria-expanded", "true");
-}
+//: `openKebabSheet` (a ⋯ menu as a phone's action sheet) is in the lazy gesture-kit.js: only a tap reaches it.
 
 //: **Which overflow glyph (INBOX 706).** `⋯` (`ph:dots-three`, horizontal) for
 //: an item's overflow in a row, a card or a bar of controls; `⋮`
@@ -1366,7 +724,7 @@ function listFilter(list, { label, threshold = 12, rows = ":scope > li", inside 
 //: the mono font: "there's some overflowing text in some places on
 //: different fonts like mono"; the dashboard ⋯'s "Continue: Here are some
 //: refined, non-corny..." ran into the menu's right padding). The words are
-//: always a `.ph-text` span, which 08-consistency.css lets shrink and end in
+//: always a `.ph-text` span, which 07-whiteboard-misc.css lets shrink and end in
 //: an ellipsis, and a row whose words are cut carries them whole in its
 //: title, with the row's own hint after them.
 function menuRowFits(row, hint) {
@@ -1423,7 +781,7 @@ kebabMenu.rows = (menu, items) => {
     //: already flies out beside the row, clamps to the window, escapes a
     //: clipping ancestor, and opens in place in the phone's sheet.
     if (Array.isArray(item.items) && typeof buildMenuGroupButton === "function") {
-      menu.appendChild(buildMenuGroupButton(item.label, item.items));
+      menu.appendChild(buildMenuGroupButton(item.label, item.items, item.title));
       continue;
     }
     const button = document.createElement("button");
@@ -1457,13 +815,15 @@ kebabMenu.rows = (menu, items) => {
     if (item.disabled) button.setAttribute("aria-disabled", "true");
     button.addEventListener("click", async (event) => {
       event.stopPropagation();
-      closeActionMenus();
-      await item.run();
+      await buildMenuItemButton.run(button, item.run);
     });
     menu.appendChild(button);
   }
 };
 
+//: `items` null is a stub: the same ⋯ opener (look, label, aria) and no menu, rows, keyboard or escape
+//: wiring. A caller that hears the press itself (the model cards, one click on their pane) swaps in
+//: `kebabMenu(items, label)` then, so the opener stays the one recipe, drawn here.
 function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   const wrap = document.createElement("span");
   wrap.className = "menu-wrap";
@@ -1474,7 +834,8 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: A menu is named (APG menu button); the opener already is, by the same words.
   if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
 
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, () => {
+  //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener builds the real menu.
+  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, items && (() => {
     window.objKebabRows?.(menu);
     if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
       openKebabSheet(menu, opener, ariaLabel);
@@ -1486,7 +847,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
       //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
       if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
     } else closeActionMenus();
-  });
+  }));
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
   //: buttons [should] be square, there should be no rectangle single icon
   //: buttons as that is not consistent with the rest of the application."
@@ -1501,10 +862,14 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: fill and edge another rule had already cleared, so the ⋯ read as an
   //: outlined square there and as a plain glyph everywhere else. The class is
   //: the one place a surface cannot override: the ghost recipe is written once,
-  //: in 08-consistency.css, DESIGN.md's "A ⋯ or ⋮ that opens a menu" row.
+  //: in 07-whiteboard-misc.css, DESIGN.md's "A ⋯ or ⋮ that opens a menu" row.
   opener.classList.add("icon-only", "kebab-opener");
   opener.setAttribute("aria-haspopup", "menu");
   opener.setAttribute("aria-expanded", "false");
+  if (!items) {
+    wrap.append(opener);
+    return wrap;
+  }
 
   kebabMenu.rows(menu, items);
   wireMenuKeyboard(menu, opener);
@@ -1838,225 +1203,6 @@ function relativeTime(iso) {
 //: fitting beside a conversation.
 const RECENT_CHATS_SHOWN = 8;
 
-const CHAT_SIDEBAR_SORT_KEY = "chatSidebarSort";
-
-// Pinned notes stay first regardless of sort, that promise (a divider marks
-// the boundary, just below) predates this control and a sort choice
-// shouldn't silently break it. Only the order *within* each of the two
-// groups changes.
-function sortConversations(conversations, mode, limit = Infinity) {
-  const pinned = conversations.filter((c) => c.pinned);
-  const rest = conversations.filter((c) => !c.pinned);
-  const byMode = {
-    recent: (a, b) => new Date(b.updated_at) - new Date(a.updated_at),
-    turns: (a, b) => (b.turns || 0) - (a.turns || 0),
-    tokens: (a, b) => (b.tokens || 0) - (a.tokens || 0),
-    alpha: (a, b) => a.title.localeCompare(b.title),
-  }[mode] || null; // "recent" is already the server's own order
-  if (byMode) {
-    pinned.sort(byMode);
-    rest.sort(byMode);
-  }
-  //: The rows the switcher draws (audit 1028 E46): more than five pinned chats
-  //: used to fill all eight rows and push every recent chat out, so the newest
-  //: three always keep a place; the other pinned ones are in the Library.
-  const pinnedShown = pinned.slice(0, Math.max(limit - Math.min(rest.length, 3), 0));
-  return [...pinnedShown, ...rest.slice(0, Math.max(limit - pinnedShown.length, 0))];
-}
-
-async function loadConversationList() {
-  //: Placeholders while the list is on its way, and no "no saved chats"
-  //: until the answer says so (INBOX 435 (6), skeletons.js).
-  const list = $("conversation-list");
-  showSkeletons(list, 4, "li");
-  if (!list.children.length || list.querySelector(".skeleton")) $("conv-empty")?.classList.add("hidden");
-  //: A failed read says so with Try again; "No saved chats yet" is for a list that came back empty.
-  //: The search box asks the server, which reads titles and message text (E47).
-  const term = $("chat-sidebar-search").value.trim();
-  const asked = (loadConversationList.n = -~loadConversationList.n); // the newest read owns the list
-  const loaded = await loadSurface($("conv-empty"), "your chats", () => apiJson(`/conversations?q=${encodeURIComponent(term)}`));
-  clearSkeletons(list);
-  if (asked !== loadConversationList.n) return;
-  if (!loaded) return list.replaceChildren();
-  const conversations = sortConversations(loaded, $("chat-sidebar-sort")?.value || "recent", term ? 4 * RECENT_CHATS_SHOWN : RECENT_CHATS_SHOWN);
-  list.replaceChildren();
-  const empty = $("conv-empty");
-  empty.classList.toggle("hidden", conversations.length > 0);
-  //: The empty-state recipe (icon, title, one sentence, one action), drawn here and not
-  //: shipped in the page (the boot element cap); the grey line it replaces had none of them.
-  if (!conversations.length) {
-    const icon = document.createElement("span");
-    icon.className = "empty-icon";
-    icon.setAttribute("aria-hidden", "true");
-    setLabel(icon, "ph:chats");
-    const title = document.createElement("p");
-    title.className = "empty-title";
-    title.textContent = term ? "No chats match" : "No saved chats yet";
-    const hint = document.createElement("p");
-    hint.textContent = term ? "The search reads titles and what was said." : "Ask something to start one.";
-    empty.replaceChildren(icon, title, hint);
-    if (!term) {
-      const start = document.createElement("button");
-      start.type = "button";
-      start.className = "ghost small";
-      start.dataset.emptyAction = "new-chat";
-      setLabel(start, "ph:plus New chat");
-      empty.appendChild(start);
-    }
-  }
-
-  let sawUnpinned = false;
-  for (const conversation of conversations) {
-    // One divider between the pinned block and the rest, so "pinned" reads as
-    // a section rather than as an unexplained reordering.
-    if (!conversation.pinned && !sawUnpinned && list.children.length) {
-      const rule = document.createElement("li");
-      rule.className = "conv-divider";
-      rule.setAttribute("aria-hidden", "true");
-      list.appendChild(rule);
-    }
-    if (!conversation.pinned) sawUnpinned = true;
-
-    const li = document.createElement("li");
-    if (conversation.id === chatConv.id) li.classList.add("active-conv");
-    if (conversation.pinned) li.classList.add("pinned-conv");
-
-    //: **The whole row opens the chat, not just the words in it.** Reported:
-    //: "I clicked on other chat conversations in the chat sidebar but the
-    //: conversations didnt visibly select in the sidebar." Measured: the
-    //: `<li>` is 268x48 and `.conv-title`, which carried the only click
-    //: handler: is 211x35. The 6.4px/9.6px padding ring and the gutter kept
-    //: clear for the ⋯ are dead: `elementFromPoint` returns the `<li>` at the
-    //: row's top edge, bottom edge, left edge and right-hand side alike. So
-    //: roughly a third of every row did nothing when clicked, which reads
-    //: exactly like a selection that failed rather than a click that missed.
-    //:
-    //: On the `<li>`, with the actions cluster excluded: a click on the ⋯ (or
-    //: on anything inside the menu it opens) is not a request to switch
-    //: conversations. `aria-current` says which row is the open one to a
-    //: screen reader, which the accent fill says to everyone else.
-    li.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest(".entry-actions")) return;
-      openConversation(conversation.id);
-    });
-    li.setAttribute("aria-current", conversation.id === chatConv.id ? "true" : "false");
-
-    const title = document.createElement("span");
-    title.className = "conv-title";
-    title.title = "Open this chat";
-    //: The row opened on a click only (audit 1028 E36): the title is the
-    //: keyboard's way in, Enter or Space, beside the row's own ⋯ button.
-    title.tabIndex = 0;
-    title.setAttribute("role", "button");
-    title.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      openConversation(conversation.id);
-    });
-
-    const name = document.createElement("span");
-    name.className = "conv-name";
-    setLabel(name, `${conversation.pinned ? "ph:push-pin " : ""}${conversation.title}`);
-    const meta = document.createElement("span");
-    meta.className = "conv-meta muted";
-    const bits = [relativeTime(conversation.last_at)];
-    if (conversation.turns) {
-      bits.push(`${conversation.turns} ${conversation.turns === 1 ? "turn" : "turns"}`);
-    }
-    // "tok" rather than "tokens": the row is one line by design, and the
-    // number is the useful part, spelling out the unit is what pushed it
-    // into an ellipsis at the default sidebar width.
-    if (conversation.tokens) bits.push(`${formatTokens(conversation.tokens)} tok`);
-    meta.textContent = bits.join(" · ");
-    //: The hover holds the exact time (OPEN #593); the row reads relative.
-    meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short" }), ...bits.slice(1)].filter(Boolean).join(" · ");
-    title.append(name, meta);
-    // The title often isn't the subject: show what was actually asked.
-    if (conversation.preview && conversation.preview !== conversation.title) {
-      title.title = conversation.preview;
-    }
-    // One ⋯ instead of three buttons. In a sidebar this narrow they were
-    // taking most of the row, leaving a few characters of the chat's name.
-    const actions = document.createElement("span");
-    actions.className = "entry-actions";
-    const items = [];
-    items.push(
-      makeMenuItem(
-        conversation.pinned ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin",
-        conversation.pinned ? "Let this chat sort by date again" : "Keep this chat at the top",
-        async () => {
-          await apiJson(`/conversations/${conversation.id}/pin`, {
-            method: "PUT",
-            body: JSON.stringify({ pinned: !conversation.pinned }),
-          });
-          chatWriteRecord("chatPinUndo", conversation.id, !conversation.pinned);
-          loadConversationList();
-        }
-      )
-    );
-    items.push(
-      makeMenuItem("ph:pencil-simple Rename", "Rename this chat", async () => {
-        const next = await promptTitle("Rename this chat", conversation.title);
-        if (!next) return;
-        await apiJson(`/conversations/${conversation.id}`, {
-          method: "PUT",
-          body: JSON.stringify({ title: next }),
-        });
-        chatWriteRecord("chatTitleUndo", conversation.id, conversation.title, next);
-        if (chatConv.id === conversation.id) $("chat-title").textContent = next;
-        loadConversationList();
-      })
-    );
-    items.push(
-      makeMenuItem("ph:sparkle Name with Atlas", "Let Atlas name this chat", async () => {
-        //: Asked for, so answered directly: the activity notice below obeys
-        //: "AI activity: panel only", and with that set the click showed
-        //: nothing at all, start or finish (the owner at release).
-        toast("Atlas is naming this chat…");
-        const named = await apiJson(`/conversations/${conversation.id}/retitle`, {
-          method: "POST",
-        }).catch((e) => {
-          toast(e.message, true);
-          return null;
-        });
-        if (!named) return;
-        if (chatConv.id === conversation.id) $("chat-title").textContent = named.title;
-        if (named.title === conversation.title) toast("Kept the first question as the title.");
-        else chatWriteRecord("chatTitleUndo", conversation.id, conversation.title, named.title, named.ai_named ? `Named “${named.title}”.` : "Used the first question as the title.");
-        loadConversationList();
-      })
-    );
-    items.push(appLinkMenuItem("chat", conversation.id));
-    items.push(
-      // Not destructive, so not grouped with Delete below, same "keep it,
-      // but out of the way" action Notes already has for entries (BACKLOG
-      // §30b's named remaining scope: chats and documents). Reachable
-      // again from the Library's Shelved filter.
-      makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
-        await apiJson(`/conversations/${conversation.id}/archive`, { method: "PUT" });
-        if (chatConv.id === conversation.id) newChatConversation();
-        //: Awaited, so the row is gone by the time the toast says where it went (AI21).
-        await loadConversationList();
-        chatWriteRecord("chatArchiveUndo", conversation.id, conversation.title);
-      })
-    );
-    items.push(
-      makeMenuItem("ph:trash Delete", "Delete this chat", async () => {
-        if (!(await confirmDialog("Delete this saved chat?"))) return;
-        const gone = await apiJson(`/conversations/${conversation.id}`, { method: "DELETE" });
-        if (chatConv.id === conversation.id) newChatConversation();
-        loadConversationList();
-        chatDeleteUndo(gone);
-      })
-    );
-    //: Six rows is past the ceiling (DESIGN.md): what you do to it, its address, and the two that put it away.
-    const group = (item) => (/Copy app link/.test(item.label) ? "copy" : /Archive|Delete/.test(item.label) ? "end" : "act");
-    actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));
-    li.append(title, actions);
-    list.appendChild(li);
-  }
-}
-
 // An edited answer is labelled, always. A transcript that silently presents
 // your words as the model's is worse than no transcript.
 function editedMarker() {
@@ -2067,216 +1213,6 @@ function editedMarker() {
   return tag;
 }
 
-async function openConversation(id) {
-  if (chatLeaveHeld(() => openConversation(id))) return;
-  const full = await apiJson(`/conversations/${id}`).catch(() => null);
-  if (!full) return;
-  //: The replayed run is drawn by `agentTimeline`, in the chat turn's lazy file.
-  if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
-  // Before the pane is rebuilt, not after: this reads the composer state that
-  // belongs to the conversation being left.
-  releaseChatComposer();
-  // ROADMAP.md item 13: switching between saved chats was invisible to
-  // back/forward. Recorded here rather than at each of this function's
-  // call sites (the sidebar, the Library) so neither has to remember to.
-  recordTabVisit("chat", `conv:${full.id}`, full.title || "");
-  chatConv = { id: full.id, turns: [] };
-  syncChatPrivate();
-  chatAwaitingAgentAnswer = false; // a saved thread's own pending ask, if any, isn't answerable live
-  // Not carried across conversations, and not persisted: re-deriving it is one
-  // click, and a summary restored against the wrong thread would be worse than
-  // no summary at all.
-  chatSummary = null;
-  renderCompressionState();
-  $("chat-title").textContent = full.title;
-  renderChatUsage(full.tokens);
-  //: **Give the starter chips back before clearing the pane, not after.**
-  //:
-  //: Reported with a screenshot: *"I cant view older chat sessions, the
-  //: panel/page just appears blank."* The title, model and token count in the
-  //: header were all correct, only the transcript was empty, which is what
-  //: made it look like a rendering problem with the messages rather than a
-  //: crash.
-  //:
-  //: `#chat-suggest` is **on loan**. `chatEmptyState` *moves* that element out
-  //: of the dock and into `.chat-empty` inside `#chat-messages` (see its own
-  //: comment on why the starters belong with the welcome). So on any chat that
-  //: was showing the empty state, every fresh load of the tab, the element
-  //: is a child of the very thing being wiped here: `replaceChildren()`
-  //: destroyed it, and the next line dereferenced `null` and threw.
-  //:
-  //: The throw landed exactly between "clear the transcript" and "render the
-  //: messages", so the pane was emptied and then nothing was drawn. Every
-  //: saved conversation opened blank, and the console error was the only
-  //: sign.
-  //:
-  //: `clearChatEmptyState` already knows how to return the chips to the dock, 
-  //: it exists for this, so the fix is to let it run first rather than to
-  //: null-guard the symptom.
-  clearChatEmptyState();
-  $("chat-messages").replaceChildren();
-  //: Optional-chained regardless: this element is moved between two parents at
-  //: runtime, and a second caller that clears the pane should degrade to a
-  //: stale chip strip rather than to a blank conversation.
-  $("chat-suggest")?.classList.add("hidden");
-  let lastQuestionText = null;
-  for (const message of full.messages) {
-    if (message.role === "user") {
-      lastQuestionText = message.content;
-      const asked = addBubble("user", message.content, message.attachments);
-      if (message.followup_of) markFollowup(asked, message.followup_of);
-    } else {
-      const handles = addAssistantBubble(message.persona || null);
-      // Replay the run in the order it happened when the turn recorded one.
-      // Older turns (saved before steps existed) only have the flattened
-      // thinking/tools/answer, so they're rebuilt in that fixed order, 
-      // everything is still shown, just without the interleaving.
-      if (message.steps?.length) {
-        handles.timeline.replay(message.steps);
-      } else {
-        if (message.thinking) handles.timeline.thinking(message.thinking);
-        // Re-draw the tool-activity chips (Wave G) so they don't vanish on
-        // reload the way they used to (user-reported).
-        for (const t of message.tools || []) {
-          handles.timeline.tool(toolChip(t.label, t.ok !== false, t));
-        }
-        if (message.content) handles.timeline.answer(message.content);
-      }
-      handles.timeline.finalise();
-      //: …and the step group, so a replayed turn does not reopen with
-      //: "Working: 3 steps" over a conversation that finished yesterday.
-      handles.timeline.finish?.();
-      // Rebuild the metadata line. Reported in IDEAS.md as "chat message
-      // metadata disappears on reload": it was only ever built from the live
-      // stream, so reopening a chat showed answers with nothing to say which
-      // model wrote them or what they cost. Turns saved before this stored no
-      // stats and correctly get no line, rather than a row of "?"s.
-      //: Badge and note card as the live answer drew them (INBOX 1693): `by` is saved with the reply.
-      const by = message.by;
-      if (by) finishReply(null, { ...by, bubble: handles.bubble, why: message.why, records: handles.recordsHolder });
-      //: A reopened conversation gets its meter back from the last turn that recorded one.
-      if (message.stats) renderChatContextMeter(message.stats);
-      if (message.wrote) handles.bubble.dataset.wrote = "1";
-      if (message.stats || by) {
-        handles.bubble.appendChild(
-          messageMetaLine({
-            ...message, // stats and stopped, as saved
-            model: (message.stats || by).model,
-            elapsedMs: message.elapsed_ms,
-            toolCount: (message.tools || []).length,
-            rounds: (message.stats || by).round || 0,
-            usedTools: message.used_tools,
-          })
-        );
-      }
-      //: The Sources panel is rebuilt, not the old "N matching notes" disclosure; `touched` comes off the saved tool events.
-      const savedInput = {
-        meta: {
-          raw_results: message.raw_results || [],
-          search_mode: message.search_mode,
-        },
-        toolEvents: message.tools || [],
-        touched: (message.tools || []).flatMap((t) => t.touched || []),
-        sentences: message.sentence_grounding,
-        composed: Boolean(message.by?.composed),
-      };
-      //: The panel's order, built once and handed to the citation pass below
-      //: as the live path does (chat-attach.js, `turnSources`). Reopening
-      //: passed `null` there, so the marks fell back to "order first cited"
-      //: and a note that was 8 in the panel read 1 in the prose while its
-      //: peek showed source 8 (the owner, INBOX 430).
-      const savedOrder = chatSourcesFrom(savedInput);
-      const savedSources = chatSourcesPanel({ ...savedInput, sources: savedOrder });
-      if (savedSources) {
-        handles.recordsHolder.appendChild(savedSources);
-      } else if (message.raw_results) {
-        renderRecordsDetails(handles.recordsHolder, { ...message, match_info: message.match_info || {}, connected_ids: message.connected_ids || [] });
-      }
-      // Same reload-reconstruction fix as raw_results just above, for the
-      // "Grounded in" chips: reported directly as disappearing once the chat
-      // tab was left or the session ended, since nothing rebuilt this on
-      // reopen either.
-      if (message.sentence_grounding) {
-        renderAnswerGrounding(
-          handles.groundingHolder,
-          message.sentence_grounding,
-          message.raw_results || [],
-          handles.bubble?.querySelectorAll(".bubble-answer") || null,
-          "",
-          savedOrder,
-          //: Saved on the turn by the server from the same counter the live
-          //: stream used, so the notice survives reopening the chat.
-          message.support || null,
-          message.picture_alts || null
-        );
-      }
-      placeAnswerFigures(handles.bubble?.querySelectorAll(".bubble-answer"), message, lastQuestionText);
-      // And the same shape again for the "what to ask next" chips, reported
-      // separately: "suggested repsponse continuation prompts in chat doesnt
-      // persist and disappears once I switch chat sessions or quit the app".
-      // Rendered through the same function the live path uses, so a restored
-      // chip is not a slightly different chip.
-      if (message.followups) {
-        renderFollowups(handles.bubble, message.followups);
-      }
-      renderToolConfirm.saved(handles, message);
-      //: And the Resume and Edit-step buttons, which disappeared on reopen for
-      //: the same reason and are rebuilt through the same function the live
-      //: path uses, from the state saved with the turn.
-      if (message.resume) {
-        appendRunResumeControls(handles.bubble, {
-          ...message.resume,
-          timeline: handles.timeline,
-        });
-      }
-      const turnIndex = chatConv.turns.length; // index this pair will occupy
-      if (message.edited) handles.bubble.appendChild(editedMarker());
-      //: The same list the live stream builds, see `assistantMessageActions`.
-      //: These two paths had already drifted (this one had Edit and no fork or
-      //: rewrite; the live one the reverse), which is how a fix lands on half
-      //: the app's messages.
-      assistantMessageActions({
-        bubble: handles.bubble,
-        text: message.content,
-        question: lastQuestionText,
-        onEdit: () => editChatAnswer(handles, turnIndex, message.content),
-      });
-      if (lastQuestionText !== null) {
-        chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame });
-      }
-    }
-  }
-  // A conversation that is still being answered has not saved that turn yet, 
-  // the save happens when the stream ends, so what came back from the server
-  // above is the thread *without* the message in flight. Left alone, coming
-  // back to it shows either an empty pane or a thread missing its newest
-  // question: exactly the "my message disappeared" this whole change is about.
-  // Saying so is the honest render, and the note is replaced by the real turn
-  // the moment the stream finishes and the list refreshes.
-  if (isStreamingConversation(full.id)) {
-    // Coming back to the thread that is still being answered. The saved
-    // messages above are the thread *without* this turn, it has not been
-    // written yet, or exists only as a half-finished checkpoint row, which is
-    // the reported "empty message bubble". Drop that partial and put the live
-    // nodes back instead.
-    const lastAssistant = [...$("chat-messages").querySelectorAll(".msg.assistant")].pop();
-    if (lastAssistant && !lastAssistant.textContent.trim()) {
-      const asked = lastAssistant.previousElementSibling;
-      if (asked?.matches(".msg")) asked.remove();
-      lastAssistant.remove();
-    }
-    reattachStreamingTurn();
-  } else if (!full.messages.length) {
-    renderChatEmptyState();
-  }
-  if (lastQuestionText) lastChatQuestion = lastQuestionText;
-  renderChatTurnCount();
-  lazyScript("/js/chat-time.js").then(() => stampChatTimes(full.messages));
-  loadConversationList();
-  //: Where it was left, not always its end (Placed 2026-09-09 item 99 (b)).
-  if (isStreamingConversation(full.id)) chatScrollToEnd();
-  else restoreChatPosition(full.id);
-}
 
 async function loadChatSuggestions() {
   // Only the welcome placeholder may be present, real messages hide the chips.
@@ -2288,7 +1224,7 @@ async function loadChatSuggestions() {
   // Re-check after the await in case a message was sent while we waited
   if ($("chat-messages").querySelector(".msg")) return;
 
-  // batch-a.md's "left open" item: `#chat-suggest` is on loan to `.chat-empty`
+  // batch-a.md's last item: `#chat-suggest` is on loan to `.chat-empty`
   // (see the long comment on `openConversation` below) and `newChatConversation`
   // used to wipe `#chat-messages` with a bare `replaceChildren()` without
   // sending it home first, so a "+ New" click while this call was still
@@ -2472,7 +1408,7 @@ document.addEventListener("change", (event) => {
 
 // --- where focus goes when a dialog closes (SH5, SH2, BD13, DC11, GR6) -------------
 //: One pair for every dialog and panel that is not a sheet: `focusBackTo`
-//: on close and `focusFirstIn` on open. An opener that is gone, hidden or
+//: on close and `focusFirstIn` (notifications.js, its only caller) on open. An opener that is gone, hidden or
 //: just `<body>` (a dialog opened by a key, the palette or the API) falls
 //: to `fallback`, a selector or element, so a close never leaves the page
 //: with nothing focused. Returns whether anything took focus.
@@ -2485,16 +1421,6 @@ function focusBackTo(opener, fallback = null) {
     if (document.activeElement === el) return true;
   }
   return false;
-}
-//: The first thing worth typing into or pressing in a dialog: `preferred`
-//: (selector) when it is there, else the first field, else the first button.
-function focusFirstIn(root, preferred = null) {
-  const pick = (selector) => [...root.querySelectorAll(selector)].find((el) => !el.disabled && el.getClientRects().length);
-  const el = (preferred && pick(preferred))
-    || pick("input:not([type=hidden]), textarea, select, [contenteditable=true]")
-    || pick("button, [href], [tabindex]:not([tabindex='-1'])");
-  el?.focus();
-  return !!el;
 }
 
 // --- a switch says "switch" (APG switch, Radix Switch) ----------------------------

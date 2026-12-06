@@ -22,6 +22,8 @@ _REPORTED = re.compile(
 )
 #: A cut quote: "described as “A vibrant.” and nothing more": one or two words that stop on a full stop.
 _CUT_QUOTE = re.compile(r"(?:described|shown|reads?|says?) (?:as|:)? ?“[^”\s]+(?: [^”\s]+)?\.”?$")
+#: A markdown table the note held, flattened onto one line: "| Lift | Oct | | --- | --- | | Squat | 70 |".
+_TABLE_ROW = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
 _DANGLING = re.compile(r"^More (?:loosely related to|from) .+\.$")
 
 
@@ -31,7 +33,23 @@ def mostly_symbols(text: str) -> bool:
     return bool(chars) and sum(c.isalnum() for c in chars) / len(chars) < 0.5
 
 
+def table_pairs(line: str) -> str:
+    """A pipe table said as "label: head value, head value" pairs, one per row; never as pipes."""
+    sep = _TABLE_ROW.search(line)
+    if not sep:
+        return line
+    columns = sep.group(0).count("---")
+    lead, _, table = line.replace("\n", " ").partition("|")
+    cells = [c.strip() for c in table.split("|") if c.strip() and not set(c.strip()) <= set(":- ")]
+    if columns < 2 or len(cells) < columns * 2:
+        return line
+    head, rest = cells[:columns], cells[columns:]
+    rows = [rest[i : i + columns] for i in range(0, len(rest) - columns + 1, columns)]
+    return lead + "; ".join(f"{r[0]}: " + ", ".join(f"{h} {v}" for h, v in zip(head[1:], r[1:], strict=False)) for r in rows) + "."
+
+
 def _plain_line(line: str) -> str:
+    line = table_pairs(line)
     if line.lstrip().startswith(("**", "- ", ">", "#")):
         body = line
     else:

@@ -14,6 +14,8 @@ Pure: the route measures and counts, this says it in words.
 
 from __future__ import annotations
 
+import re
+
 #: What the question was read as (`ai/intent.py`).
 INTENTS = {
     "notes": "a question about your notes",
@@ -77,13 +79,32 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
 def _answer_say(say, composed: bool, model, matched: int, context: bool) -> None:
     """Who wrote the answer, and whether it was handed the app's own."""
     if composed:
-        say("answered", "Atlas wrote it from your notes, with no model: every line comes from a note it cites.")
+        say("answered", "The composer wrote it from your notes, with no model: every line comes from a note it cites.")
     elif model:
         say("answered", f"The model, {model}, wrote it{' from the notes found' if matched else ''}.")
         if context:
             say("answered", "It was handed the app's own answer as a fact to use, not as the reply.")
     else:
         say("answered", "Atlas worked it out itself, with no model.")
+
+
+#: L-chat-350: said once in the answer and once here when a web step failed.
+WEB_FAILED_LINE = "The web could not be reached, so this answer is from your notes."
+
+
+_FAIL = r"(?:could ?n.t|could not|can.t|cannot|unreachable|not reach|isn.t|is down|failed|unavailable)"
+_WEBWORD = r"\b(?:web|internet|online|search)\b"
+_SAYS_FAILED = re.compile(rf"{_WEBWORD}[^.]{{0,60}}{_FAIL}|{_FAIL}[^.]{{0,60}}{_WEBWORD}", re.I)
+
+
+def web_failed_tail(failed: str, text: str) -> str:
+    """The line that closes an answer written after a failed web step, unless the answer already says so."""
+    return f"\n\n{WEB_FAILED_LINE}" if failed and text and not says_web_failed(text) else ""
+
+
+def says_web_failed(text: str) -> bool:
+    """Whether an answer already tells the reader the web step failed."""
+    return bool(_SAYS_FAILED.search(text or ""))
 
 
 def lines(
@@ -100,6 +121,7 @@ def lines(
     context: bool = False,
     loading: bool = False,
     read_by: str = "",
+    web_failed: str = "",
     marks: dict[str, float],
 ) -> list[dict]:
     """`[{"at": seconds, "text": words}]`, oldest first. `marks` holds the
@@ -131,6 +153,8 @@ def lines(
     if retrieval and matched:
         cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
         say("done", f"{cited}{'; the rest are in the column beside it' if used and used < matched else ''}.")
+    if web_failed:
+        say("searched", WEB_FAILED_LINE)
     took = marks.get("done", 0.0)
     #: The footer under the answer times the whole wait; this times the work (INBOX 1569).
     say("done", f"Done in {_secs(took):.2f} s of work here; the time under the answer is the whole wait.")

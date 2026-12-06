@@ -38,7 +38,7 @@ from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
 
 #: **How much of a question anything reads** (audit 1031 AI9, HR7): the one
-#: number the search, the warm, the finder routes, the follow-up route and the
+#: number the search, the warm, the finder routes, the next-question route and the
 #: page's `QUESTION_CAP` (chat.js, a test holds them equal) all use. A 20,000
 #: character query took 2,233 ms to search over 160 notes; the rest of a long
 #: question is context for the model, which still gets all of it.
@@ -119,6 +119,8 @@ class Understood:
     #: many tags a note carries, as `(operator, number)`.
     without_categories: list[str] = field(default_factory=list)
     tag_count: tuple[str, int] | None = None
+    #: `group:"Trip plan"`: notes in every group named (L-world-class-693), as the Notes box reads it.
+    groups: list[str] = field(default_factory=list)
 
     @property
     def has_range(self) -> bool:
@@ -133,6 +135,7 @@ class Understood:
             or any(self.without.values())
             or bool(self.categories)
             or bool(self.without_categories)
+            or bool(self.groups)
             or self.tag_count is not None
         )
 
@@ -164,7 +167,11 @@ _SCAFFOLD = lazy_compile(
     r"i|have|has|had|did|do|does|was|were|been|get|got|save[ds]?|written|wrote|"
     # Connectives that a lifted phrase can leave stranded mid-sentence:
     # "anything from this month about the garden" → "from  about the garden".
-    r"from|in|on|at|for|of|with"
+    r"from|in|on|at|for|of|with|"
+    # "what else do my notes say about uni": "else" and the saying verb are
+    # the question's frame, never its subject (L-chat-37: the reason "by the
+    # word notes").
+    r"else|says?|said"
     r")\b[\s,]*",
     re.IGNORECASE,
 )
@@ -363,6 +370,21 @@ def _take_categories(text: str) -> tuple[str, list[str], list[str]]:
     return _CATEGORY.sub(take, text), wanted, ruled_out
 
 
+_GROUP = lazy_compile(r'(?<!\S)group:(?:"([^"]*)"|(\S+))', re.IGNORECASE)
+
+
+def _take_groups(text: str) -> tuple[str, list[str]]:
+    """Lift `group:Name` and `group:"Two words"` out of a query: the rest and the names."""
+    wanted: list[str] = []
+
+    def take(match: re.Match) -> str:
+        raw = match.group(1) if match.group(1) is not None else match.group(2)
+        wanted.extend(name for name in _split_values(raw) if name not in wanted)
+        return " "
+
+    return _GROUP.sub(take, text), wanted
+
+
 def _take_tag_count(text: str) -> tuple[str, tuple[str, int] | None]:
     """Lift `tags:<2` out of a query: the rest and the (operator, number)."""
     found: list[tuple[str, int]] = []
@@ -554,6 +576,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     # left in the text would be read a second time by the time pass below.
     text, without = _take_negated(text)
     text, categories, without_categories = _take_categories(text)
+    text, groups = _take_groups(text)
     text, tag_count = _take_tag_count(text)
     remainder, filters, phrases, excluded, since, until = _parse_operators(text, today, locale)
     operator_dates = since is not None or until is not None
@@ -564,7 +587,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         #: talk about, so it is searched for, not read as a day of writing.
         remainder, since, until, phrase, soft = kept, None, None, "", False
 
-    subject = _strip_scaffolding(remainder)
+    subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
     #: **A window that has not happened yet filters nothing**: no note was
     #: written next month, so "my running plan for next month" found no notes
     #: while a half marathon plan sat in the notebook (1324). The subject
@@ -580,7 +603,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     # range: `kind:document before:2026-01-01` has a constraint to apply, and
     # answering it with "every note in the window" would drop the one thing
     # the person actually typed.
-    time_only = since is not None and not _has_content(subject) and not _constrained(filters, without, phrases, excluded, categories + without_categories, tag_count)
+    time_only = since is not None and not _has_content(subject) and not _constrained(filters, without, phrases, excluded, categories + without_categories + groups, tag_count)
     return Understood(
         subject=subject if _has_content(subject) else "",
         since=since,
@@ -596,6 +619,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         categories=categories,
         without_categories=without_categories,
         tag_count=tag_count,
+        groups=groups,
     )
 
 
@@ -725,6 +749,17 @@ def is_topic_word(term: str) -> bool:
 _LEADING_COMMAND = lazy_compile(r"^\s*(?:please\s+)?(?:pull|bring)\s+up\b")
 
 
+_TODO_NAME = re.compile(r"\bto[- ]dos?(?= (?:list|lists|note|notes|items?)\b)")
+
+#: The asker's own thinking is how a question is put, not its subject: "what was I thinking" and
+#: "what do I think" quoted the "Thinking, Fast and Slow" note (L-chat-338). "Notes on thinking" keeps it.
+_OWN_THOUGHT = lazy_compile(
+    r"\b(?:(?:i|we)\s+(?:(?:was|were|am|are|do|did|have been|had been|keep|kept|still)\s+)?|(?:do|did|was|were|am|are)\s+(?:i|we)\s+(?:\w+\s+)?)"
+    r"(?:think|thinks|thinking|thought)\b",
+    re.I,
+)
+
+
 def search_terms(text: str) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
@@ -736,6 +771,9 @@ def search_terms(text: str) -> list[str]:
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
     plain = without_contractions(_LEADING_COMMAND.sub("", (text or "").lower()))
+    #: "to-do list" is the note called Todo, not the stop words "to" and "do" (L103).
+    plain = _TODO_NAME.sub("todo", plain)
+    plain = _OWN_THOUGHT.sub(" ", plain)
     #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]

@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_frame
+from tessellate.ai import composer_chat, composer_figures, composer_frame
 
 MAX_CHIPS = 4
 #: The generic trio (`composer_talk.acts_for`): only on a first turn or after a stumped one.
 GENERIC = frozenset({"what did i write this week?", "notebook statistics", "what can you do?"})
 #: The answer to a reminder with no time says its own choices (`composer_replies.ASK_WHEN`).
+#: Under a hello or thanks that has no answer before it to resume (L48).
+STARTERS = ["What is due soon?", "What did I write yesterday?", "What are my open tasks?"]
 TIME_CHIPS = ["Tomorrow at 9", "Friday afternoon", "In an hour"]
 _ASKS_TIME = re.compile(r"\b(?:when|what time|at what time)\b[^?\n]*\b(?:remind|reminder|reminded)\b[^?\n]*\?\s*$", re.I)
 _ABOUT = re.compile(r"^(?P<head>.*?\b(?:about|on|for|of)) (?P<subject>(?:the )?[^?]+?)\?$", re.I)
@@ -116,17 +118,35 @@ def _fact_chips(body: str, said: str, asked: str) -> list[str]:
     return out
 
 
-def _rows_chips(shown: list[dict]) -> list[str]:
-    """What a pair of budgets raises, and the other rows of a list (an Open for each, not the first only)."""
+def _rows_chips(shown: list[dict], text: str) -> list[str]:
+    """What a pair of budgets raises, and the other rows of a list (an Open for each, not the first only).
+    "Which is higher?" only when two budgets list their lines or the answer holds two figures (L-chat-320)."""
     titles = [composer_frame.note_title(n) for n in shown]
-    out = ["Which is higher?"] if len(shown) >= 2 and all(re.search(r"budget|cost|spend", t, re.I) for t in titles[:2]) else []
+    budgets = len(shown) >= 2 and all(composer_figures.budget_lines(str(n.get("content") or "")) for n in shown[:2])
+    out = ["Which is higher?"] if budgets or composer_chat.comparable(text) else []
     named = composer_frame.title_line(shown[1].get("content") or "") if len(shown) >= 2 else ""
     return out + ([f"What does “{titles[1]}” say?"] if named and titles[1] else [])
 
 
+#: A summary ask ("what (else) do my notes say about uni", "tell me about uni"): its answer
+#: spans notes, so a coming day in one of them is not what the person asked to be reminded of
+#: (L-chat-37: "Remind me about Core Concepts the day before" under a summary of five notes).
+_SUMMARY_ASK = re.compile(
+    r"\bwhat (?:else )?(?:do|does|did) (?:my|the) (?:notes|entries) (?:say|tell me|have|mention|know|cover)\b"
+    r"|\bwhat (?:else )?do i know (?:about|on)\b|\btell me about\b|\beverything (?:about|on)\b|\bsummari[sz]e\b",
+    re.I,
+)
+
+
 def _day_chips(frame: dict, title: str, today: str) -> list[str]:
-    """A reminder for a coming day, naming what it is for; a day already past is not reminded of."""
-    coming = any(d > today for d in frame.get("dates") or [])
+    """A reminder for a coming day, naming what it is for; a day already past is not reminded of,
+    and a summary ask is not offered one."""
+    if _SUMMARY_ASK.search(str(frame.get("ask") or "")):
+        return []
+    #: One day only: "the day before" of two dates (flights out and back) is not one day (L-chat-327);
+    #: today beside it (a note written today) is no second one.
+    dates = {d for d in frame.get("dates") or [] if d != today}
+    coming = len(dates) == 1 and next(iter(dates)) > today
     return [f"Remind me about {title} the day before" if title else "Remind me the day before"] if coming else []
 
 
@@ -149,7 +169,7 @@ def frame_chips(frame: dict, notes: list[dict], text: str, today: str = "") -> l
     body, asked, person = str(shown[0].get("content") or ""), str(frame.get("ask") or ""), str(frame.get("person") or "")
     out = _person_chips(person, body, text) if person else []
     out += _fact_chips(body, text, asked) if len(shown) == 1 or not person else []
-    return out + _day_chips(frame, composer_frame.note_title(shown[0]) if composer_frame.title_line(body) else "", today) + _rows_chips(shown)
+    return out + _day_chips(frame, composer_frame.note_title(shown[0]) if composer_frame.title_line(body) else "", today) + _rows_chips(shown, text)
 
 
 def asks_time(text: str) -> bool:

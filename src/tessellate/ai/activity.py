@@ -140,7 +140,8 @@ def as_recap(text: str) -> str:
     while end and not (span[end - 1].isalnum() or span[end - 1] == "_"):
         end -= 1
     span = span[:end]
-    for said in (span, f"this {span}"):
+    #: "sum up my october": a bare month reads as "in october" (L-chat-337).
+    for said in (span, f"this {span}", f"in {span}"):
         times = when_words.find(said)
         if times and times[0][2].lower() == said.lower():
             return f"what did I do {said}"
@@ -187,7 +188,7 @@ def _day_words(day: date, today: date) -> str:
     if day == today - timedelta(days=1):
         return "Yesterday"
     label = f"{day:%a} {day.day} {day:%b}"
-    return label if day.year == today.year else f"{label} {day.year}"
+    return realise.localised_days(label if day.year == today.year else f"{label} {day.year}")
 
 
 def _title_of(content: str) -> str:
@@ -358,7 +359,7 @@ def _span(start: date, end: date, today: date) -> str:
 
 
 def _say_day(day: date, today: date) -> str:
-    return f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B %Y}"
+    return realise.localised_days(f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B %Y}")
 
 
 _DOING_WORDS = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}
@@ -460,6 +461,10 @@ _NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
 
 
 def _first_sentence(text: str) -> str:
+    #: A note of several lines is one sentence a line, never "Phone 020 7946 0011 Dentist check-up" run together (L189).
+    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    if len(lines) > 1:
+        return realise.cut_title(". ".join(line.rstrip(".") if i + 1 == len(lines) else line.rstrip(".!?") for i, line in enumerate(lines)), 140)
     return realise.cut_title(re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0], 140)
 
 
@@ -467,7 +472,7 @@ _CHECK_ITEM = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<item>.+?)\s*$")
 
 
 def _checklist_gist(body: str) -> str:
-    """A checklist said in words, not as its markdown (R9-16): "oat milk, garlic and lemons still open",
+    """A checklist said in words, not as its markdown (R9-16): its unticked items by name,
     or "all four done"; "" when the body is not made of checklist lines."""
     lines = [ln for ln in body.splitlines() if ln.strip()]
     found = [_CHECK_ITEM.match(ln) for ln in lines]
@@ -538,6 +543,19 @@ def _named_on(session: Session, day: date) -> list[str]:
     return out
 
 
+def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | None:
+    """A "what did I do" over more than a week, said by theme, then what else changed (L-chat-337)."""
+    from tessellate.ai import period_themes
+
+    if asked.verb != "all" or (asked.end - asked.start).days + 1 < period_themes.MIN_DAYS:
+        return None
+    themed = period_themes.lines(session, rows)
+    other = [_clause(r[1], r[2], r[3]) for r in rows if not (r[1] == "made" and r[2] == "note")]
+    if themed and other:
+        themed.append("- **Also changed:** " + "; ".join(other[:_PER_DAY]) + (f"; and {_n(len(other) - _PER_DAY)} more" if len(other) > _PER_DAY else "") + ".")
+    return themed
+
+
 def answer(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity
     question with a window."""
@@ -556,10 +574,11 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
         return notebook_stats.StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
-    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *_recap_lines(rows, asked, today, glosses)]
+    themed = _themed(session, rows, asked)
+    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
-    if len(rows) > _LIMIT:
+    if len(rows) > _LIMIT and not themed:
         lines.append(f"And {len(rows) - _LIMIT} more.")
     facts = [{"when": r[0].isoformat(), "doing": r[1], "kind": r[2], "what": r[3]} for r in rows[:_LIMIT]]
     return notebook_stats.StatAnswer(kind="activity", text="\n".join(lines), facts=facts)

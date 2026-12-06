@@ -5,15 +5,15 @@ to the list and the bar with it."""
 
 from pathlib import Path
 
-CSS = Path(__file__).resolve().parent.parent / "frontend" / "css" / "10-responsive.css"
+CSS = Path(__file__).resolve().parent.parent / "frontend" / "css" / "library-lazy.css"
 SELECTOR = (
-    "#tab-library:has(> #library-view-whiteboard:not(.hidden) "
-    "> #wb-canvas-view:not(.hidden)) #library-subtabs {"
+    "#tab-library > #library-subtabs:has(~ #library-view-whiteboard:not(.hidden) "
+    "> #wb-canvas-view:not(.hidden)) {"
 )
 
 
 def test_the_rule_is_top_level_not_inside_a_phone_media_query():
-    css = CSS.read_text(encoding="utf-8")
+    css = CSS.read_text(encoding="utf-8")  # library-lazy.css since L459
     at = css.index(SELECTOR)
     line_start = css.rindex("\n", 0, at) + 1
     # A top-level rule starts in column 0; the phone version was indented

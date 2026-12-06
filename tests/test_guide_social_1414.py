@@ -3,7 +3,7 @@ guide responses still need a lot of improvement and better intuition, intent
 detection, social skills"). Behaviour, not strings: first person, one short
 line for a greeting or thanks, no repeat after "that didn't help", a place
 only when one was asked for, provenance not in the text (the chip says it),
-a resume offer only for unfinished work, a follow-up that comes from the
+a resume offer only for work under way, a suggested question that comes from the
 question. No clock is read."""
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import re
 import pytest
 
 from tessellate.ai import composer_aware, help_chat
+from tests._app_js import with_pieces
 
 #: Loading the reading sets the act registry's reader hook, which the pin
 #: how-tos are read through (act_registry.py); a lone run lacked it.
@@ -182,9 +183,8 @@ def test_a_question_about_the_app_carries_no_social_brief():
 def test_chat_closes_with_the_same_closing_so_a_finished_act_is_not_resumed_there_either():
     # Decided 2026-10-27: a finished act ("Pinned a note") is no more
     # unfinished in Chat than in the Guide, so Chat keeps the 1414 rule.
-    from pathlib import Path
 
-    routes = (Path(__file__).resolve().parents[1] / "src/tessellate/api/routes_chat.py").read_text(encoding="utf-8")
+    routes = __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
     #: The seed now carries the question (composer-1031), so a repeat varies.
     assert "composer_aware.closing(_awareness(req), f\"{seed}:{req.question}\", recent," in routes
     pinned = composer_aware.build(tab="chat", actions=PINNED)
@@ -198,7 +198,6 @@ def test_the_what_next_line_is_a_tip_beside_the_answer_not_in_it():
     out = help_chat._aware(help_chat.offline_answer("what is the graph", "graph"), "what is the graph", "graph", ["Opened the graph"])
     assert out["tip"] and out["tip"] not in out["content"]
     assert out["asks"] == ["How do I link two notes?"]
-    from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "help-chat.js").read_text(encoding="utf-8")
+    js = with_pieces("help-chat.js")
     assert 'className: "muted answer-tip", textContent: result.tip' in js and 'tip: done?.tip || ""' in js

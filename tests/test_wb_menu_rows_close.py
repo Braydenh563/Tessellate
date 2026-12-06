@@ -11,14 +11,16 @@ pressed: Playwright reported the menu "intercepts pointer events"
 fixed the same way by taking the `wb-menu-item` class (see the listener's own
 comment); these rows are a label and a button, so they carry `data-wb-closes`.
 """
+from tests._app_js import frontend_text
 import re
 from pathlib import Path
 
 from tests._css_paths import CSS_FILES
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-WHITEBOARD = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+INDEX = index_html_text()
+WHITEBOARD = frontend_text("whiteboard.js")
 
 #: Rows that do something once and are done with the menu. A switch or a
 #: stepper in the same menu (grid size, the panels) must stay open, so this is
@@ -28,6 +30,7 @@ ACTION_ROWS = (
     "wb-clear-board",
     "wb-add-to-note",
     "wb-map-to-doc",
+    "wb-board-to-doc",
     "wb-copy-link",
     "wb-delete-board",
 )
@@ -60,12 +63,13 @@ def _menu(html: str, menu_id: str) -> str:
 
 def test_the_board_menu_is_section_heads_and_plain_icon_rows_with_delete_last_and_red():
     """INBOX 793: no "label ... action" rows ("This board itself ... Delete")."""
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    html = index_html_text()
     menu = _menu(html, "wb-board-menu")
     assert "wb-menu-row" not in menu and "wb-panel-danger" not in menu
     heads = re.findall(r'wb-panel-group-label">([^<]+)<', menu)
     assert heads == ["Boards", "This board", "Help", "Remove"]
-    for button_id in ("wb-export", "wb-board-kind", "wb-add-to-note", "wb-map-to-doc", "wb-map-study", "wb-copy-link", "wb-clear-board", "wb-delete-board"):
+    for button_id in ("wb-export", "wb-board-kind", "wb-add-to-note", "wb-map-to-doc",
+    "wb-board-to-doc", "wb-map-study", "wb-copy-link", "wb-clear-board", "wb-delete-board"):
         assert re.search(rf'<button id="{button_id}"[^>]*class="wb-menu-item', menu), button_id
     rows = re.findall(r'<button[^>]*id="(wb-[a-z-]+)"[^>]*>', menu)
     assert rows[-1] == "wb-delete-board", "what destroys is last"
@@ -74,9 +78,10 @@ def test_the_board_menu_is_section_heads_and_plain_icon_rows_with_delete_last_an
 
 def test_the_view_menu_is_two_columns_parted_by_hairlines():
     """The map's View menu measured 785px in one column under four printed
-    heads (`mapviewmenu.js` holds it to 450): two columns, Panels and Zoom
-    beside Canvas and Map, the groups parted by a hairline, not a heading."""
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    heads (`mapviewmenu.js` holds it to 450): the groups are parted by a hairline,
+    not a heading. L-general-82 moved the intent from two columns to three on a
+    grid (a map's 28 rows were 667px in two), so the pin is the grid placement."""
+    html = index_html_text()
     menu = _menu(html, "wb-view-menu")
     assert 'class="wb-board-menu wb-menu-two-col hidden"' in menu
     groups = re.findall(r'role="group" aria-label="([^"]+)"', menu)
@@ -84,7 +89,8 @@ def test_the_view_menu_is_two_columns_parted_by_hairlines():
     assert menu.count('<div class="wb-menu-col">') == 2
     assert "wb-panel-group-label" not in menu
     css = "\n".join(p.read_text(encoding="utf-8") for p in CSS_FILES)
-    assert ".wb-board-menu.wb-menu-two-col {" in css and ".wb-menu-two-col > .wb-menu-col + .wb-menu-col {" in css
+    assert ".wb-board-menu.wb-menu-two-col {\n  display: grid;\n  grid-template-columns: repeat(3," in css
+    assert ".wb-menu-two-col > .wb-menu-col {\n  display: contents;" in css
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-board-menu :is(.wb-menu-item, .wb-menu-row) {\n  min-height: max(2.25rem, var(--target-min));" in lazy
     assert ".wb-board-menu .wb-menu-item.wb-menu-danger" in lazy

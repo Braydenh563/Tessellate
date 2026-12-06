@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MENU = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 PANEL = (JS / "panel-movable.js").read_text(encoding="utf-8")
 
 
@@ -58,6 +59,6 @@ def test_the_large_view_is_fitted_and_focused_in_the_frame_not_the_double_click(
 
 
 def test_the_pacer_reads_play_states_before_it_pauses_the_held_hands() -> None:
-    body = _body(AVATARS, "function nameMarkBuddyTempo(")
+    body = _body(AVATARS, "function nameMarkBuddyHideHands(")
     assert body.index('a.playState === "running"') < body.index("for (const a of running) a.pause()")
     assert 'if (a.playState === "running") a.pause();' not in body

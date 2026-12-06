@@ -136,8 +136,13 @@ def search(
     notices = _notices_for(q, hits)
     if page == 1 and q.strip():
         companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
+    more = len(hits) > page * limit
     return {
         "query": q,
+        #: How many answer the query, so the count reads "30 of 152" rather than the page's 30
+        #: (L-ui-modernisation-330). Counted by ranking to the deepest page, and only on page 1
+        #: when there is a next page; null when the later pages are being read.
+        "total": len(hits) if not more else _deep_total(session, q, ctx, hybrid, kinds) if page == 1 else None,
         #: Said beside the results: a filter nothing answers, and a `title:`
         #: nothing is called (audit 1029 N4, N16).
         "notices": notices,
@@ -147,9 +152,27 @@ def search(
         "hits": _with_categories(session, hits[(page - 1) * limit : page * limit]),
         "page": page,
         "limit": limit,
-        "more": len(hits) > page * limit,
+        "more": more,
         "counts": engine.index_counts(session),
+        #: What this search found per kind, every kind present: a query with no hits says zero
+        #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
+        "found": _found_per_kind(hits, search_index.KINDS),
     }
+
+
+def _found_per_kind(hits: list, kinds) -> dict[str, int]:
+    found = dict.fromkeys(kinds, 0)
+    for hit in hits:
+        kind = hit.get("kind") if isinstance(hit, dict) else getattr(hit, "kind", None)
+        if kind in found:
+            found[kind] += 1
+    return found
+
+
+def _deep_total(session: Session, q: str, ctx: dict, hybrid: bool, kinds: list[str]) -> int:
+    """Every hit the deepest page can reach, for the finder's "30 of 152"."""
+    deep = engine.search(session, q, ctx=ctx or None, limit=MAX_LIMIT * MAX_PAGE, hybrid=hybrid, kinds=kinds or None)
+    return len(deep)
 
 
 def _with_categories(session: Session, hits: list) -> list[dict]:

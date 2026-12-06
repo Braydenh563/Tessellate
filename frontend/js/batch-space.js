@@ -10,191 +10,221 @@
 //: one was, which is what the Undo sends back. Each request names the space
 //: the notes are in now, since a note moved out of the space on screen is
 //: one this window's own space filter no longer sees.
-function batchSpaceRequest(spaceId, ids, from, keepPrivate = true) {
-  return api(`/spaces/${encodeURIComponent(spaceId)}/move-notes`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Auth-Token": authToken(), "X-Workspace-ID": from },
-    body: JSON.stringify({ ids, keep_private: keepPrivate }),
-  }).then((r) => r.json());
-}
-
-function pickSpaceDialog(title) {
-  return new Promise((resolve) => {
-    const shell = pickerDialog({ title, placeholder: "Search your spaces…", searchLabel: "Search your spaces" });
-    const box = pickerListbox(shell, "Your spaces");
-    const paint = () => {
-      const needle = shell.search.value.trim().toLowerCase();
-      const items = spacesCache
-        .filter((s) => !needle || s.name.toLowerCase().includes(needle))
-        .map((s) => ({
-          icon: `ph:${String(s.icon || "ph-folder").replace(/^ph-/, "")}`,
-          label: s.name,
-          about: s.id === activeSpaceId() ? "The space you are in" : "",
-          value: s,
-        }));
-      box.fill(items, needle, needle ? "No space has that name." : "No spaces yet.");
-    };
-    shell.search.addEventListener("input", paint);
-    paint();
-    shell.open(resolve);
-  });
-}
-
-async function batchMoveToSpace() {
-  const ids = batchSelection();
-  if (!ids.length) return;
-  if (!spacesCache.length) await loadSpaces().catch(() => {});
-  const space = await pickSpaceDialog(`Move ${batchNoun(ids)} to which space?`);
-  if (!space) return;
-  if (await moveNotesToSpace(ids, space)) exitSelectMode();
-}
-
-//: The move itself, for the picker above and for a card carried onto a space in
-//: the switcher's menu (obj-carry.js): one request, one toast, one Undo. Null
-//: when it failed; the answer when it did (`moved` 0: all there already).
-async function moveNotesToSpace(ids, space) {
-  let moved;
-  //: Out of a private space it asks once: keep it private (the default) or make it ordinary (INBOX 1727).
-  const fromPrivate = spacesCache.find((s) => s.id === activeSpaceId())?.is_private && !space.is_private;
-  const keep = fromPrivate ? await privateSpaces("askKeep", ids.length === 1 ? "this note" : "these notes") : true;
-  if (keep === null) return null;
-  try {
-    moved = await batchSpaceRequest(space.id, ids, activeSpaceId(), keep);
-  } catch (error) {
-    toast(error.message, true);
-    return null;
+(() => {
+  function batchSpaceRequest(spaceId, ids, from, keepPrivate = true) {
+    return api(`/spaces/${encodeURIComponent(spaceId)}/move-notes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Auth-Token": authToken(), "X-Workspace-ID": from },
+      body: JSON.stringify({ ids, keep_private: keepPrivate }),
+    }).then((r) => r.json());
   }
-  await refreshEntries(ids);
-  if (!moved.moved) {
-    toast(`They are all in ${space.name} already.`);
-    return moved;
+
+  function pickSpaceDialog(title) {
+    return new Promise((resolve) => {
+      const shell = pickerDialog({ title, placeholder: "Search your spaces…", searchLabel: "Search your spaces" });
+      const box = pickerListbox(shell, "Your spaces");
+      const paint = () => {
+        const needle = shell.search.value.trim().toLowerCase();
+        const items = spacesCache
+          .filter((s) => !needle || s.name.toLowerCase().includes(needle))
+          .map((s) => ({
+            icon: `ph:${String(s.icon || "ph-folder").replace(/^ph-/, "")}`,
+            label: s.name,
+            about: s.id === activeSpaceId() ? "The space you are in" : "",
+            value: s,
+          }));
+        box.fill(items, needle, needle ? "No space has that name." : "No spaces yet.");
+      };
+      shell.search.addEventListener("input", paint);
+      paint();
+      shell.open(resolve);
+    });
   }
-  const back = async () => {
-    const groups = new Map();
-    for (const [id, from] of Object.entries(moved.from)) groups.set(from, [...(groups.get(from) || []), Number(id)]);
-    for (const [from, group] of groups) await batchSpaceRequest(from, group, space.id);
+
+  async function batchMoveToSpace() {
+    const ids = batchSelection();
+    if (!ids.length) return;
+    if (!spacesCache.length) await loadSpaces().catch(() => {});
+    const space = await pickSpaceDialog(`Move ${batchNoun(ids)} to which space?`);
+    if (!space) return;
+    if (await moveNotesToSpace(ids, space)) exitSelectMode();
+  }
+
+  //: The move itself, for the picker above and for a card carried onto a space in
+  //: the switcher's menu (obj-carry.js): one request, one toast, one Undo. Null
+  //: when it failed; the answer when it did (`moved` 0: all there already).
+  async function moveNotesToSpace(ids, space) {
+    let moved;
+    //: Out of a private space it asks once: keep it private (the default) or make it ordinary (INBOX 1727).
+    const fromPrivate = spacesCache.find((s) => s.id === activeSpaceId())?.is_private && !space.is_private;
+    const keep = fromPrivate ? await privateSpaces("askKeep", ids.length === 1 ? "this note" : "these notes") : true;
+    if (keep === null) return null;
+    try {
+      moved = await batchSpaceRequest(space.id, ids, activeSpaceId(), keep);
+    } catch (error) {
+      toast(error.message, true);
+      return null;
+    }
     await refreshEntries(ids);
-  };
-  const again = async () => {
-    await batchSpaceRequest(space.id, Object.keys(moved.from).map(Number), SPACE_ALL);
-    await refreshEntries(ids);
-  };
-  const action = pushUndo(`Moved ${batchNoun(ids)} to ${space.name}`, back, again);
-  toastAction(`Moved ${moved.moved} to ${space.name}.`, "Undo", async () => {
-    settleUndoFromToast(action);
-    await back();
-  });
-  return moved;
-}
-
-// --- delete a space (audit 1029 X5; out of spaces-find.js to keep the boot small) ---
-
-//: Typing the name is asked unless the count came back as zero (a failed
-//: count asks too: the safe side).
-const spaceDeleteCount = { loaded: false, empty: false };
-function spaceDeleteNeedsName() {
-  return !$("space-delete-fate").value && !(spaceDeleteCount.loaded && spaceDeleteCount.empty);
-}
-
-function rmSpace(id) {
-  $("space-delete-id").value = id;
-  $("space-delete-error").textContent = "";
-  //: Delete everything, or move it all to another space first (owner,
-  //: 0.3.31). The safe option is selected (audit 1029 X5): the move to the
-  //: default space, with the count of what the other option would take.
-  const fate = $("space-delete-fate");
-  fate.replaceChildren();
-  const wipe = document.createElement("option");
-  wipe.value = "";
-  wipe.textContent = "Delete everything in it";
-  fate.appendChild(wipe);
-  for (const space of spacesCache) {
-    if (space.id === id || space.id === "all") continue;
-    const option = document.createElement("option");
-    option.value = space.id;
-    option.textContent = `Move everything to ${space.name}`;
-    fate.appendChild(option);
-  }
-  const safe = [...fate.options].find((o) => o.value === "default") || fate.options[1];
-  if (safe) fate.value = safe.value;
-  const count = $("space-delete-count");
-  count.textContent = "Counting what is in it.";
-  const purge = $("space-delete-purge");
-  const confirmBox = $("space-delete-confirm");
-  confirmBox.value = "";
-  spaceDeleteCount.loaded = false;
-  const spaceName = spacesCache.find((s) => s.id === id)?.name || "";
-  $("space-delete-confirm-label").textContent = `Type “${spaceName}” to confirm`;
-  const sync = () => {
-    $("space-delete-submit").textContent = fate.value ? "Move and delete space" : "Delete space and contents";
-    //: The destructive option says so, and asks for the name (Z20, 1031).
-    purge.hidden = !!fate.value;
-    $("space-delete-confirm-label").hidden = !spaceDeleteNeedsName();
-    confirmBox.hidden = !spaceDeleteNeedsName();
-  };
-  fate.onchange = sync;
-  sync();
-  $("space-delete-submit").onclick = spaceDeleteSubmit;
-  $("space-delete-dialog").showModal();
-  //: The select is rebuilt by enhanceSelect: its opener takes focus.
-  (fate.closest(".select-shell")?.querySelector(".select-opener") || fate).focus();
-  apiJson(`/spaces/${encodeURIComponent(id)}/counts`).then((c) => {
-    spaceDeleteCount.loaded = true;
-    spaceDeleteCount.empty = !c.notes && !c.documents;
-    sync();
-    const part = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
-    const text = `${part(c.notes, "note")}, ${part(c.documents, "document")}`;
-    count.textContent = `In this space: ${text}.`;
-    wipe.textContent = `Delete everything in it (${text})`;
-  }).catch(() => { count.textContent = ""; });
-}
-
-async function spaceDeleteSubmit() {
-  const id = $("space-delete-id").value;
-  const error = $("space-delete-error");
-  error.textContent = "";
-  try {
-    const moveTo = $("space-delete-fate").value;
-    if (spaceDeleteNeedsName()) {
-      const name = spacesCache.find((s) => s.id === id)?.name || "";
-      if ($("space-delete-confirm").value.trim() !== name) {
-        error.textContent = "Type the space's name to delete everything in it.";
-        $("space-delete-confirm").focus();
-        return;
+    if (!moved.moved) {
+      toast(`They are all in ${space.name} already.`);
+      return moved;
+    }
+    //: **Its links kept** (WORLD_CLASS_PLAN 27.1, Spaces): a link to a note left
+    //: behind stays in the old space, out of view in both. Asked once, before the
+    //: Undo is made, so one Undo sends every note back.
+    if (moved.linked?.length) {
+      const n = moved.linked.length;
+      const these = ids.length === 1 ? "this one" : "these";
+      const bring = await confirmDialog(
+        `${n === 1 ? `A note linked to ${these} stays` : `${n} notes linked to ${these} stay`} where ${n === 1 ? "it is" : "they are"}, so the links show only under All spaces. Move ${n === 1 ? "it" : "them"} to ${space.name} as well?`,
+        { confirmLabel: n === 1 ? "Bring it too" : "Bring them too", cancelLabel: n === 1 ? "Leave it" : "Leave them", danger: false }
+      );
+      const more = bring ? await batchSpaceRequest(space.id, moved.linked, activeSpaceId(), keep).catch((error) => void toast(error.message, true)) : null;
+      if (more?.moved) {
+        Object.assign(moved.from, more.from);
+        moved.moved += more.moved;
+        ids = [...ids, ...moved.linked];
+        await refreshEntries(moved.linked);
       }
     }
-    const query = moveTo ? `?move_to=${encodeURIComponent(moveTo)}` : "?purge=1";
-    const gone = await apiJson(`/spaces/${encodeURIComponent(id)}${query}`, { method: "DELETE" });
-    //: The moved notes by id (`refreshEntries` reads the notebook whole
-    //: if it cannot patch them in safely).
-    if (moveTo) await refreshEntries(gone?.restore?.moved?.entries || []);
-    $("space-delete-dialog").close();
-    // Standing in the space you just deleted has to move you somewhere real.
-    if (activeSpaceId() === id) await setActiveSpace("default");
-    else await loadSpaces();
-    //: Undo (undo-1005) when the delete lost nothing: an empty space, or one
-    //: whose contents moved, which go back row by row. A delete that took
-    //: the contents with it has no Undo (`restore` is null): its files are
-    //: gone from the disk, which is why the dialog asks first. The open space too:
-    //: the switch to the default space keeps the stack (space-swap.js).
-    let restore = gone?.restore;
-    if (restore) {
-      const remake = async () => {
-        await apiJson("/spaces/restore", { method: "POST", body: JSON.stringify(restore) });
-        await loadSpaces();
-        if (moveTo) await refreshEntries(restore.moved?.entries || []);
-      };
-      const action = pushUndo(`Deleted the space “${gone.name}”`, remake, async () => {
-        restore = (await apiJson(`/spaces/${encodeURIComponent(id)}${query}`, { method: "DELETE" })).restore || restore;
-        await loadSpaces();
-        if (moveTo) await refreshEntries(restore.moved?.entries || []);
-      });
-      toastAction(`Deleted “${gone.name}”.`, "Undo", async () => {
-        settleUndoFromToast(action);
-        await remake().catch((e) => toast(e.message, true));
-      });
-    }
-  } catch (err) {
-    error.textContent = err.message;
+    const back = async () => {
+      const groups = new Map();
+      for (const [id, from] of Object.entries(moved.from)) groups.set(from, [...(groups.get(from) || []), Number(id)]);
+      for (const [from, group] of groups) await batchSpaceRequest(from, group, space.id);
+      await refreshEntries(ids);
+    };
+    const again = async () => {
+      await batchSpaceRequest(space.id, Object.keys(moved.from).map(Number), SPACE_ALL);
+      await refreshEntries(ids);
+    };
+    const action = pushUndo(`Moved ${batchNoun(ids)} to ${space.name}`, back, again);
+    toastAction(`Moved ${moved.moved} to ${space.name}.`, "Undo", async () => {
+      settleUndoFromToast(action);
+      await back();
+    });
+    return moved;
   }
-}
+
+  // --- delete a space (audit 1029 X5; out of spaces-find.js to keep the boot small) ---
+
+  //: Typing the name is asked unless the count came back as zero (a failed
+  //: count asks too: the safe side).
+  const spaceDeleteCount = { loaded: false, empty: false };
+  function spaceDeleteNeedsName() {
+    return !$("space-delete-fate").value && !(spaceDeleteCount.loaded && spaceDeleteCount.empty);
+  }
+
+  function rmSpace(id) {
+    surfaceBuild("spaceDelete");
+    $("space-delete-id").value = id;
+    $("space-delete-error").textContent = "";
+    //: Delete everything, or move it all to another space first (owner,
+    //: 0.3.31). The safe option is selected (audit 1029 X5): the move to the
+    //: default space, with the count of what the other option would take.
+    const fate = $("space-delete-fate");
+    fate.replaceChildren();
+    const wipe = document.createElement("option");
+    wipe.value = "";
+    wipe.textContent = "Delete everything in it";
+    fate.appendChild(wipe);
+    for (const space of spacesCache) {
+      if (space.id === id || space.id === "all") continue;
+      const option = document.createElement("option");
+      option.value = space.id;
+      option.textContent = `Move everything to ${space.name}`;
+      fate.appendChild(option);
+    }
+    const safe = [...fate.options].find((o) => o.value === "default") || fate.options[1];
+    if (safe) fate.value = safe.value;
+    const count = $("space-delete-count");
+    count.textContent = "Counting what is in it.";
+    const purge = $("space-delete-purge");
+    const confirmBox = $("space-delete-confirm");
+    confirmBox.value = "";
+    spaceDeleteCount.loaded = false;
+    const spaceName = spacesCache.find((s) => s.id === id)?.name || "";
+    $("space-delete-confirm-label").textContent = `Type “${spaceName}” to confirm`;
+    const sync = () => {
+      $("space-delete-submit").textContent = fate.value ? "Move and delete space" : "Delete space and contents";
+      //: The destructive option says so, and asks for the name (Z20, 1031).
+      purge.hidden = !!fate.value;
+      $("space-delete-confirm-label").hidden = !spaceDeleteNeedsName();
+      confirmBox.hidden = !spaceDeleteNeedsName();
+    };
+    fate.onchange = sync;
+    sync();
+    $("space-delete-submit").onclick = spaceDeleteSubmit;
+    $("space-delete-dialog").showModal();
+    //: The select is rebuilt by enhanceSelect: its opener takes focus.
+    (fate.closest(".select-shell")?.querySelector(".select-opener") || fate).focus();
+    apiJson(`/spaces/${encodeURIComponent(id)}/counts`).then((c) => {
+      spaceDeleteCount.loaded = true;
+      spaceDeleteCount.empty = !c.notes && !c.documents;
+      sync();
+      const part = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+      const text = `${part(c.notes, "note")}, ${part(c.documents, "document")}`;
+      count.textContent = `In this space: ${text}.`;
+      wipe.textContent = `Delete everything in it (${text})`;
+    }).catch(() => { count.textContent = ""; });
+  }
+
+  async function spaceDeleteSubmit() {
+    const id = $("space-delete-id").value;
+    const error = $("space-delete-error");
+    error.textContent = "";
+    try {
+      const moveTo = $("space-delete-fate").value;
+      if (spaceDeleteNeedsName()) {
+        const name = spacesCache.find((s) => s.id === id)?.name || "";
+        if ($("space-delete-confirm").value.trim() !== name) {
+          error.textContent = "Type the space's name to delete everything in it.";
+          $("space-delete-confirm").focus();
+          return;
+        }
+      }
+      const query = moveTo ? `?move_to=${encodeURIComponent(moveTo)}` : "?purge=1";
+      //: A locked private space answers 423: ask for the password, then send it again (L697).
+      const send = () => api(`/spaces/${encodeURIComponent(id)}${query}`, { method: "DELETE" });
+      let answered = await send();
+      if (answered.status === 423 && (await privateSpaces("unlock"))) answered = await send();
+      if (!answered.ok) {
+        const said = await answered.json().catch(() => ({}));
+        throw new Error(said.detail?.detail || said.detail || "Couldn't delete that space.");
+      }
+      const gone = await answered.json();
+      //: The moved notes by id (`refreshEntries` reads the notebook whole
+      //: if it cannot patch them in safely).
+      if (moveTo) await refreshEntries(gone?.restore?.moved?.entries || []);
+      $("space-delete-dialog").close();
+      // Standing in the space you just deleted has to move you somewhere real.
+      if (activeSpaceId() === id) await setActiveSpace("default");
+      else await loadSpaces();
+      //: Undo (undo-1005) when the delete lost nothing: an empty space, or one
+      //: whose contents moved, which go back row by row. A delete that took
+      //: the contents with it has no Undo (`restore` is null): its files are
+      //: gone from the disk, which is why the dialog asks first. The open space too:
+      //: the switch to the default space keeps the stack (space-swap.js).
+      let restore = gone?.restore;
+      if (restore) {
+        const remake = async () => {
+          await apiJson("/spaces/restore", { method: "POST", body: JSON.stringify(restore) });
+          await loadSpaces();
+          if (moveTo) await refreshEntries(restore.moved?.entries || []);
+        };
+        const action = pushUndo(`Deleted the space “${gone.name}”`, remake, async () => {
+          restore = (await apiJson(`/spaces/${encodeURIComponent(id)}${query}`, { method: "DELETE" })).restore || restore;
+          await loadSpaces();
+          if (moveTo) await refreshEntries(restore.moved?.entries || []);
+        });
+        toastAction(`Deleted “${gone.name}”.`, "Undo", async () => {
+          settleUndoFromToast(action);
+          await remake().catch((e) => toast(e.message, true));
+        });
+      }
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  }
+  Object.assign(window, { batchMoveToSpace, moveNotesToSpace, rmSpace });
+})();

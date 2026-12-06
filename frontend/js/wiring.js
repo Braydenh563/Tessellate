@@ -20,6 +20,12 @@ window.addEventListener("offline", reflectOnlineState);
 window.addEventListener("online", reflectOnlineState);
 reflectOnlineState();
 
+//: status-chip-says (L-world-class-104)
+for (const chip of [$("power-saver-indicator"), $("offline-indicator")]) {
+  chip?.addEventListener("click", () => toast(chip.title, "info"));
+  chip?.addEventListener("keydown", (e) => e.key === "Enter" && chip.click());
+}
+
 // --- writing room wiring ---
 onSurface("notes", () => ensureModule("notesLazy"));
 onSurface("notes", () => {
@@ -135,21 +141,16 @@ function askAtlasAbout(question) {
 //: here rather than written into forty-nine blocks of markup, and guarded by a
 //: flag because `initHelpToggles` is re-runnable (Settings builds some of its
 //: sections lazily).
-function addAtlasLine(panel) {
-  const question = ATLAS_PROMPTS[panel.id];
-  if (!question || panel.dataset.atlasLine) return;
-  panel.dataset.atlasLine = "1";
-  // The one builder, so the offer looks the same in a popover as in an
-  // empty state (`atlasSuggestion`).
-  panel.appendChild(atlasSuggestion(question));
-}
-
 function initHelpToggles(root = document) {
   for (const trigger of root.querySelectorAll("[data-help-for]")) {
     const panel = $(trigger.dataset.helpFor);
     if (!panel) continue;
     wireHelpPopover(trigger, panel);
-    addAtlasLine(panel);
+    const question = ATLAS_PROMPTS[panel.id];
+    if (question && !panel.dataset.atlasLine) {
+      panel.dataset.atlasLine = "1";
+      panel.appendChild(atlasSuggestion(question));
+    }
   }
 }
 window.initHelpToggles = initHelpToggles;
@@ -296,14 +297,6 @@ onSurface("chat", () => {
   });
   $("chat-new").addEventListener("click", newChatConversation);
   $("chat-private-toggle").addEventListener("click", chatPrivateToggle);
-  {
-    const sortSelect = $("chat-sidebar-sort");
-    sortSelect.value = prefs.get(CHAT_SIDEBAR_SORT_KEY, null) || "recent";
-    sortSelect.addEventListener("change", () => {
-      prefs.set(CHAT_SIDEBAR_SORT_KEY, sortSelect.value);
-      loadConversationList();
-    });
-  }
   //: E47: search the saved chats. A search field clears itself with its X (and Escape, where
   //: the browser does that) and says `input`, so one listener covers both.
   $("chat-sidebar-search").addEventListener("input", () => {
@@ -373,15 +366,9 @@ function globalFindWalkableRoot() {
 //: and switches to the first that does, so Ctrl+F answers "where is the
 //: setting for X" rather than "not on this page".
 function settingsSectionContaining(needle) {
-  const modal = $("settings-modal");
-  if (!modal || modal.classList.contains("hidden")) return null;
   const lower = needle.toLowerCase();
-  for (const section of modal.querySelectorAll(".settings-section.hidden")) {
-    if ((section.textContent || "").toLowerCase().includes(lower)) {
-      return section.id.replace(/^settings-/, "");
-    }
-  }
-  return null;
+  const hit = [...document.querySelectorAll("#settings-modal:not(.hidden) .settings-section.hidden")].find((s) => s.textContent.toLowerCase().includes(lower));
+  return hit ? hit.id.replace(/^settings-/, "") : null;
 }
 
 function globalFindClearHighlights() {
@@ -434,7 +421,7 @@ function globalFindRun(needle) {
   // sections take it in turns being the hidden one.
   if (!targets.length && !globalFindJumping) {
     const jump = settingsSectionContaining(needle);
-    if (jump && typeof showSettingsSection === "function") {
+    if (jump && window.showSettingsSection) {
       globalFindJumping = true;
       try {
         showSettingsSection(jump);
@@ -500,7 +487,7 @@ function openGlobalFind(opts = {}) {
   const findInput = $("global-find-input");
   if (findInput) {
     const words = scope ? "Find in this page" : "Find on this page";
-    findInput.placeholder = `${words}…`;
+    findInput.placeholder = words;
     findInput.setAttribute("aria-label", words);
   }
   // Ctrl+F while the lightbox's own document find is already showing
@@ -530,17 +517,21 @@ function openGlobalFind(opts = {}) {
     $("settings-search").select();
     return;
   }
-  const wbCanvas = $("wb-canvas-view");
-  const wbView = $("library-view-whiteboard");
+  //: **Shown means no `.hidden` on it or any ancestor** (the markup read `wbOwnsChord` makes). The view's own class
+  //: stays clear when its tab is hidden, so after one board had been opened every other tab's Ctrl+F went to that
+  //: hidden board's search and nothing opened (owner, 2026-12-05: "ctrl f could work on every page but now it cant").
   if (
-    wbCanvas && !wbCanvas.classList.contains("hidden") &&
-    wbView && !wbView.classList.contains("hidden") &&
-    typeof wbOpenBoardSearch === "function"
+    ["wb-canvas-view", "library-view-whiteboard"].every((id) => $(id) && !$(id).closest(".hidden")) &&
+    window.wbOpenBoardSearch
   ) {
     wbOpenBoardSearch();
     return;
   }
   const bar = $("global-find-bar");
+  //: The Documents tab's fallback (the editor engine failed to load) keeps the engine panel's two reach-outs: made on
+  //: first use by documents-code.js (a property of this function, so Documents-only code stays out of the boot).
+  const reach = $("tab-documents") && openGlobalFind.docsReach?.(bar);
+  if (reach) reach.hidden = !($("tab-documents") && !$("tab-documents").classList.contains("hidden"));
   bar.classList.remove("hidden");
   const input = $("global-find-input");
   input.focus();
@@ -613,7 +604,7 @@ onSurface("chat", () => {
       chatWriteRecord("chatForkUndo", fork);
       toastAction(`Forked to “${fork.title}”.`, "Open it", () => openConversation(fork.id), { go: { open: "conversation", id: fork.id } });
     } catch (error) {
-      toast(error.message || "Couldn't fork this conversation.", true);
+      toast(error.message || voiceLine("failed", "fork this conversation"), true);
     }
   });
 });
@@ -637,29 +628,8 @@ onSurface("chat", () => {
 //: not be renamed out from under them three seconds later.
 let chatPendingTitle = null;
 
-async function renameCurrentConversation() {
-  if (!chatConv) return;
-  const current = $("chat-title").textContent;
-  const next = await promptTitle("Rename this conversation", current);
-  if (!next || next === current) return;
-  if (chatConv.id === null) {
-    chatPendingTitle = next;
-    $("chat-title").textContent = next;
-    toast("Named. It is saved with your first message.");
-    return;
-  }
-  try {
-    await apiJson(`/conversations/${chatConv.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ title: next }),
-    });
-    $("chat-title").textContent = next;
-    chatWriteRecord("chatTitleUndo", chatConv.id, current, next);
-    loadConversationList();
-  } catch (error) {
-    toast(error.message || "Couldn't rename this conversation.", true);
-  }
-}
+//: The body is in chat-edit.js (lazy), fetched on the first rename (the gzip ratchet).
+const renameCurrentConversation = () => lazyScript("/js/chat-edit.js").then(() => renameConversationNow());
 
 //: Built once, at boot, the header's ⋯ is the same for every conversation,
 //: unlike a note card's, which is rebuilt per row.
@@ -776,13 +746,10 @@ onSurface("chat", () => {
     }
   });
 });
-//: **Live or Source, never a separate Preview** (INBOX 430, the owner: "note
-//: forms use the live view with a source toggle, no Preview"). The note box
-//: already renders as you type (documents.js, the note surface's Live
-//: rendering), so a Preview pane was a second copy of what the box shows, in
-//: a box you could not type in. The strip's toggle is Source now: the
-//: markdown as typed, without the live formatting, and back. One choice for
+//: **Live or Source, never a separate Preview** (INBOX 430, the owner: "note forms use the live view with a source
+//: toggle, no Preview"): the box already renders as you type; Source shows the markdown as typed. One choice for
 //: every note box, remembered (`noteSourceWanted`).
+//: **Read, in the new-note box only** (L-documents-53): the finished note, the editor hidden, not remembered.
 function noteSourceOn() {
   try {
     return prefs.get("note-source-view", null) === "1";
@@ -791,29 +758,41 @@ function noteSourceOn() {
   }
 }
 
-function syncNoteSourceButtons() {
-  for (const button of document.querySelectorAll("#entry-preview-toggle, [data-note-preview]")) {
-    button.setAttribute("aria-pressed", noteSourceOn());
-    button.classList.toggle("is-active", noteSourceOn());
+function syncNoteSourceButtons(reading = false) {
+  const now = reading ? "read" : noteSourceOn() ? "source" : "live";
+  for (const button of document.querySelectorAll("#entry-preview-toggle, [data-note-preview], #entry-view-seg [data-note-view]")) {
+    const on = (button.dataset.noteView || "source") === now;
+    button.setAttribute("aria-pressed", on);
+    button.classList.toggle("is-active", on);
   }
 }
 
+//: `on`: true is Source, false Live, "read" the finished view.
 function setNoteSource(on) {
-  try {
+  const reading = on === "read";
+  if (!reading) try {
     prefs.set("note-source-view", on ? "1" : "0");
   } catch {
     /* storage blocked: this box only */
   }
+  const pane = $("entry-read");
+  if (pane) {
+    pane.classList.toggle("hidden", !reading);
+    pane.parentNode.classList.toggle("is-reading", reading);
+    if (reading) renderNoteText(pane, $("entry-content").value, []);
+  }
   //: A box not mounted yet reads the choice when it mounts.
   for (const id of ["entry-content", "entry-edit-content"]) {
     const host = $(id);
-    if (host && typeof setNoteSurfaceSource === "function") setNoteSurfaceSource(host, on);
+    if (host && typeof setNoteSurfaceSource === "function") setNoteSurfaceSource(host, reading ? noteSourceOn() : on);
   }
-  syncNoteSourceButtons();
+  syncNoteSourceButtons(reading);
 }
 
 onSurface("notes", () => {
-  $("entry-preview-toggle")?.addEventListener("click", () => setNoteSource(!noteSourceOn()));
+  for (const button of document.querySelectorAll("#entry-view-seg [data-note-view]")) {
+    button.addEventListener("click", () => setNoteSource({ live: false, source: true, read: "read" }[button.dataset.noteView]));
+  }
 });
 syncNoteSourceButtons();
 
@@ -825,8 +804,18 @@ function dashboardGreetingPersona() {
 
 //: Its face beside the picker (the owner: "I want the persona avatar to
 //: appear next to where you set the persona for the dashboard greeting").
-function paintDashboardPersonaMark() {
-  fillPersonaMark($("dashboard-persona-mark"), dashboardGreetingPersona(), 28);
+//: `later`: the Personas pane's press asks for it a frame on, as the rows' faces are (INBOX 1696 f): drawn in
+//: the press it was 20 to 58 ms of Personas' click at 4x CPU, the one pane over 200 ms (SH12, L-world-class-844).
+//: A face already showing that persona is not drawn again; the later draw reads the persona when it runs.
+function paintDashboardPersonaMark({ later = false } = {}) {
+  const holder = $("dashboard-persona-mark");
+  if (!holder || (holder.dataset.markFor === dashboardGreetingPersona() && holder.firstElementChild)) return;
+  const draw = () => {
+    const name = dashboardGreetingPersona();
+    holder.dataset.markFor = name;
+    fillPersonaMark(holder, name, 28);
+  };
+  later ? afterFrames(() => setTimeout(draw), 1) : draw();
 }
 
 for (const id of RESPONSE_MODE_SELECTS) {
@@ -843,8 +832,16 @@ $("ai-status").addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     toggleAiStatusPopup(false);
     $("ai-status").focus();
+    //: WCAG 1.4.13: CSS shows the popup on focus and hover, so Escape marks it dismissed until focus or the pointer leaves.
+    $("ai-status").closest(".ai-status-wrap")?.classList.add("dismissed");
   }
 });
+{
+  const wrap = $("ai-status").closest(".ai-status-wrap");
+  const undismiss = () => wrap?.classList.remove("dismissed");
+  wrap?.addEventListener("focusout", undismiss);
+  wrap?.addEventListener("mouseleave", undismiss);
+}
 
 // The status bar (§36D). Every item goes somewhere: a count you cannot act on
 // is a number, and a number in permanent furniture is the decoration the
@@ -862,7 +859,7 @@ $("status-task").addEventListener("click", () => window.openActivity?.("running"
 $("status-command").addEventListener("click", () => openPalette());
 $("status-agent")?.addEventListener("click", () => toggleAgentPalette());
 //: settings.js owns the Guide sheet and loads after this file, so the lookup
-//: is deferred to the click rather than taken now. The same shape the phone's
+//: waits for the click rather than running now. The same shape the phone's
 //: More sheet already uses for the same function.
 $("status-guide")?.addEventListener("click", () => {
   toggleHelpChat();
@@ -994,7 +991,7 @@ document.addEventListener("keydown", (event) => {
 //: is a fixed card with rounded corners at 1000, so the companion showed
 //: round its edges. `<html data-fullscreen="graph whiteboard">` lists the
 //: surfaces that are up, and the companion's own container fades out on any
-//: of them (08-consistency.css, `#nm-buddy-band`), whichever avatar it is
+//: of them (07-whiteboard-misc.css, `#nm-buddy-band`), whichever avatar it is
 //: drawing. Each surface is *watched* rather than told: a full screen is left
 //: from many places (Escape, the back button, a tab switch, the palette), and
 //: the one that forgot to say so is the one that leaves the companion gone.
@@ -1040,7 +1037,7 @@ watchFullscreenSurface("ocr", "ocr-workspace", (el) => !el.classList.contains("h
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (!document.getElementById("graph-card")?.classList.contains("graph-fullscreen")) return;
-  if (activeOverlay() || event.helpPopoverSpent) return;
+  if (activeOverlay() || event.helpPopoverSpent || event.overlaySpent) return;
   toggleGraphFullscreen();
 });
 
@@ -1055,7 +1052,7 @@ onSurface("notes", () => {
   //: box ready to type in. `showNotesSection`'s own `focus` lands on the
   //: sub-tab button, which is right for a keyboard moving between sections
   //: and wrong here, where the press meant "I want to write".
-  $("notes-new-note").addEventListener("click", () => startNewNote());
+  $("notes-new-note").addEventListener("click", () => startNewNote(1));
 });
 
 //: **Every "new note" lands in the box, ready to type** (INBOX 434): the
@@ -1063,7 +1060,8 @@ onSurface("notes", () => {
 //: come here. Ctrl+Shift+N went to Notes and focused a box that was hidden
 //: whenever Notes was last on Browse: the focus fell to <body> and what was
 //: typed next went nowhere, or fired a single-key shortcut.
-function startNewNote() {
+function startNewNote(here) {
+  if (!here && prefsCache?.writing_style === "documents") return switchTab("documents").then(() => createDocument());
   if ($("tab-notes").classList.contains("hidden")) switchTab("notes");
   showNotesSection("capture");
   const box = $("entry-content");
@@ -1346,32 +1344,9 @@ async function copyWebLink(url, button) {
 const REMINDER_SHEET = "(max-width: 1099.98px)";
 let reminderComposeSheetClose = null;
 
+//: The sheet itself is in reminder-edit.js (lazy), fetched on the first press (the gzip ratchet).
 function openReminderCompose() {
-  const form = $("reminder-compose");
-  if (!form) return;
-  // The sentence box: its times need no model (UX-01).
-  const field = () => $("reminder-magic") || $("reminder-text");
-  if (!window.matchMedia(REMINDER_SHEET).matches) {
-    field()?.focus();
-    return;
-  }
-  if (reminderComposeSheetClose) return;
-  const home = form.parentElement;
-  const next = form.nextElementSibling;
-  reminderComposeSheetClose = openSheet({
-    label: "New reminder",
-    name: "reminder-compose",
-    returnFocus: $("reminders-new"),
-    build: (card) => {
-      card.classList.add("reminder-compose-card");
-      card.appendChild(form);
-    },
-    onClose: () => {
-      reminderComposeSheetClose = null;
-      home.insertBefore(form, next && next.parentElement === home ? next : null);
-    },
-  });
-  field()?.focus();
+  return lazyScript("/js/reminder-edit.js").then(() => reminderComposeOpen());
 }
 
 // Nudges: adjusting an existing time is far quicker than retyping one.
@@ -1419,30 +1394,13 @@ onSurface("reminders", () => {
   });
   $("reminder-add").addEventListener("click", reminderComposeAdd); // quickadd.js
   $("reminders-new")?.addEventListener("click", openReminderCompose);
-  $("reminder-clear-done").addEventListener("click", clearDoneReminders);
-  $("reminders-page-size").value = remindersPageSize;
-  $("reminders-page-size").addEventListener("change", (e) => {
-    remindersPageSize = e.target.value;
-    prefs.set("reminders-page-size", remindersPageSize);
-    remindersDonePage = 1;
-    loadReminders();
-  });
-  $("reminders-done-page-prev").addEventListener("click", () => {
-    if (remindersDonePage <= 1) return;
-    remindersDonePage -= 1;
-    loadReminders();
-  });
-  $("reminders-done-page-next").addEventListener("click", () => {
-    remindersDonePage += 1; // clamped back down inside paginateDoneReminders if this overshoots
-    loadReminders();
-  });
+  $("reminder-clear-done").addEventListener("click", () => loadReminders.act("clear"));
   for (const button of document.querySelectorAll("#reminder-filter button")) {
     button.addEventListener("click", () => {
       reminderFilter = button.dataset.filter;
       for (const b of document.querySelectorAll("#reminder-filter button")) {
         setActiveChoice(b, b === button);
       }
-      remindersDonePage = 1; // a filter switch can change what's even in Done
       loadReminders();
     });
   }

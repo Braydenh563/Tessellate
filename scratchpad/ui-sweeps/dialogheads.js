@@ -1,7 +1,7 @@
 // INBOX 548's second half: the script-built dialogs that opened on a bare
 // `h3` or the confirm alert's `confirm-head` now open on `dialogHead`
 // (selection.js). At 1440 and 390 (THEME=dark for dark), for each of How are
-// these connected, Manage this connection, Manage groups, Review the map,
+// these connected, Manage this connection, Manage folders, Review the map,
 // Export this board and a map's facts: a 16px `.dialog-head-title`, the X
 // last and named Close, the card inside the window, and the X closes it.
 //
@@ -12,8 +12,22 @@ const { boot } = require('./lib.js');
 const OPEN = {
   'How are these connected?': () => askLinkDetails({ preview: 'One note' }, { preview: 'Another note' }),
   'Manage this connection': () => openGraphLinkPanel({ source: 1, target: 2, reason: 'Both about rent' }, [{ id: 1, title: 'One' }, { id: 2, title: 'Two' }]),
-  'Manage groups': () => manageBookmarkGroups(),
-  'Review the map before it is made': () => wbReviewMapProposal({ name: 'A map', outline: 'Root\n  Child', notes: 2, reason: 'model' }),
+  'Manage folders': () => manageBookmarkGroups(),
+  //: wbReviewMapProposal is private to whiteboard-export.js now; reach it the way a person does: the note chooser,
+  //: then the proposal (the one call that would ask a model is answered here, once).
+  'Review the map before it is made': () => {
+    const real = window.apiJson;
+    window.apiJson = async (url, options) => {
+      if (url !== '/whiteboard/boards/propose') return real(url, options);
+      window.apiJson = real;
+      return { name: 'A map', outline: 'Root\n  Child', note_ids: [1], notes: 1, reason: 'model' };
+    };
+    wbGenerateMapFromNotes();
+    setTimeout(() => {
+      document.querySelector('.note-picker-box')?.click();
+      [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Propose a map')?.click();
+    }, 400);
+  },
   'What this map is made of': () => wbInfoDialog('What this map is made of', Object.assign(document.createElement('p'), { textContent: 'Three topics.' })),
 };
 
@@ -31,7 +45,7 @@ const OPEN = {
     await page.waitForTimeout(800);
     for (const [title, open] of Object.entries(OPEN)) {
       await page.evaluate(`void (${open})()`).catch((e) => console.log('open failed', title, e.message));
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(title.startsWith('Review') ? 1200 : 400);
       const m = await page.evaluate((t) => {
         const head = [...document.querySelectorAll('.modal-overlay .dialog-head')].find((h) => h.querySelector('.dialog-head-title')?.textContent === t);
         if (!head) return null;

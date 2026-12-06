@@ -6,7 +6,7 @@
   /* See #sketch-overlay's comment: same tier, same reason. Both moved to
      1010 alongside `.modal-overlay` (01-forms-settings.css) when that tier
      itself moved off 55 to clear #agent-monitor's z-index: 1000. */
-  z-index: 1010;
+  z-index: calc(var(--layer-sheet) + 1);
   background: var(--scrim);
   backdrop-filter: blur(4px);
   display: flex;

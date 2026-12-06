@@ -19,9 +19,10 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 THROW = unwrapped((ROOT / "frontend" / "js" / "companion-throw.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -40,6 +41,7 @@ def _clip(perch: str, *, top=None, bottom=None, ride=False, on=True) -> str:
         f"const nmb = {{ perch: {json.dumps(perch)}, ride: {json.dumps(ride)} }};\n"
         "const band = { style: { clipPath: 'stale' } };\n"
         "globalThis.document = { getElementById: () => band };\n"
+        "globalThis.innerWidth = 1280;\nglobalThis.innerHeight = 800;\n"
         f"const nameMarkBuddyLedges = () => ({{ top: {json.dumps(top)}, bottom: {json.dumps(bottom)} }});\n"
         + REST
         + f"\nnameMarkBuddyAloft.rest({'true' if on else 'false'});\nprocess.stdout.write(JSON.stringify(band.style.clipPath));"

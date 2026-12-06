@@ -28,11 +28,11 @@ from pathlib import Path
 import pytest
 from tests._app_js import app_js_text
 
-from tests._js_scope import unwrapped_copy
+from tests._app_js import joined_file
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-BG_ART = unwrapped_copy(FRONTEND / "js" / "bg-art.js")
+BG_ART = Path(joined_file("bg-art.js"))
 SETTINGS = FRONTEND / "js" / "settings.js"
 INDEX = FRONTEND / "index.html"
 CSS = FRONTEND / "css" / "03-dashboard-widgets.css"
@@ -48,7 +48,8 @@ def _styles_const() -> list[str]:
 
 def _builders_body() -> str:
     text = BG_ART.read_text(encoding="utf-8")
-    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")]
+    #: The styles carved into bg-art-microbes.js and bg-art-webs.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
+    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + text[text.index("Object.assign(BG_ART_BUILDERS, {") :]
 
 
 def _builders() -> list[str]:
@@ -64,10 +65,10 @@ def _chunks() -> dict[str, str]:
 def _picker() -> list[str]:
     """The cards' names (Brief 95: the select became a grid of cards built
     from `BG_ART_INFO`, each with a preview and its measured cost)."""
-    text = SETTINGS.read_text(encoding="utf-8")
+    text = (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     body = text[text.index("const BG_ART_INFO = {") :]
-    body = body[: body.index("\n};")]
-    return re.findall(r"^  ([a-z]+): \[", body, flags=re.M)
+    body = body[: body.index("\n  };")]
+    return re.findall(r"^    ([a-z]+): \[", body, flags=re.M)
 
 
 def _costs() -> dict[str, float]:
@@ -79,8 +80,9 @@ def _costs() -> dict[str, float]:
 
 def test_the_three_lists_agree():
     styles = _styles_const()
-    assert styles == _builders(), "BG_ART_STYLES and BG_ART_BUILDERS name different styles"
-    assert styles == _picker(), "the background cards (BG_ART_INFO) offer a different list"
+    # the moved builders are appended after the object, so the key order differs; the names are the same
+    assert sorted(styles) == sorted(_builders()), "BG_ART_STYLES and BG_ART_BUILDERS name different styles"
+    assert sorted(styles) == sorted(_picker()), "the background cards (BG_ART_INFO) offer a different list"
     assert {"microbes", "mycelium"} <= set(styles)
     html = INDEX.read_text(encoding="utf-8")
     assert 'id="bg-art-style" role="group"' in html
@@ -183,6 +185,8 @@ def test_the_art_pauses_when_hidden_unfocused_or_covered():
     text = BG_ART.read_text(encoding="utf-8")
     assert 'document.addEventListener("visibilitychange"' in text
     assert 'window.addEventListener("blur"' in text
+    # L-world-class-111: unfocused for five seconds, not thirty.
+    assert "const BG_ART_BLUR_MS = 5000;" in text and "}, BG_ART_BLUR_MS);" in text
     assert "function bgArtCovered()" in text
     apply = text[text.index("function bgArtApplyPause()") :]
     apply = apply[: apply.index("\n}\n")]
@@ -196,8 +200,8 @@ def test_bg_art_is_a_lazy_bundle_settings_fetches():
     html = INDEX.read_text(encoding="utf-8")
     assert 'src="/js/bg-art.js' not in html
     entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'bgArt: ["/js/bg-art.js"]' in entries
-    settings = SETTINGS.read_text(encoding="utf-8")
+    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"]' in entries
+    settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'typeof bgArtRun !== "function"' in settings and 'ensureModule("bgArt")' in settings
     assert 'typeof BG_ART_COST === "undefined"' in settings
 
@@ -221,7 +225,7 @@ const box = {
 vm.createContext(box);
 vm.runInContext(src + `
 this.out = { bgArtGenome, bgArtStrains, bgArtSpeciesName, bgArtStrainCount, bgColourHue, bgP5Rgba };
-bgLumCap = 0.1; this.capped = [bgHsla(200, 85, 68, 1), bgHsla(120, 90, 60, 0.5)]; bgLumCap = 0;
+kit.state.bgLumCap = 0.1; this.capped = [bgHsla(200, 85, 68, 1), bgHsla(120, 90, 60, 0.5)]; kit.state.bgLumCap = 0;
 bgLumFloor = 0.35; this.floored = [bgHsla(260, 72, 50, 1), bgHsla(300, 80, 30, 0.4)]; bgLumFloor = 0;
 this.plain = bgHsla(200, 85, 68, 1);
 `, box);
@@ -396,8 +400,9 @@ def test_microbes_copy_prerendered_bodies_and_glows():
     assert "atlasOf(sp)" in body and "bgSprite(cell * angles, cell * phases" in body
     assert "g.drawImage(at.img, sx, sy, cell, cell, (X[i] - at.half) | 0" in frame
     assert "g.drawImage(sp.glowSprite, (X[i] - sp.glowHalf) | 0, (Y[i] - sp.glowHalf) | 0);" in frame
-    # The outlines are no longer built a frame, only the flagella.
-    assert "bodies(g, si, q, 0)" not in frame and "bodies(g, si, q, 2)" in frame
+    # The outlines are no longer built a frame, only the flagella (L-world-class-391
+    # split them out of `bodies` into `flagella`).
+    assert "outline(g, sp" not in frame and "flagella(g, si, q)" in frame
 
 
 def test_constellation_stars_are_copied_unscaled():
@@ -436,3 +441,87 @@ def test_the_art_drops_to_12_frames_after_30_seconds_without_a_pointer():
     result = subprocess.run([node, "-e", source], capture_output=True, text=True, check=True)
     assert json.loads(result.stdout) == [30, 30, 12, 30]
     assert 'type !== "keydown"' in text and "bgArtPaused.pointerAt = performance.now()" in text
+
+
+_FLOW_SCRIPT = r"""
+const fs = require("fs");
+const vm = require("vm");
+const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
+const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const noop = () => {};
+const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
+vm.createContext(box);
+vm.runInContext(src + "\nthis.out = { bgFlow, bgFlowFill };", box);
+const { bgFlow, bgFlowFill } = box.out;
+const xs = new Float32Array(200);
+for (let i = 0; i < xs.length; i++) xs[i] = (i * 37.31) % 1000;
+const out = new Float64Array(200);
+let same = true;
+for (const [add, t] of [[0, 0.5], [5, 12.25], [91, 3.003], [7, 0.01 * 4321]]) {
+  bgFlowFill(out, xs, add, t, xs.length);
+  for (let i = 0; i < xs.length; i++) if (out[i] !== bgFlow(xs[i] + add, t)) same = false;
+}
+console.log(JSON.stringify({ same }));
+"""
+
+
+def test_a_run_of_noise_is_the_same_numbers_as_one_call_at_a_time(tmp_path):
+    """`bgFlowFill` is `bgFlow` with the loop inside one function, so the
+    microbes' motes and organisms read the same noise as before (nothing in
+    the picture moves) while no argument or result is boxed per point."""
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    script = tmp_path / "flow.js"
+    script.write_text(_FLOW_SCRIPT, encoding="utf-8")
+    run = subprocess.run(
+        [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
+    )
+    assert run.returncode == 0, run.stderr
+    assert json.loads(run.stdout) == {"same": True}
+
+
+_CONSTELLATION_SCRIPT = r"""
+const fs = require("fs");
+const vm = require("vm");
+const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
+const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const noop = () => {};
+const bad = [];
+const g = {};
+for (const k of ["beginPath", "stroke", "fill", "drawImage", "save", "restore", "translate", "rotate", "rect", "fillRect", "clearRect", "setTransform"]) g[k] = noop;
+g.createRadialGradient = () => ({ addColorStop: noop });
+g.createLinearGradient = g.createRadialGradient;
+let ends = 0, alphas = 0;
+let q = 1;
+const end = (x, y) => { ends++; x *= q; y *= q; if (!(x >= -10 && x <= 1450 && y >= -10 && y <= 910)) bad.push(["end", x, y]); };
+g.moveTo = end; g.lineTo = end;
+Object.defineProperty(g, "globalAlpha", { set(v) { alphas++; if (!(v >= 0 && v <= 1)) bad.push(["alpha", v]); } });
+const canvas = () => ({ width: 0, height: 0, style: {}, getContext: () => g, toDataURL: () => "" });
+const box = { document: { addEventListener: noop, createElement: canvas }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
+vm.createContext(box);
+vm.runInContext(src + "\nthis.B = BG_ART_BUILDERS;", box);
+const p = { width: 1440, height: 900, canvas: { style: {} }, drawingContext: g, quarter: (on) => { q = on ? 0.25 : 1; }, random: (a, b) => (a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a)) };
+const style = box.B.constellation(p, { dark: true, density: 1, baseHue: 220, seedText: "x", still: false });
+style.init();
+for (let i = 0; i < 300; i++) style.frame(i * 0.01);
+console.log(JSON.stringify({ bad: bad.slice(0, 3), ends, alphas }));
+"""
+
+
+def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path):
+    """L-world-class-391: line ends and star alphas come from precomputed
+    tables (how is pinned in test_bg_art_garbage_391.py). A table read past its
+    end would be `undefined` in a call, so every end and alpha a run of frames
+    hands over is checked in range."""
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    script = tmp_path / "constellation.js"
+    script.write_text(_CONSTELLATION_SCRIPT, encoding="utf-8")
+    run = subprocess.run(
+        [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
+    )
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    assert out["bad"] == [] and out["ends"] > 1000 and out["alphas"] > 1000, out

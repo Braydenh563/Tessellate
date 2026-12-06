@@ -38,6 +38,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.core import jobruns
 from tessellate.core.database import Entry, EntryLink, NoteScore
 
@@ -103,6 +104,21 @@ def _link_counts(session: Session) -> dict[int, int]:
     return links
 
 
+def _score_values(entry: Entry, now: datetime, link_count: int) -> dict:
+    created = entry.created_at
+    if created is not None and created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    age_days = (now - created).days if created is not None else 0
+    access_count = int(entry.access_count or 0)
+    return {
+        "score": score_for(age_days, link_count, access_count),
+        "age_days": max(0, age_days),
+        "link_count": link_count,
+        "access_count": access_count,
+        "computed_at": now,
+    }
+
+
 def compute_scores(session: Session) -> int:
     """Refresh every note's fading score. Returns how many rows were written.
 
@@ -117,7 +133,7 @@ def compute_scores(session: Session) -> int:
 
     if not runner_enabled("resurfacing"):
         return 0
-    now = datetime.now(timezone.utc)
+    now = clock.utc()
     entries = session.scalars(
         select(Entry).where(
             Entry.is_deleted.is_(False),
@@ -135,22 +151,15 @@ def compute_scores(session: Session) -> int:
     fresh: list[dict] = []
     progress = jobruns.current("resurface")
     progress.say(f"Scoring {len(entries)} note{'' if len(entries) == 1 else 's'} for fading.")
+    stopped = False
     for index, entry in enumerate(entries):
         if index % 50 == 0:
+            #: Stop (Background jobs) is honoured every 50 notes; what was scored is kept.
+            if index and "resurface" in jobruns.stop_asked:
+                stopped = True
+                break
             progress.step(index, len(entries), "Scoring notes")
-        created = entry.created_at
-        if created is not None and created.tzinfo is None:
-            created = created.replace(tzinfo=timezone.utc)
-        age_days = (now - created).days if created is not None else 0
-        link_count = links.get(entry.id, 0)
-        access_count = int(entry.access_count or 0)
-        values = {
-            "score": score_for(age_days, link_count, access_count),
-            "age_days": max(0, age_days),
-            "link_count": link_count,
-            "access_count": access_count,
-            "computed_at": now,
-        }
+        values = _score_values(entry, now, links.get(entry.id, 0))
         row = existing.get(entry.id)
         if row is None:
             fresh.append({"entry_id": entry.id, **values})
@@ -163,7 +172,7 @@ def compute_scores(session: Session) -> int:
     # from the dead in a panel.
     live = {entry.id for entry in entries}
     for entry_id, row in existing.items():
-        if entry_id not in live:
+        if entry_id not in live and not stopped:  # a stopped run has not read every note
             session.delete(row)
     session.flush()
     _upsert_scores(session, fresh)
@@ -199,7 +208,7 @@ def ensure_fresh(session: Session, max_age_hours: float = MAX_AGE_HOURS) -> bool
     if newest is not None:
         if newest.tzinfo is None:
             newest = newest.replace(tzinfo=timezone.utc)
-        age = (datetime.now(timezone.utc) - newest).total_seconds() / 3600.0
+        age = (clock.utc() - newest).total_seconds() / 3600.0
         if age < max_age_hours:
             return False
     compute_scores(session)
@@ -286,7 +295,7 @@ def for_day(session: Session, day: date | None = None, limit: int = DAILY) -> li
     pool = ranked(session, limit=max(limit * 4, 12))
     if len(pool) <= limit:
         return pool
-    day = day or datetime.now(timezone.utc).date()
+    day = day or clock.utc().date()
     # The day's own number, not a hash of it. A hash distributes nicely and
     # says nothing about *consecutive* days: two dates in a row can land on
     # the same offset, and then "different tomorrow" is true on average and
@@ -388,7 +397,8 @@ def for_context(
 
     Never the context note itself, whatever it scores.
     """
-    from tessellate.ai.embeddings import bytes_to_vector, cosine_similarity
+    from tessellate.ai.embeddings import bytes_to_vector
+    from tessellate.ai.embeddings_pairs import cosine_similarity
 
     #: Deeper than the vector path once needed, because relatedness now
     #: filters: the most faded 24 of a notebook may hold nothing joined to

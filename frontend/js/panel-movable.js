@@ -92,89 +92,6 @@
     const south = zone === "bottom" || zone === "bl" || zone === "br";
     return { left: east ? sr - inset - w : sx + inset, top: south ? sb - inset - h : sy + inset, width: w, height: h };
   }
-  //: **A panel is bounded by what it would go under** (INBOX 1504, the owner: "I
-  //: cant drag the templates popup window to the left past the sidebar"). The
-  //: free area of INBOX 1474 kept every panel off the sidebar because the attach
-  //: panel drew under it; a modal dialog draws above it, so for that panel the
-  //: sidebar is no obstacle. Decided from the real stacking, never a list of ids:
-  //: the top layer (a modal dialog, an open popover) is above everything outside
-  //: it; otherwise the two are compared inside their nearest common stacking
-  //: context, by the z-index of the branch each sits in, then by document order.
-  function panelAboveBy(za, zb, aLater) {
-    return za > zb || (za === zb && aLater);
-  }
-  function panelTopLayer(el) {
-    return [":modal", ":popover-open"].some((q) => {
-      try {
-        return el.matches(q);
-      } catch (_) {
-        return false;
-      }
-    });
-  }
-  const PANEL_CONTEXT_PROPS = ["transform", "translate", "scale", "rotate", "filter", "backdropFilter", "perspective", "clipPath", "mask"];
-  function panelMakesContext(el) {
-    const cs = getComputedStyle(el);
-    if (cs.position === "fixed" || cs.position === "sticky") return true;
-    if (cs.zIndex !== "auto" && (cs.position !== "static" || /flex|grid/.test(el.parentElement ? getComputedStyle(el.parentElement).display : ""))) return true;
-    if (Number(cs.opacity) < 1 || cs.isolation === "isolate") return true;
-    return PANEL_CONTEXT_PROPS.some((p) => cs[p] && cs[p] !== "none");
-  }
-  //: The outermost node from `el` up to (not including) `stop` that opens a
-  //: stacking context: the thing that takes part in `stop`'s context as one.
-  function panelStackBranch(el, stop) {
-    let hit = null;
-    for (let n = el; n && n !== stop; n = n.parentElement) if (panelMakesContext(n)) hit = n;
-    return hit || el;
-  }
-  function panelStackZ(el) {
-    const z = getComputedStyle(el).zIndex;
-    return z === "auto" ? 0 : Number(z);
-  }
-  //: Does `panel` draw above `other`? An ancestor or descendant is never asked.
-  function panelAbove(panel, other) {
-    const pt = panelTopLayer(panel);
-    const ot = panelTopLayer(other);
-    if (pt || ot) return pt && !ot;
-    let common = panel;
-    while (common && !common.contains(other)) common = common.parentElement;
-    if (!common || common === panel || common === other) return false;
-    const a = panelStackBranch(panel, common);
-    const b = panelStackBranch(other, common);
-    return panelAboveBy(panelStackZ(a), panelStackZ(b), !(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
-  }
-  //: **A panel is drawn only inside the boxes that clip it** (INBOX 1504, found
-  //: measuring the attach panel of 1474: it went "behind the sidebar" because its
-  //: page's `.tab-main` is `overflow-x: clip`, not because the sidebar is above
-  //: it). An in-flow panel is clipped by every ancestor that clips; an absolutely
-  //: positioned one by its containing block and the ancestors above it, not the
-  //: boxes between; a fixed panel and a top-layer one by none. The free area
-  //: starts from the window cut down to what the panel can show.
-  function panelContains(cs) {
-    return cs.position !== "static" || PANEL_CONTEXT_PROPS.some((p) => cs[p] && cs[p] !== "none");
-  }
-  function panelClipBox(panel, vw, vh) {
-    const box = { left: 0, top: 0, right: vw, bottom: vh };
-    const pos = getComputedStyle(panel).position;
-    if (pos === "fixed" || panelTopLayer(panel)) return box;
-    let reached = pos !== "absolute";
-    for (let n = panel.parentElement; n && n !== document.documentElement; n = n.parentElement) {
-      const cs = getComputedStyle(n);
-      reached = reached || panelContains(cs);
-      if (!reached) continue;
-      const r = n.getBoundingClientRect();
-      if (cs.overflowX !== "visible") {
-        box.left = Math.max(box.left, Math.round(r.left));
-        box.right = Math.min(box.right, Math.round(r.right));
-      }
-      if (cs.overflowY !== "visible") {
-        box.top = Math.max(box.top, Math.round(r.top));
-        box.bottom = Math.min(box.bottom, Math.round(r.bottom));
-      }
-      if (cs.position === "fixed") break;
-    }
-    return box;
-  }
   //: The window minus the top bar, the status bar, a side tab rail, a sidebar
   //: and the panels docked to a side, read when a drag starts or a dock is
   //: fitted, never per move. `except` is the panel being placed; what it draws
@@ -495,6 +412,7 @@
     if (typeof IntersectionObserver === "undefined") return;
     PANEL_LIVE.watch ||= new IntersectionObserver((list) => {
       for (const en of list) {
+        if (en.isIntersecting) panelModalSync(en.target, panelSt(en.target));
         if (en.isIntersecting || panelRestoreOn() || en.target.closest("[data-panel-min]")) continue;
         const st = panelSt(en.target);
         st.x = st.y = 0;
@@ -520,6 +438,7 @@
     st.pre = null;
     panelApply(panel, st);
     if (st.id) panelStoreWrite(st.id, null);
+    panelModalSync(panel, st);
     panelSync(panel);
     panelPushSync();
   }
@@ -542,6 +461,7 @@
     st.rim = null;
     if (st.id) panelStoreWrite(st.id, st, panelLayout(panel));
     panelScrimLift(panel, st);
+    panelModalSync(panel, st);
     panelSync(panel);
     panelPushSync();
   }
@@ -568,6 +488,13 @@
     if (!panel || !panelMovableOn()) return;
     const st = panelSt(panel);
     if (st.skip) return;
+    //: Every read before the first write (L-ui-modernisation-265): read after the head's buttons and the grip went
+    //: in, these forced a restyle each (5 to 20ms) and a layout on Settings' first open at 4x.
+    const head0 = !st.reset || !st.reset.isConnected;
+    const grip0 = !st.grip || !st.grip.isConnected || st.grip.parentElement !== panel;
+    const pinned = head0 && panelPinned(panel);
+    const cs = grip0 && getComputedStyle(panel);
+    const pad = cs && [parseFloat(cs.paddingRight) || 0, parseFloat(cs.paddingBottom) || 0];
     if (!panel.classList.contains("panel-movable-on")) {
       if (panelFull(panel)) { st.skip = true; return; }
       //: Not laid out yet (a panel touched while hidden): adopt it next time.
@@ -593,7 +520,7 @@
       }
     }
     panelHeadOf(panel)?.classList.add("panel-drag-head");
-    if (!st.reset || !st.reset.isConnected) {
+    if (head0) {
       const head = panelHeadOf(panel);
       const actions = head && head.querySelector(":scope > .dialog-head-actions");
       if (head) {
@@ -625,7 +552,7 @@
         push.appendChild(pushIcon);
         tools.insertBefore(push, btn);
         st.push = push;
-        if (panelPinned(panel)) {
+        if (pinned) {
           const min = document.createElement("button");
           min.type = "button";
           min.className = "icon-only ghost small dialog-head-btn panel-min";
@@ -648,7 +575,7 @@
       st.min.title = `Minimise ${label} (Shift+Escape)`;
     }
     panelSync(panel);
-    if (!st.grip || !st.grip.isConnected || st.grip.parentElement !== panel) {
+    if (grip0) {
       const grip = document.createElement("button");
       grip.type = "button";
       grip.className = "panel-grip";
@@ -656,7 +583,7 @@
       grip.title = "Drag to resize. Double-click resets the size. Arrow keys move, Shift and arrow keys resize, Home resets.";
       panel.appendChild(grip);
       st.grip = grip;
-      panelGripRoom(panel, grip);
+      panelGripRoom(grip, pad);
     }
   }
   //: The grip is the card's last row and hangs into its padding (INBOX 1454):
@@ -664,12 +591,13 @@
   //: and sticky `bottom`, capped at the grip's own size so a deep padding does
   //: not float it. Cards differ (20 by 16 on `.card`, 12.8 on a popup, 0 on the
   //: palette), which is why the CSS cannot say it.
-  function panelGripRoom(panel, grip) {
-    const cs = getComputedStyle(panel);
-    const size = grip.offsetHeight || 28;
-    const cap = (v) => Math.max(0, Math.min(parseFloat(v) || 0, size));
-    const pb = cap(cs.paddingBottom);
-    grip.style.marginRight = `${-cap(cs.paddingRight)}px`;
+  function panelGripRoom(grip, [right, bottom]) {
+    //: The grip is at least 1.75rem, 25.4px at the 14.5px Small root: a padding under that never needs its size,
+    //: which would lay the panel out again (L-ui-modernisation-265).
+    const size = Math.max(right, bottom) > 25 ? grip.offsetHeight || 28 : 28;
+    const cap = (v) => Math.max(0, Math.min(v, size));
+    const pb = cap(bottom);
+    grip.style.marginRight = `${-cap(right)}px`;
     grip.style.marginBottom = `${-pb}px`;
     grip.style.bottom = `${-pb}px`;
   }
@@ -922,7 +850,7 @@
   }
   function panelTitle(panel) {
     const el = panel.querySelector(".dialog-head-title");
-    return el ? el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
+    return el ? el.dataset.panelName || el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
   }
   //: **One order for every popup head** (INBOX 1498, the owner: "this order of
   //: buttons on the guide doesnt make sense"): the actions this file adds (move
@@ -959,9 +887,39 @@
       window.removeEventListener("close", quiet, true);
     };
     window.addEventListener("close", quiet, true);
+    //: Not a real close: what was typed still counts (app.js keeps a typed dialog open).
+    const typed = host._typed;
     host.close();
+    host._typed = typed;
     if (modal) host.showModal();
     else host.show();
+  }
+  //: **A moved or docked dialog lets go of the app** (the owner 2026-11-22: after docking
+  //: or dragging the Dictionary "the background stays blurred and dimmed"). A clear scrim
+  //: was not enough: a modal dialog keeps the page inert, so nothing beside a docked panel
+  //: could be used. It is re-opened non-modal at the end of the gesture (or when it shows
+  //: again at a stored place) and modal again once put back in the middle; Escape still
+  //: closes it while the focus is in it, as it did when modal.
+  function panelModalSync(panel, st) {
+    const host = panel.closest("dialog");
+    if (!host || !host.open || PANEL_MIN.has(host)) return;
+    const moved = Boolean(st.x || st.y || st.dock || st.w !== null);
+    const modal = host.matches(":modal");
+    if (moved && modal) host._panelLoose = true;
+    else if (moved || modal || !host._panelLoose) return;
+    else host._panelLoose = false;
+    const focused = host.contains(document.activeElement) ? document.activeElement : null;
+    panelReopen(host, !moved);
+    focused?.focus({ preventScroll: true });
+    if (!host._panelEsc) {
+      host._panelEsc = true;
+      host.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !host._panelLoose || host.matches(":modal") || e.defaultPrevented) return;
+        e.preventDefault();
+        if (host.requestClose) host.requestClose();
+        else host.close();
+      });
+    }
   }
   function panelMinTray() {
     let tray = document.getElementById("panel-min-tray");
@@ -1223,4 +1181,53 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { panelId });
+  //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
+  panelId.sweep = { panelOf, panelAdopt };
+  //: Moved here from menus.js for the boot gzip cap: this file loads right after boot (drag-edge.js), before any dialog is clicked.
+  //: **One outside-click rule for every modal `<dialog>`** (the owner 2026-11-22: popups "can't be
+  //: closed by clicking outside"). A press on the ::backdrop targets the dialog itself, so the point
+  //: is checked against its box; it has to start outside as well, or a selection let go past the edge
+  //: would close it (as `wireBackdropClose`, app.js). Window capture, first: a deeper capture listener stops
+  //: some presses (panel-movable.js). Not modal (moved, docked, minimised) means no backdrop and no
+  //: close. Kept open: `data-keep-open` (a key shown once), and a dialog someone has typed into, so
+  //: an unsaved name or note is never lost to a stray click; Escape and the Close button still work.
+  if (typeof window !== "undefined" && window.addEventListener) (() => {
+    const DIALOG_TEXT_SKIP = new Set(["search", "checkbox", "radio", "range", "color", "file", "hidden", "button", "submit"]);
+    function dialogPressOutside(e) {
+      const d = e.target;
+      if (!(d instanceof HTMLDialogElement)) return null;
+      const r = d.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom ? d : null;
+    }
+    //: The same for a `.modal-overlay` (its backdrop is the overlay itself) that `wireBackdropClose`
+    //: does not already cover: the press presses the overlay's own Close (`#x-close`), so its close
+    //: handling runs as it would. A moved one lets presses through (panel-movable-lazy.css).
+    const OVERLAY_CLOSE = '[id$="-close"], [id$="-cancel"]';
+    function overlayPressOutside(e) {
+      const o = e.target;
+      return o instanceof Element && o.classList.contains("modal-overlay") && !o._backdropWired ? o : null;
+    }
+    let dialogDownOutside = null;
+    window.addEventListener("pointerdown", (e) => { dialogDownOutside = dialogPressOutside(e) || overlayPressOutside(e); }, true);
+    window.addEventListener("click", (e) => {
+      const shut = e.target instanceof Element && e.target.closest(OVERLAY_CLOSE)?.closest(".modal-overlay");
+      if (shut) shut._typed = false;
+      const o = overlayPressOutside(e);
+      if (o && o === dialogDownOutside && !o.hasAttribute("data-keep-open") && !o._typed) {
+        o.querySelector(OVERLAY_CLOSE)?.click();
+        return;
+      }
+      const d = dialogPressOutside(e);
+      if (!d || d !== dialogDownOutside || !d.open || !d.matches(":modal") || d.hasAttribute("data-keep-open") || d._typed) return;
+      if (d.requestClose) d.requestClose();
+      else d.close();
+    }, true);
+    window.addEventListener("input", (e) => {
+      const el = e.target;
+      const d = el instanceof Element ? el.closest("dialog, .modal-overlay") : null;
+      if (!d) return;
+      if (el.isContentEditable || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !DIALOG_TEXT_SKIP.has(el.type))) d._typed = true;
+    }, true);
+    window.addEventListener("close", (e) => { if (e.target instanceof HTMLDialogElement) e.target._typed = false; }, true);
+  })();
 })();

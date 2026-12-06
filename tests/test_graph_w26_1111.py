@@ -21,11 +21,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
+from tests._app_js import with_pieces
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
-GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
+CANVAS = canvas_text()
+GRAPH = with_pieces("graph.js")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

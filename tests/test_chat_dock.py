@@ -28,7 +28,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._layers import Z_DECL, resolve_z, z_in
+
 from tests._css_paths import css_text
+from tests._app_js import frontend_text
 
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 
@@ -233,9 +236,9 @@ def test_the_companion_is_under_every_popup_and_a_dock_popup_is_over_it():
     def z(selector: str) -> int:
         for hit in re.finditer(r"^" + re.escape(selector) + r" \{", css, re.M):
             block = css[hit.start():]
-            found = re.search(r"z-index:\s*(\d+)", block[: block.index("}")])
+            found = Z_DECL.search(block[: block.index("}")])
             if found:
-                return int(found.group(1))
+                return resolve_z(None, found.group(1))
         raise AssertionError(f"{selector} has no z-index rule")
 
     band = z("#nm-buddy-band")
@@ -243,7 +246,7 @@ def test_the_companion_is_under_every_popup_and_a_dock_popup_is_over_it():
     lift = css[css.index(".chat-dock:has(#note-picker-panel:not(.hidden)"):]
     lift = lift[: lift.index("}")]
     assert "#chat-dock-more-panel:not(.hidden)" in lift and ".chat-skills-panel:not(.hidden)" in lift
-    assert band < int(re.search(r"z-index:\s*(\d+)", lift).group(1))
+    assert band < z_in(lift)
 
 
 def test_the_settings_gear_takes_the_icon_button_corner_not_a_circle():
@@ -262,8 +265,7 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     intentional??" (INBOX 840). It is (CHAT_PLAN 22a), so the fix is
     learnability: the segment's title opens "Agent, app tools only", and the
     first choice of Agent with no model shows one line under the composer."""
-    from tests._app_js import frontend_text
-
+    
     js = frontend_text("status.js")
     assert '"Agent, app tools only. With no model' in js
     assert "function showAgentNoModelHint(" in js and 'prefs.has("agentNoModelHint")' in js

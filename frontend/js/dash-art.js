@@ -48,7 +48,9 @@
   // note counts, so the same notebook always grows the same sky (until
   // you hit Regenerate). Purely decorative; nothing depends on it.
 
-  let artInstance = null; // the one live sketch (p5's, or the still one below), if any
+  //: The still sky's canvas, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
+  const { dashArtStill: artStill } = window;
+  let artInstance = null; // the one live sketch (p5's, or the still one), if any
   let artNonce = 0; // bumped by "Regenerate" for a fresh arrangement
   //: The drift reads a page-lifetime clock, so a rebuilt sketch (theme change,
   //: INBOX 838) carries on instead of restarting every star's drift at phase 0.
@@ -60,12 +62,15 @@
   // waiting knows it was superseded and must not mount its canvas, see the
   // comment in startArt for the stacking bug this fixes (§35G).
   let artRun = 0;
+  //: A new sketch starts at the last one's width (300 the first time); `resync` corrects it after layout.
+  //: `setup` read `clientWidth`: a forced layout of 5 to 26ms at 4x in each flip to the dashboard (L705).
+  let artLastWidth = 0;
   // Where the constellation is drawn, kept so a theme change can rebuild it.
   //
   // The sketch reads light-or-dark ONCE, when it is built, and paints its wash
   // from that. Nothing rebuilt it when the mode changed, so toggling to dark left
   // the one panel on the dashboard still wearing the light background until you
-  // pressed Regenerate: reported, and listed in IDEAS.md.
+  // pressed Regenerate: reported, and listed in the retired IDEAS.md.
   let artHolder = null;
 
   // Stable 0–359 hue from a category name, so a category keeps its colour.
@@ -240,6 +245,13 @@
     return 1 - k * k * k;
   }
 
+  //: The ease of a glide that interrupts another: it leaves at rest, so a second Regenerate has no kick
+  //: (the ease-out's first step is 3 times the average, 13 to 16 px against 7; this one peaks at 1.5 times).
+  function artEaseSoft(u) {
+    const k = Math.min(1, Math.max(0, u));
+    return k * k * (3 - 2 * k);
+  }
+
   //: The lines' strength through a glide: from wherever they were (a glide
   //: interrupted while they were half gone starts from half), out by a third
   //: of the way, held out while the stars cross, back in over the last half.
@@ -265,10 +277,62 @@
     return gone.map((s) => ({ ...s, from: { x: s.x, y: s.y, vis: s.vis ?? 1, size: s.drawSize ?? s.size } }));
   }
 
+  //: Fewer notes than this draw a sky that reads as a placeholder.
+  const ART_MIN_NOTES = 3;
+
+  //: The error state: what did not arrive and a Retry, in place of the picture
+  //: and its controls (the dashboard's own failed-widget shape).
+  function artFailed(body, message) {
+    if (!body?.isConnected) return;
+    stopArt();
+    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend")) el.remove();
+    const box = document.createElement("div");
+    box.className = "empty-state art-failed";
+    box.setAttribute("role", "status");
+    const line = document.createElement("p");
+    line.textContent = message;
+    const retry = smallButton("ph:arrow-clockwise Retry", "Draw the constellation again", () => {
+      box.remove();
+      renderArtWidget(body);
+    });
+    box.append(line, retry);
+    body.appendChild(box);
+  }
+
   async function renderArtWidget(body) {
     //: A second draw into the same card (the background art changed) replaced
     //: nothing: the owner saw two constellations, the first one empty (owner, 2026-11-10).
-    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend")) el.remove();
+    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend, :scope > .dash-empty, :scope > .art-failed")) el.remove();
+    //: **Its own empty, first-run and error states** (L-ui-modernisation-289, the
+    //: owner: "this panel looks like a demo"). It was the one default card that
+    //: drew whatever the counts said: a new notebook got a wide card of a
+    //: near-empty sky under a caption about clusters that were not there, and a
+    //: failed count drew the same empty sky, a claim about the notes that a
+    //: failed request is no basis for (DESIGN.md, "A surface whose data did
+    //: not arrive").
+    let stats;
+    try {
+      stats = await fetchDashStats();
+    } catch {
+      artFailed(body, "The note counts this picture is drawn from didn't arrive.");
+      return;
+    }
+    const filed = (stats.categories || []).filter((cat) => cat.count > 0).length;
+    const notes = stats.total_entries || 0;
+    if (notes < ART_MIN_NOTES || !filed) {
+      stopArt();
+      const more = ART_MIN_NOTES - notes;
+      dashEmpty(
+        body,
+        notes === 0
+          ? "Your sky fills in as you write: one cluster of stars for each category."
+          : more > 0
+            ? `${nounCount(more, "more note")} and your sky appears: one cluster of stars for each category.`
+            : "Your sky appears once a note is filed in a category.",
+        notes < ART_MIN_NOTES ? { label: "ph:pencil-simple Write a note", run: "capture" } : { label: "ph:folders Open Notes", run: "tab", tab: "notes" }
+      );
+      return;
+    }
     const holder = document.createElement("div");
     holder.className = "art-holder";
     body.appendChild(holder);
@@ -426,7 +490,7 @@
     //: the stars drift. Measured on the dashboard in the 1530 sweep.
     const live = bgArtOn();
     if (live && typeof p5 === "undefined" && !(await ensureP5())) {
-      holder.textContent = "The art library didn't load.";
+      artFailed(holder.parentElement || holder, "The drawing library didn't load.");
       return;
     }
     if (run !== artRun) return;
@@ -537,7 +601,7 @@
           glide.last = now;
         }
         const u = glide && !settled ? Math.min(1, glide.elapsed / ART_GLIDE_MS) : 1;
-        const e = artEaseOut(u);
+        const e = glide?.soft ? artEaseSoft(u) : artEaseOut(u);
         //: The drift goes on under the glide: a star eases from where it was
         //: drawn towards its new place as that place drifts, so it arrives on
         //: the moving point rather than on a still one and then lurching.
@@ -591,7 +655,7 @@
         const u = glide ? Math.min(1, glide.elapsed / ART_GLIDE_MS) : 1;
         const lineFrom = glide && u < 1 ? artLineFade(glide.lineFrom, u) : 1;
         const leaving = artRetarget(particles, glide && u < 1 ? glide.leaving : [], next);
-        glide = { elapsed: 0, last: null, lineFrom, leaving };
+        glide = { elapsed: 0, last: null, lineFrom, leaving, soft: u < 1 && !!glide };
         particles = next;
         p.frameRate(ART_GLIDE_FPS);
       };
@@ -607,7 +671,7 @@
       p.artStars = () => particles;
 
       p.setup = () => {
-        width = holder.clientWidth || 300;
+        width = artLastWidth || 300;
         p.createCanvas(width, height);
         p.colorMode(p.HSL, 360, 100, 100, 1);
         p.randomSeed(artSeed(categories) + artNonce * 997);
@@ -689,7 +753,7 @@
         // Guarded the same reason `holder.clientWidth || 300` is in setup: a
         // transient 0 mid-reflow must not shrink the canvas to nothing.
         if (!next || next === width) return;
-        width = next;
+        width = artLastWidth = next;
         p.resizeCanvas(width, height);
         glide = null;
         particles = buildArtParticles(p, categories, total, width, height);
@@ -752,85 +816,8 @@
     artInstance = live ? new p5(sketch, holder) : artStill(sketch, holder);
   }
 
-  //: **The few p5 calls the sketch makes, over a plain canvas** (INBOX 1530 d),
-  //: for the still sky. The random numbers are p5's own generator (the same
-  //: LCG and seed), so the still and the moving sky are one arrangement; the
-  //: canvas is sized and scaled as p5 sizes it (`pixelDensity` is the ceiling
-  //: of the device ratio). A loop runs only while a Regenerate cross-fades.
-  function artStill(sketch, holder) {
-    const M = 4294967296;
-    const born = performance.now();
-    let seed = (Math.random() * M) >>> 0;
-    let canvas = null;
-    let frame = 0;
-    let looping = true;
-    let fps = 60;
-    let last = 0;
-    const p = { TWO_PI: Math.PI * 2, HSL: "hsl" };
-    const size = (w, h) => {
-      const k = Math.ceil(window.devicePixelRatio) || 1;
-      canvas.width = Math.floor(w * k);
-      canvas.height = Math.floor(h * k);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      p.drawingContext.setTransform(k, 0, 0, k, 0, 0);
-    };
-    const next = () => requestAnimationFrame(tick);
-    const tick = (now) => {
-      frame = looping ? next() : 0;
-      if (!looping || now - last < 1000 / fps - 2) return;
-      last = now;
-      p.draw?.();
-    };
-    Object.assign(p, {
-      randomSeed: (value) => { seed = value >>> 0; },
-      random(min, max) {
-        seed = (1664525 * seed + 1013904223) % M;
-        const r = seed / M;
-        if (min === undefined) return r;
-        if (max === undefined) return r * min;
-        return min > max ? r * (min - max) + max : r * (max - min) + min;
-      },
-      millis: () => performance.now() - born,
-      colorMode() {},
-      frameRate: (n) => { fps = n; },
-      loop() {
-        looping = true;
-        frame ||= next();
-      },
-      noLoop() {
-        looping = false;
-        cancelAnimationFrame(frame);
-        frame = 0;
-      },
-      createCanvas(w, h) {
-        canvas = document.createElement("canvas");
-        p.drawingContext = canvas.getContext("2d");
-        size(w, h);
-        holder.appendChild(canvas);
-      },
-      resizeCanvas(w, h) {
-        size(w, h);
-        p.draw?.();
-      },
-      saveCanvas(name, ext) {
-        canvas.toBlob((blob) => {
-          const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${name}.${ext}` });
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        });
-      },
-      remove() {
-        p.noLoop();
-        canvas?.remove();
-      },
-    });
-    sketch(p);
-    p.setup();
-    if (looping) p.loop();
-    return p;
-  }
-
   //: The file's whole surface: what the stand-in and dashboard.js call (ranked row 37a).
   Object.assign(window, { renderArtWidget, dashArtStop: stopArt, dashArtRefresh: refreshArtForTheme });
+  //: Read by scratchpad/ui-sweeps/constellation686.js; a property, not a name in the shared scope.
+  renderArtWidget.sweep = { get artInstance() { return artInstance; } };
 })();

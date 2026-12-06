@@ -18,6 +18,7 @@ import pytest
 
 from tessellate.api.routes_categories import CATEGORY_PALETTE_KEYS
 from tessellate.core.database_manager import DatabaseManager
+from tests._app_js import frontend_text
 
 
 def _note(client, text, category):
@@ -189,7 +190,7 @@ DARK_GROUNDS = ("#0e1017", "#171a26", "#0f1720", "#181b25", "#2a2f40")
 
 
 def _palette() -> dict[str, str]:
-    source = (FRONTEND / "js" / "notes-list.js").read_text(encoding="utf-8")
+    source = frontend_text("notes-list.js")
     block = re.search(r"const CATEGORY_PALETTE = \{(.*?)\};", source, re.S)
     assert block, "notes-list.js has no CATEGORY_PALETTE"
     return dict(re.findall(r'([a-z]+):\s*"(#[0-9a-f]{6})"', block.group(1)))
@@ -242,10 +243,10 @@ def test_every_surface_asks_the_one_function():
         #: sets the property itself; every other dot is `paintCategoryDot`.
         if name != "categories-panel.js":
             assert '"--category-dot"' not in text, f"{name} sets the dot itself"
-    for name in ("graph.js", "graph-canvas.js"):
+    for name in ("graph.js", "graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js", "graph-canvas.js"):
         text = (FRONTEND / "js" / name).read_text(encoding="utf-8")
         assert not re.search(r"scaleOrdinal\(\s*data\.categories", text), name
-    dash = (FRONTEND / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     assert "hsl(${hueFor(cat.name)}" not in dash.replace("categoryColour(cat.name, `hsl(${hueFor(cat.name)}", "")
     assert "hueFor(group.name)" not in dash
 

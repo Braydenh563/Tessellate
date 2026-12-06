@@ -4,20 +4,17 @@
 //
 // Load order: everything here that reaches into another file is a runtime
 // call inside a function or a listener, never a parse-time reference. The
-// one exception ran the other way, and is why `applyAppearance()` (with
-// `startBgArt()`) and `renderBrandLogo()` are called at the very end of this
-// file rather than from app.js: they read functions defined here, so called
-// from app.js's top level they threw before this file had loaded. The
-// head's pre-paint script already applied the saved look, so this later
-// call changes nothing a person can see.
+// exception is `applyAppearance()` (with `startBgArt()`) and
+// `renderBrandLogo()`, called at the very end of this file: they read
+// functions defined here, so from app.js's top level they threw. The head's
+// pre-paint script already applied the saved look, so the later call
+// changes nothing a person can see.
 //
-// Deliberately left in app.js: `applyPalette()` (the whole app's palette),
-// the brand emblem (used by the lock screen, the tour, the chat avatar),
-// the UI-state mirroring (`watchMirroredUiKeys`, run at app.js's top level)
-// with `LOOK_KEYS`, and the AI status pill (app-shell chrome with callers
-// everywhere). The other Settings sections (account, web search, models,
-// skills, tools, memory, templates, tasks, backups, shortcuts) render inside
-// the modal this file drives, from wherever their code lives.
+// Deliberately left in app.js: `applyPalette()`, the brand emblem, the
+// UI-state mirroring (`watchMirroredUiKeys`) with `LOOK_KEYS`, and the AI
+// status pill (app-shell chrome with callers everywhere). The other Settings
+// sections render inside the modal this file drives, from wherever their
+// code lives.
 
 //: Every section id, and a new one is invisible until it is in this list, 
 //: `showSettingsSection` un-hides by iterating it, so a section left out is
@@ -33,7 +30,7 @@ let currentSettingsSection = "models";
 //: seven panes began with a title and eleven began mid-thought, with a
 //: description, a status line or a group's small label). The ones without a
 //: head get the nav's own label as the same heading the others use
-//: (a `.dock.settings-pane-title`, styled in 08-consistency.css), made
+//: (a `.dock.settings-pane-title`, styled in 07-whiteboard-misc.css), made
 //: once and kept, so the word in the list and the word over the pane can
 //: never disagree.
 //: **Arrow keys walk the pane list**, the way a sidebar of sections moves
@@ -71,43 +68,14 @@ document.getElementById("settings-nav")?.addEventListener("keydown", (event) => 
 });
 let settingsNavWalking = false;
 
-function ensureSettingsPaneTitle(box, name) {
-  //: Not "any `.help-head` child": Background tasks ends on one (Quit
-  //: Tessellate), which used to count as its title and left the pane with none.
-  if (!box || box.querySelector(":scope > .settings-pane-title, :scope > .dock")) return;
-  const label = document.querySelector(`#settings-nav [data-section="${name}"]`)?.textContent.trim();
-  if (!label) return;
-  //: A pane whose first group is already named the same (Packages) would
-  //: say it twice, one heading straight over the other.
-  const firstHeading = box.querySelector("h3")?.textContent.trim().toLowerCase();
-  if (firstHeading === label.toLowerCase()) return;
-  //: The pane's dock (INBOX 599): the bar every tab and Library view opens
-  //: with, here holding only the title, as the panes written in the markup do.
-  const head = document.createElement("div");
-  head.className = "dock settings-pane-title";
-  const identity = document.createElement("div");
-  identity.className = "dock-identity";
-  const title = document.createElement("h3");
-  title.textContent = label;
-  identity.appendChild(title);
-  head.appendChild(identity);
-  box.prepend(head);
-}
-
-//: The section's own scrolling ancestor. Shared with the back/forward
-//: history (navigation.js), which remembers where in a section you were.
-//: Asked on every scroll event of a section (navigation.js) and every frame
-//: of one ("On this page", settings-find.js), so the walk, a computed style
-//: per ancestor and a forced style recalculation straight after a scroll,
-//: is done once per pane and window width (the phone band moves it).
 function settingsScroller(name) {
-  const box = $(`settings-${name}`);
-  if (box?._scroller?.contains(box) && box._scrollerAt === innerWidth) return box._scroller;
-  for (let el = box && box.parentElement; el; el = el.parentElement) {
+  const host = $(`settings-${name}`)?.parentElement;
+  if (host?._scroller?.contains(host) && host._scrollerAt === innerWidth) return host._scroller;
+  for (let el = host; el; el = el.parentElement) {
     const overflow = getComputedStyle(el).overflowY;
     if (overflow === "auto" || overflow === "scroll") {
-      box._scroller = el;
-      box._scrollerAt = innerWidth;
+      host._scroller = el;
+      host._scrollerAt = innerWidth;
       return el;
     }
   }
@@ -148,14 +116,15 @@ onSurface("notes", () => {
 });
 
 function showSettingsSection(name) {
+  //: Each pane is a surface of its own, built on its first visit (L675).
+  surfaceBuild(`settings-${name}`);
   //: The companion's one-time nudge (avatars.js) may show when Appearance
   //: is first opened.
   if (name === "appearance") nameMarkBuddyHint(true);
   //: Help's tour buttons are drawn by tour.js, a lazy bundle.
   if (name === "help") renderTourReplay();
   //: Help's topics (about 2,100 nodes, from the Guide's own table, settings-find.js) are
-  //: drawn when Help is shown or Settings is searched (filterSettings), not on every open.
-  //: settings-find.js is awaited by openSettingsModal; `?.` covers a bundle that failed to load.
+  //: drawn when Help is shown or Settings is searched (filterSettings), not on every open; `?.` covers a bundle that failed to load.
   if (name === "help") window.renderHelpTopics?.();
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
@@ -163,6 +132,7 @@ function showSettingsSection(name) {
   const scroller = settingsScroller(name);
   if (scroller) scroller.scrollTop = 0;
   currentSettingsSection = name;
+  if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
   setTimeout(() => {
     const jump = document.getElementById("settings-jump");
@@ -196,81 +166,12 @@ function showSettingsSection(name) {
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
-  // The log stream is the only section that holds a connection open, so it is
-  // the only one that has to be told it is no longer being looked at.
-  if (name !== "logs") closeLogs();
-  if (name === "logs") renderLogs();
-  const read = ["preferences", "general", "searchindex", "personas"].includes(name) && renderPrefs().catch(() => {});
-  if (name === "websearch") renderWebSearch().catch(() => {});
-  //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
-  if (name === "personas") renderPersonas(read).catch(() => {});
-  if (name === "skills") renderSkillSettings();
-  if (name === "templates") renderTemplateSettings();
-  if (name === "tools") renderToolSettings();
-  if (name === "memory") renderMemorySettings().catch(() => {});
-  //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
-  if (name === "learned") ensureModule("settingsControls").then(() => renderLearned()).catch(() => {});
-  if (name === "tasks") {
-    renderAutonomousReview().catch(() => {});
-    apiJson("/preferences")
-      .then((prefs) => {
-        prefsCache = prefs;
-        renderAutonomousSettings();
-      })
-      .catch(() => {});
-  }
-  //: `#pref-smart-model-routing` sits in Models, beside the utility picker it
-  //: governs, and was only ever filled by `renderAutonomousSettings`, which
-  //: runs when *Background tasks* opens. So Settings opened on Models showed
-  //: the raw HTML default, unchecked, over a preference that ships on:
-  //: measured, the box read false while `/preferences` said true, and the
-  //: first click "turned on" a switch that was already on. The same shape the
-  //: comment on `renderAutonomousSettings` records, one section over.
-  if (name === "models") {
-    apiJson("/preferences")
-      .then((prefs) => {
-        prefsCache = prefs;
-        $("pref-smart-model-routing").checked = prefs.smart_model_routing_enabled ?? true;
-      })
-      .catch(() => {});
-    renderModelBench();
-  }
-  if (name === "general") {
-    renderUsage();
-    //: Search suggestions are kept on this device (search-suggest.js).
-    $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
-  }
-  if (name === "appearance") renderAppearance();
-  if (name === "shortcuts") {
-    renderShortcutList();
-    renderCaptureCommand();
-  }
-  if (name === "account") renderAccount().catch(() => {});
-  if (name === "privacy") renderPrivacyReceipt().catch(() => {});
-  if (name === "data") {
-    ensureModule("webClip");
-    ensureModule("appImport");
-    renderBackups();
-    renderBackupRetention();
-    ensureModule("settingsData").then(() => {
-      renderSettingsClear();
-      renderSettingsHistory();
-    });
-  }
-  if (name === "tasks") renderTasks(); // fill it in now, then poll
-  if (name === "extras") renderExtras();
-  if (name === "searchindex") renderEmbedChoices();
-  //: The Atlas row's starter chips, with the chat's bundle (help-chat.js).
-  if (name === "help") renderAtlasStarters();
-  //: Settings, About, Maintenance: settings-controls.js, the window's lazy file.
-  if (name === "about") {
-    renderHealthBlock().catch(() => {});
-    ensureModule("settingsControls").then(() => renderMaintenance());
-  }
+  fillSettingsSection(name);
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
   refreshJobRuns();
 }
+
 
 // Peek fades the settings panel so a colour change is visible on the page
 // behind it. Two details make it work: the fade is on the BACKGROUND via
@@ -290,10 +191,6 @@ function setSettingsPeek(on) {
   }
 }
 
-function settingsPeekIsOn() {
-  return $("settings-modal").classList.contains("peeking");
-}
-
 function updatePeekAvailability(section) {
   const button = $("settings-peek");
   const appearance = section === "appearance";
@@ -307,18 +204,34 @@ function updatePeekAvailability(section) {
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
 async function openSettingsModal(section = "models", scrollToId = null) {
+  //: The body is fetched on the first open (L-world-class-760), begun at the gear; an open that comes first (palette,
+  //: link, key) waits here, before the build would read it with a blocking request (L-general-161).
+  if (SURFACES.pending("settings")) await SURFACES.load("settings");
+  //: Built first: the control lookups below read the lazy body (settings-body.js).
+  surfaceBuild("settings");
+  if (scrollToId && window.openAppearancePanel?.reveal?.($(scrollToId))) return; // a setting the panel holds is shown there
   //: **The control names its own section** (INBOX 444). A caller that passes
   //: both used to be right only until the control moved: Search relevance went
   //: from General to Search and index and every link to it opened a section
   //: that no longer held it. The control is the truth, so the section is read
   //: from where it sits now, and the one the caller named is only the answer
   //: when the control is not in the markup at all.
+  overlayReturnFocus = document.activeElement;
+  window.uiSettlingUntil = performance.now() + 400;
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
-  overlayReturnFocus = document.activeElement;
-  window.uiSettlingUntil = performance.now() + 400;
+  //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
+  //: badge or the companion's menu landed on the window's "open in its own panel" note,
+  //: not on the control. The panel holds the control, so the panel is where it lands.
+  const popped = $("settings-appearance")?.classList.contains("appearance-popped-out");
+  if (popped && section === "appearance") {
+    const found = scrollToId && $(scrollToId);
+    if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
+    else document.querySelector(".appearance-panel button[aria-current]")?.focus();
+    return;
+  }
   surfaceBuild("settings");
   //: **The window's own listeners arrive before the window does** (the gzip
   //: budget, settings-controls.js). Only the first open waits, and only for
@@ -328,6 +241,8 @@ async function openSettingsModal(section = "models", scrollToId = null) {
     await ensureModule("settingsControls");
   }
   $("settings-modal").classList.remove("hidden");
+  document.body.classList.add("settings-open");
+  for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
   // Runs on open rather than once at load: several sections are built
   // lazily, and a pass that ran before they existed would leave exactly the
   // rows a user is most likely to be reading uncollapsed. Idempotent, so
@@ -336,103 +251,25 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
-  //: window never opens on a stale one.
-  paintUserMarks();
+  //: window never opens on a stale one. After a drawn frame: a new face's measure paid the window's restyle (L264).
+  afterFrames(() => setTimeout(paintUserMarks), 1);
   //: A frame on: focusing a button in a window just un-hidden lays the whole window out inside
   //: the press (60ms style + 12 layout at 4x), and the reads after it laid out a second time.
   afterFrames(() => $("settings-close").focus(), 1);
-  //: The version alone: "46 entries loaded" was a debugging line (the
-  //: client's cache size, drafts included) sitting beside the Health
-  //: section's own count of the same thing, and the two disagreed.
-  const aboutHealth = await apiJson("/health").catch(() => null);
-  //: Where it is served from, read from the page itself so it is the address in use (the owner, 2026-11-07).
-  const served = `Running at ${location.host}${location.port ? "" : " (the default port)"}.`;
-  $("about-version").textContent = `${aboutHealth?.version ? `Version ${aboutHealth.version}.` : "Version not available right now."} ${served}`;
-  //: The line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
-  afterCharacters(() => {
-    const { mode, reason } = nameMarkBuddyMotion();
-    const word = { full: "moves freely", fades: "fades only", still: "stays still" }[mode];
-    $("about-motion").textContent = `Companion motion: ${word}${reason && NMB_MOTION_WHY[reason] ? `. ${NMB_MOTION_WHY[reason]}` : "."}`;
-  });
-  $("pref-update-check").checked = Boolean(prefsCache?.update_check_enabled);
-  $("pref-auto-update").checked = Boolean(prefsCache?.auto_update_enabled);
-  $("pref-update-bar").checked = prefsCache?.show_update_bar !== false;
-  $("pref-update-channel-main").checked = prefsCache?.update_channel === "main";
-  $("pref-update-beta").checked = prefsCache?.update_beta === true;
-  $("update-check-status").textContent = "";
-  $("update-version-select").classList.add("hidden");
-  $("update-install-version").classList.add("hidden");
-  $("update-version-status").textContent = "";
-  const isDesktop = await desktopShell();
-  $("desktop-console-row").classList.toggle("hidden", !isDesktop);
-  $("desktop-console-hint").classList.toggle("hidden", !isDesktop);
-  // Desktop-only for the same reason the console row is: there is no tray in
-  // a browser tab, and a setting whose effect is unreachable reads as broken.
-  $("desktop-tray-row")?.classList.toggle("hidden", !isDesktop);
-  $("desktop-tray-hint")?.classList.toggle("hidden", !isDesktop);
-  $("desktop-advanced-fold")?.classList.toggle("hidden", !isDesktop);
-  //: The companion's switch is a stored preference the desktop app reads, so it is set from
-  //: any tab on this computer, not only from the desktop window (the owner, 2026-11-04: "the
-  //: atlas desktop comnpanion toggle is gone??", INBOX 1631). Another device has no say in
-  //: what this computer's desktop shows, so it has no row. Outside the desktop window a line
-  //: says when it takes effect. Built here, not in index.html, so the boot document's
-  //: element count (tests/test_boot_diet3.py) and the shared scope's name count do not grow.
-  const onThisComputer = isDesktop || (await healthFacts())?.this_computer !== false;
-  $("desktop-companion-row")?.classList.toggle("hidden", !onThisComputer);
-  const companionHelp = $("desktop-companion-help");
-  let companionNote = document.getElementById("desktop-companion-note");
-  if (isDesktop || !onThisComputer || !companionHelp) companionNote?.remove();
-  else if (!companionNote) {
-    companionNote = document.createElement("p");
-    companionNote.id = "desktop-companion-note";
-    companionNote.className = "muted";
-    companionNote.textContent = "The companion shows on the desktop while the desktop app runs with its window minimised or in the tray; set it here or there.";
-    companionHelp.after(companionNote);
-  }
-  // Same reasoning as the tray/console rows above: /system/restart can only
-  // ever do something in the packaged desktop app on Windows specifically
-  // (the one platform _spawn_desktop knows how to relaunch), not desktop in
-  // general: but this app's own convention (the console row just above)
-  // is to gate on desktop-ness alone and let the backend's own platform
-  // check be the final word, so a browser tab never even offers the button
-  // while a desktop build on macOS/Linux still can, and finds out only
-  // when it actually tries, rather than a client-side guess going stale
-  // the moment this app ships a real relaunch for those platforms too.
-  $("about-restart-row").classList.toggle("hidden", !isDesktop);
-  $("open-exports-row").classList.toggle("hidden", !isDesktop);
-  $("export-save-dir-row").classList.toggle("hidden", !isDesktop);
-  //: The exports list is for every shell, not only the desktop: on a browser
-  //: tab it is the only way back to a file the app saved (INBOX 159).
-  renderExportsList();
-  if (isDesktop) $("pref-export-dir").value = prefsCache?.export_save_dir || "";
-  if (isDesktop) {
-    $("pref-show-console").checked = Boolean(prefsCache?.show_console_on_startup);
-    // Defaults to on, and `?? true` rather than `Boolean(...)` matters: an
-    // install that has never touched this has no stored value, and Boolean()
-    // of undefined would render the default as off.
-    $("pref-close-to-tray").checked = prefsCache?.close_to_tray ?? true;
-    //: Off unless chosen: a second launch brings the open window forward.
-    $("pref-new-window-on-launch").checked = Boolean(prefsCache?.new_window_on_launch);
-    //: Off unless chosen: the corner companion only shows once it is turned on.
-    $("pref-desktop-companion").checked = Boolean(prefsCache?.desktop_companion);
-  }
-  // Rebuilt each open rather than once at startup: the list reflects saved
-  // preferences, and those can change from another window or a restore.
-  renderStatusBarSettings();
+  //: What a pane shows that can change while the window is closed is read per pane, now for a built pane and
+  //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
+  openSettingsModal.refresh();
   //: The setting search's results, each long section's index and the model
   //: cards arrive with the first open (app.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
-  if (typeof renderCredits === "function") renderCredits();
+  //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
+  window.settingRowsScan?.warmSoon?.(1500);
+  if (typeof renderCredits === "function") onSurface("settings-help", renderCredits);
   showSettingsSection(section);
-  // Re-read every open, not cached: the panel shows what the *currently
-  // selected* model recommends, and changing the chat model is the most likely
-  // reason to come back here.
-  loadSamplingSettings();
   if (!suggestedCatalog) {
     suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
   }
-  loadChangelog();
   //: The Models pane opens on the page's own "Checking the models…" and
   //: `renderSettings` only ran once the refresh below answered, so a status
   //: already known (the poll has run since boot) is painted at once, and one
@@ -451,32 +288,14 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) {
         fold.open = true;
       }
-      // **Scroll to what the user can see, not to the element that holds the
-      // value.** Every `<select>` in this app is replaced at runtime by an
-      // opener button plus a menu (`enhanceSelect`), and the native control
-      // is kept only for its value, its label association and the
-      // accessibility tree: as a 1x1 clipped, fully transparent box.
-      //
-      // A deep link that targets a select id therefore scrolled to a point
-      // with no visible control at it, and, worse, because it fails
-      // silently: put the `flash` highlight on an invisible element, so the
-      // "here is the setting you asked for" cue never appeared at all. Found
-      // by measuring: the modal opened on the right section with the select
-      // present and `selectInView: false`.
-      //
-      // `.select-shell` is the wrapper `enhanceSelect` puts around both, so
-      // it is the visible representative of any enhanced select and the
-      // right thing to scroll to and highlight. A select that was never
-      // enhanced has no shell and is its own target, unchanged.
+      // **Scroll to what the user can see.** `enhanceSelect` replaces every
+      // `<select>` with an opener button and keeps the native one as a 1x1
+      // transparent box, so a deep link scrolled to nothing visible and flashed
+      // an invisible element. `.select-shell` wraps both: it is the target; a
+      // select never enhanced has no shell and is its own target.
       const target = found.closest(".select-shell") || found;
-      // A target with no layout box cannot be scrolled to or highlighted, and
-      // trying is a silent no-op that looks like the deep link is broken.
-      // This is a real state, not a defensive guard: several settings are
-      // gated on a backend being present (`#models-config` is hidden outright
-      // when no local model server is detected), so a link into one of them
-      // legitimately lands on a `display: none` control. Opening the section
-      // is still right, it is where the explanation lives, so only the
-      // scroll and flash are skipped.
+      // No layout box (a setting gated on a missing backend is hidden outright):
+      // the section still opens, where the explanation lives; scroll and flash are skipped.
       if (!target.getClientRects().length) return;
       //: **The ring is `flashRevealed`'s now** (app.js), the one every
       //: catalogue row lands with. This used to add `flash` alone, which
@@ -485,249 +304,34 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      // The helper takes it off again, the way flashEntry and flashReminder both already
-      // do. Reported directly: "the search relevance settings section stays
-      // highlighted permanently and doesn't return to normal."
-      //
-      // This was the one of the three flash call sites with no cleanup, and it
-      // looked harmless because the animation ends on `transparent`, so on an
-      // ordinary machine the highlight does fade and the stuck class is
-      // invisible. Under reduced motion (`data-motion="reduced"`) the stylesheet
-      // deliberately swaps the animation for a *static* outline and background
-      // (see .flash-target.flash there), and with nothing ever removing the
-      // class that static highlight is permanent. A value that is only wrong
-      // under a setting the author does not have on is exactly the shape this
-      // codebase keeps getting caught by.
+      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
+      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
+      //: when it began, and the pane grows under it; the end is checked and finished instantly.
+      const settle = () => {
+        const at = target.getBoundingClientRect();
+        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
+      };
+      document.addEventListener("scrollend", settle, { once: true, capture: true });
+      setTimeout(settle, 2500);
+      // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
 }
 
-// CHANGELOG.md, rendered in Settings, About (§36E). Loaded once per session
-// and only when the settings panel is opened, it is several thousand words
-// and nobody is waiting for it at startup.
-let changelogLoaded = false;
-//: **The changelog renders when it is opened, not when Settings is.**
-//:
-//: Measured during the first audit of Settings (ROADMAP.md item 7: it had
-//: never been measured): `#changelog-body` held **21,452 words across ~505
-//: paragraphs**, laid out on every single open of Settings -> About, while
-//: the `<details>` around it showed 47 pixels of that. It is not a visual
-//: problem, the fold clips it, and the panel reads as compact, which is
-//: exactly why it went unnoticed. It is DOM weight and layout work for
-//: content nobody has asked to see yet.
-//:
-//: The fetch stays eager, because its answer decides whether the control is
-//: shown at all: a packaged build may not ship the file, and offering a
-//: disclosure that opens onto nothing is worse than not offering one. Only
-//: the render is deferred, since that is the expensive half.
-//:
-//: `toggle` rather than `click`: a `<details>` can also be opened by the
-//: keyboard, by find-in-page, and programmatically, and `toggle` is the one
-//: event that fires for all of them.
-async function loadChangelog() {
-  if (changelogLoaded) return;
-  const fold = $("changelog-fold");
-  const body = $("changelog-body");
-  if (!fold || !body) return;
-  const data = await apiJson("/changelog", { silent: true }).catch(() => null);
-  if (!data || !data.markdown) {
-    // A packaged build may not ship the file. Hiding the control is better
-    // than offering one that opens onto nothing.
-    fold.classList.add("hidden");
-    return;
-  }
-  changelogLoaded = true;
-  fold.classList.remove("hidden");
-  const paint = () => {
-    if (fold.dataset.rendered) return;
-    fold.dataset.rendered = "1";
-    //: **Sixty lines at a time** (INBOX 1620: the fold's `toggle` 259ms in the owner's log, and
-    //: `closeSettingsModal` 208ms after it): the whole file is 1.7MB, 11,650 elements and a
-    //: 444,000px page at once. At 4x CPU the toggle was 1,576ms and closing Settings 2,116ms.
-    //: A part ends at an entry or a version heading.
-    const lines = data.markdown.split("\n");
-    let at = 0;
-    const more = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", textContent: "Show older changes" });
-    more.addEventListener("click", () => {
-      let end = Math.min(lines.length, at + 60);
-      while (end < lines.length && !/^(- |## )/.test(lines[end])) end += 1;
-      const part = document.createElement("div");
-      more.before(part);
-      renderMarkdown(part, lines.slice(at, end).join("\n"));
-      at = end;
-      more.classList.toggle("hidden", at >= lines.length);
-    });
-    body.append(more);
-    more.click();
-  };
-  if (fold.open) paint(); // already open from a previous visit
-  fold.addEventListener("toggle", () => {
-    if (fold.open) paint();
+//: **"Learned: manage"** (WORLD_CLASS_PLAN I9): the small link every invention's
+//: own surface carries (the morning card, a margin card, the question list,
+//: Rediscover) into Settings, What it learned, kept to `kind` when the surface
+//: has one, so a wrong fact is fixed where it is met. The list is already
+//: filtered by `#learned-kind`; setting it and firing `change` is all it takes.
+openSettingsModal.learnedLink = function learnedLink(kind = "") {
+  return smallButton("ph:sliders-horizontal Learned: manage", "Open what Atlas learned, to fix or remove a fact", async () => {
+    await openSettingsModal("learned");
+    const filter = $("learned-kind");
+    if (!filter) return;
+    filter.value = kind;
+    filter.dispatchEvent(new Event("change", { bubbles: true }));
   });
-}
-
-//: PLAN.md B9's frontend half: `GET /debug/health` already assembled every
-//: number cheaply (its own docstring's whole design constraint is <20ms on
-//: an empty notebook), so this just paints them, no polling, since About is
-//: somewhere you glance at, not a status bar. Read once per section open,
-//: the same "rebuilt each open rather than cached" rule `openSettingsModal`
-//: already uses for the model-status and backup rows just above this one in
-//: the file.
-function paintIntegrity(check) {
-  $("health-integrity").textContent = check && check.at
-    ? `${check.ok ? "Sound" : `Problems: ${check.result}`} · ${Object.entries(check.index || {}).filter(([k, v]) => v && k !== "notes").map(([k, v]) => `${v} ${k} indexed`).join(", ") || "nothing indexed"} of ${check.index?.notes ?? 0} notes · ${relativeTime(check.at)}`
-    : "Not checked yet";
-}
-
-
-
-// --- finding a setting (§36B) ------------------------------------------------------
-//
-// Eighteen sections, grouped four ways. The grouping helps, and it is only
-// ever right for some people, "where do I turn off web search?" is a guess
-// between The AI and System until you have learned the layout, and "where is
-// the corner rounding?" is a guess even after you have.
-//
-// So the search looks inside each section's rendered text rather than only at
-// its title. Typing "theme", "corner", "password" or "backup" then lands on
-// the section that actually contains that word, which is the question people
-// are really asking.
-//
-// Text is read live rather than indexed once: several sections are filled in
-// by JS after their first paint (the model list, the tool catalog, the saved
-// looks), and an index built at startup would be searching empty panels.
-//
-// "Live" does not have to mean "recomputed per keystroke", though, and it
-// used to. `section.textContent` walks a whole subtree and builds one
-// string, `.toLowerCase()` then copies it, and both ran for every one of
-// them on every character typed.
-//
-// Measured on a fresh notebook at 1440x900 (scratchpad sweep, 2026-09-19):
-// 17 sections, 63,093 characters rebuilt and lowercased per pass, 0.265 ms
-// uncached against 0.005 ms cached, so 53x. A quarter of a millisecond is
-// not a stall on this machine and it is not claimed to be one. It is worth
-// removing anyway because of which way it moves: the sections that hold the
-// most text are the ones filled in from the notebook (the model list, the
-// tool catalog, the skills, the saved looks), so the cost grows with how
-// much someone has, on exactly the machines least able to absorb it. The
-// cache also means the input needs no debounce, which is the other way this
-// gets "fixed" and the one that trades a real 200 ms delay on every
-// keystroke for a saving of a quarter of one.
-//
-// So the string is cached per section and thrown away the moment anything
-// under the modal actually changes, which is the event the "read it live"
-// comment above was really about. A `WeakMap` keyed by the section element
-// so a section that is ever replaced wholesale takes its entry with it.
-//
-// Only `childList` and `characterData` are observed, deliberately not
-// `attributes`: `filterSettings` and `showSettingsSection` both toggle
-// classes on elements inside this very subtree, and observing those would
-// make every filter pass invalidate the cache it had just filled.
-let settingsTextCache = new WeakMap();
-let settingsTextCacheStale = false;
-let settingsTextObserver = null;
-
-function settingsSectionText(section) {
-  if (!settingsTextObserver) {
-    const modal = $("settings-modal");
-    if (modal) {
-      settingsTextObserver = new MutationObserver((records) => {
-        // One flag rather than a per-section diff: working out which
-        // sections a mutation touched costs more than re-reading the one
-        // section the next search actually asks about.
-        //: A pane's findable rows (settings-find.js `settingRowsScan`, INBOX 1620) go stale with the
-        //: pane, by the same records; a pane's own hidden flip, which every search makes, is neither.
-        for (const rec of records) {
-          const at = rec.target.nodeType === 1 ? rec.target : rec.target.parentElement;
-          if (rec.type === "attributes") {
-            if (at?.classList.contains("settings-section")) continue;
-          } else {
-            settingsTextCacheStale = true;
-          }
-          const pane = at?.closest(".settings-section");
-          if (pane) window.settingRowsScan?.panes.delete(pane);
-        }
-      });
-      settingsTextObserver.observe(modal, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-        attributes: true,
-        attributeFilter: ["class", "hidden", "open", "title", "aria-label", "aria-hidden", "data-keys", "data-find", "data-synonyms"],
-      });
-    }
-  }
-  if (!section) return "";
-  if (settingsTextCacheStale) {
-    settingsTextCache = new WeakMap();
-    settingsTextCacheStale = false;
-  }
-  const cached = settingsTextCache.get(section);
-  if (cached !== undefined) return cached;
-  const text = (section.textContent || "").toLowerCase();
-  settingsTextCache.set(section, text);
-  return text;
-}
-
-function filterSettings(term) {
-  const query = term.trim().toLowerCase();
-  const count = $("settings-search-count");
-  const buttons = [...document.querySelectorAll("#settings-nav button[data-section]")];
-
-  if (!query) {
-    for (const button of buttons) button.classList.remove("hidden");
-    for (const label of document.querySelectorAll("#settings-nav .nav-group-label")) {
-      label.classList.remove("hidden");
-    }
-    count.classList.add("hidden");
-    if (typeof renderSettingResults === "function") renderSettingResults("");
-    return;
-  }
-
-  //: The topics are findable settings too: draw them on the first query, then ask again.
-  if ($("help-topics")?.hasAttribute("aria-busy")) {
-    window.renderHelpTopics?.()?.then(() => {
-      if ($("settings-search").value.trim().toLowerCase() === query) filterSettings(query);
-    });
-  }
-  let matches = 0;
-  //: Each word, or a word meaning the same thing (settings-find.js
-  //: `settingQueryAlts`, once that file has loaded): "night" keeps the
-  //: section with the theme in it. Held at a word start (meaning.js,
-  //: `meaningHolds`, Brief 94): "bin" is not in "binding".
-  const alts = typeof settingQueryAlts === "function" ? settingQueryAlts(query) : [[query]];
-  const holds = (text) =>
-    text.includes(query) ||
-    (typeof meaningHolds === "function" ? meaningHolds(alts, text) : alts.every((said) => said.some((w) => text.includes(w))));
-  for (const button of buttons) {
-    const section = $(`settings-${button.dataset.section}`);
-    const hit =
-      holds(button.textContent.toLowerCase()) ||
-      (section && holds(settingsSectionText(section)));
-    button.classList.toggle("hidden", !hit);
-    if (hit) matches += 1;
-  }
-  // A group label with nothing under it is a heading for an empty list.
-  for (const label of document.querySelectorAll("#settings-nav .nav-group-label")) {
-    const group = label.nextElementSibling;
-    const anyVisible =
-      group && [...group.querySelectorAll("button[data-section]")].some((b) => !b.classList.contains("hidden"));
-    label.classList.toggle("hidden", !anyVisible);
-  }
-
-  count.classList.remove("hidden");
-  //: The settings themselves, under the field (settings-find.js).
-  const settingsFound = typeof renderSettingResults === "function" ? renderSettingResults(query) : 0;
-  count.textContent = settingsFound
-    ? `${nounCount(settingsFound, "setting")} in ${nounCount(matches, "section")}`
-    : matches
-      ? nounCount(matches, "section")
-      : "Nothing matches that";
-  // The first match is shown rather than leaving the pane on what it was
-  // (dog2 item 18: "phone" listed results over the Models pane).
-  const first = settingsFound ? findSettings(query, 1)[0]?.section : buttons.find((b) => !b.classList.contains("hidden"))?.dataset.section;
-  if (first && first !== currentSettingsSection) showSettingsSection(first);
-}
+};
 
 function closeSettingsModal() {
   //: The address and the title go back to the tab under it (router.js).
@@ -749,6 +353,7 @@ function closeSettingsModal() {
   focusBackTo(overlayReturnFocus, "#settings-btn");
   overlayReturnFocus = null;
   $("settings-modal").classList.add("hidden");
+  document.body.classList.remove("settings-open");
 }
 
 // --- logs viewer (Wave A) ---------------------------------------------------------
@@ -771,8 +376,6 @@ function closeSettingsModal() {
 // and reading them apart is what made this screen hard to use.
 
 const LOG_LEVEL_RANK = { DEBUG: 0, LOG: 0, INFO: 1, WARN: 2, WARNING: 2, ERROR: 3, CRITICAL: 4 };
-const LOG_WINDOW = 200; // rows drawn at once; "Show earlier" draws the next window
-const MAX_LOG_ROWS = 1000; // what the list holds; the buffers themselves are smaller
 
 let logRecords = [];
 let logStreamAbort = null;
@@ -791,41 +394,8 @@ function logLevelRank(level) {
   return LOG_LEVEL_RANK[String(level || "").toUpperCase()] ?? 1;
 }
 
-// The ring buffer discards its oldest record silently once it is full, which
-// makes a busy hour and a quiet one look identical: the same rows either way,
-// with no way to tell whether the top row is the start of the story or the
-// middle. That is worst in exactly the case the viewer exists for, chasing
-// something that keeps failing, where the repetition is what pushed the first
-// occurrence out of the window.
-function renderLogGap(stats) {
-  const note = $("logs-dropped");
-  if (!stats || !stats.dropped) {
-    note.classList.add("hidden");
-    note.textContent = "";
-    return;
-  }
-  const since = stats.dropped_since
-    ? ` The oldest record still kept is from ${new Date(stats.dropped_since).toLocaleTimeString()}.`
-    : "";
-  note.textContent =
-    `${stats.dropped.toLocaleString()} earlier record${stats.dropped === 1 ? "" : "s"} ` +
-    `dropped: this log keeps the most recent ${stats.capacity.toLocaleString()}.${since}`;
-  note.classList.remove("hidden");
-}
-
-function browserLogRecords() {
-  return browserLogs.map((r, index) => ({
-    ...r,
-    source: "browser",
-    logger: r.logger || "browser",
-    key: `b${index}-${r.time}`,
-  }));
-}
-
-function serverLogRecord(record) {
-  return { ...record, source: "server", key: `s${record.seq}` };
-}
-
+// What the list holds; the buffers themselves are smaller. Here, not in settings-log.js: the boot error recorder sorts before that file loads.
+const MAX_LOG_ROWS = 1000;
 function sortLogRecords() {
   // Stable on equal timestamps, so records logged in the same millisecond keep
   // the order they arrived rather than shuffling on every repaint.
@@ -835,252 +405,9 @@ function sortLogRecords() {
   }
 }
 
-function logMatchesFilters(record) {
-  if (!record) return false;
-  const source = $("log-source").value;
-  if (source !== "all" && record.source !== source) return false;
-
-  //: One line per HTTP request (uvicorn.access) is a server's diary, not the
-  //: app's: forty of them on every start buried the records a person opens
-  //: this pane to read (INBOX 472). Off unless asked for.
-  if (record.logger === "uvicorn.access" && !$("log-requests").checked) return false;
-
-  const level = $("log-level").value;
-  if (level === "warning" && logLevelRank(record.level) < 2) return false;
-  if (level === "error" && logLevelRank(record.level) < 3) return false;
-
-  const needle = $("log-filter").value.trim().toLowerCase();
-  if (!needle) return true;
-  return (
-    String(record.message || "").toLowerCase().includes(needle) ||
-    String(record.logger || "").toLowerCase().includes(needle)
-  );
-}
-
-function logRow(record) {
-  const li = document.createElement("li");
-  const rank = logLevelRank(record.level);
-  if (rank >= 3) li.classList.add("log-error");
-  else if (rank === 2) li.classList.add("log-warn");
-
-  const when = document.createElement("span");
-  when.className = "when";
-  when.textContent = new Date(record.time).toLocaleTimeString();
-
-  const level = document.createElement("span");
-  level.className = "what";
-  level.textContent = record.level;
-
-  // Which side of the app said it. Only worth showing in the merged view, 
-  // in a single-source view every row would carry the same tag.
-  const line = document.createElement("span");
-  line.className = "log-line";
-  if ($("log-source").value === "all") {
-    const tag = document.createElement("span");
-    tag.className = `log-source-tag log-source-${record.source}`;
-    tag.textContent = record.source === "browser" ? "browser" : "server";
-    line.appendChild(tag);
-  }
-  const text = document.createElement("span");
-  text.textContent = record.logger ? `${record.logger}: ${record.message}` : record.message;
-  line.appendChild(text);
-
-  // One record, copyable on its own. "Copy all" plus the filters can already
-  // narrow to a single error, but that is a three-step answer to "send me that
-  // error", and hand-selecting a row whose traceback lives in its own
-  // scrolling box is worse. This copies the record AND its traceback together,
-  // which is the thing anyone actually wants to paste.
-  const copy = document.createElement("button");
-  copy.type = "button";
-  copy.className = "log-copy ghost small";
-  setLabel(copy, "ph:clipboard");
-  copy.title = "Copy this record (with its traceback)";
-  copy.setAttribute("aria-label", `Copy this ${record.level} record`);
-  copy.addEventListener("click", async (event) => {
-    event.stopPropagation(); // never toggles the fold it sits beside
-    if (await copyToClipboard(logRecordText(record), copy)) toast("Record copied.");
-  });
-
-  li.append(when, level, line, copy);
-
-  // A traceback is the difference between "something failed" and knowing
-  // what. Folded, because it is many lines and most rows do not have one.
-  if (record.trace) {
-    const fold = document.createElement("details");
-    fold.className = "log-trace";
-    const summary = document.createElement("summary");
-    summary.textContent = "Traceback";
-    const pre = document.createElement("pre");
-    pre.textContent = record.trace; // real newlines here: it is not a row
-    const copyTrace = document.createElement("button");
-    copyTrace.type = "button";
-    copyTrace.className = "ghost small";
-    copyTrace.textContent = "Copy traceback";
-    copyTrace.addEventListener("click", async () => {
-      if (await copyToClipboard(record.trace, copyTrace)) toast("Traceback copied.");
-    });
-    fold.append(summary, pre, copyTrace);
-    li.appendChild(fold);
-  }
-  return li;
-}
-
-// One record as the text you would paste into a bug report. The source tag is
-// always included here even though the row only shows it in the merged view, 
-// out of context, "which half of the app said this" is the first question.
-function logRecordText(record) {
-  const head =
-    `${record.time} [${record.source}] ${record.level} ` +
-    `${record.logger || ""} ${record.message}`.trimEnd();
-  return record.trace ? `${head}\n${record.trace}` : head;
-}
-
-function activeLogContainer() {
-  return $(logView === "terminal" ? "log-terminal" : "log-list");
-}
-
-function scrollLogToBottom() {
-  const list = activeLogContainer();
-  list.scrollTop = list.scrollHeight;
-}
-
-// Shared by both views: the empty state, the "N hidden by filters" note, and
-// the copy-button label all describe the filtered set, not how it is drawn.
-function renderLogSharedUI(visibleCount) {
-  //: The empty state recipe (Library, Bookmarks): shown instead of an empty
-  //: bar, in place of the list and the terminal. "Nothing matches" and
-  //: "nothing happened" are different answers, and only the first one is
-  //: fixed by changing the filter.
-  const none = visibleCount === 0;
-  const hiddenCount = logRecords.length - visibleCount;
-  $("log-list").classList.toggle("log-none", none);
-  $("log-terminal").classList.toggle("log-none", none);
-  $("logs-empty").classList.toggle("hidden", !none);
-  if (none) {
-    const nothing = logRecords.length === 0;
-    $("logs-empty-title").textContent = nothing
-      ? "No log records yet"
-      : settingsLook.logFilterFromRun ? "This job wrote no log lines" : "No log lines match";
-    $("logs-empty-text").textContent = nothing
-      ? "Records appear here as the app runs."
-      : settingsLook.logFilterFromRun
-        ? "Only runs since the app last started write lines here. Clear the filters to see every record."
-        : `${nounCount(hiddenCount, "record")} hidden by the filters above, not deleted.`;
-    setLabel($("logs-empty-clear"), "ph:eye Show them");
-    $("logs-empty-clear").classList.toggle("hidden", nothing);
-  }
-  const filtered = $("logs-filtered-out");
-  if (hiddenCount > 0 && !none) {
-    const show = smallButton("Show them", "Clear the filters", () => $("logs-empty-clear").click());
-    filtered.replaceChildren(`${hiddenCount.toLocaleString()} record${hiddenCount === 1 ? "" : "s"} hidden by the filters above. `, show);
-    filtered.classList.remove("hidden");
-  } else {
-    filtered.classList.add("hidden");
-  }
-  renderCopyLogsLabel();
-}
-
-function renderLogList() {
-  const list = $("log-list");
-  const shouldStick = $("log-follow").checked && logFollowPinned;
-  const visible = logRecords.filter(logMatchesFilters);
-
-  //: Only the newest `LOG_WINDOW` rows are built (500 rows were 90 to 126 ms
-  //: on open, HR23); a row at the top draws the next window. The newest stays
-  //: last, so follow mode is unchanged.
-  const cap = Number(list.dataset.window) || LOG_WINDOW;
-  list.replaceChildren();
-  if (visible.length > cap) {
-    const more = Math.min(LOG_WINDOW, visible.length - cap);
-    const li = document.createElement("li");
-    li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
-      list.dataset.window = cap + more;
-      logFollowPinned = false;
-      const top = list.scrollHeight;
-      renderLogList();
-      list.scrollTop += list.scrollHeight - top;
-    }));
-    list.appendChild(li);
-  }
-  // **Deliberately not `renderIncrementally`, unlike every other list here.**
-  // Two reasons, and the second is the disqualifying one. This list is already
-  // bounded, `MAX_LOG_ROWS` (1000) is a real cap, not an unbounded notebook , 
-  // so the problem the incremental renderer solves is one the cap has already
-  // solved. And the log's "follow" mode scrolls to the *newest* row, which
-  // sits at the end: a renderer that paints the first chunk and fills in
-  // towards the end as you scroll would leave follow mode scrolling to the
-  // bottom of whatever happened to be painted, not to the newest line. Making
-  // this incremental would mean inverting the window, which is a different
-  // mechanism built to fix a cost that is already capped.
-  for (const record of visible.slice(-cap)) list.appendChild(logRow(record));
-
-  renderLogSharedUI(visible.length);
-  if (shouldStick) scrollLogToBottom();
-}
-
-// One line the way it would print to a real console: "HH:MM:SS LEVEL   logger
-//, message", level padded like uvicorn's own default formatter pads
-// "INFO:"/"WARNING:"/"ERROR:" so a column of mixed levels still lines up.
-function logTerminalParts(record) {
-  const when = new Date(record.time).toLocaleTimeString();
-  const level = `${record.level}:`.padEnd(9);
-  const body = record.logger ? `${record.logger}: ${record.message}` : record.message;
-  return [`${when} ${level}`, body];
-}
-
-function logTerminalRow(record) {
-  const line = document.createElement("div");
-  line.className = "log-term-line";
-  const rank = logLevelRank(record.level);
-  if (rank >= 3) line.classList.add("is-error");
-  else if (rank === 2) line.classList.add("is-warn");
-  // Two cells, so a long message wraps under where the message starts, not
-  // under the time (owner, 2026-10-12).
-  const [lead, body] = logTerminalParts(record);
-  const head = document.createElement("span");
-  head.className = "log-term-head";
-  head.textContent = lead;
-  const text = document.createElement("span");
-  text.className = "log-term-body";
-  text.textContent = body;
-  line.append(head, text);
-  return line;
-}
-
-// A real terminal never folds a traceback behind a click, so this view
-// doesn't either: every line prints, indented, right under the record that
-// raised it. That is the one real advantage this view has over List, not
-// just a different coat of paint on the same data.
-function logTerminalTraceRow(record) {
-  const trace = document.createElement("div");
-  trace.className = "log-term-trace";
-  trace.textContent = record.trace;
-  return trace;
-}
-
-function renderLogTerminal() {
-  const el = $("log-terminal");
-  const shouldStick = $("log-follow").checked && logFollowPinned;
-  const visible = logRecords.filter(logMatchesFilters);
-
-  el.replaceChildren();
-  for (const record of visible) {
-    el.appendChild(logTerminalRow(record));
-    if (record.trace) el.appendChild(logTerminalTraceRow(record));
-  }
-
-  renderLogSharedUI(visible.length);
-  if (shouldStick) scrollLogToBottom();
-}
-
 function renderActiveLogView() {
   if (logView === "terminal") renderLogTerminal();
   else renderLogList();
-}
-function setLogLive(state, detail) {
-  const pill = $("log-live");
-  setLabel(pill, detail);
-  pill.dataset.state = state;
 }
 
 // Errors that have arrived since the screen was last opened, shown on the nav
@@ -1117,182 +444,6 @@ function renderLogErrorBadge() {
   badge.title = `${nounCount(logErrorsSinceOpened, "error")} since you last looked at the logs, click to show just those`;
 }
 
-// NDJSON over fetch rather than an EventSource, for one blunt reason:
-// EventSource cannot set request headers, and this app authenticates with
-// X-Auth-Token. The usual workaround is to put the token in the query string,
-// which would write it into the very log this stream is serving.
-async function startLogStream() {
-  stopLogStream();
-  const controller = new AbortController();
-  logStreamAbort = controller;
-  setLogLive("connecting", "connecting…");
-  try {
-    // `api.stream` (F5), silent: a refusal throws into the reconnect below.
-    const response = await api.stream(`/logs/stream?after=${logStreamCursor}`, {
-      silent: true,
-      signal: controller.signal,
-    });
-    if (!response.body) throw new Error("stream failed");
-    setLogLive("live", "ph:broadcast live");
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffered = "";
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffered += decoder.decode(value, { stream: true });
-      const lines = buffered.split("\n");
-      buffered = lines.pop();
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        let event;
-        try {
-          event = JSON.parse(line);
-        } catch {
-          continue; // a torn line is not worth dropping the stream over
-        }
-        if (event.type === "open") {
-          logStreamCursor = Math.max(logStreamCursor, event.cursor || 0);
-        } else if (event.type === "record") {
-          logStreamCursor = event.record.seq || logStreamCursor;
-          logRecords.push(serverLogRecord(event.record));
-          bumpLogErrorBadge(event.record);
-          sortLogRecords();
-          if (logScreenOpen) renderActiveLogView.soon();
-        } else if (event.type === "ping") {
-          logStreamCursor = event.cursor || logStreamCursor;
-        } else if (event.type === "reconnect") {
-          break; // the server handed back; reconnect below picks up the cursor
-        }
-      }
-    }
-  } catch (error) {
-    if (controller.signal.aborted) return; // we closed it on purpose
-    setLogLive("offline", "reconnecting…");
-  }
-  if (controller.signal.aborted) return;
-  // Reconnect while the screen is open. The cursor means the gap is closed on
-  // the way back rather than left as a hole in the middle of the log.
-  if (logScreenOpen) {
-    logStreamRetry = setTimeout(startLogStream, 2000);
-  } else {
-    setLogLive("paused", "paused");
-  }
-}
-
-function stopLogStream() {
-  if (logStreamRetry) {
-    clearTimeout(logStreamRetry);
-    logStreamRetry = null;
-  }
-  if (logStreamAbort) {
-    logStreamAbort.abort();
-    logStreamAbort = null;
-  }
-}
-
-async function renderLogs() {
-  logScreenOpen = true;
-  logErrorsSinceOpened = 0;
-  renderLogErrorBadge();
-
-  //: The first open has an empty list and a fetch ahead of it; a reopen finds
-  //: its rows already there and `showSkeletons` leaves them alone.
-  showSkeletons($("log-list"), 4, "li");
-  const [records, stats] = await Promise.all([
-    apiJson("/logs?limit=500").catch(() => null),
-    apiJson("/logs/stats?limit=500").catch(() => null),
-  ]);
-  clearSkeletons($("log-list"));
-  if (!records) {
-    const note = $("logs-dropped");
-    note.textContent = "Couldn't load the server log. The records from this browser are shown.";
-    note.classList.remove("hidden");
-  }
-  const served = records || [];
-  logStreamCursor = served.length ? served[served.length - 1].seq || 0 : 0;
-  logRecords = [...served.map(serverLogRecord), ...browserLogRecords()];
-  sortLogRecords();
-  renderLogGap(stats);
-  renderActiveLogView();
-  scrollLogToBottom();
-  logFollowPinned = true;
-  startLogStream();
-}
-
-// Leaving the screen closes the connection. A stream held open by a tab
-// nobody is looking at is the kind of thing that is invisible until it is a
-// hundred of them.
-function closeLogs() {
-  logScreenOpen = false;
-  stopLogStream();
-  // Said here rather than left to the stream's own exit path: a deliberate
-  // abort returns early from there, so the pill would still read "● live"
-  // with nothing behind it, a status that lies is worse than none.
-  setLogLive("paused", "paused");
-}
-
-// The button copies what is ON SCREEN, not the whole buffer, so it has to say
-// which. "Copy all" while a filter hides 400 records is a promise it does not
-// keep: and the reader would not find out until they pasted it.
-function renderCopyLogsLabel() {
-  const button = $("logs-copy");
-  if (!button) return;
-  const shown = logRecords.filter(logMatchesFilters).length;
-  const filtering = shown !== logRecords.length;
-  //: `setLabel`, not `textContent`: this is a row in the Logs dock's kebab
-  //: now, so the label carries an icon, and writing the text directly would
-  //: delete it the first time a filter changed. The same trap the Support
-  //: bundle button was already in (it restored `textContent` after a run and
-  //: dropped its own icon), fixed the same way.
-  setLabel(button, filtering ? `ph:copy Copy ${shown} shown` : "ph:copy Copy all");
-  button.title = filtering
-    ? "Copies only the records the filters are showing"
-    : "Copies every record in this list, tracebacks included";
-}
-
-// Jump straight from "something failed while I was elsewhere" to the failures
-// themselves. The badge is the only place an error announces itself, so it
-// should also be the way to reach one.
-async function clearLogs() {
-  const source = $("log-source").value;
-  if (source !== "browser") {
-    //: Said when it fails (audit 2026-10-05, FE-12).
-    const cleared = await api("/logs", { method: "DELETE" }).then(
-      () => true,
-      (error) => {
-        toast(error.message || "Couldn't clear the server log.", true);
-        return false;
-      }
-    );
-    if (!cleared) return;
-  }
-  if (source !== "server") {
-    browserLogs.length = 0;
-  }
-  logRecords = [];
-  await renderLogs();
-}
-
-// The bundle is built server-side and downloaded straight to disk. Nothing is
-// transmitted anywhere: that is the whole difference between this and the
-// crash reporting the roadmap turned down.
-async function downloadSupportBundle() {
-  const button = $("logs-bundle");
-  setBusy(button, true, "Collecting…");
-  try {
-    const response = await api("/support-bundle").catch(() => {
-      throw new Error("Couldn't build the support bundle. Try again.");
-    });
-    await saveFile("tessellate-support-bundle.zip", await response.blob());
-    toast("Support bundle saved. Have a look inside before you send it.");
-  } catch (error) {
-    toast(error.message || "Couldn't build the support bundle.", true);
-  } finally {
-    setBusy(button, false);
-  }
-}
-
 // --- theme ----------------------------------------------------------------------
 
 //: **A theme switch is one repaint, not a cross-fade and two canvas
@@ -1325,7 +476,7 @@ let themeArtTimer = 0;
 function repaintThemeAtOnce(apply) {
   const root = document.documentElement;
   root.classList.add("theme-switching");
-  apply();
+  apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
   //: Force the new custom properties to be computed while the suppression is
   //: still on, so no transition can be started from the old values.
   void getComputedStyle(root).backgroundColor;
@@ -1447,16 +598,6 @@ function currentAccentHex() {
   );
 }
 
-function applyAccent(name, remember = true) {
-  // applyThemePreset re-applies the theme's accent without recording it as a
-  // manual choice: otherwise merely picking a theme would pin its colour as
-  // an override and the next theme couldn't change it.
-  if (remember) prefs.set("accent", name);
-  applyEffectiveAccent();
-  if (bgArtOn()) startBgArt(); // repaint the background in the new accent
-  refreshArtForTheme(); // its wash is painted from the accent as well
-  renderBrandLogo(); // recolour the emblem too
-}
 
 // Which accent the app actually wears, decided in one place.
 //
@@ -1496,10 +637,6 @@ function applyEffectiveAccent() {
   else delete root.dataset.accent;
   if (custom) return applyCustomAccent(custom); // a picked hex wins outright
   applyCustomAccent(preset ? preset.swatch : null);
-}
-
-function contrastOn() {
-  return prefs.get("contrast", null) === "on";
 }
 
 // --- Wave O: expanded appearance controls -------------------------------------------
@@ -1748,17 +885,6 @@ const THEME_PRESETS = {
   },
 };
 
-// The four colours a theme tile shows as overlapping dots (INBOX 1478): the
-// page, its card, the accent and the ink. Read from the palette itself so a
-// palette tweak can never leave the tiles advertising a colour the app no
-// longer uses; the ink is the one neutral a palette does not carry.
-function themeSwatch(preset) {
-  const palette = PALETTES.find((p) => p.id === preset.values.palette) || PALETTES[0];
-  const isDark = document.documentElement.dataset.mode === "dark";
-  const set = isDark ? palette.dark : palette.light;
-  return [set.page, set.card, set.accent, isDark ? "#ecebe8" : "#1c1c1a"];
-}
-
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):
 //: read before the manual layer, because a click would clear that layer.
 const settingsLook = {
@@ -1799,50 +925,6 @@ function appearancePref(key, fallback) {
     (settingsLook.themePreview ? THEME_PRESETS[settingsLook.themePreview].values[key] : undefined) ??
     prefs.get(key, null) ?? themeValue(key) ?? APPEARANCE_DEFAULTS[key] ?? fallback
   );
-}
-
-// Applying a theme only records WHICH theme. Because every read goes through
-// appearancePref, that is enough to change everything the theme covers while
-// leaving your manual choices sitting on top of it, untouched.
-function applyThemePreset(name, chosenByUser = false) {
-  // Picking a theme has to *win*. `appearancePref` reads the manual layer
-  // first, so a single earlier tweak, one accent, one corner radius, sat on
-  // top of every theme picked afterwards and silently cancelled that part of
-  // it. With several tweaks stored, a theme could change nothing visible at
-  // all, which is what "the themes don't work half the time" was.
-  //
-  // Only the keys *this* theme has an opinion about are dropped: choosing
-  // Lagoon should not also throw away a font size it says nothing about.
-  if (chosenByUser && THEME_PRESETS[name]) {
-    for (const key of Object.keys(THEME_PRESETS[name].values)) {
-      prefs.remove(key);
-    }
-    // The accent and page background are painted from stored values rather
-    // than read through `appearancePref`, so they need clearing by hand or a
-    // custom accent outlives the palette it was picked against.
-    if (THEME_PRESETS[name].values.palette) {
-      prefs.remove("accent");
-      prefs.remove("accent-custom");
-      prefs.remove("page-bg");
-      prefs.remove("page-bg-dark");
-      applyCustomAccent(null);
-      applyPageBackground(null);
-    }
-  }
-  if (THEME_PRESETS[name]) prefs.set("themePreset", name);
-  else prefs.remove("themePreset");
-  applyAppearance();
-  // `false` on both: re-applying what the theme says must not record it as a
-  // manual choice, or merely picking a theme would pin its values as
-  // overrides and the next theme couldn't change them.
-  applyThemeChoice(appearancePref("theme"), false);
-  applyPalette(appearancePref("palette"), false);
-  renderBrandLogo();
-  if (bgArtOn()) startBgArt();
-}
-
-function manualOverrides() {
-  return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null);
 }
 
 // --- building a scheme from one colour ---------------------------------------
@@ -1896,434 +978,6 @@ function hslToHex(h, s, l) {
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
-// How far to rotate the background's hue away from the accent's. The names are
-// the standard colour-wheel relationships; the numbers are what those names
-// mean in degrees.
-const HARMONY_ROTATIONS = {
-  monochromatic: 0,
-  analogous: -30,
-  complementary: 180,
-  triadic: 120,
-};
-
-function harmonyScheme(baseHex, kind, dark) {
-  const hsl = hexToHsl(baseHex);
-  if (!hsl) return null;
-  const [h, s] = hsl;
-  const rotation = HARMONY_ROTATIONS[kind] ?? 0;
-  // A page background carrying the accent's full saturation is exhausting to
-  // read against, so it keeps only a trace of it, enough to feel related, far
-  // too little to compete with the text.
-  const bgSaturation = Math.max(3, s * 0.14);
-  const bgLightness = dark ? 12 : 96;
-  return {
-    accent: baseHex,
-    page: hslToHex(h + rotation, bgSaturation, bgLightness),
-  };
-}
-
-// `resolvedTheme` rather than the raw preference: under "System" there is no
-// stored light/dark to read, and generating a light background for someone
-// looking at a dark page is the one way this feature can be obviously wrong.
-
-// --- your own saved themes ---------------------------------------------------
-//
-// A saved theme is a snapshot of the same localStorage keys every appearance
-// control already writes, so it is not a second system that could drift from
-// them: the same idea as the built-in presets, which are also just bundles of
-// those values.
-//
-// Stored server-side with the rest of the preferences rather than in the
-// browser. The look itself lives in localStorage because it has to be applied
-// before first paint, but a *saved* look is something you would be upset to
-// lose to a cleared cache, and in preferences it also rides along in the
-// daily backup and is there in the desktop window as well as the browser tab.
-
-const MAX_CUSTOM_THEMES = 20;
-
-//: Everything a saved look captures: every manual override, plus the
-//: background-art switch. `bgArt` is deliberately NOT in OVERRIDABLE_KEYS, 
-//: that list also drives "clear my manual changes", and turning someone's
-//: background off is not what clearing a colour override should do. But a
-//: look that remembers *which* art and how intense, and not whether it is on,
-//: can never turn it on when applied. Which is exactly what was reported
-//: (§35J): the generative background had to be switched on by hand, separately
-//: from the saved theme it belongs to.
-//
-// LOOK_KEYS itself lives in app.js, not here, see the comment there. It is
-// read across the file boundary below, which is safe: currentLookValues()
-// only ever runs from saveCurrentLook(), itself only ever run from a click,
-// long after every script (app.js included) has loaded.
-
-function currentLookValues() {
-  const values = {};
-  for (const key of LOOK_KEYS) {
-    const value = prefs.get(key, null);
-    if (value !== null) values[key] = value;
-  }
-  // The chosen preset is part of the look: without it, saving while "Manuscript"
-  // is active and then applying the save would drop back to whatever preset
-  // happened to be selected at the time.
-  const preset = prefs.get("themePreset", null);
-  return { values, preset: preset || "" };
-}
-
-// LOOK FILE BEGIN
-//: One property of `settingsLook`, not a dozen globals: the shared scope is
-//: counted and capped (tests/test_global_scope_ratchet.py).
-settingsLook.lookFile = (() => {
-  //: **A look as a file** (BACKLOG, Colours). The export is what a saved look
-  //: holds (`currentLookValues`); the import takes only what it can prove, key
-  //: by key, because a file is typed by hand or by someone else and a value
-  //: invalid where it is used, not where it is set, breaks the page far away
-  //: (a "NaN" in a custom property takes every shadow with it).
-  const LOOK_FILE_KIND = "tessellate-look";
-  const LOOK_HEX = /^#[0-9a-f]{6}$/i;
-  //: A background is a colour or a gradient; nothing that can fetch (`url(`) or
-  //: reach into the page (`var(`, `attr(`, `env(`).
-  const LOOK_GRADIENT = /^linear-gradient\([#0-9a-zA-Z.,()%\s-]{1,180}\)$/;
-
-  function lookRules() {
-    const oneOf = (list) => (v) => (typeof v === "string" && list.includes(v) ? v : null);
-    const whole = (lo, hi) => (v) => {
-      if (typeof v !== "string" && typeof v !== "number") return null;
-      const text = String(v);
-      return /^\d{1,3}$/.test(text) && Number(text) >= lo && Number(text) <= hi ? String(Number(text)) : null;
-    };
-    const onOff = oneOf(["on", "off"]);
-    return {
-      theme: oneOf(["light", "dark", "system"]),
-      palette: oneOf(PALETTES.map((p) => p.id)),
-      accent: oneOf(ACCENTS.map((a) => a.name)),
-      "accent-custom": (v) => (typeof v === "string" && LOOK_HEX.test(v) ? v.toLowerCase() : null),
-      "page-bg": (v) => {
-        if (typeof v !== "string") return null;
-        if (LOOK_HEX.test(v)) return v.toLowerCase();
-        return LOOK_GRADIENT.test(v) && !/\b(url|var|attr|env|image)\s*\(/i.test(v) ? v : null;
-      },
-      font: oneOf(["system", "serif", "mono", "arial", "readable"]),
-      glass: onOff,
-      "glass-blur": whole(2, 30),
-      "glass-opacity": whole(5, 100),
-      "glass-sheen": onOff,
-      "glass-controls": onOff,
-      "page-wash": onOff,
-      "glass-sheen-strength": whole(0, 100),
-      "bg-style": oneOf(BG_ART_STYLES),
-      "bg-motion": oneOf(["auto", "moving", "still"]),
-      "bg-intensity": whole(20, 100),
-      radius: whole(0, 22),
-      bgArt: onOff,
-      "read-leading": oneOf(["tight", "normal", "roomy"]),
-      "read-measure": oneOf(["narrow", "standard", "wide"]),
-    };
-  }
-
-  function lookFilePayload(values, preset) {
-    const out = {};
-    for (const key of LOOK_KEYS) if (Object.hasOwn(values, key)) out[key] = values[key];
-    return { kind: LOOK_FILE_KIND, version: 1, values: out, preset: preset || "" };
-  }
-
-  //: Up to four names, then a count: a toast is a line, not a list.
-  function skippedLine(names) {
-    const shown = names.slice(0, 4).join(", ");
-    return names.length > 4 ? `${shown} and ${names.length - 4} more` : shown;
-  }
-
-  function checkLookFile(data) {
-    const out = { values: {}, preset: "", skipped: [] };
-    const plain = (x) => x && typeof x === "object" && !Array.isArray(x);
-    if (!plain(data) || data.kind !== LOOK_FILE_KIND || data.version !== 1 || !plain(data.values)) {
-      out.error = "That file isn't a Tessellate look.";
-      return out;
-    }
-    const rules = lookRules();
-    for (const [key, value] of Object.entries(data.values)) {
-      const name = String(key).slice(0, 30);
-      if (!LOOK_KEYS.includes(key)) {
-        out.skipped.push(`${name} (not part of a look)`);
-        continue;
-      }
-      const clean = rules[key](value);
-      if (clean === null) out.skipped.push(`${name} (value out of range)`);
-      else out.values[key] = clean;
-    }
-    if (data.preset) {
-      if (typeof data.preset === "string" && Object.hasOwn(THEME_PRESETS, data.preset)) out.preset = data.preset;
-      else out.skipped.push("preset (unknown theme)");
-    }
-    if (!Object.keys(out.values).length && !out.preset) {
-      out.error = `Nothing in that file could be applied. Skipped: ${skippedLine(out.skipped)}.`;
-    }
-    return out;
-  }
-
-  //: **Surprise mix**: a palette, an accent and a density from the sets the
-  //: pickers already offer, each different from what is showing. Seeded
-  //: (mulberry32), so the same number is the same mix and a test can hold it.
-  function surprisePick(seed, current) {
-    let state = seed >>> 0;
-    const next = () => {
-      state = (state + 0x6d2b79f5) >>> 0;
-      let t = state;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    const choose = (list, now) => {
-      const rest = list.filter((x) => x !== now);
-      return rest[Math.floor(next() * rest.length)];
-    };
-    return {
-      palette: choose(PALETTES.map((p) => p.id), current.palette),
-      accent: choose(ACCENTS.map((a) => a.name), current.accent),
-      density: choose(["comfortable", "compact", "spacious"], current.density),
-    };
-  }
-
-  //: Everything a look can change, read before and put back after, so Undo is
-  //: exact: a key the person had not set is removed, not set to a default.
-  function lookSnapshot() {
-    const snap = {};
-    for (const key of [...LOOK_KEYS, "density", "themePreset", "page-bg-dark"]) snap[key] = prefs.get(key, null);
-    return snap;
-  }
-
-  function restoreLook(snap) {
-    settingsLook.quiet = Date.now() + 5000;
-    for (const [key, value] of Object.entries(snap)) {
-      if (value === null) prefs.remove(key);
-      else prefs.set(key, value);
-    }
-    repaintLook();
-  }
-
-  //: The tail every way of applying a look shares (saved, imported, restored).
-  function repaintLook() {
-    applyThemeChoice(effectiveTheme(), false);
-    applyAppearance();
-    // The art is a running p5 sketch, not a CSS variable, so applyAppearance
-    // marking the root "on" is not enough to start or stop one.
-    if (bgArtOn()) startBgArt();
-    else stopBgArt();
-    renderAppearance();
-  }
-
-  //: Runs `change`, then offers Undo (the toast's button and Ctrl+Z).
-  function changeLookWithUndo(label, message, change) {
-    //: The look reaches the notebook a moment later as a preference change, whose own
-    //: generic toast ("Palette: default to default and 1 more") would stack on this one.
-    settingsLook.quiet = Date.now() + 5000;
-    settingsLook.quietWords = label;
-    const before = lookSnapshot();
-    change();
-    const after = lookSnapshot();
-    const action = pushUndo(label, () => restoreLook(before), () => restoreLook(after));
-    toastAction(message, "Undo", () => {
-      settleUndoFromToast(action);
-      restoreLook(before);
-      toast("Put your look back.");
-    });
-  }
-
-  function surpriseNow() {
-    const seed = Date.now() % 100000;
-    const pick = surprisePick(seed, { palette: activePalette(), accent: appearancePref("accent"), density: effectiveDensity() });
-    const names = `${PALETTES.find((p) => p.id === pick.palette).name} palette, ${ACCENTS.find((a) => a.name === pick.accent).label.toLowerCase()} accent, ${pick.density} density`;
-    changeLookWithUndo("Mixed a look", `Mixed a look: ${names}.`, () => {
-      // As choosing a palette does (`applyThemePreset`): its colours must not sit under a custom accent or page.
-      for (const key of ["accent-custom", "page-bg", "page-bg-dark"]) prefs.remove(key);
-      prefs.set("density", pick.density);
-      applySavedTheme({ values: { palette: pick.palette, accent: pick.accent }, preset: prefs.get("themePreset", null) || "" }, false);
-    });
-  }
-
-  function exportLook() {
-    const { values, preset } = currentLookValues();
-    downloadJson("tessellate-look.json", lookFilePayload(values, preset));
-  }
-
-  function importLook(data) {
-    const check = checkLookFile(data);
-    if (check.error) return toast(check.error, "info");
-    const theme = { name: "imported look", values: check.values, preset: check.preset };
-    changeLookWithUndo("Imported a look", "Applied the look from that file.", () => {
-      // A custom accent outranks a named one: a file naming an accent alone means that accent.
-      if (check.values.accent && !check.values["accent-custom"]) prefs.remove("accent-custom");
-      // "System" is the absence of a choice (`applyThemeChoice`), never a stored one.
-      if (check.values.theme === "system") {
-        delete check.values.theme;
-        prefs.remove("theme");
-      }
-      applySavedTheme(theme, false);
-    });
-    if (check.skipped.length) toast(`Skipped ${skippedLine(check.skipped)}.`, "info");
-  }
-
-    return {
-      check: checkLookFile, payload: lookFilePayload, skippedLine,
-      snapshot: lookSnapshot, restore: restoreLook, repaint: repaintLook,
-      changeWithUndo: changeLookWithUndo, exportNow: exportLook, importNow: importLook,
-      pick: surprisePick, surpriseNow,
-    };
-})();
-// LOOK FILE END
-
-function savedThemes() {
-  const saved = prefsCache && prefsCache.custom_themes;
-  return Array.isArray(saved) ? saved : [];
-}
-
-async function saveCurrentLook() {
-  const input = $("custom-theme-name");
-  const name = input.value.trim().slice(0, 30);
-  if (!name) {
-    toast("Give the look a name first.", "info");
-    input.focus();
-    return;
-  }
-  const existing = savedThemes();
-  if (existing.length >= MAX_CUSTOM_THEMES && !existing.some((t) => t.name === name)) {
-    toast(`You can keep ${MAX_CUSTOM_THEMES} saved looks: delete one first.`, "info");
-    return;
-  }
-  const snapshot = { name, ...currentLookValues() };
-  // Saving under an existing name replaces it, which is what "save" means when
-  // you have just tweaked a look you already saved.
-  const next = [...existing.filter((t) => t.name !== name), snapshot];
-  await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ custom_themes: next }),
-  });
-  if (prefsCache) prefsCache.custom_themes = next;
-  input.value = "";
-  renderCustomThemes();
-  toast(`Saved “${name}”.`);
-}
-
-function applySavedTheme(theme, announce = true) {
-  // Everything the snapshot named is restored; everything it didn't is left
-  // alone rather than reset, so applying a saved look never silently changes a
-  // setting the snapshot had nothing to say about.
-  for (const [key, value] of Object.entries(theme.values || {})) {
-    // A look saved before sizes became the device's own may still carry them.
-    if (DEVICE_ONLY_KEYS.includes(key)) continue;
-    prefs.set(key, value);
-  }
-  if (theme.preset) prefs.set("themePreset", theme.preset);
-  else prefs.remove("themePreset");
-  // The same functions startup uses, so a restored look is applied by exactly
-  // the path that would have applied it on a fresh load.
-  settingsLook.lookFile.repaint();
-  if (announce) toast(`Applied “${theme.name}”.`);
-}
-
-async function deleteSavedTheme(name) {
-  const next = savedThemes().filter((t) => t.name !== name);
-  await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ custom_themes: next }),
-  });
-  if (prefsCache) prefsCache.custom_themes = next;
-  renderCustomThemes();
-  toast(`Deleted “${name}”.`);
-}
-
-function renderCustomThemes() {
-  const box = $("custom-themes");
-  if (!box) return;
-  const themes = savedThemes();
-  box.replaceChildren();
-  // The container is a grid of `minmax(104px, 1fr)` swatch columns, so a
-  // paragraph dropped straight into it becomes a grid ITEM in a 104px track
-  // and wraps to roughly one word per line. Screenshotted looking exactly like
-  // that. The empty state turns the grid off for as long as it is the only
-  // thing in there.
-  box.classList.toggle("theme-presets-empty", !themes.length);
-  if (!themes.length) {
-    const empty = document.createElement("p");
-    empty.className = "muted";
-    empty.textContent = "Nothing saved yet: set the app up how you like it, then save it here.";
-    box.appendChild(empty);
-    return;
-  }
-  for (const theme of themes) {
-    box.appendChild(savedThemeCard(theme));
-  }
-}
-
-//: One saved look, shown as the look rather than as its name.
-//:
-//: It was a text pill and a ✕, which told you a look called "Sea of
-//: Prosperity" existed but nothing about what it was, so picking between five
-//: of them meant applying each in turn and undoing it. A saved *look* is a set
-//: of colours; showing the colours is the whole job of this control.
-//:
-//: The values are already stored (`currentLookValues`), so the preview is the
-//: real thing, not an illustration: the same accent, page and card colours the
-//: look will apply. A theme saved before a given key existed simply falls back
-//: to the current value for that swatch, which is also what applying it does.
-function savedThemeCard(theme) {
-  const values = theme.values || {};
-  // Built from the keys a look actually stores (OVERRIDABLE_KEYS in app.js),
-  // not from invented ones: the accent is either a custom hex or the name of a
-  // preset whose swatch ACCENTS already holds, and light/dark is what decides
-  // every neutral around it. Anything the saved look does not carry falls back
-  // to the live theme, which is also what applying it would do.
-  const named = (ACCENTS || []).find((a) => a.name === values.accent);
-  const accent = values["accent-custom"] || named?.swatch || cssVarNow("--accent");
-  const dark = (values.theme || document.documentElement.dataset.theme || "dark") !== "light";
-  const page = dark ? "#12141c" : "#f5f6f9";
-  const surface = dark ? "#1b1f2b" : "#ffffff";
-  const ink = dark ? "#e7e9ee" : "#1f2430";
-
-  const card = document.createElement("div");
-  card.className = "saved-look";
-
-  const preview = document.createElement("button");
-  preview.type = "button";
-  preview.className = "saved-look-preview";
-  preview.title = `Apply “${theme.name}”`;
-  preview.setAttribute("aria-label", `Apply the saved look “${theme.name}”`);
-  preview.style.background = page;
-  // A miniature of the thing itself: a card on the page colour, a line of ink
-  // on it, and the accent as the one saturated element, which is how the real
-  // interface is composed.
-  const mini = document.createElement("span");
-  mini.className = "saved-look-mini";
-  mini.style.background = surface;
-  const line = document.createElement("span");
-  line.className = "saved-look-line";
-  line.style.background = ink;
-  const dot = document.createElement("span");
-  dot.className = "saved-look-dot";
-  dot.style.background = accent;
-  mini.append(line, dot);
-  preview.appendChild(mini);
-  preview.addEventListener("click", () => applySavedTheme(theme));
-
-  const foot = document.createElement("div");
-  foot.className = "saved-look-foot";
-  const name = document.createElement("span");
-  name.className = "saved-look-name";
-  name.textContent = theme.name;
-  name.title = theme.name;
-  const remove = smallButton("ph:trash", `Delete “${theme.name}”`, () => {
-    deleteSavedTheme(theme.name).catch((e) => toast(e.message, true));
-  });
-  remove.classList.add("ghost", "icon-button", "quiet", "danger", "saved-look-delete");
-  foot.append(name, remove);
-
-  card.append(preview, foot);
-  return card;
-}
-
-//: One resolved custom property, for building a preview out of the live theme
-//: when a saved look predates a given key.
-function cssVarNow(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "";
-}
 
 // "#rrggbb" -> "r, g, b" so a custom colour can drive rgba() softs.
 function hexToRgbParts(hex) {
@@ -2490,14 +1144,6 @@ function perfModeOn() {
   return smallMachine() || lessTransparencyWanted();
 }
 
-// Why it is on, for the hint under the setting: the person's own choice
-// needs no explanation; an automatic one does.
-function perfModeReason() {
-  if (appearancePref("perf") !== "auto" || !perfModeOn()) return "";
-  if (lessTransparencyWanted()) return "On: your system asks for less transparency.";
-  return "On for this machine: 2 cores or 4 GB of memory or fewer.";
-}
-
 //: **Height-aware density** (WORLD_CLASS_PLAN 22.1 item 2, the owner's
 //: laptop: 1366x768 at 125%, 614px of window). With nothing chosen (Auto),
 //: a window 700px tall or less is Compact and any other takes the look's own
@@ -2536,8 +1182,14 @@ DENSITY_SHORT.addEventListener("change", () => {
 //: changes the font (`applyAppearance`, below). Here and not in app.js, whose
 //: gzipped size is a ratchet; nothing calls it before this file loads.
 //: Re-measured only when the font or the loaded faces change (INBOX 1415).
-const labelOptics = { key: "" };
+//: **Not before the first frame** (L-world-class-354): the probe's
+//: getBoundingClientRect was the document's first full layout, forced inside
+//: this file's eval (75 of its 99 ms at 4x CPU). Until the first frame has
+//: painted a call does nothing; the frame's own layout is then done, and the
+//: probe costs only itself.
+const labelOptics = { key: "", booted: false };
 function measureLabelOptics() {
+  if (!labelOptics.booted) return;
   const key = `${document.documentElement.dataset.font}${document.fonts?.size}${document.fonts?.status}`;
   if (key === labelOptics.key) return;
   labelOptics.key = key;
@@ -2573,7 +1225,10 @@ function measureLabelOptics() {
   document.documentElement.style.setProperty("--ph-cap-dy", String(Math.round(dy * 1000) / 1000));
 }
 
-measureLabelOptics();
+afterFrames(() => setTimeout(function labelOpticsFirst() {
+  labelOptics.booted = true;
+  measureLabelOptics();
+}, 0), 1);
 document.fonts?.ready?.then(measureLabelOptics);
 
 //: Zoom alone, so a keypress writes one property (INBOX 1415).
@@ -2603,7 +1258,7 @@ function applyAppearance() {
   if (appearancePref("glass-controls") === "on") ensureModule("glassControls");
   root.dataset.pageWash = appearancePref("page-wash");
   root.style.setProperty("--glass-sheen-strength", Number(appearancePref("glass-sheen-strength")) / 100);
-  root.dataset.themePreset = activeThemePreset();
+  root.dataset.themePreset = activeThemePreset(), document.dispatchEvent(new Event("appearance-changed"));
   root.dataset.uiMotion = appearancePref("ui-motion");
   MOTION.apply(appearancePref("motion"), perf);
   //: The Capture box holds its line-number column from first paint when this is on.
@@ -2678,7 +1333,7 @@ function renderThemeToggle() {
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
   const next = dark ? "light" : "dark";
-  button.title = shortcutTitle(`Switch to ${next} mode`, "toggleTheme");
+  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for Appearance`;
   button.setAttribute("aria-label", `Switch to ${next} mode`);
 }
 
@@ -2736,276 +1391,6 @@ function applyThemeChoice(choice, remember = true) {
   scheduleThemeArt();
 }
 
-function _segActive(groupId, attr, value) {
-  for (const b of document.querySelectorAll(`#${groupId} button`)) {
-    b.classList.toggle("active", b.dataset[attr] === value);
-  }
-}
-
-function renderThemePresets() {
-  const holder = $("theme-presets");
-  if (!holder) return;
-  holder.replaceChildren();
-  const active = activeThemePreset();
-  for (const [name, preset] of Object.entries(THEME_PRESETS)) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "theme-card";
-    button.dataset.preset = name;
-    button.title = `Apply the ${preset.label} theme`;
-    button.setAttribute("aria-pressed", String(name === active));
-    const swatch = document.createElement("span");
-    swatch.className = "theme-swatch";
-    // Four overlapping dots: page, card, accent, ink.
-    for (const colour of themeSwatch(preset)) {
-      const dot = document.createElement("i");
-      dot.className = "theme-dot";
-      dot.style.background = colour;
-      swatch.appendChild(dot);
-    }
-    const caption = document.createElement("span");
-    caption.className = "theme-card-name";
-    caption.textContent = preset.label;
-    button.append(swatch, caption);
-    button.addEventListener("click", () => {
-      // Clicking the active theme turns it off, so the control is a toggle
-      // rather than a one-way door.
-      // `true`: this is the user asking for the theme, so it clears the
-      // manual tweaks that would otherwise cancel parts of it.
-      applyThemePreset(name === active ? "" : name, true);
-      renderAppearance();
-    });
-    holder.appendChild(button);
-  }
-
-  // Say plainly which manual settings are covering the theme, so a theme that
-  // "isn't working" has a visible cause and a one-click fix beside it.
-  const overrides = manualOverrides();
-  const note = $("theme-override-note");
-  if (!active && !overrides.length) {
-    note.textContent = "No theme selected: the app's default look.";
-  } else if (!overrides.length) {
-    note.textContent = `${THEME_PRESETS[active].label} is showing exactly as designed.`;
-  } else {
-    note.textContent =
-      `${nounCount(overrides.length, "setting")} you changed ` +
-      `(${overrides.join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
-      (active ? `the ${THEME_PRESETS[active].label} theme.` : "the default look.");
-  }
-  $("theme-clear-overrides").disabled = overrides.length === 0;
-  $("theme-reset").disabled = !active;
-}
-
-//: The accent the theme wears with no accent chosen: read with the choice
-//: (the data-accent rule, an inline custom colour) lifted for one
-//: synchronous style read, so nothing paints in between.
-//: Kept for as long as the palette, mode, theme and custom CSS stand: lifting the choice and putting it back is two
-//: whole-page style recalculations, once per Appearance open (the lag log).
-function themeDefaultAccent() {
-  const root = document.documentElement;
-  //: Only what a rule sets `--accent` from: the palette, the mode and the theme. Any other
-  //: attribute (`data-motion`, density, font) made a new key, and so a lift, a read and a
-  //: restore: 31ms of a motion choice at 4x (INBOX 1534).
-  const key = ["data-palette", "data-mode", "data-theme"].map((n) => root.getAttribute(n)).join("|") + prefs.get("custom-css", "");
-  if (themeDefaultAccent.kept?.key === key) return themeDefaultAccent.kept.value;
-  const chosen = root.dataset.accent;
-  const inline = root.style.getPropertyValue("--accent");
-  const priority = root.style.getPropertyPriority("--accent");
-  delete root.dataset.accent;
-  root.style.removeProperty("--accent");
-  const value = getComputedStyle(root).getPropertyValue("--accent").trim();
-  if (chosen !== undefined) root.dataset.accent = chosen;
-  if (inline) root.style.setProperty("--accent", inline, priority);
-  themeDefaultAccent.kept = { key, value };
-  return value;
-}
-
-//: **A setting that needs another one on is dimmed, never dead** (the owner,
-//: 2026-11-01: "why are the glass controls disabled, i wanna use them").
-//: `.dependent-off` stays usable, and using it turns its parent on
-//: (`glassWake`, settings-controls.js). Only Performance mode, which says
-//: why, still holds the glass rows down (`.disabled-row`).
-function renderGlassRows() {
-  const perf = perfModeOn();
-  const glassOff = appearancePref("glass") !== "on";
-  $("glass-row").classList.toggle("disabled-row", perf);
-  for (const id of ["glass-sheen-row", "glass-controls-row", "glass-blur-row", "glass-opacity-row"]) {
-    $(id).classList.toggle("disabled-row", perf);
-    $(id).classList.toggle("dependent-off", glassOff && !perf);
-  }
-  const sheenOff = glassOff || appearancePref("glass-sheen") !== "on";
-  $("glass-sheen-strength-row").classList.toggle("disabled-row", perf);
-  $("glass-sheen-strength-row").classList.toggle("dependent-off", sheenOff && !perf);
-}
-
-function renderAppearance() {
-  renderThemePresets();
-  const holder = $("accent-swatches");
-  holder.replaceChildren();
-  for (const accent of ACCENTS) {
-    const button = document.createElement("button");
-    button.className = "accent-swatch";
-    //: Default is no accent at all, the palette's own: the swatch shows
-    //: that, not a fixed hex (owner, 2026-10-12: "the selected one should
-    //: match the default colour").
-    button.style.background = accent.name === "indigo" ? themeDefaultAccent() || accent.swatch : accent.swatch;
-    button.title = accent.label;
-    button.setAttribute("aria-label", `${accent.label} accent`);
-    // A custom colour wins, so no preset shows as active while it's set.
-    const customSet = Boolean(prefs.get("accent-custom", null));
-    button.classList.toggle("active", !customSet && accent.name === activeAccent());
-    button.addEventListener("click", () => {
-      prefs.remove("accent-custom"); // presets clear a custom colour
-      applyAccent(accent.name); // re-derives the inline colour from scratch
-      renderAppearance();
-    });
-    holder.appendChild(button);
-  }
-  renderCustomThemes();
-  // Seed the harmony picker from whatever accent is showing, so "Apply" on an
-  // untouched picker keeps the colour you already have rather than jumping to
-  // an arbitrary default.
-  //: Seeded a timer past the frame: the read settles the style of a page the
-  //: press has just rewritten, and was the press's largest cost (the lag
-  //: log: 295ms of a 376ms press, forced).
-  afterFrames(() => setTimeout(() => {
-    const showing = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-    if (/^#[0-9a-f]{6}$/i.test(showing)) $("harmony-base").value = showing;
-  }), 1);
-  $("contrast-toggle").checked = contrastOn();
-  _segActive("motion-seg", "motionChoice", MOTION.choice(appearancePref("motion")));
-  for (const b of document.querySelectorAll("#motion-seg button")) b.setAttribute("aria-pressed", String(b.classList.contains("active")));
-  $("ui-motion-toggle").checked = appearancePref("ui-motion") !== "off";
-  $("bg-art-toggle").checked = bgArtOn();
-  $("bg-intensity-row").classList.toggle("hidden", !bgArtOn());
-  $("progress-motion").value = appearancePref("progress-motion");
-  $("pref-show-thinking-words").checked = appearancePref("show-thinking-words") !== "off";
-  $("avatar-motion").value = appearancePref("avatar-motion");
-  $("avatar-follow").checked = appearancePref("avatar-follow") === "on";
-  $("avatar-buddy").value = appearancePref("avatar-buddy");
-  mountBuddyCustom();
-  mountBuddyActivities();
-  //: The menu's file reaches into the faces at load, so it waits for them.
-  afterCharacters(mountBuddyPresets);
-  try {
-    $("avatar-buddy-motion").value = prefs.get("avatar-buddy-motion", null) || "follow";
-  } catch (e) {
-    $("avatar-buddy-motion").value = "follow";
-  }
-  $("avatar-buddy-rest").value = prefs.get("avatar-buddy-rest", null) || "mains";
-  nameMarkBuddyMotionApply();
-  nameMarkBuddySizeSelect();
-  $("atlas-style").value = appearancePref("atlas-style");
-  $("assistant-avatar").value = appearancePref("assistant-avatar");
-  $("atlas-look").value = appearancePref("atlas-look");
-  $("face-look").value = appearancePref("face-look");
-  $("dash-mark").value = appearancePref("dash-mark");
-  renderProgressMotionHint();
-  $("bg-motion").value = appearancePref("bg-motion");
-  $("bg-motion-row").classList.toggle("hidden", !bgArtOn());
-  renderBgMotionHint();
-  $("perf-mode").value = appearancePref("perf");
-  const perfWhy = perfModeReason();
-  $("perf-mode-hint").textContent = perfWhy;
-  $("perf-mode-hint").classList.toggle("hidden", !perfWhy);
-  $("glass-toggle").checked = appearancePref("glass") === "on";
-  $("glass-sheen-toggle").checked = appearancePref("glass-sheen") === "on";
-  $("glass-controls-toggle").checked = appearancePref("glass-controls") === "on";
-  if ($("page-wash-toggle")) $("page-wash-toggle").checked = appearancePref("page-wash") === "on";
-  $("glass-sheen-strength").value = appearancePref("glass-sheen-strength");
-  $("glass-sheen-strength-value").textContent = `${appearancePref("glass-sheen-strength")}%`;
-  renderGlassRows();
-  $("bg-intensity").value = appearancePref("bg-intensity");
-  $("bg-intensity-value").textContent = `${appearancePref("bg-intensity")}%`;
-  renderBgStyleGrid();
-  renderBgStyleHint();
-  $("radius-slider").value = appearancePref("radius");
-  $("radius-value").textContent = `${appearancePref("radius")}px`;
-  $("glass-blur").value = appearancePref("glass-blur");
-  $("glass-blur-value").textContent = `${appearancePref("glass-blur")}px`;
-  $("glass-opacity").value = appearancePref("glass-opacity");
-  $("glass-opacity-value").textContent = `${appearancePref("glass-opacity")}%`;
-  $("zoom-slider").value = appearancePref("zoom");
-  $("zoom-value").textContent = `${appearancePref("zoom")}%`;
-  _segActive("border-style-seg", "borderChoice", appearancePref("border-style", "solid"));
-  $("shadow-intensity").value = appearancePref("shadow-intensity", "5");
-  $("shadow-intensity-value").textContent = `${appearancePref("shadow-intensity", "5")}%`;
-  window.valueField?.refresh();
-  $("accent-custom").value = prefs.get("accent-custom", null) || "#4664f0";
-  $("page-bg-custom").value = prefs.get("page-bg", null) || "#f5f7fb";
-  $("custom-css").value = prefs.get("custom-css", null) || "";
-  // Intensity only matters while the background art is on; using it turns the art on.
-  $("bg-intensity-row").classList.toggle("dependent-off", !bgArtOn());
-  renderPaletteGrid();
-  _segActive("theme-seg", "themeChoice", effectiveTheme());
-  _segActive("fontsize-seg", "fontsize", appearancePref("fontsize"));
-  //: Two lists, not wells (INBOX 670): a value no option carries (a font a
-  //: saved look set that the list does not offer) leaves the list on its
-  //: first row rather than on a blank.
-  $("font-seg").value = appearancePref("font");
-  $("density-seg").value = prefs.get("density", null) || "auto";
-  $("read-leading").value = appearancePref("read-leading");
-  $("read-measure").value = appearancePref("read-measure");
-  settingsReadouts.auto?.();
-}
-
-// A frozen background with no explanation reads as a broken app, which is
-// how it was reported. Say which setting is holding it still, and that
-// "Moving" will override it.
-//: The one case where this setting is *not* in charge, said where the choice
-//: is made rather than left to be discovered. "Always move" overrides this
-//: app's own Motion choice, Off; it deliberately does not override the operating
-//: system's, which can be on for a medical reason. `typingDots` still steps
-//: the dots through a colour there, so the indicator is never dead.
-function renderProgressMotionHint() {
-  const hint = $("progress-motion-hint");
-  if (!hint) return;
-  const choice = appearancePref("progress-motion");
-  let text = "";
-  if (choice === "always" && reducedMotionWanted()) {
-    text = "Moving anyway: Motion asks for less movement, and this setting overrides it. Choose Auto to follow Motion instead.";
-  } else if (choice === "still") {
-    text = "Held still. The dots step through a colour once a second so you can still tell work is happening.";
-  }
-  hint.textContent = text;
-  hint.classList.toggle("hidden", !text);
-}
-
-// The two seeded styles say what they grew from and what grew, so the
-// name-to-ecosystem link is visible rather than a hidden rule (the species
-// are the same ones bg-art.js draws: same strains, same genome).
-function renderBgStyleHint() {
-  const hint = $("bg-style-hint");
-  if (!hint) return;
-  if (typeof bgArtStrains !== "function") {
-    ensureModule("bgArt").then((ok) => ok && renderBgStyleHint());
-    return;
-  }
-  const style = bgArtStyle();
-  let text = "";
-  if ((style === "microbes" || style === "mycelium")) {
-    const seed = bgArtSeedText();
-    const names = bgArtStrains(seed, bgArtStrainCount(seed)).map(bgArtSpeciesName);
-    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
-    text = `Grown from "${seed}": ${list}. A new display name grows a new one.`;
-  }
-  hint.textContent = text;
-  hint.classList.toggle("hidden", !text);
-}
-
-function renderBgMotionHint() {
-  const hint = $("bg-motion-hint");
-  if (!hint) return;
-  const choice = appearancePref("bg-motion");
-  let text = "";
-  if (choice === "auto" && reducedMotionWanted()) {
-    text = MOTION.cause === "os"
-      ? "Held still because your system asks for reduced motion. Choose Moving here, or set Motion to Always on."
-      : "Held still because Motion is off above. Choose Moving to override it just for the background.";
-  }
-  hint.textContent = text;
-  hint.classList.toggle("hidden", !text);
-}
 
 // --- curated palettes -------------------------------------------------------------
 // The palette is a look; Mode (light/dark/system) is a separate axis. Every
@@ -3114,79 +1499,6 @@ function activePalette() {
   return PALETTES.some((p) => p.id === saved) ? saved : "default";
 }
 
-function renderPaletteGrid() {
-  const grid = $("palette-grid");
-  if (!grid) return;
-  const current = activePalette();
-  const dark = resolvedTheme() === "dark";
-  grid.replaceChildren();
-  for (const palette of PALETTES) {
-    const swatch = dark ? palette.dark : palette.light;
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "theme-card";
-    card.setAttribute("aria-pressed", String(palette.id === current));
-    card.title = palette.note;
-
-    const preview = document.createElement("span");
-    preview.className = "theme-preview";
-    // The preview must show *its own* palette, so these are inline.
-    preview.style.background = swatch.page;
-    preview.style.setProperty("--sw-card", swatch.card);
-    preview.style.setProperty("--sw-accent", swatch.accent);
-    preview.style.setProperty("--sw-border", swatch.border);
-
-    const name = document.createElement("span");
-    name.className = "theme-name";
-    name.textContent = palette.name;
-    const note = document.createElement("span");
-    note.className = "theme-note";
-    note.textContent = palette.note;
-
-    card.append(preview, name, note);
-    card.addEventListener("click", () => {
-      // A palette brings its own accent, and an accent chosen earlier sits at
-      // higher specificity: leaving it would make every palette come out the
-      // same colour, which reads as the picker not working. The accent row
-      // below is still there to deviate from the palette afterwards.
-      const hadAccent =
-        activeAccent() !== "indigo" || prefs.get("accent-custom", null);
-      prefs.remove("accent-custom");
-      applyCustomAccent(null);
-      applyAccent("indigo");
-      applyPalette(palette.id);
-      renderAppearance();
-      toast(
-        hadAccent
-          ? `Palette: ${palette.name}. Its own accent is back, pick another below if you'd rather.`
-          : `Palette: ${palette.name}.`
-      );
-    });
-    grid.appendChild(card);
-  }
-}
-
-function resetAppearance() {
-  for (const key of [
-    "fontsize", "font", "density", "glass", "perf", "motion", "ui-motion", "reply-motion", "progress-motion", "avatar-motion", "avatar-follow", "avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style", "assistant-avatar", "atlas-look", "face-look", "dash-mark", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances", "bg-intensity", "accent",
-    "contrast", "bgArt", "theme", "radius", "glass-blur", "glass-opacity",
-    "glass-sheen", "glass-sheen-strength", "glass-controls", "page-wash", "bg-style", "bg-motion", "palette", "themePreset",
-    "accent-custom", "page-bg", "custom-css", "zoom",
-  ]) {
-    prefs.remove(key);
-  }
-  delete document.documentElement.dataset.accent;
-  delete document.documentElement.dataset.contrast;
-  delete document.documentElement.dataset.theme;
-  applyCustomAccent(null);
-  applyPageBackground(null);
-  applyCustomCss("");
-  stopBgArt();
-  applyAppearance();
-  renderBrandLogo();
-  renderAppearance();
-  toast("Appearance reset to defaults.");
-}
 
 // --- generative background ---------------------------------------------------------
 //
@@ -3211,111 +1523,12 @@ function bgArtOn() {
 function stopBgArt() {
   //: Nothing to halt until bg-art.js has been fetched.
   if (typeof bgArtHalt === "function") bgArtHalt();
+  startBgArt.drawn = null;
 }
 
-// Which generative background to paint. Persisted like the other
-// appearance prefs (user asked for more variety of art).
+// Which generative background to paint, persisted like the other appearance prefs (more variety of art).
 const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift"];
-//: The cards (Brief 95): a name and one line each, shown lightest first by
-//: their measured cost (`BG_ART_COST`, bg-art.js).
-const BG_ART_INFO = {
-  aurora: ["Aurora", "Curtains of light"],
-  constellation: ["Constellation", "Stars at three depths"],
-  waves: ["Waves", "Rolling lines"],
-  bubbles: ["Floating orbs", "Rising glass bubbles"],
-  mesh: ["Mesh gradient", "Slow colour fields"],
-  microbes: ["Microbes", "An ecosystem grown from your name"],
-  mycelium: ["Mycelium", "A network grown from your name"],
-  dusk: ["Dusk", "A sky and a slow glow"],
-  ripples: ["Ripples", "Rings on still water"],
-  fireflies: ["Fireflies", "Soft lights wandering"],
-  rain: ["Rain", "Fine streaks falling"],
-  wander: ["Wander", "Pen strokes that walk"],
-  drift: ["Drift", "Slow colour noise"],
-};
-
-//: Built once, then only marked; the previews are drawn when the cards are
-//: on screen and again only when what they show (mode, accent, intensity,
-//: name) has changed.
-function renderBgStyleGrid() {
-  const grid = $("bg-art-style");
-  if (!grid) return;
-  if (typeof BG_ART_COST === "undefined") {
-    ensureModule("bgArt").then((ok) => ok && renderBgStyleGrid());
-    return;
-  }
-  if (!grid.childElementCount) {
-    const order = [...BG_ART_STYLES].sort((a, b) => BG_ART_COST[a] - BG_ART_COST[b]);
-    for (const name of order) {
-      const [label, note] = BG_ART_INFO[name];
-      const tier = bgArtTier(name);
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "theme-card bg-style-card";
-      card.dataset.bgStyle = name;
-      card.title = `${label}: ${note.toLowerCase()}. ${tier}, about ${BG_ART_COST[name].toFixed(1)}ms a frame.`;
-      const preview = document.createElement("canvas");
-      preview.className = "theme-preview bg-style-preview";
-      preview.width = 160;
-      preview.height = 90;
-      const title = document.createElement("span");
-      title.className = "theme-name";
-      title.textContent = label;
-      //: The cost is a facts row of its own, so a long name never pushes the
-      //: label onto a second line on some cards and not others.
-      const facts = document.createElement("span");
-      facts.className = "bg-style-facts"; // not a `.row`: a Settings row wraps, and this line never does
-      const ms = document.createElement("span");
-      ms.className = "theme-note";
-      ms.textContent = `${BG_ART_COST[name].toFixed(1)}ms a frame`;
-      facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`), ms);
-      const line = document.createElement("span");
-      line.className = "theme-note";
-      line.textContent = note;
-      card.append(preview, title, facts, line);
-      card.addEventListener("click", () => {
-        prefs.set("bg-style", name);
-        if (!bgArtOn()) toggleBgArt(true);
-        else startBgArt();
-        renderAppearance();
-      });
-      grid.append(card);
-    }
-  }
-  const current = bgArtStyle();
-  for (const card of grid.children) {
-    const on = card.dataset.bgStyle === current;
-    card.classList.toggle("active", on && bgArtOn());
-    card.setAttribute("aria-pressed", String(on && bgArtOn()));
-  }
-  if (!grid.closest("details")?.open) return;
-  const o = {
-    dark: document.documentElement.dataset.mode === "dark",
-    accent: currentAccentHex(),
-    density: Math.max(0.25, (Number(appearancePref("bg-intensity")) || 90) / 90),
-    seedText: bgArtSeedText(),
-  };
-  const key = JSON.stringify(o);
-  if (grid.dataset.drawn === key) return;
-  grid.dataset.drawn = key;
-  //: One preview a frame, so opening the section never holds a frame for
-  //: all eleven at once.
-  const cards = [...grid.children];
-  const next = () => {
-    const card = cards.shift();
-    if (!card || grid.dataset.drawn !== key) return;
-    try {
-      bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas"));
-    } catch (err) {
-      console.warn("Background preview failed:", err);
-    }
-    requestAnimationFrame(next);
-  };
-  requestAnimationFrame(next);
-}
-// One source of truth for the chosen style. This used to read a "bgArtStyle"
-// key that nothing writes any more (the picker saves "bg-style"), so the
-// builder always fell back to aurora no matter what was selected.
+// One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
   return BG_ART_STYLES.includes(saved) ? saved : "aurora";
@@ -3369,37 +1582,31 @@ function startBgArt() {
     return;
   }
   const bgStyle = bgArtStyle();
-  //: No p5: the art draws on its own canvas (bg-art.js), so it mounts at
-  //: once, including the one boot-time call to this function that used to
-  //: arrive before p5 had loaded and wait for it.
-  // Intensity drives how much is on screen, not just the CSS opacity.
+  //: No p5: the art draws on its own canvas (bg-art.js) and mounts at once. Intensity drives how much is on screen.
   const intensity = Number(appearancePref("bg-intensity")) || 90;
-  bgArtRun({
+  const run = {
     style: bgStyle,
     dark: document.documentElement.dataset.mode === "dark",
-    // Whatever colour the app is wearing, accent picker or curated palette.
-    accent: currentAccentHex(),
-    // The intensity slider scales how much is actually on screen, so each
-    // style decides its own population from one number.
+    accent: currentAccentHex(), // whatever colour the app is wearing, accent picker or curated palette
+    // The intensity slider scales how much is on screen; each style decides its own population from one number.
     density: Math.max(0.25, intensity / 90),
     // The seeded styles (microbes, mycelium) grow their species from it.
     seedText: bgArtSeedText(),
     still: reduceMotion,
     requested: bgMotion === "moving",
     restart: () => { if (bgArtOn()) startBgArt(); },
-  });
+  };
+  //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider
+  //: rebuilt the background, 11 rebuilds for an 11-step drag). Every appearance change re-applies the palette, which
+  //: asks for the art again; it is drawn anew only when what it is drawn from differs from what is on screen.
+  //: Density is left out of what counts: it follows the intensity slider, whose release rebuilds on purpose (settings-controls.js).
+  const { restart, density, ...drawnFrom } = run;
+  const key = JSON.stringify(drawnFrom);
+  if (key === startBgArt.drawn && document.querySelector(".bg-art-canvas")) return;
+  startBgArt.drawn = key;
+  bgArtRun(run);
 }
 
-function toggleBgArt(on) {
-  prefs.set("bgArt", on ? "on" : "off");
-  //: Updates data-bg-art so the cards adjust with it, and, with the art on,
-  //: restarts it: `applyPalette` rebuilds the art from the accent (audit 1029
-  //: X15). A second `startBgArt` here mounted it twice per switch.
-  applyAppearance();
-  if (!on) stopBgArt();
-  //: The constellation moves only with it on (INBOX 1530 d).
-  refreshArtForTheme();
-}
 
 $("theme-btn").addEventListener("click", toggleTheme);
 $("theme-btn").addEventListener("contextmenu", (e) => { e.preventDefault(); openAppearancePanel(); });
@@ -3411,8 +1618,9 @@ window.matchMedia("(prefers-reduced-transparency: reduce)").addEventListener("ch
 //: The system's request changed under an open page: repaint what reads it.
 document.addEventListener("motionchange", () => {
   applyAppearance();
-  renderBgMotionHint();
-  renderProgressMotionHint();
+  //: Both hints live with the Appearance pane (settings-appearance.js); there is nothing to repaint until Settings has been opened.
+  window.renderBgMotionHint?.();
+  window.renderProgressMotionHint?.();
   if (reducedMotionWanted()) stopBgArt();
   else if (bgArtOn()) startBgArt();
   renderBrandLogo();
@@ -3420,36 +1628,14 @@ document.addEventListener("motionchange", () => {
 
 // Settings modal (Wave A).
 $("settings-btn").addEventListener("click", () => openSettingsModal());
-$("settings-close").addEventListener("click", closeSettingsModal);
-$("settings-peek").addEventListener("click", () => setSettingsPeek(!settingsPeekIsOn()));
-
+//: The first sign Settings is about to open (the gear under the pointer, in focus or touched) starts the fetch of its
+//: body (L-world-class-760), which then parses ahead in idle slots while the click lands. Settings opened any
+//: other way (the palette, a link, a key) fetches in `openSettingsModal` before it builds.
+for (const type of ["pointerover", "focusin", "touchstart"]) $("settings-btn").addEventListener(type, () => SURFACES.load("settings"), { passive: true });
+$("settings-close").addEventListener("click", () => closeSettingsModal());
+$("settings-peek").addEventListener("click", () => setSettingsPeek(!$("settings-modal").classList.contains("peeking")));
 
 wireBackdropClose($("settings-modal"), () => closeSettingsModal()); // backdrop click
-//: **A section chosen with the pointer hands the keys to the pane** (INBOX
-//: 426 u: "keeps scroll jumping me between sections"). A click left the
-//: focus on the nav button, and the nav's own arrow keys (above) walk the
-//: sections, so the reading keys a person then pressed to scroll the page
-//: they had just opened switched them to the next one, back to its top:
-//: measured, three ArrowDowns from Appearance landed on Import & export
-//: with the pane never moved, and PageDown and Space did nothing at all.
-//: A press from the keyboard (`detail` 0) keeps the focus in the list,
-//: where the arrows are what a keyboard user expects.
-function focusSettingsPane() {
-  document.querySelector("#settings-modal .modal-content")?.focus({ preventScroll: true });
-}
-
-//: **Focus lands on the section's heading after a switch** (INBOX 444). The
-//: pane used to take the focus itself, which a screen reader announces as
-//: nothing; the heading says where you are, and the reading keys still scroll
-//: the pane because a focused heading's nearest scrolling ancestor is the pane.
-function focusSettingsHeading(name) {
-  const pane = $(`settings-${name}`);
-  const head = pane?.querySelector(":scope > .settings-pane-title h3, :scope > .help-head h3, h3");
-  if (!head) return focusSettingsPane();
-  head.tabIndex = -1;
-  //: A frame on: the section was just switched, and focusing laid it out inside the press.
-  afterFrames(() => head.focus({ preventScroll: true }), 1);
-}
 
 //: A group heading (INBOX 697) is in the loop too: a press on it opens its
 //: group's first page rather than doing nothing.
@@ -3544,9 +1730,7 @@ function taskLogButton(item) {
   return rowActions([{ label: "ph:scroll Logs", title: "Open the log, filtered to this run", run: () => openTaskLog(item) }], "Logs");
 }
 
-
 let logFilterDebounceTimeout;
-
 
 // --- initial paint (relocated from app.js's own top-level wiring) ----------
 //
@@ -3561,6 +1745,10 @@ applyAppearance();
 // glass and the animations off without being asked, and a person who set up
 // their look on a bigger machine deserves to know where that went. Never
 // repeated, and never shown when the mode was chosen by hand.
+//: Shared with settings-health.js and settings-controls-appearance.js, so they stay here (the pane tools wrap).
+let samplingState = null;
+let samplingSaveTimer;
+
 function noticePerfMode() {
   if (appearancePref("perf") !== "auto" || !perfModeOn()) return;
   if (prefs.get("perf-noticed", null) === "yes") return;
@@ -3580,161 +1768,8 @@ if (bgArtOn()) startBgArt();
 // app.js's own): draw once everything this file owns is defined too.
 renderBrandLogo();
 
-// --- advanced response settings (sampling) -------------------------------------
-//
-// Asked for directly: expose top-k, top-p, repeat penalty and the rest,
-// "because different models require different parameters to get the same
-// result", and detect them per model if that is possible.
-//
-// It is, and the detection is not a guess: a GGUF ships its author's
-// recommended parameters, Ollama reports them in /api/show, and the server
-// reads them (see ai/sampling.py). Every row therefore starts at what the
-// model itself asks for, and says so, "0.6 because this model recommends it"
-// and "0.6 because you set it" are different facts and only the second has
-// anything to revert to.
-//
-// The knob table comes from the server rather than being repeated here, for
-// the same reason the file-type table does: a slider whose range disagrees
-// with what the backend accepts is a bug nobody can see until a request is
-// rejected.
-let samplingState = null;
-let samplingSaveTimer;
 
-async function loadSamplingSettings() {
-  const box = $("sampling-box");
-  if (!box) return;
-  samplingState = await apiJson("/models/sampling", { silent: true }).catch(() => null);
-  renderSamplingRows();
-}
-
-
-
-
-// --- settings rows: one shape, and the prose out of the way ------------------
-//
-// Reported: "there is often a spacing issue between elements and excessive
-// paragraph texts in places", with a screenshot of Settings, and later
-// "fix and reimagine the ui design for the settings pages".
-//
-// Measured before this: **six paragraphs over 160 characters, the longest
-// 385**, and setting rows at 22px, 37px and 91px, a four-fold height spread
-// decided entirely by whether a row happened to carry an explanation. A list
-// whose items are three different sizes is not a list you can scan, and the
-// scan is the whole job of a settings page: find the one switch you came for.
-//
-// The prose itself is good and worth keeping, it explains *consequences*,
-// which is exactly what a settings hint should do and what most apps omit.
-// So it is not cut; it is collapsed. Every row is the same height at rest,
-// with a hint one click away on the rows that have one.
-//
-// Long ones only. A six-word hint costs nothing to read and hiding it behind
-// a control would be more chrome than text, the threshold is where a hint
-// stops being a label's tail and starts being a paragraph.
-const SETTINGS_HINT_INLINE_CHARS = 90;
-//: Ids for switches that had none, so their label can name them (below).
-let settingSwitchSeq = 0;
-
-function collapseLongSettingHints(root) {
-  const scope = root || document.getElementById("settings-modal");
-  if (!scope) return;
-  // Any depth, not `label > small`: most hints sit inside a `<span>` that
-  // wraps the label's text, so a direct-child selector matched none of the
-  // twenty-three that exist. Checked live rather than assumed, the first
-  // version of this ran, found nothing, and changed no measurement.
-  //: `.setting-label` rows (a label word beside a select) carry the same
-  //: hints; their long ones collapse the same way (Brief 4).
-  //: Not a hint with an id: that is a status line a render fills and empties
-  //: (`renderProgressMotionHint`, the perf, art and clear lines). Collapsed
-  //: while it had words, it left a stray '?' on a line of its own once the
-  //: render emptied it (the owner, 2026-11-01, Progress indicators).
-  for (const hint of scope.querySelectorAll("label small.muted:not([id]), .setting-label small.muted:not([id])")) {
-    if (hint.dataset.collapsible) continue;
-    const text = (hint.textContent || "").trim();
-    if (text.length <= SETTINGS_HINT_INLINE_CHARS) continue;
-    hint.dataset.collapsible = "1";
-    hint.classList.add("setting-hint", "is-collapsed");
-
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "ghost small icon-only setting-hint-toggle";
-    setLabel(toggle, "ph:question");
-    // The label text, so the control says which setting it explains rather
-    // than being one of a column of identical "?"s to a screen reader.
-    const label = (hint.parentElement.textContent || "")
-      .replace(text, "")
-      .trim()
-      .slice(0, 60);
-    toggle.title = `What does “${label}” do?`;
-    toggle.setAttribute("aria-label", toggle.title);
-    toggle.setAttribute("aria-expanded", "false");
-    // The same popover every other "?" in this app opens (app.js), rather
-    // than this control's own inline expand, reported directly: "the search
-    // relevance '?' popup tooltip is completely different from all other
-    // tooltips like it, same with the 'keep the ai on this machine' tooltip".
-    // `wireHelpPopover` handles the click (including the preventDefault a
-    // hint living inside a <label> needs, or opening it would toggle the very
-    // setting it explains), the placement, and all three ways it closes.
-    wireHelpPopover(toggle, hint);
-    // **On the label's own line, not under it.** Reported with a
-    // screenshot ("the 'keep the ai on this machine' line in settings needs
-    // visual fixing and alignment"): this used to be
-    // `hint.insertAdjacentElement("afterend", toggle)`, which made the
-    // button a sibling of the label text inside `.setting-check > span`, 
-    // and that span is a flex *column*, so every element child becomes its
-    // own row. The "?" sat on a line of its own beneath the setting it
-    // explains, which reads as a broken row rather than a control.
-    //
-    // Wrapping the label's leading nodes and the button together in one
-    // flex row fixes it structurally instead of fighting the column with
-    // margins: text and "?" share a line, the hint still opens underneath.
-    // The disclosure order stays correct for a screen reader too, the
-    // button now precedes the region its `aria-expanded` describes.
-    const parent = hint.parentElement;
-    // **A `.setting-check` row puts the "?" in the right-hand control
-    // cluster, next to the switch, not mid-sentence.** Reported: "the 'keep
-    // the AI on this machine' toggle and '?' icon need to be swapped and
-    // properly aligned." Measured before the change: the label text ran to
-    // x=724, the "?" sat at 732 as a 32px circle, and the switch was at
-    // 1089: 325 pixels of empty row between two controls that belong to
-    // each other, with the heavier of the two interrupting the sentence.
-    //
-    // `.setting-check` is a grid (04-chat-dock-appearance.css), and its
-    // whole point is that the switches down a group form one straight
-    // right edge. So the button becomes a grid item of its own in the
-    // column beside the switch, rather than a child of the label span.
-    // Every other label shape in Settings is flex or block flow with no
-    // such column, and there the button still needs the wrapping row
-    // below: a bare child of `.setting-check > span` (a flex *column*)
-    // lands on a line of its own under the label, which is what the
-    // previous report about this same row was.
-    const settingCheck = parent.closest(".setting-check");
-    if (settingCheck) {
-      const box = settingCheck.querySelector("input[type=checkbox]");
-      settingCheck.insertBefore(toggle, box);
-      //: **The row's words must still toggle the row's switch.** A label
-      //: activates its first labelable descendant, and the "?" is a button,
-      //: placed above, before the checkbox: pressing "Keep Atlas on this
-      //: machine" opened its help and left the setting as it was (found by the
-      //: deepflows sweep). Naming the checkbox with `for` is what a label
-      //: uses when it has one, wherever the button sits.
-      if (box && settingCheck.tagName === "LABEL") {
-        if (!box.id) box.id = `setting-switch-${++settingSwitchSeq}`;
-        settingCheck.htmlFor = box.id;
-      }
-      continue;
-    }
-    const row = document.createElement("span");
-    row.className = "setting-hint-row";
-    while (parent.firstChild && parent.firstChild !== hint) {
-      row.appendChild(parent.firstChild);
-    }
-    row.appendChild(toggle);
-    parent.insertBefore(row, hint);
-  }
-}
-window.collapseLongSettingHints = collapseLongSettingHints;
-
-// --- the Guide's names (the chat itself is help-chat.js, a lazy bundle) ----
+// --- the Guide's name (the chat itself is help-chat.js, a lazy bundle; its title and line are there too) ----
 //: The guide's name, read from here everywhere the interface says it
 //: (CHAT_PLAN.md decision 15). `help_chat.GUIDE_NAME` is the same word on the
 //: server, where the model is told it.
@@ -3743,34 +1778,6 @@ window.collapseLongSettingHints = collapseLongSettingHints;
 //: same word. The guide is the same Atlas wearing its "about the app" hat.
 const GUIDE_NAME = AI_NAME;
 
-//: **What the panel calls itself.** The owner, 2026-09-20: "the atlas help
-//: panel needs a better title to make it evident that it is the guide". The
-//: head said "Atlas" and nothing else, which names the speaker and not the
-//: surface: a person who has not read the help does not know whether this is
-//: the chat that reads their notes or the one that does not. "Atlas guide"
-//: says which of the app's two assistants this is in the two words the head
-//: has room for, and it is still derived from the one name, so a rename
-//: still costs one edit. The sheet's accessible label is this same string
-//: rather than the bare name: a visible title and an accessible name that
-//: disagree is a screen reader describing a different panel.
-const GUIDE_TITLE = `${GUIDE_NAME} guide`;
-
-//: The line under it, and the reason it changed with the title: "About the
-//: app, never your notes" says what the guide will not do before it says what
-//: it does. DESIGN.md's rule is one line of description per section, so that
-//: one line is the whole budget, and it was spending it on a disclaimer that
-//: the '?' popover, the empty state and the composer's own hint all carry
-//: too. What it says instead is where the answers come from, which is the
-//: fact that makes the panel worth opening.
-//:
-//: **One line, and it has to fit on one** (INBOX 270 part 4). The previous
-//: wording was 41 characters in a 251px column at `--text-sm` and wrapped at
-//: 1440 and 1024 both, leaving "text" alone on a second line and the head
-//: 63px tall against the agent activity panel's 37. Thirty characters says
-//: the same thing and fits with room to spare; the CSS still ellipsises it,
-//: so a longer translation cannot put the second line back.
-const GUIDE_LINE = "Answers from the app's own help";
-
 //: The header's '?' became the status bar's Guide slot with INBOX 207;
 //: app.js binds that one, because the status bar is its markup and it can
 //: reach this function through `window` by the time a click happens.
@@ -3778,108 +1785,6 @@ $("settings-guide-btn")?.addEventListener("click", () => openHelpChat());
 //: The avatar in the Settings head is the way to the profile from every pane.
 $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("preferences"));
 
-
-
-
-//: **Long Settings panes fold their tuned-once groups** (INBOX 424 m:
-//: Appearance was 4,115px with 151 controls). Each group is a
-//: `details.settings-fold` carrying a `data-fold-key` (DESIGN.md, the recipe
-//: index): the markup says which one starts open (the first), and after
-//: that the reader's own choice is kept, per group, in this browser. Open is
-//: a property of how the pane is used rather than of one visit, which is the
-//: recipe's own rule. A deep link opens the fold it lands in
-//: (`openSettingsModal`), and that counts as opening it.
-const SETTINGS_FOLDS_KEY = "settingsFolds";
-
-function settingsFoldState() {
-  try {
-    const saved = prefs.json(SETTINGS_FOLDS_KEY, {});
-    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-  } catch {
-    return {};
-  }
-}
-
-function wireSettingsFolds() {
-  const state = settingsFoldState();
-  for (const fold of document.querySelectorAll("#settings-modal details.settings-fold[data-fold-key]")) {
-    const key = fold.dataset.foldKey;
-    if (typeof state[key] === "boolean") fold.open = state[key];
-    fold.addEventListener("toggle", () => {
-      const now = settingsFoldState();
-      now[key] = fold.open;
-      try {
-        prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
-      } catch {
-        // A private window: the fold still works, it just is not remembered.
-      }
-    });
-    //: A '?' on a folded group's head explains what is inside it, so
-    //: pressing it opens the group too. It sits beside the summary rather
-    //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
-    fold.parentElement?.querySelector(":scope.fold-help-wrap > .fold-help")?.addEventListener("click", () => {
-      fold.open = true;
-    });
-  }
-}
-
-//: **A fold head's '?' is beside its `<summary>`, drawn where it was in it**
-//: (INBOX 433). A button inside a summary is a control inside a control:
-//: axe-core's nested-interactive (WCAG 4.1.2) counted six in Settings, and
-//: a screen reader announced the fold and could not reach its '?' as one.
-//: So the '?' is the wrapper's first child (before the fold, so the Tab
-//: order is the '?' and then the head, not the '?' after everything the
-//: open fold holds), and the summary keeps an empty `.fold-help-slot` of the
-//: button's size where the button was, so the head is laid out exactly as
-//: before. This puts the button over its slot. Measured, because the slot
-//: moves with the head's height, which differs by surface and by pointer
-//: (36px, 44, 46, 50 measured; `scratchpad/ui-sweeps/foldhelp.js`); a
-//: `ResizeObserver` on the wrapper and the summary re-places it whenever
-//: either changes size, which is also when a hidden pane is first shown.
-//: **The rects are divided by the dialog's own scale** (INBOX 1514): Settings
-//: rises from `scale: 0.985` over 240ms (08-consistency.css, the dialog
-//: motion), the observer fires on the first laid-out frame, and a bounding
-//: rect is drawn size, so the offsets came out short of the real ones (up to
-//: 9.8px at 1440) and stayed, because a scale changes no layout size and the
-//: observer never fires again. The wrapper's computed `width` is its layout
-//: width, the same on every frame, so the ratio is the scale at that moment.
-function placeFoldHelp(wrap) {
-  const help = wrap.querySelector(":scope > .fold-help");
-  const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
-  if (!help || !slot || !slot.offsetParent) return;
-  const box = wrap.getBoundingClientRect();
-  const at = slot.getBoundingClientRect();
-  const layoutWidth = parseFloat(getComputedStyle(wrap).width);
-  const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
-  help.style.top = `${(at.top - box.top) / scale}px`;
-  help.style.left = `${(at.left - box.left) / scale}px`;
-  help.style.right = "auto";
-}
-
-function wireFoldHelps() {
-  const wraps = document.querySelectorAll("#settings-modal .fold-help-wrap");
-  if (!wraps.length || typeof ResizeObserver !== "function") return;
-  const observer = new ResizeObserver((entries) => {
-    const seen = new Set();
-    for (const entry of entries) {
-      const wrap = entry.target.closest(".fold-help-wrap");
-      if (wrap && !seen.has(wrap)) {
-        seen.add(wrap);
-        placeFoldHelp(wrap);
-      }
-    }
-  });
-  for (const wrap of wraps) {
-    observer.observe(wrap);
-    const summary = wrap.querySelector(":scope > details > summary");
-    if (summary) observer.observe(summary);
-  }
-}
-
-//: The folds are in Settings' lazy body (settings-body.js), not in the page at
-//: boot: run when it is built, or the '?' is never placed and no fold remembers.
-onSurface("settings", wireFoldHelps);
-onSurface("settings", wireSettingsFolds);
 
 // --- Last run of each job (INBOX 438) ------------------------------------------
 //
@@ -3979,7 +1884,7 @@ async function refreshJobRuns() {
   } finally {
     jobRunsInFlight = false;
   }
-  renderJobOverview();
+  window.renderJobOverview?.(); // settings-sections.js, with the Settings bundle; the list is only in the page once Settings is open
   const lines = [...document.querySelectorAll("[data-job-line]")];
   for (const el of lines) paintJobLine(el);
   clearTimeout(jobRunsTimer);
@@ -3988,66 +1893,29 @@ async function refreshJobRuns() {
   if (running && authToken()) jobRunsTimer = setTimeout(refreshJobRuns, 2000);
 }
 
-// Settings, Background tasks, Background jobs: every kind in one column,
-// the ones that have never run included, so the absence of a job reads as
-// "not run yet" rather than "this app cannot do that".
-function renderJobOverview() {
-  const list = $("job-runs-list");
-  if (!list || !jobRunsList) return;
-  const reports = jobRunsList.map((run) => run.report || "").join();
-  if (list.children.length === jobRunsList.length && list.dataset.reports === reports) return;
-  list.dataset.reports = reports;
-  list.replaceChildren();
-  for (const run of jobRunsList) {
-    const li = document.createElement("li");
-    const name = document.createElement("strong");
-    name.textContent = run.label;
-    const line = document.createElement("p");
-    line.className = "status job-line";
-    line.setAttribute("role", "status");
-    line.dataset.jobLine = run.kind;
-    line.dataset.jobBare = "1";
-    li.append(name, line);
-    //: The last import's page of counts and skipped items (ledger 1406).
-    if (run.report) {
-      const page = smallButton("ph:file-text Report", `Open the report of the last ${run.label.toLowerCase()}`, async () => {
-        if (await ensureModule("appImport")) openImportReport(run.report);
-      });
-      page.classList.add("quiet");
-      li.append(page);
-    }
-    //: A scheduled pass says when it runs and has Run now (INBOX 713, the
-    //: owner: "is it possible to manually run them").
-    if (run.can_run) {
-      const when = document.createElement("p");
-      when.className = "muted task-detail";
-      when.textContent = run.schedule || "";
-      const go = smallButton("ph:play Run now", `Run ${run.label} now`, async () => {
-        const result = await apiJson(`/jobs/passes/${encodeURIComponent(run.kind)}/run`, { method: "POST" }).catch((e) => ({ started: false, failed: true, error: e, message: e.message }));
-        //: Already running is an expected answer, a plain toast; a request
-        //: that threw is a fault, the red one.
-        if (result.failed) toast(result.error.message, true);
-        else toast(result.message, "info");
-        refreshBackgroundTasks();
-      });
-      go.classList.add("job-run-now", "quiet");
-      li.append(when, go);
-    }
-    list.appendChild(li);
-  }
-}
 
-// A beat after a button inside a block with a line is pressed, and again once
-// the job has had time to finish: the line then shows "Running…" and keeps
-// itself fresh, or shows the ending of something quick.
+// After a button inside a block with a line is pressed, the line is asked
+// again until it changes: it then shows "Running…" and keeps itself fresh, or
+// shows the ending of something quick. **Until it changes, not twice**: a job
+// can wait its turn on the pool's lane (measured 2026-11-29: a rebuild queued
+// 9 s behind the start-up work, then ran in 9 ms), and the fixed 0.5 s and 3 s
+// looks both read "not run yet", so the line never showed the run.
 document.addEventListener("click", (event) => {
+  const JOB_LINE_WATCH_MS = 30000;
   const button = event.target.closest && event.target.closest("button");
   if (!button) return;
   for (let node = button.parentElement; node && node !== document.body; node = node.parentElement) {
-    if (node.querySelector("[data-job-line]")) {
-      setTimeout(refreshJobRuns, 500);
-      setTimeout(refreshJobRuns, 3000);
+    const line = node.querySelector("[data-job-line]");
+    if (line) {
+      const before = line.textContent;
+      const until = Date.now() + JOB_LINE_WATCH_MS;
+      const look = async () => {
+        await refreshJobRuns();
+        if (line.isConnected && line.textContent === before && Date.now() < until) setTimeout(look, 1500);
+      };
+      setTimeout(look, 500);
       return;
     }
   }
 });
+

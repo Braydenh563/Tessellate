@@ -29,11 +29,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
+from tests._css_paths import sheets
+from tests._layers import z_in
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
-CSS08 = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+AV = frontend_text("avatars.js")
+CSS08 = sheets("05-sidebars-themes.css", "characters-lazy.css")
 
 
 def _fn(name: str, src: str = AV) -> str:
@@ -149,4 +151,6 @@ def test_the_shutter_is_wired_into_the_band() -> None:
     assert "overflow: clip;" in shutter_css
     # On the top bar itself it rides nothing, in a band over the bar (40).
     band_css = CSS08[CSS08.index("#nm-buddy-band {") :]
-    assert "z-index: 44;" in band_css[: band_css.index("}")]
+    shell = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
+    bar = shell[shell.index("header#top-bar {") :]
+    assert z_in(band_css[: band_css.index("}")]) > z_in(bar[: bar.index("}")]), "a band over the top bar"

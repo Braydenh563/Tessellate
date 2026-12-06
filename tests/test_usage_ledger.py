@@ -58,7 +58,7 @@ def test_the_ledger_is_never_sent_anywhere():
 
 
 def test_simple_mode_hides_three_tabs_and_keeps_four():
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
     rule = css.split(':root[data-simple="on"] #tab-bar button[role="tab"]', 1)[1].split("}", 1)[0]
     hidden = set(re.findall(r'\[data-tab="(\w+)"\]', rule))
     assert hidden == {"graph", "timeline", "reminders"}
@@ -96,3 +96,23 @@ def test_the_capture_page_saves_one_line_and_names_its_command(client):
     assert 'call("/entries", "POST"' in js and '"X-Auth-Token"' in js
     command = client.get("/capture/command").json()["command"]
     assert command.endswith("--capture")
+
+
+def test_restore_puts_cleared_counts_back_and_summary_names_its_start(client):
+    client.post("/usage", json={"features": ["tab:notes", "tab:notes"]})
+    before = client.post("/usage/summary", json={"known": []}).json()
+    assert before["since"] == clock.today().isoformat()
+    client.delete("/usage")
+    emptied = client.post("/usage/summary", json={"known": []}).json()
+    assert emptied["features"] == []
+    sent = client.post("/usage/restore", json={"features": [*before["features"], {"name": "bad name!", "count": 5}]}).json()
+    assert sent["restored"] == 1
+    after = client.post("/usage/summary", json={"known": []}).json()
+    assert [(f["name"], f["count"]) for f in after["features"]] == [("tab:notes", 2)]
+
+
+def test_the_unused_line_claims_ninety_days_only_for_a_notebook_that_old():
+    """The unused line claims ninety days only for a notebook that old: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
+    text = (ROOT / "frontend" / "js" / "usage-ledger.js").read_text(encoding="utf-8")
+    assert "summary.since" in text and '"Not used yet"' in text
+    assert '"/usage/restore"' in text and 'offerUndo("Clear usage counts"' in text

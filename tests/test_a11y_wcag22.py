@@ -13,8 +13,8 @@ Each test pins one finding as it was measured in Chromium:
 import re
 from pathlib import Path
 
-from tests._app_js import with_pieces
-from tests._css_paths import css_text
+from tests._app_js import with_pieces, frontend_text
+from tests._css_paths import FORMER_08, FORMER_10, css_text, sheets
 from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,9 +23,13 @@ CSS = FRONTEND / "css"
 
 
 def _read(name: str) -> str:
-    text = (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
+    text = frontend_text(name) if name.startswith("whiteboard") or name == "note-edit-panels.js" else (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
     #: documents.js and its CodeMirror view glue (documents-view.js, D21) are one file to these checks.
-    return text + _read("documents-view.js") if name == "documents.js" else text
+    if name == "documents.js":
+        from tests._app_js import documents_text
+
+        return documents_text() + _read("documents-view.js")
+    return text
 
 
 def _function(source: str, name: str) -> str:
@@ -41,7 +45,7 @@ def test_one_main_landmark_wraps_the_tab_pages():
     main = html[html.index('<main id="app-main">'):html.index("</main>")]
     for tab in ("dashboard", "notes", "chat", "timeline", "graph", "documents", "reminders", "library"):
         assert f'id="tab-{tab}"' in main, tab
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets(*FORMER_08)
     assert re.search(r"#app-main \{\s*display: contents;\s*\}", css)
     # No rule still names the inner element by its old tag.
     for path in CSS.glob("*.css"):
@@ -49,7 +53,7 @@ def test_one_main_landmark_wraps_the_tab_pages():
 
 
 def test_every_resize_grip_states_its_value():
-    sheets = _read("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     track = _function(sheets, "trackSeparatorValue")
     for attr in ("aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"):
         assert attr in track
@@ -80,7 +84,7 @@ def test_dimmed_labels_are_dimmed_by_colour_not_opacity():
 
 
 def test_a_list_of_button_rows_is_a_group():
-    dash = _read("dashboard.js")
+    dash = frontend_text("dashboard.js")
     assert 'if (!ul.hasAttribute("role")) ul.setAttribute("role", "group");' in _function(dash, "dashActionRow")
     assert 'list.setAttribute("role", "group");' in dash
     assert 'id="ask-history-list" class="ask-history-list" role="group"' in _read("index.html")
@@ -112,7 +116,7 @@ def test_find_anything_is_a_listbox_only_while_it_lists():
 def test_the_keyboard_lands_somewhere_after_every_note_step():
     # notekeys.js: F2 left the focus on <body>, Escape too, and a move by the
     # chooser too; a chooser opened on its X, so Enter closed it.
-    notes = _read("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "else focusBodyAfterRender = id;" in _function(notes, "openNoteEditor")
     assert "focusNoteRow(back)" in _function(_read("note-edit-panels.js"), "closeNoteForm")
     # Since notes N11 the guard (only when focus is lost) and the focus call
@@ -122,7 +126,7 @@ def test_the_keyboard_lands_somewhere_after_every_note_step():
     contract = _function(notes, "restoreFocusTo")
     assert "here !== document.body" in contract and "el.focus(" in contract
     assert "if (!many) focusNoteRow(noteIds[0]);" in _js_scope.unwrapped(_read("categories-panel.js"))
-    sheet = _function(_read("phone-shell.js"), "openSheet")
+    sheet = _function(frontend_text("phone-shell.js"), "openSheet")
     assert "'.sheet-row[aria-current=\"true\"]'" in sheet
     assert "ArrowDown: 1, ArrowUp: -1" in sheet
 
@@ -137,10 +141,10 @@ def test_focus_is_never_hidden_under_sticky_or_floating_furniture():
     assert ".tab-page:has(> .dock-fab) .tab-main {\n    scroll-padding-bottom:" in misc
     side = (CSS / "05-sidebars-themes.css").read_text(encoding="utf-8")
     assert "#tab-notes .tab-main,\n#tab-library,\n#tab-library .tab-main {\n  scroll-padding-top:" in side
-    resp = (CSS / "10-responsive.css").read_text(encoding="utf-8")
+    resp = sheets(*FORMER_10)
     short = resp[resp.index("@media (max-height: 420px) {"):]
     assert ".notes-subtabs,\n  .library-subtabs {\n    position: static;" in short
-    assert 'const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";' in _read("phone-shell.js")
+    assert 'const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";' in frontend_text("phone-shell.js")
 
 
 def test_single_key_shortcuts_can_be_turned_off():
@@ -148,7 +152,9 @@ def test_single_key_shortcuts_can_be_turned_off():
     # way to turn them off.
     wiring = _read("settings-wiring.js")
     assert "const singleKeys = singleKeysOn();" in wiring
-    assert "if (!burst && singleKeys && !boardOwns) {" in wiring
+    # A named key (F2) is not a character key and stays on (built with L-ui-modernisation-14).
+    assert "if (!burst && !boardOwns) {" in wiring
+    assert "(singleKeys || def.keys.length > 1) && matchesShortcut(e, def.keys)" in wiring
     assert 'singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey' in wiring
     assert 'prefs.get("singleKeys", null) !== "off"' in _function(wiring, "singleKeysOn")
     assert 'id="pref-single-keys"' in _read("index.html")
@@ -159,7 +165,7 @@ def test_a_select_opener_name_contains_the_words_on_its_face():
     every sort and model picker was named "Sort notes" while its face read
     "Newest first". Label in Name (2.5.3) wants the visible words inside the
     accessible name; the opener's aria-label is rewritten with the value."""
-    selects = _read("sheets-selects.js")
+    selects = frontend_text("sheets-selects.js")
     sync = selects[selects.index("const syncValue = () => {"):]
     sync = sync[: sync.index("opener.disabled = select.disabled;")]
     assert 'opener.setAttribute(' in sync and '`${label}: ${shown}`' in sync
@@ -249,7 +255,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
 def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     """axe `label` (critical, 20 boxes, 2026-10-10): the disabled checkbox a
     "- [ ] task" line draws had no name. Done or To do, then the words."""
-    cards = _read("notes-list.js")
+    cards = frontend_text("notes-list.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
     assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block
@@ -258,7 +264,7 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
     """axe `scrollable-region-focusable` (serious, 2026-10-10): `.heatmap`
     scrolls sideways and held nothing focusable."""
-    dash = _function(_read("dashboard.js"), "renderHeatmapWidget")
+    dash = _function(frontend_text("dashboard.js"), "renderHeatmapWidget")
     assert "grid.tabIndex = 0;" in dash
     assert 'grid.setAttribute("aria-label"' in dash
     # The ring is the base `:focus-visible` rule's, not a heatmap rule: a tab
@@ -270,7 +276,7 @@ def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
 def test_the_folded_tags_chip_keeps_a_24px_target():
     """axe `target-size` (serious, 2026-10-10): the "+N" chip was 23.6 by 24
     px at 390. WCAG 2.5.8 wants 24 on both sides."""
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets(*FORMER_08)
     rule = re.search(r"\.note-meta > \.note-meta-more \{([^}]*)\}", css)
     assert rule, ".note-meta-more rule missing"
     assert "min-width: 24px;" in rule.group(1)  # the height is the chip's own 24
@@ -389,13 +395,13 @@ def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
 
 
 def test_the_dashboards_hold_or_right_click_mark_menu_names_itself():
-    assert 'holder.title = "Right-click or hold to change this mark"' in _js("dashboard.js")
+    assert 'holder.title = "Right-click or hold to change this mark"' in frontend_text("dashboard.js")
 
 
 def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
     # menus.js: "Add this note to a document" was 7 rows with no groups because
     # `labelledMenu` ignored the `group` an item carries (kebabMenu honours it).
-    sheets = _js("sheets-selects.js")
+    sheets = frontend_text("sheets-selects.js")
     at = sheets.index("function labelledMenu(")
     assert 'rule.className = "menu-sep"' in sheets[at : at + 2600]
     capture = _js("capture-ask.js")
@@ -407,7 +413,7 @@ def test_a_worded_menu_draws_its_groups_and_the_document_adder_declares_them():
 # `aria-activedescendant` sat on the list, which is never focused, so a screen
 # reader heard nothing when the menu opened or the highlight moved.
 def test_the_slash_menu_is_announced_through_the_box_that_has_the_focus():
-    editor = _js("editor.js")
+    editor = frontend_text("editor.js")
     assert "function editorLinkBox(" in editor
     opener = editor[editor.index("function editorOpenMenu(") :][:900]
     assert "editorLinkBox(textarea, true)" in opener

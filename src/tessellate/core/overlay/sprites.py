@@ -26,6 +26,8 @@ import threading
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from tessellate.core.overlay.sprites_taper import ALPHA_FLOOR, idle_cut_row, tapered
+
 logger = logging.getLogger(__name__)
 
 LOOKS = ("masculine", "feminine")
@@ -47,8 +49,10 @@ WAVE_FRAMES = tuple(f"wave{i}" for i in range(WAVE_COUNT))
 #: and swung (`dangle`, and `kick0` and `kick1` thrown forward and back), the hang with one hand let go (`hang_one`)
 #: and the long sit with the eyes shut (`meditate`). Optional like the wave's: a set without them draws `EXTRA_FALLBACK`
 #: (the sit, the hang), and a companion made from the person's own name has none (`capture.CAPTURED`).
-EXTRA_FRAMES = ("dangle", "kick0", "kick1", "hang_one", "meditate")
-EXTRA_FALLBACK = {"dangle": "sit", "kick0": "sit", "kick1": "sit", "hang_one": "hang", "meditate": "sit"}
+EXTRA_FRAMES = ("dangle", "kick0", "kick1", "hang_one", "meditate", "hang_sloth", "hang_feet", "lean", "back_float")
+#: `hang_sloth` is the hang asleep by one hand and `hang_feet` the hang flipped (L-ui-modernisation-10). `lean` is the stand against a
+#: side edge (a side peek) and `back_float` the floater on its back in the air (L-ui-modernisation-41).
+EXTRA_FALLBACK = {"dangle": "sit", "kick0": "sit", "kick1": "sit", "hang_one": "hang", "meditate": "sit", "hang_sloth": "hang", "hang_feet": "hang", "lean": "stand", "back_float": "idle0"}
 #: Every frame of a look, in the order they are rendered. Walking is `walk0` to
 #: `walk11`; the others are what the engine's states draw. `card0` and `card1` are the
 #: figure holding a reminder's card (`scripts/render_card_frames.py`, Pillow, from
@@ -86,9 +90,11 @@ SPUN_KEEP = 6
 #: The sat figure with its eyes shut (INBOX 1670, 16:40Z: a sit had no blink). Not a shipped file: derived at
 #: load from `sit` with closed lids drawn over its eyes, so the frame set and its byte budget do not move.
 #: Asleep the eyes are already shut. `LID_EYES` is each look's two eyes as one box in shipped px on `stand`;
-#: the sit is a few px off it, found by matching the box.
+#: the sit is a few px off it, found by matching the box. Re-registered on each desk re-render (L173 and L742, 2026-11-21:
+#: the old boxes matched on the new stand, eyes widened 10 px, at (0, 0) masculine (err 4.6) and (+2, +1) feminine
+#: (err 12.0); her standing family was captured twice, the first take under load having swung its tail).
 LID_FRAME = "sitblink"
-LID_EYES = {"masculine": (110, 109, 155, 125), "feminine": (112, 110, 157, 126)}
+LID_EYES = {"masculine": (111, 109, 156, 125), "feminine": (113, 109, 158, 125)}
 LID_REACH = 6
 LID_INK = (44, 42, 112)
 DERIVED_FRAMES = (*SPIN_FRAMES, LID_FRAME)
@@ -98,12 +104,13 @@ GAITS = {"masculine": "float", "feminine": "float"}
 CORE_GROW = 5
 #: Posed frames kept (a pose is a squash, a lean, a lag): the least recently used go.
 POSED_KEEP = 40
+#: Straight pictures the pose warp reads, kept: the idle cycle and the stand family, so a figure at rest never resizes one
+#: (L-ui-modernisation-368: 8 were kept, every idle draw re-ran a LANCZOS resize, 1.7 ms at dpi 96).
+POSE_IMAGES_KEPT = IDLE_COUNT + 8
 #: Plain frames kept at the size in use, the least recently used going first (the size handle's bound).
 FRAME_KEEP = 50
 #: Horizontal strips a pose is warped in.
 POSE_STRIPS = 24
-#: Alpha under this is clear: the click-through guard.
-ALPHA_FLOOR = 8
 #: The shipped frames are at twice the CSS pixel size.
 SOURCE_SCALE = 2.0
 
@@ -152,33 +159,6 @@ def capped_pose(base: Frame, pose: tuple[float, float, float, float]) -> tuple[f
     return sx, max(1.0, min(sy, (feet - 2.0) / (feet - top))), lean, drag
 
 
-#: A picture whose last drawn row is solid this wide was cut there (INBOX 1704: `render_desk_frames.clip_idle_tails` pinned
-#: the feminine stand and idle tails to one lowest row, so the tail ends in a flat edge 36 to 45 px wide); its last
-#: `TAPER_ROWS` rows fade out instead, so the cut does not read as a straight edge. The drawn box does not move.
-CUT_WIDTH, TAPER_ROWS = 12, 8
-
-
-def tapered(image: Any) -> Any:
-    """`image` with a flat cut at its lowest drawn row faded over `TAPER_ROWS` rows (alpha only); the image itself otherwise."""
-    from PIL import Image
-
-    alpha = image.getchannel("A")
-    box = alpha.point(lambda a: 255 if a >= ALPHA_FLOOR else 0).getbbox()
-    if not box or box[3] < TAPER_ROWS + 2:
-        return image
-    last = box[3] - 1
-    row = alpha.crop((0, last, image.width, last + 1)).point(lambda a: 255 if a >= 200 else 0)
-    if sum(row.tobytes()) // 255 < CUT_WIDTH:
-        return image
-    ramp = Image.new("L", (1, image.height), 255)
-    ramp.putdata([255 if y < last - TAPER_ROWS + 1 else round(255 * (last + 1 - y) / (TAPER_ROWS + 1)) if y <= last else 255 for y in range(image.height)])
-    from PIL import ImageChops
-
-    image = image.copy()
-    image.putalpha(ImageChops.multiply(alpha, ramp.resize(image.size, Image.Resampling.NEAREST)))
-    return image
-
-
 def captured_root() -> Path:
     """`desk_frames` in the data folder, where `capture` writes a captured companion's set; here, not in
     `capture`, which reads this module's frame names, so the two do not import each other."""
@@ -189,9 +169,9 @@ def captured_root() -> Path:
 
 def frames_dir() -> Path:
     """`frontend/img/desk`, in a checkout or a bundled build."""
-    from tessellate.api.app import FRONTEND_DIR
+    from tessellate.core import paths
 
-    return Path(FRONTEND_DIR) / "img" / "desk"
+    return paths.bundle_root() / "frontend" / "img" / "desk"
 
 
 def look_for(name: Any) -> str:
@@ -228,11 +208,12 @@ def premultiplied_bgra(image: Any) -> bytes:
 #: INBOX 1724 (the feminine desk companion "very purple or pink compared to the in-app one"): the desk capture leaves out
 #: the app's blue aura and rings, so beside the app the figure tilted violet (the translucent stream 4.4 degrees in the
 #: light theme and 10.3 in the dark, the body bands 0.7 to 3.1). A look's grade is the hue turn, toward blue, of a solid
-#: pixel and of a translucent one, in Pillow's 1/256 of a turn (1.41 degrees). Saturation is left alone: it was already
-#: within 8 points of the app in every band, and lowering it pushed the highlights out of that. Measured by band in
+#: pixel and of a translucent one, in Pillow's 1/256 of a turn (1.41 degrees). The re-rendered frames' highlights sat 8.1 points under the app's,
+#: so solid highlights take a 1.1 saturation gain (-2.5 and 2.0 after). Measured by band in
 #: `tests/test_overlay_palette_1724.py`. Colour only: alpha is never touched.
 GRADE = {"feminine": (1, 5)}
 GLOW_BELOW = 200
+LIGHT_FROM, LIGHT_GAIN = 209, 1.1
 
 
 def graded(image: Any, look: str) -> Any:
@@ -246,6 +227,12 @@ def graded(image: Any, look: str) -> Any:
     alpha = image.getchannel("A")
     hue, sa, val = image.convert("RGB").convert("HSV").split()
     hue = ImageChops.subtract(hue, alpha.point(lambda a: glow if a < GLOW_BELOW else solid))
+    # The desk frames' highlights (lightness 0.82 and up, solid) read paler than the app's: a gain on their saturation.
+    lit = ImageChops.multiply(
+        image.convert("L").point(lambda v: 255 if v >= LIGHT_FROM else 0),
+        alpha.point(lambda a: 255 if a >= GLOW_BELOW else 0),
+    )
+    sa = Image.composite(sa.point(lambda v: min(255, round(v * LIGHT_GAIN))), sa, lit)
     out = Image.merge("HSV", (hue, sa, val)).convert("RGB").convert("RGBA")
     out.putalpha(alpha)
     return out
@@ -304,6 +291,11 @@ class SpriteSet:
     def available(self) -> list[str]:
         return [n for n in FRAME_NAMES if self._has(n)]
 
+    def _idle_cut(self) -> int | None:
+        if "\0cut" not in self._source:
+            self._source["\0cut"] = [idle_cut_row(self.directory)]
+        return self._source["\0cut"][0]
+
     def _load(self, name: str) -> Any:
         if name not in self._source:
             from PIL import Image
@@ -312,7 +304,7 @@ class SpriteSet:
                 self._source[name] = self._lidded()
                 return self._source[name]
             with Image.open(self.directory / f"{name}.png") as im:
-                loaded = tapered(graded(im.convert("RGBA"), self.look))
+                loaded = tapered(graded(im.convert("RGBA"), self.look), self._idle_cut() if name in IDLE_FRAMES else None)
             # as shipped: the standing family already carries one shared nebula stream (render_desk_frames.py
             # `shared_stream`); a loader-side veil swap cut it away under the body and added a step (INBOX 1670)
             self._source[name] = loaded
@@ -461,7 +453,7 @@ class SpriteSet:
             width, height = self.size(dpi)
             image = image.resize((width, height), Image.Resampling.LANCZOS) if (width, height) != image.size else image
             self._pose_kept[key] = image
-            while len(self._pose_kept) > 8:
+            while len(self._pose_kept) > POSE_IMAGES_KEPT:
                 del self._pose_kept[next(iter(self._pose_kept))]
         return image
 
@@ -489,6 +481,10 @@ class SpriteSet:
         clear = clear_faint_alpha(warped)
         return Frame(w, h, premultiplied_bgra(clear), box=_drawn_box(clear))
 
+    def flow_scale(self, width: float) -> float:
+        """Picture px per flow px for a frame `width` wide: the stand's own size, times the look's `FLOW_LOOK_GAIN`."""
+        return width / self._load("stand").size[0] * FLOW_LOOK_GAIN.get(self.look, 1.0)
+
     def _flowed(self, base: Frame, image: Any, sx: float, sy: float, lean: float, drag: float, flow: tuple[int, ...]) -> Frame:
         """`_warp` with the wisps and streams moving (INBOX 1683 c): the same strips cut into one column per
         strand across the drawn box, every corner moved by `flow_offsets` (the lower body from the waist down
@@ -497,7 +493,7 @@ class SpriteSet:
         from PIL import Image
 
         w, h = image.size
-        scale = w / (self._load("stand").size[0])
+        scale = self.flow_scale(w)
         left, top, right, bottom = base.box if base.box[2] else (0, 0, w, h)
         feet = bottom or h
         mid = (left + right) / 2
@@ -773,7 +769,15 @@ FLOW_FIELDS = 5
 TAIL_Q = 8.0  # `behaviour.TAIL_Q`: steps a px in a tail view
 FLOW_WAIST = 0.5
 FLOW_CORE = (0.3, 0.6)
-FLOW_RIBBON = 0.8
+#: Where the ribbon and the rise (the terms that act above the waist) start to take a corner: further out than the core,
+#: since a mesh cell is a strand wide and its bilinear pass spreads a free corner's move over the whole cell, so a corner
+#: at 0.43 of the half width (the feminine stand's, 25 px from the core's edge) moved a pixel inside the core by 20 of 255
+#: where the test allows 16 (L-ui-modernisation-200). Full by 0.70 so the outer strands keep their ribbon.
+FLOW_TORSO_CORE = (0.45, 0.70)
+#: The ribbon is a share of the strand's lead, so it was 0.8 at `FLOW_TIP` 2.2 and is 0.5 at 3.5: the same px, since above the
+#: waist it bends the torso's edge (test_flow_1683's torso check, 15 of 255 at 2.2, 24 at 3.5 with 0.8, 16 with 0.5;
+#: L-ui-modernisation-100).
+FLOW_RIBBON = 0.5
 FLOW_Q = 8.0
 FLOW_GLINT = 0.30
 
@@ -781,6 +785,12 @@ FLOW_GLINT = 0.30
 def _smooth(x: float) -> float:
     x = max(0.0, min(1.0, x))
     return x * x * (3 - 2 * x)
+
+
+#: A look's sway gain on the shared flow (px at the stand's own size): the base redrew the feminine stand on a taller
+#: canvas (285 by 316, merge of #230), so the same `FLOW_TIP` leaned her hem 2.10 degrees, under L-ui-modernisation-100's
+#: 2.2 floor (masculine 2.58). Measured on the shipped stand, not a guess; `FLOW_TIP` stays 3.5 for both.
+FLOW_LOOK_GAIN = {"feminine": 1.06}
 
 
 def flow_offsets(flow: tuple[int, ...], edges: list[float], rows: list[int], box: tuple[int, int, int, int], scale: float, room: tuple[float, float, float] | None = None) -> list[list[tuple[float, float]]]:
@@ -803,9 +813,9 @@ def flow_offsets(flow: tuple[int, ...], edges: list[float], rows: list[int], box
             near = [flow[k * FLOW_FIELDS:(k + 1) * FLOW_FIELDS] for k in (j - 1, j) if 0 <= k < bands]
             tip, middle, rise = (sum(n[f] for n in near) / len(near) / FLOW_Q * scale for f in range(3))
             lead, curve = 4 * middle - tip, 2 * tip - 4 * middle  # v(u) = lead u + curve u^2: 0, middle, tip at 0, 1/2, 1
-            free = _smooth((abs(x - mid) / half - FLOW_CORE[0]) / (FLOW_CORE[1] - FLOW_CORE[0]))
-            ribbon = FLOW_RIBBON * free * (1 - u) * (lead / 2 + curve / 4)
-            dy = rise * u + 0.3 * rise * free * (1 - u)
+            top_free = _smooth((abs(x - mid) / half - FLOW_TORSO_CORE[0]) / (FLOW_TORSO_CORE[1] - FLOW_TORSO_CORE[0]))
+            ribbon = FLOW_RIBBON * top_free * (1 - u) * (lead / 2 + curve / 4)
+            dy = rise * u + 0.3 * rise * top_free * (1 - u)
             dx = lead * u + curve * u * u + ribbon if below else ribbon
             if room is not None:
                 dx, dy = max(-room[0], min(room[1], dx)), min(dy, room[2])

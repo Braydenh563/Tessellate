@@ -31,6 +31,7 @@ import pytest
 from tessellate.api import routes_tasks
 from tessellate.core import extras, jobs
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 
 @pytest.fixture(autouse=True)
@@ -49,7 +50,8 @@ class _FakePip:
 
     def __init__(self, command, **kwargs):
         type(self).commands.append(list(command))
-        self._code = 1 if any(name in command for name in type(self).failing) else 0
+        named = _pip_packages(command) if "install" in command else list(command)
+        self._code = 1 if any(name in named for name in type(self).failing) else 0
         self.stdout = ["ERROR: No matching distribution found"] if self._code else ["Successfully installed"]
 
     def wait(self):
@@ -78,6 +80,8 @@ def _installed(monkeypatch, ids):
 def _pip_packages(command):
     """The package names a recorded pip command was given."""
     start = command.index("install") + 1 if "install" in command else command.index("uninstall") + 1
+    if "-r" in command:  # an install reads its packages from the extra's hashed lock (L-world-class-691)
+        return list(extras.EXTRAS_BY_ID[Path(command[command.index("-r") + 1]).stem].packages)
     return [part for part in command[start:] if not part.startswith("-") and not part.endswith(".txt")]
 
 
@@ -380,9 +384,11 @@ def _function(source: str, name: str) -> str:
 
 def test_the_packages_screen_is_a_lazy_bundle_reached_through_its_entry_point():
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
-    assert 'packages: ["/js/settings-packages.js"]' in app
+    #: The bundle's list is lazy-entries.js's (it replaced app.js's dead copy, which it overwrote at load).
+    lazy = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    assert '"/js/settings-packages.js"]' in lazy[lazy.index("  packages: [") :].split("\n", 1)[0]
     assert 'packages: ["renderExtras"]' in app
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert "function renderExtras(" not in status
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "settings-packages.js" not in html.split("<body", 1)[1].split("</body>")[0].split('<script src="/js/app.js')[0]

@@ -6,6 +6,7 @@ docs/roadmap/agent-remaining/audit-1028-ranked.md, next to the row.
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import json
 import re
 from pathlib import Path
@@ -24,7 +25,8 @@ def _rule(text: str, selector: str) -> str:
 def test_u44_find_panel_labels_sit_on_the_type_scale():
     # CodeMirror sets `& label { font-size: 80% }` (11.776px at 14.72px) on a
     # scoped class; the app's rule has to beat it, so it names .cm-editor.
-    body = _rule((CSS / "library-lazy.css").read_text(), ".doc-editor .cm-editor .cm-panel.cm-search label")
+    # Notes share the find bar since L-world-class-17, hence the `:is()`.
+    body = _rule((CSS / "library-lazy.css").read_text(), ":is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search label")
     assert "font-size: var(--text-xs)" in body
 
 
@@ -44,7 +46,7 @@ def test_s67_timeline_and_notes_views_use_the_one_plural_helper():
         for line in (js / name).read_text().split("\n"):
             # a thousands-separated count ("1,204 words") keeps its own guard
             assert '=== 1 ? "" : "s"' not in line or "toLocaleString" in line, (name, line)
-    timeline = (js / "timeline.js").read_text()
+    timeline = frontend_text("timeline.js")
     assert "return nounCount(n, unit);" in timeline
     assert "return nounCount(n, name);" in timeline
 
@@ -90,7 +92,7 @@ def _node(script: str) -> str:
 
 
 def test_e46_many_pinned_chats_leave_room_for_the_recent_ones():
-    source = _js_function("sheets-selects.js", "sortConversations")
+    source = _js_function("chat-order.js", "sortConversations")
     script = (
         source
         + ";"
@@ -139,14 +141,14 @@ def test_k29_an_async_route_touches_its_database_session_only_in_a_thread():
 
 
 def test_k16_spaces_are_documented_as_organisation_not_a_boundary():
-    assert "not a security boundary" in (ROOT / "docs" / "SECURITY.md").read_text()
+    assert "not a security boundary" in (ROOT / "SECURITY.md").read_text()
     assert "Organisation, not a boundary" in (ROOT / "src" / "tessellate" / "core" / "database.py").read_text()
 
 
 def test_b38_a_selection_nudge_saves_through_one_request():
     # wbFlushNudge (a burst of arrow presses) and the align/distribute tail both end in
     # wbSaveMany, which sends /whiteboard/items/save-many for two or more items.
-    wb = (ROOT / "frontend" / "js" / "whiteboard.js").read_text()
+    wb = frontend_text("whiteboard.js")
     flush = wb[wb.index("async function wbFlushNudge()") :]
     assert "await wbSaveMany(burst.items);" in flush[: flush.index("\n}\n")]
     assert "async function wbCommitMoves(rows, entries) {\n  //: A refused batch has reloaded the board, so there is nothing to undo.\n  if (await wbSaveMany(rows))" in wb
@@ -154,9 +156,11 @@ def test_b38_a_selection_nudge_saves_through_one_request():
 
 
 def test_b29_map_topics_render_bold_italic_and_code_as_dom_nodes():
-    wb = (ROOT / "frontend" / "js" / "whiteboard-map.js").read_text()
-    assert r"const WB_MAP_INLINE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/;" in wb
-    assert 'document.createElement(tag)' in wb[wb.index("function wbMapInlineText") :][:1400]
+    wb = frontend_text("whiteboard-map.js")
+    # Inline links (L375) joined bold, italic and code in the same pattern.
+    assert r"const WB_MAP_INLINE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|" in wb
+    fn = wb[wb.index("function wbMapInlineText") :]
+    assert 'document.createElement(tag)' in fn[: fn.index("\n}\n")]
 
 
 def test_u40_an_empty_board_ghosts_loose_cards_not_a_mind_map_tree():
@@ -169,7 +173,7 @@ def test_u40_an_empty_board_ghosts_loose_cards_not_a_mind_map_tree():
 
 def test_s93_a_jump_to_a_note_that_is_not_there_says_so_and_returns_the_address():
     js = (ROOT / "frontend" / "js" / "capture-ask.js").read_text()
-    flash = js[js.index("async function flashEntry(id)") :]
+    flash = js[js.index("async function flashEntry(id") :]
     missing = flash[flash.index("if (!card) {") :][:600]
     assert 'recordTabVisit("notes", "browse", "", { refine: true });' in missing
     assert 'announce("");' in missing and 'toast("No such note.")' in missing

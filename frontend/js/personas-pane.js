@@ -258,7 +258,7 @@
     //: "Same as Chat", which is what the server falls back to as well.
     const wanted = personaDisplayName(current) === current || current === "Librarian" ? personaDisplayName(current) : current;
     select.value = names.includes(wanted) ? wanted : "";
-    paintDashboardPersonaMark();
+    paintDashboardPersonaMark({ later: true });
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

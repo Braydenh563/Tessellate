@@ -9,6 +9,7 @@ import pytest
 from tessellate.ai import composer_digest_sentences
 from tests._objmove_node import JS, needs_node, run
 from tessellate.entry import manager
+from tests._app_js import frontend_text
 
 
 def _ask(client, question: str) -> dict:
@@ -81,7 +82,7 @@ def test_i4_the_move_rows_have_icons_and_lead_the_menu_in_custom_order():
 
 
 def test_i4_the_folded_more_button_is_named_sort_and_view():
-    text = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    text = frontend_text("phone-shell.js")
     body = _function_body(text, "nameFoldedButton")
     assert '"Sort and view"' in body and "aria-label" in body
     assert "nameFoldedButton(menu" in _function_body(text, "foldZoneIntoMenu")
@@ -124,7 +125,7 @@ def test_i6_the_empty_state_says_a_question_mark_is_what_counts():
 
 @needs_node
 def test_i7_housekeeping_that_worked_is_not_a_bell_row_but_its_failure_is():
-    out = run(["chat-tasks.js"], """
+    out = run(["status-tasks.js"], """
     globalThis.QUIET_TASK_KINDS = new Set(["job-warm", "job-warm-filing", "reindex"]);
     const ended = (kind, outcome) => taskEndingIsUpkeep({ kind, outcome });
     __out([ended("warm", "completed"), ended("warm", "failed"), ended("reindex", "completed"), ended("import", "completed"), ended("", "completed")]);
@@ -136,14 +137,15 @@ def test_i7_housekeeping_that_worked_is_not_a_bell_row_but_its_failure_is():
 def test_i7_the_filings_to_check_line_needs_a_running_model():
     out = run(["notes-lazy.js"], """
     const wanted = (status) => { globalThis.modelStatus = status; return reviewNudgeWanted(); };
-    __out([wanted(null), wanted({ ollama_running: false }), wanted({ ollama_running: true })]);
+    __out([wanted(null), wanted({ ollama_running: false }), wanted({ ollama_running: true, model_ready: false }), wanted({ ollama_running: true, model_ready: true })]);
     """)
-    assert out == [False, False, True]
+    # A reachable server with no model installed is not a running model (INBOX 778).
+    assert out == [False, False, False, True]
 
 
 @needs_node
 def test_i8_a_greeting_made_for_an_empty_notebook_is_not_kept_once_notes_exist():
-    source = _function_body((JS / "dashboard.js").read_text(encoding="utf-8"), "greetingCacheSlot") + "\n}\n"
+    source = _function_body(frontend_text("dashboard.js"), "greetingCacheSlot") + "\n}\n"
     out = run([], source + """
     globalThis.prefsCache = { display_name: "Sam" };
     const when = new Date(2026, 9, 31, 9, 0);
@@ -156,5 +158,5 @@ def test_i8_a_greeting_made_for_an_empty_notebook_is_not_kept_once_notes_exist()
 def test_i9_the_tidy_button_says_what_its_number_counts_and_most_used_says_what_x4_is():
     tidy = (JS / "tidy.js").read_text(encoding="utf-8")
     assert '${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at' in tidy
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = (JS / "status-quick.js").read_text(encoding="utf-8")
     assert "Opened or asked about" in status and "count.title" in status

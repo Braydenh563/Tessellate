@@ -15,11 +15,12 @@ import re
 from tests._app_js import INDEX_HTML, JS_DIR
 from tests.test_code_documents import _fn, _node
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 HTML = INDEX_HTML.read_text(encoding="utf-8")
 KIT = _js_scope.unwrapped((JS_DIR / "documents-codekit.js").read_text(encoding="utf-8"))
-EDITOR = (JS_DIR / "editor.js").read_text(encoding="utf-8")
-STATUS = (JS_DIR / "status.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
+STATUS = frontend_text("status.js")
 
 
 def test_a_question_the_tools_answer_is_routed_to_them():

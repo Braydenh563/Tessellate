@@ -27,10 +27,13 @@ def _read(name: str) -> str:
 def test_an_escaped_select_list_is_floored_at_its_trigger_width():
     menus = _read("menus.js")
     place = menus[menus.index("function wireEscapedActionMenu") :]
-    floor = place.index('menu.classList.contains("select-menu")')
+    # The floor is `sizeEscapedSelect`, a helper `place` calls (its size seed).
+    floor = place.index("sizeEscapedSelect(menu, opener, anchor, margin)")
     # Written before the menu is measured, so the placement uses the floored width.
     assert floor < place.index("const box = menu.getBoundingClientRect();")
-    assert "menu.style.minWidth = `${Math.min(anchor.width, innerWidth" in place
+    size = menus[menus.index("function sizeEscapedSelect") : menus.index("function wireEscapedActionMenu")]
+    assert 'menu.classList.contains("select-menu")' in size
+    assert "menu.style.minWidth = `${Math.min(anchor.width, innerWidth" in size
 
 
 def test_a_chip_leading_icon_is_dropped_onto_its_words():
@@ -46,7 +49,7 @@ def test_the_web_panel_draws_its_menu_before_the_status_call():
     """10c(3): the "..." was built only after /websearch/searxng/status
     answered (44 to 108ms here, seconds while Docker answers); now it is
     built in the same task that opens the panel (visible in 5ms)."""
-    chat = _read("chat.js")
+    chat = _read("web-panel.js")
     body = chat[chat.index("function toggleWebPanel") :]
     body = body[: body.index("\n}\n")]
     assert body.index("renderWebPanelMenu(webEngineInfo);") < body.index("refreshWebSearxngStrip();")
@@ -56,7 +59,7 @@ def test_a_note_card_keeps_one_gap_above_its_metadata_row():
     """10(d): card view, box gap above the meta row: 6.4px under the text,
     8 under "Show more", 6.4 under a file row before; 8 (`--space-3`) under
     each after. The rows view is untouched (its meta sits beside the text)."""
-    css = _read("css/08-consistency.css")
+    css = _read("css/07-whiteboard-misc.css")
     assert "#entry-list:not(.is-rows) > li > .entry-meta {\n  margin-top: var(--space-3);\n}" in css
 
 
@@ -64,7 +67,7 @@ def test_today_keeps_its_count_in_the_column_of_counts():
     """8(b): with rows today, the count floated 729px short of the head's end
     (two auto margins split the space); after, it ends where every other
     day's count does (0px), with "Start today's note" just before it."""
-    css = _read("css/08-consistency.css")
+    css = _read("css/07-whiteboard-misc.css")
     assert (
         ".timeline-bucket-head:has(> .timeline-today-action) > .timeline-bucket-count {\n"
         "  order: 1;\n  margin-left: 0;\n}"

@@ -12,7 +12,7 @@ from datetime import date
 import pytest
 
 from tessellate.ai import composer_digest
-from tessellate.ai.composer_digest import polish
+from tessellate.ai.composer_digest_chips import polish
 
 TODAY = date(2026, 10, 12)
 

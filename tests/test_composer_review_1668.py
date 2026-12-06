@@ -12,11 +12,11 @@ from datetime import datetime
 import pytest
 
 from tessellate.ai import reminder_parser, repair_turn
-from tessellate.api import routes_chat
-from tessellate.core import clock, config
+from tessellate.core import clock
 from tessellate.entry import manager
 from tests._consent import confirmed
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 11, 4, 10, 5)
 OFFER = [{"question": "dentist", "answer": "Your check-up is on the 21st. Want me to add a reminder for the dentist?"}]
@@ -26,8 +26,7 @@ INTRO = ("Atlas's assistant", "I read your notes", "I answer from your notes", "
 
 @pytest.fixture
 def notebook(session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     # The reply seed carries the day (chat_said._reply_seed), so the real date picked the wording.
     monkeypatch.setattr(clock, "today", lambda: NOW.date())
     manager.create_entry(session, "# Dentist\n\nCheck-up booked for the 21st.")
@@ -113,7 +112,11 @@ def test_the_same_asks_with_a_model_running(ai_client, fake_ollama, notebook, sa
     "said", ["put a reminder in for me tomorrow at 5pm to call mum", "schedule a reminder to pay rent on Friday at 9am"],
 )
 def test_an_ask_with_what_and_when_still_sets_it(client, notebook, said):
-    assert confirmed(client, _ask(client, said))["text"].startswith("Done. I will remind you"), said
+    # The confirmation is composed in the chat voice (act_card frames, L-chat-229/230), so its opener varies ("Done.", "Right,",
+    # "Sure,"): the intent here is that the ask is set and says what and when, not one opener.
+    text = confirmed(client, _ask(client, said))["text"]
+    assert "I will remind you" in text or "I shall remind you" in text, said
+    assert ("call mum" in text and "5pm" in text) or ("pay rent" in text and "9" in text), text
 
 
 @pytest.mark.parametrize("said", ["I need to be reminded of the dentist", "I set a reminder yesterday", "what reminders do I have", "I was reminded of Sam"])
@@ -130,8 +133,7 @@ _ABSOLUTE = re.compile(r"\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,? \d{1,2} 
 
 
 def _seed(session, monkeypatch, notes) -> None:
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     # The reply seed carries the day (chat_said._reply_seed), so the real date picked the wording.
     monkeypatch.setattr(clock, "today", lambda: NOW.date())
     for content, when in notes:

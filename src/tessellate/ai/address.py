@@ -34,7 +34,7 @@ _NOT_A_NAME = frozenset(
 _WORD = re.compile(r"^[^\W\d_][\w'’.-]{0,29}$")
 _SET = re.compile(
     r"^(?:(?:please|hey|ok|okay|so|well)[ ,]+)*(?:you (?:can|may|could) |just |from now on )*"
-    r"(?:(?P<call>call me|i go by|i'm called|i am called|i'm known as)|(?P<is>my name is|my name's|change my name to|set my name to|my name should be))"
+    r"(?:(?P<call>call me|address me as|refer to me as|name me|i go by|i'm called|i am called|i'm known as)|(?P<is>my name is|my name's|change my name to|set my name to|my name should be))"
     #: The name runs to the end; its trailing stops and spaces are cut in code, not by a lazy group
     #: before `\s*[.!]*$`, which retries every split of a long blank run (CodeQL, polynomial regex).
     r"\s+(?P<name>\S.*)$",
@@ -124,7 +124,7 @@ def run_step(config, args: dict) -> dict:  # noqa: ANN001
 
 
 #: A hello that can take ", Name" before its first full stop.
-_HELLO = re.compile(r"^(Good (?:morning|afternoon|evening)|Morning|Evening|Hello|Hi|Hey)(?=\.)")
+_HELLO = re.compile(r"^(Good (?:morning|afternoon|evening)|Morning|Evening|Hello|Hi|Hey)(?=[.,])")
 
 
 def greet(text: str, name: str, history: list[dict] | None) -> str:

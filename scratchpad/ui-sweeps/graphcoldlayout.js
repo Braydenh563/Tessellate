@@ -22,7 +22,7 @@
 //
 //   BASE=http://127.0.0.1:8797 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     node scratchpad/ui-sweeps/graphcoldlayout.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const results = [];
@@ -66,18 +66,24 @@ async function coldPage(browser) {
 
   {
     const { ctx, page, errors } = await coldPage(browser);
-    const before = await page.evaluate(() => typeof graphSimulation);
-    await page.evaluate(() => {
+    // The graph pane's body is built when the tab first opens, so its Layout
+    // select arrives a beat after switchTab: the change is made the moment it
+    // is there, and graph.js is looked for at that moment.
+    const before = await page.evaluate(async () => {
       switchTab('graph');
+      for (let i = 0; i < 100 && !document.getElementById('graph-layout'); i += 1) await new Promise((r) => setTimeout(r, 20));
+      const was = typeof graphSimulation;
       const radio = document.getElementById('graph-layout');
       radio.value = 'tree';
       radio.dispatchEvent(new Event('change', { bubbles: true }));
+      return was;
     });
     await page.waitForTimeout(6000);
     const after = await page.evaluate(() => ({
       stored: localStorage.getItem('graph-layout'),
       checked: document.getElementById('graph-layout').value === 'tree',
-      dimmed: document.getElementById('graph-physics')?.classList.contains('is-disabled'),
+      //: Tree keeps Gravity and Spread (L-world-class-175): the section is partial, Link force off.
+      dimmed: document.getElementById('graph-physics')?.classList.contains('is-partial') && document.getElementById('graph-link-force').disabled,
       nodes: typeof gcTab !== 'undefined' ? gcTab.nodes.length : -1,
     }));
     check('the change was made before graph.js arrived', before === 'undefined', `typeof graphSimulation (a graph.js let) was ${before}`);

@@ -70,8 +70,10 @@ def test_the_frame_route_sends_its_own_policy_and_the_page_policy_is_unchanged(c
     frame = client.get("/mermaid-frame")
     assert frame.status_code == 200
     policy = frame.headers["content-security-policy"]
+    #: `sandbox allow-scripts` first: the frame has no origin of its own, so the browser can lay
+    #: diagrams out in another process (L-documents-130).
     assert policy == (
-        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
+        "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
         "font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
     )
     assert frame.headers["x-frame-options"] == "SAMEORIGIN"
@@ -183,3 +185,13 @@ console.log(JSON.stringify([
         "Entity relationship diagram",
         "Diagram",
     ]
+
+
+def test_an_unknown_diagram_type_fails_before_the_layout() -> None:
+    """`detectType` is one regex over the head: a source naming no diagram Mermaid knows gets its
+    reason line without paying for `render`'s layout (L-documents-112 dropped the second parse)."""
+    frame = FRAME_JS.read_text(encoding="utf-8")
+    body = frame[frame.index("async function mermaidFrameDraw") :]
+    assert "mermaid.detectType(source)" in body
+    assert body.index("mermaid.detectType(source)") < body.index("mermaid.render(")
+    assert body.index("try {") < body.index("mermaid.detectType(source)"), "its throw is the reason line"

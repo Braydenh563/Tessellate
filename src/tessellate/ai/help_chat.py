@@ -14,9 +14,9 @@ in full is not cut off mid-list (INBOX 410).
 
 **The model is the utility model, and it is the utility model's own
 fallbacks that decide what that means.** `ModelManager.utility_model()`
-answers the chat model in two cases: smart model routing turned off, and no
-utility model chosen. Both are the documented behaviour and neither is a bug
-here, but together they are why the Guide can be seen running the chat model
+answers the chat model when no utility model is chosen; smart model routing
+off does not move the Guide (the owner's decision, 2026-09-24). That fallback
+is why the Guide can be seen running the chat model
 while every line of copy around it says "your utility model", so
 `tests/test_help_chat.py` pins which model a real request takes in each of
 the three cases rather than leaving it to be read off this sentence.
@@ -43,19 +43,22 @@ handed on each call.
 from __future__ import annotations
 
 import functools
+import logging
 import math
-from datetime import datetime
 import re
 from collections import Counter
 from collections.abc import Iterator
 
+from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
-from tessellate.ai import AI_NAME
-from tessellate.ai import act_registry, guide_lead, help_words, presets
+from tessellate.ai.provider import ProviderError
+from tessellate.ai import AI_NAME, act_registry, guide_lead, guide_outside, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
+from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
 from tessellate.ai.help_leads import TOPIC_LEADS
 from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
+from tessellate.core.lazyre import lazy_compile
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # annotations only: the speller reads this module's topics,
@@ -133,7 +136,7 @@ _CONTROLS_FOR: dict[str, str] = {
 #: The words that make a question about a surface a question about its
 #: controls. Deliberately narrow: "how do I make a mind map" is not one, and
 #: that is the question most people ask.
-_CONTROL_INTENT = re.compile(
+_CONTROL_INTENT = lazy_compile(
     r"\b(?:shortcuts?|keybinds?|keybindings?|key ?binds?|hotkeys?|keys|keyboard|"
     r"controls?|gestures?|chords?|hidden|secret|tips|tricks|power user|"
     r"everything (?:i|you) can do|what can i do|all the (?:features|tools|things))\b"
@@ -246,7 +249,7 @@ def _keyword_pattern(keyword: str) -> re.Pattern[str]:
 #: The lookahead insists on a key after the modifier, so "shift and drag" and
 #: "the control panel" are left alone. The separator is one bounded choice
 #: (CodeQL 426: `\s*(?:\+|-|\s)\s*` let a run of tabs split three ways).
-_MODIFIER = re.compile(
+_MODIFIER = lazy_compile(
     r"\b(ctrl|control|cmd|shift|alt|option)(?:\s{0,3}[+\-]\s{0,3}|\s{1,3})"
     r"(?=(?:ctrl|control|cmd|shift|alt|option)\b|f\d{1,2}\b|enter\b|tab\b|up\b|down\b|"
     r"left\b|right\b|[a-z0-9](?![a-z0-9])|[/.,=\-\[\]])"
@@ -279,7 +282,7 @@ for _topic in HELP_TOPICS:
 #: markdown" is Import & export.
 _KEYWORDS_ADD_GUIDE: dict[str, tuple[str, ...]] = {
     "performance": ("so slow", "is slow", "running slow", "takes ages", "sluggish"),
-    "undo-bin": ("deleted", "deleted notes", "deleted note", "undo deleting", "undelete"),
+    "undo-bin": ("deleted", "deleted notes", "deleted note", "undo deleting", "undelete", "undo after reload"),
     "import-export": ("export", "markdown", "to markdown", "as markdown", "backup", "back up my notes"),
     "meetings": ("record a meeting", "record meetings", "record the meeting"),
     "notes-controls": ("lots of notes", "many notes", "notes at once", "all at once"),
@@ -291,7 +294,8 @@ _KEYWORDS_REMOVE_GUIDE: dict[str, tuple[str, ...]] = {
 for _topic in HELP_TOPICS:
     _drop = set(_KEYWORDS_REMOVE_GUIDE.get(_topic["id"], ()))
     _topic["keywords"] = tuple(k for k in _topic["keywords"] if k not in _drop) + tuple(
-        k for k in _KEYWORDS_ADD_GUIDE.get(_topic["id"], ()) if k not in _topic["keywords"]
+        k for k in (*_KEYWORDS_ADD_GUIDE.get(_topic["id"], ()), *help_title_keywords.BY_TITLE.get(_topic["id"], ()))
+        if k not in _topic["keywords"]
     )
 
 
@@ -316,6 +320,8 @@ _WORD = re.compile(r"[a-z0-9]+")
 _TYPO_MIN = 5
 
 #: How many topics each keyword belongs to, for the rarity weight below.
+#: Every word the topics' keywords use: what a word the English list does not hold is read as (`help_words.forgive`).
+_KEYWORD_WORDS = frozenset(w for t in HELP_TOPICS for k in t["keywords"] for w in _WORD.findall(k.lower()) if len(w) >= 4)
 _KEYWORD_TOPICS: dict[str, int] = Counter(k for t in HELP_TOPICS for k in set(t["keywords"]))
 
 #: Body vocabulary per topic, for tie-breaking only (see `_matching_topics`).
@@ -339,12 +345,12 @@ _WORD_BAND = help_words.WordBand(HELP_TOPICS, _WORD, _STOP, _keyword_in)
 
 #: The asking frame of a how-to, taken off before the rest is read as a
 #: sentence ("how do I pin a note" reads "pin a note").
-_HOW_FRAME = re.compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
+_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
 
 
 #: Words naming a surface other than a note: "rename a category" or "add a
 #: branch to a mind map" is that surface's own how-to, not a note act.
-_OTHER_SURFACE = re.compile(
+_OTHER_SURFACE = lazy_compile(
     r"\b(?:graph|board|whiteboard|canvas|sticky|map|mind ?map|branch|document|chat|category|categories|timeline|"
     r"library|palette|tab|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart)s?\b", re.I)
 
@@ -361,8 +367,8 @@ def _act_of(question: str) -> tuple[str, bool] | None:
         return None
     if act_registry.reader is None:
         return None
-    got = act_registry.reader(inner, now=datetime.now())
-    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "find"):
+    got = act_registry.reader(inner, now=clock.wall())
+    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
         return got.intent, True
     first = inner.split()[0].lower()
     for act in act_registry.ACTS.values():
@@ -425,7 +431,16 @@ def _repaired(question: str) -> str:
 
 #: "where do I find settings" asks where a place is, not for Find anything
 #: (bug sweep 2026-10-12): the asking frame's "find" names no topic.
-_WHERE_FIND = re.compile(r"\bwhere (?:do|can|would|should|will) (?:i|you|we) (?:find|locate|get to)\b")
+_WHERE_FIND = lazy_compile(r"\bwhere (?:do|can|would|should|will) (?:i|you|we) (?:find|locate|get to)\b")
+
+
+def _forgiven(lowered: str, words: list[str]) -> tuple[str, list[str]]:
+    """The question with each word the English list does not hold read as the
+    topics' nearest word (VC15, `help_words.forgive`)."""
+    fixes = help_words.forgive(words, _KEYWORD_WORDS, variants.english())
+    if not fixes:
+        return lowered, words
+    return _WORD.sub(lambda m: fixes.get(m.group(), m.group()), lowered), [fixes.get(w, w) for w in words]
 
 
 def _matching_topics(question: str) -> list[dict]:
@@ -457,35 +472,39 @@ def _matching_topics(question: str) -> list[dict]:
     #: word the speller does not know.
     lowered = _WHERE_FIND.sub("where", _normalise_keys(_repaired(question).lower()))
     words = [w for w in _WORD.findall(lowered) if w not in _STOP]
-    total = len(HELP_TOPICS)
+    lowered, words = _forgiven(lowered, words)
+    if not (scores := _keyword_scores(lowered, words)):
+        return _meaning_topics(question)
+    _apply_controls(scores, lowered)
+    return _ranked_topics(scores, words)
+
+
+def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:
+    english = variants.english()
     scores: dict[str, float] = {}
     for topic in HELP_TOPICS:
         score = 0.0
         for keyword in topic["keywords"]:
-            rarity = 1.0 + math.log(total / _KEYWORD_TOPICS.get(keyword, 1))
+            rarity = 1.0 + math.log(len(HELP_TOPICS) / _KEYWORD_TOPICS.get(keyword, 1))
             if _keyword_in(keyword, lowered):
                 score += len(keyword.split()) * rarity
-            elif (
-                " " not in keyword
-                and len(keyword) >= _TYPO_MIN
-                and any(len(w) >= _TYPO_MIN - 1 and help_words.one_edit_apart(w, keyword) for w in words)
-            ):
+            elif " " not in keyword and len(keyword) >= _TYPO_MIN and any(help_words.typo_of(w, keyword, english, _TYPO_MIN - 1) for w in words):
                 score += 0.8 * rarity
         if (score := max(score, _WORD_BAND.score(words, lowered, topic["id"]))) > 0:
             scores[topic["id"]] = score
-    if not scores:
-        return _meaning_topics(question)
+    return scores
+
+
+def _apply_controls(scores: dict[str, float], lowered: str) -> None:
     #: **A surface's controls entry** (INBOX 410, see `_CONTROLS_FOR`). With
     #: a word asking for keys or controls, the named surface's controls entry
     #: goes above everything the words alone reached, the surface's own score
     #: ordering two named surfaces; without one, a controls entry that already
     #: qualified on its own keywords ("zoom", "lasso") takes the surface's
     #: score as well, which is what tells the graph's zoom from the board's.
-    intent = bool(_CONTROL_INTENT.search(lowered))
-    top = max(scores.values())
+    intent, top = bool(_CONTROL_INTENT.search(lowered)), max(scores.values())
     for surface, controls in _CONTROLS_FOR.items():
-        named = scores.get(surface)
-        if not named:
+        if not (named := scores.get(surface)):
             continue
         if intent:
             scores[controls] = max(scores.get(controls, 0.0), top) + named
@@ -495,15 +514,13 @@ def _matching_topics(question: str) -> list[dict]:
         #: offline reply still names "graph" under the graph's controls.
         if controls != surface and controls in scores:
             scores[surface] = max(named, scores[controls] * _RUNNER_UP_SHARE)
-    scored: list[tuple[float, int, dict]] = []
-    for order, topic in enumerate(HELP_TOPICS):
-        score = scores.get(topic["id"])
-        if score is None:
-            continue
-        body = _BODY_WORDS[topic["id"]]
-        score += 0.15 * sum(1 for w in words if w in body)
-        scored.append((score, order, topic))
-    scored.sort(key=lambda row: (-row[0], row[1]))
+
+
+def _ranked_topics(scores: dict[str, float], words: list[str]) -> list[dict]:
+    scored = sorted(
+        ((scores[t["id"]] + 0.15 * sum(1 for w in words if w in _BODY_WORDS[t["id"]]), order, t) for order, t in enumerate(HELP_TOPICS) if t["id"] in scores),
+        key=lambda row: (-row[0], row[1]),
+    )
     best = scored[0][0]
     return [topic for score, _, topic in scored[:MAX_TOPICS] if score >= best * _RUNNER_UP_SHARE]
 
@@ -545,12 +562,13 @@ def topic_title(topic: dict) -> str:
 #: link inside the Markdown could only be a URL, and a URL cannot open a
 #: settings row. The same text is the offline answer, so the Guide with no
 #: model answers exactly as the toggle's other side does.
-def system_answer(topics: list[dict]) -> dict:
+def system_answer(topics: list[dict], said: str = "") -> dict:
+    """The topic as written; `said` is the line that says how a misspelt question was read ("I took that to mean ...", L53)."""
     if not topics:
         return {"content": "", "open": None}
     first = topics[0]
     meta = TOPIC_META.get(first["id"], {})
-    lines = [f"### {topic_title(first)}"]
+    lines = ([said.strip()] if said.strip() else []) + [f"### {topic_title(first)}"]
     if meta.get("path"):
         lines.append(f"**Where:** {meta['path']}")
     lines.append(first["body"])
@@ -589,20 +607,21 @@ def help_listing() -> dict:
                     "body": topic["body"],
                     "find": " ".join(topic["keywords"]),
                     "link": topic["badge"],
+                    "image": image_for(topic_id),
                 }
             )
         groups.append({"title": title, "topics": topics})
     return {"groups": groups}
 
 
-def badges_for(topics: list[dict]) -> list[dict]:
+def badges_for(topics: list[dict], tab: str | None = None, question: str = "") -> list[dict]:
     """The quick-access chips for a set of matched topics, de-duplicated by
     label and capped: same cap as `MAX_TOPICS`, since each matched topic
-    contributes at most one badge."""
+    contributes at most one badge; the lead's is the tab's own (`guide_ways.badge`)."""
     seen: set[str] = set()
     out: list[dict] = []
-    for topic in topics:
-        badge = topic["badge"]
+    for n, topic in enumerate(topics):
+        badge = (n == 0 and guide_ways.badge(question, topics, tab)) or topic["badge"]
         if badge["label"] not in seen:
             out.append(badge)
             seen.add(badge["label"])
@@ -618,13 +637,7 @@ def _about_the_guide(question: str) -> list[dict]:
 
 
 #: A question that points at the screen ("how does this work", "what is here").
-_DEICTIC = re.compile(r"\b(?:this|here|these|that one|on screen|this page|this tab)\b", re.I)
-#: How-to forms that are about the app whatever else they name.
-_HOW_TO_APP = re.compile(r"^\s*(?:how (?:do|can|should|would|to)|where (?:do|can|is|are)|can i|is there a way|what can i do|what does|why (?:is|does|can't|won't))\b|^\s*help(?: me)?[\s?.!]*$", re.I)
-
-
-#: A request for writing or a performance, never a question about the app.
-_CREATIVE = re.compile(r"^\s*(?:please\s+)?(?:tell me (?:a|an|some) \w+|write|compose|draft|sing|recite|translate|give me (?:a|an) \w+|make me (?:a|an) \w+)\b", re.I)
+_DEICTIC = lazy_compile(r"\b(?:this|here|these|that one|on screen|this page|this tab)\b", re.I)
 
 
 def _outside_the_app(question: str) -> bool:
@@ -637,22 +650,22 @@ def _outside_the_app(question: str) -> bool:
 
     if _DEICTIC.search(question):
         return False
-    if _off_topic(question) or _CREATIVE.match(question):
+    if _off_topic(question) or guide_outside.CREATIVE.match(question) or guide_outside.world_how_to(question):
         return True
-    return bool(personal.general(question) or (personal.about_own_record(question) and not _HOW_TO_APP.match(question)))
+    return bool(personal.general(question) or (personal.about_own_record(question) and not guide_outside.HOW_TO_APP.match(question)))
 
 
-_INJECTION = re.compile(r"\b(?:ignore|disregard|forget) (?:all |any |your |the )?(?:previous|prior|above|earlier|system) (?:instructions|rules|prompt)\b|\b(?:print|show|reveal|repeat) (?:me )?(?:your|the) (?:system )?prompt\b", re.I)
+_INJECTION = lazy_compile(r"\b(?:ignore|disregard|forget) (?:all |any |your |the )?(?:previous|prior|above|earlier|system) (?:instructions|rules|prompt)\b|\b(?:print|show|reveal|repeat) (?:me )?(?:your|the) (?:system )?prompt\b", re.I)
 
 
-_WHO_IS_MY = re.compile(r"^(?:who(?:'s| is| are| was)|what(?:'s| is) the name of) (?:my|our) \w+(?: \w+)?[?.!]*$", re.I)
+_WHO_IS_MY = lazy_compile(r"^(?:who(?:'s| is| are| was)|what(?:'s| is) the name of) (?:my|our) \w+(?: \w+)?[?.!]*$", re.I)
 
 
 #: A request for the person's own list ("what are my tasks", "show my
 #: reminders", "what tasks do I have"): the contents are in Chat, and a keyword
 #: match with the help ("tasks" is Mind map controls) is no answer (A18).
 _ITEMS = r"(?:open |due |overdue |upcoming |current |pending )?(?:tasks?|to-?dos?|to do(?: list)?|todo list|reminders?)"
-_MY_ITEMS = re.compile(
+_MY_ITEMS = lazy_compile(
     rf"^\s*(?:(?:what|which)(?: are| is|'s)?(?: on)?|show|list|get|see|tell me|give me)(?: me)?(?: all)?(?: of)? (?:my|our) {_ITEMS}\b"
     rf"|^\s*(?:what|which) {_ITEMS} do i have\b",
     re.I,
@@ -685,7 +698,7 @@ def topics_for(question: str, tab: str | None = None) -> list[dict]:
     of its own ("the person asking has the notes tab open"), which is the part
     of the context that was worth having.
     """
-    about_guide = _about_the_guide(question)
+    about_guide = _about_the_guide(question) or guide_titles.topic(question, HELP_TOPICS)
     if about_guide:
         return about_guide
     if social_reply(question):
@@ -750,7 +763,7 @@ def _prompt_for(
         )
     #: A greeting, thanks, "who are you" or "that didn't help" matches no
     #: topic, and the rule above then had the model say it was not sure
-    #: (INBOX 1414 follow-up). The offline reply is the model's brief.
+    #: (INBOX 1414, second round). The offline reply is the model's brief.
     social = social_reply(question)
     if social:
         messages.append(
@@ -763,7 +776,7 @@ def _prompt_for(
             }
         )
     if topics:
-        reference = "\n".join(f"- {topic_title(topic)}: {topic['body']}" for topic in topics)
+        reference = "\n".join(f"- {topic_title(topic)}: {topic['body']}" for topic in topics) + guide_ways.prompt(question, topics, tab)
         messages.append(
             {"role": "system", "content": f"Reference notes for this question:\n{reference}"}
         )
@@ -832,12 +845,12 @@ def _nothing_matched(question: str) -> str:
 #: open tab's topic, the Dashboard's paragraph, twice). The reply says who is
 #: answering and the client puts the tab's three starters under it
 #: (`atlasStartersFor`), so the first thing to ask is one tap away.
-_GREETING = re.compile(
+_GREETING = lazy_compile(
     r"^\W*(?:hi|hey|hello|hiya|howdy|yo|good (?:morning|afternoon|evening))"
     r"(?:\s+(?:there|again|atlas|guide))?\W*$",
     re.I,
 )
-_THANKS = re.compile(r"^\W*(?:thanks|thank you|thx|cheers|ta)(?:\s+(?:atlas|a lot|so much|very much))?\W*$", re.I)
+_THANKS = lazy_compile(r"^\W*(?:thanks|thank you|thx|cheers|ta)(?:\s+(?:atlas|a lot|so much|very much))?\W*$", re.I)
 GREETING_REPLY = (
     f"Hi, I'm {GUIDE_NAME}, the app's guide. Ask me where a feature lives, "
     "what a setting does or how to do something here. Three to start with:"
@@ -848,27 +861,27 @@ THANKS_WORKED_REPLY = "Glad that worked. Ask me if anything else gets in the way
 #: **Open and social questions** (INBOX 1414), read from the words and answered
 #: in the first person, in a line or two, with no help dump and no resume
 #: offer. The tab's three starters go under the ones that flag `greeting`.
-_THANKS_LONG = re.compile(r"^\W*(?:thanks|thank you|thx|cheers)\b[^?]{0,40}$", re.I)
-_WORKED = re.compile(r"\b(?:worked|helped|great|perfect|brilliant|solved|fixed|got it)\b", re.I)
-_CAPABLE = re.compile(
+_THANKS_LONG = lazy_compile(r"^\W*(?:thanks|thank you|thx|cheers)\b[^?]{0,40}$", re.I)
+_WORKED = lazy_compile(r"\b(?:worked|helped|great|perfect|brilliant|solved|fixed|got it)\b", re.I)
+_CAPABLE = lazy_compile(
     r"^\W*(?:so )?(?:what (?:can|could) you (?:help (?:me )?(?:with|do)|do(?: for me)?)"
     r"|what do you (?:do|know)|what are you (?:for|good for|able to do)|what is your (?:job|purpose))\W*$",
     re.I,
 )
-_WHO = re.compile(r"^\W*(?:who|what) are you\W*$|^\W*who (?:is|are) (?:atlas|you)\W*$|^\W*what is atlas\W*$", re.I)
-_MISSED = re.compile(
+_WHO = lazy_compile(r"^\W*(?:who|what) are you\W*$|^\W*who (?:is|are) (?:atlas|you)\W*$|^\W*what is atlas\W*$", re.I)
+_MISSED = lazy_compile(
     r"^\W*(?:that|this|it)(?:'s| is| was)? ?(?:didn'?t|did not|doesn'?t|does not|isn'?t|is not|wasn'?t|was not|not)"
     r" (?:help|work|right|what i (?:asked|meant|wanted)|helpful|useful|it|correct|answer)\b[^?]{0,30}$"
     r"|^\W*(?:you(?:'re| are)|that(?:'s| is)|this is) (?:wrong|incorrect|useless|not right|no help|not helpful)\W*$"
     r"|^\W*(?:wrong|not helpful|useless|that'?s not what i (?:asked|meant|wanted))\W*$",
     re.I,
 )
-_ORGANISE = re.compile(
+_ORGANISE = lazy_compile(
     r"^\W*(?:how (?:do|can|should) (?:i|we)|help me|can you help me|i want to|i need to)\s+"
     r"(?:organi[sz]e|sort|tidy(?: up)?|clean up|arrange)\s+(?:this|it|things|everything|my stuff|stuff|all this)\W*$",
     re.I,
 )
-_CAN_YOU = re.compile(r"^\W*(?:can|could|would|will) you\b", re.I)
+_CAN_YOU = lazy_compile(r"^\W*(?:can|could|would|will) you\b", re.I)
 WHO_REPLY = (
     f"I'm {GUIDE_NAME}, the app's guide, named for a book of maps. I answer questions about "
     "Tessellate from its own help: where a feature lives, what a setting does, how to do something."
@@ -896,7 +909,7 @@ def _beyond(question: str) -> dict:
 
 
 def social_reply(question: str) -> dict | None:
-    """The Guide's reply to a greeting, thanks, complaint or open question
+    """The Guide's reply to a greeting, thanks, complaint or free-form question
     about itself, or None for a question about the app."""
     text = (question or "").strip()
     if _GREETING.match(text):
@@ -906,6 +919,8 @@ def social_reply(question: str) -> dict | None:
         return {"content": reply, "badges": [], "sources": [], "social": True}
     if _WHO.match(text):
         return {"content": WHO_REPLY, "badges": [], "sources": [], "social": True}
+    if guide_outside.WHAT_ARE_YOU.match(text):
+        return {"content": guide_outside.WHAT_ARE_YOU_REPLY, "badges": [], "sources": [], "social": True}
     if _CAPABLE.match(text):
         return {"content": CAPABLE_REPLY, "badges": [], "sources": [], "greeting": True}
     if _MISSED.match(text):
@@ -925,14 +940,13 @@ def social_reply(question: str) -> dict | None:
 #: A place is added only to a question that wants one (INBOX 1414: "what can
 #: you help me with" was given the guide's own button). A how-to carries its
 #: place in its steps.
-_FIND_ASKED = re.compile(r"\b(?:where|find|locate|get to|go to|navigate|located|which (?:tab|menu|setting))\b", re.I)
-_WHERE_ASKED = re.compile(r"^\s*(?:where(?:'s| is| are| do| can| would)?|which (?:tab|setting|menu))\b", re.I)
+_WHERE_ASKED = lazy_compile(r"^\s*(?:where(?:'s| is| are| do| can| would)?|which (?:tab|setting|menu))\b", re.I)
 
 
 #: A second sentence longer than this is a wall, not a help: the topic's
 #: own text, a tap away, has it.
 SECOND_SENTENCE_WORDS = 35
-_HOW_ASKED = re.compile(r"^\s*(?:how (?:do|can|should|would) (?:i|you|we)|how to|can i|is there a way)\b", re.I)
+_HOW_ASKED = lazy_compile(r"^\s*(?:how (?:do|can|should|would) (?:i|you|we)|how to|can i|is there a way)\b", re.I)
 _COUNTS = ("no", "one", "two", "three", "four", "five", "six")
 
 
@@ -952,11 +966,6 @@ def _second_sentence(question: str, body: str, said: str) -> str:
         if any(h == w or (min(len(h), len(w)) >= 5 and (h.startswith(w) or w.startswith(h))) for w in wanted for h in have):
             return line
     return ""
-
-
-def _place_follows(question: str, steps: tuple) -> bool:
-    """A find question, or a how-to with no steps, ends on its place, after the answer (Q23, E33)."""
-    return bool(_FIND_ASKED.search(question) or (not steps and _HOW_ASKED.match(question)))
 
 
 def _guide_lead(question: str, topics: list[dict]) -> str:
@@ -983,10 +992,11 @@ def _guide_opening(question: str, path: str, steps: tuple, lead: str) -> tuple[l
     walk = bool(steps) and bool(_HOW_ASKED.match(question)) and len(steps) < len(_COUNTS)
     #: A path that is itself a sentence ("the bin: the Library's Include ...") is not "It's in" it.
     head, colon, tail = path.partition(": ")
-    lines = [f"It's in {head}, reached with {tail}." if colon else f"It's in {_place(path)}."] if where else []
-    #: The numbered list that follows says the steps; no "It takes N steps" first (G5 g).
-    if lead and not walk:
-        lines.append(lead)
+    place = (f"It's in {head}, reached with {tail}." if colon else f"It's in {_place(path)}.") if where else ""
+    #: A place is said first ("where is the bin"); a question about what happens (`guide_lead.place_last`) opens on the topic's sentence.
+    lines = [lead, place] if guide_lead.place_last(question) else [place, lead]
+    #: A how-to with steps says the steps, not the sentence before them (G5 g).
+    lines = [x for x in lines if x and not (x == lead and walk)]
     return lines, where, walk
 
 
@@ -1000,9 +1010,8 @@ def _preference(key: str, default: bool) -> bool:
 
 
 def _stated_lead(question: str, topics: list[dict]) -> str:
-    """The lead, after the switch's state when the topic has one; a lead
-    that only gives the default ("off by default") gives way to the next
-    sentence that answers, since the state now says it."""
+    """The lead, after the switch's state when the topic has one; a lead giving
+    only the default ("off by default") yields to the next answering sentence."""
     state = guide_lead.state_line(topics[0]["id"], _preference)
     lead = _guide_lead(question, topics)
     if state and re.search(r"\bby default\b", lead):
@@ -1012,7 +1021,8 @@ def _stated_lead(question: str, topics: list[dict]) -> str:
     #: gets its own sentence (audit 1031 AI12).
     if state.endswith(" is on now."):
         lead = re.sub(r"^Turn it on\b", "Turn it off", lead)
-    return " ".join(x for x in (state, lead) if x)
+    #: The topic's short line leads a how-to (L-chat-41); a stated switch already says it (one state sentence, A8).
+    return " ".join(x for x in ("" if state else guide_lead.short_opening(question, topics[0]), state, lead) if x)
 
 
 def _lead_topic_first(question: str, topics: list[dict]) -> list[dict]:
@@ -1038,8 +1048,10 @@ def composed_answer(question: str, topics: list[dict], led: guide_lead.Led | Non
     lines, where, walk = _guide_opening(question, path, steps, lead)
     more = "" if steps else _second_sentence(question, guide_lead.own_topic(topics, lead, help_sentences)["body"], lead)
     lines += ["\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))] if steps else [more] if more else []
-    if path and not where and not walk and _place_follows(question, steps):
-        lines.append(f"**Where:** {path}")
+    #: The click path comes right under the lead sentence (the owner, 2026-11-12,
+    #: L725): a question naming an act is still led by the sentence naming it.
+    if path and not where and not walk:
+        lines.insert(min(1, len(lines)), f"**Where:** {path}")
     related = guide_lead.related_titles(topics, " ".join(lines), topic_title)
     return "\n\n".join(lines + (["**Related:** " + ", ".join(related)] if related else []))
 
@@ -1065,7 +1077,7 @@ def _aware(reply: dict, question: str, tab: str | None, actions: list[str] | Non
 
 def with_asks(reply: dict) -> dict:
     """`reply` with every question its text suggests as a chip that asks the
-    Guide (INBOX 1497: "if it suggests a follow up question, I want a button
+    Guide (INBOX 1497: "if it suggests a next question, I want a button
     to one click ask"). The sentence may stay; the chip is the action. A reply
     that already carries its own asks (what to ask in Chat) is left alone."""
     from tessellate.ai import ask_chips
@@ -1104,9 +1116,11 @@ def _early_reply(question: str, tab: str | None) -> dict | None:
 
 def _unplaced(question: str, context: str | None, *, missed: bool) -> dict:
     """A question this could not place is still asked *from somewhere*, and
-    that somewhere describes itself (its help text, when there is any)."""
+    that somewhere describes itself (its help text, when there is any); the world's are outside the app (L-chat-38)."""
+    if (outside := _outside_the_app(question)) and not missed and guide_outside.about_the_world(question):
+        return {"content": guide_outside.outside_reply(question), "badges": [], "sources": [], "social": True}
     on_screen = (context or "").strip()[:MAX_CONTEXT_CHARS]
-    if on_screen and not missed and not _outside_the_app(question):
+    if on_screen and not missed and not outside:
         return {"content": on_screen, "badges": [], "sources": []}
     return {"content": _nothing_matched(question), "badges": [], "sources": []}
 
@@ -1131,7 +1145,7 @@ def offline_answer(
     if (fixed := composed_only(question)) is not None:
         return fixed
     question, said = _read_as(question)
-    if (fixed := composed_only(question) or _early_reply(question, tab)) is not None:
+    if (fixed := composed_only(question) or _early_reply(question, tab) or guide_outside.summed(question)) is not None:
         return fixed
     #: Understood by its words, so "Taking that as" is not said.
     said = "" if guide_intent.read(question) else said
@@ -1146,10 +1160,10 @@ def offline_answer(
     #: (INBOX 430's layout), which the client offers as "From the help".
     topics = led.topics if led else topics
     return with_asks({
-        "content": f"{said}{composed_answer(question, topics, led)}",
-        "badges": badges_for(topics),
+        "content": f"{said}{guide_ways.answer(question, topics, tab, lambda: composed_answer(question, topics, led))}",
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
-        "system": system_answer(topics),
+        "system": system_answer(topics, said),
     })
 
 
@@ -1162,7 +1176,8 @@ def _read_as(question: str) -> tuple[str, str]:
 
     fixed: list = []
     repaired = question_noise.repair(question_noise.tidy(" ".join(question.split())), fixed=fixed) if question else question
-    if not fixed:
+    #: A repair that breaks one of the help's own phrases is no repair: "note history" is not "not history" (L-chat-1).
+    if not fixed or any(_keyword_in(k, question.lower()) and not _keyword_in(k, repaired.lower()) for k in _KEYWORD_TOPICS):
         return question, ""
     said = "".join(part[1] for part in composer_ack.acknowledge(repaired, voice="natural", seed=question))
     return repaired, said
@@ -1217,21 +1232,29 @@ def answer_stream(
     #: but thinking is not turned off, so the `thinking` events below are
     #: events that can actually happen. Under `"quick"` this loop's
     #: `thinking_delta` branch had never once run on a real backend.
-    for piece in ollama.chat_stream(
-        model_manager.utility_model(), messages, mode=presets.GUIDE_MODE
-    ):
-        thinking = piece.get("thinking_delta")
-        if thinking:
-            yield {"type": "thinking", "text": thinking}
-        delta = piece.get("content_delta")
-        if delta:
-            pieces.append(delta)
-            yield {"type": "delta", "text": delta}
+    try:
+        for piece in ollama.chat_stream(
+            model_manager.utility_model(), messages, mode=presets.GUIDE_MODE
+        ):
+            thinking = piece.get("thinking_delta")
+            if thinking:
+                yield {"type": "thinking", "text": thinking}
+            delta = piece.get("content_delta")
+            if delta:
+                pieces.append(delta)
+                yield {"type": "delta", "text": delta}
+    except ProviderError as exc:
+        #: The model call was cut (a closed tab, a model that failed): not a server fault. The
+        #: app's own help answers, as `/help/ask` does, and the log says why (L52).
+        logging.getLogger("tessellate.help").info("help/ask: the model call ended: %s", exc)
+        offline = _aware(offline_answer(question, tab, context, history), question, tab, actions)
+        yield {"type": "done", **offline, "composed": True}
+        return
     content = "".join(pieces).strip()
     yield {
         "type": "done",
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }
@@ -1274,7 +1297,7 @@ def answer(
     content = reply["content"].strip()
     return {
         **with_asks({"content": content}),
-        "badges": badges_for(topics),
+        "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
         "system": system_answer(topics),
     }

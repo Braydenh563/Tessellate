@@ -28,10 +28,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -117,7 +117,7 @@ def _check(since_last: int):
             "const setTimeout = (fn, ms) => { timers.push(ms); return 1; }; const clearTimeout = () => {};",
             "const performance = { now: () => 9e6 };",
             "const nmbFollow = { scrollAt: 0, recheck: 0 };",
-            "const buddy = { classList: { contains: () => false } };",
+            "const buddy = { classList: { contains: () => false }, hasAttribute: () => false };",
             "const nmb = { pinned: false, away: false, visit: false, tab: 'reminders', glue: null, x: 100, y: 600, unheldAt: NOW - " + str(since_last) + " };",
             "const document = { getElementById: () => buddy };",
             "function nameMarkBuddyMenuOpen() { return false; }",
@@ -132,6 +132,8 @@ def _check(since_last: int):
             "function nameMarkBuddyObstacles() { return []; }",
             "function nameMarkBuddyYoursObstacles(o) { return o; }",
             "function nameMarkBuddyHits() { return false; }",
+            #: The churn hold (L-ui-modernisation-317) has its own test; here it has already held.
+            "function nmbChurnGate() { return true; } function nmbChurnClear() {}",
             "function queueNameMarkBuddyCheck() {}",
             _fn("nameMarkBuddyCheck"),
             "nameMarkBuddyCheck();",

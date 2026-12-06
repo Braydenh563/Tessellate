@@ -1,0 +1,70 @@
+"""The Guide's reference, part two, the last of the middle block: its final entries.
+
+Moved out of `help_topics_more_mid.py` whole (a pure move, text and order
+unchanged); `MID_TOPICS` extends itself with `MID_LATE_TOPICS` at the end, so the
+Guide's order is the one it always had. Data only: no behaviour.
+"""
+
+from __future__ import annotations
+
+MID_LATE_TOPICS: list[dict] = []
+MID_LATE_TOPICS.extend(
+    [
+        #: L-documents-42: documents-json-schema.js.
+        {
+            "id": "json-schema",
+            "keywords": ("json schema", "$schema", "schema lint", "key completion", "validate json", "json keys"),
+            "body": (
+                "A .json file whose top-level object has a \"$schema\" naming another "
+                "JSON document in the Library (its title or file name) is checked "
+                "against it: a wrong type, a missing or unknown key, or a value "
+                "outside the list or range is underlined, and a quote where a key "
+                "goes (or Ctrl+Space) lists the schema's keys with their descriptions. "
+                "Nothing is fetched from the web; a schema not in the Library is one note."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        #: L-documents-50: documents-code-lint.js, the Ruff extra.
+        {
+            "id": "code-lint",
+            "keywords": ("lint", "linter", "ruff", "unused import", "undefined name", "duplicate key", "unreachable code", "python lint"),
+            "body": (
+                "A .js or .ts file that parses is also checked for the mistakes that "
+                "parse: a duplicate key in an object, an assignment where a condition "
+                "goes, code after a return, a duplicate case, a comparison with NaN and "
+                "a typeof compared with a word it never gives, each underlined as a "
+                "warning. A .py file that compiles is checked by Ruff once you install "
+                "Python lint (Ruff) in Settings, Packages (a 3.7 MB download, 10 MB on "
+                "disk): an unused import or variable or a name that is not defined is "
+                "underlined, with Ruff's own fix in the hover card where it has one. "
+                "It runs on this computer and works offline."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
+            "id": "searxng",  # this and sign-in: Settings popovers with no Guide topic (L-world-class-781)
+            "keywords": ("searxng", "install searxng", "run searxng", "start searxng", "self-hosted search", "let tessellate run searxng", "search engine on my computer"),
+            "body": (
+                "Settings, Web search, SearXNG: the recommended way to search. It is a self-hosted search "
+                "engine the app installs and runs for you in one click, with no Docker, account or setup of "
+                "your own. It gives better results than scraping DuckDuckGo, cannot be rate-limited the way "
+                "scraping can, and the query never leaves your own network. It has to be on this computer or "
+                "your own network: the app never sends searches to somebody else's instance, and the one it "
+                "runs for you listens on 127.0.0.1 only."
+            ),
+            "badge": {"label": "Web search", "section": "websearch"},
+        },
+        {
+            "id": "sign-in",
+            "keywords": ("signing in", "sign in", "password when the app opens", "ask for a password", "open without a password", "skip the password", "no password on open"),
+            "body": (
+                "Settings, Account & security, Signing in. Ask for a password when the app opens is on by "
+                "default. Turned off, the app opens on this computer without asking; another device on your "
+                "network still needs the password, and so do private notes, which stay encrypted and ask for "
+                "it when you open one. Turning it off asks for your current password. The app is single-user: "
+                "one notebook, one password; for a separate notebook, run it with another data folder."
+            ),
+            "badge": {"label": "Account & security", "section": "account"},
+        },
+    ]
+)

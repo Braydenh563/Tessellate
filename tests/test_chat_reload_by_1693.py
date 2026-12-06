@@ -8,9 +8,9 @@ its timing line.
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 
 def test_the_turn_saves_who_wrote_it_and_why():
@@ -28,7 +28,7 @@ def test_the_loader_redraws_the_badge_card_why_and_timing():
 
 
 def test_the_finisher_finds_a_reopened_bubbles_parts_and_draws_the_trail():
-    kit = (Path(__file__).resolve().parents[1] / "frontend/js/reply-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("reply-kit.js")
     body = kit[kit.index("function replyFinish(") :].split("\n}\n", 1)[0]
     assert 'opts.bubble.querySelectorAll(".bubble-answer")' in body and ".msg-role" in body
     assert "drawWhyTrail(opts.records, opts.why)" in body

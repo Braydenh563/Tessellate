@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
-HTML = Path("frontend/index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 FEATURES = Path("frontend/js/app-features.js").read_text(encoding="utf-8")
 
 
@@ -41,7 +43,7 @@ def test_no_tab_or_sub_tab_is_called_write_with_atlas_or_ai_skills():
     assert not [t for t in tabs if "Write with Atlas" in t]
 
 
-LIBRARY = Path("frontend/js/library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 
 
 def test_the_all_view_does_not_offer_a_kind_chip_a_sub_tab_already_is():

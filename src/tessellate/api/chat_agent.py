@@ -9,14 +9,23 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 
 from __future__ import annotations
 
+import asyncio
+import json
 import logging
 from collections.abc import Iterator
 from fastapi import HTTPException
+from starlette.concurrency import run_in_threadpool
 
-from tessellate.ai import acts, agent, budget as run_budget, commands, consent_store, skill_runner, starter_acts, tools
+from tessellate.ai import acts, budget as run_budget, commands, composer_compose, consent_store, skill_runner, starter_acts, tools
+from tessellate.ai.lazy import LazyModule
+from tessellate.ai.tools import tool_off
 from tessellate.api.chat_request import _StreamRequest, _in_full, _small_model_mode
-from tessellate.core import deps
+from tessellate.core import deps, stream_steps
+from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
+
+agent = LazyModule("tessellate.ai.agent")
+
 
 
 def _starter_read(req: _StreamRequest, model_ready: bool) -> tuple[str, dict] | None:
@@ -68,6 +77,9 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
             budget=_stoppable(run_budget.for_skill(deps.get_config(), req.skill["skill"]), req),
             **shared,
         )
+    elif not req.allowed_tools and (off := tool_off.switched_off_line(_in_full(req))):
+        #: Said before any model call (L-chat-2), not as a refusal after the model tried.
+        agent_events = iter([{"type": "answer", "delta": off}])
     else:
         agent_events = agent.run_agent(
             req.session,
@@ -79,6 +91,7 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
             allowed_tools=req.allowed_tools,
             images=req.images,
             image_context=req.image_context,
+            why=_in_full(req),
             **shared,
         )
     return agent_events
@@ -120,6 +133,68 @@ def _first_agent_event(req: _StreamRequest, agent_events: Iterator[dict]) -> dic
             ),
         }
     return first
+
+
+#: L-chat-357: how often a silent wait on the model is reported to the page.
+HEARTBEAT_SECONDS = 5.0
+
+
+async def stop_when_gone(stop, lines, heartbeat: float = 0.0):  # noqa: ANN001
+    """The stream's lines, with the browser's Stop (or a closed tab) made the
+    model's Stop (audit 1028 E3). Starlette cancels this generator when the
+    client goes; the abort used to end only the HTTP response, so the model
+    kept generating to the end and the next question queued behind it. The
+    cancel sets the stream's stop flag, which cuts the upstream request
+    (`activity.stop_aware`); the sync generator is closed once its current
+    step returns, so its `finally` blocks run.
+
+    **Why an async generator at all** (L889, measured on Starlette 1.10 with uvicorn 0.54): a sync
+    generator handed to StreamingResponse is never closed when the client goes, so its `finally`
+    (the model's connection, the Activity row) waited for the whole stream to be read (a Stop 1 s
+    into a 15.7 s pass left the model writing to the end); an async generator's `finally` runs
+    within a second. `stop` is the StopEvent the stream's job was started with
+    (`activity.tracked_stream(stop_event=...)`).
+
+    `heartbeat` seconds (L-chat-357): while one step is still waiting on the model, a
+    `{"type": "waiting", "seconds": n}` line goes out that often, so the page can say
+    "still waiting, n s" instead of sitting silent for a minute."""
+    source = iter(lines)
+    done = object()
+
+    def step():  # noqa: ANN202
+        #: Listed while it runs: the engine is not disposed under it (core/stream_steps.py).
+        with stream_steps.running(stop):
+            return next(source, done)
+
+    def close_after(finished) -> None:  # noqa: ANN001 - the step's future
+        if not finished.cancelled():
+            finished.exception()  # read, so asyncio does not log it as never retrieved
+        _close_quietly(source)
+
+    task = None
+    try:
+        while True:
+            task = asyncio.ensure_future(run_in_threadpool(step))
+            waited = 0.0
+            while heartbeat and not (await asyncio.wait({task}, timeout=heartbeat))[0]:
+                waited += heartbeat
+                yield json.dumps({"type": "waiting", "seconds": int(waited)}) + "\n"
+            line = await asyncio.shield(task)
+            task = None
+            if line is done:
+                return
+            yield line
+    finally:
+        #: Two ways out besides the end. A cancel while a step runs in the worker thread: the
+        #: source closes once that step returns. A cancel that lands in the server's own `send`
+        #: leaves this generator suspended at `yield`; Starlette 1.10 never acloses it, so it is
+        #: finalized when dropped, and nothing else would close the source (the model's stream
+        #: stayed open until the loop shut down, leg 1 on 38c73e48d). Close it here then.
+        stop.set()
+        if task is None or task.done():
+            _close_quietly(source)
+        else:
+            task.add_done_callback(close_after)
 
 
 def _close_quietly(source) -> None:  # noqa: ANN001
@@ -206,6 +281,9 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     label = str((proposal or {}).get("label") or found["label"])
     what = label[:1].lower() + label[1:]
     if found["verdict"] == "no":
+        if session is not None:
+            manager.log_action(session, "ai_declined", "chat", detail=f"{label[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
+            session.commit()
         return [
             {"type": "answer", "delta": f"Cancelled: {what.rstrip('.')}. Nothing was changed."},
             {"type": "act", "cancel": True, "label": label, "consent_id": found["id"]},
@@ -221,4 +299,4 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
         return run_card_events(session, label, proposal["steps"], proposal["skipped"], proposal.get("say"), found["id"])
     if (ran := _typed_tool_events(session, (proposal or {}).get("tool"), found["id"], label)) is not None:
         return ran
-    return [{"type": "answer", "delta": "That card is no longer open, so nothing was done. Ask again and I will set it up."}]
+    return [{"type": "answer", "delta": composer_compose.said_plain("card_gone", what)}]

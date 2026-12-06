@@ -65,7 +65,8 @@ _INSTRUCTION_STEMS = frozenset(
     summary list top first second third biggest largest smallest cheapest priciest
     gist overview story stuff style preferred prefer relationship give quick rough general overall kind sort type
     recorded outgoing mean meaning refer referring exact
-    number figure amount value count tally mark fit archive finish show tell pin flag""".split()
+    number figure amount value count tally mark fit archive finish show tell pin flag
+    find display fetch dig pull out bring grab locate retrieve""".split()
 )
 
 
@@ -186,6 +187,12 @@ def _is_unfound(out: _Answer, term: str, found: set[str], quoted: set[str], quot
     if (_alternatives(_stem(term)) - _VERB_SYNONYMS) & quoted or _said_by_shape(term, quoted_text):
         return False
     return not out.question or term.lower() in out.question.lower()
+
+
+def topic_word(term: str) -> bool:
+    """A word that could name what is asked about, not how it is asked ("more", "schedule", "sobre").
+    Not read from the question's shape: "accrued" in "how many days have I accrued" is its topic."""
+    return len(term) >= _MISSING_MIN and term.lower() not in _SMALL_WORDS | _FOREIGN and _stem(term) not in _INSTRUCTION_STEMS | _FRAME_WORDS
 
 
 def _unfound_terms(out: _Answer, terms: list[str], views: list[NoteView]) -> list[str]:

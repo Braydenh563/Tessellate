@@ -9,7 +9,10 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 
 from __future__ import annotations
 
-from tessellate.ai import composer, composer_money, composer_unplaced, composer_web, note_rank, personal, toolwords
+import logging
+
+from tessellate.ai import composer, composer_compose, composer_money, composer_unplaced, composer_web, note_rank, personal, toolwords
+from tessellate.api.chat_meta import meta_event
 from tessellate.api.chat_request import _StreamRequest, _composed
 from tessellate.core import deps
 
@@ -45,6 +48,11 @@ def _web_first(req: _StreamRequest, prepared: dict) -> bool:
     return toolwords.asks_web(req.question) or (not prepared["notes"] and composer_unplaced.worthy(req.question or ""))
 
 
+def _notes_chip(req: _StreamRequest) -> bool:
+    """The "Search my notes instead" chip was pressed: this turn is the notes' alone (L217)."""
+    return str(getattr(getattr(req, "body", None), "question", "") or "").strip() == composer_web.NOTES_INSTEAD
+
+
 def _web_allowed(req: _StreamRequest) -> bool:
     """Web sources only when the person turned web search on in Settings and
     the turn may use tools (decision 43: never fetched without the toggle)."""
@@ -55,8 +63,9 @@ def _web_allowed(req: _StreamRequest) -> bool:
         #: A first-person question is the person's own record: only an
         #: explicit "search the web for" sends it out (audit 1030 A1, A2).
         own = personal.about_own_notes(q) or composer_money.asks(q) or (personal.about_own_record(q) and not toolwords.asks_web(q))
-        return on and not own
+        return on and not own and not _notes_chip(req)
     except Exception:  # noqa: BLE001  # no preference is off
+        logging.getLogger(__name__).debug("_web_allowed: no preference is off", exc_info=True)
         return False
 
 
@@ -65,6 +74,7 @@ def _web_pref_on() -> bool:
     try:
         return bool(deps.get_config().get_preference("web_search_enabled", False))
     except Exception:  # noqa: BLE001  # no preference is off
+        logging.getLogger(__name__).debug("_web_pref_on: no preference is off", exc_info=True)
         return False
 
 
@@ -101,16 +111,12 @@ def _offer_events(found: dict) -> list[dict]:
 #: replaces the first, so the badge is not "From your notes" and Sources does
 #: not list the ten notes searched first (INBOX 1550: "Sources: 10 notes"
 #: under "the search service ... is not answering").
-NOT_NOTES = {
-    "type": "meta", "web": True, "raw_results": [], "picture_alts": {}, "picture_sizes": {}, "search_mode": "web",
-    "connected_ids": [], "match_info": {}, "when_phrase": None, "as_of": None, "as_of_revisions": {},
-    "answered_by": None, "ollama_running": False, "composed": False,
-}
+NOT_NOTES = meta_event(web=True, search_mode="web")
 
 
 def nothing_found_meta(prepared: dict, missed: bool = True) -> list[dict]:
     """The second meta of an answer that found nothing: no rows, so no sources under it (W8 B13); [] when found."""
-    return [{**NOT_NOTES, "web": False, "search_mode": prepared["search_mode"], "composed": True, "answered_by": None}] if missed else []
+    return [meta_event(web=False, search_mode=prepared["search_mode"], composed=True)] if missed else []
 
 
 def _search_service() -> tuple[str, str]:
@@ -120,6 +126,7 @@ def _search_service() -> tuple[str, str]:
     try:
         return websearch.settings_from(deps.get_config())
     except Exception:  # noqa: BLE001  # an unreadable setting is no address
+        logging.getLogger(__name__).debug("_search_service: an unreadable setting is no address", exc_info=True)
         return "", ""
 
 
@@ -163,4 +170,4 @@ def _torn_events(req: _StreamRequest, prepared: dict) -> list | None:
     if not composer_unplaced.torn(req.question or "", prepared["notes"], web_on=True):
         return None
     asks = composer_unplaced.torn_chips(req.question or "")
-    return [{"type": "answer", "delta": "Your notes or the web?"}, {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}]
+    return [{"type": "answer", "delta": composer_compose.said_plain("torn_ask", req.question or "")}, {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}]

@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from tests._app_js import with_pieces
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -42,7 +43,7 @@ def test_ai19_a_cancelled_rename_says_nothing_and_a_blank_one_cannot_be_saved():
 
 
 def test_hr11_the_download_toast_has_no_stray_comma():
-    assert "to your browser's downloads." in _text("skills.js")
+    assert "to your browser's downloads`))" in _text("skills.js")
     assert ", to your browser's downloads" not in _text("skills.js")
 
 
@@ -53,7 +54,7 @@ def test_hr9_a_stop_before_the_first_word_writes_what_happened_into_the_bubble()
 
 
 def test_hr10_the_task_chip_title_does_not_repeat_the_label():
-    src = _text("status.js")
+    src = frontend_text("status.js")
     assert "...backgroundTasks.slice(1).map" in src
     assert "backgroundTasks.map((t) => `${t.label}" not in src
 
@@ -61,7 +62,7 @@ def test_hr10_the_task_chip_title_does_not_repeat_the_label():
 def test_hr19_a_cancelled_download_says_so():
     src = _text("settings-models.js")
     body = src[src.index("async function modelCancel"):]
-    assert "toast(`Stopped downloading ${model.name}.`)" in body.split("refreshModelStatus")[0]
+    assert "toast(voiceLine(\"done\", `Stopped downloading ${model.name}`))" in body.split("refreshModelStatus")[0]
 
 
 @needs_node
@@ -74,7 +75,7 @@ def test_hr17_a_list_setting_names_the_act_not_the_count(tmp_path):
         "const nounCount = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;\n"
         "function settingShown(v) { if (v === true) return 'on'; if (v === false) return 'off'; if (v == null) return 'default';"
         " if (Array.isArray(v)) return nounCount(v.length, 'item'); return String(v); }\n"
-        + src[src.index("function settingName"):src.index("function settingChangeWords")]
+        + src[src.index("const SETTING_NAMES"):src.index("function settingChangeWords")]
         + src[start:end]
         + "const c = (key, old, nw) => ({ changes: [{ key, old, new: nw }], kind: 'prefs' });\n"
         "console.log(JSON.stringify([\n"
@@ -84,6 +85,8 @@ def test_hr17_a_list_setting_names_the_act_not_the_count(tmp_path):
         " settingChangeWords(c('disabled_tools', ['restore_board_item'], [])),\n"
         " settingChangeWords(c('skills', null, [{ name: 'A' }, { name: 'B' }])),\n"
         " settingChangeWords(c('web_search_enabled', false, true)),\n"
+        " settingChangeWords(c('bgArt', true, false)),\n"
+        " settingChangeWords(c('someNewKey', 1, 2)),\n"
         "]));\n",
         encoding="utf-8",
     )
@@ -95,6 +98,8 @@ def test_hr17_a_list_setting_names_the_act_not_the_count(tmp_path):
         "Turned on restore board item",
         "Skills: default to 2 items",
         "Web search enabled: off to on",
+        "Background art: on to off",
+        "Some new key: 1 to 2",
     ]
 
 
@@ -104,7 +109,8 @@ def test_ai3_a_faded_companion_is_not_a_tab_stop():
     # A visit (the enlarged preview) takes the dodge off, so it takes the inert off too.
     assert 'buddy.removeAttribute("inert");' in _text("companion-menu.js")
     # The tab-away state hides it outright, which also leaves the tab order.
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    # The companion rules moved from 07 to characters-lazy.css (L-world-class-350).
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"#nm-buddy\.nmb-away \{[^}]*visibility: hidden", css)
 
 
@@ -125,7 +131,7 @@ def test_ai17_an_arrow_key_moves_the_companion_and_the_guide_says_so():
 
 
 def test_ai10_requests_are_clipped_to_the_server_caps_before_they_go():
-    from tessellate.api import routes_chat, routes_search
+    from tessellate.api import chat_request, routes_search
 
     chat = _text("chat.js")
     #: One shared question cap (audit 1031 AI9, tests/test_warm12_1101.py): the
@@ -133,10 +139,10 @@ def test_ai10_requests_are_clipped_to_the_server_caps_before_they_go():
     cap = int(re.search(r"\}\)\)\((\d+)\);", re.search(r"const CLIP_LIMITS = .*", chat).group(0)).group(1))
     answer = int(re.search(r"followAnswer: (\d+)", chat).group(1))
     assert cap == routes_search.WarmBody.model_fields["q"].metadata[0].max_length
-    follow = routes_chat.FollowupBody.model_fields
+    follow = chat_request.FollowupBody.model_fields
     assert cap == follow["question"].metadata[0].max_length
     assert answer == follow["answer"].metadata[0].max_length
-    assert 'clipFor("warm", q)' in _text("navigation.js")
+    assert 'clipFor("warm", q)' in frontend_text("navigation.js")
     for name in ("chat-attach.js", "ask-compose.js"):
         assert 'clipFor("followQuestion", question)' in _text(name) and 'clipFor("followAnswer", answer)' in _text(name)
     # A one-word answer has no outline: the mind map item is not offered for it.
@@ -148,7 +154,8 @@ def test_hr12_an_import_the_server_refuses_says_why():
     body = src[src.index("function pickJsonFile"):src.index("function textToSteps")]
     assert "await apply(data);" in body
     assert "apply(JSON.parse(" not in body
-    assert 'toast(error?.message || "Couldn\'t import that file.", "info");' in body
+    # Intent moved (voiced failure toasts, 7a51c340c): the fallback line is the voice table's "Couldn't import that file."
+    assert 'toast(error?.message || voiceLine("failed", "import that file"), "info");' in body
 
 
 def test_ai21_archiving_a_chat_from_its_row_repaints_the_list():
@@ -214,7 +221,7 @@ def test_hr18_a_shut_model_group_builds_no_cards_until_it_opens():
 def test_hr23_the_log_list_draws_the_newest_window_and_offers_the_rest():
     """500 records were 500 rows built on open (90 to 126 ms); the list draws the
     newest 200 and a row offers earlier ones, so follow mode still ends on the newest (HR23)."""
-    js = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
+    js = with_pieces("settings.js")
     body = js[js.index("function renderLogList()") :][:1800]
     assert "LOG_WINDOW" in js and "visible.slice(-cap)" in body, body
     assert "earlier record" in body, "the rest is one press away"

@@ -19,7 +19,7 @@ clause of a remark is one of:
 - a value the app measured (`measure`): a count, a day, a year.
 
 Everything else comes from `VOICE`, a closed phrasebook that says nothing
-about the world ("Still open in ", " is due today."). The tests hold every
+about the world (the open-items lead and " is due today."). The tests hold every
 part of every remark to that (`tests/test_composer_voice.py`), and the eval
 (`tests/_voice_eval.py`) measures what the owner asked for: grounded, never
 twice the same, short.
@@ -40,11 +40,10 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import composer
-from tessellate.ai import composer_quote
-from tessellate.ai import composer_read
+from tessellate.ai import composer, composer_quote, composer_read, scheduled_acts
 from tessellate.ai.composer import NoteView, Sentence, _Answer, read_note
 from tessellate.ai.composer_answer import _count_word
+from tessellate.ai.composer_voice_counts import Counts, counted, week_top_category
 from tessellate.search import query as query_understanding
 
 #: The voice's fixed phrases: the only words written here. The punctuation keys
@@ -96,15 +95,15 @@ VOICE: dict[str, str] = {
     "v_otd_year_mid": ", you wrote ",
     "v_otd_months_end": " months ago today, you wrote ",
     "v_otd_month": "A month ago today, you wrote ",
-    # Something left open.
+    # An unticked item.
     "v_open_a": "Still open in ",
     "v_open_b": "Not ticked yet, in ",
     "v_open_count": " has ",
     "v_open_count_mid": " of ",
     "v_open_count_end": " items still open, the first: ",
     # A pattern this week.
-    "v_pattern_mid": " of your notes this week mention ",
-    "v_pattern_tag_mid": " of your notes this week are filed under ",
+    "v_pattern_mid": " of your notes in the last four weeks mention ",
+    "v_pattern_tag_mid": " of your notes in the last four weeks are filed under ",
     # The week as a count.
     "v_week_a": "You have written ",
     "v_week_a_end": " notes this week",
@@ -172,6 +171,9 @@ VOICE: dict[str, str] = {
     "v_review_open_in": ", in ",
     "v_review_loose": "Linked to nothing yet: ",
     "v_review_none": "Nothing was saved in the last 7 days.",
+    "v_span_from": " from ",
+    "v_span_on": " on ",
+    "v_span_none": "Nothing was written in these days.",
     # Find anything's one line.
     "v_more_below": " More below.",
     # Suggested searches.
@@ -189,6 +191,12 @@ PER_KIND = 3
 
 #: A pattern needs at least this many of the week's notes to share a word.
 PATTERN_NOTES = 3
+
+#: ...and be written in at least this many of the last `PATTERN_DAYS`'s weeks
+#: (CHAT_PLAN decision 32: at least 3 mentions across at least 3 weeks).
+PATTERN_WEEKS = 3
+PATTERN_DAYS = 28
+
 
 #: A quote in a remark is cut here: a bubble is read at a glance.
 REMARK_QUOTE_CHARS = 140
@@ -461,8 +469,17 @@ def _open_items(views: list[NoteView], today: date) -> list[dict]:
     return out[:PER_KIND]
 
 
-def _this_week(views: list[NoteView], today: date) -> list[NoteView]:
-    return [v for v in views if v.written and 0 <= (today - v.written).days < WEEK_DAYS]
+def _this_week(views: list[NoteView], today: date, days: int = WEEK_DAYS) -> list[NoteView]:
+    return [v for v in views if v.written and 0 <= (today - v.written).days < days]
+
+
+def _across_weeks(group: list[NoteView], today: date) -> list[NoteView]:
+    """The newest note of each week the group was written in, newest first;
+    empty when they span fewer than `PATTERN_WEEKS` weeks."""
+    by_week: dict[int, NoteView] = {}
+    for view in sorted(group, key=lambda w: w.written, reverse=True):
+        by_week.setdefault((today - view.written).days // 7, view)
+    return list(by_week.values()) if len(by_week) >= PATTERN_WEEKS else []
 
 
 def _surface(word_stem: str, views: list[NoteView]) -> str | None:
@@ -475,63 +492,68 @@ def _surface(word_stem: str, views: list[NoteView]) -> str | None:
     return forms.most_common(1)[0][0] if forms else None
 
 
-def _patterns(views: list[NoteView], today: date) -> list[dict]:
-    week = _this_week(views, today)
-    if len(week) < PATTERN_NOTES:
-        return []
-    out: list[dict] = []
-    # A tag or category three notes share first: what the person filed them
-    # under is the pattern they already named.
+def _tag_pattern(week: list[NoteView], today: date, counts: Counts | None = None) -> list[dict]:
+    """A tag or category three notes share first (the pattern already named); at most one."""
     filed: dict[str, list[NoteView]] = {}
     for view in week:
-        labels = [str(t) for t in (view.note.get("tags") or [])]
-        for label in labels:
+        for label in (str(t) for t in (view.note.get("tags") or [])):
             filed.setdefault(label, []).append(view)
     for label, group in sorted(filed.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        group = _across_weeks(group, today)
         if len(group) < PATTERN_NOTES:
-            break
+            continue
         v = _Voice({g.id: g for g in group}, today)
-        v.m(_count_word(len(group)).capitalize()).t("v_pattern_tag_mid").filed(label, group[0].id).t("colon")
+        v.m(_count_word(counted(len(group), counts and counts.tagged, label)).capitalize()).t("v_pattern_tag_mid").filed(label, group[0].id).t("colon")
         v.names(group[:3]).t("stop")
-        out.append(v.done("pattern", word=label))
-        if len(out) >= 1:
-            break
-    # Then a word three notes share, that is not everyday.
-    counts: Counter = Counter()
+        return [v.done("pattern", word=label)]
+    return []
+
+
+def _word_group(stem: str, week: list[NoteView], today: date, out: list[dict]) -> tuple[str, list[NoteView]] | None:
+    """The word and notes for one shared stem, or None (everyday, named, or too few weeks)."""
+    group = [view for view in week if stem in view.words]
+    word = _surface(stem, group)
+    if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in out):
+        return None
+    group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
+    group = _across_weeks(group, today)
+    return (word, group) if len(group) >= PATTERN_NOTES else None
+
+
+def _patterns(views: list[NoteView], today: date, counts: Counts | None = None) -> list[dict]:
+    week = _this_week(views, today, PATTERN_DAYS)
+    if len(week) < PATTERN_NOTES:
+        return []
+    out: list[dict] = _tag_pattern(week, today, counts)
+    stems: Counter = Counter()
     for view in week:
-        counts.update(w for w in view.words if len(w) > 3 and w not in _PLAIN)
-    for stem, n in counts.most_common():
+        stems.update(w for w in view.words if len(w) > 3 and w not in _PLAIN)
+    for stem, n in stems.most_common():
         if n < PATTERN_NOTES or len(out) >= 2:
             break
-        group = [view for view in week if stem in view.words]
-        word = _surface(stem, group)
-        if not word or word.lower() in _PLAIN or any(r.get("word") == word for r in out):
+        found = _word_group(stem, week, today, out)
+        if found is None:
             continue
-        # Every named note must contain the word as written.
-        group = [g for g in group if re.search(rf"\b{re.escape(word)}\b", str(g.note.get("content") or ""), re.I)]
-        if len(group) < PATTERN_NOTES:
-            continue
+        word, group = found
         v = _Voice({g.id: g for g in group}, today)
-        v.m(_count_word(len(group)).capitalize()).t("v_pattern_mid", "open_quote").word(word).t("close_quote", "colon")
+        v.m(_count_word(counted(len(group), counts and counts.mentioning, word)).capitalize()).t("v_pattern_mid", "open_quote").word(word).t("close_quote", "colon")
         v.names(group[:3]).t("stop")
         out.append(v.done("pattern", word=word))
     return out
 
 
-def _week_count(views: list[NoteView], today: date) -> dict | None:
+def _week_count(views: list[NoteView], today: date, counts: Counts | None = None) -> dict | None:
     week = _this_week(views, today)
-    if not week:
+    total = counts.week if counts else len(week)
+    if not week or not total:
         return None
     v = _Voice({w.id: w for w in week}, today)
-    if len(week) == 1:
+    if total == 1:
         v.t("v_week_one")
     else:
-        v.t("v_week_a").m(_count_word(len(week))).t("v_week_a_end")
-    cats = Counter(str(w.note.get("category") or "") for w in week if w.note.get("category"))
-    if len(week) > 2 and cats:
-        cat, n = cats.most_common(1)[0]
-        if n * 2 > len(week):
-            v.t("v_week_most").filed(cat, next(w.id for w in week if w.note.get("category") == cat))
+        v.t("v_week_a").m(_count_word(total)).t("v_week_a_end")
+    if (most := week_top_category(week, total, counts)) is not None:
+        v.t("v_week_most").filed(*most)
     v.t("stop")
     return v.done("week")
 
@@ -559,29 +581,31 @@ def remarks(
     *,
     today: date,
     reminders: list[dict] | None = None,
-    resurfaced: list[int] | None = None,
+    resurfaced: list[int] | None = None, counts: Counts | None = None,
 ) -> list[dict]:
     """What the companion could say about the notebook, best first.
 
     `notes`: recent notes, any this-day-in-an-earlier-year notes and the day's
     resurfaced ones (each `id`, `content`, `created_at`, `category`, `tags`).
     `reminders`: open ones (`id`, `text`, `due_at`, `done`, `entry_id`).
-    `resurfaced`: the ids `/resurface` picked for today. Each remark carries
+    `resurfaced`: the ids `/resurface` picked for today. `counts`: the numbers, counted (`Counts`). Each remark carries
     a `key` (a hash of its words): the companion never says one it has said.
     """
     views = _views(notes)
     by_id = {v.id: v for v in views}
     out: list[dict] = []
-    out += _due(reminders or [], by_id, today)
+    #: A repeating act reminder is answered once a day in place of its plain due line (X15, `scheduled_acts`).
+    acts = scheduled_acts.lines(reminders or [], notes, today)
+    out += _due([r for r in reminders or [] if r.get("id") not in {a["reminder_id"] for a in acts}], by_id, today) + acts
     out += _on_this_day(views, today)
     for nid in (resurfaced or [])[:PER_KIND]:
         if nid in by_id:
             back = _back(by_id[nid], today)
             if back:
                 out.append(back)
-    out += _patterns(views, today)
+    out += _patterns(views, today, counts)
     out += _open_items(views, today)
-    for one in (_empty_day(views, today), _week_count(views, today)):
+    for one in (_empty_day(views, today), _week_count(views, today, counts)):
         if one:
             out.append(one)
     seen: set[str] = set()
@@ -594,12 +618,6 @@ def remarks(
 
 
 # --- the dashboard ----------------------------------------------------------------
-
-
-def _draw(seed: int, slot: str, n: int) -> int:
-    """A stable index below `n` for this seed and slot: slots draw
-    independently, so the openings and the tails mix."""
-    return int.from_bytes(hashlib.sha1(f"{seed}:{slot}".encode()).digest()[:4], "big") % n
 
 
 def today_line(
@@ -617,7 +635,10 @@ def today_line(
     if not dated:
         return None
     v = _Voice({w.id: w for w in views}, today)
-    _today_opening(v, dated, today, _draw(seed, "open", 6), counts or {})
+    #: The seed steps through the true openers in order, so two draws in a
+    #: row never say the same one (B41, "no repeat in 20 asks"): a hash drew
+    #: the same of six four times in twenty.
+    _today_opening(v, dated, today, seed, counts or {})
     return v.done("today")
 
 
@@ -645,7 +666,7 @@ def _today_opening(v: _Voice, dated: list, today: date, k: int, counts: dict[dat
         v.m(_count_word(n_today))
         #: An untitled note names itself "your note from today", which cannot
         #: follow "the latest": the count then ends the sentence on its own.
-        if todays[0].titled:
+        if todays and todays[0].titled:
             v.t(("v_today_notes", "v_today_notes_b", "v_today_notes_c", "v_today_notes_d", "v_today_notes_e", "v_today_notes_f")[k])
             v.name(todays[0])
         else:
@@ -669,7 +690,7 @@ def _today_opening(v: _Voice, dated: list, today: date, k: int, counts: dict[dat
 
 def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = None) -> dict:
     """The week in review, composed: how many notes and where they went, the
-    sentence each standout note leads with, what is still open, and which of
+    sentence each standout note leads with, what is left unticked, and which of
     the week's notes are linked to nothing. Markdown, every clause traced."""
     views = _this_week(_views(notes), today)
     v = _Voice({w.id: w for w in views}, today)
@@ -677,6 +698,33 @@ def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = N
         v.t("v_review_none")
         return v.done("week_review")
     _review_span(v, views, today)
+    _review_rest(v, views, unlinked)
+    return v.done("week_review")
+
+
+def span_review(notes: list[dict], *, start: date, end: date, today: date, unlinked: set[int] | None = None) -> dict:
+    """The days a reader brushed on the timeline (L-timeline-2), said as the
+    week is: the count and the span's own ends, where they went, what stands
+    out, what is open. `today` only words the days ("yesterday")."""
+    views = [w for w in _views(notes) if w.written and start <= w.written <= end]
+    v = _Voice({w.id: w for w in views}, today)
+    if not views:
+        v.t("v_span_none")
+        return v.done("span_review")
+    if len(views) == 1:
+        v.t("v_review_lead_one")
+    else:
+        v.t("v_review_lead").m(_count_word(len(views))).t("v_review_notes")
+    if start == end:
+        v.t("v_span_on").m(v.day(start)).t("stop")
+    else:
+        v.t("v_span_from").m(v.day(start)).t("to_span").m(v.day(end)).t("stop")
+    _review_rest(v, views, unlinked)
+    return v.done("span_review")
+
+
+def _review_rest(v: _Voice, views: list[NoteView], unlinked: set[int] | None) -> None:
+    """Everything after the lead, shared by the week and a brushed span."""
     _review_filed(v, views)
     ordered = sorted(views, key=lambda w: (w.written, -w.rank), reverse=True)
     _review_standouts(v, _standouts(ordered))
@@ -684,7 +732,6 @@ def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = N
     loose = [w for w in ordered if unlinked and w.id in unlinked][:4]
     if loose:
         v.t("para", "v_review_loose").names(loose).t("stop")
-    return v.done("week_review")
 
 
 def _review_span(v: _Voice, views: list[NoteView], today: date) -> None:
@@ -769,6 +816,29 @@ def asks(query: str) -> bool:
     return bool(composer.subject_terms(text))
 
 
+def _strongest_quote(result: dict, notes: list[dict], today: date) -> list[tuple] | None:
+    """After a block-opening first line, the one strongest quote, said whole (prose before a bare checklist entry)."""
+    views = {v.id: v for v in _views(notes)}
+    found = []
+    for row in result["grounding"]:
+        view = views.get(row["note_id"])
+        unit = next((s for s in view.sentences if s.start == row["start"]), None) if view else None
+        if unit is not None:
+            wanted = composer_read._cue(result["shape"], unit.text) <= 0
+            found.append((wanted, unit.kind != "prose" or len(unit.text.split()) < 5, len(found), view, unit))
+    if not found:
+        return None
+    *_, view, unit = min(found, key=lambda f: f[:3])
+    v = _Voice(views, today)
+    v.t("says_a").name(view).t("says_a_end").quoted(unit)
+    return v.parts
+
+
+def _first_line_parts(result: dict) -> list[tuple]:
+    stop = next((i for i, p in enumerate(result["parts"]) if p[0] == "template" and p[1].startswith("\n")), None)
+    return result["parts"][:stop]
+
+
 def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice: str = "natural") -> dict | None:  # noqa: ANN001
     """The composed answer's first line, for above Find anything's results:
     the line the composer writes to answer the question's shape on its own
@@ -777,30 +847,12 @@ def one_line(question: str, notes: list[dict], *, today: date, embed=None, voice
     result = composer.compose(question, notes, today=today, embed=embed, voice=voice)
     if not result.get("grounding"):
         return None
-    parts: list[tuple] = []
-    for part in result["parts"]:
-        if part[0] == "template" and part[1].startswith("\n"):
-            break
-        parts.append(part)
+    parts = _first_line_parts(result)
     if not any(p[0] in ("quote", "picture") for p in parts):
-        # The first line opens a block ("has two of four checklist items
-        # done:"): the one line is then the strongest quote, said whole.
-        # A sentence of prose first: a checklist entry alone ("Beta invite
-        # list") answers nothing.
-        views = {v.id: v for v in _views(notes)}
-        found = []
-        for row in result["grounding"]:
-            view = views.get(row["note_id"])
-            unit = next((s for s in view.sentences if s.start == row["start"]), None) if view else None
-            if unit is not None:
-                wanted = composer_read._cue(result["shape"], unit.text) <= 0
-                found.append((wanted, unit.kind != "prose" or len(unit.text.split()) < 5, len(found), view, unit))
-        if not found:
+        quote = _strongest_quote(result, notes, today)
+        if quote is None:
             return None
-        *_, view, unit = min(found, key=lambda f: f[:3])
-        v = _Voice(views, today)
-        v.t("says_a").name(view).t("says_a_end").quoted(unit)
-        parts = v.parts
+        parts = quote
     # A quote set apart under a colon ends the line with its stop; one that
     # opens a block ("lists four:") keeps the colon and the block is below.
     text = "".join(p[1] for p in parts).rstrip()
@@ -830,14 +882,14 @@ def title_for(content: str) -> str:
     if not text or text.lstrip().startswith("#"):
         return ""
     view = read_note({"id": 0, "content": text}, 0)
-    first = None
-    for s in view.sentences if view else []:
-        if s.kind in ("prose", "item", "task") and len(s.text.split()) >= 2:
-            first = s
-            break
-    if first is None:
-        return ""
-    words = _TITLE_LEAD.sub("", first.text.rstrip("…").rstrip(".!?")).split()
+    #: A lone first line above a blank line is the note's name (`view.titled`) and comes first, not the last line (L-general-128).
+    pieces = ([view.title] if view and view.titled else []) + [s.text for s in (view.sentences if view else []) if s.kind in ("prose", "item", "task")]
+    return _title_from(next((piece for piece in pieces if len(piece.split()) >= 2), None))
+
+
+def _title_from(first: str | None) -> str:
+    """The words of one sentence cut to a title: no lead-in, at most TITLE_WORDS, none left dangling; "" for fewer than two."""
+    words = _TITLE_LEAD.sub("", (first or "").rstrip("…").rstrip(".!?")).split()
     words = words[:TITLE_WORDS]
     stop = query_understanding.STOPWORDS
     while words and (words[-1].lower().strip(",;:") in stop | TITLE_DANGLING or words[-1].endswith((",", ";", ":"))):
@@ -846,6 +898,20 @@ def title_for(content: str) -> str:
         return ""
     title = " ".join(words).strip(" ,;:-")
     return title[0].upper() + title[1:]
+
+
+def _has_open_task(w: NoteView) -> bool:
+    return any(s.kind == "task" and not s.done for s in w.sentences)
+
+
+def _top_tags(recent: list[NoteView]) -> tuple[Counter, dict[str, int]]:
+    tags: Counter = Counter()
+    first_of: dict[str, int] = {}
+    for w in recent[:30]:
+        for tag in w.note.get("tags") or []:
+            tags[str(tag)] += 1
+            first_of.setdefault(str(tag), w.id)
+    return tags, first_of
 
 
 def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> list[dict]:
@@ -868,12 +934,7 @@ def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> lis
         v.t("next_latest_a").parts.append(("title", w.title, w.id))
         v.t("next_tag_b")
         add(v, v.text)
-    tags: Counter = Counter()
-    first_of: dict[str, int] = {}
-    for w in recent[:30]:
-        for tag in w.note.get("tags") or []:
-            tags[str(tag)] += 1
-            first_of.setdefault(str(tag), w.id)
+    tags, first_of = _top_tags(recent)
     for tag, n in tags.most_common(2):
         if n < 2:
             break
@@ -881,7 +942,7 @@ def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> lis
         v.t("next_tag_a").filed(tag, first_of[tag]).t("next_tag_b")
         add(v, v.text)
     for w in recent[:RECENT_DAYS]:
-        if any(s.kind == "task" and not s.done for s in w.sentences) and len(w.title.split()) <= 6:
+        if _has_open_task(w) and len(w.title.split()) <= 6:
             v = _Voice({w.id: w}, today)
             v.t("v_search_open").parts.append(("title", w.title, w.id))
             v.t("next_tag_b")

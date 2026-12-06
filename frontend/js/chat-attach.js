@@ -1,5 +1,5 @@
 // chat-attach.js: extract notes, attaching notes and images, the attach button,
-// follow-up chips, the answer timer. Moved out of app.js on 2026-09-26 as one
+// suggested-question chips (`.followups`), the answer timer. Moved out of app.js on 2026-09-26 as one
 // contiguous range (INBOX 426 cc, docs/roadmap/agent-remaining/appjs-split.md).
 // A classic script sharing app.js's globals, loaded in app.js's old order;
 // nothing in an earlier file calls into it while the page loads
@@ -175,10 +175,9 @@ async function attachChatFiles(files) {
 //: regenerate: because a person attaching a photo and a spreadsheet in one
 //: go should not find the app treating them as two different kinds of act.
 //:
-//: Unlike an image, removing one of these does *not* delete the document:
-//: `/documents/import` created a real document in the Documents tab and the
-//: toast said so, so deleting it out from under that promise would be the
-//: app taking back something it already told the user it had done.
+//: A file chosen here is staged (`file` set, no `id`) until the message is
+//: sent (`commitStagedDocuments`, chat-docs.js); one attached from the
+//: Documents tab already exists, and removing its chip never deletes it.
 let attachedDocuments = [];
 let lastChatDocumentAttachments = [];
 
@@ -316,15 +315,19 @@ function renderDocumentAttachments() {
   box.replaceChildren();
   box.classList.toggle("hidden", attachedDocuments.length === 0);
   for (const document_ of attachedDocuments) {
+    const remove = {
+      removeTitle: `Don't send “${document_.name}” with this message`,
+      onRemove: () => {
+        //: A staged file was never sent to the server (`importChatDocuments`), so dropping it here leaves nothing behind.
+        attachedDocuments = attachedDocuments.filter((d) => d !== document_);
+        renderDocumentAttachments();
+        announce(`Removed attachment. ${attachedDocuments.length} document(s) attached.`);
+      },
+    };
     box.appendChild(
-      notebookCard({ kind: document_.kind || "document", id: document_.id, name: document_.name }, {
-        removeTitle: `Don't send “${document_.name}” with this message`,
-        onRemove: () => {
-          attachedDocuments = attachedDocuments.filter((d) => d.id !== document_.id);
-          renderDocumentAttachments();
-          announce(`Removed attachment. ${attachedDocuments.length} document(s) attached.`);
-        },
-      }),
+      document_.file
+        ? attachmentChip({ name: document_.name, size: document_.file.size, title: `${document_.name}: held here until you send, nothing is saved before that`, ...remove })
+        : notebookCard({ kind: document_.kind || "document", id: document_.id, name: document_.name }, remove),
     );
   }
 }
@@ -470,53 +473,6 @@ function noteNamePlain(content, limit = 0) {
   return limit ? clipText(name, limit) : name;
 }
 
-//: A badge whose text is a note's own words: `label` in `setLabel`'s grammar,
-//: `md` rendered rather than printed (INBOX 35/40). The chip's CSS width does
-//: the cutting, between whole rendered characters; only a pathological length
-//: (over `length * 4`) falls back to a plain character cut.
-function setNoteLabel(el, label, md, length = 40) {
-  const text = String(label ?? "");
-  const match = PH_LABEL.exec(text);
-  const prefix = (match ? text.slice(match[0].length) : text).trim();
-  const flat = flattenNoteMarkdown(md) || "(empty note)";
-  const generousBudget = length * 4;
-  const plain = plainText(flat) || "(empty note)";
-  const holder = document.createElement("span");
-  if (plain.length > generousBudget) {
-    holder.textContent = `${plain.slice(0, generousBudget - 1)}…`;
-  } else {
-    // `compact`, so an image becomes its alt text rather than a thumbnail
-    // inside a chip; `dismissible: false` for the same reason, there is no
-    // room for a remove affordance on a badge.
-    renderInlineMarkdown(holder, flat, null, true, { dismissible: false });
-  }
-  el.replaceChildren();
-  if (match) {
-    const icon = document.createElement("i");
-    icon.className = `ph ph-${match[1]} ph-lead`;
-    icon.setAttribute("aria-hidden", "true");
-    holder.className = "ph-text";
-    el.append(icon);
-  }
-  // Its own element now, not text prepended into `holder` (chat-b.md item
-  // 2): the two need to survive a chip's ellipsis differently. The ordinal
-  // ("1.") has to stay fully visible always, or a truncated "5. Some not…"
-  // reads as "some note starting with 5", not "note five"; `flex-shrink: 0`
-  // on `.note-label-prefix` is what the CSS side of that is. `holder` keeps
-  // the `.ph-text` class and stays the ellipsis target every existing
-  // per-chip rule (`.answer-related-chip > .ph-text` and its siblings) is
-  // already keyed on, so the prefix element is additive, not a rename.
-  if (prefix) {
-    const prefixEl = document.createElement("span");
-    prefixEl.className = "note-label-prefix";
-    prefixEl.textContent = prefix;
-    el.append(prefixEl);
-  }
-  if (match) el.append(holder);
-  else el.append(...holder.childNodes);
-  return el;
-}
-
 function renderAttachments() {
   const box = $("chat-attachments");
   box.replaceChildren();
@@ -585,11 +541,11 @@ function notePickerShape(source) {
       },
       meta: (row) => {
         const when = relativeTime(row.updated_at);
-        return [notePickerFacts(when && `Edited ${when}`, row.words ? nounCount(row.words, "word") : "")];
+        return [notePickerFacts(when && `Edited ${when}`, row.words && row.file_type !== "mmd" ? nounCount(row.words, "word") : "")];
       },
       search: (row) => `${row.title || ""} ${row.preview || ""}`,
       isOn: (row) => attachedDocuments.some((d) => d.id === row.id),
-      add: (row) => attachDocumentToChat(row.id, row.title || "Document"),
+      add: (row) => attachDocumentToChat(row.id, row.title || "Document", row.file_type === "mmd" ? "diagram" : undefined),
       remove: (row) => {
         attachedDocuments = attachedDocuments.filter((d) => d.id !== row.id);
         renderDocumentAttachments();
@@ -837,7 +793,7 @@ function setNotePickerSource(source, { focus = "search" } = {}) {
   }
   const search = $("note-picker-search");
   search.value = "";
-  search.placeholder = `Search your ${notePickerShape(source).nouns}…`;
+  search.placeholder = `Search your ${notePickerShape(source).nouns}`;
   renderNotePickerList();
   if (focus === "search") search.focus();
 }
@@ -925,7 +881,10 @@ function openChatDockMore() {
   const button = $("chat-dock-more-btn");
   panel.classList.remove("hidden");
   button.setAttribute("aria-expanded", "true");
-  if (!window.matchMedia(PHONE_TABS).matches) return;
+  if (!window.matchMedia(PHONE_TABS).matches) {
+    openNavHistoryMenu.focusFirst(button, panel);
+    return;
+  }
   const home = panel.parentElement;
   chatDockMoreSheetClose = openSheet({
     label: "How it answers",
@@ -1000,31 +959,6 @@ async function sendChatMessage(preset, opts = {}) {
 //: Saved content may carry Plan mode's block after the words.
 const followupMatches = (sent, ref) => Boolean(sent) && (sent === ref || sent.startsWith(ref));
 
-//: Chat's and Ask's trail; `open(i)` is a press on the i-th question.
-function followupTrail(questions, open) {
-  const nav = document.createElement("nav");
-  nav.className = "chat-trail";
-  nav.setAttribute("aria-label", "This question followed on from");
-  const head = document.createElement("span");
-  head.className = "chat-trail-head";
-  setLabel(head, "ph:arrow-bend-down-right Follow-up of");
-  const list = document.createElement("ol");
-  list.className = "chat-trail-list";
-  questions.forEach((text, i) => {
-    const item = document.createElement("li");
-    const link = document.createElement("button");
-    link.type = "button";
-    link.className = "link-button chat-trail-link";
-    link.textContent = text;
-    link.title = text;
-    link.addEventListener("click", () => open(i, link));
-    item.appendChild(link);
-    list.appendChild(item);
-  });
-  nav.append(head, list);
-  return nav;
-}
-
 // --- leaving a conversation while it is still answering ------------------------
 // The composer is handed back to whatever is on screen while the stream keeps
 // running (not an abort: the answer is saved to the thread that asked it).
@@ -1036,7 +970,6 @@ let chatStreaming = null;
 // ("can there be an active timer on responses"): ticked by a timer so it moves
 // while the model is silent, and drawn in the bubble it times, removed when
 // that bubble finishes; the metadata line keeps the final duration.
-let chatTimerInterval = null;
 let chatTimerStartedAt = 0;
 //: The live counter's node, mounted inside the assistant bubble being
 //: streamed. Null between turns: `paintChatTimer` is a no-op then.
@@ -1045,6 +978,14 @@ let chatTimerBox = null;
 function releaseChatComposer({ announce = true } = {}) {
   //: Called by every way out of a chat: the page it read is that chat's.
   chatWeb.lastUrl = null;
+  //: A file staged on the unsent message is that message's, not the next chat's (the hub, 2026-11-22:
+  //: switching chats with one staged must discard it and leave no document). It was carried to the
+  //: new chat and became a document on that chat's first send. It never reached the server, so
+  //: dropping the chip is the whole discard.
+  if (attachedDocuments.some((d) => d.file)) {
+    attachedDocuments = attachedDocuments.filter((d) => !d.file);
+    renderDocumentAttachments();
+  }
   if (!chatController || !chatStreaming) return;
   $("chat-messages").removeAttribute("aria-busy"); // this transcript is no longer the one streaming
   const input = $("chat-input");
@@ -1097,7 +1038,7 @@ function newChatConversation() {
   // A pending question belongs to the conversation that asked it, starting
   // a new one must not silently answering_agent-tag whatever gets typed first.
   chatAwaitingAgentAnswer = false;
-  // batch-a.md's "left open" item, its actual cause: `#chat-suggest` is on
+  // batch-a.md's last item, its actual cause: `#chat-suggest` is on
   // loan to `.chat-empty` (see `openConversation`'s own long comment below)
   // whenever the pane it is leaving was itself empty with suggestions
   // already shown. A bare `replaceChildren()` throws the loaned element away
@@ -1149,7 +1090,7 @@ async function deleteCurrentChat() {
     try {
       gone = await apiJson(`/conversations/${chatConv.id}`, { method: "DELETE" });
     } catch {
-      toast("Couldn't delete this chat.", true);
+      toast(voiceLine("failed", "delete this chat"), true, { action: ["Try again", deleteCurrentChat] });
       return;
     }
   }

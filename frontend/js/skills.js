@@ -40,129 +40,27 @@ function customSkills() {
 // Tracking it lets Edit rename a skill instead of leaving a duplicate.
 let editingSkillName = null;
 
-// Steps and inputs are edited as one-per-line text, which is the shape people
-// already write a list in. An input is "name" or "name: the question to ask".
-function inputsToText(inputs) {
-  return (inputs || [])
-    .map((item) => (item.label && item.label !== `${item.name}?` ? `${item.name}: ${item.label}` : item.name))
-    .join("\n");
-}
-
-function startEditingSkill(skill) {
-  editingSkillName = skill.name;
-  // The form is folded until wanted (index.html, `#skill-add-fold`).
-  const fold = $("skill-add-fold");
-  if (fold) fold.open = true;
-  $("skill-name").value = skill.name;
-  $("skill-prompt").value = skill.prompt;
-  $("skill-description").value = skill.description || "";
-  $("skill-steps").value = (skill.steps || []).join("\n");
-  $("skill-inputs").value = inputsToText(skill.inputs);
-  renderSkillToolPicker(skill.tools || []);
-  renderSkillVerifyPicker(skill.verify || null);
-  $("skill-add").textContent = "Save changes";
-  $("skill-cancel").classList.remove("hidden");
-  $("skill-status").textContent = `Editing “${skill.name}”…`;
-  $("skill-prompt").focus();
-}
-
-function stopEditingSkill() {
-  editingSkillName = null;
-  for (const id of ["skill-name", "skill-prompt", "skill-description", "skill-steps", "skill-inputs"]) {
-    $(id).value = "";
-  }
-  renderSkillToolPicker([]);
-  setSkillVerify(null);
-  $("skill-add").textContent = "Add skill";
-  $("skill-cancel").classList.add("hidden");
-  $("skill-status").textContent = "";
-}
-
-// The tools a skill may use, as checkboxes over the real registry, so a
-// skill cannot name a tool that doesn't exist, and picking them is a matter
-// of reading rather than remembering.
-async function renderSkillToolPicker(selected = []) {
-  const box = $("skill-tool-list");
-  if (!box) return;
-  const chosen = new Set(selected);
-  const catalog = await apiJson("/chat/tools").catch(() => null);
-  box.replaceChildren();
-  if (!catalog) {
-    box.textContent = "Couldn't load the tools a skill can use. Close this and open it again.";
-    return;
-  }
-  for (const tool of catalog) {
-    const label = document.createElement("label");
-    label.className = "check-row";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.value = tool.name;
-    input.checked = chosen.has(tool.name);
-    const text = document.createElement("span");
-    text.textContent = tool.name;
-    text.title = tool.description;
-    label.append(input, text);
-    box.appendChild(label);
-  }
-}
-
-//: **The skill's postcondition, in the editor** (CHAT_PLAN decision 10b).
-//: `skills.normalise` has read and written a `verify` block since the harness
-//: landed and nothing offered one, so only the shipped skills could say what
-//: "it worked" means for them. The tool list comes from the server's own
-//: catalog (`counts: true`) rather than a list written here, for the same
-//: reason the tool picker does: a name typed into the frontend is a name that
-//: drifts.
-async function renderSkillVerifyPicker(block) {
-  const select = $("skill-verify-tool");
-  if (!select) return;
-  const catalog = await apiJson("/chat/tools").catch(() => []);
-  const counting = catalog.filter((tool) => tool.counts);
-  select.replaceChildren();
-  const none = document.createElement("option");
-  none.value = "";
-  none.textContent = "nothing (no check)";
-  select.appendChild(none);
-  for (const tool of counting) {
-    const option = document.createElement("option");
-    option.value = tool.name;
-    option.textContent = tool.name;
-    option.title = tool.description;
-    select.appendChild(option);
-  }
-  setSkillVerify(block);
-}
-
-function setSkillVerify(block) {
-  const spec = block || {};
-  const expect = spec.expect || {};
-  const [predicate, value] = Object.entries(expect)[0] || ["unchanged", true];
-  $("skill-verify-tool").value = spec.tool || "";
-  $("skill-verify-expect").value = predicate;
-  $("skill-verify-value").value = predicate === "unchanged" ? 0 : Number(value) || 0;
-  $("skill-verify-untagged").checked = Boolean((spec.args || {}).untagged);
-  syncSkillVerifyRow();
-}
-
-//: The number is meaningless beside "unchanged", and a disabled control that
-//: still shows a value reads as a setting that is being ignored, so it is
-//: hidden rather than greyed. The same reasoning as the run dialog's own
-//: optional rows.
-function syncSkillVerifyRow() {
-  const predicate = $("skill-verify-expect").value;
-  $("skill-verify-value").classList.toggle("hidden", predicate === "unchanged");
+//: Stand-in: the skill form's fill, reset, tool pickers and verify row live in the lazy skill-editor.js.
+//: `step` is start, stop, tools, verify or sync; the form is only drawn once Settings, Skills is open.
+function skillEditor(step, arg) {
+  return lazyScript("/js/skill-editor.js").then(() => skillEditor[step](arg));
 }
 
 // Run a skill. The server owns what a skill is, so this sends its name and
 // the values it asked for, not a prompt assembled here. The mode a skill runs
 // in is settled in `startSkill`, which both entry points go through.
 function runSkill(skill) {
+  //: The menu greys these rows, but the dashboard chip, the Library card and a
+  //: nudge reach here too (L-chat-184), so the gate is on the run itself.
+  if (aiIsOff() && !skill.composer) return toast(runSkill.why, "info");
   if ((skill.inputs || []).length) {
-    askSkillInputs(skill, (values) => startSkill(skill, values));
+    //: The inputs dialog is in the chat turn's bundle (chat-turn.js): only a press reaches it.
+    ensureModule("chatTurn").then(() => askSkillInputs(skill, (values) => startSkill(skill, values)));
     return;
   }
   startSkill(skill, {});
 }
+runSkill.why = "Unavailable while no model is connected: this skill writes in its own words. Connect one in Settings, Models.";
 
 async function startSkill(skill, values) {
   // Both entry points land here, the Skill dropdown and a run the agent started
@@ -199,7 +97,7 @@ async function startSkill(skill, values) {
   //: to be true before the message leaves.
   if (!$("tools-toggle").checked) {
     await setChatMode("agent");
-    toast("Switched to Agent for this skill.");
+    toast(voiceLine("done", "Switched to Agent for this skill"));
   }
   const given = Object.values(values).filter(Boolean).join(", ");
   sendChatMessage(`${skill.name}${given ? `, ${given}` : ""}`, {
@@ -209,63 +107,6 @@ async function startSkill(skill, values) {
     // plan a thing that already has steps.
     skipPlanMode: true,
   });
-}
-
-// One dialog for everything a skill asks for. Two window.prompt boxes in a
-// row is how this started, and the second one gave no clue which skill it
-// belonged to or what the first answer had been.
-function askSkillInputs(skill, done) {
-  const overlay = $("skill-run-overlay");
-  const fields = $("skill-run-fields");
-  $("skill-run-title").textContent = skill.name;
-  $("skill-run-description").textContent = skill.description || skill.prompt;
-  fields.replaceChildren();
-  const inputs = [];
-  for (const item of skill.inputs || []) {
-    const label = document.createElement("label");
-    label.className = "field";
-    const text = document.createElement("span");
-    text.textContent = item.label || item.name;
-    const box = document.createElement("input");
-    box.type = "text";
-    box.value = item.default || "";
-    box.maxLength = 200;
-    box.placeholder = item.required ? "" : "optional";
-    label.append(text, box);
-    fields.appendChild(label);
-    inputs.push({ item, box });
-  }
-
-  const close = () => {
-    overlay.classList.add("hidden");
-    document.removeEventListener("keydown", onKey);
-  };
-  const submit = () => {
-    const values = {};
-    for (const { item, box } of inputs) {
-      const value = box.value.trim();
-      if (!value && item.required && !item.default) {
-        box.focus();
-        // Nothing is sent half-filled: a skill run with a blank {{topic}}
-        // searches the whole notebook for nothing and reads as being ignored.
-        toast(`“${skill.name}” needs ${item.label || item.name}.`, "info");
-        return;
-      }
-      values[item.name] = value;
-    }
-    close();
-    done(values);
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") close();
-    else if (event.key === "Enter" && event.target.tagName === "INPUT") submit();
-  };
-
-  $("skill-run-go").onclick = submit;
-  $("skill-run-cancel").onclick = close;
-  document.addEventListener("keydown", onKey);
-  overlay.classList.remove("hidden");
-  inputs[0]?.box.focus();
 }
 
 // Skills as a dropdown rather than a row of chips. Ten built-ins plus up to
@@ -395,7 +236,7 @@ function fillSkillSelect(select) {
       //: notes says so and waits; the ones it runs stay open.
       if (aiIsOff() && !skill.composer) {
         option.textContent += "  (needs a model)";
-        option.title = "Unavailable while no model is connected: this skill writes in its own words. Connect one in Settings, Models.";
+        option.title = runSkill.why;
         option.disabled = true;
         blocked += 1;
       } else if (skill.needs_larger_model) {
@@ -580,152 +421,14 @@ function skillPacePill(signal) {
 // ai/intent.py's is: it runs on every keystroke (debounced), so it has to be
 // instant, and a local model call per keystroke is neither.
 
-// Verbs that only mean something if the assistant can act. Deliberately
-// narrow: "write" and "find" are absent because "write me a poem" and "find
-// out what X means" are ordinary Ask questions, and a nudge that fires on
-// those is noise on most messages.
-const AGENT_INTENT_RE = new RegExp(
-  "\\b(?:" +
-    "delete|remove|archive|rename|merge|de-?duplicate|dedupe|" +
-    "tag|untag|re-?tag|link|unlink|organi[sz]e|tidy|clean ?up|sort|categori[sz]e|" +
-    "create|make|add|save|append|update|edit|change|move|" +
-    "schedule|remind me|set a reminder|" +
-    //: "Draft", "outline" and "generate" ask for something written; "fix",
-    //: "plan", "format" and "translate" are left out because "how do I
-    //: format a date" is a question, not a request to act.
-    "draft|outline|generate|" +
-    "summari[sz]e (?:my|all|the|every)|go through (?:my|all|the)" +
-    ")\\b",
-  "i"
-);
-
-// A second, independent trigger: things that need the web tool specifically.
-const AGENT_WEB_RE = /\b(?:search the web|look (?:this |it )?up online|google|browse to|open (?:this |the )?(?:page|link|url)|https?:\/\/)/i;
-
-// A draft is "a request" only if it also names something in the notebook, or
-// is plainly imperative. Without this, "I should probably tag things better"
-//, a musing, not an instruction, fires the nudge.
-const AGENT_OBJECT_RE = /\b(?:not(?:e|es)|entr(?:y|ies)|tag(?:s|ged)?|document|documents|space|spaces|reminder|reminders|task|tasks|link(?:s|ed)?|my notebook|everything)\b/i;
-
-// Which nudges this draft has been told to stop offering. Reset when the box
-// empties or a message is sent, see the input handler at the bottom of this
-// file.
-const chatNudgeDismissed = new Set();
-
-function looksLikeAnAgentRequest(text) {
-  if (text.trim().length < 8) return false;
-  if (AGENT_WEB_RE.test(text)) return true;
-  return AGENT_INTENT_RE.test(text) && AGENT_OBJECT_RE.test(text);
-}
-
-// The skill whose name (or description) the draft is most plainly asking for,
-// or null. Scored rather than first-match: with a dozen skills installed, the
-// one that shares three words with what you typed is a better guess than
-// whichever happens to sort first.
-function skillMatchingDraft(text) {
-  const haystack = text.toLowerCase();
-  if (haystack.trim().length < 8) return null;
-  let best = null;
-  let bestScore = 0;
-  for (const skill of allSkills()) {
-    const name = String(skill.name || "");
-    if (!name) continue;
-    // A name typed out in full is as explicit as it gets, nothing scored
-    // word-by-word should be able to beat it.
-    let score = haystack.includes(name.toLowerCase()) ? 10 : 0;
-    // Words short enough to be incidental ("a", "the", "my", "and") match
-    // everything and would make every skill look relevant.
-    const words = `${name} ${skill.description || ""}`
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length > 4);
-    const seen = new Set();
-    for (const word of words) {
-      if (seen.has(word)) continue;
-      seen.add(word);
-      if (haystack.includes(word)) score += 1;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      best = skill;
-    }
-  }
-  // Two independent words, or the name in full. One shared word is a
-  // coincidence on any notebook with more than a few skills.
-  return bestScore >= 2 ? best : null;
-}
-
+//: Stand-ins: the nudge's matching and drawing live in the lazy chat-nudge.js, fetched on the first draft typed.
+//: A reset before it ever loaded has nothing to clear.
 function renderChatNudge() {
-  const box = $("chat-nudge");
-  if (!box) return;
-  const text = $("chat-input")?.value || "";
-  box.replaceChildren();
-
-  const offers = [];
-  // Mode first: it changes what the message can do at all, so it outranks
-  // "there is a saved job for this".
-  if (
-    !chatNudgeDismissed.has("agent") &&
-    !$("tools-toggle")?.checked &&
-    looksLikeAnAgentRequest(text)
-  ) {
-    offers.push({
-      kind: "agent",
-      icon: "ph:strategy",
-      text: "That reads like something to do, not something to answer. Ask mode can't touch your notes.",
-      action: "Switch to Agent",
-      run: () => setChatMode("agent"),
-    });
-  }
-  //: A skill runs on a model with tools, so the offer waits for both (the
-  //: owner: "The ai model isnt running, skills are disabled, and it still
-  //: suggests skills").
-  if (!chatNudgeDismissed.has("skill") && $("tools-toggle")?.checked && !aiIsOff()) {
-    const skill = skillMatchingDraft(text);
-    if (skill) {
-      offers.push({
-        kind: "skill",
-        icon: "ph:lightning",
-        text: `You have a skill for this: “${skill.name}”.`,
-        action: "Run it",
-        title: skillSummary(skill),
-        run: () => runSkill(skill),
-      });
-    }
-  }
-
-  // One at a time. Two stacked nudges above a one-line composer is the dock
-  // arguing with you rather than helping.
-  const offer = offers[0];
-  box.classList.toggle("hidden", !offer);
-  if (!offer) return;
-
-  const mark = document.createElement("span");
-  mark.className = "chat-nudge-mark";
-  setLabel(mark, offer.icon);
-  const line = document.createElement("span");
-  line.className = "chat-nudge-text";
-  line.textContent = offer.text;
-  const act = smallButton(offer.action, offer.title || offer.action, () => {
-    // Whatever the offer was, taking it ends it, re-offering the switch you
-    // just made would be the dock talking to itself.
-    chatNudgeDismissed.add(offer.kind);
-    renderChatNudge();
-    offer.run();
-  }, false);
-  const dismiss = smallButton("ph:x", "Dismiss this suggestion", () => {
-    chatNudgeDismissed.add(offer.kind);
-    renderChatNudge();
-  });
-  dismiss.classList.add("chat-nudge-dismiss");
-  box.append(mark, line, act, dismiss);
+  return lazyScript("/js/chat-nudge.js").then(() => renderChatNudge.draw());
 }
 
-// Cleared when the draft is, a new message is a new question, and the
-// suggestion you turned down for the last one should not follow it.
 function resetChatNudge() {
-  chatNudgeDismissed.clear();
-  renderChatNudge();
+  if (renderChatNudge.draw) renderChatNudge.reset();
 }
 
 function skillSummary(skill) {
@@ -774,12 +477,10 @@ function downloadJson(filename, payload) {
 // not reliably distinguishable, and a wrong guess here is a silent failure in
 // the direction we are trying to fix.
 let isDesktopShell = null; // null = not yet asked
-//: One `/health` read for both questions below.
-let healthFactsOnce = null;
-
+//: One `/health` read for both questions below (kept on the function: one global fewer).
 function healthFacts() {
-  healthFactsOnce ||= apiJson("/health", { silent: true }).catch(() => null);
-  return healthFactsOnce;
+  healthFacts.once ||= apiJson("/health", { silent: true }).catch(() => null);
+  return healthFacts.once;
 }
 
 //: `/health` answers per device: a phone on the network is never the desktop
@@ -795,6 +496,12 @@ async function desktopShell() {
   return isDesktopShell;
 }
 
+//: The desktop's one-time console question (onboarding.js, lazy), asked only where it can be: in a browser the
+//: stand-in fetched the bundle, and with it the faces (554 KB), at boot just to learn this was not the app.
+async function askConsoleViewIntro() {
+  if (prefsCache && !prefsCache.console_view_intro_seen && (await desktopShell())) maybeShowConsoleViewIntro();
+}
+
 //: The words the server refuses with (`api/this_computer.py` REFUSAL), shown
 //: before the press rather than after it. tests/test_ui_recipes.py holds them equal.
 const THIS_COMPUTER_ONLY = "Not available on this device. Do it on the computer Tessellate runs on.";
@@ -802,7 +509,7 @@ const THIS_COMPUTER_ONLY = "Not available on this device. Do it on the computer 
 //: DESIGN.md, "A control that acts on the computer Tessellate runs on": on
 //: another device, each `[data-this-computer]` block gets one note line and
 //: dimmed controls, `="hide"` is hidden, and a press toasts the note instead
-//: of asking the server for a 403. Help toggles inside still open.
+//: of asking the server for a 403. Help toggles inside still work.
 async function markOtherDevice() {
   const health = await healthFacts();
   if (!health || health.this_computer !== false) return;
@@ -866,7 +573,7 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
     if (!unlocked && error?.detail === "Unlock first." && (await ensureVaultOpen())) {
       return downloadFromApi(path, fallbackName, true);
     }
-    if (!error?.isLockout && error?.detail !== "Unlock first.") toast(error.message || "Couldn't download that.", true);
+    if (!error?.isLockout && error?.detail !== "Unlock first.") toast(error.message || voiceLine("failed", "download that"), true);
   }
 }
 
@@ -908,7 +615,7 @@ async function saveFile(filename, blob) {
       // directly after "I have to dig in the app data files to find them".
       toastAction(`Saved to ${saved.path}`, "Open folder", () => {
         apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
-          toast(error.message || "Couldn't open the exports folder.", true);
+          toast(error.message || voiceLine("failed", "open the exports folder"), true);
         });
       }, { record: false });
       renderExportsList();
@@ -926,13 +633,13 @@ async function saveFile(filename, blob) {
       });
       return saved;
     } catch (error) {
-      toast(`Couldn't save ${filename}: ${error.message}`, true);
+      toast(voiceLine("failed", `save ${filename}`, error.message), true);
       return null;
     }
   }
   downloadBlob(blob, filename);
   //: UX-11: a download said nothing; Settings' list is the desktop's folder.
-  toast(`Downloaded ${filename} to your browser's downloads.`);
+  toast(voiceLine("done", `Downloaded ${filename} to your browser's downloads`));
   //: The browser's own downloads shelf has the file; this is the record of
   //: it inside the app, so the notifications list says the same thing on a
   //: browser tab as it does on the desktop (INBOX 159).
@@ -992,7 +699,7 @@ function fillBatchCategories(hostId = "batch-category-host") {
       if (category) await batchMove(category);
     })
   );
-  host.replaceChildren(labelledMenu("ph:folder-open Move to", items, "Move selected notes to a category"));
+  host.replaceChildren(labelledMenu("ph:folder-open Move to category", items, "Move selected notes to a category"));
 }
 
 //: **One selection, two surfaces.** The Timeline's table ticks rows into this
@@ -1060,80 +767,46 @@ function batchTag() {
 //: **The rest of what one note's menu does, for many** (INBOX 432: the
 //: selection bar could move, tag and delete, and nothing else). One PUT or
 //: POST per note, one toast, one undo, the shape `batchTag` has.
-async function batchEach(label, ids, forward, backward) {
-  for (const id of ids) await forward(id);
+async function batchEach(labelFor, ids, forward, backward) {
+  //: A note that refuses partway is left out, not the end of the act
+  //: (review 5907752577): the notes already changed keep their Undo, and
+  //: the toast says how many did not change. `labelFor` names the ids done.
+  const done = [];
+  for (const id of ids) {
+    try {
+      await forward(id);
+      done.push(id);
+    } catch (err) {
+      console.warn("batch: a note refused", id, err);
+    }
+  }
   exitSelectMode();
   await loadEntries();
-  const undo = async () => {
-    for (const id of ids) await backward(id);
+  const missed = ids.length - done.length;
+  if (!done.length) return toast(`No note changed: ${nounCount(missed, "note")} refused.`, "info");
+  const label = labelFor(done);
+  const each = async (step) => {
+    for (const id of done) await step(id).catch((err) => console.warn("batch: a note refused", id, err));
     await loadEntries();
   };
-  const redo = async () => {
-    for (const id of ids) await forward(id);
-    await loadEntries();
-  };
+  const undo = () => each(backward);
+  const redo = () => each(forward);
   const action = pushUndo(label, undo, redo);
-  toastAction(`${label}.`, "Undo", async () => {
+  toastAction(`${label}.${missed ? ` ${nounCount(missed, "note")} could not be changed.` : ""}`, "Undo", async () => {
     settleUndoFromToast(action);
     await undo();
   });
-}
-
-function batchPut(body) {
-  return (id) => apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify(body) });
 }
 
 function batchNoun(ids) {
   return nounCount(ids.length, "note");
 }
 
-async function batchFavourite(on) {
-  const ids = batchSelection().filter((id) => Boolean(allEntries.find((e) => e.id === id)?.pinned) !== on);
-  if (!ids.length) return toast(on ? "They are all Favourites already." : "None of them is a Favourite.");
-  await batchEach(`${on ? "Added" : "Removed"} ${batchNoun(ids)} ${on ? "to" : "from"} Favourites`, ids, batchPut({ pinned: on }), batchPut({ pinned: !on }));
-}
-
-async function batchArchive() {
-  const ids = batchSelection();
-  if (!ids.length) return;
-  await batchEach(
-    `Archived ${batchNoun(ids)}`,
-    ids,
-    (id) => apiJson(`/entries/${id}/archive`, { method: "POST" }),
-    (id) => apiJson(`/entries/${id}/unarchive`, { method: "POST" })
-  );
-}
-
-async function batchPublish() {
-  const ids = batchSelection().filter((id) => allEntries.find((e) => e.id === id)?.is_draft);
-  if (!ids.length) return toast("None of them is a draft.");
-  await batchEach(`Published ${batchNoun(ids)}`, ids, batchPut({ is_draft: false }), batchPut({ is_draft: true }));
-}
-
+//: Stand-in: the selection bar's More menu and the actions it holds live in the lazy batch-more.js.
 function fillBatchMore(hostId = "batch-more-host") {
   const host = $(hostId);
   if (!host || host.childElementCount) return;
-  host.appendChild(
-    kebabMenu(
-      [
-        { label: "ph:star Add to Favourites", run: () => batchFavourite(true), group: "mark" },
-        { label: "ph:star-half Remove from Favourites", run: () => batchFavourite(false), group: "mark" },
-        { label: "ph:paper-plane-tilt Publish drafts", run: batchPublish, group: "state" },
-        { label: "ph:archive Archive", run: batchArchive, group: "state" },
-        { label: "ph:stack Move to space…", run: batchMoveToSpace, group: "move" },
-        { label: "ph:download-simple Export as Markdown", run: batchExport, group: "move" },
-      ],
-      "More for the selected notes"
-    )
-  );
-}
-
-//: **Export the selection** (WORLD_CLASS_PLAN 5 item 6): the Markdown zip
-//: Settings' Export writes, for these notes only.
-function batchExport() {
-  const ids = batchSelection();
-  if (!ids.length) return;
-  downloadFromApi(`/export/markdown?ids=${ids.join(",")}`, `memorymap-${ids.length}-notes.zip`);
+  lazyScript("/js/batch-more.js").then(() => fillBatchMore.run(host));
 }
 
 async function batchDelete() {

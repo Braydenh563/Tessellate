@@ -66,6 +66,16 @@ def test_the_fixture_is_seventy_notes_with_eight_planted_loose_ends():
     assert "list_notes" in json.dumps(skill["steps"])
 
 
+def test_the_fixture_weighs_short_jottings_and_long_writing_equally():
+    """CHAT_PLAN decision 27 (L-chat-176): notes are a mix. Half the notes are short jottings (20 words or fewer)
+    and half long writing (60 or more), and the planted loose ends sit in both halves."""
+    words = [len(n["content"].split()) for n in FIXTURE["notes"]]
+    short, long = sum(w <= 20 for w in words), sum(w >= 60 for w in words)
+    assert short == long == len(words) // 2, (short, long)
+    planted = [len(n["content"].split()) for n in FIXTURE["notes"] if n["loose_end"]]
+    assert sum(w <= 20 for w in planted) == sum(w >= 60 for w in planted) == len(planted) // 2, planted
+
+
 @pytest.fixture()
 def real_model(app_state, fake_embeddings):
     from tessellate.ai.openai_client import OpenAICompatClient
@@ -105,14 +115,38 @@ SAMPLE_INPUTS = {"topic": "the dentist", "tag": "work", "to": "Priya", "about": 
 
 
 def _inputs_for(skill: str) -> dict[str, str]:
-    from tessellate.ai import skills
+    """Read off the skill the route resolves (`skills.find`), not the raw
+    built-in: an input that does not say `required` is required once
+    normalised, and reading the raw dict sent nothing for six skills, so the
+    route answered 422 at "Brainstorm ideas" and the whole eval stopped."""
+    from tessellate.ai import skills, tools
+    from tessellate.core import deps
 
-    found = next((s for s in skills.BUILTIN_SKILLS if s["name"] == skill), None)
+    found = skills.find(deps.get_config(), skill, set(tools.TOOLS))
     return {
         item["name"]: SAMPLE_INPUTS.get(item["name"], "my notes")
         for item in (found or {}).get("inputs") or []
         if item.get("required")
     }
+
+
+def test_the_harness_fills_every_box_the_route_requires(app_state):
+    """The owner's run stopped with a 422 at "Brainstorm ideas" (2026-11-29):
+    `_inputs_for` read the raw built-in, whose inputs leave `required` out, and
+    the route reads the normalised skill, where that means required."""
+    from tessellate.ai import skills, tools
+    from tessellate.core import deps
+
+    for builtin in skills.BUILTIN_SKILLS:
+        found = skills.find(deps.get_config(), builtin["name"], set(tools.TOOLS))
+        assert not skills.missing_inputs(found, _inputs_for(builtin["name"])), builtin["name"]
+
+
+def test_a_skill_with_an_unflagged_input_streams_through_the_harness(fake_ollama, fake_embeddings):
+    """The same 422, at the route, through a fake transport."""
+    client, _ids = _client(FIXTURE["notes"][:2])
+    events = _run(client, "Brainstorm ideas")
+    assert any(e.get("type") == "plan" for e in events)
 
 
 def _run(client, skill: str) -> list[dict]:
@@ -167,11 +201,19 @@ def test_the_built_in_skills_finish_with_no_invalid_call(real_model):
     wanted = {s.strip() for s in os.environ.get("TESSELLATE_EVALS_SKILLS", "").split(",") if s.strip()}
     chosen = [s["name"] for s in skills.BUILTIN_SKILLS if not wanted or s["name"] in wanted]
     client, _ids = _client([n for n in FIXTURE["notes"]][:20])
-    finished, invalid = 0, []
+    from tests import _skill_fixtures as fx
+
+    finished, invalid, stalled = 0, [], []
     for name in chosen:
         events = _run(client, name)
         finished += _finished(events)
         invalid += [f"{name}: {row}" for row in _invalid_calls(events)]
+        rounds = fx.step_rounds(events)
+        stalled += [
+            f"{name}: step {index} {event.get('state')}, its rounds {rounds.get(index, [])}"
+            for index, event in sorted(fx.step_outcomes(events).items())
+            if event.get("state") != "done"
+        ]
     rate = finished / len(chosen)
     assert not invalid, f"{EVALS_MODEL}: invalid calls:\n" + "\n".join(invalid)
-    assert rate >= COMPLETION_GATE, f"{EVALS_MODEL}: {finished} of {len(chosen)} finished ({100 * rate:.0f}%)"
+    assert rate >= COMPLETION_GATE, f"{EVALS_MODEL}: {finished} of {len(chosen)} finished ({100 * rate:.0f}%)\n" + "\n".join(stalled)

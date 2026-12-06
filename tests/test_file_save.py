@@ -26,7 +26,8 @@ from pathlib import Path
 import pytest
 
 from tessellate.api import routes_files
-from tessellate.api.routes_files import EXPORTS_DIRNAME, _within, safe_filename
+from tessellate.api.routes_files import _within, safe_filename
+from tessellate.api.routes_files_exports import EXPORTS_DIRNAME  # moved with the exports router (L-world-class-914)
 
 
 def _save(client, filename: str, data: bytes):

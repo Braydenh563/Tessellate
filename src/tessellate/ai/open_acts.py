@@ -1,0 +1,179 @@
+"""Open a thing by its name (owner, 2026-12-05): `Open "Test Document"` was answered as a topic summary.
+
+"open X", "go to X", "find the board X", "show me the mind map X": the reader finds the verb, the kind word
+(note, document, board, mind map) and the name; the planner looks the name up by title among the notes, the
+documents and the boards and maps, and answers with a button per match that opens it by the app's own path
+(`openLibraryItem`, library-cards.js). One clear match is one line and one button, several are a short list.
+It reads only: nothing here writes, a private item is never offered, and a name that matches nothing falls
+back to the note search the "open" and "find" acts already ran. No model is involved, so it is the same in
+Ask and in Chat.
+"""
+
+from __future__ import annotations
+
+import re
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+INTENTS = frozenset({"open_object"})
+
+#: How many buttons one answer offers.
+MAX_BUTTONS = 5
+
+_KINDS = {"note": "note", "document": "document", "doc": "document", "board": "board", "whiteboard": "board",
+          "mind map": "map", "mindmap": "map", "map": "map"}
+_KIND_WORD = r"(?:note|document|doc|whiteboard|board|mind ?map|map)"
+_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
+_VERB = r"(?P<verb>open up|open|go to|take me to|pull up|bring up|jump to|find|show me)"
+_ARTICLE = r"(?:(?:the|my|a|an)\s+)?"
+_ASK = re.compile(rf"{_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
+_KIND_FIRST = re.compile(rf"^{_ARTICLE}(?P<kind>{_KIND_WORD})\s+(?:(?:called|named|titled)\s+)?(?P<name>.+)$", re.I)
+_KIND_LAST = re.compile(rf"^{_ARTICLE}(?P<name>.+?)\s+(?P<kind>{_KIND_WORD})$", re.I)
+_QUOTES = " '\"“”‘’"
+#: A topic or a question, not a title: these stay with the note search and the composer.
+_TOPIC = re.compile(
+    r"^(?:(?:my |the |all |every |any |some )?(?:notes?|entries|documents|docs|boards|maps)\b(?: (?:about|on|from|with|that|in|of|for|tagged)\b.*)?$"
+    r"|(?:about|everything|anything|something|all|every|any|what|where|how|who|when|why|which|me|my|more|less|it|this|that|these|those|similar)\b"
+    r"|(?:notes?|entries) (?:about|on)\b"
+    r"|checklist items?\b)",  # "open checklist items": the unticked ones (composer_lists), not a note called that
+    re.I,
+)
+
+
+def _surfaces() -> set[str]:
+    from tessellate.ai.commands_notes import _SURFACES
+
+    return set(_SURFACES)
+
+
+def _split_kind(rest: str) -> tuple[str | None, str]:
+    """("document", "Test") for "document Test" or "Test document"; (None, rest) when no kind word frames it."""
+    for form in (_KIND_FIRST, _KIND_LAST):
+        shaped = form.match(rest)
+        if shaped:
+            return _KINDS[re.sub(r"\s+", " ", shaped.group("kind").lower())], shaped.group("name").strip(_QUOTES)
+    return None, rest
+
+
+def _unarticled(text: str) -> str:
+    return re.sub(r"^(?:the|my|a|an)\s+", "", text, flags=re.I)
+
+
+def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str = "") -> bool:
+    """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
+    if kind == "note" and re.match(r"about\b", rest, re.I):
+        return True  # "open the note about the boiler": the note search's
+    if kind == "note" and (rest.isdigit() or re.search(r"\snote$", raw, re.I)):
+        return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
+    if kind is not None or quoted:
+        return not rest
+    return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
+
+
+def read(text: str) -> dict | None:
+    """{"intent": "open_object", "verb", "name", "kind", "full"} for "open the document Test Document", else None.
+
+    "find" and "show me" read only with a kind word or a quoted name (a bare "find passport" stays the note
+    search, a bare "show me my tasks" stays a question for the composer); "open" and "go to" read bare too."""
+    found = _ASK.match(" ".join((text or "").split()))
+    if not found:
+        return None
+    verb = found.group("verb").lower()
+    rest = found.group("rest").strip()
+    quoted = len(rest) > 1 and rest[0] in "\"“‘'" and rest[-1] in "\"”’'"
+    rest = rest.strip(_QUOTES)
+    if not rest or rest.lower().removesuffix(" tab").removesuffix(" page").removesuffix(" view") in _surfaces():
+        return None
+    kind, name = _split_kind(rest)
+    if _is_a_topic(verb, name, kind, quoted, rest):
+        return None
+    return {"intent": "open_object", "verb": verb, "name": _unarticled(name), "kind": kind, "full": _unarticled(rest)}
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold())
+
+
+
+
+def _matches(rows: list[dict], name: str) -> list[dict]:
+    """The rows `name` means: an exact title (case folded) alone, else every row that has all its words."""
+    low = " ".join(_words(name))
+    exact = [r for r in rows if " ".join(_words(r["title"])) == low]
+    if exact:
+        return exact
+    wanted = _words(name)
+    near = [r for r in rows if wanted and all(w in _words(r["title"]) for w in wanted)]
+    return near or [r for r in rows if low and low in " ".join(_words(r["title"]))]
+
+
+def _document_rows(session: Session) -> list[dict]:
+    from tessellate.core.database import Document
+
+    rows = session.execute(select(Document.id, Document.title).where(Document.is_private.is_(False))).all()
+    return [{"kind": "document", "id": doc_id, "title": title or "Untitled"} for doc_id, title in rows]
+
+
+def _board_rows(session: Session) -> list[dict]:
+    """Boards and mind maps, with private and binned ones left out."""
+    from fastapi import Response
+
+    from tessellate.api import wb_boards
+    from tessellate.core.database import Entry
+
+    rows: list[dict] = []
+    for board in wb_boards.list_boards(Response(), type=None, limit=wb_boards.BOARDS_PAGE_SIZE, offset=0, cursor=None, db=session):
+        entry = session.get(Entry, board.id) if board.id is not None else None
+        if entry is not None and not entry.is_private and not entry.is_deleted:
+            rows.append({"kind": "map" if board.type == "map" else "board", "id": board.id, "title": board.title or "Untitled"})
+    return rows
+
+
+def _note_rows(session: Session, board_ids: set[int]) -> list[dict]:
+    from tessellate.ai import study  # the one reader of a note's name (composer_frame.note_title's own)
+    from tessellate.core.database import Entry
+
+    entries = session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000))
+    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "board_settings", None)]
+
+
+def _candidates(session: Session, kind: str | None) -> list[dict]:
+    """Every openable thing of the kind said (every kind when none), private and binned ones left out."""
+    rows = _document_rows(session) if kind in (None, "document") else []
+    if kind in (None, "board", "map"):
+        rows += [r for r in _board_rows(session) if kind in (None, r["kind"])]
+    if kind in (None, "note"):
+        rows += _note_rows(session, {r["id"] for r in rows if r["kind"] in ("board", "map")})
+    return rows
+
+
+_KIND_NAME = {"note": "note", "document": "document", "board": "board", "map": "mind map"}
+#: The verbs that ask for the thing itself: "find" and "show me" may mean a list, so they stay buttons.
+_OPEN_VERBS = {"open", "open up", "go to", "take me to", "pull up", "bring up", "jump to"}
+
+
+def panel(parsed: dict | None, items: list[dict]) -> dict:
+    """The open act's buttons (reply-kit.js `replyOpenPanel`). One thing named with an open verb is opened
+    at once (`open_now`, L-chat-313): 'Open “I had three lectures for my…”', typed or a chip, is the act."""
+    now = len(items) == 1 and str((parsed or {}).get("verb") or "").lower() in _OPEN_VERBS
+    return {"type": "panel", "panel": "open_items", "items": items, **({"open_now": True} if now else {})}
+
+
+def plan(session: Session, parsed: dict) -> dict:
+    """{"line", "open": [{kind, id, title}]} for the things named. A title that is the whole phrase wins ("Test
+    Document" is a document called that, not a document called "Test"); else the kind said narrows the rows."""
+    every = [r for r in _candidates(session, None) if r["title"]]
+    whole = " ".join(_words(parsed.get("full") or parsed["name"]))
+    found = [r for r in every if " ".join(_words(r["title"])) == whole]
+    if not found:
+        kinds = {"map": ("map",), "board": ("board",), "document": ("document",), "note": ("note",)}.get(parsed["kind"], ("note", "document", "board", "map"))
+        found = _matches([r for r in every if r["kind"] in kinds], parsed["name"])
+    found = found[:MAX_BUTTONS]
+    if not found:
+        what = _KIND_NAME[parsed["kind"]] if parsed["kind"] else "note, document, board or mind map"
+        return {"line": f"I found no {what} called “{parsed['name']}”."}
+    if len(found) == 1:
+        one = found[0]
+        return {"line": f"That is the {_KIND_NAME[one['kind']]} “{one['title']}”.", "open": found}
+    return {"line": f"{len(found)} things match “{parsed['name']}”. Pick one to open it:", "open": found}

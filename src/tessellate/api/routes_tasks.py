@@ -96,9 +96,9 @@ def _warmup_rows() -> list[dict]:
             "name": deps.get_model_manager().embedding_model(),
             "label": "Loading the embedding model",
             "detail": "The first run downloads it (~90 MB). Search falls "
-            "back to keywords until it's ready. This one can't be "
-            "stopped part-way: it is a single load with nothing to "
-            "interrupt between.",
+            "back to keywords until it's ready. Stop ends the "
+            "download after its file and skips what follows the load; the "
+            "load itself can't be stopped part-way.",
             "progress": None,
             "log": [],
         }
@@ -282,6 +282,15 @@ def _embed_download_rows() -> list[dict]:
     ]
 
 
+def _bulk_progress(bulk: dict, pip) -> float | None:  # noqa: ANN001
+    """Packages done of packages asked, plus the one in hand's own fraction
+    when it is a download that reports one."""
+    if not bulk["total"]:
+        return None
+    inner = pip.fraction if pip.running and pip.fraction is not None else 0.0
+    return min((bulk["done"] + inner) / bulk["total"], 1.0)
+
+
 def _bulk_extra_row(bulk: dict, pip) -> dict:  # noqa: ANN001
     #: A bulk action (INBOX 595) is one row, not one per package: its
     #: label is the whole job, its detail the package in hand, and its
@@ -293,7 +302,7 @@ def _bulk_extra_row(bulk: dict, pip) -> dict:  # noqa: ANN001
         "name": bulk["bundle"] or "bulk",
         "label": extras.bulk_label(bulk["action"], bulk["total"]),
         "detail": f"{bulk['done'] + 1 if now else bulk['done']} of {bulk['total']}. {step}",
-        "progress": bulk["done"] / bulk["total"] if bulk["total"] else None,
+        "progress": _bulk_progress(bulk, pip),
         "log": list(pip.log),
         "started": extras.bulk().started or None,
         #: Each package and where it is (INBOX 696), so the row can
@@ -322,8 +331,9 @@ def _extra_rows() -> list[dict]:
             else "Installing an optional extra",
             "detail": pip.step or "starting pip…",
             # pip does not report a fraction it is worth believing, and a
-            # bar that guesses is worse than one that admits it can't say.
-            "progress": None,
+            # bar that guesses is worse than one that admits it can't say; a
+            # download knows its bytes, so its bar is real (`fraction`).
+            "progress": pip.fraction,
             "log": list(pip.log),
             "started": pip.started or None,
             #: The app began this one itself (search by meaning's
@@ -444,9 +454,11 @@ def _mark_cancellable(tasks: list[dict]) -> None:
             # A running pass that has a step to stop at (INBOX 713).
             or (task["kind"] == "job-pass" and not task.get("queued") and passes.kind_for_label(task.get("name", "")) in passes.STOPPABLE)
             or task["kind"] in FILING_KINDS
-            # A queued job the `jobs` table holds: cancelling its row is a
-            # real stop (`jobstore.cancel`). A running one is not offered.
-            or bool(task.get("queued") and task.get("job_id"))
+            # A job the `jobs` table holds: cancelling its row stops a queued
+            # one, and asks a running one to stop at its next safe step
+            # (`jobstore.cancel`); a one-step kind is not offered, and a
+            # running pass is offered only by its step rule above.
+            or bool(task.get("job_id") and task["kind"] != "job-file-entry" and (task["kind"] != "job-pass" or task.get("queued")))
         )
 
 
@@ -550,7 +562,7 @@ FILING_KINDS = frozenset({"job-file-entry", "filing-late"})
 
 
 def _stop_filing() -> tuple[bool, str]:
-    from tessellate.api.routes_entries import stop_all_filing
+    from tessellate.entry.service import stop_all_filing
 
     count = stop_all_filing("fallback")
     if not count:
@@ -752,7 +764,10 @@ def cancel_task(body: CancelTaskBody) -> dict:
         count = jobstore.cancel_queued(kind[len("job-"):], body.name.strip())
         if count:
             return {"status": "ok", "stopped": True, "detail": f"Stopped {count} waiting job{'' if count == 1 else 's'}."}
-        return {"status": "ok", "stopped": False, "detail": "It is already running and will finish."}
+        #: Not waiting: a running one is asked to stop at its next safe step
+        #: (`jobs.check_stop`), or told it has none (L-world-class-66).
+        stopped, detail = bgpool.stop_running(kind[len("job-"):], body.name.strip())
+        return {"status": "ok", "stopped": stopped, "detail": detail}
     if body.kind.strip() in FILING_KINDS:
         try:
             stopped, detail = _stop_filing()
@@ -1000,14 +1015,16 @@ def activity_rows() -> list[dict]:
         if live["kind"] in covered:
             continue
         rows.append({
-            "id": f"run:{live['kind']}",
+            #: One row per run: two model requests at once are two rows (audit 1206 #21).
+            "id": f"run:{live['id']}" if live["kind"] == "ai-call" else f"run:{live['kind']}",
             "kind": live["kind"],
             "label": live["title"],
             "detail": live.get("detail", ""),
             "progress": live.get("progress"),
             "started": live.get("started"),
             "queued": False,
-            "stoppable": False,
+            #: A model request's Stop is the model's (`/activity/model/stop`).
+            "stoppable": live["kind"] == "ai-call",
             "run_id": live["id"],
             "lines": live["lines"],
         })
@@ -1020,6 +1037,35 @@ def list_activity() -> dict:
     """What is running now, each with Stop where Stop does something, and
     the chat model's state for "Stop the model"."""
     return {"jobs": activity_rows(), "finished": finished_rows(), "model": _model_state(), "now": time.time()}
+
+
+@router.get("/activity/history")
+def activity_history() -> dict:
+    """Every AI and background run the app remembers, newest first (L669):
+    what started it, what it was, when, how long it took, how it ended and
+    why. The runs in flight come first, then the stored history."""
+    rows = [
+        {
+            "run_id": run["id"], "kind": run["kind"], "label": run["label"], "title": run["title"],
+            "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""), "why": run.get("why", ""),
+            "outcome": "running", "result": run.get("detail", ""), "started": run["started"],
+            "finished": None, "duration_ms": None, "count": 1,
+        }
+        for run in reversed(jobruns.live())
+    ]
+    rows.extend(
+        {
+            "run_id": run["run_id"], "kind": run["kind"], "label": run["label"], "title": run["title"],
+            "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""), "why": run.get("why", ""),
+            "outcome": run.get("outcome", "completed"), "result": run.get("detail", ""),
+            "started": run.get("started"), "finished": run.get("ended"),
+            "duration_ms": run.get("duration_ms"), "count": run.get("count", 1),
+        }
+        for run in jobruns.history()
+    )
+    for row in rows:
+        row["label"] = jobruns.KINDS.get(row["kind"]) or row["label"]
+    return {"runs": rows}
 
 
 #: Finished runs the Running tab lists under what is running, newest first.
@@ -1036,6 +1082,7 @@ def _finished_run_row(run: dict, report: dict | None) -> dict:
         "detail": run.get("detail", ""),
         "outcome": run.get("outcome", "completed"),
         "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""),
+        "why": run.get("why", ""),
         "started": run.get("started"),
         "finished": run.get("ended") or 0.0,
         "duration_ms": run.get("duration_ms"),

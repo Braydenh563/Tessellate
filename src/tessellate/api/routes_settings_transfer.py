@@ -7,32 +7,35 @@ from __future__ import annotations
 
 import csv
 import io
-import hashlib
 import json
 import logging
 import os
+import re
 import tempfile
 import zipfile
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Response, UploadFile
+from fastapi.responses import FileResponse, StreamingResponse
 
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate import __version__
-from tessellate.core import backup_bundle, deps, jobruns, jobs, logbuffer, paths
+from tessellate.core import backup_bundle, deps, jobruns, jobs, logbuffer, parse_guard, paths
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
+from tessellate.repo import memberships
 from tessellate.entry import importer, manager
-from tessellate.entry import manager_wiki
-from tessellate.entry import manager_text
+from tessellate.entry import frontmatter_keys, manager_text, manager_wiki
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import relation_types, relations
 from tessellate.repo.content import walk as content_walk
 from tessellate.entry.cleantext import import_path
+from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
+    _import_root_for, _inside, _PRIVATE, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
+)
 from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
@@ -84,9 +87,11 @@ def export_json(session: Session = Depends(get_session)) -> Response:
         "categories": [{"id": c.id, "name": c.name} for c in categories],
         "entries": [],
         "links": [],
+        "private_notes": sum(1 for e in entries if e.is_private),
     }
 
     category_names = manager.bulk_category_names(session, entries)
+    also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
 
     for e in entries:
         payload["entries"].append({
@@ -98,6 +103,9 @@ def export_json(session: Session = Depends(get_session)) -> Response:
             # search index either: `backup.strip_leftovers`.)
             "content": manager_text.readable_content(e),
             "category": category_names.get(e.category_id, manager.UNCATEGORISED),
+            #: Where a person also put it and the groups it is in (L-world-class-172, 173).
+            "also_in": also_in.get(e.id, []),
+            "groups": in_groups.get(e.id, []),
             "tags": manager.shown_tags(e),
             "ai_confidence": e.ai_confidence,
             # Said, so a note decrypted for the export is not mistaken for an
@@ -139,7 +147,7 @@ def export_json(session: Session = Depends(get_session)) -> Response:
     return Response(
         content=json.dumps(payload, indent=2),
         media_type="application/json",
-        headers={"Content-Disposition": "attachment; filename=tessellate-export.json"},
+        headers={"Content-Disposition": "attachment; filename=tessellate-export.json", "X-Private-Notes": str(payload["private_notes"])},
     )
 
 
@@ -157,6 +165,16 @@ def build_markdown_export(session: Session, ids: list[int] | None = None) -> byt
     is recorded too: "where did this zip come from" is the same question
     either way.
     """
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        write_markdown_notes(session, ids, archive)
+    return buffer.getvalue()
+
+
+def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "") -> None:
+    """The export's .md files written into `archive` under `prefix`, and its
+    audit line. The board folder writes them straight into its spool (review
+    of #222): it used to build this zip in memory and copy it note by note."""
     _categories, entries, _links = _export_rows(session)
     #: A selection (WORLD_CLASS_PLAN 5 item 6, section 8 row 30): the same
     #: files the whole export writes, for these notes only.
@@ -164,41 +182,42 @@ def build_markdown_export(session: Session, ids: list[int] | None = None) -> byt
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
     category_names = manager.bulk_category_names(session, entries)
-    
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for entry in entries:
-            cat_name = category_names.get(entry.category_id, manager.UNCATEGORISED)
-            folder = (
-                "_recycle-bin"
-                if entry.is_deleted
-                else paths.slug(cat_name)
-            )
-            tags = manager.entry_tags(entry)
-            front = [
-                "---",
-                f"category: {cat_name}",
-                f"created: {entry.created_at.isoformat()}",
-            ]
-            if tags:
-                front.append(f"tags: [{', '.join(tags)}]")
-            if entry.pinned:
-                front.append("pinned: true")
-            readable = manager_text.readable_content(entry)
-            #: KG4: the note's own properties join the app's in one block.
-            from tessellate.entry import properties as note_properties
+    also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
+    for entry in entries:
+        cat_name = category_names.get(entry.category_id, manager.UNCATEGORISED)
+        folder = (
+            "_recycle-bin"
+            if entry.is_deleted
+            else paths.slug(cat_name)
+        )
+        tags = manager.entry_tags(entry)
+        front = [
+            "---",
+            f"category: {cat_name}",
+            f"created: {entry.created_at.isoformat()}",
+        ]
+        if tags:
+            front.append(f"tags: [{', '.join(tags)}]")
+        if also_in.get(entry.id):
+            front.append(f"also-in: [{', '.join(also_in[entry.id])}]")
+        if in_groups.get(entry.id):
+            front.append(f"note-groups: [{', '.join(in_groups[entry.id])}]")
+        if entry.pinned:
+            front.append("pinned: true")
+        readable = manager_text.readable_content(entry)
+        #: KG4: the note's own properties join the app's in one block.
+        from tessellate.entry import properties as note_properties
 
-            end = note_properties.block_end(readable)
-            if end:
-                front.extend(line for line in readable[:end].rstrip("\n").split("\n")[1:-1] if line.strip())
-                readable = readable[end:].lstrip("\n")
-            front.append("---")
-            body = "\n".join(front) + f"\n\n{readable}\n"
-            archive.writestr(f"{folder}/{entry.id}-{paths.slug(readable, 30)}.md", body)
+        end = note_properties.block_end(readable)
+        if end:
+            front.extend(line for line in readable[:end].rstrip("\n").split("\n")[1:-1] if line.strip())
+            readable = readable[end:].lstrip("\n")
+        front.append("---")
+        body = "\n".join(front) + f"\n\n{readable}\n"
+        archive.writestr(f"{prefix}{folder}/{entry.id}-{paths.slug(readable, 30)}.md", body)
     detail = "markdown" if ids is None else f"markdown, {len(entries)} selected"
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()
-    return buffer.getvalue()
 
 
 @router.get("/export/markdown")
@@ -211,10 +230,147 @@ def export_markdown(
     notes go under _recycle-bin/, exports never silently drop data. With
     `ids`, only those notes (the Notes selection's Export)."""
     chosen = [int(part) for part in ids.split(",") if part.strip().isdigit()] if ids.strip() else None
+    private = sum(1 for e in _export_rows(session)[1] if e.is_private and (chosen is None or e.id in chosen))
+    headers = {"Content-Disposition": "attachment; filename=tessellate-markdown.zip", "X-Private-Notes": str(private)}
     return Response(
         content=build_markdown_export(session, chosen),
         media_type="application/zip",
-        headers={"Content-Disposition": "attachment; filename=tessellate-markdown.zip"},
+        headers=headers,
+    )
+
+
+#: A board's picture as uploads, not JSON (review 5907752577): a board with
+#: its pictures inlined passes the 16 MB JSON cap (`security.JSON_BODY_BYTES`)
+#: and met a 413; an upload keeps the large cap, and the PNG goes as bytes.
+BOARD_SVG_MAX = 64 * 1024 * 1024
+BOARD_PNG_MAX = 96 * 1024 * 1024
+
+
+#: The zip spills to disk past this, and the uploads are copied in chunks of
+#: `_CHUNK` (review 6008796874, finding 7): read whole, a 64 MB picture and a
+#: 96 MB PNG were held as bytes, then again inside an in-memory zip and once
+#: more as the response body, over 300 MB at the peak.
+_SPOOL_MAX = 4 * 1024 * 1024
+_CHUNK = 1024 * 1024
+
+
+def _upload_size(upload: UploadFile) -> int:
+    upload.file.seek(0, os.SEEK_END)
+    size = upload.file.tell()
+    upload.file.seek(0)
+    return size
+
+
+def _check_upload(upload: UploadFile, limit: int, what: str, magic) -> bool:
+    """The cap, then whether the first bytes are the kind asked for, without
+    reading the file into memory. The caller names the refusal, a fixed sentence."""
+    if _upload_size(upload) > limit:
+        raise HTTPException(status_code=413, detail=f"The {what} is too large to export.")
+    head = upload.file.read(_SVG_HEAD_BYTES)
+    upload.file.seek(0)
+    return bool(magic(head))
+
+
+#: What may come before an SVG's `<svg`: an XML declaration, comments and a
+#: DOCTYPE (review of #222: an editor's file with a BOM, its "Generator"
+#: comment or the SVG 1.1 DOCTYPE was refused). Skipped, never trusted: what
+#: follows must still be `<svg`.
+_SVG_PROLOGUE = re.compile(rb"\s*(?:<\?xml[^>]{0,400}\?>|<!--.{0,4000}?-->|<!DOCTYPE[^>\[]{0,400}(?:\[[^\]]{0,4000}\])?\s*>)", re.S | re.I)
+_SVG_HEAD_BYTES = 16 * 1024
+
+
+def _is_svg(head: bytes) -> bool:
+    head = head.removeprefix(b"\xef\xbb\xbf")
+    at = 0
+    while match := _SVG_PROLOGUE.match(head, at):
+        at = match.end()
+    return head[at:].lstrip().startswith(b"<svg")
+
+
+def _is_png(head: bytes) -> bool:
+    return head.startswith(b"\x89PNG")
+
+
+def _copy_into(archive: zipfile.ZipFile, arcname: str, source, *, utf8: bool = False) -> None:
+    """One upload into the zip, a chunk at a time. `utf8` checks the text as it
+    goes (an SVG that is not UTF-8 is refused, as the whole-file decode did)."""
+    import codecs
+
+    decoder = codecs.getincrementaldecoder("utf-8")() if utf8 else None
+    with archive.open(arcname, "w") as out:
+        while chunk := source.read(_CHUNK):
+            if decoder is not None:
+                try:
+                    decoder.decode(chunk)
+                except UnicodeDecodeError:
+                    raise HTTPException(status_code=422, detail="That is not an SVG picture.") from None
+            out.write(chunk)
+    if decoder is not None:
+        try:
+            decoder.decode(b"", final=True)
+        except UnicodeDecodeError:
+            raise HTTPException(status_code=422, detail="That is not an SVG picture.") from None
+
+
+def build_board_folder(svg, png, slug: str, write_notes=None):  # noqa: ANN001, ANN201
+    """The folder's zip in a SpooledTemporaryFile, rewound; the caller closes
+    it. `svg` and `png` are readable binary files (PNG may be None);
+    `write_notes(archive, prefix)` writes the linked notes into the same zip."""
+    spool = tempfile.SpooledTemporaryFile(max_size=_SPOOL_MAX)
+    try:
+        with zipfile.ZipFile(spool, "w", zipfile.ZIP_DEFLATED) as archive:
+            _copy_into(archive, f"{slug}/{slug}.svg", svg, utf8=True)
+            if png is not None:
+                _copy_into(archive, f"{slug}/{slug}.png", png)
+            if write_notes is not None:
+                write_notes(archive, f"{slug}/notes/")
+    except BaseException:
+        spool.close()
+        raise
+    spool.seek(0)
+    return spool
+
+
+def _stream_and_close(spool):
+    try:
+        while chunk := spool.read(_CHUNK):
+            yield chunk
+    finally:
+        spool.close()
+
+
+@router.post("/export/board-folder")
+def export_board_folder(
+    svg: UploadFile,
+    png: UploadFile | None = None,
+    name: str = Form(default="", max_length=200),
+    ids: str = Form(default="", max_length=60_000),
+    session: Session = Depends(get_session),
+) -> Response:
+    """A board or map as a folder (WORLD_CLASS_PLAN decision 66): its picture
+    as SVG and PNG, and every note it links as Markdown, the same files the
+    selection's Export writes, under `notes/`. One zip, one folder inside.
+    `ids` is the note ids, comma separated; a browser that could not draw a
+    PNG sends none and still exports. Built on disk past 4 MB and streamed."""
+    try:
+        note_ids = sorted({int(part) for part in ids.split(",") if part.strip()})
+    except ValueError:
+        raise HTTPException(status_code=422, detail="The note list could not be read.") from None
+    if len(note_ids) > 5000:
+        raise HTTPException(status_code=422, detail="That is too many notes for one export.")
+    if not _check_upload(svg, BOARD_SVG_MAX, "picture", _is_svg):
+        raise HTTPException(status_code=422, detail="That is not an SVG picture.")
+    if png is not None:
+        if not _check_upload(png, BOARD_PNG_MAX, "PNG", _is_png):
+            raise HTTPException(status_code=422, detail="The PNG could not be read.")
+    #: The ASCII form: it names the download in a header, which is Latin-1.
+    slug = paths.slug(name, 60, ascii_only=True, fallback="board")
+    write_notes = (lambda archive, prefix: write_markdown_notes(session, note_ids, archive, prefix)) if note_ids else None
+    spool = build_board_folder(svg.file, png.file if png is not None else None, slug, write_notes)
+    return StreamingResponse(
+        _stream_and_close(spool),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{slug}.zip"'},
     )
 
 
@@ -228,9 +384,6 @@ MAX_IMPORT_BYTES = 1024 * 1024  # a single markdown note, not a novel
 MAX_IMPORT_FILES = 500
 
 
-#: The keys the app reads into its own fields (and writes on export); every
-#: other key stays in the note's text as a property (GRAPH_PLAN KG4).
-_APP_KEYS = {"category", "tags", "created", "updated", "pinned"}
 
 
 def _exported_created(values: list[str] | None):
@@ -247,16 +400,12 @@ def _exported_created(values: list[str] | None):
         return None
     if parsed.tzinfo is not None:
         parsed = parsed.astimezone(timezone.utc).replace(tzinfo=None)
-    return parsed if parsed <= datetime.now(timezone.utc).replace(tzinfo=None) else None
+    return parsed if parsed <= clock.utc().replace(tzinfo=None) else None
 
 
 def _keep_exported_state(session: Session, entry, meta: dict) -> None:
-    """Put back the date and pin an exported note carried."""
-    if meta.get("created"):
-        entry.created_at = meta["created"]
-    if meta.get("pinned"):
-        entry.pinned = True
-    if meta.get("created") or meta.get("pinned"):
+    """Put back the date, pin, extra categories and groups an exported note carried."""
+    if frontmatter_keys.keep_exported_state(session, entry, meta):
         session.commit()
 
 
@@ -285,14 +434,8 @@ def _parse_frontmatter(text: str) -> tuple[dict, str]:
         meta["created"] = stamp
     if (found.get("pinned") or [""])[0].lower() == "true":
         meta["pinned"] = True
-    kept: list[str] = []
-    skipping = False
-    for line in text[:end].rstrip("\n").split("\n")[1:-1]:
-        head = line.partition(":")[0].strip().lower()
-        if line[:1] not in (" ", "\t", "-") and ":" in line:
-            skipping = head in _APP_KEYS
-        if not skipping:
-            kept.append(line)
+    meta.update(frontmatter_keys.exported_memberships(found))
+    kept = frontmatter_keys.unexported_lines(text[:end])
     body = body.lstrip("\n")
     if any(line.strip() for line in kept):
         return meta, "---\n" + "\n".join(kept) + "\n---\n" + body
@@ -347,75 +490,79 @@ def _validated_import_directory(path_value: str) -> Path:
     return p
 
 
-def _import_roots() -> list[str]:
-    """The folders a directory import may read from, as real paths."""
-    roots = []
-    for candidate in (Path.home(), deps.get_config().data_dir):
-        try:
-            roots.append(os.path.realpath(candidate))
-        except OSError:
-            continue
-    return roots
-
-
-def _under_root(real: str, root: str) -> bool:
-    """Is the real path `real` the folder `root` or somewhere inside it?"""
-    return real == root or real.startswith(root.rstrip(os.sep) + os.sep)
-
-
-def _import_root_for(real: str) -> str:
-    """The import root `real` lies in (separator-aware), or "" for none."""
-    for root in _import_roots():
-        if _under_root(real, root):
-            return root
-    return ""
-
-
-def _inside(root: Path, f: Path) -> bool:
-    """Does `f`, symlinks followed, still lie inside `root`?
-
-    The walk below reads every `.md` under the chosen folder, and a symlink
-    inside it can point anywhere: `innocent.md -> ~/.ssh/config.md`, or a
-    linked folder. The folder was checked; what it links to was not, so
-    each file is checked by where it resolves.
-    """
-    real = os.path.realpath(f)
-    return _under_root(real, os.path.realpath(root)) and os.path.isfile(real)
-
-
 def _run_directory_import(directory_path: str):
     """The background task: the import, recorded as the last "import" run
     (INBOX 438), because a 202 Accepted answers nobody about how it went."""
     with jobruns.job_run("import", origin="you") as run:
         _import_directory_files(directory_path, run)
+    jobs.check_stop()  # the row ends cancelled when Stop cut the walk short
 
 
-#: Stands for "this path is a private note": matched without its text.
-_PRIVATE = object()
+def _vault_file(p: Path, f: Path):
+    """(meta, body, relative path) of one vault file, or "oversize" or "empty" when it is skipped."""
+    #: `import_markdown` (the upload path just below) has always capped a file at `MAX_IMPORT_BYTES` before
+    #: reading it; this path read whole files with no ceiling, so a multi-gigabyte `.md` dropped into the vault
+    #: by mistake was read into memory in full. `stat()` first and reuse the same constant, so a directory
+    #: import can't be a bigger attack surface than the upload form next to it.
+    if f.stat().st_size > MAX_IMPORT_BYTES:
+        return "oversize"
+    meta, body = _parse_frontmatter(f.read_text(encoding="utf-8"))
+    if not body.strip():
+        return "empty"
+    try:
+        relative = f.relative_to(p).as_posix()[:500]
+    except ValueError:
+        relative = f.name[:500]
+    return meta, body, relative
 
 
-def _text_hash(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _already_imported(session) -> dict:  # noqa: ANN001
-    """Every live note that came from a vault file: its path in the vault ->
-    the hashes of its text, or `_PRIVATE` when its text is encrypted."""
-
-    from tessellate.core.database import Entry
-
-    known: dict = {}
-    rows = session.execute(
-        select(Entry.source_path, Entry.content, Entry.is_private).where(
-            Entry.source_path != "", Entry.is_deleted.is_(False)
-        )
+def _note_from_vault_file(session: Session, meta: dict, body: str, relative: str):
+    #: **The file's own text, unchanged.** An earlier attempt at this prepended `# <filename>` so the note
+    #: would carry its vault name: and three existing tests caught it, rightly: an importer that edits what it
+    #: imports is a data-loss bug waiting to be reported, and a note has no separate title, its opening words
+    #: *are* its name. The filename is preserved on `source_path` instead, where `find_by_wiki_name` reads it,
+    #: so `[[wiki links]]` resolve without a single character of the note changing.
+    entry = manager.create_entry(
+        session,
+        body.strip(),
+        category_name=meta.get("category") or manager.UNCATEGORISED,
+        tags=meta.get("tags") or [],
+        ai_confidence=100 if meta.get("category") else 0,
     )
-    for path, content, private in rows:
-        if private:
-            known[path] = _PRIVATE
-        elif known.get(path) is not _PRIVATE:
-            known.setdefault(path, set()).add(_text_hash((content or "").strip()))
-    return known
+    #: Relative to the vault root, never absolute, see `Entry.source_path`. `as_posix` so a vault imported on
+    #: Windows and one imported on Linux group identically.
+    entry.source_path = relative
+    if meta.get("category"):
+        entry.user_filed = True
+    _keep_exported_state(session, entry, meta)
+    deps.store_quietly(session, entry)
+    #: Committed per note: a later bad file rolls the session back, and a pending `source_path` went with it
+    #: (L-world-class-922). `create_entry` committed the note before the path was set.
+    session.commit()
+    return entry
+
+
+def _finish_directory_import(session: Session, run: "jobruns.Run", made: list, n: dict) -> None:
+    #: The importer runs as a background task (202 Accepted, no synchronous response), so a skipped file has
+    #: nowhere to be reported except this activity-log line: unlike `import_markdown`, which hands its skip
+    #: list back in the response body, this is the only place the count and the reason reach anyone. Firing on
+    #: `skipped` too, not just `imported`, matters: a directory whose files were all oversize used to leave no
+    #: trace at all, imported stayed 0 and the whole run vanished silently.
+    _link_imported(session, made)
+    if not (n["imported"] or n["skipped"] or n["already"]):
+        run.result = "no markdown files found in that folder"
+        return
+    manager.log_action(session, "imported", "data", detail=_directory_import_detail(n["imported"], n["already"], n["skipped"], n["oversize"], MAX_IMPORT_BYTES))
+    session.commit()
+    run.result = (
+        f"imported {n['imported']} note{'' if n['imported'] == 1 else 's'} from a folder"
+        + (f", {n['already']} already in" if n["already"] else "")
+        + (f", skipped {n['skipped']}" if n["skipped"] else "")
+    )
+    #: A whole vault arriving at once is exactly the "large change"
+    #: the rebuild suggestion exists for, see `mark_index_stale`.
+    if n["imported"] > 0:
+        deps.mark_index_stale(n["imported"])
 
 
 def _import_directory_files(directory_path: str, run: "jobruns.Run"):
@@ -425,77 +572,33 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
         run.fail("That folder is not inside your home folder or the data folder.")
         return
     with deps.get_db().session() as session:
-        imported = 0
-        skipped = 0
-        skipped_oversize = 0
-        already = 0
+        n = dict.fromkeys(("imported", "skipped", "oversize", "already"), 0)
         made = []
         known = _already_imported(session)
-        for f in p.rglob("*.md"):
+        for f in _until_stopped(p.rglob("*.md")):
             if not _inside(p, f):
-                skipped += 1
+                n["skipped"] += 1
                 continue
             try:
-                #: `import_markdown` (the upload path just below) has always
-                #: capped a file at `MAX_IMPORT_BYTES` before reading it; this
-                #: path read whole files with no ceiling at all, so a
-                #: multi-gigabyte `.md` dropped into the vault by mistake was
-                #: read into memory in full. `stat()` first and reuse the
-                #: same constant, so a directory import can't be a bigger
-                #: attack surface than the upload form sitting right next to
-                #: it in the settings page.
-                if f.stat().st_size > MAX_IMPORT_BYTES:
-                    skipped += 1
-                    skipped_oversize += 1
+                got = _vault_file(p, f)
+                if isinstance(got, str):
+                    n["skipped"] += 1
+                    n["oversize"] += got == "oversize"
                     continue
-                text = f.read_text(encoding="utf-8")
-                meta, body = _parse_frontmatter(text)
-                if not body.strip():
-                    skipped += 1
-                    continue
-                try:
-                    relative = f.relative_to(p).as_posix()[:500]
-                except ValueError:
-                    relative = f.name[:500]
-                #: **Running it again is safe** (SEC-10, audit 2026-10-05): a
-                #: file whose path in the vault and whose text are already a
-                #: note is passed over, so "import again" finishes an import
-                #: that was cut off instead of doubling what got in. A note
-                #: made private since is matched on its path alone: its text
-                #: is encrypted, and a second, readable copy is the one thing
-                #: an import must never make of it.
+                meta, body, relative = got
+                #: **Running it again is safe** (SEC-10, audit 2026-10-05): a file whose path in the vault and
+                #: whose text are already a note is passed over, so "import again" finishes an import that was
+                #: cut off instead of doubling what got in. A note made private since is matched on its path
+                #: alone: its text is encrypted, and a second, readable copy is the one thing an import must
+                #: never make of it.
                 seen = known.get(relative)
                 if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
-                    already += 1
+                    n["already"] += 1
                     continue
-                #: **The file's own text, unchanged.** An earlier attempt at
-                #: this prepended `# <filename>` so the note would carry its
-                #: vault name: and three existing tests caught it, rightly:
-                #: an importer that edits what it imports is a data-loss bug
-                #: waiting to be reported, and this app's own rule is that a
-                #: note has no separate title, its opening words *are* its
-                #: name. The filename is preserved on `source_path` instead,
-                #: where `find_by_wiki_name` reads it, so `[[wiki links]]`
-                #: resolve without a single character of the note changing.
-                entry = manager.create_entry(
-                    session,
-                    body.strip(),
-                    category_name=meta.get("category") or manager.UNCATEGORISED,
-                    tags=meta.get("tags") or [],
-                    ai_confidence=100 if meta.get("category") else 0,
-                )
-                #: Relative to the vault root, never absolute, see
-                #: `Entry.source_path`. `as_posix` so a vault imported on
-                #: Windows and one imported on Linux group identically.
-                entry.source_path = relative
-                if meta.get("category"):
-                    entry.user_filed = True
-                _keep_exported_state(session, entry, meta)
-                deps.store_quietly(session, entry)
-                imported += 1
-                made.append(entry)
+                made.append(_note_from_vault_file(session, meta, body, relative))
+                n["imported"] += 1
                 known.setdefault(relative, set()).add(_text_hash(body.strip()))
-                if imported % 50 == 0:
+                if n["imported"] % 50 == 0:
                     session.commit()
             except Exception:
                 # Counted on the activity line below, and now said: which
@@ -503,43 +606,13 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                 logging.getLogger("tessellate.import").warning(
                     "skipped %s while importing a folder", f.name, exc_info=True
                 )
-                skipped += 1
+                n["skipped"] += 1
                 #: A failed flush leaves the session refusing every later
                 #: statement until it is rolled back, so one bad file used to
                 #: end the import for every file after it (SEC-10). Each note
                 #: before it is already committed by `create_entry`.
                 session.rollback()
-        #: The importer runs as a background task (202 Accepted, no
-        #: synchronous response), so a skipped file has nowhere to be
-        #: reported except this activity-log line: unlike `import_markdown`,
-        #: which can hand its skip list straight back in the response body,
-        #: this is the only place the count and the reason reach anyone.
-        #: Firing on `skipped` too, not just `imported`, matters here: a
-        #: directory whose files were all oversize used to leave no trace
-        #: at all, imported stayed 0 and the whole run vanished silently.
-        _link_imported(session, made)
-        if imported > 0 or skipped > 0 or already > 0:
-            detail = f"markdown dir x{imported}"
-            if already:
-                detail += f", {already} already in"
-            if skipped:
-                detail += f", skipped {skipped}"
-                if skipped_oversize:
-                    limit_mb = MAX_IMPORT_BYTES // (1024 * 1024)
-                    detail += f" ({skipped_oversize} over {limit_mb} MB)"
-            manager.log_action(session, "imported", "data", detail=detail)
-            session.commit()
-            run.result = (
-                f"imported {imported} note{'' if imported == 1 else 's'} from a folder"
-                + (f", {already} already in" if already else "")
-                + (f", skipped {skipped}" if skipped else "")
-            )
-            #: A whole vault arriving at once is exactly the "large change"
-            #: the rebuild suggestion exists for, see `mark_index_stale`.
-            if imported > 0:
-                deps.mark_index_stale(imported)
-        else:
-            run.result = "no markdown files found in that folder"
+        _finish_directory_import(session, run, made, n)
 
 @router.post("/import/directory", status_code=202, dependencies=[Depends(this_computer_only)])
 def import_directory(req: ImportDirectoryRequest):
@@ -694,6 +767,17 @@ def import_document(file: UploadFile, session: Session = Depends(get_session)) -
         saved.flush()
         try:
             text = importer.convert_to_markdown(Path(saved.name))
+        except parse_guard.ParseStopped as exc:
+            #: The reader's child hung, crashed or ran out of memory (L-world-class-321; the log says which).
+            name = logbuffer.safe_value(file.filename or "that file", 80)
+            jobruns.note_finished(
+                "import", "failed", f"Couldn't read {name}. Reading it was stopped: it may be damaged."
+            )
+            raise HTTPException(
+                status_code=422,
+                detail="Reading that file was stopped because it took too long, needed too much "
+                "memory or broke the reader. It may be damaged.",
+            ) from exc
         except Exception as exc:  # a file markitdown can't parse must not 500
             #: Background jobs shows this row to a person, so it is a plain
             #: sentence with the file's name; the converter's own words (a
@@ -770,10 +854,11 @@ def export_csv(session: Session = Depends(get_session)) -> Response:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(
-        ["id", "content", "category", "tags", "ai_confidence", "created_at", "is_deleted"]
+        ["id", "content", "category", "tags", "ai_confidence", "created_at", "is_deleted", "also_in", "groups"]
     )
-    
+
     category_names = manager.bulk_category_names(session, entries)
+    also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
     
     for e in entries:
         writer.writerow(
@@ -785,6 +870,8 @@ def export_csv(session: Session = Depends(get_session)) -> Response:
                 e.ai_confidence,
                 e.created_at.isoformat(),
                 e.is_deleted,
+                "|".join(also_in.get(e.id, [])),
+                "|".join(in_groups.get(e.id, [])),
             ]
         )
     manager.log_action(session, "exported", "data", detail="csv")

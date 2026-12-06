@@ -33,7 +33,7 @@ logger = logging.getLogger("tessellate.passes")
 PASS_KINDS = ("autonomous", "night-shift", "learned-audit", "backup", "resurface", "embeddings-backfill", "maintenance")
 
 #: Passes Stop can end part way, at their next step.
-STOPPABLE = frozenset({"autonomous", "maintenance", "embeddings-backfill"})
+STOPPABLE = frozenset({"autonomous", "backup", "maintenance", "embeddings-backfill", "night-shift", "resurface"})
 
 _lock = threading.Lock()
 _running: set[str] = set()
@@ -65,19 +65,25 @@ def schedule(kind: str) -> str:
         "backup": "Once a day, at the first start of the day.",
         "resurface": "Once a day, the first time fading notes are shown.",
         "embeddings-backfill": "At each start, once search by meaning is ready.",
-        "maintenance": "At each start: the bin's auto-clear and the edit history's tidy.",
+        "maintenance": "At each start: the bin's auto-clear, the edit history's tidy and clearing near-duplicate marks to deleted notes.",
     }.get(kind, "")
 
 
 def overview() -> dict[str, dict]:
     """kind -> what the Background jobs list adds to a pass's last run."""
+    #: One look at the runs in flight for all seven kinds, not a snapshot of
+    #: every run per kind (L-ui-modernisation-308, /jobs/last-runs 3025 ms).
+    live = jobruns.live_kinds()
     return {
-        kind: {"schedule": schedule(kind), "can_run": True, "stoppable": kind in STOPPABLE, "running": running(kind)}
+        kind: {
+            "schedule": schedule(kind), "can_run": True, "stoppable": kind in STOPPABLE,
+            "running": running(kind, live),
+        }
         for kind in PASS_KINDS
     }
 
 
-def running(kind: str) -> bool:
+def running(kind: str, live: set[str] | None = None) -> bool:
     if kind == "autonomous":
         from tessellate.ai import autonomous
 
@@ -87,9 +93,7 @@ def running(kind: str) -> bool:
             return True
     # A scheduled run the pool never queued (start-up housekeeping) is
     # running too, and Stop on its row has to find it.
-    from tessellate.core import jobruns
-
-    return any(run["kind"] == kind for run in jobruns.live())
+    return kind in (jobruns.live_kinds() if live is None else live)
 
 
 def stop_requested(kind: str) -> bool:
@@ -131,7 +135,13 @@ def _backup() -> None:
     config = deps.get_config()
     keep = int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
     with jobruns.job_run("backup") as run:
-        path = backup.backup_now(config.db_path, config.data_dir, keep, run, origin="manual")
+        try:
+            path = backup.backup_now(
+                config.db_path, config.data_dir, keep, run, origin="manual", should_stop=lambda: stop_requested("backup")
+            )
+        except backup.BackupStopped:
+            run.cancel("stopped before the backup was whole; nothing was kept")
+            return
         run.result = f"saved {path.name} (Run now)"
 
 
@@ -144,7 +154,10 @@ def _resurface() -> None:
         with jobruns.job_run("resurface") as run:
             written = resurface.compute_scores(session)
             session.commit()
-            run.result = f"scored {written} note{'' if written == 1 else 's'}"
+            if stop_requested("resurface"):
+                run.cancel(f"stopped after scoring {written} note{'' if written == 1 else 's'}")
+            else:
+                run.result = f"scored {written} note{'' if written == 1 else 's'}"
     finally:
         session.close()
 
@@ -186,8 +199,41 @@ def _compact_history() -> None:
     _run_housekeeping("compact-history")
 
 
+def clear_dangling_similar(session) -> int:  # noqa: ANN001
+    """Clear `filing_similar_id` where the note it names is gone (purged from
+    the bin, or lost to a restore). Not a foreign key, so nothing else does
+    (ARCHITECTURE.md, L-general-21); the panel already hides a dangling one,
+    so this keeps the column honest for exports and the MCP server. Returns
+    how many were cleared."""
+    from sqlalchemy import select, update
+
+    from tessellate.core.database import Entry
+
+    live = select(Entry.id)
+    cleared = session.execute(
+        update(Entry)
+        .where(Entry.filing_similar_id.is_not(None), Entry.filing_similar_id.not_in(live))
+        .values(filing_similar_id=None)
+        .execution_options(synchronize_session=False)
+    ).rowcount
+    session.commit()
+    return int(cleared or 0)
+
+
+def _clear_dangling_similar() -> None:
+    from tessellate.core import deps
+
+    session = deps.get_db().session()
+    try:
+        cleared = clear_dangling_similar(session)
+    finally:
+        session.close()
+    if cleared:
+        logger.info("cleared %s near-duplicate marks that named a deleted note", cleared)
+
+
 #: Housekeeping's steps, in order; Stop is honoured between them.
-MAINTENANCE_STEPS: tuple[Callable[[], None], ...] = (_purge_bin, _compact_history)
+MAINTENANCE_STEPS: tuple[Callable[[], None], ...] = (_purge_bin, _compact_history, _clear_dangling_similar)
 
 
 def _maintenance() -> None:
@@ -195,8 +241,8 @@ def _maintenance() -> None:
 
     with jobruns.job_run("maintenance") as run:
         done = 0
-        names = ("Clear expired notes from the bin", "Tidy the edit history")
-        run.plan(list(names))
+        names = ("Clear expired notes from the bin", "Tidy the edit history", "Clear near-duplicate marks to deleted notes")
+        run.plan(list(names[: len(MAINTENANCE_STEPS)]))
         for step in MAINTENANCE_STEPS:
             if stop_requested("maintenance"):
                 run.cancel(f"stopped after {done} of {len(MAINTENANCE_STEPS)} steps")
@@ -206,7 +252,7 @@ def _maintenance() -> None:
             step()
             done += 1
             run.step(done)
-        run.result = "bin cleared of expired notes, edit history tidied"
+        run.result = "bin cleared of expired notes, edit history tidied, stale near-duplicate marks cleared"
 
 
 #: kind -> the function a Run now queues. A dict so a test can stand in.

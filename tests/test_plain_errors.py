@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -34,7 +35,7 @@ def test_every_failed_response_goes_through_plain_http_error():
 def test_api_keeps_the_raw_text_for_the_log_and_gives_the_toast_a_sentence():
     app = (JS / "app.js").read_text(encoding="utf-8")
     # in status.js, not app.js: app.js is at its gzip cap
-    assert "function plainHttpError(" in (JS / "status.js").read_text(encoding="utf-8")
+    assert "function plainHttpError(" in frontend_text("status.js")
     assert "plainHttpError(response.status, detail.detail)" in app
     # the log line carries the raw server text, the error carries the sentence
     assert "${rawMsg}" in app
@@ -49,5 +50,5 @@ def test_copy_a_person_reads_has_no_escaped_em_dash_or_exclamation():
     says no exclamation marks."""
     boot = (JS / "boot-guard.js").read_text(encoding="utf-8")
     assert "\\u2014" not in boot
-    assert 'toast("Linked!")' not in (JS / "notes-list.js").read_text(encoding="utf-8")
-    assert "nice work!" not in (JS / "dashboard.js").read_text(encoding="utf-8")
+    assert 'toast("Linked!")' not in frontend_text("notes-list.js")
+    assert "nice work!" not in frontend_text("dashboard.js")

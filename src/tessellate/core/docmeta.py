@@ -87,6 +87,33 @@ def _unquote(value: str) -> str:
     return text
 
 
+def _closing_fence(lines: list[str]) -> int:
+    """The index of the closing fence of a leading block, or -1 when there is no closed block."""
+    if not lines or not _FENCE.match(lines[0]):
+        return -1
+    for index in range(1, min(len(lines), MAX_FENCE_LINES + 1)):
+        if _FENCE.match(lines[index]):
+            return index
+    return -1
+
+
+def _block_list(lines: list[str], index: int, close: int) -> tuple[list[str], int]:
+    """The `- item` lines under the key at `index`, and the index of the last line they used."""
+    #: A key with no value on its own line and `- item` under it is a
+    #: block list; a key with no value and nothing under it is a key
+    #: with no value. The two are told apart by looking, which is the
+    #: only way to tell them apart.
+    values: list[str] = []
+    look = index + 1
+    while look < close:
+        item = _ITEM.match(lines[look])
+        if not item:
+            break
+        values.append(_unquote(item.group(1)))
+        look += 1
+    return values, look - 1
+
+
 def properties(text: str) -> dict[str, list[str]]:
     """`{key: [values]}` for the frontmatter block, or `{}` when there is none.
 
@@ -95,15 +122,8 @@ def properties(text: str) -> dict[str, list[str]]:
     `status:` nobody has filled in still *has* a status property. It simply
     matches no value.
     """
-    source = str(text or "")
-    lines = source.split("\n")
-    if not lines or not _FENCE.match(lines[0]):
-        return {}
-    close = -1
-    for index in range(1, min(len(lines), MAX_FENCE_LINES + 1)):
-        if _FENCE.match(lines[index]):
-            close = index
-            break
+    lines = str(text or "").split("\n")
+    close = _closing_fence(lines)
     if close == -1:
         return {}
 
@@ -122,18 +142,7 @@ def properties(text: str) -> dict[str, list[str]]:
         elif rest:
             values = [_unquote(rest)]
         else:
-            #: A key with no value on its own line and `- item` under it is a
-            #: block list; a key with no value and nothing under it is a key
-            #: with no value. The two are told apart by looking, which is the
-            #: only way to tell them apart.
-            look = index + 1
-            while look < close:
-                item = _ITEM.match(lines[look])
-                if not item:
-                    break
-                values.append(_unquote(item.group(1)))
-                look += 1
-            index = look - 1
+            values, index = _block_list(lines, index, close)
         values = [value for value in values if value]
         if len(found) >= MAX_KEYS and key not in found:
             break

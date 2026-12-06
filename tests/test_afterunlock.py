@@ -63,9 +63,11 @@ def test_every_token_issue_releases_the_work_and_the_launch_holds_it():
 
     root = Path(__file__).resolve().parents[1] / "src" / "tessellate"
     auth = (root / "api" / "routes_auth.py").read_text(encoding="utf-8")
-    issue = auth[auth.index("def _issue_token()") :][:400]
+    # Whole function: it grew a request argument and the session's device (b4ba33721, L-general-138).
+    start = auth.index("def _issue_token(")
+    issue = auth[start : auth.index("\n@router", start)]
     assert "afterunlock.fire()" in issue
     app = (root / "api" / "app.py").read_text(encoding="utf-8")
     for held in ('afterunlock.defer("search-warmup"', 'afterunlock.defer("resume-jobs"', 'afterunlock.defer("maintenance"'):
         assert held in app, held
-    assert "afterunlock.arm()" in app
+    assert "afterunlock.arm(_has_password())" in app

@@ -233,6 +233,26 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("Please name the note I should {what}, or open it first.", "f"), c("To {what}, I need a note; please name one or open it.", "f"),
         c("Pick a note and I will {what}. Name it or open it.", "p"), c("Point me at a note to {what}.", "p"),
     ),
+    "study_which_source": (
+        c("What should I {what}? Name a topic, a category, a tag or a note.", "w"),
+        c("Happy to. Which topic should I {what}? A category, a tag or one note works too.", "w"),
+        c("Which topic, category, tag or note should I {what}?", "t"), c("A topic, category, tag or note to {what}?", "t"),
+        c("Please name a topic, a category, a tag or a note for me to {what}.", "f"),
+        c("Which topic would you like me to {what}? A category, a tag or a single note also works.", "f"),
+        c("Pick a topic, a category, a tag or a note to {what}.", "p"),
+        c("Name your subject: a topic, a category, a tag or a note to {what}.", "p"),
+        c("Sure. What would you like me to {what}? A topic, a tag, a category or a note.", "w"),
+        c("Tell me what to {what}: a topic, a category, a tag or one note.", "w"),
+        c("Glad to. Name a topic, a tag, a category or a note and I will {what} it.", "w"),
+        c("What to {what}? A topic, tag, category or note.", "t"), c("Name a topic, tag, category or note to {what}.", "t"),
+        c("Subject to {what}? Topic, tag, category or note.", "t"),
+        c("Certainly. Which subject should I {what}? A topic, a category, a tag or one note will do.", "f"),
+        c("Kindly name the topic, category, tag or note you would like me to {what}.", "f"),
+        c("I shall need a subject to {what}: please name a topic, a category, a tag or a note.", "f"),
+        c("Ready when you are. Which topic, tag, category or note shall I {what}?", "p"),
+        c("Give me a topic, a tag, a category or a note and I will {what} it.", "p"),
+        c("Choose your ground: a topic, a category, a tag or a note to {what}.", "p"),
+    ),
     "study_nothing_named": (
         c("I did not find a note about “{topic}”.", "w"), c("Nothing in your notebook is about “{topic}”.", "w"),
         c("No note about “{topic}”.", "t"), c("“{topic}”: no match.", "t"),
@@ -435,11 +455,59 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("“{said}” has me stumped as a date. Give me a day and a time and I will set it.", "p"),
         c("I cannot make a date out of “{said}”. Try “Friday at 3pm”.", "p"),
     ),
+    "none_tags": (
+        c("None of your notes carry a tag yet.", "w"), c("No tags yet: none of your notes has one.", "w"), c("Nothing is tagged so far, but that is easy to change.", "w"),
+        c("No tags.", "t"), c("Untagged, all of it.", "t"), c("Tags: none.", "t"),
+        c("None of your notes has been given a tag.", "f"), c("No note in the notebook carries a tag at present.", "f"),
+        c("Not one tag yet, so every note is a blank label.", "p"), c("The tag drawer is empty.", "p"),
+    ),
+    "none_categories": (
+        c("None of your notes are filed in a category yet.", "w"), c("No categories yet: nothing is filed anywhere.", "w"), c("Nothing is filed in a category so far.", "w"),
+        c("No categories.", "t"), c("Nothing filed.", "t"), c("Categories: none.", "t"),
+        c("None of your notes has been filed in a category.", "f"), c("No note in the notebook sits in a category at present.", "f"),
+        c("The filing cabinet is empty so far.", "p"), c("Not a single category has any notes yet.", "p"),
+    ),
+    "none_documents": (
+        c("You have no documents yet.", "w"), c("No documents so far: none have been added.", "w"), c("There are no documents here yet.", "w"),
+        c("No documents.", "t"), c("Documents: none.", "t"), c("Nothing uploaded.", "t"),
+        c("No documents have been added to the notebook.", "f"), c("The notebook holds no documents at present.", "f"),
+        c("The document shelf is bare.", "p"), c("No documents yet, only notes.", "p"),
+    ),
+    "none_charts": (
+        c("That is every chart I can draw from your notes. Statistics holds the rest of the numbers.", "w"), c("Those are all the charts your notes can fill so far. Statistics has the other numbers.", "w"), c("I have shown you every chart your notes can draw. The rest of the numbers are in Statistics.", "w"),
+        c("No more charts. Statistics has the rest.", "t"), c("That is all of them. See Statistics.", "t"), c("Charts: all shown.", "t"),
+        c("Every chart that can be drawn from your notes has been shown. Statistics holds the remaining figures.", "f"), c("No further charts are available from your notes at present. Statistics holds the rest.", "f"),
+        c("The chart drawer is empty now. Statistics has what is left.", "p"), c("That is the full set of charts. The leftover numbers live in Statistics.", "p"),
+    ),
+    "torn_ask": (
+        c("Did you mean your notes or the web?", "w"), c("Should I look in your notes or on the web?", "w"), c("Do you want your notes searched, or the web?", "w"),
+        c("Notes or web?", "t"), c("Your notes, or the web?", "t"), c("Notes, or the web?", "t"),
+        c("Would you like me to search your notes or the web?", "f"), c("Shall I use your notes or the web for this?", "f"),
+        c("Two places to look: your notes or the web. Which one?", "p"), c("Notes or the wide web, which shall it be?", "p"),
+    ),
+    "none_language": (
+        c("None of your notes look {label} to me.", "w"), c("I cannot find a note in {label}.", "w"), c("No note of yours seems to be in {label}.", "w"),
+        c("No {label} notes.", "t"), c("Nothing in {label}.", "t"), c("{label}: none.", "t"),
+        c("None of your notes appear to be written in {label}.", "f"), c("No note in the notebook is in {label} at present.", "f"),
+        c("Not one note reads as {label} to me.", "p"), c("Nothing here reads as {label}.", "p"),
+    ),
+    "card_gone": (
+        c("That card is no longer open, so nothing was done. Ask again and I will set it up.", "w"), c("That card has closed, so I did nothing. Ask me again and I will set it up.", "w"), c("That card is not open any more, so nothing was done. Ask again and I will set it up.", "w"),
+        c("Card closed. Nothing done. Ask again.", "t"), c("That card is gone, nothing was done.", "t"), c("No open card, so nothing ran. Ask again.", "t"),
+        c("That card is no longer open and no action was taken. Please ask again and it will be set up.", "f"), c("The card has expired, so nothing was done. Ask again to set it up.", "f"),
+        c("That card has slipped away and nothing was done. Ask again and I will set it up.", "p"), c("The card is closed and nothing happened. Ask me again and I will set it up.", "p"),
+    ),
+    "none_week": (
+        c("Nothing was saved in the last 7 days.", "w"), c("No notes were saved in the past week.", "w"), c("You saved nothing in the last 7 days.", "w"),
+        c("Nothing saved this week.", "t"), c("No notes in 7 days.", "t"), c("Last 7 days: nothing.", "t"),
+        c("No notes were saved during the last 7 days.", "f"), c("The notebook holds nothing saved in the last 7 days.", "f"),
+        c("A quiet week: nothing was saved in the last 7 days.", "p"), c("Seven days and not a single save.", "p"),
+    ),
     "act_none": (
         c("That is not something I can do from here with no model. I can search, count, list and set reminders.", "w"),
         c("I cannot do that without a model, but I can search, count, list and set reminders.", "w"),
         c("Not without a model. I can search, count, list and set reminders.", "t"),
-        c("Outside what I can do offline. Search, count, list, remind: yes.", "t"),
+        c("Outside what I can do with no model. Search, count, list, remind: yes.", "t"),
         c("That request needs a model. Without one I can search, count, list and set reminders.", "f"),
         c("That one needs a language model. Offline, I can search, count, list and set reminders.", "f"),
         c("That one is beyond me without a model. Search, count, list and remind, though, I can do.", "p"),
@@ -496,8 +564,8 @@ SOCIAL_HEADS.update({
                       f="I am sorry to hear that.|That sounds difficult.|I understand.|Thank you for telling me.", p="Ugh, that sounds rough.|Big sigh, I hear you.|That is a lot for one day.|Noted, with sympathy."),
     "who": _heads(w="I'm Atlas's assistant.|This is Atlas's assistant speaking.|Atlas's assistant, at your service.|I'm the assistant that works for Atlas.", t="Atlas's assistant.|Atlas's assistant here.|The notebook's assistant, for Atlas.|Assistant to Atlas.",
                   f="I am Atlas's assistant.|This is Atlas's assistant.|I am the assistant to Atlas.|Atlas's assistant, at your service.", p="Atlas's assistant, reporting for duty.|Atlas's assistant, notebook division.|Assistant to Atlas, keeper of your pages.|Atlas's assistant, ink on my fingers."),
-    "about_app": _heads(w="I'm Atlas.|Atlas here.|Short version: I'm Atlas.|I'm Atlas, and I read your notes for you.", t="Atlas.|Atlas here.|Short version: Atlas.|Atlas, notes only.",
-                        f="I am Atlas.|This is Atlas.|In brief, I am Atlas.|Atlas is at your disposal.", p="Atlas, reporting for duty.|Atlas, notebook division.|I'm Atlas, keeper of your pages.|Atlas, ink on my fingers."),
+    "about_app": _heads(w="I'm Atlas's assistant.|Atlas's assistant here.|Short version: I'm Atlas's assistant.|I'm Atlas's assistant, and I read your notes for you.", t="Atlas's assistant.|Atlas's assistant here.|Short version: Atlas's assistant.|Atlas's assistant, notes only.",
+                        f="I am Atlas's assistant.|This is Atlas's assistant.|In brief, I am Atlas's assistant.|Atlas's assistant is at your disposal.", p="Atlas's assistant, reporting for duty.|Atlas's assistant, notebook division.|I'm Atlas's assistant, keeper of your pages.|Atlas's assistant, ink on my fingers."),
     "joke": _heads(w="I have no jokes of my own.|Jokes are not something I make up.|Comedy isn't my strength.|I'm a better finder than a comedian.", t="No jokes.|Not a comedian.|Sorry, none.|Not funny, me.",
                    f="I am not a comedian, I am afraid.|Humour is not my strength.|I do not keep jokes.|Regrettably, no.", p="Alas, my act is empty.|My stand-up career ends here.|The comedy shelf is bare.|I do notes, not punchlines."),
     "unclear": _heads(w="I couldn't make that out.|That didn't come through as words.|Looks like the keyboard got there first.|I didn't catch that.|Hmm, that looks like a few stray keys.", t="Unclear.|Stray keys?|Not words.|Missed that.",
@@ -555,9 +623,9 @@ FRAMES["social_who"] = (
     c("Notebook sidekick to Atlas, at your service.", "p"), c("Your pages are read by Atlas's assistant, which is me, and nobody else.", "p"),
 )
 FRAMES["social_about_app"] = (
-    c("Plenty. I'm Atlas: I answer questions from your notes, set reminders, and tag, pin or move notes for you.", "w"),
-    c("Atlas here: ask me what's on today, what you decided about something, or where a setting lives.", "w"),
-    c("I'm Atlas. Think of me as a search that answers: dates, lists, decisions and how things are going.", "w"),
+    c("Plenty. I'm Atlas's assistant: I answer questions from your notes, set reminders, and tag, pin or move notes for you.", "w"),
+    c("Atlas's assistant here: ask me what's on today, what you decided about something, or where a setting lives.", "w"),
+    c("I'm Atlas's assistant. Think of me as a search that answers: dates, lists, decisions and how things are going.", "w"),
     c("Mostly, Atlas reads your notes for you. Try “what did I do last week”.", "w"),
     c("Plenty: answers, reminders, tags, pins. Atlas.", "t"), c("Ask about dates, lists, decisions. Atlas answers.", "t"),
     c("In brief: Atlas searches your notes and answers from them.", "f"),
@@ -612,3 +680,10 @@ FRAMES["next_due"] = (
     c("The next dated item is {what} ({when}).", "f"), c("Thereafter: {what} ({when}).", "f"), c("The following entry is {what} ({when}).", "f"), c("Next in the notes is {what} ({when}).", "f"),
     c("Next on the horizon: {what} ({when}).", "p"), c("Further out: {what} ({when}).", "p"), c("Peeking ahead: {what} ({when}).", "p"), c("Spotted on the horizon: {what} ({when}).", "p"),
 )
+
+#: The wording that brings each thin ability to 20 distinct surfaces (L-chat-229); it lives apart so the
+#: pools above stay readable.
+from tessellate.ai.composer_lines_more import MORE  # noqa: E402
+
+for _ability, _rows in MORE.items():
+    FRAMES[_ability] = (*FRAMES[_ability], *(c(*row) for row in _rows))

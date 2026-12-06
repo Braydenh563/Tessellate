@@ -21,9 +21,10 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import app_js_text
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 ENTRY = re.compile(r'^\s*(\w+):\s*\{\s*keys:\s*"([^"]+)"', re.MULTILINE)
 
 #: Actions that have no button of their own, each with why. A new action must
@@ -38,6 +39,7 @@ NO_BUTTON = {
     "recordMeeting": "a palette and Settings row that prints its chord (`chord:` in settings-panes.js)",
     "toggleCompanion": "a palette and Settings row that prints its chord (`chord:` in settings-panes.js)",
     "whiteboard": "boards are a view inside the Library; no button opens the tab by itself",
+    "renameRow": "acts on the list item that has focus (its Rename item); a row's menu already shows Rename",
     "selectionActions": "the selection's own menu opens on the same key; it has no fixed button",
     "editorMenu": "typing / opens the same menu; the placeholder on every editor says so",
     "inlineAi": "a row of the editor's / menu, which prints its own key",
@@ -124,7 +126,7 @@ def test_no_tooltip_builds_a_chord_from_the_table_by_hand():
 
 
 def test_the_status_bar_titles_come_from_the_table():
-    status = _js_files()["status.js"]
+    status = _js_files()["status.js"] + _js_files()["status-bar.js"]
     assert "STATUS_META_KEY.startsWith" not in status, "a hand-built modifier in a tooltip"
     for action in ("palette", "askAgent", "findAnything", "askAtlas", "undo", "redo"):
         assert f'"{action}"' in status, action
@@ -133,7 +135,7 @@ def test_the_status_bar_titles_come_from_the_table():
 
 
 def test_stamping_runs_again_when_a_binding_changes():
-    wiring = _js_files()["settings-wiring.js"]
+    wiring = _js_files()["settings-wiring.js"] + _js_files()["shortcut-run.js"]
     for fn in ("saveShortcutOverrides", "resetShortcuts"):
         body = wiring[wiring.index(f"function {fn}(") :][:700]
         assert "restampShortcutHints()" in body, fn

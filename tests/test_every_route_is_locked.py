@@ -93,6 +93,9 @@ OPEN = {
     # 404 until it is installed (tests/test_run_sandbox.py).
     "/documents/run-sandbox/python",
     "/documents/pyodide/{name}",
+    # Ruff's module and wasm (L-documents-50): the page import()s the module, which cannot send a token; the public
+    # release out of the extra's folder, only the names it unpacks, 404 until installed (tests/test_run_sandbox.py).
+    "/documents/ruff/{name}",
     #: The offline translator's engine and model (routes_translate.files_router):
     #: a Worker's fetch carries no token, and the files are public, nothing of
     #: the notebook's (Brief 83).
@@ -118,6 +121,24 @@ OPEN = {
     # minutes, one use, never the token (tests/test_origin_handoff.py).
     "/origin-handoff/put",
     "/origin-handoff/take",
+    #: The tool server over HTTP (api/routes_mcp.py, INBOX 1860): an outside
+    #: MCP client has no session; the route refuses anything without a live
+    #: per-client token (401) and another device unless LAN mode is on (403)
+    #: before it reads the body (tests/test_mcp_http.py).
+    "/mcp",
+    #: OAuth 2.1 for a remote MCP client (api/routes_mcp_oauth.py,
+    #: L-world-class-560): metadata, registration, the authorize page that
+    #: waits and the token trade. None opens a note: a token comes only from
+    #: a sign-in the person approved in Settings on this computer, its code
+    #: is single use and bound by PKCE, and each refuses another device unless
+    #: LAN mode is on (tests/test_mcp_oauth.py).
+    "/.well-known/oauth-protected-resource",
+    "/.well-known/oauth-protected-resource/mcp",
+    "/.well-known/oauth-authorization-server",
+    "/oauth/register",
+    "/oauth/authorize",
+    "/oauth/authorize/wait",
+    "/oauth/token",
 }
 
 #: Prefixes, for the same reason, where the path carries a file name.

@@ -6,11 +6,13 @@ region runs in node; the wiring is read from the source; the drive is in CHANGEL
 """
 
 from __future__ import annotations
+from tests._app_js import frontend_text, MOVED_OUT
 
 import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
@@ -21,11 +23,11 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 
 
 def _read(name: str) -> str:
-    return (JS / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name == "documents.js" or name in MOVED_OUT else (JS / name).read_text(encoding="utf-8")
 
 
 def _run(expr: str) -> object:
-    text = _read("documents-prose.js")
+    text = unwrapped(_read("documents-prose.js"))
     region = text[text.index("// DOC-CITE-BEGIN") : text.index("// DOC-CITE-END")]
     script = "function docPairInput() {}\n" + region + f"\nconsole.log(JSON.stringify({expr}));\n"
     out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
@@ -101,6 +103,6 @@ def test_the_wiring_is_in_place() -> None:
     docs = _read("documents.js")
     assert 'cite: { custom: "cite" }' in docs and "docPairInput.citeInsert(" in docs
     assert "docPairInput.citeFootnotes(String(raw" in docs
-    assert "docPairInput.citeKeys(docStr(doc))" in _read("documents-cm.js")
-    assert 'id: "cite"' in _read("editor.js")
+    assert "docPairInput.citeKeys(docStr(doc))" in frontend_text("documents-cm.js")
+    assert 'id: "cite"' in frontend_text("editor.js")
     assert "`\\n[${sigil}${id}]:`" in _read("documents-callouts.js")

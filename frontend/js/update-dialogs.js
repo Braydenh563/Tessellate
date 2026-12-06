@@ -16,8 +16,10 @@
 // the latest version" outcome: the startup check should only ever speak up
 // when there's actually something to say.
 async function checkForUpdate(silent = false) {
-  const status = $("update-check-status");
-  const applyBtn = $("update-apply-now");
+  //: The silent startup check reads Settings' elements only when Settings is already built: `$` builds the whole Settings surface for an id it cannot find (195 ms at 4x on boot, L-ui-modernisation-319). About's open applies `checkForUpdate.last`.
+  const get = silent ? (id) => document.getElementById(id) : $;
+  const status = get("update-check-status");
+  const applyBtn = get("update-apply-now");
   if (!silent && status) setLabel(status, "ph:spin Checking…");
   let result;
   try {
@@ -46,6 +48,7 @@ async function checkForUpdate(silent = false) {
   // Settings -> About's own fallback for "or they can manually do it in the
   // settings", same button, same apiJson('/update/apply') call the
   // post-login dialog's "Update automatically" makes.
+  checkForUpdate.last = result;
   applyBtn?.classList.toggle("hidden", !(result.update_available && result.can_auto_apply));
   if (result.update_available) {
     //: Section 21 row 13: how big the download is, before it is asked for.
@@ -92,12 +95,15 @@ async function askUpdateChoiceOnce() {
   //: last in `FIRST_RUN_ORDER` (onboarding.js). Measured before: on a first
   //: start it took the welcome's Skip from under the pointer, and it opened
   //: with the tour's first card in the same 0.4 s.
-  const ask = () => confirmDialog(
+  //: Answered while it waited its turn in the first-run queue (another tab, or
+  //: Settings, About): never asked twice; `undefined` stores nothing below.
+  const ask = () => prefsCache?.update_choice_made !== false ? Promise.resolve(undefined) : confirmDialog(
     "Check for updates automatically?\n\nTessellate can look for a newer version each time it starts. " +
       "Nothing about your notes is sent. You can change this in Settings, About.",
     { confirmLabel: "Check automatically", cancelLabel: "Don't check", danger: false }
   );
   await ensureModule("onboarding").catch(() => {});
+  if (typeof firstRun !== "undefined" && firstRun.fresh) return;
   await untilNoDialogOpen();
   const yes = typeof firstRunTurn === "function" ? await firstRunTurn(ask, "updates") : await ask();
   //: Escape or the backdrop answers undefined (not a "no"): nothing stored,
@@ -109,7 +115,7 @@ async function askUpdateChoiceOnce() {
     if ($("pref-update-check")) $("pref-update-check").checked = Boolean(saved.update_check_enabled);
     if ($("pref-auto-update")) $("pref-auto-update").checked = Boolean(saved.auto_update_enabled);
   } catch (error) {
-    toast(error.message || "Couldn't save that answer.", true);
+    toast(error.message || voiceLine("failed", "save that answer"), true);
     return;
   }
   if (yes) await checkForUpdate(true);
@@ -195,7 +201,7 @@ async function showUpdateBar(result) {
     // success the app exits itself shortly after (routes_update.py).
     if (!ok) {
       update.disabled = false;
-      toast(text.textContent || "Couldn't apply the update.", true);
+      toast(text.textContent || voiceLine("failed", "apply the update"), true, { action: ["Try again", () => update.click()] });
     }
   }, false);
   // Closable notice recipe (DESIGN.md): the icon-only ghost button is the last child.

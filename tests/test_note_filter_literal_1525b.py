@@ -106,12 +106,12 @@ def test_a_clipped_row_says_whether_the_whole_text_holds_a_wiki_link(client):
 
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-_PIECES = ["parseNoteQuery", "noteQueryIsEmpty", "matchesSearch"]
-_CONSTS = ["LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE"]
+_PIECES = ["parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"]
+_CONSTS = ["LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE", "_noteFolds", "_noteQueryParsed"]
 
 
 def _list_source() -> str:
-    text = with_pieces("notes-list.js")
+    text = with_pieces("notes-list.js") + with_pieces("notes-list-load.js")
     out = []
     for name in _CONSTS:
         m = re.search(rf"^const {name} =.*?;\n", text, re.M | re.S)
@@ -144,9 +144,12 @@ process.stdout.write(JSON.stringify({json.dumps(rows)}.filter(matchesSearch).map
 ROWS = [
     {"id": 1, "content": "Roadmap for spring", "tags": [], "content_truncated": False},
     {"id": 2, "content": "A long note whose start says nothing", "tags": [], "content_truncated": True},
-    {"id": 3, "content": "Private diary, the roadmap", "tags": [], "is_private": True, "content_truncated": False},
+    #: Row 3 was private until L-general-130 made a private body unsearchable; it stays a row only the row's text finds
+    #: (the server missed it), and row 6 is the private one, never found by its body.
+    {"id": 3, "content": "Diary, the roadmap", "tags": [], "content_truncated": False},
     {"id": 4, "content": "Unrelated", "tags": [], "content_truncated": False},
     {"id": 5, "content": "Roadmap kept short, rest clipped", "tags": [], "content_truncated": True},
+    {"id": 6, "content": "Private roadmap", "tags": [], "is_private": True, "content_truncated": False},
 ]
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -154,7 +157,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 @needs_node
 def test_a_note_is_in_when_the_server_or_the_row_finds_it():
-    # The server finds 2 (past its preview) and 1 and 5; 3 is private, only the row finds it.
+    # The server finds 2 (past its preview) and 1 and 5; 3 only the row finds; 6 is private, unsearchable by body.
     assert _matches(ROWS, "roadmap", [1, 2, 5]) == [1, 2, 3, 5]
     # "oadmap" is inside a word: the row's own substring match finds it too.
     assert _matches(ROWS, "oadmap", [1, 2, 5]) == [1, 2, 3, 5]
@@ -175,7 +178,7 @@ def test_an_exclusion_past_a_clipped_preview_is_the_servers_call():
 
 
 def test_a_null_answer_is_no_answer_not_every_note():
-    text = with_pieces("notes-list.js")
+    text = with_pieces("notes-list.js") + with_pieces("notes-list-load.js")
     #: The ask moved into `literal`, which the pickers share (the `[[` menu, Attach notes); the rule is the same.
     body = text[text.index("  literal(slot, text, redraw) {") :][:600]
     assert "ids: r.ids && new Set(r.ids)" in body and "new Set(r.ids) : true" not in body

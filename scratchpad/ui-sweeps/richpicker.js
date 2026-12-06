@@ -105,7 +105,7 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
       await page.keyboard.press("ArrowUp");
       await page.waitForTimeout(150);
       const up = await measure(...PAL);
-      const order = await page.evaluate(() => paletteMatches("").map((r) => r.label.replace(/^ph:[\w-]+\s+/, "")));
+      const order = await page.evaluate(() => renderPalette.sweep.paletteMatches("").map((r) => r.label.replace(/^ph:[\w-]+\s+/, "")));
       check("palette: ArrowDown x3 lights the fourth row", down.litLabel === order[3], `"${down.litLabel}" vs "${order[3]}" (from "${first}")`);
       check("palette: ArrowUp lights the third", up.litLabel === order[2], `"${up.litLabel}"`);
       if (down.pane) await shot("palette-row4");
@@ -183,8 +183,11 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
       check("[[ suggest opens", w.open, `${which} ${w.box}`);
       if (w.open) {
         const caret = await page.evaluate((sel) => {
+          //: The drawn cursor is not there while the menu holds the keys (no `.cm-cursor`): the
+          //: DOM selection, which the editor keeps on the caret, stands in.
           const cursor = document.querySelector(".cm-editor .cm-cursor");
-          const c = cursor ? cursor.getBoundingClientRect() : null;
+          const sel0 = getSelection().rangeCount ? getSelection().getRangeAt(0) : null;
+          const c = cursor ? cursor.getBoundingClientRect() : (sel0 ? [...sel0.getClientRects()].find((r) => r.height) || sel0.getBoundingClientRect() : null);
           const p = document.querySelector(sel).getBoundingClientRect();
           return c ? { caretTop: Math.round(c.top), caretBottom: Math.round(c.bottom), panelTop: Math.round(p.top), panelBottom: Math.round(p.bottom) } : null;
         }, WIKI[3]);
@@ -244,7 +247,13 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
     check("document [[ opens", d1.open, d1.box);
     if (d1.open) {
       console.log("     doc [[", JSON.stringify({ rows: d1.rows, rowH: d1.rowH, lit: d1.litLabel, pane: d1.pane, box: d1.box }));
-      check("document [[: the preview shows the note's lines where there is room", phone ? !d1.pane : Boolean(d1.pane && d1.pane.sample), d1.pane ? d1.pane.sample : "no pane");
+      //: The lines are the ones past the title (note-pick-preview.js notePickExcerpt): a
+      //: one-line note has none to show, so the check asks only of a note that has them.
+      const more = await page.evaluate((label) => {
+        const e = allEntries.find((x) => (x.content || "").startsWith(label));
+        return !e || notePickExcerpt(e.content).length > 0;
+      }, d1.litLabel || "");
+      check("document [[: the preview shows the note's lines where there is room", phone ? !d1.pane : Boolean(d1.pane && (d1.pane.sample || !more)), d1.pane ? { sample: d1.pane.sample, more } : "no pane");
       await shot("doc-link");
       await page.keyboard.press("ArrowDown");
       await page.waitForTimeout(150);
@@ -298,12 +307,12 @@ const want = (name) => !process.env.ONLY || process.env.ONLY.split(",").includes
       await shot("create");
       //: One row lit with the pointer resting on another than the focused one.
       if (!phone) {
-        const third = await page.$('.library-create-picker [data-kind="map"]');
+        const third = await page.$('.library-create-picker [data-kind="mindmap"]');
         await third.hover();
         await page.waitForTimeout(150);
         const lit = await page.evaluate(() => [...document.querySelectorAll(".library-create-picker [data-kind]")]
           .filter((r) => getComputedStyle(r).backgroundColor !== "rgba(0, 0, 0, 0)").map((r) => r.dataset.kind));
-        check("Create: one row lit with the pointer on another", lit.length === 1 && lit[0] === "map", lit.join(","));
+        check("Create: one row lit with the pointer on another", lit.length === 1 && lit[0] === "mindmap", lit.join(","));
         await page.mouse.move(2, 2);
       }
       await page.keyboard.press("Tab");

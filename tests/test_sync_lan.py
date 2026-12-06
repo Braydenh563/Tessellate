@@ -312,7 +312,7 @@ def test_the_other_computer_waits_for_allow_and_remove_ends_its_pass(notebook, m
     assert allowed.status_code == 200
 
     signed_in = other.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
-    issued = other.post("/sync/pass", json={"peer": "abcdefabcdef"}, headers={"X-Auth-Token": signed_in}).json()
+    issued = other.post("/sync/pass", json={"peer": "abcdefabcdef", "password": PASSWORD}, headers={"X-Auth-Token": signed_in}).json()
     assert issued["device"] == sync_state.device_id(data_dir)
     assert [d["id"] for d in lantrust.devices(data_dir)] == [device]
 
@@ -330,7 +330,7 @@ def test_the_other_computer_waits_for_allow_and_remove_ends_its_pass(notebook, m
 def test_a_device_never_allowed_gets_no_pass_even_with_a_session(notebook):
     token = "a session from before asking was on"
     routes_auth._active_tokens[token] = [time.time(), time.time()]
-    refused = _other_computer(notebook).post("/sync/pass", json={"peer": "abcdefabcdef"}, headers={"X-Auth-Token": token})
+    refused = _other_computer(notebook).post("/sync/pass", json={"peer": "abcdefabcdef", "password": PASSWORD}, headers={"X-Auth-Token": token})
     assert refused.status_code == 403 and "Allow this computer" in refused.json()["detail"]
 
 
@@ -339,7 +339,7 @@ def test_with_asking_off_the_paired_computer_is_still_listed_so_remove_works(not
     lantrust.set_flag(data_dir, "ask_new_devices", False)
     other = _other_computer(notebook)
     signed_in = other.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
-    issued = other.post("/sync/pass", json={"peer": "abcdefabcdef"}, headers={"X-Auth-Token": signed_in})
+    issued = other.post("/sync/pass", json={"peer": "abcdefabcdef", "password": PASSWORD}, headers={"X-Auth-Token": signed_in})
     assert issued.status_code == 200
     [listed] = lantrust.devices(data_dir)
     assert listed["id"] == lantrust.device_hash(COOKIE) and listed["name"].startswith("Paired notebook")
@@ -350,8 +350,8 @@ def test_sync_pass_gives_the_data_key_only_when_asked(notebook):
     other = _other_computer(notebook)
     signed_in = other.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
     headers = {"X-Auth-Token": signed_in}
-    plain = other.post("/sync/pass", json={"peer": "abcdefabcdef"}, headers=headers)
-    asked = other.post("/sync/pass", json={"peer": "abcdefabcdef", "want_key": True}, headers=headers)
+    plain = other.post("/sync/pass", json={"peer": "abcdefabcdef", "password": PASSWORD}, headers=headers)
+    asked = other.post("/sync/pass", json={"peer": "abcdefabcdef", "want_key": True, "password": PASSWORD}, headers=headers)
     assert plain.status_code == asked.status_code == 200
     assert "key" not in plain.json()
     assert "key" in asked.json()
@@ -480,3 +480,72 @@ def test_reset_sync_id_waits_while_a_sync_runs(notebook):
         sync_pull.RUNNING.release()
     assert busy.status_code == 409 and busy.json()["detail"] == sync_pull.BUSY
     assert sync_state.device_id(data_dir) == old
+
+
+# --- L-world-class-929 (backend audit 2026-12-06): a pass, and the data key, re-prove the password ----------
+
+
+def _paired_pass(notebook, password: str = PASSWORD):  # noqa: ANN001, ANN202
+    lantrust.set_flag(deps.get_config().data_dir, "ask_new_devices", False)
+    other = _other_computer(notebook)
+    other.headers["X-Auth-Token"] = other.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
+    return other, other.post("/sync/pass", json={"peer": "abcdefabcdef", "want_key": True, "password": password})
+
+
+def _reads(other, sync_pass: str) -> tuple[int, int]:  # noqa: ANN001
+    query = {"since": 0, "peer": "abcdefabcdef"}
+    bare = TestClient(other.app, base_url="https://192.168.0.50:8443", client=("192.168.0.50", 50001))
+    return (bare.get("/sync/segment", params=query, headers={"X-Sync-Pass": sync_pass}).status_code,
+            bare.get("/sync/manifest", params=query, headers={"X-Sync-Pass": sync_pass}).status_code)
+
+
+def test_a_signed_in_session_without_the_password_gets_no_pass_and_no_key(notebook):
+    other, _ = _paired_pass(notebook)
+    missing = other.post("/sync/pass", json={"peer": "abcdefabcdef", "want_key": True})
+    wrong = other.post("/sync/pass", json={"peer": "abcdefabcdef", "want_key": True, "password": "a guess"})
+    assert missing.status_code == 422 and "pass" not in missing.json()
+    assert wrong.status_code == 401 and "key" not in wrong.json() and "pass" not in wrong.json()
+
+
+def test_guessing_the_password_through_sync_pass_is_throttled_like_an_unlock(notebook):
+    other, _ = _paired_pass(notebook)
+    codes = [other.post("/sync/pass", json={"peer": "abcdefabcdef", "password": f"guess {n}"}).status_code
+             for n in range(12)]
+    assert codes[0] == 401 and 429 in codes
+    assert other.post("/sync/pass", json={"peer": "abcdefabcdef", "password": PASSWORD}).status_code == 429
+
+
+def test_the_right_password_gives_the_pass_and_the_key(notebook):
+    other, issued = _paired_pass(notebook)
+    assert issued.status_code == 200 and issued.json()["pass"] and "key" in issued.json()
+    assert _reads(other, issued.json()["pass"]) == (200, 200)
+
+
+def test_lock_everywhere_ends_every_sync_pass(notebook):
+    other, issued = _paired_pass(notebook)
+    assert notebook.post("/auth/lock-all").status_code == 200
+    assert _reads(other, issued.json()["pass"]) == (401, 401)
+
+
+def test_a_password_change_ends_every_sync_pass(notebook):
+    other, issued = _paired_pass(notebook)
+    changed = notebook.post("/auth/change-password", json={"current_password": PASSWORD, "new_password": "a brand new password"})
+    assert changed.status_code == 200
+    assert _reads(other, issued.json()["pass"]) == (401, 401)
+
+
+def test_re_keying_ends_every_sync_pass(notebook):
+    other, issued = _paired_pass(notebook)
+    assert notebook.post("/auth/rotate-vault-key", json={"current_password": PASSWORD}).status_code == 200
+    assert _reads(other, issued.json()["pass"]) == (401, 401)
+
+
+def test_a_restore_ends_every_sync_pass(notebook):
+    """`end_every_session` is what both restore routes and the reset call (SEC-07)."""
+    other, issued = _paired_pass(notebook)
+    routes_auth.end_every_session()
+    assert _reads(other, issued.json()["pass"]) == (401, 401)
+
+
+def test_pairing_sends_the_password_with_its_pass_request():
+    assert '"password": password' in inspect.getsource(sync_link.pair)
