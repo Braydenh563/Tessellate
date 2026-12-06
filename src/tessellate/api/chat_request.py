@@ -900,7 +900,7 @@ def _meta_event(req: _StreamRequest, prepared: dict, t: _Turn) -> dict:
         answered_by = req.model_manager.served_chat_model(req.ollama) if t.will_answer else None
     return {
         "type": "meta",
-        "raw_results": [] if prepared.get("tool_read") else [r.model_dump(mode="json") for r in prepared["raw_results"]],
+        "raw_results": [] if prepared.get("tool_read") or prepared.get("quiz_turn") else [r.model_dump(mode="json") for r in prepared["raw_results"]],
         "picture_alts": prepared.get("picture_alts") or {},
         "picture_sizes": prepared.get("picture_sizes") or {},
         "search_mode": prepared["search_mode"],

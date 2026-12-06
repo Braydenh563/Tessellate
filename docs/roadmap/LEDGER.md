@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 3 | 0 | 0 | 0 | 3 |
+| chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 10 | 1 | 2 | 8 | 11 |
+| all | 0 | 9 | 1 | 2 | 8 | 10 |
 
 ## graph
 - [ ] **L-graph-29** `graph` open, M: Graph linking, the rest: click-to-link asks how notes connect, link a multi-selection to one note, Mentioned not linked on the map. From L-graph-27 survey. Evidence: frontend/js/graph-canvas-card.js:428 click-link completes without the type dialog
@@ -25,7 +25,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## chat
 - [ ] **L-chat-303** `chat` open, M: Lists that roll over every day, week or month (repeating to-do lists). From owner 2026-12-06 (their mum's suggestion). Evidence: Owner verbatim: 'my mum just recommended having to do lists that roll over each specified time period like every day, week, month, etc.' Today Goal (kind goal or list, database.py:1391) has title, kind, target_date, done_at; GoalItem has text, done_at, reminder_id: no repeat. Wanted: a list set to repeat daily, weekly, monthly (and so on) that rolls over at each period: ticks clear for the new period, unfinished items carry over, past periods kept as history; the composer reads and acts on it like other lists.
 - [ ] **L-chat-304** `chat` open, M: Goals have a term: short, long and more. From owner 2026-12-06. Evidence: Owner verbatim: 'goals can have long term and short term and more.' Goal has no horizon field (database.py:1391). Wanted: a goal's term (short, long, and more, e.g. this week, this year, someday) set and shown on the Goals surface, filterable, and read by the composer ('what are my long term goals').
-- [ ] **L-chat-306** `chat` open, S: Quiz in Chat: one question shows a stray sources line, and the Hint, Skip, Stop chips are 24px tall on a phone. From L-chat-301 sweep 2026-12-06. Evidence: scratchpad sweep at 1440 dark: quiz question 4 of 6 (Explain Joins in your own words) carried a 'Sources: 1 note · attached' line no other question had; quiz chips measure 24px tall at 390 (under a 44px touch target)
 
 ## whiteboard
 
