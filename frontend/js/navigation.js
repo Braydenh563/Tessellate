@@ -572,6 +572,10 @@ function renderMarkdown(container, text, depth = 0) {
       // Let wide tables scroll sideways instead of breaking the layout.
       const scroller = document.createElement("div");
       scroller.className = "md-table-wrap";
+      //: A box that scrolls sideways is a stop for the keyboard and has a name (axe scrollable-region-focusable).
+      scroller.tabIndex = 0;
+      scroller.setAttribute("role", "region");
+      scroller.setAttribute("aria-label", "Table");
       scroller.appendChild(table);
       //: The block is the table's own element from the start (so its source line, a digest's
       //: class and every reader of `.md-table-block` find it at once); its bar with Copy,

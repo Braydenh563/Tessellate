@@ -35,3 +35,15 @@ def test_378_tour_card_has_a_name_before_its_title_is_filled():
 def test_379_show_more_is_outside_the_listbox():
     text = js("search.js")
     assert "results.after(more)" in text and "results.appendChild(more)" not in text
+
+
+def test_377_wide_table_scroller_is_a_named_focusable_region():
+    text = js("navigation.js")
+    assert "scroller.tabIndex = 0;" in text and 'scroller.setAttribute("aria-label", "Table")' in text
+
+
+def test_383_boards_empty_state_offers_a_board_and_a_mind_map():
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    empty = html[html.index('<div id="library-boards-empty"') :].split("</div>", 1)[0]
+    assert "library-boards-new-board" in empty and "library-boards-new-map" in empty
+    assert 'wbNewUntitledBoard());' in js("whiteboard.js")
