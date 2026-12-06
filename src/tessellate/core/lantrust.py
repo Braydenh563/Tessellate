@@ -80,6 +80,13 @@ _run: dict[str, dict | None] = {"allowance": None}
 #: empty) or a listener start (`fresh`).
 MISSED_KEEP_SECONDS = 75.0
 _missed: dict = {"since": None}
+#: The pause before a second look when a live reading finds no address at all
+#: while the port is open (L-general-93). An address list read empty for an
+#: instant (CI: a TLS handshake reset after two good requests) shut the port and
+#: reset every connection in the kernel's backlog. With no address no other
+#: device can reach the port, so the second look costs nothing; a real loss of
+#: the network still shuts it on that look.
+OFFLINE_RECHECK_SECONDS = 0.25
 
 
 def _now() -> float:
@@ -332,13 +339,24 @@ def _address_gone() -> bool:
 _UNREAD = object()
 
 
-def _read_network(online: bool | None, *, fresh: bool = False) -> tuple[netid.Network | None, bool | None]:
-    """A live reading, with the last network kept for MISSED_KEEP_SECONDS
-    while reads find the route but not the router; `fresh` keeps nothing."""
+def _look(online: bool | None, fresh: bool) -> tuple[netid.Network | None, netid.Network | None, bool]:
+    """One reading: the network, the last one `_here` still holds, and whether any address is up."""
     network = netid.read()
     held = None if network is not None or fresh else _held_reading()
     if online is None:
         online = network is not None or held is not None or _online()
+    return network, held, online
+
+
+def _read_network(online: bool | None, *, fresh: bool = False) -> tuple[netid.Network | None, bool | None]:
+    """A live reading, with the last network kept for MISSED_KEEP_SECONDS
+    while reads find the route but not the router; `fresh` keeps nothing.
+    No address at all under an open gate is looked at twice (OFFLINE_RECHECK_SECONDS)."""
+    network, held, seen = _look(online, fresh)
+    if online is None and not fresh and not seen and _gate["open"]:
+        time.sleep(OFFLINE_RECHECK_SECONDS)
+        network, held, seen = _look(online, fresh)
+    online = seen
     with _lock:  # the accept loop and a listener start both refresh
         if network is None and not fresh and _gate["network"] is not None and (held is not None or (online and not _address_gone())):
             since = _missed["since"] if _missed["since"] is not None else _now()

@@ -189,7 +189,7 @@
     //: CodeMirror builds its placeholder once; the compartment is how a later text (a code file's, a New caret's type) reaches the view.
     const CM = window.CM6;
     if (docCmView && CM && docCmParts.placeholder) {
-      docCmView.dispatch({ effects: docCmParts.placeholder.reconfigure(CM.view.placeholder(text)) });
+      docCmView.dispatch({ effects: docCmParts.placeholder.reconfigure(docCmPlaceholder(CM, text)) });
     }
   }
 

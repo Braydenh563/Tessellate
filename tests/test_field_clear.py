@@ -111,3 +111,43 @@ def test_a_box_in_a_lazy_surface_is_wired_when_that_surface_is_built() -> None:
         named = re.search(r'surface: "([^"]+)"', row)
         assert (named.group(1) if named else None) == _surface_of(field), button
 
+
+
+def _js_function(name: str) -> str:
+    start = JS.index(f"function {name}(")
+    depth, i = 0, JS.index("{", start)
+    for j in range(i, len(JS)):
+        depth += {"{": 1, "}": -1}.get(JS[j], 0)
+        if depth == 0:
+            return JS[start : j + 1]
+    raise AssertionError(name)
+
+
+def test_an_empty_box_turned_right_to_left_by_the_browser_reads_left_to_right_again() -> None:
+    # L-ui-modernisation-309: Ctrl+Right Shift in Windows Chromium writes dir="rtl" on the focused
+    # field and fires `input`; the empty Ask box then drew its ghost at the right, "?" first, with
+    # the caret after it (measured in Chromium with dir="rtl": placeholder x 491 to 680, caret 679,
+    # against 8 to 198 and caret 8). An empty box goes back to dir="auto"; typed words keep theirs.
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    assert 'document.addEventListener("input", fieldDirectionReset, true)' in JS
+    script = (
+        "class HTMLInputElement { constructor(v, d) { this.value = v; this.attrs = d ? { dir: d } : {}; }"
+        " getAttribute(n) { return this.attrs[n] ?? null; } setAttribute(n, v) { this.attrs[n] = v; } }"
+        "class HTMLTextAreaElement extends HTMLInputElement {}"
+        + _js_function("fieldDirectionReset")
+        + ";const boxes = [new HTMLInputElement('', 'rtl'), new HTMLTextAreaElement('', 'ltr'),"
+        " new HTMLInputElement('typed', 'rtl'), new HTMLInputElement('', null), new HTMLInputElement('', 'auto')];"
+        "for (const target of boxes) fieldDirectionReset({ target });"
+        "fieldDirectionReset({ target: { value: '', attrs: { dir: 'rtl' } } });"
+        "console.log(JSON.stringify(boxes.map((b) => b.getAttribute('dir'))));"
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
+    assert json.loads(out) == ["auto", "auto", "rtl", None, "auto"]

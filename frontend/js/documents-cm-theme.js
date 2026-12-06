@@ -259,6 +259,49 @@
     if (kept.get(CM)?.key !== key) kept.set(CM, { key, theme: docCmTheme(CM) });
     return kept.get(CM).theme;
   }
+  //: **The empty page's words, on a layer, not in the line** (L-ui-modernisation-281, the owner on
+  //: Capture: "the caret is 3 lines tall"). A native caret is as tall as its line box, and
+  //: `CM.view.placeholder` is a widget inside the empty line: in the line's flow it made the line,
+  //: and the caret, as tall as its wrapped lines (71px against 24px, measured). Absolute held only
+  //: while the theme rule did; here the line keeps only its `<br>`, whatever styles the words.
+  //: Drawn behind the text where the first line's text starts, in the line's own type.
+  function docCmPlaceholder(CM, text) {
+    const mark = (at) => ({
+      ...at,
+      eq: (other) => ["left", "top", "width", "font"].every((key) => other[key] === at[key]),
+      draw() {
+        const el = document.createElement("div");
+        el.className = "cm-placeholder";
+        el.setAttribute("aria-hidden", "true");
+        el.textContent = text;
+        Object.assign(el.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px` }, at.type);
+        return el;
+      },
+    });
+    return [
+      CM.view.layer({
+        above: false,
+        update: (update) => update.docChanged || update.geometryChanged || update.viewportChanged,
+        markers(view) {
+          const line = view.contentDOM.firstChild;
+          if (!text || view.state.doc.length || !line) return [];
+          const box = view.scrollDOM.getBoundingClientRect();
+          const rect = line.getBoundingClientRect();
+          const style = getComputedStyle(line);
+          const pad = (side) => parseFloat(style[side]) || 0;
+          const type = { fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, letterSpacing: style.letterSpacing };
+          return [mark({
+            left: (rect.left - (box.left - view.scrollDOM.scrollLeft * view.scaleX)) / view.scaleX + pad("paddingLeft"),
+            top: (rect.top - (box.top - view.scrollDOM.scrollTop * view.scaleY)) / view.scaleY,
+            width: Math.max(0, rect.width / view.scaleX - pad("paddingLeft") - pad("paddingRight")),
+            font: Object.values(type).join("|"),
+            type,
+          })];
+        },
+      }),
+      text ? CM.view.EditorView.contentAttributes.of({ "aria-placeholder": text }) : [],
+    ];
+  }
   //: The editor frame: colours, scroller, gutters, active line, search matches. Split out of docCmTheme by job.
   function docCmChromeRules() {
     return {
@@ -352,11 +395,10 @@
       ".cm-selectionMatch": { backgroundColor: "var(--accent-soft)" },
       ".cm-searchMatch": { backgroundColor: "var(--accent-soft)" },
       ".cm-searchMatch.cm-searchMatch-selected": { outline: "1px solid var(--accent)" },
-      //: Out of the line's flow: CodeMirror draws it as an inline-block, so a three-line
-      //: placeholder made the empty line three lines tall and the caret with it (the owner,
-      //: Capture: "the caret is 3 lines tall"). Absolute with no offsets it stays where the
-      //: line starts and takes no height.
-      ".cm-placeholder": { color: "var(--muted)", position: "absolute", maxWidth: "calc(100% - 2rem)", whiteSpace: "pre-wrap", pointerEvents: "none" },
+      //: The empty page's words, on their layer (`docCmPlaceholder`), which sets where and how
+      //: wide: absolute and never in a line, so a three-line placeholder never makes the empty
+      //: line, or the caret, three lines tall (the owner, Capture: "the caret is 3 lines tall").
+      ".cm-placeholder": { color: "var(--muted)", position: "absolute", whiteSpace: "pre-wrap", overflowWrap: "anywhere", pointerEvents: "none" },
     };
   }
 
@@ -574,5 +616,5 @@
     );
   }
 
-  Object.assign(window, { docCmThemeKept });
+  Object.assign(window, { docCmThemeKept, docCmPlaceholder });
 })();

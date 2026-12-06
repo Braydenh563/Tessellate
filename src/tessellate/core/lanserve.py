@@ -218,6 +218,10 @@ def refresh_own_prefixes() -> None:
         mine = netbind.lan_addresses(include_v6=True)
     except OSError:
         mine = []
+    if not mine:
+        #: An empty read keeps the last set (L-general-93): with no address no device can
+        #: connect, and an empty set refused this computer's own IPv6 address mid-request.
+        return
     _own_v6_prefixes = own_v6_prefixes(mine)
     _own_addresses = frozenset(mine)
 
