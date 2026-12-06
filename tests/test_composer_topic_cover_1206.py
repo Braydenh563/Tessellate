@@ -4,7 +4,7 @@ The owner, 2026-12-06, model off, "classes and study notes": the answer said
 "You have two notes about classes study.", cited two of eleven Courses & Study
 notes, never named the note that sets out the semester (one IT subject and
 three Design subjects), and said "Nothing yet on assessments or due dates"
-over two notes about assignments. The follow-up chip asked the same question
+over two notes about assignments. The follow-on chip asked the same question
 again.
 
 Fixed clock: Sunday 6 December 2026, 10:00.
