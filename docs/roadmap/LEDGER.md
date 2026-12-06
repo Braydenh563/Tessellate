@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
-| documents | 0 | 32 | 0 | 0 | 0 | 32 |
+| documents | 0 | 31 | 0 | 0 | 0 | 31 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 187 | 0 | 0 | 0 | 187 |
+| all | 0 | 186 | 0 | 0 | 0 | 186 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -134,7 +134,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-131** `documents` open, M: Typing in a long document stays under the long-task line. From Fable docs audit 2026-12-06. Evidence: row 7: 4x CPU typing in 14,463-word doc: 42 long tasks, max 336 ms (renderDocProse, docCmUpdate, docToolsOnInput)
 - [ ] **L-documents-133** `documents` open, S: Focus returns to the picture or opener after diagram actions and Replace. From Fable docs audit 2026-12-06. Evidence: row 9: focus to BODY after rename commit, More action, Replace in every document
 - [ ] **L-documents-137** `documents` open, S: One Add menu recipe for every diagram kind. From Fable docs audit 2026-12-06. Evidence: row 13: Add is a dropdown for flowchart, a modal sheet for 8 other kinds
-- [ ] **L-documents-143** `documents` open, S: Prose check: every one-suggestion finding offers Change it; Fix all count matches. From Fable docs audit 2026-12-06. Evidence: row 19: single-suggestion findings offer only Ignore; Fix all 5 with 9 listed
 - [ ] **L-documents-147** `documents` open, M: A run whose tab went away is listed as running for ever (run). From deep audit 2026-12-06 code #2 (med, bug). Evidence: `POST /documents/run-jobs` then no beat: after 12 s `beat` answers 404 "That run has ended." but `GET /tasks` still lists it; rows aged 1,428 s and 153 s were still there, status bar "3 running: Running page.html", phone tab bar "More: 2 agent runs". No Stop works on it (no id in the row).
 - [ ] **L-documents-148** `documents` open, M: Type picker filter eats letters (run). From deep audit 2026-12-06 code #3 (med, bug, a11y). Evidence: In the New caret menu and the status bar type button, typing "py" in the filter: 'p' moves focus to "Plain text", 'y' bounces back, field value stays "", 34 rows still shown; Enter then creates Markdown. Same at 50, 300 and 1,000 ms per key. "zzz" works (no label starts with z).
 - [ ] **L-documents-149** `documents` open, M: Source download of a code file mangles the name (run). From deep audit 2026-12-06 code #4 (med, bug). Evidence: title "greet.py" downloads as "greetpy.py". HTML export is "greet.py.html" (the client helper keeps the dot).

@@ -861,7 +861,9 @@
     //: offer to link a note (`DOC_FIX_ALL_NEVER`).
     const fixable = docProseFound.filter((f) => f.replacement !== null && !DOC_FIX_ALL_NEVER.has(f.rule));
     if (fixable.length) {
-      const all = tool(`ph:magic-wand Fix all ${fixable.length.toLocaleString("en")}`, `Fix all ${fixable.length.toLocaleString("en")}: apply every suggestion that has one clear answer`, () => docProseFixAll(), "doc-prose-fix-all");
+      //: The count names what it covers (audit 1206 row 19: "Fix all 5" over 9 listed).
+      const words = fixable.length === n ? `Fix all ${fixable.length.toLocaleString("en")}` : `Fix ${fixable.length.toLocaleString("en")} of ${n.toLocaleString("en")}`;
+      const all = tool(`ph:magic-wand ${words}`, `${words}: apply every suggestion that has one clear answer`, () => docProseFixAll(), "doc-prose-fix-all");
       tools.appendChild(all);
     }
     //: **Meaning needs a model** (ROADMAP: its/it's, agreement, tense), and
@@ -1283,8 +1285,12 @@
         const note = finding.aiItem.claim.note;
         acts.appendChild(act("ph:note", `Open the note \u201c${note.title}\u201d`, () => openNoteEditor(note.id), "doc-prose-open-note"));
       }
-      if (finding.replacement !== null) {
-        acts.appendChild(act("ph:check", `Change it to \u201c${finding.replacement}\u201d`, () => docProseFix(finding), "doc-prose-fix"));
+      //: **One answer, one press** (audit 1206 row 19): a grammar finding with one wording and a
+      //: misspelling whose row says "Did you mean …?" offered only Ignore. Their answer is the row's
+      //: Change too; Fix all still leaves them alone, since neither was sure.
+      const one = finding.replacement ?? (finding.rule === "ai" ? null : finding.alternatives?.length === 1 ? finding.alternatives[0] : docSpellGuesses.hint(finding) || null);
+      if (one !== null) {
+        acts.appendChild(act("ph:check", `Change it to \u201c${one}\u201d`, () => docProseFix({ ...finding, replacement: one }), "doc-prose-fix"));
       }
       acts.appendChild(finding.rule === "ai"
         ? act("ph:x", "Dismiss this finding", () => docAiDismiss(finding), "doc-prose-fix doc-prose-dismiss")
