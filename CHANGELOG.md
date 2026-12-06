@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Composer follow-on chips never repeat the question just asked. L-chat-369.
+- An out-of-scope how-to quotes no note. L-chat-370.
 - Guide rows for rename Atlas, thinking words, sort notes, file to a note. L-chat-349.
 - Private means unsearchable by body and counted on export. L-general-130.
 - Loopback spelled localhost. or *.localhost counts as this computer. L-general-122.
