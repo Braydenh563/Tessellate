@@ -8,6 +8,10 @@
    `--row-gap` (00-tokens-shell.css, the list-row step DESIGN.md section 9
    names), its chips are `chip()`, its spine and headers are CSS rather than
    drawing instructions, and no colour in the tab is picked by hand. */
+.timeline-more {
+  block-size: 1px;
+}
+
 .timeline-feed {
   display: flex;
   flex-direction: column;

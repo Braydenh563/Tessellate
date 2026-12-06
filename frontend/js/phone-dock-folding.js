@@ -270,7 +270,11 @@ function initDockFolding() {
     for (const { target, contentRect } of entries) {
       if (widths.get(target) === contentRect.width) continue;
       widths.set(target, contentRect.width);
-      docks.add(target.closest(".dock[data-dock-name]"));
+      //: A dock that is not shown reports width 0: nothing to measure, and `fitDock`
+      //: would read a layout to find that out (L-general-165). It reports again on show.
+      const owner = target.closest(".dock[data-dock-name]");
+      if (!contentRect.width && !owner?.clientWidth) continue;
+      docks.add(owner);
     }
     docks.forEach(fitDock);
   });

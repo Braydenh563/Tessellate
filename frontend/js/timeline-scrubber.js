@@ -521,14 +521,19 @@ function timelineScrollToToday() {
 let timelineSearchDebounceTimeout;
 
 onSurface("timeline", () => {
-  $("timeline-scroll").addEventListener("scroll", () => {
-    if (timelineScrollFrame) return;
-    timelineScrollFrame = requestAnimationFrame(() => {
-      timelineScrollFrame = 0;
-      const box = $("timeline-scroll");
-      if (box.scrollTop + box.clientHeight > box.scrollHeight - 600) timelineLoadMore();
-    });
-  }, { passive: true });
+  //: **The next page is asked for by a sentinel, not by a scroll read** (L-general-160): the
+  //: callback that read three scroll metrics on every scroll frame paid
+  //: a forced layout each time (173 ms of a 15-tick scroll at 4x, 2,000 notes). The observer is told
+  //: after the browser's own layout when the box's last edge comes within 600px, and asks again
+  //: once the page has landed, in case it did not move the edge out of range.
+  const more = $("timeline-more");
+  const sentinel = new IntersectionObserver(async (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    await timelineLoadMore();
+    sentinel.unobserve(more);
+    sentinel.observe(more);
+  }, { root: $("timeline-scroll"), rootMargin: "0px 0px 600px 0px" });
+  sentinel.observe(more);
   //: The popover is wired once and its trigger is static markup. The grid is
   //: built by the shell's `_beforeOpen`, so it is placed at its real size; a
   //: listener on the button never ran, because the shared capture listener in
