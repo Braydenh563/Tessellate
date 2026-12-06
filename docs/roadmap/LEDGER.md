@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 20 | 0 | 0 | 0 | 20 |
+| graph | 0 | 19 | 0 | 0 | 0 | 19 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
 | documents | 0 | 47 | 0 | 0 | 0 | 47 |
@@ -17,11 +17,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 201 | 0 | 0 | 0 | 201 |
+| all | 0 | 200 | 0 | 0 | 0 | 200 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
-- [ ] **L-graph-34** `graph` open, M: Every toast on the Graph tab sits on the zoom buttons. From deep audit 2026-12-06 graph #2 (med, bug, regression). Evidence: Desktop 1440x900, both themes: toast rect x 1121-1358, y 806-855; "Zoom out" and "Zoom in" covered (`elementFromPoint` at their centres returns the toast), 4 of 4 toasts tried, including "Map settings reset to defaults. Undo" (x 1075-1358). Phone 390x844: toast x 10-308, y 658-723 covers Zoom out, Zoom in and Fit (3 of 4 buttons, strip at y 659-703). `#toast-box` inline `bottom` is "" while a toas
 - [ ] **L-graph-35** `graph` open, M: On a touch screen a note cannot be moved. From deep audit 2026-12-06 graph #3 (med, bug, phone). Evidence: a one-finger drag that starts on a note pans the map. Driven at 390x844 on the best-linked note (radius 8.6 px, well inside the 20 px slop): note stayed at world (224, 324), camera moved (72, 60); events arrived (1 pointerdown, 12 pointermove). Help says "Drag a note to move it. Double-click to pin it in place." with no touch wording. Tap (opens popup), pinch (k 0.59 to 2.07, page scale stays 1), 
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19

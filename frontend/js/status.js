@@ -1087,6 +1087,8 @@ function toastClear() {
 function toastLift() {
   const box = $("toast-box"), foot = document.querySelector("#capture .capture-commit-row");
   box?.style.removeProperty("bottom");
+  //: A surface's own lift (the graph's, L-graph-34) is placed here, after the reset that undid it.
+  box?._keepClear?.();
   if (!box?.children.length || !foot?.getClientRects().length || innerWidth >= 600) return;
   const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();
   if (r.top > innerHeight / 2 && r.bottom > f.top && r.top < f.bottom) box.style.setProperty("bottom", `calc(${Math.ceil(innerHeight - f.top)}px + var(--space-2))`);
