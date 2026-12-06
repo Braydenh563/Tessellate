@@ -1466,7 +1466,7 @@ TAIL_TOPICS.extend(
                 "and properties (Esc hides the card), point at a line to light it and click it to see what it is, its reason and "
                 "how sure, the two notes, and for a link Edit reason, Two-way (no arrow) and Remove, and "
                 "click a legend colour to hide that category. Shift and drag on empty map boxes notes, "
-                "and the selection bar can Pin, Unpin, Tag, Link together, Unlink (all undoable with Ctrl+Z) or make"
+                "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
                 " a Mind map of them, built from their links, "
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"
                 " (Force, Tree, Radial, Arc, Treemap or Tessellation, in Cells or Hexes), "

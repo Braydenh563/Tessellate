@@ -20,7 +20,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | all | 0 | 9 | 1 | 2 | 8 | 10 |
 
 ## graph
-- [ ] **L-graph-29** `graph` open, M: Graph linking, the rest: click-to-link asks how notes connect, link a multi-selection to one note, Mentioned not linked on the map. From L-graph-27 survey. Evidence: frontend/js/graph-canvas-card.js:428 click-link completes without the type dialog
+- [ ] **L-graph-30** `graph` open, M: Graph: Mentioned, not linked on the map (a note's unlinked mentions as ghost links or a popup list, one click writes the [[link]]). From L-graph-29 build 2026-12-06. Evidence: frontend/js/connections.js:173 Mentioned, not linked reads GET /entries/{id}/backlinks (mentions rows, POST /entries/{id}/mentions/link); the map has no surface for it (graph-popup-more.js is at its cap, put it in a new or other file)
 
 ## chat
 - [ ] **L-chat-303** `chat` open, M: Lists that roll over every day, week or month (repeating to-do lists). From owner 2026-12-06 (their mum's suggestion). Evidence: Owner verbatim: 'my mum just recommended having to do lists that roll over each specified time period like every day, week, month, etc.' Today Goal (kind goal or list, database.py:1391) has title, kind, target_date, done_at; GoalItem has text, done_at, reminder_id: no repeat. Wanted: a list set to repeat daily, weekly, monthly (and so on) that rolls over at each period: ticks clear for the new period, unfinished items carry over, past periods kept as history; the composer reads and acts on it like other lists.
