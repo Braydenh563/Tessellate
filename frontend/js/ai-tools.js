@@ -306,8 +306,11 @@ function featureModelChoiceLabel(name) {
   return name;
 }
 
-async function applyFeatureModel(key, name) {
+//: A pick is a step (L-ui-modernisation-320): Undo sets the row's choice
+//: before (a model, a follow sentinel, or "" for the default), Redo this one.
+async function applyFeatureModel(key, name, step = true) {
   const row = featureModelRow(key);
+  const before = !row || !row.override_kind ? "" : row.override_kind === "model" ? row.override_value : featureModelFollow[row.override_kind];
   //: Drawn again whatever the answer: a refused change leaves its select on
   //: the choice, and the rows are only rebuilt when something moved.
   $("feature-models-list").dataset.sig = "";
@@ -317,11 +320,9 @@ async function applyFeatureModel(key, name) {
       body: JSON.stringify({ feature: key, name }),
     });
     const label = row ? row.label : "This feature";
-    toast(
-      name
-        ? `${label} now uses ${featureModelChoiceLabel(name)}.`
-        : `${label} is back on its default model.`
-    );
+    const line = name ? `${label} now uses ${featureModelChoiceLabel(name)}.` : `${label} is back on its default model.`;
+    if (step && row && before !== name) offerUndo("Changed a feature's model", line, () => applyFeatureModel(key, before, false), () => applyFeatureModel(key, name, false));
+    else toast(line);
     refreshModelStatus();
   } catch (error) {
     toast(error.message || voiceLine("failed", "set that model"), true);

@@ -608,7 +608,6 @@ EXEMPT: dict[str, str] = {
     "activity-panel.js:stopActivityModel": "job: starts or stops work or a model; deletes no user data",
     "activity-panel.js:stopAllActivity": "job: starts or stops work or a model; deletes no user data",
     "settings-controls-about.js:applyEmbeddingBackend": "settings: a setting with its own Reset or the settings history",
-    "ai-tools.js:applyFeatureModel": "settings: a setting with its own Reset or the settings history",
     "chat-tasks.js:renderTasks": "job: starts or stops work or a model; deletes no user data",
     "improve-panel.js:runImprove": "read: reads or asks the model; shows a result, writes nothing",
     "ai-tools.js:wireReindexButton": "job: starts or stops work or a model; deletes no user data",
@@ -705,7 +704,6 @@ EXEMPT: dict[str, str] = {
     "settings-models.js:modelDownload": "job: starts or stops work or a model; deletes no user data",
     "settings-models.js:modelRemove": "job: starts or stops work or a model; deletes no user data",
     "settings-packages.js:voiceModelsWire": "job: removes a downloaded dictation model behind a confirm that names the size freed; deletes no user data and it downloads again on the next dictation",
-    "settings-models.js:modelUse": "settings: picks the active model",
     "settings-models.js:run": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:changePassword": "auth: sign-in, recovery or lock; no user data",
     "settings-wiring.js:lockRequest": "auth: sign-in, recovery or lock; no user data",
@@ -777,7 +775,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 72, "settings": 26, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+EXEMPT_CAPS = {"job": 72, "settings": 24, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
 
 
 def test_exempt_does_not_grow():

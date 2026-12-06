@@ -104,7 +104,7 @@ def test_the_feature_model_rows_are_rebuilt_only_when_they_change():
     assert "replaceChildren" not in eager
     assert "renderFeatureModelRows(status)" in eager
     # A refused change redraws, so its select does not keep the choice.
-    apply = _body("ai-tools.js", "async function applyFeatureModel(key, name) {")
+    apply = _body("ai-tools.js", "async function applyFeatureModel(key, name, step = true) {")
     assert 'dataset.sig = ""' in apply
 
 

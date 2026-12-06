@@ -235,9 +235,12 @@
     if (button) button.disabled = true;
     try {
       const body = purpose === "embeddings" ? { backend: "ollama", model: installedName } : { name: installedName };
+      const before = modelStatus?.[`${purpose}_model`];
       await api(use.path, { method: "POST", body: JSON.stringify(body) });
-      toast(`${installedName} is now used for ${use.role}.`);
       refreshModelStatus();
+      //: A pick is a step (L-ui-modernisation-320); search's is a re-index, so it is not.
+      const line = `${installedName} is now used for ${use.role}.`, pick = (name) => () => api(use.path, { method: "POST", body: JSON.stringify({ name }) }).then(refreshModelStatus);
+      purpose === "embeddings" || before === undefined || before === installedName ? toast(line) : offerUndo("Changed a model", line, pick(before), pick(installedName));
     } catch (error) {
       toast(error.message, true);
       if (button) button.disabled = false;
@@ -940,12 +943,7 @@
       }
     }
     const names = (status.installed_models || []).map((m) => m.name);
-    fillModelSelect(
-      $("embedding-model-select"),
-      names,
-      null,
-      status.embedding_model
-    );
+    fillModelSelect($("embedding-model-select"), names, null, status.embedding_model);
     // With Ollama down there are no embedding models to pick from, so that half
     // of the choice is disabled and says why, rather than the whole section
     // disappearing, which is what used to happen.
