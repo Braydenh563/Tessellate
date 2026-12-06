@@ -32,7 +32,8 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("composer", r"\bcomposer\b", ("ask-chat",)),
     ("rename-atlas", r"\b(?:renam\w*|change|set)\b.{0,15}\b(?:atlas|the assistant|the ai)(?:'s)?\b(?: name)?\s*$|\bchange\b.{0,12}\batlas'?s? name\b", ("nicknames", "personas")),
     ("thinking-words", r"\bthinking words?\b", ("personas",)),
-    ("sort-notes", r"\b(?:sort|order)\b.{0,12}\b(?:my |the )?notes\b(?!.{0,20}\bchat)", ("notes-list",)),
+    #: A custom or own order is the card drag (own-order, blindux 1031 I5), not the sort menu.
+    ("sort-notes", r"\b(?:sort|order)\b.{0,12}\b(?:my |the )?notes\b(?!.{0,20}\b(?:chat|custom|own|manual))", ("notes-list",)),
     ("file-to-note", r"\b(?:add|attach|put|upload)\b.{0,15}\b(?:a |an )?(?:file|image|picture|photo)\b.{0,15}\b(?:to|in|into|on)\b.{0,12}\b(?:a |my |the )?notes?\b", ("attachments",)),
     ("plan-mode", r"\bplan (?:mode|first)\b", ("chat-controls",)),
     ("confirm-act", r"\bconfirm(?:ation)?\b", ("chat-acts",)),
