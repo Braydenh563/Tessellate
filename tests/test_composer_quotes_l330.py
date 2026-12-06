@@ -33,9 +33,3 @@ def test_l331_salutation_and_double_stops_are_dropped_and_what_is_left_is_a_span
     notes = [_note(1, "# Diary\n\nDear diary, tom and I got the dungeon project to compile!! Ten to go.", 11, 22)]
     result = composer.compose("what did I write about the dungeon project", notes, today=TODAY)
     assert "Dear diary" not in result["text"] and "!!" not in result["text"]
-
-
-def test_l331_a_stale_yesterday_becomes_the_day_it_meant():
-    notes = [_note(1, "# Gym\n\nBenched 70 kg for 3 yesterday. Felt strong.", 11, 5)]
-    result = composer.compose("what did I write about the gym", notes, today=TODAY)
-    assert "yesterday" not in result["text"] and "4 November" in result["text"]

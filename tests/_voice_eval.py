@@ -130,7 +130,7 @@ def trace(remark: dict, notes: list[dict], on: date, *, answer_phrases: bool = F
         elif kind in ("asked", "reading"):
             pass  # the question's own words, or how it was read; held by the find eval's caller
         elif kind == "shifted":
-            problem = _composer_eval.shifted_failure(part, by_id[part[2]]["content"], SUITE_LOCAL.date(), _composer_eval._written(by_id[part[2]]))
+            problem = _composer_eval.shifted_failure(part, by_id[part[2]]["content"], SUITE_LOCAL.date())
             if problem:
                 failures.append(problem)
         else:

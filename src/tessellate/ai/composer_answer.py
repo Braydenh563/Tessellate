@@ -274,7 +274,7 @@ class _Answer:
         if not self.shift or s.kind not in ("prose", "item", "task") or self.verbatim:
             return None
         note = self.views[s.note_id]
-        shifted = realise.pin_deictic(realise.shift_person(text), note.written, self.today)
+        shifted = realise.shift_person(text)
         if shifted == text:
             return None
         shifted = realise.past_plan(shifted, _due(note.note, s), self.today)

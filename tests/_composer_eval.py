@@ -95,14 +95,7 @@ def _in_note(text: str, content: str) -> bool:
     return body[1:] in flat and (body in flat or body[0].lower() + body[1:] in flat or body[0].upper() + body[1:] in flat)
 
 
-def _written(note: dict) -> date | None:
-    at = note.get("created_at")
-    if isinstance(at, str):
-        return date.fromisoformat(at[:10])
-    return at.date() if hasattr(at, "date") else at
-
-
-def shifted_failure(part: tuple, content: str, on: date, written: date | None = None) -> str | None:
+def shifted_failure(part: tuple, content: str, on: date) -> str | None:
     """A sentence said back in the second person (CHAT_PLAN decision 33):
     its original is in the note, and the realiser's rules, run again on it,
     give exactly what was said. None when both hold."""
@@ -110,8 +103,7 @@ def shifted_failure(part: tuple, content: str, on: date, written: date | None = 
 
     text, original = part[1], part[3]
     again = realise.shift_person(original)
-    pinned = realise.pin_deictic(again, written, on)  # a stale "yesterday" is the day it meant (L-chat-331)
-    forms = {f[:1].lower() + f[1:] for f in (again, pinned, realise.past_plan(again, date.min, on), realise.past_plan(pinned, date.min, on))}
+    forms = {f[:1].lower() + f[1:] for f in (again, realise.past_plan(again, date.min, on))}
     if not _in_note(original, content):
         return f"shifted: its original is not in note {part[2]}: {original!r}"
     if text[:1].lower() + text[1:] not in forms:
@@ -164,7 +156,7 @@ def trace_failures(result: dict, question: str, notes: list[dict], on: date, ask
             if text.rstrip(".;,: ") not in body:
                 failures.append(f"not in Help topic {part[2]}: {text!r}")
         elif kind == "shifted":
-            problem = shifted_failure(part, by_id[part[2]]["content"], on, _written(by_id[part[2]]))
+            problem = shifted_failure(part, by_id[part[2]]["content"], on)
             if problem:
                 failures.append(problem)
         elif kind == "title":
