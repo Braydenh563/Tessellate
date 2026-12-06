@@ -127,12 +127,15 @@ def test_graph_and_library_bundles_warm_on_intent_only():
         "const log = []; const handlers = [];\n"
         "const document = { addEventListener: (t, f) => handlers.push([t, f]), removeEventListener: (t, f) => {\n"
         "  const i = handlers.findIndex((h) => h[0] === t && h[1] === f); if (i >= 0) handlers.splice(i, 1); } };\n"
-        "function ensureModule(m) { log.push(m); }\n"
+        "function ensureModule(m) { log.push(m); return Promise.resolve(true); }\n"
+        "const window = { loadCodeMirror: () => log.push('codemirror') };\n"
         + body
         + "const fire = (type, sel) => handlers.filter((h) => h[0] === type).forEach((h) => h[1]({ target: { closest: (s) => s.split(', ').includes(sel) } }));\n"
         "fire('focusin', '#entry-content'); fire('pointerover', '#quick-note-text'); log.push('|');\n"
         "fire('pointerover', '#tab-btn-graph'); fire('pointerover', '#tab-btn-graph'); fire('focusin', '#tab-library');\n"
-        "process.stdout.write(JSON.stringify(log));"
+        "fire('pointerover', 'li[data-id] button[title=\"Edit this note\"]');\n"
+        "setTimeout(() => process.stdout.write(JSON.stringify(log)));"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
-    assert json.loads(out) == ["|", "graph", "libraryList"]
+    # L-ui-modernisation-335: a note's Edit button starts the editor's bundle and engine before the press.
+    assert json.loads(out) == ["|", "graph", "libraryList", "library", "codemirror"]

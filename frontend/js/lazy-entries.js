@@ -488,6 +488,9 @@ function warmOnFirst(type, selector, bundle) {
 for (const type of ["pointerover", "focusin"]) {
   warmOnFirst(type, "#tab-btn-graph, #tab-graph", "graph");
   warmOnFirst(type, "#tab-btn-library, #tab-library", "libraryList");
+  //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
+  //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).
+  warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()));
 }
 //: The chat turn's code is fetched while the person types, so Send finds it in.
 warmOnFirst("focusin", "#chat-input", "chatTurn");
