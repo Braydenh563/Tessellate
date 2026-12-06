@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 6 | 0 | 0 | 0 | 6 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 11 | 0 | 0 | 0 | 11 |
-| all | 0 | 35 | 0 | 0 | 0 | 35 |
+| general | 0 | 10 | 0 | 0 | 0 | 10 |
+| all | 0 | 34 | 0 | 0 | 0 | 34 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -70,7 +70,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-161** `general` open, M: Opening Settings fetches its body twice and blocks the main thread on the second. From deep audit 2026-12-06 perf #10 (med, run). Evidence: `/surfaces/settings.html` is preloaded async and then read with a synchronous XHR (`frontend/js/settings-body.js:50-70`, `request.open("GET", src, false)`); the open also pulls `/changelog` (1,077,169 bytes gzipped, `settings-pane-tools.js:28-33`) and `/help/topics` (146,085) whichever pane is shown. One open: 44 requests, 1,446 KB, 473 ms CPU, longest task 62 ms (57 ms of style). The payload size
 - [ ] **L-general-162** `general` open, M: The lag reporter fills its own log with rows that are not lag, and hides the real owner of frame work. From deep audit 2026-12-06 perf #11 (med, run). Evidence: Of 46 rows in `logs/lag.log` from one walk, 13 were `input` rows for pointerout, pointerleave and pointerover "on an element that has gone" (312 to 744 ms), each duplicating the frame row beside it. Its `requestAnimationFrame` wrapper makes long-animation-frame attribution name `lag-watch.js` for every animation callback in the app (my traces show `lag-watch.js:(anon)` as the owner of the longest 
 - [ ] **L-general-165** `general` open, S: The phone dock's fold measure runs on desktop. From deep audit 2026-12-06 perf #14 (low, run). Evidence: `phone-dock-folding.js` `fitDock` > `dockTight` > `dockShown` forces layout 2 to 4 times on every tab switch and every search keystroke at 1,280 px wide (2 to 7 ms each step), where the dock is not shown.
-- [ ] **L-general-166** `general` open, S: The lag watcher wakes the main thread 97 times a second at idle. From deep audit 2026-12-06 perf #15 (low, run). Evidence: 60 s on the landing tab with no input: 5,807 timer fires, of which 4,556 `requestIdleCallback` and 1,168 `setTimeout` at 50 ms are `lag-watch.js` (`LAG_IDLE.loop`, `LAG_IDLE.beat`). CPU is only 1.04 percent, but the page never sleeps. L-ui-modernisation-346 covers the 50 ms beat; the idle-callback loop (76 a second) is not in it.
 
 ## Owner calls
 

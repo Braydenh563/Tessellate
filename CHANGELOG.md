@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- One idle callback per beat. L-general-166.
 - Each running model request is its own row with a Stop. L-general-149.
 - Polling access lines and repeat run lines stay out of the kept log; the pane prints the oldest kept record. L-general-146.
 - Activity labels come from a path table, an MCP call is its own row from an outside program. L-general-144.
