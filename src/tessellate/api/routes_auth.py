@@ -628,6 +628,8 @@ def _new_password_problem(password: str) -> str | None:
     """Why a new password is refused, or None."""
     if len(password) < NEW_PASSWORD_MIN_CHARS:
         return f"Use at least {NEW_PASSWORD_MIN_CHARS} characters for a new password."
+    if not password.strip():
+        return "A password cannot be only spaces."
     return None
 
 
