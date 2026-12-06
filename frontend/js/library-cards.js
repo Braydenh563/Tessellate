@@ -121,7 +121,8 @@ function libraryCard(item) {
   }
   const icon = document.createElement("span");
   icon.className = "library-card-icon";
-  setLabel(icon, meta ? meta.icon : "•");
+  const codeKind = item.kind === "document" ? docCodeKind(item) : null;
+  setLabel(icon, codeKind ? `ph:${codeKind.icon}` : meta ? meta.icon : "•");
   if (meta && meta.label) {
     icon.setAttribute("role", "img");
     icon.setAttribute("aria-label", meta.label);
@@ -192,6 +193,10 @@ function libraryCard(item) {
     //: and a settings change is said in words (`activityDetailText`).
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
+    } else if (codeKind) {
+      //: A file's own first lines, as written: a `#` is a comment, not a heading (L-documents-165).
+      preview.classList.add("library-card-preview-code");
+      preview.textContent = item.preview;
     } else {
       const cleanPreview = shownPreview.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
       renderInlineMarkdown(preview, cleanPreview, []);

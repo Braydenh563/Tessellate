@@ -10741,6 +10741,14 @@ body.printing-doc #doc-preview p,
   font-size: var(--text-base);
 }
 
+/* A code file's card: its first lines as written, in the editor's monospace (L-documents-165). */
+.library-card-preview-code,
+.doc-list-preview-code,
+.doc-list-page-lines-code {
+  font-family: var(--mono, ui-monospace, monospace);
+  white-space: pre;
+}
+
 .wb-map-legend-title {
   color: var(--muted);
   font-size: var(--text-base);
