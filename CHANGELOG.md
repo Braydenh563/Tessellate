@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Draft notes saved from an answer are left out of retrieval. L-chat-351.
+- History_dropped counts from the exchanges sent. L-chat-366.
 - "what do I know about X" leads with the defining note's facts. L-chat-317.
 - Sticky grip ink from its paper; layer row buttons named. L-whiteboard-103.
 - People check, one self-description, no retry copy on a first turn. L-chat-344.
