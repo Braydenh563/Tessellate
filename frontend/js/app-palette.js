@@ -146,7 +146,10 @@
     }
   }
 
-  async function openPalette() {
+  async function openPalette(opts) {
+    //: The chord a second time closes it. Once this file loads it replaces the early wrapper in
+    //: settings-wiring.js, so the toggle lives here too; `paletteEarly` set means this is the first open.
+    if (opts?.toggle && !window.paletteEarly && !$("palette-overlay").classList.contains("hidden")) return closePalette();
     //: Opened early by settings-wiring.js's wrapper while this file loaded: what was typed
     //: meanwhile stays, and an Enter pressed meanwhile runs the first row.
     const early = window.paletteEarly;
@@ -257,7 +260,9 @@
     const lowered = query.trim().toLowerCase();
     if (lowered.startsWith(">")) {
       const needle = lowered.slice(1).trim();
+      //: A bare ">" outside an editor lists the app's commands rather than an empty "0 results".
       const rows = paletteEditorMatches(needle);
+      if (!rows.length && !needle) return paletteBase("");
       //: Nothing in the editor's list is called that: a row carries the words to Find anything, notes only (audit 1028 S62).
       if (rows.length || !needle) return rows;
       const typed = query.trim().slice(1).trim();
@@ -627,6 +632,9 @@
       const near = 2 * meaningCloseness(things, paletteName(row)) + meaningCloseness(things, paletteText(row.keywords));
       scored.push({ row, score, index, near, tier: paletteTier(row, score), picked: picks[name] || 0, used: paletteUsage.get(name) || 0 });
     });
+    //: A name that holds the words mid-word ("lock" in "block") is dropped when other rows start a word with them.
+    const wordStart = scored.some((s) => s.score >= 4);
+    if (wordStart) scored.splice(0, scored.length, ...scored.filter((s) => s.score !== 3));
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
     return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5 })));

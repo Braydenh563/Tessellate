@@ -136,7 +136,7 @@
       } catch (error) {
         if (error?.status === 409) {
           const now = error.detail?.reminder;
-          const detail = !now || now.done ? "Already done" : `Already done, next ${whenText(now.due_at)}`;
+          const detail = !now || now.done ? "Already done" : `Already done, next ${reminderDueText(now.due_at)}`;
           mark(true, detail);
           loadReminders().catch(() => {});
           land(detail);
@@ -146,7 +146,7 @@
         toast(voiceLine("failed", "complete that reminder", "press Done to try again"), "info");
         return;
       }
-      const said = rolled.done ? "Done" : `Done, next ${whenText(rolled.due_at)}`;
+      const said = rolled.done ? "Done" : `Done, next ${reminderDueText(rolled.due_at)}`;
       mark(true, said);
       //: Undo puts the due time back and reopens it (`restore`: that time is past);
       //: redo sets the rolled time, the same pair the Reminders tab's tick pushes.

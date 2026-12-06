@@ -1020,7 +1020,8 @@ function tabLabel(name) {
   //: The document editor is a page, not a tab, so it has no button either.
   if (name === "documents") return "Documents";
   const button = document.querySelector(`#tab-bar button[data-tab="${name}"]`);
-  return button?.textContent?.trim() || name;
+  //: The label span alone: a count badge in the button is not part of its name ("Reminders 1"; L-ui-modernisation-361).
+  return button?.querySelector(".tab-label")?.textContent?.trim() || button?.textContent?.trim() || name;
 }
 
 // "Notes → Capture" rather than just "Notes", so Back names the step it

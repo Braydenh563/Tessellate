@@ -63,10 +63,10 @@ def test_notification_done_and_clear_all_offer_undo_and_place_focus():
     done = notif[notif.index("function reminderDoneButton"):]
     assert 'toastAction(`${said}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
     assert "meta.focus()" not in done
-    shell = (JS / "phone-shell.js").read_text(encoding="utf-8")
-    clear = shell[shell.index('$("notif-clear").addEventListener'):]
-    clear = clear[: clear.index("});\n\n") if "});\n\n" in clear else 1500]
+    clear = frontend_text("status.js")
+    clear = clear[clear.index("function clearNotifications"):][:1500]
     assert 'toastAction("Notifications cleared."' in clear and "pushUndo(" in clear
+    assert '$("notif-clear").addEventListener("click", clearNotifications)' in (JS / "phone-shell.js").read_text(encoding="utf-8")
     assert '$("notif-close")?.focus()' in clear
 
 
@@ -103,3 +103,67 @@ def test_focus_is_kept_by_row_key_after_a_reminder_redraw_and_edit_layout():
     assert _node(script) == "2 true"
     focus = (JS / "dashboard-focus.js").read_text(encoding="utf-8")
     assert '$("dash-edit")?.focus({ preventScroll: true });' in focus
+
+
+def test_backup_retention_out_of_range_is_said_and_never_sent():
+    text = (JS / "settings-controls.js").read_text(encoding="utf-8")
+    start = text.index('wire("backup-retention")')
+    end = text.index("renderBackups();\n    } catch", start)
+    body = text[start:end]
+    status_js = frontend_text("status.js")
+    helper = status_js[status_js.index("function numberFieldFine"):]
+    helper = helper[: helper.index("\n}\n") + 3]
+    script = (
+        helper
+        + "const nounCount=(n,w)=>n+' '+w;const out=[];const status={textContent:''};"
+        "const $=()=>status;const apiJson=async()=>{out.push('sent');return {removed:0};};"
+        "const renderBackupRetention=()=>{};const renderBackups=()=>{};const pushRequestUndo=()=>{};"
+        "const wire=()=>({addEventListener:(n,f)=>{globalThis.h=f;}});"
+        + body
+        + "renderBackups();} catch(e){} });"
+        "(async()=>{for(const v of ['0','','-5','101','7']){const attrs={};"
+        "await h({target:{value:v,min:'1',max:'100',dataset:{},setAttribute:(k,x)=>{attrs[k]=x;}}});"
+        "out.push(v+':'+attrs['aria-invalid']+':'+status.textContent);}console.log(out.join('|'));})();"
+    )
+    said = _node(script)
+    assert said.startswith("0:true:Keep a whole number from 1 to 100.|:true:")
+    assert said.count("sent") == 1 and said.endswith("sent|7:false:Saved.")
+
+
+def test_copy_slips_history_label_one_reminder_date_and_palette_remind_line():
+    nav = (JS / "navigation.js").read_text(encoding="utf-8")
+    body = nav[nav.index("function tabLabel"):]
+    body = body[: body.index("\n}\n") + 3]
+    script = (
+        "const document={querySelector:()=>({querySelector:()=>({textContent:'Reminders'}),textContent:'Reminders 1'})};"
+        + body
+        + "console.log(tabLabel('reminders'));"
+    )
+    assert _node(script) == "Reminders"
+    reminders = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+    assert "function reminderDueText" in reminders and "whenText(rolled" not in reminders
+    assert "whenText(" not in (JS / "reminder-edit.js").read_text(encoding="utf-8")
+    quick = (JS / "quickadd.js").read_text(encoding="utf-8")
+    assert "what time?" in quick
+
+
+def test_packages_unavailable_cards_are_not_dimmed_by_opacity_and_small_text_is_ink_leaning():
+    # L-ui-modernisation-362: opacity put the text at 2.4:1; the chip and blurb sat under 4.5:1.
+    shell = (JS.parent / "css/00-tokens-shell.css").read_text()
+    rule = re.search(r"\.extras-row:has\(\.extras-soon\)\s*\{([^}]*)\}", shell).group(1)
+    assert "opacity" not in rule
+    assert "dashed" in rule
+    dock = (JS.parent / "css/04-chat-dock-appearance.css").read_text()
+    blurb = re.search(r"\.tour-row-blurb\s*\{([^}]*)\}", dock).group(1)
+    assert "var(--ink)" in blurb
+    assert re.search(r"#searxng-host-state\.chip\s*\{[^}]*color:\s*var\(--ink\)", dock)
+
+
+def test_palette_bare_prompt_lists_commands_chord_toggles_and_midword_hits_yield():
+    # L-ui-modernisation-364 (source-level: the palette was not driven in a browser).
+    text = (JS / "app-palette.js").read_text()
+    assert "async function openPalette(opts)" in text
+    assert re.search(r"opts\?\.toggle && !window\.paletteEarly && !\$\(\"palette-overlay\"\)\.classList\.contains\(\"hidden\"\)\) return closePalette\(\)", text)
+    assert 'if (!rows.length && !needle) return paletteBase("");' in text
+    assert "const wordStart = scored.some((s) => s.score >= 4);" in text
+    assert "s.score !== 3" in text

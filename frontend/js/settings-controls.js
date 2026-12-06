@@ -151,14 +151,13 @@
   wire("backup-retention").addEventListener("change", async (e) => {
     const status = $("backup-retention-status");
     const keep = Number(e.target.value);
+    if (!numberFieldFine(e.target, status, "Keep")) return renderBackupRetention();
     try {
       const result = await apiJson("/backups/retention", {
         method: "PUT",
         body: JSON.stringify({ keep }),
       });
-      status.textContent = result.removed
-        ? `Saved: removed ${result.removed} old backup${result.removed === 1 ? "" : "s"}.`
-        : "Saved.";
+      status.textContent = result.removed ? `Saved: removed ${nounCount(result.removed, "old backup")}.` : "Saved.";
       //: The number is a setting, so Ctrl+Z puts it back (L694); backups already removed stay removed.
       const was = Number(e.target.dataset.keep);
       e.target.dataset.keep = String(keep);

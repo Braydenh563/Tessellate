@@ -5874,7 +5874,8 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   background: var(--hover-veil);
 }
 .tour-row-blurb {
-  color: var(--muted);
+  /* Muted alone was 4.35:1 at 12px on the hover veil; a share of ink clears 4.5. */
+  color: color-mix(in srgb, var(--muted), var(--ink) 45%);
   font-size: var(--text-sm);
   font-weight: 400;
 }
@@ -6686,4 +6687,9 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
   .insight-verdict {
     min-height: var(--target-min);
   }
+}
+
+/* The SearXNG state chip sat at 4.28:1 on the chip fill; ink-leaning text clears 4.5. */
+#searxng-host-state.chip {
+  color: var(--ink);
 }

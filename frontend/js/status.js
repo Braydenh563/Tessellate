@@ -365,6 +365,43 @@ function closeNotifications() {
   renderNotificationBadge();
 }
 
+//: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js.
+function clearNotifications() {
+  const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null)];
+  prefs.remove(NOTIFICATIONS_KEY);
+  prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
+  //: Clearing is undoable, as every other clearing act here is (L-ui-modernisation-355); focus
+  //: goes to Close, since the Clear button has nothing left to act on.
+  const back = async () => {
+    if (kept[0] !== null) prefs.set(NOTIFICATIONS_KEY, kept[0]);
+    if (kept[1] !== null) prefs.set(NOTIFICATIONS_READ_KEY, kept[1]);
+    await openNotifications();
+  };
+  const action = pushUndo("Cleared the notifications", back, async () => {
+    prefs.remove(NOTIFICATIONS_KEY);
+    await openNotifications();
+  });
+  if (kept[0] !== null) {
+    toastAction("Notifications cleared.", "Undo", async () => {
+      settleUndoFromToast(action);
+      await back();
+    });
+  }
+  openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
+}
+
+//: A number field's range check, said beside it with the bounds and aria-invalid; false means do not send
+//: (0, empty and out-of-range included; L-ui-modernisation-360).
+function numberFieldFine(input, status, name) {
+  const low = Number(input.min) || 1;
+  const high = Number(input.max) || 100;
+  const value = Number(input.value);
+  const fine = input.value.trim() !== "" && Number.isInteger(value) && value >= low && value <= high;
+  input.setAttribute("aria-invalid", String(!fine));
+  if (!fine) status.textContent = `${name} a whole number from ${low} to ${high}.`;
+  return fine;
+}
+
 // Asked when a reminder is SET, not on first load. A permission prompt with no
 // context is refused by default, and a refusal is close to permanent, the
 // browser will not ask again, and most people never find the site settings.

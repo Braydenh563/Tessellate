@@ -43,6 +43,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: command palette: a bare > lists commands, Ctrl+K a second time closes it, and word-start matches outrank mid-word ones (L-ui-modernisation-364).
+- Fixed: light Settings contrast: Packages unavailable cards, the SearXNG state chip and the tour blurbs now reach 4.5:1 (L-ui-modernisation-362).
+- Fixed: the History menu names a tab without its count badge, a reminder's time reads the same in its row and its toasts, and the palette asks "what time?" when it understood the day (L-ui-modernisation-361).
+- Fixed: Settings, Backups to keep says "Keep a whole number from 1 to 100" beside the field for 0, empty or out-of-range values, marks it invalid and does not send them (L-ui-modernisation-360).
 - Fixed: completing a reminder with Space keeps focus on its row (or the one that takes its place), and entering Edit layout on the dashboard puts focus on Done instead of the page (L-ui-modernisation-359).
 - Fixed: the finder's search box tells a screen reader which result is chosen (aria-activedescendant), as the command palette does (L-ui-modernisation-357).
 - Fixed: the Library's title count reads "12 of 238 items" while a search filters, and the total again when it is cleared (L-ui-modernisation-356).

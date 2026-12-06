@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 42 | 0 | 0 | 0 | 42 |
+| ui-modernisation | 0 | 39 | 0 | 0 | 0 | 39 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 141 | 0 | 0 | 0 | 141 |
+| all | 0 | 138 | 0 | 0 | 0 | 138 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -149,11 +149,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-352** `ui-modernisation` open, S: Chat inline targets meet the target-size rule (extend the L-ui-modernisation-326 sweep to Chat). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #17: citation marks 10x13, Composer badge 173x20, Guide badge 95x20, #chat-jump-latest 124x33 phone, #chat-title 24 px phone
 - [ ] **L-ui-modernisation-353** `ui-modernisation` open, M: Chat turn render under 100 ms per task, measured in a sweep. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #18: long tasks 196 to 344 ms per chat turn at 1x CPU (276 with the web panel)
 - [ ] **L-ui-modernisation-358** `ui-modernisation` open, S: Timeline calendar items and phone rows meet the target size. From Fable shell audit 2026-12-06. Evidence: row 9: timeline-cal-item 188x20 at 1440; timeline-row 337x34 at 390
-- [ ] **L-ui-modernisation-360** `ui-modernisation` open, S: Backup retention out of range says so beside the field, 0 included. From Fable shell audit 2026-12-06. Evidence: row 11: settings-controls.js:151 retention 0 resets with no message
-- [ ] **L-ui-modernisation-361** `ui-modernisation` open, S: Copy slips: history label, one reminder date format, palette remind line. From Fable shell audit 2026-12-06. Evidence: row 12: History menu 'Reminders 1'; toast vs row date formats; palette '(when?)' after a parsed day
-- [ ] **L-ui-modernisation-362** `ui-modernisation` open, S: Light Settings contrast: dimmed package cards and small notes meet 4.5:1. From Fable shell audit 2026-12-06. Evidence: row 13: Packages dimmed cards 2.44-2.56:1; #searxng-host-state 4.28; .tour-row-blurb 4.35 at 12px
 - [ ] **L-ui-modernisation-363** `ui-modernisation` open, S: Phone landscape and 320 wide: short-viewport header, headings fit. From Fable shell audit 2026-12-06. Evidence: row 14: 844x390 header 108px, dock hidden; 320 wide Reminders heading clipped
-- [ ] **L-ui-modernisation-364** `ui-modernisation` open, S: Command palette: '>' lists commands, Ctrl+K toggles, word-start matching. From Fable shell audit 2026-12-06. Evidence: row 15: '>' alone 0 results; Ctrl+K again does not close; 'lock' matches 'block'
+- [ ] **L-ui-modernisation-366** `ui-modernisation` open, M: Copy slips left from L-ui-modernisation-361: onboarding dialog name follows the slide heading; empty-file import toast. From shell audit 2026-12-06 row 12. Evidence: onboarding.js:21 dialog aria-label stays 'Welcome to Tessellate' on the 'Your setup' slide; settings-data.js importSummary says 'Imported 0 notes, 1 failed.' beside 'Skipped: bad.md: empty'
 - [ ] **L-ui-modernisation-365** `ui-modernisation` open, S: low a11y: Phone (390 wide): persona avatar buttons are 36x36 (under 44) in Settings, Personas; "In use for chat" is clipped (82 wide in a 59 box) in Settings, Models. From harness audit 2026-12-06 row 24. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 24
 
 ## timeline
