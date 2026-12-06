@@ -1,12 +1,9 @@
 """The words of each greeting voice (L-chat-291): a leaf table, no logic.
 
 `SLOTS[voice][slot]` is three plain lines for each of the seven times of day
-(`greeting_compose.SLOTS`); `FACTS[voice]` are frames that say something true
-about the day. A frame is (need, template, mark): the need names the number
-that must be above zero (`due`, `goals`, `today`, `streak`) and the template
-fills `{due_n}`, `{goals_n}`, `{today_n}` ("2 reminders"), their bare numbers `{due}`, `{goals}`, `{today}`, or `{streak}`. No
-verb agrees with a number, so one and many read alike. A line that ends in a
-question mark is said as a question. Atlas keeps `greeting_compose.PHRASES`.
+(`greeting_compose.SLOTS`), each a welcome with no count in it (L-chat-302:
+the counts are the sub line's). A line that ends in a question mark is said
+as a question. Atlas keeps `greeting_compose.PHRASES`.
 """
 
 from __future__ import annotations
@@ -84,56 +81,18 @@ SLOTS: dict[str, dict[str, tuple[str, ...]]] = {
     ),
 }
 
-#: (need, template, mark) per voice. Atlas's frames sit beside its own
-#: `greeting_compose` ones; every other voice speaks the day's facts in its own words.
-FACTS: dict[str, tuple[tuple[str, str, str], ...]] = {
-    "atlas": (
-        ("due", "{due_n} due today", "."),
-        ("goals", "{goals_n} still in progress", "."),
-    ),
-    "coach": (
-        ("due", "{due_n} to tackle today", "."),
-        ("goals", "{goals_n} within reach", "."),
-        ("today", "{today_n} written today, nice work", "."),
-        ("streak", "Day {streak} of your streak, keep going", "."),
-    ),
-    "analyst": (
-        ("due", "Due today: {due_n}", "."),
-        ("goals", "Open goals: {goals}", "."),
-        ("today", "Logged today: {today_n}", "."),
-        ("streak", "Streak at {streak} days", "."),
-    ),
-    "pirate": (
-        ("due", "{due_n} due before sundown", "."),
-        ("goals", "{goals_n} still on the chart", "."),
-        ("today", "{today_n} in the log today", "."),
-        ("streak", "Day {streak} of the voyage", "."),
-    ),
-    "formal": (
-        ("due", "Due today: {due_n}", "."),
-        ("goals", "Open goals: {goals}", "."),
-        ("today", "Recorded today: {today_n}", "."),
-        ("streak", "Your streak stands at {streak} days", "."),
-    ),
-    "cheerful": (
-        ("due", "Due today: {due_n}, you've got this", "."),
-        ("goals", "{goals_n} to cheer on", "."),
-        ("today", "{today_n} today, lovely", "."),
-        ("streak", "Day {streak} of your streak, hooray", "."),
-    ),
-    "dry": (
-        ("due", "Due today: {due_n}, naturally", "."),
-        ("goals", "{goals_n} open, no pressure", "."),
-        ("today", "{today_n} today, how industrious", "."),
-        ("streak", "Day {streak}, still going", "?"),
-    ),
-    "tired": (
-        ("due", "Due today: {due_n}, somehow", "."),
-        ("goals", "{goals_n} open, slowly", "."),
-        ("today", "{today_n} today, and I'm tired", "."),
-        ("streak", "Day {streak}, still standing", "."),
-    ),
+#: Welcomes a voice says at any hour, beside its slot lines, so Regenerate has
+#: a day's worth of frames now that no count is one (L-chat-302).
+ANY: dict[str, tuple[str, ...]] = {
+    "coach": ("Good to see you", "Ready when you are", "Let's get to it"),
+    "analyst": ("Welcome back", "All notes accounted for", "Ready for review"),
+    "pirate": ("Welcome aboard", "All hands on deck", "Glad to have ye back"),
+    "formal": ("Welcome back", "A pleasure to see you", "At your service"),
+    "cheerful": ("Hello there", "So good to see you", "Welcome back, friend"),
+    "dry": ("Oh, it's you again", "Welcome back, I suppose", "Here we are again"),
+    "tired": ("Oh, hello", "Welcome back, quietly", "Here again, together"),
 }
+
 
 #: Words in a persona's prompt that pick a voice: role nouns and tone words.
 CUES: tuple[tuple[str, str], ...] = (

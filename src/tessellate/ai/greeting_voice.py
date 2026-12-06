@@ -6,6 +6,8 @@ text picks the voice, not its name: role nouns (pirate captain, coach) and tone
 words (cheerful, dry, formal, tired) in the text each pick a table of lines
 (`greeting_voice_tables`), the two strongest blend, and a prompt with no cue
 takes the built-in persona it is nearest to. The lines are the table's own;
+every one is a welcome: the day's counts sit in the sub line under it, never
+in the headline (the owner 2026-12-06, "that is not a welcome message", L-chat-302);
 the prompt is never quoted. `{name}` in a prompt asks to be greeted by name.
 Regenerate rotates through the day's frames: one `rotate` step, one new line.
 """
@@ -62,20 +64,8 @@ def voice_of(prompt: str | None, persona: str = "") -> Voice:
     return Voice(names=names, who=who, names_you=NAME_PLACEHOLDER in prompt)
 
 
-def _plural(n: int, noun: str) -> str:
-    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
-
-
 def _marked(line: str) -> tuple[str, str]:
     return (line[:-1], "?") if line.endswith("?") else (line, ".")
-
-
-def _facts_say(voice: str, facts: gc.NotebookFacts) -> list[tuple[str, str]]:
-    have = {"due": facts.due, "goals": facts.goals_open, "today": facts.today, "streak": facts.streak if facts.streak >= 2 else 0}
-    fill = {"due_n": _plural(facts.due, "reminder"), "goals_n": _plural(facts.goals_open, "goal"),
-            "today_n": _plural(facts.today, "note"), "streak": facts.streak,
-            "due": facts.due, "goals": facts.goals_open, "today": facts.today}
-    return [(text.format(**fill), mark) for need, text, mark in tables.FACTS.get(voice, ()) if have.get(need, 0) > 0]
 
 
 def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
@@ -88,8 +78,7 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
                 plain += [(p, ".") for p in gc.WEEKDAY_PHRASES[now.weekday()]]
             context += gc._context_phrases(facts, slot)
         else:
-            plain += [_marked(p) for p in tables.SLOTS[name][slot]]
-        context += _facts_say(name, facts)
+            plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]
     if voice.who:
         plain.append((f"{voice.who} here", "."))
     return list(dict.fromkeys(plain)), list(dict.fromkeys(context))

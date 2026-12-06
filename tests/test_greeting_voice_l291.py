@@ -13,7 +13,7 @@ from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import librarian
 
 ZONE = timezone(timedelta(hours=8))
-FACTS = gc.NotebookFacts(total=30, today=2, this_week=9, days_since_last=0, streak=4, due=2, goals_open=3)
+FACTS = gc.NotebookFacts(total=30, today=2, this_week=9, days_since_last=0, streak=4)
 PIRATE = "You are a pirate captain who reads the notes like sea charts and answers in short sailor talk."
 FORMAL = "Always reply in a formal, professional register. Be polite and precise about every note."
 NO_CUES = "Speak plainly, know these notes well and keep every answer short."
@@ -100,21 +100,23 @@ def test_regenerate_steps_through_the_days_frames_with_no_repeat():
     assert gv.compose(now, FACTS, voice, 0) == gv.compose(now, FACTS, voice)
 
 
-def test_the_day_speaks_only_when_it_is_true():
+def test_the_headline_greets_and_never_counts():
+    """L-chat-302 (the owner 2026-12-06, "that is not a welcome message"): the
+    headline read "Open goals: 2, Brayden." when a fact frame came up. Every
+    voice, every hour of a month, with a busy notebook: a welcome, no number,
+    no "Label: value" report. The counts are the sub line's (dashboard.js)."""
+    busy = gc.NotebookFacts(total=30, today=5, this_week=12, days_since_last=6, streak=9, recent_category="University")
+    prompts = [PIRATE, "", "You are a precise analyst of numbers.", "Formal and polite.", "Dry and sarcastic.", "Cheerful coach."]
+    for prompt in prompts:
+        for line in _lines(prompt, "", busy):
+            assert not any(c.isdigit() for c in line) and ":" not in line, (prompt, line)
     voice = gv.voice_of(PIRATE, "Pirate")
-    quiet = gc.NotebookFacts(total=30, today=0, days_since_last=1)
-    said = " ".join(_lines(PIRATE, "Pirate", quiet))
-    assert "reminder" not in said and "goal" not in said and "log today" not in said
-    busy = " ".join(_lines(PIRATE, "Pirate", FACTS))
-    assert "2 reminders due before sundown" in busy and "3 goals still on the chart" in busy
-    one = " ".join(_lines(PIRATE, "Pirate", gc.NotebookFacts(total=30, due=1, goals_open=1)))
-    assert "1 reminder due" in one and "1 goal still" in one
     assert voice.names == ("pirate",)
 
 
 def test_every_line_is_short_plain_and_sentence_case_copy():
     every = [p for s in tables.SLOTS.values() for lines in s.values() for p in lines]
-    every += [t for frames in tables.FACTS.values() for _n, t, _m in frames]
+    every += [p for lines in tables.ANY.values() for p in lines]
     for line in every:
         assert len(line) <= 56 and len(line.split()) <= 9, line
         assert "!" not in line and "\u2014" not in line and "oops" not in line.lower(), line
@@ -130,12 +132,12 @@ def no_model(monkeypatch):
 
 def test_route_speaks_as_the_banner_persona_and_regenerate_rotates(ai_client, no_model):
     ai_client.put("/preferences", json={"personas": [{"name": "Pirate", "prompt": PIRATE}], "dashboard_persona": "Pirate"})
-    pool = {p for s in tables.SLOTS["pirate"].values() for p in s} | {"Pirate here"}
+    pool = {p for s in tables.SLOTS["pirate"].values() for p in s} | set(tables.ANY["pirate"]) | {"Pirate here"}
     seen = []
     for n in range(4):
         body = ai_client.get(f"/insights/greeting?block=morning&rotate={n}").json()
         assert body["source"] == "composed"
-        assert body["greeting"] in pool or any(frame in body["greeting"] for frame in ("due before", "chart", "log today", "voyage")), body
+        assert body["greeting"] in pool, body  # L-chat-302: a welcome, never a count
         seen.append(body["greeting"])
     assert len(set(seen)) == 4, seen
     assert ai_client.get("/insights/greeting?block=morning&rotate=-1").status_code == 422

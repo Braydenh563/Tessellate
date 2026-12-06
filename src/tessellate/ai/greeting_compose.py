@@ -71,9 +71,6 @@ class NotebookFacts:
     days_since_last: int | None = None
     streak: int = 0
     recent_category: str = ""
-    #: Open reminders due by the end of today, and goals not yet achieved.
-    due: int = 0
-    goals_open: int = 0
 
 
 #: A phrase that says something about the notebook is only said when it is
@@ -98,11 +95,14 @@ def _context_phrases(facts: NotebookFacts, slot: str) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     if facts.total == 0:
         return [("A blank page awaits", "."), ("Your first note is waiting", ".")]
+    #: The headline greets and counts nothing: "Open goals: 2, Brayden." and
+    #: "It has been 6 days since your last note" read as a report, not a
+    #: welcome (the owner 2026-12-06, L-chat-302). The sub line has the counts.
     if facts.days_since_last is not None and facts.days_since_last >= 3:
-        out.append((f"It has been {facts.days_since_last} days since your last note", "."))
+        out.append(("Welcome back", "."))
         out.append(("Good to have you back", "."))
     if facts.streak >= 3:
-        out.append((f"Day {facts.streak} of your writing streak", "."))
+        out.append(("Your streak is still going", "."))
     if facts.today >= 3:
         out.append(("Busy day so far", "."))
         #: The sub line under the greeting says how many; the headline must not.
@@ -172,18 +172,6 @@ def _recent_category(session, live, midnight: datetime) -> str:  # noqa: ANN001
     return name[:1].upper() + name[1:] if len(name.split()) <= 3 else ""
 
 
-def _owed(session, end_of_today: datetime) -> tuple[int, int]:  # noqa: ANN001
-    """(open reminders due by the end of today, goals not yet achieved): counts only,
-    since a reminder or a goal may be a private one."""
-    from sqlalchemy import func, select
-
-    from tessellate.core.database import Goal, Reminder
-
-    due = session.scalar(select(func.count(Reminder.id)).where(Reminder.done.is_(False), Reminder.due_at < end_of_today)) or 0
-    goals = session.scalar(select(func.count(Goal.id)).where(Goal.kind == "goal", Goal.done_at.is_(None))) or 0
-    return due, goals
-
-
 def gather(session, now: datetime) -> NotebookFacts:  # noqa: ANN001  # a Session
     """The few numbers `compose` reads, from the notes themselves (drafts and
     boards left out, as the dashboard's count does)."""
@@ -210,6 +198,5 @@ def gather(session, now: datetime) -> NotebookFacts:  # noqa: ANN001  # a Sessio
     days_since = None if last is None else max(0, (midnight - last).days + (0 if last >= midnight else 1))
     streak = _streak(days)
     category = _recent_category(session, live, midnight)
-    due, goals = _owed(session, midnight + timedelta(days=1))
     return NotebookFacts(total=total, today=today, this_week=week, days_since_last=days_since,
-                         streak=streak, recent_category=category, due=due, goals_open=goals)
+                         streak=streak, recent_category=category)

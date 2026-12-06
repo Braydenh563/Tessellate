@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
-| ui-modernisation | 0 | 4 | 1 | 2 | 3 | 5 |
+| ui-modernisation | 0 | 5 | 1 | 2 | 3 | 6 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 15 | 1 | 2 | 8 | 16 |
+| all | 0 | 16 | 1 | 2 | 8 | 17 |
 
 ## graph
 - [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
@@ -40,6 +40,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-305** `ui-modernisation` open, S: Capture format bar: right-hand More, line numbers and collapse buttons start invisible until the box is focused; bar position question. From owner 2026-12-05 screenshot. Evidence: Owner: on the capture a thought page, should the formatting bar be at the top? also the three buttons on the right for the line numbers collapsing and more button only appeared and became visible after I clicked in the textbox but they started invisible.
 - [ ] **L-ui-modernisation-306** `ui-modernisation` open, S: Confirmed patterns cards: empty left action column pushes the text right; Exercise and Gym duplicate patterns. From owner 2026-12-05 screenshot. Evidence: Owner: 'the confirmed patterns look wierd and there is massive blank space on the left'. Confirmed patterns cards: a ~360px empty left column where the actions sit (Edit and the more menu show on the hovered card only, at its top left), text starts far right; Exercise and Gym are near-duplicates with the same four notes.
 - [ ] **L-ui-modernisation-308** `ui-modernisation` open, M: Owner lag log 12-05: forced layouts and slow /jobs/last-runs. From owner 2026-12-05 lag log. Evidence: Owner log forced layouts: phone-shell tab click 129 ms, router popstate 172 ms, ocrScheduleFitDock 169 ms, ocr-regions json 371 ms, diagram-suggest onload/onclick ~190 ms, settings-btn 107 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlasRigWakeFirstLook 52 ms, avatars-notice onpointermove 62 ms, atlas-motion idle 838 ms/s on reminders, /jobs/last-runs 3025 ms.
+- [ ] **L-ui-modernisation-309** `ui-modernisation` open, S: Ask: the caret can sit after the placeholder (ghost) text in #question. From owner 2026-12-06 (screenshot). Evidence: Owner verbatim: 'I can sometimes manage to put my typing carete after the ghost text in the ask tab search bar'. Screenshot: Ask your notebook, #question shows 'e.g. What jokes have I saved?' with the caret drawn after the question mark. #question is a native input placeholder (index.html:2316, data-autocorrect); a native placeholder takes no caret position, so either the value holds the example text or an overlay draws it.
 
 ## timeline
 
