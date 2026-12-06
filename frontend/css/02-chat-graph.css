@@ -3643,6 +3643,7 @@ mark.lightbox-hit {
   transition: opacity var(--motion-fast) var(--ease-out);
 }
 .graph-minimap:hover > :is(button, svg),
+.graph-minimap:is(:focus-visible, :has(:focus-visible)) > :is(button, svg),
 .graph-minimap:focus-within > * {
   opacity: 1;
 }

@@ -127,7 +127,9 @@ def test_a_hover_over_the_figure_is_judged_once_a_frame_not_read_on_every_move()
     src = _src("avatars.js")
     move = src[src.index("const judgeRub = () => {") :]
     move = move[: move.index('face.addEventListener("pointerleave"')]
-    assert "afterFrames(judgeRub, 1)" in move
+    # Judged once a frame, after that frame's layout (L-ui-modernisation-367 moved the wait from
+    # `afterFrames(judgeRub, 1)` to `nmb.afterLayout`, which also reads no layout the frame has not done).
+    assert "nmb.afterLayout(judgeRub)" in move
     handler = move[move.index('face.addEventListener("pointermove"') :]
     assert "getBoundingClientRect" not in handler, "the pointermove handler itself reads no layout"
 
