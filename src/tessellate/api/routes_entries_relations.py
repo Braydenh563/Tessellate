@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
-from tessellate.ai import backend_hint, learning, librarian, links, ollama_client, relations, unreachable
+from tessellate.ai import backend_hint, learning, librarian, links, model_errors, ollama_client, relations
 from tessellate.ai import tensions as tensions_module
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
@@ -508,7 +508,7 @@ REASONS_BACKOFF_SECONDS = 30.0
 
 
 def _model_down(exc: BaseException) -> bool:
-    return unreachable.server_unreachable(exc) or "not running" in str(exc)
+    return model_errors.is_down(exc)
 
 
 @router.post("/link-suggestions/reasons")

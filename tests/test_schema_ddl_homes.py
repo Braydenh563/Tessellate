@@ -16,13 +16,14 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 
-#: The migrator and its index step (core), the model file (its docstrings name
+#: The migrator, its index step and its permanent-ids rebuild (core), the model file (its docstrings name
 #: `create_all`), and the search index, which owns its own FTS5 table in its own
 #: file (search/index.py, not the notes database).
 HOMES = {
     "core/database.py",
     "core/database_manager.py",
     "core/database_indexes.py",
+    "core/database_ids.py",
     "search/index.py",
 }
 

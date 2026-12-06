@@ -141,14 +141,17 @@
           if (box) openImprove(box);
         },
       },
-      {
+      //: **Offered only where the note has no title when no model runs** (L-general-128): "Title from its words"
+      //: replaced the title the person had typed with a line of the body, said nothing, and undid only from the
+      //: global stack. With a model, "Regenerate title" says in its name that it replaces one.
+      ...(off && entry.title ? [] : [{
         // Recognising a title the note already wrote (a leading `# Heading`)
         // is free; writing one costs a real model call, so it's this
         // separate, on-request action rather than something automatic.
         label: off ? "ph:text-h Title from its words" : entry.title ? "ph:sparkle Regenerate title" : "ph:sparkle Generate title",
         title: off ? "A title taken from the note's first sentence, with no model" : "Write a short title for this note with AI",
         run: () => generateEntryTitle(entry),
-      },
+      }]),
       ...(entry.title
         ? [
             {

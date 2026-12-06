@@ -10,10 +10,9 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, context, fence
+from tessellate.ai import AI_NAME, context, fence, model_errors
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
-from tessellate.core.logbuffer import safe_value
 
 OFFLINE_MESSAGE = (
     "The AI answer isn't available right now (Ollama doesn't seem to be "
@@ -21,10 +20,7 @@ OFFLINE_MESSAGE = (
 )
 #: What a route says when the model call failed and the provider's own error
 #: (which names the model and carries the transport's text) went to the log.
-AI_FAILED_MESSAGE = (
-    "The AI couldn't finish that. Check that it is running and the model is "
-    "installed in Settings, Models, then try again."
-)
+AI_FAILED_MESSAGE = model_errors.FAILED_LINE
 #: The same line for a runner that took the probe and did not answer in time
 #: (busy with a generation or a load): not "doesn't seem to be running"
 #: (audit 1031 HR2).
@@ -61,21 +57,15 @@ def model_error_message(model: str, error: Exception) -> str:
     back negative, before any model was ever named. This is for every other
     failure, and says what actually happened instead of guessing.
 
-    `error` is interpolated through `safe_value` (CodeQL: "information
-    exposure through an exception") rather than straight into the string.
-    `OllamaError`'s own message is already a controlled f-string, not a raw
-    traceback, but the object reaching this function is typed as the base
-    `Exception`, some standard-library exceptions embed things in their own
-    `str()` that don't belong in a message shown back to whoever is running
-    this session (a file path, a connection detail), and there is nothing
-    here that verifies which subclass actually arrived. Same sanitiser the
-    Settings -> Logs viewer already trusts for exactly this: strip control
-    characters that could forge a rendered line, cap the length so one huge
-    message can't dominate the reply."""
-    return (
-        f"The model ({model}) couldn't answer this: "
-        f"{safe_value(error)}"
-    )
+    The error's own text goes to the log through `safe_value` (CodeQL:
+    "information exposure through an exception"), never to the person.
+    """
+    #: **The raw error is never the message** (L-general-131): "ProviderError('Ollama is not running at
+    #: http://127.0.0.1:11434')" is the transport talking, and it reached the Settings templates panel as written.
+    #: `model_errors.plain` logs it once and answers in the app's own words, "No model is connected" when the
+    #: server is not answering. `model` stays in the signature for the callers that name it.
+    return model_errors.plain(error, f"The model ({model})")
+
 
 # The persona is WHO the assistant is; the grounding is non-negotiable
 # and survives any persona swap, answers always come from the notes.

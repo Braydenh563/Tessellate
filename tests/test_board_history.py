@@ -131,9 +131,8 @@ def test_restore_makes_removes_and_writes_back_to_match(client):
     out = client.post(f"/whiteboard/history/{moment}/restore", params={"board_id": bid}, json={})
     assert out.status_code == 200, out.text
     counts = out.json()
-    # SQLite gives a deleted row's id to the next one made (no AUTOINCREMENT),
-    # so "later" may hold B's old id and be written back as B in place rather
-    # than removed and B made again; either way the board ends the same.
+    # Ids are never reused (L-general-126): "later" is removed, B and its
+    # connector are made again under new ids.
     assert counts["made"] + counts["changed"] + counts["removed"] >= 4, counts
 
     now = client.get("/whiteboard/", params={"board_id": bid}).json()

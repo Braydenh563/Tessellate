@@ -109,6 +109,19 @@ def test_a_call_through_the_route_answers_and_offers_three_asks(client):
     assert composer_smalltalk.call_asks("x") == composer_smalltalk.call_asks("x")
 
 
+def test_one_bare_unknown_word_offers_to_search_it_first(client):
+    """A lone word no note holds may be a lookup, not a name: the call still
+    answers, and its first chip asks about the word (L-chat-316)."""
+    from tessellate.ai import composer_replies
+
+    _text, offers = _stream(client, "uniqueprivword")
+    asks = offers[0]["asks"]
+    assert asks[0] == "What do I know about uniqueprivword?", asks
+    assert len(asks) == 3 and set(asks[1:]) <= set(composer_replies.CALL_ASKS)
+    _text, offers = _stream(client, "yo brotatockiibidyrizzler")
+    assert set(offers[0]["asks"]) <= set(composer_replies.CALL_ASKS)
+
+
 def test_a_nickname_on_small_talk_is_small_talk(client):
     from tessellate.ai import composer_smalltalk
 
