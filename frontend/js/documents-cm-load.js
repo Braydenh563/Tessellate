@@ -526,13 +526,9 @@
     //: Kept (audit 1028 D37), and let go before a second one is made.
     docWatchLock.observer?.disconnect();
     docWatchLock.observer = new MutationObserver(() => {
-      if (overlay.classList.contains("hidden")) return;
+      if (overlay.classList.contains("hidden")) return docLockPurged(false);
       if (overlay.dataset.mode === "prompt") return;
-      //: The open document is let go too: its unsaved words are sealed (vault-unlock.js), and a
-      //: pending or later save of the emptied editor wrote "" over it after unlock (L-documents-125).
-      clearTimeout(docSaveTimer);
-      docDirty = false;
-      currentDoc = null;
+      docLockPurged(true);
       if (!docCmView) return;
       //: `setState`, not a change transaction: the history is part of the
       //: state, and an undo that could bring the document back after a lock
@@ -546,6 +542,30 @@
     });
     docWatchLock.observer.observe(overlay, { attributes: true, attributeFilter: ["class", "data-mode"] });
   }
+
+  //: The open document goes at a lock (its words are sealed, vault-unlock.js): a save of the
+  //: emptied editor wrote "" over it (L-documents-125, 146). It is remembered so the unlock can
+  //: open it again; an unlock by any route lets saves run again.
+  function docLockPurged(locked) {
+    if (window.docSaveQueue) docSaveQueue.purged = locked;
+    if (!locked) return;
+    docWatchLock.reopen = currentDoc?.id ?? docWatchLock.reopen;
+    clearTimeout(docSaveTimer);
+    docDirty = false;
+    currentDoc = null;
+  }
+
+  //: After an unlock, once the sealed copies are back (vault-unlock.js says "typed-words-back"):
+  //: the document open at the lock opens again from the server, its kept copy offered as on any
+  //: open; only while its address is still the page's, so a reader who moved on stays (L-documents-146).
+  function docReopenAfterLock() {
+    const id = docWatchLock.reopen;
+    docWatchLock.reopen = null;
+    if (window.docSaveQueue) docSaveQueue.purged = false;
+    if (id == null || currentDoc || location.hash !== `#/docs/${id}`) return;
+    return loadDocuments(id);
+  }
+  document.addEventListener("typed-words-back", docReopenAfterLock);
 
   //: The file's surface: what other files call (L335).
   Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmSearchCount, docCmHighlight, docHistories, docResetDocument, docHistoryPersist, docCmViewShown });

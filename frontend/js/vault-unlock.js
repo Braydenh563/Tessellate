@@ -132,6 +132,8 @@
       back += 1;
     }
     if (entries.length) await api("/kept-words", { method: "DELETE", silent: true }).catch(() => {});
+    //: The document open at the lock opens again, now its kept copy is back to be offered (L-documents-146).
+    document.dispatchEvent(new CustomEvent("typed-words-back"));
     if (back) toast(`Your typed words are back. ${back === 1 ? "One box" : `${back} boxes`} to finish.`, false, { action: ["Where you left off", openLeftOff] });
   }
 

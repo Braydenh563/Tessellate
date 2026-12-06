@@ -32,7 +32,7 @@ const prefs = {
   remove: (k) => store.delete(k),
 };
 const window = globalThis;
-const document = { getElementById: () => null };
+const document = { getElementById: () => null, dispatchEvent: () => {} };
 let sealed = null, cleared = 0, kept = 0;
 const CAP = %d;
 function undoStoreClear() { cleared += 1; }
@@ -108,8 +108,90 @@ def test_the_lock_lets_the_open_document_go():
     cm = (ROOT / "documents-cm-load.js").read_text(encoding="utf-8")
     watch = cm[cm.index("function docWatchLock()"):]
     watch = watch[: watch.index("docResetDocument(\"\")")]
+    assert watch.index("docLockPurged(true);") < watch.index("if (!docCmView) return;")
+    purged = cm[cm.index("function docLockPurged(locked)"):]
+    purged = purged[: purged.index("\n  }\n")]
     for line in ("clearTimeout(docSaveTimer);", "docDirty = false;", "currentDoc = null;"):
-        assert watch.index(line) < watch.index("if (!docCmView) return;")
+        assert purged.index("if (!locked) return;") < purged.index(line)
     surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
     keep = surface[surface.index("function keepDocEditLocally()"):]
     assert keep.index('[data-mode="prompt"])\')) return;') < keep.index("docText()")
+
+
+def _run_save(steps: str) -> dict:
+    """documents-save.js under node with the editor's globals stubbed: what a save sends."""
+    source = (ROOT / "documents-save.js").read_text(encoding="utf-8")
+    script = (
+        """
+const window = globalThis;
+const el = () => ({ value: "", textContent: "", classList: { add() {}, remove() {} }, addEventListener() {}, append() {} });
+const els = {};
+const $ = (id) => (els[id] ||= el());
+let currentDoc = { id: 7, title: "Plan", content: "Plan text", content_hash: "h", file_type: "md" };
+let docDirty = false, docConflictPending = null, docs = [], editorText = "";
+const sent = [], toasts = [], kept = [];
+const docText = () => editorText;
+const scheduleDocFacts = () => {}, scheduleDocPreview = () => {}, docSetStatusText = () => {}, renderDocList = () => {};
+const keepDocEditLocally = () => kept.push(editorText), forgetDocEditLocally = () => {};
+const ensureDocumentExists = async () => { sent.push("create"); };
+const toast = (text) => toasts.push(text), voiceLine = (_k, _w, why) => why, isEditConflict = () => false;
+const renderDocComments = { threads: () => [] }, docRunAfterSave = () => {}, docNextName = () => "Untitled", docsMadeThisSession = new Set();
+async function apiJson(url, opts) { sent.push(JSON.parse(opts.body).content); throw new Error("Locked"); }
+"""
+        + source
+        + "\n(async () => {\n"
+        + steps
+        + "\nconsole.log(JSON.stringify({ sent, toasts, kept }));\n})();\n"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    return json.loads(out.stdout)
+
+
+@needs_node
+def test_a_purged_editor_is_never_saved():
+    """L-documents-146: the autosave pending at a lock fired after the purge and sent the emptied
+    editor; after unlock, leaving the document wrote "" over it (PUT 200). Purged, nothing is sent."""
+    got = _run_save(
+        """
+docSaveQueue.purged = true;
+await saveDocument({ silent: true });
+markDocDirty();
+"""
+    )
+    assert got == {"sent": [], "toasts": [], "kept": []}
+
+
+@needs_node
+def test_a_save_in_flight_at_the_lock_says_nothing_false():
+    """It carried the real words (sent before the purge); its 401 says nothing behind the lock
+    and keeps no copy of the emptied editor: the sealed copy holds the words."""
+    got = _run_save(
+        """
+editorText = "Plan text typed";
+const flight = saveDocument({ silent: true });
+docSaveQueue.purged = true;
+editorText = "";
+await flight;
+"""
+    )
+    assert got == {"sent": ["Plan text typed"], "toasts": [], "kept": []}
+
+
+def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
+    """The purge sets the flag and remembers the open document; the unlock's restore (after the
+    sealed copies are back) reopens it from the server, only while its address still shows."""
+    cm = (ROOT / "documents-cm-load.js").read_text(encoding="utf-8")
+    watch = cm[cm.index("function docWatchLock()"):]
+    assert 'if (overlay.classList.contains("hidden")) return docLockPurged(false);' in watch
+    purged = cm[cm.index("function docLockPurged(locked)"):]
+    purged = purged[: purged.index("\n  }\n")]
+    assert purged.index("docSaveQueue.purged = locked;") < purged.index("currentDoc = null;")
+    assert purged.index("docWatchLock.reopen = currentDoc?.id ?? docWatchLock.reopen;") < purged.index("currentDoc = null;")
+    reopen = cm[cm.index("function docReopenAfterLock()"):]
+    reopen = reopen[: reopen.index("\n  }\n")]
+    assert "docSaveQueue.purged = false;" in reopen and 'location.hash !== `#/docs/${id}`' in reopen
+    unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
+    restore = unlock[unlock.index("async function restoreTypedWords()"):]
+    restore = restore[: restore.index("\n  }\n")]
+    assert restore.index("prefs.set(id.slice(1), value)") < restore.index('new CustomEvent("typed-words-back")')
+    assert 'document.addEventListener("typed-words-back", docReopenAfterLock);' in cm
