@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9569, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3934, tests 27853, plan headings 702, app scripts 43, boot scripts 58, script files 630.
+Counts: frontend functions 9571, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3935, tests 27857, plan headings 702, app scripts 43, boot scripts 58, script files 630.
 
-## Frontend functions (9569)
+## Frontend functions (9571)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2141,18 +2141,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `atlasBlink` | frontend/js/atlas-motion.js:12 |
 | `atlasBlinkMay` | frontend/js/atlas-motion.js:52 |
-| `atlasBlinkStart` | frontend/js/atlas-motion.js:180 |
+| `atlasBlinkStart` | frontend/js/atlas-motion.js:189 |
 | `atlasBlinkTick` | frontend/js/atlas-motion.js:72 |
-| `atlasLowerState` | frontend/js/atlas-motion.js:216 |
-| `atlasMotionOK` | frontend/js/atlas-motion.js:246 |
-| `atlasProbeWatch` | frontend/js/atlas-motion.js:296 |
-| `atlasRigAttach` | frontend/js/atlas-motion.js:254 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:583 |
-| `atlasRigGesture` | frontend/js/atlas-motion.js:347 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:542 |
-| `atlasRigRead` | frontend/js/atlas-motion.js:312 |
-| `atlasRigSpring` | frontend/js/atlas-motion.js:377 |
-| `atlasRigWake` | frontend/js/atlas-motion.js:400 |
+| `atlasLowerState` | frontend/js/atlas-motion.js:225 |
+| `atlasMotionOK` | frontend/js/atlas-motion.js:255 |
+| `atlasProbeWatch` | frontend/js/atlas-motion.js:305 |
+| `atlasRigAttach` | frontend/js/atlas-motion.js:263 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:595 |
+| `atlasRigGesture` | frontend/js/atlas-motion.js:356 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:554 |
+| `atlasRigRead` | frontend/js/atlas-motion.js:321 |
+| `atlasRigSpring` | frontend/js/atlas-motion.js:386 |
+| `atlasRigWake` | frontend/js/atlas-motion.js:409 |
 
 ### frontend/js/atlas-parts.js (25)
 
@@ -2385,7 +2385,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmLuma` | frontend/js/avatars-draw.js:254 |
 | `nmMix` | frontend/js/avatars-draw.js:241 |
 
-### frontend/js/avatars-follow.js (12)
+### frontend/js/avatars-follow.js (13)
 
 | Name | File:line |
 |---|---|
@@ -2400,7 +2400,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyNapMs` | frontend/js/avatars-follow.js:250 |
 | `nameMarkBuddyPanelMoving` | frontend/js/avatars-follow.js:348 |
 | `nameMarkBuddyPropGaps` | frontend/js/avatars-follow.js:429 |
-| `nameMarkBuddyTempo` | frontend/js/avatars-follow.js:488 |
+| `nameMarkBuddyTempo` | frontend/js/avatars-follow.js:498 |
+| `nameMarkBuddyTempoLaid` | frontend/js/avatars-follow.js:491 |
 
 ### frontend/js/avatars-go.js (15)
 
@@ -2475,19 +2476,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBellErrand` | frontend/js/avatars-notice.js:201 |
-| `nameMarkBuddyChatErrand` | frontend/js/avatars-notice.js:211 |
-| `nameMarkBuddyContext` | frontend/js/avatars-notice.js:341 |
-| `nameMarkBuddyErrand` | frontend/js/avatars-notice.js:183 |
+| `nameMarkBuddyBellErrand` | frontend/js/avatars-notice.js:205 |
+| `nameMarkBuddyChatErrand` | frontend/js/avatars-notice.js:215 |
+| `nameMarkBuddyContext` | frontend/js/avatars-notice.js:345 |
+| `nameMarkBuddyErrand` | frontend/js/avatars-notice.js:187 |
 | `nameMarkBuddyHeadAt` | frontend/js/avatars-notice.js:21 |
-| `nameMarkBuddyLean` | frontend/js/avatars-notice.js:138 |
-| `nameMarkBuddyLeanSide` | frontend/js/avatars-notice.js:133 |
-| `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:309 |
-| `nameMarkBuddyNotice` | frontend/js/avatars-notice.js:58 |
-| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:401 |
-| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:465 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:455 |
-| `nameMarkBuddySound` | frontend/js/avatars-notice.js:319 |
+| `nameMarkBuddyLean` | frontend/js/avatars-notice.js:142 |
+| `nameMarkBuddyLeanSide` | frontend/js/avatars-notice.js:137 |
+| `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:313 |
+| `nameMarkBuddyNotice` | frontend/js/avatars-notice.js:62 |
+| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:405 |
+| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:470 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:459 |
+| `nameMarkBuddySound` | frontend/js/avatars-notice.js:323 |
 
 ### frontend/js/avatars-place.js (21)
 
@@ -2579,15 +2580,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameCharacterFigure` | frontend/js/avatars-state.js:502 |
-| `nameMarkBuddyBody` | frontend/js/avatars-state.js:464 |
-| `nameMarkBuddyColours` | frontend/js/avatars-state.js:449 |
-| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:382 |
-| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:416 |
-| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:435 |
-| `nameMarkBuddyStill` | frontend/js/avatars-state.js:432 |
-| `nameMarkFigure` | frontend/js/avatars-state.js:518 |
-| `nameMarkShade` | frontend/js/avatars-state.js:439 |
+| `nameCharacterFigure` | frontend/js/avatars-state.js:504 |
+| `nameMarkBuddyBody` | frontend/js/avatars-state.js:466 |
+| `nameMarkBuddyColours` | frontend/js/avatars-state.js:451 |
+| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:384 |
+| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:418 |
+| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:437 |
+| `nameMarkBuddyStill` | frontend/js/avatars-state.js:434 |
+| `nameMarkFigure` | frontend/js/avatars-state.js:520 |
+| `nameMarkShade` | frontend/js/avatars-state.js:441 |
 
 ### frontend/js/avatars-sync.js (3)
 
@@ -2597,46 +2598,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyNudge` | frontend/js/avatars-sync.js:8 |
 | `syncNameMarkBuddy` | frontend/js/avatars-sync.js:19 |
 
-### frontend/js/avatars-travel.js (19)
+### frontend/js/avatars-travel.js (20)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAdoptScroller` | frontend/js/avatars-travel.js:76 |
-| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:355 |
-| `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:170 |
-| `nameMarkBuddyCanvasAt` | frontend/js/avatars-travel.js:143 |
-| `nameMarkBuddyCanvasScale` | frontend/js/avatars-travel.js:162 |
-| `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:188 |
-| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:447 |
-| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:430 |
-| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:420 |
-| `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:209 |
-| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:542 |
-| `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:214 |
-| `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:159 |
-| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:482 |
-| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:591 |
-| `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:202 |
-| `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:6 |
-| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:579 |
-| `nmbArmKeys` | frontend/js/avatars-travel.js:526 |
+| `nameMarkBuddyAdoptScroller` | frontend/js/avatars-travel.js:109 |
+| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:388 |
+| `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:203 |
+| `nameMarkBuddyCanvasAt` | frontend/js/avatars-travel.js:176 |
+| `nameMarkBuddyCanvasScale` | frontend/js/avatars-travel.js:195 |
+| `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:221 |
+| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:480 |
+| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:463 |
+| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:453 |
+| `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:242 |
+| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:575 |
+| `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:247 |
+| `nameMarkBuddyObserver` | frontend/js/avatars-travel.js:12 |
+| `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:192 |
+| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:515 |
+| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:624 |
+| `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:235 |
+| `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:50 |
+| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:612 |
+| `nmbArmKeys` | frontend/js/avatars-travel.js:559 |
 
 ### frontend/js/avatars-views.js (12)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:218 |
+| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:222 |
 | `nameMarkBuddyContentLook` | frontend/js/avatars-views.js:25 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:205 |
-| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:430 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:209 |
+| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:434 |
 | `nameMarkBuddyHush` | frontend/js/avatars-views.js:77 |
-| `nameMarkBuddyMind` | frontend/js/avatars-views.js:273 |
-| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:170 |
-| `nameMarkBuddySettle` | frontend/js/avatars-views.js:358 |
-| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:93 |
-| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:160 |
+| `nameMarkBuddyMind` | frontend/js/avatars-views.js:277 |
+| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:174 |
+| `nameMarkBuddySettle` | frontend/js/avatars-views.js:362 |
+| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:97 |
+| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:164 |
 | `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:16 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:257 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:261 |
 
 ### frontend/js/avatars-work.js (18)
 
@@ -2665,27 +2667,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:188 |
-| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:151 |
-| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:162 |
+| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:192 |
+| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:155 |
+| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:166 |
 | `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:91 |
 | `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:117 |
-| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:284 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:355 |
-| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:130 |
+| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:288 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:359 |
+| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:134 |
 | `nameMarkBuddyLedges` | frontend/js/avatars-world.js:37 |
-| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:202 |
+| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:206 |
 | `nameMarkBuddyNear` | frontend/js/avatars-world.js:78 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars-world.js:47 |
 | `nameMarkBuddyPerchShown` | frontend/js/avatars-world.js:29 |
-| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:269 |
-| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:255 |
+| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:273 |
+| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:259 |
 | `nameMarkBuddyShown` | frontend/js/avatars-world.js:15 |
 | `nameMarkBuddyTab` | frontend/js/avatars-world.js:7 |
-| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:221 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:349 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:345 |
-| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:181 |
+| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:225 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:353 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:349 |
+| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:185 |
 
 ### frontend/js/avatars.js (14)
 
@@ -34540,7 +34542,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27853)
+## Tests (27857)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35142,6 +35144,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_commands_own_words.py | 4 |
 | tests/test_companion_act_end_kept.py | 3 |
 | tests/test_companion_acts_l178.py | 12 |
+| tests/test_companion_after_layout_l367.py | 4 |
 | tests/test_companion_aloft_bars_1111.py | 4 |
 | tests/test_companion_band_bar_strip.py | 2 |
 | tests/test_companion_band_html_1726.py | 3 |
