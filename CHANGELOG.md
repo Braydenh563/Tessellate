@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Bare 'every Sunday feed mossy' finds the existing weekly reminder; undo log counts as pending. L-chat-342.
+- Remember, counter and complete phrasings read; table 25 acts. L-chat-346.
 - 'N more' under a dated list is a chip that lists the rest. L-chat-368.
 - Answer actions stay visible for any coarse pointer. L-chat-367.
 - F2 renames the name at the caret everywhere in the file. L-documents-124.
