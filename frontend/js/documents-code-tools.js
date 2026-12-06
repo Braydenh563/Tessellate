@@ -663,3 +663,25 @@ function docDebugKeepBreaks(id, rows) {
     prefs.set(DOC_DEBUG_BREAKS_KEY, JSON.stringify(saved));
   } catch { /* storage refused: kept for this tab only */ }
 }
+
+//: F2, VS Code's rename symbol: every use of the name at the caret in this file becomes the new name, as one undo step. Same reach as
+//: Shift+F12 (the file, not a scope), so the dialog says how many places change before anything does.
+async function docRenameSymbol() {
+  const CM = window.CM6;
+  const view = docCmView;
+  if (!CM || !view || typeof promptDialog !== "function") return false;
+  const word = docWordAt(view.state, view.state.selection.main.head);
+  if (!word) return false;
+  const refs = docReferencesOf(CM, view.state, word.name);
+  if (!refs.length) return false;
+  const next = ((await promptDialog(`Rename ${word.name} in ${refs.length} ${refs.length === 1 ? "place" : "places"}`, word.name, { confirmLabel: "Rename", required: true })) || "").trim();
+  if (!next || next === word.name) return true;
+  if (!/^[A-Za-z_$][\w$]*$/.test(next)) {
+    toast("A name starts with a letter, _ or $ and holds only letters, digits, _ and $.", "info");
+    return true;
+  }
+  view.dispatch({ changes: refs.map((ref) => ({ from: ref.from, to: ref.to, insert: next })), userEvent: "input.rename" });
+  view.focus();
+  toast(`Renamed ${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name} to ${next}.`, "success");
+  return true;
+}

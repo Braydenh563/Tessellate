@@ -687,3 +687,15 @@ def test_definition_keys_and_find_in_documents():
     for chord in ('"F12"', '"Shift+F12"', '"Ctrl+Shift+F"'):
         assert f"keys: {chord}" not in app, f"{chord} is taken in the registry"
     assert '{ key: "document", icon: "ph:file-text"' in app
+
+
+def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_kind():
+    # L-documents-168 (rename symbol) and L-documents-124 (the kind change says the new kind)
+    editing = _function("docCodeEditing")
+    assert '{ key: "F2", run: () => { docRenameSymbol(); return true; } }' in editing
+    app = app_js_text()
+    assert 'keys: "F2"' not in app.split("rename-symbol")[0].split("{ id:")[-1]
+    body = _function("docRenameSymbol")
+    assert "docReferencesOf(CM, view.state, word.name)" in body and "changes: refs.map" in body
+    kb = (Path(__file__).resolve().parents[1] / "frontend/js/diagram-kindbar.js").read_text(encoding="utf-8")
+    assert kb.index("A new ${NOUN[to]}") < kb.index("S.io.set(fresh(S.source, to))")
