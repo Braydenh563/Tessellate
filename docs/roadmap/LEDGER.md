@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 9 | 0 | 0 | 0 | 9 |
-| all | 0 | 27 | 0 | 0 | 0 | 27 |
+| general | 0 | 7 | 0 | 0 | 0 | 7 |
+| all | 0 | 25 | 0 | 0 | 0 | 25 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -61,8 +61,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-156** `general` open, M: Opening and leaving a board leaks listeners every time. From deep audit 2026-12-06 perf #5 (med, run). Evidence: Five open-and-back cycles: plus 66 JS listeners a cycle; `window` pointerup 3 to 15, pointerdown 6 to 14, pointercancel 0 to 12, keydown 7 to 15; elements flat, so these are handlers re-added to `window` on each `initWhiteboard` run and never removed. Smaller leaks of the same kind: Settings open and close plus 13 listeners, 37 elements, 0.46 MB a cycle; note edit plus 3.5 listeners; search plus 4
 - [ ] **L-general-160** `general` open, M: Timeline scroll is the heaviest scroll in the app and has no row. From deep audit 2026-12-06 perf #9 (med, run). Evidence: 15 wheel ticks: 824 to 1,152 ms CPU, 140 to 173 style recalcs (312 to 470 ms), 90 to 102 forced layouts (97 to 134 ms), 49 tasks over 50 ms at 4x at 2,000 notes. The reads run inside an animation-frame callback; first open of the tab forces 98 layouts for 62 ms.
 - [ ] **L-general-161** `general` open, M: Opening Settings fetches its body twice and blocks the main thread on the second. From deep audit 2026-12-06 perf #10 (med, run). Evidence: `/surfaces/settings.html` is preloaded async and then read with a synchronous XHR (`frontend/js/settings-body.js:50-70`, `request.open("GET", src, false)`); the open also pulls `/changelog` (1,077,169 bytes gzipped, `settings-pane-tools.js:28-33`) and `/help/topics` (146,085) whichever pane is shown. One open: 44 requests, 1,446 KB, 473 ms CPU, longest task 62 ms (57 ms of style). The payload size
-- [ ] **L-general-162** `general` open, M: The lag reporter fills its own log with rows that are not lag, and hides the real owner of frame work. From deep audit 2026-12-06 perf #11 (med, run). Evidence: Of 46 rows in `logs/lag.log` from one walk, 13 were `input` rows for pointerout, pointerleave and pointerover "on an element that has gone" (312 to 744 ms), each duplicating the frame row beside it. Its `requestAnimationFrame` wrapper makes long-animation-frame attribution name `lag-watch.js` for every animation callback in the app (my traces show `lag-watch.js:(anon)` as the owner of the longest 
-- [ ] **L-general-165** `general` open, S: The phone dock's fold measure runs on desktop. From deep audit 2026-12-06 perf #14 (low, run). Evidence: `phone-dock-folding.js` `fitDock` > `dockTight` > `dockShown` forces layout 2 to 4 times on every tab switch and every search keystroke at 1,280 px wide (2 to 7 ms each step), where the dock is not shown.
 
 ## Owner calls
 

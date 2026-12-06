@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Test that a frame row names the slow animation callback. L-general-162.
+- Dock fold skips docks that are not shown. L-general-165.
 - Go to symbol on Ctrl+Alt+O and a settable run time limit. L-documents-168.
 - Audit parked proposals, pressed Cancel and the undo batch with the model. L-general-148.
 - Measured in the running app. L-documents-177.
