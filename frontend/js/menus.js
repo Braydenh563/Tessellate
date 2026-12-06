@@ -54,15 +54,17 @@
 
   //: One pass a frame, not one per scroll event: a wheel sends several a frame and each walked the live menu
   //: collection (102 ms over ten wheel steps on Notes at 4x CPU, L-ui-modernisation-334).
-  let menuScrollFrame = 0;
+  //: The shared one-shot `afterFrames` (prefs.js), not a frame loop of this file's own.
+  let menuScrollPending = false;
   let menuScrollTarget = null;
   function closeActionMenusOnScroll(event) {
     menuScrollTarget = event.target;
-    if (menuScrollFrame) return;
-    menuScrollFrame = requestAnimationFrame(() => {
-      menuScrollFrame = 0;
+    if (menuScrollPending) return;
+    menuScrollPending = true;
+    afterFrames(() => {
+      menuScrollPending = false;
       closeActionMenusAfterScroll(menuScrollTarget);
-    });
+    }, 1);
   }
 
   function closeActionMenusAfterScroll(target) {

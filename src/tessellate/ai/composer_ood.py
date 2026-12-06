@@ -110,14 +110,8 @@ def _about_the_world(asked: str, result: dict, notes: list[dict]) -> bool:
     return bool(_WORLD_TOPIC.search(asked)) and not result.get("grounding")
 
 
-def framed(question: str, result: dict, notes: list[dict]) -> dict:
-    """The answer, framed as out of domain when it is (see the module's text)."""
-    found = kind(question, result, notes)
-    if not found or not result.get("parts"):
-        return result
-    #: A how-to the notes cannot answer says so and shows no note: a fact is not its steps (L-chat-370).
-    howto = found == "world" and _how_to_unsaid(" ".join(question.split()).strip(" ?.!"), result, notes)
-    shown = bool(result.get("grounding")) and not howto
+def _lead_parts(found: str, shown: bool, howto: bool, result: dict) -> list:
+    """The answer's opening: the out-of-domain line, the closest notes when shown, then the body."""
     parts = [("template", PHRASES["ood_world"])] if howto else list(result["parts"])
     closest = [("template", " "), ("template", PHRASES["ood_closest"]), ("template", "\n\n")] if shown else []
     if found == "act":
@@ -128,6 +122,18 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
         #: A seeded "nothing" line may say no plainly ("I looked, but nothing answers
         #: that"): a world question leads with the plain no and keeps the ask back.
         parts = [("template", PHRASES["ood_world"]), ("template", " "), ("template", str(parts[0][1]).rsplit(". ", 1)[-1])]
+    return parts
+
+
+def framed(question: str, result: dict, notes: list[dict]) -> dict:
+    """The answer, framed as out of domain when it is (see the module's text)."""
+    found = kind(question, result, notes)
+    if not found or not result.get("parts"):
+        return result
+    #: A how-to the notes cannot answer says so and shows no note: a fact is not its steps (L-chat-370).
+    howto = found == "world" and _how_to_unsaid(" ".join(question.split()).strip(" ?.!"), result, notes)
+    shown = bool(result.get("grounding")) and not howto
+    parts = _lead_parts(found, shown, howto, result)
     line = [("template", "\n\n" if shown else " "), ("template", PHRASES["ood_capability"])]
     #: A no-answer still ends on its question back ("Could it be under another name?").
     asks_back = not shown and found == "world" and len(parts) > 1 and str(parts[-1][1]).rstrip().endswith("?")
