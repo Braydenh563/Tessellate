@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 1 | 2 | 4 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 1 | 0 | 0 | 0 | 1 |
+| world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 6 | 1 |
-| all | 0 | 4 | 1 | 2 | 10 | 5 |
+| all | 0 | 3 | 1 | 2 | 10 | 4 |
 
 ## graph
 
@@ -35,7 +35,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## timeline
 
 ## world-class
-- [ ] **L-world-class-928** `world-class` open, S: Atlas idle script cost sits at the companionperf budget: sweeps-c fails about 1 run in 3. From CI sweeps-c on 8ef1cb115, 2026-12-06. Evidence: companionperf (scratchpad/ui-sweeps/companionperf.js:195, budget dIdle 0.2ms/frame): CI atlas idle +0.216 on 8ef1cb115 (FAIL), +0.114 on 155b4f9f5 (PASS). Local, alternating base 011d3575b and head, KINDS=off,atlas, 3 runs each: base 0.148, 0.154, 0.301; head 0.159, 0.004, -0.001; an earlier head pair 0.199, 0.317. Same on both sides, so not the L-general-113 fix; Atlas's idle script under rest 'still' averages near the budget and its spread crosses it. Find what Atlas still runs at rest (CI idle scriptMsPerSec 16.3 vs 2.6 off) and bring the mean well under.
 
 ## general
 
