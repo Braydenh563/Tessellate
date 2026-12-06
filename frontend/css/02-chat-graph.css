@@ -273,8 +273,9 @@
 .msg-action:is(:focus-visible, :has(:focus-visible)) {
   background: var(--accent-soft);
 }
-/* Touch devices can't hover: keep the actions visible there. */
-@media (hover: none) {
+/* Touch and pen can't hover first (a tap on the hidden row hit the head under
+   it, L-chat-367): keep the actions visible for any coarse pointer. */
+@media (hover: none), (pointer: coarse) {
   .msg-actions {
     opacity: 1;
     pointer-events: auto;
