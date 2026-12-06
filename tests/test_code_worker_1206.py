@@ -52,3 +52,10 @@ def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
     theme = frontend_text("documents-cm-theme.js")
     box = theme.split('".cm-tooltip.cm-tooltip-autocomplete": {', 1)[1].split("},", 1)[0]
     assert "fontFamily" in box
+
+
+def test_the_phone_lane_hides_until_used_167():
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    block = css.split("L-documents-167", 1)[1].split("}\n}", 1)[0]
+    assert "max-width: 599.98px" in block and ":has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)" in block
+    assert "width: 0;" in block and "overflow: hidden" in block
