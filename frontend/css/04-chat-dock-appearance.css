@@ -1947,7 +1947,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .md-table tbody tr:nth-child(even) {
-  background: rgba(127, 127, 127, 0.04);
+  background: color-mix(in srgb, gray 4%, transparent);
 }
 
 /* --- user-tunable corner rounding ----------------------------------------------
@@ -6573,7 +6573,7 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 
 :root:not([data-glass="off"]) .chat-dock {
-  background: rgb(from var(--modal-bg-opaque) r g b / 0.55);
+  background: color-mix(in srgb, var(--modal-bg-opaque) 55%, transparent);
   border-color: var(--glass-border);
   box-shadow: var(--glass-rim);
   backdrop-filter: var(--glass-filter);

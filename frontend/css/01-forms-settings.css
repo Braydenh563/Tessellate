@@ -3770,7 +3770,7 @@ html.modal-open body {
   /* No backdrop-filter: a content panel over the page art, the same reason
      `.card` in 00-tokens-shell.css has none. It was a fifth of the viewport
      blurred at rest on the dashboard (INBOX 49). */
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--glass-shadow);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 6%, transparent), var(--glass-shadow);
   /* `flex-shrink: 0`, never a `min-height`: see the note this replaced, 
      an explicit min-height on a flex item of `.tab-page` replaces its
      min-content floor and the text hangs past the padding. */

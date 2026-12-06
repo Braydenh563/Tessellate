@@ -955,11 +955,10 @@ COLOUR_LITERALS_LEFT = {
     #: 08 dissolved (UI plan 13b, 2026-11-12): its 58 moved with their rules,
     #: 23 into the two colour files, 28 to the faces, five to 07 (the Ring room
     #: section), one each to 02 and 04.
-    "04-chat-dock-appearance.css": 2,
-    #: Moved from 07-whiteboard-misc.css with the lightbox CSS (4668f1456): the
-    #: HTML preview's white page ground, on purpose.
-    "lightbox-lazy.css": 1,
-    "01-forms-settings.css": 1,
+    #: L-ui-modernisation-266 (2026-12-06): the last four. The table zebra reads
+    #: `gray`, the HTML preview's page ground (on purpose, theme-proof) reads
+    #: `white`, and the dock's glass and the settings card's top rim are
+    #: `color-mix` of a token or of `white` over transparent: the same pixels.
 }
 COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?)\(")
 
