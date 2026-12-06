@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Cut the hover frame at 2,000 notes under 4x CPU. L-graph-37.
 - "When did I write about X" answers with the day the note was written, not its content. L-chat-375.
 - The palette's usage answer redraws only when it moves a row. L-ui-modernisation-384.
 - Timeline scroll builds rows in batches and holds its restyles. L-general-160.
