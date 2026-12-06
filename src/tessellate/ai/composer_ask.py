@@ -225,6 +225,21 @@ def what_is(text: str) -> str:
     return _DEFINE.sub(r"what is \1", " ".join(text.split()))
 
 
+_RECAP_PERIOD = lazy_compile(
+    r"^(?:please\s+)?(?:sum up|summari[sz]e|recap|round up|give me a (?:summary|recap) of)\s+(?:my\s+)?(?:notes\s+(?:from|in|of)\s+)?(?:the\s+)?"
+    r"(?:(?P<m>january|february|march|april|may|june|july|august|september|october|november|december)|(?P<r>(?:this|last|past)\s+(?:week|month|year)|yesterday|today))\s*[?.!]*$",
+    re.I,
+)
+
+
+def recap_as_recall(text: str) -> str:
+    """"sum up my november" asks what the month held, as "what did I write in November" does (L-chat-337)."""
+    found = _RECAP_PERIOD.match(text.strip())
+    if not found:
+        return text
+    return f"what did I write in {found.group('m')}" if found.group("m") else f"what did I write {found.group('r')}"
+
+
 def rephrase(question: str) -> str:
     """The question with its casual wrapper off: "hey, can you remind me
     when the dentist is please?" reads as "when the dentist is?". Text-speak
