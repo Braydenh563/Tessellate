@@ -53,17 +53,50 @@ jobs:
         with:
           dockerfile: docker/Dockerfile
 
+  gate:
+    # The merge gate's lint set (scripts/gate.sh, about 2 minutes), on its own so a ratchet or lint failure shows in
+    # minutes rather than at the end of a 20-minute test leg; most red runs on 2026-12-06 were these. Leg 1 still runs
+    # the same files, so this job adds a fast signal and removes nothing.
+    name: Gate (lint set)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e ".[test]"
+
+      - name: Run the lint set
+        run: |
+          mapfile -t lints < <(bash scripts/gate.sh --list-lints)
+          python -m pytest -q -n auto -p no:warnings "${lints[@]}"
+
   test:
-    # Two legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
-    # together in leg 1): one leg of the 48,000 tests took 44 to 50 minutes on 3.11 and 3.12 (W24).
-    name: Tests (Python ${{ matrix.python-version }}, leg ${{ matrix.shard }} of 2)
+    # Four legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
+    # together in leg 1): with two legs one leg of the 61,000 tests took 29 to 45 minutes, nearly all of it the pytest
+    # step (2026-12-06), so four legs halve the wall time; the minutes are free on a public repo.
+    name: Tests (Python ${{ matrix.python-version }}, leg ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,7 +127,7 @@ jobs:
       # --durations=0 with a one-second floor names every slow test; the junit file is summed by test file below,
       # so one run shows the whole tail and not only the fifteen slowest (OPEN W24).
       - name: Run the test suite
-        run: python -m pytest -n auto --shard ${{ matrix.shard }}/2 --durations=0 --durations-min=1.0 --junitxml=junit.xml
+        run: python -m pytest -n auto --shard ${{ matrix.shard }}/4 --durations=0 --durations-min=1.0 --junitxml=junit.xml
 
       - name: Test time by file
         if: always()

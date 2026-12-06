@@ -8,6 +8,7 @@
 #                              # GATE_BASE=<ref> compares with another)
 #   scripts/gate.sh --full     # plus the whole suite (10 to 15 minutes: CI runs
 #                              # it on push; locally once before the PR closes)
+#   scripts/gate.sh --list-lints  # print the lint set (CI's Gate job runs it)
 #   scripts/gate.sh --staged   # the lint set against what is STAGED, not the
 #                              # working tree: the one that catches a commit
 #                              # that splits a pair (see below)
@@ -33,13 +34,14 @@ RUFF="$ROOT/.venv/bin/ruff"
 [ -x "$RUFF" ] || RUFF="$MAIN/.venv/bin/ruff"
 LOG="${GATE_LOG:-$ROOT/.gate}"
 mkdir -p "$LOG"; : > "$LOG/timings.txt"
-FULL=0; SWEEPS=0; CHANGED=0; STAGED=0
+FULL=0; SWEEPS=0; CHANGED=0; STAGED=0; LIST=0
 for arg in "$@"; do
   case "$arg" in
     --full) FULL=1 ;;
     --changed) CHANGED=1 ;;
     --sweeps) SWEEPS=1 ;;
     --staged) STAGED=1 ;;
+    --list-lints) LIST=1 ;;
   esac
 done
 ran=(); passed=(); failed=(); skipped=()
@@ -173,6 +175,8 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
 # the map of the code it holds: built from the folder, a commit made beside
 # other unstaged edits carried a map of code it did not hold, and the staged
 # lints failed on it (2026-11-02, tests/test_gate_staged_once.py).
+# `--list-lints` prints the lint set and stops: CI's "Gate (lint set)" job runs the same files, so the list lives here once.
+if [ "$LIST" = 1 ]; then printf '%s\n' "${LINTS[@]}" | sort -u; exit 0; fi
 if [ -f "$ROOT/scripts/codemap.py" ]; then
   if [ "$STAGED" = 1 ]; then
     map_tmp="$(mktemp -d -t mmgate.XXXXXX)"
