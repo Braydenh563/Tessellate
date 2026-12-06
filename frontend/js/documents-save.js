@@ -221,7 +221,7 @@
     if (!fresh || currentDoc?.id !== open.id || docDirty || docSaveQueue.inFlight) return;
     if (!fresh.content_hash || fresh.content_hash === currentDoc.content_hash) return;
     docTakeTheirs(fresh);
-    toast("Updated from another window.");
+    toast(voiceLine("done", "Updated from another window"));
   }
   document.addEventListener("visibilitychange", docRefreshIfMoved);
   window.addEventListener("focus", docRefreshIfMoved);
