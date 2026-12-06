@@ -944,9 +944,9 @@
 
   wire("persona-add").addEventListener("click", addPersona);
 
-  wire("skill-cancel").addEventListener("click", stopEditingSkill);
+  wire("skill-cancel").addEventListener("click", () => skillEditor("stop"));
 
-  wire("skill-verify-expect").addEventListener("change", syncSkillVerifyRow);
+  wire("skill-verify-expect").addEventListener("change", () => skillEditor("sync"));
 
   wire("settings-manage-categories").addEventListener("click", () => openManageCategories());
 

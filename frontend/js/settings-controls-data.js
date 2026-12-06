@@ -258,7 +258,7 @@
       status.textContent = error.message;
       return;
     }
-    stopEditingSkill();
+    await skillEditor("stop");
     status.textContent = wasEditing ? `Updated “${name}”.` : `Saved “${name}”.`;
   }
 

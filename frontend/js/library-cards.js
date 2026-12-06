@@ -550,7 +550,7 @@ async function flashLibraryItem(kind, id) {
 // have to be kept in step with the first.
 onSurface("library", () => $("skills-add-new")?.addEventListener("click", async () => {
   await openSettingsModal("skills");
-  stopEditingSkill();           // clears the form and resets the button label
+  await skillEditor("stop");           // clears the form and resets the button label
   $("skill-name")?.focus();
 }));
 

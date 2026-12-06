@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9521, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13088, test files 3855, tests 27525, plan headings 702, app scripts 43, boot scripts 59, script files 608.
+Counts: frontend functions 9524, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13088, test files 3855, tests 27525, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9521)
+## Frontend functions (9524)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -658,59 +658,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wantsThinkingWords` | frontend/js/sheets-selects.js:1376 |
 | `watchForSelects` | frontend/js/sheets-selects.js:578 |
 
-### frontend/js/skills.js (49)
+### frontend/js/skills.js (36)
 
 | Name | File:line |
 |---|---|
 | `allSkills` | frontend/js/skills.js:28 |
-| `askConsoleViewIntro` | frontend/js/skills.js:746 |
-| `batchArchive` | frontend/js/skills.js:1060 |
-| `batchDelete` | frontend/js/skills.js:1104 |
-| `batchEach` | frontend/js/skills.js:1015 |
-| `batchExport` | frontend/js/skills.js:1098 |
-| `batchFavourite` | frontend/js/skills.js:1054 |
-| `batchMove` | frontend/js/skills.js:993 |
-| `batchNoun` | frontend/js/skills.js:1050 |
-| `batchPublish` | frontend/js/skills.js:1071 |
-| `batchPut` | frontend/js/skills.js:1046 |
-| `batchSelection` | frontend/js/skills.js:987 |
-| `batchTag` | frontend/js/skills.js:1007 |
-| `blobToBase64` | frontend/js/skills.js:793 |
-| `buildSkillsPanel` | frontend/js/skills.js:376 |
+| `askConsoleViewIntro` | frontend/js/skills.js:501 |
+| `batchDelete` | frontend/js/skills.js:812 |
+| `batchEach` | frontend/js/skills.js:770 |
+| `batchMove` | frontend/js/skills.js:748 |
+| `batchNoun` | frontend/js/skills.js:801 |
+| `batchSelection` | frontend/js/skills.js:742 |
+| `batchTag` | frontend/js/skills.js:762 |
+| `blobToBase64` | frontend/js/skills.js:548 |
+| `buildSkillsPanel` | frontend/js/skills.js:269 |
 | `customSkills` | frontend/js/skills.js:35 |
-| `desktopShell` | frontend/js/skills.js:736 |
-| `downloadBlob` | frontend/js/skills.js:830 |
-| `downloadFromApi` | frontend/js/skills.js:809 |
-| `downloadJson` | frontend/js/skills.js:704 |
-| `enterSelectMode` | frontend/js/skills.js:957 |
-| `exitSelectMode` | frontend/js/skills.js:975 |
-| `fillBatchCategories` | frontend/js/skills.js:930 |
-| `fillBatchMore` | frontend/js/skills.js:1077 |
-| `fillSkillSelect` | frontend/js/skills.js:321 |
-| `healthFacts` | frontend/js/skills.js:726 |
-| `inputsToText` | frontend/js/skills.js:45 |
-| `loadChatSkills` | frontend/js/skills.js:247 |
+| `desktopShell` | frontend/js/skills.js:491 |
+| `downloadBlob` | frontend/js/skills.js:585 |
+| `downloadFromApi` | frontend/js/skills.js:564 |
+| `downloadJson` | frontend/js/skills.js:459 |
+| `enterSelectMode` | frontend/js/skills.js:712 |
+| `exitSelectMode` | frontend/js/skills.js:730 |
+| `fillBatchCategories` | frontend/js/skills.js:685 |
+| `fillBatchMore` | frontend/js/skills.js:806 |
+| `fillSkillSelect` | frontend/js/skills.js:214 |
+| `healthFacts` | frontend/js/skills.js:481 |
+| `loadChatSkills` | frontend/js/skills.js:140 |
 | `loadSkills` | frontend/js/skills.js:19 |
-| `looksLikeAnAgentRequest` | frontend/js/skills.js:563 |
-| `markOtherDevice` | frontend/js/skills.js:758 |
-| `onOtherDevice` | frontend/js/skills.js:775 |
-| `refuseOnOtherDevice` | frontend/js/skills.js:783 |
-| `renderChatNudge` | frontend/js/skills.js:606 |
-| `renderSkillToolPicker` | frontend/js/skills.js:84 |
-| `renderSkillVerifyPicker` | frontend/js/skills.js:116 |
-| `resetChatNudge` | frontend/js/skills.js:674 |
-| `runSkill` | frontend/js/skills.js:159 |
-| `saveFile` | frontend/js/skills.js:846 |
-| `saveSkillList` | frontend/js/skills.js:692 |
-| `setSkillVerify` | frontend/js/skills.js:136 |
-| `skillMatchingDraft` | frontend/js/skills.js:573 |
-| `skillPacePill` | frontend/js/skills.js:461 |
-| `skillSummary` | frontend/js/skills.js:679 |
-| `startEditingSkill` | frontend/js/skills.js:51 |
-| `startSkill` | frontend/js/skills.js:172 |
-| `stopEditingSkill` | frontend/js/skills.js:69 |
-| `syncSkillVerifyRow` | frontend/js/skills.js:151 |
-| `updateBatchCount` | frontend/js/skills.js:906 |
+| `markOtherDevice` | frontend/js/skills.js:513 |
+| `onOtherDevice` | frontend/js/skills.js:530 |
+| `refuseOnOtherDevice` | frontend/js/skills.js:538 |
+| `renderChatNudge` | frontend/js/skills.js:426 |
+| `resetChatNudge` | frontend/js/skills.js:430 |
+| `runSkill` | frontend/js/skills.js:52 |
+| `saveFile` | frontend/js/skills.js:601 |
+| `saveSkillList` | frontend/js/skills.js:447 |
+| `skillEditor` | frontend/js/skills.js:45 |
+| `skillPacePill` | frontend/js/skills.js:354 |
+| `skillSummary` | frontend/js/skills.js:434 |
+| `startSkill` | frontend/js/skills.js:65 |
+| `updateBatchCount` | frontend/js/skills.js:661 |
 
 ### frontend/js/shell-reminders.js (51)
 
@@ -2849,6 +2836,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setOwnNameMarkStyle` | frontend/js/avatars.js:341 |
 | `watchNameMark` | frontend/js/avatars.js:1151 |
 
+### frontend/js/batch-more.js (5)
+
+| Name | File:line |
+|---|---|
+| `batchArchive` | frontend/js/batch-more.js:16 |
+| `batchExport` | frontend/js/batch-more.js:53 |
+| `batchFavourite` | frontend/js/batch-more.js:10 |
+| `batchPublish` | frontend/js/batch-more.js:27 |
+| `batchPut` | frontend/js/batch-more.js:6 |
+
 ### frontend/js/batch-space.js (7)
 
 | Name | File:line |
@@ -3154,6 +3151,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadConversationList` | frontend/js/chat-list.js:110 |
 | `openConversation` | frontend/js/chat-list.js:378 |
 | `replaySavedAssistantMessage` | frontend/js/chat-list.js:256 |
+
+### frontend/js/chat-nudge.js (4)
+
+| Name | File:line |
+|---|---|
+| `drawChatNudge` | frontend/js/chat-nudge.js:81 |
+| `looksLikeAnAgentRequest` | frontend/js/chat-nudge.js:38 |
+| `resetNudge` | frontend/js/chat-nudge.js:149 |
+| `skillMatchingDraft` | frontend/js/chat-nudge.js:48 |
 
 ### frontend/js/chat-order.js (10)
 
@@ -9450,6 +9456,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `typingIn` | frontend/js/sketch-pad.js:1551 |
 | `undo` | frontend/js/sketch-pad.js:1479 |
 | `wireHelp` | frontend/js/sketch-pad.js:567 |
+
+### frontend/js/skill-editor.js (7)
+
+| Name | File:line |
+|---|---|
+| `inputsToText` | frontend/js/skill-editor.js:8 |
+| `renderSkillToolPicker` | frontend/js/skill-editor.js:47 |
+| `renderSkillVerifyPicker` | frontend/js/skill-editor.js:79 |
+| `setSkillVerify` | frontend/js/skill-editor.js:99 |
+| `startEditingSkill` | frontend/js/skill-editor.js:14 |
+| `stopEditingSkill` | frontend/js/skill-editor.js:32 |
+| `syncSkillVerifyRow` | frontend/js/skill-editor.js:114 |
 
 ### frontend/js/space-swap.js (5)
 
