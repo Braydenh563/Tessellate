@@ -46,7 +46,7 @@ def test_the_feed_flags_its_own_scroll_and_the_rule_names_built_rows_only():
     # Blink keys invalidation by attribute name: under `data-scrolling` (whose page rules name `li`) the flag
     # restyled all 300 row shells on each set and clear, 115 ms over 15 ticks at 4x.
     css = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend/css").glob("*.css")))
-    rules = re.findall(r"([^{}]*\[data-feed-scrolling\][^{}]*)\{([^}]*)\}", css)
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*\[data-feed-scrolling\][^{}]*)\{([^}]*)\}", css)
     assert rules, "the feed's scroll rule is gone"
     for selector, body in rules:
         assert selector.strip().endswith(".timeline-row"), "a bare li here restyles every row shell"

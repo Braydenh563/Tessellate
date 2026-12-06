@@ -5,7 +5,13 @@
 // tab on screen after each step. Each step must land on the tab visited
 // before it, and Settings must never open. The owner's exact replay stays in
 // BACKLOG; this is the part that runs here.
-const { boot } = require("./lib.js");
+//
+// Then reopen the app on each tab (was boottabs.js): the tab you left is the
+// tab the app boots into, so a surface built during boot runs before later
+// scripts set their constants. Chat as the last tab threw "Cannot access
+// 'PHONE_TABS' before initialization" (phone-shell.js, 2026-12-06 AI audit
+// row 1) and the tab bar and Ctrl+K were dead after it.
+const { boot, fillLock } = require("./lib.js");
 let bad = 0;
 const ok = (n, c, d) => {
   if (!c) bad += 1;
@@ -89,6 +95,25 @@ const TABS = ["dashboard", "notes", "chat", "graph", "library", "timeline", "rem
     ok(`${way}: Back after Settings with pane changes does not reopen it`, !h.settings, JSON.stringify(h));
     ok(`${way}: and lands on notes`, h.tab === "notes", JSON.stringify(h));
     if (h.settings) { await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
+  }
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const tab of TABS) {
+    errors.splice(0);
+    await page.evaluate((t) => window.switchTab?.(t), tab).catch((e) => errors.push(String(e.message).split("\n")[0]));
+    await page.waitForTimeout(800);
+    const opening = errors.splice(0);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1500);
+    if (await page.locator("#lock-password").isVisible().catch(() => false)) {
+      await fillLock(page, "testpassword123");
+      await page.waitForTimeout(2000);
+    }
+    const other = tab === "notes" ? "dashboard" : "notes";
+    await page.locator(`#tab-btn-${other}`).click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const switched = await page.evaluate((o) => location.hash.includes(o) || !!document.querySelector(`#tab-btn-${o}[aria-selected="true"]`), other);
+    ok(`reopen on ${tab}: no page errors and the tab bar works`, !opening.length && !errors.length && switched, `${opening[0] || errors[0] || ""} ${switched ? "works" : "dead"}`);
   }
   console.log(bad ? `FAILED ${bad}` : "ALL PASS");
   await browser.close();
