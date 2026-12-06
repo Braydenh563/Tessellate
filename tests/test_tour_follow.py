@@ -31,9 +31,12 @@ def test_placement_keeps_the_wanted_box_and_never_nudges_a_frame_later() -> None
     assert "requestAnimationFrame" not in place
 
 
-def test_a_showing_step_is_watched_every_frame() -> None:
+def test_a_showing_step_is_watched_by_observers_not_a_frame_loop() -> None:
     watch = _body("tourWatchFrame")
-    assert "requestAnimationFrame(tourWatchFrame)" in watch
+    assert "requestAnimationFrame(tourWatchFrame)" not in watch
+    arm = _body("tourWatch")
+    assert "ResizeObserver" in arm and "MutationObserver" in arm
+    assert "requestAnimationFrame(tourWatchFrame)" in arm
     assert "_tourWant" in watch
     assert "tourPosition()" in watch
     show = _body("tourShow")

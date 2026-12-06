@@ -251,16 +251,39 @@
   //: `getBoundingClientRect` of each per frame; a layer that refuses to land
   //: (something outside the tour holding it) is left alone after ten tries
   //: rather than chased for ever.
+  //: **By observers, not a frame loop** (L-ui-modernisation-346: the loop ran 179 frames in 3 s). A resize of the control
+  //: or the card, a change anywhere in the page (a mutation), or a transition or animation ending asks for ONE check on
+  //: the next frame; a check that found drift asks for another, so a settling layer is still followed, and a step at
+  //: rest costs nothing.
   function tourWatch() {
-    if (tourWatch.frame) return;
-    tourWatch.frame = requestAnimationFrame(tourWatchFrame);
+    tourWatch.stop?.();
+    const run = tourRun;
+    if (!run) return;
+    const ask = () => {
+      if (!tourWatch.frame) tourWatch.frame = requestAnimationFrame(tourWatchFrame);
+    };
+    const ro = new ResizeObserver(ask);
+    for (const el of [run.el, document.getElementById("tour-card")]) if (el) ro.observe(el);
+    const mo = new MutationObserver(ask);
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open"] });
+    const events = ["transitionend", "animationend", "load"];
+    for (const type of events) document.addEventListener(type, ask, true);
+    tourWatch.ask = ask;
+    tourWatch.stop = () => {
+      ro.disconnect();
+      mo.disconnect();
+      for (const type of events) document.removeEventListener(type, ask, true);
+      if (tourWatch.frame) cancelAnimationFrame(tourWatch.frame);
+      tourWatch.frame = 0;
+      tourWatch.stop = tourWatch.ask = null;
+    };
+    ask();
   }
 
   function tourWatchFrame() {
     tourWatch.frame = 0;
     const run = tourRun;
-    if (!run) return;
-    tourWatch.frame = requestAnimationFrame(tourWatchFrame);
+    if (!run) return void tourWatch.stop?.();
     const card = document.getElementById("tour-card");
     if (!run.el || !card || card.getAttribute("aria-busy") === "true") return;
     const box = run.el.getBoundingClientRect();
@@ -280,6 +303,7 @@
     if (!moved && (run.watchMisses = (run.watchMisses || 0) + 1) > 10) return;
     if (!tourVisible(run.el) || !tourOnScreen(run.el)) return;
     tourPosition();
+    tourWatch.ask?.();
   }
 
   //: The window-coordinate origin of the frame the tour's layers are laid out
@@ -1354,6 +1378,7 @@
     if (!tourRun) return;
     const run = tourRun;
     tourRun = null;
+    tourWatch.stop?.();
     tourBusy(run, false);
     tourReveal(null);
     for (const id of TOUR_LAYERS) document.getElementById(id).classList.add("hidden");
