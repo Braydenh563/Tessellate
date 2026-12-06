@@ -232,7 +232,7 @@
   }
 
   //: **The tour follows what it points at** (INBOX 426 y): content loading above a control, or a transform settling on a
-  //: layer, moves it with no resize or scroll. Observers (resize, mutation, transition end; 346: the old per-frame loop ran
+  //: layer, moves it with no resize or scroll. Events (a node added, resize, transition end; 346: the old per-frame loop ran
   //: 179 frames in 3 s) ask for one check on the next frame; it re-places the step when the control moved or a layer is
   //: not where it was asked to be, and asks again. A layer that refuses to land is left alone after ten tries.
   function tourWatch() {
@@ -240,16 +240,15 @@
     const run = tourRun;
     if (!run) return;
     const ask = () => void (tourWatch.frame ||= requestAnimationFrame(tourWatchFrame));
-    const ro = new ResizeObserver(ask);
-    for (const el of [run.el, document.getElementById("tour-card")]) if (el) ro.observe(el);
-    const mo = new MutationObserver(ask);
-    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open"] });
-    const types = ["transitionend", "animationend", "load"];
-    types.forEach((type) => document.addEventListener(type, ask, true));
+    //: No observers of its own (the wake-source ratchet): nodes arriving anywhere come through status-bar.js's one body
+    //: watch, and a control changing size with no node added (an image, a font, a transition) ends in one of these events.
+    bodyNodesAdded.hook = ask;
+    const types = ["transitionend", "animationend", "load", "resize"];
+    types.forEach((type) => (type === "resize" ? window : document).addEventListener(type, ask, true));
     tourWatch.ask = ask;
     tourWatch.stop = () => {
-      for (const o of [ro, mo]) o.disconnect();
-      types.forEach((type) => document.removeEventListener(type, ask, true));
+      bodyNodesAdded.hook = null;
+      types.forEach((type) => (type === "resize" ? window : document).removeEventListener(type, ask, true));
       cancelAnimationFrame(tourWatch.frame);
       tourWatch.frame = 0;
       tourWatch.stop = tourWatch.ask = null;

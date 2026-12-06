@@ -27,5 +27,6 @@ def test_the_done_button_still_closes_and_focus_starts_on_copy_not_done():
 
 def test_focus_returns_to_the_opener_and_the_flag_resets_per_key():
     assert "RECOVERY.opener = document.activeElement" in recovery
-    assert "back.focus()" in recovery
+    # Focus goes back through the shared `focusBackTo` (L-ui-modernisation-338), which falls back when the opener is gone.
+    assert "focusBackTo(back" in recovery
     assert "RECOVERY.keyTaken = false" in recovery

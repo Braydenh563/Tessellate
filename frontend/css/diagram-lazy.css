@@ -1040,12 +1040,12 @@
 
   /* The menu is the only way to Suggest, Redo, Ask, Versions and Copy as: it stays at the bar's end while the rest
      scrolls under it (L-documents-128: 31 px of it lay past the bar at 390, its icon unseen). The bar's own wash
-     over an opaque ground, so nothing scrolled under it shows through on a glass look. */
+     over an opaque ground once it is stuck, so nothing scrolled under it shows through on a glass look: the stuck-ground
+     recipe in 07-whiteboard-misc.css (INBOX 1489), bare at rest. */
   .dgm-dock:has(> .dgm-addsplit) .dgm-more {
     position: sticky;
     inset-inline-end: 0;
     border-radius: var(--radius-md);
-    background: linear-gradient(var(--card), var(--card)), var(--modal-bg-opaque);
   }
 }
 
@@ -1060,7 +1060,6 @@
     position: sticky;
     inset-inline-end: 0;
     border-radius: var(--radius-md);
-    background: linear-gradient(var(--card), var(--card)), var(--modal-bg-opaque);
   }
 
   .dgm-dock > .dgm-addsplit,

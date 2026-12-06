@@ -16,4 +16,5 @@ def test_nothing_assigns_a_function_to_the_page_size():
     text = frontend_text("library-skills-docs.js") + frontend_text("library-docs-images.js")
     assert re.search(r"libraryDocsScroll = \{ page: \d+", text)
     assert not re.search(r"libraryDocsScroll\.page\s*=", text)
-    assert "libraryDocsScroll.thumb(doc, docPreview)" in text
+    # The call gained a third argument (the code-kind flag); the helper is still a call, never assigned to `page`.
+    assert "libraryDocsScroll.thumb(doc, docPreview" in text
