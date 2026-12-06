@@ -1166,9 +1166,14 @@ def _pin(text: str, written: date) -> str:
             return gone[-1]
         return f"{pre}the week of {_day(monday, today)}"
 
-    text = _PIN.sub(said, text)
-    #: "Trimmed my first bowl today", written 2 September, is "on 2
-    #: September"; under that day's own label the day is dropped (`_lines`).
+    text, planned = _pin_spans(_PIN.sub(said, text), written, today, gone)
+    return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
+
+
+def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[str, bool]:
+    """"Trimmed my first bowl today", written 2 September, is "on 2
+    September"; under that day's own label the day is dropped (`_lines`).
+    The flag says a gone tomorrow or tonight was pinned: a plan, said as one."""
     planned = False
     for found in reversed(_spans(text, written)):
         if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]):
@@ -1186,7 +1191,7 @@ def _pin(text: str, written: date) -> str:
                 on = gone[-1]
                 planned = planned or bool(re.match(r"(?:tomorrow|tonight|later today)\b", found.text, re.I))
             text = f"{text[:found.start].rstrip()} {on}{text[found.end:]}"
-    return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
+    return text, planned
 
 
 #: A plain present verb after the writer: "you start", "I finish" (not "you were", "you started").
