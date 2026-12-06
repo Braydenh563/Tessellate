@@ -31,10 +31,12 @@ def test_set_done_offers_undo_and_names_where_it_went():
 
 def test_a_finished_goal_reopens_through_the_api(client):
     made = client.post("/goals", json={"title": "Run 5k", "kind": "goal"}).json()
-    assert client.patch(f"/goals/{made['id']}", json={"done": True}).status_code == 200
+    finished = client.patch(f"/goals/{made['id']}", json={"done": True})
+    assert finished.status_code == 200
     assert made["id"] not in [g["id"] for g in client.get("/goals?state=open").json()["goals"]]
     assert made["id"] in [g["id"] for g in client.get("/goals?state=done").json()["goals"]]
-    assert client.patch(f"/goals/{made['id']}", json={"done": False}).status_code == 200
+    reopened = client.patch(f"/goals/{made['id']}", json={"done": False})
+    assert reopened.status_code == 200
     assert made["id"] in [g["id"] for g in client.get("/goals?state=open").json()["goals"]]
 
 
