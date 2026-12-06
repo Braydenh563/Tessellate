@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- L-ui-modernisation-358, 366: keep to the ratchets (row recipe selector, settings-data line cap). L-ui-modernisation-358.
+- Phone persona faces 44px, model badges wrap. L-ui-modernisation-365.
+- Onboarding dialog named by its heading; empty file is not a failure. L-ui-modernisation-366.
 - One menu runner returns focus after every action. L-ui-modernisation-325.
 - Notes empty state follows state, meaning-search 503 falls back. L-ui-modernisation-324.
 - Favourite flips at once, rolls back on error. L-ui-modernisation-333.
