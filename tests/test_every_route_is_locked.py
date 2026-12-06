@@ -142,7 +142,7 @@ OPEN = {
 }
 
 #: Prefixes, for the same reason, where the path carries a file name.
-OPEN_PREFIXES = ("/static/", "/css/", "/js/", "/assets/", "/icons/", "/fonts/")
+OPEN_PREFIXES = ("/static/", "/css/", "/js/", "/assets/", "/icons/", "/fonts/", "/bundle.js")
 
 #: Methods that are never asserted: HEAD and OPTIONS are handled by Starlette
 #: itself (CORS preflight must answer without a token or no browser can make

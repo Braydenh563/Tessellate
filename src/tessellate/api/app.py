@@ -38,7 +38,7 @@ from tessellate import __version__
 from tessellate.ai import autonomous, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import asset_strip, routes_auth, routes_bundle, routes_diag, routes_update
+from tessellate.api import asset_strip, routes_auth, routes_diag, routes_update
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -1542,7 +1542,6 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     locked = [Depends(require_unlock), Depends(deadline.guard)]
     _include_routers(app, locked, eager=not lazy_routes)
     _add_system_routes(app, locked)
-    app.include_router(routes_bundle.router)
 
     # The owner's benches (tools/avatar-lab.html, tools/companion-sim.html)
     # are served beside the app so they can load its own renderers from
