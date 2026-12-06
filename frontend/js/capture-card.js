@@ -439,11 +439,7 @@
       captureCardStatus("Write something first, then save.", true);
       return;
     }
-    const tooLong = captureNeedsWords.overLimit(text);
-    if (tooLong) {
-      captureCardStatus(tooLong, true);
-      return;
-    }
+    if (captureNeedsWords.overLimit(text, (message) => captureCardStatus(message, true))) return;
     captureCard.saving = true;
     const button = captureCardField("save");
     button.disabled = true;

@@ -620,13 +620,11 @@ function scheduleCaptureTagSuggestions() {
 //: once per complaint rather than at startup, so a composer that never
 //: errored carries no listener at all, and `{ once: true }` means the pair
 //: cannot accumulate over a session of near-misses.
-//: **The note limit, said before Save** (L-ui-modernisation-331: 520,000 characters were accepted and the
-//: server refused them with a retry line that failed again). `MAX_NOTE_CONTENT` in api/schemas.py.
-//: Hung on `captureNeedsWords` so the shared scope gains no name (tests/test_global_scope_ratchet.py).
-captureNeedsWords.maxChars = 500000;
-captureNeedsWords.overLimit = (text) => {
-  const over = text.length - captureNeedsWords.maxChars;
-  return over > 0 ? `This note is ${over.toLocaleString()} characters over the ${captureNeedsWords.maxChars.toLocaleString()} limit. Shorten it or split it in two.` : "";
+//: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
+captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
+  const over = text.length - 500000; // MAX_NOTE_CONTENT, api/schemas.py
+  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+  return over > 0;
 };
 function captureNeedsWords() {
   const status = $("save-status");
@@ -679,12 +677,7 @@ async function saveEntry() {
     captureNeedsWords();
     return;
   }
-  const tooLong = captureNeedsWords.overLimit(content);
-  if (tooLong) {
-    status.textContent = tooLong;
-    status.classList.add("error");
-    return;
-  }
+  if (captureNeedsWords.overLimit(content)) return;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
   const category = await resolveCategoryChoice($("entry-category"));
   if (category === undefined) return;
@@ -801,12 +794,7 @@ async function saveEntryAsDraft() {
     captureNeedsWords();
     return;
   }
-  const tooLong = captureNeedsWords.overLimit(content);
-  if (tooLong) {
-    status.textContent = tooLong;
-    status.classList.add("error");
-    return;
-  }
+  if (captureNeedsWords.overLimit(content)) return;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
   const payload = { content, tags, document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };

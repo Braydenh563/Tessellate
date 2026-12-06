@@ -489,6 +489,7 @@ function finderGroupAt(hit) {
   return i < 0 ? 99 : i;
 }
 
+//: The summary says "30 of 152 results" (the route's `total`) and "Nothing matched." at zero, both in the live region (L-ui-modernisation-330).
 function finderRender() {
   const results = document.getElementById("finder-results");
   const summary = document.getElementById("finder-summary");
@@ -500,13 +501,11 @@ function finderRender() {
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
     finderRenderNothing(results);
-    //: Said in the live region too (L-ui-modernisation-330: zero was silent).
     if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ");
     return;
   }
   if (summary) {
-    const of = finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result");
-    summary.textContent = `${of}${
+    summary.textContent = `${finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result")}${
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
     }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
   }
