@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A Shape change frames the map again once it settles. L-graph-46.
 - A plan's spread line places tasks, not a note's title. L-chat-340.
 - Diagram asks read the Diagrams store; a link with no reason is still the link's answer. L-chat-339.
 - Bare 'every Sunday feed mossy' finds the existing weekly reminder; undo log counts as pending. L-chat-342.
