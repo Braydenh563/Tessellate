@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-97.
+- Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-102.
+- Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-106.
 - Notes scroll stops re-measuring rows, menus and spacing per event. L-general-163.
 - Map options panel first screen is the View, six folds behind one More. L-graph-50.
 - Phone fit frames the densest window past 150 notes and says so. L-graph-52.
