@@ -517,17 +517,31 @@ function askAtlasAboutThing(kind, name) {
 //: notes were 281 stops); tests/test_entry_list_keys_in_fields.py.
 const ENTRY_CARD_CONTROLS = 'button, a[href], summary, input[type="checkbox"], [tabindex="0"]';
 function entryCardControls(li, on) {
+  for (const write of entryCardControlWrites(li, on)) write();
+}
+//: Reads first, writes after (L-ui-modernisation-335): `el.tabIndex` forces a style recalc when a write came
+//: before it, so a read-write loop over a list's controls cost 179 ms at 4x CPU on opening one note's form.
+//: The writes come back as closures for the caller to run once every read is done.
+function entryCardControlWrites(li, on) {
   if (li.querySelector("textarea, .cm-editor")) on = true;
+  const writes = [];
   for (const el of li.querySelectorAll(ENTRY_CARD_CONTROLS)) {
     if (on && el.dataset.rovingOff !== undefined) {
-      if (el.dataset.rovingOff) el.setAttribute("tabindex", el.dataset.rovingOff);
-      else el.removeAttribute("tabindex");
-      delete el.dataset.rovingOff;
+      const was = el.dataset.rovingOff;
+      writes.push(() => {
+        if (was) el.setAttribute("tabindex", was);
+        else el.removeAttribute("tabindex");
+        delete el.dataset.rovingOff;
+      });
     } else if (!on && el.dataset.rovingOff === undefined && el.tabIndex >= 0) {
-      el.dataset.rovingOff = el.getAttribute("tabindex") || "";
-      el.tabIndex = -1;
+      const was = el.getAttribute("tabindex") || "";
+      writes.push(() => {
+        el.dataset.rovingOff = was;
+        el.tabIndex = -1;
+      });
     }
   }
+  return writes;
 }
 function entryListFocusStop(event) {
   const li = event.target.closest("li");
@@ -535,10 +549,10 @@ function entryListFocusStop(event) {
   if (li && li.tabIndex !== 0 && items.includes(li)) entryListSetStop(items, li);
 }
 function entryListSetStop(items, stop) {
-  for (const li of items) {
-    li.tabIndex = li === stop ? 0 : -1;
-    entryCardControls(li, li === stop);
-  }
+  const writes = [];
+  for (const li of items) writes.push(...entryCardControlWrites(li, li === stop));
+  for (const li of items) li.tabIndex = li === stop ? 0 : -1;
+  for (const write of writes) write();
 }
 
 // The `.unlink` "×" spans (detach/remove/dismiss) predate chip()'s own

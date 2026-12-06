@@ -687,7 +687,7 @@ ${textarea.value}`));
     noteFormDirty = false;
     noteFormDraft = null;
     forgetNoteEditLocally();
-    await renderEntries();
+    if (!swapNoteRows(back)) await renderEntries();
     if (back != null && wasInside) focusNoteRow(back);
   }
 

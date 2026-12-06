@@ -36,6 +36,7 @@ let focusTagsAfterRender = null, focusBodyAfterRender = null;
 const requestAnimationFrame = (fn) => fn();
 const scrollEditingEntryIntoView = () => order.push('scroll');
 const renderEntries = () => order.push('render');
+const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw
 const noteFormMayClose = async () => {str(may_close).lower()};
 {setup}
 {match.group(0)}
