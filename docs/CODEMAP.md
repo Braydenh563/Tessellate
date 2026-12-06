@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9461, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3762, tests 27148, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9461, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3762, tests 27148, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9461)
 
@@ -37657,7 +37657,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (700)
+## Plan headings (701)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -37959,6 +37959,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | B7 The API contract | docs/roadmap/WORLD_CLASS_PLAN.md:646 |
 | B8 Extensions | docs/roadmap/WORLD_CLASS_PLAN.md:654 |
 | Blocked hardware, parked 2026-11-30 | docs/roadmap/BACKLOG.md:4451 |
+| Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:4461 |
 | Bugs | docs/roadmap/CHAT_PLAN.md:769 |
 | Bugs | docs/roadmap/DOCUMENTS_PLAN.md:1217 |
 | Bugs | docs/roadmap/UI_MODERNISATION_PLAN.md:889 |
@@ -38266,7 +38267,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:65 |
+| Plan session briefs | docs/roadmap/LEDGER.md:54 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38328,25 +38329,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:81 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:165 |
+| chat | docs/roadmap/LEDGER.md:70 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:154 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:105 |
+| documents | docs/roadmap/LEDGER.md:94 |
 | general | docs/roadmap/LEDGER.md:39 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:69 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:177 |
+| graph | docs/roadmap/LEDGER.md:58 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:166 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:30 |
-| mindmap | docs/roadmap/LEDGER.md:117 |
+| mindmap | docs/roadmap/LEDGER.md:106 |
 | timeline | docs/roadmap/LEDGER.md:35 |
-| timeline | docs/roadmap/LEDGER.md:141 |
+| timeline | docs/roadmap/LEDGER.md:130 |
 | ui-modernisation | docs/roadmap/LEDGER.md:32 |
-| ui-modernisation | docs/roadmap/LEDGER.md:129 |
+| ui-modernisation | docs/roadmap/LEDGER.md:118 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:93 |
+| whiteboard | docs/roadmap/LEDGER.md:82 |
 | world-class | docs/roadmap/LEDGER.md:37 |
-| world-class | docs/roadmap/LEDGER.md:153 |
+| world-class | docs/roadmap/LEDGER.md:142 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

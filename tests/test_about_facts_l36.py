@@ -28,7 +28,7 @@ def test_one_lead_paragraph_holds_the_old_name():
     hero = _hero()
     assert hero.count('class="muted about-lead"') == 1
     #: The intent is the old name inside the one lead paragraph, not on a line of its own. The copy
-    #: moved to two sentences ("Tessellate for short. Formerly MemoryMap AI.", INBOX 904,
+    #: moved to its own sentence ("Formerly MemoryMap AI.", INBOX 904, L-ui-modernisation-294,
     #: tests/test_about_name_904.py), so the sentence is looked for inside that paragraph.
     lead = hero.split('class="muted about-lead"', 1)[1].split("</p>", 1)[0]
     assert "Formerly MemoryMap AI." in lead and "<p" not in lead
