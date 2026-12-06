@@ -150,38 +150,42 @@
     }
   }
 
-  //: The shells that came near, built `ROW_WINDOW_PER_FRAME` a frame, the nearest the window first; every
-  //: position is read before any is built (one layout), and a shell that has drifted out of the margin is
-  //: let go (the observer reports it again when it returns). One frame at a time, through prefs.js's
-  //: `afterFrames` (the app's single frame loop for "after it has drawn").
-  function rowWindowQueue(root, runs, fill, isOff) {
-    const shells = new Set();
+  //: The shells that came near, built `ROW_WINDOW_PER_FRAME` a frame, the nearest the window first. **No reads
+  //: in the frame** (L-general-160): each shell's distance from the window is the one the observer measured
+  //: when it reported (`near(shell, entry)`), after the browser's own layout. Reading positions in the frame
+  //: forced a style and layout pass every frame of a Timeline scroll (59 of 191 recalcs in 15 wheel ticks at
+  //: 4x CPU). A shell that drifts out of the margin is reported again and let go; one already past it is let
+  //: go here. One frame at a time, through prefs.js's `afterFrames` (the app's single frame loop for "after it has drawn").
+  function rowWindowQueue(runs, fill, isOff) {
+    const shells = new Map(); // shell -> its gap from the window when last reported
     let framed = false; // a `pump` is waiting for its frame
     function wake() {
       if (framed || !shells.size) return;
       framed = true;
       afterFrames(pump, 1);
     }
+    function near(shell, { boundingClientRect: r, rootBounds }) {
+      const box = rootBounds || { top: 0, bottom: innerHeight };
+      const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
+      if (gap > ROW_WINDOW_MARGIN_PX * 1.5) shells.delete(shell);
+      else shells.set(shell, gap);
+    }
     function pump() {
       framed = false;
       if (isOff()) return;
-      const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
-      const near = [];
-      for (const shell of shells) {
-        if (!shell.isConnected || !shell.classList.contains("row-shell") || runs.has(shell)) { shells.delete(shell); continue; }
-        const r = shell.getBoundingClientRect();
-        const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
-        if (gap > ROW_WINDOW_MARGIN_PX * 1.5) shells.delete(shell);
-        else near.push([gap, shell]);
+      const order = [];
+      for (const [shell, gap] of shells) {
+        if (!shell.isConnected || !shell.classList.contains("row-shell") || runs.has(shell)) shells.delete(shell);
+        else order.push([gap, shell]);
       }
-      near.sort((a, b) => a[0] - b[0]);
-      for (const [, shell] of near.slice(0, ROW_WINDOW_PER_FRAME)) {
+      order.sort((a, b) => a[0] - b[0]);
+      for (const [, shell] of order.slice(0, ROW_WINDOW_PER_FRAME)) {
         shells.delete(shell);
         fill(shell);
       }
       wake();
     }
-    return { shells, wake };
+    return { shells, wake, near };
   }
 
   //: Far shells and runs side by side fold back into spacers of `o.run` rows (the groups `rowWindowFoldGroups` found).
@@ -311,7 +315,7 @@
       o.onFill?.(li);
       return li;
     }
-    const queue = rowWindowQueue(root, runs, fill, () => off);
+    const queue = rowWindowQueue(runs, fill, () => off);
     const queued = queue.shells;
     function settle() {
       if (off) return;
@@ -338,7 +342,7 @@
         if (!at || !target.parentElement) continue;
         if (!target.classList.contains("row-shell")) rowWindowMeasured(o, learn, at, entry.boundingClientRect.height);
         else if (isIntersecting && runs.has(target)) open(target);
-        else if (isIntersecting) queued.add(target);
+        else if (isIntersecting) queue.near(target, entry);
         else queued.delete(target);
       }
       queue.wake();

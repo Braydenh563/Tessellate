@@ -534,6 +534,14 @@ onSurface("timeline", () => {
     sentinel.observe(more);
   }, { root: $("timeline-scroll"), rootMargin: "0px 0px 600px 0px" });
   sentinel.observe(more);
+  //: The feed's hover fade stands down while it scrolls (06-timeline-dialogs.css): rows sliding under a resting
+  //: pointer each eased their ground over ten frames, most of a wheel scroll's style recalc and repaints (L-general-160).
+  let still = 0;
+  $("timeline-scroll").addEventListener("scroll", () => {
+    if (!still) $("timeline-scroll").setAttribute("data-scrolling", "");
+    clearTimeout(still);
+    still = setTimeout(() => { still = 0; $("timeline-scroll").removeAttribute("data-scrolling"); }, 150);
+  }, { passive: true });
   //: The popover is wired once and its trigger is static markup. The grid is
   //: built by the shell's `_beforeOpen`, so it is placed at its real size; a
   //: listener on the button never ran, because the shared capture listener in
