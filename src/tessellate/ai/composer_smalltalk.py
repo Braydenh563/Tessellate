@@ -152,11 +152,11 @@ SOCIAL["who"] = (
 
 
 SOCIAL["about_app"] = (
-    "I'm Atlas. I answer from your notes: when something is, who said what, what the latest is on a project. "
+    "I'm Atlas's assistant. I answer from your notes: when something is, who said what, what the latest is on a project. "
     "I also set reminders, tag, pin and move notes, and work out sums and conversions. Connecting a model adds writing in its own words.",
-    "Atlas here. Ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
+    "Atlas's assistant here. Ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
     "last week. Say \"remind me to...\" and I set it. Connecting a model adds writing and tools.",
-    "I'm Atlas, and I read your notes for you: ask when something happened or who said what, or tell me to pin, tag or delete a note.",
+    "I'm Atlas's assistant, and I read your notes for you: ask when something happened or who said what, or tell me to pin, tag or delete a note.",
 )
 
 
@@ -287,6 +287,9 @@ def social(
     #: A repair is worded by the route, which has the turn before
     #: (`composer_social.repair`); anywhere else it is confusion.
     kind = social_kind(message, intent).replace("repair", "confused")
+    #: Retry copy ("that was clumsy, I will redo it") answers an answer: on a first turn there is none (L-chat-344).
+    if kind == "confused" and not (previous or "").strip() and not (last_question or "").strip():
+        kind = "unclear"
     line = _social_line(message, kind, previous, last_question, voice, recent, seed)
     if kind == "joke" and (about := _JOKE_ABOUT.search(message or "")):
         #: A joke on a named subject is still small talk (never a notes search); say plainly there is none on it.

@@ -97,9 +97,9 @@ SOCIAL_NATURAL: dict[str, tuple[str, ...]] = {
         "Reading your notes so you don't have to is my job, as Atlas's assistant. Want to try me?",
     ),
     "about_app": (
-        "Plenty. I'm Atlas: I answer questions from your notes, set reminders, and tag, pin or move notes for you. With a model connected I can also write.",
-        "Atlas here: ask me what's on today, what you decided about something, or where a setting lives, and I'll answer from what you wrote.",
-        "I'm Atlas. Think of me as a search that answers: dates, lists, decisions and how things are going, all from your notes.",
+        "Plenty. I'm Atlas's assistant: I answer questions from your notes, set reminders, and tag, pin or move notes for you. With a model connected I can also write.",
+        "Atlas's assistant here: ask me what's on today, what you decided about something, or where a setting lives, and I'll answer from what you wrote.",
+        "I'm Atlas's assistant. Think of me as a search that answers: dates, lists, decisions and how things are going, all from your notes.",
         "Short version: Atlas finds things in your notes and does small jobs like reminders and tags. Want to try one?",
         "Mostly, Atlas reads your notes for you. Try “what did I do last week” or “remind me to call the dentist on Friday”.",
     ),

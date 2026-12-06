@@ -9,6 +9,7 @@ import re
 from collections import Counter
 from datetime import date
 
+from tessellate.ai import common_words, common_words_more
 from tessellate.ai.insights import _MONTHS, _day
 
 #: A capitalised word that follows a lower-case word or a comma is a name; one that opens a sentence may only be a word.
@@ -26,7 +27,11 @@ def _beside(notes: dict, own: set[str]) -> list[str]:
     beside: Counter = Counter()
     for v in notes.values():
         beside.update({m.group(0) for m in _NAME.finditer(str(v.note.get("content") or ""))} - _NOT_NAMES)
-    return [n for n, c in sorted(beside.items(), key=lambda kv: (-kv[1], kv[0])) if c >= 1 and n.lower() not in own][:3]
+    #: A person, not a word of the language ("Clear", "Fast") nor a part of a title or of the subject's own name (L-chat-344).
+    titled = {w for v in notes.values() for w in re.findall(r"[a-z]+", str(getattr(v, "title", "") or "").lower())}
+    ordinary = common_words.WORDS | common_words_more.MORE
+    return [n for n, c in sorted(beside.items(), key=lambda kv: (-kv[1], kv[0]))
+            if c >= 1 and (low := n.lower()) not in own and low not in ordinary and low not in titled][:3]
 
 
 def card(name: str, found: list, today: date) -> str:
