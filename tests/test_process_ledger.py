@@ -241,10 +241,7 @@ def test_a_stream_the_reader_closes_ends_cancelled():
 
 
 def test_a_model_call_is_named_for_the_request_that_made_it():
-    def improve_writing():  # noqa: ANN202
-        return None
-
-    with jobruns.for_request({"type": "http", "path": "/entries/3/improve", "endpoint": improve_writing}):
+    with jobruns.for_request({"type": "http", "path": "/entries/3/improve"}):
         _Model().chat("tiny", [])
     assert jobruns.finished()[0]["title"] == "Improve writing"
     assert jobruns.finished()[0]["origin"] == "you"
@@ -470,3 +467,14 @@ def test_a_route_that_opens_a_run_says_who_started_it() -> None:
         if re.search(r"jobruns\.job_run\(\"[^\"]+\"\)", line)
     ]
     assert not bare, bare
+
+
+def test_an_outside_program_call_says_so_and_no_label_is_a_function_name():
+    with jobruns.for_request({"type": "http", "path": "/mcp", "endpoint": test_an_outside_program_call_says_so_and_no_label_is_a_function_name}):
+        _Model().chat("tiny", [])
+    done = jobruns.finished()[0]
+    assert done["title"] == "Request from an outside program"
+    assert done["origin"] == "outside" and "needed the model" not in done["why"]
+    from pathlib import Path
+
+    assert "__name__" not in Path(jobruns.__file__).with_name("jobruns_calls.py").read_text().split("def _purpose")[1].split("def _seconds")[0]

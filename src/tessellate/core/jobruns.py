@@ -85,6 +85,8 @@ KINDS: dict[str, str] = {
     "redate": "Reading dates in notes",
     "extra": "Package install",
     "searxng": "SearXNG setup",
+    #: One call from an outside program (an MCP client), named for the client.
+    "mcp": "Outside program request",
 }
 
 #: Kinds that are runs to watch but never a "last run" row (no database
@@ -179,6 +181,8 @@ ORIGINS: dict[str, str] = {
     "schedule": "on its schedule",
     "start-up": "at start-up",
     "app": "the app",
+    #: A program outside the app (an MCP client) asked.
+    "outside": "an outside program",
     #: Something that happened (a note saved, an image added) set it going.
     "event": "after something happened",
 }
@@ -190,6 +194,7 @@ ORIGIN_WHY: dict[str, str] = {
     "schedule": "It was due on its schedule.",
     "start-up": "The app does it each time it starts.",
     "app": "The app started it to do something else you asked for.",
+    "outside": "A program you connected asked for it.",
     "event": "Something changed, so it ran.",
 }
 
