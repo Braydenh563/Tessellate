@@ -3097,7 +3097,7 @@ button.answer-figure-open {
   transition: opacity var(--ui-fast) var(--ease-out);
 }
 
-/* `button`, the same set (`.menu-wrap` is a span): a bare `:not()` names nothing, tests/test_hover_invalidation_l367.py. */
+/* Named, not `*` (test_hover_invalidation_l367). */
 #tab-reminders li:hover .entry-actions > button,
 #tab-reminders li:focus-within .entry-actions > button {
   opacity: 1;

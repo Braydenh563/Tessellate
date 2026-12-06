@@ -499,3 +499,37 @@
 .about-fact:last-child {
   grid-column: 1 / -1;
 }
+
+/* Moved from 01-forms-settings.css: only settings-looks.js draws these. */
+/* The saved-themes grid and the "name it, save it" row beside `.setting-label`
+   - one flex child, not two. `.setting-row-stack` only changes align-items,
+   never flex-direction (every other stack row here has exactly one control
+   block next to the label), so two separate children spread across the row
+   the same way the label does: the grid pinned near the label, the name box
+   and Save button pushed out to the far right with a gap between, reported
+   directly with a screenshot. `flex: 1 1 auto` (not this app's usual
+   `.setting-control` flex:0, sized for a color input or a select) because the
+   grid genuinely needs the row's full remaining width to lay out more than
+   one column. */
+.custom-themes-block {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 100%;
+}
+/* INBOX 779 ("designed awkwardly"): the label sat in a left column beside one
+   card, the name box and Save wrapped onto two lines, and the reset buttons hung
+   under the whole thing. Now the label heads the section, the cards run the
+   full width, the name and Save share a row, and the two resets are a row of
+   their own under a hairline. */
+/* A flex-basis written for a row (14rem) is a height in a column. */
+.setting-row.custom-themes-row > .setting-label {
+  flex: 0 0 auto;
+}
+.theme-reset-row {
+  flex-wrap: wrap;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+}
+#settings-modal .settings-section .theme-reset-row {
+  margin-top: var(--space-4);
+}
