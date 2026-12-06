@@ -71,13 +71,19 @@ def schedule(kind: str) -> str:
 
 def overview() -> dict[str, dict]:
     """kind -> what the Background jobs list adds to a pass's last run."""
+    #: One look at the runs in flight for all seven kinds, not a snapshot of
+    #: every run per kind (L-ui-modernisation-308, /jobs/last-runs 3025 ms).
+    live = jobruns.live_kinds()
     return {
-        kind: {"schedule": schedule(kind), "can_run": True, "stoppable": kind in STOPPABLE, "running": running(kind)}
+        kind: {
+            "schedule": schedule(kind), "can_run": True, "stoppable": kind in STOPPABLE,
+            "running": running(kind, live),
+        }
         for kind in PASS_KINDS
     }
 
 
-def running(kind: str) -> bool:
+def running(kind: str, live: set[str] | None = None) -> bool:
     if kind == "autonomous":
         from tessellate.ai import autonomous
 
@@ -87,9 +93,7 @@ def running(kind: str) -> bool:
             return True
     # A scheduled run the pool never queued (start-up housekeeping) is
     # running too, and Stop on its row has to find it.
-    from tessellate.core import jobruns
-
-    return any(run["kind"] == kind for run in jobruns.live())
+    return kind in (jobruns.live_kinds() if live is None else live)
 
 
 def stop_requested(kind: str) -> bool:

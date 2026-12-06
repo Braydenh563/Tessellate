@@ -638,3 +638,19 @@ def test_a_pressed_jobs_line_is_asked_again_until_it_changes():
     assert "const JOB_LINE_WATCH_MS = 30000;" in text
     assert "line.textContent === before && Date.now() < until) setTimeout(look, 1500);" in text
     assert "setTimeout(refreshJobRuns, 3000);" not in text
+
+
+def test_the_overview_reads_the_runs_in_flight_once_not_a_snapshot_per_kind(client, monkeypatch):
+    """L-ui-modernisation-308: /jobs/last-runs took 3025 ms in the owner's log.
+    The table is one row per kind (primary key), so row count is not the cost;
+    `passes.overview` built every live run's snapshot once per pass kind."""
+    from tessellate.core import passes
+
+    snapshots = []
+    monkeypatch.setattr(jobruns.Run, "snapshot", lambda self: snapshots.append(self) or {"kind": self.kind})
+    with jobruns.job_run("backup"):
+        out = passes.overview()
+        assert out["backup"]["running"] is True
+        assert out["maintenance"]["running"] is False
+    assert snapshots == []
+    assert _runs(client)["backup"]["ran"] is True

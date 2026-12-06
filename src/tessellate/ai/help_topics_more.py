@@ -1467,7 +1467,7 @@ MORE_TOPICS.append({
         "never shows that plan again, and a later note that shares the plan's "
         "words does the same on its own. A confirmed pattern's ... menu has Edit "
         "(your own words, or what it is about; its tag still reaches it), Not right "
-        "and Remove, each with an Undo, and a plan's Done; Settings, What it remembers lists every confirmed pattern with "
+        "and Remove, each with an Undo, and a plan's Done. When two confirmed cards rest on the same notes, Merge puts the other into this one and its tag still reaches it; Settings, What it remembers lists every confirmed pattern with "
         "the day you confirmed it and its notes, to manage them in one place."
     ),
     "badge": {"label": "Dashboard", "tab": "dashboard"},

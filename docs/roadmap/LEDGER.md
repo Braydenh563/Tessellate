@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 4 | 1 | 2 | 3 | 5 |
+| ui-modernisation | 0 | 3 | 1 | 2 | 3 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 14 | 1 | 2 | 8 | 15 |
+| all | 0 | 13 | 1 | 2 | 8 | 14 |
 
 ## graph
 - [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
@@ -37,9 +37,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-308** `ui-modernisation` open, M: Owner lag log 12-05: forced layouts and slow /jobs/last-runs. From owner 2026-12-05 lag log. Evidence: Owner log forced layouts: phone-shell tab click 129 ms, router popstate 172 ms, ocrScheduleFitDock 169 ms, ocr-regions json 371 ms, diagram-suggest onload/onclick ~190 ms, settings-btn 107 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlasRigWakeFirstLook 52 ms, avatars-notice onpointermove 62 ms, atlas-motion idle 838 ms/s on reminders, /jobs/last-runs 3025 ms.
 - [ ] **L-ui-modernisation-309** `ui-modernisation` open, S: Ask: the caret can sit after the placeholder (ghost) text in #question. From owner 2026-12-06 (screenshot). Evidence: Owner verbatim: 'I can sometimes manage to put my typing carete after the ghost text in the ask tab search bar'. Screenshot: Ask your notebook, #question shows 'e.g. What jokes have I saved?' with the caret drawn after the question mark. #question is a native input placeholder (index.html:2316, data-autocorrect); a native placeholder takes no caret position, so either the value holds the example text or an overlay draws it.
-- [ ] **L-ui-modernisation-311** `ui-modernisation` open, M: Existing doubled confirmed patterns are not merged: offer a one-press merge of cards resting on the same notes. From L-ui-modernisation-306 follow-up. Evidence: src/tessellate/ai/insights.py same_habit; confirmed rows made before this fix stay doubled (Exercise and Gym)
+- [ ] **L-ui-modernisation-312** `ui-modernisation` open, M: Forced layouts from the owner's 12-05 lag log: profile in the running app (long-task observer) before changing; code read found no read-after-write in the handlers named, so each needs a measured trace. From L-ui-modernisation-308 follow-up. Evidence: owner log 12-05: ocrScheduleFitDock 169 ms (library-ocr-tools.js:708, binary-search apply/measure by design), router popstate 172 ms (router.js:229), phone-shell tab click 129 ms, settings-btn 107 ms, diagram-suggest ~190 ms, avatars-notice onpointermove 62 ms (avatars-notice.js:368, no layout read in the handler: its cost is the style recalc after class writes), ocr-regions json 371 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlas-motion idle 838 ms/s on reminders (idle loop, not touched)
 
 ## timeline
 

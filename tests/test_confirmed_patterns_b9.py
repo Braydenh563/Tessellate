@@ -330,3 +330,61 @@ def test_a_confirmed_card_has_no_empty_head_column():
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     solo = css[css.index(".learned-row-solo {") :][:200]
     assert "grid-template-columns: minmax(0, 1fr) auto" in solo and "head" not in solo
+
+
+def _doubled(client, session) -> tuple[dict, dict]:
+    """Exercise and Gym on the same four notes, as confirmed before the same-habit fix: two rows."""
+    import json
+
+    first = _confirmed(client, session)
+    keep = session.get(DerivedFact, first["id"])
+    payload = json.loads(keep.payload)
+    twin = DerivedFact(
+        entry_id=keep.entry_id, kind="confirmed", text="Gym is a hobby of yours, as you told me on 1 November.", model="you",
+        confidence=1.0, payload=json.dumps({**payload, "key": "recurrence:gym", "subject": "gym", "aliases": []}),
+    )
+    session.add(twin)
+    session.commit()
+    items = {i["id"]: i for i in client.get("/insights/confirmed").json()["items"]}
+    return items[keep.id], items[twin.id]
+
+
+def test_a_card_names_the_cards_that_rest_on_the_same_notes(client, session):
+    """L-ui-modernisation-311: the list says which other cards share three quarters of its notes."""
+    one, two = _doubled(client, session)
+    assert [t["id"] for t in one["twins"]] == [two["id"]] and one["twins"][0]["sentence"] == "Gym is a hobby of yours"
+    assert [t["id"] for t in two["twins"]] == [one["id"]]
+
+
+def test_a_card_on_other_notes_has_no_twins(client, session):
+    item = _confirmed(client, session)
+    assert item["twins"] == []
+
+
+def test_merge_folds_the_twin_into_the_card_and_unmerge_gives_it_back(client, session):
+    one, two = _doubled(client, session)
+    done = client.post(f"/insights/confirmed/{one['id']}/merge", json={"from_id": two["id"]})
+    assert done.status_code == 200
+    items = client.get("/insights/confirmed").json()["items"]
+    assert [i["id"] for i in items] == [one["id"]] and items[0]["twins"] == []
+    #: The twin's tag still reaches the card that took it.
+    assert "gym" in insights.memory(session).subjects()
+    back = client.post(f"/insights/confirmed/{one['id']}/unmerge", json={"from_id": two["id"]})
+    assert back.status_code == 200
+    assert {i["id"] for i in client.get("/insights/confirmed").json()["items"]} == {one["id"], two["id"]}
+    assert insights.memory(session).confirmed["recurrence:gym"]["id"] == two["id"]
+
+
+def test_merge_refuses_a_card_that_is_not_a_twin(client, session):
+    item = _confirmed(client, session)
+    assert client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": item["id"]}).status_code == 422
+    assert client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": 99999}).status_code == 404
+
+
+def test_the_merge_item_is_in_the_menu_and_the_guide_says_it():
+    from tessellate.ai import help_chat
+
+    menu = (ROOT / "frontend" / "js" / "confirmed-patterns.js").read_text(encoding="utf-8")
+    assert "about.twins" in menu and "/merge" in menu and "/unmerge" in menu
+    patterns = next(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "patterns")
+    assert "Merge" in patterns and "same notes" in patterns
