@@ -9,10 +9,9 @@ list names each session's device and last use, ends one, and states the expiry.
 
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
 
 from tessellate.api import routes_auth
-from tessellate.core import deps, lantrust, vault
+from tessellate.core import deps, lantrust
 from tests._app_js import app_js_text
 
 PASSWORD = "the owner's password"
