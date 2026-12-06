@@ -522,9 +522,9 @@ MID_TOPICS: list[dict] = [
         #: (documents-code.js); the chords are checked against the first.
         "body": (
             "A document can be code: give it the extension (fix.py, index.html). "
-            "You get syntax colours, error underlines listed in the Problems "
-            "panel, hover notes, colour swatches, indent guides and brackets "
-            "that close themselves. Spelling covers comments and strings only. Completions and snippets open as you type "
+            "You get syntax colours (PHP loads on first open), error underlines listed in the Problems "
+            "panel, hover notes, colour swatches, indent guides and self-closing "
+            "brackets. Spelling covers comments and strings only. Completions and snippets open as you type "
             "(the Code completions topic). HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type ! or ul>li*3 "
             "and press Enter or Tab; the command palette (Ctrl+K) has Emmet "
             "wrap and balance inward or outward. Keys: Shift+Alt+F formats, "
@@ -538,7 +538,7 @@ MID_TOPICS: list[dict] = [
             "output in a panel under the editor; F5 debugs it (the Debugging "
             "code topic: F9 a breakpoint, F10 steps over, F11 while debugging "
             "steps in (Focus mode otherwise), Shift+F11 steps out, Shift+F5 "
-            "stops); Stop ends it, and the panel's top edge drags its height. "
+            "stops); Stop ends it; the panel's top edge drags its height. "
             "Blocks fold from the "
             "gutter (Ctrl+Shift+[ and Ctrl+Shift+] fold and unfold, Ctrl+Alt+. toggles one, Ctrl+Alt+[ "
             "and Ctrl+Alt+] all of them). "
