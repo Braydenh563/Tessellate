@@ -8,7 +8,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from sqlalchemy.orm import Session
-from tessellate.ai.tools import _common
+import tessellate.ai.tools._common as _common
 from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.core import deps, events, private_turn
 from tessellate.ai import memory
