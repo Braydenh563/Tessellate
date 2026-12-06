@@ -27,7 +27,7 @@
     //: a gesture after the fit clears `fitCheck` instead (the zoom handler).
     //: Nor while the warm-up plays (`gcFrameIntro`): the drawn notes are on
     //: their way to the frame, not in it.
-    if (s.size !== "full" || !s.nodes.length || !s.svg || !s.zoom || s.intro) return;
+    if (s.size !== "full" || !s.nodes.length || !s.svg || !s.zoom || s.intro || s.fitPart) return;
     const t = s.transform;
     const W = s.dims.w;
     const H = s.dims.h;
