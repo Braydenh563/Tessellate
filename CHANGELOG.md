@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- One menu runner returns focus after every action. L-ui-modernisation-325.
+- Notes empty state follows state, meaning-search 503 falls back. L-ui-modernisation-324.
+- Favourite flips at once, rolls back on error. L-ui-modernisation-333.
+- Say a note is over the limit before Save. L-ui-modernisation-331.
+- Finder counts the matches, not the page. L-ui-modernisation-330.
+- One save chord pair on every note-saving surface. L-ui-modernisation-329.
+- Notes sidebar rows are tree items. L-ui-modernisation-327.
+- Link to another opens the note picker. L-ui-modernisation-328.
+- Notes sidebar is one exclusive choice. L-ui-modernisation-323.
 - Tour.js and settings-data.js back under their caps; two source-text docstrings say why. L-ui-modernisation-346.
 - A closing name field returns focus to its row; single keys hold 300 ms after a field closes. L-ui-modernisation-349.
 - Copy restores focus and says Copied, sidebar fold reports aria-expanded, Guide New chat has Undo. L-ui-modernisation-351.
