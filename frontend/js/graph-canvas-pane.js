@@ -21,6 +21,9 @@
       button.setAttribute("aria-pressed", String(on));
       button.title = on ? "Pause" : "Play through time";
       setLabel(button, on ? "ph:pause" : "ph:play");
+      button.setAttribute("aria-label", button.title);
+      //: A date announced every frame of a play is noise: said again at the stop.
+      document.getElementById("graph-time-label")?.setAttribute("aria-live", on ? "off" : "polite");
     };
     const stop = () => {
       if (gcTimePlayFrame) cancelAnimationFrame(gcTimePlayFrame);

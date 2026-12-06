@@ -4360,7 +4360,7 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Hide similarity lines weaker than this. At the left, each note keeps its two closest matches">
             </div>
             <div class="graph-view-tools">
-              <button id="graph-trace-toggle" class="doc-dock-menu-item" type="button" aria-expanded="false"
+              <button id="graph-trace-toggle" class="doc-dock-menu-item" type="button" aria-expanded="false" aria-pressed="false"
                 title="Find how two notes connect"><i class="ph ph-path ph-lead" aria-hidden="true"></i> Trace</button>
               <button id="graph-legend-toggle" class="doc-dock-menu-item" type="button"
                 title="Hide the legend" aria-label="Hide the legend" aria-expanded="true"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> Legend</button>
@@ -4645,7 +4645,7 @@ Link to another note with [[its first few words]]."></textarea>
               <p>Play moves the slider forward from the start, so the notes appear in the order you made them.</p>
             </div>
             <div class="graph-option-row">
-              <label for="graph-time-slider">Filter</label>
+              <label for="graph-time-slider">Show up to</label>
               <button id="graph-time-play" class="ghost small icon-only" type="button" aria-pressed="false"
                 title="Play through time" aria-label="Play through time"><i class="ph ph-play" aria-hidden="true"></i></button>
               <input id="graph-time-slider" class="graph-time-slider" type="range" min="0" max="100" value="100" title="Slide back in time to hide newer notes">
@@ -4654,7 +4654,7 @@ Link to another note with [[its first few words]]."></textarea>
                  aligned, rather than as a third item in a row: it is the
                  slider's value, and a value that changes width as you drag
                  must not be able to move the control it belongs to. -->
-            <span id="graph-time-label" class="muted text-sm graph-time-label">All Time</span>
+            <span id="graph-time-label" class="muted text-sm graph-time-label" aria-live="polite">All time</span>
           </details>
           </div>
           <!-- Moved out of the main toolbar strip: a corner position you set

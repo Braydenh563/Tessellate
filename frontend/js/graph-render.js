@@ -502,7 +502,7 @@ function initGraphKeyboard() {
         event.preventDefault();
         return;
       }
-      box.blur();
+      if (!GraphCanvasKit.gcClearSelection(gcTab)) box.blur();
     }
   });
 }
@@ -808,4 +808,4 @@ $("graph-search").addEventListener("input", graphSearchTyped);
 
 //: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a fetch (renderGraph),
 //: the drawing ones a frame, the local ones a fetch of their own surface.
-for (const id of ["graph-tags", "graph-attachments", "graph-unresolved"]) $(id)?.addEventListener("change", renderGraph);
+for (const id of ["graph-tags", "graph-attachments", "graph-unresolved"]) $(id)?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
