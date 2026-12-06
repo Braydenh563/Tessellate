@@ -70,5 +70,4 @@ def test_a_capped_summary_keeps_the_defining_note(client, session):
         session.commit()
         ids[content.split("\n", 1)[0]] = entry.id
     out = _ask(client, "summarise my gym notes", history=[])
-    cited = {r.get("note_id") for e in out.get("grounding", []) for r in e.get("sentences") or []}
     assert "Gym routine" in out["text"], out["text"]
