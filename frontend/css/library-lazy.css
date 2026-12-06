@@ -14505,13 +14505,15 @@ sheet-host.doc-history-dialog {
   margin-inline: auto;
   box-sizing: border-box;
 }
-.doc-hint-code {
+.doc-hint-code,
+.doc-hint-diagram {
   display: none;
 }
 #tab-documents.doc-is-code .doc-hint-prose {
   display: none;
 }
-#tab-documents.doc-is-code .doc-hint-code {
+#tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
+#tab-documents.doc-is-diagram .doc-hint-diagram {
   display: block;
 }
 /* The head is a strip inside the panel, under the panel's own top edge: its

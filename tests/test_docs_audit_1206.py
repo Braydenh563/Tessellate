@@ -106,3 +106,14 @@ def test_a_slash_word_that_matches_nothing_says_so():
     assert 'label: "No command matches"' in body and 'none.setAttribute("aria-disabled", "true");' in body
     design = (JS.parents[1] / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "`.editor-menu-empty` row" in design
+
+
+def test_a_diagram_hint_names_the_builder_keys():
+    """Row 12: under a diagram the hint named Ctrl+J and Ctrl+Shift+Enter, which do nothing there."""
+    html = (JS.parent / "index.html").read_text(encoding="utf-8")
+    line = html[html.index('<p class="muted doc-hint doc-hint-diagram">'):]
+    line = line[: line.index("</p>")]
+    assert "<kbd>Insert</kbd>" in line and "<kbd>J</kbd>" not in line and "<kbd>Enter</kbd> renames" in line
+    css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert "#tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code," in css
+    assert "#tab-documents.doc-is-diagram .doc-hint-diagram {" in css

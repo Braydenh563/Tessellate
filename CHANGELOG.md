@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: A diagram's hint line names the builder's keys (Enter, Insert, Delete, Ctrl+Z) instead of the code file's Ctrl+J and Ctrl+Shift+Enter (L-documents-136).
 - Fixed: Locking with a document open no longer empties it: the lock stops every save of the emptied editor, and unlock opens the document again with its unsaved words (L-documents-146).
 - Fixed: Typing a "/" word that matches no block shows "No command matches" until Escape or a space, instead of closing without a word (L-documents-145).
 - Fixed: Replace in every document asks "This changes 4 matches in 2 documents. Press again to replace." in plain sentences (L-documents-142).
