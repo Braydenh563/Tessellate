@@ -34,6 +34,16 @@ _NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "e
 _OWNS_IT = re.compile(r"\b(?:in your note|you noted)\b", re.I)
 
 
+def _address_of(view: NoteView) -> str:
+    """The in-app address of a source that is not a note, by its own id ("" for a note or a web page)."""
+    from tessellate.ai import tool_say_links
+
+    own = view.note.get("source_id", view.id)
+    if view.kind == "document":
+        return tool_say_links.document_at(own)
+    return tool_say_links.board_at(own) if view.kind in ("board", "map") else ""
+
+
 class _Answer:
     """The answer as tagged parts, the text being their join:
 
@@ -181,12 +191,31 @@ class _Answer:
         quotes (owner 2026-11-10: the same name in lists, compare and prose)."""
         self.last_note = view.id
         self.named.add(view.id)
+        address = _address_of(view)
+        if address:
+            #: A document, board or map named in an answer opens on click (L-chat-309): the page links a note's
+            #: name from its source row, but nothing linked "Document **Diagram**", which read as gone.
+            self.address("[")
         if view.titled:
             self.t("bold")
             self.parts.append(("title", view.title, view.id))
-            return self.t("bold")
-        self.parts.append(("title", self._first_line(view), view.id))
-        return self
+            self.t("bold")
+        else:
+            self.parts.append(("title", self._first_line(view), view.id))
+        if not address:
+            return self
+        self._source_row(view)
+        return self.address(f"]({address})")
+
+    def _source_row(self, view: NoteView) -> None:
+        """A row for a document, board or map the answer names, once: the page lists it under Sources by its
+        kind and own id, never as the note that shares its number (L-chat-309)."""
+        own = view.note.get("source_id", view.id)
+        if any(row.get("note_id") == own and row.get("kind") == view.kind for row in self.rows):
+            return
+        name = view.title if view.titled else self._first_line(view)
+        self.rows.append({"sentence": name, "note_id": own, "start": 0, "end": 0, "score": 1.0, "verdict": "supported",
+                          "label": name, "title": name, "kind": view.kind, "said": "named"})
 
     @staticmethod
     def _first_line(view: NoteView) -> str:
