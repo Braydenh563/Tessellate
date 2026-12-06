@@ -55,3 +55,10 @@ def test_a_note_opened_from_the_list_is_a_step_of_the_one_history():
     assert 'recordTabVisit("notes", `note:${id}`' in text
     nav = frontend_text("navigation.js")
     assert "title: prev ? `Back to ${entryLabel(prev)}`" in nav
+
+
+def test_a_dock_that_is_not_shown_is_not_measured():
+    """L-general-165: a hidden dock reported width 0 and `fitDock` read `offsetParent` on it, a
+    layout read per hidden dock per tab switch (4 to 12 fits a press, 7 of 12 on a hidden dock)."""
+    init = frontend_text("phone-dock-folding.js").split("function initDockFolding()", 1)[1]
+    assert "!owner?.clientWidth" in init.split("docks.forEach(fitDock)", 1)[0]
