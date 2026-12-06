@@ -94,7 +94,8 @@ def test_the_timeline_scroll_does_its_work_once_a_frame():
     span = function_body(source, "timelineDensitySpan")
     assert "timelineSpanCache.density === timelineDensity" in span
     window_ = function_body(source, "drawTimelineWindow")
-    assert 'getAttribute("y") !==' in window_
+    # Still written only when it moves; a data attribute and a transform since L-general-160 (no SVG repaint).
+    assert 'window_.dataset.y !== String(yNew)' in window_
 
 
 def test_the_strip_window_comes_from_an_observer_not_hit_tests():

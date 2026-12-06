@@ -55,15 +55,10 @@ function drawTimelineWindow() {
   if (strip.classList.contains("hidden")) return;
   const span = timelineDensitySpan();
   if (!span) return;
-  //: **The rows on screen, from what the browser already knows** (libtl-0926).
-  //: This used to probe with up to sixteen `elementFromPoint` calls a frame
-  //: (several, because a sticky bucket header and the gap between the two
-  //: columns of the month and year densities both hide a row from a single
-  //: probe), and each probe after a scroll made the page lay itself out: 35
-  //: layouts a second while scrolling a thousand-note feed. An observer is
-  //: told which rows cross the scroll box's edges after the browser's own
-  //: layout, with no read here, and the newest and oldest of those are the
-  //: two ends of the window whichever column or header they sit beside.
+  //: **The rows on screen, from what the browser already knows** (libtl-0926). Up to sixteen `elementFromPoint`
+  //: probes a frame (a sticky header or the gap between two density columns hides a row from one probe) each laid
+  //: the page out after a scroll: 35 layouts a second on a thousand-note feed. An observer is told which rows cross
+  //: the box's edges after the browser's own layout; the newest and oldest are the window's two ends.
   let top = null;
   let bottom = null;
   for (const el of timelineOnScreen) {
@@ -84,14 +79,15 @@ function drawTimelineWindow() {
   const from = y(top);
   const to = y(bottom);
   const window_ = $("timeline-scrubber-window");
-  // A floor of 6 units, or a window over one busy day is a hairline nobody
-  // can see and nobody can aim at. Written only when it moves by half a unit
-  // or more: each write restyles and repaints the strip, and a scroll that
-  // stays inside one bucket does not move it at all (libtl-0926).
+  // A floor of 6 units, or a window over one busy day is a hairline nobody can see or aim at. Written only when it
+  // moves by half a unit or more; a scroll inside one bucket does not move it at all (libtl-0926).
   const yNew = Math.round(Math.min(from, to) * 2) / 2;
   const hNew = Math.round(Math.max(6, Math.abs(to - from)) * 2) / 2;
-  if (window_.getAttribute("y") !== String(yNew)) window_.setAttribute("y", String(yNew));
-  if (window_.getAttribute("height") !== String(hNew)) window_.setAttribute("height", String(hNew));
+  const place = `translateY(${yNew / 10}%) scaleY(${hNew / TIMELINE_SCRUBBER_HEIGHT})`;
+  if (window_.dataset.y !== String(yNew) || window_.style.transform !== place) {
+    window_.dataset.y = String(yNew);
+    window_.style.transform = place;
+  }
 }
 
 //: Click or drag to go there. The strip is linear in time, so a position on it
@@ -520,6 +516,19 @@ function timelineScrollToToday() {
 //: Graph boxes use, and a repaint costs no request.
 let timelineSearchDebounceTimeout;
 
+//: While the feed scrolls the row hover fade and the breathing marks hold: they restyled every frame (L-general-160).
+//: The marks move again once the wheel rests; the hover waits for the pointer to move (a resting pointer's row faded in: 12 repaints a scroll).
+function timelineHoldWhileScrolling() {
+  let still = 0;
+  const marks = (on) => { for (const art of document.querySelectorAll(".emblem-art")) art.classList.toggle("is-held", on); };
+  const hold = (on) => { $("timeline-scroll").toggleAttribute("data-feed-scrolling", on); marks(on); };
+  const moved = () => { if (!still) hold(false); };
+  $("timeline-scroll").addEventListener("scroll", () => {
+    if (!still) hold(true); else clearTimeout(still);
+    still = setTimeout(() => { still = 0; marks(false); $("timeline-scroll").addEventListener("pointermove", moved, { once: true, passive: true }); }, 150);
+  }, { passive: true });
+}
+
 onSurface("timeline", () => {
   //: **The next page is asked for by a sentinel, not by a scroll read** (L-general-160): the
   //: callback that read three scroll metrics on every scroll frame paid
@@ -534,13 +543,7 @@ onSurface("timeline", () => {
     sentinel.observe(more);
   }, { root: $("timeline-scroll"), rootMargin: "0px 0px 600px 0px" });
   sentinel.observe(more);
-  //: While the feed scrolls the row hover fade and the breathing marks hold: they restyled every frame (L-general-160).
-  let still = 0;
-  const hold = (on) => { $("timeline-scroll").toggleAttribute("data-feed-scrolling", on); for (const art of document.querySelectorAll(".emblem-art")) art.classList.toggle("is-held", on); };
-  $("timeline-scroll").addEventListener("scroll", () => {
-    if (!still) hold(true); else clearTimeout(still);
-    still = setTimeout(() => { still = 0; hold(false); }, 150);
-  }, { passive: true });
+  timelineHoldWhileScrolling();
   //: The popover is wired once and its trigger is static markup. The grid is
   //: built by the shell's `_beforeOpen`, so it is placed at its real size; a
   //: listener on the button never ran, because the shared capture listener in

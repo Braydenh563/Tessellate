@@ -815,6 +815,8 @@ const timelineWindow = { win: null, heights: new Map(), density: "", left: 0, ro
 
 //: The table is windowed the same way (L491): 1,214 rows were 13,375 nodes and
 //: a 246ms sort; its shells are `<tr>`s, its density "table".
+//: Rows a frame builds at once while the feed scrolls (`rowWindowQueue`): one repaint per batch, not per two rows.
+const TIMELINE_ROW_BATCH = 20;
 function newTimelineWindow(density) {
   timelineWindow.win?.stop();
   if (timelineWindow.density !== density) timelineWindow.heights.clear();
@@ -825,6 +827,7 @@ function newTimelineWindow(density) {
     heights: timelineWindow.heights,
     guess: TIMELINE_ROW_GUESS[density] || TIMELINE_ROW_GUESS.full,
     shell: table ? "tr" : "li",
+    batch: TIMELINE_ROW_BATCH,
     keyOf: (row) => row.key,
     tag: (li, row) => { li.dataset.key = row.key; },
     build: table ? timelineTableRow : (row) => timelineWindow.rows.row(row.key, "", () => timelineRowElement(row, density)),
