@@ -39,7 +39,7 @@ jobs:
           - leg: sweeps-b
             sweeps: "imagecardfoot maptwokinds mapmidpan tourdim toursteps animcost mapdoors companionscroll companionbeats profilelook companionpin companionreact libtlscroll wbshapetext calheadalign touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreader docfallback dockeyboard"
           - leg: sweeps-c
-            sweeps: "wbtopbar spinners asktab slashicons uitrio noteobject canvasconventions companionperf maplinkcue deskcpu"
+            sweeps: "wbtopbar spinners asktab slashicons uitrio noteobject canvasconventions companionperf maplinkcue deskcpu boottabs"
           - leg: fonts-a
             sweeps: "fontmatrix"
             fonts: "system,serif,mono"

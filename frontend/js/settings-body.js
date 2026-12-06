@@ -238,7 +238,9 @@ function surfaceBuild(name) {
   window.localizeStaticChords?.(host);
   window.stampShortcutTitles?.(host);
   //: A dialog that is a bottom sheet on a phone (the meeting dialog) gets its classes now.
-  window.phoneSheetDialogs?.();
+  //: After the running script, never inside it: a surface built during boot (Chat as the
+  //: last tab) reached phone-shell.js before its `const PHONE_TABS` and broke the boot.
+  queueMicrotask(() => window.phoneSheetDialogs?.());
   //: And the scrolling strips' fade and reveal (L419: the Library tabs had neither).
   for (const bar of host.querySelectorAll?.(".edge-fade") || []) window.edgeFadeWire?.(bar);
   //: The "Press / for blocks" hint went on the boxes present at DOM ready; this surface's are new.

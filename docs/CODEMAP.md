@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9465, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 13000, test files 3767, tests 27184, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9465, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 13000, test files 3767, tests 27185, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9465)
 
@@ -27,9 +27,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `onSurface` | frontend/js/settings-body.js:265 |
+| `onSurface` | frontend/js/settings-body.js:267 |
 | `surfaceBuild` | frontend/js/settings-body.js:222 |
-| `surfaceFind` | frontend/js/settings-body.js:253 |
+| `surfaceFind` | frontend/js/settings-body.js:255 |
 
 ### frontend/js/app.js (43)
 
@@ -3202,7 +3202,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `addBubble` | frontend/js/chat-turn.js:1071 |
 | `appendRunResumeControls` | frontend/js/chat-turn.js:965 |
-| `askSkillInputs` | frontend/js/chat-turn.js:1611 |
+| `askSkillInputs` | frontend/js/chat-turn.js:1613 |
 | `assistantMessageActions` | frontend/js/chat-turn.js:1282 |
 | `chatAttachmentStrip` | frontend/js/chat-turn.js:840 |
 | `chatSendTurn` | frontend/js/chat-turn.js:22 |
@@ -3211,16 +3211,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `continueRunControls` | frontend/js/chat-turn.js:1475 |
 | `deleteChatTurn` | frontend/js/chat-turn.js:1417 |
 | `forkFromBubble` | frontend/js/chat-turn.js:1520 |
-| `manualPauseControls` | frontend/js/chat-turn.js:1549 |
+| `manualPauseControls` | frontend/js/chat-turn.js:1551 |
 | `markAnswerNotRight` | frontend/js/chat-turn.js:1222 |
-| `markFollowup` | frontend/js/chat-turn.js:1575 |
+| `markFollowup` | frontend/js/chat-turn.js:1577 |
 | `mountChatTimer` | frontend/js/chat-turn.js:794 |
 | `offerFollowups` | frontend/js/chat-turn.js:680 |
 | `offerReminder` | frontend/js/chat-turn.js:619 |
 | `paintChatTimer` | frontend/js/chat-turn.js:781 |
 | `regenerateAsItems` | frontend/js/chat-turn.js:1252 |
 | `regenerateWithItems` | frontend/js/chat-turn.js:1267 |
-| `removeChatBubble` | frontend/js/chat-turn.js:1599 |
+| `removeChatBubble` | frontend/js/chat-turn.js:1601 |
 | `renderRecordsDetails` | frontend/js/chat-turn.js:1373 |
 | `revalidateSelection` | frontend/js/chat-turn.js:563 |
 | `saveFollowups` | frontend/js/chat-turn.js:766 |
@@ -33895,7 +33895,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27184)
+## Tests (27185)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34895,7 +34895,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_contradictions_l_chat_8.py | 6 |
 | tests/test_control_edge.py | 6 |
 | tests/test_conversation_archive.py | 5 |
-| tests/test_conversation_fork.py | 11 |
+| tests/test_conversation_fork.py | 12 |
 | tests/test_conversation_retention.py | 7 |
 | tests/test_conversations_api.py | 37 |
 | tests/test_convert_zones_1617.py | 5 |

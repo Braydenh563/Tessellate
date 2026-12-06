@@ -1522,14 +1522,16 @@
       return toast("Nothing to fork yet, ask something first.");
     }
     //: Which turn this is: count the assistant bubbles before it. `up_to` is a
-    //: turn index on the server, and a turn is one question and its answer.
+    //: turn index on the server (0-based, inclusive), and a turn is one question
+    //: and its answer: the first answer is turn 0 (audit 2026-12-06: `index + 1` forked
+    //: one turn too many and 422d on the last answer).
     const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
     const index = bubbles.indexOf(bubble);
     if (index === -1) return;
     try {
       const fork = await apiJson(`/conversations/${chatConv.id}/fork`, {
         method: "POST",
-        body: JSON.stringify({ up_to: index + 1 }),
+        body: JSON.stringify({ up_to: index }),
       });
       await loadConversationList();
       chatWriteRecord("chatForkUndo", fork);
