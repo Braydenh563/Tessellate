@@ -273,3 +273,17 @@ def _without_chatter(text: str) -> str:
     """`text` without its greeting, filler and the assistant's name; unchanged when nothing else is left."""
     rest = _CHATTER.sub("", text, count=1)
     return rest if rest.strip() else text
+
+
+def _names_a_tag(lead, tail, tags: str) -> bool:  # noqa: ANN001
+    """"remove #books from the dune note": a #token is a tag, whatever the verb (L-chat-348)."""
+    return bool(lead or tail or tags.lstrip().startswith("#"))
+
+
+def _append_or_tag(found: dict | None, words: str) -> dict | None:
+    """"add #books to the dune note" tags it; the #token is never the words of an append (L-chat-348)."""
+    if not (found and found.get("single", True)):
+        return None
+    if re.fullmatch(r"(?:#[\w-]+\s*)+", words):
+        return {"intent": "tag", **found, "tags": _tags(words)}
+    return {"intent": "append", **found, "single": True, "content": _cap(words)} if words else None

@@ -43,7 +43,7 @@ from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
 from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, _navigate, _new_note, _pin, _plan_navigate)
 
@@ -95,11 +95,6 @@ _TAG_TAIL = lazy_compile(r" (?:tags?|labels?)$", re.I)
 
 
 _NOTE_ABOUT = re.compile(r"^(?:the |this |my )?(?:note|entry) (?:about|on|called|named|titled) (.+)$", re.I)
-
-
-def _names_a_tag(lead, tail, tags: str) -> bool:  # noqa: ANN001
-    """"remove #books from the dune note": a #token is a tag, whatever the verb (L-chat-348)."""
-    return bool(lead or tail or tags.lstrip().startswith("#"))
 
 
 def _untag(text: str) -> dict | None:
@@ -238,15 +233,6 @@ def _starter_place(found: dict | None, target: str) -> bool:
     composer's own (starter acts), not an append to a note found by name."""
     about = str((found or {}).get("about", "")).lower()
     return bool(re.fullmatch(r"(?:my )?(?:journal|diary)", target.strip().lower()) or about.startswith(("today", "yesterday", "tomorrow", "daily")))
-
-
-def _append_or_tag(found: dict | None, words: str) -> dict | None:
-    """"add #books to the dune note" tags it; the #token is never the words of an append (L-chat-348)."""
-    if not (found and found.get("single", True)):
-        return None
-    if re.fullmatch(r"(?:#[\w-]+\s*)+", words):
-        return {"intent": "tag", **found, "tags": _tags(words)}
-    return {"intent": "append", **found, "single": True, "content": _cap(words)} if words else None
 
 
 def _append(text: str) -> dict | None:
