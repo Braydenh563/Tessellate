@@ -204,6 +204,10 @@ function updatePeekAvailability(section) {
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
 async function openSettingsModal(section = "models", scrollToId = null) {
+  //: The body is a file fetched on the first open (L-world-class-760), begun at the gear under the pointer; an open
+  //: that comes first (the palette, a link, a key) waits for it here, before the build would read it with a blocking
+  //: request (L-general-161). Later opens stay synchronous.
+  if (SURFACES.pending("settings")) await SURFACES.load("settings");
   //: Built first: the control lookups below read the lazy body (settings-body.js).
   surfaceBuild("settings");
   if (scrollToId && window.openAppearancePanel?.reveal?.($(scrollToId))) return; // a setting the panel holds is shown there
@@ -215,9 +219,6 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: when the control is not in the markup at all.
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
-  //: The body is a file fetched on the first open (L-world-class-760), begun at the gear under the pointer; only
-  //: an open that comes first, from the palette, a link or a key, waits for it. Later opens stay synchronous.
-  if (SURFACES.pending("settings")) await SURFACES.load("settings");
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
