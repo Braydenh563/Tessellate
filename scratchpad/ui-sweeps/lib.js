@@ -258,7 +258,15 @@ async function boot(opts={}) {
   //: choice function once unlocked, and the data-theme is checked.
   {
     const want = process.env.THEME || 'light';
-    await page.evaluate((t) => { if (document.documentElement.dataset.theme !== t && typeof applyThemeChoice === 'function') applyThemeChoice(t); }, want).catch(() => {});
+    //: **Through the app's own quiet window** (CI toursteps and deepflows, 2026-12-06): a theme the sweep corrects is
+    //: a look change like any other, and settings history raises "Theme: dark to light" with an Undo for 10 s,
+    //: at the bottom of a 390 window over Save, so `createNote`'s click timed out behind it. `settingsLook.quiet` is
+    //: the window the Appearance buttons use to keep their own toast; the correction is not a person's act.
+    await page.evaluate((t) => {
+      if (document.documentElement.dataset.theme === t || typeof applyThemeChoice !== 'function') return;
+      if (typeof settingsLook !== 'undefined') settingsLook.quiet = Date.now() + 5000;
+      applyThemeChoice(t);
+    }, want).catch(() => {});
     await page.waitForTimeout(400);
     const got = await page.evaluate(() => document.documentElement.dataset.theme).catch(() => '');
     if (got !== want) console.log('BOOT-WARN: data-theme is', JSON.stringify(got), 'not', want);
@@ -270,6 +278,7 @@ async function boot(opts={}) {
     if (typeof prefs === 'undefined' || typeof applyAppearance !== 'function') return;
     const now = prefs.get('font', '');
     if (f ? now === f : !now) return;
+    if (typeof settingsLook !== 'undefined') settingsLook.quiet = Date.now() + 5000;
     if (f) prefs.set('font', f); else prefs.remove('font');
     applyAppearance();
   }, process.env.FONT || '').catch(() => {});
