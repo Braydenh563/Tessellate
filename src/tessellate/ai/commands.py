@@ -37,7 +37,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, surface_acts, task_acts, template_acts, when
-from tessellate.ai import act_registry, act_steps, commands_targets, recognise
+from tessellate.ai import act_registry, act_steps, commands_targets, every_bare, recognise
 from tessellate.ai import composer_calendar
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
@@ -202,7 +202,7 @@ def _other_splits(body: str, first: int) -> dict:
 
 #: Verbs that put words on a note; the flag says the target must be a note or
 #: a list-like name, so "put this note in projects" stays a filing.
-_APPEND_VERBS = {"add": False, "append": False, "put": True, "stick": True, "pop": True, "tack": True, "update": True}
+_APPEND_VERBS = {"add": False, "append": False, "put": True, "stick": True, "pop": True, "tack": True, "update": True, "write": True, "jot": True}
 _APPEND_EXCEPT = ("add tag", "add the tag", "add a tag", "add label", "add the label", "add a reminder", "add a note")
 _LINE_NOUN = lazy_compile(r"^(?:a |one |another )?(?:line|bullet|item|entry|point|row)s? (?:on )?(?=to |onto |on to |in |into )", re.I)
 _LISTISH = ("list", "checklist", "log", "journal", "diary", "tracker")
@@ -449,7 +449,7 @@ _EVERY_ACT = re.compile(rf"^every\s+(?P<day>{recognise.WEEKDAY_WORD.pattern}|day
 
 
 def _every_act(command: str, now: datetime, locale: str | None) -> dict | None:
-    found = _EVERY_ACT.match(" ".join(command.split()).rstrip(".!?"))
+    found = (lambda said: _EVERY_ACT.match(said) or every_bare.match(said))(" ".join(command.split()).rstrip(".!?"))
     return _reminder(f"remind me every {found.group('day')} to {found.group('act')}", now, locale) if found else None
 
 
