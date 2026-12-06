@@ -348,11 +348,24 @@ def accepted_offer(question: str, history: list[dict] | None, now: datetime | No
     if not history or not is_yes(question):
         return None
     lines = [ln.strip(" *_") for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
+    if studied := study_yes(question, history):
+        return studied
     found = _REMIND_OFFER.match(lines[-1]) if lines else None
     if not found:
         return _note_offer_sentence(lines)
     action = re.sub(r"\byour\b", "my", found.group("action").strip().rstrip("?."), flags=re.I) if found.group("every") else found.group("action").strip().rstrip("?.")
     return f"remind me to {action}" + (f" {found.group('every').replace('each', 'every')}" if found.group("every") else "")
+
+
+def study_yes(question: str, history: list[dict] | None) -> str | None:
+    """The quiz or deck a bare yes starts when the answer before ended with
+    "Say yes to ..." (L-chat-301): "sure" after "quiz me" was a search for "quiz"."""
+    from tessellate.ai import composer_study_base  # lazy: the study readers load on first use
+
+    if not history or not is_yes(question):
+        return None
+    lines = [ln for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
+    return composer_study_base.yes_taken(lines[-1]) if lines else None
 
 
 def held_offer(question: str, history: list[dict] | None) -> str | None:

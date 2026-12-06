@@ -49,6 +49,10 @@ _SUMMARY = lazy_compile(
     rf"what(?:['’]?s| is) the (?:gist|summary|point|main idea)\s+{_FROM})\s*(?P<t>.*)$", re.I)
 
 _WHOLE_NOTEBOOK = lazy_compile(r"^(?:all |every |each )?(?:of )?(?:my |the )?(?:notes|notebook|everything|stuff)$", re.I)
+#: "a mix of my notes", "everything", "all my notes": a quiz over the newest
+#: notes with enough to ask about (`askable`), named "your notes" (L-chat-301).
+MIX = lazy_compile(r"^(?:a\s+)?(?:mix(?:ed)?|random|anything|everything|all(?:\s+of\s+them)?|(?:all\s+(?:of\s+)?)?(?:my|your|the)\s+notes|all\s+notes|the\s+lot)"
+                   r"(?:\s+(?:of|from)\s+(?:(?:all\s+(?:of\s+)?)?(?:my|your|these|them|the)(?:\s+notes)?|everything))?$", re.I)
 _ASKED_ON = lazy_compile(r"\b(?:in|using)\s+(?:\d+|a few|some)\s+(?:bullet points?|bullets|sentences|lines|points)\.?$", re.I)
 _FILLER = lazy_compile(r"\b(?:please|pls|thanks|thank you|for me|now)\b|[?.!]+$", re.I)
 
@@ -210,11 +214,19 @@ def _which_note(ctx: Ctx, what: str, verb: str) -> Reply:
     return Reply(text + "\n\nA few that have enough to work with: " + "; ".join(f"“{n}”" for n in names) + ".", asks=[f"{verb} {n}" for n in names])
 
 
+def askable(ctx: Ctx, count: int = 4) -> list[dict]:
+    """The newest notes with enough to quiz on: three questions each, else two
+    (a quiz's least). A mixed quiz and every pick of sources read these."""
+    return _newest_with_cards(ctx, count, 3) or _newest_with_cards(ctx, count, 2)
+
+
 def _bare(ctx: Ctx, topic: str) -> bool:
-    """A quiz or deck asked for with no topic and no open note: "quiz me",
-    "make flashcards" (L-chat-283). "This note" with a note open is not bare."""
+    """A quiz or deck asked for with no topic: "quiz me", "make flashcards"
+    (L-chat-283). The page sends the note opened last even with Chat in front,
+    so only "this note" reads the open note; "quiz me" alone never does: it
+    quizzed a 23-word note the owner had opened earlier (L-chat-301)."""
     cleaned = _FILLER.sub(" ", topic or "").strip(" ,")
-    return (not cleaned or bool(_THIS.match(cleaned))) and not any(n.get("id") in ctx.open_ids for n in ctx.notes)
+    return not cleaned or (bool(_THIS.match(cleaned)) and not any(n.get("id") in ctx.open_ids for n in ctx.notes))
 
 
 def _sources_of(notes: list[dict]) -> tuple[list[str], list[str]]:
@@ -223,22 +235,72 @@ def _sources_of(notes: list[dict]) -> tuple[list[str], list[str]]:
     return categories, sorted({str(t) for n in notes for t in n.get("tags") or []})[:2]
 
 
-def _which_source(ctx: Ctx, what: str, verb: str) -> Reply:
-    """Ask which topic, category, tag or note a quiz or deck should come from
-    (the owner, 2026-12-05: never pick one unasked), with a chip per likely
-    source: the newest notes with material, then the category most of them share."""
-    near = _newest_with_cards(ctx)
-    names = [composer_frame.note_title(n) for n in near if composer_frame.note_title(n)]
-    if not names:
+#: The line a study reply ends with when a bare yes has something to start
+#: (L-chat-301): `yes_taken` reads it back as the words the yes stands for.
+YES_MIX = "Say yes to start a mixed quiz from these notes."
+_YES_LINE = lazy_compile(r"^Say yes (?:to start (?P<mix>a mixed quiz from these notes)|to start with “(?P<one>.+)”|for flashcards from “(?P<deck>.+)”"
+                         r"|to retry the \d+ you missed|for another round on “(?P<again>.+)”)\.$")
+
+
+def yes_taken(line: str) -> str | None:
+    """What a bare yes says after a study reply whose last line offers it."""
+    found = _YES_LINE.match(line.strip(" *_"))
+    if found is None:
+        return None
+    if found.group("mix"):
+        return "quiz me on a mix of my notes"
+    if one := found.group("one") or found.group("again"):
+        return f"quiz me on {one}"
+    return f"make flashcards from {found.group('deck')}" if found.group("deck") else "retry the ones I missed"
+
+
+def _nothing_askable(ctx: Ctx, what: str, lead: str = "") -> Reply:
+    """No note has enough to ask about: one plain sentence and one action. How
+    a note becomes askable is the Guide's (studyhelp), never this line's."""
+    if not ctx.notes:
         return Reply(compose.say("study_nonotes", ctx.mood))
+    said = f"{lead}, and no other note has enough in it yet." if lead else f"None of your notes has enough in it to {what} yet."
+    return Reply(said, asks=["How do I quiz myself?"])
+
+
+def _choices(ctx: Ctx, head: str, what: str, verb: str, near: list[dict], *, thin: bool = False) -> Reply:
+    """`head`, then the notes with enough to work with (a chip each), a
+    category or tag, and the yes line: a mixed quiz over them, or the first."""
+    names = [composer_frame.note_title(n) for n in near if composer_frame.note_title(n)][:3]
+    if not names:
+        return _nothing_askable(ctx, what, head.removesuffix(" yet.") if thin else "")
     categories, tags = _sources_of(near)
-    lines = [compose.say("study_which_source", ctx.mood, what=what), "", "Notes with enough to work with: " + "; ".join(f"“{n}”" for n in names) + "."]
+    quiz = verb.startswith("Quiz")
+    mix = quiz and len(names) > 1
+    yes = YES_MIX if mix else f"Say yes to start with “{names[0]}”." if quiz else f"Say yes for flashcards from “{names[0]}”."
+    #: A chip per kind of source (L-chat-284), the mix first: four at most.
+    asks = [f"{verb} a mix of my notes"] * mix + [f"{verb} {n}" for n in names[: 1 if mix else 2]]
+    asks += [f"{verb} my {c} notes" for c in categories[:1]] + [f"{verb} #{t}" for t in tags[:1]]
+    return Reply("\n".join([head, "", *_source_lines(names, categories, tags), "", yes]), asks=asks)
+
+
+def _source_lines(names: list[str], categories: list[str], tags: list[str]) -> list[str]:
+    lines = ["Notes with enough to work with: " + "; ".join(f"“{n}”" for n in names) + "."]
     if categories:
         lines.append("Categories: " + ", ".join(categories[:3]) + ".")
     if tags:
         lines.append("Tags: " + ", ".join(f"#{t}" for t in tags) + ".")
-    asks = [f"{verb} {n}" for n in names[:2]] + [f"{verb} my {c} notes" for c in categories[:1]] + [f"{verb} #{t}" for t in tags[:1]]
-    return Reply("\n".join(lines), asks=asks)
+    return lines
+
+
+def _which_source(ctx: Ctx, what: str, verb: str) -> Reply:
+    """Ask which topic, category, tag or note a quiz or deck should come from
+    (the owner, 2026-12-05: never pick one unasked), with a chip per likely
+    source and a yes that starts the likeliest (L-chat-301)."""
+    return _choices(ctx, compose.say("study_which_source", ctx.mood, what=what), what, verb, askable(ctx, 3))
+
+
+def too_thin(ctx: Ctx, where: str, notes: list[dict], what: str, verb: str) -> Reply:
+    """A source with too little to ask about names the notes that have enough
+    (L-chat-301); the old reply listed the parser's formats instead."""
+    ids = {n.get("id") for n in notes}
+    near = [n for n in askable(ctx, 6) if n.get("id") not in ids][:3]
+    return _choices(ctx, f"{where} is too short to {what} yet.", what, verb, near, thin=True)
 
 
 def _nothing_named(ctx: Ctx, topic: str, verb: str) -> Reply:
