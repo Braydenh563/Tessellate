@@ -625,7 +625,7 @@ function skillCard(skill, lastRun) {
     setLabel(edit, "ph:pencil-simple Edit");
     edit.addEventListener("click", async () => {
       await openSettingsModal("skills");
-      startEditingSkill(skill);
+      await skillEditor("start", skill);
     });
     footer.appendChild(edit);
   }

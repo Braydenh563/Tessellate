@@ -20,7 +20,7 @@ def _body(name: str) -> str:
 
 
 def test_more_menu_sets_a_property_through_one_undo():
-    assert '"ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection())' in _body("fillBatchMore")
+    assert '"ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection())' in JS.split("fillBatchMore.run = ", 1)[1]
     start = TAGS.index("async function openBulkProperty(ids)")
     body = TAGS[start : TAGS.index("\n}\n", start)]
     assert "await batchEach(" in body, "one toast, one Undo, the shape every batch act has"

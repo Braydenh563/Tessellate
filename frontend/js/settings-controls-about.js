@@ -159,7 +159,7 @@
       const actions = document.createElement("span");
       actions.className = "entry-actions";
       actions.appendChild(
-        smallButton("Edit", "Edit this skill", () => startEditingSkill(skill))
+        smallButton("Edit", "Edit this skill", () => skillEditor("start", skill))
       );
       actions.appendChild(
         smallButton("Delete", "Remove this skill", async () => {
@@ -186,8 +186,8 @@
     for (const skill of allSkills()) list.appendChild(skillRow(skill));
     $("skills-count").textContent = String(allSkills().length);
     renderSkillFolderLine();
-    if (!$("skill-tool-list").children.length) renderSkillToolPicker([]);
-    if (!$("skill-verify-tool").children.length) renderSkillVerifyPicker(null);
+    if (!$("skill-tool-list").children.length) skillEditor("tools", []);
+    if (!$("skill-verify-tool").children.length) skillEditor("verify", null);
   }
 
   //: Where the skills folder is and which of its files did not load (B8): a file

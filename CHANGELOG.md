@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Boot scripts back under the gzip cap: the selection bar's More menu (batch-more.js), the Settings skill form (skill-editor.js) and the composer nudges (chat-nudge.js) load on first use, behind stand-ins in skills.js.
 - Keyboard-opened popups take focus in. L-ui-modernisation-375.
 - Graph dock takes the shared dock padding. L-ui-modernisation-381.
 - Help popover takes focus and gives it back. L-ui-modernisation-369.
