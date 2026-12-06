@@ -454,7 +454,8 @@ function matchesSearch(entry) {
     const ids = engineQueryIds(query.engine.join(" "));
     if (!ids || !ids.has(entry.id)) return false;
   }
-  const content = (entry.content || "").toLowerCase();
+  // A private note's words are not searchable anywhere (/search, finder, ?q= answer none), so the filter agrees.
+  const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
   const tags = (entry.tags || []).map((t) => t.toLowerCase());
   const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
   const haystack = `${content} ${tags.join(" ")}`;
