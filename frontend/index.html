@@ -3697,23 +3697,23 @@ Link to another note with [[its first few words]]."></textarea>
   <script type="text/x-surface" data-surface="timeline">
     <section class="card">
       <!-- Same split as the graph toolbar (§37F/DESIGN.md's control-strip
-           rule): what you touch while reading, the view mode and the
-           highlight filter: stays on the visible row. Bucket/Bands/Show are
-           configuration you set once for a session and leave, so they fold
-           behind Options the same way Graph's physics/toggles do. Previously
-           all five sat in one row with visible labels ("Bucket by [Day▾]
-           Bands [Category▾] Show [Last year▾] View [Grid▾]"), which read as
-           noise before you'd touched any of it. -->
+ rule): what you touch while reading, the view mode and the
+ highlight filter: stays on the visible row. Bucket/Bands/Show are
+ configuration you set once for a session and leave, so they fold
+ behind Options the same way Graph's physics/toggles do. Previously
+ all five sat in one row with visible labels ("Bucket by [Day▾]
+ Bands [Category▾] Show [Last year▾] View [Grid▾]"), which read as
+ noise before you'd touched any of it. -->
       <!-- The Timeline dock (Phase 8, surface 4). Before: a `.graph-toolbar`
-           of nine controls at two heights, a labelled View select, Today,
-           Options (a panel of three more selects under the strip), a labelled
-           Highlight field, a count and help. Now the four zones: identity
-           (Timeline, the count as the Graph's `.dock-chip`), find (the highlight field),
-           arrange (the view as an icon segment, the app's one control for
-           "how am I looking at this", and one Options menu holding bucket,
-           bands and range), actions (Today as the one filled control, help).
-           `#timeline-view` stays as the hidden native select every handler
-           reads, driven by the segment. -->
+ of nine controls at two heights, a labelled View select, Today,
+ Options (a panel of three more selects under the strip), a labelled
+ Highlight field, a count and help. Now the four zones: identity
+ (Timeline, the count as the Graph's `.dock-chip`), find (the highlight field),
+ arrange (the view as an icon segment, the app's one control for
+ "how am I looking at this", and one Options menu holding bucket,
+ bands and range), actions (Today as the one filled control, help).
+ `#timeline-view` stays as the hidden native select every handler
+ reads, driven by the segment. -->
       <div class="dock" data-dock-name="timeline" role="toolbar" aria-label="Timeline controls">
         <div class="dock-identity">
           <h2 class="visually-hidden">Timeline</h2>
@@ -3721,36 +3721,36 @@ Link to another note with [[its first few words]]."></textarea>
         </div>
         <div class="dock-group dock-find">
           <!-- "Find", not "highlight": it filters the rows now rather than
-               dimming them in place (TIMELINE_PLAN decision 2). -->
+ dimming them in place (TIMELINE_PLAN decision 2). -->
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input type="search" id="timeline-search" data-search-scope="notes" class="timeline-search search-field-input" placeholder="Find notes" aria-label="Find matching notes">
           </div>
           <!-- Which kinds of thing the journal holds (TIMELINE_PLAN.md Phase 4,
-               decision 9), as one dropdown (INBOX 214): four chips or a seg well
-               ran into the search box and Options at 150% zoom, one button is one
-               width at every zoom and its caption carries the state.
-               `details.dock-menu` because a `kebabMenu` row closes on press;
-               `.doc-dock-menu-check` stays open. `renderTimelineKinds` fills
-               the list and the caption; a kind is a *server* filter, so
-               ticking one refetches. -->
+ decision 9), as one dropdown (INBOX 214): four chips or a seg well
+ ran into the search box and Options at 150% zoom, one button is one
+ width at every zoom and its caption carries the state.
+ `details.dock-menu` because a `kebabMenu` row closes on press;
+ `.doc-dock-menu-check` stays open. `renderTimelineKinds` fills
+ the list and the caption; a kind is a *server* filter, so
+ ticking one refetches. -->
           <details class="doc-dock-menu dock-menu" id="timeline-kinds-menu">
             <summary class="ghost small doc-dock-menu-btn" id="timeline-kinds-btn"
               title="Which kinds of thing the journal shows"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i> <span id="timeline-kinds-label">Kinds: all</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list" id="timeline-kinds" role="group" aria-label="Kinds of thing to show"></div>
           </details>
           <!-- The one filter here that *is* removable, and therefore the one
-               chip: the band ("show only Work"). It read as a ghost button
-               sitting among four chips before, which is the other half of the
-               same report. -->
+ chip: the band ("show only Work"). It read as a ghost button
+ sitting among four chips before, which is the other half of the
+ same report. -->
           <button id="timeline-filter-clear" class="library-chip active hidden" type="button" title="Show everything again"><i class="ph ph-x" aria-hidden="true"></i> <span>Show: all</span></button>
         </div>
         <div class="dock-group dock-arrange">
           <!-- Two views of one array (TIMELINE_PLAN decision 2): the feed for
-               reading, the table for finding and for acting on several notes
-               at once. Switching is a repaint, not a reload. The old grid/line
-               pair went with the grid view; this is the same control with the
-               two views that earn a place. -->
+ reading, the table for finding and for acting on several notes
+ at once. Switching is a repaint, not a reload. The old grid/line
+ pair went with the grid view; this is the same control with the
+ two views that earn a place. -->
           <div class="seg seg-compact timeline-view-seg" id="timeline-view-seg" role="group" aria-label="Feed, table or calendar">
             <button type="button" class="icon-only active" id="timeline-view-feed" data-timeline-view="feed" title="Feed: newest first, grouped by date" aria-label="Feed view"><i class="ph ph-list-dashes" aria-hidden="true"></i></button>
             <button type="button" class="icon-only" id="timeline-view-table" data-timeline-view="table" title="Table: every column, sortable" aria-label="Table view"><i class="ph ph-table" aria-hidden="true"></i></button>
@@ -3763,8 +3763,8 @@ Link to another note with [[its first few words]]."></textarea>
                 <label class="muted dock-menu-label" for="timeline-scale">Bucket by</label>
                 <select id="timeline-scale" aria-label="Time bucket">
                   <!-- Auto is the default: the finest bucket that keeps the
-                       headers few (120 at most) and filled (timeline.js
-                       `timelineAutoScale`). -->
+ headers few (120 at most) and filled (timeline.js
+ `timelineAutoScale`). -->
                   <option value="auto" selected>Auto</option>
                   <option value="day">Day</option>
                   <option value="week">Week</option>
@@ -3782,9 +3782,9 @@ Link to another note with [[its first few words]]."></textarea>
                 </select>
               </div>
               <!-- The bands were lanes, and mostly empty ones; the same choice
-                   is worth more as "show me only this" (decision 5). The
-                   options are built from what is loaded, so the list can never
-                   offer a category this range does not contain. -->
+ is worth more as "show me only this" (decision 5). The
+ options are built from what is loaded, so the list can never
+ offer a category this range does not contain. -->
               <div class="dock-menu-section" id="timeline-band-section">
                 <label class="muted dock-menu-label" for="timeline-band">Show group</label>
                 <select id="timeline-band" aria-label="Show only one group">
@@ -3792,26 +3792,26 @@ Link to another note with [[its first few words]]."></textarea>
                 </select>
               </div>
               <!-- The dates beside the density strip (INBOX 1300 C36): a
-                   remembered switch, wired in timeline-ticks.js, which draws
-                   them. -->
+ remembered switch, wired in timeline-ticks.js, which draws
+ them. -->
               <label class="dock-menu-check checkbox-label" title="Show the month and year labels beside the thin strip at the feed's right edge. Your choice is remembered.">
                 <input type="checkbox" id="timeline-ticks-toggle" checked>
                 <i class="ph ph-calendar-dots ph-lead" aria-hidden="true"></i> Dates beside the strip
               </label>
               <!-- Selecting several rows is a mode, and a mode lives in the
-                   menu once a dock is at its seven-control ceiling: the same
-                   move `#select-btn` and `#graph-trace-toggle` made. It only
-                   appears in the table view, which is the one with rows you
-                   can tick. -->
+ menu once a dock is at its seven-control ceiling: the same
+ move `#select-btn` and `#graph-trace-toggle` made. It only
+ appears in the table view, which is the one with rows you
+ can tick. -->
               <!-- The span review's keyboard and phone way in (L-timeline-2):
-                   the strip's Shift and drag needs a mouse. -->
+ the strip's Shift and drag needs a mouse. -->
               <button id="timeline-span-btn" class="doc-dock-menu-item" type="button"
                 title="Review what you wrote between two days, with the notes beside it"><i class="ph ph-calendar-blank ph-lead" aria-hidden="true"></i> Review some days</button>
               <button id="timeline-select-btn" class="doc-dock-menu-item hidden" type="button"
                 title="Select several notes to move, tag, favourite, archive or delete together"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> Select</button>
               <!-- "Time range", not "Show": the group filter above was also
-                   "Show", and two sections with one name in one menu read as
-                   a duplicate (INBOX 403, the menu pass). -->
+ "Show", and two sections with one name in one menu read as
+ a duplicate (INBOX 403, the menu pass). -->
               <div class="dock-menu-section">
                 <label class="muted dock-menu-label" for="timeline-days">Time range</label>
                 <select id="timeline-days" aria-label="How far back to show">
@@ -3819,10 +3819,10 @@ Link to another note with [[its first few words]]."></textarea>
                   <option value="365" selected>Last year</option>
                   <option value="0">Everything</option>
                   <!-- TIMELINE_PLAN section 8 (Day One's "On this day"): today's
-                       date in earlier months and years, the Dashboard widget's
-                       rule, asked of the server (`on=`) so last year is not
-                       one page-load away. A range, not a dock control: the
-                       dock is at its ceiling. -->
+ date in earlier months and years, the Dashboard widget's
+ rule, asked of the server (`on=`) so last year is not
+ one page-load away. A range, not a dock control: the
+ dock is at its ceiling. -->
                   <option value="onthisday">On this day</option>
                   <option value="custom">Custom range</option>
                 </select>
@@ -3876,40 +3876,40 @@ Link to another note with [[its first few words]]."></textarea>
   </p>
 </div>
       <!-- The calendar strip (WORLD_CLASS_PLAN D6; INBOX 543 redesign): one
-           header row under the dock. The month and its two arrows are one
-           group (earlier, the month, later), and the seven days are one well
-           spanning the rest, a dot under a day with a page, today's number
-           filled. Built by `renderTimelineDayStrip`; outside the dock on
-           purpose, the dock is at its control ceiling. -->
+ header row under the dock. The month and its two arrows are one
+ group (earlier, the month, later), and the seven days are one well
+ spanning the rest, a dot under a day with a page, today's number
+ filled. Built by `renderTimelineDayStrip`; outside the dock on
+ purpose, the dock is at its control ceiling. -->
       <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Journal days">
         <div class="timeline-daystrip-head">
           <button type="button" id="timeline-days-earlier" class="ghost small icon-only" title="Earlier days" aria-label="Earlier days"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <!-- The month: a button, because it is the way past the seven days.
-               It opens `#timeline-month-pop` (`renderTimelineMonthPop`) on the
-               popover shell (`wireHelpPopover`). -->
+ It opens `#timeline-month-pop` (`renderTimelineMonthPop`) on the
+ popover shell (`wireHelpPopover`). -->
           <button type="button" id="timeline-month-btn" class="ghost small timeline-daystrip-label"
             aria-haspopup="dialog" aria-controls="timeline-month-pop" aria-expanded="false"
             title="Jump to another month"><span id="timeline-month-text"></span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
           <button type="button" id="timeline-days-later" class="ghost small icon-only" title="Later days" aria-label="Later days"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
           <!-- The years (INBOX 842): one quiet select beside the month, filled
-               by `renderTimelineRecall` with a year and its count each. It was
-               a chip per year on a row of its own under the strip. Hidden
-               while the notebook has no dated notes. -->
+ by `renderTimelineRecall` with a year and its count each. It was
+ a chip per year on a row of its own under the strip. Hidden
+ while the notebook has no dated notes. -->
           <select id="timeline-year" class="small-select timeline-year hidden" aria-label="Show one year"
             title="Narrow the timeline to one year"></select>
           <!-- The journal streak (D6, L495): quiet text, not a control; hidden
-               under two days. Filled by `renderTimelineDayStrip`. -->
+ under two days. Filled by `renderTimelineDayStrip`. -->
           <span id="timeline-streak" class="timeline-streak muted hidden"></span>
         </div>
         <div class="timeline-days" id="timeline-daystrip-days"></div>
       </div>
       <!-- On this day and the years (TIMELINE_PLAN 10 row 7): Day One's "on
-           this day" and Google Photos' year labels, on the timeline and not
-           only the dashboard. One wrapping row of filter chips: what was
-           written on today's date in earlier months and years (a press shows
-           them, the Time range's On this day). The per-year filter is the
-           `#timeline-year` select in the strip's head, not a row of its own.
-           Built by `renderTimelineRecall`; hidden while it has nothing to say. -->
+ this day" and Google Photos' year labels, on the timeline and not
+ only the dashboard. One wrapping row of filter chips: what was
+ written on today's date in earlier months and years (a press shows
+ them, the Time range's On this day). The per-year filter is the
+ `#timeline-year` select in the strip's head, not a row of its own.
+ Built by `renderTimelineRecall`; hidden while it has nothing to say. -->
       <div class="library-filters timeline-recall hidden" id="timeline-recall" role="group" aria-label="On this day and the years"></div>
       <div class="timeline-monthpop hidden" id="timeline-month-pop" role="dialog" aria-label="Pick a day">
         <div class="timeline-monthpop-head">
@@ -3920,57 +3920,57 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="timeline-monthpop-grid" id="timeline-month-grid" role="group"></div>
       </div>
       <!-- The feed (TIMELINE_PLAN.md Phase 1). One `<section>` per bucket, a
-           sticky header on each, a row per entry, and the spine in CSS. This
-           replaced two views and a popup: a grid 8,800px wide with 79% of its
-           cells empty, an SVG line chart with no titles and no keyboard stops,
-           and a hand-placed popup as the only way to read a note. The rows are
-           built by `timelineRowElement` from `timelineRow`, and the table view
-           reads the same array, so a search can never match in one and not the
-           other. -->
+ sticky header on each, a row per entry, and the spine in CSS. This
+ replaced two views and a popup: a grid 8,800px wide with 79% of its
+ cells empty, an SVG line chart with no titles and no keyboard stops,
+ and a hand-placed popup as the only way to read a note. The rows are
+ built by `timelineRowElement` from `timelineRow`, and the table view
+ reads the same array, so a search can never match in one and not the
+ other. -->
       <!-- Selecting rows in the table drives the Notes list's own batch
-           actions (`batchMove`, `batchTag`, `batchDelete` in skills.js) over the
-           same `selectedIds` set, so a note moved from here and a note moved
-           from the Notes tab take exactly the same path. -->
+ actions (`batchMove`, `batchTag`, `batchDelete` in skills.js) over the
+ same `selectedIds` set, so a note moved from here and a note moved
+ from the Notes tab take exactly the same path. -->
       <div id="timeline-batch-bar" class="row library-contextbar selectbar hidden">
         <span id="timeline-batch-count" class="library-selected-count" role="status">0 selected</span>
         <button id="timeline-batch-select-all" class="ghost small" type="button" title="Tick every row this view shows, or untick them all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> Select all</button>
         <!-- Built by the same `fillBatchCategories()` the Notes bar uses, into
-             this host: its items are the categories themselves, so picking one
-             performs the move. -->
+ this host: its items are the categories themselves, so picking one
+ performs the move. -->
         <span class="library-contextbar-end">
           <span id="timeline-batch-category-host"></span>
           <button id="timeline-batch-tag" class="ghost small" type="button" title="Add tags to, or remove tags from, the selected notes"><i class="ph ph-tag ph-lead" aria-hidden="true"></i> Tags</button>
           <button id="timeline-batch-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete</button>
           <!-- Favourite and archive, the rest of what the Notes bar's More offers
-               (`fillBatchMore`), so the two bars over one selection hold the
-               same acts (TIMELINE_PLAN 10 row 3). -->
+ (`fillBatchMore`), so the two bars over one selection hold the
+ same acts (TIMELINE_PLAN 10 row 3). -->
           <span id="timeline-batch-more-host"></span>
           <button id="timeline-batch-done" class="ghost small" type="button">Done</button>
         </span>
       </div>
       <!-- The feed and the density strip beside it (TIMELINE_PLAN Phase 3).
-           The strip is the overview: how much was written across the whole
-           range, not only the pages loaded, with a marker for where the reader
-           is and a click or a drag to go somewhere. `aria-hidden`, like a
-           scrollbar: it is a second way to reach rows the feed already reaches
-           with the arrow keys, and announcing a picture of density to a screen
-           reader would be noise rather than help. -->
+ The strip is the overview: how much was written across the whole
+ range, not only the pages loaded, with a marker for where the reader
+ is and a click or a drag to go somewhere. `aria-hidden`, like a
+ scrollbar: it is a second way to reach rows the feed already reaches
+ with the arrow keys, and announcing a picture of density to a screen
+ reader would be noise rather than help. -->
       <div class="timeline-body">
       <div id="timeline-scroll" class="timeline-scroll">
         <!-- The calendar (TIMELINE_PLAN section 9): drawn by the lazy
-             timeline-calendar.js from the same rows as the feed and the table. Before the feed:
-             below 768 its head sits over the feed's rows as an agenda. -->
+ timeline-calendar.js from the same rows as the feed and the table. Before the feed:
+ below 768 its head sits over the feed's rows as an agenda. -->
         <div id="timeline-calendar" class="timeline-calendar hidden" role="region" aria-label="Calendar"></div>
         <div id="timeline-feed" class="timeline-feed" data-density="full"></div>
         <!-- The table view (TIMELINE_PLAN decision 6). A real `<table>`: the
-             columns are a header row a screen reader can announce, the sort is
-             on the header cells where a person looks for it, and `aria-sort`
-             says which way. The head is sticky inside the same scrolling box
-             the feed uses. `role="treegrid"` because a row opens (its
-             `aria-expanded`, timeline.js): ARIA allows that state on a row of
-             a treegrid and not of a plain table, and axe's WCAG pass at 390
-             flagged all 25 rows (2026-10-05). The header cells and `aria-sort`
-             read the same in either role. -->
+ columns are a header row a screen reader can announce, the sort is
+ on the header cells where a person looks for it, and `aria-sort`
+ says which way. The head is sticky inside the same scrolling box
+ the feed uses. `role="treegrid"` because a row opens (its
+ `aria-expanded`, timeline.js): ARIA allows that state on a row of
+ a treegrid and not of a plain table, and axe's WCAG pass at 390
+ flagged all 25 rows (2026-10-05). The header cells and `aria-sort`
+ read the same in either role. -->
         <table id="timeline-table" class="timeline-table hidden" role="treegrid" aria-label="Timeline">
           <thead>
             <tr id="timeline-table-head">
@@ -4006,8 +4006,8 @@ Link to another note with [[its first few words]]."></textarea>
         <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Capture a note</button>
       </div>
       <!-- A filter that matched nothing is a different state from a notebook
-           with nothing in it, and the one action that helps is the one that
-           undoes the filter. -->
+ with nothing in it, and the one action that helps is the one that
+ undoes the filter. -->
       <div id="timeline-no-match" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
         <p class="empty-title">No notes match</p>
@@ -4024,7 +4024,7 @@ Link to another note with [[its first few words]]."></textarea>
       <!-- Two rows, split by *how often you touch them*, reported as "the ui
  elements above the graph are messy and a lot to take in", and it was
  twelve controls in one wrapping row.
-
+ 
  Up here: the four things you change while reading the map, what you
  are looking for, how it is arranged, what the colours mean, and
  adding a note. Everything that is tuned once and left (physics,
@@ -4035,7 +4035,7 @@ Link to another note with [[its first few words]]."></textarea>
  (1/24/25/32), two segmented controls, a select and eight buttons in
  one strip, plus a filled New note and a Concept maps button pinned
  absolutely at the right. Every feature the tab has, in a row.
-
+ 
  Now four zones, the same four every dock will have:
  identity: the title, and the link to the map's own counterpart
  find: search, Trace, and the two "leave this state" buttons
@@ -4049,37 +4049,37 @@ Link to another note with [[its first few words]]."></textarea>
  "more" toggle is gone: the menus are the overflow at every width.
  Every id is unchanged, so graph.js and app.js need no wiring. -->
       <!-- The floating control layer (GRAPH_PLAN.md Phase 2, "the space").
-           The map fills the card; the dock and every panel that used to push
-           it down sit over it in this column, on the app's popover shell.
-           `pointer-events` is off on the column and back on for its children,
-           so the gaps between the panels are still map: a drag that starts in
-           one pans the graph. Measured before: the map got 588px of the
-           card's 767px at 1440x900. -->
+ The map fills the card; the dock and every panel that used to push
+ it down sit over it in this column, on the app's popover shell.
+ `pointer-events` is off on the column and back on for its children,
+ so the gaps between the panels are still map: a drag that starts in
+ one pans the graph. Measured before: the map got 588px of the
+ card's 767px at 1440x900. -->
       <div class="graph-overlay">
         <div class="dock" data-dock-name="graph" role="toolbar" aria-label="Graph controls">
           <div class="dock-identity">
             <h2 class="visually-hidden">Graph</h2>
             <!-- The stats line, which was a paragraph of its own between the
-                 controls and the map (GRAPH_PLAN.md Phase 2: "the stats line
-                 becomes a chip in the dock's identity zone"). It is context for
-                 the title, which is what the identity zone is for, and it cost
-                 a whole row of the map where it was. Still `role="status"`, so
-                 a screen reader hears the counts change; still carries the
-                 layout sentence as its title. -->
+ controls and the map (GRAPH_PLAN.md Phase 2: "the stats line
+ becomes a chip in the dock's identity zone"). It is context for
+ the title, which is what the identity zone is for, and it cost
+ a whole row of the map where it was. Still `role="status"`, so
+ a screen reader hears the counts change; still carries the
+ layout sentence as its title. -->
             <span id="graph-stats" class="dock-chip graph-stats" role="status"></span>
             <!-- Names the layout whenever it is not Force (a saved Tree, Radial
-                 or Arc does not settle or drag, which looks broken to someone
-                 who forgot choosing it); opens the Layout choice. Hidden
-                 under Force. graph-canvas.js `graphSyncLayoutChip`. -->
+ or Arc does not settle or drag, which looks broken to someone
+ who forgot choosing it); opens the Layout choice. Hidden
+ under Force. graph-canvas.js `graphSyncLayoutChip`. -->
             <button id="graph-layout-chip" class="ghost small dock-link hidden" type="button"
               title="This map is in a fixed layout. Choose a different one."></button>
             <!-- The label is in a span so it can come off below 1200, where
-                 this dock's three zones overflow their row by nine pixels and
-                 the whole actions group wraps to a second line. See
-                 `#graph-concept-maps .dock-link-label` in 07-whiteboard-misc.css.
-                 `aria-label` is written out because a button whose only
-                 remaining content is a decorative icon has no accessible name
-                 otherwise, and `title` is a tooltip, not a name. -->
+ this dock's three zones overflow their row by nine pixels and
+ the whole actions group wraps to a second line. See
+ `#graph-concept-maps .dock-link-label` in 07-whiteboard-misc.css.
+ `aria-label` is written out because a button whose only
+ remaining content is a decorative icon has no accessible name
+ otherwise, and `title` is a tooltip, not a name. -->
             <button id="graph-concept-maps" class="ghost small dock-link" type="button"
               aria-label="Mind maps"
               title="A mind map is one you draw yourself: your own topics, your own links, your own arrangement, where this map is built for you from what your notes already say."><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> <span class="dock-link-label">Mind maps</span></button>
@@ -4097,10 +4097,10 @@ Link to another note with [[its first few words]]."></textarea>
             <button id="graph-highlight-clear" class="ghost small hidden" title="Clear the similar-notes highlight"><i class="ph ph-x ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear highlight</span></button>
           </div>
           <!-- No arrange zone: the View menu is the first section of the gear's
-               panel now (WORLD_CLASS_PLAN 507, the dock audit: two doors to
-               one set of view settings on the desktop, and the phone had
-               already folded them into the gear's sheet). A zone a surface
-               does not have simply is not there. -->
+ panel now (WORLD_CLASS_PLAN 507, the dock audit: two doors to
+ one set of view settings on the desktop, and the phone had
+ already folded them into the gear's sheet). A zone a surface
+ does not have simply is not there. -->
           <div class="dock-actions">
             <button type="button" id="graph-options-toggle" class="ghost small"
               title="Display options" aria-label="Display options"
@@ -4114,37 +4114,37 @@ Link to another note with [[its first few words]]."></textarea>
               <i class="ph ph-question" aria-hidden="true"></i>
             </button>
             <!-- Display options, one click (INBOX item 21: "annoying to
-                 access, be thoughtful"). It was a row inside the View menu,
-                 which put physics, labels and the minimap two clicks and one
-                 reading deep behind a menu whose other rows are what the map
-                 *is*. The decision, already made and not remade here: View
-                 keeps layout, colour, legend and Trace; everything you tune
-                 once and leave moves behind this gear.
-
-                 It sits in the utilities run and `tests/test_dock_grammar.py`
-                 still passes: that lint recognises a utility by its id
-                 (`*-refresh`, `*-help-toggle`) or the `dock-more` class, so a
-                 gear is not part of the refresh -> help -> more order it
-                 enforces, and `icon-only` keeps it out of the one-filled-
-                 button count that `#graph-add-node` holds. The kebab stays
-                 last, which is the grammar's own rule about the overflow.
-                 INBOX 1400 (the owner: the tools "aren't really easy to
-                 understand"): the gear wears its word, Options, so it is
-                 worded and leads the actions, before the icon run. -->
+ access, be thoughtful"). It was a row inside the View menu,
+ which put physics, labels and the minimap two clicks and one
+ reading deep behind a menu whose other rows are what the map
+ *is*. The decision, already made and not remade here: View
+ keeps layout, colour, legend and Trace; everything you tune
+ once and leave moves behind this gear.
+ 
+ It sits in the utilities run and `tests/test_dock_grammar.py`
+ still passes: that lint recognises a utility by its id
+ (`*-refresh`, `*-help-toggle`) or the `dock-more` class, so a
+ gear is not part of the refresh -> help -> more order it
+ enforces, and `icon-only` keeps it out of the one-filled-
+ button count that `#graph-add-node` holds. The kebab stays
+ last, which is the grammar's own rule about the overflow.
+ INBOX 1400 (the owner: the tools "aren't really easy to
+ understand"): the gear wears its word, Options, so it is
+ worded and leads the actions, before the icon run. -->
             <details class="doc-dock-menu dock-menu dock-more" id="graph-more-menu">
               <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
               <div class="doc-dock-menu-list dock-menu-list">
                 <!-- Moved out of dock-arrange for the seven-control ceiling
-                     (graph.md section 3, docs/roadmap/archive/agent-remaining/: "the
-                     saved-views select, which is a control most notebooks
-                     never use"). A native `<select>` is auto-enhanced into a
-                     shell-plus-opener pair (`watchForSelects`, app.js), so it
-                     alone counted as three of the row's nine controls; moving
-                     it here, beside the actions it feeds (Save/Delete act on
-                     whichever view is selected), drops the count to six
-                     without touching a single visible pixel elsewhere. The id
-                     is unchanged, so graph.js's `$("graph-view-picker")`
-                     reads and writes need no wiring. -->
+ (graph.md section 3, docs/roadmap/archive/agent-remaining/: "the
+ saved-views select, which is a control most notebooks
+ never use"). A native `<select>` is auto-enhanced into a
+ shell-plus-opener pair (`watchForSelects`, app.js), so it
+ alone counted as three of the row's nine controls; moving
+ it here, beside the actions it feeds (Save/Delete act on
+ whichever view is selected), drops the count to six
+ without touching a single visible pixel elsewhere. The id
+ is unchanged, so graph.js's `$("graph-view-picker")`
+ reads and writes need no wiring. -->
                 <div class="dock-menu-section">
                   <label class="muted dock-menu-label" for="graph-view-picker">Saved views</label>
                   <select id="graph-view-picker" aria-label="Saved views"></select>
@@ -4162,17 +4162,17 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
         </div>
         <!-- GRAPH_PLAN Phase 4: the selection dock. Hidden until a lasso
-             (Shift and drag on empty map) or a Shift-click selects notes; acts
-             on all of them at once. Not on the dock grammar's list: it is a
-             transient bar, not a tab's dock.
-
-             After the dock in the markup as well as under it on screen, so
-             the reading order and the tab order match what is drawn. It is
-             positioned out of the column's flow (see `.graph-selection-dock`
-             in 02-chat-graph.css): a bar that comes and goes several times a
-             minute may not move the controls around it, and above the dock
-             in this column it pushed the whole top bar down onto the
-             minimap. -->
+ (Shift and drag on empty map) or a Shift-click selects notes; acts
+ on all of them at once. Not on the dock grammar's list: it is a
+ transient bar, not a tab's dock.
+ 
+ After the dock in the markup as well as under it on screen, so
+ the reading order and the tab order match what is drawn. It is
+ positioned out of the column's flow (see `.graph-selection-dock`
+ in 02-chat-graph.css): a bar that comes and goes several times a
+ minute may not move the controls around it, and above the dock
+ in this column it pushed the whole top bar down onto the
+ minimap. -->
         <div class="dock graph-selection-dock hidden" id="graph-selection-dock" role="toolbar" aria-label="Selected notes">
           <span class="dock-chip" id="graph-selection-count" role="status">0 selected</span>
           <button id="graph-selection-pin" class="ghost small" type="button" title="Hold the selected notes where they are (undoable)"><i class="ph ph-push-pin ph-lead" aria-hidden="true"></i> <span class="dock-word">Pin</span></button>
@@ -4187,8 +4187,8 @@ Link to another note with [[its first few words]]."></textarea>
         </div>
         <div id="graph-help-panel" class="help-body hidden" role="dialog" aria-label="How to use this map">
           <!-- Short lines, not three paragraphs (audit 1029 G23: 1,296 characters
-               scrolled inside the panel). The Options sections carry their own
-               '?' for the rest. -->
+ scrolled inside the panel). The Options sections carry their own
+ '?' for the rest. -->
           <p class="muted">
             <strong>Drag a note to move it.</strong> Double-click to pin it in
             place, and again to let it go.
@@ -4212,39 +4212,39 @@ Link to another note with [[its first few words]]."></textarea>
           </ul>
         </div>
         <!-- The display options, on the dock-menu recipe (INBOX 41: "the
-             options panel needs a redesign"). It was one wrapping strip of
-             mixed controls: two bare sliders, a third slider with a read-out,
-             six pill switches, a select and two buttons, in whatever order
-             they had been added over the sessions, at three label sizes,
-             wrapping into two rows of unrelated things.
-
-             Now it is the same list a dock menu is: named sections in the
-             order you reach for them, one row per setting, the words on the
-             left and the control on the right, one control height down the
-             panel, and `.dock-menu-section`'s own padding and dividers. The
-             sections are what the settings are *about*, which is the part the
-             strip never said out loud: how the layout moves, what is drawn,
-             how far back in time, where the minimap sits, and the one action
-             that asks the AI for something. Every id is unchanged, so
-             graph.js, graph-canvas.js and app.js need no wiring. -->
+ options panel needs a redesign"). It was one wrapping strip of
+ mixed controls: two bare sliders, a third slider with a read-out,
+ six pill switches, a select and two buttons, in whatever order
+ they had been added over the sessions, at three label sizes,
+ wrapping into two rows of unrelated things.
+ 
+ Now it is the same list a dock menu is: named sections in the
+ order you reach for them, one row per setting, the words on the
+ left and the control on the right, one control height down the
+ panel, and `.dock-menu-section`'s own padding and dividers. The
+ sections are what the settings are *about*, which is the part the
+ strip never said out loud: how the layout moves, what is drawn,
+ how far back in time, where the minimap sits, and the one action
+ that asks the AI for something. Every id is unchanged, so
+ graph.js, graph-canvas.js and app.js need no wiring. -->
         <div class="graph-options hidden" id="graph-options" role="group"
           aria-label="Map display options">
           <!-- **The View, first** (WORLD_CLASS_PLAN 507). The menu that held
-               these was a second door to the same settings the gear opens
-               (layout, the colour rule, the size rule, the legend and Trace
-               are all "how the map reads"), and the dock sat at eight controls
-               against the grammar's seven. They are the panel's first section,
-               in the order the phone's sheet already gave them: what the map
-               is, then what it shows, then what is saved. Every id is
-               unchanged, so graph.js, wiring.js and navigation.js reach them
-               as before. Trace is a mode: pressing it closes the panel so the
-               strip it opens is not under it. -->
+ these was a second door to the same settings the gear opens
+ (layout, the colour rule, the size rule, the legend and Trace
+ are all "how the map reads"), and the dock sat at eight controls
+ against the grammar's seven. They are the panel's first section,
+ in the order the phone's sheet already gave them: what the map
+ is, then what it shows, then what is saved. Every id is
+ unchanged, so graph.js, wiring.js and navigation.js reach them
+ as before. Trace is a mode: pressing it closes the panel so the
+ strip it opens is not under it. -->
           <div class="dock-menu-section graph-view-section" id="graph-view-section"
             role="group" aria-labelledby="graph-view-label">
             <!-- INBOX 1400, the owner: the tools and "different mechanisms"
-                 are not easy to understand. The four pickers are the map's
-                 main mechanisms and had no words beyond their names; this is
-                 the Show section's `data-help-for` recipe, one line each. -->
+ are not easy to understand. The four pickers are the map's
+ main mechanisms and had no words beyond their names; this is
+ the Show section's `data-help-for` recipe, one line each. -->
             <div class="dock-menu-section-head">
               <span class="muted dock-menu-label" id="graph-view-label">View</span>
               <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -4271,8 +4271,8 @@ Link to another note with [[its first few words]]."></textarea>
                 </button>
               </span>
               <!-- A list like Colour and Size beside it (INBOX 670): four
-                   layouts were a well of four. The id and the `change` event
-                   are what navigation.js and the saved views use. -->
+ layouts were a well of four. The id and the `change` event
+ are what navigation.js and the saved views use. -->
               <select id="graph-layout" class="ghost small" aria-labelledby="graph-layout-label"
                 title="How the map is laid out">
                 <option value="force">Force</option>
@@ -4291,7 +4291,7 @@ Link to another note with [[its first few words]]."></textarea>
               <p>Treemap sizes categories by their links; Tessellation gives each note a cell.</p>
             </div>
             <!-- Q31: the Tessellation view's two looks; shown under that layout only
-                 (`setGraphPhysicsEnabled`). -->
+ (`setGraphPhysicsEnabled`). -->
             <div class="graph-option-row" id="graph-tess-row" hidden>
               <label for="graph-tess-look" id="graph-tess-look-label">Look</label>
               <select id="graph-tess-look" class="ghost small" aria-labelledby="graph-tess-look-label"
@@ -4301,12 +4301,12 @@ Link to another note with [[its first few words]]."></textarea>
               </select>
             </div>
             <!-- INBOX 693 (the owner: "different preferred shapes or ways of
-                 structuring the force graph"): how the Force layout arranges
-                 itself, not another layout. Only the forces change; graph.js
-                 saves it and re-lays the map out from where it stands.
-                 `graph-physics` for its dimmed state under the other layouts
-                 (`setGraphPhysicsEnabled`): Shape is the Force layout's own,
-                 like the sliders, and the boot CSS has no bytes to spare. -->
+ structuring the force graph"): how the Force layout arranges
+ itself, not another layout. Only the forces change; graph.js
+ saves it and re-lays the map out from where it stands.
+ `graph-physics` for its dimmed state under the other layouts
+ (`setGraphPhysicsEnabled`): Shape is the Force layout's own,
+ like the sliders, and the boot CSS has no bytes to spare. -->
             <div class="graph-option-row graph-physics" id="graph-shape-row">
               <label for="graph-shape" id="graph-shape-label">Shape</label>
               <select id="graph-shape" class="ghost small" aria-labelledby="graph-shape-label"
@@ -4317,9 +4317,9 @@ Link to another note with [[its first few words]]."></textarea>
               </select>
             </div>
             <!-- GRAPH_PLAN Phase 3: "Colour by" is a rule, not a pair of radios.
-                 The legend follows the rule and every legend entry toggles
-                 the notes it names; groups (below) paint over whichever rule
-                 is on. -->
+ The legend follows the rule and every legend entry toggles
+ the notes it names; groups (below) paint over whichever rule
+ is on. -->
             <div class="graph-option-row">
               <label for="graph-colour" id="graph-colour-label">Colour</label>
               <select id="graph-colour" class="ghost small" aria-labelledby="graph-colour-label"
@@ -4336,9 +4336,9 @@ Link to another note with [[its first few words]]."></textarea>
               </select>
             </div>
             <!-- INBOX 430: what a dot's size means. Connections is the
-                 default (a node's lines, the one thing a map shows by
-                 itself); length is the note's words, recency how lately
-                 it was edited, none one size for every note. -->
+ default (a node's lines, the one thing a map shows by
+ itself); length is the note's words, recency how lately
+ it was edited, none one size for every note. -->
             <div class="graph-option-row">
               <label for="graph-size" id="graph-size-label">Size</label>
               <select id="graph-size" class="ghost small" aria-labelledby="graph-size-label"
@@ -4350,13 +4350,13 @@ Link to another note with [[its first few words]]."></textarea>
               </select>
             </div>
             <!-- INBOX 1400 and 407: the cutoff for similarity lines, with the
-                 always-open controls, not inside the closed Show fold where
-                 the switch that turns it on is. Shown only while Similarity is
-                 on (graph.js, `graphSyncSimilarityRow`): a cutoff for lines
-                 that are not drawn does nothing, and a row that is hidden
-                 costs no height. At the far left it adds no cutoff and each
-                 note keeps its two closest matches, the backbone
-                 `gcPruneSimilarity` draws. -->
+ always-open controls, not inside the closed Show fold where
+ the switch that turns it on is. Shown only while Similarity is
+ on (graph.js, `graphSyncSimilarityRow`): a cutoff for lines
+ that are not drawn does nothing, and a row that is hidden
+ costs no height. At the far left it adds no cutoff and each
+ note keeps its two closest matches, the backbone
+ `gcPruneSimilarity` draws. -->
             <div class="graph-option-row hidden" id="graph-similarity-min-row">
               <label for="graph-similarity-min">Match strength</label>
               <input id="graph-similarity-min" type="range" data-unit="%" min="55" max="95" value="55"
@@ -4371,13 +4371,13 @@ Link to another note with [[its first few words]]."></textarea>
             </div>
           </div>
           <!-- Both sliders feed the force simulation and nothing else, so they
-               have no effect under Tree or Radial tree, where positions come
-               from the hierarchy. setGraphPhysicsEnabled() disables the whole
-               section there rather than leaving controls that silently do
-               nothing; `#graph-physics` is the element it dims, which is why
-               the id is on the section and not on a wrapper inside it. -->
+ have no effect under Tree or Radial tree, where positions come
+ from the hierarchy. setGraphPhysicsEnabled() disables the whole
+ section there rather than leaving controls that silently do
+ nothing; `#graph-physics` is the element it dims, which is why
+ the id is on the section and not on a wrapper inside it. -->
           <!-- GRAPH_PLAN 514 (1): focus mode's local graph, shown only while
-               it is on. -->
+ it is on. -->
           <div class="dock-menu-section hidden" id="graph-focus-section"
             role="group" aria-labelledby="graph-focus-label">
             <span class="muted dock-menu-label" id="graph-focus-label">Focus</span>
@@ -4402,8 +4402,8 @@ Link to another note with [[its first few words]]."></textarea>
             </div>
           </div>
           <!-- L-graph-50: the panel held about 50 controls behind six folds. The
-               first screen is the View (Layout, Shape, Colour, Size, Trace,
-               Legend) and Reset; everything else sits behind this one More. -->
+ first screen is the View (Layout, Shape, Colour, Size, Trace,
+ Legend) and Reset; everything else sits behind this one More. -->
           <details class="dock-menu-section settings-fold graph-options-fold" id="graph-more">
             <summary><span class="muted dock-menu-label" id="graph-more-label">More</span></summary>
           <div class="graph-fold-wrap">
@@ -4413,12 +4413,12 @@ Link to another note with [[its first few words]]."></textarea>
             <details class="dock-menu-section settings-fold graph-options-fold graph-physics"
             id="graph-physics">
             <!-- Every section head is the same now (INBOX 621, the owner: "the
-                 settings dropdown in the graph tab" reads as vibe coded): the
-                 name alone, the fold's chevron at the far right. Unpin all
-                 rode this summary as a bordered button, a control inside a
-                 control and the one head of eight that held one; it is the
-                 section's last row now, a menu row like the panel's other
-                 actions (Trace, Legend, Suggest links, Reset). -->
+ settings dropdown in the graph tab" reads as vibe coded): the
+ name alone, the fold's chevron at the far right. Unpin all
+ rode this summary as a bordered button, a control inside a
+ control and the one head of eight that held one; it is the
+ section's last row now, a menu row like the panel's other
+ actions (Trace, Legend, Suggest links, Reset). -->
             <summary><span class="muted dock-menu-label" id="graph-physics-label">Physics</span></summary>
             <div class="help-body hidden" id="graph-physics-help" role="dialog" aria-label="What the Physics controls do">
               <p>These shape the Force layout. Gravity and Spread also shape Tree and Radial, and Spread the Arc; under Map of meaning, Treemap and Tessellation they are dimmed.</p>
@@ -4452,7 +4452,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <input type="checkbox" id="graph-length-score" checked>
               </label>
               <!-- INBOX 431 (6): a category's notes gather, loose notes with
-                   them rather than in a ring round the map. -->
+ them rather than in a ring round the map. -->
               <label class="graph-option-row tools-toggle" title="Each category's notes gather in a place of their own; a note with no links sits with its category instead of on the edge of the map">
                 <span>Group by category</span>
                 <input type="checkbox" id="graph-group" checked>
@@ -4463,7 +4463,7 @@ Link to another note with [[its first few words]]."></textarea>
               <i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i> Unpin all
             </button>
             <!-- INBOX 692: a new arrangement on demand, beside Unpin all (the
-                 other "let the layout move" action); graph.js, gcReshuffle. -->
+ other "let the layout move" action); graph.js, gcReshuffle. -->
             <button id="graph-reshuffle" class="doc-dock-menu-item" type="button"
               title="Lay the map out again from a new start: categories change places, pinned notes stay, and the view fits the result">
               <i class="ph ph-shuffle ph-lead" aria-hidden="true"></i> Reshuffle layout
@@ -4472,13 +4472,13 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
           <div class="graph-fold-wrap">
             <!-- INBOX 183, the owner: "idk what entities are". The three
-                   switches below add three kinds of node and only one of them
-                   is a word this app has ever explained. Each row carries its
-                   own line on hover; this is the same three lines somewhere a
-                   keyboard and a finger can reach, which is what the
-                   `data-help-for` recipe is for (DESIGN.md, the recipe
-                   index). The same sentence about an entity is in the legend
-                   and in a node's own panel, so the three cannot drift. -->
+ switches below add three kinds of node and only one of them
+ is a word this app has ever explained. Each row carries its
+ own line on hover; this is the same three lines somewhere a
+ keyboard and a finger can reach, which is what the
+ `data-help-for` recipe is for (DESIGN.md, the recipe
+ index). The same sentence about an entity is in the legend
+ and in a node's own panel, so the three cannot drift. -->
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-show-help" aria-controls="graph-show-help" aria-expanded="false"
             title="What these add to the map" aria-label="What these add to the map"><i class="ph ph-question" aria-hidden="true"></i></button>
@@ -4511,14 +4511,14 @@ Link to another note with [[its first few words]]."></textarea>
               </p>
             </div>
             <!-- Two columns, not one (graph.md section 2, beyond its own two
-                 named candidates: those two rows plus the tightened section
-                 spacing above still left this one section alone at 231px,
-                 the panel's single biggest room). Six independent on/off
-                 switches read the same in any order, so nothing here is a
-                 sequence a column enforces; two columns halves the row count
-                 the section pays for without shrinking a control (every
-                 switch is still the same 30px `.graph-option-row`) or
-                 touching a single word of copy. -->
+ named candidates: those two rows plus the tightened section
+ spacing above still left this one section alone at 231px,
+ the panel's single biggest room). Six independent on/off
+ switches read the same in any order, so nothing here is a
+ sequence a column enforces; two columns halves the row count
+ the section pays for without shrinking a control (every
+ switch is still the same 30px `.graph-option-row`) or
+ touching a single word of copy. -->
             <div class="graph-toggle-grid">
               <label class="graph-option-row tools-toggle" title="Join each note to its two closest matches in meaning with a faint dashed line (needs semantic search)">
                 <span>Similarity</span>
@@ -4533,10 +4533,10 @@ Link to another note with [[its first few words]]."></textarea>
                 <input type="checkbox" id="graph-documents">
               </label>
               <!-- MINDMAP_PLAN.md §5 item 13. A mind map is already a node here (a
-                   board IS an entry), so this adds no node, it marks the ones
-                   that are maps and draws a line to every note *on* a map. The
-                   §3.3 rule, decided once: a map's membership is a link; where a
-                   node sits on the canvas is not. -->
+ board IS an entry), so this adds no node, it marks the ones
+ that are maps and draws a line to every note *on* a map. The
+ §3.3 rule, decided once: a map's membership is a link; where a
+ node sits on the canvas is not. -->
               <label class="graph-option-row tools-toggle" title="Show mind maps and whiteboards as their own nodes, with a line from each to the notes on it">
                 <span>Boards</span>
                 <input type="checkbox" id="graph-maps">
@@ -4561,7 +4561,7 @@ Link to another note with [[its first few words]]."></textarea>
           </details>
           </div>
           <!-- How the map is drawn, folded like Physics: set once, then left
-               (GRAPH_PLAN, "Decision made, 2026-10-04: a Display fold"). -->
+ (GRAPH_PLAN, "Decision made, 2026-10-04: a Display fold"). -->
           <div class="graph-fold-wrap">
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-display-help" aria-controls="graph-display-help" aria-expanded="false"
@@ -4625,8 +4625,8 @@ Link to another note with [[its first few words]]."></textarea>
           </details>
           </div>
           <!-- GRAPH_PLAN KG8: which kinds of link are drawn, and the notes a
-               property names, lit. Chips built from what is on the map
-               (`gcRenderFilterChips`, graph-canvas.js). -->
+ property names, lit. Chips built from what is on the map
+ (`gcRenderFilterChips`, graph-canvas.js). -->
           <div class="graph-fold-wrap">
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-filter-help" aria-controls="graph-filter-help" aria-expanded="false"
@@ -4660,29 +4660,29 @@ Link to another note with [[its first few words]]."></textarea>
               <input id="graph-time-slider" class="graph-time-slider" type="range" min="0" max="100" value="100" title="Slide back in time to hide newer notes">
             </div>
             <!-- The read-out sits under the slider that sets it, right
-                 aligned, rather than as a third item in a row: it is the
-                 slider's value, and a value that changes width as you drag
-                 must not be able to move the control it belongs to. -->
+ aligned, rather than as a third item in a row: it is the
+ slider's value, and a value that changes width as you drag
+ must not be able to move the control it belongs to. -->
             <span id="graph-time-label" class="muted text-sm graph-time-label" aria-live="polite">All time</span>
           </details>
           </div>
           <!-- Moved out of the main toolbar strip: a corner position you set
-               once and leave is exactly the "tuned once" shape this panel
-               exists for, not a control you reach for while reading the map.
-               Reported as crowding the strip. -->
+ once and leave is exactly the "tuned once" shape this panel
+ exists for, not a control you reach for while reading the map.
+ Reported as crowding the strip. -->
           <!-- GRAPH_PLAN Phase 3, groups: a saved search painted one colour,
-               listed in the legend, stored with the view. A group wins over the
-               colour rule for the notes it matches, so "everything about the
-               thesis" stays one colour whatever the rest of the map is coloured
-               by. Resolved through /entries?q= on each render, never stored as
-               ids, so a note written tomorrow joins its group by itself. -->
+ listed in the legend, stored with the view. A group wins over the
+ colour rule for the notes it matches, so "everything about the
+ thesis" stays one colour whatever the rest of the map is coloured
+ by. Resolved through /entries?q= on each render, never stored as
+ ids, so a note written tomorrow joins its group by itself. -->
           <!-- Folded, on the app's own `details.settings-fold` recipe (DESIGN.md,
-               the recipe index). The panel had grown back past its own cap at
-               1440x900 (655px of list in a 488px box) and this section plus
-               Minimap below are the two that are set once and then left: a
-               group is made and then lives in the legend, a corner is chosen
-               and then stays chosen. Folded they cost a heading each instead
-               of a heading plus a search box plus an empty-state sentence. -->
+ the recipe index). The panel had grown back past its own cap at
+ 1440x900 (655px of list in a 488px box) and this section plus
+ Minimap below are the two that are set once and then left: a
+ group is made and then lives in the legend, a corner is chosen
+ and then stays chosen. Folded they cost a heading each instead
+ of a heading plus a search box plus an empty-state sentence. -->
           <div class="graph-fold-wrap">
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-groups-help" aria-controls="graph-groups-help" aria-expanded="false"
@@ -4694,12 +4694,12 @@ Link to another note with [[its first few words]]."></textarea>
               <p>A group's colour wins over the Colour setting for its notes. Press the x beside a group to remove it; the notes go back to their usual colour.</p>
             </div>
             <!-- Not a `.graph-option-row`: that recipe is "one setting, one
-                 row, what it is on the left and the control that changes it on
-                 the right", and this row makes a group rather than changing
-                 one. Wearing the class put an unlabelled 41.6px search box
-                 among ten labelled 30px settings, which `graph2.js` reported
-                 as three failures at once (two row heights, two label sizes,
-                 and a row whose control is left of a label it does not have). -->
+ row, what it is on the left and the control that changes it on
+ the right", and this row makes a group rather than changing
+ one. Wearing the class put an unlabelled 41.6px search box
+ among ten labelled 30px settings, which `graph2.js` reported
+ as three failures at once (two row heights, two label sizes,
+ and a row whose control is left of a label it does not have). -->
             <div class="graph-group-add-row">
               <input id="graph-group-query" type="search" placeholder="Search words, e.g. thesis"
                 aria-label="Words a note must match to join the group" autocomplete="off">
@@ -4743,16 +4743,16 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
           </details>
           <!-- The panel's two actions, on its last row (INBOX 407). Links
-               had a section of its own holding a heading and one button
-               whose words already said the same thing ("One row, one
-               button", graph.md section 2). The reset the owner asked for
-               ("there is no reset the graph settings to default option
-               either") joins it rather than adding a row: measured with
-               Similarity on, a row of its own took the panel to 524px of
-               list in its 488px box, the cap GRAPH_PLAN's decision of
-               2026-09-20 got it back under. `graphResetToDefaults` in
-               graph.js says what a reset covers and what it keeps (groups,
-               saved views), and its toast carries the Undo. -->
+ had a section of its own holding a heading and one button
+ whose words already said the same thing ("One row, one
+ button", graph.md section 2). The reset the owner asked for
+ ("there is no reset the graph settings to default option
+ either") joins it rather than adding a row: measured with
+ Similarity on, a row of its own took the panel to 524px of
+ list in its 488px box, the cap GRAPH_PLAN's decision of
+ 2026-09-20 got it back under. `graphResetToDefaults` in
+ graph.js says what a reset covers and what it keeps (groups,
+ saved views), and its toast carries the Undo. -->
           <div class="dock-menu-section graph-options-foot" role="group"
             aria-label="Map actions">
             <button id="link-suggest-btn" class="doc-dock-menu-item" type="button"
@@ -4764,60 +4764,60 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
         </div>
         <!-- Trace: the one question a graph answers better than any list, 
-             "how are these two related?" (§9). Its own strip rather than a
-             tenth control in the toolbar above: it is a question you ask, not a
-             setting you leave. One --control-h for everything in it, and outside
-             margins zeroed, per DESIGN.md. -->
+ "how are these two related?" (§9). Its own strip rather than a
+ tenth control in the toolbar above: it is a question you ask, not a
+ setting you leave. One --control-h for everything in it, and outside
+ margins zeroed, per DESIGN.md. -->
         <div class="graph-trace hidden" id="graph-trace" role="group"
           aria-label="Trace the connection between two notes">
           <span class="graph-trace-label"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Trace</span>
           <!-- Two chips and, once both ends are picked, Swap and Undo. These
-               replaced two <select>s that listed every note in the notebook by
-               its opening words: the reason Trace was reported as unusable. The
-               ends are chosen by clicking the map now; this reads back what you
-               chose and what the next click will do. -->
+ replaced two <select>s that listed every note in the notebook by
+ its opening words: the reason Trace was reported as unusable. The
+ ends are chosen by clicking the map now; this reads back what you
+ chose and what the next click will do. -->
           <div class="graph-trace-ends" id="graph-trace-ends"></div>
           <!-- The strip's close, the X every other popup ends with (INBOX 421 d:
-               "there's no 'x' close button on the trace popup row"). It was
-               a "Done" that only cleared the two ends and left trace mode on. -->
+ "there's no 'x' close button on the trace popup row"). It was
+ a "Done" that only cleared the two ends and left trace mode on. -->
           <button id="graph-trace-clear" class="ghost small icon-only graph-trace-close" type="button"
             title="Leave trace mode (Esc)" aria-label="Leave trace mode"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
         <div id="graph-trace-result" class="graph-trace-result hidden" role="status"></div>
         <!-- GRAPH_PLAN KG6: a topic's card, from its legend entry: its name,
-             what its notes share, and a summary on demand. -->
+ what its notes share, and a summary on demand. -->
         <div id="graph-topic" class="graph-topic hidden" role="region" aria-label="Topic"></div>
       </div>
       <!-- The legend is a fixed-cost row (a single non-wrapping scroller,
-           already fixed once from a three-row growth problem, see
-           04-chat-dock-appearance.css's own comment on #graph-legend) taken
-           out of the canvas every time the graph is open, whether or not
-           anyone is reading it. Asked for twice: "the categories toggle
-           line needs to be collapsible or redesigned." Its own toggle
-           button lives up in the toolbar now, beside Options, direct
-           instruction: "move the collapse legend button to the row above
-           so it doesnt take the whole row by itself", so nothing sits
-           here but the legend itself; `.graph-legend-row` (app.js,
-           04-chat-dock-appearance.css) is what collapses this whole div
-           via the toolbar button. -->
+ already fixed once from a three-row growth problem, see
+ 04-chat-dock-appearance.css's own comment on #graph-legend) taken
+ out of the canvas every time the graph is open, whether or not
+ anyone is reading it. Asked for twice: "the categories toggle
+ line needs to be collapsible or redesigned." Its own toggle
+ button lives up in the toolbar now, beside Options, direct
+ instruction: "move the collapse legend button to the row above
+ so it doesnt take the whole row by itself", so nothing sits
+ here but the legend itself; `.graph-legend-row` (app.js,
+ 04-chat-dock-appearance.css) is what collapses this whole div
+ via the toolbar button. -->
       <div class="graph-legend-row">
         <div id="graph-legend" class="recent"></div>
       </div>
       <div id="graph-box">
           <!-- Floats over the canvas, bottom-right. Inside #graph-box rather
-               than beside it so it moves with the map in fullscreen too. -->
+ than beside it so it moves with the map in fullscreen too. -->
           <div id="graph-minimap" class="graph-minimap">
             <!-- Folds the map to this one button, so it can be kept out of
-                 the way; the choice is remembered (`graph-minimap-collapsed`). -->
+ the way; the choice is remembered (`graph-minimap-collapsed`). -->
             <button id="graph-minimap-toggle" class="ghost small icon-only graph-minimap-toggle" type="button"
               aria-expanded="true" aria-controls="graph-minimap-svg" title="Fold the minimap" aria-label="Fold the minimap"><i class="ph ph-arrows-in-simple" aria-hidden="true"></i></button>
             <!-- Four layers, bottom to top, and the order is the whole of why
-                 they are separate groups: the links are the shape of the map
-                 and belong under the notes, the ring marking the note in hand
-                 has to sit over its own dot rather than under it, and the
-                 viewport rectangle is a lid over all three. Each group is
-                 replaced on its own, so a pan repaints none of them (see
-                 `graphMinimapFrame` in graph.js). -->
+ they are separate groups: the links are the shape of the map
+ and belong under the notes, the ring marking the note in hand
+ has to sit over its own dot rather than under it, and the
+ viewport rectangle is a lid over all three. Each group is
+ replaced on its own, so a pan repaints none of them (see
+ `graphMinimapFrame` in graph.js). -->
             <svg id="graph-minimap-svg" viewBox="0 0 168 112" width="168" height="112" aria-hidden="true"
               title="Drag to move around the map, scroll to zoom">
               <g id="graph-minimap-edges"></g>
@@ -4828,16 +4828,16 @@ Link to another note with [[its first few words]]."></textarea>
             </svg>
           </div>
         <!-- The map is the Canvas 2D renderer (graph-canvas.js, GRAPH_PLAN.md
-             section 5 Phase 1). -->
+ section 5 Phase 1). -->
         <canvas id="graph-canvas" class="graph-canvas hidden"></canvas>
         <!-- Click a node: edit it in place without leaving the map -->
         <div id="graph-popup" class="graph-popup hidden" role="dialog"
           aria-label="Note">
           <!-- The header carries the note's identity and nothing else: the
-               title, the category as the one chip, and the AI's filing
-               confidence as a small muted mark beside the title rather than a
-               sixth chip at the same weight as everything around it
-               (GRAPH_PLAN Phase 6, INBOX 59). -->
+ title, the category as the one chip, and the AI's filing
+ confidence as a small muted mark beside the title rather than a
+ sixth chip at the same weight as everything around it
+ (GRAPH_PLAN Phase 6, INBOX 59). -->
           <div class="row space-between graph-popup-head dialog-head">
             <span class="graph-popup-ident">
               <i class="ph ph-note pop-glyph" aria-hidden="true"></i><strong id="graph-popup-title" class="dialog-head-title">Note</strong>
@@ -4846,33 +4846,33 @@ Link to another note with [[its first few words]]."></textarea>
             <button id="graph-popup-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
           <!-- The body is the one part that scrolls (INBOX 1630): the head above and
-               the save row and dock below stay put, so the scrollbar never runs
-               beside the dock. -->
+ the save row and dock below stay put, so the scrollbar never runs
+ beside the dock. -->
           <div class="graph-popup-body">
           <!-- Date, links, views: one muted line, because they are the same
-               rank of fact and five chips said they were five ranks. -->
+ rank of fact and five chips said they were five ranks. -->
           <p id="graph-popup-info" class="graph-popup-meta muted"></p>
           <!-- The note's topic: a chip that opens it on the map and a pencil
-               that renames it in place (`renderGraphPopupTopic`, graph.js). -->
+ that renames it in place (`renderGraphPopupTopic`, graph.js). -->
           <p id="graph-popup-topic" class="graph-popup-meta graph-popup-topic hidden"></p>
           <!-- Its properties (the note's `---` fields), each value a press that
-               lights the notes sharing it, and Properties to add or change
-               them (`renderGraphPopupProps`, graph.js). -->
+ lights the notes sharing it, and Properties to add or change
+ them (`renderGraphPopupProps`, graph.js). -->
           <div id="graph-popup-props" class="graph-popup-props"></div>
           <!-- A sketch is a note plus a PNG, so its node on the map used to
-               show only the caption, the drawing itself was unreachable from
-               the graph entirely (user-reported: "sketches don't open from
-               the graph"). Any image attachment previews here. -->
+ show only the caption, the drawing itself was unreachable from
+ the graph entirely (user-reported: "sketches don't open from
+ the graph"). Any image attachment previews here. -->
           <div id="graph-popup-media" class="graph-popup-media hidden"></div>
           <textarea id="graph-popup-content" data-autocorrect class="autogrow" rows="4" aria-label="Note content"></textarea>
           <input id="graph-popup-tags" type="text" placeholder="Tags, comma separated"
             aria-label="Tags">
           </div>
           <!-- The button is hidden until the note is actually edited: a Save
-               that is always there is a permanent call to action on a panel
-               you mostly open to read. The status line stays in the row
-               either way, because "couldn't load this note" has to be able to
-               speak before anything has been changed. -->
+ that is always there is a permanent call to action on a panel
+ you mostly open to read. The status line stays in the row
+ either way, because "couldn't load this note" has to be able to
+ speak before anything has been changed. -->
           <div class="row graph-popup-saverow" id="graph-popup-saverow">
             <button id="graph-popup-save" class="small hidden">Save</button>
             <span id="graph-popup-status" class="status" role="status"></span>
@@ -4882,7 +4882,7 @@ Link to another note with [[its first few words]]."></textarea>
         </div>
 
         <!-- Grow the map: type a note and it appears as a new node, optionally
-             linked to the note you grew it from. -->
+ linked to the note you grew it from. -->
         <div id="graph-new" class="graph-popup hidden" role="dialog"
           aria-label="Add a note to the map">
           <div class="row space-between dialog-head">
@@ -4920,16 +4920,16 @@ Link to another note with [[its first few words]]."></textarea>
         </div>
         <div id="graph-empty" class="empty-state hidden">
           <!-- The app's own mark, the slot EMBLEM_SLOTS (app.js) has named
-               since the chat's empty state got one: it drew nothing here,
-               because no element had the id, and a generic network icon
-               stood in (INBOX 426, round 4). A map with nothing on it is
-               where the mark, a small constellation, says the most. -->
+ since the chat's empty state got one: it drew nothing here,
+ because no element had the id, and a generic network icon
+ stood in (INBOX 426, round 4). A map with nothing on it is
+ where the mark, a small constellation, says the most. -->
           <div id="graph-empty-emblem" class="emblem emblem-centred" aria-hidden="true"></div>
           <!-- Two facts, one surface: a notebook with nothing in it, and a
-               notebook whose every note the map's own filters have taken off
-               (`gcShowEmpty` in graph-canvas.js picks). The second used to
-               say "Nothing to map yet" over a full notebook and offer to
-               capture a note, which answers neither. -->
+ notebook whose every note the map's own filters have taken off
+ (`gcShowEmpty` in graph-canvas.js picks). The second used to
+ say "Nothing to map yet" over a full notebook and offer to
+ capture a note, which answers neither. -->
           <div id="graph-empty-fresh" class="graph-empty-variant">
             <p class="empty-title">Nothing to map yet</p>
             <p class="muted">
