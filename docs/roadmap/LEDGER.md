@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 3 | 0 | 0 | 0 | 3 |
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 3 | 1 | 2 | 3 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 13 | 1 | 2 | 8 | 14 |
+| all | 0 | 12 | 1 | 2 | 8 | 13 |
 
 ## graph
 - [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
@@ -30,7 +30,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## whiteboard
 
 ## documents
-- [ ] **L-documents-122** `documents` open, S: Diagram builder's Open an existing diagram misses diagrams saved in documents. From owner 2026-12-05 screenshot. Evidence: Owner: 'I have at least one other diagram saved in my documents editor but it isnt showing here'. Diagram builder, Open an existing diagram, Choose a diagram lists only 'Diagram 2026-11-11 07:10 l0xb, Changed 3 weeks ago'. A diagram (mermaid block or .mmd/diagram document) saved inside the documents editor is missing: the picker likely lists only standalone diagram files, not diagrams embedded in documents.
 
 ## mindmap
 

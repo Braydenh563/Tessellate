@@ -58,3 +58,32 @@ def test_key_hints_are_not_shown_on_touch():
 def test_a_diagram_row_says_diagram_not_a_word_count():
     assert 'doc.file_type === "mmd") return "Diagram"' in frontend_text("library.js")
     assert 'row.file_type === "mmd" ? "diagram"' in _js("chat-attach.js")
+
+
+def test_the_builders_open_list_includes_diagrams_embedded_in_documents():
+    """L-documents-122: the picker listed only .mmd documents, so a diagram written as a mermaid block
+    inside a document never showed in "Open an existing diagram"."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    suggest = _js("diagram-suggest.js")
+    start = suggest.index("function embeddedDiagrams(")
+    fn = suggest[start : suggest.index("\n  }\n", start) + 5]
+    if shutil.which("node") is None:
+        pytest.skip("needs node")
+    docs = [
+        {"id": 1, "title": "Plan", "file_type": "md", "content": "# Plan\n\n```mermaid\nflowchart TD\n A-->B\n```\n\ntext\n~~~mermaid\ngraph LR\n C-->D\n~~~\n"},
+        {"id": 2, "title": "Notes", "file_type": "md", "content": "```js\nmermaid\n```\nno diagram here"},
+        {"id": 3, "title": "Already a diagram", "file_type": "mmd", "content": "```mermaid\nflowchart TD\n```"},
+        {"id": 4, "title": "One", "file_type": "md", "content": "```mermaid\nsequenceDiagram\n```"},
+    ]
+    script = fn + f"\nconsole.log(JSON.stringify(embeddedDiagrams({json.dumps(docs)})));"
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert [(d["id"], d["count"]) for d in out] == [(1, 2), (4, 1)]
+    body = suggest[suggest.index("async function choose(") : suggest.index("diagramModel.suggest = {")]
+    assert "embedded = false" in body and "/documents/contents" in body and "embeddedDiagrams(" in body
+    #: Only the builder's own Open asks for them: Embed and Insert need a .mmd document's source.
+    assert "chooseDiagram({ fresh: false, embedded: true })" in _js("documents-mermaid.js")
