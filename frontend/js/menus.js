@@ -56,6 +56,13 @@
     const openMenus = [];
     for (const menu of ACTION_MENUS) if (!menu.classList.contains("hidden")) openMenus.push(menu);
     if (openMenus.length === 0) return;
+    //: **A sheet is not anchored to the page.** A phone's kebab menu opens as a
+    //: bottom sheet (`openKebabSheet`, `menu._inSheet`), fixed over the page, so
+    //: a page scroll leaves it where it was and has nothing to close. The list
+    //: settling after a note opened scrolled late on a slow runner, past the
+    //: 200ms grace below, and shut the App menu's sheet before Find was tapped
+    //: (deepflows' Find at 390 on CI, "element is not visible", twice).
+    if (openMenus.every((menu) => menu._inSheet)) return;
     //: **A scroll already on its way does not close a menu just opened.** A
     //: scroll's event is dispatched with the next frame, so a right-click
     //: while a scroll is settling (a trackpad's momentum, a smooth scroll)

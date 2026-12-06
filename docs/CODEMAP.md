@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9461, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3761, tests 27146, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9461, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3762, tests 27148, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9461)
 
@@ -159,35 +159,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterMenuExit` | frontend/js/menus.js:557 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1199 |
-| `buildMenuItemButton` | frontend/js/menus.js:1140 |
-| `cardOpener` | frontend/js/menus.js:181 |
-| `closeActionMenus` | frontend/js/menus.js:101 |
+| `afterMenuExit` | frontend/js/menus.js:564 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1206 |
+| `buildMenuItemButton` | frontend/js/menus.js:1147 |
+| `cardOpener` | frontend/js/menus.js:188 |
+| `closeActionMenus` | frontend/js/menus.js:108 |
 | `closeActionMenusOnScroll` | frontend/js/menus.js:55 |
-| `docBacklinkContext` | frontend/js/menus.js:990 |
+| `docBacklinkContext` | frontend/js/menus.js:997 |
 | `dragFlag` | frontend/js/menus.js:33 |
-| `escapeAndCapMenu` | frontend/js/menus.js:606 |
-| `escapeMenuIfClipped` | frontend/js/menus.js:505 |
-| `escapeMenuToBody` | frontend/js/menus.js:527 |
-| `fitActionMenuInWindow` | frontend/js/menus.js:228 |
-| `focusMenuItem` | frontend/js/menus.js:372 |
-| `historyActorLabel` | frontend/js/menus.js:1359 |
-| `isEditConflict` | frontend/js/menus.js:1354 |
-| `menuClippingAncestor` | frontend/js/menus.js:386 |
-| `menuExitMs` | frontend/js/menus.js:564 |
-| `menuLeftFor` | frontend/js/menus.js:402 |
-| `menuSidePlan` | frontend/js/menus.js:206 |
-| `nearestScrollParent` | frontend/js/menus.js:157 |
-| `openActionMenu` | frontend/js/menus.js:258 |
-| `placeEscapedMenu` | frontend/js/menus.js:435 |
-| `refitOpenMenu` | frontend/js/menus.js:250 |
-| `restoreEscapedMenu` | frontend/js/menus.js:571 |
-| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:552 |
-| `sizeEscapedSelect` | frontend/js/menus.js:666 |
-| `wireEscapedActionMenu` | frontend/js/menus.js:697 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:973 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1048 |
+| `escapeAndCapMenu` | frontend/js/menus.js:613 |
+| `escapeMenuIfClipped` | frontend/js/menus.js:512 |
+| `escapeMenuToBody` | frontend/js/menus.js:534 |
+| `fitActionMenuInWindow` | frontend/js/menus.js:235 |
+| `focusMenuItem` | frontend/js/menus.js:379 |
+| `historyActorLabel` | frontend/js/menus.js:1366 |
+| `isEditConflict` | frontend/js/menus.js:1361 |
+| `menuClippingAncestor` | frontend/js/menus.js:393 |
+| `menuExitMs` | frontend/js/menus.js:571 |
+| `menuLeftFor` | frontend/js/menus.js:409 |
+| `menuSidePlan` | frontend/js/menus.js:213 |
+| `nearestScrollParent` | frontend/js/menus.js:164 |
+| `openActionMenu` | frontend/js/menus.js:265 |
+| `placeEscapedMenu` | frontend/js/menus.js:442 |
+| `refitOpenMenu` | frontend/js/menus.js:257 |
+| `restoreEscapedMenu` | frontend/js/menus.js:578 |
+| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:559 |
+| `sizeEscapedSelect` | frontend/js/menus.js:673 |
+| `wireEscapedActionMenu` | frontend/js/menus.js:704 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:980 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1055 |
 
 ### frontend/js/menus-help.js (3)
 
@@ -33888,7 +33888,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27146)
+## Tests (27148)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35816,6 +35816,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_jump_gap_1590.py | 3 |
 | tests/test_k3_no_model_1026.py | 22 |
 | tests/test_kebab_sheet_scroll_grace.py | 1 |
+| tests/test_kebab_sheet_scroll_never_closes.py | 2 |
 | tests/test_keep_answer_b12.py | 3 |
 | tests/test_kept_edit_restore_1102.py | 3 |
 | tests/test_kept_suggestions.py | 13 |
