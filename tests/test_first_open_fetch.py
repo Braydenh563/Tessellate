@@ -10,9 +10,8 @@ def _tail():
 
 def test_the_librarys_first_arrival_fetches_the_rest_of_the_bundle_and_the_editor_in_idle():
     tail = _tail()
-    assert "...LAZY_MODULES.library" in tail
+    assert "lazyBundleUrl(LAZY_MODULES.library)" in tail  # one url, the one ensureModule asks for (L-general-143)
     assert '"/vendor/codemirror/codemirror.min.js"' in tail
-    assert "lazyAssetStamp(file)" in tail  # the cache key lazyScript will ask for
     assert 'priority: "low"' in tail
     assert "requestIdleCallback" in tail
     assert "lazyScript" not in tail.split("if (!navigator", 1)[1]  # the fetch itself runs nothing

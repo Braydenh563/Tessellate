@@ -49,7 +49,9 @@ def test_d3_leads_both_bundles_that_use_it():
 def test_a_file_two_bundles_share_is_fetched_once():
     app = (JS / "app.js").read_text(encoding="utf-8")
     assert "lazyFileLoads" in _function(app, "lazyScript")
-    assert "files.map(lazyScript)" in _function(app, "ensureModule")
+    # Intent unchanged: every file still goes through lazyScript's one-fetch map; `lazyFiles` (L-general-143) groups them.
+    assert "lazyFiles(files)" in _function(app, "ensureModule")
+    assert "lazyScript(f)" in _function(app, "lazyFiles")
 
 
 def test_the_emblem_needs_no_p5():
