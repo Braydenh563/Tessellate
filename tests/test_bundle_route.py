@@ -28,3 +28,12 @@ def test_only_real_js_names_are_read(client):
     for bad in ["", "../app.py", "a/b.js", "nope-missing.js", "app.js,../x.js"]:
         assert client.get("/bundle.js", params={"f": bad}).status_code in (400, 404)
     assert (FRONTEND_DIR / "js" / "app.js").is_file()
+
+
+def test_the_focus_warm_and_composer_grammar_wait_for_a_link_that_can_take_them():
+    from tests._app_js import frontend_text
+
+    editor = frontend_text("editor.js")
+    assert "function editorHeavyOk()" in editor and "saveData" in editor and "pointer: coarse" in editor
+    assert "editorHeavyOk() && document.activeElement === el" in editor
+    assert "!editorHeavyOk()) return;" in frontend_text("composer-lint.js")
