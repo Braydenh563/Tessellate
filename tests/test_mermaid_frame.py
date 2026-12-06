@@ -109,23 +109,40 @@ FRAME_BEGIN, FRAME_END = "// MERMAID-FRAME-PROTOCOL-BEGIN", "// MERMAID-FRAME-PR
 
 
 def test_the_frame_answers_only_its_parent_from_its_own_origin() -> None:
+    """The window check moved to a port (L-documents-180): a request is read only on the port the
+    frame's document handed its parent, so origin and source are the port's, and only the shape is checked."""
     body = """
-const parent = {}; const other = {};
-const good = { origin: "http://a", source: parent, data: { type: "render", id: "1", source: "pie" } };
+const good = { data: { type: "render", id: "1", source: "pie" } };
 const out = {
-  good: mermaidFrameAccepts(good, parent, "http://a"),
-  otherOrigin: mermaidFrameAccepts({ ...good, origin: "http://evil" }, parent, "http://a"),
-  otherSource: mermaidFrameAccepts({ ...good, source: other }, parent, "http://a"),
-  noType: mermaidFrameAccepts({ ...good, data: { id: "1", source: "pie" } }, parent, "http://a"),
-  numberId: mermaidFrameAccepts({ ...good, data: { type: "render", id: 1, source: "pie" } }, parent, "http://a"),
-  nothing: mermaidFrameAccepts(null, parent, "http://a"),
+  good: mermaidFrameAccepts(good),
+  noType: mermaidFrameAccepts({ data: { id: "1", source: "pie" } }),
+  numberId: mermaidFrameAccepts({ data: { type: "render", id: 1, source: "pie" } }),
+  nothing: mermaidFrameAccepts(null),
 };
 console.log(JSON.stringify(out));
 """
     out = _run_region(FRAME_JS, FRAME_BEGIN, FRAME_END, body)
-    assert out == {
-        "good": True, "otherOrigin": False, "otherSource": False, "noType": False, "numberId": False, "nothing": False,
-    }
+    assert out == {"good": True, "noType": False, "numberId": False, "nothing": False}
+    frame_js = FRAME_JS.read_text(encoding="utf-8")
+    assert 'window.addEventListener("message"' not in frame_js
+    assert 'window.parent.postMessage({ type: "ready" }, APP_ORIGIN, [channel.port2]);' in frame_js
+    assert "channel.port1.postMessage({ type: \"result\"" in frame_js
+
+
+def test_a_diagram_never_goes_to_a_frame_navigated_away() -> None:
+    """L-documents-180: the parent addresses the opaque-origin frame with "*", so a render posted to
+    the window reached whatever document the frame held. Renders go only on the first document's port;
+    a second "ready" (a navigated document) is never handed one; a second load drops the frame. The
+    frame's policy cannot navigate the top (no allow-top-navigation) and Mermaid runs strict."""
+    draw = DRAW_JS.read_text(encoding="utf-8")
+    assert "contentWindow.postMessage" not in draw
+    assert "mermaidState.port.postMessage({ type: \"render\"" in draw
+    on_message = draw[draw.index("function mermaidOnMessage(event)"):draw.index("function mermaidOnResult(event)")]
+    assert 'mermaidState.frame && mermaidState.frame.contentWindow, "null")' in on_message
+    assert "mermaidState.port || !event.ports?.[0]) return;" in on_message
+    assert 'frame.dataset.loaded ? mermaidDropFrame(frame)' in draw
+    assert 'frame.setAttribute("sandbox", "allow-scripts")' in draw and "allow-top-navigation" not in draw
+    assert 'securityLevel: "strict"' in FRAME_JS.read_text(encoding="utf-8")
 
 
 def test_an_error_is_one_short_line_and_variables_stay_plain() -> None:

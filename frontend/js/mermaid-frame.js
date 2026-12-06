@@ -18,11 +18,11 @@
   // MERMAID-FRAME-PROTOCOL-BEGIN
   const MERMAID_FRAME_MAX_SOURCE = 20000;
 
-  //: A request is taken only from the window that framed us, from our own
-  //: origin, in the one shape the parent sends. Anything else is ignored
-  //: silently: a stray message is not an error worth answering.
-  function mermaidFrameAccepts(event, parentWindow, origin) {
-    if (!event || event.origin !== origin || event.source !== parentWindow) return false;
+  //: A request is taken only on the port this document handed its parent (only the parent holds
+  //: the other end), in the one shape the parent sends. Anything else is ignored silently: a stray
+  //: message is not an error worth answering.
+  function mermaidFrameAccepts(event) {
+    if (!event) return false;
     const data = event.data;
     return !!data && data.type === "render" && typeof data.id === "string" && typeof data.source === "string";
   }
@@ -147,14 +147,19 @@
   //: The app's origin, read off this page's address: the sandbox leaves the document itself
   //: with an opaque origin ("null"), but the URL it was loaded from is the app's.
   const APP_ORIGIN = new URL(location.href).origin;
-  window.addEventListener("message", (event) => {
-    if (!mermaidFrameAccepts(event, window.parent, APP_ORIGIN)) return;
+  //: **The diagrams travel on a port, not the window** (L-documents-180): the parent can only
+  //: address this opaque-origin frame with "*", so a render posted to the window would reach
+  //: whatever document the frame held then. The port is made by this document and dies with it: a
+  //: frame navigated away (a link, a refresh) holds no port, and a private diagram reaches nothing.
+  const channel = new MessageChannel();
+  channel.port1.onmessage = (event) => {
+    if (!mermaidFrameAccepts(event)) return;
     const id = event.data.id;
     //: Mermaid keeps one global config, so draws run one at a time.
     mermaidFrameRun.chain = mermaidFrameRun.chain
       .then(() => mermaidFrameDraw(event.data))
-      .then((result) => window.parent.postMessage({ type: "result", id, ...result }, APP_ORIGIN));
-  });
+      .then((result) => channel.port1.postMessage({ type: "result", id, ...result }));
+  };
 
-  window.parent.postMessage({ type: "ready" }, APP_ORIGIN);
+  window.parent.postMessage({ type: "ready" }, APP_ORIGIN, [channel.port2]);
 })();

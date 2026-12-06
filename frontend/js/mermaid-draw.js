@@ -75,6 +75,8 @@
 
   const mermaidState = {
     frame: null,
+    //: The frame document's end of its MessageChannel: the only way a diagram goes in (L-documents-180).
+    port: null,
     ready: null,
     waiting: new Map(),
     seq: 0,
@@ -92,10 +94,18 @@
 
   function mermaidOnMessage(event) {
     if (!mermaidResultAccepts(event, mermaidState.frame && mermaidState.frame.contentWindow, "null")) return;
+    //: Only the first document's "ready" counts, and only with its port: one the frame was
+    //: navigated to later is never handed a diagram (L-documents-180).
+    if (event.data.type !== "ready" || !mermaidState.readyDone || mermaidState.port || !event.ports?.[0]) return;
+    mermaidState.port = event.ports[0];
+    mermaidState.port.onmessage = mermaidOnResult;
+    mermaidState.readyDone(true);
+  }
+
+  //: A drawn diagram, on the port the frame's own document handed over.
+  function mermaidOnResult(event) {
     const data = event.data;
-    if (data.type === "ready" && mermaidState.readyDone) {
-      mermaidState.readyDone(true);
-    } else if (data.type === "result" && mermaidState.waiting.has(data.id)) {
+    if (data && data.type === "result" && mermaidState.waiting.has(data.id)) {
       const done = mermaidState.waiting.get(data.id);
       mermaidState.waiting.delete(data.id);
       done(typeof data.svg === "string" ? { svg: data.svg } : { error: String(data.error || "This diagram could not be drawn.") });
@@ -125,19 +135,24 @@
       //: Scripts only: an opaque origin ("null" on its messages, "*" on ours), so where sites are isolated (Chrome, Edge, WebView2) Mermaid loads and lays out in
       //: another process, not on this page's thread (L-documents-130, dgm130.js, 4x CPU, cold 40-box flowchart: longest task 1,111 -> 113 ms).
       frame.setAttribute("sandbox", "allow-scripts");
+      //: A second load is the frame navigated away from its page: it is dropped, and the next fence makes a new one.
+      frame.addEventListener("load", () => (frame.dataset.loaded ? mermaidDropFrame(frame) : (frame.dataset.loaded = "1")));
       frame.src = "/mermaid-frame";
       mermaidState.frame = frame;
       document.body.appendChild(frame);
     }).then((ok) => {
       //: A frame that never answered is dropped so the next fence tries again.
-      if (!ok) {
-        mermaidState.frame?.remove();
-        mermaidState.frame = null;
-        mermaidState.ready = null;
-      }
+      if (!ok) mermaidDropFrame(mermaidState.frame);
       return ok;
     });
     return mermaidState.ready;
+  }
+
+  function mermaidDropFrame(frame) {
+    if (!frame || frame !== mermaidState.frame) return;
+    frame.remove();
+    mermaidState.port?.close();
+    Object.assign(mermaidState, { frame: null, ready: null, port: null });
   }
 
   // --- the app's colours, as Mermaid's variables --------------------------------
@@ -502,10 +517,7 @@
           clearTimeout(timer);
           resolve(result);
         });
-        mermaidState.frame.contentWindow.postMessage(
-          { type: "render", id, source: marks.reduce((text, [code, stand]) => text.split(code).join(stand), source), themeVariables: theme.variables },
-          "*"
-        );
+        mermaidState.port.postMessage({ type: "render", id, source: marks.reduce((text, [code, stand]) => text.split(code).join(stand), source), themeVariables: theme.variables });
       });
     }).then((result) => {
       if (result.svg) {
