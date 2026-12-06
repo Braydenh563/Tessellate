@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13115, test files 3882, tests 27602, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13117, test files 3884, tests 27607, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -16897,7 +16897,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13115)
+## Backend modules (13117)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19409,109 +19409,111 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pie` | src/tessellate/ai/composer_mermaid_kinds.py:82 |
 | `state` | src/tessellate/ai/composer_mermaid_kinds.py:104 |
 
-### src/tessellate/ai/composer_money.py (99)
+### src/tessellate/ai/composer_money.py (101)
 
 | Name | File:line |
 |---|---|
 | `Item` | src/tessellate/ai/composer_money.py:101 |
-| `_Diff` | src/tessellate/ai/composer_money.py:1082 |
-| `_Measure` | src/tessellate/ai/composer_money.py:736 |
-| `_Target` | src/tessellate/ai/composer_money.py:918 |
-| `_Versus` | src/tessellate/ai/composer_money.py:1248 |
+| `_Diff` | src/tessellate/ai/composer_money.py:1095 |
+| `_Measure` | src/tessellate/ai/composer_money.py:749 |
+| `_Target` | src/tessellate/ai/composer_money.py:931 |
+| `_Versus` | src/tessellate/ai/composer_money.py:1261 |
 | `_Win` | src/tessellate/ai/composer_money.py:187 |
 | `_about` | src/tessellate/ai/composer_money.py:282 |
-| `_adjective` | src/tessellate/ai/composer_money.py:1007 |
+| `_adjective` | src/tessellate/ai/composer_money.py:1020 |
 | `_after_what` | src/tessellate/ai/composer_money.py:119 |
-| `_asks_a_sum` | src/tessellate/ai/composer_money.py:775 |
-| `_bare_total` | src/tessellate/ai/composer_money.py:676 |
-| `_both_sets` | src/tessellate/ai/composer_money.py:1188 |
-| `_cite_all` | src/tessellate/ai/composer_money.py:359 |
+| `_asks_a_sum` | src/tessellate/ai/composer_money.py:788 |
+| `_bare_total` | src/tessellate/ai/composer_money.py:689 |
+| `_both_sets` | src/tessellate/ai/composer_money.py:1201 |
+| `_cite_all` | src/tessellate/ai/composer_money.py:372 |
 | `_clause_items` | src/tessellate/ai/composer_money.py:161 |
-| `_difference` | src/tessellate/ai/composer_money.py:1210 |
-| `_difference_asked` | src/tessellate/ai/composer_money.py:1119 |
-| `_dimension_asked` | src/tessellate/ai/composer_money.py:1107 |
-| `_dimension_of` | src/tessellate/ai/composer_money.py:749 |
-| `_doing` | src/tessellate/ai/composer_money.py:1255 |
-| `_done` | src/tessellate/ai/composer_money.py:816 |
-| `_due` | src/tessellate/ai/composer_money.py:699 |
-| `_due_by` | src/tessellate/ai/composer_money.py:338 |
-| `_due_line` | src/tessellate/ai/composer_money.py:612 |
-| `_figure` | src/tessellate/ai/composer_money.py:822 |
-| `_first_window` | src/tessellate/ai/composer_money.py:1139 |
-| `_forms` | src/tessellate/ai/composer_money.py:809 |
-| `_gap_line` | src/tessellate/ai/composer_money.py:1201 |
-| `_goal_forms` | src/tessellate/ai/composer_money.py:1020 |
-| `_goal_in` | src/tessellate/ai/composer_money.py:985 |
+| `_difference` | src/tessellate/ai/composer_money.py:1223 |
+| `_difference_asked` | src/tessellate/ai/composer_money.py:1132 |
+| `_dimension_asked` | src/tessellate/ai/composer_money.py:1120 |
+| `_dimension_of` | src/tessellate/ai/composer_money.py:762 |
+| `_doing` | src/tessellate/ai/composer_money.py:1268 |
+| `_done` | src/tessellate/ai/composer_money.py:829 |
+| `_due` | src/tessellate/ai/composer_money.py:712 |
+| `_due_by` | src/tessellate/ai/composer_money.py:351 |
+| `_due_line` | src/tessellate/ai/composer_money.py:625 |
+| `_figure` | src/tessellate/ai/composer_money.py:835 |
+| `_first_window` | src/tessellate/ai/composer_money.py:1152 |
+| `_forms` | src/tessellate/ai/composer_money.py:822 |
+| `_gap_line` | src/tessellate/ai/composer_money.py:1214 |
+| `_goal_forms` | src/tessellate/ai/composer_money.py:1033 |
+| `_goal_in` | src/tessellate/ai/composer_money.py:998 |
 | `_in_month` | src/tessellate/ai/composer_money.py:249 |
-| `_in_one_currency` | src/tessellate/ai/composer_money.py:1169 |
+| `_in_one_currency` | src/tessellate/ai/composer_money.py:1182 |
 | `_in_window` | src/tessellate/ai/composer_money.py:268 |
-| `_ing_forms` | src/tessellate/ai/composer_money.py:927 |
+| `_ing_forms` | src/tessellate/ai/composer_money.py:940 |
 | `_is_done` | src/tessellate/ai/composer_money.py:306 |
 | `_items` | src/tessellate/ai/composer_money.py:293 |
-| `_items_by` | src/tessellate/ai/composer_money.py:315 |
+| `_items_by` | src/tessellate/ai/composer_money.py:333 |
 | `_kind_spent` | src/tessellate/ai/composer_money.py:38 |
-| `_left_asked` | src/tessellate/ai/composer_money.py:893 |
-| `_left_out` | src/tessellate/ai/composer_money.py:1180 |
-| `_listed` | src/tessellate/ai/composer_money.py:396 |
-| `_measure` | src/tessellate/ai/composer_money.py:856 |
-| `_measure_asked` | src/tessellate/ai/composer_money.py:781 |
-| `_measures_line` | src/tessellate/ai/composer_money.py:832 |
-| `_money` | src/tessellate/ai/composer_money.py:355 |
+| `_left_asked` | src/tessellate/ai/composer_money.py:906 |
+| `_left_out` | src/tessellate/ai/composer_money.py:1193 |
+| `_listed` | src/tessellate/ai/composer_money.py:409 |
+| `_measure` | src/tessellate/ai/composer_money.py:869 |
+| `_measure_asked` | src/tessellate/ai/composer_money.py:794 |
+| `_measures_line` | src/tessellate/ai/composer_money.py:845 |
+| `_money` | src/tessellate/ai/composer_money.py:368 |
 | `_month_asked` | src/tessellate/ai/composer_money.py:175 |
 | `_month_dates` | src/tessellate/ai/composer_money.py:207 |
 | `_months_of` | src/tessellate/ai/composer_money.py:260 |
-| `_most` | src/tessellate/ai/composer_money.py:621 |
+| `_most` | src/tessellate/ai/composer_money.py:634 |
 | `_moved` | src/tessellate/ai/composer_money.py:148 |
-| `_names_window` | src/tessellate/ai/composer_money.py:1092 |
-| `_newest_goal` | src/tessellate/ai/composer_money.py:1001 |
+| `_names_subject` | src/tessellate/ai/composer_money.py:315 |
+| `_names_window` | src/tessellate/ai/composer_money.py:1105 |
+| `_newest_goal` | src/tessellate/ai/composer_money.py:1014 |
 | `_note_month` | src/tessellate/ai/composer_money.py:196 |
-| `_note_name` | src/tessellate/ai/composer_money.py:430 |
+| `_note_name` | src/tessellate/ai/composer_money.py:443 |
 | `_noted` | src/tessellate/ai/composer_money.py:299 |
-| `_one_day` | src/tessellate/ai/composer_money.py:743 |
-| `_one_of_several` | src/tessellate/ai/composer_money.py:400 |
-| `_one_short_vowel` | src/tessellate/ai/composer_money.py:802 |
-| `_only_priced` | src/tessellate/ai/composer_money.py:495 |
-| `_past` | src/tessellate/ai/composer_money.py:1145 |
-| `_planned` | src/tessellate/ai/composer_money.py:483 |
-| `_rates` | src/tessellate/ai/composer_money.py:514 |
-| `_rates_total` | src/tessellate/ai/composer_money.py:530 |
+| `_one_day` | src/tessellate/ai/composer_money.py:756 |
+| `_one_of_several` | src/tessellate/ai/composer_money.py:413 |
+| `_one_short_vowel` | src/tessellate/ai/composer_money.py:815 |
+| `_only_priced` | src/tessellate/ai/composer_money.py:508 |
+| `_past` | src/tessellate/ai/composer_money.py:1158 |
+| `_planned` | src/tessellate/ai/composer_money.py:496 |
+| `_rates` | src/tessellate/ai/composer_money.py:527 |
+| `_rates_total` | src/tessellate/ai/composer_money.py:543 |
 | `_read` | src/tessellate/ai/composer_money.py:155 |
-| `_refunds_and_due` | src/tessellate/ai/composer_money.py:594 |
-| `_say` | src/tessellate/ai/composer_money.py:586 |
-| `_say_rates` | src/tessellate/ai/composer_money.py:539 |
-| `_says_kind` | src/tessellate/ai/composer_money.py:981 |
-| `_side` | src/tessellate/ai/composer_money.py:1159 |
-| `_spent` | src/tessellate/ai/composer_money.py:568 |
-| `_spent_by_sign` | src/tessellate/ai/composer_money.py:557 |
-| `_spent_line` | src/tessellate/ai/composer_money.py:459 |
-| `_spent_nothing` | src/tessellate/ai/composer_money.py:547 |
-| `_still_due` | src/tessellate/ai/composer_money.py:329 |
-| `_stop` | src/tessellate/ai/composer_money.py:377 |
-| `_subject` | src/tessellate/ai/composer_money.py:384 |
-| `_target_asked` | src/tessellate/ai/composer_money.py:956 |
-| `_target_dimension` | src/tessellate/ai/composer_money.py:947 |
-| `_target_verb` | src/tessellate/ai/composer_money.py:937 |
-| `_total_asked` | src/tessellate/ai/composer_money.py:637 |
-| `_total_rest` | src/tessellate/ai/composer_money.py:643 |
-| `_totalled` | src/tessellate/ai/composer_money.py:770 |
-| `_toward` | src/tessellate/ai/composer_money.py:1030 |
-| `_unit_named` | src/tessellate/ai/composer_money.py:1097 |
-| `_unit_of` | src/tessellate/ai/composer_money.py:691 |
-| `_verdict` | src/tessellate/ai/composer_money.py:1014 |
-| `_versus` | src/tessellate/ai/composer_money.py:1275 |
-| `_versus_asked` | src/tessellate/ai/composer_money.py:1261 |
+| `_refunds_and_due` | src/tessellate/ai/composer_money.py:607 |
+| `_say` | src/tessellate/ai/composer_money.py:599 |
+| `_say_rates` | src/tessellate/ai/composer_money.py:552 |
+| `_says_kind` | src/tessellate/ai/composer_money.py:994 |
+| `_side` | src/tessellate/ai/composer_money.py:1172 |
+| `_spent` | src/tessellate/ai/composer_money.py:581 |
+| `_spent_by_sign` | src/tessellate/ai/composer_money.py:570 |
+| `_spent_line` | src/tessellate/ai/composer_money.py:472 |
+| `_spent_nothing` | src/tessellate/ai/composer_money.py:560 |
+| `_still_due` | src/tessellate/ai/composer_money.py:342 |
+| `_stop` | src/tessellate/ai/composer_money.py:390 |
+| `_subject` | src/tessellate/ai/composer_money.py:397 |
+| `_target_asked` | src/tessellate/ai/composer_money.py:969 |
+| `_target_dimension` | src/tessellate/ai/composer_money.py:960 |
+| `_target_verb` | src/tessellate/ai/composer_money.py:950 |
+| `_total_asked` | src/tessellate/ai/composer_money.py:650 |
+| `_total_rest` | src/tessellate/ai/composer_money.py:656 |
+| `_totalled` | src/tessellate/ai/composer_money.py:783 |
+| `_toward` | src/tessellate/ai/composer_money.py:1043 |
+| `_unit_named` | src/tessellate/ai/composer_money.py:1110 |
+| `_unit_of` | src/tessellate/ai/composer_money.py:704 |
+| `_verdict` | src/tessellate/ai/composer_money.py:1027 |
+| `_versus` | src/tessellate/ai/composer_money.py:1288 |
+| `_versus_asked` | src/tessellate/ai/composer_money.py:1274 |
+| `_view_items` | src/tessellate/ai/composer_money.py:319 |
 | `_what` | src/tessellate/ai/composer_money.py:126 |
-| `_which_measure` | src/tessellate/ai/composer_money.py:846 |
+| `_which_measure` | src/tessellate/ai/composer_money.py:859 |
 | `_window_asked` | src/tessellate/ai/composer_money.py:236 |
-| `_without_trailing_punctuation` | src/tessellate/ai/composer_money.py:760 |
-| `_word_for` | src/tessellate/ai/composer_money.py:1151 |
+| `_without_trailing_punctuation` | src/tessellate/ai/composer_money.py:773 |
+| `_word_for` | src/tessellate/ai/composer_money.py:1164 |
 | `_year_of` | src/tessellate/ai/composer_money.py:219 |
-| `answer` | src/tessellate/ai/composer_money.py:1338 |
-| `asks` | src/tessellate/ai/composer_money.py:1294 |
-| `recorded_notes` | src/tessellate/ai/composer_money.py:1316 |
-| `records_amounts` | src/tessellate/ai/composer_money.py:1332 |
-| `spent_only` | src/tessellate/ai/composer_money.py:489 |
-| `sums_a_measure` | src/tessellate/ai/composer_money.py:1302 |
+| `answer` | src/tessellate/ai/composer_money.py:1351 |
+| `asks` | src/tessellate/ai/composer_money.py:1307 |
+| `recorded_notes` | src/tessellate/ai/composer_money.py:1329 |
+| `records_amounts` | src/tessellate/ai/composer_money.py:1345 |
+| `spent_only` | src/tessellate/ai/composer_money.py:502 |
+| `sums_a_measure` | src/tessellate/ai/composer_money.py:1315 |
 
 ### src/tessellate/ai/composer_names.py (5)
 
@@ -34166,7 +34168,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27602)
+## Tests (27607)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34993,6 +34995,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_measures_1030.py | 8 |
 | tests/test_composer_mermaid_1466.py | 19 |
 | tests/test_composer_money_1030.py | 8 |
+| tests/test_composer_money_l320.py | 2 |
 | tests/test_composer_money_total_l716.py | 1 |
 | tests/test_composer_money_years_1030.py | 13 |
 | tests/test_composer_move_day_l328.py | 4 |
@@ -35130,6 +35133,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_tasks_1028.py | 39 |
 | tests/test_composer_text_1108.py | 15 |
 | tests/test_composer_themes_category_l102.py | 3 |
+| tests/test_composer_time_l321.py | 3 |
 | tests/test_composer_timewords_l94.py | 3 |
 | tests/test_composer_timing_1461.py | 15 |
 | tests/test_composer_titled_window_1109.py | 4 |
