@@ -1,0 +1,63 @@
+"""Planning asks the notes answer with a list, not a fragment (L-chat-340): "am I free on Wednesday" lists what is
+dated on that day, its recurring habits included, or says free; "what should I study first" puts what is dated
+soonest first, overdue before it, then the open tasks."""
+
+from __future__ import annotations
+
+import re
+from datetime import timedelta
+
+from tessellate.ai import composer_plan as plan
+from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core.lazyre import lazy_compile
+
+_LEAD = r"(?:(?:please|pls|can you|could you|hey|ok|okay|so|and|right)[, ]+)*"
+_FREE = lazy_compile(
+    rf"^{_LEAD}(?:(?:am i|are we) (?:free|available|around)|do (?:i|we) have (?:any |enough )?(?:time|room|space|a gap|a slot|a window)|"
+    rf"(?:have|got) (?:i|we) (?:got )?(?:any )?(?:time|room))\b", re.I)
+_FIRST = lazy_compile(
+    rf"^{_LEAD}(?:(?:what|which)(?:'s|’s| is)? (?:(?:should|do|shall|must) (?:i|we) )?"
+    r"(?:(?:do|tackle|start|work on|finish|study|revise|deal with|handle|begin)(?: \w+){0,2} )?first|what (?:comes|is due) first)\W*$", re.I)
+HORIZON = 366
+
+
+def _free(ctx: Ctx, text: str) -> Reply | None:
+    today = ctx.now.date()
+    win = plan.window(text, today)
+    if win is None or win[1] < today:
+        return None
+    start, end, said = win
+    found, overdue = plan.events(ctx, start, end)
+    if start == end:
+        found = [*found, *(h for h in plan._habit_events(ctx, start) if h.text not in {e.text for e in found})]  # noqa: SLF001
+    if found:
+        return plan._due(ctx, win)  # noqa: SLF001
+    span = plan._range_words(start, end, said, today)  # noqa: SLF001
+    return Reply(f"Nothing is dated {span}, so you look free.")
+
+
+def _first(ctx: Ctx) -> Reply | None:
+    today = ctx.now.date()
+    found, overdue = plan.events(ctx, today, today + timedelta(days=HORIZON))
+    items = sorted([*overdue, *found], key=lambda e: e.day)
+    if items:
+        lines = ["Start with what is due soonest."]
+        lines += plan._grouped(items[:4], today, limit=4)  # noqa: SLF001
+        return Reply("\n".join(lines))
+    tasks = plan._tasks(ctx, today, today + timedelta(days=HORIZON))  # noqa: SLF001
+    if not tasks:
+        return None
+    lines = ["Nothing is dated, so the order is yours. The open tasks, as written:"]
+    lines += [f"- {task} ([{note.get('title') or 'note'}](#/notes/{note['id']}))" for task, note, _d in tasks[:4]]
+    return Reply("\n".join(lines))
+
+
+def answer(ctx: Ctx) -> Reply | None:
+    text = " ".join((ctx.question or "").split())
+    if not text or len(text) > 200:
+        return None
+    if _FREE.match(text):
+        return _free(ctx, text)
+    if _FIRST.match(text):
+        return _first(ctx)
+    return None
