@@ -5,6 +5,7 @@
 //
 //   BASE=http://127.0.0.1:8852 BOARD=504 DOC=6 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/budgets.js
 const { chromium } = require('playwright');
+const { fillLock } = require('./lib.js');
 const m = require('../../tests-e2e/budget-measure.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8852';
 const PW = 'testpassword123';
@@ -25,8 +26,7 @@ const INIT = () => { try { localStorage.setItem('theme', 'light'); localStorage.
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 30000 });
-  await page.fill('#lock-password', PW);
-  await page.click('#lock-submit');
+  await fillLock(page, PW);
   await page.waitForFunction(() => !!localStorage.getItem('token'), null, { timeout: 30000 });
   const dismiss = async () => page.evaluate(() => { for (const id of ['onboarding-overlay']) { const o = document.getElementById(id); if (o) o.classList.add('hidden'); } const d = document.querySelector('#recovery-key-dialog[open]'); if (d) d.close(); });
   await page.waitForTimeout(6000); await dismiss();

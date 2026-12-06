@@ -81,6 +81,15 @@ function daytimeZone(now = new Date()) {
   if (off < -11) off += 24;
   return off === 0 ? 'Etc/UTC' : `Etc/GMT${off > 0 ? '-' : '+'}${Math.abs(off)}`;
 }
+//: Fill the lock and submit. The first-run setup asks for the password twice
+//: (L-general-137), so the confirm box is filled whenever it shows; every sweep
+//: logs in through this (L-general-140).
+async function fillLock(page, pw = PW) {
+  await page.fill('#lock-password', pw);
+  if (await page.isVisible('#lock-password-confirm').catch(() => false)) await page.fill('#lock-password-confirm', pw);
+  await page.click('#lock-submit');
+}
+
 async function boot(opts={}) {
   //: SCROLLBARS=1 draws real scrollbars, as Windows does (17px, taking
   //: layout width). Headless Chromium hides them by default, which is the
@@ -226,9 +235,7 @@ async function boot(opts={}) {
     return false;
   }, null, {timeout:Number(process.env.BOOT_MS||(process.env.SLOW?90000:20000)), polling:100})).jsonValue();
   if (way === 'lock') {
-    await page.fill('#lock-password', PW);
-    if (await page.isVisible('#lock-password-confirm')) await page.fill('#lock-password-confirm', PW); // first-run setup asks twice
-    await page.click('#lock-submit');
+    await fillLock(page);
   }
   //: Was a fixed 3 s on every boot; the app is ready when the lock is down, the splash is gone and the
   //: preferences have arrived (what the waits below and every sweep's first step read).
@@ -251,7 +258,7 @@ async function boot(opts={}) {
   //: disabled input until the timeout. Give the first unlock the time it needs.
   if (way === 'lock') await page.waitForFunction(() => document.getElementById('lock-overlay')?.classList.contains('hidden'), null, { timeout: Number(process.env.BOOT_MS||20000), polling: 200 }).catch(() => {});
   if (way === 'lock' && await page.$('#lock-password') && await page.isVisible('#lock-password')) {
-    await page.fill('#lock-password', PW); if (await page.isVisible('#lock-password-confirm')) await page.fill('#lock-password-confirm', PW); await page.click('#lock-submit'); await page.waitForTimeout(3000);
+    await fillLock(page, PW); await page.waitForTimeout(3000);
   }
   //: **The server preference wins over localStorage** (UX audit, 2026-10-18):
   //: THEME=dark wrote the key before load, but the saved theme then won, so
@@ -401,7 +408,7 @@ async function routeBefore(ctx, page, dir = process.env.BEFORE_DIR) {
   }
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(800);
-  if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', PW); if (await page.isVisible('#lock-password-confirm')) await page.fill('#lock-password-confirm', PW); await page.click('#lock-submit'); }
+  if (await page.isVisible('#lock-password')) { await fillLock(page, PW); }
   await page.waitForTimeout(2500);
   return true;
 }
@@ -537,4 +544,4 @@ async function fakeAnswerer(delayMs = 0) {
   return url;
 }
 
-module.exports = {playwright: { chromium }, boot, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure};
+module.exports = {playwright: { chromium }, boot, fillLock, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure};

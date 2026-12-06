@@ -13,7 +13,7 @@
 //
 //   BASE=http://127.0.0.1:8994 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules node scratchpad/ui-sweeps/wbtopbar820.js
-const { boot } = require('./lib.js');
+const { boot, fillLock } = require('./lib.js');
 
 const WIDTH = Number(process.env.WIDTH || 820);
 const HEIGHT = Number(process.env.HEIGHT || 1180);
@@ -44,7 +44,7 @@ const FLOOR = Number(process.env.FLOOR || (WIDTH < 820 ? 44 : 28));
   if (made) {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(800);
-    if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); }
+    if (await page.isVisible('#lock-password')) { await fillLock(page, 'testpassword123'); }
     await page.waitForFunction(() => typeof switchTab === 'function', null, { timeout: 20000 });
     await page.waitForTimeout(1800);
   }

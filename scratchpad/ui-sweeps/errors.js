@@ -15,6 +15,7 @@
 // and counting it reported the phone's categories drawer, which scrolls, as
 // clipped (2026-10-03).
 const {chromium}=require('playwright');
+const { fillLock } = require('./lib.js');
 const PW='testpassword123'; const BASE=process.env.BASE||'http://127.0.0.1:8781';
 // Every tab page, not the seven with a button in the tab bar. Documents and
 // the whiteboard are reached from a dock or a Library row, so clicking
@@ -116,8 +117,8 @@ async function runWidth(browser,width){
     if(process.env.SLOW)page.setDefaultTimeout(90000);
     await page.goto(BASE+'/',{waitUntil:'domcontentloaded',timeout:process.env.SLOW?120000:30000}); await page.waitForSelector('#lock-password',{state:'visible',timeout:process.env.SLOW?90000:20000});
     //: Wait for the unlock itself, not a fixed 2.5 s: on a loaded machine it took 5.8 s at 390, and the retry below then typed into a field mid-unlock and timed out (Brief 87).
-    await page.fill('#lock-password',PW); await page.click('#lock-submit'); await page.waitForFunction(()=>!document.getElementById('lock-password')?.offsetParent,null,{timeout:20000}).catch(()=>{});
-    if(await page.$('#lock-password')&&await page.isVisible('#lock-password')){await page.fill('#lock-password',PW);await page.click('#lock-submit');await page.waitForSelector('#lock-password',{state:'hidden',timeout:20000}).catch(()=>{});}
+    await fillLock(page, PW); await page.waitForFunction(()=>!document.getElementById('lock-password')?.offsetParent,null,{timeout:20000}).catch(()=>{});
+    if(await page.$('#lock-password')&&await page.isVisible('#lock-password')){await fillLock(page, PW);await page.waitForSelector('#lock-password',{state:'hidden',timeout:20000}).catch(()=>{});}
     await page.evaluate(()=>{const o=document.getElementById('onboarding-overlay');if(o)o.classList.add('hidden');}); await page.waitForTimeout(500);
     if(FONT) await page.evaluate((f)=>{try{localStorage.setItem('font',f);}catch(e){} document.documentElement.dataset.font=f;},FONT);
     const findings=[]; page_=page; findings_=findings;

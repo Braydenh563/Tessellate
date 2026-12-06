@@ -11,7 +11,7 @@
 // corner (it is a place on the window, as a desktop icon is), so while
 // resized that distance is checked, and back at the old size its place is.
 // Env: KIND (me), SIZES. Exits 1 on any move of its own.
-const { boot, PW } = require('./lib.js');
+const { boot, PW, fillLock } = require('./lib.js');
 //: **Where the figure is painted, not a fixed offset.** The figure takes clicks
 //: on its drawn parts only (the host is pointer-events none), and its face
 //: moves as it looks and blinks: the old fixed point (+32, +40 in the face box)
@@ -145,8 +145,7 @@ const facePoint = () => {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   if (await page.$('#lock-password') && await page.isVisible('#lock-password')) {
-    await page.fill('#lock-password', PW);
-    await page.click('#lock-submit');
+    await fillLock(page, PW);
   }
   await page.waitForTimeout(5000);
   const reloaded = await where();

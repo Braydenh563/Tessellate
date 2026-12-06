@@ -21,6 +21,7 @@
 // couple of nodes of jitter are allowed because a status clock and an idle
 // spinner are alive throughout.
 const { chromium } = require('playwright');
+const { fillLock } = require('./lib.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const PW = 'testpassword123';
 const ROUNDS = Number(process.env.ROUNDS || 5);
@@ -43,11 +44,10 @@ const NODE_BUDGET = 400;
   await cdp.send('Performance.enable');
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 20000 });
-  await page.fill('#lock-password', PW);
-  await page.click('#lock-submit');
+  await fillLock(page, PW);
   await page.waitForTimeout(3000);
   if (await page.$('#lock-password') && await page.isVisible('#lock-password')) {
-    await page.fill('#lock-password', PW); await page.click('#lock-submit'); await page.waitForTimeout(3000);
+    await fillLock(page, PW); await page.waitForTimeout(3000);
   }
   await page.evaluate(() => { const o = document.getElementById('onboarding-overlay'); if (o) o.classList.add('hidden'); });
   // The background paging has to finish, or its arriving pages are counted

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 36 | 0 | 0 | 0 | 36 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 99 | 0 | 0 | 0 | 99 |
+| general | 0 | 15 | 0 | 0 | 0 | 15 |
+| all | 0 | 98 | 0 | 0 | 0 | 98 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -134,7 +134,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-131** `general` open, S: Raw provider exception text in the UI: map provider errors to the app's own 'No model is connected' line everywhere. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: Settings > templates > Draft with no model shows "ProviderError('Ollama is not running at http://127.0.0.1:11434')" (librarian.py:76, settings-controls.js:1298); owner's log shows the same class on link reasons (L-general-124)
 - [ ] **L-general-132** `general` open, S: Notes polish: bidi controls isolated in one-line previews, export.md title-less double line, NUL refused, search counts at zero, unknown fields and long tags answered. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: /search returns whole-index counts with no hits; U+202E reverses a row's visible text in list, timeline, finder; export.md of a title-less note writes its first line twice; NUL accepted and stored; POST /entries drops unknown title silently and cuts tags over 60 chars silently
 - [ ] **L-general-139** `general` open, S: Field names and preference keys pass through a label map; a missing label fails a test (with L-ui-modernisation-347). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #15: toast 'Web search enabled: off to on'; error 'Check the up to and try again.' (validation_copy.py:104)
-- [ ] **L-general-140** `general` open, M: Sweeps that set the first password fill the confirm field (one shared helper, not 56 copies). From xsec-1206 agent (L-general-137 follow-up). Evidence: L-general-137 added #lock-password-confirm; lib.js fills it, about 56 sweeps in scratchpad/ui-sweeps set the first password without it
 
 ## Owner calls
 

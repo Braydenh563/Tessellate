@@ -12,7 +12,7 @@
 // leaves its panel by more than 2px, jumps more than 45px in a frame beyond
 // what its panel moved, or is ever drawn at less than full opacity.
 const fs = require('fs');
-const { boot } = require('./lib.js');
+const { boot, fillLock } = require('./lib.js');
 const OUT = process.env.OUT || `${process.env.SCRATCH || require('os').tmpdir()}/companion-scroll-trace.json`;
 const SHOT = process.env.SHOT || '';
 (async () => {
@@ -30,7 +30,7 @@ const SHOT = process.env.SHOT || '';
     // (a 390px jump when it was lost). Load the page again, so it has them from the start.
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(800);
-    if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); }
+    if (await page.isVisible('#lock-password')) { await fillLock(page, 'testpassword123'); }
     await page.waitForFunction(() => typeof revealTab === 'function' && typeof ensureModule === 'function', null, { timeout: 20000 });
     await page.waitForTimeout(1500);
   }

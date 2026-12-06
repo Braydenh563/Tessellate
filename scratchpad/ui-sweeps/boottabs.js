@@ -5,7 +5,7 @@
 // bar and Ctrl+K were dead after it. Per tab: open it, reload, count page
 // errors, then check a tab button still switches. Exits 1 on any failure.
 //   BASE=http://127.0.0.1:8781 node scratchpad/ui-sweeps/boottabs.js
-const { boot } = require('./lib.js');
+const { boot, fillLock } = require('./lib.js');
 
 const TABS = ['dashboard', 'notes', 'library', 'chat', 'graph', 'timeline', 'reminders'];
 const PW = 'testpassword123';
@@ -23,8 +23,7 @@ const PW = 'testpassword123';
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1500);
     if (await page.locator('#lock-password').isVisible().catch(() => false)) {
-      await page.fill('#lock-password', PW);
-      await page.click('#lock-submit');
+      await fillLock(page, PW);
       await page.waitForTimeout(2000);
     }
     const other = tab === 'notes' ? 'dashboard' : 'notes';

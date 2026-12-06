@@ -5853,6 +5853,7 @@ Chat: a date the person typed small ("12 november", "1 january") is said with it
 - The Guide is offered to the agent when a question is about the app ("how do I", "where is", a setting), not on every turn.
 
 ### Fixed
+- UI sweeps log in through one helper that fills the new first-run confirm box, so CI sweeps on a fresh notebook get past setup.
 
 - Filing: a sensitive note is held on every path (words, embedder, model) until the Settings switch is on, and only a category named as the sensitive topic itself holds a note; "Dad Jokes" was held as Relationships.
 - Draft tag suggestions with a model running no longer fail on an unbound name; the "I meant ..." correction follow-on no longer fails on its second form.
