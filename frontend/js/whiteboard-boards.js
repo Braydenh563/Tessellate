@@ -436,7 +436,6 @@
         window.wbLastCreatedBoard = board;
         await openWhiteboardBoard(board.id);
         if (board.type === "map") await wbMapTidyFresh();
-        wbBoardMadeStep(board);
         //: A map frames itself (`wbFrameMapOnOpen`: a fit, or 1:1 on its root
         //: when the fit would be unreadable); fitting it again here made a
         //: wide template open at 17% on a phone.
@@ -523,7 +522,6 @@
       // whiteboard until the next board switch, the node was there, the Map
       // chip was not, and none of the keys worked.
       await fetchWhiteboardState();
-      wbBoardMadeStep(board);
       wbScheduleRender();
       if (kind === "map") {
         // Selected, so Tab works on the very first keystroke. A map whose root

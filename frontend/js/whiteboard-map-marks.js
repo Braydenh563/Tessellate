@@ -563,7 +563,6 @@
     }
     await openWhiteboardBoard(board.id);
     await wbMapTidyFresh();
-    wbBoardMadeStep(board);
     toast(`Mapped the headings of “${doc.title || "this document"}”.`);
     return board;
   }

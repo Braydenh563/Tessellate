@@ -743,12 +743,8 @@
     return Math.round(deg);
   }
 
-  //: A board made by this act (INBOX 898): Undo bins it and Redo brings it back,
-  //: kept on that board's own history, so call it once the board is open.
-  function wbBoardMadeStep(board) {
-    if (!board?.id) return;
-    wbPushCall(`Made the board “${board.title || "Untitled"}”`, () => wbBinBoard(board.id, true), () => wbBinBoard(board.id, false));
-  }
+  //: **Making a board is not a step on its own stack** (L-whiteboard-84): one Ctrl+Z on
+  //: a new board binned the board you were on. The gallery's toast offers Undo for it.
 
   //: A board's own fields changed by `PUT /whiteboard/boards/{id}` (its name, its
   //: kind; INBOX 898): the step writes `before` or `after` and repaints the
@@ -1270,5 +1266,5 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbPaintTextContent, wbWrapTextSelection, wbRunChars, WB_RUN_SWATCHES, WB_RUN_INK, wbBulletTextLines, wbBeginTextEdit, wbRegisterEditorContexts, wbEditorSurfaceById, wbTextFormatKey, wbSelectionBarFit, wbEditedText, wbIndentEditableLines, wbTextFitHeight, wbGrowBoxToWords, wbEndTextEdit, wbItemTransform, wbSketchAngleFromCenterDeg, wbSketchLiveEls, wbAngleFromCenterDeg, wbBoardMadeStep, wbBoardPutStep, wbPushCall, wbCommitOpenEdit, wbUndo, wbRedo, wbCreateObject, WB_STICKY_PAPERS, wbStickyFolds, wbIsSticky, wbKeyboardEnter, wbCreateSticky, wbFillPaperPicker, wbSetStickyPaper, wbCreateTextBox, wbSketchData });
+  Object.assign(window, { wbPaintTextContent, wbWrapTextSelection, wbRunChars, WB_RUN_SWATCHES, WB_RUN_INK, wbBulletTextLines, wbBeginTextEdit, wbRegisterEditorContexts, wbEditorSurfaceById, wbTextFormatKey, wbSelectionBarFit, wbEditedText, wbIndentEditableLines, wbTextFitHeight, wbGrowBoxToWords, wbEndTextEdit, wbItemTransform, wbSketchAngleFromCenterDeg, wbSketchLiveEls, wbAngleFromCenterDeg, wbBoardPutStep, wbPushCall, wbCommitOpenEdit, wbUndo, wbRedo, wbCreateObject, WB_STICKY_PAPERS, wbStickyFolds, wbIsSticky, wbKeyboardEnter, wbCreateSticky, wbFillPaperPicker, wbSetStickyPaper, wbCreateTextBox, wbSketchData });
 })();

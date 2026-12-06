@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
-| whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
+| whiteboard | 0 | 20 | 0 | 0 | 0 | 20 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 178 | 0 | 0 | 0 | 178 |
+| all | 0 | 177 | 0 | 0 | 0 | 177 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -104,7 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-367** `chat` open, S: low ux: "Regenerate from here" is covered until the answer is hovered: a real pointer click at the button's centre lands on `.msg-role-assistant` (opacity 1, 29.5x28). From harness audit 2026-12-06 row 26. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 26
 
 ## whiteboard
-- [ ] **L-whiteboard-84** `whiteboard` open, M: Undo past the first step bins the board you are on. From deep audit 2026-12-06 board #1 (high, bug, data loss). Evidence: A new board's undo stack starts at depth 1 with "Made the board" and the Undo button is enabled on an empty board. One Ctrl+Z (or Enter on Undo) sends `DELETE /entries/{id}`; the only feedback is the toast "Undone: last change on this board". The board stays open and looks editable, but is gone from the gallery and `/whiteboard/boards`. The next sticky: `POST /whiteboard/objects` 409, 0 objects ke
 - [ ] **L-whiteboard-85** `whiteboard` open, M: Bring forward and Send backward on more than one item scramble the order, and undo does not put it back. From deep audit 2026-12-06 board #2 (high, bug, undo). Evidence: Four stickies z 1,2,3,4; select all; `]` gives 6,5,7,4 (relative order changed from S0<S1<S2<S3 to S3<S1<S0<S2); Ctrl+Z gives 1,2,6,4. Then `[` gives 1,-1,0,-2; Ctrl+Z gives 1,0,6,-1. One item at a time is correct (1,2,3,4 -> 3,2,4,5 -> undo 1,2,3,4).
 - [ ] **L-whiteboard-86** `whiteboard` open, M: Switching theme with a board open leaves default ink invisible. From deep audit 2026-12-06 board #3 (med, bug, ui (themes)). Evidence: Drawn in dark (stored `#ffffff`), switch to light: rectangle, pen stroke and arrow stay `rgb(255,255,255)` on `rgb(255,255,255)`, 1.00:1. Drawn in light (stored `#000000`), switch to dark: `rgb(0,0,0)` on `rgb(30,30,28)`, 1.26:1. Still so after 3 s and after a pan. Reopening the board fixes it (21:1). Text boxes follow at once (17.07:1, 14.01:1).
 - [ ] **L-whiteboard-87** `whiteboard` open, M: Space does not press a focused button anywhere in the board view. From deep audit 2026-12-06 board #4 (med, a11y 2.1.1). Evidence: Measured on Insert (menu stays closed, `aria-expanded="false"`), Present, Format, Undo, Zoom in: nothing happens; Enter works on all five.

@@ -1,4 +1,6 @@
-"""L-ui-modernisation-319: the silent startup update check must not build the Settings surface.
+"""Source text: reads app source as text because the rule is about which element ids a startup function names (L-ui-modernisation-319).
+
+L-ui-modernisation-319: the silent startup update check must not build the Settings surface.
 
 `$` builds the surface that holds an id it cannot find; the check read Settings' two elements with it, so
 the first boot after the lazy `updates` file loaded spent 284 ms (median, 4x CPU) building Settings from

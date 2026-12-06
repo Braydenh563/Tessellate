@@ -567,7 +567,6 @@
       // imported: landing back on an unchanged-looking list is how a thing that
       // worked reads as a thing that did not.
       await openWhiteboardBoard(board.id);
-      wbBoardMadeStep(board);
       await wbMapTidyFresh();
     } catch (error) {
       toast(error.message || voiceLine("failed", "create that map"), true);

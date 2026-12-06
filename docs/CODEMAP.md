@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9480, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3785, tests 27264, plan headings 701, app scripts 43, boot scripts 59, script files 608.
+Counts: frontend functions 9479, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3786, tests 27265, plan headings 701, app scripts 43, boot scripts 59, script files 608.
 
-## Frontend functions (9480)
+## Frontend functions (9479)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -10103,7 +10103,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renameCurrentBoard` | frontend/js/whiteboard-boards.js:292 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
 | `wbBoardCountWords` | frontend/js/whiteboard-boards.js:267 |
-| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:488 |
+| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:487 |
 | `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:361 |
 | `wbPlaceNote` | frontend/js/whiteboard-boards.js:8 |
 | `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:395 |
@@ -10462,41 +10462,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `uploadToLibrary` | frontend/js/whiteboard-export.js:1057 |
+| `uploadToLibrary` | frontend/js/whiteboard-export.js:1056 |
 | `wbBase64` | frontend/js/whiteboard-export.js:891 |
-| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:1000 |
+| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:999 |
 | `wbBuildExportSvg` | frontend/js/whiteboard-export.js:444 |
-| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1414 |
-| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1188 |
-| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1200 |
-| `wbExportBoard` | frontend/js/whiteboard-export.js:1439 |
+| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1413 |
+| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1187 |
+| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1199 |
+| `wbExportBoard` | frontend/js/whiteboard-export.js:1438 |
 | `wbExportColour` | frontend/js/whiteboard-export.js:134 |
-| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1170 |
-| `wbExportDescription` | frontend/js/whiteboard-export.js:1044 |
-| `wbExportFileName` | frontend/js/whiteboard-export.js:1009 |
-| `wbExportFrame` | frontend/js/whiteboard-export.js:1430 |
+| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1169 |
+| `wbExportDescription` | frontend/js/whiteboard-export.js:1043 |
+| `wbExportFileName` | frontend/js/whiteboard-export.js:1008 |
+| `wbExportFrame` | frontend/js/whiteboard-export.js:1429 |
 | `wbExportLook` | frontend/js/whiteboard-export.js:234 |
 | `wbExportMapText` | frontend/js/whiteboard-export.js:840 |
 | `wbExportPaint` | frontend/js/whiteboard-export.js:175 |
-| `wbExportPdf` | frontend/js/whiteboard-export.js:1212 |
-| `wbExportPicture` | frontend/js/whiteboard-export.js:1154 |
-| `wbExportPng` | frontend/js/whiteboard-export.js:1102 |
-| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1019 |
-| `wbExportSegment` | frontend/js/whiteboard-export.js:1376 |
-| `wbExportSvg` | frontend/js/whiteboard-export.js:967 |
+| `wbExportPdf` | frontend/js/whiteboard-export.js:1211 |
+| `wbExportPicture` | frontend/js/whiteboard-export.js:1153 |
+| `wbExportPng` | frontend/js/whiteboard-export.js:1101 |
+| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1018 |
+| `wbExportSegment` | frontend/js/whiteboard-export.js:1375 |
+| `wbExportSvg` | frontend/js/whiteboard-export.js:966 |
 | `wbExportTopicEffect` | frontend/js/whiteboard-export.js:189 |
 | `wbExportTopicGlyph` | frontend/js/whiteboard-export.js:206 |
 | `wbImportOutlineFile` | frontend/js/whiteboard-export.js:898 |
 | `wbInlineSvgImages` | frontend/js/whiteboard-export.js:772 |
 | `wbPaperPaint` | frontend/js/whiteboard-export.js:168 |
 | `wbRasterizeSvg` | frontend/js/whiteboard-export.js:796 |
-| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1138 |
-| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1036 |
+| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1137 |
+| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1035 |
 | `wbSvgEscape` | frontend/js/whiteboard-export.js:17 |
 | `wbSvgRunLines` | frontend/js/whiteboard-export.js:64 |
 | `wbSvgText` | frontend/js/whiteboard-export.js:48 |
 | `wbSvgWrapLines` | frontend/js/whiteboard-export.js:29 |
-| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1393 |
+| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1392 |
 
 ### frontend/js/whiteboard-format-colour-menu.js (5)
 
@@ -11140,68 +11140,68 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `wbCloseSidebar` | frontend/js/whiteboard-library.js:121 |
 | `wbLibAnnounceCount` | frontend/js/whiteboard-library.js:608 |
-| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:892 |
-| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:877 |
-| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1273 |
+| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:891 |
+| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:876 |
+| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1272 |
 | `wbLibCentre` | frontend/js/whiteboard-library.js:645 |
 | `wbLibContentBox` | frontend/js/whiteboard-library.js:663 |
-| `wbLibCreate` | frontend/js/whiteboard-library.js:1146 |
-| `wbLibDelete` | frontend/js/whiteboard-library.js:1045 |
-| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1022 |
+| `wbLibCreate` | frontend/js/whiteboard-library.js:1145 |
+| `wbLibDelete` | frontend/js/whiteboard-library.js:1044 |
+| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1021 |
 | `wbLibEmptyYours` | frontend/js/whiteboard-library.js:599 |
 | `wbLibEntries` | frontend/js/whiteboard-library.js:232 |
-| `wbLibExport` | frontend/js/whiteboard-library.js:1337 |
+| `wbLibExport` | frontend/js/whiteboard-library.js:1336 |
 | `wbLibFits` | frontend/js/whiteboard-library.js:307 |
 | `wbLibGrabPoint` | frontend/js/whiteboard-library.js:693 |
 | `wbLibGroup` | frontend/js/whiteboard-library.js:447 |
 | `wbLibIconEntry` | frontend/js/whiteboard-library.js:257 |
-| `wbLibImportFile` | frontend/js/whiteboard-library.js:1361 |
+| `wbLibImportFile` | frontend/js/whiteboard-library.js:1360 |
 | `wbLibInk` | frontend/js/whiteboard-library.js:634 |
-| `wbLibMenuItems` | frontend/js/whiteboard-library.js:927 |
-| `wbLibMove` | frontend/js/whiteboard-library.js:1036 |
+| `wbLibMenuItems` | frontend/js/whiteboard-library.js:926 |
+| `wbLibMove` | frontend/js/whiteboard-library.js:1035 |
 | `wbLibNewBoardFrom` | frontend/js/whiteboard-library.js:856 |
-| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1391 |
-| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:972 |
+| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1390 |
+| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:971 |
 | `wbLibPairStep` | frontend/js/whiteboard-library.js:843 |
-| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1399 |
+| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1398 |
 | `wbLibPeekClose` | frontend/js/whiteboard-library.js:373 |
 | `wbLibPeekOpen` | frontend/js/whiteboard-library.js:380 |
 | `wbLibPeekSoon` | frontend/js/whiteboard-library.js:411 |
 | `wbLibPlace` | frontend/js/whiteboard-library.js:725 |
 | `wbLibRefBody` | frontend/js/whiteboard-library.js:715 |
-| `wbLibRename` | frontend/js/whiteboard-library.js:999 |
-| `wbLibReplace` | frontend/js/whiteboard-library.js:1061 |
-| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1081 |
+| `wbLibRename` | frontend/js/whiteboard-library.js:998 |
+| `wbLibReplace` | frontend/js/whiteboard-library.js:1060 |
+| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1080 |
 | `wbLibSetActive` | frontend/js/whiteboard-library.js:614 |
-| `wbLibTags` | frontend/js/whiteboard-library.js:1010 |
+| `wbLibTags` | frontend/js/whiteboard-library.js:1009 |
 | `wbLibThumb` | frontend/js/whiteboard-library.js:317 |
 | `wbLibTile` | frontend/js/whiteboard-library.js:417 |
-| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:979 |
+| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:978 |
 | `wbLibVisibleTiles` | frontend/js/whiteboard-library.js:628 |
 | `wbLoadIcons` | frontend/js/whiteboard-library.js:219 |
 | `wbLoadLibrary` | frontend/js/whiteboard-library.js:168 |
 | `wbLoadShapeSets` | frontend/js/whiteboard-library.js:205 |
 | `wbOpenSidebar` | frontend/js/whiteboard-library.js:69 |
 | `wbOpenStickerPicker` | frontend/js/whiteboard-library.js:296 |
-| `wbPageFocus` | frontend/js/whiteboard-library.js:1747 |
-| `wbPageGo` | frontend/js/whiteboard-library.js:1757 |
-| `wbPageMenu` | frontend/js/whiteboard-library.js:1812 |
-| `wbPageMove` | frontend/js/whiteboard-library.js:1769 |
-| `wbPagePresent` | frontend/js/whiteboard-library.js:1828 |
-| `wbPageRename` | frontend/js/whiteboard-library.js:1794 |
+| `wbPageFocus` | frontend/js/whiteboard-library.js:1746 |
+| `wbPageGo` | frontend/js/whiteboard-library.js:1756 |
+| `wbPageMenu` | frontend/js/whiteboard-library.js:1811 |
+| `wbPageMove` | frontend/js/whiteboard-library.js:1768 |
+| `wbPagePresent` | frontend/js/whiteboard-library.js:1827 |
+| `wbPageRename` | frontend/js/whiteboard-library.js:1793 |
 | `wbPlaceSticker` | frontend/js/whiteboard-library.js:274 |
 | `wbRenderLibrary` | frontend/js/whiteboard-library.js:487 |
-| `wbRenderPages` | frontend/js/whiteboard-library.js:1707 |
+| `wbRenderPages` | frontend/js/whiteboard-library.js:1706 |
 | `wbRenderSideMap` | frontend/js/whiteboard-library.js:159 |
-| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1301 |
-| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1287 |
-| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1231 |
-| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1251 |
-| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1169 |
-| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1183 |
+| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1300 |
+| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1286 |
+| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1230 |
+| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1250 |
+| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1168 |
+| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1182 |
 | `wbSaveSideState` | frontend/js/whiteboard-library.js:59 |
-| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1209 |
-| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:1926 |
+| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1208 |
+| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:1925 |
 | `wbSideState` | frontend/js/whiteboard-library.js:54 |
 | `wbSyncSidebarKind` | frontend/js/whiteboard-library.js:140 |
 
@@ -11409,8 +11409,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapPaintMarkerFilter` | frontend/js/whiteboard-map-marks.js:439 |
 | `wbMapSetDim` | frontend/js/whiteboard-map-marks.js:421 |
 | `wbMapSetMarkerFilter` | frontend/js/whiteboard-map-marks.js:403 |
-| `wbMapSuggestBranches` | frontend/js/whiteboard-map-marks.js:612 |
-| `wbMapSummariseBranch` | frontend/js/whiteboard-map-marks.js:585 |
+| `wbMapSuggestBranches` | frontend/js/whiteboard-map-marks.js:611 |
+| `wbMapSummariseBranch` | frontend/js/whiteboard-map-marks.js:584 |
 
 ### frontend/js/whiteboard-map-more.js (37)
 
@@ -11952,7 +11952,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbPresentLaserButton` | frontend/js/whiteboard-present.js:332 |
 | `wbPresentShow` | frontend/js/whiteboard-present.js:127 |
 | `wbPresentSteps` | frontend/js/whiteboard-present.js:38 |
-| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:583 |
+| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:582 |
 | `wbStartPresenting` | frontend/js/whiteboard-present.js:55 |
 | `wbStopPresenting` | frontend/js/whiteboard-present.js:407 |
 
@@ -12241,49 +12241,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `splitScripts` | frontend/js/whiteboard-text-more.js:13 |
 | `wrapScript` | frontend/js/whiteboard-text-more.js:28 |
 
-### frontend/js/whiteboard-textedit.js (41)
+### frontend/js/whiteboard-textedit.js (40)
 
 | Name | File:line |
 |---|---|
 | `wbAngleFromCenterDeg` | frontend/js/whiteboard-textedit.js:735 |
-| `wbApplyHistoryEntry` | frontend/js/whiteboard-textedit.js:773 |
+| `wbApplyHistoryEntry` | frontend/js/whiteboard-textedit.js:769 |
 | `wbAttachEditorMenu` | frontend/js/whiteboard-textedit.js:363 |
 | `wbBeginTextEdit` | frontend/js/whiteboard-textedit.js:284 |
-| `wbBoardMadeStep` | frontend/js/whiteboard-textedit.js:748 |
-| `wbBoardPutStep` | frontend/js/whiteboard-textedit.js:756 |
+| `wbBoardPutStep` | frontend/js/whiteboard-textedit.js:752 |
 | `wbBulletTextLines` | frontend/js/whiteboard-textedit.js:265 |
-| `wbCommitOpenEdit` | frontend/js/whiteboard-textedit.js:1017 |
-| `wbCreateObject` | frontend/js/whiteboard-textedit.js:1084 |
-| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1172 |
-| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1243 |
+| `wbCommitOpenEdit` | frontend/js/whiteboard-textedit.js:1013 |
+| `wbCreateObject` | frontend/js/whiteboard-textedit.js:1080 |
+| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1168 |
+| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1239 |
 | `wbDetachEditorMenu` | frontend/js/whiteboard-textedit.js:377 |
 | `wbEditableSurface` | frontend/js/whiteboard-textedit.js:383 |
 | `wbEditedText` | frontend/js/whiteboard-textedit.js:605 |
 | `wbEditorSurfaceById` | frontend/js/whiteboard-textedit.js:527 |
 | `wbEndTextEdit` | frontend/js/whiteboard-textedit.js:696 |
-| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1194 |
+| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1190 |
 | `wbGrowBoxToWords` | frontend/js/whiteboard-textedit.js:683 |
 | `wbIndentEditableLines` | frontend/js/whiteboard-textedit.js:616 |
-| `wbIsSticky` | frontend/js/whiteboard-textedit.js:1136 |
+| `wbIsSticky` | frontend/js/whiteboard-textedit.js:1132 |
 | `wbItemTransform` | frontend/js/whiteboard-textedit.js:703 |
-| `wbKeyboardEnter` | frontend/js/whiteboard-textedit.js:1150 |
+| `wbKeyboardEnter` | frontend/js/whiteboard-textedit.js:1146 |
 | `wbOpenRunMenu` | frontend/js/whiteboard-textedit.js:170 |
 | `wbPaintTextContent` | frontend/js/whiteboard-textedit.js:21 |
-| `wbPushCall` | frontend/js/whiteboard-textedit.js:767 |
-| `wbRedo` | frontend/js/whiteboard-textedit.js:1063 |
+| `wbPushCall` | frontend/js/whiteboard-textedit.js:763 |
+| `wbRedo` | frontend/js/whiteboard-textedit.js:1059 |
 | `wbRegisterEditorContexts` | frontend/js/whiteboard-textedit.js:359 |
 | `wbRunApply` | frontend/js/whiteboard-textedit.js:110 |
 | `wbRunChars` | frontend/js/whiteboard-textedit.js:85 |
 | `wbSelectionBarFit` | frontend/js/whiteboard-textedit.js:556 |
-| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1224 |
+| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1220 |
 | `wbSketchAngleFromCenterDeg` | frontend/js/whiteboard-textedit.js:721 |
-| `wbSketchData` | frontend/js/whiteboard-textedit.js:1263 |
+| `wbSketchData` | frontend/js/whiteboard-textedit.js:1259 |
 | `wbSketchLiveEls` | frontend/js/whiteboard-textedit.js:730 |
 | `wbSpliceEditable` | frontend/js/whiteboard-textedit.js:507 |
-| `wbStickyFolds` | frontend/js/whiteboard-textedit.js:1132 |
+| `wbStickyFolds` | frontend/js/whiteboard-textedit.js:1128 |
 | `wbTextFitHeight` | frontend/js/whiteboard-textedit.js:674 |
 | `wbTextFormatKey` | frontend/js/whiteboard-textedit.js:538 |
-| `wbUndo` | frontend/js/whiteboard-textedit.js:1038 |
+| `wbUndo` | frontend/js/whiteboard-textedit.js:1034 |
 | `wbWrapRange` | frontend/js/whiteboard-textedit.js:40 |
 | `wbWrapTextSelection` | frontend/js/whiteboard-textedit.js:58 |
 
@@ -33991,7 +33990,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27264)
+## Tests (27265)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37725,6 +37724,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_when_windows.py | 7 |
 | tests/test_whiteboard.py | 51 |
 | tests/test_whiteboard_frame_turn.py | 8 |
+| tests/test_whiteboard_made_board_undo.py | 1 |
 | tests/test_whiteboard_plan_open.py | 2 |
 | tests/test_whiteboard_selection.py | 11 |
 | tests/test_why_b30.py | 8 |

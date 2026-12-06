@@ -954,7 +954,6 @@
         `Imported “${board.title}”: ${nounCount(board.object_count, "node")}.`
       );
       await openWhiteboardBoard(board.id);
-      wbBoardMadeStep(board);
       await wbMapTidyFresh();
     } catch (error) {
       // The server's own message, not a generic one: it names the actual

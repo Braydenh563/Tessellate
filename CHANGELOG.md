@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: one Ctrl+Z on a new board no longer bins the board you are on; making a board is not an undo step on its own stack (L-whiteboard-84).
 - Fixed: command palette: a bare > lists commands, Ctrl+K a second time closes it, and word-start matches outrank mid-word ones (L-ui-modernisation-364).
 - Fixed: light Settings contrast: Packages unavailable cards, the SearXNG state chip and the tour blurbs now reach 4.5:1 (L-ui-modernisation-362).
 - Fixed: the History menu names a tab without its count badge, a reminder's time reads the same in its row and its toasts, and the palette asks "what time?" when it understood the day (L-ui-modernisation-361).

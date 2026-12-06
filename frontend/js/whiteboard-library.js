@@ -866,7 +866,6 @@
       //: once, as the map opens (K15: Career plan said "Tree, downward" over
       //: a sideways ladder).
       if (board.type === "map") await wbMapTidyFresh();
-      wbBoardMadeStep(board);
       toast(`Started "${board.title}" from ${entry.name}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "start a board from that"), true);
