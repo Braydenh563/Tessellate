@@ -1,0 +1,73 @@
+"""Source text: the costs these keep out (a Mermaid layout on reopen, a scan per key) only show as
+main-thread time at 4x CPU in a browser, which pytest cannot drive; the prune rule runs in node.
+
+L-documents-130: a drawn diagram is kept in IndexedDB across reloads and the lock empties that store.
+L-documents-131: a key in a long document neither rebuilds the findings' signature string, nor reads the
+text of findings off screen, nor has the scroll lock's observer scan the editor's own lines.
+Measured numbers are in the commit messages (sweeps dgm130.js and type131.js, 4x CPU).
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from tests._app_js import frontend_text
+
+DRAW = frontend_text("mermaid-draw.js")
+
+
+def _prune(rows, cap):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    region = DRAW[DRAW.index("// MERMAID-DISK-BEGIN") : DRAW.index("// MERMAID-DISK-END")]
+    assert "document." not in region and "window." not in region
+    body = f"{region}\nconsole.log(JSON.stringify(mermaidDiskPrune({json.dumps(rows)}, {cap})));"
+    out = subprocess.run([node, "-e", body], capture_output=True, text=True, check=True, timeout=30)
+    return json.loads(out.stdout)
+
+
+def test_disk_cache_drops_the_ones_used_longest_ago():
+    rows = [["a", 30], ["b", 10], ["c", 20], ["d", 40]]
+    assert _prune(rows, 2) == ["b", "c"]
+    assert _prune(rows, 4) == []
+    assert _prune(rows, 9) == []
+
+
+def test_a_request_asks_the_disk_before_the_frame_and_keeps_what_was_drawn():
+    request = DRAW[DRAW.index("function mermaidRequest(") : DRAW.index("function mermaidDrawn(")]
+    assert request.index("mermaidDisk.get(key)") < request.index("mermaidDrawn(source")
+    assert "mermaidEnsureFrame" not in request
+    drawn = DRAW[DRAW.index("function mermaidDrawn(") : DRAW.index("// --- the figure")]
+    assert "mermaidDisk.put(key, result)" in drawn
+    #: Only a drawn picture is kept: a refusal or a timeout is never written to disk.
+    assert drawn.index("if (result.svg)") < drawn.index("mermaidDisk.put")
+
+
+def test_the_lock_empties_the_kept_pictures():
+    vault = frontend_text("vault-unlock.js")
+    keep = vault[vault.index("async function keepTypedWords") :]
+    assert 'indexedDB.deleteDatabase("memorymap-mermaid")' in keep[: keep.index("const found = typedFields()")]
+    assert '"memorymap-mermaid"' in DRAW
+    assert "onversionchange" in DRAW
+
+
+def test_a_key_reads_only_findings_on_screen_and_builds_no_signature():
+    view = frontend_text("documents-view.js")
+    build = view[view.index("function build(view) {") : view.index("docFindingsPluginCache = ViewPlugin")]
+    assert build.index("visibleRanges.some") < build.index("doc.sliceString")
+    assert "sig()" not in build
+    assert "docProse.painted = docProseFound" in build
+    prose = frontend_text("documents-prose-check.js")
+    remap = prose[prose.index("remap(changes) {") : prose.index("sig(list")]
+    assert "this.painted === was" in remap
+
+
+def test_the_scroll_lock_observer_skips_the_editor():
+    panes = frontend_text("settings-panes.js")
+    touches = panes[panes.index("const touchesOverlay") : panes.index("const observer = new MutationObserver")]
+    assert touches.index('closest(".cm-editor")') < touches.index("OVERLAY_SELECTOR")
