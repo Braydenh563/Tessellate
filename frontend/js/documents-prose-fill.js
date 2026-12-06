@@ -145,11 +145,17 @@ const DOC_FILL_LINE_WORDS = new Set(["today", "date", "now", "time", "iso", "tod
 //: that is not a trigger. `start` is the column the replacement begins at.
 function docFillToken(before, after) {
   if (after && /^[\w:]/.test(after)) return null;
-  let m = /(^|[\s(])(:([a-z0-9_+-]{2,}))$/i.exec(before);
+  //: Every trigger is short, so only the line's tail is searched; an end-anchored pattern over
+  //: a 90,000-character paragraph was a long task per key (L-documents-131).
+  const cut = before.length > 96;
+  const tail = cut ? before.slice(-96) : before;
+  let m = /(^|[\s(])(:([a-z0-9_+-]{2,}))$/i.exec(tail);
+  if (m && cut && m.index === 0 && !m[1]) m = null;
   if (m) return { kind: "emoji", start: before.length - m[2].length, query: m[3] };
-  m = /(^|\s)(lorem(\d{0,4}))$/.exec(before);
+  m = /(^|\s)(lorem(\d{0,4}))$/.exec(tail);
+  if (m && cut && m.index === 0 && !m[1]) m = null;
   if (m) return { kind: "lorem", start: before.length - m[2].length, count: Number(m[3]) || 0, token: m[2] };
-  if (!after.trim()) {
+  if (!cut && !after.trim()) {
     m = /^(\s*)(\/?table ?(\d{1,2})x(\d{1,2}))$/.exec(before);
     if (m) return { kind: "table", start: m[1].length, cols: Number(m[3]), rows: Number(m[4]), token: m[2] };
     m = /^(\s*)([a-z]+)$/.exec(before);

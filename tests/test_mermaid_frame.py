@@ -70,8 +70,10 @@ def test_the_frame_route_sends_its_own_policy_and_the_page_policy_is_unchanged(c
     frame = client.get("/mermaid-frame")
     assert frame.status_code == 200
     policy = frame.headers["content-security-policy"]
+    #: `sandbox allow-scripts` first: the frame has no origin of its own, so the browser can lay
+    #: diagrams out in another process (L-documents-130).
     assert policy == (
-        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
+        "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
         "font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
     )
     assert frame.headers["x-frame-options"] == "SAMEORIGIN"

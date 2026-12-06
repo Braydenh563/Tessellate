@@ -52,12 +52,17 @@
     const upto = line.text.slice(0, column);
     const after = line.text.slice(column, column + 1);
     if (after && /[A-Za-z]/.test(after)) return null;
-    const match = /[A-Za-z][A-Za-z'-]*$/.exec(upto);
-    if (!match || match[0].length < DOC_COMPLETE_MIN) return null;
+    //: Only the line's last 80 characters are searched: an end-anchored pattern walks the
+    //: whole line, and one 90,000-character paragraph made that a long task per key
+    //: (L-documents-131). A word longer than the tail is not offered completions.
+    const skip = Math.max(0, upto.length - 80);
+    const match = /[A-Za-z][A-Za-z'-]*$/.exec(upto.slice(skip));
+    if (!match || match[0].length < DOC_COMPLETE_MIN || (skip && match.index === 0)) return null;
     //: Never inside a wiki link, that autocomplete owns those keystrokes, and
-    //: two popups over one caret is worse than either alone.
-    if (/\[\[[^\]]*$/.test(upto)) return null;
-    return { start: line.from + match.index, fragment: match[0] };
+    //: two popups over one caret is worse than either alone. The last `[[` with no `]` after it.
+    const open = upto.lastIndexOf("[[");
+    if (open >= 0 && !upto.includes("]", open)) return null;
+    return { start: line.from + skip + match.index, fragment: match[0] };
   }
   //: The field keeps focus while the arrows light a row, so the lit row is announced through the
   //: field's `aria-activedescendant` (review 6008801452). Written only on a change: this runs on keys.

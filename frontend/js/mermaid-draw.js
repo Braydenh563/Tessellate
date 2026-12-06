@@ -91,7 +91,7 @@
   const MERMAID_WAIT_MS = 25000;
 
   function mermaidOnMessage(event) {
-    if (!mermaidResultAccepts(event, mermaidState.frame && mermaidState.frame.contentWindow, location.origin)) return;
+    if (!mermaidResultAccepts(event, mermaidState.frame && mermaidState.frame.contentWindow, "null")) return;
     const data = event.data;
     if (data.type === "ready" && mermaidState.readyDone) {
       mermaidState.readyDone(true);
@@ -122,6 +122,9 @@
       frame.title = "Diagram renderer";
       frame.setAttribute("aria-hidden", "true");
       frame.tabIndex = -1;
+      //: Scripts only: an opaque origin ("null" on its messages, "*" on ours), so where sites are isolated (Chrome, Edge, WebView2) Mermaid loads and lays out in
+      //: another process, not on this page's thread (L-documents-130, dgm130.js, 4x CPU, cold 40-box flowchart: longest task 1,111 -> 113 ms).
+      frame.setAttribute("sandbox", "allow-scripts");
       frame.src = "/mermaid-frame";
       mermaidState.frame = frame;
       document.body.appendChild(frame);
@@ -501,7 +504,7 @@
         });
         mermaidState.frame.contentWindow.postMessage(
           { type: "render", id, source: marks.reduce((text, [code, stand]) => text.split(code).join(stand), source), themeVariables: theme.variables },
-          location.origin
+          "*"
         );
       });
     }).then((result) => {

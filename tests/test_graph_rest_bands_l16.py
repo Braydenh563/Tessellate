@@ -24,8 +24,11 @@ def test_the_settle_repaint_of_a_big_map_is_built_in_bands_not_at_once():
     composed = _between("function gcDrawComposed(s) {", "const hovering")
     assert "s.nodes.length >= GC_SLICE_NODES" in composed
     assert "gcRestBuild(s, scene)" in composed
-    # a layer that no longer covers the frame, or is scaled past 2x, still repaints at once
-    assert "!covers || r > 2 || r < 0.5" in composed
+    # a layer that no longer covers the frame, or is scaled past 2x, still repaints at once on a
+    # small map; a big one waits for the camera to rest and builds in bands (intent moved with
+    # L-graph-37: that whole repaint inside a wheel zoom was a 400 to 500 ms frame at 4x CPU)
+    assert "const near = covers && r <= 2 && r >= 0.5" in composed
+    assert "still || (!near && !big)" in composed
 
 
 def test_a_build_is_dropped_when_the_camera_moves_or_the_frame_repaints():

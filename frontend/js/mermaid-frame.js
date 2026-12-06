@@ -5,7 +5,8 @@
 // policy (`style-src 'self'`) refuses both, which showed as console errors and
 // wrong text widths. Relaxing the app's policy would trade the notebook's
 // protection for a viewer feature, so the drawing happens here instead, in a
-// same-origin document whose response carries a policy of its own
+// sandboxed document (no origin of its own, so the browser can run it in
+// another process: L-documents-130) whose response carries a policy of its own
 // (`MERMAID_FRAME_CSP`, core/security.py). The parent never sees Mermaid's
 // markup: it gets a finished SVG as text and shows it as an <img>, which keeps
 // its styles and sits outside the page policy.
@@ -143,14 +144,17 @@
     }
   }
 
+  //: The app's origin, read off this page's address: the sandbox leaves the document itself
+  //: with an opaque origin ("null"), but the URL it was loaded from is the app's.
+  const APP_ORIGIN = new URL(location.href).origin;
   window.addEventListener("message", (event) => {
-    if (!mermaidFrameAccepts(event, window.parent, location.origin)) return;
+    if (!mermaidFrameAccepts(event, window.parent, APP_ORIGIN)) return;
     const id = event.data.id;
     //: Mermaid keeps one global config, so draws run one at a time.
     mermaidFrameRun.chain = mermaidFrameRun.chain
       .then(() => mermaidFrameDraw(event.data))
-      .then((result) => window.parent.postMessage({ type: "result", id, ...result }, location.origin));
+      .then((result) => window.parent.postMessage({ type: "result", id, ...result }, APP_ORIGIN));
   });
 
-  window.parent.postMessage({ type: "ready" }, location.origin);
+  window.parent.postMessage({ type: "ready" }, APP_ORIGIN);
 })();

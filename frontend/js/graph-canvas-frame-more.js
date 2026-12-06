@@ -514,6 +514,7 @@
       //: Nothing but the hover is left moving: the next frame can be composed,
       //: from the hover this one showed.
       s.sceneStale = busy;
+      if (!busy) GC.gcSceneWarm(s);
       s.dimA = hl.hovering || hl.searching ? 1 : 0;
       s.overCentres = new Map(hl.hovering ? [[s.hoveredId, 1]] : []);
     }

@@ -1,0 +1,94 @@
+"""Source text: part of this reads the shipped script, whose effect needs a browser this suite does not run; what was measured in the app is below.
+
+L-graph-37: frame time at 2,000 notes under 4x CPU (scratchpad/ui-sweeps/graphframebudget.js).
+
+Measured before: the graph tab did not open (its bundle asked the /js/-only bundle route for d3
+and got a 400); with that fixed, hover max 250 to 307 ms (both scene layers painted whole at the
+first hover, and every edge walked for the hover's lines), zoom max 450 to 517 ms (the rest layer
+repainted whole at each 2x of a wheel zoom). After: hover max 67 to 83, zoom max 117 to 150.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from tests._app_js import app_js_text
+from tests._js_scope import canvas_text
+
+JS = canvas_text()
+
+
+def _between(text: str, start: str, end: str) -> str:
+    a = text.index(start)
+    return text[a : text.index(end, a)]
+
+
+def _node(src: str):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, timeout=30, check=True)
+    return json.loads(out.stdout)
+
+
+def test_a_vendored_library_never_goes_into_the_bundle_and_runs_first():
+    app = app_js_text()
+    region = _between(app, "function lazyBundleUrl(files) {", "function ensureModule(name) {")
+    out = _node(
+        "const calls = []; const lazyFileLoads = new Map(); const lazyAssetStamp = () => '';\n"
+        "const lazyScript = (f) => (calls.push(f), Promise.resolve(true));\n"
+        + region
+        + "\nlazyFiles(['/vendor/d3/d3.min.js', '/js/a.js', '/js/b.js', '/js/c.js', '/js/d.js']);\n"
+        "console.log(JSON.stringify(calls));"
+    )
+    assert out[0] == "/vendor/d3/d3.min.js"
+    assert out[1].startswith("/bundle.js?f=a.js,b.js,c.js,d.js&h=")
+    assert not [c for c in out if c.startswith("/bundle.js") and "vendor" in c]
+
+
+def test_a_big_map_is_never_repainted_whole_inside_a_camera_move():
+    composed = _between(JS, "function gcDrawComposed(s) {", "const hovering")
+    assert 'const big = s.size === "full" && s.nodes.length >= GC_SLICE_NODES' in composed
+    assert "if (still && big)" in composed
+    assert "still || (!near && !big)" in composed
+
+
+def test_the_scene_layers_are_warmed_in_bands_once_the_map_rests():
+    warm = _between(JS, "function gcLayerBand(", "function gcDrawComposed(s) {")
+    assert "GC_SLICE_BANDS" in warm and "setTimeout(next, 32)" in warm
+    # a frame painted whole, or a camera move, drops the warm
+    assert "s.scene = s.sceneWarm = null" in JS
+    for guard in ("t.k === w.t.k", "t.x === w.t.x", "t.y === w.t.y", "gcTokens === w.tokens", "!s.restBuild"):
+        assert guard in warm, guard
+    # started when a whole frame comes to rest, and by the composed draw when it stops moving
+    assert JS.count("gcSceneWarm(s);") == 3
+    assert "gcSceneWarm(s);" in _between(JS, "} else if (!moving) {", "return true;")
+    # a hover that lands mid-way finishes the bands left before painting a layer whole
+    composed = _between(JS, "function gcDrawComposed(s) {", "s.warmDim = false;")
+    assert "if (!scene && gcWarmFinish(s)) scene = s.scene;" in composed
+    assert '(gcWarmFinish(s) && scene.dim) || gcPaintLayer(s, "dim", scene.spare)' in composed
+
+
+def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
+    fn = _between(JS, "function gcOverEdges(s) {", "function gcDrawEdges(f) {")
+    out = _node(
+        fn
+        + "\nconst n = (id) => ({ id });\n"
+        "const edges = [{ source: n('a'), target: n('b') }, { source: n('c'), target: n('d') }, { source: 'e', target: 'a' }, { source: n('b'), target: n('c') }];\n"
+        "const s = { edges, overCentres: new Map([['a', 1], ['c', 0.5]]), edgeIndex: null };\n"
+        "const first = gcOverEdges(s).map((e) => edges.indexOf(e));\n"
+        "edges.push({ source: n('a'), target: n('z') });\n"
+        "console.log(JSON.stringify({ first, grown: gcOverEdges(s).map((e) => edges.indexOf(e)) }));"
+    )
+    assert out == {"first": [0, 1, 2, 3], "grown": [0, 1, 2, 3, 4]}
+    s2 = _node(
+        fn
+        + "\nconst edges = [{ source: {id:'a'}, target: {id:'b'} }, { source: {id:'c'}, target: {id:'d'} }];\n"
+        "console.log(JSON.stringify(gcOverEdges({ edges, overCentres: new Map([['d', 1]]), edgeIndex: null }).map((e) => edges.indexOf(e))));"
+    )
+    assert s2 == [1]
+    assert "over && !s.searchOver ? gcOverEdges(s) : s.edges" in JS
