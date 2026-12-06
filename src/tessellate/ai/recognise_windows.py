@@ -348,9 +348,13 @@ def _shift_months(day: date, months: int) -> date:
     return date(index // 12, index % 12 + 1, 1)
 
 
-def _week_of(day: date) -> tuple[date, date]:
-    monday = day - timedelta(days=day.weekday())
+def week_bounds(day: date, offset: int = 0) -> tuple[date, date]:
+    """The one week definition (the owner's decision, L-chat-336): Monday to Sunday, `offset` weeks from `day`'s."""
+    monday = day - timedelta(days=day.weekday()) + timedelta(days=7 * offset)
     return monday, monday + timedelta(days=6)
+
+
+_week_of = week_bounds
 
 
 def _nearest(candidates: list[date], anchor: date, tense: str | None) -> date:
