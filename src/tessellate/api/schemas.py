@@ -393,6 +393,8 @@ class EntryOut(BaseModel):
     deleted_at: datetime | None = None  # set only in the recycle-bin view
     archived_at: datetime | None = None  # set only when archived (BACKLOG §30b)
     links: list[LinkOut] = Field(default_factory=list)
+    #: Set only by `GET /entries/{id}`, which caps `links` at 100 (L-general-120); None means all are listed.
+    links_total: int | None = None
     attachments: list[AttachmentOut] = Field(default_factory=list)
     # Documents this note is attached to: [{"id": 3, "title": "Trip plan"}].
     documents: list["DocumentRefOut"] = Field(default_factory=list)
