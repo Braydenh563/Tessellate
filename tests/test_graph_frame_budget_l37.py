@@ -115,3 +115,9 @@ def test_a_big_maps_scaled_layer_is_sampled_by_nearest_neighbour_until_it_is_reb
 def test_the_over_frame_asks_the_lit_set_before_the_view_tests():
     body = _between(JS, "function gcCollectNodes", "node._lit = over")
     assert body.index("s.overLit.get(node.id)") < body.index("Number.isFinite(node.x)") < body.index("inView(node)")
+
+
+def test_a_fade_the_frames_cannot_play_is_landed_on_a_big_map():
+    #: Hover p95 50 ms at 4x CPU on 2,000 notes: four 45 ms frames of two full-canvas blends each.
+    body = _between(JS, "function gcFadeStep", "// --- the draw")
+    assert "dt >= 45 && (s.nodes ? s.nodes.length : 0) >= 1000" in body
