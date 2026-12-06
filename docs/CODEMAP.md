@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9573, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27863, plan headings 702, app scripts 43, boot scripts 58, script files 631.
+Counts: frontend functions 9575, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27866, plan headings 702, app scripts 43, boot scripts 58, script files 631.
 
-## Frontend functions (9573)
+## Frontend functions (9575)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1807,56 +1807,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `importReportSection` | frontend/js/app-import.js:214 |
 | `openImportReport` | frontend/js/app-import.js:248 |
 
-### frontend/js/app-palette.js (46)
+### frontend/js/app-palette.js (47)
 
 | Name | File:line |
 |---|---|
-| `closePalette` | frontend/js/app-palette.js:217 |
+| `closePalette` | frontend/js/app-palette.js:221 |
 | `openPalette` | frontend/js/app-palette.js:162 |
-| `paletteActRows` | frontend/js/app-palette.js:468 |
-| `paletteArrow` | frontend/js/app-palette.js:902 |
+| `paletteActRows` | frontend/js/app-palette.js:472 |
+| `paletteArrow` | frontend/js/app-palette.js:905 |
 | `paletteAskNotes` | frontend/js/app-palette.js:65 |
-| `paletteBase` | frontend/js/app-palette.js:413 |
-| `paletteDistance` | frontend/js/app-palette.js:742 |
-| `paletteDrawRows` | frontend/js/app-palette.js:813 |
-| `paletteEditorMatches` | frontend/js/app-palette.js:263 |
+| `paletteBase` | frontend/js/app-palette.js:417 |
+| `paletteDistance` | frontend/js/app-palette.js:746 |
+| `paletteDrawRows` | frontend/js/app-palette.js:817 |
+| `paletteEditorMatches` | frontend/js/app-palette.js:267 |
 | `paletteFeature` | frontend/js/app-palette.js:101 |
-| `paletteFeatureRows` | frontend/js/app-palette.js:444 |
-| `paletteFind` | frontend/js/app-palette.js:788 |
-| `paletteFuzzyScore` | frontend/js/app-palette.js:243 |
-| `paletteKeydown` | frontend/js/app-palette.js:911 |
-| `paletteLight` | frontend/js/app-palette.js:876 |
-| `paletteMatches` | frontend/js/app-palette.js:277 |
-| `paletteName` | frontend/js/app-palette.js:596 |
-| `paletteNearRows` | frontend/js/app-palette.js:768 |
-| `paletteNearest` | frontend/js/app-palette.js:719 |
-| `paletteNearestCommand` | frontend/js/app-palette.js:793 |
-| `paletteNearestRows` | frontend/js/app-palette.js:757 |
+| `paletteFeatureRows` | frontend/js/app-palette.js:448 |
+| `paletteFind` | frontend/js/app-palette.js:792 |
+| `paletteFuzzyScore` | frontend/js/app-palette.js:247 |
+| `paletteKeydown` | frontend/js/app-palette.js:915 |
+| `paletteLight` | frontend/js/app-palette.js:879 |
+| `paletteMatches` | frontend/js/app-palette.js:281 |
+| `paletteName` | frontend/js/app-palette.js:600 |
+| `paletteNearRows` | frontend/js/app-palette.js:772 |
+| `paletteNearest` | frontend/js/app-palette.js:723 |
+| `paletteNearestCommand` | frontend/js/app-palette.js:797 |
+| `paletteNearestRows` | frontend/js/app-palette.js:761 |
 | `paletteNoteAbout` | frontend/js/app-palette.js:43 |
 | `paletteNoteRows` | frontend/js/app-palette.js:50 |
-| `palettePick` | frontend/js/app-palette.js:694 |
-| `palettePicks` | frontend/js/app-palette.js:675 |
-| `palettePool` | frontend/js/app-palette.js:419 |
-| `palettePrefixPicks` | frontend/js/app-palette.js:683 |
-| `paletteRanked` | frontend/js/app-palette.js:645 |
+| `palettePick` | frontend/js/app-palette.js:698 |
+| `palettePicks` | frontend/js/app-palette.js:679 |
+| `palettePool` | frontend/js/app-palette.js:423 |
+| `palettePrefixPicks` | frontend/js/app-palette.js:687 |
+| `paletteRanked` | frontend/js/app-palette.js:649 |
 | `paletteRecentPush` | frontend/js/app-palette.js:109 |
 | `paletteRecentRows` | frontend/js/app-palette.js:116 |
-| `paletteRefresh` | frontend/js/app-palette.js:436 |
+| `paletteRefresh` | frontend/js/app-palette.js:440 |
+| `paletteRenderNow` | frontend/js/app-palette.js:947 |
 | `paletteRun` | frontend/js/app-palette.js:129 |
-| `paletteScore` | frontend/js/app-palette.js:600 |
-| `paletteSettingRows` | frontend/js/app-palette.js:548 |
+| `paletteScore` | frontend/js/app-palette.js:604 |
+| `paletteSettingRows` | frontend/js/app-palette.js:552 |
 | `paletteSettleFocus` | frontend/js/app-palette.js:154 |
-| `paletteShown` | frontend/js/app-palette.js:897 |
-| `paletteStartAct` | frontend/js/app-palette.js:535 |
-| `paletteTarget` | frontend/js/app-palette.js:424 |
-| `paletteText` | frontend/js/app-palette.js:234 |
-| `paletteTier` | frontend/js/app-palette.js:636 |
-| `paletteTypedActRows` | frontend/js/app-palette.js:493 |
-| `paletteVocab` | frontend/js/app-palette.js:621 |
-| `paletteWhy` | frontend/js/app-palette.js:708 |
-| `paletteWords` | frontend/js/app-palette.js:582 |
-| `renderPalette` | frontend/js/app-palette.js:839 |
-| `scrollPaletteToActive` | frontend/js/app-palette.js:932 |
+| `paletteShown` | frontend/js/app-palette.js:900 |
+| `paletteStartAct` | frontend/js/app-palette.js:539 |
+| `paletteTarget` | frontend/js/app-palette.js:428 |
+| `paletteText` | frontend/js/app-palette.js:238 |
+| `paletteTier` | frontend/js/app-palette.js:640 |
+| `paletteTypedActRows` | frontend/js/app-palette.js:497 |
+| `paletteVocab` | frontend/js/app-palette.js:625 |
+| `paletteWhy` | frontend/js/app-palette.js:712 |
+| `paletteWords` | frontend/js/app-palette.js:586 |
+| `renderPalette` | frontend/js/app-palette.js:843 |
+| `scrollPaletteToActive` | frontend/js/app-palette.js:936 |
 
 ### frontend/js/app-reset.js (4)
 
@@ -8218,67 +8219,68 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncAgentOpenNoteToggle` | frontend/js/palette.js:230 |
 | `toggleAgentPalette` | frontend/js/palette.js:284 |
 
-### frontend/js/panel-movable.js (58)
+### frontend/js/panel-movable.js (59)
 
 | Name | File:line |
 |---|---|
-| `panelAdopt` | frontend/js/panel-movable.js:487 |
-| `panelApply` | frontend/js/panel-movable.js:274 |
-| `panelChip` | frontend/js/panel-movable.js:951 |
-| `panelClamp` | frontend/js/panel-movable.js:310 |
+| `panelAdopt` | frontend/js/panel-movable.js:497 |
+| `panelApply` | frontend/js/panel-movable.js:284 |
+| `panelChip` | frontend/js/panel-movable.js:961 |
+| `panelClamp` | frontend/js/panel-movable.js:320 |
 | `panelClampMove` | frontend/js/panel-movable.js:54 |
 | `panelClampSize` | frontend/js/panel-movable.js:60 |
-| `panelCloseBtn` | frontend/js/panel-movable.js:879 |
-| `panelDock` | frontend/js/panel-movable.js:392 |
-| `panelFit` | frontend/js/panel-movable.js:377 |
-| `panelFull` | frontend/js/panel-movable.js:429 |
-| `panelGripDown` | frontend/js/panel-movable.js:737 |
-| `panelGripKey` | frontend/js/panel-movable.js:802 |
-| `panelGripRoom` | frontend/js/panel-movable.js:594 |
-| `panelHeadDown` | frontend/js/panel-movable.js:604 |
-| `panelHeadOf` | frontend/js/panel-movable.js:306 |
-| `panelHeadSettle` | frontend/js/panel-movable.js:862 |
-| `panelId` | frontend/js/panel-movable.js:259 |
-| `panelInset` | frontend/js/panel-movable.js:356 |
-| `panelKeyDelta` | frontend/js/panel-movable.js:184 |
-| `panelLayout` | frontend/js/panel-movable.js:233 |
-| `panelMinHost` | frontend/js/panel-movable.js:848 |
-| `panelMinKey` | frontend/js/panel-movable.js:1047 |
-| `panelMinPlace` | frontend/js/panel-movable.js:938 |
-| `panelMinTray` | frontend/js/panel-movable.js:924 |
-| `panelMinimise` | frontend/js/panel-movable.js:978 |
-| `panelModalSync` | frontend/js/panel-movable.js:903 |
-| `panelMovableOn` | frontend/js/panel-movable.js:238 |
-| `panelOf` | frontend/js/panel-movable.js:248 |
+| `panelCloseBtn` | frontend/js/panel-movable.js:889 |
+| `panelDock` | frontend/js/panel-movable.js:402 |
+| `panelFit` | frontend/js/panel-movable.js:387 |
+| `panelFull` | frontend/js/panel-movable.js:439 |
+| `panelGripDown` | frontend/js/panel-movable.js:747 |
+| `panelGripKey` | frontend/js/panel-movable.js:812 |
+| `panelGripRoom` | frontend/js/panel-movable.js:604 |
+| `panelHeadDown` | frontend/js/panel-movable.js:614 |
+| `panelHeadOf` | frontend/js/panel-movable.js:316 |
+| `panelHeadSettle` | frontend/js/panel-movable.js:872 |
+| `panelId` | frontend/js/panel-movable.js:269 |
+| `panelInset` | frontend/js/panel-movable.js:366 |
+| `panelKeyDelta` | frontend/js/panel-movable.js:194 |
+| `panelLayout` | frontend/js/panel-movable.js:243 |
+| `panelMinHost` | frontend/js/panel-movable.js:858 |
+| `panelMinKey` | frontend/js/panel-movable.js:1057 |
+| `panelMinPlace` | frontend/js/panel-movable.js:948 |
+| `panelMinTray` | frontend/js/panel-movable.js:934 |
+| `panelMinimise` | frontend/js/panel-movable.js:988 |
+| `panelModalSync` | frontend/js/panel-movable.js:913 |
+| `panelMovableOn` | frontend/js/panel-movable.js:248 |
+| `panelOf` | frontend/js/panel-movable.js:258 |
 | `panelPinned` | frontend/js/panel-movable.js:144 |
-| `panelPreviewEl` | frontend/js/panel-movable.js:346 |
+| `panelPreviewEl` | frontend/js/panel-movable.js:356 |
 | `panelPushOn` | frontend/js/panel-movable.js:141 |
 | `panelPushSide` | frontend/js/panel-movable.js:153 |
 | `panelPushSync` | frontend/js/panel-movable.js:156 |
-| `panelPushToggle` | frontend/js/panel-movable.js:1057 |
-| `panelReopen` | frontend/js/panel-movable.js:883 |
-| `panelReset` | frontend/js/panel-movable.js:433 |
-| `panelResetSize` | frontend/js/panel-movable.js:447 |
-| `panelRestore` | frontend/js/panel-movable.js:1002 |
-| `panelRestoreOn` | frontend/js/panel-movable.js:181 |
+| `panelPushToggle` | frontend/js/panel-movable.js:1067 |
+| `panelReopen` | frontend/js/panel-movable.js:893 |
+| `panelReset` | frontend/js/panel-movable.js:443 |
+| `panelResetSize` | frontend/js/panel-movable.js:457 |
+| `panelRestore` | frontend/js/panel-movable.js:1012 |
+| `panelRestoreOn` | frontend/js/panel-movable.js:191 |
 | `panelSafe` | frontend/js/panel-movable.js:102 |
-| `panelSave` | frontend/js/panel-movable.js:459 |
-| `panelScrimLift` | frontend/js/panel-movable.js:300 |
-| `panelScrimOf` | frontend/js/panel-movable.js:297 |
-| `panelShowZone` | frontend/js/panel-movable.js:359 |
+| `panelSave` | frontend/js/panel-movable.js:469 |
+| `panelScrimLift` | frontend/js/panel-movable.js:310 |
+| `panelScrimOf` | frontend/js/panel-movable.js:307 |
+| `panelSetIfChanged` | frontend/js/panel-movable.js:183 |
+| `panelShowZone` | frontend/js/panel-movable.js:369 |
 | `panelShown` | frontend/js/panel-movable.js:150 |
 | `panelSnapZone` | frontend/js/panel-movable.js:69 |
-| `panelSt` | frontend/js/panel-movable.js:266 |
-| `panelStoreFits` | frontend/js/panel-movable.js:226 |
-| `panelStoreParse` | frontend/js/panel-movable.js:190 |
-| `panelStoreRead` | frontend/js/panel-movable.js:201 |
-| `panelStoreWrite` | frontend/js/panel-movable.js:209 |
-| `panelSync` | frontend/js/panel-movable.js:404 |
-| `panelTitle` | frontend/js/panel-movable.js:851 |
-| `panelUnsnap` | frontend/js/panel-movable.js:397 |
-| `panelWatchOpen` | frontend/js/panel-movable.js:411 |
-| `panelWindowResized` | frontend/js/panel-movable.js:1069 |
-| `panelZoneFor` | frontend/js/panel-movable.js:177 |
+| `panelSt` | frontend/js/panel-movable.js:276 |
+| `panelStoreFits` | frontend/js/panel-movable.js:236 |
+| `panelStoreParse` | frontend/js/panel-movable.js:200 |
+| `panelStoreRead` | frontend/js/panel-movable.js:211 |
+| `panelStoreWrite` | frontend/js/panel-movable.js:219 |
+| `panelSync` | frontend/js/panel-movable.js:414 |
+| `panelTitle` | frontend/js/panel-movable.js:861 |
+| `panelUnsnap` | frontend/js/panel-movable.js:407 |
+| `panelWatchOpen` | frontend/js/panel-movable.js:421 |
+| `panelWindowResized` | frontend/js/panel-movable.js:1079 |
+| `panelZoneFor` | frontend/js/panel-movable.js:187 |
 | `panelZoneRect` | frontend/js/panel-movable.js:81 |
 
 ### frontend/js/panel-stacking.js (8)
@@ -34549,7 +34551,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27863)
+## Tests (27866)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37724,7 +37726,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_field_edge.py | 2 |
 | tests/test_settings_fills_its_own_controls_l523.py | 2 |
 | tests/test_settings_fold_all_stand_in.py | 1 |
-| tests/test_settings_folds_384.py | 4 |
+| tests/test_settings_folds_384.py | 7 |
 | tests/test_settings_group_heads.py | 2 |
 | tests/test_settings_heading_indent.py | 4 |
 | tests/test_settings_help_lazy_1029.py | 4 |
@@ -38917,12 +38919,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:48 |
+| Needs hardware | docs/roadmap/LEDGER.md:47 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:44 |
+| Owner calls | docs/roadmap/LEDGER.md:43 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -39103,7 +39105,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:53 |
+| Plan session briefs | docs/roadmap/LEDGER.md:52 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -39165,25 +39167,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:69 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:153 |
+| chat | docs/roadmap/LEDGER.md:68 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:152 |
 | documents | docs/roadmap/LEDGER.md:29 |
-| documents | docs/roadmap/LEDGER.md:93 |
-| general | docs/roadmap/LEDGER.md:41 |
+| documents | docs/roadmap/LEDGER.md:92 |
+| general | docs/roadmap/LEDGER.md:40 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:57 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:165 |
+| graph | docs/roadmap/LEDGER.md:56 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:164 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:105 |
-| timeline | docs/roadmap/LEDGER.md:37 |
-| timeline | docs/roadmap/LEDGER.md:129 |
+| mindmap | docs/roadmap/LEDGER.md:104 |
+| timeline | docs/roadmap/LEDGER.md:36 |
+| timeline | docs/roadmap/LEDGER.md:128 |
 | ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:117 |
+| ui-modernisation | docs/roadmap/LEDGER.md:116 |
 | whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:81 |
-| world-class | docs/roadmap/LEDGER.md:39 |
-| world-class | docs/roadmap/LEDGER.md:141 |
+| whiteboard | docs/roadmap/LEDGER.md:80 |
+| world-class | docs/roadmap/LEDGER.md:38 |
+| world-class | docs/roadmap/LEDGER.md:140 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
