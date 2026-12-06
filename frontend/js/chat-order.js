@@ -16,7 +16,8 @@
     ["messages", "ph:chats Most messages", "Longest conversations first"],
   ];
   const CHAT_GROUPS = [
-    ["none", "ph:rows No grouping", "One list"],
+    //: Folders lead whatever the grouping (L-chat-314: the old first label, read over a folder, said the opposite).
+    ["none", "ph:rows One list", "Folders on top, then every other chat in one list"],
     ["day", "ph:calendar-blank By day", "Today, yesterday, then each day"],
     ["week", "ph:calendar By week", "This week, last week, then each week"],
   ];

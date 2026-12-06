@@ -1,4 +1,4 @@
-"""Source text: only the lazy loading of chat-groups.js (kept out of index.html) is checked as text; sorting and grouping are run for behaviour in the other tests.
+"""Sorting and grouping are run for behaviour (the one Group by list is chat-order.js's, L-chat-314: tests/test_chat_group_modes_1206.py).
 
 L-world-class-180: sort, group and pin saved chats from the agent, and the
 chat list's Group by control. The model is a fake transport; the clock is fixed."""
@@ -101,17 +101,3 @@ def test_a_fake_model_pins_a_chat_and_the_turn_parks_for_confirm(monkeypatch, ap
     fake = _FakeOllama([[{"name": "pin_note", "arguments": {"chat_id": 1}}], []])
     events = list(agent.run_agent(_Session(), "pin this chat", [], _FakeModels(), fake))
     assert [e["name"] for e in events if e.get("type") == "confirm"] == ["pin_note"]
-
-
-def test_the_group_control_is_lazy_and_persisted():
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[1] / "frontend"
-    lazy = (root / "js" / "chat-groups.js").read_text(encoding="utf-8")
-    assert lazy.lstrip().split("\n", 2)[-1].lstrip().startswith("(() => {") or "(() => {" in lazy
-    assert "Object.assign(window, { chatGroups })" in lazy
-    assert 'prefs.set("chatSidebarGroup"' in lazy and "kebabMenu(" in lazy
-    # The chat list itself is lazy now (chat-list.js, the boot gzip margin); it loads chat-groups.js in turn.
-    boot = (root / "js" / "chat-list.js").read_text(encoding="utf-8")
-    assert 'lazyScript("/js/chat-groups.js")' in boot
-    assert "chat-groups.js" not in (root / "index.html").read_text(encoding="utf-8")
