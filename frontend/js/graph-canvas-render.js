@@ -373,6 +373,7 @@
     const edges = s.tree ? s.tree.links : visibleEdges.map((e) => ({ ...e }));
 
     s.byId = new Map(nodes.map((n) => [n.id, n]));
+    if (s.size === "full") graphSyncFocusChip();
     s.adj = new Map(nodes.map((n) => [n.id, new Set()]));
     for (const edge of edges) {
       const from = edge.source && edge.source.id != null ? edge.source.id : edge.source;

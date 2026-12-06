@@ -205,6 +205,8 @@ let graphGroupOf = new Map();
 
 
 let graphFocusModeId = null;
+//: What the focus chip calls the note before its node has arrived (the card's own title, set where Focus is pressed).
+let graphFocusNamed = null;
 
 
 //: **The map's category colours.** Its own ordinal scale supplies the
@@ -1436,13 +1438,6 @@ onSurface("graph", () => {
     const open = $("graph-trace").classList.contains("hidden");
     setTracePanelOpen(open);
     if (open && !graphSheetClose) setGraphOptionsOpen(false);
-  });
-  $("graph-focus-clear").addEventListener("click", () => {
-    graphFocusModeId = null;
-    recordTabVisit("graph", null);
-    $("graph-focus-clear").classList.add("hidden");
-    renderGraph();
-    toast(voiceLine("done", "Exited Focus Mode"));
   });
   $("graph-highlight-clear").addEventListener("click", () => {
     graphHighlightIds = null;

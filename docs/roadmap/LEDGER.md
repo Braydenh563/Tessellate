@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 2 | 0 | 0 | 0 | 2 |
+| graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 6 | 0 | 0 | 0 | 6 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,11 +17,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 27 | 0 | 0 | 0 | 27 |
+| all | 0 | 26 | 0 | 0 | 0 | 26 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
-- [ ] **L-graph-32** `graph` open, S: Graph focus: name the focused note in the chip (Around “title”, click centres it), mark its node (ring and pinned label), one exit control not two. From owner 2026-12-06 screenshot: "I pressed focus on a note but now it shows this and I cant even remember which note I focused on, there is no visual indicator". Evidence: graph-render.js:110 chip reads 'Around one note' with no title; the focused node is drawn like any other; index.html:4124 #graph-focus-clear 'Exit focus' duplicates the chip's 'Show all'
 
 ## chat
 - [ ] **L-chat-308** `chat` open, M: Composer: topic answer for 'classes and study notes' cites 2 of 11+ notes, misses the defining note and says nothing on assessments though two notes have them. From owner 2026-12-06 (4 screenshots, Ask, model off). Evidence: Owner: 'is this a correct response by the composer or should it have mentioned and talked about more notes'. Query 'classes and study notes', Default (off): answer 'You have two notes about classes study.' cites only #1 (three cloud computing lectures) and #2 (design class for prototyping) while Matching records lists 11+ on-topic Courses & Study notes. Wrong: (a) count says two; (b) the defining note #3 'one IT subject and three Design subjects ... this semester at university' is not led with or mentioned; (c) 'Nothing yet on assessments or due dates' is false: #5 'Uni is done ... final assignment on friday at 3:30am' (Mentions 30 Oct) and #10 'need to lock-in for my assignments'; (d) omits #4 uni days Tuesday and Thursday, #8 CAB432 LLM Agents lecture slides PDF, #5 uni finished, #11 cloud computing definition; (e) copy: 'about classes study' (query with words dropped), 'you had design class' (missing article); (f) 'Follow-up of classes and study notes' points at the same question just asked. Fix the class: topic summary reads every on-topic record (CHAT_PLAN decision 75 parity), leads with the defining note, never asserts an absence the records contradict, names the subject in the user's words.

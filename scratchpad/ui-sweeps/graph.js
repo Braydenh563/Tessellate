@@ -539,12 +539,11 @@ const ok = (pass) => (pass ? "PASS" : "FAIL");
       page.evaluate(async () => {
         const first = (await api("/entries?limit=1").then((r) => r.json()))[0];
         graphFocusModeId = first.id;
-        document.getElementById("graph-focus-clear").classList.remove("hidden");
         return renderGraph();
       }),
     4000
   );
-  await control("exit focus", () => page.click("#graph-focus-clear"), 5000);
+  await control("exit focus", () => page.click("#graph-focus-exit"), 5000);
   //: **The two ends of an edge the server can actually route along.** Picking
   //: "a real edge" is not enough: `/graph/path` walks the notebook's own
   //: structure, so a similarity edge, an entity edge, a document edge or a

@@ -1272,7 +1272,6 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     graphFocusModeId = entry.section?.startsWith("focus:")
       ? Number(entry.section.slice("focus:".length))
       : null;
-    $("graph-focus-clear")?.classList.toggle("hidden", !graphFocusModeId);
     await renderGraph();
   }
 }
