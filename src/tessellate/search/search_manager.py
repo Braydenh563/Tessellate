@@ -220,11 +220,15 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
     entries = list(session.scalars(select(Entry).where(*base, Entry.id.in_(scores))))
     phrase = " ".join(phrase_terms)
 
-    def sort_key(entry: Entry) -> tuple[int, int, float, int]:
+    def sort_key(entry: Entry) -> tuple[int, int, int, float, int]:
         has_phrase = phrase in re.sub(r"\W+", " ", (entry.content or "").lower())
         #: The title that is the words typed, then the ones that start with them, lead (L-general-127).
-        level = title_rank.tier(title_rank.opening(entry.content), query)
-        return (-level, 0 if has_phrase else 1, scores.get(entry.id, 0.0), -entry.id)
+        opening = title_rank.opening(entry.content)
+        #: By the subject too, not only the whole question: "what do I know about mossy" ranks the note titled Mossy first (L-chat-318).
+        level = max(title_rank.tier(opening, query), title_rank.tier(opening, phrase), *(title_rank.tier(opening, term) for term in phrase_terms))
+        #: A heading is a title; a first sentence that starts alike is not (the defining note leads, L-chat-318).
+        headed = (entry.content or "").lstrip().startswith("#")
+        return (-level, 0 if headed and level else 1, 0 if has_phrase else 1, scores.get(entry.id, 0.0), -entry.id)
 
     entries.sort(key=sort_key)
     return entries[:limit]
