@@ -42,6 +42,7 @@
       window.wbShowBoardsLanding?.();
     }
     was.view.classList.toggle("hidden", was.hidden);
+    wbCanvasOpenClass(was.view);
     was.home.insertBefore(was.view, was.next);
     was.overlay.remove();
     window.dispatchEvent(new Event("resize"));
@@ -77,6 +78,7 @@
     open = { id, view, overlay, opener, nth, libraryBoard, home: view.parentElement, next: view.nextSibling, hidden: view.classList.contains("hidden") };
     card.append(view);
     view.classList.remove("hidden");
+    wbCanvasOpenClass(view);
     await window.openWhiteboardBoard(id, { stay: true });
     card.querySelector('.dialog-head-actions button[aria-label="Close"]')?.focus();
   }

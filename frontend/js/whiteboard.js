@@ -1226,6 +1226,12 @@ onSurface("board", () => $("wb-back-to-boards")?.addEventListener("click", wbSho
 // whatever board was last open, plus a picker tab) with one. Canvas init
 // is lazy and idempotent (`wbInitialized` guards it), so switching between
 // the two views repeatedly costs nothing after the first time.
+//: The toast rule in 07-whiteboard-misc.css reads `body.wb-canvas-open`, not `body:has(#wb-canvas-view:not(.hidden))`: a body-wide
+//: `:has()` is re-checked on every DOM change (tests/test_css_body_has.py). Whoever shows or hides the canvas view calls this.
+function wbCanvasOpenClass(view) {
+  document.body.classList.toggle("wb-canvas-open", Boolean(view) && !view.classList.contains("hidden"));
+}
+
 function wbShowCanvasView() {
   surfaceBuild("board");
   $("wb-boards-landing")?.classList.add("hidden");
@@ -1235,6 +1241,7 @@ function wbShowCanvasView() {
   //: arriving mid-layout (owner, 2026-10-12).
   view?.classList.add("wb-entering");
   view?.classList.remove("hidden");
+  wbCanvasOpenClass(view);
   setTimeout(initWhiteboard, 50);
   setTimeout(() => view?.classList.remove("wb-entering"), 250);
 }
@@ -1248,6 +1255,7 @@ function wbShowBoardsLanding() {
   // like when it was left on.
   wbLeaveFullscreen();
   $("wb-canvas-view")?.classList.add("hidden");
+  wbCanvasOpenClass($("wb-canvas-view"));
   $("wb-boards-landing")?.classList.remove("hidden");
   renderLibraryBoardsGallery();
   if (typeof scheduleUndoBar === "function") scheduleUndoBar();

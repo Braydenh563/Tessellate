@@ -17941,12 +17941,12 @@ header#top-bar[data-scrolled="1"],
    a desktop gives it is the zoom cluster, and a phone's bottom is the zoom row
    and the canvas edge. Over the canvas a toast stands above that cluster, which
    is one row of controls tall. */
-body:has(#wb-canvas-view:not(.hidden)) #toast-box {
+body.wb-canvas-open #toast-box {
   top: auto;
   bottom: calc(var(--status-bar-h) + var(--space-3) + var(--space-9) + var(--space-9));
 }
 @media (max-width: 599.98px) {
-  body:has(#wb-canvas-view:not(.hidden)):not([data-tab=chat]) #toast-box {
+  body.wb-canvas-open:not([data-tab=chat]) #toast-box {
     top: auto;
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--space-9) * 3);
   }
