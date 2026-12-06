@@ -120,9 +120,11 @@ def test_the_css_takes_every_part_out_of_hit_testing_the_grip_included() -> None
     assert rule, "characters-lazy.css needs the data-nmb-far rule"
     sel, body = rule.group(1), rule.group(2)
     assert "pointer-events: none" in body and "!important" not in body
-    assert "#nm-buddy[data-nmb-far] *" in sel
-    # The size grip's `pointer-events: auto` and the standing or sitting handle (the face's ::after, which `*` does
-    # not match) must both lose to it: each is an id, an attribute or two and a class.
+    # No `*` (L-ui-modernisation-367: a universal descendant restyled all 950 parts on every toggle): the face takes
+    # the hit, and the figure and emote say `none` themselves (`.nm-buddy-face > :not(.nmb-size-grip)`).
+    assert "#nm-buddy[data-nmb-far] :is(.nm-buddy-face, .nmb-size-grip, .nm-say)" in sel and "[data-nmb-far] *" not in sel
+    # The size grip's `pointer-events: auto` and the standing or sitting handle (the face's ::after) must both lose
+    # to it: each is an id, an attribute or two and a class.
     assert ".nmb-size-grip" in sel and ".nm-buddy-face::after" in sel
     assert sel.count(":is([data-pose])") >= 2, "outranks the pose rules without !important"
 
