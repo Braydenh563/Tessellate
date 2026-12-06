@@ -1909,16 +1909,12 @@ button.scroll-row-arrow[hidden] {
   width: 10rem;
   margin: 0;
 }
-/* An extra the app cannot use yet. The whole row is dimmed, not just its
-   button: the point is that this is a row you can read and not act on, and
-   dimming only the control leaves a full-brightness description of a feature
-   that is not there. The roadworks line underneath keeps its own colour so the reason
-   stays legible against the dimming. */
+/* An extra the app cannot use yet reads as unavailable by its dashed edge
+   and its "Soon" control, not by opacity: dimming the text put the Packages
+   cards at 2.44 to 2.56:1 against AA's 4.5 (L-ui-modernisation-362). */
 .extras-row:has(.extras-soon) {
-  opacity: 0.62;
-}
-.extras-row:has(.extras-soon) .extras-caveat {
-  opacity: 1;
+  border-top-style: dashed;
+  background: var(--hover-veil);
 }
 .extras-soon {
   cursor: default;

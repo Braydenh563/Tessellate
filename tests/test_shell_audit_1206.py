@@ -143,3 +143,15 @@ def test_copy_slips_history_label_one_reminder_date_and_palette_remind_line():
     assert "whenText(" not in (JS / "reminder-edit.js").read_text(encoding="utf-8")
     quick = (JS / "quickadd.js").read_text(encoding="utf-8")
     assert "what time?" in quick
+
+
+def test_packages_unavailable_cards_are_not_dimmed_by_opacity_and_small_text_is_ink_leaning():
+    # L-ui-modernisation-362: opacity put the text at 2.4:1; the chip and blurb sat under 4.5:1.
+    shell = (JS.parent / "css/00-tokens-shell.css").read_text()
+    rule = re.search(r"\.extras-row:has\(\.extras-soon\)\s*\{([^}]*)\}", shell).group(1)
+    assert "opacity" not in rule
+    assert "dashed" in rule
+    dock = (JS.parent / "css/04-chat-dock-appearance.css").read_text()
+    blurb = re.search(r"\.tour-row-blurb\s*\{([^}]*)\}", dock).group(1)
+    assert "var(--ink)" in blurb
+    assert re.search(r"#searxng-host-state\.chip\s*\{[^}]*color:\s*var\(--ink\)", dock)
