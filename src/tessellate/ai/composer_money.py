@@ -312,23 +312,30 @@ def _is_done(view, sentence, dimension: str, forms: frozenset) -> bool:  # noqa:
     return (not forms or bool(forms & said)) and not _PLANNED.search(sentence.text + " " + str(view.title))
 
 
+def _names_subject(label: str, subject: list[str] | None) -> bool:
+    return bool(subject) and any(st in set(composer._words(label)) for st in subject)  # noqa: SLF001
+
+
+def _view_items(view, subject: list[str] | None, refunds: bool, test, dimension: str, forms: frozenset) -> list[Item]:  # noqa: ANN001
+    """One note's amounts about the subject. A note that names it in one sentence does not lend it to another that
+    never says it ("The wok is costing me $25" under a "Dumpling night" title)."""
+    kept = []
+    for sentence in view.sentences:
+        if _about(view, sentence, subject or [], test) and _is_done(view, sentence, dimension, forms):
+            items = _clause_items(view, sentence, refunds, dimension)
+            #: "$84 on groceries and $35 on fuel": the sentence is about groceries, its fuel is not.
+            named = [i for i in items if _names_subject(i.label, subject)]
+            kept.append((sentence, named or items, bool(named)))
+    said = any(named for _, _, named in kept)
+    return [i for sentence, items, named in kept for i in items if named or not said or _names_subject(" ".join(sentence.words), subject)]
+
+
 def _items_by(views: list, win: _Win | None, subject: list[str] | None, refunds: bool, test, dimension: str = "money", forms: frozenset = frozenset()) -> list[Item]:  # noqa: ANN001
     found = []
     for view in sorted(_noted(views, dimension), key=lambda v: v.rank):
         if not _in_window(view, win):
             continue
-        kept: list[tuple[object, list[Item], bool]] = []
-        for sentence in view.sentences:
-            if _about(view, sentence, subject or [], test) and _is_done(view, sentence, dimension, forms):
-                items = _clause_items(view, sentence, refunds, dimension)
-                #: "$84 on groceries and $35 on fuel": the sentence is
-                #: about groceries, its fuel is not.
-                named = [i for i in items if subject and any(st in set(composer._words(i.label)) for st in subject)]  # noqa: SLF001
-                kept.append((sentence, named or items, bool(named)))
-        #: A note that names the subject in one sentence does not lend it to another that never says it ("The wok is costing me $25" under "Dumpling night").
-        said = any(named for _, _, named in kept)
-        for sentence, items, named in kept:
-            found.extend(items if named or not said or not subject or any(st in set(sentence.words) for st in subject) else [])
+        found.extend(_view_items(view, subject, refunds, test, dimension, forms))
     return found
 
 

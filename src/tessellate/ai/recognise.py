@@ -780,12 +780,12 @@ def _still_tonight(at: datetime | None, now: datetime, part: str | None) -> date
 
 
 _SCHEDULE_DAY = lazy_compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day", re.I)
-_SCHEDULE_EVERY = lazy_compile(r"\bevery (?:other )?(?:week|day|month|(?:mon|tues|wednes|thurs|fri|satur|sun)day)|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b", re.I)
+_SCHEDULE_EVERY = lazy_compile(r"\bevery (?:other )?(?:week|day|month|(?:mon|tues|wednes|thurs|fri|satur|sun)day)|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b|\b(?:are|were) on (?:mon|tues|wednes|thurs|fri|satur|sun)day\b|^\s*(?:[-*]\s*)?(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*:", re.I)
 
 
 def recurring_schedule(sentence: str) -> bool:
     """Whether a sentence is a habit, not a day that falls due: "Gym on Monday, Wednesday and Friday at 7am",
-    "every Tuesday", "Mondays" (bt-compcomp-1109 item 8). Only a bounded slice is read."""
+    "every Tuesday", "Mondays", "Tutorials are on Friday", "Monday: push" (1109 item 8, L-chat-321). A bounded slice is read."""
     text = (sentence or "")[:2000]
     return len(_SCHEDULE_DAY.findall(text)) > 1 or bool(_SCHEDULE_EVERY.search(text))
 
