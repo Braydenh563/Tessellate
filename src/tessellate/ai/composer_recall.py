@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables
@@ -22,7 +23,7 @@ from tessellate.ai.composer_empty import _as_typed, window_said
 from tessellate.ai.composer_help import _in_window, _result
 from tessellate.ai.composer_intent import AROUND_DAYS, Plan, plan
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_read import NoteView, Sentence, _ITEM, _distinct_ids, _heading_text, _title, _unit, read_note
+from tessellate.ai.composer_read import NoteView, Sentence, _ITEM, _distinct_ids, _heading_text, _title, _unit, as_written, read_note
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -150,9 +151,10 @@ def _recall_quoted(out: _Answer, view: NoteView, units: list[Sentence]) -> None:
         out.written_about(view, about, top=True) if about else out.m(out.day(view.written))
     out.t("colon", "open_quote")
     before, out.verbatim = out.verbatim, True
+    content = str(view.note.get("content") or "")
     for i, unit in enumerate(units):
         out.t("space") if i else None
-        out.q(unit, [])
+        out.q(replace(unit, text=as_written(unit, content)), [])
     out.verbatim = before
     out.t("close_quote")
 

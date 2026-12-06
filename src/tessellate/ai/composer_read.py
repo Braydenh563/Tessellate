@@ -119,6 +119,13 @@ def _tidy_prose(text: str, kind: str) -> str:
     return _REPEATED_STOP.sub(r"\1", _SALUTATION.sub("", text, count=1)) if kind == "prose" else text
 
 
+def as_written(s: Sentence, content: str) -> str:
+    """The sentence with its doubled stops kept: a note quoted whole is its own words
+    ("Uni is done!!", INBOX 1739); only prose retold drops them (L-chat-331)."""
+    text = _SALUTATION.sub("", plain_words(" ".join(content[s.start:s.end].split())), count=1) if s.kind == "prose" else ""
+    return _raise_first(text) if text and len(text) <= MAX_QUOTE_CHARS else s.text
+
+
 def _raise_first(text: str) -> str:
     """The first letter raised, except on a line of code (L-chat-330)."""
     return text[0].upper() + text[1:] if text[0].islower() and not _CODE_START.match(text) else text
