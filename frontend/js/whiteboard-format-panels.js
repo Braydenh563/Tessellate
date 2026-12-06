@@ -114,6 +114,8 @@
 
     async function setDefault() {
       const picked = groupOf();
+      //: A sticky's unset fields read as null, which the server refuses (422, L-whiteboard-88): only the set ones are a style.
+      if (picked) picked.style = Object.fromEntries(Object.entries(picked.style).filter(([, v]) => v != null));
       if (!picked || !Object.keys(picked.style).length) return toast("Select a shape, connector, text box or stroke to take its style.");
       const kept = wbBoardBackground().defaults || {};
       if (await wbSetBackground({ defaults: { ...kept, [picked.group]: picked.style } })) {

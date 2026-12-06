@@ -19,3 +19,10 @@ def test_space_is_not_swallowed_on_a_focused_control_87() -> None:
     block = src[start : src.index("wbSetSpaceHeld(true)", start)]
     assert "[role='switch']" in block and "button" in block
     assert block.index("[role='switch']") < block.index("e.preventDefault()")
+
+
+def test_set_default_style_drops_null_keys_88() -> None:
+    """A sticky's null fields went to the server and got a 422; setDefault filters them before the PUT."""
+    src = frontend_text("whiteboard-format-panels.js")
+    body = src[src.index("async function setDefault()") : src.index("async function clearDefault()")]
+    assert "v != null" in body and body.index("v != null") < body.index("wbSetBackground")
