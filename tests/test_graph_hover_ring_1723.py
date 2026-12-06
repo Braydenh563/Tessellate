@@ -38,9 +38,9 @@ def _method(name: str) -> str:
 
 def test_a_pointer_hover_takes_no_accent_ring():
     draw = gc_frame(CANVAS)
-    # Only the keyboard's note, the open card's and the search's current hit
-    # are ringed; the hovered id alone is not in that test.
-    assert "const marked = node.id === gcKeyboardId(s) || node.id === openId || node.id === hl.current;" in draw
+    # Only the keyboard's note, the open card's, the focused note's (L-graph-32)
+    # and the search's current hit are ringed; the hovered id alone is not in that test.
+    assert "const marked = node.id === gcKeyboardId(s) || node.id === openId || node.id === focusId || node.id === hl.current;" in draw
     assert "ringed.push({ node, focused: marked || leaving," in draw
     assert "focused: focused || leaving" not in draw
     # The old flat accent stroke on the node's own edge is gone.

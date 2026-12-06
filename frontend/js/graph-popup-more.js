@@ -467,8 +467,7 @@ function graphPopupActionList(entry) {
       title: "Focus: show only this note and its neighbours",
       run: async () => {
         if (!(await closeGraphPopup())) return;
-        graphFocusModeId = entry.id;
-        graphFocusNamed = { id: entry.id, title: entry.title || clipText(notePreviewText(entry.content), 60) };
+        [graphFocusModeId, graphFocusNamed] = [entry.id, { id: entry.id, title: entry.title || clipText(notePreviewText(entry.content), 60) }];
         recordTabVisit("graph", `focus:${entry.id}`);
         graphSyncFocusChip();
         renderGraph();

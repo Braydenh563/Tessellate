@@ -1,4 +1,6 @@
-"""A new diagram's name says what it is (L-documents-123).
+"""Source text: the namer is a page function run in node from its text, and one check reads that every place a diagram is made calls it.
+
+A new diagram's name says what it is (L-documents-123).
 
 The owner, 2026-12-06: a date answer named "Diagram 2026-11-11 07:10 l0xb",
 a UTC stamp and four random letters, and the owner did not know it ("did I

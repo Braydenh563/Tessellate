@@ -132,6 +132,8 @@ def _check(since_last: int):
             "function nameMarkBuddyObstacles() { return []; }",
             "function nameMarkBuddyYoursObstacles(o) { return o; }",
             "function nameMarkBuddyHits() { return false; }",
+            #: The churn hold (L-ui-modernisation-317) has its own test; here it has already held.
+            "function nmbChurnGate() { return true; } function nmbChurnClear() {}",
             "function queueNameMarkBuddyCheck() {}",
             _fn("nameMarkBuddyCheck"),
             "nameMarkBuddyCheck();",

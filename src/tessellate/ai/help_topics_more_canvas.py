@@ -379,7 +379,7 @@ CANVAS_TOPICS: list[dict] = [
         ),
         "body": (
             "The list says Your blocks, in the order the chart flows; its foot has Add block and Connect. A block sits under the one that points at it, "
-            "indented where it branches (a straight run of steps stays flush), and a block made by Connect to... lands under its siblings, so an org chart reads like the chart. "
+            "indented where it branches, and a block made by Connect to... lands under its siblings, so an org chart reads like the chart. "
             "Add block joins the new box to the picked (or last) one. Alt+Up and Alt+Down swap a block with its neighbour in the chain (a branch says to drag its grip). "
             "A block's arrows share one line under it; press one for its menu: the line (arrow, line, dotted, thick, Both ways), Colour… and Reverse direction. "
             "With two or more blocks picked, the bar also has Colour (K) and Connect, which draws an arrow from the first picked to the second. "
@@ -387,7 +387,7 @@ CANVAS_TOPICS: list[dict] = [
             "[ and ] fold the list and the picture to a rail. On a phone, once there is an arrow (another kind: a block), Blocks list opens the list as a sheet. "
             "In Source, Tab indents and Shift+Tab takes it back, Escape leaves the text, Ctrl+Z steps the blocks' history, and a red line number is the line an error names; its note has Undo the last edit. Ctrl+Space lists words; Enter takes one. "
             "In the bar Left and Right walk the buttons; the ... menu has Look, Save as and Copy as. On the picture Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister, Ctrl+D copies, Ctrl+A picks all, Delete removes, Ctrl+F or / finds by name, and a double press on empty space adds a box. "
-            "The New diagram window's Title names the document Done makes and the files you export; left blank, it is the kind and first label, such as Flowchart: Start, with (2) after a name already taken."
+            "New diagram's Title names the document Done makes; left blank, it is the kind and first label, such as Flowchart: Start, (2) after a taken name."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },

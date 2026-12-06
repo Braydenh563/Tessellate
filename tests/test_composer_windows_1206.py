@@ -1,4 +1,6 @@
-"""Date windows in the composer, from the owner's notebook (2026-12-06).
+"""Source text: one check reads the question box's follow-up placeholder, set in the page's script; the rest drive the composer through the routes.
+
+Date windows in the composer, from the owner's notebook (2026-12-06).
 
 L-chat-315: "what did I write during the week of november 11" was answered
 "I looked, and during the week is not in anything you wrote on November 11":

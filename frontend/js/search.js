@@ -280,6 +280,8 @@ function finderSorted() {
 //: which may keep the name "Results".
 function finderResultsRole(results, listing) {
   results.setAttribute("role", listing ? "listbox" : "group");
+  //: A redrawn list has no chosen row yet: the input names none (L-ui-modernisation-357).
+  document.getElementById("finder-input")?.removeAttribute("aria-activedescendant");
 }
 
 function finderRenderEmpty() {
@@ -494,7 +496,6 @@ function finderRender() {
   let rows = finderSorted();
   results.replaceChildren();
   finderState.active = -1;
-  document.getElementById("finder-input")?.removeAttribute("aria-activedescendant");
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
     finderRenderNothing(results);
@@ -569,9 +570,8 @@ function finderRender() {
     row.setAttribute("role", "option");
     row.setAttribute("aria-selected", "false");
     row.id = `finder-option-${index}`; // the input's aria-activedescendant names it (L-ui-modernisation-357)
-    row.dataset.index = String(index);
     //: What a drag or a copy reads the row as (obj-ref.js); a kind that is not an object is skipped there.
-    if (hit.id != null) Object.assign(row.dataset, { obj: `${hit.kind}:${hit.id}`, objTitle: hit.title || "" });
+    Object.assign(row.dataset, { index: String(index) }, hit.id != null ? { obj: `${hit.kind}:${hit.id}`, objTitle: hit.title || "" } : {});
     const head = document.createElement("span");
     head.className = "finder-row-head";
     const title = document.createElement("span");

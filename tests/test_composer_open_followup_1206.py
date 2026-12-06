@@ -1,4 +1,6 @@
-"""The 'Open "title"' follow-up opens the item (L-chat-313).
+"""Source text: one check reads that the page sends the chip to replyOpenNow, a click path the Python suite cannot drive; the rest drive the routes.
+
+The 'Open "title"' follow-up opens the item (L-chat-313).
 
 The owner, 2026-12-06: under an answer the chip 'Open “I had three lectures
 for my…”' was sent as a question and answered "found 0 notes". A chip that

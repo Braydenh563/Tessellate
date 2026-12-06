@@ -104,7 +104,8 @@ def test_a_link_reason_is_edited_and_asked_for_without_a_model(client):
     edited = client.put(f"/entries/{a}/links/{link_id}/reason", json={"reason": "packing for the trip"})
     assert edited.status_code == 200
     generated = client.post(f"/entries/{a}/links/{link_id}/generate-reason")
-    assert generated.status_code in (200, 500)
+    #: No model answering is a plain 503 since L-general-124, not a 500.
+    assert generated.status_code in (200, 503)
     missing = client.post(f"/entries/{a}/links/99999/generate-reason")
     assert missing.status_code == 404
 

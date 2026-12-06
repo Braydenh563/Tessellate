@@ -1,4 +1,6 @@
-"""The chat list has one Group by list, and its first choice says what it does (L-chat-314).
+"""Source text: the second Group by control is gone, an absence in the code that no request can show; the list's choices are read from chat-order.js.
+
+The chat list has one Group by list, and its first choice says what it does (L-chat-314).
 
 The owner, 2026-12-06, with "No grouping" ticked and a folder at the top of the
 list: "so Im selected on no grouping but I have notes in a folder, is that

@@ -159,9 +159,7 @@
     const wantDocuments = document.getElementById("graph-documents")
       ? document.getElementById("graph-documents").checked
       : false;
-    const wantMaps = document.getElementById("graph-maps")
-      ? document.getElementById("graph-maps").checked
-      : false;
+    const wantMaps = !!document.getElementById("graph-maps")?.checked;
     graphSyncFocusChip();
     void wantEntities, wantDocuments, wantMaps;
     if (!s.shown) GC.gcArriving(s, true);

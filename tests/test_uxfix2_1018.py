@@ -34,7 +34,7 @@ def test_palette_offers_three_matching_notes_after_commands():
 
 
 def test_palette_focuses_before_it_draws_the_catalogue():
-    body = PALETTE.split("async function openPalette()")[1].split("function closePalette")[0]
+    body = PALETTE.split("async function openPalette(opts)")[1].split("function closePalette")[0]
     assert body.index('$("palette-input").focus()') < body.index("renderPalette($(\"palette-input\").value)")
     assert "requestAnimationFrame" not in body
     # A late usage answer must not draw 108 rows into a closed palette.

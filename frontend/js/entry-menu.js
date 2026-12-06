@@ -141,9 +141,8 @@
           if (box) openImprove(box);
         },
       },
-      //: **Offered only where the note has no title when no model runs** (L-general-128): "Title from its words"
-      //: replaced the title the person had typed with a line of the body, said nothing, and undid only from the
-      //: global stack. With a model, "Regenerate title" says in its name that it replaces one.
+      //: **With no model, only on a note with no title** (L-general-128): "Title from its words" silently replaced a typed
+      //: title with a body line, undone only from the global stack. With a model, "Regenerate title" says it replaces one.
       ...(off && entry.title ? [] : [{
         // Recognising a title the note already wrote (a leading `# Heading`)
         // is free; writing one costs a real model call, so it's this

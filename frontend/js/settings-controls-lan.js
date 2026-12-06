@@ -225,8 +225,8 @@
         )
       )
     );
-    const hours = state.idle_minutes % 60 === 0 ? `${state.idle_minutes / 60} hour${state.idle_minutes === 60 ? "" : "s"}` : `${state.idle_minutes} minutes`;
-    $("account-sessions-note").textContent = `A session ends after ${hours} without use, and after ${state.max_days} days however busy it is. A new browser profile starts its own session.`;
+    const hours = state.idle_minutes % 60 === 0 ? nounCount(state.idle_minutes / 60, "hour") : nounCount(state.idle_minutes, "minute");
+    $("account-sessions-note").textContent = `A session ends after ${hours} without use, and after ${nounCount(state.max_days, "day")} however busy it is. A new browser profile starts its own session.`;
   }
 
   function lanEmptyRow(words) {

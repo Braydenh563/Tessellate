@@ -12,7 +12,7 @@ Fixed clock: Sunday 6 December 2026, 10:00.
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
+from datetime import datetime
 
 import pytest
 
