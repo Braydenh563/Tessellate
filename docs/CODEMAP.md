@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9549, frontend ids 2925, CSS sections 557, backend routes 796, backend modules 13170, test files 3910, tests 27708, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9549, frontend ids 2925, CSS sections 557, backend routes 796, backend modules 13170, test files 3910, tests 27709, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9549)
 
@@ -9058,45 +9058,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `findSettings` | frontend/js/settings-find.js:213 |
-| `helpAlternation` | frontend/js/settings-find.js:773 |
-| `helpApplySearch` | frontend/js/settings-find.js:906 |
-| `helpEmphasis` | frontend/js/settings-find.js:779 |
-| `helpFill` | frontend/js/settings-find.js:800 |
-| `helpMarks` | frontend/js/settings-find.js:813 |
-| `helpMatches` | frontend/js/settings-find.js:890 |
-| `helpQueryTerms` | frontend/js/settings-find.js:883 |
-| `helpSearchBind` | frontend/js/settings-find.js:963 |
-| `helpTopicLink` | frontend/js/settings-find.js:741 |
-| `helpTopicPaint` | frontend/js/settings-find.js:827 |
-| `helpTopicRow` | frontend/js/settings-find.js:849 |
-| `helpTopicsDrop` | frontend/js/settings-find.js:732 |
-| `openSettingRow` | frontend/js/settings-find.js:280 |
-| `renderCredits` | frontend/js/settings-find.js:985 |
-| `renderHelpTopics` | frontend/js/settings-find.js:1033 |
-| `renderSettingResults` | frontend/js/settings-find.js:330 |
-| `settingNearAdd` | frontend/js/settings-find.js:346 |
-| `settingQueryAlts` | frontend/js/settings-find.js:194 |
-| `settingResultItem` | frontend/js/settings-find.js:313 |
-| `settingResultsKey` | frontend/js/settings-find.js:366 |
-| `settingRowIsTopic` | frontend/js/settings-find.js:209 |
+| `findSettings` | frontend/js/settings-find.js:215 |
+| `helpAlternation` | frontend/js/settings-find.js:775 |
+| `helpApplySearch` | frontend/js/settings-find.js:908 |
+| `helpEmphasis` | frontend/js/settings-find.js:781 |
+| `helpFill` | frontend/js/settings-find.js:802 |
+| `helpMarks` | frontend/js/settings-find.js:815 |
+| `helpMatches` | frontend/js/settings-find.js:892 |
+| `helpQueryTerms` | frontend/js/settings-find.js:885 |
+| `helpSearchBind` | frontend/js/settings-find.js:965 |
+| `helpTopicLink` | frontend/js/settings-find.js:743 |
+| `helpTopicPaint` | frontend/js/settings-find.js:829 |
+| `helpTopicRow` | frontend/js/settings-find.js:851 |
+| `helpTopicsDrop` | frontend/js/settings-find.js:734 |
+| `openSettingRow` | frontend/js/settings-find.js:282 |
+| `renderCredits` | frontend/js/settings-find.js:987 |
+| `renderHelpTopics` | frontend/js/settings-find.js:1035 |
+| `renderSettingResults` | frontend/js/settings-find.js:332 |
+| `settingNearAdd` | frontend/js/settings-find.js:348 |
+| `settingQueryAlts` | frontend/js/settings-find.js:196 |
+| `settingResultItem` | frontend/js/settings-find.js:315 |
+| `settingResultsKey` | frontend/js/settings-find.js:368 |
+| `settingRowIsTopic` | frontend/js/settings-find.js:211 |
 | `settingRowText` | frontend/js/settings-find.js:32 |
 | `settingRows` | frontend/js/settings-find.js:47 |
 | `settingRowsScan` | frontend/js/settings-find.js:62 |
 | `settingRowsWarm` | frontend/js/settings-find.js:130 |
-| `settingRowsWarmSoon` | frontend/js/settings-find.js:164 |
-| `settingVocab` | frontend/js/settings-find.js:180 |
-| `settingsIndexBuild` | frontend/js/settings-find.js:565 |
-| `settingsIndexClear` | frontend/js/settings-find.js:532 |
-| `settingsIndexGo` | frontend/js/settings-find.js:449 |
-| `settingsIndexHeads` | frontend/js/settings-find.js:411 |
-| `settingsIndexJump` | frontend/js/settings-find.js:540 |
-| `settingsIndexList` | frontend/js/settings-find.js:441 |
-| `settingsIndexMark` | frontend/js/settings-find.js:495 |
-| `settingsIndexOffset` | frontend/js/settings-find.js:435 |
-| `settingsIndexWatchSection` | frontend/js/settings-find.js:683 |
-| `settingsNavFollow` | frontend/js/settings-find.js:474 |
-| `settingsPaneTitleHead` | frontend/js/settings-find.js:427 |
+| `settingRowsWarmSoon` | frontend/js/settings-find.js:166 |
+| `settingVocab` | frontend/js/settings-find.js:182 |
+| `settingsIndexBuild` | frontend/js/settings-find.js:567 |
+| `settingsIndexClear` | frontend/js/settings-find.js:534 |
+| `settingsIndexGo` | frontend/js/settings-find.js:451 |
+| `settingsIndexHeads` | frontend/js/settings-find.js:413 |
+| `settingsIndexJump` | frontend/js/settings-find.js:542 |
+| `settingsIndexList` | frontend/js/settings-find.js:443 |
+| `settingsIndexMark` | frontend/js/settings-find.js:497 |
+| `settingsIndexOffset` | frontend/js/settings-find.js:437 |
+| `settingsIndexWatchSection` | frontend/js/settings-find.js:685 |
+| `settingsNavFollow` | frontend/js/settings-find.js:476 |
+| `settingsPaneTitleHead` | frontend/js/settings-find.js:429 |
 
 ### frontend/js/settings-health.js (5)
 
@@ -34297,7 +34297,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27708)
+## Tests (27709)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37469,7 +37469,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_open_weight_1108.py | 5 |
 | tests/test_settings_pane_actions.py | 3 |
 | tests/test_settings_pane_intro.py | 2 |
-| tests/test_settings_panes_675.py | 10 |
+| tests/test_settings_panes_675.py | 11 |
 | tests/test_settings_panes_indexed_1111.py | 1 |
 | tests/test_settings_path_wording.py | 1 |
 | tests/test_settings_personas_sh12.py | 2 |
