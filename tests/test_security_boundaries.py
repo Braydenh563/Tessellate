@@ -328,7 +328,7 @@ def test_the_frontend_has_no_inline_style_attributes():
     # layouts, tracing and node popup (frontend refactor path, the step
     # after whiteboard): the same innerHTML-template-literal risk applies
     # there as anywhere else in the frontend, so both are checked too.
-    for name in ("index.html", "app.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "graph.js", "graph-layout.js", "graph-trace.js", "graph-render.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js"):
+    for name in ("index.html", "app.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "graph.js", "graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js"):
         source = frontend_text(name)
         assert 'style="' not in source and "style='" not in source, (
             f"{name} carries an inline style attribute. The CSP refuses it, so it "

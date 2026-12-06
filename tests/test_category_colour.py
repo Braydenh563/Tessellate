@@ -243,7 +243,7 @@ def test_every_surface_asks_the_one_function():
         #: sets the property itself; every other dot is `paintCategoryDot`.
         if name != "categories-panel.js":
             assert '"--category-dot"' not in text, f"{name} sets the dot itself"
-    for name in ("graph.js", "graph-layout.js", "graph-trace.js", "graph-render.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js", "graph-canvas.js"):
+    for name in ("graph.js", "graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js", "graph-canvas.js"):
         text = (FRONTEND / "js" / name).read_text(encoding="utf-8")
         assert not re.search(r"scaleOrdinal\(\s*data\.categories", text), name
     dash = frontend_text("dashboard.js")
