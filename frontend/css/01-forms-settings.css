@@ -1801,6 +1801,18 @@ input.md-task-inline:disabled,
 :root[data-read-measure="wide"] .entry-list:not(.is-rows) .entry-content {
   max-width: 101ch;
 }
+/* The editor holds the card's measure too (L-ui-modernisation-380): at 2560 the
+   edit surface ran 1,118px, about 140 characters a line, and the note jumped
+   wider the moment it opened. */
+.entry-list .note-composer.note-edit-surface {
+  max-width: 84ch;
+}
+:root[data-read-measure="narrow"] .entry-list .note-composer.note-edit-surface {
+  max-width: 71ch;
+}
+:root[data-read-measure="wide"] .entry-list .note-composer.note-edit-surface {
+  max-width: 101ch;
+}
 /* The AI Skills panel's own log rows (`renderSkillLogs`, library.js): 
    `#skills-logs-list` is a plain `<div class="entry-list">`, not a `<ul>`
    (it holds status text on the empty-state path too), so its rows are
@@ -6755,9 +6767,18 @@ select {
     margin-inline-end: calc(1.5rem - var(--target-min));
     background: none;
   }
+  /* The take half's box is the touch floor too (L-ui-modernisation-326): its own
+     `::after` overhang is clipped by the `overflow: clip` that truncates a long
+     tag, and the chip's overlay sat on top of it, so a press 9px off the box hit
+     the chip and did nothing. The chip keeps 24px through the negative margin. */
   .entry-meta > .chip.suggested-tag > .suggested-tag-take {
     min-width: 0;
     overflow: clip;
+    min-height: var(--target-min);
+    margin-block: calc((1.5rem - var(--target-min)) / 2);
+  }
+  .entry-meta > .chip.suggested-tag::after {
+    content: none;
   }
   #entry-list.is-rows > li:not(:has(textarea)) > .entry-meta:has(> .chip.suggested-tag) {
     padding-block: calc((var(--target-min) - 1.5rem) / 2);

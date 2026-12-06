@@ -68,7 +68,7 @@ def test_top_bar_keeps_one_row_at_200_percent():
     band = re.search(r"@media \(min-width: 600px\) and \(max-width: 819\.98px\)\s*\{(.*?)\n\}\n", css, flags=re.S).group(1)
     band = re.sub(r"/\*.*?\*/", "", band, flags=re.S)
     assert re.search(r"#tab-bar button:not\(\.active\) \.tab-label\s*\{[^}]*display: none", band)
-    assert re.search(r"header#top-bar h1\s*\{[^}]*display: none", band)
+    assert re.search(r"header#top-bar h1\s*\{[^}]*clip-path: inset\(50%\)", band)  # out of the row, still the page's h1 (L-ui-modernisation-376)
     assert re.search(r"#top-bar \.header-controls,\s*#top-bar \.header-cluster\s*\{[^}]*gap: var\(--space-1\)", band)
 
 

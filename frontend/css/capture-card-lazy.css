@@ -52,6 +52,12 @@
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--divider);
 }
+/* The tags field is a touch target too (L-ui-modernisation-326): 41px at 390. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .note-composer > .capture-card-tags {
+    min-height: var(--target-min);
+  }
+}
 .capture-card-colours:empty {
   display: none;
 }
