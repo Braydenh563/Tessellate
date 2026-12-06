@@ -395,18 +395,18 @@
   //: `.graph-edge-similar` in the DOM to run `getComputedStyle` against. The
   //: colours still come from tokens (above), so a theme change moves both.
   const GC_EDGE_STYLES = {
-    link: { width: 1.3, alpha: 0.4, dash: null, colour: "muted" },
-    thread: { width: 1.4, alpha: 0.55, dash: [7, 4], colour: "muted" },
-    similar: { width: 1.2, alpha: 0.55, dash: [2, 5], colour: "accent" },
-    map: { width: 1.3, alpha: 0.7, dash: [1, 4], colour: "accent" },
-    filing: { width: 1.6, alpha: 0.25, dash: [3, 3], colour: "muted" },
-    entity: { width: 1.6, alpha: 0.55, dash: null, colour: "muted" },
+    link: { width: 1.3, alpha: 1, dash: null, colour: "ink" },
+    thread: { width: 1.4, alpha: 1, dash: [7, 4], colour: "ink" },
+    similar: { width: 1.2, alpha: 1, dash: [2, 5], colour: "accent" },
+    map: { width: 1.3, alpha: 0.9, dash: [1, 4], colour: "accent" },
+    filing: { width: 1.6, alpha: 0.25, dash: [3, 3], colour: "ink" },
+    entity: { width: 1.6, alpha: 1, dash: null, colour: "ink" },
     //: KG5: two entities named together in two notes or more.
-    comention: { width: 1.2, alpha: 0.45, dash: [1, 3], colour: "accent" },
-    document: { width: 1.6, alpha: 0.55, dash: null, colour: "muted" },
-    tagged: { width: 1.1, alpha: 0.4, dash: [2, 3], colour: "muted" },
-    attachment: { width: 1.2, alpha: 0.45, dash: null, colour: "muted" },
-    unresolved: { width: 1, alpha: 0.3, dash: [3, 4], colour: "muted" },
+    comention: { width: 1.2, alpha: 0.9, dash: [1, 3], colour: "accent" },
+    document: { width: 1.6, alpha: 1, dash: null, colour: "ink" },
+    tagged: { width: 1.1, alpha: 1, dash: [2, 3], colour: "ink" },
+    attachment: { width: 1.2, alpha: 0.9, dash: null, colour: "ink" },
+    unresolved: { width: 1, alpha: 0.3, dash: [3, 4], colour: "ink" },
   };
 
   //: Nodes that are not notes (GRAPH_PLAN 514 adds tags, files and unwritten
@@ -427,7 +427,7 @@
   //: relation between two notes of a colour (a similarity, a board's reference,
   //: a filing line, a contradiction) keep their own recipe. The number is the
   //: least opacity a tinted line of that kind is drawn at.
-  const GC_EDGE_TINTED = { link: 0.55, thread: 0.6, entity: 0.55, document: 0.55 };
+  const GC_EDGE_TINTED = { link: 1, thread: 1, entity: 1, document: 1 };
 
   //: A line between two category clusters, while grouped: this much of its
   //: kind's width and opacity (the line pass in `gcDraw`, INBOX 693).
