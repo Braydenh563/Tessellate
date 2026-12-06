@@ -209,12 +209,14 @@ def rename_group(session: Session, group_id: int, name: str) -> NoteGroup:
     return group
 
 
-def delete_group(session: Session, group_id: int) -> None:
-    """The group goes; its notes are untouched."""
+def delete_group(session: Session, group_id: int) -> list[int]:
+    """The group goes; its notes are untouched. Its members' ids, for an Undo."""
     group = find_group(session, group_id)
+    ids = sorted(session.scalars(select(NoteGroupMember.entry_id).where(NoteGroupMember.group_id == group.id)))
     session.execute(delete(NoteGroupMember).where(NoteGroupMember.group_id == group.id))
     session.delete(group)
     session.flush()
+    return ids
 
 
 def add_notes(session: Session, group_id: int, entry_ids: list[int]) -> int:

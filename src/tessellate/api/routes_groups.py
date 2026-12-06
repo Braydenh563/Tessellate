@@ -64,10 +64,11 @@ def rename_group(group_id: int, body: GroupBody, session: Session = Depends(get_
 def delete_group(group_id: int, session: Session = Depends(get_session)) -> dict:
     group = memberships.find_group(session, group_id)
     name = group.name
-    memberships.delete_group(session, group_id)
+    ids = memberships.delete_group(session, group_id)
     manager.log_action(session, "deleted", "group", group_id, name)
     session.commit()
-    return {"deleted": True}
+    #: The name and members let Undo make the group again (L-ui-modernisation-320).
+    return {"deleted": True, "name": name, "ids": ids}
 
 
 @router.post("/groups/{group_id}/notes")

@@ -45,7 +45,8 @@ def test_a_group_is_made_renamed_and_removed_by_hand(client):
     assert reply.json()["name"] == "Holiday"
     assert [g["name"] for g in client.get("/groups").json()] == ["Holiday"]
     reply = client.delete(f"/groups/{gid}")
-    assert reply.json() == {"deleted": True}
+    #: The reply names what went, so Undo can make the group again (L-ui-modernisation-320).
+    assert reply.json() == {"deleted": True, "name": "Holiday", "ids": []}
     assert client.get("/groups").json() == []
     reply = client.delete(f"/groups/{gid}")
     assert reply.status_code == 404
@@ -70,8 +71,13 @@ def test_deleting_a_group_keeps_its_notes(client):
     a = _note(client, "keep me")
     gid = client.post("/groups", json={"name": "Temp"}).json()["id"]
     client.post(f"/groups/{gid}/notes", json={"ids": [a]})
-    client.delete(f"/groups/{gid}")
+    gone = client.delete(f"/groups/{gid}").json()
     assert _get(client, a).get("groups", []) == []
+    #: Undo of the delete (L-ui-modernisation-320): the same name and members come back.
+    assert gone["ids"] == [a]
+    again = client.post("/groups", json={"name": gone["name"]}).json()["id"]
+    client.post(f"/groups/{again}/notes", json={"ids": gone["ids"]})
+    assert _get(client, a)["groups"] == ["Temp"]
 
 
 def test_a_binned_note_is_not_counted_in_its_group(client):
