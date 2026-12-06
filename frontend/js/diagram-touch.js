@@ -69,7 +69,7 @@
     //: A kind's list is the same sheet once it has a block (1661 m: its list stacked under a 96 px picture at 390;
     //: diagram-kinds.js `sync` says when, with `dgm-listless`).
     if ((S.steps || S.k) && S.pane && actions && matchMedia("(max-width: 599.98px)").matches) {
-      const list = smallButton("ph:list-bullets", "Blocks list", () => listSheet(S, list));
+      const list = smallButton("ph:list-bullets", "Blocks list", () => listSheet(S, list.returnTo || list));
       list.classList.add("dgm-listbtn");
       list.setAttribute("aria-haspopup", "dialog");
       actions.prepend(list);

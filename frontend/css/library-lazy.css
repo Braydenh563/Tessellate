@@ -18737,7 +18737,7 @@ input[type="color"].wb-mixed {
    tall, and each half was 37px wide at 390 (L425), so each takes the 44px floor
    across as well. Measured: the dock keeps one row at 360 and 390. */
 @media (pointer: coarse) {
-  #tab-documents #doc-view-seg > button {
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button {
     min-width: var(--target-min);
   }
 }

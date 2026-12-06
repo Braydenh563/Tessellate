@@ -287,7 +287,15 @@
       glyph.className = `ph ph-${icon} ph-lead`;
       glyph.setAttribute("aria-hidden", "true");
       button.append(glyph, ` ${label}`);
-      button.addEventListener("click", () => setDocView(mode));
+      //: A phone has no wide list column: List opens the Blocks sheet the toolbar's list button opens,
+      //: and focus comes back here (L-documents-127: List was pressed and nothing changed).
+      button.addEventListener("click", () => {
+        const sheet = mode === "blocks" && document.querySelector(".dgm-phonelist .dgm-listbtn");
+        if (!sheet?.checkVisibility()) return setDocView(mode);
+        sheet.returnTo = button;
+        sheet.click();
+        sheet.returnTo = null;
+      });
       seg.append(button);
     }
     seg.addEventListener("keydown", (event) => {

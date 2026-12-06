@@ -16194,11 +16194,11 @@ input[type="file"]:active::file-selector-button {
      52px and the strip 60, then 52 when the tools mounted (capturestrip.js at
      390, 60 to 52). The same 44px well as the document dock's keeps the strip
      one height throughout. */
-  #tab-documents #doc-view-seg,
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg),
   #note-toolbar #entry-view-seg {
     height: 2.75rem;
   }
-  #tab-documents #doc-view-seg > button,
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button,
   #note-toolbar #entry-view-seg > button {
     min-height: calc(2.75rem - 0.5rem);
   }
@@ -16218,11 +16218,12 @@ input[type="file"]:active::file-selector-button {
     padding-inline: 0;
   }
   /* Edit and Read are targets like the back and kebab beside them (measured
-     37.1x36 against 44x44): the well drops its padding so 44 fits inside it. */
-  #tab-documents #doc-view-seg {
+     37.1x36 against 44x44): the well drops its padding so 44 fits inside it.
+     A diagram's Picture, List and Source are the same well (L-documents-138, 37x36). */
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) {
     padding: 0;
   }
-  #tab-documents #doc-view-seg > button {
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button {
     padding-inline: var(--space-1) var(--space-2);
     min-height: var(--target-min);
     min-width: var(--target-min);

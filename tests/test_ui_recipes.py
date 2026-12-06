@@ -8682,3 +8682,18 @@ def test_a_diagram_builder_message_is_seen_as_well_as_heard():
     rule = rule[: rule.index("}")]
     for decl in ("position: absolute;", "pointer-events: none;", "z-index: var(--layer-raised);"):
         assert decl in rule
+
+
+def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
+    """L-documents-128 (audit 2026-12-06 row 4): at 390 the flowchart dock scrolled 341 px of controls in 300
+    and its menu, the only way to Suggest, Redo, Ask and Copy as, lay 31 px past the bar. Every rule that lets a
+    diagram dock scroll pins the menu at its end, on a ground nothing shows through."""
+    css = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    blocks = [b for b in re.split(r"\n(?=@)", css) if ".dgm-dock:has(> .dgm-addsplit) {\n    flex-shrink: 0;\n    overflow-x: auto;" in b
+              or ".dgm-dock:has(> .dgm-addsplit) {\n    overflow-x: auto;" in b]
+    assert len(blocks) == 2, len(blocks)
+    for block in blocks:
+        menu = block[block.index(".dgm-dock:has(> .dgm-addsplit) .dgm-more {") :]
+        menu = menu[: menu.index("}")]
+        for decl in ("position: sticky;", "inset-inline-end: 0;", "var(--modal-bg-opaque)"):
+            assert decl in menu
