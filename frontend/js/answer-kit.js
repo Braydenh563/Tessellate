@@ -128,11 +128,9 @@
     onAnswerFinal,
     onRelated,
     onFrame,
-    onUnsupported,
-    onWebSources,
-    onWhy,
-    onOffer,
-    onTip,
+    onUnsupported, onWebSources,
+    onWhy, onWaiting,
+    onOffer, onTip,
     peek,
     attempt,
     isPrivate,
@@ -238,8 +236,8 @@
         else if ((event.type === "confirm" || event.type === "act") && onConfirm) onConfirm(event);
         else if (event.type === "navigate") Kit.actNavigate(event.surface, event);
         else if (event.type === "web_sources" && onWebSources) onWebSources(event);
-        //: How the answer was made, as a job's lines (B30), just before `done`.
-        else if (event.type === "why" && onWhy) onWhy(event);
+        //: How the answer was made, as a job's lines (B30), just before `done`; and the "waiting" beat (L-chat-357).
+        else if (event.type === "why" || event.type === "waiting") (event.type === "why" ? onWhy : onWaiting)?.(event);
         //: A counted answer's one acting offer ("Open Statistics ..."), decision 70.
         else if (event.type === "offer" && onOffer) onOffer(event);
         //: The screen-aware next step, apart from the answer's text (audit 1028 E52).

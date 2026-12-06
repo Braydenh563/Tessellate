@@ -308,6 +308,7 @@
         onFrame: (frame) => { t.turnFrame = frame || null; },
         onTip: (event) => { t.chatTip = event.text || ""; },
         onWhy: (event) => { t.whyLines = event.lines; },
+        onWaiting: (event) => { if (!t.heard && viewing()) status.textContent = `Still waiting for the model, ${event.seconds} s. Stop, or ask again.`; },
         onStats: (event) => {
           // A round finished. Asked for directly: *"a new chat should be saved
           // after agent turns as well, not after the whole response is

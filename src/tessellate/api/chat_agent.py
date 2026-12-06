@@ -10,6 +10,7 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from collections.abc import Iterator
 from fastapi import HTTPException
@@ -133,7 +134,7 @@ def _first_agent_event(req: _StreamRequest, agent_events: Iterator[dict]) -> dic
     return first
 
 
-async def stop_when_gone(stop, lines):  # noqa: ANN001
+async def stop_when_gone(stop, lines, heartbeat: float = 0.0):  # noqa: ANN001
     """The stream's lines, with the browser's Stop (or a closed tab) made the
     model's Stop (audit 1028 E3). Starlette cancels this generator when the
     client goes; the abort used to end only the HTTP response, so the model
@@ -147,7 +148,11 @@ async def stop_when_gone(stop, lines):  # noqa: ANN001
     (the model's connection, the Activity row) waited for the whole stream to be read (a Stop 1 s
     into a 15.7 s pass left the model writing to the end); an async generator's `finally` runs
     within a second. `stop` is the StopEvent the stream's job was started with
-    (`activity.tracked_stream(stop_event=...)`)."""
+    (`activity.tracked_stream(stop_event=...)`).
+
+    `heartbeat` seconds (L-chat-357): while one step is still waiting on the model, a
+    `{"type": "waiting", "seconds": n}` line goes out that often, so the page can say
+    "still waiting, n s" instead of sitting silent for a minute."""
     source = iter(lines)
     done = object()
 
@@ -165,6 +170,10 @@ async def stop_when_gone(stop, lines):  # noqa: ANN001
     try:
         while True:
             task = asyncio.ensure_future(run_in_threadpool(step))
+            waited = 0.0
+            while heartbeat and not (await asyncio.wait({task}, timeout=heartbeat))[0]:
+                waited += heartbeat
+                yield json.dumps({"type": "waiting", "seconds": int(waited)}) + "\n"
             line = await asyncio.shield(task)
             task = None
             if line is done:

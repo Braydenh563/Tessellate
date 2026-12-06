@@ -590,10 +590,14 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
 
 
 
+#: L-chat-357: how often a silent wait on the model is reported to the page.
+HEARTBEAT_SECONDS = 5.0
+
+
 async def _stop_when_gone(req, lines):  # noqa: ANN001
     """The chat turn's lines, with the browser's Stop made the model's Stop (audit 1028 E3);
     the body is `chat_agent.stop_when_gone`, shared with the Guide and the writing room (L889)."""
-    async for line in stop_when_gone(req.stop, lines):
+    async for line in stop_when_gone(req.stop, lines, heartbeat=HEARTBEAT_SECONDS):
         yield line
 
 
