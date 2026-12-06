@@ -55,6 +55,10 @@ const NOTES = [
   // Recorded rather than inferred: when no marker appears, the only two
   // candidates are "the backend sent no rows" and "the rows do not match the
   // rendered prose", and the difference is invisible from the page.
+  //: The answer modules load on demand and define addInlineCitations when they arrive, which
+  //: would overwrite a probe installed before them: load them first, then wrap.
+  await page.evaluate(() => ensureModule('askCompose'));
+  await page.waitForTimeout(500);
   await page.evaluate(() => {
     window.__ground = [];
     // Who rebuilds the answer element after the markers are in it. A
@@ -71,8 +75,10 @@ const NOTES = [
       }
       return rm.apply(this, arguments);
     };
-    const orig = window.addInlineCitations;
-    window.addInlineCitations = function (answerEl, sentences, rawResults, ordered) {
+    //: The function now lives on AnswerKit (answer-cite.js); callers read it off the object at call time.
+    const holder = window.AnswerKit && window.AnswerKit.addInlineCitations ? window.AnswerKit : window;
+    const orig = holder.addInlineCitations;
+    holder.addInlineCitations = function (answerEl, sentences, rawResults, ordered) {
       window.__ground.push({
         sentences: (sentences || []).map((g) => ({ note_id: g.note_id, sentence: g.sentence })),
         rawIds: (rawResults || []).map((r) => r.id),
@@ -90,10 +96,9 @@ const NOTES = [
     };
   });
 
-  await page.evaluate(() => switchTab('chat'));
+  //: The Ask surface lives under Notes (showNotesSection('ask')), not a Chat sub-tab any more.
+  await page.evaluate(() => { switchTab('notes'); showNotesSection('ask'); });
   await page.waitForTimeout(800);
-  // The Ask sub-tab, which is where the report is.
-  await page.evaluate(() => { if (typeof showChatSection === 'function') showChatSection('ask'); });
   await page.waitForTimeout(1200);
 
   const asked = await page.evaluate(async () => {

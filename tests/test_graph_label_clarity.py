@@ -187,3 +187,4 @@ def test_an_ordinary_name_does_not_use_the_ring() -> None:
     discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
     out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([plain])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
     assert out == []
+

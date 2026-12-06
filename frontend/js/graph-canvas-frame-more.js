@@ -381,13 +381,18 @@
     //: What the debug surface and the fit balance read is the scene's labels; the
     //: last hover frame's are kept apart (`hoverLabelBoxes`) so the fit never reads them.
     const book = over ? (s.hoverBook = {}) : s;
-    book.labelsWanted = 0;
-    book.labelsDrawn = 0;
-    book.labelsPriority = 0;
-    // Cleared per frame, not only written per frame: a map whose labels have
-    // just been switched off would otherwise report the boxes of the last frame
-    // that had any.
-    book.labelBoxes = [];
+    //: **The dim layer places no labels, so it must not clear the scene's** (L-graph-37 painted the
+    //: map in layers: the rest pass seated the names, then the dim pass wiped them, and the debug
+    //: surface and the fit balance read 0 drawn of 0 wanted).
+    if (s.paintMode !== "dim") {
+      book.labelsWanted = 0;
+      book.labelsDrawn = 0;
+      book.labelsPriority = 0;
+      // Cleared per frame, not only written per frame: a map whose labels have
+      // just been switched off would otherwise report the boxes of the last frame
+      // that had any.
+      book.labelBoxes = [];
+    }
     let placedLabels = [];
     if (labelled.length && s.paintMode !== "dim") {
       const size = 12 / k;
