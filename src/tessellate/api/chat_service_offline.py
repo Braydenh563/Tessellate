@@ -248,7 +248,8 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
 
     first, last = notes_repo.created_span(req.session, _visible())
     return composer_empty.empty_window(
-        planned.window_phrase,
+        #: Both windows of "last week or the week before" (L-chat-371), never the first alone.
+        " or ".join(w[2] for w in planned.windows) or planned.window_phrase,
         first.date() if first else None,
         last.date() if last else None,
         voice=_composer_voice(),

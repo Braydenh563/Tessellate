@@ -843,11 +843,11 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
                 # Still through the seam: a raw `datetime.now()` here read the
                 # real day under a pinned test clock (2026-11-21, "the 17th").
                 now = user_now(None)
-        #: An imported note's words were written on its own day, not today:
-        #: "tomorrow" in a 2024 export is a day in 2024 (CHAT_PLAN section 2,
-        #: the import row). `app_import.write` sets that day and calls this
-        #: again.
-        if entry.source_path and entry.created_at is not None and entry.created_at.date() < now.date():
+        #: A note's words were written on its own day, not the day it was last
+        #: saved: "tomorrow" in a 2024 export is a day in 2024 (CHAT_PLAN
+        #: section 2, the import row), and "today" in a note written 4 August
+        #: and edited yesterday is 4 August, never yesterday (L-chat-371).
+        if entry.created_at is not None and entry.created_at.date() < now.date():
             now = entry.created_at
         session.execute(delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch"))
         resolved = []
