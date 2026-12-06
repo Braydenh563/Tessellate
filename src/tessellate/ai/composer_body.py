@@ -244,7 +244,7 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
     what came before by how it relates to it (also, later, separately), each
     topic its own paragraph. Prose only: a list item quoted inside a sentence
     loses the list that gave it its meaning."""
-    rest = _with_context(out, [s for s in rest if s.kind == "prose" or s.kind.startswith("picture")])
+    rest = composer_rank.worded(_with_context(out, [s for s in rest if s.kind == "prose" or s.kind.startswith("picture")]), out.views)
     if not rest:
         return
     units = [sorted((s for s in rest if s.note_id == i), key=lambda s: s.order) for i in _by_note(rest)]

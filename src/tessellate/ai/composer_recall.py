@@ -9,6 +9,7 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections import Counter
 from datetime import date
@@ -205,12 +206,23 @@ def _recall_row(out: _Answer, view: NoteView) -> None:
     _recall_name(out, view)
     #: A picture's note as what it shows and its words; a note's
     #: heading with the sentence after it (INBOX 787).
-    units = _overview().best_line(view.sentences, set()) or _label_line(view)
+    units = _named_away(view, _overview().best_line(view.sentences, set()) or _label_line(view))
     if not units or _restates_name(view, units):
         out.t("stop")
         return
     out.t("colon")
     _overview_line(out, units, set())
+
+
+def _named_away(view: NoteView, units: list[Sentence]) -> list[Sentence]:
+    """`units` without the words a title-less note's name already says: “gym today. squats 80 kg, legs…”
+    (25 November) is followed by the rest, not "Gym today. squats 80 kg" again (L-chat-333)."""
+    if view.titled or not units:
+        return units
+    rest = composer_frame.name_rest(view.note, units[0].text)
+    if rest == units[0].text.strip():
+        return units
+    return ([dataclasses.replace(units[0], text=rest)] if rest else []) + units[1:]
 
 
 def _restates_name(view: NoteView, units: list[Sentence]) -> bool:
