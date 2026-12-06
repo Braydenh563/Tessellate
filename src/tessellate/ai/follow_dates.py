@@ -47,8 +47,7 @@ def _day(at: datetime, now: datetime) -> str:
 
 
 def _clock(at: datetime) -> str:
-    hour = at.hour % 12 or 12
-    return f"{hour}{'pm' if at.hour >= 12 else 'am'}" if not at.minute else f"{hour}:{at.minute:02d}{'pm' if at.hour >= 12 else 'am'}"
+    return recognise.clock_time(at)
 
 
 def _stated_clock(phrase: str, now: datetime) -> bool:
