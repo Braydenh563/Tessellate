@@ -23,3 +23,39 @@ def test_a_found_answer_with_a_possessive_name_has_no_boilerplate(client, sessio
     session.commit()
     said = _said(client, "what are Dr Chen's office hours")
     assert "Thursday 2pm to 4pm" in said and "Nothing in these notes answers that" not in said, said
+
+
+BOOK = "# Thinking, Fast and Slow\n\nKahneman's book on two systems of thought. System 1 is fast and intuitive."
+
+
+def test_the_askers_own_thinking_never_lands_on_a_book_title(client, session):
+    """"what was I thinking" is how the question is put, not its subject: it quoted the book's note."""
+    manager.create_entry(session, BOOK)
+    manager.create_entry(session, "# Groceries\n\nMilk, eggs, bread.")
+    session.commit()
+    for question in ("what was I thinking", "what do I think", "what am I thinking"):
+        said = _said(client, question)
+        assert not said.startswith(("You wrote this", "Here is what I found", "What your notes have")) and "From your **Thinking" not in said, (question, said)
+
+
+def test_a_question_that_names_the_book_still_finds_it(client, session):
+    manager.create_entry(session, BOOK)
+    manager.create_entry(session, "# Groceries\n\nMilk, eggs, bread.")
+    session.commit()
+    for question in ("what do I think about thinking fast and slow", "what are my notes on thinking"):
+        assert "two systems of thought" in _said(client, question), question
+
+
+def test_search_terms_drop_only_the_askers_own_thinking():
+    from tessellate.search.query import search_terms, understand
+
+    assert search_terms("what was I thinking") == [] and search_terms("what do I think about Lisbon") == ["lisbon"]
+    assert "thinking" in search_terms("notes on thinking fast and slow")
+    assert search_terms(understand("what do I think").subject) == []
+
+
+def test_the_capability_line_is_said_once_and_only_with_no_answer(client, session):
+    manager.create_entry(session, "# Dentist\n\nCheck-up booked for the 21st.")
+    session.commit()
+    assert _said(client, "what is the weather").count("I answer from your notes") == 1
+    assert "I answer from your notes" not in _said(client, "when is the dentist")
