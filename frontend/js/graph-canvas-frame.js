@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
+  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
 
   //: **A moving map strokes its thin links as hairlines** (GR1 and GR2 1101).
   //: A link is 1.3 CSS px wide at every zoom, and a stroke wider than one
@@ -318,6 +318,7 @@
     // pinned, held, hub or on a path get their own stroke.
     const haloByColour = new Map();
     const labelZoom = s.size === "full" ? gcLabelZoom() : GC_LABEL_ZOOM;
+    s.dotScale = gcDotScale(k, labelZoom);
     const ringed = (s.ringed = []);
     const hubs = { path: new Path2D(), any: false };
     const labelled = [];
@@ -358,7 +359,7 @@
       //: without breaking the colour batching every other node relies on.
       const heat = gcHoverGrow(node, 1, s);
       if (heat > 0) hotHalos.push({ node, heat });
-      const r = node.r + node._grow;
+      const r = gcDotR(node, s);
       halo.nodes.push(node);
       drawn.push(node);
       node._dim = dim;
@@ -398,8 +399,8 @@
         // `beginPath`/`stroke` each was 2,000 stroke calls a frame at the fitted
         // zoom and on its own blew the 16 ms budget. Every hub ring is the same
         // colour and the same width, so it is one path and one stroke.
-        hubs.path.moveTo(node.x + node.r + node._grow, node.y);
-        hubs.path.arc(node.x, node.y, node.r + node._grow, 0, Math.PI * 2);
+        hubs.path.moveTo(node.x + gcDotR(node, s), node.y);
+        hubs.path.arc(node.x, node.y, gcDotR(node, s), 0, Math.PI * 2);
         hubs.any = true;
       }
       // Labels come on by zoom, and a hovered or spotlit note always shows its

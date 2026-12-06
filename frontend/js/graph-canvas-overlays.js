@@ -196,8 +196,8 @@
       //: centre and not the edge of the nodes"). Each end is pulled in toward the
       //: curve's control point, which is the curve's own direction at that end.
       const bow = curved && !s.tree ? gcBowPoint(a, b) : null;
-      const from = gcDrawEdgeHover.rim(a, bow || b, k);
-      const to = gcDrawEdgeHover.rim(b, bow || a, k);
+      const from = gcDrawEdgeHover.rim(a, bow || b, k, s.dotScale);
+      const to = gcDrawEdgeHover.rim(b, bow || a, k, s.dotScale);
       ctx.moveTo(from.x, from.y);
       if (bow) ctx.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
       else ctx.lineTo(to.x, to.y);
@@ -209,8 +209,8 @@
 
   //: Where a line leaving `node` toward `toward` crosses the dot's drawn rim
   //: (its radius with the hover growth, never under the minimum dot size).
-  gcDrawEdgeHover.rim = function gcEdgeRim(node, toward, k) {
-    const r = Math.max(node.r + (node._grow || 0), GC_MIN_DOT_PX / k) + 1 / k;
+  gcDrawEdgeHover.rim = function gcEdgeRim(node, toward, k, scale = 1) {
+    const r = Math.max(node.r * scale + (node._grow || 0), GC_MIN_DOT_PX / k) + 1 / k;
     const dx = toward.x - node.x;
     const dy = toward.y - node.y;
     const len = Math.hypot(dx, dy);

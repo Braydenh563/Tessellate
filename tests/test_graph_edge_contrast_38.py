@@ -16,9 +16,11 @@ def test_plain_line_kinds_are_drawn_in_ink_and_strong_enough_38() -> None:
 
 
 def test_labels_help_says_what_is_drawn_36() -> None:
-    """The Labels help names the policy (best-connected, more on zoom, never over a dot or line), not 'under every note'."""
+    """The Labels help names the policy (best-connected, more on zoom, never over a dot), not 'under every note'.
+
+    Since L-graph-36 a zoomed-in name may cross a line on its plate, so the line half of the sentence moved."""
     from pathlib import Path
 
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text()
     assert "a short name under every note" not in html
-    assert "A name never covers a dot or a line" in html
+    assert "A name never covers a dot; zoomed in, it may cross a line on its plate." in html

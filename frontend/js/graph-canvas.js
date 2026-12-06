@@ -275,6 +275,9 @@
   //: room for them. A hovered or spotlit node always shows its own.
   const GC_LABEL_ZOOM = 1.4;
 
+  //: Past the name zoom a name may cross a line, on its plate, until this share of the notes in view is named
+  //: (L-graph-36: 504 refused for a line alone at k 3.5 on 500 notes; never over a dot, INBOX 693).
+  const GC_LABEL_ZOOM_SHARE = 0.5;
   //: **A dot is never smaller than a fingertip can see** (1031 GR4: the median
   //: dot on a phone was 1.9 px across the radius). The floor is on screen
   //: pixels, only for a coarse pointer, drawn only: the hit slop is its own.
@@ -688,7 +691,7 @@
       //: A landmark takes the least-crossed clear place; any other name only a place that crosses no line.
       //: A landmark with no free place beside its dot takes the ring (`gcLabelRing`, L-general-88).
       const pick = best(spots, clear) || (box.landmark ? best(gcLabelRing(box, own.get(box.id)), clear) : null);
-      if (pick && (box.landmark || fewest === 0)) {
+      if (pick && (box.landmark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
         placed.push(pick);
         if (box.cand) candPlaced += 1;
       }
@@ -794,8 +797,8 @@
   //: How many filed segments pass through the box (a Liang-Barsky clip,
   //: written out so a frame of a few hundred labels allocates nothing),
   //: counting no further than `limit`: the caller only wants to know whether a
-  //: place beats the best one so far. A segment filed under two cells the box
-  //: spans counts once per cell, which only makes a crowded place look more so.
+  //: place beats the best one so far. A segment filed under several cells
+  //: counts once, in the cell where it enters the box (L-graph-36).
   function gcClipEdge(p, q, t) {
     if (p === 0) return q >= 0;
     const r = q / p;
@@ -833,7 +836,9 @@
             gcClipEdge(-dx, ax - box.left, t) &&
             gcClipEdge(dx, box.right - ax, t) &&
             gcClipEdge(-dy, ay - box.top, t) &&
-            gcClipEdge(dy, box.bottom - ay, t)
+            gcClipEdge(dy, box.bottom - ay, t) &&
+            Math.floor((ax + dx * t[0]) / GC_LINE_CELL) === cx &&
+            Math.floor((ay + dy * t[0]) / GC_LINE_CELL) === cy
           ) {
             count += 1;
             if (count >= limit) return count;
@@ -1336,7 +1341,7 @@
     //: two concentric lines would be the ring again.
     draw(ctx, node, alpha, k, pixelScale) {
       if (!(alpha > 0)) return;
-      const rWorld = node.r + (node._grow || 0);
+      const rWorld = GC.gcDotR(node);
       const sprite = this.sprite(node.colour, node.r * pixelScale);
       const halfWorld = (sprite.half / pixelScale) * (rWorld / node.r);
       ctx.globalAlpha = alpha;

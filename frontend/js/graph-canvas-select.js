@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcCat, gcIsNote, gcNodeAtWorld, gcRequestDraw, gcTab, gcTogglePin, gcWorldPoint } = GC;
+  const { gcDotR, gcCat, gcIsNote, gcNodeAtWorld, gcRequestDraw, gcTab, gcTogglePin, gcWorldPoint } = GC;
 
   // --- Phase 4: the lasso ----------------------------------------------------------
   function gcPointInPolygon(x, y, points) {
@@ -100,7 +100,7 @@
       const node = picked && (s.byId.get(picked.id) || picked);
       if (!node || !Number.isFinite(node.x) || !Number.isFinite(node.y)) continue;
       ctx.beginPath();
-      ctx.arc(node.x, node.y, node.r + 9 / k, 0, Math.PI * 2);
+      ctx.arc(node.x, node.y, gcDotR(node, s) + 9 / k, 0, Math.PI * 2);
       ctx.strokeStyle = gcTokens.card;
       ctx.lineWidth = 6 / k;
       ctx.stroke();
@@ -121,7 +121,7 @@
       for (const node of s.nodes) {
         if (!s.selected.has(node.id)) continue;
         ctx.beginPath();
-        ctx.arc(node.x, node.y, node.r + 5 / k, 0, Math.PI * 2);
+        ctx.arc(node.x, node.y, gcDotR(node, s) + 5 / k, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
