@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "when did I last" reads done lines only; a later clause's day stays in its clause. L-chat-321.
+- Money sums add only the asked item's paid amounts; one Which is higher rule. L-chat-320.
 - Tests updated where their stated intent moved. L-chat-333.
 - No connector between unrelated notes; "your only note" only when it is. L-chat-332.
 - A title-only note is not told in "the latest" chronology; the topic lead uses composer_rank.by_tier. L-chat-318.
