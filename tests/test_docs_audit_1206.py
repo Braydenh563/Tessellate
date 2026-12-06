@@ -88,3 +88,10 @@ def test_the_find_panel_speaks_the_apps_words_and_refuses_a_bad_pattern():
     close = css[css.index(':is(.doc-editor, .note-surface) .cm-search button[name="close"] {') :]
     close = close[: close.index("}")]
     assert "min-width: var(--target-min);" in close and "24px" not in close
+
+
+def test_the_replace_in_all_confirm_reads_as_a_sentence():
+    """L-documents-142 (row 18): "19 matches in 5 documents change. Press again to replace; Undo takes it all back." """
+    replace = _read("documents-replace.js")
+    assert '`This changes ${nounCount(total, "match", "matches")} in ${nounCount(after.length, "document")}. Press again to replace. Undo takes it all back.`' in replace
+    assert "change. Press again" not in replace

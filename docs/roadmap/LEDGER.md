@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 13 | 0 | 0 | 0 | 13 |
+| documents | 0 | 12 | 0 | 0 | 0 | 12 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 39 | 0 | 0 | 0 | 39 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 128 | 0 | 0 | 0 | 128 |
+| all | 0 | 127 | 0 | 0 | 0 | 127 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -94,7 +94,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-133** `documents` open, S: Focus returns to the picture or opener after diagram actions and Replace. From Fable docs audit 2026-12-06. Evidence: row 9: focus to BODY after rename commit, More action, Replace in every document
 - [ ] **L-documents-136** `documents` open, S: Document hint line names only keys that work on a diagram. From Fable docs audit 2026-12-06. Evidence: row 12: hint names Ctrl+J and Ctrl+Shift+Enter, which do nothing on a diagram
 - [ ] **L-documents-137** `documents` open, S: One Add menu recipe for every diagram kind. From Fable docs audit 2026-12-06. Evidence: row 13: Add is a dropdown for flowchart, a modal sheet for 8 other kinds
-- [ ] **L-documents-142** `documents` open, S: Reword the replace-in-all confirm line. From Fable docs audit 2026-12-06. Evidence: row 18: documents-replace.js:195
 - [ ] **L-documents-143** `documents` open, S: Prose check: every one-suggestion finding offers Change it; Fix all count matches. From Fable docs audit 2026-12-06. Evidence: row 19: single-suggestion findings offer only Ignore; Fix all 5 with 9 listed
 - [ ] **L-documents-144** `documents` open, S: Diagram announcements and labels read naturally and say connector. From Fable docs audit 2026-12-06. Evidence: row 20: 'Added lost.', Gantt aria-label, join vs connector
 - [ ] **L-documents-145** `documents` open, S: Slash menu shows No command matches. From Fable docs audit 2026-12-06. Evidence: row 21: /zzzz closes silently

@@ -192,7 +192,7 @@
       run.dataset.armed = "1";
       run.dataset.was = $("doc-replace-summary").textContent;
       run.textContent = `Replace in ${nounCount(after.length, "document")}`;
-      $("doc-replace-summary").textContent = `${nounCount(total, "match", "matches")} in ${nounCount(after.length, "document")} change. Press again to replace; Undo takes it all back.`;
+      $("doc-replace-summary").textContent = `This changes ${nounCount(total, "match", "matches")} in ${nounCount(after.length, "document")}. Press again to replace. Undo takes it all back.`;
       return;
     }
     try {

@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Replace in every document asks "This changes 4 matches in 2 documents. Press again to replace." in plain sentences (L-documents-142).
 - Fixed: a document's find panel reads in sentence case with the every-document dialog's words, its close button is named and full size, and a regular expression that does not parse says "Not a valid pattern" (L-documents-140, 141).
 - Fixed: renaming a diagram block on the picture uses the app's font, not the browser's small default (L-documents-139).
 - Fixed: Copy as Mermaid and Copy as SVG on a diagram say they copied, as Copy as picture does (L-documents-134).
