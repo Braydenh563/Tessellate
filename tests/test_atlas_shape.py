@@ -19,7 +19,7 @@ from tests._css_paths import css08_text
 ROOT = Path(__file__).resolve().parent.parent
 #: atlas.js and its lazy halves, atlas-motion.js (the blink clock and the arm
 #: rig) and atlas-life.js (the living tail and the rings' loops), read as one.
-ATLAS = "\n".join([with_pieces("atlas.js")] + [unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas-motion.js", "atlas-life.js")])
+ATLAS = "\n".join([with_pieces("atlas.js")] + [unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("atlas-motion.js", "atlas-life.js", "atlas-props.js")])
 CSS = css08_text()
 AVATARS = frontend_text("avatars.js")
 #: The large view's visit and home moved to companion-menu.js (boot budget).
@@ -1474,7 +1474,7 @@ def test_each_prop_has_a_small_motion_of_its_own_about_its_grip():
     frame = ATLAS[ATLAS.index("function atlasPropsFrame("):]
     assert "loop.anim.cancel();" in frame and ".pause()" not in frame.split("\n}\n", 1)[0]
     assert "figure.atlasPropLoops = atlasPropLoops(figure);" in ATLAS
-    assert "atlasPropsFrame(box, live, tail.tick);" in ATLAS
+    assert "atlasPropLoops.frame(box, live, tail.tick);" in ATLAS
     # Under the system's reduced motion the bell's ring holds still too.
     assert "#nm-buddy .nmp-bell { animation: none !important; }" in CSS
 
