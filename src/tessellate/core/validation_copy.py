@@ -43,6 +43,41 @@ LABELS: dict[str, str] = {
 }
 
 
+#: Preference keys named in the activity log: the words the Settings screen
+#: uses ("Web search: on", not "web_search_enabled=True"; L-general-139).
+PREFERENCE_LABELS: dict[str, str] = {
+    "web_search_enabled": "Web search",
+    "web_store_enabled": "Keeping web pages",
+    "mcp_writes_enabled": "Writes from other apps",
+    "update_check_enabled": "Update checks",
+    "auto_update_enabled": "Automatic updates",
+    "tools_enabled": "Atlas tools",
+    "profile_enabled": "Profile",
+    "autonomous_tasks_enabled": "Background librarian",
+    "small_model_mode": "Small model mode",
+    "auto_tag_enabled": "Automatic tags",
+    "auto_link_enabled": "Automatic links",
+    "auto_dedupe_enabled": "Duplicate finding",
+    "auto_stale_review_enabled": "Stale note review",
+    "learned_audit_enabled": "Learned facts review",
+    "auto_capture_enabled": "Automatic capture",
+    "smart_model_routing_enabled": "Smart model choice",
+}
+
+
+def preference_label(key: str) -> str:
+    """A preference key as the words Settings uses (sentence case)."""
+    text = PREFERENCE_LABELS.get(key) or key.removesuffix("_enabled").replace("_", " ")
+    return text[:1].upper() + text[1:]
+
+
+def preference_value(value: object) -> str:
+    """A stored value as a person says it: on and off for a switch."""
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    return str(value)
+
+
 def label(field: str) -> str:
     """The words for the last part of a field location."""
     last = field.rsplit(".", 1)[-1]
