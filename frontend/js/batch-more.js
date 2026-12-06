@@ -41,7 +41,7 @@ fillBatchMore.run = (host) => {
         { label: "ph:archive Archive", run: batchArchive, group: "state" },
         { label: "ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection()), group: "edit" },
         { label: "ph:stack Move to space…", run: batchMoveToSpace, group: "move" },
-        { label: "ph:download-simple Export as Markdown", run: batchExport, group: "move" },
+        { label: "ph:download-simple Download .md", title: "Save the selected notes as markdown files in one zip", run: batchExport, group: "move" },
       ],
       "More for the selected notes"
     )

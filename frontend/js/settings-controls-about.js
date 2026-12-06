@@ -85,13 +85,13 @@
       refreshModelStatus();
       return;
     }
+    const was = modelStatus, choice = JSON.stringify({ backend, model: backend === "ollama" ? model : null });
     try {
-      await api("/models/embedding-backend", {
-        method: "POST",
-        body: JSON.stringify({ backend, model: backend === "ollama" ? model : null }),
-      });
+      const switched = () => api("/models/embedding-backend", { method: "POST", body: choice });
+      const body = await switched();
       clearEmbeddingBackendLatch(); // applied: polling may reflect it again
       refreshModelStatus();
+      if (body?.reindex_started) offerEmbedSwitchUndo(body.message || "Switching the search model.", was, switched);
     } catch (error) {
       toast(error.message, true);
     }
