@@ -23,14 +23,15 @@ from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_measures import _gone_quiet, _progress
 from tessellate.ai.composer_jokes import context_facts as _context_facts, context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
-    _FUNCTION_WORDS, _a_name, _starts_a_title,
+    _starts_a_title,
     Fact, LINES, PHRASES, VOICES, _ACTION, _ASKS_WORDS, _BASE,
     _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _DAY_NAMES, _FRAME_WORDS, _GAPS,
     _KNOWN, _NAMES, _Out, _REGISTER, _RELATIVE, _SEED, _STILL_TO,
-    _STRONG_CUES, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY, _TURN, _VOICE, _bare_gap, _clause_list, _day, _dictionary, _did, _fragment, _gap, _lead_day,
+    _STRONG_CUES, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY, _TURN, _VOICE, _bare_gap, _clause_list, _day, _did, _fragment, _gap, _lead_day,
     _note_called, _pin, _second_person, _span, _spans, _title_only,
-    _unlinked, _vary, _verb_led, _your_note,
+    _unlinked, _vary, _your_note,
 )
+from tessellate.ai.composer_digest_words import _FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
     _REPORTS,

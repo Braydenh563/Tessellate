@@ -12,8 +12,9 @@ from tessellate.ai import composer_chip_subject, composer_jokes
 from tessellate.search import query as query_understanding
 from tessellate.ai.composer_clause import trailing_clause
 from tessellate.ai.composer_digest_sentences import (
-    _ASKED_AS, _NAMES, _Out, _REMINDABLE, _VIEWS, _dictionary, _spans, _unlinked,
+    _ASKED_AS, _NAMES, _Out, _REMINDABLE, _VIEWS, _spans, _unlinked,
 )
+from tessellate.ai.composer_digest_words import _dictionary
 from tessellate.ai.composer_digest_lines import (
     _CJK_ENDS, _CJK_STOP, _topic,
 )

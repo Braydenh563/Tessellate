@@ -17,8 +17,9 @@ from tessellate.ai import (
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, FACETS, Fact, PHRASES, _ASKING, _NAMES, _Out, _STILL_TO,
-    _TODAY, _VERBS, _VIEWS, _dictionary, _fragment, _spans, _stems, _title_capitals, _titled_names, _verb_led,
+    _TODAY, _VERBS, _VIEWS, _fragment, _spans, _stems, _title_capitals, _titled_names, 
 )
+from tessellate.ai.composer_digest_words import _dictionary, _verb_led
 from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: callers and tests read them here)
     _on_subject,
 )
