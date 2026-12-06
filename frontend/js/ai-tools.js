@@ -207,53 +207,7 @@ onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => 
   openChatModelPanel();
 }));
 
-function renderUtilityModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect(
-    $("utility-model-select"),
-    names,
-    { value: "", label: "Same as chat model" },
-    status.utility_model || ""
-  );
-  //: INBOX 277. The select shows what is stored; this line says what runs.
-  //: The two differ exactly when smart model routing is off, and the server
-  //: decides which (`ModelManager.utility_resolution`), so this only words
-  //: the reason it was given rather than repeating the rule.
-  const note = $("utility-model-note");
-  if (!note) return;
-  const resolved = status.utility_model_resolved || status.chat_model || "";
-  const reasons = {
-    routing_off: `Background jobs run on ${resolved}, the chat model, because smart model routing is off.`,
-    unset: `Background jobs run on ${resolved}, the chat model, until you choose another.`,
-    chosen: `Background jobs run on ${resolved}.`,
-  };
-  note.textContent = resolved ? reasons[status.utility_model_reason] || `Background jobs run on ${resolved}.` : "";
-}
 
-function renderVisionModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect(
-    $("vision-model-select"),
-    names,
-    // The one model preference in this app that does NOT default to "same
-    // as chat model" (model_manager.py's vision_model() explains why: a
-    // chat model silently can't see images more often than it can).
-    { value: "", label: "Auto-detect" },
-    status.vision_model || ""
-  );
-  // Auto-detect is a choice with no fixed answer, say what it resolved to
-  // right now, the same reason chat-model-note exists, rather than leaving
-  // "Auto-detect" to mean nothing concrete in the UI.
-  const note = $("vision-model-note");
-  if (status.vision_model) {
-    note.textContent = `Active: ${status.vision_model}`;
-  } else if (status.vision_model_resolved) {
-    note.textContent = `Auto-detect, currently ${status.vision_model_resolved}`;
-  } else {
-    note.textContent =
-      "Auto-detect: no installed model reports it can see images yet.";
-  }
-}
 
 // --- a model per feature -----------------------------------------------------
 //
@@ -471,44 +425,7 @@ function wireFeatureModelSelects() {
   }
 }
 
-// Separate from the vision picker above because the jobs are separate, see
-// ModelManager.ocr_model. "Automatic" here means something more specific than
-// the vision picker's "Auto-detect": it prefers an installed document reader
-// over a general vision model, because both report the same `vision`
-// capability and only one of them is built to transcribe a page.
-function renderOcrModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect(
-    $("ocr-model-select"),
-    names,
-    { value: "", label: "Automatic" },
-    status.ocr_model || ""
-  );
-  const note = $("ocr-model-note");
-  if (status.ocr_model) {
-    note.textContent = `Active: ${status.ocr_model}`;
-  } else if (status.ocr_model_resolved) {
-    note.textContent = `Automatic, currently ${status.ocr_model_resolved}`;
-  } else {
-    note.textContent =
-      "Automatic: nothing installed can read text off a page yet.";
-  }
-}
 
-function renderAutonomousModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  //: The default names the model it falls back to, in the per-feature
-  //: pickers' own words (INBOX 430, line 550; 444 decision 10, op4-1005): this
-  //: is the pass's own override, not a second copy of Models' utility model,
-  //: and naming the one in use shows the difference.
-  const fallback = status.utility_model || status.chat_model;
-  fillModelSelect(
-    $("pref-autonomous-model"),
-    names,
-    { value: "", label: fallback ? `Same as utility model (currently ${fallback})` : "Same as utility model" },
-    (window.prefsCache && window.prefsCache.autonomous_tasks_model) || ""
-  );
-}
 
 //: `renderEmbeddingPicker` lives in settings-models.js (lazy `settingsUi`),
 //: like the model cards: only an open Settings draws it.
@@ -538,48 +455,6 @@ function wireReindexButton() {
   });
 }
 
-function renderReindex(status) {
-  const box = $("reindex-box");
-  const job = status.reindex;
-  const running = job && job.status === "running";
-  wireReindexButton();
-  // The box is no longer only a progress readout, so it stays visible, the
-  // heading and the progress bar are what come and go with the job.
-  box.classList.remove("hidden");
-  const heading = box.querySelector("h3");
-  if (heading) heading.textContent = running ? "Re-indexing your notes…" : "Search index";
-  $("reindex-progress").classList.toggle("hidden", !running);
-  $("reindex-label").classList.toggle("hidden", !running);
-  $("reindex-start").classList.toggle("hidden", running);
-  if (running) {
-    $("reindex-progress").value = job.done;
-    $("reindex-progress").max = Math.max(job.total, 1);
-    $("reindex-label").textContent = `${job.done} of ${nounCount(job.total, "note")} re-indexed`;
-  }
-  //: **Say when it is actually worth doing.** Asked for: "suggest rebuilding
-  //: the search index upon large changes". The backend counts notes that
-  //: arrived or vanished in bulk (`mark_index_stale`); this is the only place
-  //: that counter is ever shown, and it says nothing at all until the count
-  //: crosses the threshold the same module sets, a permanent nudge is
-  //: furniture, and a nudge after every third note is noise.
-  const stale = Number(status.index_stale_notes || 0);
-  const threshold = Number(status.index_stale_suggest_at || 20);
-  const staleLine = $("reindex-stale");
-  if (staleLine) {
-    const worth = !running && stale >= threshold;
-    staleLine.classList.toggle("hidden", !worth);
-    if (worth) {
-      //: Through `setLabel`, because `.notice` carries its icon as a child
-      //: element (the recipe, 07-whiteboard-misc.css) and `textContent` would wipe
-      //: it and print the token.
-      setLabel(
-        staleLine,
-        `ph:warning ${stale} notes have been added or removed in bulk since the ` +
-          "last rebuild, semantic search may be missing them."
-      );
-    }
-  }
-}
 
 //: The installed models are model cards too, drawn by `renderInstalledModels`
 //: in settings-models.js (lazy, INBOX 444 decision 10, op4-1005).

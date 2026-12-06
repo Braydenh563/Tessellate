@@ -31,7 +31,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `surfaceBuild` | frontend/js/settings-body.js:222 |
 | `surfaceFind` | frontend/js/settings-body.js:255 |
 
-### frontend/js/app.js (45)
+### frontend/js/app.js (43)
 
 | Name | File:line |
 |---|---|
@@ -46,20 +46,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1152 |
 | `confirmVerb` | frontend/js/app.js:1140 |
-| `ensureModule` | frontend/js/app.js:1660 |
+| `ensureModule` | frontend/js/app.js:1642 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:744 |
 | `initAuth` | frontend/js/app.js:757 |
-| `installStandIns` | frontend/js/app.js:1846 |
+| `installStandIns` | frontend/js/app.js:1828 |
 | `lazyAssetStamp` | frontend/js/app.js:1599 |
-| `lazyBundleUrl` | frontend/js/app.js:1641 |
-| `lazyFiles` | frontend/js/app.js:1647 |
 | `lazyScript` | frontend/js/app.js:1617 |
 | `lockFieldForPin` | frontend/js/app.js:647 |
 | `lockNow` | frontend/js/app.js:716 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1692 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1674 |
 | `promptDialog` | frontend/js/app.js:1257 |
 | `purgeLockedContent` | frontend/js/app.js:689 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -103,7 +101,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `publishNotes` | frontend/js/store.js:68 |
 | `setEditingNote` | frontend/js/store.js:77 |
 
-### frontend/js/lazy-entries.js (12)
+### frontend/js/lazy-entries.js (14)
 
 | Name | File:line |
 |---|---|
@@ -111,6 +109,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:381 |
 | `emblemHead` | frontend/js/lazy-entries.js:389 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:418 |
+| `lazyBundleUrl` | frontend/js/lazy-entries.js:549 |
+| `lazyFiles` | frontend/js/lazy-entries.js:555 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:451 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:412 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:439 |
@@ -1067,41 +1067,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:213 |
 | `withoutEndStop` | frontend/js/status-bar.js:710 |
 
-### frontend/js/ai-tools.js (31)
+### frontend/js/ai-tools.js (26)
 
 | Name | File:line |
 |---|---|
-| `applyFeatureModel` | frontend/js/ai-tools.js:311 |
-| `applyPalette` | frontend/js/ai-tools.js:971 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:905 |
-| `featureModelChoiceLabel` | frontend/js/ai-tools.js:303 |
-| `featureModelMenuItem` | frontend/js/ai-tools.js:362 |
-| `featureModelRow` | frontend/js/ai-tools.js:285 |
-| `featureModelState` | frontend/js/ai-tools.js:293 |
+| `applyFeatureModel` | frontend/js/ai-tools.js:265 |
+| `applyPalette` | frontend/js/ai-tools.js:846 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:780 |
+| `featureModelChoiceLabel` | frontend/js/ai-tools.js:257 |
+| `featureModelMenuItem` | frontend/js/ai-tools.js:316 |
+| `featureModelRow` | frontend/js/ai-tools.js:239 |
+| `featureModelState` | frontend/js/ai-tools.js:247 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:772 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:940 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:708 |
-| `offerEmbedSwitchUndo` | frontend/js/ai-tools.js:337 |
+| `flushUiState` | frontend/js/ai-tools.js:647 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:815 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:583 |
+| `offerEmbedSwitchUndo` | frontend/js/ai-tools.js:291 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:926 |
-| `renderAutonomousModelPicker` | frontend/js/ai-tools.js:498 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:801 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
-| `renderFeatureModels` | frontend/js/ai-tools.js:348 |
-| `renderOcrModelPicker` | frontend/js/ai-tools.js:479 |
-| `renderReindex` | frontend/js/ai-tools.js:541 |
-| `renderUtilityModelPicker` | frontend/js/ai-tools.js:210 |
-| `renderVisionModelPicker` | frontend/js/ai-tools.js:233 |
-| `saveUiState` | frontend/js/ai-tools.js:768 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:853 |
-| `syncFeatureModelSelects` | frontend/js/ai-tools.js:396 |
+| `renderFeatureModels` | frontend/js/ai-tools.js:302 |
+| `saveUiState` | frontend/js/ai-tools.js:643 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:728 |
+| `syncFeatureModelSelects` | frontend/js/ai-tools.js:350 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:755 |
-| `uiStatePayload` | frontend/js/ai-tools.js:742 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:894 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:821 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:461 |
-| `wireReindexButton` | frontend/js/ai-tools.js:520 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:630 |
+| `uiStatePayload` | frontend/js/ai-tools.js:617 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:769 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:696 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:415 |
+| `wireReindexButton` | frontend/js/ai-tools.js:437 |
 
 ### frontend/js/phone-settings-jump.js (2)
 
@@ -9058,45 +9053,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `findSettings` | frontend/js/settings-find.js:215 |
-| `helpAlternation` | frontend/js/settings-find.js:775 |
-| `helpApplySearch` | frontend/js/settings-find.js:908 |
-| `helpEmphasis` | frontend/js/settings-find.js:781 |
-| `helpFill` | frontend/js/settings-find.js:802 |
-| `helpMarks` | frontend/js/settings-find.js:815 |
-| `helpMatches` | frontend/js/settings-find.js:892 |
-| `helpQueryTerms` | frontend/js/settings-find.js:885 |
-| `helpSearchBind` | frontend/js/settings-find.js:965 |
-| `helpTopicLink` | frontend/js/settings-find.js:743 |
-| `helpTopicPaint` | frontend/js/settings-find.js:829 |
-| `helpTopicRow` | frontend/js/settings-find.js:851 |
-| `helpTopicsDrop` | frontend/js/settings-find.js:734 |
-| `openSettingRow` | frontend/js/settings-find.js:282 |
-| `renderCredits` | frontend/js/settings-find.js:987 |
-| `renderHelpTopics` | frontend/js/settings-find.js:1035 |
-| `renderSettingResults` | frontend/js/settings-find.js:332 |
-| `settingNearAdd` | frontend/js/settings-find.js:348 |
-| `settingQueryAlts` | frontend/js/settings-find.js:196 |
-| `settingResultItem` | frontend/js/settings-find.js:315 |
-| `settingResultsKey` | frontend/js/settings-find.js:368 |
-| `settingRowIsTopic` | frontend/js/settings-find.js:211 |
+| `findSettings` | frontend/js/settings-find.js:213 |
+| `helpAlternation` | frontend/js/settings-find.js:773 |
+| `helpApplySearch` | frontend/js/settings-find.js:906 |
+| `helpEmphasis` | frontend/js/settings-find.js:779 |
+| `helpFill` | frontend/js/settings-find.js:800 |
+| `helpMarks` | frontend/js/settings-find.js:813 |
+| `helpMatches` | frontend/js/settings-find.js:890 |
+| `helpQueryTerms` | frontend/js/settings-find.js:883 |
+| `helpSearchBind` | frontend/js/settings-find.js:963 |
+| `helpTopicLink` | frontend/js/settings-find.js:741 |
+| `helpTopicPaint` | frontend/js/settings-find.js:827 |
+| `helpTopicRow` | frontend/js/settings-find.js:849 |
+| `helpTopicsDrop` | frontend/js/settings-find.js:732 |
+| `openSettingRow` | frontend/js/settings-find.js:280 |
+| `renderCredits` | frontend/js/settings-find.js:985 |
+| `renderHelpTopics` | frontend/js/settings-find.js:1033 |
+| `renderSettingResults` | frontend/js/settings-find.js:330 |
+| `settingNearAdd` | frontend/js/settings-find.js:346 |
+| `settingQueryAlts` | frontend/js/settings-find.js:194 |
+| `settingResultItem` | frontend/js/settings-find.js:313 |
+| `settingResultsKey` | frontend/js/settings-find.js:366 |
+| `settingRowIsTopic` | frontend/js/settings-find.js:209 |
 | `settingRowText` | frontend/js/settings-find.js:32 |
 | `settingRows` | frontend/js/settings-find.js:47 |
 | `settingRowsScan` | frontend/js/settings-find.js:62 |
-| `settingRowsWarm` | frontend/js/settings-find.js:130 |
-| `settingRowsWarmSoon` | frontend/js/settings-find.js:166 |
-| `settingVocab` | frontend/js/settings-find.js:182 |
-| `settingsIndexBuild` | frontend/js/settings-find.js:567 |
-| `settingsIndexClear` | frontend/js/settings-find.js:534 |
-| `settingsIndexGo` | frontend/js/settings-find.js:451 |
-| `settingsIndexHeads` | frontend/js/settings-find.js:413 |
-| `settingsIndexJump` | frontend/js/settings-find.js:542 |
-| `settingsIndexList` | frontend/js/settings-find.js:443 |
-| `settingsIndexMark` | frontend/js/settings-find.js:497 |
-| `settingsIndexOffset` | frontend/js/settings-find.js:437 |
-| `settingsIndexWatchSection` | frontend/js/settings-find.js:685 |
-| `settingsNavFollow` | frontend/js/settings-find.js:476 |
-| `settingsPaneTitleHead` | frontend/js/settings-find.js:429 |
+| `settingRowsWarm` | frontend/js/settings-find.js:129 |
+| `settingRowsWarmSoon` | frontend/js/settings-find.js:164 |
+| `settingVocab` | frontend/js/settings-find.js:180 |
+| `settingsIndexBuild` | frontend/js/settings-find.js:565 |
+| `settingsIndexClear` | frontend/js/settings-find.js:532 |
+| `settingsIndexGo` | frontend/js/settings-find.js:449 |
+| `settingsIndexHeads` | frontend/js/settings-find.js:411 |
+| `settingsIndexJump` | frontend/js/settings-find.js:540 |
+| `settingsIndexList` | frontend/js/settings-find.js:441 |
+| `settingsIndexMark` | frontend/js/settings-find.js:495 |
+| `settingsIndexOffset` | frontend/js/settings-find.js:435 |
+| `settingsIndexWatchSection` | frontend/js/settings-find.js:683 |
+| `settingsNavFollow` | frontend/js/settings-find.js:474 |
+| `settingsPaneTitleHead` | frontend/js/settings-find.js:427 |
 
 ### frontend/js/settings-health.js (5)
 
@@ -9594,12 +9589,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadMostUsed` | frontend/js/status-quick.js:37 |
 | `loadRecentQuestions` | frontend/js/status-quick.js:9 |
 
-### frontend/js/status-settings.js (2)
+### frontend/js/status-settings.js (7)
 
 | Name | File:line |
 |---|---|
+| `renderAutonomousModelPicker` | frontend/js/status-settings.js:282 |
 | `renderChatModelPicker` | frontend/js/status-settings.js:167 |
+| `renderOcrModelPicker` | frontend/js/status-settings.js:263 |
+| `renderReindex` | frontend/js/status-settings.js:297 |
 | `renderSettings` | frontend/js/status-settings.js:6 |
+| `renderUtilityModelPicker` | frontend/js/status-settings.js:210 |
+| `renderVisionModelPicker` | frontend/js/status-settings.js:233 |
 
 ### frontend/js/status-tasks.js (4)
 
@@ -18406,69 +18406,69 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Dialogue` | src/tessellate/ai/composer_dialogue.py:906 |
-| `FollowOn` | src/tessellate/ai/composer_dialogue.py:238 |
-| `_WORDED_PHRASES` | src/tessellate/ai/composer_dialogue.py:972 |
-| `_bound_pronoun` | src/tessellate/ai/composer_dialogue.py:727 |
-| `_carried_source` | src/tessellate/ai/composer_dialogue.py:645 |
-| `_defining_ask` | src/tessellate/ai/composer_dialogue.py:285 |
-| `_follow_bare` | src/tessellate/ai/composer_dialogue.py:491 |
-| `_follow_correction` | src/tessellate/ai/composer_dialogue.py:430 |
-| `_follow_item` | src/tessellate/ai/composer_dialogue.py:415 |
-| `_follow_length` | src/tessellate/ai/composer_dialogue.py:442 |
-| `_follow_meant` | src/tessellate/ai/composer_dialogue.py:475 |
-| `_follow_more` | src/tessellate/ai/composer_dialogue.py:390 |
-| `_follow_now` | src/tessellate/ai/composer_dialogue.py:875 |
-| `_follow_one` | src/tessellate/ai/composer_dialogue.py:894 |
-| `_follow_one_repaired` | src/tessellate/ai/composer_dialogue.py:351 |
-| `_follow_ordinal` | src/tessellate/ai/composer_dialogue.py:402 |
-| `_follow_other` | src/tessellate/ai/composer_dialogue.py:822 |
-| `_follow_part` | src/tessellate/ai/composer_dialogue.py:840 |
-| `_follow_pronoun` | src/tessellate/ai/composer_dialogue.py:669 |
-| `_follow_shift` | src/tessellate/ai/composer_dialogue.py:450 |
-| `_follow_slot` | src/tessellate/ai/composer_dialogue.py:750 |
-| `_follow_swap` | src/tessellate/ai/composer_dialogue.py:545 |
-| `_follow_then` | src/tessellate/ai/composer_dialogue.py:778 |
-| `_follow_there` | src/tessellate/ai/composer_dialogue.py:771 |
-| `_follow_which` | src/tessellate/ai/composer_dialogue.py:862 |
-| `_follow_window` | src/tessellate/ai/composer_dialogue.py:456 |
-| `_frame_days` | src/tessellate/ai/composer_dialogue.py:1030 |
-| `_frame_ids` | src/tessellate/ai/composer_dialogue.py:991 |
-| `_frame_of` | src/tessellate/ai/composer_dialogue.py:712 |
-| `_frame_thing` | src/tessellate/ai/composer_dialogue.py:717 |
-| `_frames` | src/tessellate/ai/composer_dialogue.py:707 |
-| `_named_notes` | src/tessellate/ai/composer_dialogue.py:261 |
+| `Dialogue` | src/tessellate/ai/composer_dialogue.py:904 |
+| `FollowOn` | src/tessellate/ai/composer_dialogue.py:237 |
+| `_WORDED_PHRASES` | src/tessellate/ai/composer_dialogue.py:970 |
+| `_bound_pronoun` | src/tessellate/ai/composer_dialogue.py:725 |
+| `_carried_source` | src/tessellate/ai/composer_dialogue.py:643 |
+| `_defining_ask` | src/tessellate/ai/composer_dialogue.py:284 |
+| `_follow_bare` | src/tessellate/ai/composer_dialogue.py:489 |
+| `_follow_correction` | src/tessellate/ai/composer_dialogue.py:429 |
+| `_follow_item` | src/tessellate/ai/composer_dialogue.py:414 |
+| `_follow_length` | src/tessellate/ai/composer_dialogue.py:441 |
+| `_follow_meant` | src/tessellate/ai/composer_dialogue.py:473 |
+| `_follow_more` | src/tessellate/ai/composer_dialogue.py:389 |
+| `_follow_now` | src/tessellate/ai/composer_dialogue.py:873 |
+| `_follow_one` | src/tessellate/ai/composer_dialogue.py:892 |
+| `_follow_one_repaired` | src/tessellate/ai/composer_dialogue.py:350 |
+| `_follow_ordinal` | src/tessellate/ai/composer_dialogue.py:401 |
+| `_follow_other` | src/tessellate/ai/composer_dialogue.py:820 |
+| `_follow_part` | src/tessellate/ai/composer_dialogue.py:838 |
+| `_follow_pronoun` | src/tessellate/ai/composer_dialogue.py:667 |
+| `_follow_shift` | src/tessellate/ai/composer_dialogue.py:449 |
+| `_follow_slot` | src/tessellate/ai/composer_dialogue.py:748 |
+| `_follow_swap` | src/tessellate/ai/composer_dialogue.py:543 |
+| `_follow_then` | src/tessellate/ai/composer_dialogue.py:776 |
+| `_follow_there` | src/tessellate/ai/composer_dialogue.py:769 |
+| `_follow_which` | src/tessellate/ai/composer_dialogue.py:860 |
+| `_follow_window` | src/tessellate/ai/composer_dialogue.py:455 |
+| `_frame_days` | src/tessellate/ai/composer_dialogue.py:1028 |
+| `_frame_ids` | src/tessellate/ai/composer_dialogue.py:989 |
+| `_frame_of` | src/tessellate/ai/composer_dialogue.py:710 |
+| `_frame_thing` | src/tessellate/ai/composer_dialogue.py:715 |
+| `_frames` | src/tessellate/ai/composer_dialogue.py:705 |
+| `_named_notes` | src/tessellate/ai/composer_dialogue.py:260 |
 | `_next_questions` | src/tessellate/ai/composer_dialogue.py:107 |
-| `_noun_span` | src/tessellate/ai/composer_dialogue.py:1044 |
+| `_noun_span` | src/tessellate/ai/composer_dialogue.py:1042 |
 | `_own_terms` | src/tessellate/ai/composer_dialogue.py:41 |
-| `_person` | src/tessellate/ai/composer_dialogue.py:1004 |
-| `_person_swap` | src/tessellate/ai/composer_dialogue.py:796 |
-| `_place` | src/tessellate/ai/composer_dialogue.py:1020 |
-| `_plain` | src/tessellate/ai/composer_dialogue.py:1000 |
-| `_pronoun_kind` | src/tessellate/ai/composer_dialogue.py:612 |
-| `_pronoun_read` | src/tessellate/ai/composer_dialogue.py:689 |
-| `_pronoun_swap` | src/tessellate/ai/composer_dialogue.py:632 |
-| `_property_only` | src/tessellate/ai/composer_dialogue.py:601 |
+| `_person` | src/tessellate/ai/composer_dialogue.py:1002 |
+| `_person_swap` | src/tessellate/ai/composer_dialogue.py:794 |
+| `_place` | src/tessellate/ai/composer_dialogue.py:1018 |
+| `_plain` | src/tessellate/ai/composer_dialogue.py:998 |
+| `_pronoun_kind` | src/tessellate/ai/composer_dialogue.py:610 |
+| `_pronoun_read` | src/tessellate/ai/composer_dialogue.py:687 |
+| `_pronoun_swap` | src/tessellate/ai/composer_dialogue.py:630 |
+| `_property_only` | src/tessellate/ai/composer_dialogue.py:599 |
 | `_shared_tag_pick` | src/tessellate/ai/composer_dialogue.py:58 |
-| `_spoken_turns` | src/tessellate/ai/composer_dialogue.py:320 |
-| `_standing` | src/tessellate/ai/composer_dialogue.py:368 |
-| `_statement_not_ask` | src/tessellate/ai/composer_dialogue.py:559 |
+| `_spoken_turns` | src/tessellate/ai/composer_dialogue.py:319 |
+| `_standing` | src/tessellate/ai/composer_dialogue.py:367 |
+| `_statement_not_ask` | src/tessellate/ai/composer_dialogue.py:557 |
 | `_subject_pick` | src/tessellate/ai/composer_dialogue.py:85 |
-| `_swap_in_shape` | src/tessellate/ai/composer_dialogue.py:508 |
-| `_swap_plain_what` | src/tessellate/ai/composer_dialogue.py:522 |
-| `_swap_reading` | src/tessellate/ai/composer_dialogue.py:564 |
+| `_swap_in_shape` | src/tessellate/ai/composer_dialogue.py:506 |
+| `_swap_plain_what` | src/tessellate/ai/composer_dialogue.py:520 |
+| `_swap_reading` | src/tessellate/ai/composer_dialogue.py:562 |
 | `_tag_holders` | src/tessellate/ai/composer_dialogue.py:47 |
-| `_templates_in` | src/tessellate/ai/composer_dialogue.py:962 |
+| `_templates_in` | src/tessellate/ai/composer_dialogue.py:960 |
 | `_unquoted_note_pick` | src/tessellate/ai/composer_dialogue.py:72 |
-| `_without_length` | src/tessellate/ai/composer_dialogue.py:230 |
+| `_without_length` | src/tessellate/ai/composer_dialogue.py:229 |
 | `ask_key` | src/tessellate/ai/composer_dialogue.py:100 |
-| `follow_on` | src/tessellate/ai/composer_dialogue.py:324 |
-| `other_in_frames` | src/tessellate/ai/composer_dialogue.py:813 |
+| `follow_on` | src/tessellate/ai/composer_dialogue.py:323 |
+| `other_in_frames` | src/tessellate/ai/composer_dialogue.py:811 |
 | `refers_back` | src/tessellate/ai/composer_dialogue.py:170 |
-| `repeats` | src/tessellate/ai/composer_dialogue.py:1074 |
-| `said_plainly` | src/tessellate/ai/composer_dialogue.py:309 |
-| `turn_frame` | src/tessellate/ai/composer_dialogue.py:1049 |
-| `voiced_chips` | src/tessellate/ai/composer_dialogue.py:1086 |
+| `repeats` | src/tessellate/ai/composer_dialogue.py:1072 |
+| `said_plainly` | src/tessellate/ai/composer_dialogue.py:308 |
+| `turn_frame` | src/tessellate/ai/composer_dialogue.py:1047 |
+| `voiced_chips` | src/tessellate/ai/composer_dialogue.py:1084 |
 
 ### src/tessellate/ai/composer_digest.py (95)
 
@@ -23312,88 +23312,88 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_amount` | src/tessellate/ai/recognise_windows.py:326 |
-| `_back` | src/tessellate/ai/recognise_windows.py:404 |
-| `_calendar_day` | src/tessellate/ai/recognise_windows.py:551 |
-| `_calendar_unit_span` | src/tessellate/ai/recognise_windows.py:419 |
+| `_back` | src/tessellate/ai/recognise_windows.py:401 |
+| `_calendar_day` | src/tessellate/ai/recognise_windows.py:548 |
+| `_calendar_unit_span` | src/tessellate/ai/recognise_windows.py:416 |
 | `_date_phrase` | src/tessellate/ai/recognise_windows.py:265 |
-| `_dated_said` | src/tessellate/ai/recognise_windows.py:1277 |
-| `_day_of_month` | src/tessellate/ai/recognise_windows.py:371 |
-| `_end_of_range` | src/tessellate/ai/recognise_windows.py:643 |
-| `_hemisphere` | src/tessellate/ai/recognise_windows.py:1059 |
-| `_holiday_day` | src/tessellate/ai/recognise_windows.py:563 |
-| `_holiday_said` | src/tessellate/ai/recognise_windows.py:1334 |
-| `_in_locale` | src/tessellate/ai/recognise_windows.py:1066 |
-| `_month_day_span` | src/tessellate/ai/recognise_windows.py:456 |
+| `_dated_said` | src/tessellate/ai/recognise_windows.py:1274 |
+| `_day_of_month` | src/tessellate/ai/recognise_windows.py:368 |
+| `_end_of_range` | src/tessellate/ai/recognise_windows.py:640 |
+| `_hemisphere` | src/tessellate/ai/recognise_windows.py:1056 |
+| `_holiday_day` | src/tessellate/ai/recognise_windows.py:560 |
+| `_holiday_said` | src/tessellate/ai/recognise_windows.py:1331 |
+| `_in_locale` | src/tessellate/ai/recognise_windows.py:1063 |
+| `_month_day_span` | src/tessellate/ai/recognise_windows.py:453 |
 | `_month_end` | src/tessellate/ai/recognise_windows.py:341 |
-| `_month_span` | src/tessellate/ai/recognise_windows.py:392 |
-| `_named_year` | src/tessellate/ai/recognise_windows.py:382 |
-| `_nearest` | src/tessellate/ai/recognise_windows.py:360 |
-| `_nth_in_month` | src/tessellate/ai/recognise_windows.py:478 |
+| `_month_span` | src/tessellate/ai/recognise_windows.py:389 |
+| `_named_year` | src/tessellate/ai/recognise_windows.py:379 |
+| `_nearest` | src/tessellate/ai/recognise_windows.py:357 |
+| `_nth_in_month` | src/tessellate/ai/recognise_windows.py:475 |
 | `_nth_of_month` | src/tessellate/ai/recognise_windows.py:98 |
-| `_numbered_year` | src/tessellate/ai/recognise_windows.py:1152 |
-| `_one_day` | src/tessellate/ai/recognise_windows.py:571 |
-| `_part_in` | src/tessellate/ai/recognise_windows.py:957 |
-| `_part_of_year` | src/tessellate/ai/recognise_windows.py:975 |
-| `_rolling_said` | src/tessellate/ai/recognise_windows.py:1269 |
-| `_season_cycles` | src/tessellate/ai/recognise_windows.py:1082 |
-| `_season_first_months` | src/tessellate/ai/recognise_windows.py:1076 |
-| `_season_pick` | src/tessellate/ai/recognise_windows.py:1089 |
-| `_shared_year` | src/tessellate/ai/recognise_windows.py:679 |
+| `_numbered_year` | src/tessellate/ai/recognise_windows.py:1149 |
+| `_one_day` | src/tessellate/ai/recognise_windows.py:568 |
+| `_part_in` | src/tessellate/ai/recognise_windows.py:954 |
+| `_part_of_year` | src/tessellate/ai/recognise_windows.py:972 |
+| `_rolling_said` | src/tessellate/ai/recognise_windows.py:1266 |
+| `_season_cycles` | src/tessellate/ai/recognise_windows.py:1079 |
+| `_season_first_months` | src/tessellate/ai/recognise_windows.py:1073 |
+| `_season_pick` | src/tessellate/ai/recognise_windows.py:1086 |
+| `_shared_year` | src/tessellate/ai/recognise_windows.py:676 |
 | `_shift_months` | src/tessellate/ai/recognise_windows.py:346 |
-| `_span_ago` | src/tessellate/ai/recognise_windows.py:780 |
-| `_span_ahead` | src/tessellate/ai/recognise_windows.py:739 |
-| `_span_around_day` | src/tessellate/ai/recognise_windows.py:1122 |
-| `_span_between` | src/tessellate/ai/recognise_windows.py:687 |
-| `_span_calendar_unit` | src/tessellate/ai/recognise_windows.py:706 |
-| `_span_day_and_month` | src/tessellate/ai/recognise_windows.py:853 |
-| `_span_day_in_week` | src/tessellate/ai/recognise_windows.py:830 |
-| `_span_day_run` | src/tessellate/ai/recognise_windows.py:657 |
-| `_span_edge` | src/tessellate/ai/recognise_windows.py:580 |
-| `_span_end_of` | src/tessellate/ai/recognise_windows.py:919 |
-| `_span_fixed` | src/tessellate/ai/recognise_windows.py:604 |
-| `_span_holiday` | src/tessellate/ai/recognise_windows.py:934 |
-| `_span_in` | src/tessellate/ai/recognise_windows.py:788 |
-| `_span_iso` | src/tessellate/ai/recognise_windows.py:839 |
-| `_span_lately` | src/tessellate/ai/recognise_windows.py:639 |
-| `_span_month` | src/tessellate/ai/recognise_windows.py:926 |
-| `_span_month_day` | src/tessellate/ai/recognise_windows.py:849 |
-| `_span_nth` | src/tessellate/ai/recognise_windows.py:803 |
-| `_span_ordinal` | src/tessellate/ai/recognise_windows.py:877 |
-| `_span_other_day` | src/tessellate/ai/recognise_windows.py:768 |
-| `_span_part_of_month` | src/tessellate/ai/recognise_windows.py:888 |
-| `_span_part_of_period` | src/tessellate/ai/recognise_windows.py:986 |
-| `_span_recent` | src/tessellate/ai/recognise_windows.py:719 |
-| `_span_same_day` | src/tessellate/ai/recognise_windows.py:775 |
-| `_span_season` | src/tessellate/ai/recognise_windows.py:1109 |
-| `_span_to_date` | src/tessellate/ai/recognise_windows.py:758 |
-| `_span_week_before_last` | src/tessellate/ai/recognise_windows.py:610 |
-| `_span_weekday` | src/tessellate/ai/recognise_windows.py:823 |
-| `_span_weekend` | src/tessellate/ai/recognise_windows.py:746 |
-| `_span_year` | src/tessellate/ai/recognise_windows.py:630 |
+| `_span_ago` | src/tessellate/ai/recognise_windows.py:777 |
+| `_span_ahead` | src/tessellate/ai/recognise_windows.py:736 |
+| `_span_around_day` | src/tessellate/ai/recognise_windows.py:1119 |
+| `_span_between` | src/tessellate/ai/recognise_windows.py:684 |
+| `_span_calendar_unit` | src/tessellate/ai/recognise_windows.py:703 |
+| `_span_day_and_month` | src/tessellate/ai/recognise_windows.py:850 |
+| `_span_day_in_week` | src/tessellate/ai/recognise_windows.py:827 |
+| `_span_day_run` | src/tessellate/ai/recognise_windows.py:654 |
+| `_span_edge` | src/tessellate/ai/recognise_windows.py:577 |
+| `_span_end_of` | src/tessellate/ai/recognise_windows.py:916 |
+| `_span_fixed` | src/tessellate/ai/recognise_windows.py:601 |
+| `_span_holiday` | src/tessellate/ai/recognise_windows.py:931 |
+| `_span_in` | src/tessellate/ai/recognise_windows.py:785 |
+| `_span_iso` | src/tessellate/ai/recognise_windows.py:836 |
+| `_span_lately` | src/tessellate/ai/recognise_windows.py:636 |
+| `_span_month` | src/tessellate/ai/recognise_windows.py:923 |
+| `_span_month_day` | src/tessellate/ai/recognise_windows.py:846 |
+| `_span_nth` | src/tessellate/ai/recognise_windows.py:800 |
+| `_span_ordinal` | src/tessellate/ai/recognise_windows.py:874 |
+| `_span_other_day` | src/tessellate/ai/recognise_windows.py:765 |
+| `_span_part_of_month` | src/tessellate/ai/recognise_windows.py:885 |
+| `_span_part_of_period` | src/tessellate/ai/recognise_windows.py:983 |
+| `_span_recent` | src/tessellate/ai/recognise_windows.py:716 |
+| `_span_same_day` | src/tessellate/ai/recognise_windows.py:772 |
+| `_span_season` | src/tessellate/ai/recognise_windows.py:1106 |
+| `_span_to_date` | src/tessellate/ai/recognise_windows.py:755 |
+| `_span_week_before_last` | src/tessellate/ai/recognise_windows.py:607 |
+| `_span_weekday` | src/tessellate/ai/recognise_windows.py:820 |
+| `_span_weekend` | src/tessellate/ai/recognise_windows.py:743 |
+| `_span_year` | src/tessellate/ai/recognise_windows.py:627 |
 | `_valid_day` | src/tessellate/ai/recognise_windows.py:109 |
-| `_weekday_named` | src/tessellate/ai/recognise_windows.py:811 |
-| `_window_words` | src/tessellate/ai/recognise_windows.py:1198 |
-| `a_topic_phrase` | src/tessellate/ai/recognise_windows.py:1306 |
-| `adverbial` | src/tessellate/ai/recognise_windows.py:1347 |
-| `ahead_window` | src/tessellate/ai/recognise_windows.py:507 |
-| `configure_date_order` | src/tessellate/ai/recognise_windows.py:1048 |
-| `configure_hemisphere` | src/tessellate/ai/recognise_windows.py:1035 |
+| `_weekday_named` | src/tessellate/ai/recognise_windows.py:808 |
+| `_window_words` | src/tessellate/ai/recognise_windows.py:1195 |
+| `a_topic_phrase` | src/tessellate/ai/recognise_windows.py:1303 |
+| `adverbial` | src/tessellate/ai/recognise_windows.py:1344 |
+| `ahead_window` | src/tessellate/ai/recognise_windows.py:504 |
+| `configure_date_order` | src/tessellate/ai/recognise_windows.py:1045 |
+| `configure_hemisphere` | src/tessellate/ai/recognise_windows.py:1032 |
 | `count_of` | src/tessellate/ai/recognise_windows.py:333 |
-| `find` | src/tessellate/ai/recognise_windows.py:1383 |
-| `hemisphere_of` | src/tessellate/ai/recognise_windows.py:1017 |
-| `looks_dated` | src/tessellate/ai/recognise_windows.py:1227 |
-| `mid_sentence` | src/tessellate/ai/recognise_windows.py:1377 |
-| `names_a_day` | src/tessellate/ai/recognise_windows.py:1236 |
-| `note_locale` | src/tessellate/ai/recognise_windows.py:1052 |
-| `number_word_value` | src/tessellate/ai/recognise_windows.py:1441 |
-| `proper_days` | src/tessellate/ai/recognise_windows.py:1368 |
-| `says_a_recent_day` | src/tessellate/ai/recognise_windows.py:1252 |
-| `span` | src/tessellate/ai/recognise_windows.py:1171 |
+| `find` | src/tessellate/ai/recognise_windows.py:1380 |
+| `hemisphere_of` | src/tessellate/ai/recognise_windows.py:1014 |
+| `looks_dated` | src/tessellate/ai/recognise_windows.py:1224 |
+| `mid_sentence` | src/tessellate/ai/recognise_windows.py:1374 |
+| `names_a_day` | src/tessellate/ai/recognise_windows.py:1233 |
+| `note_locale` | src/tessellate/ai/recognise_windows.py:1049 |
+| `number_word_value` | src/tessellate/ai/recognise_windows.py:1438 |
+| `proper_days` | src/tessellate/ai/recognise_windows.py:1365 |
+| `says_a_recent_day` | src/tessellate/ai/recognise_windows.py:1249 |
+| `span` | src/tessellate/ai/recognise_windows.py:1168 |
 | `week_bounds` | src/tessellate/ai/recognise_windows.py:351 |
-| `window` | src/tessellate/ai/recognise_windows.py:1396 |
-| `with_holiday_year` | src/tessellate/ai/recognise_windows.py:1341 |
-| `without_ahead_words` | src/tessellate/ai/recognise_windows.py:514 |
-| `without_windows` | src/tessellate/ai/recognise_windows.py:1222 |
+| `window` | src/tessellate/ai/recognise_windows.py:1393 |
+| `with_holiday_year` | src/tessellate/ai/recognise_windows.py:1338 |
+| `without_ahead_words` | src/tessellate/ai/recognise_windows.py:511 |
+| `without_windows` | src/tessellate/ai/recognise_windows.py:1219 |
 
 ### src/tessellate/ai/records.py (24)
 
@@ -29139,72 +29139,72 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AskTurn` | src/tessellate/core/database.py:1293 |
-| `Attachment` | src/tessellate/core/database.py:1212 |
-| `BoardLibrary` | src/tessellate/core/database.py:1758 |
-| `BoardLibraryItem` | src/tessellate/core/database.py:1776 |
-| `BoardLibraryMark` | src/tessellate/core/database.py:1800 |
-| `Bookmark` | src/tessellate/core/database.py:1343 |
-| `Category` | src/tessellate/core/database.py:505 |
-| `ChunkVector` | src/tessellate/core/database.py:1137 |
-| `Conversation` | src/tessellate/core/database.py:1254 |
-| `DerivedFact` | src/tessellate/core/database.py:1556 |
-| `DerivedTension` | src/tessellate/core/database.py:1622 |
-| `DocumentBookmark` | src/tessellate/core/database.py:1463 |
-| `EmbeddingRecord` | src/tessellate/core/database.py:1122 |
-| `Entity` | src/tessellate/core/database.py:823 |
-| `EntityMention` | src/tessellate/core/database.py:867 |
-| `Entry` | src/tessellate/core/database.py:579 |
-| `EntryBookmark` | src/tessellate/core/database.py:1443 |
-| `EntryCategory` | src/tessellate/core/database.py:541 |
-| `EntryDate` | src/tessellate/core/database.py:1733 |
-| `EntryLink` | src/tessellate/core/database.py:944 |
-| `EntryOpen` | src/tessellate/core/database.py:1712 |
-| `EntryProperty` | src/tessellate/core/database.py:1016 |
-| `EntryRevision` | src/tessellate/core/database.py:1694 |
-| `Goal` | src/tessellate/core/database.py:1397 |
-| `GoalItem` | src/tessellate/core/database.py:1416 |
-| `GoalNote` | src/tessellate/core/database.py:1431 |
-| `LinkProps` | src/tessellate/core/database.py:878 |
-| `NightRun` | src/tessellate/core/database.py:1665 |
-| `NoteGroup` | src/tessellate/core/database.py:557 |
-| `NoteGroupMember` | src/tessellate/core/database.py:569 |
-| `NoteScore` | src/tessellate/core/database.py:1526 |
-| `NoteType` | src/tessellate/core/database.py:1038 |
-| `RelationType` | src/tessellate/core/database.py:998 |
-| `Reminder` | src/tessellate/core/database.py:1479 |
+| `AskTurn` | src/tessellate/core/database.py:1291 |
+| `Attachment` | src/tessellate/core/database.py:1210 |
+| `BoardLibrary` | src/tessellate/core/database.py:1756 |
+| `BoardLibraryItem` | src/tessellate/core/database.py:1774 |
+| `BoardLibraryMark` | src/tessellate/core/database.py:1798 |
+| `Bookmark` | src/tessellate/core/database.py:1341 |
+| `Category` | src/tessellate/core/database.py:503 |
+| `ChunkVector` | src/tessellate/core/database.py:1135 |
+| `Conversation` | src/tessellate/core/database.py:1252 |
+| `DerivedFact` | src/tessellate/core/database.py:1554 |
+| `DerivedTension` | src/tessellate/core/database.py:1620 |
+| `DocumentBookmark` | src/tessellate/core/database.py:1461 |
+| `EmbeddingRecord` | src/tessellate/core/database.py:1120 |
+| `Entity` | src/tessellate/core/database.py:821 |
+| `EntityMention` | src/tessellate/core/database.py:865 |
+| `Entry` | src/tessellate/core/database.py:577 |
+| `EntryBookmark` | src/tessellate/core/database.py:1441 |
+| `EntryCategory` | src/tessellate/core/database.py:539 |
+| `EntryDate` | src/tessellate/core/database.py:1731 |
+| `EntryLink` | src/tessellate/core/database.py:942 |
+| `EntryOpen` | src/tessellate/core/database.py:1710 |
+| `EntryProperty` | src/tessellate/core/database.py:1014 |
+| `EntryRevision` | src/tessellate/core/database.py:1692 |
+| `Goal` | src/tessellate/core/database.py:1395 |
+| `GoalItem` | src/tessellate/core/database.py:1414 |
+| `GoalNote` | src/tessellate/core/database.py:1429 |
+| `LinkProps` | src/tessellate/core/database.py:876 |
+| `NightRun` | src/tessellate/core/database.py:1663 |
+| `NoteGroup` | src/tessellate/core/database.py:555 |
+| `NoteGroupMember` | src/tessellate/core/database.py:567 |
+| `NoteScore` | src/tessellate/core/database.py:1524 |
+| `NoteType` | src/tessellate/core/database.py:1036 |
+| `RelationType` | src/tessellate/core/database.py:996 |
+| `Reminder` | src/tessellate/core/database.py:1477 |
 | `Space` | src/tessellate/core/database.py:120 |
-| `StagedEmbedding` | src/tessellate/core/database.py:1185 |
-| `User` | src/tessellate/core/database.py:454 |
-| `Vault` | src/tessellate/core/database.py:481 |
-| `WebPage` | src/tessellate/core/database.py:465 |
-| `_add_workspace_filter` | src/tessellate/core/database.py:162 |
-| `_already_sealed` | src/tessellate/core/database.py:341 |
-| `_bump_writes` | src/tessellate/core/database.py:304 |
-| `_count_committed_writes` | src/tessellate/core/database.py:318 |
-| `_count_writes` | src/tessellate/core/database.py:311 |
-| `_forget_private_space_joins` | src/tessellate/core/database.py:450 |
-| `_forget_private_spaces` | src/tessellate/core/database.py:256 |
-| `_forget_uncommitted_writes` | src/tessellate/core/database.py:323 |
-| `_hide_binned` | src/tessellate/core/database.py:228 |
-| `_joined_space` | src/tessellate/core/database.py:401 |
-| `_note_private_space_joins` | src/tessellate/core/database.py:409 |
-| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:929 |
-| `_private_space_ids` | src/tessellate/core/database.py:247 |
-| `_seal_private_space_joins` | src/tessellate/core/database.py:441 |
-| `_seal_private_writes` | src/tessellate/core/database.py:375 |
-| `_sealed_owner_private` | src/tessellate/core/database.py:327 |
-| `_set_workspace` | src/tessellate/core/database.py:386 |
-| `_stamp_done_at` | src/tessellate/core/database.py:1519 |
-| `_stamp_edited_at` | src/tessellate/core/database.py:263 |
+| `StagedEmbedding` | src/tessellate/core/database.py:1183 |
+| `User` | src/tessellate/core/database.py:452 |
+| `Vault` | src/tessellate/core/database.py:479 |
+| `WebPage` | src/tessellate/core/database.py:463 |
+| `_add_workspace_filter` | src/tessellate/core/database.py:161 |
+| `_already_sealed` | src/tessellate/core/database.py:339 |
+| `_bump_writes` | src/tessellate/core/database.py:302 |
+| `_count_committed_writes` | src/tessellate/core/database.py:316 |
+| `_count_writes` | src/tessellate/core/database.py:309 |
+| `_forget_private_space_joins` | src/tessellate/core/database.py:448 |
+| `_forget_private_spaces` | src/tessellate/core/database.py:254 |
+| `_forget_uncommitted_writes` | src/tessellate/core/database.py:321 |
+| `_hide_binned` | src/tessellate/core/database.py:226 |
+| `_joined_space` | src/tessellate/core/database.py:399 |
+| `_note_private_space_joins` | src/tessellate/core/database.py:407 |
+| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:927 |
+| `_private_space_ids` | src/tessellate/core/database.py:245 |
+| `_seal_private_space_joins` | src/tessellate/core/database.py:439 |
+| `_seal_private_writes` | src/tessellate/core/database.py:373 |
+| `_sealed_owner_private` | src/tessellate/core/database.py:325 |
+| `_set_workspace` | src/tessellate/core/database.py:384 |
+| `_stamp_done_at` | src/tessellate/core/database.py:1517 |
+| `_stamp_edited_at` | src/tessellate/core/database.py:261 |
 | `impersonate_workspace` | src/tessellate/core/database.py:71 |
 | `like_escape` | src/tessellate/core/database.py:92 |
-| `link_strength` | src/tessellate/core/database.py:1099 |
-| `seal_row` | src/tessellate/core/database.py:348 |
-| `unseal_row` | src/tessellate/core/database.py:364 |
-| `workspace_scoped_models` | src/tessellate/core/database.py:145 |
-| `writes` | src/tessellate/core/database.py:294 |
-| `writes_total` | src/tessellate/core/database.py:299 |
+| `link_strength` | src/tessellate/core/database.py:1097 |
+| `seal_row` | src/tessellate/core/database.py:346 |
+| `unseal_row` | src/tessellate/core/database.py:362 |
+| `workspace_scoped_models` | src/tessellate/core/database.py:144 |
+| `writes` | src/tessellate/core/database.py:292 |
+| `writes_total` | src/tessellate/core/database.py:297 |
 
 ### src/tessellate/core/database_base.py (13)
 
@@ -38640,12 +38640,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:78 |
+| Needs hardware | docs/roadmap/LEDGER.md:83 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:74 |
+| Owner calls | docs/roadmap/LEDGER.md:79 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38826,7 +38826,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:83 |
+| Plan session briefs | docs/roadmap/LEDGER.md:88 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38888,25 +38888,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:99 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:183 |
-| documents | docs/roadmap/LEDGER.md:43 |
-| documents | docs/roadmap/LEDGER.md:123 |
-| general | docs/roadmap/LEDGER.md:62 |
+| chat | docs/roadmap/LEDGER.md:104 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:188 |
+| documents | docs/roadmap/LEDGER.md:45 |
+| documents | docs/roadmap/LEDGER.md:128 |
+| general | docs/roadmap/LEDGER.md:67 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:87 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:195 |
+| graph | docs/roadmap/LEDGER.md:92 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:200 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:48 |
-| mindmap | docs/roadmap/LEDGER.md:135 |
-| timeline | docs/roadmap/LEDGER.md:58 |
-| timeline | docs/roadmap/LEDGER.md:159 |
-| ui-modernisation | docs/roadmap/LEDGER.md:50 |
-| ui-modernisation | docs/roadmap/LEDGER.md:147 |
-| whiteboard | docs/roadmap/LEDGER.md:41 |
-| whiteboard | docs/roadmap/LEDGER.md:111 |
-| world-class | docs/roadmap/LEDGER.md:60 |
-| world-class | docs/roadmap/LEDGER.md:171 |
+| mindmap | docs/roadmap/LEDGER.md:53 |
+| mindmap | docs/roadmap/LEDGER.md:140 |
+| timeline | docs/roadmap/LEDGER.md:63 |
+| timeline | docs/roadmap/LEDGER.md:164 |
+| ui-modernisation | docs/roadmap/LEDGER.md:55 |
+| ui-modernisation | docs/roadmap/LEDGER.md:152 |
+| whiteboard | docs/roadmap/LEDGER.md:43 |
+| whiteboard | docs/roadmap/LEDGER.md:116 |
+| world-class | docs/roadmap/LEDGER.md:65 |
+| world-class | docs/roadmap/LEDGER.md:176 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

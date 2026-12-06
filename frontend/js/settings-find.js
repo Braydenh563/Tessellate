@@ -125,12 +125,10 @@
   //: rows' own words are its vocabulary, so a slip of a label reads as it.
   //: **The index is read before the first key, a pane per idle slot.** The first letter typed in the search box
   //: scanned all twenty-two panes and tokenized their text in one go (172 ms of 763 over nine keys at 4x CPU,
-  //: scratchpad/ui-sweeps/handlerlag.js). Focusing the box starts the same reading, one pane at a time; a pane that
-  //: changes is dropped from the cache by `settingsSectionText`'s observer and read again as before.
+  //: scratchpad/ui-sweeps/handlerlag.js). Focusing the box starts the same reading, one pane at a time; a pane that changes is dropped from the cache by `settingsSectionText`'s observer and read again as before.
   function settingRowsWarm() {
-    //: Only while the window is open (L-general-152): a read still queued when it closed rebuilt every pane the close had just parked (settings left 5,383 elements in the page).
+    //: Only while the window is open (L-general-152): a read still queued when it closed rebuilt every pane the close had just parked (settings left 5,383 elements in the page). Topics drawn here, not by the first query (that draw changed the Help pane under the first key, 14 of 83 ms at 4x), and only once the box is in use: an open that never searches did not fetch the 146 KB of topics (L-general-161).
     if (document.getElementById("settings-modal")?.classList.contains("hidden")) return;
-    //: Drawn here, not by the first query (that draw changed the Help pane under the first key, 14 of 83 ms at 4x), and only once the box is in use: an open that never searches did not fetch the 146 KB of topics (L-general-161).
     const topics = document.getElementById("help-topics");
     if ((document.activeElement?.id === "settings-search" || $("settings-search")?.value) && topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
     //: A pane not yet in the page is built first, one a slot (L-world-class-355): `filterSettings` builds every pane on

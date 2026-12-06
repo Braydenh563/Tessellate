@@ -1,4 +1,4 @@
-"""The Layers tab builds its rows in chunks (L-whiteboard-97: 500 rows cost 110 to 154 ms per redraw)."""
+"""Source text: the chunked build is timing in a browser; the source pins the chunk loop. The Layers tab builds its rows in chunks (L-whiteboard-97: 500 rows cost 110 to 154 ms per redraw)."""
 from pathlib import Path
 
 SRC = (Path(__file__).resolve().parents[1] / "frontend/js/whiteboard-library-layers.js").read_text()

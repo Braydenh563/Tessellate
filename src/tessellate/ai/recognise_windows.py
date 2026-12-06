@@ -354,9 +354,6 @@ def week_bounds(day: date, offset: int = 0) -> tuple[date, date]:
     return monday, monday + timedelta(days=6)
 
 
-_week_of = week_bounds
-
-
 def _nearest(candidates: list[date], anchor: date, tense: str | None) -> date:
     """The one of `candidates` the tense points at: the latest on or before
     the anchor for the past (and with no tense: notes mostly say what
@@ -428,7 +425,7 @@ def _calendar_unit_span(which: str, unit: str, a: date) -> tuple[date, date, str
     if unit == "week":
         if which == "past":
             return a - timedelta(days=7), a, "week"
-        first, last = _week_of(a + timedelta(days=7 * step))
+        first, last = week_bounds(a + timedelta(days=7 * step))
         return first, last, "week"
     if unit == "weekend":
         saturday = a + timedelta(days=(5 - a.weekday()) % 7) if a.weekday() != 6 else a - timedelta(days=1)
@@ -613,7 +610,7 @@ def _span_week_before_last(text: str, a: date, tense: str | None) -> Any:
         return _MISS
     unit = text.split()[-3]
     if unit == "week":
-        first, last = _week_of(a - timedelta(days=14))
+        first, last = week_bounds(a - timedelta(days=14))
         return first, last, "week"
     if unit == "weekend":
         #: The weekend just gone, one week earlier (the same weekday a week back has the same "last weekend").
@@ -761,7 +758,7 @@ def _span_to_date(text: str, a: date, tense: str | None) -> Any:
     if not found:
         return _MISS
     unit = next(g for g in found.groups() if g)
-    start = {"week": _week_of(a)[0], "month": a.replace(day=1), "year": date(a.year, 1, 1)}[unit]
+    start = {"week": week_bounds(a)[0], "month": a.replace(day=1), "year": date(a.year, 1, 1)}[unit]
     return start, a, unit
 
 
@@ -814,7 +811,7 @@ def _weekday_named(which: str | None, target: int, a: date, tense: str | None) -
     if which == "next":
         return a + timedelta(days=7 - a.weekday() + target)
     if which == "this":
-        return _week_of(a)[0] + timedelta(days=target)
+        return week_bounds(a)[0] + timedelta(days=target)
     if which == "coming":
         return a + timedelta(days=(target - a.weekday()) % 7 or 7)
     return _nearest([a + timedelta(days=(target - a.weekday()) % 7), a - timedelta(days=(a.weekday() - target) % 7)], a, tense)
@@ -920,7 +917,7 @@ def _span_end_of(text: str, a: date, tense: str | None) -> Any:
     found = re.fullmatch(r"(?:the )?end of (?:the )?(week|month|year)", text)
     if not found:
         return _MISS
-    return _one_day({"week": _week_of(a)[1], "month": _month_end(a), "year": date(a.year, 12, 31)}[found.group(1)])
+    return _one_day({"week": week_bounds(a)[1], "month": _month_end(a), "year": date(a.year, 12, 31)}[found.group(1)])
 
 
 def _span_month(text: str, a: date, tense: str | None) -> Any:

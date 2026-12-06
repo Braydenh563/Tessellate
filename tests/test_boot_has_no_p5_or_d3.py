@@ -51,7 +51,8 @@ def test_a_file_two_bundles_share_is_fetched_once():
     assert "lazyFileLoads" in _function(app, "lazyScript")
     # Intent unchanged: every file still goes through lazyScript's one-fetch map; `lazyFiles` (L-general-143) groups them.
     assert "lazyFiles(files)" in _function(app, "ensureModule")
-    assert "lazyScript(f)" in _function(app, "lazyFiles")
+    # lazyFiles moved to lazy-entries.js (app.js gzip cap, 2026-12-06); same check, its new file.
+    assert "lazyScript(f)" in _function((JS / "lazy-entries.js").read_text(encoding="utf-8"), "lazyFiles")
 
 
 def test_the_emblem_needs_no_p5():

@@ -682,6 +682,6 @@ async function docRenameSymbol() {
   }
   view.dispatch({ changes: refs.map((ref) => ({ from: ref.from, to: ref.to, insert: next })), userEvent: "input.rename" });
   view.focus();
-  toast(`Renamed ${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name} to ${next}.`, "success");
+  toast(`Renamed ${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name} to ${next}.`);
   return true;
 }

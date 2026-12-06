@@ -308,6 +308,7 @@ def test_the_collector_finds_what_it_is_pointed_at():
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("app_guards.py", "detail"): "the handler (moved from app.py) re-serialises an HTTPException's own detail: every raise site is checked",
     ("routes_auth.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence",
+    ("routes_bench.py", "short"): "bench.too_few in ai/bench.py, two fixed sentences with counts (L-general-151)",
     ("routes_auth_recovery.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence (route moved to routes_auth_recovery.py)",
     ("routes_auth.py", "detail"): "the new-device gate in routes_auth.py picks one of two fixed sentences",
     ("this_computer.py", "REFUSAL"): "a constant in this_computer.py, one fixed sentence",

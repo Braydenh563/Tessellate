@@ -543,3 +543,21 @@ installStandIns({ chatList: ["loadConversationList", "openConversation"] });
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });
+
+//: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
+//: The url names the files and a hash of their stamps (the cache key); one already loaded (d3) stays out of it.
+function lazyBundleUrl(files) {
+  const js = files.filter((f) => f.endsWith(".js") && !lazyFileLoads.has(f));
+  let h = 0;
+  for (const c of js.map(lazyAssetStamp).join()) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+  return js.length < 4 ? "" : `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}`;
+}
+function lazyFiles(files) {
+  const url = lazyBundleUrl(files);
+  if (url) {
+    const one = lazyScript(url, 1);
+    for (const f of files) if (f.endsWith(".js") && !lazyFileLoads.has(f)) lazyFileLoads.set(f, one);
+    one.then((ok) => ok || files.forEach((f) => lazyFileLoads.get(f) == one && lazyFileLoads.delete(f)));
+  }
+  return files.map((f) => lazyScript(f));
+}

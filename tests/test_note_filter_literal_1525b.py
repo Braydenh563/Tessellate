@@ -144,9 +144,12 @@ process.stdout.write(JSON.stringify({json.dumps(rows)}.filter(matchesSearch).map
 ROWS = [
     {"id": 1, "content": "Roadmap for spring", "tags": [], "content_truncated": False},
     {"id": 2, "content": "A long note whose start says nothing", "tags": [], "content_truncated": True},
-    {"id": 3, "content": "Private diary, the roadmap", "tags": [], "is_private": True, "content_truncated": False},
+    #: Row 3 was private until L-general-130 made a private body unsearchable; it stays a row only the row's text finds
+    #: (the server missed it), and row 6 is the private one, never found by its body.
+    {"id": 3, "content": "Diary, the roadmap", "tags": [], "content_truncated": False},
     {"id": 4, "content": "Unrelated", "tags": [], "content_truncated": False},
     {"id": 5, "content": "Roadmap kept short, rest clipped", "tags": [], "content_truncated": True},
+    {"id": 6, "content": "Private roadmap", "tags": [], "is_private": True, "content_truncated": False},
 ]
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -154,7 +157,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 @needs_node
 def test_a_note_is_in_when_the_server_or_the_row_finds_it():
-    # The server finds 2 (past its preview) and 1 and 5; 3 is private, only the row finds it.
+    # The server finds 2 (past its preview) and 1 and 5; 3 only the row finds; 6 is private, unsearchable by body.
     assert _matches(ROWS, "roadmap", [1, 2, 5]) == [1, 2, 3, 5]
     # "oadmap" is inside a word: the row's own substring match finds it too.
     assert _matches(ROWS, "oadmap", [1, 2, 5]) == [1, 2, 3, 5]

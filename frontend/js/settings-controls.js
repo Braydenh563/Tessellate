@@ -1472,7 +1472,7 @@
     }
     if (to || !was || (before.provider === provider && before.base_url === baseUrl)) return;
     const now = { provider, base_url: baseUrl };
-    offerUndo("Changed the AI backend", `The AI backend is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
+    offerUndo("Changed the model backend", `The model backend is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
   }
 
   // ---- from chat.js (search-boot-1005): saveModelContextWindow ----

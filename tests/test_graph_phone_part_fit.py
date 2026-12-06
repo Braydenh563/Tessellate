@@ -1,4 +1,4 @@
-"""L-graph-52: on a phone a crowded map is framed on its densest window, and says so.
+"""Source text: the fit is canvas maths over a laid-out graph, measured in the browser; the source pins the densest-window call. L-graph-52: on a phone a crowded map is framed on its densest window, and says so.
 
 Measured on 500 notes at 390x844 touch: the whole-map fit stopped at k 0.29 (median dot 2.5 px, all
 500 notes in view); the densest-window fit gives k 0.78, median dot 3.9 px, 310 in view."""
