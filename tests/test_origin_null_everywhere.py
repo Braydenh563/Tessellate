@@ -88,3 +88,28 @@ def test_a_null_origin_take_leaves_a_held_hand_off_alone(client):
     assert local.post("/origin-handoff/take", headers=NULL).status_code == 403
     taken = local.post("/origin-handoff/take", headers={"Origin": "http://localhost:8795"})
     assert taken.json() == {"items": {"theme": "dark"}}
+
+
+def test_every_runtime_file_reads_with_origin_null_and_nothing_nested_does(client, tmp_path, monkeypatch):
+    """L-general-171: the exception admits one file directly under `/documents/pyodide/`. The sandbox
+    loads `pyodide.mjs` and `loadPyodide({indexURL})` fetches the others by bare name from that folder
+    (no `loadPackage`: the core release has no packages), so every file the extra unpacks is flat. Each
+    reads (200) through the null-origin path; a nested or `..` path is refused before any route."""
+    from pathlib import Path
+
+    from tessellate.core import extras
+
+    pyodide = extras.EXTRAS_BY_ID["pyodide"]
+    names = [file for download in pyodide.downloads for _member, file in download.members]
+    assert names and all("/" not in name for name in names)
+    for name in names:
+        (tmp_path / name).write_bytes(b"x")
+    monkeypatch.setattr(extras, "download_ready", lambda extra_id: tmp_path if extra_id == "pyodide" else None)
+    local = _local(client)
+    for name in names:
+        assert local.get(f"/documents/pyodide/{name}", headers=NULL).status_code == 200, name
+    for nested in ("pkgs/numpy.whl", "a/pyodide.mjs", "..%2Fpyodide.mjs", "%2E%2E/x"):
+        assert local.get(f"/documents/pyodide/{nested}", headers=NULL).status_code in (403, 404), nested
+    assert local.get("/documents/pyodide/pkgs/numpy.whl", headers=NULL).status_code == 403
+    worker = (Path(__file__).resolve().parents[1] / "src/tessellate/api/run_sandbox_assets/py_worker.js").read_text(encoding="utf-8")
+    assert "indexURL: BASE" in worker and "loadPackage" not in worker and "micropip" not in worker
