@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
 from tessellate.entry import manager
 
 #: No private note, draft, board or bin.
@@ -95,11 +95,7 @@ def week_counts(session: Session, today: date, days: int) -> tuple[int, dict[str
     return total, {name: n for name, n in rows if name and not name.lower().startswith("uncategori")}
 
 
-def _like(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-
-
 def written_with(session: Session, today: date, days: int, *, word: str = "", tag: str = "") -> int:
     """How many shown notes in the window hold `word` (any case) or are filed under `tag`, in SQL."""
-    held = Entry.content.ilike(f"%{_like(word)}%", escape="\\") if word else Entry.tags.like(f'%"{_like(tag)}"%', escape="\\")
+    held = Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE) if word else Entry.tags.like(f'%"{like_escape(tag)}"%', escape=LIKE_ESCAPE)
     return session.scalar(select(func.count()).select_from(Entry).where(*_window(today, days), held)) or 0

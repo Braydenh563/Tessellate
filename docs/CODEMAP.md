@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9520, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13083, test files 3855, tests 27525, plan headings 702, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9520, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13082, test files 3855, tests 27525, plan headings 702, app scripts 43, boot scripts 59, script files 607.
 
 ## Frontend functions (9520)
 
@@ -16871,7 +16871,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13083)
+## Backend modules (13082)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -33585,11 +33585,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `renamed_by_person` | src/tessellate/repo/vision.py:42 |
 | `review_page` | src/tessellate/repo/vision.py:16 |
 
-### src/tessellate/repo/voice.py (10)
+### src/tessellate/repo/voice.py (9)
 
 | Name | File:line |
 |---|---|
-| `_like` | src/tessellate/repo/voice.py:98 |
 | `_window` | src/tessellate/repo/voice.py:83 |
 | `as_notes` | src/tessellate/repo/voice.py:22 |
 | `by_ids` | src/tessellate/repo/voice.py:76 |
@@ -33598,7 +33597,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `this_day_before` | src/tessellate/repo/voice.py:41 |
 | `week_counts` | src/tessellate/repo/voice.py:89 |
 | `written_on` | src/tessellate/repo/voice.py:51 |
-| `written_with` | src/tessellate/repo/voice.py:102 |
+| `written_with` | src/tessellate/repo/voice.py:98 |
 
 ### src/tessellate/repo/whiteboard.py (41)
 

@@ -1,4 +1,4 @@
-"""Source text: one check reads the question box's follow-up placeholder, set in the page's script; the rest drive the composer through the routes.
+"""Source text: one check reads the question box's follow-on placeholder, set in the page's script; the rest drive the composer through the routes.
 
 Date windows in the composer, from the owner's notebook (2026-12-06).
 
@@ -130,7 +130,7 @@ def test_the_week_of_a_day_answers_with_the_whole_week(client, notebook):
     assert "Golf" not in said and "Groceries" not in said, said
 
 
-# L-chat-310: a typed follow-up after a date answer reads "that week" as the
+# L-chat-310: a typed follow-on after a date answer reads "that week" as the
 # asked week, and a window counts the notes changed in it, not only those made.
 
 FIRST_DAY = "what did I write on november 11"
