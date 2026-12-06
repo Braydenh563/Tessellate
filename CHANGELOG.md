@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the board rail marks the active tool with aria-pressed and every item and topic has a role and a name (L-whiteboard-92; the tool announcement and picture names are L-whiteboard-105).
 - Fixed: Escape on a keyboard-opened topic menu keeps the selection and returns focus to the board, and an arrow, Enter or Home on a reopened mind map selects its root (L-whiteboard-93, L-whiteboard-94).
 - Fixed: dragging a connected item on a big board reads each connector end's size once per gesture instead of a forced layout per move, 3.5 to 2.4 ms CPU per move at 100 connectors (L-whiteboard-91).
 - Fixed: Back from a board just opened returns to the board list, and a new board gets its own address and window title (L-whiteboard-89, L-whiteboard-90).

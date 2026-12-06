@@ -473,6 +473,8 @@ async function initWhiteboard() {
     if (toolGroup) {
       toolGroup.querySelectorAll("button[data-tool]").forEach((b) => {
         b.classList.toggle("active", b.dataset.tool === tool);
+        //: The active tool is a state, not only a colour (L-whiteboard-92).
+        b.setAttribute("aria-pressed", String(b.dataset.tool === tool));
       });
     }
     // The toggle shows whichever shape is actually active (and reads as

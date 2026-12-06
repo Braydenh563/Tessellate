@@ -1051,6 +1051,9 @@
       return;
     }
     repainted.add(this);
+    //: A name and a role for the accessibility tree (L-whiteboard-92): the same words the announcer speaks for it.
+    this.setAttribute("role", "group");
+    this.setAttribute("aria-label", wbItemSpokenName("object", d));
     this._wbPaintKey = key;
     //: Drawn live for this pass, so the measure below reads what the new
     //: content really needs rather than the size it was culled at. The next
