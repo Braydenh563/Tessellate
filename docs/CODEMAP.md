@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9536, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13136, test files 3894, tests 27645, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9536, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13136, test files 3894, tests 27646, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9536)
 
@@ -34229,7 +34229,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27645)
+## Tests (27646)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34780,7 +34780,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chip_target.py | 2 |
 | tests/test_chips_paced_z1c.py | 3 |
 | tests/test_chunk_vectors.py | 11 |
-| tests/test_ci_shards.py | 6 |
+| tests/test_ci_shards.py | 7 |
 | tests/test_ci_supply_chain.py | 3 |
 | tests/test_ci_sweeps.py | 5 |
 | tests/test_citation_after_heading.py | 2 |
