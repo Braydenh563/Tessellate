@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9441, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12962, test files 3742, tests 27046, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9442, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12962, test files 3742, tests 27048, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
-## Frontend functions (9441)
+## Frontend functions (9442)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6589,28 +6589,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyGraphHighlight` | frontend/js/graph-render.js:709 |
-| `fitGraphToView` | frontend/js/graph-render.js:507 |
+| `applyGraphHighlight` | frontend/js/graph-render.js:719 |
+| `fitGraphToView` | frontend/js/graph-render.js:517 |
 | `focusGraphNode` | frontend/js/graph-render.js:249 |
 | `graphCalmScheme` | frontend/js/graph-render.js:120 |
 | `graphCategoryScale` | frontend/js/graph-render.js:131 |
 | `graphEndpoint` | frontend/js/graph-render.js:169 |
 | `graphFill` | frontend/js/graph-render.js:195 |
-| `graphFitFrame` | frontend/js/graph-render.js:484 |
+| `graphFitFrame` | frontend/js/graph-render.js:494 |
 | `graphLocalQuery` | frontend/js/graph-render.js:160 |
 | `graphNeighbourInDirection` | frontend/js/graph-render.js:228 |
 | `graphNodeById` | frontend/js/graph-render.js:221 |
-| `graphNodeMatches` | frontend/js/graph-render.js:646 |
+| `graphNodeMatches` | frontend/js/graph-render.js:656 |
 | `graphNodeScreenPoint` | frontend/js/graph-render.js:270 |
-| `graphPreviewLower` | frontend/js/graph-render.js:638 |
-| `graphReadPhrase` | frontend/js/graph-render.js:603 |
+| `graphPreviewLower` | frontend/js/graph-render.js:648 |
+| `graphReadPhrase` | frontend/js/graph-render.js:613 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
-| `graphSearchCountText` | frontend/js/graph-render.js:674 |
-| `graphSearchFor` | frontend/js/graph-render.js:657 |
-| `graphSearchNodes` | frontend/js/graph-render.js:669 |
-| `graphSearchRefresh` | frontend/js/graph-render.js:680 |
-| `graphSearchTyped` | frontend/js/graph-render.js:736 |
+| `graphSearchCountText` | frontend/js/graph-render.js:684 |
+| `graphSearchFor` | frontend/js/graph-render.js:667 |
+| `graphSearchNodes` | frontend/js/graph-render.js:679 |
+| `graphSearchRefresh` | frontend/js/graph-render.js:690 |
+| `graphSearchTyped` | frontend/js/graph-render.js:746 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:92 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
 | `initGraphKeyboard` | frontend/js/graph-render.js:288 |
@@ -6634,30 +6634,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tessOrder` | frontend/js/graph-tessellate.js:83 |
 | `tessWrap` | frontend/js/graph-tessellate.js:261 |
 
-### frontend/js/graph-trace.js (20)
+### frontend/js/graph-trace.js (21)
 
 | Name | File:line |
 |---|---|
-| `askLinkDetails` | frontend/js/graph-trace.js:538 |
-| `clearTrace` | frontend/js/graph-trace.js:96 |
-| `drawTrace` | frontend/js/graph-trace.js:490 |
-| `fitTraceToView` | frontend/js/graph-trace.js:188 |
-| `graphColourMode` | frontend/js/graph-trace.js:746 |
-| `graphGroupColour` | frontend/js/graph-trace.js:771 |
-| `graphGroups` | frontend/js/graph-trace.js:756 |
-| `graphNodeUnder` | frontend/js/graph-trace.js:498 |
-| `graphSetGroups` | frontend/js/graph-trace.js:765 |
-| `graphSizeMode` | frontend/js/graph-trace.js:709 |
-| `graphSizeRadius` | frontend/js/graph-trace.js:714 |
-| `linkByDrop` | frontend/js/graph-trace.js:647 |
-| `renderTraceReadout` | frontend/js/graph-trace.js:319 |
+| `askLinkDetails` | frontend/js/graph-trace.js:550 |
+| `clearTrace` | frontend/js/graph-trace.js:108 |
+| `drawTrace` | frontend/js/graph-trace.js:502 |
+| `fitTraceToView` | frontend/js/graph-trace.js:200 |
+| `graphColourMode` | frontend/js/graph-trace.js:758 |
+| `graphGroupColour` | frontend/js/graph-trace.js:783 |
+| `graphGroups` | frontend/js/graph-trace.js:768 |
+| `graphNodeUnder` | frontend/js/graph-trace.js:510 |
+| `graphSetGroups` | frontend/js/graph-trace.js:777 |
+| `graphSizeMode` | frontend/js/graph-trace.js:721 |
+| `graphSizeRadius` | frontend/js/graph-trace.js:726 |
+| `linkByDrop` | frontend/js/graph-trace.js:659 |
+| `renderTraceReadout` | frontend/js/graph-trace.js:331 |
 | `renderTraceState` | frontend/js/graph-trace.js:6 |
-| `runTrace` | frontend/js/graph-trace.js:125 |
-| `selectTraceRoute` | frontend/js/graph-trace.js:217 |
+| `runTrace` | frontend/js/graph-trace.js:137 |
+| `selectTraceRoute` | frontend/js/graph-trace.js:229 |
 | `setTraceEnd` | frontend/js/graph-trace.js:73 |
-| `showTraceMessage` | frontend/js/graph-trace.js:88 |
-| `storyPrompt` | frontend/js/graph-trace.js:306 |
-| `tracePath` | frontend/js/graph-trace.js:476 |
+| `showTraceMessage` | frontend/js/graph-trace.js:100 |
+| `storyPrompt` | frontend/js/graph-trace.js:318 |
+| `traceEscape` | frontend/js/graph-trace.js:92 |
+| `tracePath` | frontend/js/graph-trace.js:488 |
 
 ### frontend/js/graph-untangle-more-worker.js (16)
 
@@ -33808,7 +33809,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27046)
+## Tests (27048)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35549,7 +35550,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_toast_1306.py | 2 |
 | tests/test_graph_topic_drag.py | 10 |
 | tests/test_graph_trace_panel_chips.py | 3 |
-| tests/test_graph_trace_unpick.py | 4 |
+| tests/test_graph_trace_unpick.py | 6 |
 | tests/test_graph_treemap.py | 5 |
 | tests/test_graph_untangle_1400.py | 10 |
 | tests/test_graph_untangle_scale.py | 3 |

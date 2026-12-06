@@ -85,6 +85,18 @@ function setTraceEnd(which, noteId) {
   else showTraceMessage(traceHint());
 }
 
+//: Escape on the map takes back the last picked end while Trace is on (the
+//: owner, 2026-11-30: the start could not be deselected). The end goes first,
+//: then the start, so two Escapes undo two clicks; with nothing picked it
+//: returns false and the map's own Escape (leave the map) runs.
+function traceEscape() {
+  if (!traceModeActive || (!traceFromNode && !traceToNode)) return false;
+  const which = traceToNode ? "to" : "from";
+  unpickTraceEnd(which);
+  announce(which === "to" ? "Unpicked the end." : "Unpicked the start.");
+  return true;
+}
+
 function showTraceMessage(text) {
   const box = $("graph-trace-result");
   if (!box) return;
