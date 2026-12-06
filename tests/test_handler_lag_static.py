@@ -106,12 +106,11 @@ def test_default_swatch_is_read_after_the_frame():
 
 
 def test_library_warm_waits_for_calm_in_an_idle_slot():
-    # graph.js's eval, started just before a press, landed inside Settings -> Data's first show.
+    # graph.js's eval, started just before a press, landed inside Settings -> Data's first show. Since
+    # L-general-154 nothing is evaluated in idle: the graph bundle starts on its tab's hover or focus.
     src = read("lazy-entries.js")
-    body = src.split("function warmLibraryAfterInput()", 1)[1].split("\nwarmLibraryAfterInput();", 1)[0]
-    assert "requestIdleCallback(fn" in body
-    assert body.count("Date.now() < calmAt") == 2
-    assert '["pointerdown", "keydown", "click"]' in body
+    assert "warmLibraryAfterInput" not in src
+    assert 'warmOnFirst(type, "#tab-btn-graph, #tab-graph", "graph")' in src
 
 
 def test_settings_search_warms_rows_and_vocab_before_the_first_key():

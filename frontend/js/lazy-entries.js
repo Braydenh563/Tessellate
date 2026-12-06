@@ -471,55 +471,23 @@ function onDomReady(fn) {
 ensureModule.waits = {};
 ensureModule.when = (name) => new Promise((done) => (ensureModule.ready.has(name) ? done(true) : (ensureModule.waits[name] ||= []).push(done)));
 
-//: The library bundle (documents and the list; the boards, d3 and the whiteboard files are `boards`, fetched on a first board) is
-//: not fetched at boot at all (perf 1031 row 21, PF4: 103 scripts and 6.5 MB
-//: parsed in the first nine seconds on a tab that opened nothing). It is warmed
-//: after the person first touches the page, and only with four cores or more
-//: and no data saving (audit 1030 Y16); a visit to a surface that needs it
-//: fetches it on the spot (`ensureModule`). One file at a time, the graph's
-//: first, each after 2.5 s without a press (INBOX 1516: a tab switch ran twenty).
-function warmLibraryAfterInput() {
-  if (navigator.connection?.saveData || (navigator.hardwareConcurrency || 2) < 4) return;
-  let calmAt = 0;
-  //: Stylesheets stay out (library-lazy.css restyled the Dashboard), all but a script's own: value-field.js upgrades every
-  //: slider as it runs, and without value-field.css the graph options' readouts grew their rows to 51px (2026-11-29).
-  const all = [...LAZY_MODULES.graph, ...LAZY_MODULES.library];
-  const stem = (f) => f.slice(f.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
-  const scripts = new Set(all.filter((f) => f[1] > "c").map(stem));
-  const files = all.filter((f) => f[1] > "c" || scripts.has(stem(f)));
-  //: Marked as the warm-up's (L-general-109): a stand-in it calls as it runs waits for a visit instead of
-  //: fetching the rest of the bundle and its stylesheets (`installStandIns`). lazyScript appends the tag now.
-  const warmFile = (file) => {
-    const load = lazyScript(file);
-    if (document.head.lastElementChild?.src?.includes(file)) document.head.lastElementChild.dataset.warm = "";
-    return load;
-  };
-  //: Calm is asked again in an idle slot, just before the file: a file's eval
-  //: is 50 to 200 ms at 4x CPU, and one that started as a pane opened landed
-  //: inside its first show (graph.js in Settings -> Data, L-world-class-355).
-  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 0));
-  const warmNext = () =>
-    Date.now() < calmAt ? setTimeout(warmNext, 600) : idle(() => (Date.now() < calmAt ? setTimeout(warmNext, 600) : files[0] && warmFile(files.shift()).then(() => setTimeout(warmNext, 600))));
-  const warm = (event) => {
-    //: Typing the password is not the person arriving: the lock screen is over
-    //: the page until they are in.
-    if (event.target?.closest?.("#lock-overlay")) return;
-    calmAt || setTimeout(warmNext);
-    calmAt = Date.now() + 2500;
-  };
-  //: `click` too: a screen reader's activation is a click with no pointerdown.
-  for (const type of ["pointerdown", "keydown", "click"]) window.addEventListener(type, warm, { capture: true, passive: true });
-}
-warmLibraryAfterInput();
 
 //: One helper for the three "fetch it before it is wanted" doors: `bundle` is
 //: fetched the first time `type` reaches a target matching `selector`.
+//: `bundle` may be a function, run in place of `ensureModule`.
 function warmOnFirst(type, selector, bundle) {
   document.addEventListener(type, function warm(event) {
     if (!event.target?.closest?.(selector)) return;
     document.removeEventListener(type, warm);
-    ensureModule(bundle);
+    typeof bundle === "function" ? bundle() : ensureModule(bundle);
   });
+}
+//: **Graph and Library code on intent, never in idle** (L-general-154, hub decision 2026-12-06): an idle warm after the first
+//: touch pulled the graph bundle, d3 and the library bundle into a session that only wrote notes (25 requests, 220 KB after one
+//: focus of the note box). The pointer or focus reaching a tab's button or page starts its bundle, so the press finds it in flight.
+for (const type of ["pointerover", "focusin"]) {
+  warmOnFirst(type, "#tab-btn-graph, #tab-graph", "graph");
+  warmOnFirst(type, "#tab-btn-library, #tab-library", "libraryList");
 }
 //: The chat turn's code is fetched while the person types, so Send finds it in.
 warmOnFirst("focusin", "#chat-input", "chatTurn");
