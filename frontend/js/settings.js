@@ -124,8 +124,7 @@ function showSettingsSection(name) {
   //: Help's tour buttons are drawn by tour.js, a lazy bundle.
   if (name === "help") renderTourReplay();
   //: Help's topics (about 2,100 nodes, from the Guide's own table, settings-find.js) are
-  //: drawn when Help is shown or Settings is searched (filterSettings), not on every open.
-  //: settings-find.js is awaited by openSettingsModal; `?.` covers a bundle that failed to load.
+  //: drawn when Help is shown or Settings is searched (filterSettings), not on every open; `?.` covers a bundle that failed to load.
   if (name === "help") window.renderHelpTopics?.();
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
@@ -133,6 +132,7 @@ function showSettingsSection(name) {
   const scroller = settingsScroller(name);
   if (scroller) scroller.scrollTop = 0;
   currentSettingsSection = name;
+  if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
   setTimeout(() => {
     const jump = document.getElementById("settings-jump");

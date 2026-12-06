@@ -128,9 +128,9 @@
   //: scratchpad/ui-sweeps/handlerlag.js). Focusing the box starts the same reading, one pane at a time; a pane that
   //: changes is dropped from the cache by `settingsSectionText`'s observer and read again as before.
   function settingRowsWarm() {
-    //: The topics are drawn here, not by the first query: that draw changed the Help pane under the first key (14 of 83 ms at 4x).
+    //: Drawn here, not by the first query (that draw changed the Help pane under the first key, 14 of 83 ms at 4x), and only once the box is in use: an open that never searches did not fetch the 146 KB of topics (L-general-161).
     const topics = document.getElementById("help-topics");
-    if (topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
+    if ((document.activeElement?.id === "settings-search" || $("settings-search")?.value) && topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
     //: A pane not yet in the page is built first, one a slot (L-world-class-355): `filterSettings` builds every pane on
     //: the first query, and with twenty-two to build that key was 400 ms at 4x CPU even after a pause on the box.
     const settingIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 50));
