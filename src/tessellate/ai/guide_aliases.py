@@ -28,6 +28,20 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("checklist", r"\b(?:make|create|add|start|write|use)\b.{0,20}\b(?:check ?lists?|to-?do lists?|task lists?)\b", ("tasks", "capture")),
     ("ai-edits-tags", r"\b(?:stop|prevent|disable|keep)\b.{0,25}\b(?:ai|atlas)\b.{0,25}\b(?:chang\w+|edit\w*|touch\w*|add\w*)\b.{0,15}\b(?:tags?|categor\w+|notes?)\b", ("autonomous", "suggested-tags")),
     ("nothing-happens", r"\bnothing (?:happens|works|responds)\b|\b(?:doesn'?t|does not|won'?t) (?:work|respond)\b", ("troubleshooting",)),
+    #: What the controls on screen are called (L-chat-349): each led by another topic's keywords before.
+    ("composer", r"\bcomposer\b", ("ask-chat",)),
+    ("plan-mode", r"\bplan (?:mode|first)\b", ("chat-controls",)),
+    ("confirm-act", r"\bconfirm(?:ation)?\b", ("chat-acts",)),
+    ("undo-act", r"\bundo\b.{0,25}\b(?:action|act|what (?:atlas|it) did)\b", ("chat-acts", "undo-bin")),
+    ("rename-chat", r"\b(?:renam\w*|retitl\w*)\b.{0,12}\b(?:a |the |this |my )?chats?\b", ("chat-list",)),
+    ("find-old-chat", r"\bsearch\b.{0,15}\b(?:old|past|earlier|previous) chats?\b", ("chat-list",)),
+    ("delete-message", r"\bdelete\b.{0,12}\b(?:a |the |this )?(?:message|reply|answer)\b", ("chat-controls",)),
+    ("delete-chat", r"\bdelete\b.{0,12}\b(?:a |the |this |my )?chats?\b", ("chat-list",)),
+    ("compress-chat", r"\bcompress\w*\b.{0,20}\bchat\b", ("chat-controls",)),
+    ("cited-note", r"\b(?:cited|source cards?)\b|\bopen\b.{0,12}\bsource\b", ("answers-from-notes",)),
+    ("why-answer", r"\bwhy (?:did|was|is)\b.{0,30}\b(?:answer\w*|used in)\b|\bsee why\b.{0,20}\banswer\w*\b", ("why-this-answer",)),
+    ("meaning-search", r"\bsearch (?:by|with) meaning\b|\bmeaning search\b|\bsemantic search\b", ("search-index",)),
+    ("companion-quiet", r"\bcompanion\b.{0,20}\b(?:quiet|silent|mute|shush)\b|\b(?:quiet|mute|silence)\b.{0,15}\bcompanion\b", ("companion-remarks",)),
     ("pdf-out", r"\b(?:export|save|download|print|turn|convert|make|get|send)\b.{0,40}\bpdf\b(?!.{0,20}\b(?:scan|scanned|ocr|read|text)\b)|\bpdf\b.{0,12}\b(?:export|output)\b", ("documents", "import-export", "board-library")),
     ("print", r"\bprint(?:ing|out)?\b|\bhard copy\b", ("documents", "import-export")),
     ("edit-question", r"\b(?:edit|change|fix|correct|redo|reword|rephrase|amend)\b.{0,25}\b(?:my |a |the |that |last )?(?:question|message|prompt|query|reply|text i sent)\b|\bsent (?:it|that|a message) (?:wrong|by mistake)\b|\btypo in (?:my|a) (?:question|message)\b", ("chat-controls", "ask-chat")),
@@ -126,6 +140,7 @@ HARD = frozenset(
         "ram-need", "ai-slow", "app-slow", "use-chatgpt", "no-answer", "export-chat", "clear-chat", "fork-chat",
         "delete-account", "delete-note", "connect-model", "switch-model", "desktop-companion",
         "spell-how", "find-a-note", "empty-bin", "cant-undo", "bin-restore", "own-order", "move-note", "retitle-note", "rename-board",
+        "composer", "plan-mode", "confirm-act", "undo-act", "rename-chat", "find-old-chat", "delete-message", "delete-chat", "compress-chat", "cited-note", "why-answer", "meaning-search", "companion-quiet",
     }
 )
 
