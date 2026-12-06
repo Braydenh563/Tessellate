@@ -351,7 +351,7 @@ function docFindInDocuments(typed = "") {
 const DOC_RUN_KINDS = { js: "main", ts: "main", sql: "main", html: "main", css: "main", svg: "main", csv: "main", py: "python" };
 
 //: The types the button shows rather than runs: its word and its title.
-const DOC_RUN_SHOWN = {
+docRunSyncAvailability.shown = {
   css: { word: "Preview", title: "Preview this stylesheet on a sample page" },
   svg: { word: "Preview", title: "Preview this drawing" },
   csv: { word: "Table", title: "Show this file as a table" },
@@ -479,7 +479,7 @@ async function docRunSyncAvailability(type) {
   else card?.querySelector(':scope > .extra-notice[data-extra="pyodide"]')?.remove();
   run.disabled = !ready;
   //: A stylesheet, a drawing and a table are shown, not run: the button and its title say so (L-documents-166).
-  const shown = DOC_RUN_SHOWN[type.ext];
+  const shown = docRunSyncAvailability.shown[type.ext];
   run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run this file in a sandbox and show its output (Ctrl+Shift+Enter)") : "Running Python needs the Python package: install it in Settings, Packages";
   const word = shown ? shown.word : "Run";
   run.setAttribute("aria-label", word);

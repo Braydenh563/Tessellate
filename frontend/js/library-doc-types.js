@@ -202,10 +202,10 @@ function docTypeMenu(onPick, ariaLabel) {
 
 //: The type of a code file (the one `docSizeText` names by its lines), or null for prose and diagrams: the Library draws it
 //: with the type's own glyph and its first lines as written (L-documents-165).
-function docCodeKind(doc) {
+loadDocTypeTable.codeKind = function (doc) {
   const kind = doc.file_type && doc.file_type !== "mmd" ? docFileTypes.find((t) => t.ext === doc.file_type) : null;
   return kind && !kind.previewable ? kind : null;
-}
+};
 
 //: How big a list row says a document is: a code file's lines, a prose
 //: document's words (1031 CE8: "19 words" for a script). Both lists use it.

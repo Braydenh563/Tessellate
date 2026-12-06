@@ -46,7 +46,7 @@ libraryDocsScroll.item = function (doc) {
       syncLibraryDocsSelectbar();
     });
     const icon = mk("span", "doc-list-icon");
-    const codeKind = docCodeKind(doc);
+    const codeKind = loadDocTypeTable.codeKind(doc);
     setLabel(icon, codeKind ? `ph:${codeKind.icon}` : "ph:file-text");
     icon.setAttribute("aria-hidden", "true");
     top.append(tick, icon);

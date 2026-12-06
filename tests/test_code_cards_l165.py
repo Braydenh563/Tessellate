@@ -1,4 +1,6 @@
-"""L-documents-165: a code file's Library card says lines and type, draws the
+"""Source text: the card is drawn in a browser the suite has not got; the sweep measures it.
+
+L-documents-165: a code file's Library card says lines and type, draws the
 type's glyph and shows its first lines as written, in monospace."""
 
 from __future__ import annotations
@@ -36,10 +38,10 @@ def test_the_all_view_card_says_lines_and_type(client):
 
 def test_the_cards_draw_the_code_glyph_and_monospace():
     cards = frontend_text("library-cards.js")
-    assert "docCodeKind(item)" in cards and "library-card-preview-code" in cards
+    assert "loadDocTypeTable.codeKind(item)" in cards and "library-card-preview-code" in cards
     rows = frontend_text("library-docs-images.js")
-    assert "docCodeKind(doc)" in rows and "doc-list-preview-code" in rows
+    assert "loadDocTypeTable.codeKind(doc)" in rows and "doc-list-preview-code" in rows
     assert "cardOpener(title, openDoc, `" in rows
-    assert "function docCodeKind(" in frontend_text("library-doc-types.js")
+    assert "loadDocTypeTable.codeKind = function (" in frontend_text("library-doc-types.js")
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".doc-list-preview-code" in css and "white-space: pre" in css

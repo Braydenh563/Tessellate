@@ -1,4 +1,6 @@
-"""Code editor rows L-documents-164 to 175 (worker pass, 2026-12-06)."""
+"""Source text: the editor runs in a browser the suite has not got; the sweeps measure it.
+
+Code editor rows L-documents-164 to 175 (worker pass, 2026-12-06)."""
 
 from __future__ import annotations
 
@@ -44,9 +46,9 @@ def test_a_rejected_promise_is_formatted_by_the_console_shim():
 def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
     # L-documents-166: the button said "Run" for a stylesheet and a drawing; `tot` offered TimeoutError.
     tools = frontend_text("documents-code-tools.js")
-    shown = tools.split("const DOC_RUN_SHOWN = {", 1)[1].split("};", 1)[0]
+    shown = tools.split("docRunSyncAvailability.shown = {", 1)[1].split("};", 1)[0]
     assert 'word: "Preview"' in shown and 'word: "Table"' in shown
-    assert "DOC_RUN_SHOWN[type.ext]" in tools
+    assert "docRunSyncAvailability.shown[type.ext]" in tools
     for name in ("documents-code.js", "documents-ide.js"):
         assert "maxRenderedOptions: 60, filterStrict: true" in frontend_text(name)
     theme = frontend_text("documents-cm-theme.js")
