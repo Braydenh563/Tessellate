@@ -33,3 +33,13 @@ def test_a_quiz_turn_with_a_note_attached_lists_no_sources(client_for, session, 
         assert [m.get("raw_results") for m in events["meta"]] == [[]], (step, events["meta"])
         history.append({"question": question, "answer": said})
         question = "It keeps rows that match in both tables" if step % 2 == 0 else "idk"
+
+
+def test_every_which_source_question_is_read_as_the_quiz_flow():
+    """Two terse frames ("Which topic, category, tag or note ...") were not in
+    `_quiz_said`'s keys, so the turn after them was not read as the quiz's."""
+    from tessellate.ai import composer_lines
+    from tessellate.api.chat_service_first import _quiz_said
+
+    missed = [f.text for f in composer_lines.FRAMES["study_which_source"] if not _quiz_said([{"type": "answer", "delta": f.text.format(what="quiz you on")}])]
+    assert not missed, missed

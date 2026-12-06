@@ -38,6 +38,7 @@ BOUNDED = {
     "/ask-history/{turn_id}": "one saved turn's raw results, capped when the turn was saved",
     "/backups": "one row per backup file, made on purpose and few",
     "/chat/modes": "the chat modes this app ships",
+    "/goals/{goal_id}/history": "one repeating list's past periods, cut at goal_repeat.MAX_HISTORY (60)",
     "/chat/recent": "the last questions asked, capped by `_recent_questions`",
     "/chat/suggestions": "a handful of starter questions built from two categories",
     "/chat/tools": "the AI tools this app defines",

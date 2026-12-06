@@ -43,7 +43,8 @@ def test_the_selection_dock_keeps_one_row_by_losing_its_words():
     bar = re.search(r'id="graph-selection-dock".*?</div>', HTML, re.S).group(0)
     buttons = re.findall(r"<button [^>]*>.*?</button>", bar, re.S)
     worded = [b for b in buttons if "icon-only" not in b]
-    assert len(worded) == 6
+    #: Seven since Link to one (L-graph-29); measured one row at 768 (592px), 900, 1099 and 1440 (2026-12-06).
+    assert len(worded) == 7
     assert all('<span class="dock-word">' in b for b in worded)
     band = GRAPH_CSS[GRAPH_CSS.index("@media (max-width: 1099.98px) {\n  .graph-selection-dock .dock-word") :]
     band = band[: band.index("\n}\n")]

@@ -164,6 +164,7 @@
     "goal_finish": "finish the Learn Spanish goal",
     "goal_delete": "delete the Learn Spanish goal",
     "goal_link": "link the Harbor report note to the Learn Spanish goal",
+    "goal_set": "make the Chores list repeat weekly",
     "show_template": "show the template Weekly review",
     "delete_template": "delete the template Weekly review",
     "template_section": "add a section Risks to the template Weekly review"
