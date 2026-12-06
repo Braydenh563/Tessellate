@@ -930,6 +930,7 @@ function toastStack(box, change) {
   for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
   toastLayout(box);
   if (box.id === "toast-box") toastYield();
+  if (box.id === "toast-box") toastLift();
   if (box.id === "toast-box") toastClear();
   const cs = getComputedStyle(box);
   const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
@@ -1075,6 +1076,20 @@ function toastClear() {
   const pad = r && innerWidth < 600 && r.top > innerHeight / 2 ? `calc(var(--space-7) + ${Math.ceil(innerHeight - r.top)}px)` : "";
   pane?.style.setProperty("padding-bottom", pad);
   pane?.style.setProperty("scroll-padding-bottom", pad);
+}
+
+//: **A toast never sits over Capture's Save on a phone** (L-ui-modernisation-314): the page rules place the
+//: box by tab (above the tab bar, above the floating +), and none knew the capture foot, so at 390 a
+//: Settings history Undo toast (683 to 796) stood over Save (736 to 772) for its 10 s and took the click.
+//: On a phone the box is lifted until its foot is one step above the commit row (inline `bottom`, taken
+//: off again before each measure); a toast clear of it, or held at the top, keeps its place. Run when a
+//: toast comes or goes, a tab changes, and a Notes section shows.
+function toastLift() {
+  const box = $("toast-box"), foot = document.querySelector("#capture .capture-commit-row");
+  box?.style.removeProperty("bottom");
+  if (!box?.children.length || !foot?.getClientRects().length || innerWidth >= 600) return;
+  const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();
+  if (r.top > innerHeight / 2 && r.bottom > f.top && r.top < f.bottom) box.style.setProperty("bottom", `calc(${Math.ceil(innerHeight - f.top)}px + var(--space-2))`);
 }
 
 //: **Where a toast goes** (INBOX 470): inside the open modal dialog while
