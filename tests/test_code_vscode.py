@@ -273,6 +273,30 @@ def test_bracket_depths_skip_what_is_not_code(ext, text, depths):
     assert run(["docBracketDepths"], body, [["depths", ext, text]])[0] == depths
 
 
+_BRACKET_SCAN = """
+const fns = {
+  scan: (ext, text, stops, from) => {
+    const state = stateFor(ext, text + "|");
+    const tree = CM.language.ensureSyntaxTree(state, state.doc.length, 5000);
+    const cache = {};
+    let got = [];
+    for (const end of stops) got = docBracketScan(cache, state, from, Math.min(end, text.length), tree);
+    const fresh = docBracketScan({}, state, from, Math.min(stops[stops.length - 1], text.length), tree);
+    return JSON.stringify(got) === JSON.stringify(fresh) ? got.map(([i, d]) => text[i] + d).join(" ") : "differs";
+  },
+};
+"""
+
+
+@node
+def test_a_resumed_bracket_scan_equals_a_fresh_one():
+    """L-documents-152: a scroll counts only the text past the last scan; the colours match a scan from the top."""
+    body = _const("DOC_BRACKET_NOT_CODE") + _BRACKET_SCAN
+    text = 'f(a[b{c}])\n// (\ng("(", [1])'
+    got = run(["docBracketDepths", "docBracketScan"], body, [["scan", "js", text, [5, 12, 40], 0], ["scan", "js", text, [11, 40], 8]])
+    assert got == ["(0 [1 {2 }2 ]1 )0 (0 [1 ]1 )0", "]1 )0 (0 [1 ]1 )0"]
+
+
 def test_guides_and_brackets_are_mounted_for_code_and_drawn_quietly():
     extras = _function("docCompletionExtras")
     assert 'docIndentGuides(CM, type.indent || "  ")' in extras and "docBracketColours(CM)" in extras

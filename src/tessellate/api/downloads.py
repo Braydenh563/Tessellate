@@ -17,8 +17,14 @@ from urllib.parse import quote
 
 def safe_filename(title: str, extension: str, fallback: str = "note", limit: int = 60) -> str:
     """A title is user text; it must not steer where the file lands."""
-    cleaned = re.sub(r"[^\w\s-]", "", title or "").strip() or fallback
-    cleaned = re.sub(r"[\s_]+", "-", cleaned)[:limit]
+    #: A dot stays inside the name ("greet.py" is a code document's title), but never leads or trails it,
+    #: so no title is "." or ".." or hides a file; a title that already ends in the extension is not given it twice.
+    cleaned = re.sub(r"[^\w\s.-]", "", title or "").strip(" .") or fallback
+    cleaned = re.sub(r"[\s_]+", "-", cleaned)
+    cleaned = re.sub(r"\.{2,}", ".", cleaned)
+    if extension and cleaned.lower().endswith(f".{extension.lower()}") and len(cleaned) > len(extension) + 1:
+        cleaned = cleaned[: -len(extension) - 1]
+    cleaned = cleaned[:limit].strip(" .-") or fallback
     return f"{cleaned}.{extension}" if extension else cleaned
 
 

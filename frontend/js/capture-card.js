@@ -124,7 +124,7 @@
     const foot = captureCardEl("div", "capture-card-foot");
     const close = captureCardEl("button", "ghost small", { type: "button", "data-cc": "close", title: "Close (Esc)" });
     close.textContent = "Close";
-    const save = captureCardEl("button", "accent small", { type: "button", "data-cc": "save", title: "Save (Ctrl+Enter)" });
+    const save = captureCardEl("button", "accent small", { type: "button", "data-cc": "save", title: "Save (Ctrl+Enter or Ctrl+S)" });
     save.textContent = "Save";
     foot.append(captureModeSeg(), captureCardEl("span", "capture-card-spacer"), close, save);
     root.append(
@@ -171,7 +171,8 @@
       event.preventDefault();
       event.stopPropagation();
       closeCaptureCard();
-    } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    } else if ((event.key === "Enter" || event.key.toLowerCase() === "s") && (event.ctrlKey || event.metaKey) && !event.altKey) {
+      //: Ctrl+S too (L-ui-modernisation-329): the Capture tab's button names it, so the card takes both.
       event.preventDefault();
       saveCaptureCard();
     }
@@ -438,6 +439,7 @@
       captureCardStatus("Write something first, then save.", true);
       return;
     }
+    if (captureNeedsWords.overLimit(text, (message) => captureCardStatus(message, true))) return;
     captureCard.saving = true;
     const button = captureCardField("save");
     button.disabled = true;

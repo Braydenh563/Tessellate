@@ -50,6 +50,10 @@
       S.io.set(src);
       if (tidy) said = `${said} Tidied the source.`;
     }
+    //: What Undo and Redo name (L-documents-171): each printed change with the source it left.
+    const trail = (S.trail ||= { done: [], undone: [] });
+    trail.done.push({ said, src: S.source });
+    trail.undone.length = 0;
     say(S, said);
     (S.k ? S.k.render : render)(S);
     drawPicture(S);
@@ -320,13 +324,8 @@
       });
     }
     items.push(...(diagramModel.style?.items?.(S, helpers, key) || []));
-    items.push(
-      { label: "ph:arrow-up Move up", run: () => stepBlock(S, key, -1), group: "move" },
-      { label: "ph:arrow-down Move down", run: () => stepBlock(S, key, 1), group: "move" },
-      { label: "ph:arrow-line-right Nest into the group above", run: () => nestBlock(S, key, true), group: "move" },
-      { label: "ph:arrow-line-left Lift out of its group", run: () => nestBlock(S, key, false), group: "move" },
-      { label: isNode ? "ph:trash Delete" : "ph:trash Delete group", danger: true, run: () => removeBlock(S, key), group: "end" }
-    );
+    items.push(...diagramModel.outline.moveRows(S, helpers, key));
+    items.push({ label: isNode ? "ph:trash Delete" : "ph:trash Delete group", danger: true, run: () => removeBlock(S, key), group: "end" });
     return items;
   }
 
@@ -425,13 +424,7 @@
 
   const stepBlock = (S, key, dir) => key[0] !== "k" && diagramModel.outline.move(S, helpers, key, dir);
 
-  function nestBlock(S, key, into) {
-    if (key[0] === "k") return;
-    const ok = into ? diagramOps.nest(S.m, key) : diagramOps.lift(S.m, key);
-    if (!ok) return say(S, into ? "There is no group just above to nest into." : `${nameOf(S, key)} is not inside a group.`);
-    const parent = diagramOps.parentOf(S.m, key);
-    commit(S, into ? `Nested ${nameOf(S, key)} into ${nameOf(S, diagramOps.key("g", parent))}.` : `Lifted ${nameOf(S, key)} out.`);
-  }
+  const nestBlock = (S, key, into) => diagramModel.outline.nest(S, helpers, key, into);
 
   function removeBlock(S, key) {
     if (key[0] === "k") return;

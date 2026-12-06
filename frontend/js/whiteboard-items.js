@@ -859,7 +859,7 @@
     // or closable box that says it is deleted in its place." The close
     // button removes the object outright rather than leaving a
     // permanently-broken box on the board.
-    el.append("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", "")
+    el.append("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture")
       .on("error", function () {
         d3.select(this).remove();
         if (el.select(".wb-object-deleted").empty()) {

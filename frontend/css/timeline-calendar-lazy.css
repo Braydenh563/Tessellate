@@ -9,10 +9,12 @@
    (its head, three rows and "+n", the gaps and padding), the all-day row
    (head and two rows) and an hour (two rows). */
 .timeline-calendar {
-  --cal-row: 1.25rem;
-  --cal-month-cell: 8rem;
-  --cal-allday: 5rem;
-  --cal-hour: 3rem;
+  /* WCAG 2.2's 24px target at every pointer (measured 20px at 1440 before):
+     the cells grow to hold the rows. */
+  --cal-row: 1.5rem;
+  --cal-month-cell: 9.5rem;
+  --cal-allday: 5.75rem;
+  --cal-hour: 3.5rem;
 }
 .timeline-cal-head {
   display: flex;
@@ -297,16 +299,6 @@
   background: none;
   border-top: 1px solid var(--glass-border);
   border-radius: 0;
-}
-
-/* A finger's rows are WCAG 2.2's 24px, and the cells grow to hold them. */
-@media (pointer: coarse) {
-  .timeline-calendar {
-    --cal-row: 1.5rem;
-    --cal-month-cell: 9.5rem;
-    --cal-allday: 5.75rem;
-    --cal-hour: 3.5rem;
-  }
 }
 
 /* The calendar's loading state is the Timeline list's: five rows of the same

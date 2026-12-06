@@ -1368,10 +1368,23 @@
       entry.pinned ? "Remove from Favourites" : "Add to Favourites (also floats it to the top)",
       async () => {
         const was = Boolean(entry.pinned);
-        await api(`/entries/${entry.id}`, {
-          method: "PUT",
-          body: JSON.stringify({ pinned: !was }),
-        });
+        //: Flipped at once and put back if the server refuses (L-ui-modernisation-333: the star took 0.7 to
+        //: 1.0 s to answer a press).
+        const show = (on) => {
+          button.classList.toggle("is-favourite", on);
+          button.setAttribute("aria-pressed", on);
+          button.title = on ? "Remove from Favourites" : "Add to Favourites (also floats it to the top)";
+        };
+        show(!was);
+        try {
+          await api(`/entries/${entry.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ pinned: !was }),
+          });
+        } catch (error) {
+          show(was);
+          throw error;
+        }
         //: On the global stack, because a mis-click here is silent: the star
         //: changes shape and the note moves to the top of the list, and there
         //: was nothing that put it back. Reported as the undo stack being

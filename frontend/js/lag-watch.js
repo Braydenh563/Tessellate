@@ -369,13 +369,15 @@
   //: renderer) read as a saturated main thread. A 50 ms timer chain tells the two apart, because a thread that is really
   //: busy runs it late: its summed lateness is the blocked time it could see. A second counts as busy only when both agree.
   LAG_IDLE.late = 0;
+  //: Hidden pages stop the chain (the next second restarts it); a visible idle page beats every 100 ms, not 50.
+  LAG_IDLE.beatMs = 100;
   LAG_IDLE.beat = (due) => {
     const I = LAG_IDLE;
-    if (!I.on) return;
+    if (!I.on || document.hidden) return;
     const now = performance.now();
     if (due) I.late += Math.max(0, now - due);
-    const next = now + 50;
-    (I.timers?.st || setTimeout)(() => I.beat(next), 50);
+    const next = now + I.beatMs;
+    (I.timers?.st || setTimeout)(() => I.beat(next), I.beatMs);
   };
   //: Each second, from the sampler's tick: start or stop the idle loop, and count the seconds over budget.
   LAG_IDLE.second = (bucket) => {

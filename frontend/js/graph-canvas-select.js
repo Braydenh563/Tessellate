@@ -190,17 +190,23 @@
     toast(pinned ? `Pinned ${words}.` : `Unpinned ${words}.`);
   }
 
+  //: Lets a lasso's selection go (the dock's X and Escape on the map, L-graph-47); false when there was none.
+  function gcClearSelection(s = gcTab) {
+    if (!s.selected.size) return false;
+    s.selected.clear();
+    gcSelectionChanged(s);
+    gcRequestDraw(s);
+    announce("Selection cleared.");
+    return true;
+  }
+
   function gcSelectedNodes(s = gcTab) {
     return [...s.selected].map((id) => s.byId.get(id)).filter(Boolean);
   }
 
   function gcWireSelectionDock(s = gcTab) {
     const on = (id, fn) => document.getElementById(id)?.addEventListener("click", fn);
-    on("graph-selection-clear", () => {
-      s.selected.clear();
-      gcSelectionChanged(s);
-      gcRequestDraw(s);
-    });
+    on("graph-selection-clear", () => gcClearSelection(s));
     on("graph-selection-pin", () => gcPinSelection(s, true));
     on("graph-selection-unpin", () => gcPinSelection(s, false));
     on("graph-selection-tag", async () => {
@@ -546,5 +552,5 @@
     else done();
   }
 
-  Object.assign(GC, { gcThemeGhost, gcDrawSelection, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
+  Object.assign(GC, { gcClearSelection, gcThemeGhost, gcDrawSelection, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
 })();

@@ -227,3 +227,24 @@ def test_unknown_capabilities_serialise_as_null_not_false(ai_client):
     and JSON `false` would erase that distinction."""
     body = ai_client.get("/models/spec", params={"name": "llama3.2"}).json()
     assert body["supports_tools"] is None
+
+
+def test_a_failed_show_is_not_asked_again_by_the_next_client(monkeypatch):
+    """L-chat-356: a client is made per turn; a slow /api/show cost every turn its full wait."""
+    import requests
+
+    from tessellate.ai import ollama_client
+
+    ollama_client._down_until.clear()
+    seen = []
+
+    def slow(url, json=None, timeout=None):
+        seen.append(timeout)
+        raise requests.ReadTimeout("slow")
+
+    monkeypatch.setattr(ollama_client.requests, "post", slow)
+    for _ in range(3):
+        client = OllamaClient(base_url="http://127.0.0.1:1")
+        assert client.show("m") == {} and client.supports("m", "tools") is None
+    ollama_client._down_until.clear()
+    assert len(seen) == 1 and seen[0][1] <= 2

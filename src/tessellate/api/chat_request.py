@@ -875,6 +875,8 @@ class _Turn:
     marks: dict = field(default_factory=dict)
     answer_text: str = ""
     in_prose: bool = False
+    #: L-chat-350: why a web step failed this turn, "" when none did.
+    web_failed: str = ""
     #: Every note a tool read during the turn is a grounding candidate, not
     #: only the retrieval set: an agent answer that named three notes cited
     #: one before this. `touched` on each tool event names them.

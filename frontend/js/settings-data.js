@@ -558,12 +558,12 @@
   //: (the files or notes it could not read). Said even when nothing was made.
   function importSummary(result) {
     const made = result.imported ?? (result.ids || []).length;
-    const already = result.already || 0;
-    const failed = (result.skipped || []).length;
-    const parts = [`Imported ${nounCount(made, "note")}`];
-    if (already) parts.push(`skipped ${already} already here`);
-    if (failed) parts.push(`${failed} failed`);
-    return `${parts.join(", ")}.`;
+    //: An empty file is left out, not a failure: the status line beside this names it.
+    const empty = (result.skipped || []).filter((line) => /: empty$/.test(line)).length;
+    const failed = (result.skipped || []).length - empty;
+    const parts = [`Imported ${nounCount(made, "note")}`, result.already && `skipped ${result.already} already here`];
+    parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, failed && `${failed} failed`);
+    return `${parts.filter(Boolean).join(", ")}.`;
   }
 
   function undoImport(result, status) {
@@ -1002,9 +1002,9 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-
+  const SETTING_NAMES = { bgArt: "background art" }; //: needs more than a camelCase split (347: "BgArt: on to off")
   function settingName(key) {
-    const words = String(key).replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
 

@@ -478,6 +478,7 @@
     return [
       CM.lint.linter(docCodeLintSource(CM), DOC_LINT_CONFIG),
       CM.lint.lintGutter(),
+      docCompleteEnterKeys(CM),
       CM.autocomplete.autocompletion(config),
       docNativeSnippets(CM, type.ext),
       native ? [] : docCodeCompletionData(CM),
@@ -521,11 +522,15 @@
         CM.state.EditorState.tabSize.of(main.state.tabSize),
         CM.view.EditorView.editorAttributes.of({ class: "doc-split-view doc-content-code" }),
         CM.view.EditorView.contentAttributes.of({ "aria-label": "The same file, second view" }),
+        //: Find belongs to the half the caret is in (L-documents-160): the app's Ctrl+F opens it in the first half only.
+        CM.search.search({ top: true }),
+        CM.search.highlightSelectionMatches(),
         CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({ keydown: (event) => docIdeKeydown(event) })),
         CM.view.keymap.of([
           { key: "Mod-z", run: undo(false) },
           { key: "Mod-y", run: undo(true) },
           { key: "Mod-Shift-z", run: undo(true) },
+          ...CM.search.searchKeymap,
           ...CM.commands.defaultKeymap,
         ]),
       ],

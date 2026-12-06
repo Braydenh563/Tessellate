@@ -3558,9 +3558,11 @@ button.answer-figure-open {
   opacity: 0.8;
 }
 
+/* The bubble is a 14% accent tint (04-chat-dock-appearance.css), not the accent: white ink on it read 1.35:1
+   light (L-ui-modernisation-348). The muted ink is the label's strength on every other bubble. */
 .msg.user .msg-role {
-  color: var(--on-accent);
-  opacity: 0.72;
+  color: var(--muted);
+  opacity: 1;
 }
 
 .msg.assistant {

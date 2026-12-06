@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_LABEL_ALL_MAX, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_ZOOM, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, gcBowPoint, gcEdgeStyle, gcFadeStep, gcFadeToward, gcKeyboardId, gcLabelPlates, gcRequestDraw, gcSmooth, gcStill, gcTab } = GC;
+  const { GC_LABEL_ALL_MAX, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_ZOOM, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, gcBowPoint, gcEdgeStyle, gcFadeStep, gcFadeToward, gcIsNote, gcKeyboardId, gcLabelPlates, gcRequestDraw, gcSmooth, gcStill, gcTab } = GC;
 
   //: A copy of the visible canvas as it is now, for `gcDrawLabels.frame`.
   gcDrawLabels.keep = function (s) {
@@ -415,6 +415,41 @@
     return `${words.join(" ")}…`;
   }
 
+  //: Titles two notes share (INBOX 1300 C41), and those that share a category too (L-graph-49), so a
+  //: name does not walk every note to find out; the cut-name prefixes (`gcLabelTail`) are counted anew.
+  function gcDupTitles(s, nodes) {
+    const count = (key) => {
+      const seen = new Map();
+      for (const node of nodes) if (gcIsNote(node) && node.preview) seen.set(key(node), (seen.get(key(node)) || 0) + 1);
+      return new Set([...seen].filter(([, n]) => n > 1).map(([name]) => name));
+    };
+    s.dupTitles = count((node) => node.preview);
+    s.dupTwinKeys = count((node) => `${node.preview}\u0000${node.category || ""}`);
+    s.cutPrefixes = null;
+  }
+
+  //: **Cut names that read the same keep their ends apart** (L-graph-51: 18 names
+  //: all reading "Weekly review…"). A name cut where another note's cut is the
+  //: same prefix keeps the last few characters, where the titles part. The
+  //: prefixes are counted once per cut length and kept until the next render.
+  function gcLabelTail(text, cut, limit, s) {
+    if (!cut.endsWith("…") || cut === String(text).trim()) return cut;
+    const book = s.cutPrefixes || (s.cutPrefixes = new Map());
+    let counts = book.get(limit);
+    if (!counts) {
+      counts = new Map();
+      for (const n of s.nodes || []) {
+        if (!n.preview) continue;
+        const key = gcLabelCut(n.preview, limit);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+      book.set(limit, counts);
+    }
+    if ((counts.get(cut) || 0) < 2) return cut;
+    const tail = String(text).trim().slice(-7).trimStart();
+    return `${cut.slice(0, Math.max(6, limit - tail.length - 1)).trimEnd()}…${tail}`;
+  }
+
   function gcLabelText(node, s = gcTab) {
     //: A hub (four links or more) has the room of its own halo and is the name
     //: the map is read by, so it keeps ten characters more than the crowd.
@@ -438,8 +473,9 @@
     const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
     //: A title another note shares says where this one is filed, or, filed
     //: together, when it was written (INBOX 1300 C41).
-    if (!s.dupTitles || !s.dupTitles.has(text)) return cut;
-    const twin = (s.nodes || []).some((n) => n !== node && n.preview === text && (n.category || "") === (node.category || ""));
+    if (!s.dupTitles || !s.dupTitles.has(text)) return pointed ? cut : gcLabelTail(text, cut, limit, s);
+    //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
+    const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
     const at = Date.parse(node.created_at || "");
     const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
     return `${cut} (${where})`;
@@ -543,5 +579,5 @@
     return best;
   }
 
-  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
 })();

@@ -153,6 +153,9 @@ def describe_http_error(exc: requests.HTTPError, model: str) -> str:
 #: How long a model request may take to *connect* (ARCH-17): a reachable
 #: server accepts in milliseconds; past this it is off or unreachable.
 CONNECT_TIMEOUT_SECONDS = 1.0
+#: `/api/show` is on the turn's path: a short read, and a failure is not asked again for a minute (L-chat-356).
+SHOW_READ_SECONDS = 2.0
+SHOW_FAILED_HOLD_SECONDS = 60.0
 #: How long a refused connection is remembered. Windows spends about 2 s per
 #: refused attempt on `localhost` (::1, then 127.0.0.1), so a turn that probes,
 #: embeds and files with Ollama off cost ~8 s per stage (owner log, 2026-10-19).
@@ -375,17 +378,21 @@ class OllamaClient(Provider):
         if model in self._shown:
             return self._shown[model]
         info: dict = {}
-        if _is_down(self.base_url):
+        #: L-chat-356: a failed look is remembered across clients (one is made per turn) so a
+        #: slow `/api/show` costs one short wait, not one per turn; unknown means "try tools".
+        failed_key = f"show:{self.base_url}:{model}"
+        if _is_down(self.base_url) or held_off(failed_key):
             return {}
         try:
             response = requests.post(
-                f"{self.base_url}/api/show", json={"model": model}, timeout=(CONNECT_TIMEOUT_SECONDS, 5)
+                f"{self.base_url}/api/show", json={"model": model}, timeout=(CONNECT_TIMEOUT_SECONDS, SHOW_READ_SECONDS)
             )
             response.raise_for_status()
             payload = response.json()
             info = payload if isinstance(payload, dict) else {}
         except (requests.RequestException, ValueError, AttributeError):
-            info = {}
+            hold_off(failed_key, SHOW_FAILED_HOLD_SECONDS)
+            return {}
         self._shown[model] = info
         return info
 

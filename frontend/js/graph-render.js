@@ -502,7 +502,7 @@ function initGraphKeyboard() {
         event.preventDefault();
         return;
       }
-      box.blur();
+      if (!GraphCanvasKit.gcClearSelection(gcTab)) box.blur();
     }
   });
 }

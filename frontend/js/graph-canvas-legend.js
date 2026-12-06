@@ -427,18 +427,28 @@
   //: A plain-language readout of what is on screen. The counts are facts about
   //: this notebook and stay on the line; the sentence explaining how a layout
   //: works is the same every time you read it, so it is the line's tooltip.
-  function graphRenderStats(data, nodes, edges, colourMode, layoutKind) {
+  function graphRenderStats(shown, colourMode, layoutKind, s = GC.s) {
     const line = document.getElementById("graph-stats");
     if (!line) return;
-    const counts = { link: 0, thread: 0, similar: 0, filing: 0, map: 0 };
+    //: Kept so the time slider can say it again for the notes it leaves in
+    //: (L-graph-42).
+    s.statsShown = shown;
+    s.statsColour = colourMode;
+    s.statsLayout = layoutKind;
+    //: The notebook's own notes and lines as the filters leave them. A computed
+    //: layout draws its own filing lines, which are not links (L-graph-41),
+    //: and a tag or entity dot is not a note.
+    const notes = shown.nodes.filter((n) => GC.gcIsNote(n) && GC.gcVisibleAtTime(n, s));
+    const keep = new Set(notes.map((n) => n.id));
+    const edges = shown.edges.filter((e) => keep.has(e.source) && keep.has(e.target));
+    const counts = { link: 0, thread: 0, similar: 0, map: 0 };
     for (const edge of edges) counts[edge.kind] = (counts[edge.kind] || 0) + 1;
-    const noteCount = nodes.filter((n) => !n.isGroup).length;
+    const noteCount = notes.length;
     const parts = [nounCount(noteCount, "note")];
     if (counts.link) parts.push(nounCount(counts.link, "link"));
     if (counts.thread) parts.push(nounCount(counts.thread, "thread"));
     if (counts.similar)
       parts.push(`${counts.similar} similarity line${counts.similar === 1 ? "" : "s"}`);
-    if (counts.filing) parts.push(`${counts.filing} filed under a category`);
     if (counts.map) parts.push(`${counts.map} on a mind map`);
     const shape =
       colourMode === "cluster" && graphStructure
@@ -473,6 +483,11 @@
       ? "No note is linked to another yet. Open a note's link button to join two, or select two notes here and press Link."
       : shape;
     graphSyncLayoutChip(layoutKind);
+  }
+
+  //: The stats line again after a filter the render did not run for (the time slider).
+  function graphRestat(s = GC.s) {
+    if (s.statsShown) graphRenderStats(s.statsShown, s.statsColour, s.statsLayout, s);
   }
 
   //: **The map says which layout it is in when it is not Force.** A saved Tree
@@ -534,6 +549,8 @@
       if (!label) return;
       label.textContent =
         value >= max ? "All time" : `Up to ${new Date(value).toLocaleDateString()}`;
+      //: The slider's value is milliseconds since 1970: its spoken value is the date.
+      slider.setAttribute("aria-valuetext", label.textContent);
     };
     const set = (value) => {
       say(value);
@@ -548,5 +565,26 @@
     GC.graphWireTimePlay(slider, set);
   }
 
-  Object.assign(GC, { gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, graphLegendRove, graphRenderLegend, graphRenderStats, graphSyncTimeSlider });
+  //: **A Show switch that had nothing to add says so** (L-graph-45): Similarity,
+  //: Entities, Documents, Boards, Attachments and Unwritten links drew the same
+  //: map and said nothing, which reads as a broken switch. Only a person's own
+  //: click is judged; a saved view restoring the switches is not.
+  const GRAPH_SHOW_NONE = {
+    "graph-similarity": "No similarity lines yet: they need the meaning index.",
+    "graph-entities": "No people or things found in your notes yet.",
+    "graph-documents": "No documents are linked to a note yet.",
+    "graph-maps": "No boards are linked to a note yet.",
+    "graph-attachments": "No files or pictures are on your notes yet.",
+    "graph-unresolved": "Every [[link]] already has a note.",
+  };
+
+  async function graphShowSwitched(event) {
+    const box = event.currentTarget;
+    const shown = () => `${GC.s.nodes.length}:${GC.s.edges.length}`;
+    const before = shown();
+    await renderGraph();
+    if (event.isTrusted && box.checked && GRAPH_SHOW_NONE[box.id] && before === shown()) toast(GRAPH_SHOW_NONE[box.id], "info");
+  }
+
+  Object.assign(GC, { gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, graphLegendRove, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

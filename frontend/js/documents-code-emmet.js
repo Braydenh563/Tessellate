@@ -185,13 +185,30 @@ function docCssSources(CM) {
 
 //: Tab: the chosen row when the list is open (the ghost text shows which),
 //: else an Emmet abbreviation, else nothing, so the editor's own Tab
-//: indents. Enter is not here: it is the list's, in its own keymap.
+//: indents. Enter is the list's, in its own keymap, but for `docCompleteEnter`.
 function docCompleteTab(view, CM) {
   const ac = CM.autocomplete;
   if (ac.completionStatus(view.state) === "active" && ac.selectedCompletion(view.state)) {
     return ac.acceptCompletion(view);
   }
   return docEmmetExpandAtCaret(view, CM);
+}
+
+//: Enter with the list open and the chosen row the very word already typed (`return x` with only `x` listed):
+//: the list closes and Enter is a new line. Taken, it added nothing and the next line typed onto this
+//: one (`return xy = f(1)`, audit 1206 row 5). Any other row, or a snippet, is still the list's.
+function docCompleteEnter(view, CM) {
+  const ac = CM.autocomplete;
+  const chosen = ac.completionStatus(view.state) === "active" ? ac.selectedCompletion(view.state) : null;
+  if (!chosen || chosen.apply) return false;
+  const head = view.state.selection.main.head;
+  if (view.state.sliceDoc(Math.max(0, head - chosen.label.length), head) !== chosen.label) return false;
+  ac.closeCompletion(view);
+  return false;
+}
+
+function docCompleteEnterKeys(CM) {
+  return CM.state.Prec.highest(CM.view.keymap.of([{ key: "Enter", run: (view) => docCompleteEnter(view, CM) }]));
 }
 
 function docGhostPlugin(CM) {
@@ -563,7 +580,15 @@ function docIndentGuides(CM, unit) {
   //: changes, not on every geometry change (a key that adds a line is one;
   //: 173 ms of a 20-key run at 4x, audit 1031 CE3).
   const spaceFont = (view) => getComputedStyle(view.contentDOM).font;
-  const measureSpace = (view, font = spaceFont(view)) => {
+  //: The editor's own character and line sizes say the face moved without a style read
+  //: (the read was 178 ms of 20 wheel turns at 4x in a 20,000-line file, audit 1206 row 7).
+  const faceKey = (view) => `${view.defaultCharacterWidth}|${view.defaultLineHeight}`;
+  const measureSpace = (view, font) => {
+    const keys = (docIndentGuides.keys ||= new WeakMap());
+    const key = faceKey(view);
+    if (font === undefined && keys.get(view.contentDOM) === key) return;
+    keys.set(view.contentDOM, key);
+    font ??= spaceFont(view);
     const seen = (docIndentGuides.fonts ||= new WeakMap());
     if (seen.get(view.contentDOM) === font) return;
     seen.set(view.contentDOM, font);
@@ -662,34 +687,52 @@ docIndentGuides.depths = (texts, unit) => {
 const DOC_BRACKET_NOT_CODE = /String|string|Comment|comment|RegExp|regexp|^Text$|AttributeValue|^Escape$|^meta$/;
 
 //: `[position, depth]` for each bracket of `text` from `start` on, the depth
-//: counted from the top; `inCode(i)` says whether position `i` is code.
-function docBracketDepths(text, start, inCode) {
+//: counted from the top; `inCode(i)` says whether position `i` is code. `base`
+//: is where `text` begins in the document and `depth0` the depth there, so a
+//: scan resumes where the last one stopped (the result's `depth` is the depth
+//: it ended at).
+function docBracketDepths(text, start, inCode, base = 0, depth0 = 0) {
   const found = [];
-  let depth = 0;
+  let depth = depth0;
   for (let i = 0; i < text.length; i += 1) {
     const open = "([{".indexOf(text[i]);
     const close = open < 0 ? ")]}".indexOf(text[i]) : -1;
     if (open < 0 && close < 0) continue;
-    if (!inCode(i)) continue;
+    if (!inCode(base + i)) continue;
     if (close >= 0) depth = Math.max(0, depth - 1);
-    if (i >= start) found.push([i, depth]);
+    if (base + i >= start) found.push([base + i, depth]);
     if (open >= 0) depth += 1;
   }
+  found.depth = depth;
   return found;
+}
+
+//: Every bracket from the top to `end`, kept for one document and parse: a
+//: scroll asks for more of the same file, so it counts only the text past
+//: where the last scan stopped (a 20,000-line file scrolled was a scan from
+//: offset 0 per frame, 311 ms of 461 at 4x, audit 1206 row 7). `cache` is
+//: `{doc, tree, upto, depth, found}`; the result is the brackets in `[from, end)`.
+function docBracketScan(cache, state, from, end, tree) {
+  if (cache.doc !== state.doc || cache.tree !== tree) Object.assign(cache, { doc: state.doc, tree, upto: 0, depth: 0, found: [] });
+  if (end > cache.upto) {
+    const inCode = (i) => !DOC_BRACKET_NOT_CODE.test(tree.resolveInner(i, 1).name);
+    const more = docBracketDepths(state.sliceDoc(cache.upto, end), 0, inCode, cache.upto, cache.depth);
+    cache.found.push(...more);
+    Object.assign(cache, { upto: end, depth: more.depth });
+  }
+  return cache.found.filter(([i]) => i >= from && i < end);
 }
 
 function docBracketColours(CM) {
   if (docBracketColourCache) return docBracketColourCache;
   const { Decoration, ViewPlugin } = CM.view;
   const marks = [0, 1, 2].map((k) => Decoration.mark({ class: `cm-bracket-${k}` }));
-  const build = (view) => {
+  const build = (view, cache) => {
     const ranges = view.visibleRanges;
     if (!ranges.length) return Decoration.none;
     const end = ranges[ranges.length - 1].to;
     if (end > DOC_CHECK_MAX_CHARS) return Decoration.none;
-    const tree = CM.language.syntaxTree(view.state);
-    const inCode = (i) => !DOC_BRACKET_NOT_CODE.test(tree.resolveInner(i, 1).name);
-    const found = docBracketDepths(view.state.sliceDoc(0, end), ranges[0].from, inCode);
+    const found = docBracketScan(cache, view.state, ranges[0].from, end, CM.language.syntaxTree(view.state));
     return Decoration.set(found.map(([i, depth]) => marks[depth % 3].range(i, i + 1)));
   };
   //: **Mapped on a keystroke, counted again once the typing pauses** (audit
@@ -704,19 +747,20 @@ function docBracketColours(CM) {
       constructor(view) {
         this.view = view;
         this.timer = 0;
-        this.decorations = build(view);
+        this.scanned = {};
+        this.decorations = build(view, this.scanned);
       }
       update(update) {
         const moved = CM.language.syntaxTree(update.startState) !== CM.language.syntaxTree(update.state);
         if (update.docChanged) this.decorations = this.decorations.map(update.changes);
         if (update.docChanged || moved) this.later();
-        else if (update.viewportChanged) this.decorations = build(update.view);
+        else if (update.viewportChanged) this.decorations = build(update.view, this.scanned);
       }
       later() {
         clearTimeout(this.timer);
         this.timer = setTimeout(() => {
           this.timer = 0;
-          this.decorations = build(this.view);
+          this.decorations = build(this.view, this.scanned);
           this.view.dispatch({});
         }, 200);
       }

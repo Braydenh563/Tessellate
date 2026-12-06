@@ -500,12 +500,16 @@ onSurface("notes", () => {
     showAskAsOf(false);
     $("question").focus();
   });
-  $("entry-content").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      saveEntry();
-    }
-  });
+  //: Ctrl+Enter saves from every field of the form, as it does in the capture card (L-ui-modernisation-329:
+  //: the title and tags boxes ignored it); Ctrl+S is the registry's `save` chord, which reaches the Save button.
+  for (const id of ["entry-title", "entry-content", "entry-tags"]) {
+    $(id).addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        saveEntry();
+      }
+    });
+  }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
@@ -611,7 +615,10 @@ function saveWhatIsInFront() {
 
 //: Item 9: a key within 1.5 s of typing in an editor is not a command. The
 //: document editor stops its letters at its host and sets this itself.
-const typingBurst = { at: 0 };
+const typingBurst = { at: 0, closedAt: 0 };
+//: A field that closes (Enter, Escape, blur, a row redrawn under it) ends a spell too: no single key is a command for 300 ms
+//: after (L-ui-modernisation-349: naming a chat folder "Pets" and pressing Enter opened Settings on the next letters).
+document.addEventListener("focusout", (e) => (typingBurst.closedAt = inEditable(e.target) ? performance.now() : typingBurst.closedAt), true);
 //: Which chords a press passes over once an editor already answered; split from the keydown handler.
 typingBurst.skips = (id, e) => {
   //: INBOX 321: on an open board the same chord duplicates the selection.
@@ -773,7 +780,7 @@ document.addEventListener("keydown", (e) => {
     typingBurst.at = now;
     if (e.key !== "Escape") return;
   }
-  const burst = e.key.length === 1 && now - typingBurst.at < 1500 && (typingBurst.at = now);
+  const burst = e.key.length === 1 && (now - typingBurst.at < 1500 || now - typingBurst.closedAt < 300) && (typingBurst.at = now);
   //: `boardOwns`: a key the open board answers itself (`wbOwnsChord`), such
   //: as a letter typed while a new map topic is still being made.
   const boardOwns = typeof wbOwnsChord === "function" && wbOwnsChord(e);

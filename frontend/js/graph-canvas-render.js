@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcEnsureCanvas, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendRove, graphRenderLegend, graphRenderStats, graphSyncTimeSlider } = GC;
+  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcDupTitles, gcEnsureCanvas, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendRove, graphRenderLegend, graphRenderStats, graphRestat, graphSyncTimeSlider } = GC;
 
   // --- the render ------------------------------------------------------------------
 
@@ -283,6 +283,7 @@
       //: Filtered only when the data had notes: an empty notebook reaches this
       //: branch too, and said "All 0 notes are filtered out" (INBOX 472).
       gcShowEmpty(true, data.nodes.length ? { data, s, groups } : null);
+      graphRenderStats({ nodes: [], edges: [] }, colourMode, graphLayout(), s);
       //: And the overview goes with the map, as it does for an empty notebook:
       //: it would otherwise go on drawing the last visit's dots beside a
       //: message saying there is nothing on the map.
@@ -420,11 +421,8 @@
     }
     const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
     for (const node of nodes) node._hub = !s.tree && !node.isGroup && node._links >= hubMin;
-    //: Titles two notes or more share (INBOX 1300 C41, two "Ice Breakers:"
-    //: with nothing to tell them apart): `gcLabelText` adds where each is.
-    const titleCount = new Map();
-    for (const node of nodes) if (gcIsNote(node) && node.preview) titleCount.set(node.preview, (titleCount.get(node.preview) || 0) + 1);
-    s.dupTitles = new Set([...titleCount].filter(([, n]) => n > 1).map(([title]) => title));
+    //: Titles (and title plus category) that two notes or more share: `gcLabelText` adds where each is.
+    gcDupTitles(s, nodes);
     if (!s.tree) gcSeedSpiral(s, nodes, width, height);
     // Everything the worker could still be about is now gone: whatever it says
     // next is about the previous node array and is dropped on arrival.
@@ -474,12 +472,13 @@
       });
     }
 
-    graphRenderStats(data, nodes, edges, colourMode, s.layoutKind);
+    graphRenderStats({ nodes: visibleNodes, edges: visibleEdges }, colourMode, s.layoutKind, s);
     graphSyncTimeSlider(data, (cutoff) => {
       //: Not a frame for a cut-off that did not change (a tab return re-syncs the slider at its end: one of
       //: the full frames of the second after it, L-graph-20 G29).
       if ((s.timeCutoff ?? null) === (cutoff ?? null) && s.timeCutoff !== undefined) return;
       s.timeCutoff = cutoff;
+      graphRestat(s);
       gcRequestDraw(s);
     });
     fillTracePickers(nodes);

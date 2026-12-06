@@ -113,7 +113,8 @@ def _untag(text: str) -> dict | None:
         return {**found, "intent": "untag"} if found else None
     tags, target = split
     tail = _TAG_TAIL.search(tags)
-    if verb.lower() not in ("untag", "unlabel") and not (lead or tail):
+    #: "remove #books from the dune note": a #token is a tag, whatever the verb (L-chat-348).
+    if verb.lower() not in ("untag", "unlabel") and not (lead or tail or tags.lstrip().startswith("#")):
         return None
     tags = _tags(_drop_article(tags[: tail.start()] if tail else tags))
     found = _target(target)
@@ -256,6 +257,9 @@ def _append(text: str) -> dict | None:
     if needs_list and not (found and (named or target.lower().rstrip().endswith(("note", "entry")))):
         return None
     words = words.strip(" '\"“”")
+    #: "add #books to the dune note" tags it; the #token is never the words of an append (L-chat-348).
+    if found and found.get("single", True) and re.fullmatch(r"(?:#[\w-]+\s*)+", words):
+        return {"intent": "tag", **found, "tags": _tags(words)}
     if found and found.get("single", True) and words:
         return {"intent": "append", **found, "single": True, "content": _cap(words)}
     return None
@@ -455,10 +459,21 @@ def _every_act(command: str, now: datetime, locale: str | None) -> dict | None:
     return _reminder(f"remind me every {found.group('day')} to {found.group('act')}", now, locale) if found else None
 
 
+#: L-chat-347: chatter before the act ("hey, ", "ok, ", "atlas, ", "hey atlas ") is not part of it; any run
+#: of these words, each with its comma, goes once before every reader below.
+_CHATTER = lazy_compile(r"^\s*(?:(?:hey|hi|hello|hiya|yo|ok|okay|alright|um+|uh+|erm|atlas)\b[\s,.!:;-]*)+", re.I)
+
+
+def _without_chatter(text: str) -> str:
+    """`text` without its greeting, filler and the assistant's name; unchanged when nothing else is left."""
+    rest = _CHATTER.sub("", text, count=1)
+    return rest if rest.strip() else text
+
+
 def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     """The command `text` is, as {"intent", ...arguments}, or None. `locale`
     orders a numeric date in a reminder ("3/4"); none reads day first."""
-    command, question, polite, urgent = _fold_urgent(text)
+    command, question, polite, urgent = _fold_urgent(_without_chatter(text))
     if not command or composer_calendar.bulk(command):
         return None
     command = composer_calendar.restate(command)
@@ -482,6 +497,20 @@ _BARE_CALL = lazy_compile(
 )
 #: What a lower-case "call X" is not a person: a pronoun, a time or a place.
 _NOT_A_PERSON = frozenset({"me", "it", "us", "back", "them", "him", "her", "you", "again", "later", "now", "today", "tomorrow", "tonight", "home", "off", "out", "up", "down", "in", "over", "this", "that", "these", "those", "ahead", "away"})
+
+
+def _move_or_reschedule(text: str, now: datetime, locale: str | None) -> dict | None:
+    """"move the doctor appointment to Saturday" names a time, not a category: it
+    reschedules, and a move never makes a category called "Saturday" (L-chat-328)."""
+    found = _move(text)
+    if found is None or re.search(r"\b(?:category|folder)\b", text, re.I):
+        return found
+    due = _time_of(found["category"], now, locale)
+    if due is None:
+        return found
+    if found.get("these") or not found.get("about"):
+        return None
+    return {"intent": "reschedule", "about": found["about"], "due_at": due, "said": found["category"]}
 
 
 def _bare_call(text: str, now: datetime, locale: str | None) -> dict | None:
@@ -512,7 +541,7 @@ def _bare_event(text: str, now: datetime, locale: str | None) -> dict | None:
 
 def _read_folded(command: str, question: bool, polite: bool, urgent: bool, now: datetime, locale: str | None) -> dict | None:
     for reader in (address.read_set, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, chat_acts.read, template_acts.read, goal_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
-                   task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, _move, _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
+                   task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, lambda t: _move_or_reschedule(t, now, locale), _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
                    _append, _similar, _summarise, open_acts.read, _navigate, _find):
         found = reader(command)
         if found is None:

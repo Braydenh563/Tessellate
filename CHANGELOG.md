@@ -7,6 +7,52 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- 'move X to <day>' reschedules, never files under a day. L-chat-328.
+- Tighten the complexity ratchet to the measured count. L-general-167.
+- Bound the surface templates' bytes. L-general-159.
+- Ratchet the count of JS functions over 100 lines. L-general-168.
+- Hold the ui_state backup 15 s, flush on hide. L-general-164.
+- Skip suggestion placement while the box is empty. L-general-157.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-41.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-42.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-43.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-45.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-47.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-49.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-51.
+- A negative act table, #tags route to tag acts, 'in the X note that' appends. L-chat-348.
+- Strip greetings, fillers and the assistant's name once before the act readers. L-chat-347.
+- The chat stream beats every 5 s while the model is silent. L-chat-357.
+- A failed web step is said once in the answer and in the Why trail. L-chat-350.
+- Memoise the spelling distance so a repeated word is searched once. L-chat-364.
+- A slow /api/show is asked once a minute, with a 2 s read. L-chat-356.
+- Regenerate with lists chat-capable models only. L-chat-361.
+- A web tool that is off names the Web search pane. L-chat-363.
+- Memory meter counts the memory block, not the default persona. L-chat-359.
+- L-ui-modernisation-358, 366: keep to the ratchets (row recipe selector, settings-data line cap). L-ui-modernisation-358.
+- Phone persona faces 44px, model badges wrap. L-ui-modernisation-365.
+- Onboarding dialog named by its heading; empty file is not a failure. L-ui-modernisation-366.
+- One menu runner returns focus after every action. L-ui-modernisation-325.
+- Notes empty state follows state, meaning-search 503 falls back. L-ui-modernisation-324.
+- Favourite flips at once, rolls back on error. L-ui-modernisation-333.
+- Say a note is over the limit before Save. L-ui-modernisation-331.
+- Finder counts the matches, not the page. L-ui-modernisation-330.
+- One save chord pair on every note-saving surface. L-ui-modernisation-329.
+- Notes sidebar rows are tree items. L-ui-modernisation-327.
+- Link to another opens the note picker. L-ui-modernisation-328.
+- Notes sidebar is one exclusive choice. L-ui-modernisation-323.
+- Tour.js and settings-data.js back under their caps; two source-text docstrings say why. L-ui-modernisation-346.
+- A closing name field returns focus to its row; single keys hold 300 ms after a field closes. L-ui-modernisation-349.
+- Copy restores focus and says Copied, sidebar fold reports aria-expanded, Guide New chat has Undo. L-ui-modernisation-351.
+- Attach-accept loads on the desk window. L-ui-modernisation-350.
+- Focus lands on a control after menu, export and gallery actions. L-whiteboard-100.
+- Gallery empty copy, touch select hint, named undo toast, shorter edit row. L-whiteboard-99.
+- Toasts stand above the board's zoom cluster. L-whiteboard-98.
+- Shift+F10 opens a board item's menu; a shape tool's Enter places the shape. L-whiteboard-96.
+- Ctrl+Enter inserts a parent while typing too. L-whiteboard-95.
+- A kind's Add is the same dropdown menu as the flowchart's, not a modal sheet. L-documents-137.
+- The move rows live in diagram-outline.js (builder back under its 12 KB gzip budget). L-documents-170.
+- Block menu dims rows that cannot act; undo and redo name the change. L-documents-171.
 - Graph, a pin or a moved pinned note the server refuses to save is now said ("Couldn't pin that note: ..."), where it looked pinned and was gone after a reload. L-graph-48.
 - Graph, focus mode's toasts read "Focus mode on. Showing this note and its neighbours." and "Left focus mode." (were title case and US spelling). L-graph-44.
 - Graph, Enter then Escape on a note keeps the keyboard on that note; the next arrow key starts from it, not from the first note in the map (keyboard note after Escape: 1 to the note opened). L-graph-40.
@@ -14,6 +60,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph, on a touch screen a drag that starts on a note moves the note again (it panned the map: `d3.pointer` reads no point from a TouchEvent); two fingers are always the pinch (390x844: note moved 0 to 75 world units, camera 77 px to 0; pinch ratio 3.5). L-graph-35.
 - Graph, a toast no longer sits on the zoom buttons: `toastLift` ran on every toast and took away the graph's lift; the graph now registers its lift with it (zoom buttons covered by a toast, 1440: 2 of 4 to 0, 390: 3 of 4 to 0). L-graph-34.
 - Graph, the note popup's Save over a newer save from another window now asks (Keep mine, Take theirs, Not now) instead of replacing it: the popup sends the hash it opened on (driven: PUT 409 then the conflict card, the other window's line kept). L-graph-33.
+- Fixed: changing a document's file type says so and can be undone (L-documents-163).
+- Fixed: setting a breakpoint is announced to screen readers and the marker and empty lane say what they are (L-documents-162).
+- Fixed: the code find panel says which match it is on, such as 2 of 4 (L-documents-161).
+- Fixed: Ctrl+F in the second half of a split code view opens find there, not in the first half (L-documents-160).
+- Fixed: the Insert today's date command no longer shows a fixed example date in its name (L-documents-159).
+- Fixed: a code file's shortcut sheet and command palette no longer list prose commands that do nothing there (L-documents-158).
+- Fixed: a Run script that leaves a setInterval going now stops at the ten second limit instead of waiting on timers for ever (L-documents-157).
+- Fixed: an HTML preview can no longer draw an input prompt in the app's run log (L-documents-156).
+- Fixed: the Run console prints console.table, dir, assert, trace, count, time and group, shows Map and Set by their entries and drops %c (L-documents-155).
+- Fixed: the code editor minimap no longer logs a content security policy error for every font it measures (L-documents-154).
+- Code editor, a test now holds the phone ⋯ menu to its three code rows (Format, Snippets, Assistant); the audit's claim that no menu reached them did not reproduce (L-documents-153).
+- Code editor, Enter in a completion list that holds only the word already typed is a new line, no longer a no-op that glued the next line onto this one (L-documents-150).
+- Code editor, downloading a code document keeps the dot in its name: greet.py saves as greet.py, not greetpy.py (L-documents-149).
+- Code editor, a 20,000-line file scrolls and types lighter: bracket colours count only the text past the last scan instead of from offset 0, the space width is not re-read on a scroll, and a code file is no longer scanned for front matter on each key (L-documents-152).
+- Code editor, an HTML preview can no longer open a WebRTC connection from its own page (STUN packets to a local socket 4 to 0); a nested frame can still, which has its own ledger row (L-documents-151).
+- Code editor, typing in a type picker filter no longer moves the focus to a row: the menu type-ahead ignores keys typed in a text field, for every menu with a filter (L-documents-148).
+- Code editor, a run whose tab went away no longer stays in Activity as running: the lease prune now ends its ledger run as "ended: tab closed" (L-documents-147).
 - Companion, the corner figure no longer re-perches for each editor view or document you flick through: a perch gone or a control under it must hold for 0.6 s before it moves, and layout moves come once in 3 s at most (390 wide, 10 documents and 20 view switches in 15 s: 15 moves to 4, 83 position changes to 18; 1024 wide: 23 moves to 5). L-ui-modernisation-317.
 - Companion, the idle frame timing added for L-ui-modernisation-318 no longer runs under "Still when idle" (its first two quiet seconds were timed, a frame loop inside companionperf's idle window): Atlas idle +0.129 to +0.092 ms a frame, CI had 0.290 against 0.2.
 

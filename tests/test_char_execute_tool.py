@@ -128,3 +128,13 @@ def test_a_claim_the_notebook_does_not_show_becomes_an_error(app_state, session,
     monkeypatch.setattr(tool_run.verify, "check", lambda s, n, a, r: "it did not hold")
     assert tool_run.execute_tool(session, name, {"n": 1}) == {"error": "it did not hold"}
     assert _audit(session) == []
+
+
+def test_a_web_tool_off_names_the_web_search_pane(app_state, session):
+    """L-chat-363: the switch for read_url is under Settings, Web search."""
+    from tessellate.ai.tools import tool_sets
+
+    assert tool_sets.off_pane("read_url") == "Web search"
+    assert tool_sets.off_pane("search_notes") == "Tools it can use"
+    error = tool_run.execute_tool(session, "read_url", {"url": "https://example.com"})["error"]
+    assert error == "The 'read_url' tool is turned off in Settings, Web search"

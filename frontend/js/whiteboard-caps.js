@@ -375,5 +375,34 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { WB_CAP_KINDS, wbDragBox, wbEllipseDrawD, wbSnap45, wbClosedShapeD, wbCapSizeFields, wbShaftEnd, wbCapPath, wbShowCapSizes, wbCursorForTool });
+  //: **A shape tool's Enter places it** (L-whiteboard-96): R then Enter drops a
+  //: 160 by 120 shape at the view centre, as N, T and F place theirs.
+  async function wbPlaceShapeAtCentre(tool) {
+    const [cx, cy] = wbViewCentre();
+    const box = { x: cx - 80, y: cy - 60, w: 160, h: 120 };
+    const d = tool === "circle" ? wbEllipseDrawD(box.x, box.y, box.x + box.w, box.y + box.h) : wbClosedShapeD(tool, box);
+    if (!d) return;
+    const more = WB_MORE_SHAPES[tool];
+    const blob = { d, color: currentStrokeColor, width: Number(document.getElementById("wb-stroke-width")?.value) || 3, shape: more ? "custom" : tool };
+    if (more?.area) blob.label_area = more.area;
+    if (window.currentDashStyle !== "solid") blob.dash = window.currentDashStyle;
+    if (window.currentStrokeNone) blob.noStroke = true;
+    if (!window.currentFillNone) Object.assign(blob, { fill: window.currentFillColor, fillOpacity: window.currentFillOpacity / 100 });
+    const drawn = wbFmtState.board?.withDefaults("shape", blob, { fillable: true }) ?? blob;
+    try {
+      const res = await apiJson("/whiteboard/sketches", {
+        method: "POST",
+        body: JSON.stringify({ data: JSON.stringify(drawn), x: 0, y: 0, z: wbStackNewZ("sketch"), board_id: window.currentBoardId }),
+      });
+      wbState.sketches.push(res);
+      wbPushUndo({ action: "create", kind: "sketch", id: res.id });
+      renderWhiteboardNow();
+      wbSelectToolRef?.("select");
+      selectWbItem("sketch", res.id);
+    } catch (err) {
+      toast(voiceLine("failed", "save that drawing", err.message), true);
+    }
+  }
+
+  Object.assign(window, { WB_CAP_KINDS, wbDragBox, wbEllipseDrawD, wbSnap45, wbClosedShapeD, wbPlaceShapeAtCentre, wbCapSizeFields, wbShaftEnd, wbCapPath, wbShowCapSizes, wbCursorForTool });
 })();

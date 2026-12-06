@@ -91,6 +91,12 @@ MEMORY_PAGE_SIZE = 1000
 MEMORY_PAGE_SIZE_MAX = 1000
 
 
+def _memory_block_chars(session: Session) -> int:
+    """Characters the memory block adds, not the default persona it sits on (L-chat-359)."""
+    base = "\u0000"
+    return max(0, len(memory.persona_with_memory(session, base).strip()) - len(base))
+
+
 @router.get("/memory")
 def list_memory(
     response: Response,
@@ -111,7 +117,7 @@ def list_memory(
         # so a long-standing list quietly stops including its oldest entries.
         # Showing the budget beats letting someone wonder why rule 41 is ignored.
         "budget_chars": memory.MEMORY_STREAM_BUDGET_CHARS,
-        "in_prompt": len(memory.persona_with_memory(session, "").strip()),
+        "in_prompt": _memory_block_chars(session),
     }
 
 

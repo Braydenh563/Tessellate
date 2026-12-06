@@ -14,7 +14,15 @@ def test_the_upload_hand_off_has_its_body() -> None:
     wiring = raw_with_pieces("settings-wiring.js")
     accept = (JS / "attach-accept.js").read_text(encoding="utf-8")
     assert "return handleFileUpload.run(textarea, files);" in wiring
-    assert "handleFileUpload.run = async function (textarea, files) {" in accept
+    assert "const run = async function (textarea, files) {" in accept and "window.handleFileUpload.run = run;" in accept
     # The staged path and the inline upload both survive the move.
     assert 'const canStage = textarea.id === "entry-content";' in accept
     assert 'apiJson("/media/upload"' in accept
+
+
+def test_attach_accept_loads_on_the_desk_window_where_handle_file_upload_does_not_exist():
+    """L-ui-modernisation-350: the desk page has no capture-upload.js, so an unguarded `handleFileUpload.run =`
+    threw ReferenceError on the card's open and ATTACH_ACCEPT was never defined for capture-stage.js."""
+    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "attach-accept.js").read_text(encoding="utf-8")
+    assert 'if (window.handleFileUpload) window.handleFileUpload.run = run;' in text
+    assert "\n  handleFileUpload.run = async" not in text

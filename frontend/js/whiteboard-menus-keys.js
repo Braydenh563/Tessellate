@@ -134,6 +134,16 @@
       return { editKey };
   }
 
+  //: Shift+F10 and the Menu key open a board item's own menu, as the right-click does (L-whiteboard-96).
+  function wbOpenItemMenuByKey(e) {
+    if (!((e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) && wbSelectedItem && !wbIsMap())) return false;
+    const box = wbInstances.query(`[data-id="${wbSelectedItem.id}"]`)?.getBoundingClientRect();
+    if (!box || box.width <= 0) return false;
+    e.preventDefault();
+    wbOpenContextMenuFor(wbSelectedItem.kind, wbSelectedItem.id, box.left + box.width / 2, box.bottom + 4);
+    return true;
+  }
+
   function wbMenusKeydownPart4({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, e, editKey, selectWbTool }) {
       //: Enter on one selected shape types into it (decision 12; tldraw's key).
       if (editKey && wbSelectedItem?.kind === "sketch" && wbMultiSelection.size <= 1) {
@@ -156,6 +166,7 @@
           return null;
         }
       }
+      if (wbOpenItemMenuByKey(e)) return null;
       if (e.key === "Enter" && wbSelectedItem?.kind === "node") {
         e.preventDefault();
         wbMindMapAddSibling(wbSelectedItem.id);

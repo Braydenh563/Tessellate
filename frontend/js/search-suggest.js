@@ -385,7 +385,9 @@
       announce(nounCount(items.length, "suggestion"));
     }
     if (!items.length) state.announced = 0;
-    placeSearchSuggest();
+    //: An empty box is hidden: nothing to measure, so a note editor's keystrokes force no layout (L-general-157).
+    if (items.length) placeSearchSuggest();
+    else state.ghost.classList.add("hidden");
   }
 
   //: **The box can move after the list opens**: a dock re-flowing as a tab
@@ -397,7 +399,8 @@
   //: (tests/test_frontend_wake_sources.py), and an open list is idle.
   function placeSearchSuggestSoon() {
     const state = searchSuggest;
-    for (const ms of [120, 400]) setTimeout(() => searchSuggest === state && placeSearchSuggest(), ms);
+    if (!state.items?.length) return;
+    for (const ms of [120, 400]) setTimeout(() => searchSuggest === state && state.items?.length && placeSearchSuggest(), ms);
   }
 
   //: Put a suggestion in the box. `commit` is a press: the box's own search

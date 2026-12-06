@@ -61,53 +61,98 @@
   //: more. 8px either side of the line on screen at any zoom.
   const GC_PEEK_KINDS = new Set(["link", "thread", "similar", "map"]);
 
-  function gcEdgeAtWorld(x, y, s = gcTab) {
-    const tolerance = 8 / ((s.transform && s.transform.k) || 1);
-    let best = null;
-    let bestDistance = tolerance;
+  //: **Lines are found by a grid, not a walk of every line** (L-graph-49: 210 ms of
+  //: the 2,000-note hover profile). Each peekable line is filed in the 128-unit
+  //: cells its box (ends and bow) covers; a point reads only its own cells. The
+  //: grid is kept for as long as the quadtree it was built with is current, so it
+  //: is rebuilt exactly when a position may have moved, and a map at rest builds it once.
+  const GC_EDGE_CELL = 128;
+  function gcEdgeGrid(s) {
+    const tree = gcTreeIndex(s);
+    if (s.edgeGrid && s.edgeGrid.tree === tree && s.edgeGrid.edges === s.edges) return s.edgeGrid;
+    const cells = new Map();
     const curved = !s.tree && gcCurvedLinks(s);
     for (const edge of s.edges) {
       if (!GC_PEEK_KINDS.has(edge.kind)) continue;
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-      //: A line whose box (its ends, and the bow a curve stays inside) is out of
-      //: reach is passed over before any distance is measured.
       const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
-      if (
-        x < Math.min(a.x, b.x, c.x) - tolerance ||
-        x > Math.max(a.x, b.x, c.x) + tolerance ||
-        y < Math.min(a.y, b.y, c.y) - tolerance ||
-        y > Math.max(a.y, b.y, c.y) + tolerance
-      ) {
-        continue;
-      }
-      if (!gcVisibleAtTime(a, s) || !gcVisibleAtTime(b, s)) continue;
-      let distance;
-      if (curved) {
-        //: Sampled along the curve it is drawn as: eight steps are a pixel or
-        //: two of error on a 150px line, well inside the tolerance.
-        distance = Infinity;
-        for (let i = 0; i <= 8; i++) {
-          const u = i / 8;
-          const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * c.x + u * u * b.x;
-          const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * c.y + u * u * b.y;
-          distance = Math.min(distance, Math.hypot(px - x, py - y));
+      const x0 = Math.floor(Math.min(a.x, b.x, c.x) / GC_EDGE_CELL);
+      const x1 = Math.floor(Math.max(a.x, b.x, c.x) / GC_EDGE_CELL);
+      const y0 = Math.floor(Math.min(a.y, b.y, c.y) / GC_EDGE_CELL);
+      const y1 = Math.floor(Math.max(a.y, b.y, c.y) / GC_EDGE_CELL);
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cy = y0; cy <= y1; cy++) {
+          const key = cx * 100003 + cy;
+          const list = cells.get(key);
+          if (list) list.push(edge);
+          else cells.set(key, [edge]);
         }
-      } else {
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const lengthSq = dx * dx + dy * dy || 1;
-        let t = ((x - a.x) * dx + (y - a.y) * dy) / lengthSq;
-        t = Math.max(0, Math.min(1, t));
-        distance = Math.hypot(a.x + t * dx - x, a.y + t * dy - y);
       }
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = edge;
+    }
+    s.edgeGrid = { tree, edges: s.edges, cells, curved };
+    return s.edgeGrid;
+  }
+
+  function gcEdgeAtWorld(x, y, s = gcTab) {
+    const tolerance = 8 / ((s.transform && s.transform.k) || 1);
+    let best = null;
+    let bestDistance = tolerance;
+    const { cells, curved } = gcEdgeGrid(s);
+    const seen = new Set();
+    const cx0 = Math.floor((x - tolerance) / GC_EDGE_CELL);
+    const cx1 = Math.floor((x + tolerance) / GC_EDGE_CELL);
+    const cy0 = Math.floor((y - tolerance) / GC_EDGE_CELL);
+    const cy1 = Math.floor((y + tolerance) / GC_EDGE_CELL);
+    for (let cx = cx0; cx <= cx1; cx++) {
+      for (let cy = cy0; cy <= cy1; cy++) {
+        for (const edge of cells.get(cx * 100003 + cy) || []) {
+          if (seen.has(edge)) continue;
+          seen.add(edge);
+          const distance = gcEdgeDistance(edge, x, y, tolerance, curved, s);
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            best = edge;
+          }
+        }
       }
     }
     return best;
+  }
+
+  function gcEdgeDistance(edge, x, y, tolerance, curved, s) {
+    const a = edge.source;
+    const b = edge.target;
+    //: A line whose box (its ends, and the bow a curve stays inside) is out of
+    //: reach is passed over before any distance is measured.
+    const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
+    if (
+      x < Math.min(a.x, b.x, c.x) - tolerance ||
+      x > Math.max(a.x, b.x, c.x) + tolerance ||
+      y < Math.min(a.y, b.y, c.y) - tolerance ||
+      y > Math.max(a.y, b.y, c.y) + tolerance
+    ) {
+      return Infinity;
+    }
+    if (!gcVisibleAtTime(a, s) || !gcVisibleAtTime(b, s)) return Infinity;
+    if (curved) {
+      //: Sampled along the curve it is drawn as: eight steps are a pixel or
+      //: two of error on a 150px line, well inside the tolerance.
+      let distance = Infinity;
+      for (let i = 0; i <= 8; i++) {
+        const u = i / 8;
+        const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * c.x + u * u * b.x;
+        const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * c.y + u * u * b.y;
+        distance = Math.min(distance, Math.hypot(px - x, py - y));
+      }
+      return distance;
+    }
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const lengthSq = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / lengthSq));
+    return Math.hypot(a.x + t * dx - x, a.y + t * dy - y);
   }
 
   // --- pointer, zoom and drag -----------------------------------------------------
@@ -158,10 +203,20 @@
     }
   }
 
+  //: **The zoom buttons say when there is no further** (L-graph-47). `aria-disabled`,
+  //: not `disabled`: a button that goes disabled under the focus drops the focus.
+  const GC_ZOOM_RANGE = [0.05, 5];
+  function gcZoomLimits(k) {
+    for (const [id, atLimit] of [["graph-zoom-out", k <= GC_ZOOM_RANGE[0] * 1.001], ["graph-zoom-in", k >= GC_ZOOM_RANGE[1] * 0.999]]) {
+      const button = document.getElementById(id);
+      if (button && button.getAttribute("aria-disabled") !== String(atLimit)) button.setAttribute("aria-disabled", String(atLimit));
+    }
+  }
+
   function gcMakeZoom(s) {
     return d3
       .zoom()
-      .scaleExtent([0.05, 5])
+      .scaleExtent(GC_ZOOM_RANGE)
       //: The default extent reads `clientWidth` on every gesture's first use: a forced layout (30ms on 2,000 notes).
       .extent(() => [[0, 0], [s.dims.w, s.dims.h]])
       .wheelDelta(zoomWheelDelta)
@@ -220,6 +275,7 @@
           s.fitCheck = 0;
         }
         s.transform = event.transform;
+        if (s.size === "full") gcZoomLimits(event.transform.k);
         //: The camera alone moved: the frame is the scene, moved (`gcDrawComposed`).
         s.cameraAt = performance.now();
         //: **A glide's sub-pixel steps are not drawn** (INBOX 1519): an eased
@@ -635,6 +691,7 @@
       //: position". There is no pin to toggle where every position is computed.
       if (s.layoutKind !== "force") return;
       gcTogglePin(node, s);
+      announce(node.fx != null ? "Pinned. Double-click again to unpin." : "Unpinned.");
     });
   }
 

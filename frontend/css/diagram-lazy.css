@@ -72,23 +72,6 @@
   min-height: 1lh;
 }
 
-/* The Add sheet on a phone: a heading for each group, a hint under each name. */
-.dgm-add-head {
-  margin: var(--space-3) var(--space-4) 0;
-  font-size: var(--text-xs);
-}
-
-/* Its groups and hints are taller than a bare list, and the last row must not need a scroll to be found. */
-.sheet-overlay[data-sheet="diagram-add"] .sheet-card {
-  max-height: 88dvh;
-}
-
-.dgm-add-hint {
-  display: block;
-  font-size: var(--text-xs);
-  font-weight: 400;
-}
-
 /* A palette tile: a pressable shape that is also dragged out (a grip, so a
    quick drag starts at once). */
 .dgm-tile {
@@ -1556,14 +1539,6 @@
   padding-inline: 2px;
 }
 
-/* The sheet's rows give every glyph about the same width, so the names line up. */
-.dgm-add-glyph {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  inline-size: 1.5rem;
-}
-
 /* The shelf's caret menu: the tile's glyph in one 1.25em column, so the names line up. */
 .dgm-menu-glyph {
   flex: none;
@@ -1574,7 +1549,7 @@
   min-block-size: 1rem;
 }
 
-.dgm-add-glyph > .dgm-group-icon {
+.dgm-menu-glyph > .dgm-group-icon {
   font-size: var(--text-h3);
 }
 

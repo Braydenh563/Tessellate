@@ -85,6 +85,13 @@ def test_the_saved_preferences_can_be_listed(ai_client, session):
     assert body["budget_chars"] == agent_policy.MEMORY_STREAM_BUDGET_CHARS
 
 
+def test_the_meter_counts_only_the_memory_block(ai_client):
+    """L-chat-359: the default persona is not memory; 0 preferences read 192."""
+    assert ai_client.get("/memory").json()["in_prompt"] == 0
+    ai_client.post("/memory", json={"content": "Be concise"})
+    assert ai_client.get("/memory").json()["in_prompt"] == len("USER PREFERENCE: Be concise") + 1
+
+
 def test_a_preference_can_be_switched_off_without_deleting_it(ai_client, session):
     """"Stop doing this for now" and "you should never have saved that" are
     different intentions. `active` already existed and nothing ever set it."""
