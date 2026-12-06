@@ -761,7 +761,7 @@
     const r = atlasTailCalm.rest;
     if (r.idleAsk) return;
     const go = () => ((r.idleAsk = 0), atlasTailCalm.rest.stir());
-    r.idleAsk = typeof requestIdleCallback === "function" ? requestIdleCallback(go, { timeout: r.wakeMs }) : setTimeout(go, 0);
+    r.idleAsk = globalThis.requestIdleCallback ? requestIdleCallback(go, { timeout: r.wakeMs }) : setTimeout(go, 0);
   };
   //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
 

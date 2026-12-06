@@ -16,8 +16,10 @@ LIFE = (JS / "atlas-life.js").read_text(encoding="utf-8")
 
 
 def test_the_librarys_cross_fade_is_on_its_tab_with_the_page_as_a_fallback():
-    assert 'const tab = $("tab-library");' in RENDER
-    assert "const fade = tab?.startViewTransition ? tab : document;" in RENDER
+    assert (
+        'const fade = $("tab-library")?.startViewTransition ? $("tab-library") : document;'
+        in RENDER
+    )
     assert "fade.startViewTransition(() => updateDOM())" in RENDER
     assert "document.startViewTransition(" not in RENDER
 
@@ -35,3 +37,9 @@ def test_an_inputs_wake_waits_for_an_idle_moment_and_the_rest_stays_quiet_until_
     assert LIFE.index("atlasTailCalm.rest.idle = () => {") < LIFE.index(
         "for (const type of typeof document.addEventListener"
     )
+
+
+def test_the_hover_reaction_waits_for_the_frame_that_shows_the_hover():
+    # In the pointer event, its expression and look were written into the frame that drew the face's :hover.
+    build = (JS / "avatars-build.js").read_text(encoding="utf-8")
+    assert 'nmb.afterClean(() => { if (face.matches(":hover")) nameMarkBuddyHover(0); });' in build

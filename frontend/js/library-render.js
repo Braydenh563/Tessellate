@@ -198,28 +198,17 @@ function renderLibrary(options) {
     }
   };
 
-  //: A cross-fade when the grid changes because somebody changed what it
-  //: shows (a kind chip, the sort, cards and rows), which is a change worth
-  //: seeing happen. **Not while typing in its search box**: each keystroke
-  //: re-renders, and a View Transition snapshots and fades the whole window,
-  //: so a search was a flicker per letter. Traced over "design notes" typed
-  //: into the box: raster 313ms with the fade, 109ms without. And not when
-  //: the person asked for less motion.
-  //:
-  //: **Not for a render the person did not ask for, either** (INBOX 400):
-  //: `loadLibrary` renders with `quiet`, which is every arrival of fresh
-  //: data, including the one that follows entering the tab. Traced at 500
-  //: notes, 50 documents and 40 chats (`f2-trace.js`, `tab-library`): the
-  //: fade held the window on its snapshot for a 216 to 283ms frame gap on
-  //: every switch to Library, a cross-fade of a page that was already
-  //: changing because the tab changed.
-  //: **On the tab, not the page** (L-ui-modernisation-367): a page-wide transition restyled every element, the
-  //: companion's 930 to 1,600 part figure too: a filter chip with Atlas was a 2,535-element, 223 ms recalc at 4x
-  //: (942 elements, 86 ms off); scoped to `#tab-library` it is about 200 elements either way (scratch chip trace).
+  //: A cross-fade when somebody changed what the grid shows (a kind chip, the sort, cards and rows). **Not while
+  //: typing in its search box**: each keystroke re-renders, so a search was a flicker per letter ("design notes"
+  //: typed: raster 313ms with the fade, 109ms without). Not when the person asked for less motion. **Not for a render
+  //: the person did not ask for** (INBOX 400): `loadLibrary` renders with `quiet` on every arrival of fresh data, the
+  //: one after entering the tab too (500 notes, 50 documents, 40 chats, `f2-trace.js`: a 216 to 283ms frame gap on
+  //: every switch to Library). **On the tab, not the page** (L-ui-modernisation-367): page-wide, it restyled every
+  //: element, the companion's figure too: a filter chip with Atlas was a 2,535-element, 223 ms recalc at 4x (942
+  //: elements, 86 ms off); scoped to `#tab-library` it is about 200 elements either way (scratch chip trace).
   const typing = document.activeElement?.id === "library-search";
   const still = reducedMotionWanted();
-  const tab = $("tab-library");
-  const fade = tab?.startViewTransition ? tab : document;
+  const fade = $("tab-library")?.startViewTransition ? $("tab-library") : document;
   if (!fade.startViewTransition || typing || still || quiet) {
     updateDOM();
   } else {
