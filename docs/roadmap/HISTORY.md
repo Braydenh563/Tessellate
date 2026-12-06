@@ -57248,6 +57248,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-ui-modernisation-356** `ui-modernisation` open, S: Library count reads '12 of 238' while a search filters. From Fable shell audit 2026-12-06. Evidence: row 7: '238 items' while search shows 12 Built: test_library_count_says_n_of_m_while_a_search_filters (source text); not driven in a browser
 - [x] **L-ui-modernisation-355** `ui-modernisation` open, S: Notification panel Done and Clear all offer Undo and keep focus. From Fable shell audit 2026-12-06. Evidence: row 5: notification Done no toast or Undo, focus to div.notif-meta; Clear all no confirm or Undo Built: test_notification_done_and_clear_all_offer_undo_and_place_focus (source text); not driven in a browser
 - [x] **L-ui-modernisation-354** `ui-modernisation` open, S: Reminders Add is guarded against a double submit. From Fable shell audit 2026-12-06. Evidence: row 4: two clicks on #reminder-add make 2 reminders Built: test_reminder_add_ignores_a_second_click: 2 calls (2 of 3 sent before the guard, same tick)
 - [x] **L-general-142** `general` open, S: First-run password: server minimum 8 like the page, all-space refused. From Fable shell audit 2026-12-06. Evidence: row 3: routes_auth.py:665-669 min_length=4, no strip; 8 spaces accepted at first run Built: test_first_run_refuses_a_password_of_only_spaces: 8 spaces 200 before, 400 after

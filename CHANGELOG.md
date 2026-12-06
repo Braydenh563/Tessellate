@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the Library's title count reads "12 of 238 items" while a search filters, and the total again when it is cleared (L-ui-modernisation-356).
 - Fixed: the notification panel's Done on a reminder and Clear all show an Undo toast, and focus lands on the next control instead of a plain text line (L-ui-modernisation-355).
 - Fixed: Reminders, Add pressed twice quickly makes one reminder (it made two; L-ui-modernisation-354).
 - Fixed: a first-run password of only spaces is refused by the server (it created the notebook, and 8 spaces unlocked it; L-general-142).

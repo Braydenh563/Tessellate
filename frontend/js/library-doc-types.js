@@ -352,6 +352,8 @@ function renderIncrementally(container, items, buildItem, options = {}) {
 let libraryItems = [];
 let libraryCounts = {};
 let libraryOverview = {};
+//: What the Everything chip counts, kept so a search can say "12 of 238" (L-ui-modernisation-356).
+let libraryEverything = 0;
 let libraryKind = "all";
 
 //: The Library kinds stored as documents: renamed, deleted and restored by
@@ -574,7 +576,10 @@ function renderLibraryFilters() {
         : kind.key === "meeting"
           ? libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length
           : libraryCounts[kind.key] || 0;
-    if (kind.key === "all") nounCount.dock("library", count, "item");
+    if (kind.key === "all") {
+      libraryEverything = count;
+      nounCount.dock("library", count, "item");
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.className =

@@ -66,3 +66,9 @@ def test_notification_done_and_clear_all_offer_undo_and_place_focus():
     clear = clear[: clear.index("});\n\n") if "});\n\n" in clear else 1500]
     assert 'toastAction("Notifications cleared."' in clear and "pushUndo(" in clear
     assert '$("notif-close")?.focus()' in clear
+
+
+def test_library_count_says_n_of_m_while_a_search_filters():
+    render = (JS / "library-render.js").read_text(encoding="utf-8")
+    assert "`${items.length} of ${nounCount(libraryEverything, \"item\")}`" in render
+    assert "libraryEverything = count;" in (JS / "library-doc-types.js").read_text(encoding="utf-8")
