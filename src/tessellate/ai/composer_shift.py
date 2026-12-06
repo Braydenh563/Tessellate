@@ -83,14 +83,26 @@ def _around(text: str, previous: str, today: date) -> str | None:
     return f"what else did I write around {_said(first + (last - first) / 2, today)}?"
 
 
+def frame_window(asked: str, today: date) -> list[str]:
+    """The window the question named, as [first, last] ISO days for the turn's frame, [] when it named none."""
+    window = recognise_questions.question_day(asked, today)
+    return [window[0].isoformat(), window[1].isoformat()] if window else []
+
+
+def _week_day(frame: dict, today: date) -> date | None:
+    """The day "that week" is of: the first date still to come (the week the chip offers), else the first date, else the window's start."""
+    days = [d for d in frame.get("dates") or [] if isinstance(d, str)]
+    days = sorted(d for d in days if d > today.isoformat())[:1] or days or [d for d in frame.get("window") or [] if isinstance(d, str)][:1]
+    try:
+        return date.fromisoformat(days[0]) if days else None
+    except ValueError:
+        return None
+
+
 def _that_week(text: str, last: dict, today: date) -> str | None:
     found = _THAT.match(text)
-    days = [d for d in ((last or {}).get("frame") or {}).get("dates") or [] if isinstance(d, str)]
-    if not found or not days:
-        return None
-    try:
-        day = date.fromisoformat(days[0])
-    except ValueError:
+    day = _week_day((last or {}).get("frame") or {}, today) if found else None
+    if not found or day is None:
         return None
     if found.group("unit").lower() != "week":
         return f"what's on {_said(day, today)}?"

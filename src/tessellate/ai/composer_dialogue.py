@@ -1053,8 +1053,7 @@ def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # n
     ids = _frame_ids(result)
     if not ids:
         return {}
-    by_id = {n.get("source_id", n.get("id")): n for n in notes or []}
-    lead = by_id.get(ids[0]) or {}
+    lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0]) or {}
     span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'")) if asked else ""
     text = str(result.get("text") or "")
     place = _place(text, today)
@@ -1065,6 +1064,7 @@ def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # n
         **({"place": place} if place else {}),
         "ask": " ".join(asked.split())[:200],
         "dates": _frame_days(text, today),
+        "window": composer_shift.frame_window(asked, today),
         "items": [_plain(m.group("line")) for m in _LIST_LINE.finditer(text)][:FRAME_ITEMS],
     }
 

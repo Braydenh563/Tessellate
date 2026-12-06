@@ -16,6 +16,8 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from tessellate.ai.recognise_around import AROUND_RX, unit_around
+from tessellate.ai.recognise_years import nearest_year
+from tessellate.ai.recognise_holidays import POINTED_HOLIDAY, holiday_said, with_holiday_year  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -229,7 +231,7 @@ _SEASON_FIND = (
 _MONTH_YEAR = _MONTH_RE + r" (?:(?:19|20)\d{2}|" + _YEAR_WORD + r")"
 _PERIODS = (_LEAD_IN + _PART_OF_MONTH, *_SEASON_FIND)
 #: "early March last year", "late last year", "end of next month", "mid 2025".
-_PART_WORD = r"(?:mid|early|late|end of) (?:" + _MONTH_RE + _YEAR_NAMED + r"|(?:this|next|last) (?:month|year)|(?:19|20)\d{2})"
+_PART_WORD = r"(?:(?:in|at|during|towards?) (?:the )?)?(?:mid|early|late|end of) (?:" + _MONTH_RE + _YEAR_NAMED + r"|(?:this|next|last) (?:month|year)|(?:19|20)\d{2})"
 #: A day and its month, either way round, with a year or a year word.
 _DAY_FORMS = (
     #: "on the 14th of November" whole, never "on the 14th" of this month
@@ -244,7 +246,10 @@ _EDGE_INNER = (*_SEASON_FIND[1:], r"(?:the )?" + _SEASON_RE, _PART_OF_MONTH, _PA
                r"(?:last|this|next) (?:week|month|year)", r"\d{1,2}(?:st|nd|rd|th) of (?:next|this|last) month")
 #: "from March 20th": the month is the day's, not a window of its own.
 _NOT_A_DAY = r"(?! (?:the )?\d{1,2}(?:st|nd|rd|th)?\b)"
+#: "from 20 November" on its own is open-ended, the same as "since 20 November" (a range has "to" or "until" after it).
+_OPEN_FROM = r"(?:\d{1,2}(?:st|nd|rd|th)? (?:of )?" + _MONTH_RE + r"|" + _MONTH_RE + r" \d{1,2}(?:st|nd|rd|th)?)"
 _EDGES = (
+    r"from " + _OPEN_FROM + r"\b(?! (?:(?:of )?(?:\d{4}|(?:this|last|next) year)|to|until|till|and)\b)(?!\s*[-\u2013])",
     r"(?:before|until|till|after) (?:the )?(?:" + "|".join(_EDGE_INNER) + r")",
     r"since (?:the )?(?:" + "|".join((*_EDGE_INNER, _WEEKDAY_RE, r"yesterday", r"\d{4}-\d{2}-\d{2}", _SINCE_PART)) + r")",
 )
@@ -681,6 +686,18 @@ def _shared_year(first: str, second: str) -> str:
     return first
 
 
+def _fit_range(first: tuple, last: tuple, first_said: str, second: str, a: date) -> tuple[tuple, date]:
+    """The two ends of "from X to Y" in years that put X before Y."""
+    end = last[1]
+    first, end = nearest_year(first, end, a) if end < first[0] and not re.search(r"\d{4}", first_said) and (first[0] - end).days > 300 else (first, end)
+    while end < first[0] and last[2] == "day":
+        end += timedelta(days=7)
+    #: "from November to February": the February after the November.
+    if end < first[0] and last[2] == "month" and not re.search(r"\d{4}$", second):
+        end = _month_end(_shift_months(last[0], 12))
+    return first, end
+
+
 def _span_between(text: str, a: date, tense: str | None) -> Any:
     found = re.fullmatch(r"(?:between )?(.+?)" + _JOIN.replace("(?:", "(?:") + r"(.+)", text) if re.search(_JOIN, text) else None
     if not found or " to " in found.group(2) or " and " in found.group(2):
@@ -691,12 +708,7 @@ def _span_between(text: str, a: date, tense: str | None) -> Any:
     first = _end_of_range(re.sub(r"(?:st|nd|rd|th)$", "", first_said), a, tense, last)
     if first is None or last is None:
         return _MISS
-    end = last[1]
-    while end < first[0] and last[2] == "day":
-        end += timedelta(days=7)
-    #: "from November to February": the February after the November.
-    if end < first[0] and last[2] == "month" and not re.search(r"\d{4}$", second):
-        end = _month_end(_shift_months(last[0], 12))
+    first, end = _fit_range(first, last, first_said, second, a)
     return first[0], end, ("month" if first[2] == last[2] == "month" else "day")
 
 
@@ -1172,6 +1184,9 @@ def span(phrase: str, anchor: date, tense: str | None = None, locale: str | None
     before, "I will see Sam on Friday" the one after. Grain is "day",
     "week", "month" or "year"."""
     text = " ".join(str(phrase or "").lower().replace(",", " ").split()).strip(" .")
+    text = re.sub(r"^(?:in|at|during|towards?) (?:the )?(?=(?:mid|early|late|end of) )", "", text)
+    text = re.sub(r"^from (?=" + _OPEN_FROM + r"$)", "since ", text)
+    text = re.sub(r"^(?:during|throughout|over|in) (?=(?:last|this|next|previous) (?:week|month|year|weekend)$)", "", text)
     text = re.sub(r"^(?:on|by|for|at|from) ", "", text)
     if not text:
         return None
@@ -1317,28 +1332,8 @@ def a_topic_phrase(question: str, phrase: str, *, holiday: bool = True) -> bool:
     return holiday and bare.lower().replace("'", "") in _TOPIC_HOLIDAYS and not _WHEN_ASK.search(question or "")
 
 
-#: The preposition a holiday or a bare weekend takes (audit 1031 C3: "nothing
-#: went into your notes Christmas" had none).
-_HOLIDAY_PREP = {
-    "christmas": "at Christmas", "xmas": "at Christmas", "easter": "at Easter", "new year": "at New Year",
-    "new year's": "at New Year", "halloween": "on Halloween", "thanksgiving": "at Thanksgiving",
-    "boxing day": "on Boxing Day", "valentine's day": "on Valentine's Day", "new year's day": "on New Year's Day",
-    "new year's eve": "on New Year's Eve", "christmas eve": "on Christmas Eve", "christmas day": "on Christmas Day",
-    "the weekend": "over the weekend", "weekend": "over the weekend",
-}
-
-
-def _holiday_said(low: str) -> str:
-    return _HOLIDAY_PREP.get(low.removeprefix("on ").removeprefix("at ").removeprefix("for ").strip(), "")
-
-
-_POINTED_HOLIDAY = lazy_compile(r"(?:last|next|this) (?:christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year|easter(?: sunday| monday)?|good friday|boxing day|thanksgiving(?: day)?)", re.I)
-
-
-def with_holiday_year(phrase: str, day: date | None) -> str:
-    """"last Christmas" as "last Christmas (2025)": a holiday asked by pointer names its year, so the answer says which one
-    it read (W8B 1111). Any other phrase, or no day, is left as it is."""
-    return f"{phrase} ({day.year})" if day is not None and _POINTED_HOLIDAY.fullmatch(" ".join(phrase.split())) else phrase
+#: "end of November", "in the end of November", "late March": the end takes "at the", the rest "in".
+_PART_SAID = lazy_compile(r"(?:(?:in|at|during|towards?) (?:the )?)?(?P<part>mid|early|late|end of) .+")
 
 
 def adverbial(phrase: str) -> str:
@@ -1349,9 +1344,11 @@ def adverbial(phrase: str) -> str:
     "since 3 October" stand as they are. A range of days is "from" the first."""
     text = " ".join(str(phrase or "").split())
     low = text.lower()
-    if text and (said := _holiday_said(low)):
+    if text and (said := holiday_said(low)):
         return said
-    if _POINTED_HOLIDAY.fullmatch(low):
+    if part := _PART_SAID.fullmatch(low):
+        return ("at the " if part["part"] == "end of" else "in ") + text[part.start("part"):]
+    if POINTED_HOLIDAY.fullmatch(low):
         return text
     if not text or _ADVERB_LEAD.match(low):
         return text
