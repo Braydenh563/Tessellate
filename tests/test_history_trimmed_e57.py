@@ -35,9 +35,16 @@ def test_history_dropped_counts_the_exchanges_the_budget_cut(pairs):
     past = librarian.history_messages(history)
     kept = context.fit_history(past, 1500)
     sent = [{"role": "system", "content": "s"}, *kept, {"role": "user", "content": "q"}]
-    expected = (len(past) - len(kept)) // 2
+    # Counted from what the client sent (L-chat-366), so the fixed 4-turn clip counts too.
+    expected = pairs - len(kept) // 2
     assert librarian.history_dropped(history, sent) == expected
-    assert librarian.history_dropped(history, [sent[0], *past, sent[-1]]) == 0
+    assert librarian.history_dropped(history, [sent[0], *past, sent[-1]]) == max(0, pairs - len(past) // 2)
+
+
+def test_forty_sent_one_kept_reports_thirty_nine():
+    history = _history(40, size=20)
+    msgs = [{"role": "system", "content": "s"}, {"role": "user", "content": "x"}, {"role": "assistant", "content": "y"}, {"role": "user", "content": "q"}]
+    assert librarian.history_dropped(history, msgs) == 39
 
 
 def test_nothing_dropped_for_no_history():
