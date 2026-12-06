@@ -626,6 +626,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   min-height: 0;
   height: 100%;
   flex: 1 1 auto;
+  /* L-ui-modernisation-380: the transcript and the composer stop at one
+     measure on a wide window (the column was 1,464 px at 2560); the bubbles
+     already cap at 54rem inside it. */
+  max-width: 72rem;
+  margin-inline: auto;
   /* Same trap #chat-messages/.msg already guard against (see their own
      comments), one level up: a flex item's automatic minimum width is its
      content's, so without this #chat-main refused to shrink below a long
