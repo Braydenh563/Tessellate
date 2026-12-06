@@ -564,7 +564,8 @@
       host.replaceChildren(
         ...(ready ? data?.items || [] : []).map((item) => {
           const li = document.createElement("li");
-          li.className = "entry-item learned-row";
+          //: No kind chip, so no head column: `learned-row-solo` drops the 10rem the other rows give it (L-ui-modernisation-306).
+          li.className = "entry-item learned-row learned-row-solo";
           const text = li.appendChild(document.createElement("p"));
           text.className = "learned-text";
           text.textContent = item.sentence;
@@ -588,7 +589,9 @@
             });
           });
           if (notes.length > 5) meta.append(`, and ${notes.length - 5} more`);
-          li.append(rowActions(confirmedPatternItems(item, drawConfirmed), "More for this pattern"));
+          const acts = rowActions(confirmedPatternItems(item, drawConfirmed), "More for this pattern");
+          acts.classList.add("learned-acts");
+          li.append(acts);
           return li;
         })
       );

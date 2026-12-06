@@ -306,3 +306,27 @@ def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     assert "if (pattern.confirmed_id && managed)" in tidy
     day = with_pieces("dash-day.js")
     assert ".then((ready) =>" in day[day.index("function dashPatternBit(") :][:1800]
+
+
+def test_confirming_the_same_habit_under_a_second_tag_is_the_first_confirmation(client, session):
+    """L-ui-modernisation-306: Gym on the notes Exercise already rests on made a second card.
+    It now answers under the first card's row, and the second tag is its alias."""
+    _golf_notebook(session)
+    first = client.post("/insights/confirm", json=_golf(client)).json()
+    body = dict(_golf(client))
+    body.update(key="recurrence:disc golf", slots={**body["slots"], "subject": "disc golf"})
+    again = client.post("/insights/confirm", json=body)
+    assert again.status_code == 201 and again.json()["id"] == first["id"]
+    assert len(client.get("/insights/confirmed").json()["items"]) == 1
+
+
+def test_a_confirmed_card_has_no_empty_head_column():
+    """L-ui-modernisation-306: `.learned-row` reserves 10rem for a kind chip the confirmed rows do not
+    have, so their text started ~160px in and Edit sat at the card's top left (1280x752: text at 421 of a
+    card from 407, actions at the right edge after the fix)."""
+    js = frontend_text("settings-controls-lan.js")
+    assert 'li.className = "entry-item learned-row learned-row-solo"' in js
+    assert 'acts.classList.add("learned-acts")' in js
+    css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    solo = css[css.index(".learned-row-solo {") :][:200]
+    assert "grid-template-columns: minmax(0, 1fr) auto" in solo and "head" not in solo

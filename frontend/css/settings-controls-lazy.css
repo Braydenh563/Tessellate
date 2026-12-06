@@ -418,6 +418,20 @@
     row-gap: var(--space-2);
   }
 }
+/* A row with no kind chip (the confirmed patterns) has no head column: text and
+   meta at the left, the actions at the right (L-ui-modernisation-306: a ~160px
+   empty column pushed the text right and left Edit at the card's top left). */
+@media (min-width: 600px) {
+  .learned-row-solo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "text acts" "meta acts";
+  }
+}
+@media (max-width: 599.98px) {
+  .learned-row-solo {
+    grid-template-areas: "text" "meta" "acts";
+  }
+}
 /* The pager sits under the list, not beside it: the count belongs between
    its two buttons, which is where a reader looks for "where am I". */
 #learned-pager {
