@@ -344,23 +344,31 @@ def _rows_auto_tags(session, level: str) -> list[dict]:  # noqa: ANN001
     for e in entries.values():
         by_category.setdefault(e.category_id, []).append(e)
     names = manager.bulk_category_names(session, list(entries.values()))
+    #: Tags per entry and the peers carrying each tag per category, counted once: the old scan of every peer's tags
+    #: for every added tag grew faster than the note count (L-general-158).
+    folded = {i: {t.casefold() for t in _tags(e)} for i, e in entries.items()}
+    tag_counts: dict[int | None, dict[str, int]] = {}
+    for e in entries.values():
+        counts = tag_counts.setdefault(e.category_id, {})
+        for t in folded[e.id]:
+            counts[t] = counts.get(t, 0) + 1
     rows = []
     for entry_id, tags in sorted(added.items()):
         entry = entries.get(entry_id)
         if entry is None:
             continue
         words = set(link_wording.tokens(entry.content or ""))
-        peers = [p for p in by_category.get(entry.category_id, []) if p.id != entry.id]
+        peer_total = len(by_category.get(entry.category_id, [])) - 1
         for tag in _tags(entry):
             actor = tags.get(tag.casefold())
             if actor is None:
                 continue
-            peers_with = sum(1 for p in peers if tag.casefold() in {t.casefold() for t in _tags(p)})
-            fit = tag_fit(tag, words, peers_with, len(peers))
+            peers_with = tag_counts[entry.category_id].get(tag.casefold(), 0) - 1  # not the entry itself
+            fit = tag_fit(tag, words, peers_with, peer_total)
             if fit >= bar:
                 continue
             category = names.get(entry.category_id, manager.UNCATEGORISED)
-            detail = f"Added by {_actor_words(actor)} to “{_title(entry)}”; not in its words, on {peers_with} of {len(peers)} other {category} notes"
+            detail = f"Added by {_actor_words(actor)} to “{_title(entry)}”; not in its words, on {peers_with} of {peer_total} other {category} notes"
             rows.append(_row(f"tag:{entry.id}:{tag}", f"#{tag}", detail, f"Remove #{tag} from this note", [entry.id]))
     return rows
 
