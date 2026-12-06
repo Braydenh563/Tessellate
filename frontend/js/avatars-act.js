@@ -447,7 +447,8 @@
   //: (`tests/test_global_scope_ratchet.py`).
   nameMarkBuddyAim.readers = ".name-mark .nm-eyes, .nm-char .nm-buddy-head, .atl-layer-lids, .nm-atlas .atl-iris";
   nameMarkBuddyAim.set = (buddy, name, value) => {
-    for (const el of buddy.querySelectorAll(nameMarkBuddyAim.readers)) el.style.setProperty(name, value);
+    //: Only on change: an unchanged write still restyles the figure's 80 animated parts (L-ui-modernisation-367).
+    for (const el of buddy.querySelectorAll(nameMarkBuddyAim.readers)) if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
   };
 
   //: Leans its body `side` (-1 left, 1 right, 0 upright), a few degrees about

@@ -763,6 +763,17 @@
     const go = () => ((r.idleAsk = 0), atlasTailCalm.rest.stir());
     r.idleAsk = globalThis.requestIdleCallback ? requestIdleCallback(go, { timeout: r.wakeMs }) : setTimeout(go, 0);
   };
+  //: **A mouse passing or pressing far away is not input to it** (L-ui-modernisation-367): each move or press woke the
+  //: rest and played its 103 loops, so every frame of a press or a hover across the page restyled the figure (3 s of a
+  //: far mouse at 4x: 1,480 to 2,183 ms of style recalc awake, 292 to 354 resting). Beyond
+  //: the reach it would look from (220px a size, `nameMarkBuddyNotice`) a move leaves it resting; nearer, its eyes follow
+  //: and a close pointer still wakes a dozing one. Its place is the held one (`nameMarkBuddyHeadAt`): no layout is read.
+  atlasTailCalm.rest.far = (event) => {
+    if (event.pointerType !== "mouse") return false;
+    const head = globalThis.AvatarKit?.nameMarkBuddyHeadAt?.();
+    if (!head || !Number.isFinite(head[0])) return false;
+    return Math.hypot(event.clientX - head[0], event.clientY - head[1]) > 220 * head[2];
+  };
   //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
 
   //: Entering a rest pauses the loops that never end (the sway, the breath, the glow: on SVG parts they are drawn on the main
@@ -796,6 +807,7 @@
       //: A board's own pan or zoom is not input to the companion either (`resting`): counted, it ended every gesture by
       //: playing the 103 loops, and the next gesture's first step paused them again (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
+      if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;
       const was = performance.now() - r.at > r.after;
       r.at = performance.now();
       //: Any other input wakes it now, a move's wait or not.
@@ -941,11 +953,16 @@
     const { pts, turn, segs } = atlasTailShape(tail.rest, bend, stretch);
     const d = atlasTailKit.paths(tail.spec, segs);
     const { paths } = tail;
-    paths.edge?.setAttribute("d", d.body);
-    for (const el of paths.body) el.setAttribute("d", d.body);
-    paths.silk?.setAttribute("d", d.silk);
-    paths.stream?.setAttribute("d", d.stream);
-    if (paths.filaments) paths.filaments.setAttribute("d", d.filaments);
+    //: Written only when the string moved (L-ui-modernisation-367): each write restyles the figure's running loops.
+    const shown = (tail.shownD ||= {});
+    if (shown.body !== d.body) {
+      paths.edge?.setAttribute("d", d.body);
+      for (const el of paths.body) el.setAttribute("d", d.body);
+    }
+    if (shown.silk !== d.silk) paths.silk?.setAttribute("d", d.silk);
+    if (shown.stream !== d.stream) paths.stream?.setAttribute("d", d.stream);
+    if (paths.filaments && shown.filaments !== d.filaments) paths.filaments.setAttribute("d", d.filaments);
+    Object.assign(shown, d);
     const f = atlasTailKit.num;
     //: Each star rides the sample nearest it, turned with it.
     if (tail.specks) {
