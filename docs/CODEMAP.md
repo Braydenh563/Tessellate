@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9567, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3933, tests 27844, plan headings 702, app scripts 43, boot scripts 58, script files 630.
+Counts: frontend functions 9569, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3934, tests 27848, plan headings 702, app scripts 43, boot scripts 58, script files 630.
 
-## Frontend functions (9567)
+## Frontend functions (9569)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1569,61 +1569,61 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1015 |
-| `accentTone` | frontend/js/settings.js:1019 |
-| `activeAccent` | frontend/js/settings.js:565 |
-| `activePalette` | frontend/js/settings.js:1495 |
-| `activeThemePreset` | frontend/js/settings.js:896 |
-| `appearancePref` | frontend/js/settings.js:913 |
-| `applyAppearance` | frontend/js/settings.js:1239 |
-| `applyCustomAccent` | frontend/js/settings.js:1043 |
-| `applyCustomCss` | frontend/js/settings.js:1087 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1110 |
-| `applyEffectiveAccent` | frontend/js/settings.js:627 |
-| `applyPageBackground` | frontend/js/settings.js:1060 |
-| `applyResolvedMode` | frontend/js/settings.js:1340 |
-| `applyThemeChoice` | frontend/js/settings.js:1362 |
-| `applyZoomVar` | frontend/js/settings.js:1235 |
-| `bgArtOn` | frontend/js/settings.js:1519 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1513 |
-| `bgArtStyle` | frontend/js/settings.js:1532 |
-| `bgLuma` | frontend/js/settings.js:1001 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:415 |
-| `closeSettingsModal` | frontend/js/settings.js:336 |
-| `currentAccentHex` | frontend/js/settings.js:582 |
-| `currentPageBackground` | frontend/js/settings.js:1071 |
-| `effectiveDensity` | frontend/js/settings.js:1154 |
-| `effectiveTheme` | frontend/js/settings.js:1302 |
-| `hexRatio` | frontend/js/settings.js:1006 |
-| `hexToHsl` | frontend/js/settings.js:943 |
-| `hexToRgbParts` | frontend/js/settings.js:983 |
-| `hslToHex` | frontend/js/settings.js:964 |
-| `jobDurationWords` | frontend/js/settings.js:1809 |
-| `jobRunLine` | frontend/js/settings.js:1820 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1134 |
-| `logLevelRank` | frontend/js/settings.js:393 |
-| `measureLabelOptics` | frontend/js/settings.js:1191 |
-| `noticePerfMode` | frontend/js/settings.js:1752 |
+| `accentInk` | frontend/js/settings.js:1014 |
+| `accentTone` | frontend/js/settings.js:1018 |
+| `activeAccent` | frontend/js/settings.js:564 |
+| `activePalette` | frontend/js/settings.js:1494 |
+| `activeThemePreset` | frontend/js/settings.js:895 |
+| `appearancePref` | frontend/js/settings.js:912 |
+| `applyAppearance` | frontend/js/settings.js:1238 |
+| `applyCustomAccent` | frontend/js/settings.js:1042 |
+| `applyCustomCss` | frontend/js/settings.js:1086 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1109 |
+| `applyEffectiveAccent` | frontend/js/settings.js:626 |
+| `applyPageBackground` | frontend/js/settings.js:1059 |
+| `applyResolvedMode` | frontend/js/settings.js:1339 |
+| `applyThemeChoice` | frontend/js/settings.js:1361 |
+| `applyZoomVar` | frontend/js/settings.js:1234 |
+| `bgArtOn` | frontend/js/settings.js:1518 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1512 |
+| `bgArtStyle` | frontend/js/settings.js:1531 |
+| `bgLuma` | frontend/js/settings.js:1000 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:414 |
+| `closeSettingsModal` | frontend/js/settings.js:335 |
+| `currentAccentHex` | frontend/js/settings.js:581 |
+| `currentPageBackground` | frontend/js/settings.js:1070 |
+| `effectiveDensity` | frontend/js/settings.js:1153 |
+| `effectiveTheme` | frontend/js/settings.js:1301 |
+| `hexRatio` | frontend/js/settings.js:1005 |
+| `hexToHsl` | frontend/js/settings.js:942 |
+| `hexToRgbParts` | frontend/js/settings.js:982 |
+| `hslToHex` | frontend/js/settings.js:963 |
+| `jobDurationWords` | frontend/js/settings.js:1808 |
+| `jobRunLine` | frontend/js/settings.js:1819 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1133 |
+| `logLevelRank` | frontend/js/settings.js:392 |
+| `measureLabelOptics` | frontend/js/settings.js:1190 |
+| `noticePerfMode` | frontend/js/settings.js:1751 |
 | `openSettingsModal` | frontend/js/settings.js:206 |
-| `paintJobLine` | frontend/js/settings.js:1852 |
-| `perfModeOn` | frontend/js/settings.js:1140 |
-| `refreshJobRuns` | frontend/js/settings.js:1868 |
-| `renderActiveLogView` | frontend/js/settings.js:408 |
-| `renderLogErrorBadge` | frontend/js/settings.js:421 |
-| `renderThemeToggle` | frontend/js/settings.js:1330 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:476 |
-| `resolvedTheme` | frontend/js/settings.js:1313 |
-| `scheduleThemeArt` | frontend/js/settings.js:492 |
+| `paintJobLine` | frontend/js/settings.js:1851 |
+| `perfModeOn` | frontend/js/settings.js:1139 |
+| `refreshJobRuns` | frontend/js/settings.js:1867 |
+| `renderActiveLogView` | frontend/js/settings.js:407 |
+| `renderLogErrorBadge` | frontend/js/settings.js:420 |
+| `renderThemeToggle` | frontend/js/settings.js:1329 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:475 |
+| `resolvedTheme` | frontend/js/settings.js:1312 |
+| `scheduleThemeArt` | frontend/js/settings.js:491 |
 | `setSettingsPeek` | frontend/js/settings.js:182 |
 | `settingsScroller` | frontend/js/settings.js:71 |
 | `showSettingsSection` | frontend/js/settings.js:118 |
-| `smallMachine` | frontend/js/settings.js:1127 |
-| `sortLogRecords` | frontend/js/settings.js:399 |
-| `startBgArt` | frontend/js/settings.js:1537 |
-| `stopBgArt` | frontend/js/settings.js:1523 |
-| `taskLogButton` | frontend/js/settings.js:1729 |
-| `themeValue` | frontend/js/settings.js:906 |
-| `toggleTheme` | frontend/js/settings.js:504 |
+| `smallMachine` | frontend/js/settings.js:1126 |
+| `sortLogRecords` | frontend/js/settings.js:398 |
+| `startBgArt` | frontend/js/settings.js:1536 |
+| `stopBgArt` | frontend/js/settings.js:1522 |
+| `taskLogButton` | frontend/js/settings.js:1728 |
+| `themeValue` | frontend/js/settings.js:905 |
+| `toggleTheme` | frontend/js/settings.js:503 |
 | `updatePeekAvailability` | frontend/js/settings.js:194 |
 
 ### frontend/js/account-recovery.js (20)
@@ -1843,52 +1843,52 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closePalette` | frontend/js/app-palette.js:213 |
+| `closePalette` | frontend/js/app-palette.js:217 |
 | `openPalette` | frontend/js/app-palette.js:162 |
-| `paletteActRows` | frontend/js/app-palette.js:457 |
-| `paletteArrow` | frontend/js/app-palette.js:888 |
+| `paletteActRows` | frontend/js/app-palette.js:468 |
+| `paletteArrow` | frontend/js/app-palette.js:902 |
 | `paletteAskNotes` | frontend/js/app-palette.js:65 |
-| `paletteBase` | frontend/js/app-palette.js:409 |
-| `paletteDistance` | frontend/js/app-palette.js:728 |
-| `paletteDrawRows` | frontend/js/app-palette.js:799 |
-| `paletteEditorMatches` | frontend/js/app-palette.js:259 |
+| `paletteBase` | frontend/js/app-palette.js:413 |
+| `paletteDistance` | frontend/js/app-palette.js:742 |
+| `paletteDrawRows` | frontend/js/app-palette.js:813 |
+| `paletteEditorMatches` | frontend/js/app-palette.js:263 |
 | `paletteFeature` | frontend/js/app-palette.js:101 |
-| `paletteFeatureRows` | frontend/js/app-palette.js:440 |
-| `paletteFind` | frontend/js/app-palette.js:774 |
-| `paletteFuzzyScore` | frontend/js/app-palette.js:239 |
-| `paletteKeydown` | frontend/js/app-palette.js:897 |
-| `paletteLight` | frontend/js/app-palette.js:862 |
-| `paletteMatches` | frontend/js/app-palette.js:273 |
-| `paletteName` | frontend/js/app-palette.js:582 |
-| `paletteNearRows` | frontend/js/app-palette.js:754 |
-| `paletteNearest` | frontend/js/app-palette.js:705 |
-| `paletteNearestCommand` | frontend/js/app-palette.js:779 |
-| `paletteNearestRows` | frontend/js/app-palette.js:743 |
+| `paletteFeatureRows` | frontend/js/app-palette.js:444 |
+| `paletteFind` | frontend/js/app-palette.js:788 |
+| `paletteFuzzyScore` | frontend/js/app-palette.js:243 |
+| `paletteKeydown` | frontend/js/app-palette.js:911 |
+| `paletteLight` | frontend/js/app-palette.js:876 |
+| `paletteMatches` | frontend/js/app-palette.js:277 |
+| `paletteName` | frontend/js/app-palette.js:596 |
+| `paletteNearRows` | frontend/js/app-palette.js:768 |
+| `paletteNearest` | frontend/js/app-palette.js:719 |
+| `paletteNearestCommand` | frontend/js/app-palette.js:793 |
+| `paletteNearestRows` | frontend/js/app-palette.js:757 |
 | `paletteNoteAbout` | frontend/js/app-palette.js:43 |
 | `paletteNoteRows` | frontend/js/app-palette.js:50 |
-| `palettePick` | frontend/js/app-palette.js:680 |
-| `palettePicks` | frontend/js/app-palette.js:661 |
-| `palettePool` | frontend/js/app-palette.js:415 |
-| `palettePrefixPicks` | frontend/js/app-palette.js:669 |
-| `paletteRanked` | frontend/js/app-palette.js:631 |
+| `palettePick` | frontend/js/app-palette.js:694 |
+| `palettePicks` | frontend/js/app-palette.js:675 |
+| `palettePool` | frontend/js/app-palette.js:419 |
+| `palettePrefixPicks` | frontend/js/app-palette.js:683 |
+| `paletteRanked` | frontend/js/app-palette.js:645 |
 | `paletteRecentPush` | frontend/js/app-palette.js:109 |
 | `paletteRecentRows` | frontend/js/app-palette.js:116 |
-| `paletteRefresh` | frontend/js/app-palette.js:432 |
+| `paletteRefresh` | frontend/js/app-palette.js:436 |
 | `paletteRun` | frontend/js/app-palette.js:129 |
-| `paletteScore` | frontend/js/app-palette.js:586 |
-| `paletteSettingRows` | frontend/js/app-palette.js:537 |
+| `paletteScore` | frontend/js/app-palette.js:600 |
+| `paletteSettingRows` | frontend/js/app-palette.js:548 |
 | `paletteSettleFocus` | frontend/js/app-palette.js:154 |
-| `paletteShown` | frontend/js/app-palette.js:883 |
-| `paletteStartAct` | frontend/js/app-palette.js:524 |
-| `paletteTarget` | frontend/js/app-palette.js:420 |
-| `paletteText` | frontend/js/app-palette.js:230 |
-| `paletteTier` | frontend/js/app-palette.js:622 |
-| `paletteTypedActRows` | frontend/js/app-palette.js:482 |
-| `paletteVocab` | frontend/js/app-palette.js:607 |
-| `paletteWhy` | frontend/js/app-palette.js:694 |
-| `paletteWords` | frontend/js/app-palette.js:568 |
-| `renderPalette` | frontend/js/app-palette.js:825 |
-| `scrollPaletteToActive` | frontend/js/app-palette.js:918 |
+| `paletteShown` | frontend/js/app-palette.js:897 |
+| `paletteStartAct` | frontend/js/app-palette.js:535 |
+| `paletteTarget` | frontend/js/app-palette.js:424 |
+| `paletteText` | frontend/js/app-palette.js:234 |
+| `paletteTier` | frontend/js/app-palette.js:636 |
+| `paletteTypedActRows` | frontend/js/app-palette.js:493 |
+| `paletteVocab` | frontend/js/app-palette.js:621 |
+| `paletteWhy` | frontend/js/app-palette.js:708 |
+| `paletteWords` | frontend/js/app-palette.js:582 |
+| `renderPalette` | frontend/js/app-palette.js:839 |
+| `scrollPaletteToActive` | frontend/js/app-palette.js:932 |
 
 ### frontend/js/app-reset.js (4)
 
@@ -8563,20 +8563,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `flashRevealed` | frontend/js/reveal-targets.js:740 |
-| `foldedText` | frontend/js/reveal-targets.js:663 |
-| `markNotePassage` | frontend/js/reveal-targets.js:692 |
-| `notePassageFor` | frontend/js/reveal-targets.js:649 |
-| `packagesNoticeOpen` | frontend/js/reveal-targets.js:727 |
-| `packagesNoticeTarget` | frontend/js/reveal-targets.js:713 |
-| `passageRange` | frontend/js/reveal-targets.js:678 |
+| `flashRevealed` | frontend/js/reveal-targets.js:741 |
+| `foldedText` | frontend/js/reveal-targets.js:664 |
+| `markNotePassage` | frontend/js/reveal-targets.js:693 |
+| `notePassageFor` | frontend/js/reveal-targets.js:650 |
+| `packagesNoticeOpen` | frontend/js/reveal-targets.js:728 |
+| `packagesNoticeTarget` | frontend/js/reveal-targets.js:714 |
+| `passageRange` | frontend/js/reveal-targets.js:679 |
 | `revealBoard` | frontend/js/reveal-targets.js:156 |
 | `revealBoardsGallery` | frontend/js/reveal-targets.js:549 |
 | `revealDashWidget` | frontend/js/reveal-targets.js:175 |
 | `revealDetails` | frontend/js/reveal-targets.js:66 |
 | `revealDocument` | frontend/js/reveal-targets.js:146 |
 | `revealEntryMenu` | frontend/js/reveal-targets.js:83 |
-| `revealFeature` | frontend/js/reveal-targets.js:575 |
+| `revealFeature` | frontend/js/reveal-targets.js:576 |
 | `revealGraphOptions` | frontend/js/reveal-targets.js:136 |
 | `revealLibrarySub` | frontend/js/reveal-targets.js:558 |
 | `revealQuery` | frontend/js/reveal-targets.js:73 |
@@ -8887,30 +8887,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `themeEyeButton` | frontend/js/settings-controls-maintenance.js:254 |
 | `themePreviewNotice` | frontend/js/settings-controls-maintenance.js:227 |
 
-### frontend/js/settings-controls-panes.js (20)
+### frontend/js/settings-controls-panes.js (21)
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:558 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:622 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:559 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:623 |
 | `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:136 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:106 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:64 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:473 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:474 |
 | `renderAccount` | frontend/js/settings-controls-panes.js:250 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
 | `renderAutonomousReview` | frontend/js/settings-controls-panes.js:335 |
 | `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:152 |
 | `renderPinSettings` | frontend/js/settings-controls-panes.js:306 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:459 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:460 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:447 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:421 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:448 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:422 |
 | `renderToolSettings` | frontend/js/settings-controls-panes.js:351 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:525 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:482 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:514 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:505 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:526 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:483 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:515 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:506 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:659 |
 
 ### frontend/js/settings-controls.js (23)
 
@@ -9005,26 +9006,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `findSettings` | frontend/js/settings-find.js:213 |
-| `helpAlternation` | frontend/js/settings-find.js:773 |
-| `helpApplySearch` | frontend/js/settings-find.js:906 |
-| `helpEmphasis` | frontend/js/settings-find.js:779 |
-| `helpFill` | frontend/js/settings-find.js:800 |
-| `helpMarks` | frontend/js/settings-find.js:813 |
-| `helpMatches` | frontend/js/settings-find.js:890 |
-| `helpQueryTerms` | frontend/js/settings-find.js:883 |
+| `helpAlternation` | frontend/js/settings-find.js:772 |
+| `helpApplySearch` | frontend/js/settings-find.js:905 |
+| `helpEmphasis` | frontend/js/settings-find.js:778 |
+| `helpFill` | frontend/js/settings-find.js:799 |
+| `helpMarks` | frontend/js/settings-find.js:812 |
+| `helpMatches` | frontend/js/settings-find.js:889 |
+| `helpQueryTerms` | frontend/js/settings-find.js:882 |
 | `helpSearchBind` | frontend/js/settings-find.js:963 |
-| `helpTopicLink` | frontend/js/settings-find.js:741 |
-| `helpTopicPaint` | frontend/js/settings-find.js:827 |
-| `helpTopicRow` | frontend/js/settings-find.js:849 |
-| `helpTopicsDrop` | frontend/js/settings-find.js:732 |
+| `helpTopicLink` | frontend/js/settings-find.js:740 |
+| `helpTopicPaint` | frontend/js/settings-find.js:826 |
+| `helpTopicRow` | frontend/js/settings-find.js:848 |
+| `helpTopicsDrop` | frontend/js/settings-find.js:731 |
 | `openSettingRow` | frontend/js/settings-find.js:280 |
 | `renderCredits` | frontend/js/settings-find.js:985 |
 | `renderHelpTopics` | frontend/js/settings-find.js:1033 |
-| `renderSettingResults` | frontend/js/settings-find.js:330 |
-| `settingNearAdd` | frontend/js/settings-find.js:346 |
+| `renderSettingResults` | frontend/js/settings-find.js:329 |
+| `settingNearAdd` | frontend/js/settings-find.js:345 |
 | `settingQueryAlts` | frontend/js/settings-find.js:194 |
-| `settingResultItem` | frontend/js/settings-find.js:313 |
-| `settingResultsKey` | frontend/js/settings-find.js:366 |
+| `settingResultItem` | frontend/js/settings-find.js:312 |
+| `settingResultsKey` | frontend/js/settings-find.js:365 |
 | `settingRowIsTopic` | frontend/js/settings-find.js:209 |
 | `settingRowText` | frontend/js/settings-find.js:32 |
 | `settingRows` | frontend/js/settings-find.js:47 |
@@ -9032,17 +9033,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingRowsWarm` | frontend/js/settings-find.js:129 |
 | `settingRowsWarmSoon` | frontend/js/settings-find.js:164 |
 | `settingVocab` | frontend/js/settings-find.js:180 |
-| `settingsIndexBuild` | frontend/js/settings-find.js:565 |
-| `settingsIndexClear` | frontend/js/settings-find.js:532 |
-| `settingsIndexGo` | frontend/js/settings-find.js:449 |
-| `settingsIndexHeads` | frontend/js/settings-find.js:411 |
-| `settingsIndexJump` | frontend/js/settings-find.js:540 |
-| `settingsIndexList` | frontend/js/settings-find.js:441 |
-| `settingsIndexMark` | frontend/js/settings-find.js:495 |
-| `settingsIndexOffset` | frontend/js/settings-find.js:435 |
-| `settingsIndexWatchSection` | frontend/js/settings-find.js:683 |
-| `settingsNavFollow` | frontend/js/settings-find.js:474 |
-| `settingsPaneTitleHead` | frontend/js/settings-find.js:427 |
+| `settingsIndexBuild` | frontend/js/settings-find.js:564 |
+| `settingsIndexClear` | frontend/js/settings-find.js:531 |
+| `settingsIndexGo` | frontend/js/settings-find.js:448 |
+| `settingsIndexHeads` | frontend/js/settings-find.js:410 |
+| `settingsIndexJump` | frontend/js/settings-find.js:539 |
+| `settingsIndexList` | frontend/js/settings-find.js:440 |
+| `settingsIndexMark` | frontend/js/settings-find.js:494 |
+| `settingsIndexOffset` | frontend/js/settings-find.js:434 |
+| `settingsIndexWatchSection` | frontend/js/settings-find.js:682 |
+| `settingsNavFollow` | frontend/js/settings-find.js:473 |
+| `settingsPaneTitleHead` | frontend/js/settings-find.js:426 |
 
 ### frontend/js/settings-health.js (5)
 
@@ -9173,7 +9174,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `voiceModelsPaint` | frontend/js/settings-packages.js:103 |
 | `voiceModelsWire` | frontend/js/settings-packages.js:127 |
 
-### frontend/js/settings-pane-tools.js (8)
+### frontend/js/settings-pane-tools.js (9)
 
 | Name | File:line |
 |---|---|
@@ -9181,6 +9182,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `filterSettings` | frontend/js/settings-pane-tools.js:169 |
 | `focusSettingsHeading` | frontend/js/settings-pane-tools.js:258 |
 | `focusSettingsPane` | frontend/js/settings-pane-tools.js:250 |
+| `helpGroupFold` | frontend/js/settings-pane-tools.js:417 |
 | `loadChangelog` | frontend/js/settings-pane-tools.js:28 |
 | `loadSamplingSettings` | frontend/js/settings-pane-tools.js:285 |
 | `paintIntegrity` | frontend/js/settings-pane-tools.js:80 |
@@ -16153,7 +16155,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/04-chat-dock-appearance.css | 6702 |
 | frontend/css/05-sidebars-themes.css | 6116 |
 | frontend/css/06-timeline-dialogs.css | 3771 |
-| frontend/css/07-whiteboard-misc.css | 17947 |
+| frontend/css/07-whiteboard-misc.css | 17957 |
 | frontend/css/09-editor.css | 1716 |
 | frontend/css/10-responsive.css | 633 |
 | frontend/css/agent-runs-lazy.css | 223 |
@@ -34538,7 +34540,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27844)
+## Tests (27848)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37711,6 +37713,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_field_edge.py | 2 |
 | tests/test_settings_fills_its_own_controls_l523.py | 2 |
 | tests/test_settings_fold_all_stand_in.py | 1 |
+| tests/test_settings_folds_384.py | 4 |
 | tests/test_settings_group_heads.py | 2 |
 | tests/test_settings_heading_indent.py | 4 |
 | tests/test_settings_help_lazy_1029.py | 4 |
