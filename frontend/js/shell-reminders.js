@@ -1185,7 +1185,7 @@ function reminderItem(reminder, label) {
       };
       pushUndo("Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: false }));
       loadReminders();
-      toast(voiceLine("done", `Rescheduled to ${whenText(rolled.due_at)}`));
+      toast(voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
       reminder.entry_id && loadReminders.act("outcome", reminder);
       return;
     }
@@ -1238,7 +1238,7 @@ function reminderItem(reminder, label) {
   const due = document.createElement("span");
   due.className = "entry-date";
   //: The day and clock, then how far off (dog2 item 8).
-  due.textContent = `${parseServerTime(reminder.due_at)?.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() })} · ${relativeWhen(reminder.due_at)}`;
+  due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
   row.appendChild(due);
 
   const actions = document.createElement("span");
@@ -1370,6 +1370,12 @@ function reminderTarget(reminder) {
 // (past). relativeTime() only handles the past, which is wrong for reminders.
 //: Through `parseServerTime`, like every other reader of a server time
 //: (audit 2026-10-05, FE-16): the server keeps a zone-less `due_at` as UTC.
+//: The one way a reminder's time is written, in its row and in every toast about it ("Tue, Dec 8, 8:43 AM"; L-ui-modernisation-361).
+function reminderDueText(value) {
+  const when = value instanceof Date ? value : parseServerTime(value);
+  return when?.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+}
+
 function relativeWhen(iso) {
   const when = parseServerTime(iso);
   if (!when) return "";

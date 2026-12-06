@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the History menu names a tab without its count badge, a reminder's time reads the same in its row and its toasts, and the palette asks "what time?" when it understood the day (L-ui-modernisation-361).
 - Fixed: Settings, Backups to keep says "Keep a whole number from 1 to 100" beside the field for 0, empty or out-of-range values, marks it invalid and does not send them (L-ui-modernisation-360).
 - Fixed: completing a reminder with Space keeps focus on its row (or the one that takes its place), and entering Edit layout on the dashboard puts focus on Done instead of the page (L-ui-modernisation-359).
 - Fixed: the finder's search box tells a screen reader which result is chosen (aria-activedescendant), as the command palette does (L-ui-modernisation-357).

@@ -126,3 +126,20 @@ def test_backup_retention_out_of_range_is_said_and_never_sent():
     said = _node(script)
     assert said.startswith("0:true:Keep a whole number from 1 to 100.|:true:")
     assert said.count("sent") == 1 and said.endswith("sent|7:false:Saved.")
+
+
+def test_copy_slips_history_label_one_reminder_date_and_palette_remind_line():
+    nav = (JS / "navigation.js").read_text(encoding="utf-8")
+    body = nav[nav.index("function tabLabel"):]
+    body = body[: body.index("\n}\n") + 3]
+    script = (
+        "const document={querySelector:()=>({querySelector:()=>({textContent:'Reminders'}),textContent:'Reminders 1'})};"
+        + body
+        + "console.log(tabLabel('reminders'));"
+    )
+    assert _node(script) == "Reminders"
+    reminders = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+    assert "function reminderDueText" in reminders and "whenText(rolled" not in reminders
+    assert "whenText(" not in (JS / "reminder-edit.js").read_text(encoding="utf-8")
+    quick = (JS / "quickadd.js").read_text(encoding="utf-8")
+    assert "what time?" in quick

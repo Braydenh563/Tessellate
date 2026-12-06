@@ -592,9 +592,12 @@
     if (!state?.reading || state.text !== query) return null;
     const slots = qaSlotsOf(state);
     if (qaIntent(state.reading, "remind")) {
+      //: A day read without a time asks for the time, not the day (L-ui-modernisation-361).
       const words = slots.due
-        ? `${slots.due.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, ${slots.due.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}`
-        : "when?";
+        ? reminderDueText(slots.due)
+        : slots.date
+          ? `${new Date(`${slots.date}T12:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, what time?`
+          : "when?";
       return {
         group: "Do it",
         label: `ph:bell Remind you: ${slots.title || query.trim()} (${words})`,
