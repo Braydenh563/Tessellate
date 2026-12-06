@@ -30,3 +30,10 @@ def test_find_is_debounced_and_the_rail_park_is_once_per_frame():
     style = frontend_text("whiteboard-style.js")
     assert 'if (wbFillContextBar() === "rail") wbParkContextSoon();' in style
     assert "requestAnimationFrame" in style[style.index("function wbParkContextSoon") :][:400]
+
+
+def test_toasts_stand_above_the_board_zoom_cluster():
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text()
+    assert "body:has(#wb-canvas-view:not(.hidden)) #toast-box" in text

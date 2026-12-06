@@ -17914,3 +17914,18 @@ header#top-bar[data-scrolled="1"],
    `flat.keep` and `flat.restore` give each new one its kept time and state, so the swap back is to the same pose. */
 .atl-figure-box[data-atl-flat] > :not(.atl-flat) { display: none; }
 .atl-figure-box > .atl-flat { position: absolute; max-width: none; pointer-events: none; }
+
+/* **A toast never sits on the board's controls** (L-whiteboard-98): the corner
+   a desktop gives it is the zoom cluster, and a phone's bottom is the zoom row
+   and the canvas edge. Over the canvas a toast stands above that cluster, which
+   is one row of controls tall. */
+body:has(#wb-canvas-view:not(.hidden)) #toast-box {
+  top: auto;
+  bottom: calc(var(--status-bar-h) + var(--space-3) + var(--space-9) + var(--space-9));
+}
+@media (max-width: 599.98px) {
+  body:has(#wb-canvas-view:not(.hidden)):not([data-tab=chat]) #toast-box {
+    top: auto;
+    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--space-9) * 3);
+  }
+}
