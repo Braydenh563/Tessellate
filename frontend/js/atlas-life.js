@@ -498,10 +498,12 @@
   //: and the first input plays them. A machine that runs the full figure well never sees either.
   const atlasBudget = { at: 0, last: null, born: 0 };
   const ATLAS_MOVING = '#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]';
-  //: Nobody is at the figure and nothing holds its loops: what a "mains" or "always" figure costs the page at idle.
+  //: Nobody is at the figure and its mode does not hold the loops: what a "mains" or "always" figure costs the page at idle.
+  //: **Never under "still"** (companionperf, CI: atlas idle +0.290 ms a frame against 0.2): the first two quiet seconds of a still figure are
+  //: not at rest yet, and timing them put a frame loop in the idle window; a figure that will rest in a moment is not timed.
   function atlasIdleTimed() {
     const rest = atlasTailCalm.rest;
-    return !rest.on && rest.quiet() && !rest.moveAt && !rest.stirLater && !!document.querySelector("#nm-buddy") && !document.querySelector("#nm-buddy.nm-buddy-dragging");
+    return !rest.on && !rest.holds() && rest.quiet() && !rest.moveAt && !rest.stirLater && !!document.querySelector("#nm-buddy") && !document.querySelector("#nm-buddy.nm-buddy-dragging");
   }
   function atlasFrameBudget(now) {
     const root = document.documentElement;

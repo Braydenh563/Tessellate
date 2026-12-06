@@ -63,7 +63,7 @@ process.stdout.write(JSON.stringify({ here: atlasMotionOK(box(buddy(false))), aw
     assert out == {"here": True, "away": False, "figure": True}
 
 
-def _budget(frame_ms: float, hidden: bool = False, moving: bool = True, idle: bool = False, looks: int = 1) -> dict:
+def _budget(frame_ms: float, hidden: bool = False, moving: bool = True, idle: bool = False, looks: int = 1, holds: bool = False) -> dict:
     """`idle`: the corner figure is there, nobody is at it and its loops are not held (L-ui-modernisation-318)."""
     return _node(
         r"""
@@ -71,13 +71,13 @@ const attrs = new Set();
 const root = { setAttribute(k) { attrs.add(k); }, hasAttribute(k) { return attrs.has(k); } };
 let t = 1000;
 let queue = [];
-globalThis.atlasTailCalm = { rest: { on: false, shed: false, quiet: () => true, stir() { this.stirred = true; } } };
+globalThis.atlasTailCalm = { rest: { on: false, shed: false, holds: () => %s, quiet: () => true, stir() { this.stirred = true; } } };
 globalThis.document = { documentElement: root, hidden: %s, querySelector: (sel) => (sel.includes("dragging") ? null : sel.includes("nmb-walking") ? (%s ? {} : null) : %s ? {} : null) };
 globalThis.setTimeout = (fn) => fn();
 globalThis.requestAnimationFrame = (fn) => queue.push(fn);
 globalThis.performance = { now: () => t };
 """
-        % (json.dumps(hidden), json.dumps(moving), json.dumps(moving or idle))
+        % (json.dumps(holds), json.dumps(hidden), json.dumps(moving), json.dumps(moving or idle))
         + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
         + re.search(r"^const ATLAS_MOVING = .*;$", LIFE, re.M).group(0)
         + _fn(LIFE, "atlasIdleTimed")
@@ -119,6 +119,13 @@ def test_an_idle_figure_that_is_not_resting_is_timed_and_sheds_when_lite_is_not_
     assert both["lite"] is True and both["shed"] is True
     good = _budget(16.7, moving=False, idle=True, looks=2)
     assert good["lite"] is False and good["shed"] is False
+
+
+def test_a_figure_whose_mode_will_hold_its_loops_is_never_timed_idle() -> None:
+    # companionperf, CI f840c21a3: atlas idle +0.290 ms a frame against 0.2. Under "still" the first two quiet seconds are not
+    # at rest yet, and timing them ran a frame loop (`step`, atlas-life.js) inside the sweep's idle window.
+    out = _budget(40, moving=False, idle=True, holds=True)
+    assert out["lite"] is False and out["at"] == 0
 
 
 def test_the_shed_holds_like_still_and_a_walk_never_sheds() -> None:
