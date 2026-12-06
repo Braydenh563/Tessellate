@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,11 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 2 | 0 | 0 | 0 | 2 |
+| all | 0 | 3 | 0 | 0 | 0 | 3 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-376** `chat` open, M: Confirmed acts that make something open nothing (start a meeting: Done line, no sheet). From owner 2026-12-06. Evidence: ask-compose.js:271 drops result.open; commands.py:1362
 
 ## whiteboard
 
