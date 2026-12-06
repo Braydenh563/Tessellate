@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
-| whiteboard | 0 | 16 | 0 | 0 | 0 | 16 |
+| whiteboard | 0 | 14 | 0 | 0 | 0 | 14 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 173 | 0 | 0 | 0 | 173 |
+| all | 0 | 171 | 0 | 0 | 0 | 171 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -104,8 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-367** `chat` open, S: low ux: "Regenerate from here" is covered until the answer is hovered: a real pointer click at the button's centre lands on `.msg-role-assistant` (opacity 1, 29.5x28). From harness audit 2026-12-06 row 26. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 26
 
 ## whiteboard
-- [ ] **L-whiteboard-89** `whiteboard` open, M: Browser Back from an open board does not leave it. From deep audit 2026-12-06 board #6 (med, bug, ux). Evidence: `#/library/board/7` then Back: hash becomes `#/library/boards`, the board is still shown, the gallery hidden. Forward is fine; reload on a board hash restores the board.
-- [ ] **L-whiteboard-90** `whiteboard` open, M: A board made with "New board" keeps the hash `#/library/boards`. From deep audit 2026-12-06 board #7 (med, bug, ux). Evidence: reload lands on the gallery, not the board, and the address cannot be bookmarked until the board is reopened from the gallery (then `#/library/board/39`). The document title never names the board: "Library · Tessellate" or "Boards · Library · Tessellate" with a board open.
 - [ ] **L-whiteboard-91** `whiteboard` open, M: Dragging one connected sticky on a 500-item board (300 objects, 100 shapes and ink, 100 connectors; 1,534 DOM nodes) costs 22 to 30 ms of main-thread. From deep audit 2026-12-06 board #8 (med, performance). Evidence: 399 of 927 sampled ms sit in `wbItemBBox < wbLinkEndpoints < wbResolveLinkEndpoints < wbUpdateLinkedSketches < objDragMove`: it reads `offsetWidth`/`offsetHeight` right after the transform write, a forced layout per connector per move.
 - [ ] **L-whiteboard-92** `whiteboard` open, M: State and names missing from the accessibility tree. From deep audit 2026-12-06 board #9 (med, a11y 4.1.2). Evidence: (a) The active tool is a class only: `aria-pressed` and `aria-checked` are null on every rail tool, and a tool change by key leaves `#wb-announcer` empty. (b) Gallery select ticks ('Select "Img"') have `aria-pressed` null and `aria-checked` null when ticked (4 of 4). (c) Board items and map topics have no role and no name: 5 of 5 topics `role=null`, `aria-label=null`; an uploaded picture is `alt="
 - [ ] **L-whiteboard-93** `whiteboard` open, M: Closing a topic's Shift+F10 menu with Escape drops the selection and sends focus to `#space-switcher-btn` in the app shell. From deep audit 2026-12-06 board #10 (med, a11y 2.4.3). Evidence: The next Delete does nothing and the next Tab starts from the top of the page. Before: selected "B", focus `#whiteboard-container`. After: selected "", focus `space-switcher-btn`.

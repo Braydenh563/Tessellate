@@ -522,6 +522,9 @@
       // whiteboard until the next board switch, the node was there, the Map
       // chip was not, and none of the keys worked.
       await fetchWhiteboardState();
+      //: A new board is a place like an opened one: its address and its name in the window
+      //: title (L-whiteboard-90); `openWhiteboardBoard` records the same visit.
+      recordTabVisit("library", `board:${board.id}`, board.title || name.trim());
       wbScheduleRender();
       if (kind === "map") {
         // Selected, so Tab works on the very first keystroke. A map whose root

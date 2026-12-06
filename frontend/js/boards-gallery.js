@@ -75,7 +75,10 @@ renderLibraryBoardsGallery.show = async function showBoardsGallery() {
   //: A board opened by code presses this sub-tab itself (`openWhiteboardBoard`), and this runs once the gallery file
   //: has loaded, which can be after the canvas is up: the landing then hid the map the import had just opened.
   const opening = window.openWhiteboardBoard?.at;
-  if (opening && performance.now() - opening < 5000 && !$("wb-canvas-view")?.classList.contains("hidden")) return;
+  //: Not while Back or Forward is walking the history: that press is the person leaving the board,
+  //: and the guard kept an open board on screen for five seconds after it opened (L-whiteboard-89).
+  const walking = typeof tabHistory !== "undefined" && tabHistory.navigating;
+  if (opening && !walking && performance.now() - opening < 5000 && !$("wb-canvas-view")?.classList.contains("hidden")) return;
   if (window.initWhiteboard) return wbShowBoardsLanding();
   await renderLibraryBoardsGallery();
   const load = () => ensureModule("boards");

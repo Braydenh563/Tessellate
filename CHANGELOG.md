@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Back from a board just opened returns to the board list, and a new board gets its own address and window title (L-whiteboard-89, L-whiteboard-90).
 - Fixed: Set as default style works on a sticky or text box; unset fields are no longer sent (L-whiteboard-88).
 - Fixed: Space presses a focused button, tab or switch in the board view instead of being taken for the pan (L-whiteboard-87).
 - Fixed: switching theme with a board open repaints the default ink, so a white shape no longer vanishes on a white board (L-whiteboard-86).

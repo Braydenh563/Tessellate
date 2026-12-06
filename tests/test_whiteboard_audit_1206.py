@@ -26,3 +26,17 @@ def test_set_default_style_drops_null_keys_88() -> None:
     src = frontend_text("whiteboard-format-panels.js")
     body = src[src.index("async function setDefault()") : src.index("async function clearDefault()")]
     assert "v != null" in body and body.index("v != null") < body.index("wbSetBackground")
+
+
+def test_back_is_not_held_by_the_opening_guard_89() -> None:
+    """The five-second guard on the gallery's show() must stand aside while the history walks."""
+    src = frontend_text("boards-gallery.js")
+    start = src.index("showBoardsGallery()")
+    block = src[start : start + 900]
+    assert "tabHistory.navigating" in block and block.index("tabHistory.navigating") < block.index("performance.now() - opening")
+
+
+def test_a_new_board_records_its_visit_90() -> None:
+    """wbCreateBlankBoard records `board:{id}` with the title, so the address and the window title name it."""
+    src = frontend_text("whiteboard-boards.js")
+    assert 'recordTabVisit("library", `board:${board.id}`' in src
