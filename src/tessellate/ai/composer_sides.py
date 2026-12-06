@@ -13,7 +13,9 @@ from __future__ import annotations
 import functools
 import re
 
+from tessellate.ai.composer_stem import _stem
 from tessellate.core.lazyre import lazy_compile
+from tessellate.search import query as query_understanding
 
 #: The most sides one comparison ranks or heads (the answer stays readable).
 MAX_SIDES = 6
@@ -145,13 +147,11 @@ def whole_titles(own: list[list], sides: tuple[str, ...], question: str) -> bool
 
 def _shared_words(first, second) -> list[str]:  # noqa: ANN001  (two NoteViews)
     """The words both notes' bodies say, as the first one writes them, in its order; never a title word."""
-    from tessellate.ai.composer_ask import _words
-
     stems = (first.words & second.words) - first.title_words - second.title_words
     said: list[str] = []
     for s in first.sentences:
         for word in re.findall(r"[A-Za-z][a-z']{2,}", s.text):
-            if (got := _words(word)) and got[0] in stems and word.lower() not in said:
+            if (got := [_stem(w) for w in query_understanding.search_terms(word)]) and got[0] in stems and word.lower() not in said:
                 said.append(word.lower())
     return said[:3]
 
