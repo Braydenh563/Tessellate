@@ -773,7 +773,14 @@
       return;
     }
     await saveFile(wbExportFileName("whole", "mmd"), new Blob([text], { type: "text/plain" }));
-    toast("Board exported as a Mermaid flowchart.");
+    //: A shape, text box or card with no connector is not a flowchart node; say how many were left out (L-whiteboard-104).
+    const graph = wbBoardToMermaid.graph(wbState, wbCardTitleForExport, wbMermaidFrameOf);
+    const written = graph.loose.length + [...graph.frames.values()].reduce((sum, f) => sum + f.nodes.length, 0);
+    const shapes = (wbState.sketches || []).filter((s) => {
+      try { return ["rect", "circle", "triangle", "diamond", "custom"].includes(JSON.parse(s.data).shape); } catch { return false; }
+    }).length;
+    const left = Math.max(0, shapes + (wbState.nodes || []).length + (wbState.objects || []).filter((o) => o.kind === "text").length - written);
+    toast(`Board exported as a Mermaid flowchart.${left ? ` ${nounCount(left, "item")} with no connector ${left === 1 ? "was" : "were"} left out.` : ""}`);
   }
 
   async function wbExportDrawio() {

@@ -1,4 +1,4 @@
-"""Board audit rows of 2026-12-06 (L-whiteboard-95 and after), read from source."""
+"""Source text: key handlers and CSS in classic scripts cannot run under pytest; the running app was driven for each row (L-whiteboard-95 and after)."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ def test_ctrl_enter_while_typing_inserts_a_parent_like_the_selected_topic():
 def test_shape_tool_enter_places_a_shape_and_item_menu_has_a_key():
     edit = frontend_text("whiteboard-textedit.js")
     assert "wbPlaceShapeAtCentre(window.currentTool)" in edit
+    assert "async function wbPlaceShapeAtCentre" in frontend_text("whiteboard-caps.js")
     keys = frontend_text("whiteboard-menus-keys.js")
     assert 'e.key === "F10" && e.shiftKey)) && wbSelectedItem && !wbIsMap()' in keys
     assert "if (wbOpenItemMenuByKey(e)) return null;" in keys
@@ -54,3 +55,10 @@ def test_row_100_focus_goes_somewhere_real():
     gallery = frontend_text("boards-gallery.js")
     assert '$("library-boards-search")?.focus()' in gallery
     assert '$("whiteboard-container")?.focus' in gallery
+
+
+def test_rows_104_105_106_source():
+    assert "with no connector" in frontend_text("whiteboard-interchange.js")
+    assert "announceTool(tool)" in frontend_text("whiteboard-hints.js")
+    assert 'd.data.alt || d.data.name' in frontend_text("whiteboard-items.js")
+    assert '"Scroll right"' in frontend_text("scroll-row.js")
