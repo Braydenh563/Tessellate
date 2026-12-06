@@ -1,4 +1,4 @@
-"""The note limit is checked before Save (L-ui-modernisation-331)."""
+"""Source text: the save buttons need a browser to press; the limit is read from the text (L-ui-modernisation-331)."""
 
 from __future__ import annotations
 

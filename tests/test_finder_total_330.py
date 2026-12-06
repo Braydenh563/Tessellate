@@ -1,4 +1,4 @@
-"""Finder counts the matches, and says when nothing matched (L-ui-modernisation-330)."""
+"""Source text: the finder's count line and the route's total are read from text; the live region needs a browser (L-ui-modernisation-330)."""
 
 from __future__ import annotations
 
