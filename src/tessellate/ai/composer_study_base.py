@@ -200,7 +200,16 @@ def category_notes(topic: str, ctx: Ctx, limit: int = 6) -> list[dict]:
 
 def _link(note: dict) -> str:
     #: One name for a note on every surface (L-chat-333): its heading, else six words and an ellipsis, never its whole text.
-    return f"[**{composer_frame.link_text(note) if (note.get('content') or '').strip() else 'Untitled'}**](#/notes/{note['id']})"
+    return f"[**{_link_name(note) if (note.get('content') or '').strip() else 'Untitled'}**](#/notes/{note['id']})"
+
+
+def _link_name(note: dict) -> str:
+    """A first sentence that stops before the note's end is its name, as the lists say it ("Marcus Lee,
+    chair of the garden committee", w7 1110 B3); a note that is all one run is cut short (L-chat-333)."""
+    content = " ".join(str(note.get("content") or "").split())
+    title = composer_frame.note_title(note)
+    stops = bool(title) and content.startswith(title) and content[len(title):len(title) + 2] in {". ", "! ", "? "}
+    return title if stops and not title.endswith("…") else composer_frame.link_text(note)
 
 
 def _newest_with_cards(ctx: Ctx, count: int = 3, need: int = 3) -> list[dict]:
