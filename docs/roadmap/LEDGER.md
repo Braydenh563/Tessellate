@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 16 | 0 | 0 | 0 | 16 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 4 | 0 | 0 | 0 | 4 |
+| documents | 0 | 5 | 0 | 0 | 0 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 6 | 0 | 0 | 0 | 6 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 37 | 0 | 0 | 0 | 37 |
+| all | 0 | 38 | 0 | 0 | 0 | 38 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -47,6 +47,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-131** `documents` open, M: Typing in a long document stays under the long-task line. From Fable docs audit 2026-12-06. Evidence: row 7: 4x CPU typing in 14,463-word doc: 42 long tasks, max 336 ms (renderDocProse, docCmUpdate, docToolsOnInput)
 - [ ] **L-documents-168** `documents` open, S: Against VS Code and Zed. From deep audit 2026-12-06 code #23 (low, missing). Evidence: no rename symbol (F2 does nothing), no "Go to symbol" key, the 10 s run timeout is not configurable, 500,000-character cap ("The text can be at most 500,000 characters.") (run).
 - [ ] **L-documents-176** `documents` open, S: Every document, code file and diagram row in the documents sidebar (Recent and the file list) drags into the tray, a note and a board like a Library card, through obj-ref.js; a sweep drags one in. From owner screenshot 2026-12-06. Evidence: The documents sidebar's Recent list (.py, .md, .mmd rows) cannot be dragged into the status-bar tray; Library cards can (boards-gallery.js:245 reads the card through obj-ref.js)
+- [ ] **L-documents-177** `documents` open, S: A spell or prose finding whose message names one replacement in quotes offers it as the fix (Enter applies it) when the checker gave no suggestion list; the finding's word shows whole up to a sensible length in the popover heading. From owner screenshot 2026-12-06. Evidence: The prose popover over 'markdown' says 'The canonical dictionary spelling is title case: “Markdown”.' then 'No single answer for this one, it is a place to look, not a correction.' with only Ignore: the named spelling is not offered as a fix (documents-suggest.js:321). Its heading shows the 8-letter word cut to 'markd...' with room beside it
 
 ## mindmap
 
