@@ -30,6 +30,7 @@
     S.live.textContent = "";
     //: A second message in the same turn still reads: the region is emptied, then filled a tick later.
     setTimeout(() => (S.live.textContent = text), 20);
+    diagramModel.bar?.said?.(S, text); //: Seen too (diagram-bar.js, L-documents-126).
   };
 
   const titleOf = (S, id) => diagramOps.node(S.m, id)?.text ?? diagramOps.group(S.m, id)?.title ?? id;

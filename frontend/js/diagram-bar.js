@@ -173,5 +173,24 @@
     return true;
   }
 
-  diagramModel.bar = { build, sync, key, last, rootKey, chain };
+  //: **Seen as well as heard** (L-documents-126): every `say` (diagram-builder.js) went only to the visually hidden
+  //: `.dgm-live`, so a refusal changed nothing on screen. The same words in `.dgm-said`, a line under the dock over
+  //: the panes (out of the flow: nothing moves), gone after five seconds; hidden from readers, `.dgm-live` speaks.
+  function said(S, text) {
+    if (!S.said) {
+      S.said = document.createElement("p");
+      S.said.className = "dgm-said";
+      S.said.setAttribute("aria-hidden", "true");
+      S.root.append(S.said);
+    }
+    //: An absolute box in a flex column sits at the column's top, over the dock: placed under it by its measure.
+    const dock = S.root.querySelector(".dgm-dock");
+    S.said.style.insetBlockStart = `${dock ? dock.offsetTop + dock.offsetHeight : 0}px`;
+    S.said.textContent = text;
+    S.said.hidden = !text;
+    clearTimeout(S.saidTimer);
+    S.saidTimer = setTimeout(() => (S.said.hidden = true), 5000);
+  }
+
+  diagramModel.bar = { build, sync, key, last, rootKey, chain, said };
 })();

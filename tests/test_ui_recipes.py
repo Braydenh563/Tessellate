@@ -8660,3 +8660,25 @@ def test_the_sidebar_is_a_hierarchy_of_two() -> None:
     folds = frontend_text("categories-panel.js")
     assert 'head: () => document.querySelector("#most-used-box h2")' in folds
     assert 'head: () => document.querySelector("#saved-finds-box h2")' in folds
+
+
+def test_a_diagram_builder_message_is_seen_as_well_as_heard():
+    """L-documents-126 (audit 2026-12-06 row 2): all 89 `say(` calls wrote only to the visually hidden
+    `.dgm-live`, so a refusal ("No block in the diagram has those words.") changed nothing on screen.
+    One `say` writes both; only the arrow walk and a pane's fold may speak alone (each shows itself)."""
+    js = ROOT / "frontend" / "js"
+    builder = (js / "diagram-builder.js").read_text(encoding="utf-8")
+    say = builder[builder.index("const say = (S, text) =>") :]
+    say = say[: say.index("\n  };\n")]
+    assert "S.live.textContent = text" in say and "diagramModel.bar?.said?.(S, text)" in say
+    bar = (js / "diagram-bar.js").read_text(encoding="utf-8")
+    said = bar[bar.index("function said(S, text)") :]
+    said = said[: said.index("\n  }\n")]
+    assert "S.said.textContent = text" in said and 'setAttribute("aria-hidden", "true")' in said
+    speakers = sorted(p.name for p in js.glob("diagram-*.js") if "S.live.textContent =" in p.read_text(encoding="utf-8"))
+    assert speakers == ["diagram-builder.js", "diagram-split.js", "diagram-view.js"], speakers
+    rule = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    rule = rule[rule.index(".dgm-said {") :]
+    rule = rule[: rule.index("}")]
+    for decl in ("position: absolute;", "pointer-events: none;", "z-index: var(--layer-raised);"):
+        assert decl in rule
