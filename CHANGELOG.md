@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- F2 renames the name at the caret everywhere in the file. L-documents-124.
 - The batch bar names shared acts with the note menu's words. L-ui-modernisation-332.
 - The AI backend and the search model switches offer Undo and Redo. L-ui-modernisation-320.
 - Notes scroll stops forcing style per built row. L-ui-modernisation-334.
