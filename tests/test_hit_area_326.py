@@ -32,3 +32,14 @@ def test_the_capture_tags_field_and_link_pill_menu_reach_the_floor():
     text = _read("07-whiteboard-misc.css")
     assert "#entry-list > li .link-connection > .menu-wrap > button::after" in text
     assert "inset: calc((var(--control-h-hit) - var(--target-min)) / 2) 0;" in text
+
+
+def test_the_note_editor_keeps_the_cards_reading_measure():
+    """L-ui-modernisation-380: the edit surface was 1,118px (about 140 characters) at 2560."""
+    text = _read("01-forms-settings.css")
+    for measure, sel in (
+        ("84ch", ".entry-list .note-composer.note-edit-surface {"),
+        ("71ch", ':root[data-read-measure="narrow"] .entry-list .note-composer.note-edit-surface {'),
+        ("101ch", ':root[data-read-measure="wide"] .entry-list .note-composer.note-edit-surface {'),
+    ):
+        assert f"max-width: {measure}" in text.split(sel, 1)[1][:60]

@@ -1801,6 +1801,18 @@ input.md-task-inline:disabled,
 :root[data-read-measure="wide"] .entry-list:not(.is-rows) .entry-content {
   max-width: 101ch;
 }
+/* The editor holds the card's measure too (L-ui-modernisation-380): at 2560 the
+   edit surface ran 1,118px, about 140 characters a line, and the note jumped
+   wider the moment it opened. */
+.entry-list .note-composer.note-edit-surface {
+  max-width: 84ch;
+}
+:root[data-read-measure="narrow"] .entry-list .note-composer.note-edit-surface {
+  max-width: 71ch;
+}
+:root[data-read-measure="wide"] .entry-list .note-composer.note-edit-surface {
+  max-width: 101ch;
+}
 /* The AI Skills panel's own log rows (`renderSkillLogs`, library.js): 
    `#skills-logs-list` is a plain `<div class="entry-list">`, not a `<ul>`
    (it holds status text on the empty-state path too), so its rows are
