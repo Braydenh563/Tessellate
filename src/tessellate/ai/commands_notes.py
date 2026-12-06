@@ -405,7 +405,16 @@ def _delete(text: str) -> dict | None:
     return {"intent": "delete", **found} if found else None
 
 
+#: "remove the pin from X", "take the pin off X", "stop pinning X", "make X a favourite": the same two acts, other verbs.
+_UNPIN_FORMS = re.compile(r"^(?:(?:remove|take|drop) the (?:pin|star) (?:from|off|on) |stop pinning )(?P<n>.+)$", re.IGNORECASE)
+_PIN_FORM = re.compile(r"^make (?P<n>.+?) (?:a |my )?(?:favou?rite|pinned)$", re.IGNORECASE)
+
+
 def _pin(text: str) -> dict | None:
+    if m := _UNPIN_FORMS.match(text.strip()):
+        text = f"unpin {m['n']}"
+    elif m := _PIN_FORM.match(text.strip()):
+        text = f"pin {m['n']}"
     low = text.lower()
     kept = _pinned_form(text)
     if kept:
