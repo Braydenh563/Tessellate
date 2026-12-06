@@ -710,6 +710,9 @@
       const li = document.createElement("li");
       li.className = "doc-item";
       if (currentDoc && doc.id === currentDoc.id) li.classList.add("active");
+      //: What a drag, a copy and the tray read the row as (obj-ref.js), the same
+      //: tag a Library card carries (L-documents-176).
+      Object.assign(li.dataset, { obj: `document:${doc.id}`, objTitle: doc.title || "Untitled" });
       // A `<button>` the way this row used to be a `<button>` cannot also host
       // the kebab below: a button can't contain another button. Same
       // article-not-button shape renderLibraryDocuments() already uses for
