@@ -46,6 +46,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a request with `Origin: null` (a sandboxed frame, a `data:` or `file:` page) is refused on every route, not only `/auth/*`, before and after a password exists; on a fresh notebook it could import, empty the bin, read the JSON export and restore a bundle over the notebook, and it could clear a held origin hand-off (L-general-118, L-general-122 in part). The Python run sandbox still reads its runtime from `/documents/pyodide/`
 - Fixed: `POST /sync/pass` asks for the password again, checked and throttled like `/auth/recovery-key`, before it hands out a sync pass or the data key; a password change, Re-encrypt, a restore, a reset and Lock everywhere now end every sync pass, so the paired computer pairs again (L-world-class-929)
 - Fixed: reopening the app on Chat (or any tab whose surface builds during boot) threw "Cannot access 'PHONE_TABS' before initialization" and left the tab bar and Ctrl+K dead; the bottom-sheet stamp now runs after the boot script. A new sweep, boottabs, reopens on every tab (audit 2026-12-06 AI row 1)
+- Fixed: UI sweeps log in through one helper that fills the new first-run confirm box, so CI sweeps on a fresh notebook get past setup (L-general-140).
 - Fixed: "Fork the conversation from here" on an answer forks at that answer; it forked one turn too many and refused on the last answer (audit 2026-12-06 AI row 2)
 - Fixed: Goals: Finish and Reopen take Undo (the toast and Ctrl+Z) and the toast says a finished goal is under Show, Finished; a new "Use again" menu item makes an open copy with every step unticked (a finished goal as a template); Target day opens the date field (a month grid, a typed day like "next Friday", Today and Clear) in place of a year-month-day text box.
 - Fixed: Goals: "Use again" from the Finished view sets Show back to All with its face drawn (it left Show blank), and a date dialog (Target day) no longer eats the Enter of the typed phrase, a picked day or the calendar opener, or cancels on the Escape that shuts the calendar.
@@ -5853,7 +5854,6 @@ Chat: a date the person typed small ("12 november", "1 january") is said with it
 - The Guide is offered to the agent when a question is about the app ("how do I", "where is", a setting), not on every turn.
 
 ### Fixed
-- UI sweeps log in through one helper that fills the new first-run confirm box, so CI sweeps on a fresh notebook get past setup.
 
 - Filing: a sensitive note is held on every path (words, embedder, model) until the Settings switch is on, and only a category named as the sensitive topic itself holds a note; "Dad Jokes" was held as Relationships.
 - Draft tag suggestions with a model running no longer fail on an unbound name; the "I meant ..." correction follow-on no longer fails on its second form.
