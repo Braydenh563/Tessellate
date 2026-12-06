@@ -31,3 +31,12 @@ def test_the_guide_new_chat_offers_undo_and_puts_the_turns_back() -> None:
     text = _text("help-chat.js")
     body = text[text.index("function helpChatNewChat()") : text.index("function renderHelpChatMenu")]
     assert '["Undo"' in body and "helpChatHistory = keptHistory;" in body
+
+
+def test_a_closing_field_returns_focus_to_its_row_and_holds_single_keys_for_300_ms() -> None:
+    """L-ui-modernisation-349."""
+    folders = _text("chat-folders.js")
+    rename = folders[folders.index("function renameInline(") : folders.index("async function renameFolder(")]
+    assert rename.count("focusFolderRow(") == 3 and "typingBurst.closedAt = performance.now();" in rename
+    wiring = _text("settings-wiring.js")
+    assert "now - typingBurst.closedAt < 300" in wiring and '"focusout"' in wiring
