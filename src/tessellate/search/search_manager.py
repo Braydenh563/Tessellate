@@ -34,6 +34,7 @@ from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
 from tessellate.search import long_question, matrix_hooks, title_rank
 from tessellate.search import query as query_understanding
+from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
 
 # **No `TYPE_CHECKING: import numpy as np` here**, for the reason janitor.py
@@ -1610,7 +1611,14 @@ def clip_query(session: Session, query: str) -> str:
     return long_question.search_text(session, query, SEARCH_QUERY_WORDS, SEARCH_QUERY_CHARS)
 
 
-def _retrieve(
+def _retrieve(*args, **kwargs) -> tuple[list[Entry], str]:
+    """`_search` without the drafts a chat made from its own answers (L-chat-351)."""
+    entries, mode = _search(*args, **kwargs)
+    kept = [e for e in entries if not (e.is_draft and "chat" in tags_from_json(e.tags))]
+    return kept, (mode if kept else "none")
+
+
+def _search(
     session: Session,
     query: str,
     embeddings: EmbeddingService,
