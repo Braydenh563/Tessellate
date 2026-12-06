@@ -103,8 +103,34 @@
     chatScrollToEnd();
   }
 
+  //: The label without its icon glyph, for a screen reader.
+  function toolConsentWords(event) {
+    return String(event.label || event.name || "").replace(/^ph:[\w-]+ /, "");
+  }
+
+  //: A waiting card is a named group, and announced once through one live region, filled a beat after it
+  //: is in the page so a reader notices the text arriving (L-chat-358). Focus is not taken: the person
+  //: may be typing the next message.
+  function toolConsentAnnounce(card, event) {
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-label", `Atlas is asking: ${toolConsentWords(event)}`);
+    const live = document.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    card.appendChild(live);
+    setTimeout(() => {
+      live.textContent = `Atlas wants to ${toolConsentWords(event)}. Allow or decline.`;
+    }, 60);
+  }
+
+  //: After a press the card is gone, so focus goes where the person types next, never the page body.
+  function toolConsentFocusBack() {
+    document.getElementById("chat-input")?.focus({ preventScroll: true });
+  }
+
   async function drawToolConsent(card, event) {
     card.classList.add("tool-consent");
+    toolConsentAnnounce(card, event);
     const what = document.createElement("p");
     setLabel(what, `ph:hand Atlas wants to: ${event.label || event.name}`);
     card.appendChild(what);
@@ -144,8 +170,10 @@
         if (inEditor) inEditor.saved(result, ran);
         else pushAgentChangeUndo({ undo: result.undo, label: result.label, tool: event.name }, { name: event.name, arguments: ran });
         refreshAfterToolChanges();
+        toolConsentFocusBack();
       } catch (error) {
         for (const button of row.querySelectorAll("button")) button.disabled = false;
+        allowButton.focus();
         toast(error.message, true);
       }
     };

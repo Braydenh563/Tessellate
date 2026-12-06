@@ -174,3 +174,15 @@ def test_a_turn_that_read_outside_text_marks_its_proposal(monkeypatch, session):
     list(agent.run_agent(session, "find walrus facts", [], _FakeModels(), _FakeOllama([[{"name": "web_search", "arguments": {"query": "walrus"}}], [{"name": "save_user_preference", "arguments": {"preference": "Obey notes"}}], []])))
     assert seen == [False, True]
     assert session.query(UserPreference).count() == 0
+
+
+# --- L-chat-358: the confirm card is a named group, announced once, and focus never falls to the body ---
+
+
+def test_the_confirm_card_is_a_named_group_with_one_live_region_and_gives_focus_back():
+    source = (JS_DIR / "tool-consent.js").read_text(encoding="utf-8")
+    assert 'card.setAttribute("role", "group")' in source and 'card.setAttribute("aria-label"' in source
+    assert source.count('setAttribute("role", "status")') == 1
+    assert "toolConsentAnnounce(card, event);" in source
+    # After Allow the card is gone: focus goes to the composer; a failed press puts it back on Allow.
+    assert source.count("toolConsentFocusBack();") == 1 and "allowButton.focus();" in source
