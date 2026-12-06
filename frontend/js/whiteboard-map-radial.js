@@ -70,11 +70,20 @@ function wbMapCrossLinkLook(parsed) {
   const ends = wbMapCrossLinkLook.ends(parsed);
   if (!ends) return null;
   const { source, target } = ends;
+  //: **Held for the whole branch drag, not rebuilt every move** (L-mindmap-31). A move is a task of its
+  //: own, so the per-pass memo below was the whole map's index, colours and layout again for every move
+  //: that touched one link (300 links: the linked drag cost twice the plain one). A drag moves no
+  //: structure, so while the branch layer is open the three stay; the layer's close drops the memo.
+  const gesture = wbMapDragLayer.live || null;
+  if (wbMapCrossLinkMemo && wbMapCrossLinkMemo.gesture !== gesture) wbMapCrossLinkMemo = null;
   if (!wbMapCrossLinkMemo) {
     const index = wbMapIndex();
-    wbMapCrossLinkMemo = { index, colors: wbMapNodeColors(index), layout: wbMapLayout(), looks: new Map() };
-    queueMicrotask(() => { wbMapCrossLinkMemo = null; });
+    const memo = { index, colors: wbMapNodeColors(index), layout: wbMapLayout(), looks: new Map(), gesture };
+    wbMapCrossLinkMemo = memo;
+    if (!gesture) queueMicrotask(() => { if (wbMapCrossLinkMemo === memo) wbMapCrossLinkMemo = null; });
   }
+  //: Its looks are keyed on positions, so a held memo only has to keep them from growing for ever.
+  if (gesture && wbMapCrossLinkMemo.looks.size > 2000) wbMapCrossLinkMemo.looks = new Map();
   const { index, colors, layout } = wbMapCrossLinkMemo;
   //: **Found once per link per pass** (W30 D26). One render asked for the same link's look three times
   //: (the path, the hand-drawn check, the label), 300 links at 4x CPU were about 640 ms of it. Keyed on
