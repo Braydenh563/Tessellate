@@ -32,7 +32,7 @@
  "bg-art.js::raf": 2,
  "captions.js::interval": 1,
  "captions.js::raf": 1,
- "capture-ask.js::raf": 4,
+ "capture-ask.js::raf": 1,
  "categories-panel.js::raf": 4,
  "chat-progress.js::raf": 1,
  "chat-time.js::mutation-observer": 1,
@@ -152,7 +152,7 @@
  "tag-manager.js::raf": 1,
  "task-steps.js::raf": 1,
  "tidy.js::mutation-observer": 1,
-  "timeline-ticks.js::resize-observer": 1,
+ "timeline-ticks.js::resize-observer": 1,
  "timeline.js::raf": 1,
  "tour.js::raf": 1,
  "update-dialogs.js::mutation-observer": 1,
@@ -181,5 +181,6 @@
  "whiteboard-tree.js::raf": 1,
  "whiteboard-view.js::raf": 2,
  "whiteboard.js::raf": 1,
- "wiring.js::mutation-observer": 1
+ "wiring.js::mutation-observer": 1,
+ "capture-ask-more.js::raf": 3
 }
