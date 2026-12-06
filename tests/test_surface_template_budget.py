@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-HTML = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_bytes().decode("utf-8")  # bytes: conftest rewrites read_text
 TEMPLATES = {
     name: len(body.encode("utf-8"))
     for name, body in re.findall(r'<script[^>]*type="text/x-surface"[^>]*data-surface="([^"]+)"[^>]*>(.*?)</script>', HTML, re.S)
