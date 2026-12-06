@@ -7,8 +7,20 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- L-ui-modernisation-341, 344, 338: fit the gzip ratchet, fix info-toast flag, tidy tests. L-ui-modernisation-341.
-- L-ui-modernisation-341, 344, 338: fit the gzip ratchet, fix info-toast flag, tidy tests. L-ui-modernisation-344.
+- Keyboard-opened popups take focus in. L-ui-modernisation-375.
+- Graph dock takes the shared dock padding. L-ui-modernisation-381.
+- Help popover takes focus and gives it back. L-ui-modernisation-369.
+- Capture form controls are 44px under touch. L-ui-modernisation-370.
+- Copy drift: no trailing ellipsis, All time, note not entry. L-ui-modernisation-382.
+- Boards empty state offers New board and New mind map. L-ui-modernisation-383.
+- Wide table scroller is a named focusable region. L-ui-modernisation-377.
+- Show more results sits outside the finder listbox. L-ui-modernisation-379.
+- Phone dock name contains the visible word. L-ui-modernisation-371.
+- Escape dismisses the AI status popup while focused. L-ui-modernisation-374.
+- Escape before the lazy palette loads closes it. L-ui-modernisation-373.
+- Guided tour card is named. L-ui-modernisation-378.
+- Info toasts go on a tab change and the next replaces them. L-ui-modernisation-341.
+- Offline shows one pill and one banner, lazy failures stay quiet. L-ui-modernisation-344.
 - OCR workspace with no engine offers typing, pasting and an install button. L-ui-modernisation-337.
 - Lazy controls keep the hit-target floor (swatches, OCR find, Questions links). L-ui-modernisation-340.
 - Focus follows what a palette command opens and returns on close. L-ui-modernisation-338.
