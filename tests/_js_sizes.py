@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CAP = 150  # lines; a body longer than this is seeded and may only shrink
 
 
-def sizes() -> dict[str, int]:
+def sizes(cap: int = CAP) -> dict[str, int]:
     """`file::name` to the longest such body over CAP; the file's own wrapper closure is not a function."""
     out: dict[str, int] = {}
     js = ROOT / "frontend" / "js"
@@ -26,6 +26,6 @@ def sizes() -> dict[str, int]:
         for start, end, name in spans:
             lines = text.count("\n", start, end) + 1
             key = f"{path.name}::{name}"
-            if lines > CAP and lines > out.get(key, 0):
+            if lines > cap and lines > out.get(key, 0):
                 out[key] = lines
     return out

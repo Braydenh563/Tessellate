@@ -747,37 +747,47 @@ function uiStateFingerprint(state) {
 // Write the mirrored keys to the server, coalesced. Debounced because the
 // appearance panel fires a change per slider tick, and a preferences write per
 // tick would be a write per pixel of a corner-radius drag.
+//: The backup copy is held for 15 s and written once, or at once when the page is hidden: a walk of the
+//: tabs wrote it 14 times in 60 s, each a round trip and a database write (L-general-164).
 function saveUiState() {
   clearTimeout(uiStateSaveTimer);
-  uiStateSaveTimer = setTimeout(() => {
-    // Not before the unlock. The tab restore writes `activeTab` at module
-    // level, which schedules a save that would land while the lock screen is
-    // still up: a guaranteed 401 on every cold load, visible in the browser's
-    // network log and in the server's, where it reads as an auth failure worth
-    // investigating. §35E-bis found exactly this in the reminder poll; the
-    // guard is the same one, for the same reason.
-    if (!authToken()) return;
-    if (!uiStateSeeded) return;
-    const state = uiStatePayload();
-    const sending = JSON.stringify(state);
-    //: Nothing has changed since the server and this browser last agreed, so
-    //: there is nothing to back up. Local still wins when they differ: this
-    //: only skips the write, it never skips a difference.
-    if (sending === uiStateOnServer) return;
-    // Silent and best-effort. This is a backup of something that already
-    // worked locally; a toast about it would be noise about a copy.
-    apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ ui_state: state }),
-      silent: true,
-    })
-      .then(() => {
-        uiStateOnServer = sending;
-        uiStateRememberSynced(state);
-      })
-      .catch(() => {});
-  }, 800);
+  uiStateSaveTimer = setTimeout(flushUiState, 15000);
 }
+function flushUiState() {
+  uiStateSaveTimer = null;
+  // Not before the unlock. The tab restore writes `activeTab` at module
+  // level, which schedules a save that would land while the lock screen is
+  // still up: a guaranteed 401 on every cold load, visible in the browser's
+  // network log and in the server's, where it reads as an auth failure worth
+  // investigating. §35E-bis found exactly this in the reminder poll; the
+  // guard is the same one, for the same reason.
+  if (!authToken()) return;
+  if (!uiStateSeeded) return;
+  const state = uiStatePayload();
+  const sending = JSON.stringify(state);
+  //: Nothing has changed since the server and this browser last agreed, so
+  //: there is nothing to back up. Local still wins when they differ: this
+  //: only skips the write, it never skips a difference.
+  if (sending === uiStateOnServer) return;
+  // Silent and best-effort. This is a backup of something that already
+  // worked locally; a toast about it would be noise about a copy.
+  apiJson("/preferences", {
+    method: "PUT",
+    body: JSON.stringify({ ui_state: state }),
+    silent: true,
+  })
+    .then(() => {
+      uiStateOnServer = sending;
+      uiStateRememberSynced(state);
+    })
+    .catch(() => {});
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && uiStateSaveTimer) {
+    clearTimeout(uiStateSaveTimer);
+    flushUiState();
+  }
+});
 
 // Mirror every write to a watched key, from one place.
 //
