@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13097, test files 3874, tests 27580, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13097, test files 3874, tests 27581, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -31651,12 +31651,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Said` | src/tessellate/core/validation_copy.py:21 |
-| `_bound` | src/tessellate/core/validation_copy.py:55 |
-| `_count` | src/tessellate/core/validation_copy.py:51 |
-| `_length` | src/tessellate/core/validation_copy.py:68 |
-| `describe` | src/tessellate/core/validation_copy.py:115 |
-| `label` | src/tessellate/core/validation_copy.py:45 |
-| `sentence` | src/tessellate/core/validation_copy.py:93 |
+| `_bound` | src/tessellate/core/validation_copy.py:56 |
+| `_count` | src/tessellate/core/validation_copy.py:52 |
+| `_length` | src/tessellate/core/validation_copy.py:69 |
+| `describe` | src/tessellate/core/validation_copy.py:116 |
+| `label` | src/tessellate/core/validation_copy.py:46 |
+| `sentence` | src/tessellate/core/validation_copy.py:94 |
 
 ### src/tessellate/core/vault.py (22)
 
@@ -34138,7 +34138,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27580)
+## Tests (27581)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37707,7 +37707,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uxfix2_1018.py | 8 |
 | tests/test_vad_87.py | 11 |
 | tests/test_validate.py | 11 |
-| tests/test_validation_copy.py | 6 |
+| tests/test_validation_copy.py | 7 |
 | tests/test_validation_error_shape.py | 2 |
 | tests/test_validation_missing_plural_l150.py | 2 |
 | tests/test_value_field_dock_1694.py | 3 |
