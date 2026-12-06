@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sweep drives every documents row into the tray, a note and a board. L-documents-176.
 - The boards bundle loads again, so opening and leaving a board adds no listeners. L-general-156.
 - Test that a frame row names the slow animation callback. L-general-162.
 - Dock fold skips docks that are not shown. L-general-165.
