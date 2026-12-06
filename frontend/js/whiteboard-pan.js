@@ -168,10 +168,21 @@
     document.getElementById("wb-search-next")?.addEventListener("click", () => wbBoardSearchGo(1));
     const searchInput = document.getElementById("wb-search-input");
     if (searchInput) {
-      searchInput.addEventListener("input", () => wbBoardSearchRun(searchInput.value));
+      //: Debounced 120 ms: a full search per keystroke cost 80 to 100 ms on 500 items (L-whiteboard-97).
+      let findTimer = 0;
+      const findNow = () => {
+        clearTimeout(findTimer);
+        findTimer = 0;
+        wbBoardSearchRun(searchInput.value);
+      };
+      searchInput.addEventListener("input", () => {
+        clearTimeout(findTimer);
+        findTimer = setTimeout(findNow, 120);
+      });
       searchInput.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
           event.preventDefault();
+          if (findTimer) findNow();
           // Enter re-runs nothing: the matches are already live from `input`.
           // It only steps, which is what every find bar in every editor does.
           wbBoardSearchGo(event.shiftKey ? -1 : 1);

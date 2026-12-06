@@ -283,8 +283,18 @@
     if (!bar) return;
     wbFormatSyncSoon();
     wbFmtState.effects?.refreshStatus();
-    if (wbFillContextBar() === "rail") wbParkContextOnRail(true);
+    if (wbFillContextBar() === "rail") wbParkContextSoon();
     else wbUpdateSelectionBar();
+  }
+
+  //: The rail park reads three layout rects; run once per frame, after the frame's writes, not on every call (L-whiteboard-97: 146 of 181 ms per tool switch).
+  let wbParkFrame = 0;
+  function wbParkContextSoon() {
+    if (wbParkFrame) return;
+    wbParkFrame = requestAnimationFrame(() => {
+      wbParkFrame = 0;
+      if (!wbSelectedItem && wbMultiSelection.size === 0 && wbFillContextBar() === "rail") wbParkContextOnRail(true);
+    });
   }
 
   //: What the bar holds, from `WB_CONTEXT_CONTROLS`. Returns "rail" when it is

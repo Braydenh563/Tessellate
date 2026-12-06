@@ -22,3 +22,11 @@ def test_shape_tool_enter_places_a_shape_and_item_menu_has_a_key():
     assert 'e.key === "F10" && e.shiftKey)) && wbSelectedItem && !wbIsMap()' in keys
     assert "if (wbOpenItemMenuByKey(e)) return null;" in keys
     assert "wbOpenContextMenuFor(wbSelectedItem.kind" in keys
+
+
+def test_find_is_debounced_and_the_rail_park_is_once_per_frame():
+    pan = frontend_text("whiteboard-pan.js")
+    assert "setTimeout(findNow, 120)" in pan
+    style = frontend_text("whiteboard-style.js")
+    assert 'if (wbFillContextBar() === "rail") wbParkContextSoon();' in style
+    assert "requestAnimationFrame" in style[style.index("function wbParkContextSoon") :][:400]
