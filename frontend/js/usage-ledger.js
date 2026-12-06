@@ -48,8 +48,11 @@
     const top = summary.features.slice(0, 5).map((f) => `${labels[f.name] || f.name} ${f.count}`);
     most.textContent = top.length ? `Most used: ${top.join(" · ")}` : "Nothing counted yet.";
     const names = summary.unused.map((n) => labels[n] || n);
+    //: Only claimed once the ledger reaches back that far; a younger notebook says "yet" (L-ui-modernisation-347).
+    const ageDays = summary.since ? (Date.now() - Date.parse(summary.since)) / 86400000 : 0;
+    const window = ageDays >= summary.unused_days ? `Not used in ${nounCount(summary.unused_days, "day")}` : "Not used yet";
     unused.textContent = names.length
-      ? `Not used in ${nounCount(summary.unused_days, "day")} (${names.length}): ${names.slice(0, 12).join(", ")}${names.length > 12 ? ", and more" : ""}.`
+      ? `${window} (${names.length}): ${names.slice(0, 12).join(", ")}${names.length > 12 ? ", and more" : ""}.`
       : `Everything here was used in the last ${nounCount(summary.unused_days, "day")}.`;
   }
 
@@ -92,12 +95,20 @@
     SURFACES.wire("pref-simple-mode", "change", (event) => applySimpleMode(event.target.checked));
     SURFACES.wire("usage-clear", "click", async () => {
       try {
+        const before = await apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }) }).catch(() => null);
         await apiJson("/usage", { method: "DELETE" });
         //: And the palette's learned order, which is the same habit kept per
         //: browser (app-palette.js `palettePick`, Brief 90).
         prefs.remove("palette-picks");
         prefs.remove("palette-recent");
-        toast("Every count is cleared.");
+        const undo = before?.features?.length
+          ? { action: ["Undo", async () => {
+              await apiJson("/usage/restore", { method: "POST", body: JSON.stringify({ features: before.features }) });
+              renderUsage();
+              toast("The counts are back.");
+            }] }
+          : {};
+        toast("Every count is cleared.", false, undo);
       } catch (error) {
         toast(error.message || voiceLine("failed", "clear the counts"), true);
       }

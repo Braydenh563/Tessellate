@@ -75,7 +75,7 @@ def test_hr17_a_list_setting_names_the_act_not_the_count(tmp_path):
         "const nounCount = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;\n"
         "function settingShown(v) { if (v === true) return 'on'; if (v === false) return 'off'; if (v == null) return 'default';"
         " if (Array.isArray(v)) return nounCount(v.length, 'item'); return String(v); }\n"
-        + src[src.index("function settingName"):src.index("function settingChangeWords")]
+        + src[src.index("const SETTING_NAMES"):src.index("function settingChangeWords")]
         + src[start:end]
         + "const c = (key, old, nw) => ({ changes: [{ key, old, new: nw }], kind: 'prefs' });\n"
         "console.log(JSON.stringify([\n"
@@ -85,6 +85,8 @@ def test_hr17_a_list_setting_names_the_act_not_the_count(tmp_path):
         " settingChangeWords(c('disabled_tools', ['restore_board_item'], [])),\n"
         " settingChangeWords(c('skills', null, [{ name: 'A' }, { name: 'B' }])),\n"
         " settingChangeWords(c('web_search_enabled', false, true)),\n"
+        " settingChangeWords(c('bgArt', true, false)),\n"
+        " settingChangeWords(c('someNewKey', 1, 2)),\n"
         "]));\n",
         encoding="utf-8",
     )
@@ -96,6 +98,8 @@ def test_hr17_a_list_setting_names_the_act_not_the_count(tmp_path):
         "Turned on restore board item",
         "Skills: default to 2 items",
         "Web search enabled: off to on",
+        "Background art: on to off",
+        "Some new key: 1 to 2",
     ]
 
 
