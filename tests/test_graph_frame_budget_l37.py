@@ -101,14 +101,14 @@ def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
 def test_a_layer_at_its_own_scale_is_placed_by_an_offset_not_a_source_rectangle():
     #: Measured at 4x CPU on 2,000 notes (1422x801 canvas, 1848x1041 layers): copy 11.5 ms with a
     #: source rectangle, 4.5 ms with `drawImage(layer, -sx, -sy)`; blended at alpha 21.4 against 10.8.
-    body = _between(JS, "function gcDrawComposed", "//: The hover's labels fade")
+    body = _between(JS, "function gcComposeBase", "//: The hover grows a dot")
     assert "if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);" in body
     assert "ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);" in body
 
 
 def test_a_big_maps_scaled_layer_is_sampled_by_nearest_neighbour_until_it_is_rebuilt():
     #: 11.3 ms of raster against 23.5 for the bilinear copy (4x CPU, 2,000 notes, a 1.05 scale).
-    body = _between(JS, "function gcDrawComposed", "//: The hover's labels fade")
+    body = _between(JS, "function gcComposeBase", "//: The hover grows a dot")
     assert 'ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);' in body
     assert "ctx.imageSmoothingEnabled = true;" in body
     assert "const GC_NEAREST_NODES = 1000;" in JS
@@ -129,3 +129,25 @@ def test_the_line_hit_grid_is_built_when_the_map_rests_not_by_the_first_pointer_
     body = _between(JS, "function gcSceneWarm", "const scene = s.scene || null;")
     assert "s.edgeGridAsked !== s.edges" in body and "gcEdgeGrid(s), 250" in body
     assert "gcEdgeAtWorld, gcEdgeGrid," in (ROOT / "frontend/js/graph-canvas-pointer.js").read_text()
+
+
+def test_a_big_maps_hover_is_painted_on_its_own_small_layer():
+    #: The full-canvas commit and raster were 15 to 28 ms of each hover frame at 4x CPU on 2,000 notes:
+    #: the hover goes to a canvas the size of its lit notes' box, and the map's canvas is drawn only when
+    #: what it shows (scene, layers, camera, dim, size) has changed.
+    body = _between(JS, "function gcDrawComposed", "s.composed = true;")
+    assert "const kept = layered && s.baseKeep && key.every((v, i) => v === s.baseKeep[i]);" in body
+    assert "if (!kept) gcComposeBase(s, scene, t, layered ? 0 : shown);" in body
+    assert "if (!layered || !gcHoverLayerPaint(s, t)) gcDraw(s);" in body
+    paint = _between(JS, "function gcHoverLayerPaint", "function gcComposeBase")
+    assert "const box = gcHoverBox(s, t);" in paint and "s.ctx = ctx;" in paint and "s.ctx = main;" in paint
+    assert 'gcOverCanvas(s, "hoverLayer", "graph-hover-layer")' in paint
+    over = _between(JS, "function gcOverCanvas", "function gcDimLayer")
+    assert 'position: "absolute", left: "0", top: "0", pointerEvents: "none"' in over
+    #: A dim fade was two full-canvas blends a frame (10.8 ms of raster at 4x): now an opacity.
+    dim = _between(JS, "function gcDimLayer", "function gcHoverBox")
+    assert "el.style.opacity = String(shown);" in dim and "gcComposeBase(s, scene, t, 1, el.getContext(\"2d\"));" in dim
+    #: Every frame not composed (whole, light, a label fade) draws the map's canvas: the layer goes.
+    draw = _between(JS, "function gcDraw(s = gcTab)", "s.strokeMoving")
+    assert "if (!s.paintMode) gcHoverLayerHide(s);" in draw
+    assert "return gcHoverLayerHide(s), gcDrawLight(s);" in draw
