@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyRideFrames, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
+  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyRideFrames, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
   //: Chooses where it belongs on this tab now and goes there: your spot on
   //: this tab while its panel is there, the place you pinned it on every
   //: page, else the tab's best perch (the nearest good one, with `near`).
@@ -263,9 +263,13 @@
     const box = face?.getBoundingClientRect();
     if (!box || !box.width) return [];
     const found = new Set();
+    //: **Peeking, the drawn part is the eyes strip** (L-general-117): the chooser and the tuck place a peek by `nameMarkBuddyShape`'s
+    //: strip, and the head's air above it is click-transparent; the five points are taken inside that same strip, as fractions of
+    //: the drawn box (so the size it is drawn at needs no second formula), not through the air over the head.
+    const [strip] = buddy.dataset.legs === "peek" ? nameMarkBuddyShapeAt1(0, 0, "sit", "peek") : [{ left: 0, top: 0, right: NMB_W, bottom: NMB_H }];
     for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]) {
-      const px = box.left + box.width * fx;
-      const py = box.top + box.height * fy;
+      const px = box.left + box.width * (strip.left + (strip.right - strip.left) * fx) / NMB_W;
+      const py = box.top + box.height * (strip.top + (strip.bottom - strip.top) * fy) / NMB_H;
       if (px < 0 || py < 0 || py < cut || px >= innerWidth || py >= innerHeight) continue;
       const control = nmb.under(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
       if (control && !control.closest("#nm-buddy")) found.add(control);

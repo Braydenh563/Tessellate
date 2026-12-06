@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3755, tests 27130, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3756, tests 27134, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9459)
 
@@ -2613,16 +2613,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:473 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:477 |
 | `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:150 |
-| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:283 |
+| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:287 |
 | `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:128 |
 | `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:153 |
 | `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:261 |
 | `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:120 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:469 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:406 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:458 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:473 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:410 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:462 |
 | `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:244 |
 | `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:80 |
 | `nameMarkBuddySupported` | frontend/js/avatars-place.js:30 |
@@ -2630,7 +2630,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmbTick` | frontend/js/avatars-place.js:227 |
 | `nmbTickArm` | frontend/js/avatars-place.js:206 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:428 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:432 |
 
 ### frontend/js/avatars-ride.js (14)
 
@@ -2742,18 +2742,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:217 |
+| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:218 |
 | `nameMarkBuddyContentLook` | frontend/js/avatars-views.js:25 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:204 |
-| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:429 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:205 |
+| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:430 |
 | `nameMarkBuddyHush` | frontend/js/avatars-views.js:77 |
-| `nameMarkBuddyMind` | frontend/js/avatars-views.js:272 |
+| `nameMarkBuddyMind` | frontend/js/avatars-views.js:273 |
 | `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:170 |
-| `nameMarkBuddySettle` | frontend/js/avatars-views.js:357 |
+| `nameMarkBuddySettle` | frontend/js/avatars-views.js:358 |
 | `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:93 |
 | `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:160 |
 | `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:16 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:256 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:257 |
 
 ### frontend/js/avatars-work.js (18)
 
@@ -33886,7 +33886,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27130)
+## Tests (27134)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34522,6 +34522,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_p6_1112.py | 3 |
 | tests/test_companion_p7_1112.py | 10 |
 | tests/test_companion_path.py | 9 |
+| tests/test_companion_peek_face_117.py | 4 |
 | tests/test_companion_peek_travel.py | 4 |
 | tests/test_companion_peekside_1108.py | 3 |
 | tests/test_companion_perch.py | 3 |
