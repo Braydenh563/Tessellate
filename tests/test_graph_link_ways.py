@@ -5,11 +5,18 @@ from __future__ import annotations
 from tests._app_js import raw_with_pieces
 
 POPUP = raw_with_pieces("graph-popup-more.js")
+#: The runs the menu hands to (`graphPopupRuns`) live in graph-popup.js.
+RUNS = raw_with_pieces("graph-popup.js")
 
 
 def _action(key: str) -> str:
+    """The action's entry, and the run it hands to in `graphPopupRuns` (graph-popup.js) when it has one."""
     start = POPUP.index(f'key: "{key}"')
-    return POPUP[start : POPUP.index("\n    },", start)]
+    body = POPUP[start : POPUP.index("\n    },", start)]
+    if f"graphPopupRuns.{key}(" in body:
+        at = RUNS.index(f"  async {key}(entry) {{", RUNS.index("const graphPopupRuns = {"))
+        body += RUNS[at : RUNS.index("\n  },", at)]
+    return body
 
 
 def test_link_to_picks_a_note_then_asks_how_they_connect() -> None:
