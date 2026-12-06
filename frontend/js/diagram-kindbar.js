@@ -19,8 +19,12 @@
     ["er", "ER", "erDiagram", "Entities, their attributes and relationships"],
   ];
   const NOUN = { flowchart: "flowchart", sequence: "sequence diagram", mindmap: "mind map", timeline: "timeline", gantt: "Gantt chart", pie: "pie chart", state: "state diagram", class: "class diagram", er: "ER diagram" };
-  //: The five newest kinds open on a small example, so the picture is there to read and change (an empty one draws nothing).
+  //: Every kind but the flowchart (which has its own starter) opens on a small example, so the picture is there to read and change
+  //: (an empty one draws nothing; L-documents-124: Sequence, Mind map and Timeline used to open blank).
   const STARTERS = {
+    sequence: "sequenceDiagram\n  participant A as You\n  participant B as Tessellate\n  A->>B: Ask\n  B-->>A: Answer\n",
+    mindmap: "mindmap\n  root((Topic))\n    Idea A\n    Idea B\n",
+    timeline: "timeline\n  title Plan\n  2026 : First step : Second step\n  2027 : Third step\n",
     gantt: "gantt\n    title Plan\n    dateFormat YYYY-MM-DD\n    section Work\n    First task :a1, 2026-01-05, 3d\n    Second task :after a1, 4d\n",
     pie: 'pie title Share\n    "Slice A" : 60\n    "Slice B" : 40\n',
     state: "stateDiagram-v2\n    [*] --> Idle\n    Idle --> Busy : start\n    Busy --> Idle : done\n    Busy --> [*]\n",
@@ -129,7 +133,7 @@
     if (blank) return;
     const note = document.createElement("p");
     note.className = "muted dgm-kindnote";
-    note.textContent = "A new kind starts empty. Undo brings this one back.";
+    note.textContent = "The new kind opens on a small example. Undo brings this one back.";
     menu.append(note);
   }
 

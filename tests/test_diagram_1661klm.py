@@ -53,7 +53,7 @@ def test_each_menu_row_has_its_sample_and_what_it_makes_and_a_change_says_its_co
     bar = _js("diagram-kindbar.js")
     assert "row.replaceChildren(sample(key), text)" in bar and '"muted dgm-kind-about"' in bar
     assert 'row.setAttribute("aria-current", "true")' in bar
-    assert "A new kind starts empty. Undo brings this one back." in bar
+    assert "The new kind opens on a small example. Undo brings this one back." in bar
     assert ".dgm-kindmenu .dgm-kindpic" in CSS and ".dgm-kind-about" in CSS
 
 
