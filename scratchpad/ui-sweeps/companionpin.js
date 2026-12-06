@@ -12,6 +12,22 @@
 // resized that distance is checked, and back at the old size its place is.
 // Env: KIND (me), SIZES. Exits 1 on any move of its own.
 const { boot, PW } = require('./lib.js');
+//: **Where the figure is painted, not a fixed offset.** The figure takes clicks
+//: on its drawn parts only (the host is pointer-events none), and its face
+//: moves as it looks and blinks: the old fixed point (+32, +40 in the face box)
+//: fell between features 1 run in 4 locally and on CI (2026-12-06), and the
+//: right-click landed on the dashboard tile under it, so no menu came. The
+//: point nearest the face's middle that answers inside the figure, as a person
+//: aims at what they see.
+const facePoint = () => {
+  const b = document.getElementById('nm-buddy');
+  const r = b.querySelector('.nm-buddy-face').getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height * 0.43;
+  const pts = [];
+  for (let dy = -24; dy <= 24; dy += 4) for (let dx = -20; dx <= 20; dx += 4) pts.push([cx + dx, cy + dy]);
+  pts.sort((a, c) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(c[0] - cx, c[1] - cy));
+  return pts.find(([x, y]) => b.contains(document.elementFromPoint(x, y))) || [r.left + 32, r.top + 40];
+};
 (async () => {
   const { browser, page } = await boot({ timerFns: true, viewport: { width: 1440, height: 900 } });
   const fails = [];
@@ -31,7 +47,7 @@ const { boot, PW } = require('./lib.js');
     return { panel: panel.className, landed: [landed.kind, landed.pose, Math.round(landed.x), Math.round(landed.y)] };
   });
   if (setup.error) { console.log(setup.error); await browser.close(); process.exitCode = 1; return; }
-  const face = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return [r.left + 32, r.top + 40]; });
+  const face = await page.evaluate(facePoint);
   await page.mouse.click(face[0], face[1], { button: 'right' });
   // The menu is lazy (companion-menu.js): it is there once its file has come.
   await page.waitForFunction(() => nmb.menu && [...nmb.menu.querySelectorAll('button')].some((b) => /Stay here/.test(b.textContent)), null, { timeout: 15000 });
@@ -149,7 +165,7 @@ const { boot, PW } = require('./lib.js');
       nameMarkBuddyMoveTo(b, nameMarkBuddyDrop(px, py), !w);
     }, [x, y, walk]);
     await page.waitForTimeout(walk ? 120 : 200);
-    const f = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return [r.left + 32, r.top + 40]; });
+    const f = await page.evaluate(facePoint);
     const drawn = await page.evaluate(() => { const r = document.getElementById('nm-buddy').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; });
     await page.mouse.click(f[0], f[1], { button: 'right' });
     // After step 6's reload the menu's module is lazy again (app.js installStandIns): the right-click lands on the
