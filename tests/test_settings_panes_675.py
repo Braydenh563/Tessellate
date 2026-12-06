@@ -84,6 +84,14 @@ def test_closing_parks_the_panes_and_the_close_button_goes_through_the_wrapper()
     assert 'classList.contains("hidden")' in wrapper, "a window opened again before the park must keep its panes"
 
 
+def test_the_search_index_reading_stops_when_the_window_is_closed():
+    # L-general-152: a queued idle slot of `settingRowsWarm` rebuilt all 21 panes after the close parked them.
+    find = (JS / "settings-find.js").read_text(encoding="utf-8")
+    body = find[find.index("function settingRowsWarm() {") :][:1800]
+    assert 'getElementById("settings-modal")?.classList.contains("hidden")) return' in body
+    assert body.index('"settings-modal"') < body.index("surfaceBuild(")
+
+
 #: The least of a DOM that the surface code touches: nodes that move, fragments that
 #: answer getElementById, templates that hold a fragment.
 FAKE_DOM = r"""

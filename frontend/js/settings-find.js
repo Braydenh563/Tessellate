@@ -128,6 +128,8 @@
   //: scratchpad/ui-sweeps/handlerlag.js). Focusing the box starts the same reading, one pane at a time; a pane that
   //: changes is dropped from the cache by `settingsSectionText`'s observer and read again as before.
   function settingRowsWarm() {
+    //: Only while the window is open (L-general-152): a read still queued when it closed rebuilt every pane the close had just parked (settings left 5,383 elements in the page).
+    if (document.getElementById("settings-modal")?.classList.contains("hidden")) return;
     //: The topics are drawn here, not by the first query: that draw changed the Help pane under the first key (14 of 83 ms at 4x).
     const topics = document.getElementById("help-topics");
     if (topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
