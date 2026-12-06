@@ -710,15 +710,11 @@
       const li = document.createElement("li");
       li.className = "doc-item";
       if (currentDoc && doc.id === currentDoc.id) li.classList.add("active");
-      //: What a drag, a copy and the tray read the row as (obj-ref.js), the same
-      //: tag a Library card carries (L-documents-176).
+      //: What a drag and the tray read the row as (obj-ref.js, L-documents-176).
       Object.assign(li.dataset, { obj: `document:${doc.id}`, objTitle: doc.title || "Untitled" });
-      // A `<button>` the way this row used to be a `<button>` cannot also host
-      // the kebab below: a button can't contain another button. Same
-      // article-not-button shape renderLibraryDocuments() already uses for
-      // exactly this reason, so the two Rename/Delete surfaces (this sidebar
-      // and the Library's Documents sub-tab) look and behave the same way.
-      // Reported: this list had never grown rename/delete at all, only Open.
+      // Not a `<button>`: a button can't contain the kebab's own button. The same
+      // article-not-button shape renderLibraryDocuments() uses, so the sidebar and
+      // the Library's Documents sub-tab rename and delete alike.
       const button = document.createElement("div");
       button.className = "doc-item-button";
       button.setAttribute("role", "button");

@@ -1,4 +1,4 @@
-"""L-documents-177: a quoted lone replacement is offered; the heading keeps the word whole."""
+"""Source text: the popover width and Enter need a browser, which the sweep measured; this pins the fallback and the flex rule (L-documents-177)."""
 
 from __future__ import annotations
 

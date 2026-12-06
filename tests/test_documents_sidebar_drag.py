@@ -1,4 +1,4 @@
-"""L-documents-176: sidebar Recent rows carry the obj-ref tag so they drag."""
+"""Source text: the drag itself needs a pointer and the tray, which the sweep drives; this pins the tag the rows carry (L-documents-176)."""
 
 from __future__ import annotations
 

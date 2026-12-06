@@ -380,7 +380,33 @@ const DOC_RUN_SANDBOX_URL = "/documents/run-sandbox";
 
 const DOC_RUN_SANDBOX_PY_URL = "/documents/run-sandbox/python";
 
-const DOC_RUN_TIMEOUT_MS = 10000;
+//: How long a run or a console line may go before it is stopped. Ten seconds by
+//: default; the palette's "Set the run time limit" changes it on this device
+//: (L-documents-168, VS Code's per-task timeout), between 2 and 120 seconds.
+let DOC_RUN_TIMEOUT_MS = (() => {
+  try {
+    const kept = Number(localStorage.getItem("docRunTimeoutMs"));
+    return kept >= 2000 && kept <= 120000 ? Math.round(kept) : 10000;
+  } catch {
+    return 10000;
+  }
+})();
+
+async function docSetRunTimeout() {
+  const said = await promptDialog("Run time limit in seconds", String(DOC_RUN_TIMEOUT_MS / 1000), { confirmLabel: "Set", required: true });
+  if (!said) return false;
+  const seconds = Number(said);
+  if (!(seconds >= 2 && seconds <= 120)) {
+    toast("The limit is between 2 and 120 seconds.", "info");
+    return false;
+  }
+  DOC_RUN_TIMEOUT_MS = Math.round(seconds * 1000);
+  try {
+    localStorage.setItem("docRunTimeoutMs", String(DOC_RUN_TIMEOUT_MS));
+  } catch { /* kept for this page only */ }
+  toast(`A run stops after ${seconds} seconds.`, "success");
+  return true;
+}
 
 //: Python's first run loads the runtime (a 10 MB WebAssembly compile) before
 //: the script starts; the ten seconds start when the script does, and this

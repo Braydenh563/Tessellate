@@ -1478,6 +1478,8 @@ function docCodeEditing(CM, type) {
       { key: "F12", run: () => docGoToDefinition() },
       { key: "Shift-F12", run: () => docShowReferences() },
       { key: "F2", run: () => { docRenameSymbol(); return true; } },
+      //: Go to symbol (L-documents-168): VS Code's Ctrl+Shift+O is a new chat here, so Ctrl+Alt+O.
+      { key: "Mod-Alt-o", run: () => docOpenSymbols() },
       //: The quick fixes at the caret, on the prose menu's own chord, and the
       //: problems one at a time on the prose findings' own keys.
       { key: "Alt-Enter", run: () => docOpenCodeFixes() },
