@@ -500,12 +500,16 @@ onSurface("notes", () => {
     showAskAsOf(false);
     $("question").focus();
   });
-  $("entry-content").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      saveEntry();
-    }
-  });
+  //: Ctrl+Enter saves from every field of the form, as it does in the capture card (L-ui-modernisation-329:
+  //: the title and tags boxes ignored it); Ctrl+S is the registry's `save` chord, which reaches the Save button.
+  for (const id of ["entry-title", "entry-content", "entry-tags"]) {
+    $(id).addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        saveEntry();
+      }
+    });
+  }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
