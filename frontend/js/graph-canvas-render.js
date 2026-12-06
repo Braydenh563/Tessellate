@@ -137,6 +137,13 @@
     });
   }
 
+//: Whether any line is straight, kept with the array it describes: the landmark pass asked
+//: each of 2,000 notes every hover frame (L-graph-37, 44 ms self at 4x CPU).
+function gcKeepStraight(s, nodes) {
+  s.straightFor = nodes;
+  s.straightAll = nodes.some((node) => node._straight);
+}
+
   async function renderGraphCanvas(s = gcTab) {
     if (!gcEnsureCanvas(s)) return;
     const sequence = ++s.renderSeq;
@@ -433,10 +440,7 @@
     gcMarkLeaving(s, graphNodesRef, nodes);
     s.epoch += 1;
     s.nodes = nodes;
-    //: Whether every line is straight, kept with the array it describes: the landmark pass asked
-    //: each of 2,000 notes every hover frame (L-graph-37, 44 ms self at 4x CPU).
-    s.straightFor = nodes;
-    s.straightAll = nodes.some((node) => node._straight);
+    gcKeepStraight(s, nodes);
     s.edges = edges;
     graphNodesRef = nodes;
     graphAdjacency = s.adj;

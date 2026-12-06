@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9575, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27869, plan headings 702, app scripts 43, boot scripts 58, script files 631.
+Counts: frontend functions 9576, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27869, plan headings 702, app scripts 43, boot scripts 58, script files 631.
 
-## Frontend functions (9575)
+## Frontend functions (9576)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1842,7 +1842,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteRecentPush` | frontend/js/app-palette.js:109 |
 | `paletteRecentRows` | frontend/js/app-palette.js:116 |
 | `paletteRefresh` | frontend/js/app-palette.js:440 |
-| `paletteRenderNow` | frontend/js/app-palette.js:947 |
+| `paletteRenderNow` | frontend/js/app-palette.js:948 |
 | `paletteRun` | frontend/js/app-palette.js:129 |
 | `paletteScore` | frontend/js/app-palette.js:604 |
 | `paletteSettingRows` | frontend/js/app-palette.js:552 |
@@ -6265,16 +6265,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:456 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:64 |
 
-### frontend/js/graph-canvas-render.js (6)
+### frontend/js/graph-canvas-render.js (7)
 
 | Name | File:line |
 |---|---|
+| `gcKeepStraight` | frontend/js/graph-canvas-render.js:142 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:52 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:86 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:126 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:24 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
-| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:140 |
+| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:147 |
 
 ### frontend/js/graph-canvas-scene.js (15)
 
