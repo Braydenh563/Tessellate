@@ -16,3 +16,5 @@ Rules:
 
 Your rows:
 - [ ] **L-ui-modernisation-368** `ui-modernisation` open, M: Desktop companion idle: smoother, more biological, flowy not framey (frame rate or interpolation). From agent atlas-1206 2026-12-06. Evidence: arms are calm and deterministic (arm band 553/1308 to 67/124); the owner also asked flowy not framey: idle is 24 frames at 6 fps, so smoothness needs more frames or interpolation between frames in the overlay
+
+Previous worker notes: r3-u5 left 368 open because the brief (48 idle frames at 12 fps, keep the 4 s cycle) conflicts with the shipped PNG frames. You decide: tween between the shipped frames (opacity crossfade or transform interpolation on the compositor) so the idle reads flowy, measured as frame-to-frame pixel delta and frames painted per second; keep idle CPU at or below today's (measure both).

@@ -21,3 +21,5 @@ Your rows:
 - [ ] **L-general-139** `general` open, S: Field names and preference keys pass through a label map; a missing label fails a test (with L-ui-modernisation-347). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #15: toast 'Web search enabled: off to on'; error 'Check the up to and try again.' (validation_copy.py:104)
   Audit ai #15: | 15 | low | copy | Toast "Web search enabled: off to on" (raw preference diff). Error "Check the up to and try again." (raw field name, validation_copy.py:104). | preference act reply; validation_copy.py:104 | Field names pass through a label map; a missing label fails a test | S |
   Already done in part (hub merge): Partial L-general-139: error half done (up_to now reads 'turn to stop at'); the 'Web search enabled: off to on' toast source was not found in src or frontend, and no test yet fails on a missing label.
+
+Previous worker notes: r3-u6 and r4-u6b could not find the web-search toast for 139: grep frontend/js for 'web' toasts and the routes that return field names (settings save, preferences) and route every field name through the label map.

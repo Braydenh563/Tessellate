@@ -17,3 +17,5 @@ Rules:
 Your rows:
 - [ ] **L-documents-130** `documents` open, L: Large diagrams: open and rename without multi-second main-thread stalls. From Fable docs audit 2026-12-06. Evidence: row 6: 4x CPU 40-node flowchart open 2977 ms; rename 742+1370 ms; mermaid self 736 ms
 - [ ] **L-documents-131** `documents` open, M: Typing in a long document stays under the long-task line. From Fable docs audit 2026-12-06. Evidence: row 7: 4x CPU typing in 14,463-word doc: 42 long tasks, max 336 ms (renderDocProse, docCmUpdate, docToolsOnInput)
+
+Previous worker notes: r3-d3: Mermaid layout costs about 1.6 to 2 s at 4x CPU on open; a persistent render cache (SVG keyed by source hash, in IndexedDB or the server) is the unbuilt option: build it. r3-d1: 131 typing in a long document misses its gate at 4x from layout and paint; profile and fix.

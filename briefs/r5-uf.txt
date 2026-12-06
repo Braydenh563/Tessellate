@@ -24,3 +24,5 @@ Your rows:
   Already done in part (hub merge): Partial L-ui-modernisation-376: a visible per-tab h1 and one heading order for every tab are not done (headings still start at h2, timeline day rows are h3 after the h2); main#app-main is still display: contents
   Already done in part (hub merge): L-ui-modernisation-376: timeline day headings are named for the day (part)
   Already done in part (hub merge): Part of L-ui-modernisation-376, not closed: day heading name now the day only (was 'Wed, Dec 9Add'). Open: visible h1 per tab, heading order, landmark wrapping of the tab bar and skip links.
+
+Previous worker notes: r4-u6b: Settings Extras is 13,684 px tall on a phone; 372 wants sections that fold or a two-level sheet.
