@@ -1275,14 +1275,14 @@
       event.preventDefault();
       event.stopPropagation();
       const box = kindButton.getBoundingClientRect();
-      docCalloutKindMenu(lineOf(kindButton, kindButton.dataset.docCalloutKind), box.left, box.bottom + 4);
+      docCalloutKindMenu(lineOf(kindButton, kindButton.dataset.docCalloutKind), box.left, box.bottom + 4, view);
       return true;
     }
     const fold = target.closest("[data-doc-callout-fold]");
     if (fold) {
       event.preventDefault();
       event.stopPropagation();
-      docToggleCalloutFold(lineOf(fold, fold.dataset.docCalloutFold));
+      docToggleCalloutFold(lineOf(fold, fold.dataset.docCalloutFold), view || docCmView);
       return true;
     }
     const note = target.closest("[data-doc-footnote]");

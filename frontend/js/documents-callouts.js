@@ -98,8 +98,15 @@
   //: b). `at` is any position on the callout's first line; the rewrite touches
   //: only the `[!kind]` marker (`calloutRewriteHead`), through the surface, so
   //: it is one undo step and the autosave sees it like a keystroke.
-  function docSetCalloutHead(at, kind, fold) {
-    const box = docSurface();
+  //: The editor a callout lives in: the document's, or a note box's (the Live
+  //: decorations mount in both, so a chip clicked in a note box acts there).
+  function docCalloutSurface(view) {
+    if (view && view !== docCmView && typeof noteSurfaceFor === "function") return noteSurfaceFor(view.dom);
+    return docSurface();
+  }
+
+  function docSetCalloutHead(at, kind, fold, view = null) {
+    const box = docCalloutSurface(view);
     if (!box || typeof calloutRewriteHead !== "function") return;
     const line = box.lineAt(Math.max(0, at));
     const next = calloutRewriteHead(line.text, kind, fold);
@@ -278,24 +285,23 @@
   });
   $("doc-preview")?.addEventListener("scroll", docBlockBarClose);
 
-  function docCalloutKindMenu(at, x, y) {
-    const box = docSurface();
+  function docCalloutKindMenu(at, x, y, view = null) {
+    const box = docCalloutSurface(view);
     if (!box || typeof openMenuAtPoint !== "function") return;
     const head = typeof mdCalloutHead === "function"
       ? mdCalloutHead(box.lineAt(Math.max(0, at)).text.replace(/^\s*>\s?/, ""))
       : null;
     if (!head) return;
     openMenuAtPoint(
-      calloutMenuItems(head.kind, head.fold, (kind, fold) => docSetCalloutHead(at, kind, fold)),
+      calloutMenuItems(head.kind, head.fold, (kind, fold) => docSetCalloutHead(at, kind, fold, view)),
       "Callout kind",
       x,
       y
     );
   }
 
-  function docToggleCalloutFold(at) {
+  function docToggleCalloutFold(at, view = docCmView) {
     const CM = window.CM6;
-    const view = docCmView;
     if (!CM || !view) return;
     const line = view.state.doc.lineAt(Math.max(0, Math.min(at, view.state.doc.length)));
     const range = docCalloutFoldRange(view.state, line);
