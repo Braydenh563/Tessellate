@@ -44,3 +44,15 @@ console.log(JSON.stringify(said));
     assert json.loads(out.stdout) == ["Undone.", "Nothing to undo.", "Redone.", "Nothing to redo."]
     builder = _read("diagram-builder.js")
     assert "if (S) diagramModel.kindbar.hist(S, say);" in builder
+
+
+def test_every_diagram_copy_confirms():
+    """L-documents-134 (row 10): Copy as Mermaid and Copy as SVG reached the clipboard with no toast and no
+    live message; Copy as picture toasted. Each text copy now goes through `copyText`, which confirms."""
+    embed = _read("diagram-embed.js")
+    out = embed[embed.index("async function out(how, source") :]
+    out = out[: out.index("\n  }\n")]
+    assert "copyToClipboard(" not in out
+    assert 'copyText(source, "Mermaid source")' in out and 'copyText(svg, "SVG")' in out
+    copy = embed[embed.index("async function copyText(text, what)") :]
+    assert copy.index("toast(") < copy.index("\n  }\n")

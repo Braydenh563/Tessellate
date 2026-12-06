@@ -59,16 +59,21 @@
     }
   }
 
+  //: Every copy says so, as Copy as picture did (L-documents-134: Mermaid and SVG reached the clipboard in silence).
+  async function copyText(text, what) {
+    if (await copyToClipboard(text)) toast(voiceLine("done", `Copied the ${what}. Paste it into a note, a document or a chat`));
+  }
+
   //: `how`: "svg" and "png" save a file, "picture", "mermaid" and "svgtext" copy.
   async function out(how, source, name = "diagram") {
     const text = String(source || "").trim();
     if (!text) return toast("Add a block first. There is nothing to export yet.");
     const file = (String(name).trim() || "diagram").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80);
-    if (how === "mermaid") return void (await copyToClipboard(source));
+    if (how === "mermaid") return void (await copyText(source, "Mermaid source"));
     const svg = await svgOf(source);
     if (!svg) return;
     if (how === "picture") return void (await copyPicture(svg, file));
-    if (how === "svgtext") return void (await copyToClipboard(svg));
+    if (how === "svgtext") return void (await copyText(svg, "SVG"));
     if (how === "svg") return void (await saveFile(`${file}.svg`, new Blob([svg], { type: "image/svg+xml" })));
     const png = await pngOf(svg).catch(() => null);
     if (!png) return toast("This diagram could not be saved as a picture. Save it as SVG.", "info");
