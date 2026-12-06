@@ -60,7 +60,7 @@ def test_the_gallery_takes_the_early_list_once_and_only_while_it_is_young() -> N
 
 def test_the_board_code_follows_the_cards_in_idle_time() -> None:
     source = _text("boards-gallery.js")
-    show = source[source.index("renderLibraryBoardsGallery.show = ") :][:700]
+    show = source[source.index("renderLibraryBoardsGallery.show = ") :][:1300]
     assert show.index("await renderLibraryBoardsGallery()") < show.index('ensureModule("boards")')
     assert "requestIdleCallback" in show
     assert "window.initWhiteboard" in show, "with the board code in, the landing is the board code's own (it leaves an open board)"

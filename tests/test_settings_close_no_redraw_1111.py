@@ -38,6 +38,7 @@ const settingsModalOpen = () => modalOpen;
 const closeSettingsModal = () => {{ modalOpen = false; calls.push("close"); }};
 const openSettingsModal = async () => calls.push("openSettings");
 const paintTabHistory = () => {{}};
+const restoreTimelineView = () => false; // the timeline branch, its own function now (navigation.js)
 const switchTab = async (name) => calls.push("switchTab:" + name);
 {fn.group(0)}
 openHistoryEntry({json.dumps(entry)}, {json.dumps({"from": from_entry}) if from_entry else "undefined"})

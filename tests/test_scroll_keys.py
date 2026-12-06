@@ -63,7 +63,8 @@ def test_a_pointer_picked_tab_hands_the_keys_to_its_page() -> None:
 def test_settings_draws_no_blur_behind_its_scrolling_pane() -> None:
     css = _css()
     for selector in (r"#settings-modal\.modal-overlay", r"#settings-modal > \.modal-card"):
-        block = re.search(selector + r"\s*\{([^}]*)\}", css)
-        assert block and re.search(r"(?<!-)backdrop-filter:\s*none", block.group(1)), selector
+        # Any rule for the selector: the phone sheet's padding rule (L-ui-modernisation-372) comes first in the file.
+        blocks = re.findall(selector + r"\s*\{([^}]*)\}", css)
+        assert any(re.search(r"(?<!-)backdrop-filter:\s*none", b) for b in blocks), selector
     card = re.search(r"#settings-modal > \.modal-card\s*\{([^}]*)\}", css).group(1)
     assert "var(--modal-bg-opaque)" in card

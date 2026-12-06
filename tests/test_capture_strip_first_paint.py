@@ -90,10 +90,10 @@ def test_the_folded_strips_view_well_is_the_fingers_44px_not_52():
     at = css.rindex("@media (max-width: 819.98px) {\n", 0, css.index("#note-toolbar #entry-view-seg {"))
     block = css[at : css.index("\n}\n", at) + 3]
     assert re.search(
-        r"#tab-documents #doc-view-seg,\s*#note-toolbar #entry-view-seg\s*\{\s*height:\s*2\.75rem;", block
+        r"#tab-documents #doc-view-seg,\s*(?:#tab-documents #doc-diagram-seg,\s*)?#note-toolbar #entry-view-seg\s*\{\s*height:\s*2\.75rem;", block
     )
     assert re.search(
-        r"#tab-documents #doc-view-seg > button,\s*#note-toolbar #entry-view-seg > button\s*\{\s*min-height:\s*calc\(2\.75rem - 0\.5rem\);",
+        r"(?:#tab-documents #doc-view-seg > button|#tab-documents :is\(#doc-view-seg, #doc-diagram-seg\) > button),\s*#note-toolbar #entry-view-seg > button\s*\{\s*min-height:\s*calc\(2\.75rem - 0\.5rem\);",
         block,
     )
 

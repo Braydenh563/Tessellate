@@ -1558,12 +1558,12 @@
           <ul id="saved-finds" aria-label="Saved searches"></ul>
         </div>
         <!-- GRAPH_PLAN.md Phase 4, the local map. The same canvas renderer as
-             the Graph tab at `size: "pane"`, drawn from `/graph/local` for
-             whatever note or document is open. One element, moved between this
-             sidebar and #doc-sidebar by `graphPaneFollow` in graph-canvas.js,
-             rather than one per host: two panes would be two surfaces with two
-             workers drawing the same neighbourhood. `hidden` until something is
-             open, which is also what keeps its canvas out of a 0x0 box. -->
+ the Graph tab at `size: "pane"`, drawn from `/graph/local` for
+ whatever note or document is open. One element, moved between this
+ sidebar and #doc-sidebar by `graphPaneFollow` in graph-canvas.js,
+ rather than one per host: two panes would be two surfaces with two
+ workers drawing the same neighbourhood. `hidden` until something is
+ open, which is also what keeps its canvas out of a 0x0 box. -->
         <section class="graph-pane" id="graph-pane" data-collapsed="false" hidden>
           <h3 class="panel-head graph-pane-head">
             <!-- The fold caret leads, as Categories' and Most used's do (owner bug 7 on #257). -->
@@ -1640,14 +1640,14 @@
             <h2>Capture a thought</h2>
             <span class="row align-center">
               <!-- Asked for directly: a "? tooltip circle somewhere that
-                   tells the user about [[]] note linking and / commands".
-                   Same disclosure pattern as #search-help below (a `?`
-                   button, `aria-expanded`, a `.search-help` panel it
-                   controls) rather than a title= tooltip: this is four
-                   lines of syntax with examples, which a native tooltip
-                   truncates, cannot be read on a touch device, and
-                   disappears the moment you move to type the thing it just
-                   described. -->
+ tells the user about [[]] note linking and / commands".
+ Same disclosure pattern as #search-help below (a `?`
+ button, `aria-expanded`, a `.search-help` panel it
+ controls) rather than a title= tooltip: this is four
+ lines of syntax with examples, which a native tooltip
+ truncates, cannot be read on a touch device, and
+ disappears the moment you move to type the thing it just
+ described. -->
               <button id="capture-help" data-help-for="capture-help-hint" class="icon-only ghost small graph-help-toggle" type="button"
                 aria-expanded="false" aria-controls="capture-help-hint"
                 title="What can I type in a note?" aria-label="What can I type in a note?">
@@ -4020,32 +4020,32 @@ Link to another note with [[its first few words]]."></textarea>
   <script type="text/x-surface" data-surface="graph">
     <section class="card" id="graph-card">
       <!-- Two rows, split by *how often you touch them*, reported as "the ui
-           elements above the graph are messy and a lot to take in", and it was
-           twelve controls in one wrapping row.
+ elements above the graph are messy and a lot to take in", and it was
+ twelve controls in one wrapping row.
 
-           Up here: the four things you change while reading the map, what you
-           are looking for, how it is arranged, what the colours mean, and
-           adding a note. Everything that is tuned once and left (physics,
-           three display toggles, the AI's link suggestions) is behind the gear button, which
-           remembers whether it was open. Nothing was removed. -->
+ Up here: the four things you change while reading the map, what you
+ are looking for, how it is arranged, what the colours mean, and
+ adding a note. Everything that is tuned once and left (physics,
+ three display toggles, the AI's link suggestions) is behind the gear button, which
+ remembers whether it was open. Nothing was removed. -->
       <!-- The Graph dock (UI_MODERNISATION_PLAN.md Phase 8, the first surface
-           onto the dock grammar). Measured before: 28 controls at four heights
-           (1/24/25/32), two segmented controls, a select and eight buttons in
-           one strip, plus a filled New note and a Concept maps button pinned
-           absolutely at the right. Every feature the tab has, in a row.
+ onto the dock grammar). Measured before: 28 controls at four heights
+ (1/24/25/32), two segmented controls, a select and eight buttons in
+ one strip, plus a filled New note and a Concept maps button pinned
+ absolutely at the right. Every feature the tab has, in a row.
 
-           Now four zones, the same four every dock will have:
-             identity: the title, and the link to the map's own counterpart
-             find: search, Trace, and the two "leave this state" buttons
-                          that only appear while a state is on
-             arrange: none now: layout, colour, size, legend and Trace are the
-                          gear panel's first section (WORLD_CLASS_PLAN 507)
-             actions: the one filled control, then refresh · help · more
-           Layout and Colour are *views* of the same map and change a few times
-           a session, so they live behind one menu; Save/Delete view and Export
-           are verbs used sometimes and live in the kebab. The phone-only
-           "more" toggle is gone: the menus are the overflow at every width.
-           Every id is unchanged, so graph.js and app.js need no wiring. -->
+ Now four zones, the same four every dock will have:
+ identity: the title, and the link to the map's own counterpart
+ find: search, Trace, and the two "leave this state" buttons
+ that only appear while a state is on
+ arrange: none now: layout, colour, size, legend and Trace are the
+ gear panel's first section (WORLD_CLASS_PLAN 507)
+ actions: the one filled control, then refresh · help · more
+ Layout and Colour are *views* of the same map and change a few times
+ a session, so they live behind one menu; Save/Delete view and Export
+ are verbs used sometimes and live in the kebab. The phone-only
+ "more" toggle is gone: the menus are the overflow at every width.
+ Every id is unchanged, so graph.js and app.js need no wiring. -->
       <!-- The floating control layer (GRAPH_PLAN.md Phase 2, "the space").
            The map fills the card; the dock and every panel that used to push
            it down sit over it in this column, on the app's popover shell.
@@ -4955,17 +4955,17 @@ Link to another note with [[its first few words]]."></textarea>
   <div class="tab-page hidden" id="tab-documents" role="tabpanel" aria-label="Documents" tabindex="-1">
   <script type="text/x-surface" data-surface="documents">
     <!-- **Focus mode's own dock** (INBOX 425 i). Everything else on the
-         page is gone while the mode is on, so this is what is left of it:
-         which document this is, whether it is saved, full screen when the
-         browser offers it, and the way out. It fades after a few seconds
-         without the pointer moving and comes back on a move, a hover or a
-         keyboard focus (`docFocusWake`), so the page is the only thing on
-         screen while you write. Shown only under `.doc-focus`.
+ page is gone while the mode is on, so this is what is left of it:
+ which document this is, whether it is saved, full screen when the
+ browser offers it, and the way out. It fades after a few seconds
+ without the pointer moving and comes back on a move, a hover or a
+ keyboard focus (`docFocusWake`), so the page is the only thing on
+ screen while you write. Shown only under `.doc-focus`.
 
-         **Tools** (INBOX 426 a: "I cant access the formatting toolbar or any
-         of the other key tools or controls") brings the document's dock and
-         the formatting strip back inside the mode, without leaving it: the
-         sidebar, the app's bars and the status bar stay away. -->
+ **Tools** (INBOX 426 a: "I cant access the formatting toolbar or any
+ of the other key tools or controls") brings the document's dock and
+ the formatting strip back inside the mode, without leaving it: the
+ sidebar, the app's bars and the status bar stay away. -->
     <div class="doc-focus-bar card glass" id="doc-focus-bar" role="toolbar" aria-label="Focus mode">
       <span class="doc-focus-title" id="doc-focus-title"></span>
       <span class="doc-focus-facts muted" id="doc-focus-facts">
@@ -4993,13 +4993,13 @@ Link to another note with [[its first few words]]."></textarea>
     </div>
     <div class="doc-layout">
       <!-- **Recent documents, not every document.** The same split the chat
-           sidebar makes, for the same reason: browsing everything you have
-           written is the Library's job, and two lists of one thing is what the
-           Library was built to end, but switching while you are writing is a
-           different job from finding, and wants one click without leaving the
-           page. So the filter box moved to the Library, the list is capped,
-           and the rest of this sidebar is about the document you have *open*:
-           its outline, the notes it draws on, and where it is kept. -->
+ sidebar makes, for the same reason: browsing everything you have
+ written is the Library's job, and two lists of one thing is what the
+ Library was built to end, but switching while you are writing is a
+ different job from finding, and wants one click without leaving the
+ page. So the filter box moved to the Library, the list is capped,
+ and the rest of this sidebar is about the document you have *open*:
+ its outline, the notes it draws on, and where it is kept. -->
       <aside class="card doc-sidebar sidebar-panel" id="doc-sidebar">
         <!-- Two unrelated jobs used to share one scrolling column: switching
              documents, and orienting inside the one you have open (its
@@ -5030,13 +5030,13 @@ Link to another note with [[its first few words]]."></textarea>
                 <span id="doc-new-type-slot" class="split-button-slot"></span>
               </div>
               <!-- New from a template, asked for as part of "the documents
-                   editor just doesn't feel up to par": every professional
-                   editor opens with a starting shape (meeting, plan, lecture,
-                   decision, review) rather than an empty page, and a student
-                   using this for assignments has the same five shapes to fill
-                   every week. Templates are plain markdown strings in
-                   documents.js with `{{date}}`/`{{title}}` filled on create: 
-                   no backend, no schema, nothing to migrate. -->
+ editor just doesn't feel up to par": every professional
+ editor opens with a starting shape (meeting, plan, lecture,
+ decision, review) rather than an empty page, and a student
+ using this for assignments has the same five shapes to fill
+ every week. Templates are plain markdown strings in
+ documents.js with `{{date}}`/`{{title}}` filled on create: 
+ no backend, no schema, nothing to migrate. -->
               <button id="doc-new-template" class="ghost small icon-only" type="button"
                 title="New from a template" aria-label="New document from a template"
                 aria-haspopup="dialog" aria-controls="doc-template-dialog"><i class="ph ph-layout" aria-hidden="true"></i></button>
@@ -5090,13 +5090,13 @@ Link to another note with [[its first few words]]."></textarea>
                  heading with nothing under it". -->
             <p class="muted empty-line hidden" id="doc-outline-empty"></p>
             <!-- **The filter box** (DOCUMENTS_PLAN Phase 4 item 3, and
-                 OPEN.md: "past two screens of headings it is how you use it at
-                 all"). Hidden until there are enough headings to hunt through,
-                 which documents.js decides: a filter over six rows is a
-                 control asking to be ignored. Not persisted, for the same
-                 reason the Library's property filter is not: a narrowing that
-                 survives a reload is an outline with most of the document
-                 missing and nothing saying why. -->
+ OPEN.md: "past two screens of headings it is how you use it at
+ all"). Hidden until there are enough headings to hunt through,
+ which documents.js decides: a filter over six rows is a
+ control asking to be ignored. Not persisted, for the same
+ reason the Library's property filter is not: a narrowing that
+ survives a reload is an outline with most of the document
+ missing and nothing saying why. -->
             <input id="doc-outline-filter" data-holds-notebook type="search" class="doc-outline-filter hidden"
               placeholder="Filter headings" aria-label="Filter the outline"
               autocomplete="off" spellcheck="false">
@@ -5104,22 +5104,22 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
 
           <!-- **Comments** (DOCUMENTS_PLAN Phase 5 item 1). Drawn from the
-               document's own `==words== %%remark%%` on every facts pass, like
-               the outline above: there is no comment store and there must not
-               be one, or a document written in another editor and dropped into
-               this folder would arrive with its remarks invisible.
+ document's own `==words== %%remark%%` on every facts pass, like
+ the outline above: there is no comment store and there must not
+ be one, or a document written in another editor and dropped into
+ this folder would arrive with its remarks invisible.
 
-               A section in this tab rather than a tab of its own, and that is a
-               measurement rather than a preference. It was a third tab first:
-               "Documents", "Outline" and "Comments" want 257px of label in the
-               strip's 180px of content box, so the strip wrapped to two lines
-               and stood 75px tall against 29px. The rule it breaks is already
-               written three paragraphs down, for the backlinks: a list that
-               answers "what is this document" joins this tab, because "the
-               sidebar already has two tabs too many for the space it has".
-               Second in the stack, under the outline and above what links here,
-               because it is the one of the four that changes while you write.
-               Absent when there is nothing in it, like the two below it. -->
+ A section in this tab rather than a tab of its own, and that is a
+ measurement rather than a preference. It was a third tab first:
+ "Documents", "Outline" and "Comments" want 257px of label in the
+ strip's 180px of content box, so the strip wrapped to two lines
+ and stood 75px tall against 29px. The rule it breaks is already
+ written three paragraphs down, for the backlinks: a list that
+ answers "what is this document" joins this tab, because "the
+ sidebar already has two tabs too many for the space it has".
+ Second in the stack, under the outline and above what links here,
+ because it is the one of the four that changes while you write.
+ Absent when there is nothing in it, like the two below it. -->
           <!-- Empty here on purpose: `documents-comments.js` builds the heading, the list, the
                resolved toggle and the resolved shelf on the first draw, since five elements
                nobody sees until a remark exists are not worth the boot document (the element cap). -->
@@ -6330,26 +6330,26 @@ Link to another note with [[its first few words]]."></textarea>
   <script type="text/x-surface" data-surface="library" data-nests="board">
     <div class="library-subtabs tabs-line edge-fade" id="library-subtabs" role="tablist">
       <!-- Reordered, and the first one renamed. It was called "Documents"
-           while actually showing everything you have ever made, notes,
-           chats, files and documents together, so the one place a person
-           would look for their documents was the one place that did not have
-           a documents-only view. Reported directly. "All" now says what it
-           is, and Documents has a section of its own beside it.
+ while actually showing everything you have ever made, notes,
+ chats, files and documents together, so the one place a person
+ would look for their documents was the one place that did not have
+ a documents-only view. Reported directly. "All" now says what it
+ is, and Documents has a section of its own beside it.
 
-           Drafts left this strip and became a chip in the All view's own
-           filter row: it was a *filter over notes*, not a separate kind of
-           thing, and it sat here as a tab only because the filter row did not
-           exist yet when it was added. -->
+ Drafts left this strip and became a chip in the All view's own
+ filter row: it was a *filter over notes*, not a separate kind of
+ thing, and it sat here as a tab only because the filter row did not
+ exist yet when it was added. -->
       <button role="tab" aria-selected="true" data-target="library-view-documents" class="active">All</button>
       <button role="tab" id="library-subtab-docs" aria-selected="false" data-target="library-view-docs">Documents</button>
       <button role="tab" aria-selected="false" data-target="library-view-whiteboard">Boards &amp; maps</button>
       <!-- **Two sub-tabs, not one.** Asked for directly: "I want the images
-           and files to be in a separate section. I want files to have their
-           own subtab separate from the images." Both open the same section
-           and the same gallery, the split is a filter on what it lists, not
-           a second copy of it, because everything else about a stored file
-           (the search, the lightbox, usage chips, rename, delete) is
-           identical whichever kind it is. -->
+ and files to be in a separate section. I want files to have their
+ own subtab separate from the images." Both open the same section
+ and the same gallery, the split is a filter on what it lists, not
+ a second copy of it, because everything else about a stored file
+ (the search, the lightbox, usage chips, rename, delete) is
+ identical whichever kind it is. -->
       <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="images">Images</button>
       <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="files">Files</button>
       <!-- Recordings (WORLD_CLASS_PLAN 28.5 row 6): a recording is an object,

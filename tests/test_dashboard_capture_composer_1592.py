@@ -52,7 +52,7 @@ def test_one_save_path_for_a_composed_note_and_it_is_the_cards():
     assert "createNoteSafely(" not in frontend_text("dashboard.js")
     card = _js("capture-card.js")
     assert card.count("createNoteSafely(") == 1 and "async function saveCaptureCard(" in card
-    assert "Ctrl+Enter" in card and 'event.key === "Enter" && (event.ctrlKey || event.metaKey)' in card
+    assert "Ctrl+Enter" in card and 'event.key === "Enter" || event.key.toLowerCase() === "s") && (event.ctrlKey || event.metaKey)' in card
 
 
 def test_both_bars_are_wired_by_the_same_function():

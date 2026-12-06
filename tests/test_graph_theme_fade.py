@@ -34,7 +34,7 @@ console.log(JSON.stringify(run()));
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_the_old_frame_is_copied_and_faded_unless_motion_is_reduced() -> None:
     sel = raw_with_pieces("graph-canvas-select.js")
-    body = sel[sel.index("function gcThemeGhost(") : sel.index("Object.assign(GC, { gcThemeGhost")]
+    body = sel[sel.index("function gcThemeGhost(") : sel.index("Object.assign(GC, {", sel.index("function gcThemeGhost("))]
     out = json.loads(subprocess.run(["node", "-e", SCRIPT, body], capture_output=True, text=True, check=True).stdout)
     assert out["made"] == ["copy", "placed"] and out["ms"] == 160 and out["from"] == 1 and out["to"] == 0
     assert out["hidden"] == "true" and out["cleared"] is True

@@ -127,6 +127,9 @@ def _run_save(steps: str) -> dict:
     script = (
         """
 const window = globalThis;
+// documents-save.js listens for visibility and focus at load (L-documents-164): the page's two emitters, stubbed.
+const document = { addEventListener() {}, dispatchEvent() {}, hidden: false };
+window.addEventListener = () => {};
 const el = () => ({ value: "", textContent: "", classList: { add() {}, remove() {} }, addEventListener() {}, append() {} });
 const els = {};
 const $ = (id) => (els[id] ||= el());
