@@ -1036,12 +1036,13 @@
     wbHistoryFor();
     wbCommitOpenEdit();
     wbUndoParents = [];
+    const step = wbStacks.undo.at(-1)?.label;
     try {
       if (!(await wbApplyHistoryEntry(wbStacks.undo, wbStacks.redo))) return;
       wbUpdateUndoRedoButtons();
       wbInstances.changed();
       //: C32: no labels on a board's history, so the notice names the place; "info" shows even when muted.
-      toast("Undone: last change on this board", "info");
+      toast(step ? `Undone: ${step}` : "Undone: last change on this board", "info");
       if (wbIsMap()) {
         const parentId = wbUndoParents.find((id) => (wbState.objects || []).some((o) => o.id === id));
         if (parentId != null) selectWbItem("object", parentId);
@@ -1060,11 +1061,12 @@
     await wbDeleting.settled();
     wbHistoryFor();
     wbCommitOpenEdit();
+    const step = wbStacks.redo[wbStacks.redo.length - 1]?.label;
     try {
       if (!(await wbApplyHistoryEntry(wbStacks.redo, wbStacks.undo))) return;
       wbUpdateUndoRedoButtons();
       wbInstances.changed();
-      toast("Redone: last change on this board", "info");
+      toast(step ? `Redone: ${step}` : "Redone: last change on this board", "info");
       wbScheduleRender();
     } catch {
       toast(voiceLine("failed", "redo that"), true, { action: ["Try again", wbRedo] });
@@ -1152,6 +1154,7 @@
       place(x, y);
       return true;
     }
+    if (WB_BRUSH_TOOLS.has(window.currentTool) && !["draw", "highlighter", "line", "arrow"].includes(window.currentTool)) return (wbPlaceShapeAtCentre(window.currentTool), true);
     const lone = wbSelectedItem?.kind === "object" && wbMultiSelection.size <= 1 ? wbFindItem("object", wbSelectedItem.id) : null;
     if (!lone || lone.kind !== "text" || lone.data?.sticker || wbIsLocked("object", lone)) return false;
     const words = wbInstances.query(`.wb-object[data-id="${lone.id}"] .wb-text-content`);

@@ -1435,6 +1435,13 @@
     wbExportBoard();
   }
 
+  //: A menu row that opened the dialog is hidden by now: the focus goes to the menu's own button, else the canvas (L-whiteboard-100).
+  function wbExportReturnFocus(from) {
+    if (from?.isConnected && from.checkVisibility?.()) return from.focus();
+    const menuId = from?.closest?.(".wb-board-menu")?.id || "";
+    (document.querySelector(`.wb-board-menu-wrap [data-wb-menu-toggle][aria-controls="${menuId}"]`) || document.getElementById("whiteboard-container"))?.focus();
+  }
+
   function wbExportBoard({ branch = false } = {}) {
     //: Opened from a map branch's menu (the branch is the selection): the dialog says so.
     const heading = branch ? "Export this branch" : "Export this board";
@@ -1619,7 +1626,7 @@
       settled = true;
       document.removeEventListener("keydown", onKey, true);
       overlay.remove();
-      returnFocus?.focus?.();
+      wbExportReturnFocus(returnFocus);
     };
     const onKey = (event) => {
       if (event.key === "Escape") {

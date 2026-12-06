@@ -157,7 +157,7 @@ function wbBuildMapNode(el, d) {
       //: second line is a real thing to want; plain Enter is the browser's
       //: own line break. The branch gestures stay one key away while typing,
       //: each committing the name first (the blur below saves it): Tab adds
-      //: a child, Ctrl+Enter a sibling below, Shift+Enter a sibling above
+      //: a child, Alt+Enter a sibling below, Ctrl+Enter a parent, Shift+Enter a sibling above
       //: (the canvas's own Enter and Shift+Enter, MINDMAP_PLAN 3), and
       //: Escape, a press elsewhere or Ctrl+S's blur keep the name.
       const id = Number(this.closest(".wb-object")?.dataset.id);
@@ -230,10 +230,15 @@ wbBuildMapNode.keys = function (event, id) {
     event.preventDefault();
     this.blur();
     if (id) wbMapAddChild(id);
-  } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey || event.shiftKey)) {
+  } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.altKey) {
+    //: Ctrl+Enter is a new parent here as on a selected topic (L-whiteboard-95).
     event.preventDefault();
     this.blur();
-    if (id) wbMapAddSibling(id, { above: event.shiftKey && !event.ctrlKey && !event.metaKey });
+    if (id) wbMapInsertParent(id);
+  } else if (event.key === "Enter" && (event.altKey || event.shiftKey)) {
+    event.preventDefault();
+    this.blur();
+    if (id) wbMapAddSibling(id, { above: event.shiftKey && !event.altKey });
   } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "z") {
     //: **Ctrl+Z on a topic just added, nothing typed, takes the topic away**
     //: (undo sweep 2026-11-30: the field had no history, so the press did

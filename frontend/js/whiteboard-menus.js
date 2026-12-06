@@ -1,6 +1,19 @@
 (() => {
   // whiteboard-menus.js: the board's menus (open, close, clip) and its keyboard shortcuts; a section of initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
+  //: A keyboard open puts the focus on the first row, and ArrowDown on a closed button opens it (L-whiteboard-100).
+  function wbFocusMenuFirst(menu) {
+    menu.querySelector('[role="menuitem"]:not([disabled]), button:not([disabled])')?.focus();
+  }
+  function wbOpenMenuByArrow(toggle, menu, open) {
+    toggle.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" || !menu.classList.contains("hidden")) return;
+      e.preventDefault();
+      open(toggle, menu);
+      wbFocusMenuFirst(menu);
+    });
+  }
+
   function wbInitMenusPart1() {
     // Asked for directly: the toolbar should be adjustable as a sidebar, not
     // only a bottom bar. `data-dock` drives the CSS (row vs. column layout,
@@ -131,7 +144,9 @@
       toggle.addEventListener("click", (e) => {
         e.stopPropagation();
         toggleBoardMenu(toggle, menu);
+        if (e.detail === 0 && e.isTrusted && !menu.classList.contains("hidden")) wbFocusMenuFirst(menu);
       });
+      wbOpenMenuByArrow(toggle, menu, toggleBoardMenu);
     }
     document.addEventListener("click", (e) => {
       if (e.target.closest(".wb-board-menu, .wb-board-menu-wrap")) return;

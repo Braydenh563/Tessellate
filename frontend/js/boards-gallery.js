@@ -222,12 +222,10 @@ function drawLibraryBoardsGallery(listed) {
   grid.classList.toggle("library-list", rowsMode);
   grid.replaceChildren();
   if (!shown.length) {
-    const isFilteredEmpty = Boolean(needle) && boards.length > 0;
-    empty?.classList.toggle("hidden", isFilteredEmpty);
-    noMatch?.classList.toggle("hidden", !isFilteredEmpty);
-    if (noMatch && isFilteredEmpty) {
-      noMatch.textContent = `No boards match “${needle}”.`;
-    }
+    //: First-run copy only with no boards at all (L-whiteboard-99).
+    empty?.classList.toggle("hidden", boards.length > 0);
+    noMatch?.classList.toggle("hidden", !boards.length);
+    if (noMatch && boards.length) noMatch.textContent = needle ? `No boards match “${needle}”.` : "No boards of this kind. Pick another filter.";
     return;
   }
   empty?.classList.add("hidden");
@@ -244,7 +242,7 @@ function drawLibraryBoardsGallery(listed) {
     card.wbBoard = board; // the tick's board (`syncLibraryBoardsTicks`)
     //: What a drag, a copy and the tray read the card as (obj-ref.js).
     Object.assign(card.dataset, { obj: `${board.type === "map" ? "map" : "board"}:${board.id}`, objTitle: board.title });
-    const open = () => openWhiteboardBoard(board.id);
+    const open = () => drawLibraryBoardsGallery.open(board.id);
     card.addEventListener("click", open);
 
     const top = document.createElement("div");
@@ -377,7 +375,7 @@ function drawLibraryBoardsGallery(listed) {
             await addBoardToNote(board);
           }),
           appLinkMenuItem(board.type === "map" ? "map" : "board", board.id),
-          makeMenuItem("ph:trash Delete", "Delete this board", () => wbDeleteBoard(board.id, board.title)),
+          makeMenuItem("ph:trash Delete", "Delete this board", () => drawLibraryBoardsGallery.del(board)),
         //: Six rows is past the ceiling (DESIGN.md): what you do to it, its
         //: address, and the row that ends it.
         ].map((item) => ({ ...item, group: /Copy app link/.test(item.label) ? "copy" : /Delete/.test(item.label) ? "end" : "act" })),
@@ -392,6 +390,17 @@ function drawLibraryBoardsGallery(listed) {
   }
 }
 //: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
+//: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
+drawLibraryBoardsGallery.open = async function (id) {
+  await openWhiteboardBoard(id);
+  const now = document.activeElement;
+  if (!now || now === document.body || !now.isConnected || !now.checkVisibility?.()) $("whiteboard-container")?.focus({ preventScroll: true });
+};
+
+drawLibraryBoardsGallery.del = async function (board) {
+  if (await wbDeleteBoard(board.id, board.title)) $("library-boards-search")?.focus();
+};
+
 drawLibraryBoardsGallery.counts = (boards) => {
   // See `createNewBoard`'s own comment: a board with nothing on it yet
   // doesn't come back from the server at all.
