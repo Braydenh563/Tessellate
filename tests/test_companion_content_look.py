@@ -29,3 +29,19 @@ def test_a_look_dropped_on_a_walk_is_asked_again():
     assert 'classList.contains("nmb-poofing") || ' in body[walk - 60:walk]
     assert "setTimeout(queueNameMarkBuddyCheck, 300)" in body[walk:walk + 400]
     assert walk < body.index("nmb.pinned || nmb.away"), "the walk branch must come before the dropping gate"
+
+
+def test_a_face_scan_is_not_repeated_over_a_page_being_written():
+    """L-ui-modernisation-367: three scans in the half second after a Library press laid out a page still being drawn."""
+    src = (JS / "avatars-place.js").read_text()
+    body = src[src.index("function nameMarkBuddyCheck()"):]
+    gate = body.index("nmb.faceScan === scanned")
+    assert "performance.now() - nmb.pageAt < 100" in body[gate:gate + 120]
+    assert "setTimeout(queueNameMarkBuddyCheck, 150)" in body[gate:gate + 300]
+    assert gate < body.index("nameMarkBuddyFaceControls(buddy, cut)"), "before the read"
+    assert 'nmb.faceScan = under.length ? "" : scanned' in body, "only an empty answer stands in for the next look"
+
+
+def test_the_row_window_retune_reads_after_the_frame_that_draws_the_rows():
+    src = (JS / "row-window.js").read_text()
+    assert "afterFrames(() => { if (!off) rowWindowRetune(" in src

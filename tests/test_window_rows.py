@@ -156,6 +156,7 @@ const real = (el) => el.height === 0 ? 170 : el.height;
 const add = win.add;
 list.appendChild = function (node) { Object.getPrototypeOf(list).appendChild.call(this, node); this.kids.forEach((k) => { if (!k.classList.contains('row-shell')) k.height = 170; }); return node; };
 win.add(list, items, (item, i) => i < 3);
+runFrame();   // the retune reads after the frame that draws the rows (L-ui-modernisation-367), not inside `add`
 const runs = list.kids.filter((k) => k.classList.contains('row-run')).map((k) => k.style.cssText);
 process.stdout.write(JSON.stringify({ runs, measured: heights.size }));
 """)
