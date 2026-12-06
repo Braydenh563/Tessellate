@@ -20,7 +20,9 @@ DASH = frontend_text("dashboard.js")
 def test_the_rigs_first_look_waits_for_a_drawn_frame() -> None:
     assert "(rig.reads ? atlasRigWake.after : atlasRigWake.afterPaint)(" in MOTION
     after = MOTION.split("atlasRigWake.afterPaint = ", 1)[1].split("\n};", 1)[0]
-    assert "setTimeout(function atlasRigWakeFirstLook()" in after
+    # L-ui-modernisation-367: after the frame's own layout where the companion's hook is, a timer on the desk page.
+    assert "later(function atlasRigWakeFirstLook()" in after
+    assert 'const later = (typeof nmb === "object" && nmb.afterLayout) || setTimeout;' in after
 
 
 def test_the_look_after_a_nap_is_taken_after_a_clean_frame_and_a_wake_cancels_it() -> None:
@@ -31,4 +33,4 @@ def test_the_look_after_a_nap_is_taken_after_a_clean_frame_and_a_wake_cancels_it
 
 
 def test_the_other_anonymous_timers_have_names() -> None:
-    assert "setTimeout(function nameMarkBuddyAfterCleanTask()" in AVATARS
+    assert "(nmb.afterLayout || setTimeout)(function nameMarkBuddyAfterCleanTask()" in AVATARS

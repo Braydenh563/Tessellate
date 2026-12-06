@@ -84,8 +84,9 @@ def _watch(glued: bool):
             "class ResizeObserver { constructor(cb) { this.cb = cb; } observe(el) { watched.push(el); } disconnect() {} }",
             "const bar = { name: 'status-bar' }, card = { name: 'card', closest: () => null, parentElement: null };",
             "const nmb = { glue: " + ("{ el: card }" if glued else "null") + ", spot: { edge: { kind: 'bar', el: bar } } };",
-            "const nmbFollow = { observer: null, poll: 0, frame: 0, sizes: new WeakMap() };  // 1741: the callback keeps the size it last saw per box",
-            "const document = { hidden: false, getElementById: () => null };",
+            "const nmbFollow = { observer: null, laid: [], poll: 0, frame: 0, sizes: new WeakMap() };  // 1741: the callback keeps the size it last saw per box",
+            "const document = { hidden: false, getElementById: () => null, documentElement: { name: 'root' }, body: { name: 'body' } };",
+            _fn("nameMarkBuddyObserver"),  # L-ui-modernisation-367: the watch's observer is shared with the after-layout hook
             "function nameMarkBuddyTab() { return 'reminders'; }",
             "function nameMarkBuddyKeepUp() {}",
             "function nameMarkBuddyFollow() {}",

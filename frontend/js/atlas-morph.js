@@ -199,13 +199,18 @@
     }
     return n;
   };
-  //: Device pixels per unit of the drawing (its screen matrix and the screen's ratio), read once in five seconds, in the
-  //: tick's timer before it writes anything; the large view is larger, so it draws more often.
+  //: Device pixels per unit of the drawing (its screen matrix and the screen's ratio), read once in five seconds; the
+  //: large view is larger, so it draws more often. The matrix is read after the frame's layout (`nmb.afterLayout`), the
+  //: tick keeps the last value: read in the tick it laid out what the app wrote before it (L-ui-modernisation-367).
   atlasRigLower.morph.scale = (box, m, now) => {
     if (m.scaleAt && now - m.scaleAt < 5000) return m.scale;
     m.scaleAt = now;
-    const c = box.querySelector("svg")?.getScreenCTM?.();
-    m.scale = Math.max(0.25, (c ? Math.hypot(c.a, c.b) : 1) * (globalThis.devicePixelRatio || 1));
+    const read = () => {
+      const c = box.querySelector("svg")?.getScreenCTM?.();
+      m.scale = Math.max(0.25, (c ? Math.hypot(c.a, c.b) : 1) * (globalThis.devicePixelRatio || 1));
+    };
+    const later = typeof nmb === "object" && nmb.afterLayout;
+    later ? later(read) : read();
     return m.scale;
   };
   //: **A point's text from a table** (L-ui-modernisation-201): a full draw prints about 6,000 numbers (69 paths), 3 of its

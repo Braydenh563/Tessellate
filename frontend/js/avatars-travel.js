@@ -3,6 +3,50 @@
 (() => {
   const K = window.AvatarKit;
   const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
+  //: The one size observer (`nameMarkBuddyWatch`), and the companion's read hook on it.
+  //: **`nmb.afterLayout(fn)`: a read on a page just laid out** (L-ui-modernisation-367): a size observer's
+  //: callback runs in the frame's own update, after its layout and before its paint, so a box read there
+  //: is a lookup. A timer after the frame (`nmb.afterClean`'s old hop) was not: whatever the app wrote
+  //: between the paint and the timer (a fetched list drawn, a tab's classes) was laid out inside the
+  //: companion's read, its forced layout at 4x CPU. Observing the root again asks for its first report.
+  function nameMarkBuddyObserver() {
+    if (!nmbFollow.observer) {
+      nmbFollow.observer = new ResizeObserver((entries) => {
+        const root = document.documentElement;
+        const body = document.body;
+        //: Two passes: the root's report comes in the update's first pass, with the other observers' callbacks,
+        //: which may write (a list's own resize); the body is deeper, so its report comes in a later pass, which
+        //: the browser lays out first. The read is made there. One read a frame: a look writes (a class, a pose),
+        //: and the next look's read in the same callback laid that out; the rest ask for the next frame.
+        if (entries.some((e) => e.target === root)) {
+          nmbFollow.observer.unobserve(root);
+          nmbFollow.observer.observe(body);
+        } else if (entries.some((e) => e.target === body)) {
+          nmbFollow.observer.unobserve(body);
+          const fn = nmbFollow.laid.shift();
+          if (nmbFollow.laid.length) nmbFollow.observer.observe(root);
+          fn?.();
+        }
+        let moved = !nmb.glue;
+        let any = false;
+        for (const e of entries) {
+          if (e.target === root || e.target === body) continue;
+          any = true;
+          const r = e.contentRect;
+          const key = `${r.width}x${r.height}`;
+          if (nmbFollow.sizes.get(e.target) !== key) moved = true;
+          nmbFollow.sizes.set(e.target, key);
+        }
+        if (any && moved) nmb.glue ? nameMarkBuddyKeepUp(1500, false) : queueNameMarkBuddyCheck();
+      });
+    }
+    return nmbFollow.observer;
+  }
+  nmb.afterLayout = (fn) => {
+    if (typeof ResizeObserver !== "function") return setTimeout(fn);
+    nmbFollow.laid.push(fn);
+    if (nmbFollow.laid.length === 1) nameMarkBuddyObserver().observe(document.documentElement);
+  };
   function nameMarkBuddyWatch() {
     const g = nmb.glue;
     if (typeof ResizeObserver === "function") {
@@ -13,19 +57,8 @@
       //: **An unchanged size renews nothing** (INBOX 1741): the first report of each box and a
       //: report of the size it already had (an observer re-armed by `nameMarkBuddyWatch`, a box
       //: resized to the same pixels) are not a move, and each kept the loop up another second and a half.
-      if (!nmbFollow.observer) {
-        nmbFollow.observer = new ResizeObserver((entries) => {
-          let moved = !nmb.glue;
-          for (const e of entries) {
-            const r = e.contentRect;
-            const key = `${r.width}x${r.height}`;
-            if (nmbFollow.sizes.get(e.target) !== key) moved = true;
-            nmbFollow.sizes.set(e.target, key);
-          }
-          if (moved) nmb.glue ? nameMarkBuddyKeepUp(1500, false) : queueNameMarkBuddyCheck();
-        });
-      }
-      nmbFollow.observer.disconnect();
+      nameMarkBuddyObserver().disconnect();
+      if (nmbFollow.laid.length) nmbFollow.observer.observe(document.documentElement);
       const bar = !g && ["bar", "hang"].includes(nmb.spot?.edge?.kind) ? nmb.spot.edge.el : null;
       if (bar) nmbFollow.observer.observe(bar);
       if (g) {

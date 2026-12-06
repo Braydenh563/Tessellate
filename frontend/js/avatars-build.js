@@ -658,7 +658,7 @@
     //: (`nameMarkBuddyRubbed`); in the large view too.
     //: The strokes are judged once a frame, not on every move (INBOX 1698-lag, the owner's log: a
     //: `getBoundingClientRect` of the figure at each hover move, 63 to 283ms at 4x on the first after a
-    //: landing, the page's layout paid inside an input event; measured with the lagrel probe).
+    //: landing, the page's layout paid inside an input event; lagrel probe). After the layout: `nmb.afterLayout`, L-ui-modernisation-367.
     let rub = [];
     let rubJudge = 0;
     const judgeRub = () => {
@@ -684,7 +684,7 @@
       const t = performance.now();
       rub.push([event.clientX, event.clientY, t]);
       while (rub.length > 2 && t - rub[0][2] > 1600) rub.shift();
-      if (!rubJudge) rubJudge = afterFrames(judgeRub, 1) || 1;
+      if (!rubJudge) rubJudge = nmb.afterLayout(judgeRub) || 1;
     });
     face.addEventListener("pointerleave", () => {
       rub = [];
