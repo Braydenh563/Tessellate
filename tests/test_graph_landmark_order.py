@@ -44,3 +44,23 @@ def test_landmarks_match_the_filter_and_sort():
     out = json.loads(run.stdout)
     assert out["got"] == out["expect"] == out["again"]
     assert out["cap"] == 12
+
+
+def test_the_shape_is_not_asked_of_every_note_each_frame():
+    """L-graph-37: whether the shape draws straight lines was `s.nodes.some` over
+    every note on every hover frame (44 ms self at 4x CPU on 2,000 notes); the
+    render keeps it with the node array, and the pass reads that."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = SCRIPT.replace(
+        "const s = {nodes, adj, edges: [], tree: null};",
+        "const s = {nodes, adj, edges: [], tree: null, straightFor: nodes, straightAll: false};"
+        " nodes.some = () => { throw new Error('scanned'); };",
+    )
+    body = SRC[SRC.index("function gcDegreeOrder") : SRC.index("function gcPaintNodes")]
+    out = subprocess.run([node, "-e", script, body], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr[-400:]
+    got = json.loads(out.stdout)
+    assert got["got"] == got["expect"] == got["again"]
+
