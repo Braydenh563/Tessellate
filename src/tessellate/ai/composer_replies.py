@@ -383,9 +383,28 @@ NOTHING_FAMILIES: dict[str, dict[str, list[str]]] = {
 #: as the card says it ("Move the note “Gym plan” to the bin"), `{change}`
 #: the same with its first letter lowered. Every line names Confirm.
 CONFIRM: dict[str, tuple[str, ...]] = {
-    #: One consent sentence in both voices (L-chat-341, audit #25): four colon-stacked styles read as four apps.
-    "natural": ("I will {change}. Confirm or cancel.",),
-    "professional": ("I will {change}. Confirm or cancel.",),
+    #: Each names the change and both buttons, Confirm and Cancel (B24), and adds no colon
+    #: of its own: colon-stacked styles read as four apps (L-chat-341, audit #25).
+    "natural": (
+        "{label}. Confirm or Cancel below.",
+        "{label}? Confirm to do it, or Cancel.",
+        "I will {change}. Confirm or Cancel.",
+        "Say Confirm and I will {change}, or Cancel.",
+        "{label}. Nothing changes until you press Confirm. Cancel drops it.",
+        "Ready to {change} when you are. Confirm or Cancel.",
+        "Once you press Confirm I will {change}. Cancel drops it.",
+        "{label}. Press Confirm to do it, or Cancel.",
+    ),
+    "professional": (
+        "{label}. Confirm to proceed, or Cancel.",
+        "{label}. Select Confirm to apply this change, or Cancel.",
+        "Pending your confirmation, I will {change}; Confirm or Cancel.",
+        "{label}. This waits for Confirm or Cancel.",
+        "The proposed change is to {change}. Confirm or Cancel below.",
+        "{label}. Press Confirm to continue, or Cancel.",
+        "Ready to {change}. Confirm or Cancel.",
+        "{label}. No change is made until you press Confirm; Cancel drops it.",
+    ),
 }
 
 #: A note an act names that no note matches: one question, the words it
@@ -438,6 +457,7 @@ def act_line(family: dict[str, tuple[str, ...]], voice: str, recent: tuple[str, 
 
     lines = family.get(voice) or family["natural"]
     label = slots.get("label", "")
-    filled = {**slots, "change": (label[:1].lower() + label[1:]).rstrip(".")}
+    label = label.rstrip(".")
+    filled = {**slots, "label": label, "change": label[:1].lower() + label[1:]}
     options = [line.format(**filled) for line in lines]
     return phrasing.choose(options, key="|".join(f"{k}={v}" for k, v in sorted(slots.items())), recent=recent)

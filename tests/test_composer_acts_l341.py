@@ -7,10 +7,17 @@ from tessellate.ai.tools import tool_write
 from tessellate.entry import manager
 
 
-def test_one_consent_sentence_in_both_voices():
+def test_one_consent_frame_in_both_voices():
+    """Every consent line names the change once and both buttons, and stacks no colon of its own
+    on the change's (B24 keeps eight lines a voice, test_reply_variety)."""
+    label = "Remind you on Friday at 9am: call Priya."
     for voice in ("natural", "professional"):
-        said = composer_replies.act_line(composer_replies.CONFIRM, voice, (), label="Remind you on Friday at 9am: call Priya.")
-        assert said == "I will remind you on Friday at 9am: call Priya. Confirm or cancel."
+        for line in composer_replies.CONFIRM[voice]:
+            said = line.format(label=label.rstrip("."), change="remind you on Friday at 9am: call Priya")
+            assert said.lower().count("remind you on friday at 9am: call priya") == 1, said
+            assert "Confirm" in said and "Cancel" in said and said.count(":") == 1 and ".." not in said, said
+        said = composer_replies.act_line(composer_replies.CONFIRM, voice, (), label=label)
+        assert "call Priya" in said and ".." not in said, said
 
 
 def test_a_retag_result_names_the_tags_and_never_ids(session):
