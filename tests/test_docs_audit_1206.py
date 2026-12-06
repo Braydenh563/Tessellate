@@ -95,3 +95,14 @@ def test_the_replace_in_all_confirm_reads_as_a_sentence():
     replace = _read("documents-replace.js")
     assert '`This changes ${nounCount(total, "match", "matches")} in ${nounCount(after.length, "document")}. Press again to replace. Undo takes it all back.`' in replace
     assert "change. Press again" not in replace
+
+
+def test_a_slash_word_that_matches_nothing_says_so():
+    """Row 21: "/zzzz" closed the menu silently. It now stays open on one disabled row until Escape or a space."""
+    src = (JS / "editor.js").read_text(encoding="utf-8")
+    body = src[src.index("function editorRenderMenu()"):]
+    body = body[: body.index("\n}\n")]
+    assert 'if (!items.length && !(trigger === "/" && query)) return editorCloseMenu();' in body
+    assert 'label: "No command matches"' in body and 'none.setAttribute("aria-disabled", "true");' in body
+    design = (JS.parents[1] / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "`.editor-menu-empty` row" in design

@@ -1553,9 +1553,22 @@ function editorRenderMenu() {
   const menu = $("editor-menu");
   const list = editorMenuList();
   const { items, index, trigger, query } = editorMenuState;
-  if (!items.length) return editorCloseMenu();
+  //: **A command that matches nothing says so** (audit 1206 row 21): "/zzzz"
+  //: closed the menu without a word. One dimmed row stays until Escape or a
+  //: space; with no items, Enter and the arrows go on to the text as before.
+  if (!items.length && !(trigger === "/" && query)) return editorCloseMenu();
 
   list.replaceChildren();
+  if (!items.length) {
+    const none = richPickerRow({ icon: "ph:magnifying-glass", label: "No command matches", about: "Press Escape, or a space to keep writing", className: "editor-menu-empty" });
+    none.setAttribute("aria-disabled", "true");
+    list.removeAttribute("aria-activedescendant");
+    editorMenuState.textarea?.el?.removeAttribute("aria-activedescendant");
+    list.appendChild(none);
+    menu.classList.remove("hidden");
+    editorRenderPreview(null);
+    return editorPositionMenu(editorMenuState.textarea);
+  }
   let lastGroup = null;
   items.forEach((item, position) => {
     if (item.group && item.group !== lastGroup) {
