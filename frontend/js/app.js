@@ -1275,46 +1275,11 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
 
     //: The optional segmented control. `.seg`, the app's own recipe: the same one the Library's Cards/Rows switch and the dashboard's range pickers use: so this is a control the user has already met.
     let chosen = segment?.value ?? segment?.options?.[0]?.value ?? null;
-    let segRow = null;
-    let segField = null;
-    if (segment?.options?.length) {
-      //: **The choice is named, and the two options fill their track.** Reported: "also redesign that whiteboard and mindmap toggle in the popup, its ugly", with a screenshot of the New board dialog. Two things were wrong in it and both are about the track. `.seg` is `display: inline-flex`, which in this card (a flex column that stretches its children) makes the *track* full width while the two buttons keep their content width: the right half of the pill was empty, so the control read as a stray bar with two words in it. And nothing on screen said what the choice was for, because `segment.label` only ever reached `aria-label`, which a sighted reader cannot see.  The label is now drawn, the buttons share the track equally (the CSS in 06-timeline-dialogs.css), and each option can carry an icon through `setLabel`'s "ph:name Label" contract, so Board and Mind map are told apart by shape before they are read.
-      segField = document.createElement("div");
-      segField.className = "confirm-seg-field";
-      if (segment.label) {
-        const segLabel = document.createElement("span");
-        segLabel.className = "confirm-seg-label";
-        segLabel.textContent = segment.label;
-        segField.appendChild(segLabel);
-      }
-      segRow = document.createElement("div");
-      segRow.className = "seg seg-compact confirm-seg";
-      segRow.classList.add("seg-fill");
-      segRow.setAttribute("role", "group");
-      segRow.setAttribute("aria-label", segment.label || message);
-      segField.appendChild(segRow);
-      for (const option of segment.options) {
-        const button = document.createElement("button");
-        button.type = "button";
-        setLabel(button, option.label);
-        button.dataset.value = option.value;
-        button.title = option.title || "";
-        button.classList.toggle("active", option.value === chosen);
-        button.setAttribute("aria-pressed", option.value === chosen);
-        button.addEventListener("click", () => {
-          chosen = option.value;
-          for (const sibling of segRow.querySelectorAll("button")) {
-            const on = sibling.dataset.value === chosen;
-            sibling.classList.toggle("active", on);
-            sibling.setAttribute("aria-pressed", on);
-          }
-          // Straight back to the name: choosing the kind is a detour on the
-          // way to typing, not the end of the interaction.
-          input.focus();
-        });
-        segRow.appendChild(button);
-      }
-    }
+    //: The choice's builder is menus.js's `promptSegmentField` (its three callers are lazy files).
+    const segField = segment?.options?.length ? promptSegmentField(segment, message, chosen, (value) => {
+      chosen = value;
+      input.focus();
+    }) : null;
 
     let settled = false;
     const accept = () => {

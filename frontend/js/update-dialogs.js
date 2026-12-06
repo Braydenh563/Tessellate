@@ -16,8 +16,10 @@
 // the latest version" outcome: the startup check should only ever speak up
 // when there's actually something to say.
 async function checkForUpdate(silent = false) {
-  const status = $("update-check-status");
-  const applyBtn = $("update-apply-now");
+  //: The silent startup check reads Settings' elements only when Settings is already built: `$` builds the whole Settings surface for an id it cannot find (195 ms at 4x on boot, L-ui-modernisation-319). About's open applies `checkForUpdate.last`.
+  const get = silent ? (id) => document.getElementById(id) : $;
+  const status = get("update-check-status");
+  const applyBtn = get("update-apply-now");
   if (!silent && status) setLabel(status, "ph:spin Checking…");
   let result;
   try {
@@ -46,6 +48,7 @@ async function checkForUpdate(silent = false) {
   // Settings -> About's own fallback for "or they can manually do it in the
   // settings", same button, same apiJson('/update/apply') call the
   // post-login dialog's "Update automatically" makes.
+  checkForUpdate.last = result;
   applyBtn?.classList.toggle("hidden", !(result.update_available && result.can_auto_apply));
   if (result.update_available) {
     //: Section 21 row 13: how big the download is, before it is asked for.
