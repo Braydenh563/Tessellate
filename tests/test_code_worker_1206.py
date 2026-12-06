@@ -74,3 +74,14 @@ def test_a_big_file_waits_longer_for_its_facts_173():
     assert "len > 300000 ? 1500" in js.split("function docFactsDelay()", 1)[1].split("}", 1)[0]
     wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
     assert "for (const _ of value) chars" not in wiring
+
+
+def test_a_type_change_keeps_the_title_175(client):
+    made = client.post("/documents", json={"title": "note", "content": "x = 1", "file_type": "py"}).json()
+    changed = client.put(f"/documents/{made['id']}", json={"title": "note", "content": "x = 1", "file_type": "js"}).json()
+    assert changed["file_type"] == "js" and changed["title"] == "note"
+
+
+def test_the_type_change_is_on_the_undo_stack_175():
+    js = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    assert "offerUndo(`Changed the file type to" in js and "docTypeChoose(before, true)" in js
