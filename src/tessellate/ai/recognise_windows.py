@@ -154,10 +154,10 @@ _RECENT_UNIT = r"(?:hours?|days?|weeks?|fortnights?|months?|years?)"
 _ROLLING = (
     #: A count makes it a run of days back from today, with any lead-in.
     rf"(?:{_PRE})?(?:(?:the|these|this) )?(?:last|past|previous) {_COUNT} {_RECENT_UNIT}",
-    #: No count: only after a lead-in or "the"; bare "last week" is the calendar week.
+    #: No count: only after "the"; "last week" is the calendar week, with or without "during" ("during last week", L-chat-326).
     #: Not "the last day of this month" or "the last week of the term": a
     #: "last" with an "of" after it names a place in something, not a run back.
-    rf"(?:(?:{_PRE})(?:the |these |this )?|the |these |this )(?:last|past) {_RECENT_UNIT}(?! of\b)",
+    rf"(?:(?:{_PRE})?(?:the |these |this ))(?:last|past) {_RECENT_UNIT}(?! of\b)|(?:{_PRE})past {_RECENT_UNIT}(?! of\b)",
     r"(?:the |this |these )?(?:last|past|previous) fortnight",
 )
 #: The fortnight ahead, the mirror of "the last fortnight": fourteen days
