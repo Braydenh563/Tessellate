@@ -84,7 +84,8 @@ def test_the_ask_box_draws_the_lines_in_one_fold():
     js = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert 'id="ask-why"' in html
-    assert 'else if (event.type === "why" && onWhy) onWhy(event);' in js
+    # The dispatch shares a line with the heartbeat's `waiting` since 0a095cb66 (L-chat-357).
+    assert 'event.type === "why" ? onWhy : onWaiting)?.(event)' in js
     lazy = frontend_text("ask-compose.js")
     body = lazy[lazy.index("function renderAskWhy("):]
     body = body[: body.index("\n}\n")]
