@@ -4,6 +4,7 @@ a repeated stop and a stale "yesterday" never reach the answer."""
 from __future__ import annotations
 
 import datetime as dt
+import re
 
 from tessellate.ai import composer
 
@@ -69,3 +70,58 @@ def test_l331_the_last_week_of_term_is_not_a_day_and_a_gone_tomorrow_was_a_plan(
     said = composer_digest.answer("what about the last week of term", notes, today=TODAY)["text"]
     assert said.startswith("The last week of term"), said
     assert "you were going to start the first one" in said, said
+
+
+_TRICKY = [
+    "# budget.py\n\nrent = 280\nfood = 90\nprint(rent + food)",
+    "# Diary\n\nDear diary, tom and I got the dungeon project to compile!! Ten to go. We celebrated with pizza.",
+    "# Launch sync\n\nWe agreed to push the launch to May. Our designer is out until then, so we need a contractor. I said I'd ask Raj.",
+    "# Mum\n\nYesterday I called mum, she was fine. We talked for an hour. She wants us to visit at Christmas.",
+    "# Packing\n\n- [ ] passport\n- [x] charger\n- [ ] sunscreen\nRemember: the flight is at 7am!!!",
+    "# Book club\n\nWe discussed Klara and the Sun. Hannah loved it, Raj didn't. Next month: Piranesi.",
+    "# Standup\n\nI'm blocked on the API key. Mia is reviewing my PR. We ship Friday?? Not sure.",
+    "meeting w/ landlord tmrw re: the leak. he said it's 'not urgent' but I disagree",
+    "# Run log\n\nRan 6km, felt ok. My knee hurt a bit; I'll rest tomorrow. Our club meets Sunday.",
+]
+
+
+def _flat(text: str) -> str:
+    return " ".join(re.sub(r"[*_`#]", "", text).replace("’", "'").split()).lower()
+
+
+def _corpora():
+    import tests._seed_composer_1110 as seed
+
+    seeded = [_note(i, content, 11, 1) | {"created_at": dt.datetime.fromisoformat(made), "updated_at": dt.datetime.fromisoformat(made)}
+              for i, (made, _c, _t, content) in enumerate(seed.NOTES, 1)]
+    tricky = [_note(i, content, 11, i) for i, content in enumerate(_TRICKY, 1)]
+    for notes, today in ((seeded, seed.NOW.date()), (tricky, TODAY)):
+        asks = []
+        for note in notes:
+            words = " ".join(note["content"].split("\n", 1)[0].lstrip("# ").split()[:4])
+            asks += [f"tell me about {words}", f"what did I write about {words}", f"what do I know about {words}"]
+        yield notes, today, asks
+
+
+def test_l330_every_quoted_span_is_the_cited_notes_own_words():
+    """The fixture lint: every span inside quote marks, every quote part and every grounding source
+    is a substring of the note it cites (or, for a bare quote mark, of some note), case and
+    markdown aside. A sentence said in the reader's words is never put inside quote marks."""
+    from tessellate.ai import composer_digest
+
+    off, seen = [], 0
+    for notes, today, asks in _corpora():
+        notes_by_id = {n["id"]: _flat(n["content"]) for n in notes}
+        for asked in asks:
+            for reader in (composer.compose, composer_digest.answer):
+                result = reader(asked, notes, today=today) or {}
+                spans = [(None, s) for s in re.findall(r"(?<!Try asking )“([^”]{4,})”", result.get("text", ""))]
+                spans += [(p[2], p[1]) for p in result.get("parts") or [] if p[0] == "quote" and len(p) > 2 and isinstance(p[2], int)]
+                spans += [(g["note_id"], g["source"]) for g in result.get("grounding") or [] if g.get("source") and isinstance(g.get("note_id"), int)]
+                for note_id, span in spans:
+                    seen += 1
+                    flat = _flat(span.rstrip("….").rstrip("…"))
+                    if not (flat in notes_by_id.get(note_id, "") if note_id else any(flat in body for body in notes_by_id.values())):
+                        off.append((asked, span))
+    assert seen > 500
+    assert not off, off
