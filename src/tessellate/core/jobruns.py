@@ -303,6 +303,13 @@ def live() -> list[dict]:
     return [run.snapshot() for run in runs]
 
 
+def live_kinds() -> set[str]:
+    """The kinds with a run in flight: a set, so a caller asking about many kinds
+    takes the lock once and builds no `/tasks` snapshot (log, steps) per run."""
+    with _live_lock:
+        return {run.kind for run in _live}
+
+
 def current(kind: str) -> "Run":
     """The newest run of `kind` in flight, so deep code (the night pass's loop,
     the embeddings batch) can report without a `run` threaded through every

@@ -609,7 +609,7 @@ def list_confirmed(
     rows = insights.shown_confirmed(session)
     response.headers["X-Total-Count"] = str(len(rows))
     paging.finish(response, offset, limit, len(rows))
-    return {"items": [insights.confirmed_json(session, row) for row in rows[offset : offset + limit]], "total": len(rows)}
+    return {"items": [insights.confirmed_json(session, row, rows) for row in rows[offset : offset + limit]], "total": len(rows)}
 
 
 @router.patch("/confirmed/{fact_id}")

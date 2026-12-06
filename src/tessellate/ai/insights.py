@@ -674,10 +674,13 @@ def restore_confirmed(session, row) -> list[int]:  # noqa: ANN001
     return [other.id for other in newer]
 
 
-def confirmed_json(session, row) -> dict:  # noqa: ANN001
+def confirmed_json(session, row, peers: list | None = None) -> dict:  # noqa: ANN001
     """One confirmed pattern for What it remembers: its sentence, the day it
     was confirmed, its subject and the notes behind it (only those the
-    person can open: private, binned and other spaces' notes are left out)."""
+    person can open: private, binned and other spaces' notes are left out).
+    `twins` names the cards on the same notes, when the list gives its `peers`."""
+    from tessellate.ai import insights_twins
+
     payload = _payload(row)
     line = _said_now(row.text)
     told = _TOLD.match(line)
@@ -687,6 +690,7 @@ def confirmed_json(session, row) -> dict:  # noqa: ANN001
         "id": row.id, "line": line, "sentence": told["said"] if told else line.rstrip("."), "confirmed_on": _confirmed_on(row, payload),
         "rule": rule, "key": payload.get("key", ""), "subject": payload.get("subject") or named, "measured": payload.get("measured", ""),
         "notes": _notes_behind(session, payload.get("note_ids") or []),
+        "twins": insights_twins.twins_of(row, peers) if peers else [],
     }
 
 
