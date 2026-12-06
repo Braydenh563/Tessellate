@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
-| ui-modernisation | 0 | 5 | 1 | 2 | 3 | 6 |
+| ui-modernisation | 0 | 4 | 1 | 2 | 3 | 5 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 14 | 1 | 2 | 8 | 15 |
+| all | 0 | 13 | 1 | 2 | 8 | 14 |
 
 ## graph
 
@@ -34,7 +34,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-mindmap-30** `mindmap` open, S: Mind map topic colour popover overflows the bottom of the window. From owner 2026-12-05 screenshot. Evidence: Owner: 'the menu went off the screen for colour picking on the mind map'. Topic colour popover (Recent, Colours, Preset colours, More colours, Custom hex/RGB, Pick from the board, From screen, Take a shape's border) runs past the window bottom at about 1280x752 logical: the toggle row is cut off under the taskbar.
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-304** `ui-modernisation` open, S: Dashboard layout menu: Unpin all and Reshuffle layout back on one line. From owner 2026-12-05 screenshot. Evidence: Owner: the reshuffle and unpin buttons used to be on the same line I thought? (dashboard layout menu: Unpin all and Reshuffle layout stacked on two rows).
 - [ ] **L-ui-modernisation-305** `ui-modernisation` open, S: Capture format bar: right-hand More, line numbers and collapse buttons start invisible until the box is focused; bar position question. From owner 2026-12-05 screenshot. Evidence: Owner: on the capture a thought page, should the formatting bar be at the top? also the three buttons on the right for the line numbers collapsing and more button only appeared and became visible after I clicked in the textbox but they started invisible.
 - [ ] **L-ui-modernisation-306** `ui-modernisation` open, S: Confirmed patterns cards: empty left action column pushes the text right; Exercise and Gym duplicate patterns. From owner 2026-12-05 screenshot. Evidence: Owner: 'the confirmed patterns look wierd and there is massive blank space on the left'. Confirmed patterns cards: a ~360px empty left column where the actions sit (Edit and the more menu show on the hovered card only, at its top left), text starts far right; Exercise and Gym are near-duplicates with the same four notes.
 - [ ] **L-ui-modernisation-308** `ui-modernisation` open, M: Owner lag log 12-05: forced layouts and slow /jobs/last-runs. From owner 2026-12-05 lag log. Evidence: Owner log forced layouts: phone-shell tab click 129 ms, router popstate 172 ms, ocrScheduleFitDock 169 ms, ocr-regions json 371 ms, diagram-suggest onload/onclick ~190 ms, settings-btn 107 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlasRigWakeFirstLook 52 ms, avatars-notice onpointermove 62 ms, atlas-motion idle 838 ms/s on reminders, /jobs/last-runs 3025 ms.
