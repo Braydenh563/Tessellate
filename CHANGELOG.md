@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph, a pin or a moved pinned note the server refuses to save is now said ("Couldn't pin that note: ..."), where it looked pinned and was gone after a reload. L-graph-48.
 - Graph, focus mode's toasts read "Focus mode on. Showing this note and its neighbours." and "Left focus mode." (were title case and US spelling). L-graph-44.
 - Graph, Enter then Escape on a note keeps the keyboard on that note; the next arrow key starts from it, not from the first note in the map (keyboard note after Escape: 1 to the note opened). L-graph-40.
 - Graph, the camera follows the keyboard: an arrow key that moves the focus to a note off the canvas pans the least that brings it in (at k 4 on 500 notes, focused note on screen 0 of 6 moves to 6 of 6). L-graph-39.

@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 14 | 0 | 0 | 0 | 14 |
+| graph | 0 | 13 | 0 | 0 | 0 | 13 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
 | documents | 0 | 47 | 0 | 0 | 0 | 47 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 195 | 0 | 0 | 0 | 195 |
+| all | 0 | 194 | 0 | 0 | 0 | 194 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -29,7 +29,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-45** `graph` open, S: Show switches with nothing to add (Similarity, Entities, Documents, Boards, Attachments, Unwritten links) change nothing and say nothing. From deep audit 2026-12-06 graph #13 (low, ux). Evidence: same node and line counts before and after, no toast, no hint. Similarity in the force layout drew 0 lines while Map of meaning's stats said "52 similarity lines" on the same notebook with no vectors.
 - [ ] **L-graph-46** `graph` open, S: With the options panel open, Shape set to Clusters left 4 notes off-screen to the left (x -247 to -111) and 1 after returning to Organic, with autofit. From deep audit 2026-12-06 graph #14 (low, bug). Evidence: With the panel closed: 0 off-screen.
 - [ ] **L-graph-47** `graph` open, S: Small keyboard and state gaps. From deep audit 2026-12-06 graph #15 (low, a11y). Evidence: Escape on a line's peek leaves focus on `BODY`; the trace toggle has no `aria-pressed`; Zoom in and Zoom out are not disabled at the limits (k 0.05 and 5); double-click pin gives no toast and no announcement (Ctrl+Z does say "Undone: Pinned a note"); Escape on the map does not clear a lasso selection (only its X does).
-- [ ] **L-graph-48** `graph` open, S: A failed pin save is swallowed. From deep audit 2026-12-06 graph #16 (low, bug, code). Evidence: `graphPinSave(...).catch(() => {})`. The note looks pinned and is not after a reload; nothing is said. Read, not driven.
 - [ ] **L-graph-49** `graph` open, S: Two per-event scans that grow with the notebook. From deep audit 2026-12-06 graph #17 (low, perf, code). Evidence: `gcEdgeAtWorld` walks every line on each pointer move (210 ms of the 2,000-note hover profile); `gcLabelText` runs `s.nodes.some(...)` for each name whose title has a twin (302 ms in the same profile).
 - [ ] **L-graph-50** `graph` open, S: The options panel is 336x550 with 1,736 px of content when its folds are open and about 50 controls (Physics, Show, Display, Filter, Time, Groups, Min. From deep audit 2026-12-06 graph #18 (low, ux). Evidence: On a phone the sheet holds 2,326 px. This is the owner's "tools are not easy to understand" (INBOX 1413) measured, not a new defect.
 - [ ] **L-graph-51** `graph` open, S: Cut names cannot be told apart. From deep audit 2026-12-06 graph #19 (low, legibility). Evidence: a search for "Weekly review" drew 18 names, all reading "Weekly review…" (three with a category in brackets). At 500 the fit shows "Weekly review…" and "Doctor follow up…" several times each.

@@ -486,10 +486,9 @@
         after: { x: node.fx, y: node.fy },
       });
       if (pins.length) pins.push({ id: node.id, x: node.fx, y: node.fy });
-      else graphPinSave(node.id, node.graph_pin_x, node.graph_pin_y).catch(() => {
-        // Best-effort, exactly as on the SVG path: the placement has
-        // already taken effect in memory, so a failed save costs the
-        // reload and nothing else.
+      else graphPinSave(node.id, node.graph_pin_x, node.graph_pin_y).catch((error) => {
+        //: The placement holds in memory; a failed save loses it at the next reload, so it is said (L-graph-48).
+        toast(voiceLine("failed", "keep that note's place", error.message), true);
       });
     }
     if (steps.length) graphPinStep(steps.length === 1 ? "Moved a pinned note" : `Moved ${steps.length} pinned notes`, steps);
@@ -659,7 +658,9 @@
       before: wasPinned ? { x: node.x, y: node.y } : null,
       after: node.graph_pin_x == null ? null : { x: node.graph_pin_x, y: node.graph_pin_y },
     }]);
-    graphPinSave(node.id, node.graph_pin_x, node.graph_pin_y).catch(() => {
+    //: A refused pin looked pinned and was gone after a reload (L-graph-48): it is said.
+    graphPinSave(node.id, node.graph_pin_x, node.graph_pin_y).catch((error) => {
+      toast(voiceLine("failed", wasPinned ? "unpin that note" : "pin that note", error.message), true);
     });
   }
 
