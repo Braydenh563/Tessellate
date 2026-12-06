@@ -113,7 +113,8 @@ def _untag(text: str) -> dict | None:
         return {**found, "intent": "untag"} if found else None
     tags, target = split
     tail = _TAG_TAIL.search(tags)
-    if verb.lower() not in ("untag", "unlabel") and not (lead or tail):
+    #: "remove #books from the dune note": a #token is a tag, whatever the verb (L-chat-348).
+    if verb.lower() not in ("untag", "unlabel") and not (lead or tail or tags.lstrip().startswith("#")):
         return None
     tags = _tags(_drop_article(tags[: tail.start()] if tail else tags))
     found = _target(target)
@@ -256,6 +257,9 @@ def _append(text: str) -> dict | None:
     if needs_list and not (found and (named or target.lower().rstrip().endswith(("note", "entry")))):
         return None
     words = words.strip(" '\"“”")
+    #: "add #books to the dune note" tags it; the #token is never the words of an append (L-chat-348).
+    if found and found.get("single", True) and re.fullmatch(r"(?:#[\w-]+\s*)+", words):
+        return {"intent": "tag", **found, "tags": _tags(words)}
     if found and found.get("single", True) and words:
         return {"intent": "append", **found, "single": True, "content": _cap(words)}
     return None

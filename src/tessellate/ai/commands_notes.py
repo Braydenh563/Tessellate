@@ -47,6 +47,22 @@ def _name_and_words(rest: str) -> str:
     return f"{_cap(title)}\n{_cap(body)}" if title and body else _cap(title)
 
 
+#: "write down in the budget note that rent went up": the words go into the named note (L-chat-348).
+_IN_THE_NOTE = lazy_compile(r"^(?:in|into|on|to) ((?:the |my |our )?[^:]+? (?:note|entry|list))(?: that | saying |: ?)(.+)$", re.I)
+#: "note to self is a good film" is a sentence about the phrase, not an act: a verb after the head says so.
+_NOT_AN_ACT_AFTER_HEAD = lazy_compile(r"^(?:is|was|are|were|has|had|does|did|means|sounds|seems|looks)\b", re.I)
+
+
+def _note_in_the_note(rest: str) -> dict | None:
+    found = _IN_THE_NOTE.match(rest)
+    if not found:
+        return None
+    target = _one_target(found.group(1).strip(), bare=False)
+    if target and target.get("single") and found.group(2).strip():
+        return {"intent": "append", **target, "content": _cap(found.group(2).strip())}
+    return None
+
+
 def _note_at_the_end(rest: str) -> dict | None:
     """"write down that the hotel is booked at the end of the lisbon trip note": an add, not a new note."""
     at_end = _split_last(rest, (" at the end of ",))
@@ -101,6 +117,8 @@ def _new_note(text: str) -> dict | None:
             return None  # a preference of the person's, never a note (act_registry save_user_preference)
         if needs_colon and not rest.startswith(":") and not rest.lower().startswith((*_NAMED, "about ")):
             return None
+        if head == "note to self" and _NOT_AN_ACT_AFTER_HEAD.match(rest):
+            return None
         rest = rest.lstrip(" :-")
         if (wordless := _wordless_note(head, rest)) is not False:
             return wordless
@@ -108,7 +126,7 @@ def _new_note(text: str) -> dict | None:
         if named:
             said = _name_and_words(rest)
             return {"intent": "new_note", "content": said} if said else None
-        appended_to = _note_at_the_end(rest)
+        appended_to = _note_in_the_note(rest) or _note_at_the_end(rest)
         if appended_to:
             return appended_to
         rest = _cap(rest)
