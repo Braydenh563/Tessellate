@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9569, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3934, tests 27853, plan headings 702, app scripts 43, boot scripts 58, script files 630.
+Counts: frontend functions 9569, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13238, test files 3934, tests 27853, plan headings 702, app scripts 43, boot scripts 58, script files 630.
 
 ## Frontend functions (9569)
 
@@ -17039,7 +17039,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13237)
+## Backend modules (13238)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23248,63 +23248,63 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_case_like` | src/tessellate/ai/realise.py:111 |
-| `_cell` | src/tessellate/ai/realise.py:547 |
-| `_clip_spaceless` | src/tessellate/ai/realise.py:393 |
-| `_engine` | src/tessellate/ai/realise.py:319 |
-| `_first_five` | src/tessellate/ai/realise.py:657 |
-| `_named` | src/tessellate/ai/realise.py:608 |
-| `_plural_of` | src/tessellate/ai/realise.py:328 |
-| `_rows_form` | src/tessellate/ai/realise.py:533 |
-| `_say_count` | src/tessellate/ai/realise.py:649 |
-| `_say_found` | src/tessellate/ai/realise.py:710 |
-| `_say_listed` | src/tessellate/ai/realise.py:684 |
-| `_say_named` | src/tessellate/ai/realise.py:640 |
-| `_say_overview` | src/tessellate/ai/realise.py:661 |
-| `_say_reminders` | src/tessellate/ai/realise.py:673 |
-| `_say_structure` | src/tessellate/ai/realise.py:667 |
-| `_say_time` | src/tessellate/ai/realise.py:726 |
-| `_say_worked` | src/tessellate/ai/realise.py:731 |
-| `_shift_part` | src/tessellate/ai/realise.py:170 |
-| `_shift_words` | src/tessellate/ai/realise.py:159 |
-| `_title_and_line` | src/tessellate/ai/realise.py:700 |
-| `_when` | src/tessellate/ai/realise.py:612 |
-| `_with_article` | src/tessellate/ai/realise.py:338 |
-| `_with_you` | src/tessellate/ai/realise.py:137 |
-| `after_comma` | src/tessellate/ai/realise.py:372 |
-| `bullets` | src/tessellate/ai/realise.py:561 |
-| `capped` | src/tessellate/ai/realise.py:573 |
-| `card` | src/tessellate/ai/realise.py:578 |
-| `chart` | src/tessellate/ai/realise.py:585 |
-| `count_noun` | src/tessellate/ai/realise.py:343 |
-| `count_word` | src/tessellate/ai/realise.py:270 |
-| `counted` | src/tessellate/ai/realise.py:274 |
-| `cut_title` | src/tessellate/ai/realise.py:404 |
-| `drop_dangling` | src/tessellate/ai/realise.py:418 |
-| `first_person` | src/tessellate/ai/realise.py:217 |
-| `form_of` | src/tessellate/ai/realise.py:520 |
-| `join_items` | src/tessellate/ai/realise.py:350 |
-| `localised_days` | src/tessellate/ai/realise.py:440 |
-| `mend_splice` | src/tessellate/ai/realise.py:209 |
-| `mend_stops` | src/tessellate/ai/realise.py:454 |
-| `month_first_days` | src/tessellate/ai/realise.py:433 |
-| `named_lead` | src/tessellate/ai/realise.py:629 |
-| `opener` | src/tessellate/ai/realise.py:480 |
-| `parts_text` | src/tessellate/ai/realise.py:448 |
-| `past_plan` | src/tessellate/ai/realise.py:239 |
-| `pin_deictic` | src/tessellate/ai/realise.py:253 |
-| `protected` | src/tessellate/ai/realise.py:474 |
-| `relative_day` | src/tessellate/ai/realise.py:288 |
-| `render` | src/tessellate/ai/realise.py:592 |
-| `say` | src/tessellate/ai/realise.py:58 |
-| `say_day` | src/tessellate/ai/realise.py:565 |
-| `shift_person` | src/tessellate/ai/realise.py:181 |
-| `table` | src/tessellate/ai/realise.py:552 |
-| `todo_titled` | src/tessellate/ai/realise.py:760 |
-| `tool_answer` | src/tessellate/ai/realise.py:745 |
-| `variety` | src/tessellate/ai/realise.py:497 |
-| `weeks_gone` | src/tessellate/ai/realise.py:280 |
-| `wording` | src/tessellate/ai/realise.py:491 |
+| `_case_like` | src/tessellate/ai/realise.py:112 |
+| `_cell` | src/tessellate/ai/realise.py:545 |
+| `_clip_spaceless` | src/tessellate/ai/realise.py:391 |
+| `_engine` | src/tessellate/ai/realise.py:317 |
+| `_first_five` | src/tessellate/ai/realise.py:655 |
+| `_named` | src/tessellate/ai/realise.py:606 |
+| `_plural_of` | src/tessellate/ai/realise.py:326 |
+| `_rows_form` | src/tessellate/ai/realise.py:531 |
+| `_say_count` | src/tessellate/ai/realise.py:647 |
+| `_say_found` | src/tessellate/ai/realise.py:708 |
+| `_say_listed` | src/tessellate/ai/realise.py:682 |
+| `_say_named` | src/tessellate/ai/realise.py:638 |
+| `_say_overview` | src/tessellate/ai/realise.py:659 |
+| `_say_reminders` | src/tessellate/ai/realise.py:671 |
+| `_say_structure` | src/tessellate/ai/realise.py:665 |
+| `_say_time` | src/tessellate/ai/realise.py:724 |
+| `_say_worked` | src/tessellate/ai/realise.py:729 |
+| `_shift_part` | src/tessellate/ai/realise.py:171 |
+| `_shift_words` | src/tessellate/ai/realise.py:160 |
+| `_title_and_line` | src/tessellate/ai/realise.py:698 |
+| `_when` | src/tessellate/ai/realise.py:610 |
+| `_with_article` | src/tessellate/ai/realise.py:336 |
+| `_with_you` | src/tessellate/ai/realise.py:138 |
+| `after_comma` | src/tessellate/ai/realise.py:370 |
+| `bullets` | src/tessellate/ai/realise.py:559 |
+| `capped` | src/tessellate/ai/realise.py:571 |
+| `card` | src/tessellate/ai/realise.py:576 |
+| `chart` | src/tessellate/ai/realise.py:583 |
+| `count_noun` | src/tessellate/ai/realise.py:341 |
+| `count_word` | src/tessellate/ai/realise.py:268 |
+| `counted` | src/tessellate/ai/realise.py:272 |
+| `cut_title` | src/tessellate/ai/realise.py:402 |
+| `drop_dangling` | src/tessellate/ai/realise.py:416 |
+| `first_person` | src/tessellate/ai/realise.py:218 |
+| `form_of` | src/tessellate/ai/realise.py:518 |
+| `join_items` | src/tessellate/ai/realise.py:348 |
+| `localised_days` | src/tessellate/ai/realise.py:438 |
+| `mend_splice` | src/tessellate/ai/realise.py:210 |
+| `mend_stops` | src/tessellate/ai/realise.py:452 |
+| `month_first_days` | src/tessellate/ai/realise.py:431 |
+| `named_lead` | src/tessellate/ai/realise.py:627 |
+| `opener` | src/tessellate/ai/realise.py:478 |
+| `parts_text` | src/tessellate/ai/realise.py:446 |
+| `past_plan` | src/tessellate/ai/realise.py:240 |
+| `pin_deictic` | src/tessellate/ai/realise.py:251 |
+| `protected` | src/tessellate/ai/realise.py:472 |
+| `relative_day` | src/tessellate/ai/realise.py:286 |
+| `render` | src/tessellate/ai/realise.py:590 |
+| `say` | src/tessellate/ai/realise.py:59 |
+| `say_day` | src/tessellate/ai/realise.py:563 |
+| `shift_person` | src/tessellate/ai/realise.py:182 |
+| `table` | src/tessellate/ai/realise.py:550 |
+| `todo_titled` | src/tessellate/ai/realise.py:758 |
+| `tool_answer` | src/tessellate/ai/realise.py:743 |
+| `variety` | src/tessellate/ai/realise.py:495 |
+| `weeks_gone` | src/tessellate/ai/realise.py:278 |
+| `wording` | src/tessellate/ai/realise.py:489 |
 
 ### src/tessellate/ai/recognise.py (114)
 
@@ -23436,12 +23436,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `only_window_leftover` | src/tessellate/ai/recognise_around.py:77 |
 | `unit_around` | src/tessellate/ai/recognise_around.py:49 |
 
-### src/tessellate/ai/recognise_holidays.py (2)
+### src/tessellate/ai/recognise_holidays.py (3)
 
 | Name | File:line |
 |---|---|
-| `holiday_said` | src/tessellate/ai/recognise_holidays.py:21 |
-| `with_holiday_year` | src/tessellate/ai/recognise_holidays.py:28 |
+| `deictic_day` | src/tessellate/ai/recognise_holidays.py:39 |
+| `holiday_said` | src/tessellate/ai/recognise_holidays.py:22 |
+| `with_holiday_year` | src/tessellate/ai/recognise_holidays.py:29 |
 
 ### src/tessellate/ai/recognise_questions.py (32)
 

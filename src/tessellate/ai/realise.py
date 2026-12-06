@@ -34,8 +34,9 @@ import calendar
 import re
 
 from tessellate.core.lazyre import lazy_compile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
+from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
 
 _NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
@@ -247,9 +248,6 @@ def past_plan(text: str, due: date | None, today: date) -> str:
     return text
 
 
-_DEICTIC = lazy_compile(r"\b(?P<w>yesterday|today|tonight|this (?:morning|afternoon|evening))\b", re.I)
-
-
 def pin_deictic(text: str, written: date | None, today: date) -> str:
     """"yesterday", "today" and "this morning" in a note written before today
     are said as the day they meant ("on 4 November"): said now they are stale
@@ -258,10 +256,10 @@ def pin_deictic(text: str, written: date | None, today: date) -> str:
         return text
 
     def said(m: re.Match) -> str:
-        day = written - timedelta(days=1) if m.group("w").lower() == "yesterday" else written
+        day = deictic_day(m.group("w"), written)
         return f"on {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
 
-    return _DEICTIC.sub(said, text)
+    return NOTE_DEICTIC.sub(said, text)
 
 
 # --- days and counts ------------------------------------------------------------------
