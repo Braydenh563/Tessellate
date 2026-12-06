@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9549, frontend ids 2925, CSS sections 557, backend routes 796, backend modules 13170, test files 3910, tests 27709, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9549, frontend ids 2925, CSS sections 557, backend routes 796, backend modules 13170, test files 3911, tests 27711, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9549)
 
@@ -9222,14 +9222,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:314 |
-| `filterSettings` | frontend/js/settings-pane-tools.js:167 |
-| `focusSettingsHeading` | frontend/js/settings-pane-tools.js:256 |
-| `focusSettingsPane` | frontend/js/settings-pane-tools.js:248 |
+| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:316 |
+| `filterSettings` | frontend/js/settings-pane-tools.js:169 |
+| `focusSettingsHeading` | frontend/js/settings-pane-tools.js:258 |
+| `focusSettingsPane` | frontend/js/settings-pane-tools.js:250 |
 | `loadChangelog` | frontend/js/settings-pane-tools.js:28 |
-| `loadSamplingSettings` | frontend/js/settings-pane-tools.js:283 |
-| `paintIntegrity` | frontend/js/settings-pane-tools.js:78 |
-| `settingsSectionText` | frontend/js/settings-pane-tools.js:129 |
+| `loadSamplingSettings` | frontend/js/settings-pane-tools.js:285 |
+| `paintIntegrity` | frontend/js/settings-pane-tools.js:80 |
+| `settingsSectionText` | frontend/js/settings-pane-tools.js:131 |
 
 ### frontend/js/settings-prefs.js (8)
 
@@ -34297,7 +34297,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27709)
+## Tests (27711)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37465,6 +37465,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_lag_1696.py | 5 |
 | tests/test_settings_nav_fold.py | 5 |
 | tests/test_settings_no_sideways.py | 4 |
+| tests/test_settings_open_fetches_161.py | 2 |
 | tests/test_settings_open_waits_161.py | 1 |
 | tests/test_settings_open_weight_1108.py | 5 |
 | tests/test_settings_pane_actions.py | 3 |
