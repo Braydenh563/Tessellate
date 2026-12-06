@@ -1218,7 +1218,8 @@ def test_no_built_in_step_asks_the_model_for_the_time_to_set_a_reminder():
 
 
 def _agent_intent_words() -> set[str]:
-    source = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "skills.js").read_text(encoding="utf-8")
+    # The nudge's patterns load on demand from chat-nudge.js (moved out of skills.js).
+    source = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "chat-nudge.js").read_text(encoding="utf-8")
     block = source.split("const AGENT_INTENT_RE = new RegExp(", 1)[1].split('"i"', 1)[0]
     joined = "".join(re.findall(r'^\s*"([^"]*)"', block, re.M))
     return set(joined.replace("\\\\b(?:", "").replace(")\\\\b", "").split("|"))
@@ -1238,7 +1239,9 @@ def test_the_skill_nudge_waits_for_a_model_and_tools() -> None:
     still suggests skills". The offer is gated on both, and the skills button
     carries the model gate every other AI control uses."""
     app = app_js_text()
-    nudge = app.split("function renderChatNudge(", 1)[1].split("\nfunction ", 1)[0]
+    # The offer is drawn by chat-nudge.js's drawChatNudge, loaded on demand behind
+    # skills.js's renderChatNudge stand-in.
+    nudge = app.split("function drawChatNudge(", 1)[1].split("\nfunction ", 1)[0]
     skill_offer = nudge.split('chatNudgeDismissed.has("skill")', 1)
     assert len(skill_offer) == 2, "the skill offer moved; this test must follow it"
     gate = skill_offer[1].split("{", 1)[0]

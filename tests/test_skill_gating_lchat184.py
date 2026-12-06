@@ -1,4 +1,4 @@
-"""Source text: the nudge, menu and run functions are page JS, so the test extracts their source from skills.js and runs it in node without a browser.
+"""Source text: the nudge, menu and run functions are page JS, so the test extracts their source from skills.js and chat-nudge.js and runs it in node without a browser.
 
 L-chat-184: skills do not activate or get suggested with no model; one test per state.
 
@@ -18,8 +18,11 @@ import pytest
 
 from tests._js_functions import function_spans
 
-SRC = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "skills.js").read_text(encoding="utf-8")
-WANTED = ("skillMatchingDraft", "renderChatNudge", "fillSkillSelect", "runSkill", "allSkills", "looksLikeAnAgentRequest")
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+#: The nudge itself loads on demand from chat-nudge.js (drawChatNudge, behind skills.js's
+#: renderChatNudge stand-in); the menu and run functions stay in skills.js.
+SRC = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("skills.js", "chat-nudge.js"))
+WANTED = ("skillMatchingDraft", "drawChatNudge", "fillSkillSelect", "runSkill", "allSkills", "looksLikeAnAgentRequest")
 
 SKILLS = [
     {"name": "Weekly review", "description": "summarise recent notes", "composer": True, "builtin": True},
@@ -59,7 +62,7 @@ const askSkillInputs = () => {{}}; const startSkill = (s) => started.push(s.name
 {consts}
 const chatNudgeDismissed = new Set();
 {"".join(_fn(n) + chr(10) for n in WANTED)}
-renderChatNudge();
+drawChatNudge();
 const nudge = els["chat-nudge"];
 const select = document.createElement("select"); select.value = ""; fillSkillSelect(select);
 const opts = select.options.filter((o) => o.value);
