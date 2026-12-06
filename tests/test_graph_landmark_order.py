@@ -1,0 +1,46 @@
+"""Source text: part of this reads the shipped script, whose effect needs a browser this suite does not run; the landmark pass runs here under node.
+
+L-graph-37: the overview's landmark labels came from a filter and sort over every drawn note on each frame;
+they now come from a cached degree order and stop at the quota, with the same notes chosen."""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+SRC = (Path(__file__).resolve().parent.parent / "frontend/js/graph-canvas-frame-more.js").read_text()
+
+SCRIPT = r"""
+const names = ["gcDotR","GC_KIND_DASH","GC_LABEL_ALL_MAX","GC_LABEL_ALL_SMALL","GC_LABEL_FORCE_MAX","GC_LABEL_HUB_DEGREE","GC_LABEL_LANDMARKS","GC_LABEL_LANDMARK_HUBS","GC_LABEL_LANDMARK_SHARE","GC_LABEL_SPARE_FACTOR","GC_LOD_PX","GC_MIN_DOT_PX"];
+const GC = {GC_LABEL_ALL_MAX: 300, GC_LABEL_ALL_SMALL: 20, GC_LABEL_LANDMARKS: 12, GC_LABEL_SPARE_FACTOR: 3};
+global.window = {GraphCanvasKit: GC};
+const {GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_LANDMARKS, GC_LABEL_SPARE_FACTOR} = GC;
+const GC_LABEL_HUB_DEGREE = 3, GC_LABEL_LANDMARK_SHARE = 0.3;
+eval(process.argv[1] + '; GC.gcAddLandmarkLabels = gcAddLandmarkLabels;');
+const nodes = [], adj = new Map();
+for (let i = 0; i < 2000; i++) { nodes.push({id: i, x: 0, y: 0, _dim: i % 7 === 0}); adj.set(i, new Set(Array.from({length: (i * 37) % 11}, (_, j) => j))); }
+const s = {nodes, adj, edges: [], tree: null};
+const drawn = nodes.filter((n) => n.id % 5 !== 0);
+const f = {s, k: 0.2, labelsOn: true, labelZoom: 1};
+const degree = (n) => adj.get(n.id).size;
+const expect = drawn.filter((n) => !n._dim && degree(n) >= 2).sort((a, b) => degree(b) - degree(a)).slice(0, 36).map((n) => n.id);
+const labelled = [];
+GC.gcAddLandmarkLabels(f, labelled, drawn);
+const again = [];
+GC.gcAddLandmarkLabels(f, again, drawn);
+console.log(JSON.stringify({got: labelled.map((n) => n.id), expect, again: again.map((n) => n.id), cap: f.candCap}));
+"""
+
+
+def test_landmarks_match_the_filter_and_sort():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    body = SRC[SRC.index("function gcDegreeOrder") : SRC.index("function gcPaintNodes")]
+    run = subprocess.run([node, "-e", SCRIPT, body], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    assert out["got"] == out["expect"] == out["again"]
+    assert out["cap"] == 12
