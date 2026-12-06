@@ -1,4 +1,4 @@
-"""`Origin: null` is never this app's own page (L-general-118, backend audit 2026-12-06).
+"""Source text: the sandbox fetches its runtime in a browser worker, so that loader is read as text. `Origin: null` is never this app's own page (L-general-118, backend audit 2026-12-06).
 
 A sandboxed iframe, a `data:` or `file:` page and a redirect chain send it. The rule refused it only on
 `/auth/*`, so on a fresh notebook (every route open before a password exists) another site's sandboxed
