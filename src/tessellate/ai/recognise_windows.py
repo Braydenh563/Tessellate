@@ -249,7 +249,7 @@ _NOT_A_DAY = r"(?! (?:the )?\d{1,2}(?:st|nd|rd|th)?\b)"
 #: "from 20 November" on its own is open-ended, the same as "since 20 November" (a range has "to" or "until" after it).
 _OPEN_FROM = r"(?:\d{1,2}(?:st|nd|rd|th)? (?:of )?" + _MONTH_RE + r"|" + _MONTH_RE + r" \d{1,2}(?:st|nd|rd|th)?)"
 _EDGES = (
-    r"from " + _OPEN_FROM + r"\b(?! (?:to|until|till|and)\b)(?!\s*[-\u2013])",
+    r"from " + _OPEN_FROM + r"\b(?! (?:(?:of )?(?:\d{4}|(?:this|last|next) year)|to|until|till|and)\b)(?!\s*[-\u2013])",
     r"(?:before|until|till|after) (?:the )?(?:" + "|".join(_EDGE_INNER) + r")",
     r"since (?:the )?(?:" + "|".join((*_EDGE_INNER, _WEEKDAY_RE, r"yesterday", r"\d{4}-\d{2}-\d{2}", _SINCE_PART)) + r")",
 )
