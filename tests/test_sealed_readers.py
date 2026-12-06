@@ -46,7 +46,6 @@ THROUGH = {
     "api/routes_files.py::get_media",
     "api/routes_files.py::media_text",
     "api/routes_files_exports.py::ocr_media",
-    "api/routes_files.py::save_attached_file_text",
     "api/routes_files.py::upload_file",
     "api/routes_files.py::upload_media",
     "api/routes_files_ocr.py::attachment_ocr_regions",

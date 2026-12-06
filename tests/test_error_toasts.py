@@ -447,6 +447,8 @@ DYNAMIC = {
     #: A failed request is red; the server's own refusal (started or removed false) is a plain notice.
     "settings-packages.js": {'result.failed ? true : result.started ? false : "info"', 'result.failed ? true : result.removed ? false : "info"'},
     "suggestions-inbox.js": {"linked < sure.length"},  # a partial link run
+    #: The re-read's closing line (L-general-129): "no model" is a plain notice, a done job no flag.
+    "lightbox-actions.js": {'result.outcome === "no_model" ? "info" : false'},
     "whiteboard-clipboard.js": {"Boolean(left)"},  # a clear that left items behind
     'library-ocr-edit.js': {'described?.caption ? false : "info"'},
 }

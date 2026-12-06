@@ -620,6 +620,8 @@
   })();
 
   // writing-streak:end
+  //: The word-goal dialog's body is a surface (the boot page's element cap): built as this file loads.
+  surfaceBuild("docWordGoal");
   $("doc-word-goal-submit").addEventListener("click", () => {
     if (!currentDoc) return;
     //: The field's own limits say what is wrong (1031 DC9: a negative goal

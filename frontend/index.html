@@ -1364,6 +1364,8 @@
   </sheet-host>
 
   <sheet-host id="doc-word-goal-dialog" class="space-dialog" hidden>
+    <!-- Built when the documents code loads (`surfaceBuild("docWordGoal")`, documents-instruments.js). -->
+    <script type="text/x-surface" data-surface="docWordGoal">
     <div class="dialog-head">
       <h2 class="dialog-head-title"><i class="ph ph-target pop-glyph" aria-hidden="true"></i>Word-count goal</h2>
       <span class="dialog-head-actions">
@@ -1380,6 +1382,7 @@
       <button type="button" class="ghost small" data-close-dialog="doc-word-goal-dialog">Cancel</button>
       <button type="button" class="accent small" id="doc-word-goal-submit">Set goal</button>
     </div>
+    </script>
   </sheet-host>
 
   <!-- Widget picker (roadmap §26): a dedicated surface for the same
