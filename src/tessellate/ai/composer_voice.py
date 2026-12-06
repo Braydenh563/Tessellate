@@ -43,7 +43,7 @@ from datetime import date, datetime, timedelta
 from tessellate.ai import composer, composer_quote, composer_read, scheduled_acts
 from tessellate.ai.composer import NoteView, Sentence, _Answer, read_note
 from tessellate.ai.composer_answer import _count_word
-from tessellate.ai.composer_voice_counts import Counts, counted
+from tessellate.ai.composer_voice_counts import Counts, counted, week_top_category
 from tessellate.search import query as query_understanding
 
 #: The voice's fixed phrases: the only words written here. The punctuation keys
@@ -552,11 +552,8 @@ def _week_count(views: list[NoteView], today: date, counts: Counts | None = None
         v.t("v_week_one")
     else:
         v.t("v_week_a").m(_count_word(total)).t("v_week_a_end")
-    cats = Counter(counts.week_by_category) if counts else Counter(str(w.note.get("category") or "") for w in week if w.note.get("category"))
-    if total > 2 and cats:
-        cat, n = cats.most_common(1)[0]
-        if n * 2 > total and (shown := next((w.id for w in week if w.note.get("category") == cat), None)) is not None:
-            v.t("v_week_most").filed(cat, shown)
+    if (most := week_top_category(week, total, counts)) is not None:
+        v.t("v_week_most").filed(*most)
     v.t("stop")
     return v.done("week")
 

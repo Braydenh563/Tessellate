@@ -209,8 +209,8 @@ def _unboxed(line: str) -> str:
     return _BOXES.sub("; ", line).lstrip("; ") if _BOXES.search(line) else line
 
 
-def _item(note: dict, wanted: list[str], start: date | None = None, end: date | None = None) -> str:
-    content = str(note.get("content") or "")
+def _special_item(note: dict, content: str, start: date | None, end: date | None) -> str:
+    """The line of a document, a note edited in the window, or a label note; "" for an ordinary note."""
     if _is_document(note):
         #: Named and linked as a document (L-chat-309), never as a note.
         return f"- {_day(_made(note))}, document [{study.title_of(content) or 'Untitled'}](#/docs/{int(note['id'])})"
@@ -224,6 +224,13 @@ def _item(note: dict, wanted: list[str], start: date | None = None, end: date | 
         #: Named the way every title-less note is (`composer_frame.name_of`),
         #: never "Untitled" and never its line said twice (audit 1031 C31).
         return f"- {_day(_made(note))}, [{composer_frame.name_of(note)}](#/notes/{note['id']})"
+    return ""
+
+
+def _item(note: dict, wanted: list[str], start: date | None = None, end: date | None = None) -> str:
+    content = str(note.get("content") or "")
+    if special := _special_item(note, content, start, end):
+        return special
     line = _unboxed(re.sub(r"^#{1,6}\s+", "", _sentence_with(content, wanted) or ""))
     title = composer_frame.link_text(note)
     #: The sentence read from a headed note starts with the heading ("Scope
@@ -270,17 +277,8 @@ def _nothing(ctx: Ctx, wanted: list[str], span: str, shown: str) -> Reply:
     return Reply(" ".join(lines))
 
 
-def recent(ctx: Ctx) -> Reply | None:
-    read = _read_recent(ctx)
-    if read is None:
-        return None
-    wanted, start, end, span, shown = read
-    span = compose.span_phrase(span)
-    hits = _matching(ctx, wanted, start, end)
-    if not hits:
-        # No topic and an empty window: composer.empty_window says where the notes are.
-        return _nothing(ctx, wanted, span, shown) if wanted else None
-    hits.sort(key=lambda note: _made(note) or datetime.min, reverse=True)
+def _recent_head(ctx: Ctx, hits: list, wanted: list[str], span: str, shown: str, start: date, end: date) -> tuple[str, list, list]:
+    """(the head line, the notes written in the window, the older notes edited in it)."""
     #: A note written before the window and edited in it is listed apart, under its own line: the count says
     #: what was written, never "you wrote" an older note (L-chat-310).
     changed = sorted((note for note in hits if _changed(note, start, end)), key=lambda note: _changed(note, start, end), reverse=True)
@@ -293,6 +291,21 @@ def recent(ctx: Ctx) -> Reply | None:
                                      else compose.frame("recent_any", ctx.mood, count=count, span=span))
     else:
         head = compose.sentence_case(PHRASES["recent_only_changed"][0].format(span=span, count=realise.counted(len(changed), "note")))
+    return head, made, changed
+
+
+def recent(ctx: Ctx) -> Reply | None:
+    read = _read_recent(ctx)
+    if read is None:
+        return None
+    wanted, start, end, span, shown = read
+    span = compose.span_phrase(span)
+    hits = _matching(ctx, wanted, start, end)
+    if not hits:
+        # No topic and an empty window: composer.empty_window says where the notes are.
+        return _nothing(ctx, wanted, span, shown) if wanted else None
+    hits.sort(key=lambda note: _made(note) or datetime.min, reverse=True)
+    head, made, changed = _recent_head(ctx, hits, wanted, span, shown, start, end)
     shown_made = made[:MAX_LISTED]
     shown_changed = changed[:max(0, MAX_LISTED - len(shown_made))]
     lines = [head, ""] + [_item(note, wanted, start, end) for note in shown_made]

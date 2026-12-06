@@ -225,15 +225,25 @@ def _alike(old: str, old_form: str, new: str, new_form: str) -> bool:
     a, b = _kind(old), _kind(new)
     if "relation" in (a, b):
         return a == b
-    return a == b != "text" or old_form == new_form
+    return a == b and (a != "text" or old_form == new_form)
+
+
+_POSSESSOR = re.compile(r"\b([A-Za-z][\w-]*)['\u2019]s\b")
+
+
+def _owners(text: str) -> frozenset:
+    """The named possessors in `text` ("Priya's birthday" names priya; "my" and "your" name nobody),
+    so a date of someone else's birthday is no older value of this one (L-chat-322)."""
+    return frozenset(m.lower() for m in _POSSESSOR.findall(text or "")) - {"it", "that", "there", "here", "what", "who", "this"}
 
 
 _WHEN_ASK = re.compile(r"^\W*(?:when|what\s+(?:day|date))\b", re.I)
 
 
-def _dated_sentences(notes: list[dict], asked: frozenset, today: date) -> list[tuple[date, dict, date]]:
+def _dated_sentences(notes: list[dict], asked: frozenset, today: date, owners: frozenset | None = None) -> list[tuple[date, dict, date]]:
     """(the day a sentence names, its note, the day the note was written) for each
-    sentence of `notes` that holds every word asked (its note's title counts)."""
+    sentence of `notes` that holds every word asked (its note's title counts); with `owners`, only
+    sentences whose named possessors are those owners."""
     from tessellate.ai import composer_ahead
 
     held = []
@@ -242,6 +252,8 @@ def _dated_sentences(notes: list[dict], asked: frozenset, today: date) -> list[t
         title = str(note.get("content") or "").lstrip().split("\n", 1)[0].lstrip("# ")
         for sentence in _sentences(str(note.get("content") or "")) if written else []:
             day = composer_ahead.date_in(sentence, today)
+            if owners is not None and _owners(sentence) != owners:
+                continue
             if day is not None and asked <= set(query_understanding.search_terms(f"{title} {sentence}")):
                 held.append((day, note, written))
     return held
@@ -263,7 +275,7 @@ def older_dates(question: str, text: str, notes: list[dict], today: date) -> lis
     same subject ("the launch is 14 December", then "slips to 11 January").
     The newest dated fact leads (audit 2 G1); the older is said once."""
     asks = _asks_when(question, text, notes, today)
-    held = _dated_sentences(notes, asks[0], today) if asks else []
+    held = _dated_sentences(notes, asks[0], today, _owners(question)) if asks else []
     newest = max((h for h in held if h[0] == asks[1]), key=lambda h: h[2], default=None) if asks else None
     older = [h for h in held if newest and h[0] != asks[1] and h[2] < newest[2]]
     if not older:

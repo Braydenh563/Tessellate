@@ -431,12 +431,16 @@ def _newest_saying(views: list, verb: frozenset[str], obj, best):  # noqa: ANN00
     return max(newer, key=lambda vs: vs[0].written) if newer else best
 
 
+#: A verb set for later ("gets fixed on the 10th", "will be sent next week") is not the doing (L-chat-323).
+_SCHEDULED = lazy_compile(r"\b(?:gets?|will(?: be)?|'ll(?: be)?|going to(?: be)?)\s+\w+\b[^.]*\b(?:on|by|next|tomorrow|before|after|this)\b", re.I)
+
+
 def _say_did(out, view, s, verb_word: str, today: date) -> None:  # noqa: ANN001
     if s.kind == "task":
         _verdict(out, view, s, verb_word)
     elif _UNDONE.search(s.text):
         _say_line(out, view, s, f"No, {_note_of(view, today)} says")
-    elif planned(s.text) or _GATE.search(s.text) or _imperative_of(s.text, verb_word):
+    elif planned(s.text) or _GATE.search(s.text) or _SCHEDULED.search(s.text) or _imperative_of(s.text, verb_word):
         _say_line(out, view, s, f"Not yet, as far as your notes go. {_cap(_note_of(view, today))} only plans it")
     else:
         _say_line(out, view, s, f"Yes, {_note_of(view, today)} says so", via=_title_of(view, s))
@@ -1199,7 +1203,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
             return True
     view = named[0]
     first = next((x for x in view.sentences if x.kind in ("prose", "item", "task")), None)
-    line = f"Your notes do not say when your {subject} was started, so I cannot work out its age. The nearest is {composer_lists._title(view)}."  # noqa: SLF001
+    line = f"Your notes do not say how long you have had your {subject}, so I cannot work out its age. The nearest is {composer_lists._title(view)}."  # noqa: SLF001
     out.lines.append(line)
     if first is not None:
         composer_lists._cite(out, view, first, line)  # noqa: SLF001

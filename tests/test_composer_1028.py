@@ -394,3 +394,26 @@ def test_a_vague_object_is_not_a_note_title(instruction):
 @pytest.mark.parametrize("question", ["what are the deadlines for the tax return", "what is due for the boiler", "what is the upcoming iPhone release"])
 def test_a_due_question_about_a_name_no_note_is_filed_under_is_answered_as_before(ask, question):
     assert "Nothing in your" not in ask(question) or "has a day" not in ask(question)
+
+
+def test_a_cold_model_nothing_is_loading_is_not_loading(app_state, monkeypatch):
+    """L-chat-343: cold with no load queued or running says nothing; with one in flight it is loading."""
+    from tessellate.ai import embeddings
+    from tessellate.core import deps
+
+    class Cold:
+        _warm_loading = False
+
+        def loads_cold(self):
+            return True
+
+        def is_ready(self):
+            return False
+
+    cold = Cold()
+    monkeypatch.setattr(embeddings, "_package_present", lambda: True)
+    monkeypatch.setattr(embeddings, "warmup_running", lambda: False)
+    deps.override_ai(embeddings=cold)
+    assert chat_turn._meaning_loading() is False
+    cold._warm_loading = True
+    assert chat_turn._meaning_loading() is True

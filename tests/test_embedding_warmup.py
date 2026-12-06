@@ -231,6 +231,8 @@ def test_through_the_route_a_cold_model_answers_at_once_and_says_so(client, sess
     #: The engine is installed but not loaded; a missing engine is "off", not "loading" (E30).
     monkeypatch.setattr(embeddings, "_package_present", lambda: True)
     cold = _Cold()
+    #: A load in flight (L-chat-343: "still loading" is said only then, not for every cold model).
+    cold._warm_loading = True
     deps.override_ai(embeddings=cold)
     body = {"question": "what do I need to buy?", "history": [], "notes_only": True, "use_tools": False, "answer_from": "notes"}
     with client.stream("POST", "/chat/stream", json=body) as response:
