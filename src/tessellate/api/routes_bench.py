@@ -210,14 +210,11 @@ def start(body: BenchBody) -> dict:
         raise HTTPException(status_code=400, detail=NO_MODELS)
     session = deps.get_db().session()
     try:
-        available = len(bench._candidates(session))
+        short = bench.too_few(session)
     finally:
         session.close()
-    if available < bench.MIN_NOTES:
-        raise HTTPException(
-            status_code=409,
-            detail=f"The bench needs at least {bench.MIN_NOTES} filed notes to test on; this notebook has {available}.",
-        )
+    if short:
+        raise HTTPException(status_code=409, detail=short)
     with _lock:
         if _state["running"]:
             raise HTTPException(status_code=409, detail=BUSY)

@@ -15,6 +15,8 @@ silent.
 
 from __future__ import annotations
 
+import re
+
 
 class Said(ValueError):
     """A validator's refusal written for the person, passed through as is.
@@ -34,6 +36,8 @@ LABELS: dict[str, str] = {
     "content": "text",
     "category": "name",
     "q": "search",
+    #: The bench's body: "The models is missing." (L-general-150).
+    "models": "model list",
 }
 
 
@@ -94,6 +98,9 @@ def sentence(kind: str, field: str, ctx: dict | None = None) -> str:
     text = _length(kind, name, ctx)
     if text:
         return text
+    if kind == "missing" and re.search(r"[^s]s$", name):
+        #: A plural field takes "are" (L-general-150): "The tags are missing."
+        return f"The {name} are missing."
     if kind in _PLAIN:
         return _PLAIN[kind].format(name=name)
     if kind.startswith(("datetime_", "date_", "time_")) and "parsing" in kind:

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 193 | 0 | 0 | 0 | 193 |
+| general | 0 | 14 | 0 | 0 | 0 | 14 |
+| all | 0 | 191 | 0 | 0 | 0 | 191 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -227,8 +227,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-147** `general` open, S: med bug: A failed model download ends in `/jobs` as `state: "done", error: ""` while `/tasks` history says `failed`, `pull model manifest: file does not exist`; `/activity`'s finished list has no pull row. From harness audit 2026-12-06 row 8. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 8
 - [ ] **L-general-148** `general` open, S: low logs: A confirmed delete is audited as `ai:delete_note` with no model name; parked and declined proposals are not logged anywhere. From harness audit 2026-12-06 row 19. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 19
 - [ ] **L-general-149** `general` open, S: low ux: Activity, Running now: 4 running rows (`AI request to llama3.2 19 s` twice, `Warming up the filing model 19 s` twice) carry 0 buttons; Stop for a model request exists only in the panel's menu ("Stop the model"). From harness audit 2026-12-06 row 21. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 21
-- [ ] **L-general-150** `general` open, S: low copy: `POST /models/bench` with no body field answers `The models is missing.`. From harness audit 2026-12-06 row 22. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 22
-- [ ] **L-general-151** `general` open, S: low bug: Model bench could not be started on a notebook with 133 notes: `The bench needs at least 6 filed notes to test on; this notebook has 0.` Notes made through the API sit unfiled, and the message does not say how to file them. From harness audit 2026-12-06 row 25. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 25
 
 ## Owner calls
 
