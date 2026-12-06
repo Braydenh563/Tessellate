@@ -22,6 +22,7 @@ from tessellate.ai import clock_words, composer_done, composer_event_verdict, co
 from tessellate.ai import recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
+from tessellate.ai import composer_due_lines as due_lines
 from tessellate.ai import note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
@@ -142,7 +143,8 @@ class Event:
         tail = ""
         if self.kind == "reminder":
             when = f"was due {_short(self.day)}, {self.at}" if overdue else self.at
-            tail = f" (reminder{', ' + when if when else ''}{', high priority' if self.priority == 'high' else ''})"
+            note = f", [{self.shown or self.title}](#/notes/{self.note_id})" if self.note_id is not None and self.title else ""
+            tail = f" (reminder{', ' + when if when else ''}{', high priority' if self.priority == 'high' else ''}{note})"
         elif self.kind == "goal":
             tail = f" (goal, was due {_short(self.day)})" if overdue else " (goal)"
         elif self.note_id is not None and self.title:
@@ -324,7 +326,6 @@ def _sentence_day(sentence: str, anchor: datetime) -> date | None:
     return None
 
 
-_PRONOUN_LEAD = lazy_compile(r"(?:he|she|it) (?=(?:is|was|will|has)\b)", re.I)
 _WEEKDAY_ONLY = lazy_compile(r"^(?:on |this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day$", re.I)
 
 
@@ -400,9 +401,7 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
         day = _sentence_day(sentence, anchor)
         text = _plain(sentence.lstrip("# ") if sentence.strip().startswith("#") else sentence)
         #: "He is coming Wednesday" in the note titled "Plumber" is "Plumber is coming Wednesday" (R9-6).
-        lead = _PRONOUN_LEAD.match(text)
-        if lead and title and len(title.split()) <= 4 and not title.endswith("…"):
-            text = f"{title} {text[lead.end():]}"
+        text = due_lines.with_subject(text, title)
         if day is not None and 3 <= len(text) <= 160:
             found.append((day, _sentence_case(text)))
     if len(_DAYS_CACHE) >= _CACHE_MAX:
@@ -430,22 +429,6 @@ def _stems(text: str) -> set[str]:
     return set(study.content_stems(text))
 
 
-def _merge(reminders: list[Event], notes: list[Event]) -> list[Event]:
-    """A reminder made from a note's sentence is one line, not two."""
-    kept = list(reminders)
-    seen = {(e.day, frozenset(_stems(e.text))) for e in reminders}
-    for e in notes:
-        stems = _stems(e.text)
-        if any(d == e.day and stems and len(stems & s) / max(1, min(len(stems), len(s))) >= 0.7 for d, s in seen):
-            continue
-        key = (e.day, frozenset(stems))
-        if key in seen:
-            continue
-        seen.add(key)
-        kept.append(e)
-    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
-
-
 def open_goal_days(goals: list[dict]) -> list[tuple[date, str]]:
     """`(target day, title)` for each open goal (not a list, not achieved) with a target day, soonest first:
     the agenda says the goal's own title, the words the Goals tab does (L-chat-281)."""
@@ -466,7 +449,15 @@ def _goal_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Ev
 def events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
     coming, overdue = _reminder_events(ctx, start, end)
     goal_coming, goal_overdue = _goal_events(ctx, start, end)
-    return _merge(coming + goal_coming, note_events(ctx, start, end)), overdue + goal_overdue
+    return due_lines.merge(coming + goal_coming, note_events(ctx, start, end)), overdue + goal_overdue
+
+
+def _events_now(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event], list[Event]]:
+    """`events`, with the overdue items kept for a window from today on and dropped for one ahead:
+    Overdue belongs to today, this week and a plain "what's due", never to a day ahead (L-chat-336).
+    The third list is every overdue item, kept or not."""
+    found, late = events(ctx, start, end)
+    return found, (late if start <= ctx.now.date() else []), late
 
 
 # --- the answers ------------------------------------------------------------------------
@@ -534,7 +525,7 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
 def _due(ctx: Ctx, win: tuple[date, date, str]) -> Reply | None:
     start, end, said = win
     today = ctx.now.date()
-    found, overdue = events(ctx, start, end)
+    found, overdue, late = _events_now(ctx, start, end)
     if start == end:
         found = [*found, *(h for h in _habit_events(ctx, start) if h.text not in {e.text for e in found})]
     span = _range_words(start, end, said, today)
@@ -543,7 +534,8 @@ def _due(ctx: Ctx, win: tuple[date, date, str]) -> Reply | None:
         # reminder outside it, or the next day the notes give
         # (tests/test_due_in_ask_1018.py). A window it does not know (a
         # weekday, "the next 7 days") has no such path, so it is said here.
-        return None if recognise.ahead_window(said) else _nothing_due(ctx, end, span)
+        #: A day ahead whose only items are overdue is said as nothing due then, not the reminders table.
+        return None if recognise.ahead_window(said) and not late else _nothing_due(ctx, end, span)
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found \
         else compose.frame("due_overdue", ctx.mood, span=span)
     head = compose.sentence_case(head)
@@ -688,7 +680,7 @@ def _task_lines(tasks: list, days: list[date], load: dict) -> list[str]:
 def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
     start, end, said = win
     today = ctx.now.date()
-    found, overdue = events(ctx, start, end)
+    found, overdue, _late = _events_now(ctx, start, end)
     tasks = _tasks(ctx, start, end)
     days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
     load = {d: sum(1 for e in found if e.day == d) for d in days}
