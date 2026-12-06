@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Each running model request is its own row with a Stop. L-general-149.
+- Polling access lines and repeat run lines stay out of the kept log; the pane prints the oldest kept record. L-general-146.
+- Activity labels come from a path table, an MCP call is its own row from an outside program. L-general-144.
 - A lazy bundle's scripts load in one request. L-general-143.
 - An ink line measures 3:1 after antialiasing. L-graph-38.
 - Zooming in brings names. L-graph-36.
