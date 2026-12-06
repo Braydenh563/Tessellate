@@ -110,3 +110,14 @@ def test_the_floor_is_the_lower_foot_of_the_top_bar_and_the_graph_dock():
     assert 'document.querySelector(\'.dock[data-dock-name="graph"]\')' in room
     assert "floor = Math.max(floor, at.bottom - box.top)" in room
     assert "at.top < box.top + box.height / 2" in room
+
+
+def test_the_hover_cards_floor_is_read_once_per_120_ms():
+    """L-graph-37: the floor read three boxes after the card's fill on every
+    hover frame, a forced layout each (13 ms of the 2,000-note hover profile at
+    4x CPU). It moves only with a scroll or a resize, so it is kept as the
+    pointer's canvas box is (`gcWorldPoint`)."""
+    body = _fn(canvas_text(), "gcHoverCardFrame")
+    assert "if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {" in body
+    assert body.index("_cardSeenAt > 120") < body.index("graphPanelRoom()")
+

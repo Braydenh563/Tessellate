@@ -305,8 +305,15 @@
     //: feet (`graphPanelRoom`, the node popup's floor too), not the box's top.
     //: When centring beside the dot would cross that floor the card goes below
     //: the dot instead.
-    const { box, floor: under } = graphPanelRoom();
-    const seen = under + box.top - s.canvas.getBoundingClientRect().top;
+    //: Read once per 120 ms, as the pointer's box is (`gcWorldPoint`): after the fill it was a
+    //: forced layout every hover frame (L-graph-37, 13 ms of the 2,000-note profile at 4x).
+    const now = performance.now();
+    if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {
+      const { box, floor: under } = graphPanelRoom();
+      s._cardSeen = under + box.top - s.canvas.getBoundingClientRect().top;
+      s._cardSeenAt = now;
+    }
+    const seen = s._cardSeen;
     const floor = Math.max(gap, seen + gap);
     let left = sx + r + gap;
     if (left + w > s.dims.w - gap) left = sx - r - gap - w;
