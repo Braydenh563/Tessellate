@@ -154,6 +154,7 @@
     //: meanwhile stays, and an Enter pressed meanwhile runs the first row.
     const early = window.paletteEarly;
     window.paletteEarly = null;
+    if (early?.cancelled) return;
     //: "days until 25 Dec" is a different answer tomorrow: each opening asks again.
     paletteWorked.clear();
     if (early) $("palette-input").removeEventListener("keydown", early.onKey);
