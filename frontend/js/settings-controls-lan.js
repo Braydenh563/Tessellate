@@ -509,93 +509,6 @@
     const empty = $("memory-empty");
     const budget = $("memory-budget");
     if (!list) return;
-
-    //: **Confirmed patterns, their own group** (CHAT_PLAN B9, the owner: "also
-    //: is there a way to edit or managed confirmed patterns??"): each Patterns
-    //: line the person confirmed, its sentence, the day and the notes behind it
-    //: (each opens its note), with the Patterns line's own menu (`rowActions`).
-    //: Local, not a global: the shared scope only goes down (row 37a).
-    //: Confirmed patterns (CHAT_PLAN B9), built on first draw rather than shipped
-    //: in the page (the boot document's element cap, tests/test_boot_diet3.py).
-    const confirmedHost = () => {
-      const found = $("memory-confirmed-list");
-      const section = $("settings-memory");
-      if (found || !section) return found;
-      const group = section.appendChild(document.createElement("div"));
-      group.className = "settings-group";
-      const head = group.appendChild(document.createElement("h4"));
-      head.className = "setting-subhead";
-      head.textContent = "Confirmed patterns";
-      const host = group.appendChild(document.createElement("ul"));
-      host.id = "memory-confirmed-list";
-      host.className = "entry-list";
-      const empty = group.appendChild(document.createElement("p"));
-      empty.id = "memory-confirmed-empty";
-      empty.className = "muted empty-line hidden";
-      empty.textContent = "None yet. Confirm a line in Tidy's Patterns and it is listed here.";
-      return host;
-    };
-    //: The list is paged (200 a page); every page is read, so a long list is not cut at the first one without a word.
-    const confirmedPages = async () => {
-      const items = [];
-      let total = Infinity;
-      while (items.length < total) {
-        const page = await apiJson(`/insights/confirmed?limit=200&offset=${items.length}`);
-        if (!page?.items?.length) break;
-        items.push(...page.items);
-        total = Number.isFinite(page.total) ? page.total : items.length;
-      }
-      return { items, total: items.length };
-    };
-    const drawConfirmed = async () => {
-      const host = confirmedHost();
-      if (!host) return;
-      showSkeletons(host, 2, "li");
-      //: `lazyScript` answers false on a failed load; either failure is said,
-      //: never shown as "None yet" (the review).
-      const [data, ready] = await Promise.all([confirmedPages().catch(() => null), lazyScript("/js/confirmed-patterns.js")]);
-      clearSkeletons(host);
-      const empty = $("memory-confirmed-empty");
-      if (empty) {
-        empty.dataset.none ??= empty.textContent.trim();
-        empty.textContent = data && ready ? empty.dataset.none : "Couldn't load your confirmed patterns.";
-        empty.classList.toggle("hidden", Boolean(data && ready && data.items.length));
-      }
-      host.replaceChildren(
-        ...(ready ? data?.items || [] : []).map((item) => {
-          const li = document.createElement("li");
-          //: No kind chip, so no head column: `learned-row-solo` drops the 10rem the other rows give it (L-ui-modernisation-306).
-          li.className = "entry-item learned-row learned-row-solo";
-          const text = li.appendChild(document.createElement("p"));
-          text.className = "learned-text";
-          text.textContent = item.sentence;
-          const meta = li.appendChild(document.createElement("p"));
-          meta.className = "muted learned-meta";
-          const on = item.confirmed_on ? new Date(`${item.confirmed_on}T12:00:00`) : null;
-          //: Day then month, as the line itself says it ("as you told me on 5 November").
-          meta.append(on ? `Confirmed ${on.getDate()} ${on.toLocaleDateString(undefined, { month: "long" })}` : "Confirmed by you");
-          if (item.subject) meta.append(`, about ${item.subject}`);
-          const notes = item.notes || [];
-          notes.slice(0, 5).forEach((note, i) => {
-            meta.append(i ? ", " : `. From ${notes.length === 1 ? "a note" : `${notes.length} notes`}: `);
-            //: A word in a sentence that does something is a `.linklike` button, not an `<a href="#">` (DESIGN.md, Plain).
-            const open = meta.appendChild(document.createElement("button"));
-            open.type = "button";
-            open.className = "linklike";
-            open.textContent = noteNamePlain(note.title) || "Untitled note";
-            open.addEventListener("click", () => {
-              closeSettingsModal();
-              flashEntry(note.id);
-            });
-          });
-          if (notes.length > 5) meta.append(`, and ${notes.length - 5} more`);
-          const acts = rowActions(confirmedPatternItems(item, drawConfirmed), "More for this pattern");
-          acts.classList.add("learned-acts");
-          li.append(acts);
-          return li;
-        })
-      );
-    };
     drawConfirmed();
 
     //: Placeholders while the first answer is on its way, so a slow disk never
@@ -722,6 +635,93 @@
 
         row.append(text, toggle, remove);
         return row;
+      })
+    );
+  }
+
+  //: **Confirmed patterns, their own group** (CHAT_PLAN B9, the owner: "also
+  //: is there a way to edit or managed confirmed patterns??"): each Patterns
+  //: line the person confirmed, its sentence, the day and the notes behind it
+  //: (each opens its note), with the Patterns line's own menu (`rowActions`).
+  //: Local, not a global: the shared scope only goes down (row 37a).
+  //: Confirmed patterns (CHAT_PLAN B9), built on first draw rather than shipped
+  //: in the page (the boot document's element cap, tests/test_boot_diet3.py).
+  function confirmedHost() {
+    const found = $("memory-confirmed-list");
+    const section = $("settings-memory");
+    if (found || !section) return found;
+    const group = section.appendChild(document.createElement("div"));
+    group.className = "settings-group";
+    const head = group.appendChild(document.createElement("h4"));
+    head.className = "setting-subhead";
+    head.textContent = "Confirmed patterns";
+    const host = group.appendChild(document.createElement("ul"));
+    host.id = "memory-confirmed-list";
+    host.className = "entry-list";
+    const empty = group.appendChild(document.createElement("p"));
+    empty.id = "memory-confirmed-empty";
+    empty.className = "muted empty-line hidden";
+    empty.textContent = "None yet. Confirm a line in Tidy's Patterns and it is listed here.";
+    return host;
+  }
+  //: The list is paged (200 a page); every page is read, so a long list is not cut at the first one without a word.
+  async function confirmedPages() {
+    const items = [];
+    let total = Infinity;
+    while (items.length < total) {
+      const page = await apiJson(`/insights/confirmed?limit=200&offset=${items.length}`);
+      if (!page?.items?.length) break;
+      items.push(...page.items);
+      total = Number.isFinite(page.total) ? page.total : items.length;
+    }
+    return { items, total: items.length };
+  }
+  async function drawConfirmed() {
+    const host = confirmedHost();
+    if (!host) return;
+    showSkeletons(host, 2, "li");
+    //: `lazyScript` answers false on a failed load; either failure is said,
+    //: never shown as "None yet" (the review).
+    const [data, ready] = await Promise.all([confirmedPages().catch(() => null), lazyScript("/js/confirmed-patterns.js")]);
+    clearSkeletons(host);
+    const empty = $("memory-confirmed-empty");
+    if (empty) {
+      empty.dataset.none ??= empty.textContent.trim();
+      empty.textContent = data && ready ? empty.dataset.none : "Couldn't load your confirmed patterns.";
+      empty.classList.toggle("hidden", Boolean(data && ready && data.items.length));
+    }
+    host.replaceChildren(
+      ...(ready ? data?.items || [] : []).map((item) => {
+        const li = document.createElement("li");
+        //: No kind chip, so no head column: `learned-row-solo` drops the 10rem the other rows give it (L-ui-modernisation-306).
+        li.className = "entry-item learned-row learned-row-solo";
+        const text = li.appendChild(document.createElement("p"));
+        text.className = "learned-text";
+        text.textContent = item.sentence;
+        const meta = li.appendChild(document.createElement("p"));
+        meta.className = "muted learned-meta";
+        const on = item.confirmed_on ? new Date(`${item.confirmed_on}T12:00:00`) : null;
+        //: Day then month, as the line itself says it ("as you told me on 5 November").
+        meta.append(on ? `Confirmed ${on.getDate()} ${on.toLocaleDateString(undefined, { month: "long" })}` : "Confirmed by you");
+        if (item.subject) meta.append(`, about ${item.subject}`);
+        const notes = item.notes || [];
+        notes.slice(0, 5).forEach((note, i) => {
+          meta.append(i ? ", " : `. From ${notes.length === 1 ? "a note" : `${notes.length} notes`}: `);
+          //: A word in a sentence that does something is a `.linklike` button, not an `<a href="#">` (DESIGN.md, Plain).
+          const open = meta.appendChild(document.createElement("button"));
+          open.type = "button";
+          open.className = "linklike";
+          open.textContent = noteNamePlain(note.title) || "Untitled note";
+          open.addEventListener("click", () => {
+            closeSettingsModal();
+            flashEntry(note.id);
+          });
+        });
+        if (notes.length > 5) meta.append(`, and ${notes.length - 5} more`);
+        const acts = rowActions(confirmedPatternItems(item, drawConfirmed), "More for this pattern");
+        acts.classList.add("learned-acts");
+        li.append(acts);
+        return li;
       })
     );
   }

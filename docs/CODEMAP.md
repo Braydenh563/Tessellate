@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9455, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12996, test files 3754, tests 27119, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12996, test files 3754, tests 27119, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
-## Frontend functions (9455)
+## Frontend functions (9459)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1525,24 +1525,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dashActionRow` | frontend/js/dashboard-focus.js:588 |
-| `focusChime` | frontend/js/dashboard-focus.js:341 |
-| `focusRing` | frontend/js/dashboard-focus.js:275 |
-| `focusStep` | frontend/js/dashboard-focus.js:415 |
-| `focusTimeLabel` | frontend/js/dashboard-focus.js:257 |
-| `focusTimerEnded` | frontend/js/dashboard-focus.js:362 |
-| `focusTimerTick` | frontend/js/dashboard-focus.js:330 |
-| `focusTodaySeconds` | frontend/js/dashboard-focus.js:264 |
-| `paintFadedNotes` | frontend/js/dashboard-focus.js:55 |
-| `paintFocusTimer` | frontend/js/dashboard-focus.js:299 |
-| `renderFocusTimerWidget` | frontend/js/dashboard-focus.js:425 |
-| `renderRandomNoteWidget` | frontend/js/dashboard-focus.js:27 |
-| `renderRandomShuffle` | frontend/js/dashboard-focus.js:112 |
-| `renderTagCloudWidget` | frontend/js/dashboard-focus.js:217 |
-| `setFocusTimer` | frontend/js/dashboard-focus.js:404 |
-| `startFocusTimer` | frontend/js/dashboard-focus.js:385 |
-| `stopFocusTimer` | frontend/js/dashboard-focus.js:394 |
-| `truncateMarkdownSafe` | frontend/js/dashboard-focus.js:12 |
+| `dashActionRow` | frontend/js/dashboard-focus.js:590 |
+| `focusChime` | frontend/js/dashboard-focus.js:343 |
+| `focusRing` | frontend/js/dashboard-focus.js:277 |
+| `focusStep` | frontend/js/dashboard-focus.js:417 |
+| `focusTimeLabel` | frontend/js/dashboard-focus.js:259 |
+| `focusTimerEnded` | frontend/js/dashboard-focus.js:364 |
+| `focusTimerTick` | frontend/js/dashboard-focus.js:332 |
+| `focusTodaySeconds` | frontend/js/dashboard-focus.js:266 |
+| `paintFadedNotes` | frontend/js/dashboard-focus.js:57 |
+| `paintFocusTimer` | frontend/js/dashboard-focus.js:301 |
+| `renderFocusTimerWidget` | frontend/js/dashboard-focus.js:427 |
+| `renderRandomNoteWidget` | frontend/js/dashboard-focus.js:29 |
+| `renderRandomShuffle` | frontend/js/dashboard-focus.js:114 |
+| `renderTagCloudWidget` | frontend/js/dashboard-focus.js:219 |
+| `setFocusTimer` | frontend/js/dashboard-focus.js:406 |
+| `startFocusTimer` | frontend/js/dashboard-focus.js:387 |
+| `stopFocusTimer` | frontend/js/dashboard-focus.js:396 |
+| `truncateMarkdownSafe` | frontend/js/dashboard-focus.js:14 |
 
 ### frontend/js/dashboard-activity.js (16)
 
@@ -6555,26 +6555,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:697 |
-| `closeGraphPopup` | frontend/js/graph-popup-more.js:677 |
+| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:657 |
+| `closeGraphPopup` | frontend/js/graph-popup-more.js:637 |
 | `graphLinkEnd` | frontend/js/graph-popup-more.js:383 |
 | `graphPopupActionList` | frontend/js/graph-popup-more.js:409 |
 | `graphPopupDragEnd` | frontend/js/graph-popup-more.js:141 |
 | `graphPopupDragMove` | frontend/js/graph-popup-more.js:127 |
 | `graphPopupDragStart` | frontend/js/graph-popup-more.js:116 |
 | `graphPopupFollowSpot` | frontend/js/graph-popup-more.js:71 |
-| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:713 |
-| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:723 |
+| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:673 |
+| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:683 |
 | `graphShowNote` | frontend/js/graph-popup-more.js:174 |
 | `graphSuggestLinks` | frontend/js/graph-popup-more.js:389 |
 | `graphTopicFor` | frontend/js/graph-popup-more.js:230 |
-| `openGraphNewNote` | frontend/js/graph-popup-more.js:778 |
+| `openGraphNewNote` | frontend/js/graph-popup-more.js:738 |
 | `placeGraphPopup` | frontend/js/graph-popup-more.js:4 |
-| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:620 |
+| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:580 |
 | `renderGraphPopupInfo` | frontend/js/graph-popup-more.js:314 |
 | `renderGraphPopupProps` | frontend/js/graph-popup-more.js:267 |
 | `renderGraphPopupTopic` | frontend/js/graph-popup-more.js:205 |
-| `saveGraphPopup` | frontend/js/graph-popup-more.js:738 |
+| `saveGraphPopup` | frontend/js/graph-popup-more.js:698 |
 | `showTopicInGraph` | frontend/js/graph-popup-more.js:249 |
 
 ### frontend/js/graph-popup.js (20)
@@ -6602,35 +6602,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncGraphPopupSave` | frontend/js/graph-popup.js:197 |
 | `watchGraphPopupSize` | frontend/js/graph-popup.js:679 |
 
-### frontend/js/graph-render.js (26)
+### frontend/js/graph-render.js (27)
 
 | Name | File:line |
 |---|---|
-| `applyGraphHighlight` | frontend/js/graph-render.js:719 |
-| `fitGraphToView` | frontend/js/graph-render.js:517 |
+| `applyGraphHighlight` | frontend/js/graph-render.js:725 |
+| `fitGraphToView` | frontend/js/graph-render.js:523 |
 | `focusGraphNode` | frontend/js/graph-render.js:249 |
 | `graphCalmScheme` | frontend/js/graph-render.js:120 |
 | `graphCategoryScale` | frontend/js/graph-render.js:131 |
 | `graphEndpoint` | frontend/js/graph-render.js:169 |
 | `graphFill` | frontend/js/graph-render.js:195 |
-| `graphFitFrame` | frontend/js/graph-render.js:494 |
+| `graphFitFrame` | frontend/js/graph-render.js:500 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:289 |
 | `graphLocalQuery` | frontend/js/graph-render.js:160 |
 | `graphNeighbourInDirection` | frontend/js/graph-render.js:228 |
 | `graphNodeById` | frontend/js/graph-render.js:221 |
-| `graphNodeMatches` | frontend/js/graph-render.js:656 |
+| `graphNodeMatches` | frontend/js/graph-render.js:662 |
 | `graphNodeScreenPoint` | frontend/js/graph-render.js:270 |
-| `graphPreviewLower` | frontend/js/graph-render.js:648 |
-| `graphReadPhrase` | frontend/js/graph-render.js:613 |
+| `graphPreviewLower` | frontend/js/graph-render.js:654 |
+| `graphReadPhrase` | frontend/js/graph-render.js:619 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
-| `graphSearchCountText` | frontend/js/graph-render.js:684 |
-| `graphSearchFor` | frontend/js/graph-render.js:667 |
-| `graphSearchNodes` | frontend/js/graph-render.js:679 |
-| `graphSearchRefresh` | frontend/js/graph-render.js:690 |
-| `graphSearchTyped` | frontend/js/graph-render.js:746 |
+| `graphSearchCountText` | frontend/js/graph-render.js:690 |
+| `graphSearchFor` | frontend/js/graph-render.js:673 |
+| `graphSearchNodes` | frontend/js/graph-render.js:685 |
+| `graphSearchRefresh` | frontend/js/graph-render.js:696 |
+| `graphSearchTyped` | frontend/js/graph-render.js:752 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:92 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:288 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:324 |
 | `renderGraph` | frontend/js/graph-render.js:136 |
 
 ### frontend/js/graph-tessellate.js (13)
@@ -8782,10 +8783,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreFullBackup` | frontend/js/settings-controls-data.js:133 |
 | `revokeMcpLink` | frontend/js/settings-controls-data.js:561 |
 
-### frontend/js/settings-controls-lan.js (19)
+### frontend/js/settings-controls-lan.js (22)
 
 | Name | File:line |
 |---|---|
+| `confirmedHost` | frontend/js/settings-controls-lan.js:649 |
+| `confirmedPages` | frontend/js/settings-controls-lan.js:668 |
+| `drawConfirmed` | frontend/js/settings-controls-lan.js:679 |
 | `lanAllowHere` | frontend/js/settings-controls-lan.js:362 |
 | `lanCall` | frontend/js/settings-controls-lan.js:208 |
 | `lanEmptyRow` | frontend/js/settings-controls-lan.js:201 |

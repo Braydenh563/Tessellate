@@ -285,6 +285,42 @@ function graphNodeScreenPoint(node) {
   };
 }
 
+//: Zoom and pan keys of the map box, split from initGraphKeyboard (js_size_seed); true when the key was handled.
+function graphKeyboardZoomPan(event) {
+  // Zoom and pan from the keyboard. Deliberately checked *before* the arrow
+  // keys below, because Shift+arrow pans the view while a bare arrow moves
+  // between notes: two different jobs on the same keys, which is the only
+  // arrangement that leaves the plain arrows doing the thing this map is
+  // mostly for. The characters are the ones every map on the web uses:
+  // +/- to zoom, 0 to fit. `=` is listed with `+` because on a US layout
+  // the plus is a shifted equals and nobody reaches for the shift.
+  const zoomKeys = { "+": 1.3, "=": 1.3, "-": 1 / 1.3, _: 1 / 1.3 };
+  if (Object.prototype.hasOwnProperty.call(zoomKeys, event.key) && graphSvg && graphZoom) {
+    event.preventDefault();
+    graphGlide(graphSvg, graphZoom, "scaleBy", [zoomKeys[event.key]], 200);
+    announce(zoomKeys[event.key] > 1 ? "Zoomed in." : "Zoomed out.");
+    return true;
+  }
+  if (event.key === "0" && graphNodesRef.length) {
+    event.preventDefault();
+    fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
+    announce("Fitted the whole map to view.");
+    return true;
+  }
+  const panBy = { ArrowRight: [-80, 0], ArrowLeft: [80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
+  if (event.shiftKey && panBy[event.key] && graphSvg && graphZoom) {
+    event.preventDefault();
+    const [dx, dy] = panBy[event.key];
+    // translateBy works in the transform's own (pre-scale) units, so a
+    // fixed step would move a hair at high zoom and half the map at low.
+    // Dividing by k keeps the movement a constant number of screen pixels.
+    const k = d3.zoomTransform(graphSvg.node()).k || 1;
+    graphGlide(graphSvg, graphZoom, "translateBy", [dx / k, dy / k], 150);
+    return true;
+  }
+  return false;
+}
+
 function initGraphKeyboard() {
   const box = document.getElementById("graph-box");
   if (!box || box.dataset.keyboardReady) return;
@@ -346,37 +382,7 @@ function initGraphKeyboard() {
     if (!graphNodesRef?.length) return;
     const current = graphNodeById(graphKeyboardId) || graphNodesRef[0];
 
-    // Zoom and pan from the keyboard. Deliberately checked *before* the arrow
-    // keys below, because Shift+arrow pans the view while a bare arrow moves
-    // between notes: two different jobs on the same keys, which is the only
-    // arrangement that leaves the plain arrows doing the thing this map is
-    // mostly for. The characters are the ones every map on the web uses:
-    // +/- to zoom, 0 to fit. `=` is listed with `+` because on a US layout
-    // the plus is a shifted equals and nobody reaches for the shift.
-    const zoomKeys = { "+": 1.3, "=": 1.3, "-": 1 / 1.3, _: 1 / 1.3 };
-    if (Object.prototype.hasOwnProperty.call(zoomKeys, event.key) && graphSvg && graphZoom) {
-      event.preventDefault();
-      graphGlide(graphSvg, graphZoom, "scaleBy", [zoomKeys[event.key]], 200);
-      announce(zoomKeys[event.key] > 1 ? "Zoomed in." : "Zoomed out.");
-      return;
-    }
-    if (event.key === "0" && graphNodesRef.length) {
-      event.preventDefault();
-      fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
-      announce("Fitted the whole map to view.");
-      return;
-    }
-    const panBy = { ArrowRight: [-80, 0], ArrowLeft: [80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
-    if (event.shiftKey && panBy[event.key] && graphSvg && graphZoom) {
-      event.preventDefault();
-      const [dx, dy] = panBy[event.key];
-      // translateBy works in the transform's own (pre-scale) units, so a
-      // fixed step would move a hair at high zoom and half the map at low.
-      // Dividing by k keeps the movement a constant number of screen pixels.
-      const k = d3.zoomTransform(graphSvg.node()).k || 1;
-      graphGlide(graphSvg, graphZoom, "translateBy", [dx / k, dy / k], 150);
-      return;
-    }
+    if (graphKeyboardZoomPan(event)) return;
 
     //: INBOX 1744: C steps through the Map's and Tessellation's categories
     //: (Shift+C back), Enter selects the lit one's notes, Escape lets it go.

@@ -428,18 +428,7 @@ function graphPopupActionList(entry) {
       icon: "approximate-equals",
       word: "Similar notes",
       title: "Highlight notes that mean something similar",
-      run: async () => {
-        const related = await apiJson(`/entries/${entry.id}/related`).catch(() => []);
-        if (!related.length) {
-          toast(meaningEngineMissing() ? "No similar notes found: the meaning engine is not ready. Set it up in Settings, Models." : "No similar notes found.");
-          return;
-        }
-        // Reuse the existing highlight pass by searching for these ids.
-        graphHighlightIds = new Set(related.map((r) => r.id).concat(entry.id));
-        applyGraphHighlight();
-        if (!(await closeGraphPopup())) return;
-        toast(`Highlighted ${related.length} similar note${related.length === 1 ? "" : "s"}.`);
-      },
+      run: () => graphPopupRuns.similar(entry),
     },
     // Two clicks, the same shape as Link: this note becomes one end of the
     // trace, and the next one you pick becomes the other. The tooltip says
@@ -526,16 +515,7 @@ function graphPopupActionList(entry) {
       icon: "link-simple",
       word: "Link to…",
       title: "Link to a note you choose from your notes, and say how they connect",
-      run: async () => {
-        if (!(await closeGraphPopup())) return;
-        const picked = await pickEntryDialog("Link to which note?");
-        if (!picked) return;
-        if (picked.id === entry.id) {
-          toast("A note can't be linked to itself.");
-          return;
-        }
-        await linkByDrop(graphLinkEnd(entry), graphLinkEnd(picked));
-      },
+      run: () => graphPopupRuns.linkto(entry),
     },
     {
       key: "suggest",
@@ -566,18 +546,7 @@ function graphPopupActionList(entry) {
       word: entry.pinned ? "Remove from Favourites" : "Add to Favourites",
       title: entry.pinned ? "Remove from Favourites" : "Add to Favourites",
       pressed: Boolean(entry.pinned),
-      run: async () => {
-        const was = Boolean(entry.pinned);
-        const flipped = await apiJson(`/entries/${entry.id}`, {
-          method: "PUT",
-          body: JSON.stringify({ pinned: !was }),
-        }).catch((e) => toast(e.message, true));
-        if (flipped) pushEntryPutUndo(entry.id, was ? "Removed from Favourites" : "Added to Favourites", { pinned: was }, { pinned: !was });
-        toast(entry.pinned ? "Removed from Favourites." : "Added to Favourites.");
-        if (!(await closeGraphPopup())) return;
-        await loadEntries().catch(() => {});
-        renderGraph();
-      },
+      run: () => graphPopupRuns.favourite(entry),
     },
     {
       key: "bin",
@@ -586,16 +555,7 @@ function graphPopupActionList(entry) {
       word: "Move to the bin",
       title: "Move this note to the bin",
       danger: true,
-      run: async () => {
-        if (!(await confirmDialog("Move this note to the bin?"))) return;
-        if (!(await closeGraphPopup())) return;
-        try {
-          await binNoteWithUndo(entry);
-        } catch (e) {
-          toast(e.message, true);
-        }
-        renderGraph();
-      },
+      run: () => graphPopupRuns.bin(entry),
     }
   );
   //: Show captions (K18, the board's pref): only a note that carries a saved (`/media/`) picture has a caption to show.

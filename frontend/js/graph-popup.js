@@ -729,3 +729,51 @@ graphLate.wireSelectionMore = function () {
 };
 
 graphLate.wireSelectionMore();
+
+//: The slower click handlers of graphPopupActionList, split out of it (js_size_seed); one name, so the shared scope stays flat.
+const graphPopupRuns = {
+  async similar(entry) {
+    const related = await apiJson(`/entries/${entry.id}/related`).catch(() => []);
+    if (!related.length) {
+      toast(meaningEngineMissing() ? "No similar notes found: the meaning engine is not ready. Set it up in Settings, Models." : "No similar notes found.");
+      return;
+    }
+    // Reuse the existing highlight pass by searching for these ids.
+    graphHighlightIds = new Set(related.map((r) => r.id).concat(entry.id));
+    applyGraphHighlight();
+    if (!(await closeGraphPopup())) return;
+    toast(`Highlighted ${related.length} similar note${related.length === 1 ? "" : "s"}.`);
+  },
+  async favourite(entry) {
+    const was = Boolean(entry.pinned);
+    const flipped = await apiJson(`/entries/${entry.id}`, {
+      method: "PUT",
+      body: JSON.stringify({ pinned: !was }),
+    }).catch((e) => toast(e.message, true));
+    if (flipped) pushEntryPutUndo(entry.id, was ? "Removed from Favourites" : "Added to Favourites", { pinned: was }, { pinned: !was });
+    toast(entry.pinned ? "Removed from Favourites." : "Added to Favourites.");
+    if (!(await closeGraphPopup())) return;
+    await loadEntries().catch(() => {});
+    renderGraph();
+  },
+  async bin(entry) {
+    if (!(await confirmDialog("Move this note to the bin?"))) return;
+    if (!(await closeGraphPopup())) return;
+    try {
+      await binNoteWithUndo(entry);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    renderGraph();
+  },
+  async linkto(entry) {
+    if (!(await closeGraphPopup())) return;
+    const picked = await pickEntryDialog("Link to which note?");
+    if (!picked) return;
+    if (picked.id === entry.id) {
+      toast("A note can't be linked to itself.");
+      return;
+    }
+    await linkByDrop(graphLinkEnd(entry), graphLinkEnd(picked));
+  },
+};
