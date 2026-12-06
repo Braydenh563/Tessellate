@@ -1930,7 +1930,6 @@ button.chip,
   position: relative;
 }
 button.chip::after,
-.chip-interactive::after,
 .chip.tag::after,
 .chip.hashtag::after,
 .suggested-tag-take::after,
