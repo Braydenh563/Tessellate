@@ -56,3 +56,7 @@ def test_382_copy_has_no_trailing_ellipsis_in_placeholders_and_no_entry_word():
     assert not re.search(r'placeholder="[^"]*…"', html)
     assert ">All Time<" not in html and "on any entry" not in html
     assert "Edit this entry" not in js("entry-card.js")
+
+
+def test_370_composer_row_is_a_finger_tall_under_touch():
+    assert "--control-h-body: var(--target-min);" in CSS

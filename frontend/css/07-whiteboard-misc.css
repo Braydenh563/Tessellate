@@ -9448,6 +9448,8 @@ summary > .ph-lead,
   :root {
     --target-min: max(2.75rem, 44px);
     --control-h-dense: var(--control-h-touch);
+    /* The composers' row (Capture and the rest) is a finger's too: 36px on a phone was the audit's 16 short controls. */
+    --control-h-body: var(--target-min);
   }
   /* A dialog's own buttons and a dock menu's rows meet the floor too. Measured
      at 390 in a touch context (`popups.js`): the confirm dialog's Delete and
