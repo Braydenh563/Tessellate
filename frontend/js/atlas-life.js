@@ -503,7 +503,7 @@
   //: not at rest yet, and timing them put a frame loop in the idle window; a figure that will rest in a moment is not timed.
   function atlasIdleTimed() {
     const rest = atlasTailCalm.rest;
-    return !rest.on && !rest.holds() && rest.quiet() && !rest.moveAt && !rest.stirLater && !!document.querySelector("#nm-buddy") && !document.querySelector("#nm-buddy.nm-buddy-dragging");
+    return !rest.on && !rest.holds() && rest.quiet() && !rest.moveAt && !rest.idleAsk && !rest.stirLater && !!document.querySelector("#nm-buddy") && !document.querySelector("#nm-buddy.nm-buddy-dragging");
   }
   function atlasFrameBudget(now) {
     const root = document.documentElement;
@@ -751,7 +751,17 @@
   //: comes, the once-a-second frames that ask must not wake it themselves.
   atlasTailCalm.rest.quiet = () => {
     const r = atlasTailCalm.rest;
-    return performance.now() - r.at > r.after || !!r.stirLater || !!r.moveAt;
+    return performance.now() - r.at > r.after || !!r.stirLater || !!r.moveAt || !!r.idleAsk;
+  };
+  //: **An input's wake waits for the page's answer to be drawn** (L-ui-modernisation-367): woken in a task right after
+  //: the press, about a hundred loops played and the path morph started inside the frame that shows the click's own
+  //: work (a Library press, a filter chip), each frame after it a restyle of the figure. The first idle moment, a
+  //: `wakeMs` wait at most, comes after that frame. Until then the rest is still `quiet`, so no frame wakes it early.
+  atlasTailCalm.rest.idle = () => {
+    const r = atlasTailCalm.rest;
+    if (r.idleAsk) return;
+    const go = () => ((r.idleAsk = 0), atlasTailCalm.rest.stir());
+    r.idleAsk = globalThis.requestIdleCallback ? requestIdleCallback(go, { timeout: r.wakeMs }) : setTimeout(go, 0);
   };
   //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
 
@@ -789,16 +799,16 @@
       const was = performance.now() - r.at > r.after;
       r.at = performance.now();
       //: Any other input wakes it now, a move's wait or not.
-      if (r.moveAt && type !== "pointermove" && type !== "wheel") clearTimeout(r.moveAt), (r.moveAt = 0), setTimeout(atlasTailCalm.rest.stir, 0);
+      if (r.moveAt && type !== "pointermove" && type !== "wheel") clearTimeout(r.moveAt), (r.moveAt = 0), atlasTailCalm.rest.idle();
       if (!was) return;
       //: A wheel's own hold wakes it at its end (`atlasTailCalm.scroll.end`), and a pointer move waits a moment for one: a
       //: hand that moves and then wheels finds the rest pose still held, so the hold swaps in the rest's picture at once
       //: (L-ui-modernisation-251: the wake re-posed the tail and played every loop, and the redraw under the hold cost
       //: more than the picture saved, companioncpu.js +1.25 ms a step).
       if (type === "wheel") r.stirLater = true;
-      else if (type === "pointermove") r.moveAt = setTimeout(() => ((r.moveAt = 0), atlasTailCalm.rest.stir()), ATLAS_REST_MOVE_MS);
-      // In the next frame, not in the input: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
-      else setTimeout(atlasTailCalm.rest.stir, 0);
+      else if (type === "pointermove") r.moveAt = setTimeout(() => ((r.moveAt = 0), atlasTailCalm.rest.idle()), ATLAS_REST_MOVE_MS);
+      // After the frame, not in the input: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
+      else atlasTailCalm.rest.idle();
     }, { passive: true, capture: true });
   }
   //: **Held while the page scrolls** (L-ui-modernisation-202): every scroll frame restyled the figure's running loops

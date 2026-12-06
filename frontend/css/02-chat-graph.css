@@ -3642,7 +3642,8 @@ mark.lightbox-hit {
   opacity: 0.55;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
-.graph-minimap:hover > *,
+/* Named, not `*`: see tests/test_hover_invalidation_l367.py. */
+.graph-minimap:hover > :is(button, svg),
 .graph-minimap:focus-within > * {
   opacity: 1;
 }

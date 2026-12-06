@@ -640,7 +640,7 @@
       //: after the view opened and its Zs went with it).
       if (nmb.visit && Date.now() - nmb.visit.at < NMB_VISIT_SETTLE_MS) return;
       unpet();
-      nameMarkBuddyHover(0);
+      nmb.afterClean(() => { if (face.matches(":hover")) nameMarkBuddyHover(0); });
       pet = setTimeout(() => {
         pet = 0;
         if (!face.matches(":hover")) return;

@@ -394,6 +394,8 @@ select:focus {
   outline: 2px solid var(--accent);
   border-color: var(--accent);
 }
+/* Not inherited: a hover wrote it into all the button holds (L-ui-modernisation-367). */
+@property --button-ground { syntax: "*"; inherits: false; }
 button {
   padding: 0.5rem 1rem;
   border: none;
