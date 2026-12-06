@@ -1,0 +1,18 @@
+"""L-general-132: NUL refused, a title-less note exports its text once."""
+
+
+def test_a_null_character_is_refused_on_create_and_edit(client):
+    assert client.post("/entries", json={"content": "a\x00b"}).status_code == 422
+    made = client.post("/entries", json={"content": "fine note"}).json()
+    assert client.put(f"/entries/{made['id']}", json={"content": "x\x00y"}).status_code == 422
+
+
+def test_a_title_less_note_exports_its_first_line_once(client):
+    made = client.post("/entries", json={"content": "just a plain line of text\nand a second line"}).json()
+    body = client.get(f"/entries/{made['id']}/export.md").text
+    assert body.count("just a plain line of text") == 1
+
+
+def test_a_short_first_line_becomes_the_heading_and_is_not_repeated(client):
+    made = client.post("/entries", json={"content": "Buy milk\nand eggs too"}).json()
+    assert client.get(f"/entries/{made['id']}/export.md").text == "# Buy milk\n\nand eggs too"

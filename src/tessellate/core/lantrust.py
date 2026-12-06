@@ -439,7 +439,7 @@ def remember_current(data_dir: Path) -> dict:
             if not any(n["key"] == network.key and n.get("blocked") for n in state["untrusted"]):
                 _remember(state, network)
                 save(data_dir, state)
-    return refresh(data_dir, network)
+    return refresh(data_dir)  # reads again through the missed-read hold, not with this one bare reading
 
 
 def allow_current(data_dir: Path) -> dict:
@@ -664,7 +664,7 @@ def set_flag(data_dir: Path, name: str, value: bool) -> None:
         state = load(data_dir)
         state[name] = bool(value)
         save(data_dir, state)
-    refresh(data_dir, _gate["network"])
+    refresh(data_dir, _gate["network"])  # a flag does not change the network: the gate's own reading stands
 
 
 # --- devices -------------------------------------------------------------------

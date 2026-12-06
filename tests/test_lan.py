@@ -2508,3 +2508,14 @@ def test_only_this_computer_opens_the_trust_page_window(lan_app, monkeypatch):
     assert not lanserve.trust_page_open()
     assert here.post("/auth/lan-trust-page").json()["open_seconds"] == 900
     assert lanserve.trust_page_open()
+
+
+def test_turning_the_switch_on_keeps_the_hold_on_a_missed_read(tmp_path, monkeypatch):
+    """remember_current reads the network like every other refresh: a missed read is held."""
+    lantrust.reset_for_tests()
+    lantrust.save(tmp_path, _state(networks=[{"key": HOME.key, "label": "home"}]))
+    monkeypatch.setattr(netid, "read", lambda: HOME)
+    assert lantrust.refresh(tmp_path)["open"] is True
+    monkeypatch.setattr(netid, "read", lambda: None)
+    monkeypatch.setattr(netid, "gateway", lambda: HOME.gateway)
+    assert lantrust.remember_current(tmp_path)["reason"] == "allowed"
