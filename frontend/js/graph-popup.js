@@ -163,6 +163,7 @@ async function openGraphPopup(event, node) {
   renderGraphPopupProps(entry);
   renderGraphPopupMedia(entry);
   renderGraphPopupActions(entry);
+  renderGraphPopupMentions(entry);
   //: The editor is sized to the note it just received, not to a fixed slot.
   //: `autoGrow` measures `scrollHeight`, so it has to run after the value is
   //: set and while the panel is visible, which it now is.
