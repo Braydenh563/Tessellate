@@ -19,7 +19,8 @@ CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding=
 def test_the_dashboard_caption_carries_a_short_word_and_keeps_its_name():
     button = HTML[HTML.index('id="tab-btn-dashboard"') :].split("</button>", 1)[0]
     assert '<span class="tab-label" data-short="Home">Dashboard</span>' in button
-    assert 'aria-label="Dashboard" title="Dashboard (t then d)"' in button
+    # L-ui-modernisation-371 (WCAG 2.5.3): the name now contains the visible word "Home".
+    assert 'aria-label="Home dashboard" title="Home dashboard (t then d)"' in button
 
 
 def test_only_the_dashboard_has_a_short_word():

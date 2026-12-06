@@ -19,3 +19,19 @@ def test_373_escape_before_the_palette_loads_closes_it():
 def test_374_escape_dismisses_the_ai_status_popup_while_focused():
     assert 'classList.add("dismissed")' in js("wiring.js")
     assert ".ai-status-wrap.dismissed .ai-status-popup" in CSS
+
+
+def test_371_dashboard_tab_name_contains_the_visible_word_home():
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    button = html[html.index('id="tab-btn-dashboard"') :].split("</button>", 1)[0]
+    assert 'aria-label="Home dashboard"' in button and 'data-short="Home"' in button
+
+
+def test_378_tour_card_has_a_name_before_its_title_is_filled():
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'data-panel-fixed aria-label="Guided tour"' in html
+
+
+def test_379_show_more_is_outside_the_listbox():
+    text = js("search.js")
+    assert "results.after(more)" in text and "results.appendChild(more)" not in text
