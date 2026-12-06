@@ -4,6 +4,36 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
+## [0.8.0] - 2026-12-06
+
+### Highlights
+
+- Chat and Ask with no model: small talk, catch-up recaps ("what have I been up to"), app-help questions, sums, dates, reminders and typo-tolerant note questions are answered by the notebook itself, with clearer yes, no and "not yet" answers.
+- Chat composer: grammar slips are underlined as you pause, chips under an answer continue the conversation, and a model reply that claims an act without doing it is replaced by that act's Confirm card.
+- Documents: a graph block plots curves with sliders, a notes table lists notes by their properties, labelled and linked sections, recordings play inline, and a board embed has Edit here.
+- Documents, code: Sass and Stylus are code types, and the Debug stepper now handles class getters, setters and private members.
+- Whiteboard with draw.io parity: edit polygon points and connection points, page frames (A4, A3, Letter, 16:9), entity relation connectors, Replace in find, layer ordering, frame padding, and Layout in the Arrange menu.
+- Diagram builder: an Ask box turns a sentence into flowchart edits, connector menus open where they fit, and block and connector names wrap instead of being cut off.
+- Mind maps: Build up branch by branch presents a map from the centre out, and Topics from a recording turns a transcript into topics under a branch in one Undo step.
+- Chat sidebar folders, lists that repeat daily, weekly or monthly, and goals with a term.
+- Graph: a note's popup links notes the way the editor does and lists notes that mention it without a link; a light or dark switch fades the map instead of snapping.
+- Spaces and recordings: a space's icon comes from the full 1,530-icon picker, and a wav recording is trimmed on the server, keeping the original.
+- Graph, timeline and library panes are built when first opened, so the app starts lighter, and Library cards build their menu rows only when a menu opens.
+- Desk companion and Atlas: every companion in the picker can be drawn on the desktop, the nap blanket reads as a nap, and Atlas restyles far fewer elements per mood change, measured at 4x CPU.
+- Sync between computers: sync over the home network (pair by address and password) or through a folder you choose, such as a USB stick or a cloud drive, both under one Settings group.
+- Voice and packages: Settings, Packages installs the Natural voice (Piper) engine and Live captions in one click, the palette makes an audio overview of your notes, and French, German and Spanish spell-check packs are optional downloads.
+- Library and bookmarks: Import bookmarks file reads the file every browser exports, and Export bookmarks writes it back out.
+- Settings: My birthday lets "remind me on my birthday" work with no note saying it, and Address names gives your notebook a short name of your choosing.
+- Privacy: unlock with Windows Hello on Windows, New notes start private (off by default), links to or from private notes are refused while locked, and importing a folder with readable private notes is refused until you unlock.
+- Security: Confirm on a card runs only what the card proposed, and requests without a token can no longer open private spaces.
+- Performance: the palette keeps its ranking briefly for the same words, a grammar pass that lands during typing waits for a pause, and lighter start-up code moved into lazily loaded files.
+- CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
+
+### All changes
+
 - Fixed: a phone kebab sheet (the App menu below 600px) is no longer closed by a page scroll (CI deepflows SHARD=6, `find @390 light`, "element is not visible", twice): the sheet is fixed over the page, so `closeActionMenusOnScroll` leaves a menu with `_inSheet` open; the list settling after a note opened scrolled past the 200ms grace on a slow runner. Measured at 390: the sheet kept 11 of 11 rows after a 30px dashboard scroll; with the old rule, 0.
 - Fixed: a toast no longer covers Capture's Save at phone width (L-ui-modernisation-314): `toastLift` (status.js) lifts the toast box until its foot is a step above the capture commit row whenever it would overlap it, and gives the place back when the row is gone; a Settings history Undo toast (667 to 780) over Save (736 to 772) at 390 is now 567 to 681 and Save's centre answers `save-btn` (light and dark; 1440 untouched).
 - Fixed: the LAN on-and-off test waits on the port before its first LAN request (L-general-93): the answer to turning LAN mode on can come up to 0.5 s before the accept loop binds the port, so a loaded machine got a refused connection (1 of 20 runs on one core, 0 of 13 after); the CI keep-alive reset itself is not reproduced and the row stays open.
@@ -358,7 +388,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: model cards and the 19 folds attach no listeners of their own (one delegated click on the Models pane, one capture toggle and one click on the dialog); the ⋯ on a card builds its menu on first press; a fold's '?' now opens its fold, as its comment said it did.
 - Interaction budgets (budgets.spec.js): the runner's trace is off for the file, as in tab-budgets and map-budgets; with it on the Atlas idle spec read +140, +192, +174 ms/s over off here and about +105 (median of 12) without. The cap stays 120; the cost itself is L-ui-modernisation-201.
 - Tab CPU budget: the runner's trace snapshot added a 60 to 70 ms task to each repeat visit at 2.5x throttle (library 54 to 61 ms with it, 34 without); the spec reads with the trace off, as the map budgets do. No cap moved.
-## [Unreleased]
 - The idle lag detector counts a busy second only when timers also ran late, so a hidden or unfocused window no longer logs idle CPU it did not use.
 - Capture's formatting strip folds back from the caret at its end (remembered), and folded it is a quiet row, not a filled bar with one word.
 - Companion: right-clicking it while it walks or poofs opens its menu again; the far-mouse rule read the drawn figure as far from where it was going and let the click through to the page behind (companionmenu.js: 4 fails at 1440x900@1.25 and 1280x800@1.5, now 0 of 70 menus).
@@ -588,7 +617,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Docs: CONTRIBUTING.md says replace, do not layer (CLAUDE.md section 8) in place of additive only, and states 22,000+ tests (22,296 test functions by grep, 52,937 collected items with parameters); the deep-audit skill briefs from and writes LEDGER rows, not ranked files (L-general-26, L-general-27).
 - Docs: ARCHITECTURE.md no longer says documents have no revisions, that the packaged app has no stdio MCP, that the .msi ships, or that assets cannot be cached immutable (each checked against the code); RELEASING.md names the pyproject version test, fastembed as the optional engine, and ROADMAP's milestone table as the 1.0 criteria (L-general-22, L-general-24).
 - Docs: SECURITY.md has a Known gaps list, and CONTRIBUTING.md a 30-day dependency-age floor that dependabot.yml now enforces with a cooldown (L-general-7).
-## [Unreleased]
 - CI: every action is pinned to a commit, release write access moved to the jobs that publish, and a zizmor workflow audits workflow changes (L-general-2).
 - Settings, Health, Speed lists all six speed budgets with their limits and test times, and has a help popover (L-world-class-878).
 - A photo shared from a phone's share sheet lands in Capture as a staged image: the installed app's share target is now the POST form, answered by the service worker (L-ui-modernisation-7).

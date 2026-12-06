@@ -93,18 +93,22 @@ capture a thought  ->  it files itself  ->  ask a question  ->  an answer, with 
 - **More than notes.** Documents, whiteboards and mind maps, a graph of your
   ideas, a timeline and reminders, in one app.
 
-## New in 0.7.0
+## New in 0.8.0
 
-- **Atlas on your desktop.** On Windows and Linux (X11) the companion can live
-  on the desktop while Tessellate is minimised: it walks, runs, glides and steps
-  through portals, perches on window tops and rides them, hangs from title bars,
-  naps, comes when called and brings you a card when a reminder falls due. Its
-  menu opens a quick note, a quick search or the app.
-- **A diagram builder.** Build a flowchart by pointing at the picture: each
-  block is outlined as you hover, and arrows join blocks by their real outline.
-- **Steadier answers.** Ask's two columns start level with matching heads,
-  every fold (thinking, steps, sources) is full width open or closed, and the
-  chat Attach panel lists your Library uploads as well as note attachments.
+- **Answers with no model.** Chat and Ask handle small talk, catch-up recaps,
+  app help, sums, dates and reminders from your notebook alone, and the chips
+  under an answer continue the conversation.
+- **Boards closer to draw.io.** Edit shape and connection points, page frames,
+  entity relation connectors, layer order and Replace in find; the diagram
+  builder takes a sentence and turns it into flowchart edits.
+- **Documents do more.** A graph block plots curves, a notes table lists notes
+  by their properties, recordings play inline and a board embed edits in place.
+- **Sync between computers.** Over the home network, or through a folder you
+  choose, such as a USB stick or a cloud drive.
+- **Privacy.** Unlock with Windows Hello on Windows, and new notes can start
+  private.
+
+See the [CHANGELOG](CHANGELOG.md) for everything in 0.8.0.
 
 ## Features
 
@@ -568,7 +572,7 @@ are faster. These were measured on the same notebook in one run, at machine load
 | [CHANGELOG](CHANGELOG.md) | What changed, release by release |
 | [SECURITY](SECURITY.md) | How to report a vulnerability |
 
-**Status.** Version 0.7.0. This is a beta (`0.x`). Capture, chat with
+**Status.** Version 0.8.0. This is a beta (`0.x`). Capture, chat with
 checkable answers, the graph, documents, boards and mind maps, the OCR
 workspace, private notes and themes are built and stable, with desktop builds
 for Windows and Linux. Settings, Help has a guided tour of the real controls.
