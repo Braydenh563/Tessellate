@@ -20,17 +20,21 @@
   //: perch's numbers are a page it is not on.
   function nameMarkBuddyHeadAt() {
     if (nmb.visit) {
-      //: A page the last act dirtied is not asked again: the box read forced its layout (494 ms inclusive at 4x, L-ui-modernisation-367), so the last answer stands for 250 ms.
+      //: **Never read in the pointer's event** (L-ui-modernisation-367): the face's box read there laid out the page
+      //: the last act dirtied (494 ms inclusive at 4x on a chip, 108 ms forced on a move). It is read after the
+      //: frame's layout (`nmb.afterLayout`) and held; one older than 250 ms is asked again, the held one answering meanwhile.
       const held = nmb.headBox;
-      const now = performance.now();
-      if (held && now - held.at < 250 && nmb.pageAt > held.at) return held.head;
-      const box = document.querySelector("#nm-buddy .nm-buddy-face")?.getBoundingClientRect();
-      if (box?.width) {
-        const k = box.height / NMB_H;
-        const head = [box.left + box.width / 2, box.top + (NMB_HEAD / 2) * k, k];
-        nmb.headBox = { at: now, head };
-        return head;
+      if ((!held || performance.now() - held.at >= 250) && !nmb.headAsked) {
+        nmb.headAsked = true;
+        nmb.afterLayout(function nameMarkBuddyHeadRead() {
+          nmb.headAsked = false;
+          const box = document.querySelector("#nm-buddy .nm-buddy-face")?.getBoundingClientRect();
+          if (!box?.width) return;
+          const k = box.height / NMB_H;
+          nmb.headBox = { at: performance.now(), head: [box.left + box.width / 2, box.top + (NMB_HEAD / 2) * k, k] };
+        });
       }
+      if (held) return held.head;
     }
     return [nmb.x + NMB_W / 2, nmb.y + NMB_HEAD / 2 + (nmb.pose === "hang" ? NMB_DROP : 0), Math.max(0.7, nmb.scale || 1)];
   }
@@ -460,7 +464,8 @@
     const dy = Math.max(nmb.y - py, 0, py - (nmb.y + NMB_H * scale));
     const d = Math.hypot(dx, dy);
     if (d === 0 || d > nameMarkBuddyTraits().room) return;
-    nmb.roomTimer = setTimeout(() => nameMarkBuddyRoom(px, py), NMB_ROOM_MS);
+    //: Its hit test and box read after the frame's layout (`nmb.afterLayout`, L-ui-modernisation-367), not in the timer.
+    nmb.roomTimer = setTimeout(() => nmb.afterLayout(() => nameMarkBuddyRoom(px, py)), NMB_ROOM_MS);
   }
   function nameMarkBuddyRoom(px, py) {
     const buddy = document.getElementById("nm-buddy");

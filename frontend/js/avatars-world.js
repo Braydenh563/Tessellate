@@ -119,6 +119,10 @@
     const found = root.matches(NAME_MARK_BUDDY_NEVER_COVER) ? [root] : [];
     for (const el of [...found, ...root.querySelectorAll(NAME_MARK_BUDDY_NEVER_COVER)]) {
       if (el.closest("#nm-buddy")) continue;
+      //: Not one in a card the browser is skipping (`content-visibility: auto`, a Library card off the window): its
+      //: box read laid that card out, every card on the page, 10ms forced at 4x on a Library press (L-ui-modernisation-367).
+      //: A skipped card is off the window, so nothing in it is under the companion.
+      if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true })) continue;
       const box = nameMarkBuddyShown(el);
       if (box) boxes.push(box);
     }

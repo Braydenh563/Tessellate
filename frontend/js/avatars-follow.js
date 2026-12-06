@@ -178,7 +178,7 @@
   //: (one box read every 700ms; it was two seconds, in the air all that time,
   //: INBOX 521) catches only what changes with nothing announcing it
   //: (content arriving above the panel), eased rather than jumped.
-  const nmbFollow = { animAt: 0, movingAt: 0, pm: { el: null, at: -1e9, val: false }, moving: false, frame: 0, until: 0, poll: 0, observer: null, scrollAt: 0, recheck: 0, support: 0, nap: 0, rest: 0, timer: 0, sizes: new WeakMap() };
+  const nmbFollow = { animAt: 0, movingAt: 0, pm: { el: null, at: -1e9, val: false }, moving: false, frame: 0, until: 0, poll: 0, observer: null, laid: [], scrollAt: 0, recheck: 0, support: 0, nap: 0, rest: 0, timer: 0, sizes: new WeakMap() };
   function nameMarkBuddyKeepUp(ms = 1500, wake = true) {
     if (!nmb.glue) return;
     if (wake) {
@@ -485,6 +485,16 @@
       for (const a of running) a.pause();
     }
   }
+  //: **The beat reads after the frame's layout** (L-ui-modernisation-367: `getAnimations` and the play states in a
+  //: timer laid out what the app had written since, 2 to 3 ms forced at 4x on a Library press). A beat whose timer was
+  //: replaced while it waited (a kick clears it and beats at once) is dropped, so there is one beat chain.
+  function nameMarkBuddyTempoLaid() {
+    const id = nmbTempo.timer;
+    if (typeof nmb.afterLayout !== "function") return nameMarkBuddyTempo();
+    nmb.afterLayout(function nameMarkBuddyTempoBeat() {
+      if (nmbTempo.timer === id) nameMarkBuddyTempo();
+    });
+  }
   function nameMarkBuddyTempo() {
     nmbTempo.timer = 0;
     if (globalThis.atlasTailCalm && !atlasTailCalm.rest.pacer) atlasTailCalm.rest.pacer = nameMarkBuddyKick;
@@ -500,7 +510,7 @@
     //: picture; the beat waits a short while for the frame (three times at most), and the clock steps by
     //: elapsed time, so nothing is lost by it.
     if (nmbTempo.wrote && !nmbTempo.drawn && (nmbTempo.skips = (nmbTempo.skips || 0) + 1) < 4 && !document.hidden) {
-      nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 20);
+      nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 20);
       return;
     }
     nmbTempo.skips = 0;
@@ -572,7 +582,7 @@
     //: paid for them every 50ms, the lag log's L4).
     if (busy && !nmbTempo.held) {
       nmbTempo.at = now;
-      if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 250);
+      if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 250);
       return;
     }
     //: Held, not stepped, while a scroll is under way and while a page or a
@@ -587,7 +597,7 @@
     if (!busy && !buddy.classList.contains("nmb-walking") && globalThis.atlasTailCalm?.rest.on && performance.now() - atlasTailCalm.rest.at > atlasTailCalm.rest.after) {
       nmbTempo.at = now;
       nmbTempo.held = true;
-      if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 1000);
+      if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 1000);
       return;
     }
     //: **And not read either while held** (the lag log: `avatars.js TimerHandler:setTimeout 623ms
@@ -597,7 +607,7 @@
     //: scroll is not held this way: the pause below still lands within the beat).
     if (now < (window.uiSettlingUntil || 0) && !busy) {
       nmbTempo.at = now;
-      if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempo, NMB_TEMPO_MS * 2);
+      if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, NMB_TEMPO_MS * 2);
       return;
     }
     const step = Math.min(now - (nmbTempo.at || now), 250);
@@ -651,7 +661,7 @@
       afterFrames(() => setTimeout(() => (nmbTempo.drawn = true), 0), 1);
     } else nmbTempo.wrote = false;
     if (!busy && !still) nmbTempo.stride = nmbTempo.step(nmbTempo.anims, states, nmbTempo.gap);
-    if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempo, nmbTempo.anims.length ? NMB_TEMPO_MS * nmbTempo.stride : 1000);
+    if (!document.hidden) nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, nmbTempo.anims.length ? NMB_TEMPO_MS * nmbTempo.stride : 1000);
   }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && !nmbTempo.timer) nameMarkBuddyTempo();

@@ -80,15 +80,19 @@
     const moving = () => buddy.matches(".nmb-poofing, .nmb-walking, .nmb-easing, .nmb-fitting, .nmb-away") || ["running", "paused"].includes(nmb.anim?.playState);
     const covers = () => Number.isFinite(nmb.x) && K.nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, K.nameMarkBuddyObstacles(K.nameMarkBuddyTab()), nmb.legs);
     clearTimeout(nmb.hushTimer);
+    //: Its boxes are read after the frame's layout (`nmb.afterLayout`, L-ui-modernisation-367: 3 ms forced at 4x on
+    //: a Library press, read in the timer); a newer hush owns the attribute, so an older look already queued stops.
+    const own = (nmb.hush = {});
     const poll = () => {
+      if (nmb.hush !== own) return;
       const age = performance.now() - t0;
       if (age < 6000 && (age < 1000 || moving() || nmb.checkFrame || covers())) {
-        nmb.hushTimer = setTimeout(poll, 400);
+        nmb.hushTimer = setTimeout(nmb.afterLayout, 400, poll);
         return;
       }
       buddy.removeAttribute("data-nmb-hush");
     };
-    nmb.hushTimer = setTimeout(poll, 400);
+    nmb.hushTimer = setTimeout(nmb.afterLayout, 400, poll);
   }
   function nameMarkBuddyTabChanged() {
     nameMarkBuddyIndexReset();

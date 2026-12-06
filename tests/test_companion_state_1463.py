@@ -120,7 +120,8 @@ def test_it_makes_room_for_a_control_the_pointer_rests_on() -> None:
     # Nothing read while the pointer moves; on it is reaching for it.
     assert "getBoundingClientRect" not in soon and "elementFromPoint" not in soon
     assert "if (d === 0 || d > nameMarkBuddyTraits().room) return;" in soon
-    assert "setTimeout(() => nameMarkBuddyRoom(px, py), NMB_ROOM_MS)" in soon
+    # The rest timer's read waits for the frame's layout (L-ui-modernisation-367).
+    assert "setTimeout(() => nmb.afterLayout(() => nameMarkBuddyRoom(px, py)), NMB_ROOM_MS)" in soon
     room = _fn("nameMarkBuddyRoom")
     assert "now - (nmb.roomAt || 0) < NMB_ROOM_COOL_MS" in room
     assert room.count("document.elementFromPoint(px, py)") == 1

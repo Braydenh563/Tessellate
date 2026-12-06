@@ -48,4 +48,5 @@ def test_the_frame_uses_it_and_a_move_still_starts_over() -> None:
 
 def test_a_resize_report_of_an_unchanged_size_renews_nothing() -> None:
     assert "nmbFollow.sizes.get(e.target) !== key" in AV
-    assert "if (moved) nmb.glue ? nameMarkBuddyKeepUp(1500, false) : queueNameMarkBuddyCheck();" in AV
+    # `any`: the after-layout hook's own root and body reports are not a perch (L-ui-modernisation-367).
+    assert "if (any && moved) nmb.glue ? nameMarkBuddyKeepUp(1500, false) : queueNameMarkBuddyCheck();" in AV

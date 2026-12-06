@@ -145,10 +145,12 @@
         if (rounds > 1) setTimeout(nmb.afterCalm, 250, fn, rounds - 1);
       });
     },
+    //: Read in the frame's own update, after its layout (`nmb.afterLayout`, L-ui-modernisation-367): the timer
+    //: after the frame found whatever the app had written since (a list drawn, a tab's classes) and laid it out.
     afterClean(fn, tries = 6, snap = fn, calm = 0) {
       afterFrames(() => {
         const frame = performance.now();
-        setTimeout(function nameMarkBuddyAfterCleanTask() {
+        (nmb.afterLayout || setTimeout)(function nameMarkBuddyAfterCleanTask() {
           const dirty = nmb.pageAt > frame || performance.now() < (window.uiSettlingUntil || 0);
           const moving = calm > 0 && Date.now() - nmb.lastInput < calm;
           if ((dirty || moving) && tries > 1) nmb.afterClean(fn, tries - 1, snap, calm);
