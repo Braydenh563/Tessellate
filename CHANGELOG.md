@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A lazy bundle's scripts load in one request. L-general-143.
 - An ink line measures 3:1 after antialiasing. L-graph-38.
 - Zooming in brings names. L-graph-36.
 - A Shape change frames the map again once it settles. L-graph-46.

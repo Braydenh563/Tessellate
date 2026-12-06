@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 6 | 0 | 0 | 0 | 6 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 15 | 0 | 0 | 0 | 15 |
-| all | 0 | 39 | 0 | 0 | 0 | 39 |
+| general | 0 | 14 | 0 | 0 | 0 | 14 |
+| all | 0 | 38 | 0 | 0 | 0 | 38 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -60,7 +60,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
-- [ ] **L-general-143** `general` open, M: First Library open loads its lazy scripts in one batch, not 176 requests. From Fable shell audit 2026-12-06. Evidence: row 6: first Library open requests 176 lazy JS files at 200 notes
 - [ ] **L-general-144** `general` open, S: med logs: Activity names runs by route function and blames the person: an MCP client's call is `Mcp post`, origin "you started it", why `Your request needed the model.`; also `Execute confirmed tool`, `Chat followups`, and raw kind `warm-fi. From harness audit 2026-12-06 row 5. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 5
 - [ ] **L-general-146** `general` open, S: med logs: The in-app log keeps 500 records, which was 188 s of history (09:19:46 to 09:22:54): of 500, 30 were `GET /activity`, 22 `/models/spec`, 16 `/tasks`, plus three INFO lines per search (`Warming up: the search model started/finished. From harness audit 2026-12-06 row 7. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 7
 - [ ] **L-general-148** `general` open, S: low logs: A confirmed delete is audited as `ai:delete_note` with no model name; parked and declined proposals are not logged anywhere. From harness audit 2026-12-06 row 19. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 19
