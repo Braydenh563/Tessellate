@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12998, test files 3763, tests 27161, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12999, test files 3764, tests 27167, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9463)
 
@@ -16804,7 +16804,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12998)
+## Backend modules (12999)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31220,35 +31220,36 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read` | src/tessellate/core/secrets_store.py:48 |
 | `write` | src/tessellate/core/secrets_store.py:78 |
 
-### src/tessellate/core/security.py (27)
+### src/tessellate/core/security.py (28)
 
 | Name | File:line |
 |---|---|
 | `BodyCapMiddleware` | src/tessellate/core/security.py:212 |
-| `CspForPage` | src/tessellate/core/security.py:569 |
+| `CspForPage` | src/tessellate/core/security.py:592 |
 | `HostCheckMiddleware` | src/tessellate/core/security.py:103 |
-| `OriginCheckMiddleware` | src/tessellate/core/security.py:333 |
-| `SecurityHeadersMiddleware` | src/tessellate/core/security.py:617 |
-| `UnsafeUrl` | src/tessellate/core/security.py:938 |
+| `OriginCheckMiddleware` | src/tessellate/core/security.py:352 |
+| `SecurityHeadersMiddleware` | src/tessellate/core/security.py:640 |
+| `UnsafeUrl` | src/tessellate/core/security.py:961 |
 | `_BodyTooLarge` | src/tessellate/core/security.py:203 |
-| `_backend_addresses` | src/tessellate/core/security.py:734 |
+| `_backend_addresses` | src/tessellate/core/security.py:757 |
 | `_body_limit` | src/tessellate/core/security.py:282 |
 | `_is_same_site` | src/tessellate/core/security.py:60 |
-| `_nat64_embedded` | src/tessellate/core/security.py:949 |
+| `_nat64_embedded` | src/tessellate/core/security.py:972 |
 | `_notebook_has_password` | src/tessellate/core/security.py:320 |
 | `_origin_of` | src/tessellate/core/security.py:45 |
-| `_refuses` | src/tessellate/core/security.py:817 |
-| `_resolve` | src/tessellate/core/security.py:726 |
+| `_refuses` | src/tessellate/core/security.py:840 |
+| `_resolve` | src/tessellate/core/security.py:749 |
+| `_sandbox_runtime_read` | src/tessellate/core/security.py:339 |
 | `_session_is_live` | src/tessellate/core/security.py:315 |
 | `_signed_in_limit` | src/tessellate/core/security.py:294 |
 | `_too_large` | src/tessellate/core/security.py:274 |
-| `assert_public_url` | src/tessellate/core/security.py:1016 |
-| `build_csp` | src/tessellate/core/security.py:470 |
-| `check_backend_url` | src/tessellate/core/security.py:846 |
-| `embedded_ipv4` | src/tessellate/core/security.py:806 |
-| `inline_script_hashes` | src/tessellate/core/security.py:446 |
-| `is_internal_address` | src/tessellate/core/security.py:956 |
-| `public_addresses` | src/tessellate/core/security.py:983 |
+| `assert_public_url` | src/tessellate/core/security.py:1039 |
+| `build_csp` | src/tessellate/core/security.py:493 |
+| `check_backend_url` | src/tessellate/core/security.py:869 |
+| `embedded_ipv4` | src/tessellate/core/security.py:829 |
+| `inline_script_hashes` | src/tessellate/core/security.py:469 |
+| `is_internal_address` | src/tessellate/core/security.py:979 |
+| `public_addresses` | src/tessellate/core/security.py:1006 |
 | `register_auth` | src/tessellate/core/security.py:310 |
 | `without_userinfo` | src/tessellate/core/security.py:90 |
 
@@ -33891,7 +33892,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27161)
+## Tests (27167)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36374,6 +36375,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_optional_sign_in.py | 22 |
 | tests/test_orient_script.py | 2 |
 | tests/test_origin_handoff.py | 15 |
+| tests/test_origin_null_everywhere.py | 6 |
 | tests/test_orphan_links.py | 3 |
 | tests/test_other_device_limits.py | 16 |
 | tests/test_out_of_space.py | 8 |
