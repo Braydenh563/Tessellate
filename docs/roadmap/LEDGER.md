@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 1 | 0 | 0 | 0 | 1 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 2 | 0 | 0 | 0 | 2 |
 
 ## graph
 
@@ -37,6 +37,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
+- [ ] **L-general-170** `general` open, M: Four UI sweeps fail on the current head: askgrounding, askbrowser58, askcards (Ask surface) and graphlabels (labels at 2x zoom). From hub sweep pass 2026-12-06. Evidence: Measured on 3d53cd0b1 and 81a2d2a76 (both fail): askgrounding 'ERR no #question on the page'; askbrowser58 click timeout on '#ask-threads .chip'; askcards 'no matching records for Q'; graphlabels 'zoomed to 2x, half again the 31 labels the under-only placement managed: 10 of 17'. None is in stable.txt.
 
 ## Owner calls
 
