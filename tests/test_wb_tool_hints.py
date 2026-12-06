@@ -25,7 +25,10 @@ def _run(calls: list[str], stored: dict | None = None) -> dict:
     script = f"""
 const saved = {json.dumps(stored or {})};
 const toasts = [];
-const document = {{ getElementById: () => null }};
+const document = {{ getElementById: () => null, querySelector: () => null }};
+const afterFrames = (fn) => fn();
+const matchMedia = () => ({{ matches: false }});
+const wbAnnounce = () => {{}};
 const onSurface = () => {{}};
 const prefs = {{ get: (k, d) => saved[k] ?? d, set: (k, v) => (saved[k] = v) }};
 const toast = (t, kind) => toasts.push([t, kind]);

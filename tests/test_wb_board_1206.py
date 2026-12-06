@@ -30,7 +30,8 @@ def test_find_is_debounced_and_the_rail_park_is_once_per_frame():
     assert "setTimeout(findNow, 120)" in pan
     style = frontend_text("whiteboard-style.js")
     assert 'if (wbFillContextBar() === "rail") wbParkContextSoon();' in style
-    assert "requestAnimationFrame" in style[style.index("function wbParkContextSoon") :][:400]
+    # `afterFrames(fn, 1)` is the app's one requestAnimationFrame wrapper (prefs.js): still one frame, still once.
+    assert "afterFrames(" in style[style.index("function wbParkContextSoon") :][:400]
 
 
 def test_toasts_stand_above_the_board_zoom_cluster():
