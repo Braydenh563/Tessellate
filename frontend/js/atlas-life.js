@@ -763,6 +763,17 @@
     const go = () => ((r.idleAsk = 0), atlasTailCalm.rest.stir());
     r.idleAsk = globalThis.requestIdleCallback ? requestIdleCallback(go, { timeout: r.wakeMs }) : setTimeout(go, 0);
   };
+  //: **A mouse passing or pressing far away is not input to it** (L-ui-modernisation-367): each move or press woke the
+  //: rest and played its 103 loops, so every frame of a press or a hover across the page restyled the figure (3 s of a
+  //: far mouse at 4x: 1,480 to 2,183 ms of style recalc awake, 292 to 354 resting; companionevents.js). Beyond
+  //: the reach it would look from (220px a size, `nameMarkBuddyNotice`) a move leaves it resting; nearer, its eyes follow
+  //: and a close pointer still wakes a dozing one. Its place is the held one (`nameMarkBuddyHeadAt`): no layout is read.
+  atlasTailCalm.rest.far = (event) => {
+    if (event.pointerType !== "mouse") return false;
+    const head = globalThis.AvatarKit?.nameMarkBuddyHeadAt?.();
+    if (!head || !Number.isFinite(head[0])) return false;
+    return Math.hypot(event.clientX - head[0], event.clientY - head[1]) > 220 * head[2];
+  };
   //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
 
   //: Entering a rest pauses the loops that never end (the sway, the breath, the glow: on SVG parts they are drawn on the main
@@ -786,17 +797,6 @@
       atlasTailCalm.flat?.lapse();
     }
     return resting;
-  };
-  //: **A mouse passing or pressing far away is not input to it** (L-ui-modernisation-367): each move or press woke the
-  //: rest and played its 103 loops, so every frame of a press or a hover across the page restyled the figure (3 s of a
-  //: far mouse at 4x: 1,480 to 2,183 ms of style recalc awake, 292 to 354 resting; companionevents.js). Beyond
-  //: the reach it would look from (220px a size, `nameMarkBuddyNotice`) a move leaves it resting; nearer, its eyes follow
-  //: and a close pointer still wakes a dozing one. Its place is the held one (`nameMarkBuddyHeadAt`): no layout is read.
-  atlasTailCalm.rest.far = (event) => {
-    if (event.pointerType !== "mouse") return false;
-    const head = globalThis.AvatarKit?.nameMarkBuddyHeadAt?.();
-    if (!head || !Number.isFinite(head[0])) return false;
-    return Math.hypot(event.clientX - head[0], event.clientY - head[1]) > 220 * head[2];
   };
   //: Typing in a field is not the companion's business (B54: typing with it on made 3.4 times the layouts, the keydown
   //: 712 ms in the pacer): a key in an input, a textarea or an editor does not wake it, any other input does.
