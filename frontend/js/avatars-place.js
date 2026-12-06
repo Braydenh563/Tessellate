@@ -91,9 +91,12 @@
   //: it never heard the wheel. The element beneath gets the same wheel (a
   //: board or map pans by its own handler), and when nothing there takes it,
   //: the nearest scroller under the pointer moves by the same amount.
-  document.addEventListener("wheel", (event) => {
-    const buddy = document.getElementById("nm-buddy");
-    if (!buddy || event.ctrlKey || !buddy.contains(event.target)) return;
+  //: **On the companion, not the document** (L-general-160): a non-passive wheel listener on the document made the whole
+  //: page a blocking wheel region, so every wheel tick on a list waited for the main thread; the figure only needs the
+  //: wheels that land on it, and `nameMarkBuddyBuild` attaches this to it.
+  function nameMarkBuddyWheel(event) {
+    const buddy = event.currentTarget;
+    if (event.ctrlKey || !buddy.contains(event.target)) return;
     //: **Never while it is carried or flying** (INBOX 1634: "when I try to throw the companion, the page scrolls"):
     //: a throw's wheel input is not a scroll, and the landing's pause queued it until it scrolled the list.
     if (nmb.grabbed || nmb.flight) return event.preventDefault();
@@ -112,7 +115,7 @@
       el.scrollBy({ left: x ? event.deltaX * unit : 0, top: y ? event.deltaY * unit : 0 });
       return;
     }
-  }, { passive: false });
+  }
   //: **Behind the lock it is not drawn at all**: the lock screen covers it,
   //: but its face's loops (a blink, a bounce) restyled the page under it
   //: 264 times a minute. Out of the layout while locked, its loops stop;
@@ -576,6 +579,6 @@
       nmb.quiet = false;
     }
   }
-  Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, placeNameMarkBuddy, queueNameMarkBuddyCheck });
+  Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyWheel, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, placeNameMarkBuddy, queueNameMarkBuddyCheck });
   Object.assign(window, { nameMarkBuddyBehindCover, nameMarkBuddyMenuOpen, nameMarkBuddyQueuePlace, nmbTickArm, placeNameMarkBuddy, queueNameMarkBuddyCheck });
 })();

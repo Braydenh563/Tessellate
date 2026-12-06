@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_FEET, NMB_GRUMPY_MS, NMB_HEAD, NMB_PET_MS, NMB_POUT_MS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_TOSS_SPEED, NMB_VISIT_SETTLE_MS, NMB_W, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyAfterWarm, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyClickReaction, nameMarkBuddyContext, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyDrop, nameMarkBuddyEase, nameMarkBuddyExpress, nameMarkBuddyFeel, nameMarkBuddyFlip, nameMarkBuddyHalt, nameMarkBuddyHover, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLockSync, nameMarkBuddyMeasureOnce, nameMarkBuddyMoveTo, nameMarkBuddyNameProps, nameMarkBuddyOrigin, nameMarkBuddyPet, nameMarkBuddyPout, nameMarkBuddyPut, nameMarkBuddyRelease, nameMarkBuddyReleaseVelocity, nameMarkBuddyResetSize, nameMarkBuddyRide, nameMarkBuddyRubbed, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddySeen, nameMarkBuddySetSize, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStrokes, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyToggles, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWorld, nameMarkLine, nameMarkReact, nameMarkSay, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  const { NMB_FEET, NMB_GRUMPY_MS, NMB_HEAD, NMB_PET_MS, NMB_POUT_MS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_TOSS_SPEED, NMB_VISIT_SETTLE_MS, NMB_W, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyAfterWarm, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyClickReaction, nameMarkBuddyContext, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyDrop, nameMarkBuddyEase, nameMarkBuddyExpress, nameMarkBuddyFeel, nameMarkBuddyFlip, nameMarkBuddyHalt, nameMarkBuddyHover, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLockSync, nameMarkBuddyMeasureOnce, nameMarkBuddyMoveTo, nameMarkBuddyNameProps, nameMarkBuddyOrigin, nameMarkBuddyPet, nameMarkBuddyPout, nameMarkBuddyPut, nameMarkBuddyRelease, nameMarkBuddyReleaseVelocity, nameMarkBuddyResetSize, nameMarkBuddyRide, nameMarkBuddyRubbed, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddySeen, nameMarkBuddySetSize, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStrokes, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyToggles, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWheel, nameMarkBuddyWorld, nameMarkLine, nameMarkReact, nameMarkSay, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
   //: **Shy, with hysteresis** (the owner: "the peeking companion flashes in
   //: and out?? and disappears when I try to move my mouse to it??"). While it
   //: peeks, a pointer that comes within 120px and keeps approaching for 300ms
@@ -216,8 +216,8 @@
   function nameMarkBuddyBuild() {
     const buddy = document.createElement("div");
     buddy.id = "nm-buddy";
-    //: Hidden from its first style on: its size is measured below, which computes its style, and a class added after
-    //: that faded it out from where it was built (the window's corner) rather than never drawing it.
+    buddy.addEventListener("wheel", nameMarkBuddyWheel, { passive: false });
+    //: Hidden from its first style on (its size is measured below): a class added after faded it out from the window's corner.
     buddy.classList.add("nmb-away");
     const face = document.createElement("button");
     face.type = "button";

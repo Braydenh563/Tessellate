@@ -306,7 +306,7 @@ def test_the_document_card_is_not_a_has_subject_over_the_editor():
 
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert ".card:has(details.dock-menu[open])" not in re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    assert ".card:not(.doc-main):has(details.dock-menu[open]),\n.card.doc-main.doc-view-menu-open {" in css
+    assert ".card:not(.doc-main).dock-menu-open,\n.card.doc-main.doc-view-menu-open {" in css
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     main = html[html.index('<section class="card doc-main">') :]
     depth, end = 0, 0
