@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notes scroll stops forcing style per built row. L-ui-modernisation-334.
 - The phone tab dock is a named landmark. L-ui-modernisation-376.
 - Phone Settings lists fold (Extras rows under Details, Tools by group). L-ui-modernisation-372.
 - /tidy and /duplicates kept until the notebook changes. L-general-158.
