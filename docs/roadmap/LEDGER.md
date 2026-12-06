@@ -20,7 +20,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | all | 0 | 13 | 1 | 2 | 8 | 14 |
 
 ## graph
-- [ ] **L-graph-27** `graph` open, M: Graph: offer the relevant ways to link notes from the graph itself. From owner 2026-12-01 22:54 (audit found only a Guide answer). Evidence: Owner: 'there are many other ways to link notes and more relevant ways to link notes in the graph'. Only the Guide reply 'How do I link two notes?' changed (CHANGELOG 2026-12-01). Survey what linking the graph offers (drag node to node, link from a selection, suggested links by meaning, link types) against the note editor's ways, and add the missing relevant ones in the graph with the existing recipes.
+- [ ] **L-graph-29** `graph` open, M: Graph linking, the rest: click-to-link asks how notes connect, link a multi-selection to one note, Mentioned not linked on the map. From L-graph-27 survey. Evidence: frontend/js/graph-canvas-card.js:428 click-link completes without the type dialog
 
 ## chat
 - [ ] **L-chat-301** `chat` open, M: Quiz me: a bare request picks one thin note, explains parser formats, and a following sure is read as a search. From owner 2026-12-06 screenshot. Evidence: Owner: 'the quizes are unintuitive to use'. 'quiz me' picked one 23-word note (IT and Design subjects) and replied it 'has too little I can ask about: I look for definitions (X is Y, Term: meaning), bold terms, lists under headings and Q: / A: pairs. Add a few and ask again.' The owner then said 'sure' and got 'Understood. Just say what you want to look up. Say more if you want to see other notes on quiz.' Expected: a bare quiz me offers subjects or quizzes across notes with enough material; no format jargon; a yes after an offer continues the quiz.

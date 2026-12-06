@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Added: Graph: a note's popup links the way the editor does (L-graph-27): Link to… picks the other note by name and asks how they connect, Suggest links lists notes that mean something similar as one-click chips (already linked ones left out); the Guide's links topic and its Graph way say so. Left over is L-graph-29.
 - Changed: Graph: a light or dark switch fades the map over the app's slow motion time instead of snapping (L-graph-28): the old frame fades out over the new one, with no mixed frame, and not at all under reduced motion. Measured: ghost opacity 1.00 to 0.00 across 16 frames.
 - Fixed: Graph: the nebula behind each cluster follows the ground the map paints on, not the data-theme attribute (L-graph-26): the "system" theme has no attribute, so a dark OS got the light blend. The tokens, label plates and node outlines were already re-read on every route (0 differing pixels, top bar, Settings and palette, 5 states).
 - Fixed: Graph Trace: the picked start can be taken back from the keyboard (L-graph-25): Escape on the map unpicks the last end then the start, Enter or Space on the focused note picks or unpicks it like a click; the start already wore a ring and a click on it already unpicked (`tests/test_graph_trace_unpick.py`).
