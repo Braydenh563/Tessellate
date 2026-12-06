@@ -364,10 +364,10 @@ def after_lead(insight: Insight) -> str:
 NOTEBOOK_NOTES = 300
 
 
-def from_session(session, today: date, limit: int = 3) -> list[Insight]:  # noqa: ANN001
-    """The Patterns line over the notebook's newest notes (Tidy, the
-    dashboard; `routes_insights.patterns`). Private and binned notes are
-    never read."""
+def recent_notes(session) -> list[dict]:  # noqa: ANN001
+    """The newest `NOTEBOOK_NOTES` notes the Patterns line reads, as the dicts
+    the rules take. Private and binned notes are never read. `warm_reads` reads
+    the same list at launch so the fact cache is warm for `/insights/patterns`."""
     from sqlalchemy import select
 
     from tessellate.core.database import Entry
@@ -379,10 +379,17 @@ def from_session(session, today: date, limit: int = 3) -> list[Insight]:  # noqa
         .order_by(Entry.created_at.desc())
         .limit(NOTEBOOK_NOTES)
     ).all()
-    notes = [
+    return [
         {"id": e.id, "content": e.content or "", "created_at": e.created_at.date().isoformat() if e.created_at else "", "tags": manager.entry_tags(e)}
         for e in rows
     ]
+
+
+def from_session(session, today: date, limit: int = 3) -> list[Insight]:  # noqa: ANN001
+    """The Patterns line over the notebook's newest notes (Tidy, the
+    dashboard; `routes_insights.patterns`). Private and binned notes are
+    never read."""
+    notes = recent_notes(session)
     retire_followed(session, notes, today)
     known = memory(session)
     return [i for i in notebook(notes, today, limit + len(known.dismissed)) if key(i) not in known.dismissed][:limit]
