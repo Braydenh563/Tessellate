@@ -194,7 +194,7 @@ FRONT_TOPICS: list[dict] = [
             "stays put. Two seconds after your last move it can go still to save "
             "power: Motion at rest, in the same place, is still when idle (the "
             "default), alive on mains power only (still the moment you unplug), "
-            "or always alive. "
+            "or always alive (which still goes quiet on a computer too slow for it). "
             "To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},

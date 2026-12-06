@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Companion, Motion at rest on "Alive on mains power only" or "Always alive": an idle figure on a computer too slow for it now engages the lite set and, still slow eight seconds later, goes still as under "Still when idle" until the next input (frames timed with nothing walking; a fast computer never sees either). L-ui-modernisation-318.
+
 - Graph, Focus on a note: the chip beside the count reads Around “title” (the whole title on hover, a click centres the note), the focused note keeps a ring and its name, and Show all is the one way out (the dock's separate Exit focus button is gone). L-graph-32.
 
 ## [0.8.0] - 2026-12-06
