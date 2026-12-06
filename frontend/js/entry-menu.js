@@ -383,7 +383,10 @@
     //: The Connect rows that send the note somewhere else join it; the rest
     //: of Connect is links and places.
     const shareWords = ["Add to a document", "Add to a board or map", "Expand into a document", "Copy wiki link", "Copy app link"];
-    const share = topLevel.filter((item) => ![select, move, headings, connections].includes(item));
+    //: Duplicate, Make private and History are things done to the note, not ways to send it
+    //: out, so they sit with Select in a Manage group (L-ui-modernisation-332).
+    const manage = topLevel.filter((item) => ["Duplicate", "Make private", "Make readable", "Private in this space", "History"].some((w) => item.label.endsWith(` ${w}`)));
+    const share = topLevel.filter((item) => ![select, move, headings, connections, ...manage].includes(item));
     const shareLinks = connectItems.filter((item) => shareWords.some((word) => item.label.endsWith(` ${word}`)));
     const connect = connectItems.filter((item) => !shareLinks.includes(item));
     //: A private note never goes to a model: the server refuses retitling
@@ -396,10 +399,10 @@
     //: A row found by its label may be missing (renamed, or not offered for
     //: this note): it is skipped rather than throwing, which left the whole
     //: menu empty (review 5907752577).
-    if (select) menu.appendChild(buildMenuItemButton(select));
     if (move) menu.appendChild(buildMenuItemButton(move));
     menu.appendChild(buildMenuGroupButton("ph:link Connect", [connections, headings, ...connect].filter(Boolean)));
     menu.appendChild(buildMenuGroupButton("ph:plus Add", addItems));
+    menu.appendChild(buildMenuGroupButton("ph:sliders-horizontal Manage", [select, ...manage].filter(Boolean)));
     menu.appendChild(rule());
     menu.appendChild(buildMenuGroupButton("ph:export Share and export", [...share, ...shareLinks]));
     menu.appendChild(rule());

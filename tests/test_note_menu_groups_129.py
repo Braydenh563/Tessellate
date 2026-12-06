@@ -19,7 +19,7 @@ def _assembly() -> str:
 
 def test_the_groups_come_in_decision_64s_order():
     body = _assembly()
-    marks = ['"ph:sparkle Atlas"', "buildMenuItemButton(select)", '"ph:link Connect"', '"ph:plus Add"', '"ph:export Share and export"', "buildMenuItemButton(archive)"]
+    marks = ['"ph:sparkle Atlas"', "buildMenuItemButton(move)", '"ph:link Connect"', '"ph:plus Add"', '"ph:sliders-horizontal Manage"', '"ph:export Share and export"', "buildMenuItemButton(archive)"]
     at = [body.index(m) for m in marks]
     assert at == sorted(at)
     assert body.count("rule()") == 3
@@ -35,12 +35,12 @@ def test_share_holds_who_reads_it_and_where_it_goes():
     share = TEXT[TEXT.index("const shareWords = [") :].split("\n", 1)[0]
     for word in ("Add to a document", "Add to a board or map", "Expand into a document", "Copy wiki link"):
         assert f'"{word}"' in share
-    assert "[select, move, headings, connections].includes(item)" in TEXT
+    assert "[select, move, headings, connections, ...manage].includes(item)" in TEXT
 
 
 def test_a_missing_row_is_skipped_not_thrown():
     """Review 5907752577: rows are found by label, so a renamed one was
     `undefined` and `buildMenuItemButton(undefined)` threw, emptying the menu."""
     body = _assembly()
-    assert "if (select) menu.appendChild(" in body and "if (move) menu.appendChild(" in body
+    assert "[select, ...manage].filter(Boolean)" in body and "if (move) menu.appendChild(" in body
     assert "[connections, headings, ...connect].filter(Boolean)" in body
