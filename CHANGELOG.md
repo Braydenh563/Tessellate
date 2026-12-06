@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- L-ui-modernisation-385, 386: sheet stacking measured, not a defect; order pinned by a live test. L-ui-modernisation-385.
+- L-ui-modernisation-385, 386: sheet stacking measured, not a defect; order pinned by a live test. L-ui-modernisation-386.
 - The month-summary test reads the activity recap's head. L-chat-337.
 - Warm the insight and read routes' cold costs after unlock. L-general-169.
 - The asker's own thinking is never a search subject. L-chat-338.
