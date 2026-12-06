@@ -464,16 +464,16 @@ FRONT_TOPICS: list[dict] = [
             "new list", "tick off", "cross off", "how far am i", "finish a goal",
         ),
         "body": (
-            "Notes, Goals holds your goals and lists, a card each. A goal has steps you tick "
-            "off, a progress bar and an optional target day; a list is for shopping, packing "
-            "or anything you cross off. New goal and New list add one; the add "
+            "Notes, Goals holds your goals and lists. A goal has steps you tick "
+            "off, a progress bar and an optional target day; a list is for anything "
+            "you cross off. New goal and New list add one; the add "
             "line at the foot of a card adds a step, the box ticks it and the cross removes "
             "it. A card's menu renames it, sets the target day, finishes or reopens it, or "
-            "deletes it with Undo. The bar picks All, Goals, Lists or Finished, with a count "
-            "on each. Chat does the same in words, with no model too, each waiting for "
-            "Confirm with Undo: make a goal called Learn Spanish with steps vocab and "
+            "deletes it. The bar picks All, Goals, Lists or Finished. "
+            "Chat does the same in words, with no model too, each with "
+            "Confirm and Undo: make a goal called Learn Spanish with steps vocab and "
             "verbs, add grammar to the Learn Spanish goal, tick vocab on the Learn Spanish "
-            "goal, finish (or delete) the Learn Spanish goal; add milk to the shopping list, how far "
+            "goal, finish the Learn Spanish goal, delete the Learn Spanish goal; add milk to the shopping list, how far "
             "am I on my goals. With no model, "
             "what goals do I have lists each with X of Y done, and what's left on a goal "
             "names its open steps; with no goals here, notes tagged or titled goal answer. "
