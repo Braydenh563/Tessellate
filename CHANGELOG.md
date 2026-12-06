@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The lazy bundle route serves only files its own folder listing names (CodeQL path injection); dead re-exports dropped.
+- Skills and the Timeline load on first use: boot reads 86 KB less script. L-general-153 (part).
+- Timeline scroll holds row hover fades: style recalc 198 to 129 ms, root repaints 101 to 37. L-general-160 (part).
+- Help and Tools fold their groups; the palette's first key no longer builds Settings. L-ui-modernisation-384 (part).
+- The graph builds its line-hit grid at rest and samples big layers cheaply while moving. L-graph-37 (part).
 - Trace's "Generate from path" says how every note joins the next. L-graph-53.
 - The diagram ask box keeps a pie value written as a percent and a Gantt task hung under the title. L-chat-374.
 - Count_notes takes a query and counts matches only, private excluded. L-chat-373.
