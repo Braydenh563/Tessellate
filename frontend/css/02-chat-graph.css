@@ -1278,6 +1278,21 @@ body.graph-fullscreen-on .sidebar-panel {
 .graph-stats {
   margin: 0;
 }
+/* L-graph-32: the focus chip is the note's name and the one way out. The name gives way first, so Show all
+   never leaves the dock's row. */
+.graph-focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.graph-focus-name {
+  max-width: 14rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .legend-item {
   margin-right: 0.8rem;
 }

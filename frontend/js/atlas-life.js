@@ -489,22 +489,40 @@
   //: every drift (atlas-lazy.css, and the ring loops below). It waits five
   //: seconds after the first look so the entrance, which is always heavy, is
   //: not what it times, and looks again once a minute while it is not lite.
+  //: **And an idle figure that is not resting is timed too** (L-ui-modernisation-318, the owner's log: the main thread at 905
+  //: to 959 ms of every second for ten seconds with no input, the corner Atlas on "Motion at rest: mains" or "always", which
+  //: play every loop by script: `nameMarkBuddyTempo` 7.5 times a second, `atlasTailFrame` every beat, headless 289 ms/s,
+  //: 138 with the lite set). The walk's look above never saw it: nothing was walking. Now, with no input for two seconds
+  //: and the rest not holding, the same frames are timed; slow ones engage the lite set, and a second slow look with lite
+  //: already on sheds to the rest (`atlasTailCalm.rest.shed`, for the visit, as lite is): the loops hold as under "still",
+  //: and the first input plays them. A machine that runs the full figure well never sees either.
   const atlasBudget = { at: 0, last: null, born: 0 };
+  const ATLAS_MOVING = '#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]';
+  //: Nobody is at the figure and its mode does not hold the loops: what a "mains" or "always" figure costs the page at idle.
+  //: **Never under "still"** (companionperf, CI: atlas idle +0.290 ms a frame against 0.2): the first two quiet seconds of a still figure are
+  //: not at rest yet, and timing them put a frame loop in the idle window; a figure that will rest in a moment is not timed.
+  function atlasIdleTimed() {
+    const rest = atlasTailCalm.rest;
+    return !rest.on && !rest.holds() && rest.quiet() && !rest.moveAt && !rest.stirLater && !!document.querySelector("#nm-buddy") && !document.querySelector("#nm-buddy.nm-buddy-dragging");
+  }
   function atlasFrameBudget(now) {
     const root = document.documentElement;
     atlasBudget.born ||= now;
-    if ((atlasBudget.at && now - atlasBudget.at < 60000) || root.hasAttribute("data-atlas-lite")) return;
+    if ((atlasBudget.at && now - atlasBudget.at < 60000) || atlasTailCalm.rest.shed) return;
     //: Only a moving figure is timed (the walk and the acts, `atlasBreathFrame.hot`): a look at rest read 60 fps and held the
     //: next one a minute back, so a walk that began after it ran unmeasured (L-world-class-771: 49.7 fps at 4x, lite not engaged).
-    if (!document.querySelector('#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]')) return;
+    //: An idle one is timed only while it is not resting (above); the lite set judges the walk once, the idle look twice.
+    const lite = root.hasAttribute("data-atlas-lite");
+    const idle = !document.querySelector(ATLAS_MOVING);
+    if (idle ? !atlasIdleTimed() : lite) return;
     //: The entrance's five seconds run from the figure's first frame, not from the first look at it moving.
     const wait = Math.max(0, 5000 - (now - atlasBudget.born));
     atlasBudget.at = now;
     const run = { last: 0, start: 0, n: 0, sum: 0, long: 0 };
     const step = (t) => {
       if (document.hidden || document.querySelector("#nm-buddy.nm-buddy-dragging")) return;
-      //: A frame counts while the figure moves; a walk that ends mid-look leaves the rest out.
-      if (run.last && document.querySelector('#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]')) {
+      //: A frame counts while the figure moves (or idles); a walk that ends mid-look leaves the rest out.
+      if (run.last && (idle ? atlasIdleTimed() : document.querySelector(ATLAS_MOVING))) {
         run.n += 1;
         run.sum += t - run.last;
         if (t - run.last > 32) run.long += 1;
@@ -515,8 +533,17 @@
         next();
         return;
       }
-      atlasBudget.last = { n: run.n, mean: run.n ? +(run.sum / run.n).toFixed(1) : 0, long: run.long };
-      if (run.n >= 20 && (run.sum / run.n > 21 || run.long / run.n >= 0.2)) root.setAttribute("data-atlas-lite", "");
+      atlasBudget.last = { n: run.n, mean: run.n ? +(run.sum / run.n).toFixed(1) : 0, long: run.long, idle };
+      if (run.n >= 20 && (run.sum / run.n > 21 || run.long / run.n >= 0.2)) {
+        if (!root.hasAttribute("data-atlas-lite")) {
+          root.setAttribute("data-atlas-lite", "");
+          //: An idle figure found slow looks again in eight seconds, with the lite set on: still slow, it rests.
+          if (idle) atlasBudget.at = performance.now() - 52000;
+        } else if (idle) {
+          atlasTailCalm.rest.shed = true;
+          atlasTailCalm.rest.stir();
+        }
+      }
       //: Too few moving frames to judge: look again in five seconds, not a minute.
       else if (run.n < 20) atlasBudget.at = performance.now() - 55000;
     };
@@ -707,7 +734,7 @@
         }, () => {});
       }
     }
-    return r.mode === "still" || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    return r.mode === "still" || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
   };
   //: At rest: a corner companion, in a calm lower-body state, not walking, doing no act, and two seconds from the last input.
   //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the

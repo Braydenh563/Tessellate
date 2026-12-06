@@ -250,7 +250,7 @@
     // this is thousands of number comparisons and no allocation, not the
     // quadtree it looks like it wants.
     const labelRank = (node) =>
-      node.id === s.hoveredId || node.id === gcKeyboardId(s) || node.id === hl.current
+      node.id === s.hoveredId || node.id === gcKeyboardId(s) || node.id === hl.current || node.id === f.focusId
         ? 0
         : hl.active && hl.searchOk(node)
           ? 1

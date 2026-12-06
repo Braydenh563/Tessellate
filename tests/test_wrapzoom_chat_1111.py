@@ -54,8 +54,8 @@ def test_the_selection_dock_keeps_one_row_by_losing_its_words():
 
 def test_the_map_dock_keeps_one_row_with_a_highlight_on():
     """Clear highlight's 144px sent the actions to a second row at 768."""
-    for word in ("Clear highlight", "Exit focus"):
-        assert f'<span class="dock-word">{word}</span></button>' in HTML
+    #: Exit focus left the dock for the focus chip (L-graph-32: one way out, and the chip names the note).
+    assert '<span class="dock-word">Clear highlight</span></button>' in HTML
     assert '.dock[data-dock-name="graph"] .dock-find .dock-word' in GRAPH_CSS
     band = GRAPH_CSS[GRAPH_CSS.index("@media (min-width: 600px) and (max-width: 1099.98px) {\n  .dock[data-dock-name=\"graph\"] > .dock-find") :]
     assert "flex-basis: 8rem" in band[: band.index("\n}\n")]

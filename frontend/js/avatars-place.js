@@ -241,6 +241,32 @@
   }
   nmbTickArm(1500);
 
+  //: **Layout churn is not a reason to move** (L-ui-modernisation-317, the owner: "the in-app companion kept moving
+  //: constantly as I was flicking through multiple documents and views on the document editor"; 390x844, 10 documents
+  //: and 20 view switches in 15 s: 15 moves, "its perch went" and "covering a control" for each view's toolbar). The two
+  //: reasons a look moves it for what the layout did, its perch gone and a control under it, wait until it has held for
+  //: `NMB_COVER_HOLD_MS` without a clear look in between (a view switch settles inside it), and happen once in
+  //: `NMB_MOVE_GAP_MS` at most. The look asks again when the wait is up. A modal cover and a drag are not here.
+  const NMB_COVER_HOLD_MS = 600;
+  const NMB_MOVE_GAP_MS = 3000;
+  function nmbChurnClear(kind) {
+    if (nmb.churn) nmb.churn[kind] = 0;
+  }
+  function nmbChurnGate(kind) {
+    const now = performance.now();
+    const c = (nmb.churn = nmb.churn || { last: -Infinity });
+    if (!c[kind]) c[kind] = now;
+    const wait = Math.max(NMB_COVER_HOLD_MS - (now - c[kind]), NMB_MOVE_GAP_MS - (now - c.last));
+    if (wait > 0) {
+      clearTimeout(nmbFollow.recheck);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, wait + 30);
+      return false;
+    }
+    c[kind] = 0;
+    c.last = now;
+    return true;
+  }
+
   //: Where it is now still does: on screen, not lost, not held off its
   //: panel, not over a control, and on something.
   function nameMarkBuddyStillGood(obstacles) {
@@ -356,6 +382,7 @@
         nmb.owed = "its perch went";
         return;
       }
+      if (!nmbChurnGate("perch")) return;
       nmb.unheldAt = Date.now();
       nmb.moves = (nmb.moves || 0) + 1;
       nmb.moveWhy = "its perch went";
@@ -363,6 +390,7 @@
       nameMarkBuddyPerchGone(buddy, tab);
       return;
     }
+    nmbChurnClear("perch");
     //: Near its shape first (`nameMarkBuddyNear`): the whole tab's controls
     //: only once one is under it, to find the nearest clear place.
     //: **A head the shutter has cut is not over what is under the cut** (INBOX 1598, the owner: "I scrolled down and up
@@ -393,8 +421,12 @@
     const under = nameMarkBuddyFaceControls(buddy, cut);
     //: Kept for `nameMarkBuddyNextSpot`, so the beat does not put it back where this look just moved it from (L-general-113).
     if (under.length) nmb.faceBoxes = { tab, key: `${innerWidth}x${innerHeight}`, at: performance.now(), boxes: under };
-    if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) return;
+    if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) {
+      nmbChurnClear("cover");
+      return;
+    }
     nmb.lastClear = null;
+    if (!nmbChurnGate("cover")) return;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
     const aside = nameMarkBuddyStepAside(here, obstacles);

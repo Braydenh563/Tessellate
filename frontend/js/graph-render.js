@@ -89,6 +89,23 @@ function initGraphGroups() {
 //: "Focus" action, narrow the graph to the notes within two links of one
 //: note, and nothing on screen said so or undid it. This chip beside the
 //: dock's count says what the graph is showing and "Show all" restores it.
+//: **It names the note** (L-graph-32, the owner: "I cant even remember which note I focused on"): Around
+//: "title", the whole title in the tooltip, a click on the name centres the note. Its dot wears the open
+//: card's ring and its label (graph-canvas-frame.js `focusId`). This is the one way out: the dock's separate
+//: Exit focus button is gone.
+function graphFocusName() {
+  const node = typeof gcTab !== "undefined" && gcTab.byId ? gcTab.byId.get(graphFocusModeId) : null;
+  return node?.preview || (graphFocusNamed?.id === graphFocusModeId ? graphFocusNamed.title : "") || "";
+}
+
+function graphExitFocus() {
+  graphFocusModeId = null;
+  recordTabVisit("graph", null);
+  graphSyncFocusChip();
+  renderGraph();
+  toast(voiceLine("done", "Exited Focus Mode"));
+}
+
 function graphSyncFocusChip() {
   document.getElementById("graph-focus-section")?.classList.toggle("hidden", !graphFocusModeId);
   const stats = document.getElementById("graph-stats");
@@ -99,22 +116,34 @@ function graphSyncFocusChip() {
     return;
   }
   if (!chip) {
-    chip = document.createElement("button");
-    chip.type = "button";
+    chip = document.createElement("span");
     chip.id = "graph-focus-chip";
-    chip.className = "ghost small graph-focus-chip";
-    chip.title = "The graph is showing only the notes near one note (Focus, in the gear, sets how far). Show every note again.";
+    chip.className = "graph-focus-chip";
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "ghost small graph-focus-name";
+    name.addEventListener("click", () => {
+      const node = typeof gcTab !== "undefined" && gcTab.byId ? gcTab.byId.get(graphFocusModeId) : null;
+      if (node) graphPanToNode(node);
+    });
+    const exit = document.createElement("button");
+    exit.type = "button";
+    exit.id = "graph-focus-exit";
+    exit.className = "ghost small";
+    exit.title = "The graph is showing only the notes near one note (Focus, in the gear, sets how far). Show every note again.";
     const icon = document.createElement("i");
     icon.className = "ph ph-x ph-lead";
     icon.setAttribute("aria-hidden", "true");
-    chip.append("Around one note", icon, " Show all");
-    chip.addEventListener("click", () => {
-      graphFocusModeId = null;
-      graphSyncFocusChip();
-      renderGraph();
-    });
+    exit.append(icon, " Show all");
+    exit.addEventListener("click", graphExitFocus);
+    chip.append(name, exit);
     stats.after(chip);
   }
+  const title = graphFocusName();
+  const name = chip.querySelector(".graph-focus-name");
+  const text = title ? `Around “${title}”` : "Around one note";
+  if (name.textContent !== text) name.textContent = text;
+  name.title = title ? `${title}. Centre the map on this note.` : "Centre the map on this note.";
 }
 
 function graphCalmScheme() {
@@ -729,7 +758,7 @@ function applyGraphHighlight(cheap) {
   graphSearchRefresh(query);
   // Reported: no way to cancel the "≈ Similar" highlight - it only ever
   // reset as a side effect of something else (typing over it, or a full
-  // refresh). Same shape as #graph-focus-clear: shown exactly while there's
+  // refresh). Same shape as the focus chip: shown exactly while there's
   // something to clear, synced here since this is the one function every
   // path that sets or resets graphHighlightIds already runs through.
   $("graph-highlight-clear")?.classList.toggle("hidden", !graphHighlightIds);

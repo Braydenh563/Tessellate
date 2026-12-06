@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Companion, the corner figure no longer re-perches for each editor view or document you flick through: a perch gone or a control under it must hold for 0.6 s before it moves, and layout moves come once in 3 s at most (390 wide, 10 documents and 20 view switches in 15 s: 15 moves to 4, 83 position changes to 18; 1024 wide: 23 moves to 5). L-ui-modernisation-317.
+- Companion, the idle frame timing added for L-ui-modernisation-318 no longer runs under "Still when idle" (its first two quiet seconds were timed, a frame loop inside companionperf's idle window): Atlas idle +0.129 to +0.092 ms a frame, CI had 0.290 against 0.2.
+
+- Companion, Motion at rest on "Alive on mains power only" or "Always alive": an idle figure on a computer too slow for it now engages the lite set and, still slow eight seconds later, goes still as under "Still when idle" until the next input (frames timed with nothing walking; a fast computer never sees either). L-ui-modernisation-318.
+
+- Graph, Focus on a note: the chip beside the count reads Around “title” (the whole title on hover, a click centres the note), the focused note keeps a ring and its name, and Show all is the one way out (the dock's separate Exit focus button is gone). L-graph-32.
+
 ## [0.8.0] - 2026-12-06
 
 ### Highlights

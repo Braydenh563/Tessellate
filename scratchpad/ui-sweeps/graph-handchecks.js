@@ -44,7 +44,7 @@ const {boot} = require(process.cwd() + "/scratchpad/ui-sweeps/lib.js");
     const local = gcTab.nodes.length;
     const chip = Boolean(document.getElementById("graph-focus-chip"));
     t = performance.now();
-    document.getElementById("graph-focus-chip").click();
+    document.getElementById("graph-focus-exit").click();
     await new Promise((r) => setTimeout(r, 50));
     await (window.graphDrawing || Promise.resolve());
     for (let i = 0; i < 100 && gcTab.nodes.length !== global; i++) await new Promise((r) => setTimeout(r, 50));

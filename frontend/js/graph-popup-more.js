@@ -468,8 +468,9 @@ function graphPopupActionList(entry) {
       run: async () => {
         if (!(await closeGraphPopup())) return;
         graphFocusModeId = entry.id;
+        graphFocusNamed = { id: entry.id, title: entry.title || clipText(notePreviewText(entry.content), 60) };
         recordTabVisit("graph", `focus:${entry.id}`);
-        $("graph-focus-clear")?.classList.remove("hidden");
+        graphSyncFocusChip();
         renderGraph();
         toast("Focus Mode active. Showing local neighborhood.");
       },

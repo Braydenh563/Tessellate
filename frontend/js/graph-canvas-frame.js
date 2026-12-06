@@ -120,8 +120,10 @@
         : gcKeyboardId(s) != null
           ? gcKeyboardId(s)
           : openId;
+    //: **The note Focus is on** (L-graph-32): ringed and named like the note whose card is open, while the map is narrowed to it.
+    const focusId = s.size === "full" && graphFocusModeId ? graphFocusModeId : null;
     const f = {
-      s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, scoreFor,
+      s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, focusId, scoreFor,
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
     };
     gcDrawEdges(f);
@@ -309,7 +311,7 @@
   }
 
   function gcCollectNodes(f) {
-    const { s, k, over, layer, hl, inView, fadeStep, labelsOn, openId } = f;
+    const { s, k, over, layer, hl, inView, fadeStep, labelsOn, openId, focusId } = f;
     // --- nodes --------------------------------------------------------------
     // Two batched fills per colour (halo, then core) and one batched stroke for
     // the ordinary ring. Only the handful of nodes that are hovered, matched,
@@ -366,7 +368,7 @@
       //: `marked` is the keyboard's note, the open card's and the search's current
       //: hit, which take the offset focus ring; a note only pointed at is told by
       //: its own colour.
-      const marked = node.id === gcKeyboardId(s) || node.id === openId || node.id === hl.current;
+      const marked = node.id === gcKeyboardId(s) || node.id === openId || node.id === focusId || node.id === hl.current;
       const focused = marked || node.id === s.hoveredId;
       node._marked = marked;
       //: The note the keyboard just left keeps its ring while it shrinks back,
