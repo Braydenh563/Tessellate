@@ -104,6 +104,9 @@ GAITS = {"masculine": "float", "feminine": "float"}
 CORE_GROW = 5
 #: Posed frames kept (a pose is a squash, a lean, a lag): the least recently used go.
 POSED_KEEP = 40
+#: Straight pictures the pose warp reads, kept: the idle cycle and the stand family, so a figure at rest never resizes one
+#: (L-ui-modernisation-368: 8 were kept, every idle draw re-ran a LANCZOS resize, 1.7 ms at dpi 96).
+POSE_IMAGES_KEPT = IDLE_COUNT + 8
 #: Plain frames kept at the size in use, the least recently used going first (the size handle's bound).
 FRAME_KEEP = 50
 #: Horizontal strips a pose is warped in.
@@ -450,7 +453,7 @@ class SpriteSet:
             width, height = self.size(dpi)
             image = image.resize((width, height), Image.Resampling.LANCZOS) if (width, height) != image.size else image
             self._pose_kept[key] = image
-            while len(self._pose_kept) > 8:
+            while len(self._pose_kept) > POSE_IMAGES_KEPT:
                 del self._pose_kept[next(iter(self._pose_kept))]
         return image
 
