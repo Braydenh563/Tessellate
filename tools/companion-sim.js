@@ -58,7 +58,7 @@ const ROOT = location.protocol === "file:" ? "../frontend/" : "/";
     el.onerror = () => no(new Error(`could not load ${src}`));
     document.head.appendChild(el);
   });
-  script("js/prefs.js").then(() => script("js/avatars.js")).then(() => script("js/atlas.js")).then(() => ensureModule("atlasMotion")).then(boot).catch((e) => { document.getElementById("status").textContent = e.message; });
+  script("js/prefs.js").then(() => script("js/avatars.js")).then(() => script("js/atlas.js")).then(() => ["js/atlas-classic.js", "js/atlas-geo.js", "js/atlas-looks.js", "js/atlas-parts.js", "js/atlas-body.js"].reduce((p, f) => p.then(() => script(f)), Promise.resolve())).then(() => ensureModule("atlasMotion")).then(boot).catch((e) => { document.getElementById("status").textContent = e.message; });
 })();
 
 function boot() {

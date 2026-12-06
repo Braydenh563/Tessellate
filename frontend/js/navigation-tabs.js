@@ -7,18 +7,10 @@ async function switchTab(name) {
   SURFACES.idleArm();
   infoOff();
   usageCount(`tab:${name}`);
-  // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed
-  // "before every rebuild" in graph.js, never on navigating away), so its tick handler kept costing real main-thread
-  // time on every *other* tab until its own alpha naturally decayed. Under
-  // 6x CPU throttling on a 120-note graph: busy time on the Dashboard tab
-  // measured 21% before ever opening Graph, 58% immediately after leaving
-  // it, decaying back to ~20% only after roughly 12 more seconds, a
-  // background cost with no relation to whatever tab the person actually
-  // switched to, and easily misread as "the app feels slow" generally
-  // rather than traced back to the Graph tab. `graphSimulation?.stop()` is
-  // safe to call unconditionally on leaving: `renderGraph()` already
-  // creates a fresh simulation on the next visit regardless of whether the
-  // old one was still running or already stopped.
+  // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed before a rebuild), so its
+  // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
+  // graph, Dashboard busy time measured 21% before opening Graph, 58% right after leaving it, back to ~20% only ~12s
+  // later: easily misread as "the app feels slow". Stopping on leave is safe: `renderGraph()` makes a fresh simulation.
   const leavingGraph = prefs.get("activeTab", null) === "graph" && name !== "graph";
   //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
   //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
