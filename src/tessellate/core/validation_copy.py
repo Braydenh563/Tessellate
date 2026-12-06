@@ -36,6 +36,7 @@ LABELS: dict[str, str] = {
     "content": "text",
     "category": "name",
     "q": "search",
+    "up_to": "turn to stop at",
     #: The bench's body: "The models is missing." (L-general-150).
     "models": "model list",
     "session_idle_ttl_minutes": "idle sign-out time in minutes",

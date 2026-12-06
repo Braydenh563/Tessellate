@@ -68,3 +68,8 @@ def test_one_memory_cap_in_the_field_the_route_and_the_tool(client):
     assert str(memory.MAX_PREFERENCE_CHARS) in over.json()["detail"]
     ok = client.post("/memory", json={"content": "x" * memory.MAX_PREFERENCE_CHARS})
     assert ok.status_code == 201
+
+
+def test_an_up_to_field_is_named_by_its_label_not_its_code_name():
+    assert validation_copy.sentence("float_parsing", "up_to") == "Check the turn to stop at and try again."
+    assert "up to" not in validation_copy.sentence("float_parsing", "body.up_to")
