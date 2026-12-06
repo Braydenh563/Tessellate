@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 19 | 0 | 0 | 0 | 19 |
+| general | 0 | 3 | 0 | 0 | 0 | 3 |
+| all | 0 | 16 | 0 | 0 | 0 | 16 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -42,8 +42,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-335** `ui-modernisation` open, M: Editing cost grows with the notebook: edit swaps one row, per-keystroke work debounced and scoped to the edited note. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: 4x CPU: inline edit open 1,187 ms at 221, 1,538 ms at 500 (whole list re-rendered; renderEditForm forced layout 136 ms); typing 23 chars 897 ms of long tasks at 221, 2,406 ms at 500 (note-edit-panels.js:559, documents-wiring.js mirror)
-- [ ] **L-ui-modernisation-345** `ui-modernisation` open, S: Lazy surfaces (diagram builder, OCR workspace) block on open: paint the frame first, build the rest in idle slices. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: longtask: diagram builder open 129-183 ms plus 53-69 ms; OCR workspace 80 and 51 ms (1440, unthrottled)
 - [ ] **L-ui-modernisation-367** `ui-modernisation` open, M: Companion placement and pointer reads force layout on a page the last act dirtied (chip, Library press, dashboard hover), plus follow-on from L-ui-modernisation-319. From agent atlas-1206 lag probe 2026-12-06. Evidence: 4x CPU, event timing: chip pointerup 200 to 272 ms and click proc 38 to 72 ms (nameMarkBuddyHeadAt getBoundingClientRect 494 ms inclusive in a 6-chip profile, forced layout of the page the act just dirtied; avatars-notice.js onpointermove forced 108 ms); Library tab press frame 1133 ms (app.js Response.json.then 703 ms, forced 563 ms); nameMarkBuddyAfterCleanTask 287 ms forced 259 ms; dash-grid pointerout 120 to 152 ms on a near-empty dashboard (the owner's 952 ms needs a full dashboard); library-links onload forced layout not reproduced (11 ms, forced 0)
 
 ## timeline
@@ -53,7 +51,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## general
 - [ ] **L-general-152** `general` open, M: Nothing is unmounted when a surface closes, so the page grows all session. From deep audit 2026-12-06 perf #1 (high, run). Evidence: Elements 2,156 at boot, 8,949 after one visit to each of the 7 tabs, 14,340 after Settings open and close (Settings leaves about 5,391 elements and 580 listeners mounted), about 21,800 after one board open and back (about 7,300 elements and 3,480 listeners stay), 23,257 to 23,601 after one document. JS listeners 974 to 9,411, heap 7.4 MB to 32 to 40 MB. The app's own `lag.log` shows nodes going 93
 - [ ] **L-general-153** `general` open, M: 70 percent of the script bytes loaded at boot are in functions that never run before a gesture. From deep audit 2026-12-06 perf #2 (high, run). Evidence: Precise coverage on the landing tab, 14 s after load, no input: 1,179,119 bytes served, 820,673 in functions never called (1,843 of 2,509 functions). Largest eager files only a gesture reaches (never-run share, wire bytes): `editor.js` 92% (17.3 KB), `timeline.js` 93% (14.5 KB) and `timeline-scrubber.js` 96% (5.9 KB), `palette.js` 88% (10.5 KB), `capture-ask.js` 90% (9.8 KB), `skills.js` 90% (8.0 
-- [ ] **L-general-154** `general` open, M: The first focus of any note box or the chat input downloads the whole Library and documents bundle. From deep audit 2026-12-06 perf #3 (high, run). Evidence: One focus: 203 to 204 requests, 1,547 KB (122 `documents-*` files, 38 `library-*`, CodeMirror 291,474 bytes); 88 files are requested twice (the low-priority `fetch` prefetch in `frontend/js/library-contents-more.js:440-452`, then the script tag). Typing then starts the grammar worker, which pulls `/vendor/harper/harper_wasm_slim_bg.wasm`: 15,935,196 bytes, 8,044,456 gzipped. Measured: first captur
 - [ ] **L-general-160** `general` open, M: Timeline scroll is the heaviest scroll in the app and has no row. From deep audit 2026-12-06 perf #9 (med, run). Evidence: 15 wheel ticks: 824 to 1,152 ms CPU, 140 to 173 style recalcs (312 to 470 ms), 90 to 102 forced layouts (97 to 134 ms), 49 tasks over 50 ms at 4x at 2,000 notes. The reads run inside an animation-frame callback; first open of the tab forces 98 layouts for 62 ms.
 
 ## Owner calls

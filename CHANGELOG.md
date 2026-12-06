@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The Diagram builder's doors compile Mermaid on intent. L-ui-modernisation-345.
+- A note's Edit button warms the editor's bundle and engine. L-ui-modernisation-335.
+- Graph, library and the editor warm on intent, never in idle. L-general-154.
 - Chat turn tasks measured under 100 ms; end-of-turn focus does not scroll. L-ui-modernisation-353.
 - Notes first page is a screenful, filter folds kept, capture focus does not scroll. L-ui-modernisation-336.
 - Sweep drives every documents row into the tray, a note and a board. L-documents-176.
