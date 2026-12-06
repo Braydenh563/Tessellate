@@ -26,8 +26,11 @@ def test_switching_to_the_feed_view_lands_on_today() -> None:
     the feed with scrollTop 0, so the seven empty days ahead filled the window
     and Today sat 415 px down (measured at 2000x1250). The view switch and the
     bucket picker land on Today as a fresh read does."""
-    seg = JS[JS.index('$("timeline-view-seg").addEventListener("click"') :]
-    seg = seg[: seg.index("\n});")]
+    # The press handler moved to timeline-scrubber.js as `onTimelineViewPress`, wired by the same click listener.
+    scrubber = frontend_text("timeline-scrubber.js")
+    assert '$("timeline-view-seg").addEventListener("click", onTimelineViewPress)' in scrubber
+    seg = scrubber[scrubber.index("function onTimelineViewPress(") :]
+    seg = seg[: seg.index("\n}\n")]
     assert 'mode === "feed"' in seg and "timelineScrollToToday()" in seg
     scale = JS[JS.index('$("timeline-scale").addEventListener("change"') :]
     scale = scale[: scale.index("\n});")]

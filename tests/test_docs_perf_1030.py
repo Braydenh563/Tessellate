@@ -115,7 +115,7 @@ def test_a_long_document_waits_longer_for_its_facts_and_the_prose_window_is_the_
     """D20: the wait grows with the text (one pass per burst, not per key), and the
     prose pass reads 14,000 characters around the view, not the 30,000 it once did."""
     source = frontend_text("documents.js") + (JS / "documents-view.js").read_text(encoding="utf-8")
-    assert "return len > 120000 ? 600 : len > 40000 ? 300 : 120;" in _function(source, "function docFactsDelay(")
+    assert "return len > 300000 ? 1500 : len > 120000 ? 600 : len > 40000 ? 300 : 120;" in _function(source, "function docFactsDelay(")
     window = _function(source, "function docProseWindow(")
     assert "const view = 14000;" in window and "DOC_PROSE_WINDOW_CHARS / 2" not in window
 
