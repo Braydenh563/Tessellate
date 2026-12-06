@@ -57,3 +57,18 @@ def test_the_defining_note_leads_with_its_facts(client, notebook, question):
     assert "written from" not in text, text
     first = next(r["note_id"] for e in out["grounding"] for r in e.get("sentences") or [] if r.get("note_id"))
     assert first == notebook["Mossy the moss monster"], (text, first)
+
+
+GYM = [("Gym routine\n\nMonday push, Wednesday pull, Friday legs.", "2026-09-01T09:00")] + [(f"Gym log {i}\n\nGym session {i}, bench and rows.", f"2026-11-{i + 1:02d}T09:00") for i in range(1, 11)]
+
+
+def test_a_capped_summary_keeps_the_defining_note(client, session):
+    ids = {}
+    for content, when in GYM:
+        entry = manager.create_entry(session, content)
+        entry.created_at = entry.updated_at = datetime.fromisoformat(when)
+        session.commit()
+        ids[content.split("\n", 1)[0]] = entry.id
+    out = _ask(client, "summarise my gym notes", history=[])
+    cited = {r.get("note_id") for e in out.get("grounding", []) for r in e.get("sentences") or []}
+    assert "Gym routine" in out["text"], out["text"]
