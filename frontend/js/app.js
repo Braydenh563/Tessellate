@@ -1246,7 +1246,7 @@ function confirmDialog(message, options = {}) {
 // Resolves to the trimmed text, or "" for cancel/empty. "" rather than null so
 // every caller's guard is the same shape as the confirm one.
 //: `segment`, when given, adds **one** segmented control under the field: `{label, options: [{value, label, title}], value}`. The dialog then resolves `{text, choice}` instead of a bare string.  One extra control in the dialog that already exists, rather than a second dialog after this one. CLAUDE.md records why in as many words: bookmark URL editing was reported broken five times while working end-to-end every time, and the fault was never the handler, "a second modal that only appears *after* you commit the first is a bad way to expose a second field". Naming a new board and saying what kind of board it is are one decision.
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel" } = {}) {
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text" } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -1265,7 +1265,9 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     overlay.setAttribute("aria-labelledby", text.id);
     head.appendChild(text);
     const input = document.createElement("input");
-    input.type = "text";
+    //: `type: "date"` asks for a day: the page watcher gives it the date field recipe (`enhanceDateField`:
+    //: a month grid, a typed phrase read by ai/when, Today and Clear).
+    input.type = type;
     input.value = initial;
     input.setAttribute("aria-label", message);
 

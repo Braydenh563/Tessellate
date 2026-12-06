@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9461, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3762, tests 27148, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3763, tests 27153, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
-## Frontend functions (9461)
+## Frontend functions (9463)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -46,18 +46,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1146 |
 | `confirmVerb` | frontend/js/app.js:1134 |
-| `ensureModule` | frontend/js/app.js:1653 |
+| `ensureModule` | frontend/js/app.js:1655 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:738 |
 | `initAuth` | frontend/js/app.js:751 |
-| `installStandIns` | frontend/js/app.js:1839 |
-| `lazyAssetStamp` | frontend/js/app.js:1610 |
-| `lazyScript` | frontend/js/app.js:1628 |
+| `installStandIns` | frontend/js/app.js:1841 |
+| `lazyAssetStamp` | frontend/js/app.js:1612 |
+| `lazyScript` | frontend/js/app.js:1630 |
 | `lockFieldForPin` | frontend/js/app.js:647 |
 | `lockNow` | frontend/js/app.js:710 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1685 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1687 |
 | `promptDialog` | frontend/js/app.js:1249 |
 | `purgeLockedContent` | frontend/js/app.js:689 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -70,14 +70,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settleLockPrompt` | frontend/js/app.js:579 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:595 |
-| `smallButton` | frontend/js/app.js:1378 |
+| `smallButton` | frontend/js/app.js:1380 |
 | `spinnerEl` | frontend/js/app.js:1091 |
 | `stagePrimary` | frontend/js/app.js:1085 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:800 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1591 |
-| `wireBackdropClose` | frontend/js/app.js:1365 |
+| `whenScriptsLoaded` | frontend/js/app.js:1593 |
+| `wireBackdropClose` | frontend/js/app.js:1367 |
 
 ### frontend/js/prefs.js (8)
 
@@ -6119,25 +6119,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `showAskAsOf` | frontend/js/gesture-kit.js:369 |
 | `toggleDictation` | frontend/js/gesture-kit.js:392 |
 
-### frontend/js/goals-view.js (15)
+### frontend/js/goals-view.js (17)
 
 | Name | File:line |
 |---|---|
-| `addLine` | frontend/js/goals-view.js:129 |
+| `addLine` | frontend/js/goals-view.js:168 |
 | `change` | frontend/js/goals-view.js:31 |
-| `emptyState` | frontend/js/goals-view.js:180 |
-| `goalCard` | frontend/js/goals-view.js:148 |
+| `emptyState` | frontend/js/goals-view.js:219 |
+| `goalCard` | frontend/js/goals-view.js:187 |
 | `goalMenu` | frontend/js/goals-view.js:69 |
 | `historyBlock` | frontend/js/goals-view.js:57 |
-| `initGoalsView` | frontend/js/goals-view.js:230 |
-| `itemRow` | frontend/js/goals-view.js:113 |
-| `loadGoals` | frontend/js/goals-view.js:193 |
-| `makeOne` | frontend/js/goals-view.js:223 |
+| `initGoalsView` | frontend/js/goals-view.js:269 |
+| `itemRow` | frontend/js/goals-view.js:152 |
+| `loadGoals` | frontend/js/goals-view.js:232 |
+| `makeOne` | frontend/js/goals-view.js:262 |
 | `pickSetting` | frontend/js/goals-view.js:41 |
-| `removeGoal` | frontend/js/goals-view.js:93 |
+| `removeGoal` | frontend/js/goals-view.js:132 |
 | `send` | frontend/js/goals-view.js:21 |
+| `setDone` | frontend/js/goals-view.js:97 |
 | `targetWords` | frontend/js/goals-view.js:25 |
 | `toggleHistory` | frontend/js/goals-view.js:47 |
+| `useAgain` | frontend/js/goals-view.js:112 |
 
 ### frontend/js/graph-arrange-worker.js (12)
 
@@ -33888,7 +33890,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27148)
+## Tests (27153)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35524,6 +35526,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_global_scope_ratchet.py | 6 |
 | tests/test_glossary_b7.py | 7 |
 | tests/test_goal_agenda_l281.py | 4 |
+| tests/test_goal_finish_undo.py | 5 |
 | tests/test_goal_notes_l279.py | 9 |
 | tests/test_goal_remind_l292.py | 6 |
 | tests/test_goal_repeat_chat_l303.py | 9 |

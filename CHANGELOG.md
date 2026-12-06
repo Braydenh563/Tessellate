@@ -34,6 +34,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Goals: Finish and Reopen take Undo (the toast and Ctrl+Z) and the toast says a finished goal is under Show, Finished; a new "Use again" menu item makes an open copy with every step unticked (a finished goal as a template); Target day opens the date field (a month grid, a typed day like "next Friday", Today and Clear) in place of a year-month-day text box.
 - Changed: Settings, About reads "Tessellate" as its heading (the owner, 2026-12-06: decision 24 wins over INBOX 904); "Tessellate Notes" and "Tessellate for short" are gone, "Formerly MemoryMap AI." stays.
 - Fixed: a phone kebab sheet (the App menu below 600px) is no longer closed by a page scroll (CI deepflows SHARD=6, `find @390 light`, "element is not visible", twice): the sheet is fixed over the page, so `closeActionMenusOnScroll` leaves a menu with `_inSheet` open; the list settling after a note opened scrolled past the 200ms grace on a slow runner. Measured at 390: the sheet kept 11 of 11 rows after a 30px dashboard scroll; with the old rule, 0.
 - Fixed: a toast no longer covers Capture's Save at phone width (L-ui-modernisation-314): `toastLift` (status.js) lifts the toast box until its foot is a step above the capture commit row whenever it would overlap it, and gives the place back when the row is gone; a Settings history Undo toast (667 to 780) over Save (736 to 772) at 390 is now 567 to 681 and Save's centre answers `save-btn` (light and dark; 1440 untouched).

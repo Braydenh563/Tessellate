@@ -74,20 +74,59 @@
           const title = await promptDialog("Rename it", goal.title);
           if (title && title.trim() && title !== goal.title) await change(() => send(`/${goal.id}`, "PATCH", { title }), "rename that");
         } },
-        ...(goal.kind === "goal" ? [{ label: "ph:calendar-blank Target day", title: "Year-month-day, or empty for none", run: async () => {
-          const target = await promptDialog("Target day, as year-month-day (empty for none)", goal.target_date);
+        ...(goal.kind === "goal" ? [{ label: "ph:calendar-blank Target day", title: "Pick a day or type one, like next Friday", run: async () => {
+          const target = await promptDialog("Target day", goal.target_date, { type: "date" });
           if (target !== null && target !== undefined) await change(() => send(`/${goal.id}`, "PATCH", { target_date: target.trim() }), "set that day");
         } }] : []),
         ...(goal.kind === "goal" ? [{ label: "ph:flag Term", title: "Short, medium, long or someday", run: () => pickSetting(goal, "term", `Term of “${goal.title}”`, TERMS, "No term") }] : []),
         ...(goal.kind === "list" ? [{ label: "ph:repeat Repeat", title: "Roll over every day, week or month", run: () => pickSetting(goal, "repeat", `Repeat “${goal.title}”: ticks clear at each period and every line stays`, REPEATS, "Do not repeat") }] : []),
         ...(goal.repeat ? [{ label: `ph:clock-counter-clockwise ${goalsView.history.has(goal.id) ? "Hide history" : "History"}`, title: `${goal.periods} past ${goal.periods === 1 ? "period" : "periods"}`, run: () => toggleHistory(goal) }] : []),
         goal.done_at
-          ? { label: "ph:arrow-counter-clockwise Reopen", run: () => change(() => send(`/${goal.id}`, "PATCH", { done: false }), "reopen that") }
-          : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => change(() => send(`/${goal.id}`, "PATCH", { done: true }), "finish that") },
+          ? { label: "ph:arrow-counter-clockwise Reopen", run: () => setDone(goal, false) }
+          : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => setDone(goal, true) },
+        { label: "ph:copy Use again", title: "A new copy with every step unticked", run: () => useAgain(goal) },
         { label: `ph:trash Delete ${goal.kind}`, danger: true, run: () => removeGoal(goal) },
       ],
       `Menu for ${goal.title}`
     );
+  }
+
+  //: **Finish and Reopen take Undo** (the owner, 2026-12-06: "I pressed finish on a goal and it
+  //: dissappeared but I cant undo or ctrl z it"). A finished goal leaves the Open view for Finished,
+  //: so the toast says where it went, and Undo (the toast or Ctrl+Z) sets it back.
+  async function setDone(goal, done) {
+    const flip = (to) => send(`/${goal.id}`, "PATCH", { done: to }).then(loadGoals);
+    const ok = await send(`/${goal.id}`, "PATCH", { done }).catch((error) => {
+      toast(error.message || voiceLine("failed", done ? "finish that" : "reopen that"), true);
+      return null;
+    });
+    if (!ok) return loadGoals();
+    const where = done ? " It is under Show, Finished." : "";
+    offerUndo(done ? `Finished a ${goal.kind}` : `Reopened a ${goal.kind}`, `${done ? "Finished" : "Reopened"} “${goal.title}”.${where}`, () => flip(!done), () => flip(done));
+    return loadGoals();
+  }
+
+  //: **Use again** (the owner, 2026-12-06: "can I ... reuse them or copy them or have them as like a goals
+  //: template"): a new open copy with the same steps, term and repeat, every step unticked and no target day
+  //: (an old day would be past). Undo deletes the copy.
+  async function useAgain(goal) {
+    const make = () => send("", "POST", { title: `${goal.title} (again)`.slice(0, 200), kind: goal.kind, items: (goal.items || []).map((item) => ({ text: item.text })), term: goal.term || "", repeat: goal.repeat || "" });
+    let copy = await make().catch((error) => {
+      toast(error.message || voiceLine("failed", "copy that"), true);
+      return null;
+    });
+    if (!copy) return;
+    //: Undo deletes the copy; Redo makes it again (a new id), as Delete's Undo does.
+    offerUndo(`Copied a ${goal.kind}`, `Made “${copy.title}”, every step unticked.`, () => send(`/${copy.id}`, "DELETE").then(loadGoals), async () => {
+      copy = await make();
+      await loadGoals();
+    });
+    if (goalsView.state === "done") {
+      goalsView.state = "open";
+      const show = document.getElementById("goals-show");
+      if (show) show.value = "open";
+    }
+    await loadGoals();
   }
 
   async function removeGoal(goal) {
