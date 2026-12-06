@@ -76,6 +76,8 @@
       window.keepDocEditLocally?.();
       undoStoreClear();
     } else if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-undo");
+    //: Kept diagram pictures hold their words as well (mermaid-draw.js, L-documents-130).
+    if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-mermaid");
     const found = typedFields();
     const fields = Object.fromEntries(found.map((el) => [el.id, el.value]));
     //: A private note being edited keeps its text in this browser too (`note-edit-draft`, the
