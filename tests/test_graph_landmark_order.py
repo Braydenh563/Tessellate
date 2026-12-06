@@ -64,3 +64,21 @@ def test_the_shape_is_not_asked_of_every_note_each_frame():
     got = json.loads(out.stdout)
     assert got["got"] == got["expect"] == got["again"]
 
+
+
+def test_a_hover_frame_orders_only_its_lit_notes():
+    """L-graph-37: an over frame draws only the hover's lit notes, so its landmarks are those notes
+    sorted, not a walk of the map's whole cached order (the same notes, in the same order)."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = SCRIPT.replace(
+        "const f = {s, k: 0.2, labelsOn: true, labelZoom: 1};",
+        "const f = {s, k: 0.2, labelsOn: true, labelZoom: 1, over: true};"
+        " s._degreeOrder = {nodes, adj, n: nodes.length, e: 0, get order() { throw new Error('walked'); }};",
+    )
+    body = SRC[SRC.index("function gcDrawnOrder") : SRC.index("function gcPaintNodes")]
+    run = subprocess.run([node, "-e", script, body], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    assert out["got"] == out["expect"] == out["again"]

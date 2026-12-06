@@ -15,6 +15,11 @@
     return s._degreeOrder;
   }
 
+  function gcDrawnOrder(drawn, degree) {
+    const order = drawn.slice().sort((a, b) => degree(b) - degree(a));
+    return { order, degrees: order.map(degree) };
+  }
+
   function gcAddLandmarkLabels(f, labelled, drawn) {
     const { s, k, labelsOn, labelZoom } = f;
     //: The overview's landmarks: see GC_LABEL_LANDMARKS. Only when the zoom gate
@@ -65,7 +70,9 @@
         //: drawn note was the biggest self-time of a hover frame at 2,000 notes under 4x CPU). The order is
         //: rebuilt only when the notes or the links change, not on each frame.
         const want = count * GC_LABEL_SPARE_FACTOR;
-        const { order, degrees } = gcDegreeOrder(s, degree);
+        //: A hover frame draws only its lit notes: those few, sorted (stable, as the cached order is),
+        //: not a walk of the whole map's order past every unlit note (L-graph-37).
+        const { order, degrees } = f.over ? gcDrawnOrder(drawn, degree) : gcDegreeOrder(s, degree);
         let inDrawn = null; // built only once a lit note is found: a hover dims nearly every note
         pool = [];
         for (let i = 0; i < order.length && degrees[i] >= minDegree && pool.length < want; i++) {
@@ -527,6 +534,7 @@
     //: costs no frames at all.
     s.pathsStale = gliding && Boolean(s.glideMs);
     const busy = fading || gliding || s.bornPending;
+    if (over) s.overBusy = busy || easing;
     const namesOnly =
       labelBase && !othersFading && !gliding && !s.bornPending && !easing && !s.pillGhost && !s.simScoreLabels.length &&
       s.hoveredId == null && !s.layoutRunning && !s.dragNode;

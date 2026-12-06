@@ -138,10 +138,16 @@ def test_a_big_maps_hover_is_painted_on_its_own_small_layer():
     body = _between(JS, "function gcDrawComposed", "s.composed = true;")
     assert "const kept = layered && s.baseKeep && key.every((v, i) => v === s.baseKeep[i]);" in body
     assert "if (!kept) gcComposeBase(s, scene, t, layered ? 0 : shown);" in body
-    assert "if (!layered || !gcHoverLayerPaint(s, t)) gcDraw(s);" in body
+    assert "if (!layered || !gcHoverLayerPaint(s, t, scene, shown)) gcDraw(s);" in body
+    #: Each ease frame repainted the layer, a 12 to 33 ms commit a frame at 4x (8 with it hidden): a big
+    #: map's highlight lands at once, fades in by opacity, and the same highlight is not drawn again.
+    assert "if (layered) s.hoverEase = 1;" in body and "layered ? 1 : step" in body
+    assert "s.paintFade = layered ? 1 : step;" in body
     paint = _between(JS, "function gcHoverLayerPaint", "function gcComposeBase")
     assert "const box = gcHoverBox(s, t);" in paint and "s.ctx = ctx;" in paint and "s.ctx = main;" in paint
     assert 'gcOverCanvas(s, "hoverLayer", "graph-hover-layer")' in paint
+    assert "el.style.opacity = String(s.hoveredId != null ? shown : 1);" in paint
+    assert "if (!el.hidden && !s.overBusy && el._key && key.every((v, i) => v === el._key[i])) return true;" in paint
     over = _between(JS, "function gcOverCanvas", "function gcDimLayer")
     assert 'position: "absolute", left: "0", top: "0", pointerEvents: "none"' in over
     #: A dim fade was two full-canvas blends a frame (10.8 ms of raster at 4x): now an opacity.
@@ -151,3 +157,45 @@ def test_a_big_maps_hover_is_painted_on_its_own_small_layer():
     draw = _between(JS, "function gcDraw(s = gcTab)", "s.strokeMoving")
     assert "if (!s.paintMode) gcHoverLayerHide(s);" in draw
     assert "return gcHoverLayerHide(s), gcDrawLight(s);" in draw
+
+
+def test_pointer_moves_are_read_once_a_frame_and_an_unchanged_hover_draws_nothing():
+    #: The steady hover frame at 4x CPU on 2,000 notes ran the hit tests for every move the pointer
+    #: reported (up to four a frame): the last move is kept and read once, in the shared frame helper.
+    src = (ROOT / "frontend/js/graph-canvas-pointer.js").read_text()
+    wire = _between(src, "  function gcWirePointer(s) {", "  //: The pointer's last move")
+    hover = _between(src, "  function gcPointerHover(s) {", "  //: A click and a double click")
+    assert "requestAnimationFrame" not in wire + hover
+    out = _node(
+        """
+        const frames = []; const afterFrames = (fn, n) => { if (n !== 1) throw 0; frames.push(fn); };
+        let draws = 0, hits = 0; const gcRequestDraw = () => { draws++; };
+        const node = { id: 7 };
+        const gcWorldPoint = (e) => [e.x, 0];
+        const gcNodeAtWorld = (x) => { hits++; return x < 100 ? node : null; };
+        const gcEdgeAtWorld = () => null, gcPlateAtWorld = () => null, gcPlateTitle = () => "";
+        const gcCat = { at: () => null }, gcTess = { titleAt: () => "" }, GC = { gcTooltip: () => "" };
+        const gcSetHovered = (s, id) => { s.hoveredId = id; }, gcHoverChanged = () => {};
+        const listeners = {};
+        const s = { size: "full", hoveredId: null, canvas: { title: "", classList: { toggle() {}, remove() {} },
+          addEventListener: (k, fn) => { listeners[k] = fn; } } };
+        """
+        + wire
+        + hover
+        + """
+        gcWirePointer(s);
+        for (const x of [1, 2, 3, 4]) listeners.pointermove({ x });
+        const queued = frames.length; frames.shift()();
+        const first = { hits, draws, id: s.hoveredId };
+        for (const x of [5, 6]) listeners.pointermove({ x });
+        frames.shift()();
+        const same = { hits, draws };
+        listeners.pointermove({ x: 500 }); listeners.pointerleave();
+        const stale = frames.length; frames.shift()();
+        console.log(JSON.stringify({ queued, first, same, stale, after: { hits, id: s.hoveredId } }));
+        """
+    )
+    assert out["queued"] == 1
+    assert out["first"] == {"hits": 1, "draws": 1, "id": 7}
+    assert out["same"] == {"hits": 2, "draws": 1}
+    assert out["stale"] == 1 and out["after"] == {"hits": 2, "id": None}

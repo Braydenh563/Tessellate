@@ -371,7 +371,7 @@
   }
 
   //: Paints the hover (`paintMode` "over") into the small canvas over the map; false leaves it to the map.
-  function gcHoverLayerPaint(s, t) {
+  function gcHoverLayerPaint(s, t, scene, shown) {
     if (s.searchOver) return false;
     const box = gcHoverBox(s, t);
     if (!box) {
@@ -379,6 +379,13 @@
       return true;
     }
     const el = gcOverCanvas(s, "hoverLayer", "graph-hover-layer");
+    //: A note's highlight fades in with the dimming; a line's has no dimming under it.
+    el.style.opacity = String(s.hoveredId != null ? shown : 1);
+    //: The same highlight on the same camera is not drawn again: only its opacity moves. A frame that
+    //: asked for the next (a spark, a line's fade) is drawn.
+    const key = [s.hoveredId, s.hoverEdge, s.hoverCat, scene, s.layerPaints, s.dims, s.dpr, t.k, t.x, t.y];
+    if (!el.hidden && !s.overBusy && el._key && key.every((v, i) => v === el._key[i])) return true;
+    el._key = key;
     //: Sized in steps and only grown while shown: a canvas resized each frame was reallocated and
     //: re-composited each frame (hover p95 50 to 67 ms against 33 at 4x CPU on 2,000 notes).
     const step = GC_HOVER_LAYER_STEP;
@@ -508,10 +515,16 @@
     s.searchOver = searching && !hovering;
     s.dimA = gcFadeToward(s.dimA, hovering || searching ? 1 : 0, step);
     let moving = (s.dimA > 0 && s.dimA < 1) || Boolean(s.restBuild);
+    //: The map under a big map's hover layer is drawn only when what it shows has changed.
+    const layered = s.size === "full" && s.nodes.length >= GC_SLICE_NODES && !s.searchOver;
+    //: **A big map's highlight is drawn once** (L-graph-37): its notes land lit and grown, and the
+    //: layer fades in by its opacity with the dimming. Each ease frame repainted the layer, and its
+    //: commit was 12 to 33 ms a frame at 4x CPU on 2,000 notes (8 with the layer hidden).
+    if (layered) s.hoverEase = 1;
     if (hovering && !s.overCentres.has(s.hoveredId)) s.overCentres.set(s.hoveredId, 0);
     s.overLit = new Map();
     for (const [id, a] of s.overCentres) {
-      const next = gcFadeToward(a, id === s.hoveredId ? 1 : 0, step);
+      const next = gcFadeToward(a, id === s.hoveredId ? 1 : 0, layered ? 1 : step);
       if (next <= 0 || !s.adj.has(id)) {
         s.overCentres.delete(id);
         continue;
@@ -527,8 +540,6 @@
     const shown = gcSmooth(s.dimA);
     const W = s.canvas.width;
     const H = s.canvas.height;
-    //: The map under a big map's hover layer is drawn only when what it shows has changed.
-    const layered = s.size === "full" && s.nodes.length >= GC_SLICE_NODES && !s.searchOver;
     const key = [scene, scene.rest, s.layerPaints, t.k, t.x, t.y, W, H];
     const kept = layered && s.baseKeep && key.every((v, i) => v === s.baseKeep[i]);
     s.baseKey = layered ? key : null;
@@ -541,9 +552,9 @@
     s.labelLit = s.overLabelLit;
     s.labelGhosts = s.overLabelGhosts;
     s.paintMode = "over";
-    s.paintFade = step;
+    s.paintFade = layered ? 1 : step;
     try {
-      if (!layered || !gcHoverLayerPaint(s, t)) GC.gcDraw(s);
+      if (!layered || !gcHoverLayerPaint(s, t, scene, shown)) GC.gcDraw(s);
     } finally {
       s.overLabelLit = s.labelLit;
       s.overLabelGhosts = s.labelGhosts;

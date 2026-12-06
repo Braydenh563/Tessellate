@@ -563,53 +563,17 @@
 
   //: The pointer over the canvas: what is under it is hovered, titled and ringed.
   function gcWirePointer(s) {
+    //: **One hover test a frame** (L-graph-37): a pointer reports up to four moves a frame and only
+    //: the last can be seen, so the move is kept and read once, in the next frame (`afterFrames`,
+    //: the shared frame helper, not a loop of its own).
     s.canvas.addEventListener("pointermove", (event) => {
       if (s.panning || s.dragNode) return;
-      const [x, y] = gcWorldPoint(event, s);
-      const node = gcNodeAtWorld(x, y, s);
-      const id = node ? node.id : null;
-      //: A line answers the pointer only where no note does, and only on the
-      //: tab, whose click opens the peek (`openGraphLinkPeek`, graph.js).
-      const edge = !node && s.size === "full" ? gcEdgeAtWorld(x, y, s) : null;
-      //: A topic's name plate says what it does (the owner could not find how
-      //: to rename one): the hand cursor, and the two gestures on its title.
-      const plate = !node && !edge && s.size === "full" ? gcPlateAtWorld(x, y, s) : null;
-      if (plate !== s.hoverPlate) {
-        s.hoverPlate = plate;
-        s.canvas.classList.toggle("graph-plate-hover", Boolean(plate) && s.layoutKind === "force");
-        if (!node && !edge) s.canvas.title = gcPlateTitle(plate, s);
-      }
-      //: Q31: a category's rectangle names itself in a title tooltip; its header
-      //: band is a target (INBOX 1744): the hand cursor, a rim, and what it does.
-      const band = !node && !edge && !plate ? gcCat.at(x, y, s) : null;
-      const group = node && node.isGroup && node.id !== "root" ? node.category : null;
-      const hoverCat = band ? band.category : group;
-      if (hoverCat !== (s.hoverCat ?? null)) {
-        s.hoverCat = hoverCat;
-        s.canvas.classList.toggle("graph-cat-hover", hoverCat != null);
-        gcRequestDraw(s, true);
-      }
-      if (!node && !edge && !plate && s.tree && s.tree.treemap) {
-        const title = gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
-        if (s.canvas.title !== title) s.canvas.title = title;
-      }
-      if (id !== s.hoveredId || edge !== s.hoverEdge) {
-        if (id !== s.hoveredId) {
-          gcSetHovered(s, id);
-          gcHoverChanged(id, s);
-        }
-        s.hoverEdge = edge;
-        s.canvas.classList.toggle("graph-edge-hover", Boolean(edge));
-        // The native tooltip the SVG renderer got from a `<title>` child. A
-        // canvas has no children, so the canvas itself carries whichever one
-        // applies.
-        //: On the tab a note answers with its hover card (`gcHoverCardFrame`),
-        //: so the native tooltip is only the pane's.
-        s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? "Click to see this connection" : plate ? gcPlateTitle(plate, s) : gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
-        gcRequestDraw(s, true);
-      }
+      const queued = s.pointerMove;
+      s.pointerMove = event;
+      if (!queued) afterFrames(() => gcPointerHover(s), 1);
     });
     s.canvas.addEventListener("pointerleave", () => {
+      s.pointerMove = null;
       if (s.hoveredId == null && !s.hoverEdge && !s.hoverPlate && s.hoverCat == null) return;
       if (s.hoverCat != null) s.hoverCat = null;
       gcSetHovered(s, null);
@@ -620,6 +584,57 @@
       s.canvas.title = "";
       gcRequestDraw(s, true);
     });
+  }
+
+  //: The pointer's last move this frame: what is under it is hovered, titled and ringed. A move that
+  //: keeps the same note, line, plate and band under it changes nothing and draws nothing.
+  function gcPointerHover(s) {
+    const event = s.pointerMove;
+    s.pointerMove = null;
+    if (!event || s.panning || s.dragNode) return;
+    const [x, y] = gcWorldPoint(event, s);
+    const node = gcNodeAtWorld(x, y, s);
+    const id = node ? node.id : null;
+    //: A line answers the pointer only where no note does, and only on the
+    //: tab, whose click opens the peek (`openGraphLinkPeek`, graph.js).
+    const edge = !node && s.size === "full" ? gcEdgeAtWorld(x, y, s) : null;
+    //: A topic's name plate says what it does (the owner could not find how
+    //: to rename one): the hand cursor, and the two gestures on its title.
+    const plate = !node && !edge && s.size === "full" ? gcPlateAtWorld(x, y, s) : null;
+    if (plate !== s.hoverPlate) {
+      s.hoverPlate = plate;
+      s.canvas.classList.toggle("graph-plate-hover", Boolean(plate) && s.layoutKind === "force");
+      if (!node && !edge) s.canvas.title = gcPlateTitle(plate, s);
+    }
+    //: Q31: a category's rectangle names itself in a title tooltip; its header
+    //: band is a target (INBOX 1744): the hand cursor, a rim, and what it does.
+    const band = !node && !edge && !plate ? gcCat.at(x, y, s) : null;
+    const group = node && node.isGroup && node.id !== "root" ? node.category : null;
+    const hoverCat = band ? band.category : group;
+    if (hoverCat !== (s.hoverCat ?? null)) {
+      s.hoverCat = hoverCat;
+      s.canvas.classList.toggle("graph-cat-hover", hoverCat != null);
+      gcRequestDraw(s, true);
+    }
+    if (!node && !edge && !plate && s.tree && s.tree.treemap) {
+      const title = gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+      if (s.canvas.title !== title) s.canvas.title = title;
+    }
+    if (id !== s.hoveredId || edge !== s.hoverEdge) {
+      if (id !== s.hoveredId) {
+        gcSetHovered(s, id);
+        gcHoverChanged(id, s);
+      }
+      s.hoverEdge = edge;
+      s.canvas.classList.toggle("graph-edge-hover", Boolean(edge));
+      // The native tooltip the SVG renderer got from a `<title>` child. A
+      // canvas has no children, so the canvas itself carries whichever one
+      // applies.
+      //: On the tab a note answers with its hover card (`gcHoverCardFrame`),
+      //: so the native tooltip is only the pane's.
+      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? "Click to see this connection" : plate ? gcPlateTitle(plate, s) : gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+      gcRequestDraw(s, true);
+    }
   }
 
   //: A click and a double click on the canvas, by what is under the pointer.
