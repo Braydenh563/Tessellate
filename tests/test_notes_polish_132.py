@@ -2,9 +2,11 @@
 
 
 def test_a_null_character_is_refused_on_create_and_edit(client):
-    assert client.post("/entries", json={"content": "a\x00b"}).status_code == 422
+    response = client.post("/entries", json={"content": "a\x00b"})
+    assert response.status_code == 422
     made = client.post("/entries", json={"content": "fine note"}).json()
-    assert client.put(f"/entries/{made['id']}", json={"content": "x\x00y"}).status_code == 422
+    response = client.put(f"/entries/{made['id']}", json={"content": "x\x00y"})
+    assert response.status_code == 422
 
 
 def test_a_title_less_note_exports_its_first_line_once(client):

@@ -19,7 +19,8 @@ def open_vault(session):
 def _two_notes(client):
     client.post("/entries", json={"content": "plain note one"})
     secret = client.post("/entries", json={"content": "secret note two"}).json()
-    assert client.post(f"/entries/{secret['id']}/privacy", json={"private": True}).status_code == 200
+    response = client.post(f"/entries/{secret['id']}/privacy", json={"private": True})
+    assert response.status_code == 200
 
 
 def test_json_export_names_its_private_notes(client):
