@@ -130,10 +130,11 @@ def test_an_undo_on_a_board_or_document_says_so_even_when_muted() -> None:
     """INBOX 1300 C32: undo and redo on a board or document gave no feedback;
     they now raise the exempt ("info") toast naming the place. The words live
     in the lazy surfaces (whiteboard.js, documents.js), not the boot's status.js."""
-    board = frontend_text("whiteboard.js")
+    # The board's undo and redo live in whiteboard-textedit.js and name the step when the history has a label.
+    board = frontend_text("whiteboard-textedit.js")
     doc = documents_text()
     for verb in ("Undone", "Redone"):
-        assert f'toast("{verb}: last change on this board", "info")' in board
+        assert f'toast(step ? `{verb}: ${{step}}` : "{verb}: last change on this board", "info");' in board
         assert f'toast("{verb}: last change on this document", "info")' in doc
 
 
