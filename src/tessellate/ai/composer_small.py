@@ -279,16 +279,27 @@ _WHEN_ABOUT = lazy_compile(
 )
 
 
+def _when_about_stems(question: str) -> set[str]:
+    """The subject's word stems in "when did I write about X", empty when it is not that question."""
+    found = _WHEN_ABOUT.match(_plain(question))
+    if not found:
+        return set()
+    words = re.findall(r"[\w'-]+", _FILLER.sub("", found.group("rest")))
+    return {_stem(w) for w in words if w.lower() not in _ASKED_STOP and len(w) > 1}
+
+
+def _say_ago_on(out: _Answer, day: date, today: date) -> None:
+    """", 3 days ago, on Tuesday": how long ago, then the day."""
+    out.m(ago((today - day).days))
+    out.parts.append(("template", f", on {realise.say_day(day, today)}"))
+
+
 def when_written_about(question: str, notes: list[dict], *, today: date | None = None) -> dict | None:
     """"When did I write about Harbor pricing" leads with the day the best-matching
     note was written, and edited when it was (L-chat-375); None when no note holds every word."""
-    found = _WHEN_ABOUT.match(_plain(question))
-    if not found:
+    stems = _when_about_stems(question)
+    if not stems:
         return None
-    words = [w for w in re.findall(r"[\w'-]+", _FILLER.sub("", found.group("rest"))) if w.lower() not in _ASKED_STOP and len(w) > 1]
-    if not words:
-        return None
-    stems = {_stem(w) for w in words}
     today = today or user_today()
     views = _views(notes)
     held = [v for v in views if v.written and all(_holds(st, v.words) for st in stems)]
@@ -300,12 +311,10 @@ def when_written_about(question: str, notes: list[dict], *, today: date | None =
     out.name(view)
     out.listed(view)  # the note is the source: a row by its name, so the answer is grounded and cited
     out.parts.append(("template", ", "))
-    out.m(ago((today - view.written).days))
-    out.parts.append(("template", f", on {realise.say_day(view.written, today)}"))
+    _say_ago_on(out, view.written, today)
     if (edited := _edited_day(view.note)) and edited != view.written:
         out.parts.append(("template", ", and last edited it "))
-        out.m(ago((today - edited).days))
-        out.parts.append(("template", f", on {realise.say_day(edited, today)}"))
+        _say_ago_on(out, edited, today)
     out.parts.append(("template", "."))
     return _result(out.parts, "when", out.rows)
 

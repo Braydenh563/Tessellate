@@ -33,6 +33,7 @@ uploads/
 
 # Playwright probe screenshots (scratchpad/ui-sweeps write here when SCRATCH is unset)
 shots/
+scratchpad/ui-sweeps/out/
 .gate/
 .claude/work-order.count
 .claude/work-order.last

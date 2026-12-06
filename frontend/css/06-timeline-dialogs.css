@@ -179,8 +179,8 @@
 /* Nor does the hover ground show while it scrolls: each row sliding under a resting pointer took it and gave it
    back, a page repaint per wheel tick (15 of 23 in 15 ticks at 4x, L-general-160). The row under the pointer
    takes it when the scroll stops. */
-.timeline-scroll:not([data-feed-scrolling]) .timeline-feed .timeline-row:hover,
-.timeline-scroll:not([data-feed-scrolling]) .timeline-feed .timeline-row:is(:focus-visible, :has(:focus-visible)) {
+.timeline-scroll:not([data-feed-scrolling]) .timeline-feed .timeline-row:is(:focus-visible, :has(:focus-visible)),
+.timeline-scroll:not([data-feed-scrolling]) .timeline-feed .timeline-row:hover {
   background: var(--surface-2);
   border-color: var(--divider);
 }
