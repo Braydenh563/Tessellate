@@ -17,7 +17,7 @@ import re
 
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"goal_link", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"})
+INTENTS = frozenset({"goal_link", "goal_set", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"})
 
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _Q = "[“\"]?"
@@ -39,6 +39,26 @@ _LINK = lazy_compile(
     rf"{_LEAD}(?P<verb>link|attach|connect|tie|unlink|detach)\s+(?:the\s+|my\s+)?{_Q}(?P<note>.+?){_QE}\s+note\s+(?:to|onto|from)\s+(?:{_Q}(?P<step>.+?){_QE}\s+on\s+)?{_G}\W*$", re.I)
 
 
+_PERIOD = r"(?P<value>daily|weekly|monthly|every\s+day|every\s+week|every\s+month|each\s+day|each\s+week|each\s+month)"
+_REPEAT = lazy_compile(rf"{_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+(?:to\s+)?repeat\s+{_PERIOD}\W*$", re.I)
+_REPEAT_OFF = lazy_compile(rf"{_LEAD}(?:stop|end)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+repeating\W*$", re.I)
+_TERM = lazy_compile(
+    rf"{_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+goal\s+(?:to\s+be\s+|to\s+|a\s+|an\s+)?(?P<value>short|medium|long|someday)(?:[- ]term|\s+goal)?\W*$", re.I)
+_WORD_OF = {"day": "daily", "week": "weekly", "month": "monthly"}
+
+
+def _read_set(said: str) -> dict | None:
+    """"make the Chores list repeat weekly", "stop the Chores list repeating", "make the Learn Greek goal long term"."""
+    if found := _REPEAT.match(said):
+        value = found.group("value").lower()
+        return {"intent": "goal_set", "goal": found.group("g").strip(), "field": "repeat", "value": _WORD_OF.get(value.split()[-1], value)}
+    if found := _REPEAT_OFF.match(said):
+        return {"intent": "goal_set", "goal": found.group("g").strip(), "field": "repeat", "value": ""}
+    if found := _TERM.match(said):
+        return {"intent": "goal_set", "goal": found.group("g").strip(), "field": "term", "value": found.group("value").lower()}
+    return None
+
+
 def _read_link(said: str) -> dict | None:
     """"link the Harbor report note to vocab on the Learn Spanish goal" (the step is optional), or "unlink ... from"."""
     found = _LINK.match(said)
@@ -58,6 +78,8 @@ def read(text: str) -> dict | None:
     said = " ".join((text or "").split())
     if linked := _read_link(said):
         return linked
+    if setting := _read_set(said):
+        return setting
     if found := _MAKE.match(said):
         return {"intent": "make_goal", "name": found.group("name").strip()[:120], "steps": _steps(found.group("steps") or "")}
     if found := _ADD.match(said):
@@ -157,6 +179,16 @@ def _plan_link(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     return _card(c, label, {"action": "link_note" if parsed["on"] else "unlink_note", "goal": str(goal.id), "note_id": note["id"], **({"item": item.text} if item else {})})
 
 
+def _plan_set(goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
+    field, value, title = parsed["field"], parsed["value"], goal.title[:50]
+    if field == "repeat" and goal.kind != "list":
+        return {"line": f"“{title}” is a goal, and only a list repeats. A goal can have a term instead."}
+    if getattr(goal, field) == value:
+        return {"line": f"“{title}” is {'set to ' + value if value else 'not set'} already."}
+    label = (f"Make the list “{title}” repeat {value}" if value else f"Stop the list “{title}” repeating") if field == "repeat" else f"Set the term of the goal “{title}” to {value or 'none'}"
+    return _card(c, label, {"action": f"set_{field}", "goal": str(goal.id), "value": value})
+
+
 def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     """The line and card for one of `INTENTS`. `c` is `commands`' lending."""
     intent = parsed["intent"]
@@ -168,6 +200,8 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if refusal:
         return refusal
     title = goal.title[:50]
+    if intent == "goal_set":
+        return _plan_set(goal, parsed, c)
     if intent == "goal_step":
         return _card(c, f"Add “{parsed['step'][:50]}” to the goal “{title}”", {"action": "add", "goal": str(goal.id), "item": parsed["step"]})
     if intent == "goal_finish":

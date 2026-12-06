@@ -77,7 +77,7 @@ CONFIRM_INTENTS = frozenset({
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
     "make_template", "template_section", "delete_template",
-    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "doc_append", "doc_replace",
+    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace",
 })
 
 
@@ -252,6 +252,8 @@ _ACTS = (
         "delete the Learn Spanish goal", ("goal",), "edit_goals"),
     Act("goal_link", "link", "link a note to a goal", "Names a note and a goal, or one of its steps (unlink takes it off); it is linked after you confirm, and Undo reverses it.",
         "link the Harbor report note to the Learn Spanish goal", ("note", "goal"), "edit_goals"),
+    Act("goal_set", "change", "repeat a list or set a goal's term", "Names a list and how often it repeats (daily, weekly, monthly), or a goal and its term (short, medium, long, someday); it changes after you confirm, and Undo reverses it.",
+        "make the Learn Spanish goal long term", ("goal",), "edit_goals"),
     Act("find", "find", "find a note", "Lists the notes that match.", "find my note about the passport", (), writes=False),
     Act("similar", "find", "find similar notes", "Lists the notes closest in meaning to the one named, from the notes.", "find notes similar to the boiler note", (), writes=False),
     Act("open", "open", "open a note", "Opens the one note named.", "open the note about the boiler", (), writes=False),
@@ -278,7 +280,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "reminder"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "reminder"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
     "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
     "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
@@ -371,7 +373,7 @@ _BOARD_INTENTS = frozenset({
 })
 
 
-_OWN_TOPIC_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "doc_append", "doc_replace"})
+_OWN_TOPIC_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
 
 
 def guide_topic() -> dict:
@@ -554,7 +556,7 @@ ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
     "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),
     "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
-    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",),
+    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",),
     "delete_document": ("documents",), "doc_append": ("documents",), "doc_replace": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "board_restore": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
     #: Not pin: Favourites says what a pinned note is, not how to pin one, so
     #: the act's line leads "how do I pin a note" and Favourites follows.
