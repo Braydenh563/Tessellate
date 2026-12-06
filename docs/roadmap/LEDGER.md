@@ -8,24 +8,27 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 3 | 0 | 0 | 0 | 3 |
+| graph | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 5 | 0 | 0 | 0 | 5 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 0 | 3 |
-| all | 0 | 9 | 0 | 0 | 0 | 9 |
+| all | 0 | 14 | 0 | 0 | 0 | 14 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
+- [ ] **L-graph-53** `graph` open, M: Graph Trace 'Generate from path' does not work well with the composer: make the generated text useful. From accounting U6, owner report. Evidence: L-graph-22 fixed only the Generate from path button look
 
 ## chat
 - [ ] **L-chat-335** `chat` open, M: One day-list renderer and one date and time formatter (locale setting); note tables as tables or label: value; lists whole up to a cap then 'and N more'. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #19: three formats for one date question, raw markdown tables and lists inline, 7pm vs 19:00, lists cut with no 'more' (composer_calendar.py, composer_recall.py, composer_tables.py, composer_clock.py)
 - [ ] **L-chat-337** `chat` open, M: Period summaries group a window by theme; a comparison of two named notes compares them; longer or newer from metadata; every offered ask has a fixture. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #21: 'sum up my november' answers one note; comparisons count mentions; offered 'busiest month' ask fails; 6 of 12 (composer_versus.py, composer_sides.py, composer_overview.py, composer_suggest.py)
 - [ ] **L-chat-338** `chat` open, M: Property lookups read label: value lines of X's note; no 'nothing answers' on a found answer; capability boilerplate only when nothing found, once; stems never cross a title's proper noun. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #22: Dr Chen's email missed; found answer prefixed 'Nothing in these notes answers that' plus capability boilerplate; think matches Thinking (composer_ood.py:52, composer_property.py, composer_stem.py)
+- [ ] **L-chat-373** `chat` open, S: count_notes with a private-marker query reports the total as matches: count only matches, private excluded. From accounting U4. Evidence: count_notes with a private-marker query returns the total (6) as matches
+- [ ] **L-chat-374** `chat` open, M: Real-model eval: the diagram ask box fails on a chart kind; reproduce with llama-dev.sh and fix. From accounting U7, owner eval run 11-29. Evidence: tests/test_diagram_ask_charts_l_documents_86.py::test_a_real_model_answers_the_ask_box_on_each_chart_kind failed with the real model
 
 ## whiteboard
 
@@ -36,6 +39,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 - [ ] **L-ui-modernisation-367** `ui-modernisation` open, M: Companion placement and pointer reads force layout on a page the last act dirtied (chip, Library press, dashboard hover), plus follow-on from L-ui-modernisation-319. From agent atlas-1206 lag probe 2026-12-06. Evidence: 4x CPU, event timing: chip pointerup 200 to 272 ms and click proc 38 to 72 ms (nameMarkBuddyHeadAt getBoundingClientRect 494 ms inclusive in a 6-chip profile, forced layout of the page the act just dirtied; avatars-notice.js onpointermove forced 108 ms); Library tab press frame 1133 ms (app.js Response.json.then 703 ms, forced 563 ms); nameMarkBuddyAfterCleanTask 287 ms forced 259 ms; dash-grid pointerout 120 to 152 ms on a near-empty dashboard (the owner's 952 ms needs a full dashboard); library-links onload forced layout not reproduced (11 ms, forced 0)
 - [ ] **L-ui-modernisation-384** `ui-modernisation` open, M: Tall Settings panes and slow Settings, palette and Notes tab return at 4x CPU. From deep audit 2026-12-06 shell #6. Evidence: Settings Help pane 12,440 px tall with 337 controls, Tools 7,087 px; at 4x CPU settings opens in 1,163 to 1,420 ms, palette in 542 to 596 ms, palette typing 8 long tasks (852 ms for 6 keys), Notes tab back 652 to 1,206 ms (frontend/js/settings*.js, palette*.js)
+- [ ] **L-ui-modernisation-385** `ui-modernisation` open, S: Theme toast from the Settings theme button shows only after Settings closes: show it over the sheet. From accounting U2, owner report. Evidence: Settings theme button toast shows only after Settings closes
+- [ ] **L-ui-modernisation-386** `ui-modernisation` open, S: Sidebar peek z-index 42 sits under sheets: measure stacking against every sheet and fix. From accounting U3, L-ui-modernisation-266 note. Evidence: sidebar peek z-index 100 to 42; never measured against open sheets
 
 ## timeline
 
