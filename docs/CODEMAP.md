@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9591, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3941, tests 27892, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9591, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3942, tests 27894, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9591)
 
@@ -11725,31 +11725,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbCloseMapLinkRadial` | frontend/js/whiteboard-map-radial.js:523 |
-| `wbMapBranchBox` | frontend/js/whiteboard-map-radial.js:628 |
-| `wbMapCrossLinkInfo` | frontend/js/whiteboard-map-radial.js:537 |
+| `wbCloseMapLinkRadial` | frontend/js/whiteboard-map-radial.js:532 |
+| `wbMapBranchBox` | frontend/js/whiteboard-map-radial.js:637 |
+| `wbMapCrossLinkInfo` | frontend/js/whiteboard-map-radial.js:546 |
 | `wbMapCrossLinkLook` | frontend/js/whiteboard-map-radial.js:69 |
-| `wbMapCrossLinkType` | frontend/js/whiteboard-map-radial.js:161 |
-| `wbMapEdgeShown` | frontend/js/whiteboard-map-radial.js:556 |
-| `wbMapEditCallout` | frontend/js/whiteboard-map-radial.js:434 |
-| `wbMapEditLabels` | frontend/js/whiteboard-map-radial.js:422 |
-| `wbMapLabelEdge` | frontend/js/whiteboard-map-radial.js:458 |
-| `wbMapPaintExtras` | frontend/js/whiteboard-map-radial.js:369 |
-| `wbMapPinOnDrag` | frontend/js/whiteboard-map-radial.js:611 |
-| `wbMapRadialNode` | frontend/js/whiteboard-map-radial.js:283 |
-| `wbMapResetToBranch` | frontend/js/whiteboard-map-radial.js:486 |
-| `wbMapSetBranchLayout` | frontend/js/whiteboard-map-radial.js:587 |
-| `wbMapSetExtra` | frontend/js/whiteboard-map-radial.js:445 |
-| `wbMapSetLinkStyle` | frontend/js/whiteboard-map-radial.js:573 |
-| `wbMapStampPatch` | frontend/js/whiteboard-map-radial.js:330 |
-| `wbMapStampSet` | frontend/js/whiteboard-map-radial.js:361 |
+| `wbMapCrossLinkType` | frontend/js/whiteboard-map-radial.js:170 |
+| `wbMapEdgeShown` | frontend/js/whiteboard-map-radial.js:565 |
+| `wbMapEditCallout` | frontend/js/whiteboard-map-radial.js:443 |
+| `wbMapEditLabels` | frontend/js/whiteboard-map-radial.js:431 |
+| `wbMapLabelEdge` | frontend/js/whiteboard-map-radial.js:467 |
+| `wbMapPaintExtras` | frontend/js/whiteboard-map-radial.js:378 |
+| `wbMapPinOnDrag` | frontend/js/whiteboard-map-radial.js:620 |
+| `wbMapRadialNode` | frontend/js/whiteboard-map-radial.js:292 |
+| `wbMapResetToBranch` | frontend/js/whiteboard-map-radial.js:495 |
+| `wbMapSetBranchLayout` | frontend/js/whiteboard-map-radial.js:596 |
+| `wbMapSetExtra` | frontend/js/whiteboard-map-radial.js:454 |
+| `wbMapSetLinkStyle` | frontend/js/whiteboard-map-radial.js:582 |
+| `wbMapStampPatch` | frontend/js/whiteboard-map-radial.js:339 |
+| `wbMapStampSet` | frontend/js/whiteboard-map-radial.js:370 |
 | `wbMapTidyBranchScope` | frontend/js/whiteboard-map-radial.js:7 |
-| `wbMapTopicStyle` | frontend/js/whiteboard-map-radial.js:514 |
-| `wbOpenMapRadial` | frontend/js/whiteboard-map-radial.js:224 |
-| `wbPathEnds` | frontend/js/whiteboard-map-radial.js:152 |
-| `wbSyncConnectWords` | frontend/js/whiteboard-map-radial.js:192 |
-| `wbSyncMapLinkGlyph` | frontend/js/whiteboard-map-radial.js:172 |
-| `wbSyncMapLinkStyle` | frontend/js/whiteboard-map-radial.js:566 |
+| `wbMapTopicStyle` | frontend/js/whiteboard-map-radial.js:523 |
+| `wbOpenMapRadial` | frontend/js/whiteboard-map-radial.js:233 |
+| `wbPathEnds` | frontend/js/whiteboard-map-radial.js:161 |
+| `wbSyncConnectWords` | frontend/js/whiteboard-map-radial.js:201 |
+| `wbSyncMapLinkGlyph` | frontend/js/whiteboard-map-radial.js:181 |
+| `wbSyncMapLinkStyle` | frontend/js/whiteboard-map-radial.js:575 |
 
 ### frontend/js/whiteboard-map-record.js (36)
 
@@ -34578,7 +34578,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27892)
+## Tests (27894)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36845,6 +36845,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_map_lazy_parts.py | 3 |
 | tests/test_map_legend.py | 3 |
 | tests/test_map_levels.py | 8 |
+| tests/test_map_link_drag_memo.py | 2 |
 | tests/test_map_mark_hit_area_899.py | 1 |
 | tests/test_map_multi_select.py | 4 |
 | tests/test_map_node_controls.py | 19 |
