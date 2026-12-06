@@ -9,7 +9,7 @@ import re
 from datetime import date, timedelta
 
 from tessellate.ai import composer_ahead, recognise
-from tessellate.ai import recognise_questions
+from tessellate.ai import recognise_questions, recognise_windows
 
 
 
@@ -22,7 +22,7 @@ def _month_end(day: date) -> date:
 
 def _window(phrase: str, today: date) -> tuple[date, date]:
     """The first and last day the phrase names."""
-    monday = today - timedelta(days=today.weekday())
+    monday = recognise_windows.week_bounds(today)[0]
     saturday = monday + timedelta(days=5)
     next_month = _month_end(today) + timedelta(days=1)
     if phrase.split()[-1].lower() in recognise_questions._WINDOW_DAYS:  # noqa: SLF001
@@ -30,8 +30,8 @@ def _window(phrase: str, today: date) -> tuple[date, date]:
         found = recognise.span(phrase.split()[-1], today, "future")
         return (found[0], found[1]) if found else (today, today)
     return {
-        "this week": (monday, monday + timedelta(days=6)),
-        "next week": (monday + timedelta(days=7), monday + timedelta(days=13)),
+        "this week": recognise_windows.week_bounds(today),
+        "next week": recognise_windows.week_bounds(today, 1),
         "this weekend": (saturday, saturday + timedelta(days=1)),
         "next weekend": (saturday + timedelta(days=7), saturday + timedelta(days=8)),
         "this month": (today.replace(day=1), _month_end(today)),

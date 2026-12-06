@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
-from tessellate.ai import recognise_questions
+from tessellate.ai import recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import note_rank, reminder_parser
@@ -188,7 +188,7 @@ def _unit_span(low: str, today: date) -> tuple[date, date, str] | None:
     if not found:
         return None
     if found.group("unit") is None:
-        return today, today + timedelta(days=6 - today.weekday()), "the rest of this week"
+        return today, recognise_windows.week_bounds(today)[1], "the rest of this week"
     raw = found.group("n")
     if raw is None and not (found.group("the") or found.group("lead").lower() != "next"):
         return None  # a bare "next week" is the calendar's (when_words)
@@ -263,7 +263,7 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
         # two; a student asking on Sunday night means the next seven
         # (dogfood 2026-10-25 round 2, item 4).
         if phrase == "this week" and (found[1] - start).days <= 1:
-            return start, start + timedelta(days=6), phrase
+            return start, recognise_windows.week_bounds(today, 1)[1], phrase
         return start, found[1], phrase
     return None
 
@@ -759,8 +759,8 @@ def _plan_window(text: str, said: str, today: date) -> tuple[date, date, str]:
         return today, today, "today"
     #: A weekend's "my week" is the coming seven days, as `window` reads "this
     #: week" there (audit 1031 C50).
-    end = today + timedelta(days=6 - today.weekday())
-    return today, end if (end - today).days > 1 else today + timedelta(days=6), "this week"
+    end = recognise_windows.week_bounds(today)[1]
+    return today, end if (end - today).days > 1 else recognise_windows.week_bounds(today, 1)[1], "this week"
 
 
 #: **One window for "what is due" with no time named** (audit 1030 Z27: "due
