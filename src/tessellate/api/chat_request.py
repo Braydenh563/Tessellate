@@ -423,6 +423,11 @@ def _named_note(session: Session, body: ChatRequest) -> bool:
     q = " ".join((body.question or "").split()).rstrip("?.! ")
     if not _TITLED_ASK.match(q):
         return False
+    #: "which is longer, my gym routine or my meal prep note" names two notes: binding the last alone drops the first (L-chat-337).
+    from tessellate.ai import composer
+
+    if composer.compare_sides(q):
+        return False
     for which, pattern in enumerate(_NOTE_NAMED):
         for found in pattern.finditer(q):
             words = found.group("x").split()

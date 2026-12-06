@@ -11,6 +11,7 @@ asks both. Nothing here imports the composer.
 from __future__ import annotations
 
 import functools
+import re
 
 #: The most sides one comparison ranks or heads (the answer stays readable).
 MAX_SIDES = 6
@@ -112,3 +113,25 @@ def listed(raw: str, joiner: str) -> list[str]:
     if word in ("and", "or", "vs", "versus"):
         pieces = [q for p in pieces for q in _split_words(p, frozenset({word}))]
     return [p.strip(" ,") for p in pieces if p.strip(" ,")]
+
+
+def _title_words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9']+", (text or "").lower())
+
+
+def named_by_title(sides: tuple[str, ...], own: list[list], views: list) -> list[list]:
+    """A side that is a note's whole title ("gym progress") is that note, though a common word
+    ("progress") dropped from its stems left it sharing "gym" with the other side (L-chat-337)."""
+    out = list(own)
+    for i, label in enumerate(sides):
+        words = _title_words(label)
+        if out[i] or len(words) < 2:
+            continue
+        taken = {id(v) for j, mine in enumerate(out) if j != i for v in mine}
+        out[i] = [v for v in views if _title_words(v.title) == words and id(v) not in taken][:1]
+    return out
+
+
+def whole_titles(own: list[list], sides: tuple[str, ...]) -> bool:
+    """Whether every side is one note, named by its whole title."""
+    return all(len(mine) == 1 and _title_words(mine[0].title) == _title_words(label) for mine, label in zip(own, sides))
