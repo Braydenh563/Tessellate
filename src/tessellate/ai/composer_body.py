@@ -254,9 +254,10 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
         for g, unit in enumerate(group):
             #: Two notes to a paragraph at most: a topic's paragraph that runs
             #: on through five notes reads as a wall.
-            out.t("space" if g % 2 else "para")
             view = out.views[unit[0].note_id]
             relation = _relation(out, meaning, unit[0], said or [lead], lead)
+            #: Another subject starts its own paragraph, no connector; its citation names it (L-chat-332).
+            out.t("space" if g % 2 and relation != "separately" else "para")
             _other(out, unit, relation, used, terms, f"{question}:{view.id}", view.written)
             out.cite(view)
             said.extend(unit)
@@ -300,9 +301,7 @@ def _joiners(relation: str, first: Sentence) -> list[str]:
     (INBOX 741). A joiner for the same subject only where the quote can
     follow it after a comma: "On top of that: Subject: ..." is two colons
     and no sentence."""
-    if relation != "also":
-        return ["separately", "elsewhere", "another_note"]
-    return ["", "and_join", "on_top"] if _lowered(first) else [""]
+    return ["", "and_join", "on_top"] if relation == "also" and _lowered(first) else [""]
 
 
 #: A sentence that names its own date ("on 3 October", "11 November"), which the day it was written must not stand in front of.

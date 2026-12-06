@@ -1198,7 +1198,8 @@ def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[F
     elif kind in ("overview", "likes") and (told := _narrate(out, members[0], facts, today)):
         #: One note with an event: told as what happened, then the rest.
         _lines(out, [f for f in facts if f.sentence.key not in told], 2)
-        if asks_for_a_topic(asked):
+        #: Not after one note of several that hold the topic (L-chat-332: "your only note on it" after a list).
+        if asks_for_a_topic(asked) and len(_scored_members(_subject(asked), _VIEWS.get())) <= 1:
             out.lines.append(PHRASES["only_note"])
     elif kind in ("overview", "likes"):
         _single(out, "fact", asked, members, facts, today)
