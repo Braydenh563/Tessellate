@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
 | chat | 0 | 51 | 0 | 0 | 0 | 51 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
-| documents | 0 | 32 | 0 | 0 | 0 | 32 |
+| documents | 0 | 33 | 0 | 0 | 0 | 33 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 179 | 0 | 0 | 0 | 179 |
+| all | 0 | 180 | 0 | 0 | 0 | 180 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -151,6 +151,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-169** `documents` open, S: Sweep `code-keys.js` fails 1 of 39. From deep audit 2026-12-06 code #24 (low, tests). Evidence: "every keyed row has an expectation here: finding-next, finding-previous" (stale sweep); `codedocs.js` stops at the assistant diff (needs a fake model). `code-debug` 22/22 and `code-run` 39/39 pass (Python skipped).
 - [ ] **L-documents-170** `documents` open, S: Hostile HTML preview can still reach WebRTC through a nested frame. From code editor audit 1206 row 6, follow-up of L-documents-151. Evidence: src/tessellate/api/run_sandbox_assets/sandbox_page.html prelude: Chromium 158 answers 'Unrecognized Content-Security-Policy directive webrtc', so no policy can block ICE; an HTML preview with a nested srcdoc iframe that builds RTCPeerConnection still sent 4 STUN packets (probe rtc4.js)
 - [ ] **L-documents-171** `documents` open, S: 20,000-line code file: outline and counts still run per typing pause. From code editor audit 1206 row 7, follow-up of L-documents-152. Evidence: profile prof.js type, 20,001-line .js at 4x: renderDocOutline (documents-commands.js:590) 53 ms and textCounts (settings-wiring.js:1520) 41 ms self time remain per 29 typed characters; docCodeScan 45 ms
+- [ ] **L-documents-172** `documents` open, S: Clear the debugger breakpoints key on Lock. From code editor audit 1206 row 14, follow-up of L-documents-162. Evidence: localStorage key doc-debug-breakpoints is still present after Lock (audit measured); it belongs to the lock and wipe path that L-documents-146's worker owns, so it was not touched here. Also open from the row: the breakpoint lane is 14 px wide on desktop (touch has the 44 px floor).
 
 ## mindmap
 
