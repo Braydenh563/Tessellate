@@ -23,6 +23,7 @@ from tessellate.api.edit_conflicts import (
     content_hash,
     entity_tag,
     refuse_if_stale,
+    one_save_at_a_time,
     refuse_if_tags_stale,
     refuse_unless_match,
 )
@@ -688,21 +689,8 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     )
 
 
-@router.put("/{entry_id}", response_model=EntryOut)
-def update_entry(
-    entry_id: int,
-    body: EntryUpdate,
-    response: Response,
-    session: Session = Depends(get_session),
-    if_match: str | None = Header(default=None),
-) -> EntryOut:
-    """Manual override: the user can correct anything the AI decided
-    (plan §4: the AI is a servant, not a gatekeeper).
-
-    `If-Match` (B7) is the HTTP spelling of `base_hash`: a write that names
-    the version it was made from is refused with 412 when the note is no
-    longer that version, whatever the body changes, so an outside client
-    cannot clobber a background AI edit it never saw."""
+def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Response, if_match: str | None) -> EntryOut:
+    """The check and the write of one save, run holding the note's save lock (L-general-119)."""
     entry = NOTES.writable(session, entry_id)
     refuse_unless_match(
         if_match,
@@ -737,6 +725,25 @@ def update_entry(
     out.wiki_rename = rename
     response.headers["ETag"] = entity_tag(out.content_hash)
     return out
+
+
+@router.put("/{entry_id}", response_model=EntryOut)
+def update_entry(
+    entry_id: int,
+    body: EntryUpdate,
+    response: Response,
+    session: Session = Depends(get_session),
+    if_match: str | None = Header(default=None),
+) -> EntryOut:
+    """Manual override: the user can correct anything the AI decided
+    (plan §4: the AI is a servant, not a gatekeeper).
+
+    `If-Match` (B7) is the HTTP spelling of `base_hash`: a write that names
+    the version it was made from is refused with 412 when the note is no
+    longer that version, whatever the body changes, so an outside client
+    cannot clobber a background AI edit it never saw."""
+    with one_save_at_a_time("entry", entry_id):
+        return _save_entry(session, entry_id, body, response, if_match)
 
 
 class WikiRenameIn(BaseModel):

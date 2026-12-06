@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import bounds, paging
 from tessellate.api.downloads import sealed_aware, unsealed
-from tessellate.api.edit_conflicts import content_hash, refuse_if_stale
+from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
 from tessellate.api.schemas import EntryOut
@@ -811,6 +811,11 @@ def save_attached_file_text(
     a client is not the authority on what may be overwritten, and the file can
     have been replaced between the two calls.
     """
+    with one_save_at_a_time("file", attachment_id):
+        return _save_file_text(attachment_id, payload, session)
+
+
+def _save_file_text(attachment_id: int, payload: FileTextIn, session: Session) -> AttachedFileTextOut:
     attachment = _refuse_while_sealed(session, FILES.writable(session, attachment_id))
     stored = _within(deps.get_config().uploads_dir, attachment.stored_name)
     with unsealed(stored, write=True) as path:
