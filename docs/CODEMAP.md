@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9527, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13131, test files 3889, tests 27627, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9529, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13131, test files 3889, tests 27629, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9527)
+## Frontend functions (9529)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1065,36 +1065,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyFeatureModel` | frontend/js/ai-tools.js:309 |
-| `applyPalette` | frontend/js/ai-tools.js:955 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:889 |
+| `applyFeatureModel` | frontend/js/ai-tools.js:311 |
+| `applyPalette` | frontend/js/ai-tools.js:956 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:890 |
 | `featureModelChoiceLabel` | frontend/js/ai-tools.js:303 |
-| `featureModelMenuItem` | frontend/js/ai-tools.js:346 |
+| `featureModelMenuItem` | frontend/js/ai-tools.js:347 |
 | `featureModelRow` | frontend/js/ai-tools.js:285 |
 | `featureModelState` | frontend/js/ai-tools.js:293 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:756 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:924 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:692 |
+| `flushUiState` | frontend/js/ai-tools.js:757 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:925 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:693 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:910 |
-| `renderAutonomousModelPicker` | frontend/js/ai-tools.js:482 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:911 |
+| `renderAutonomousModelPicker` | frontend/js/ai-tools.js:483 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
-| `renderFeatureModels` | frontend/js/ai-tools.js:332 |
-| `renderOcrModelPicker` | frontend/js/ai-tools.js:463 |
-| `renderReindex` | frontend/js/ai-tools.js:525 |
+| `renderFeatureModels` | frontend/js/ai-tools.js:333 |
+| `renderOcrModelPicker` | frontend/js/ai-tools.js:464 |
+| `renderReindex` | frontend/js/ai-tools.js:526 |
 | `renderUtilityModelPicker` | frontend/js/ai-tools.js:210 |
 | `renderVisionModelPicker` | frontend/js/ai-tools.js:233 |
-| `saveUiState` | frontend/js/ai-tools.js:752 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:837 |
-| `syncFeatureModelSelects` | frontend/js/ai-tools.js:380 |
+| `saveUiState` | frontend/js/ai-tools.js:753 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:838 |
+| `syncFeatureModelSelects` | frontend/js/ai-tools.js:381 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:739 |
-| `uiStatePayload` | frontend/js/ai-tools.js:726 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:878 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:805 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:445 |
-| `wireReindexButton` | frontend/js/ai-tools.js:504 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:740 |
+| `uiStatePayload` | frontend/js/ai-tools.js:727 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:879 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:806 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:446 |
+| `wireReindexButton` | frontend/js/ai-tools.js:505 |
 
 ### frontend/js/phone-settings-jump.js (2)
 
@@ -7902,18 +7902,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderNoteBookmarksWhileEditing` | frontend/js/note-edit-panels.js:84 |
 | `renderRelatedWhileEditing` | frontend/js/note-edit-panels.js:27 |
 
-### frontend/js/note-groups.js (8)
+### frontend/js/note-groups.js (9)
 
 | Name | File:line |
 |---|---|
 | `afterChange` | frontend/js/note-groups.js:16 |
-| `chooseAlsoCategories` | frontend/js/note-groups.js:140 |
-| `chooseNoteGroups` | frontend/js/note-groups.js:95 |
+| `chooseAlsoCategories` | frontend/js/note-groups.js:167 |
+| `chooseNoteGroups` | frontend/js/note-groups.js:122 |
 | `groupQuery` | frontend/js/note-groups.js:14 |
-| `listGroupsSheet` | frontend/js/note-groups.js:34 |
+| `listGroupsSheet` | frontend/js/note-groups.js:55 |
 | `newGroup` | frontend/js/note-groups.js:22 |
-| `openGroupSheet` | frontend/js/note-groups.js:59 |
-| `openNoteGroupsSheet` | frontend/js/note-groups.js:184 |
+| `offerGroupUndo` | frontend/js/note-groups.js:39 |
+| `openGroupSheet` | frontend/js/note-groups.js:80 |
+| `openNoteGroupsSheet` | frontend/js/note-groups.js:211 |
 
 ### frontend/js/note-history.js (3)
 
@@ -8950,31 +8951,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:501 |
 | `toolGroupBoxes` | frontend/js/settings-controls-panes.js:492 |
 
-### frontend/js/settings-controls.js (22)
+### frontend/js/settings-controls.js (23)
 
 | Name | File:line |
 |---|---|
-| `addMemoryByHand` | frontend/js/settings-controls.js:1894 |
+| `addMemoryByHand` | frontend/js/settings-controls.js:1864 |
 | `addPersona` | frontend/js/settings-controls.js:1505 |
-| `addTemplate` | frontend/js/settings-controls.js:1695 |
+| `addTemplate` | frontend/js/settings-controls.js:1665 |
 | `applyBackendChoice` | frontend/js/settings-controls.js:1437 |
-| `applyChatModel` | frontend/js/settings-controls.js:1619 |
-| `applyOcrModel` | frontend/js/settings-controls.js:1635 |
+| `applyChatModel` | frontend/js/settings-controls.js:1645 |
+| `applyModelPick` | frontend/js/settings-controls.js:1628 |
+| `applyOcrModel` | frontend/js/settings-controls.js:1650 |
 | `applyUtilityModel` | frontend/js/settings-controls.js:1654 |
-| `applyVisionModel` | frontend/js/settings-controls.js:1673 |
+| `applyVisionModel` | frontend/js/settings-controls.js:1658 |
 | `changePassword` | frontend/js/settings-controls.js:193 |
-| `findDuplicates` | frontend/js/settings-controls.js:1852 |
+| `findDuplicates` | frontend/js/settings-controls.js:1822 |
 | `lanSwitch` | frontend/js/settings-controls.js:81 |
 | `refreshSearxngHost` | frontend/js/settings-controls.js:1318 |
 | `resetAllFeatureModels` | frontend/js/settings-controls.js:1602 |
-| `restartMemoryMap` | frontend/js/settings-controls.js:1803 |
+| `restartMemoryMap` | frontend/js/settings-controls.js:1773 |
 | `runEmbeddingFallback` | frontend/js/settings-controls.js:1538 |
-| `saveExportSaveDir` | frontend/js/settings-controls.js:1877 |
+| `saveExportSaveDir` | frontend/js/settings-controls.js:1847 |
 | `saveModelContextWindow` | frontend/js/settings-controls.js:1472 |
-| `saveRunBudget` | frontend/js/settings-controls.js:1733 |
-| `saveWebSearchSettings` | frontend/js/settings-controls.js:1770 |
+| `saveRunBudget` | frontend/js/settings-controls.js:1703 |
+| `saveWebSearchSettings` | frontend/js/settings-controls.js:1740 |
 | `showVoiceSample` | frontend/js/settings-controls.js:689 |
-| `waitForRestart` | frontend/js/settings-controls.js:1829 |
+| `waitForRestart` | frontend/js/settings-controls.js:1799 |
 | `wire` | frontend/js/settings-controls.js:31 |
 
 ### frontend/js/settings-data.js (55)
@@ -9136,43 +9138,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `buildModelCard` | frontend/js/settings-models.js:381 |
-| `checkCustomModel` | frontend/js/settings-models.js:816 |
-| `modelAction` | frontend/js/settings-models.js:347 |
+| `buildModelCard` | frontend/js/settings-models.js:384 |
+| `checkCustomModel` | frontend/js/settings-models.js:819 |
+| `modelAction` | frontend/js/settings-models.js:350 |
 | `modelBase` | frontend/js/settings-models.js:70 |
-| `modelBytes` | frontend/js/settings-models.js:321 |
+| `modelBytes` | frontend/js/settings-models.js:324 |
 | `modelCancel` | frontend/js/settings-models.js:213 |
-| `modelCardFor` | frontend/js/settings-models.js:521 |
+| `modelCardFor` | frontend/js/settings-models.js:524 |
 | `modelDisplayName` | frontend/js/settings-models.js:113 |
 | `modelDownload` | frontend/js/settings-models.js:194 |
 | `modelFacts` | frontend/js/settings-models.js:146 |
 | `modelFitReasonText` | frontend/js/settings-models.js:139 |
 | `modelFitTitle` | frontend/js/settings-models.js:128 |
 | `modelGb` | frontend/js/settings-models.js:118 |
-| `modelGroupOpen` | frontend/js/settings-models.js:548 |
-| `modelHardwareSentence` | frontend/js/settings-models.js:697 |
+| `modelGroupOpen` | frontend/js/settings-models.js:551 |
+| `modelHardwareSentence` | frontend/js/settings-models.js:700 |
 | `modelHidesBig` | frontend/js/settings-models.js:62 |
 | `modelInstalledName` | frontend/js/settings-models.js:80 |
-| `modelMenuItems` | frontend/js/settings-models.js:258 |
-| `modelMenuStub` | frontend/js/settings-models.js:353 |
-| `modelProgressText` | frontend/js/settings-models.js:326 |
-| `modelRemove` | frontend/js/settings-models.js:247 |
+| `modelMenuItems` | frontend/js/settings-models.js:261 |
+| `modelMenuStub` | frontend/js/settings-models.js:356 |
+| `modelProgressText` | frontend/js/settings-models.js:329 |
+| `modelRemove` | frontend/js/settings-models.js:250 |
 | `modelRoles` | frontend/js/settings-models.js:86 |
 | `modelSame` | frontend/js/settings-models.js:74 |
-| `modelSignature` | frontend/js/settings-models.js:332 |
+| `modelSignature` | frontend/js/settings-models.js:335 |
 | `modelState` | frontend/js/settings-models.js:97 |
 | `modelUse` | frontend/js/settings-models.js:225 |
-| `openModelHardwareForm` | frontend/js/settings-models.js:736 |
-| `paintModelHardware` | frontend/js/settings-models.js:712 |
-| `putModelHardware` | frontend/js/settings-models.js:749 |
-| `refreshModelHardware` | frontend/js/settings-models.js:722 |
-| `renderCustomCards` | frontend/js/settings-models.js:788 |
-| `renderEmbeddingPicker` | frontend/js/settings-models.js:889 |
-| `renderInstalledModels` | frontend/js/settings-models.js:570 |
-| `renderSuggested` | frontend/js/settings-models.js:586 |
-| `saveModelHardware` | frontend/js/settings-models.js:755 |
-| `updateModelProgress` | frontend/js/settings-models.js:507 |
-| `wireModelCards` | frontend/js/settings-models.js:359 |
+| `openModelHardwareForm` | frontend/js/settings-models.js:739 |
+| `paintModelHardware` | frontend/js/settings-models.js:715 |
+| `putModelHardware` | frontend/js/settings-models.js:752 |
+| `refreshModelHardware` | frontend/js/settings-models.js:725 |
+| `renderCustomCards` | frontend/js/settings-models.js:791 |
+| `renderEmbeddingPicker` | frontend/js/settings-models.js:892 |
+| `renderInstalledModels` | frontend/js/settings-models.js:573 |
+| `renderSuggested` | frontend/js/settings-models.js:589 |
+| `saveModelHardware` | frontend/js/settings-models.js:758 |
+| `updateModelProgress` | frontend/js/settings-models.js:510 |
+| `wireModelCards` | frontend/js/settings-models.js:362 |
 
 ### frontend/js/settings-packages.js (21)
 
@@ -16296,7 +16298,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/embedding-models/{model_id}/download` | POST | `download_embedding_model` | src/tessellate/api/routes_settings_extras.py:228 |
 | `/enrol/begin` | POST | `enrol_begin` | src/tessellate/api/routes_hello.py:99 |
 | `/enrol/finish` | POST | `enrol_finish` | src/tessellate/api/routes_hello.py:142 |
-| `/entries/{entry_id}/also-in` | PUT | `set_also_in` | src/tessellate/api/routes_groups.py:87 |
+| `/entries/{entry_id}/also-in` | PUT | `set_also_in` | src/tessellate/api/routes_groups.py:88 |
 | `/entries/{entry_id}/files` | POST | `upload_file` | src/tessellate/api/routes_files.py:154 |
 | `/entries/{entry_id}/meeting` | GET | `read_meeting` | src/tessellate/api/routes_meetings.py:88 |
 | `/entries/{entry_id}/meeting/append` | POST | `append_to_meeting` | src/tessellate/api/routes_meetings.py:171 |
@@ -16379,8 +16381,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/groups` | POST | `create_group` | src/tessellate/api/routes_groups.py:47 |
 | `/groups/{group_id}` | DELETE | `delete_group` | src/tessellate/api/routes_groups.py:63 |
 | `/groups/{group_id}` | PATCH | `rename_group` | src/tessellate/api/routes_groups.py:55 |
-| `/groups/{group_id}/notes` | POST | `add_to_group` | src/tessellate/api/routes_groups.py:73 |
-| `/groups/{group_id}/notes/remove` | POST | `remove_from_group` | src/tessellate/api/routes_groups.py:80 |
+| `/groups/{group_id}/notes` | POST | `add_to_group` | src/tessellate/api/routes_groups.py:74 |
+| `/groups/{group_id}/notes/remove` | POST | `remove_from_group` | src/tessellate/api/routes_groups.py:81 |
 | `/hardware` | GET | `hardware_memory` | src/tessellate/api/routes_models.py:1047 |
 | `/hardware` | PUT | `save_hardware` | src/tessellate/api/routes_models.py:1055 |
 | `/health` | GET | `debug_health` | src/tessellate/api/routes_debug.py:99 |
@@ -27145,13 +27147,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `AlsoInBody` | src/tessellate/api/routes_groups.py:35 |
 | `GroupBody` | src/tessellate/api/routes_groups.py:27 |
 | `NotesBody` | src/tessellate/api/routes_groups.py:31 |
-| `add_to_group` | src/tessellate/api/routes_groups.py:74 |
+| `add_to_group` | src/tessellate/api/routes_groups.py:75 |
 | `create_group` | src/tessellate/api/routes_groups.py:48 |
 | `delete_group` | src/tessellate/api/routes_groups.py:64 |
 | `list_groups` | src/tessellate/api/routes_groups.py:40 |
-| `remove_from_group` | src/tessellate/api/routes_groups.py:81 |
+| `remove_from_group` | src/tessellate/api/routes_groups.py:82 |
 | `rename_group` | src/tessellate/api/routes_groups.py:56 |
-| `set_also_in` | src/tessellate/api/routes_groups.py:88 |
+| `set_also_in` | src/tessellate/api/routes_groups.py:89 |
 
 ### src/tessellate/api/routes_hello.py (15)
 
@@ -33406,7 +33408,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_clean` | src/tessellate/repo/memberships.py:154 |
-| `add_notes` | src/tessellate/repo/memberships.py:220 |
+| `add_notes` | src/tessellate/repo/memberships.py:222 |
 | `also_ids` | src/tessellate/repo/memberships.py:39 |
 | `also_in_bulk` | src/tessellate/repo/memberships.py:63 |
 | `bulk` | src/tessellate/repo/memberships.py:98 |
@@ -33421,7 +33423,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `in_category` | src/tessellate/repo/memberships.py:22 |
 | `list_groups` | src/tessellate/repo/memberships.py:170 |
 | `move_also_in` | src/tessellate/repo/memberships.py:142 |
-| `remove_notes` | src/tessellate/repo/memberships.py:231 |
+| `remove_notes` | src/tessellate/repo/memberships.py:233 |
 | `rename_group` | src/tessellate/repo/memberships.py:201 |
 | `set_also_in` | src/tessellate/repo/memberships.py:131 |
 
@@ -34200,7 +34202,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27627)
+## Tests (27629)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37729,7 +37731,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ui_targets_1029b.py | 9 |
 | tests/test_undo_bin.py | 24 |
 | tests/test_undo_contract.py | 3 |
-| tests/test_undo_coverage.py | 10 |
+| tests/test_undo_coverage.py | 12 |
 | tests/test_undo_fresh_read_restores_model_l517.py | 3 |
 | tests/test_undo_line_escape_l200.py | 2 |
 | tests/test_undo_store.py | 5 |
