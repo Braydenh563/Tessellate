@@ -1904,6 +1904,18 @@ input.md-task-inline:disabled,
 .chip:empty {
   display: none;
 }
+/* **Hit area** (L-ui-modernisation-326, WCAG 2.5.8): a chip, a swatch or a
+   wiki link that is smaller than `--target-min` (28px, 44px under a finger) takes presses from a
+   transparent overlay out to it, so the box stays as drawn. */
+:is(button.chip, .chip-interactive, .chip.tag, .chip.hashtag, .suggested-tag-take, .wiki-link, .swatch-option) {
+  position: relative;
+}
+:is(button.chip, .chip-interactive, .chip.tag, .chip.hashtag, .suggested-tag-take, .wiki-link, .swatch-option)::after {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((100% - max(var(--target-min), 1.5rem)) / 2));
+  inset-inline: min(0px, calc((100% - max(var(--target-min), 1.5rem)) / 2));
+}
 .chip.tag {
   background: var(--chip-bg);
   color: var(--muted);
