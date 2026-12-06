@@ -191,6 +191,8 @@ def _recall(out: _Answer, p: Plan, views: list[NoteView], question: str) -> None
         _recall_row(out, view)
     if len(inside) > RECALL_NOTES:
         out.t("para", "recall_more_a").m(out.count(len(inside) - RECALL_NOTES)).t("recall_more_b")
+        for view in inside[RECALL_NOTES:]:
+            out.listed(view)
 
 
 def _recall_row(out: _Answer, view: NoteView) -> None:

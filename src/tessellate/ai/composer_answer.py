@@ -217,6 +217,10 @@ class _Answer:
         self.rows.append({"sentence": name, "note_id": own, "start": 0, "end": 0, "score": 1.0, "verdict": "supported",
                           "label": name, "title": name, "kind": view.kind, "said": "named"})
 
+    def listed(self, view: NoteView) -> None:
+        """A note behind "And three more": a row by its name, so Sources lists every note the window held (L-chat-372)."""
+        self._source_row(view)
+
     @staticmethod
     def _first_line(view: NoteView) -> str:
         from tessellate.ai import composer_frame

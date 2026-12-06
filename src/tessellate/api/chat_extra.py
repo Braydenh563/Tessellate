@@ -240,7 +240,17 @@ def _extra_events(ctx: Ctx) -> list[dict] | None:
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
+    if getattr(reply, "cites", None):
+        out.append(_cites_event(reply.cites))
     return out
+
+
+def _cites_event(rows: list[dict]) -> dict:
+    """The notes a listed answer found, as its grounding: the "Cites N notes" button under it (L-chat-372).
+    `exact`: the rows are the notes the reader listed, not sentences matched after the fact."""
+    from tessellate.ai import grounding
+
+    return {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}
 
 
 def reminder_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:

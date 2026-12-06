@@ -954,7 +954,10 @@
     //: A document the composed answer quoted is a source too (INBOX 1466): the
     //: notes are the column's, a document is in no list but this panel.
     const quoted = (sentences || []).filter((g) => g.kind === "document").map((g) => ({ kind: "document", id: g.note_id, label: g.title }));
-    for (const item of [...(touched || []), ...quoted]) {
+    //: A cited note the search did not return (a window answer's "3 more are not shown", L-chat-372) is a source too.
+    const listed = new Set((meta?.raw_results || []).map((entry) => entry.id));
+    const unlisted = (sentences || []).filter((g) => g.kind !== "document" && g.label && !listed.has(g.note_id)).map((g) => ({ kind: "note", id: g.note_id, label: g.label }));
+    for (const item of [...(touched || []), ...quoted, ...unlisted]) {
       const opener = TOUCHED_KINDS[item.kind] || TOUCHED_KINDS.note;
       //: A touched row carries an id and a label and nothing else, but the note
       //: behind it is already loaded, so the card need not be the poorer for it.
