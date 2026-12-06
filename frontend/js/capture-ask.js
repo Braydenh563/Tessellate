@@ -34,113 +34,10 @@ const captureDocuments = new Set();
 //: during load must be declared above every path that runs at load.
 let captureStagedFiles = [];
 
-async function loadCaptureDocuments() {
-  //: To the end, not the first page: the picker exists to file this note
-  //: under *any* document, and a document past the server's page would be
-  //: invisible with nothing on screen saying so (`archive/agent-remaining/
-  //: list-paging.md`). `apiPagedList` is one request at any realistic size.
-  //: A failed read keeps the list already held (null) rather than emptying the picker.
-  renderCaptureDocuments(await apiPagedList("/documents", 200).catch(() => null));
-  document.dispatchEvent(new Event("filing-options"));
-}
-
-// Ask for a title and start an empty document. Shared by the capture box and
-// the note card's "Add to a document", so both offer the same thing.
-async function createDocumentNamed(suggestion = "") {
-  const asking = promptDialog("Title for the new document", suggestion, { confirmLabel: "Create" });
-  //: Create with nothing typed closed the dialog and said nothing (dog2 item
-  //: 15); `required` makes it say so (promptDialog checks the field's validity).
-  document.querySelector(".prompt-card input").required = true;
-  const title = await asking;
-  if (!title) return null;
-  try {
-    const doc = await apiJson("/documents", {
-      method: "POST",
-      body: JSON.stringify({ title, content: "" }),
-    });
-    offerCreateUndo(doc);
-    return doc; // the documents tab refetches on switch, so nothing to sync
-  } catch (error) {
-    toast(error.message, true);
-    return null;
-  }
-}
-
 let captureDocumentTitles = new Map();
 // The last list the server gave us, so removing a chip can put that document
 // back in the adder's menu without a second round trip.
 let captureDocumentList = [];
-
-function renderCaptureDocuments(documents) {
-  if (documents) {
-    captureDocumentList = documents;
-    captureDocumentTitles = new Map(documents.map((d) => [String(d.id), d.title]));
-  }
-  const box = $("entry-document-chips");
-  box.replaceChildren();
-  for (const id of captureDocuments) {
-    const chipEl = chip(`ph:file-text ${captureDocumentTitles.get(String(id)) || id} ph:x`, "tag", () => {
-      captureDocuments.delete(id);
-      renderCaptureDocuments();
-    });
-    chipEl.title = "Don't attach this note to that document after all";
-    box.appendChild(chipEl);
-  }
-  renderCaptureDocumentAdder();
-}
-
-//: **The picked documents are chips; the control that adds one is an adder.**
-//:
-//: Reported by the owner (INBOX 116) as "the add to document combobox not
-//: changing", and it was not a bug in the handler: the handler wrote
-//: `event.target.value = ""` on every pick *on purpose*, because a note can
-//: go onto several documents and the select could only ever show one. So the
-//: box snapped back to "None" the instant you chose something and the choice
-//: appeared as a chip beside it. A select that refuses to hold the value you
-//: just gave it reads as broken however correct its reasons are.
-//:
-//: The decision (recorded in UI_MODERNISATION_PLAN, "Decisions made"): a
-//: thing you pick and it *acts* is a menu, and the recipe for a menu behind a
-//: worded button is `labelledMenu` (DESIGN.md's recipe index). That is also
-//: the shape "Attach" and "From library" already have on this same row, so
-//: the three now read as one family of adders rather than one dropdown and
-//: two buttons.
-//:
-//: Rebuilt rather than mutated on every render: the menu's contents depend on
-//: which documents are already chips, and a five-item list is cheaper to
-//: rebuild than to diff.
-function renderCaptureDocumentAdder() {
-  const slot = $("entry-document-adder");
-  if (!slot) return;
-  const items = [];
-  for (const doc of captureDocumentList) {
-    if (captureDocuments.has(doc.id)) continue;
-    //: A menu past five rows is grouped (DESIGN.md, kebabMenu): the documents,
-    //: then the one way to make another.
-    items.push({
-      ...makeMenuItem(`ph:file-text ${doc.title}`, `Attach this note to “${doc.title}”`, () => {
-        captureDocuments.add(doc.id);
-        renderCaptureDocuments();
-      }),
-      group: "Documents",
-    });
-  }
-  // Asked for: "the add to document should have the option for a new document
-  // as well". Wanting to file a note under something that does not exist yet
-  // is the normal case at the start of a project, and leaving to make the
-  // document loses the note you were in the middle of writing.
-  items.push({
-    ...makeMenuItem("ph:plus New document…", "Start a document and attach this note to it", async () => {
-      const doc = await createDocumentNamed($("entry-content").value.trim().slice(0, 60));
-      if (!doc) return;
-      captureDocuments.add(doc.id);
-      await loadCaptureDocuments(); // so the new one is in the list to remove
-    }),
-    group: "New",
-  });
-  const adder = labelledMenu("ph:file-plus Add to document", items, "Add to document", "ghost");
-  slot.replaceChildren(adder);
-}
 
 //: Filing options (owner, 2026-11-11, decision 6): a kebabMenu by the Filing row for
 //: `ask_when_unsure`, the key Settings writes. A block of its own adds no shared name; wired
@@ -208,44 +105,11 @@ function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
     .replace(/\$\{([^}]+)\}/g, (whole, label) => (Object.hasOwn(fields, label.trim()) ? fields[label.trim()] : whole));
 }
 
-//: The text and the caret for Use this template: the clipboard read only
-//: when the template asks for it, an unreadable one (refused, empty, no
-//: permission) filled as nothing and said once. A field is asked through
-//: `promptDialog`; cancelling (or leaving empty) any one cancels the use (null).
-async function noteTemplateForUse(template) {
-  const raw = String(template?.content || "");
-  const fields = {};
-  //: Each label once, in the order it first appears: `${Who}` twice is one question.
-  const labels = [...new Set([...raw.matchAll(/\$\{([^}]+)\}/g)].map((hit) => hit[1].trim()).filter(Boolean))];
-  for (const label of labels) {
-    const answer = await promptDialog(label, "", { confirmLabel: "Use" });
-    if (!answer) return null; // the dialog answers "" for Cancel, so an empty answer is a cancel too
-    fields[label] = answer;
-  }
-  let clipboard = "";
-  if (raw.includes("{{clipboard}}")) {
-    try {
-      clipboard = (await navigator.clipboard.readText()) || "";
-    } catch {
-      toast(voiceLine("failed", "read the clipboard") + " That part of the template is empty.", "info");
-    }
-  }
-  const full = noteTemplateText(raw, clipboard, fields);
-  const caret = full.indexOf(NOTE_TEMPLATE_CURSOR);
-  return { text: full.replaceAll(NOTE_TEMPLATE_CURSOR, ""), caret };
-}
-
 //: The rich editor mounted over `box`, or null: `noteSurfaceFor` lives in
 //: the documents bundle, which may not have arrived, and its answer is
 //: read, so it cannot be a stand-in. The one guard for every caller.
 function noteSurfaceIfAny(box) {
   return typeof noteSurfaceFor === "function" ? noteSurfaceFor(box) : null;
-}
-
-function openDocumentFromNote(documentId) {
-  switchTab("documents");
-  // The tab's own loader races us otherwise, and opens the last document.
-  setTimeout(() => openDocument(documentId), 150);
 }
 
 // ROADMAP.md Tier 2 §16d, asked for directly: an optional title field
@@ -264,44 +128,6 @@ function withTitle(content, title) {
   return trimmed ? `${content.slice(0, content.length - body.length)}# ${trimmed}\n\n${body.replace(/^\n+/, "")}` : content;
 }
 
-// Shared by saveEntry and saveEntryAsDraft: clear the capture box and every
-// field that goes with it once the content has actually been saved
-// somewhere. Pulled out rather than left duplicated, both paths need
-// exactly this, and it drifting between two copies is how one of them ends
-// up leaving a stale category or template selected after a save.
-//: **"Keep writing" means the caret is still there** (INBOX 432). The Save
-//: button took the focus and kept it, so the next thought typed after a save
-//: went nowhere: measured, the box stayed empty and its placeholder showed.
-//: The editor view when one is mounted, the textarea otherwise.
-function focusCaptureBox() {
-  const box = $("entry-content");
-  const surface = noteSurfaceIfAny(box);
-  if (surface) surface.focus();
-  else box?.focus();
-}
-
-function resetCaptureForm(contentBox, titleBox) {
-  contentBox.value = "";
-  if (titleBox) titleBox.value = "";
-  renderEntryAttachmentChips();
-  autoGrow(contentBox); // the box shrinks back with its content
-  // It's saved for real now: the words, the title and the tags.
-  for (const key of ["captureDraft", "captureDraftTitle", "captureDraftTags"]) prefs.remove(key);
-  createNoteSafely.lock?.reset();
-  $("entry-count").textContent = "0 words";
-  $("entry-tags").value = "";
-  $("entry-category").value = "";
-  captureDocuments.clear();
-  renderCaptureDocuments();
-  clearCaptureTagSuggestions();
-  // NOT cleared here: `captureStagedFiles`. `saveEntry` hands the list to
-  // `uploadStagedFiles`, which takes ownership of it and empties it itself.
-  // Clearing here as well would race that and silently drop the attachments
-  // on every save: the composer resets before the uploads finish, by
-  // design. `saveEntryAsDraft` clears it explicitly instead, below.
-  renderCaptureFiles();
-}
-
 // **Tag suggestions while composing, not just after saving.** Reported
 // directly: "the ai and application doesnt suggest tags either before
 // creating a new note or after". `/entries/suggest-tags` needs only the
@@ -310,62 +136,6 @@ function resetCaptureForm(contentBox, titleBox) {
 let captureTagSuggestTimer = null;
 let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
 // to an earlier, shorter draft must never overwrite what a newer one asked for.
-
-function clearCaptureTagSuggestions() {
-  captureTagSuggestSeq++;
-  clearTimeout(captureTagSuggestTimer);
-  const row = $("entry-tag-suggestions");
-  row.replaceChildren();
-  row.classList.add("hidden");
-}
-
-//: The filing is not offered here: the offers row under the box is the one
-//: filing hint (quickadd.js, `lexical_filing.filing_call`, INBOX 1583), where a
-//: chip of this row's own said "File under Hobbies" beside "File in Hobbies".
-function renderCaptureTagSuggestions(tags, reasons) {
-  const row = $("entry-tag-suggestions");
-  row.replaceChildren();
-  if (!tags.length) {
-    row.classList.add("hidden");
-    return;
-  }
-  const label = document.createElement("span");
-  label.className = "muted";
-  label.textContent = "Suggested:";
-  row.appendChild(label);
-  for (const tag of tags) {
-    const tagChip = chip(`ph:plus ${tag}`, "tag", () => {
-      const box = $("entry-tags");
-      const have = box.value.split(",").map((t) => t.trim()).filter(Boolean);
-      if (!have.includes(tag)) box.value = [...have, tag].join(", ");
-      box.dispatchEvent(new Event("input")); // kept with the draft
-      tagChip.remove();
-      if (!row.querySelector(".chip")) row.classList.add("hidden");
-    });
-    tagChip.title = reasons?.[tag] || `Add the "${tag}" tag`;
-    row.appendChild(tagChip);
-  }
-  row.classList.remove("hidden");
-}
-
-function scheduleCaptureTagSuggestions() {
-  clearTimeout(captureTagSuggestTimer);
-  const content = $("entry-content").value.trim();
-  // Not worth a round trip for a fragment this short, nothing useful to
-  // label yet, and it would just relabel itself a few keystrokes later.
-  if (content.length < 20) {
-    clearCaptureTagSuggestions();
-    return;
-  }
-  captureTagSuggestTimer = setTimeout(async () => {
-    const seq = ++captureTagSuggestSeq;
-    const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
-    const draft = JSON.stringify({ content, tags, title: $("entry-title")?.value || "" });
-    const result = await apiJson("/entries/suggest-tags", { method: "POST", body: draft }).catch(() => ({}));
-    if (seq !== captureTagSuggestSeq) return; // superseded by a later keystroke
-    renderCaptureTagSuggestions(result.suggested_tags || [], result.suggested_tag_reasons);
-  }, 1200);
-}
 
 //: Says an empty note cannot be saved, and wipes that line as soon as the person answers it. Bound
 //: once per complaint rather than at startup, so a composer that never
@@ -464,172 +234,6 @@ function announce(message, { settle = 0, once = false } = {}) {
 //: call sites.
 let lastOpenedEntryId = null;
 
-//: Bring the currently-open edit form into view within its nearest scrolling
-//: ancestor, without moving the page scroll position. Called after
-//: `renderEntries()` rebuilds the list from scratch, which resets the notes
-//: pane's scroll to the top: the editing note might then be off screen.
-//: Nearest-scroller pattern per DESIGN.md: `scrollIntoView` walks every
-//: ancestor to the page, including the page itself, which is not what we want.
-function scrollEditingEntryIntoView(id) {
-  const li = noteRowFor(id);
-  if (!li) return;
-  let node = li.parentElement;
-  while (node && node !== document.body) {
-    const style = getComputedStyle(node);
-    if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
-      const liTop = li.getBoundingClientRect().top;
-      const nodeTop = node.getBoundingClientRect().top;
-      const liBottom = liTop + li.offsetHeight;
-      const nodeBottom = nodeTop + node.clientHeight;
-      if (liTop < nodeTop) {
-        node.scrollTop += liTop - nodeTop - 8;
-      } else if (liBottom > nodeBottom) {
-        node.scrollTop += liBottom - nodeBottom + 8;
-      }
-      return;
-    }
-    node = node.parentElement;
-  }
-  // Fallback: page-level scroll, only if no scrolling ancestor found.
-  const rect = li.getBoundingClientRect();
-  if (rect.top < 0) window.scrollBy(0, rect.top - 8);
-}
-
-async function flashEntry(id, { terms = [] } = {}) {
-  lastOpenedEntryId = id;
-  //: Cleared with the filter below, so the finder hands its words over: that note's card marks them.
-  noteEngine.opened = { id, terms };
-  switchTab("notes");
-  // The Notes tab is split into sub-tabs, and the note list lives in "browse".
-  // Without this the card is found and scrolled to while its whole section is
-  // display:none: so jumping to a note from a search result, the graph, or a
-  // wiki link silently did nothing (user-reported).
-  showNotesSection("browse");
-  //: A note has an address (`#/notes/12`, router.js): a closer look at the
-  //: list, so it refines the Notes entry rather than adding a step, and its
-  //: opening words are what the window title says.
-  const opened = allEntries.find((e) => e.id === id);
-  recordTabVisit("notes", `note:${id}`, opened ? noteLabel(opened, 60) : "", { refine: true });
-  activeCategory = null;
-  // A draft target needs the Drafts filter ON now that drafts are excluded
-  // from every other view (user-reported): otherwise jumping to one from
-  // Library's "Open" button would find nothing.
-  draftsOnly = Boolean(opened?.is_draft);
-  // Same reason as the line above and the search reset below: a note that is
-  // not pinned is filtered out of Favourites, so jumping to one while that
-  // filter is on would scroll to nothing.
-  favouritesOnly = false;
-  // Clear any active filter too: a note that doesn't match the current search
-  // is filtered out of the list, so there'd be nothing to scroll to.
-  noteSearch = "";
-  const searchBox = $("note-search");
-  if (searchBox) searchBox.value = "";
-  // The reset above fixes the view, so `resolveNotePage` can name the target's page.
-  const targetPage = resolveNotePage(id);
-  if (targetPage) notesCurrentPage = targetPage;
-  //: Opening is the whole note, not a clipped row (blind test 2026-10-31).
-  expandedRows.add(id);
-  renderSidebar();
-  noteEngine.jumpId = id; // paint through the target: later rows only exist after a scroll
-  //: Awaited: before entry-card.js is in the draw waits for it, and the target must still be
-  //: the one painted through when it comes (a deep link `#/notes/12` on a fresh load).
-  try {
-    if ((await renderEntries()) === false) return;
-  } finally {
-    noteEngine.jumpId = null;
-  }
-  requestAnimationFrame(() => {
-    const card = noteRowFor(id);
-    if (!card) {
-      //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
-      recordTabVisit("notes", "browse", "", { refine: true });
-      announce("");
-      return toast("No such note.");
-    }
-    //: A long way is a jump, not a glide: the Notes list is windowed
-    //: (notes-list.js), and every row built on the way draws at its own
-    //: height, so a smooth scroll aimed at the card's first place ended
-    //: thousands of pixels short on a phone. Then it is centred again once
-    //: the rows round it are built.
-    const reduced = reducedMotionWanted();
-    const far = Math.abs(card.getBoundingClientRect().top) > 2 * window.innerHeight;
-    card.scrollIntoView({ behavior: reduced || far ? "auto" : "smooth", block: "center" });
-    if (far) requestAnimationFrame(() => requestAnimationFrame(() => {
-      noteRowFor(id)?.scrollIntoView({ block: "center" });
-    }));
-    // Restart the animation even when the same note is jumped to twice in a
-    // row: without the reflow the class is already there and nothing replays.
-    card.classList.remove("flash");
-    void card.offsetWidth;
-    card.classList.add("flash");
-    //: Focus lands on the note as a click leaves it (it was left on <body>), so
-    //: the arrows, Enter and the Connections column read from it at once.
-    card.focus({ preventScroll: true });
-    // Announce it too: a colour change alone tells a screen-reader user
-    // nothing about where they've just been sent.
-    // Just the note's own text: card.textContent would drag in the category
-    // chip, every tag, and the confidence badge.
-    const body = card.querySelector(".entry-content")?.textContent || "";
-    announce(`Showing note: ${body.trim().slice(0, 80)}`);
-    clearTimeout(flashEntry.timer);
-    flashEntry.timer = setTimeout(() => card.classList.remove("flash"), 2700);
-    //: Every way to a note comes here (search, a link, the palette, the
-    //: Library, the timeline, the graph, chat): the companion reads along
-    //: with a long one, or covers its eyes for a private one (avatars.js).
-    nameMarkBuddyNoteOpened(id);
-  });
-}
-
-// ROADMAP.md Tier 2 §13: changeRow's View button only ever reached notes and
-// documents: reminders and categories had no navigation target at all, on
-// top of having no backend id/name resolver. Same shape as flashEntry above.
-//: **A source opens its note at the quoted line** (CHAT_PLAN 8 row 7): the
-//: card in the list, flashed as before, with the cited span marked. `from`
-//: is the passage, or the clicked card whose answer's marks know it; the
-//: marking is in reveal-targets.js, out of the boot (the reveal bundle).
-function openNoteAtPassage(id, from) {
-  flashEntry(id);
-  ensureModule("reveal").then(() => markNotePassage(id, from));
-}
-
-async function flashReminder(id) {
-  switchTab("reminders");
-  // The change that brought us here (setting or completing a reminder) may
-  // not match whatever filter was last active, "open" is the default, and
-  // completing one is exactly the case where it would just have vanished.
-  reminderFilter = "all";
-  for (const b of $("reminder-filter").querySelectorAll("button")) {
-    setActiveChoice(b, b.dataset.filter === "all");
-  }
-  await loadReminders();
-  requestAnimationFrame(() => {
-    const item = document.querySelector(`#reminder-groups li[data-id="${id}"]`);
-    if (!item) return;
-    const reduced = reducedMotionWanted();
-    item.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-    item.classList.remove("flash");
-    void item.offsetWidth;
-    item.classList.add("flash");
-    announce(`Showing reminder: ${(item.textContent || "").trim().slice(0, 80)}`);
-    clearTimeout(flashReminder.timer);
-    flashReminder.timer = setTimeout(() => item.classList.remove("flash"), 2700);
-  });
-}
-
-// Categories have no single note to scroll to, "View" means "show me what's
-// in it", the same job the sidebar's own category filter already does.
-function flashCategory(name) {
-  switchTab("notes");
-  showNotesSection("browse");
-  activeCategory = name;
-  draftsOnly = false;
-  noteSearch = "";
-  const searchBox = $("note-search");
-  if (searchBox) searchBox.value = "";
-  renderSidebar();
-  renderEntries();
-}
-
 //: **What a sentence is matched on: its letters and digits, nothing else**
 //: (INBOX 318). The grounded sentence is the answer's markdown source and the
 //: page holds what the renderer made of it, and the two differ in exactly the
@@ -669,11 +273,6 @@ const pictureItems = (pictures) =>
 let evidenceSwitchLoad = null;
 let evidenceChecksKnown = null;
 
-function evidenceSwitchReset() {
-  evidenceSwitchLoad = null;
-  evidenceChecksKnown = null;
-}
-
 let evidenceViewCount = 0;
 
 //: **Pictures inside the answer** (INBOX 526): the model writes `[picture N]`
@@ -684,43 +283,6 @@ let evidenceViewCount = 0;
 const PICTURE_TOKEN = /\[picture (\d{1,3})(?:\.(\d{1,2}))?\]/gi;
 const FIGURES_MAX = 3;
 const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
-
-//: A live paint holds back a half-written token.
-function holdPictureTokens(text) {
-  const clean = String(text ?? "").replace(PICTURE_TOKEN, "");
-  const tail = clean.match(/\[[^\]\n]{0,14}$/);
-  return tail && "[picture 9.9]".startsWith(tail[0].toLowerCase().replace(/\d+/g, "9")) ? clean.slice(0, tail.index) : clean;
-}
-
-//: **What the Ask tab draws under an answer** (CHAT_PLAN Phase 3, decision 8:
-//: "Ask = Chat in single-turn mode"). Three components, none of them written
-//: for this surface: `renderRelatedElsewhere`, `chatSourcesPanel` and the
-//: next-question strip are the Chat tab's, called here with the same object.
-//:
-//: Each gets its own container, which is the fix for a bug this restructuring
-//: found: related items and grounding chips were both written into
-//: `#ai-answer-grounding`, and `renderAnswerGrounding` opens with
-//: `replaceChildren()`. The `related` event arrives before `grounding` on
-//: every stream that has both, so "Elsewhere in your notebook" was built and
-//: then deleted a moment later, on every answer, invisibly.
-function clearAskAnswerFoot() {
-  $("ask-answer-foot")?.classList.add("hidden");
-  //: The last answer's "Only 2 of 6 sentences" notice goes with the rest of
-  //: its foot. It sits beside the answer box, not in it, so emptying the box
-  //: left it above the next question's thinking until that answer finished
-  //: (the owner, INBOX 593: "the warning message appeared before the ai had
-  //: even finished thinking").
-  $("ai-answer")?.parentElement?.querySelector(":scope > .answer-support")?.remove();
-  $("ask-answer-related")?.replaceChildren();
-  $("ask-answer-sources")?.replaceChildren();
-  $("ask-why")?.replaceChildren();
-  $("ask-why")?.classList.add("hidden");
-  const strip = $("ask-followups");
-  if (strip) {
-    strip.replaceChildren();
-    strip.classList.add("hidden");
-  }
-}
 
 //: **A next question is a question that keeps the answer above it** (decision 8:
 //: "'Ask again' chips become follow-ups that carry the previous answer as
@@ -849,54 +411,7 @@ function liveMarkdownRenderer(box, afterPaint = null) {
   return render;
 }
 
-function stopAnswer() {
-  if (askController) askController.abort();
-}
-
-function newChat() {
-  conversation = [];
-  askTrail = [];
-  askTrailPending = null;
-  renderAskTrail();
-  lastQuestion = "";
-  clearAskAnswerFoot();
-  $("chat-results").classList.add("hidden");
-  $("ask-idle")?.classList.remove("hidden");
-  $("new-chat-btn").classList.add("hidden");
-  $("ask-status").textContent = "";
-  $("question").value = "";
-  const box = $("question");
-  if (box.dataset.idlePlaceholder) box.placeholder = box.dataset.idlePlaceholder;
-  loadSuggestions();
-}
-
-function retryAnswer() {
-  if (lastQuestion) askQuestion(lastQuestion);
-}
-
-async function copyAnswer() {
-  if (await copyToClipboard($("ai-answer").textContent, $("copy-btn"))) toast("Answer copied.");
-}
-
 // --- suggested questions (Round 1) ----------------------------------------------
-
-async function loadSuggestions() {
-  const box = document.getElementById("suggested-questions");
-  // Only meaningful before the first answer of a conversation.
-  if (!box || !document.getElementById("chat-results").classList.contains("hidden")) return;
-  const picks = await apiJson("/chat/suggestions").catch(() => []);
-  box.replaceChildren();
-  box.classList.toggle("hidden", picks.length === 0);
-  if (picks.length === 0) return;
-  const label = document.createElement("span");
-  label.className = "muted";
-  label.textContent = "Try asking:";
-  box.appendChild(label);
-  for (const question of picks) {
-    const chipEl = chip(question, "", () => askQuestion(question));
-    box.appendChild(chipEl);
-  }
-}
 
 // --- Ask history: browse back through every notes-only question, not just
 // the last five as reask chips. Requested directly: "I want the ask feature
@@ -909,22 +424,6 @@ let askHistoryOpen = false;
 //: asking again: at boot both asked within half a second, and a POST between them
 //: (`/recordings/recover`) emptied the GET cache. `null` until the badge has read.
 let askBadgeTotal = null;
-
-async function loadAskHistoryBadge() {
-  const badge = document.getElementById("ask-history-badge");
-  if (!badge) return;
-  const stats = await apiJson("/ask-history/stats").catch(() => null);
-  if (stats) askBadgeTotal = stats.total || 0;
-  if (!stats || !stats.total) {
-    badge.classList.add("hidden");
-    return;
-  }
-  //: The first answer ticks Get started's third step even when the person
-  //: left for the dashboard before it finished (E2E first-run, 2026-10-27).
-  if (stats.total === 1) renderFirstStepsLazy();
-  badge.textContent = stats.total > 99 ? "99+" : String(stats.total);
-  badge.classList.remove("hidden");
-}
 
 //: Every tags field gets the tag list under it (tag-suggest.js, lazy: the
 //: first focus loads it). It replaced a `<datalist>`, whose arrow and list

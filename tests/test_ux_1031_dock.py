@@ -51,7 +51,7 @@ def test_a_batch_act_hands_focus_back_to_select():
 
 
 def test_a_note_opened_from_the_list_is_a_step_of_the_one_history():
-    text = _js("capture-ask.js")
+    text = _js("capture-ask-more.js")
     assert 'recordTabVisit("notes", `note:${id}`' in text
     nav = frontend_text("navigation.js")
     assert "title: prev ? `Back to ${entryLabel(prev)}`" in nav

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-SOURCE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "capture-ask.js"
+SOURCE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "capture-ask-more.js"
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 HARNESS = r"""

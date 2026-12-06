@@ -49,7 +49,7 @@ EXPECTED = {
     'attachment-actions.js': [
         '`Describing a file needs the local AI. ${AI_OFFLINE_HINT}.`',
     ],
-    'capture-ask.js': [
+    'capture-ask-more.js': [
         'voiceLine("failed", "read the clipboard") + " That part of the template is empty."',
     ],
     'companion-menu.js': [
