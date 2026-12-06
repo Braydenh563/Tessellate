@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The batch bar names shared acts with the note menu's words. L-ui-modernisation-332.
+- The AI backend and the search model switches offer Undo and Redo. L-ui-modernisation-320.
 - Notes scroll stops forcing style per built row. L-ui-modernisation-334.
 - The phone tab dock is a named landmark. L-ui-modernisation-376.
 - Phone Settings lists fold (Extras rows under Details, Tools by group). L-ui-modernisation-372.

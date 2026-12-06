@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9538, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13140, test files 3897, tests 27663, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9539, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13140, test files 3898, tests 27665, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9538)
+## Frontend functions (9539)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1065,40 +1065,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:213 |
 | `withoutEndStop` | frontend/js/status-bar.js:710 |
 
-### frontend/js/ai-tools.js (30)
+### frontend/js/ai-tools.js (31)
 
 | Name | File:line |
 |---|---|
 | `applyFeatureModel` | frontend/js/ai-tools.js:311 |
-| `applyPalette` | frontend/js/ai-tools.js:956 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:890 |
+| `applyPalette` | frontend/js/ai-tools.js:971 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:905 |
 | `featureModelChoiceLabel` | frontend/js/ai-tools.js:303 |
-| `featureModelMenuItem` | frontend/js/ai-tools.js:347 |
+| `featureModelMenuItem` | frontend/js/ai-tools.js:362 |
 | `featureModelRow` | frontend/js/ai-tools.js:285 |
 | `featureModelState` | frontend/js/ai-tools.js:293 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:757 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:925 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:693 |
+| `flushUiState` | frontend/js/ai-tools.js:772 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:940 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:708 |
+| `offerEmbedSwitchUndo` | frontend/js/ai-tools.js:337 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:911 |
-| `renderAutonomousModelPicker` | frontend/js/ai-tools.js:483 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:926 |
+| `renderAutonomousModelPicker` | frontend/js/ai-tools.js:498 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
-| `renderFeatureModels` | frontend/js/ai-tools.js:333 |
-| `renderOcrModelPicker` | frontend/js/ai-tools.js:464 |
-| `renderReindex` | frontend/js/ai-tools.js:526 |
+| `renderFeatureModels` | frontend/js/ai-tools.js:348 |
+| `renderOcrModelPicker` | frontend/js/ai-tools.js:479 |
+| `renderReindex` | frontend/js/ai-tools.js:541 |
 | `renderUtilityModelPicker` | frontend/js/ai-tools.js:210 |
 | `renderVisionModelPicker` | frontend/js/ai-tools.js:233 |
-| `saveUiState` | frontend/js/ai-tools.js:753 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:838 |
-| `syncFeatureModelSelects` | frontend/js/ai-tools.js:381 |
+| `saveUiState` | frontend/js/ai-tools.js:768 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:853 |
+| `syncFeatureModelSelects` | frontend/js/ai-tools.js:396 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:740 |
-| `uiStatePayload` | frontend/js/ai-tools.js:727 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:879 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:806 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:446 |
-| `wireReindexButton` | frontend/js/ai-tools.js:505 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:755 |
+| `uiStatePayload` | frontend/js/ai-tools.js:742 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:894 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:821 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:461 |
+| `wireReindexButton` | frontend/js/ai-tools.js:520 |
 
 ### frontend/js/phone-settings-jump.js (2)
 
@@ -8959,28 +8960,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addMemoryByHand` | frontend/js/settings-controls.js:1864 |
-| `addPersona` | frontend/js/settings-controls.js:1505 |
-| `addTemplate` | frontend/js/settings-controls.js:1665 |
-| `applyBackendChoice` | frontend/js/settings-controls.js:1437 |
-| `applyChatModel` | frontend/js/settings-controls.js:1645 |
-| `applyModelPick` | frontend/js/settings-controls.js:1628 |
-| `applyOcrModel` | frontend/js/settings-controls.js:1650 |
-| `applyUtilityModel` | frontend/js/settings-controls.js:1654 |
-| `applyVisionModel` | frontend/js/settings-controls.js:1658 |
+| `addMemoryByHand` | frontend/js/settings-controls.js:1873 |
+| `addPersona` | frontend/js/settings-controls.js:1514 |
+| `addTemplate` | frontend/js/settings-controls.js:1674 |
+| `applyBackendChoice` | frontend/js/settings-controls.js:1440 |
+| `applyChatModel` | frontend/js/settings-controls.js:1654 |
+| `applyModelPick` | frontend/js/settings-controls.js:1637 |
+| `applyOcrModel` | frontend/js/settings-controls.js:1659 |
+| `applyUtilityModel` | frontend/js/settings-controls.js:1663 |
+| `applyVisionModel` | frontend/js/settings-controls.js:1667 |
 | `changePassword` | frontend/js/settings-controls.js:193 |
-| `findDuplicates` | frontend/js/settings-controls.js:1822 |
+| `findDuplicates` | frontend/js/settings-controls.js:1831 |
 | `lanSwitch` | frontend/js/settings-controls.js:81 |
 | `refreshSearxngHost` | frontend/js/settings-controls.js:1318 |
-| `resetAllFeatureModels` | frontend/js/settings-controls.js:1602 |
-| `restartMemoryMap` | frontend/js/settings-controls.js:1773 |
-| `runEmbeddingFallback` | frontend/js/settings-controls.js:1538 |
-| `saveExportSaveDir` | frontend/js/settings-controls.js:1847 |
-| `saveModelContextWindow` | frontend/js/settings-controls.js:1472 |
-| `saveRunBudget` | frontend/js/settings-controls.js:1703 |
-| `saveWebSearchSettings` | frontend/js/settings-controls.js:1740 |
+| `resetAllFeatureModels` | frontend/js/settings-controls.js:1611 |
+| `restartMemoryMap` | frontend/js/settings-controls.js:1782 |
+| `runEmbeddingFallback` | frontend/js/settings-controls.js:1547 |
+| `saveExportSaveDir` | frontend/js/settings-controls.js:1856 |
+| `saveModelContextWindow` | frontend/js/settings-controls.js:1481 |
+| `saveRunBudget` | frontend/js/settings-controls.js:1712 |
+| `saveWebSearchSettings` | frontend/js/settings-controls.js:1749 |
 | `showVoiceSample` | frontend/js/settings-controls.js:689 |
-| `waitForRestart` | frontend/js/settings-controls.js:1799 |
+| `waitForRestart` | frontend/js/settings-controls.js:1808 |
 | `wire` | frontend/js/settings-controls.js:31 |
 
 ### frontend/js/settings-data.js (55)
@@ -34235,7 +34236,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27663)
+## Tests (27665)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36707,6 +36708,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_title_plain_1696.py | 3 |
 | tests/test_note_type_undo_613.py | 2 |
 | tests/test_note_types_graph_d5.py | 8 |
+| tests/test_note_verbs_332.py | 2 |
 | tests/test_notebook_access.py | 21 |
 | tests/test_notebook_attachment_cards.py | 8 |
 | tests/test_notebook_stats.py | 28 |
@@ -38564,12 +38566,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:95 |
+| Needs hardware | docs/roadmap/LEDGER.md:93 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:91 |
+| Owner calls | docs/roadmap/LEDGER.md:89 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38750,7 +38752,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:100 |
+| Plan session briefs | docs/roadmap/LEDGER.md:98 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38812,25 +38814,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:116 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:200 |
+| chat | docs/roadmap/LEDGER.md:114 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:198 |
 | documents | docs/roadmap/LEDGER.md:52 |
-| documents | docs/roadmap/LEDGER.md:140 |
-| general | docs/roadmap/LEDGER.md:74 |
+| documents | docs/roadmap/LEDGER.md:138 |
+| general | docs/roadmap/LEDGER.md:72 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:104 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:212 |
+| graph | docs/roadmap/LEDGER.md:102 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:210 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:58 |
-| mindmap | docs/roadmap/LEDGER.md:152 |
-| timeline | docs/roadmap/LEDGER.md:70 |
-| timeline | docs/roadmap/LEDGER.md:176 |
+| mindmap | docs/roadmap/LEDGER.md:150 |
+| timeline | docs/roadmap/LEDGER.md:68 |
+| timeline | docs/roadmap/LEDGER.md:174 |
 | ui-modernisation | docs/roadmap/LEDGER.md:60 |
-| ui-modernisation | docs/roadmap/LEDGER.md:164 |
+| ui-modernisation | docs/roadmap/LEDGER.md:162 |
 | whiteboard | docs/roadmap/LEDGER.md:50 |
-| whiteboard | docs/roadmap/LEDGER.md:128 |
-| world-class | docs/roadmap/LEDGER.md:72 |
-| world-class | docs/roadmap/LEDGER.md:188 |
+| whiteboard | docs/roadmap/LEDGER.md:126 |
+| world-class | docs/roadmap/LEDGER.md:70 |
+| world-class | docs/roadmap/LEDGER.md:186 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
