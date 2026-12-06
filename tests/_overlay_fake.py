@@ -11,6 +11,9 @@ from typing import Any
 
 from tessellate.core.overlay import win32 as k
 
+#: A message only the fake's loop sees: `drained` posts it behind the queued commands.
+_DRAINED = 0xBFFF
+
 
 class FakeDll:
     def __init__(self, owner: "FakeWin32", name: str) -> None:
@@ -62,6 +65,16 @@ class FakeWin32:
     def names(self, dll: str | None = None) -> list[str]:
         return [fn for d, fn, _ in self.calls if dll is None or d == dll]
 
+    def drained(self, timeout: float = 2.0) -> bool:
+        """True once the overlay thread has run every command queued before this call. A test that calls the runner
+        from its own thread queues its presents (`OverlayHost._call`): they are drawn later, on the overlay thread,
+        so a count or a pixel read straight after can see the frame before (the idle tween test read the last step's
+        half-way picture, about 1 run in 3 under load). Each queued command posts a message, and the loop drains the
+        whole queue on the first, so a marker posted now is reached only after all of them: an event, not a sleep."""
+        done = threading.Event()
+        self.messages.put((0, _DRAINED, 0, done))
+        return done.wait(timeout)
+
     def post(self, msg: int, wparam: int = 0, lparam: int = 0) -> None:
         self.messages.put((1234, msg, wparam, lparam))
 
@@ -90,6 +103,9 @@ class FakeWin32:
 
     def _GetMessageW(self, ref: Any, *_rest: Any) -> int:
         hwnd, msg, wparam, lparam = self.messages.get()
+        while msg == _DRAINED:  # the test's marker (`drained`): never dispatched
+            lparam.set()
+            hwnd, msg, wparam, lparam = self.messages.get()
         m = ref._obj
         m.hwnd, m.message, m.wParam, m.lParam = hwnd, msg, wparam, lparam
         return 0 if msg == k.WM_QUIT else 1
