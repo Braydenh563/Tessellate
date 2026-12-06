@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Search counts at zero, unknown title field and long tags answered. L-general-132.
+- Preference activity detail and error field names go through label maps. L-general-139.
 - CI: a new Gate job runs the merge gate's lint set in minutes, and the heavy jobs wait for it and the lint job, so a red lint no longer takes the account's shared job slots.
 - Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-97.
 - Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-102.
