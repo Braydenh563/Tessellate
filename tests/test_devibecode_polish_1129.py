@@ -41,14 +41,16 @@ def test_897_focused_page_editor_draws_a_hairline_accent_edge():
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb", rule)
 
 
-def test_902_subtab_floor_is_the_underlines_not_the_boxs():
+def test_902_subtab_floor_is_off_the_box_and_the_line_is_the_box():
+    """902 took the 4.5rem floor off the box. The floor then sat on the line, wider than a short
+    word's box, and crossed into the next tab's line (the owner 2026-12-06, underlines clash):
+    the line is the box now, like the chosen tab's glide, so the strip's gap stays between lines."""
     css = _css("05-sidebars-themes.css")
     box = _rule(css, ":is(.notes-subtabs, .library-subtabs) > button")
     assert "min-width: var(--target-min)" in box and "4.5rem" not in box
-    line = _rule(css, ":is(.notes-subtabs, .library-subtabs) > button::after")
-    assert "width: max(100%, 4.5rem)" in line and "translate: -50% 0" in line
-    first = _rule(css, ":is(.notes-subtabs, .library-subtabs) > button:first-child::after")
-    assert "translate: none" in first  # the strip clips at its start
+    assert ":is(.notes-subtabs, .library-subtabs) > button::after" not in css
+    line = _rule(css, ".tabs-line > button::after")
+    assert "inset-inline: 0" in line and "width" not in line
 
 
 def test_903_first_run_dashboard_is_two_filled_columns_and_only_then():

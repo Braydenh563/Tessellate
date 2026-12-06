@@ -4107,25 +4107,15 @@ button.is-on {
   transform: scaleX(1);
 }
 
-/* **The 4.5rem floor is the underline's, not the tab's** (L-world-class-902,
-   INBOX 605's "Ask" sliver). On the box it padded a short word ("Ask", "All",
-   "Capture") out to 4.5rem, so the gaps between words ran 24 to 78px; here the
-   box is the word plus its padding and every gap is the same, and the line
-   under a short word still reads as a tab of the set. */
+/* **The box is the word plus its padding, and the line is the box** (L-world-class-902 took
+   the 4.5rem floor off the box, so the gaps between words are even). The floor once moved
+   to the line instead, centred and wider than a short word's box, so "Ask", "All", "Files"
+   and "Skills" drew their hover line 2 to 26px into the next tab's chosen line (the owner
+   2026-12-06: "the underlines clash ... they should have that gap between them"). The
+   chosen tab's glide is its box's width, so the hover line now matches it and the strip's
+   gap stays between every pair. */
 :is(.notes-subtabs, .library-subtabs) > button {
   min-width: var(--target-min);
-}
-
-:is(.notes-subtabs, .library-subtabs) > button::after {
-  inset-inline: 50% auto;
-  translate: -50% 0;
-  width: max(100%, 4.5rem);
-}
-
-:is(.notes-subtabs, .library-subtabs) > button:first-child::after {
-  /* The strip clips at its start: the first line grows toward the next tab. */
-  inset-inline: 0 auto;
-  translate: none;
 }
 /* A sub-menu bar's hover is a grey underline, no box (Phase 12 decision 2,
    the owner's Teams reference); the chosen tab's line is the accent. */

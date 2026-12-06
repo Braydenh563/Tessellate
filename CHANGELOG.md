@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sub-tab underlines keep the strip's gap: a short tab's hover line no longer runs into the chosen one.
 - The null-origin test says it reads the worker as source text. L-general-171.
 - Keep mermaid-draw.js within its line cap. L-documents-180.
 - A private document's copy too big to seal is discarded at Lock. L-documents-179.
