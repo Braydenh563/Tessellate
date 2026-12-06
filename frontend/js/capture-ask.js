@@ -1093,25 +1093,6 @@ const CITATION_INLINE_TAGS = new Set(["STRONG", "EM", "B", "I", "A", "CODE", "MA
 //: the set of notes or the paragraph changes, and its hover passage moves to
 //: the run's last mark.
 const CITATION_BLOCK = "p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6, dd";
-//: **The citation peek** (INBOX 80): what a numbered mark stands for, next
-//: to the mark. A `.help-popover` in everything but its content: lifted to
-//: `<body>`, placed and flipped by `placeHelpPopover`, the shared popover
-//: shell, caret and tier (DESIGN.md, "A preview of a cited source"). One at a
-//: time, so moving along a line of marks swaps the preview rather than
-//: stacking them.
-//:
-//: The body is the passage the sentence was grounded on, marked, with a
-//: little of the note either side so it reads as part of something; a mark
-//: with no passage (a note a tool read mid-turn) shows the note's opening
-//: words. Characters, never rendered Markdown: the slice is taken at
-//: character offsets and can begin mid-emphasis.
-function evidenceSpan(className, text = "", tag = "span") {
-  const el = document.createElement(tag);
-  el.className = className;
-  el.textContent = text;
-  return el;
-}
-
 //: **A cited note's pictures beside its citation** (INBOX 502): up to three
 //: lazy thumbnails after the chip; one opens the note's pictures in the
 //: lightbox. Alt: the caption or reading (`picture_alts`), else the Markdown's.

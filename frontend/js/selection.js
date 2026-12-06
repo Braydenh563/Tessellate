@@ -893,21 +893,6 @@ function selectionRestoreOnContextMenu(event) {
   return shown;
 }
 
-// Open the selection menu from the keyboard, for a Shift+Arrow selection:
-// otherwise the menu needed a pointer.
-function openSelectionMenuFromKeyboard() {
-  syncSelectionPopup();
-  if (!selectionPopupText) {
-    toast("Select some text first, then press this again.");
-    return;
-  }
-  const opener = selectionPopupEl?.querySelector("[aria-haspopup]");
-  const menu = selectionPopupEl?.querySelector(".action-menu");
-  if (!opener || !menu) return;
-  openActionMenu(menu, opener);
-  clampSelectionMenu(menu);
-}
-
 //: **The first drag-selection after boot scrolls at the edge too.** The edge
 //: scroll is drag-edge.js, a lazy bundle app.js preloads three seconds after
 //: boot; a press in a list before it arrives fetches it now and leaves the

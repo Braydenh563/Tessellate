@@ -39,7 +39,7 @@ ATLAS = (JS / "atlas.js").read_text(encoding="utf-8")
 MOTION = nmb_curve_js() + unwrapped_whole(JS / "atlas-motion.js")
 MENU = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
 SETTINGS = unwrapped((JS / "companion-settings.js").read_text(encoding="utf-8"))
-CARDS = (JS / "note-cards.js").read_text(encoding="utf-8")
+CARDS = (JS / "note-cards.js").read_text(encoding="utf-8") + (JS / "note-cards-late.js").read_text(encoding="utf-8")  # binNoteWithUndo moved there (L-general-153)
 TOPICS = help_more_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")

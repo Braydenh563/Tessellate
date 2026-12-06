@@ -705,12 +705,6 @@ function syncAgentPaletteAvailability() {
 //: window the question filled, set by the chat when a turn ends.
 let lastAnswerFacts = null;
 
-//: **A broken search engine is said where the person is, once** (owner,
-//: An error without its closing full stops, so `${error}. Next` never reads ".." (X18).
-function withoutEndStop(text) {
-  return String(text || "").trim().replace(/[.\s]+$/, "");
-}
-
 // --- the status bar (§36D) ---------------------------------------------------
 //
 // Five items, and the roadmap's own test for what may be here: each one is

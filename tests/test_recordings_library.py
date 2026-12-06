@@ -103,7 +103,7 @@ def test_the_microphone_is_chosen_cleaned_and_tested_in_one_set_of_controls():
     devices and ports etc need to be managable". Every recorder asks for
     the chosen device and the three cleanups; the controls are drawn once
     into the recorder's fold and into Settings."""
-    media = (ROOT / "frontend/js/media.js").read_text(encoding="utf-8")
+    media = (ROOT / "frontend/js/media.js").read_text(encoding="utf-8") + (ROOT / "frontend/js/media-late.js").read_text(encoding="utf-8")
     assert "function micAudioConstraints()" in media
     for key in ("micNoise", "micEcho", "micGain", "deviceId: { ideal: device }"):
         assert key in media
