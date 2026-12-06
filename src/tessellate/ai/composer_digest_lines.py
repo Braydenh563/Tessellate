@@ -1560,9 +1560,9 @@ _WHEN_NOW = re.compile(r"^\s*(?:when(?:'s|\u2019s|s|\s+(?:is|are|does|will))|wha
 
 def _ahead(fact: Fact, today: date) -> bool:
     """Whether the sentence names a day that is today or still to come (R3-18)."""
-    from tessellate.ai import composer_body
+    from tessellate.ai import composer_named_days
 
-    return any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_body._days_named(fact.view, today, "future"))  # noqa: SLF001
+    return any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_named_days._days_named(fact.view, today, "future"))  # noqa: SLF001
 
 
 #: "When did I last see the dentist": the day that went by, never the booking still ahead.
@@ -1571,9 +1571,9 @@ _WHEN_LAST = re.compile(r"^\s*(?:when\s+(?:did|have)\s+(?:i|we)\s+last|when\s+wa
 
 def _behind_if(on: bool, fact: Fact, today: date | None) -> bool:
     """Whether a "when did I last" ask is answered by a sentence naming a day that has gone by."""
-    from tessellate.ai import composer_body
+    from tessellate.ai import composer_named_days
 
-    return on and today is not None and any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_body._days_named(fact.view, today, "past"))  # noqa: SLF001
+    return on and today is not None and any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_named_days._days_named(fact.view, today, "past"))  # noqa: SLF001
 
 
 def _ahead_if(on: bool, fact: Fact) -> bool:

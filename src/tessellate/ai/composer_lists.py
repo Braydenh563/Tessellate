@@ -18,6 +18,7 @@ from datetime import date, timedelta
 
 from tessellate.ai import composer, composer_done, composer_versus, filed_name, note_recency, realise, recognise, utilities
 from tessellate.ai import composer_body
+from tessellate.ai import composer_named_days
 from tessellate.core.lazyre import lazy_compile
 
 #: At most this many lines under the opening; the rest are on the right.
@@ -360,7 +361,7 @@ def _sentence_at(view, at: int):  # noqa: ANN001
 
 
 def _dated(view, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: ANN001
-    return composer_body._days_named(view, today, tense)
+    return composer_named_days._days_named(view, today, tense)
 
 
 def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
