@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13093, test files 3866, tests 27561, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13093, test files 3867, tests 27562, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -1703,65 +1703,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1083 |
-| `accentTone` | frontend/js/settings.js:1087 |
-| `activeAccent` | frontend/js/settings.js:581 |
-| `activePalette` | frontend/js/settings.js:1571 |
-| `activeThemePreset` | frontend/js/settings.js:923 |
-| `appearancePref` | frontend/js/settings.js:940 |
-| `applyAppearance` | frontend/js/settings.js:1315 |
-| `applyCustomAccent` | frontend/js/settings.js:1111 |
-| `applyCustomCss` | frontend/js/settings.js:1155 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1178 |
-| `applyEffectiveAccent` | frontend/js/settings.js:643 |
-| `applyPageBackground` | frontend/js/settings.js:1128 |
-| `applyResolvedMode` | frontend/js/settings.js:1416 |
-| `applyThemeChoice` | frontend/js/settings.js:1438 |
-| `applyThemePreset` | frontend/js/settings.js:960 |
-| `applyZoomVar` | frontend/js/settings.js:1311 |
-| `bgArtOn` | frontend/js/settings.js:1595 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1589 |
-| `bgArtStyle` | frontend/js/settings.js:1608 |
-| `bgLuma` | frontend/js/settings.js:1069 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:431 |
-| `closeSettingsModal` | frontend/js/settings.js:336 |
-| `currentAccentHex` | frontend/js/settings.js:598 |
-| `currentPageBackground` | frontend/js/settings.js:1139 |
-| `downloadSupportBundle` | frontend/js/settings.js:408 |
-| `effectiveDensity` | frontend/js/settings.js:1230 |
-| `effectiveTheme` | frontend/js/settings.js:1378 |
-| `hexRatio` | frontend/js/settings.js:1074 |
-| `hexToHsl` | frontend/js/settings.js:1011 |
-| `hexToRgbParts` | frontend/js/settings.js:1051 |
-| `hslToHex` | frontend/js/settings.js:1032 |
-| `jobDurationWords` | frontend/js/settings.js:1885 |
-| `jobRunLine` | frontend/js/settings.js:1896 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1202 |
-| `logLevelRank` | frontend/js/settings.js:393 |
-| `measureLabelOptics` | frontend/js/settings.js:1267 |
-| `noticePerfMode` | frontend/js/settings.js:1828 |
+| `accentInk` | frontend/js/settings.js:1084 |
+| `accentTone` | frontend/js/settings.js:1088 |
+| `activeAccent` | frontend/js/settings.js:582 |
+| `activePalette` | frontend/js/settings.js:1572 |
+| `activeThemePreset` | frontend/js/settings.js:924 |
+| `appearancePref` | frontend/js/settings.js:941 |
+| `applyAppearance` | frontend/js/settings.js:1316 |
+| `applyCustomAccent` | frontend/js/settings.js:1112 |
+| `applyCustomCss` | frontend/js/settings.js:1156 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1179 |
+| `applyEffectiveAccent` | frontend/js/settings.js:644 |
+| `applyPageBackground` | frontend/js/settings.js:1129 |
+| `applyResolvedMode` | frontend/js/settings.js:1417 |
+| `applyThemeChoice` | frontend/js/settings.js:1439 |
+| `applyThemePreset` | frontend/js/settings.js:961 |
+| `applyZoomVar` | frontend/js/settings.js:1312 |
+| `bgArtOn` | frontend/js/settings.js:1596 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1590 |
+| `bgArtStyle` | frontend/js/settings.js:1609 |
+| `bgLuma` | frontend/js/settings.js:1070 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:432 |
+| `closeSettingsModal` | frontend/js/settings.js:337 |
+| `currentAccentHex` | frontend/js/settings.js:599 |
+| `currentPageBackground` | frontend/js/settings.js:1140 |
+| `downloadSupportBundle` | frontend/js/settings.js:409 |
+| `effectiveDensity` | frontend/js/settings.js:1231 |
+| `effectiveTheme` | frontend/js/settings.js:1379 |
+| `hexRatio` | frontend/js/settings.js:1075 |
+| `hexToHsl` | frontend/js/settings.js:1012 |
+| `hexToRgbParts` | frontend/js/settings.js:1052 |
+| `hslToHex` | frontend/js/settings.js:1033 |
+| `jobDurationWords` | frontend/js/settings.js:1886 |
+| `jobRunLine` | frontend/js/settings.js:1897 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1203 |
+| `logLevelRank` | frontend/js/settings.js:394 |
+| `measureLabelOptics` | frontend/js/settings.js:1268 |
+| `noticePerfMode` | frontend/js/settings.js:1829 |
 | `openSettingsModal` | frontend/js/settings.js:206 |
-| `paintJobLine` | frontend/js/settings.js:1928 |
-| `perfModeOn` | frontend/js/settings.js:1208 |
-| `perfModeReason` | frontend/js/settings.js:1217 |
-| `refreshJobRuns` | frontend/js/settings.js:1944 |
-| `renderActiveLogView` | frontend/js/settings.js:424 |
-| `renderLogErrorBadge` | frontend/js/settings.js:437 |
-| `renderThemeToggle` | frontend/js/settings.js:1406 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:492 |
-| `resolvedTheme` | frontend/js/settings.js:1389 |
-| `scheduleThemeArt` | frontend/js/settings.js:508 |
+| `paintJobLine` | frontend/js/settings.js:1929 |
+| `perfModeOn` | frontend/js/settings.js:1209 |
+| `perfModeReason` | frontend/js/settings.js:1218 |
+| `refreshJobRuns` | frontend/js/settings.js:1945 |
+| `renderActiveLogView` | frontend/js/settings.js:425 |
+| `renderLogErrorBadge` | frontend/js/settings.js:438 |
+| `renderThemeToggle` | frontend/js/settings.js:1407 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:493 |
+| `resolvedTheme` | frontend/js/settings.js:1390 |
+| `scheduleThemeArt` | frontend/js/settings.js:509 |
 | `setSettingsPeek` | frontend/js/settings.js:182 |
 | `settingsScroller` | frontend/js/settings.js:71 |
 | `showSettingsSection` | frontend/js/settings.js:118 |
-| `smallMachine` | frontend/js/settings.js:1195 |
-| `sortLogRecords` | frontend/js/settings.js:399 |
-| `startBgArt` | frontend/js/settings.js:1613 |
-| `stopBgArt` | frontend/js/settings.js:1599 |
-| `taskLogButton` | frontend/js/settings.js:1805 |
-| `themeSwatch` | frontend/js/settings.js:908 |
-| `themeValue` | frontend/js/settings.js:933 |
-| `toggleTheme` | frontend/js/settings.js:520 |
+| `smallMachine` | frontend/js/settings.js:1196 |
+| `sortLogRecords` | frontend/js/settings.js:400 |
+| `startBgArt` | frontend/js/settings.js:1614 |
+| `stopBgArt` | frontend/js/settings.js:1600 |
+| `taskLogButton` | frontend/js/settings.js:1806 |
+| `themeSwatch` | frontend/js/settings.js:909 |
+| `themeValue` | frontend/js/settings.js:934 |
+| `toggleTheme` | frontend/js/settings.js:521 |
 | `updatePeekAvailability` | frontend/js/settings.js:194 |
 
 ### frontend/js/account-recovery.js (20)
@@ -34134,7 +34134,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27561)
+## Tests (27562)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37260,6 +37260,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_lag_1696.py | 5 |
 | tests/test_settings_nav_fold.py | 5 |
 | tests/test_settings_no_sideways.py | 4 |
+| tests/test_settings_open_waits_161.py | 1 |
 | tests/test_settings_open_weight_1108.py | 5 |
 | tests/test_settings_pane_actions.py | 3 |
 | tests/test_settings_pane_intro.py | 2 |
