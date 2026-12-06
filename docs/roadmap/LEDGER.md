@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 5 | 0 | 0 | 0 | 5 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 4 | 0 | 0 | 0 | 4 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -40,7 +40,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-153** `general` open, M: 70 percent of the script bytes loaded at boot are in functions that never run before a gesture. From deep audit 2026-12-06 perf #2 (high, run). Evidence: Precise coverage on the landing tab, 14 s after load, no input: 1,179,119 bytes served, 820,673 in functions never called (1,843 of 2,509 functions). Largest eager files only a gesture reaches (never-run share, wire bytes): `editor.js` 92% (17.3 KB), `timeline.js` 93% (14.5 KB) and `timeline-scrubber.js` 96% (5.9 KB), `palette.js` 88% (10.5 KB), `capture-ask.js` 90% (9.8 KB), `skills.js` 90% (8.0 
-- [ ] **L-general-160** `general` open, M: Timeline scroll is the heaviest scroll in the app and has no row. From deep audit 2026-12-06 perf #9 (med, run). Evidence: 15 wheel ticks: 824 to 1,152 ms CPU, 140 to 173 style recalcs (312 to 470 ms), 90 to 102 forced layouts (97 to 134 ms), 49 tasks over 50 ms at 4x at 2,000 notes. The reads run inside an animation-frame callback; first open of the tab forces 98 layouts for 62 ms.
 
 ## Owner calls
 

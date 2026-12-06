@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Timeline scroll builds rows in batches and holds its restyles. L-general-160.
 - The lazy bundle route serves only files its own folder listing names (CodeQL path injection); dead re-exports dropped.
 - Skills and the Timeline load on first use: boot reads 86 KB less script. L-general-153 (part).
 - Timeline scroll holds row hover fades: style recalc 198 to 129 ms, root repaints 101 to 37. L-general-160 (part).
