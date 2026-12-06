@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9584, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3940, tests 27887, plan headings 702, app scripts 43, boot scripts 58, script files 634.
+Counts: frontend functions 9584, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3940, tests 27887, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9584)
 
@@ -46,18 +46,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1152 |
 | `confirmVerb` | frontend/js/app.js:1140 |
-| `ensureModule` | frontend/js/app.js:1643 |
+| `ensureModule` | frontend/js/app.js:1642 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:744 |
 | `initAuth` | frontend/js/app.js:757 |
-| `installStandIns` | frontend/js/app.js:1829 |
-| `lazyAssetStamp` | frontend/js/app.js:1600 |
-| `lazyScript` | frontend/js/app.js:1618 |
+| `installStandIns` | frontend/js/app.js:1828 |
+| `lazyAssetStamp` | frontend/js/app.js:1599 |
+| `lazyScript` | frontend/js/app.js:1617 |
 | `lockFieldForPin` | frontend/js/app.js:647 |
 | `lockNow` | frontend/js/app.js:716 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1675 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1674 |
 | `promptDialog` | frontend/js/app.js:1257 |
 | `purgeLockedContent` | frontend/js/app.js:689 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -76,7 +76,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:806 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1581 |
+| `whenScriptsLoaded` | frontend/js/app.js:1580 |
 | `wireBackdropClose` | frontend/js/app.js:1354 |
 
 ### frontend/js/prefs.js (8)
@@ -4656,13 +4656,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docDictionaryWordOk` | frontend/js/documents-dictionary.js:136 |
 | `renderDocDictionary` | frontend/js/documents-dictionary.js:84 |
 
-### frontend/js/documents-edit-keys.js (18)
+### frontend/js/documents-edit-keys.js (22)
 
 | Name | File:line |
 |---|---|
 | `docCanOutdent` | frontend/js/documents-edit-keys.js:100 |
 | `docCodeCommentAtCaret` | frontend/js/documents-edit-keys.js:262 |
 | `docCodeCommentRun` | frontend/js/documents-edit-keys.js:259 |
+| `docLineClipboardEvent` | frontend/js/documents-edit-keys.js:522 |
+| `docLineClipboardExtension` | frontend/js/documents-edit-keys.js:549 |
+| `docLineClipboardRange` | frontend/js/documents-edit-keys.js:510 |
+| `docLinePasteEvent` | frontend/js/documents-edit-keys.js:535 |
 | `docOrderedNumberAt` | frontend/js/documents-edit-keys.js:85 |
 | `docReplaceRange` | frontend/js/documents-edit-keys.js:43 |
 | `docSelectedLines` | frontend/js/documents-edit-keys.js:27 |
@@ -4963,15 +4967,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `overlaps` | frontend/js/documents-languagetool.js:30 |
 | `paragraphs` | frontend/js/documents-languagetool.js:39 |
 | `touchedAt` | frontend/js/documents-languagetool.js:70 |
-
-### frontend/js/documents-line-clip.js (4)
-
-| Name | File:line |
-|---|---|
-| `docLineClipboardEvent` | frontend/js/documents-line-clip.js:29 |
-| `docLineClipboardExtension` | frontend/js/documents-line-clip.js:56 |
-| `docLineClipboardRange` | frontend/js/documents-line-clip.js:17 |
-| `docLinePasteEvent` | frontend/js/documents-line-clip.js:42 |
 
 ### frontend/js/documents-links-panels.js (5)
 
