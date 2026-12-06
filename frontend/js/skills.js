@@ -699,7 +699,7 @@ function fillBatchCategories(hostId = "batch-category-host") {
       if (category) await batchMove(category);
     })
   );
-  host.replaceChildren(labelledMenu("ph:folder-open Move to", items, "Move selected notes to a category"));
+  host.replaceChildren(labelledMenu("ph:folder-open Move to category", items, "Move selected notes to a category"));
 }
 
 //: **One selection, two surfaces.** The Timeline's table ticks rows into this
