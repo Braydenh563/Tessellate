@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- An ink line measures 3:1 after antialiasing. L-graph-38.
+- Zooming in brings names. L-graph-36.
 - A Shape change frames the map again once it settles. L-graph-46.
 - A plan's spread line places tasks, not a note's title. L-chat-340.
 - Diagram asks read the Diagrams store; a link with no reason is still the link's answer. L-chat-339.
