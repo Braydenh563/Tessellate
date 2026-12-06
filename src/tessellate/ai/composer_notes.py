@@ -36,7 +36,8 @@ _NOTES_ON = re.compile(
 #: "diary entries from last week", "what are my uni notes from last week": the noun is the topic (L-chat-326).
 _TOPIC_NOTES = re.compile(
     rf"^{_LEAD}(?:(?:what|which)\s+(?:are|were)\s+|show\s+|list\s+|find\s+|get\s+|give\s+)?(?:me\s+)?(?:all\s+)?(?:my\s+|the\s+)?"
-    r"(?P<t>(?!(?:how\s+many|number\s+of|count\s+of|archived|pinned)\s+(?:notes|entries))[a-z][\w-]*(?:\s+[a-z][\w-]*)?\s+(?:notes|entries)\s+(?:from|in|during|over|since|on)\b.*?)\W*$", re.I)
+    #: Nor is it the ask's own verb ("show notes from October" names no topic).
+    r"(?P<t>(?!(?:how\s+many|number\s+of|count\s+of|archived|pinned|show|list|find|get|give)\s+(?:notes|entries))[a-z][\w-]*(?:\s+[a-z][\w-]*)?\s+(?:notes|entries)\s+(?:from|in|during|over|since|on)\b.*?)\W*$", re.I)
 _OUTLINE = re.compile(
     rf"^{_LEAD}(?:(?:give|show|make|write|draw|build)\s+(?:me\s+)?(?:an?\s+|the\s+)?)?(?:outline|structure|table of contents|contents|headings|skeleton|sections|toc)"
     r"(?:\s+(?:of|for|from|in|to))?\s*(?P<t>.*?)\W*$|"
