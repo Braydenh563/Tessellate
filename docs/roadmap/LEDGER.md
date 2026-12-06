@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 6 | 0 | 0 | 0 | 6 |
+| chat | 0 | 4 | 0 | 0 | 0 | 4 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,17 +17,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 0 | 3 |
-| all | 0 | 13 | 0 | 0 | 0 | 13 |
+| all | 0 | 11 | 0 | 0 | 0 | 11 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
 
 ## chat
 - [ ] **L-chat-335** `chat` open, M: One day-list renderer and one date and time formatter (locale setting); note tables as tables or label: value; lists whole up to a cap then 'and N more'. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #19: three formats for one date question, raw markdown tables and lists inline, 7pm vs 19:00, lists cut with no 'more' (composer_calendar.py, composer_recall.py, composer_tables.py, composer_clock.py)
-- [ ] **L-chat-336** `chat` open, M: One Monday to Sunday week function; merge reminder and note lines sharing a date and head noun; due lines carry their subject; Overdue only on today, this week, due. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #20: reminder and note for one due thing are two lines; Overdue on every single-day answer; three week definitions in one session (composer_ahead.py, composer_plan.py, composer_reminders.py)
 - [ ] **L-chat-337** `chat` open, M: Period summaries group a window by theme; a comparison of two named notes compares them; longer or newer from metadata; every offered ask has a fixture. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #21: 'sum up my november' answers one note; comparisons count mentions; offered 'busiest month' ask fails; 6 of 12 (composer_versus.py, composer_sides.py, composer_overview.py, composer_suggest.py)
 - [ ] **L-chat-338** `chat` open, M: Property lookups read label: value lines of X's note; no 'nothing answers' on a found answer; capability boilerplate only when nothing found, once; stems never cross a title's proper noun. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #22: Dr Chen's email missed; found answer prefixed 'Nothing in these notes answers that' plus capability boilerplate; think matches Thinking (composer_ood.py:52, composer_property.py, composer_stem.py)
-- [ ] **L-chat-371** `chat` open, M: A two-window question ('last week or the week before') answers both windows, Monday to Sunday; a note is in a window only by its own date or a time word resolved against its own written date; chips follow the asked windows. From owner screenshot 2026-12-06. Evidence: Asked 'what did I do last week? or the week before?': answer 'One note falls last week' lists only a note written 4 August (months ago) marked 'about yesterday'; the second window is never answered; Evidence says 1 of 2; chips offer 'What did I write on 11 November?' and 'from 20 July to 26 July' unrelated to the asked weeks
 - [ ] **L-chat-372** `chat` open, S: Window and list answers that link notes carry the 'Cites N notes' sources button like every other cited answer, and 'N more are not shown' is a control that shows them (or the sources list includes them). From owner screenshot 2026-12-06. Evidence: 'Your notebook grew by ten notes and one document from 20 July to 26 July' lists 8 linked notes then '3 more are not shown.' The foot shows only Evidence: no 'Cites N notes' sources button, and the 3 hidden ones cannot be reached
 
 ## whiteboard
