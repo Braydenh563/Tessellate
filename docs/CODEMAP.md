@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9472, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3781, tests 27248, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9472, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3783, tests 27251, plan headings 701, app scripts 42, boot scripts 58, script files 607.
 
 ## Frontend functions (9472)
 
@@ -2217,18 +2217,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTune` | frontend/js/atlas-geo.js:634 |
 | `atlasTurnAbout` | frontend/js/atlas-geo.js:560 |
 
-### frontend/js/atlas-life.js (20)
+### frontend/js/atlas-life.js (18)
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1097 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:988 |
 | `atlasCornerCovered` | frontend/js/atlas-life.js:555 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:508 |
 | `atlasIdleTimed` | frontend/js/atlas-life.js:504 |
-| `atlasPropLoops` | frontend/js/atlas-life.js:1003 |
-| `atlasPropsFrame` | frontend/js/atlas-life.js:1031 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1407 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1382 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1298 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1273 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
@@ -2312,6 +2310,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasSpark` | frontend/js/atlas-parts.js:156 |
 | `atlasStarsProp` | frontend/js/atlas-parts.js:602 |
 | `atlasTail` | frontend/js/atlas-parts.js:489 |
+
+### frontend/js/atlas-props.js (2)
+
+| Name | File:line |
+|---|---|
+| `atlasPropLoops` | frontend/js/atlas-props.js:52 |
+| `atlasPropsFrame` | frontend/js/atlas-props.js:80 |
 
 ### frontend/js/atlas-toss.js (5)
 
@@ -2548,8 +2553,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyMade` | frontend/js/avatars-lines.js:284 |
-| `nameMarkBuddySeed` | frontend/js/avatars-lines.js:237 |
+| `nameMarkBuddyMade` | frontend/js/avatars-lines.js:285 |
+| `nameMarkBuddySeed` | frontend/js/avatars-lines.js:238 |
 | `nameMarkIdleAct` | frontend/js/avatars-lines.js:123 |
 | `nameMarkIdleQuiet` | frontend/js/avatars-lines.js:105 |
 | `nameMarkIdleTick` | frontend/js/avatars-lines.js:108 |
@@ -30557,7 +30562,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_heart` | src/tessellate/core/overlay/faces.py:341 |
 | `_lid` | src/tessellate/core/overlay/faces.py:362 |
 | `_match` | src/tessellate/core/overlay/faces.py:179 |
-| `_mouth` | src/tessellate/core/overlay/faces.py:403 |
+| `_mouth` | src/tessellate/core/overlay/faces.py:405 |
 | `_skin` | src/tessellate/core/overlay/faces.py:218 |
 | `_spiral` | src/tessellate/core/overlay/faces.py:350 |
 | `_splice` | src/tessellate/core/overlay/faces.py:313 |
@@ -33963,7 +33968,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27248)
+## Tests (27251)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34129,6 +34134,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_morph_1709.py | 6 |
 | tests/test_atlas_morph_tick_rest_idle.py | 3 |
 | tests/test_atlas_named_face_l_ui_101.py | 3 |
+| tests/test_atlas_one_blink_owner_315.py | 2 |
 | tests/test_atlas_rest_1402.py | 10 |
 | tests/test_atlas_rest_beat_l184.py | 3 |
 | tests/test_atlas_rest_faces.py | 6 |
@@ -36519,6 +36525,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_lower_layer_1108.py | 8 |
 | tests/test_overlay_modes_1107.py | 3 |
 | tests/test_overlay_mood_1108.py | 12 |
+| tests/test_overlay_mouth_pink_322.py | 1 |
 | tests/test_overlay_moves.py | 26 |
 | tests/test_overlay_nap_1683u.py | 7 |
 | tests/test_overlay_nap_trip_l_ui_104.py | 2 |
