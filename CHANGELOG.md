@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Fixed: a toast no longer covers Capture's Save at phone width (L-ui-modernisation-314): `toastLift` (status.js) lifts the toast box until its foot is a step above the capture commit row whenever it would overlap it, and gives the place back when the row is gone; a Settings history Undo toast (667 to 780) over Save (736 to 772) at 390 is now 567 to 681 and Save's centre answers `save-btn` (light and dark; 1440 untouched).
 - Fixed: the LAN on-and-off test waits on the port before its first LAN request (L-general-93): the answer to turning LAN mode on can come up to 0.5 s before the accept loop binds the port, so a loaded machine got a refused connection (1 of 20 runs on one core, 0 of 13 after); the CI keep-alive reset itself is not reproduced and the row stays open.
 
 - Fixed: the companion's face look and its chooser now count a peek above the Ask/Agent pill by one shape (L-general-117): a figure tucked behind the bar was counted through the click-transparent air over its head (15 of 15 forced 0.75 peeks at 1440 on Chat read a control under the face where the chooser's strip was clear); the look samples the same eyes strip the chooser places it by, and the chooser path counts the controls the look found.

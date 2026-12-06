@@ -481,6 +481,7 @@ function showNotesSection(name, { focus = false } = {}) {
     const card = $(id);
     if (card) card.classList.toggle("hidden", id !== wanted);
   }
+  toastLift();
   if (wasHidden && pageShown) {
     arriving.classList.remove("section-arriving");
     void arriving.offsetWidth;

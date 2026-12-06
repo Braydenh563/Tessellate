@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 3 | 4 | 3 |
+| ui-modernisation | 0 | 2 | 0 | 3 | 4 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 6 | 1 |
-| all | 0 | 4 | 0 | 3 | 10 | 4 |
+| all | 0 | 3 | 0 | 3 | 10 | 3 |
 
 ## graph
 
@@ -31,7 +31,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-309** `ui-modernisation` open, S: Ask: the caret can sit after the placeholder (ghost) text in #question. From owner 2026-12-06 (screenshot). Evidence: Owner verbatim: 'I can sometimes manage to put my typing carete after the ghost text in the ask tab search bar'. Screenshot: Ask your notebook, #question shows 'e.g. What jokes have I saved?' with the caret drawn after the question mark. #question is a native input placeholder (index.html:2316, data-autocorrect); a native placeholder takes no caret position, so either the value holds the example text or an overlay draws it. Not reproduced 2026-12-06 (agent askcaret-1206, chromium, 1440 and 390, light and dark): empty #question had value '', selectionStart 0 after click at 5/30/50/90/99% of the width, Tab, Escape, ArrowUp, End, type then Ctrl+A delete, a tab switch back and a reload; ':placeholder-shown' true whenever empty, no overlay (the composer-lint mirror is display none; chat-ghost.js does not cover #question). Only a chip or Ask-next fills the value (caret 0, placeholder gone). Untried: a real IME or dictation composition, Windows/Safari, touch caret handle. Ask the owner for browser and device. Again not reproduced 2026-12-06 (agent carets-1206, chromium, 1440 and 390, both themes): also tried double and triple click on the ghost, drag-select both ways, Shift+End, Ctrl+End, Ctrl+A then ArrowRight, Home, insertText of a space (value ' ': placeholder hides, caret 1, no ghost then), undo and redo, a programmatic set then clear, the clear button, 146 and 200 character values cleared (scrollLeft 0 after, sw = cw, selectionStart 0, placeholder shown every time). No path puts a caret after a visible ghost.
-- [ ] **L-ui-modernisation-314** `ui-modernisation` open, S: A settings Undo toast covers Capture's Save at 390 for 10 seconds. From agent/sweep390-1206 finding, 2026-12-06. Evidence: Measured at 390: the Settings history Undo toast ('Theme: dark to light', 10s, 371x113 at y 683-796) covers Capture's Save (y 736-772); .toast-actions intercepts the click. A person who changes a setting and goes to Capture within 10s cannot press Save. Toast placement at phone width (above the capture dock, or clear of #save-btn) per the toast recipe in docs/DESIGN.md.
 
 ## timeline
 

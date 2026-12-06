@@ -861,6 +861,7 @@ function revealTab(name) {
     $(`tab-${tab}`).classList.toggle("hidden", tab !== name);
   }
   scheduleUndoBar();
+  toastLift();
   if (name === "notes") window.initNotesSubtabHeightToken?.();
   if (name === "notes") ensureModule("askCompose");
   //: An empty `data-stale` is a draw the Notes press put after the paint (phone-shell.js): drawing
