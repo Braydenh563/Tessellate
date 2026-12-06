@@ -330,6 +330,21 @@ async function applyFeatureModel(key, name, step = true) {
   }
 }
 
+//: A search model switch is a step (L-ui-modernisation-320). Search keeps the
+//: old model until the new set is built, so Undo first stops a switch still
+//: running (nothing has changed yet) and otherwise switches back, which reads
+//: every note again like any switch. Redo makes the same switch again.
+function offerEmbedSwitchUndo(line, status, redo) {
+  const ollama = status?.embedding_backend === "ollama";
+  const before = { backend: ollama ? "ollama" : "fastembed", model: (ollama ? status.embedding_model : status?.active_embedding_model) || null };
+  const back = async () => {
+    const stop = await apiJson("/tasks/cancel", { method: "POST", body: JSON.stringify({ kind: "embed-switch" }) }).catch(() => ({}));
+    if (!stop.stopped) await api("/models/embedding-backend", { method: "POST", body: JSON.stringify(before) });
+    refreshModelStatus();
+  };
+  offerUndo("Switched the search model", line, back, () => Promise.resolve().then(redo).then(refreshModelStatus));
+}
+
 function renderFeatureModels(status) {
   featureModelRows = status.feature_models || [];
   featureModelNames = (status.installed_models || []).map((m) => m.name);

@@ -1130,7 +1130,7 @@
   //: `input` would PUT once per keystroke while they type 16384.
   wire("model-context-window").addEventListener("change", saveModelContextWindow);
 
-  wire("llm-provider-apply").addEventListener("click", applyBackendChoice);
+  wire("llm-provider-apply").addEventListener("click", () => applyBackendChoice());
 
   // Mark the fields dirty on any edit so the five-second status poll stops
   // rewriting them underneath the person typing an address into them.
@@ -1434,9 +1434,14 @@
   // ---- from status.js (search-boot-1005): applyBackendChoice ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 
-  async function applyBackendChoice() {
-    const provider = $("llm-provider-select").value;
-    const baseUrl = $("llm-base-url").value.trim();
+  //: A backend switch is a step (L-ui-modernisation-320): Undo sets the
+  //: provider and address before it, Redo this one; the form follows both.
+  //: `to` is that undo or redo, which is not a step of its own.
+  async function applyBackendChoice(to = null) {
+    if (to) [$("llm-provider-select").value, $("llm-base-url").value] = [to.provider, to.base_url];
+    const provider = $("llm-provider-select").value, baseUrl = $("llm-base-url").value.trim();
+    const was = modelStatus, defaults = was?.provider_default_base_urls || {};
+    const before = { provider: was?.provider || "ollama", base_url: was?.base_url && was.base_url !== defaults[was?.provider] ? was.base_url : "" };
     const note = $("llm-provider-status");
     setLabel(note, "ph:spin Connecting…");
     try {
@@ -1463,7 +1468,11 @@
       await refreshModelStatus();
     } catch (err) {
       note.textContent = err.message;
+      return;
     }
+    if (to || !was || (before.provider === provider && before.base_url === baseUrl)) return;
+    const now = { provider, base_url: baseUrl };
+    offerUndo("Changed the AI backend", `The AI backend is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
   }
 
   // ---- from chat.js (search-boot-1005): saveModelContextWindow ----

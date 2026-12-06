@@ -360,11 +360,10 @@
       { confirmLabel: "Switch" }
     );
     if (!ok) return;
-    const result = await apiJson("/embedding-models/use", {
-      method: "POST",
-      body: JSON.stringify({ id: choice.id }),
-    }).catch((e) => ({ started: false, failed: true, error: e, message: e.message }));
-    embedToast(result);
+    const was = modelStatus, use = () => apiJson("/embedding-models/use", { method: "POST", body: JSON.stringify({ id: choice.id }) });
+    const result = await use().catch((e) => ({ started: false, failed: true, error: e, message: e.message }));
+    if (result.started) offerEmbedSwitchUndo(result.message, was, use);
+    else embedToast(result);
     renderEmbedChoices();
   }
 
