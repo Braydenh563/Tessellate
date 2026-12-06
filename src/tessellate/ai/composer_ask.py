@@ -240,6 +240,18 @@ def recap_as_recall(text: str) -> str:
     return f"what did I write in {found.group('m')}" if found.group("m") else f"what did I write {found.group('r')}"
 
 
+_OWNED = lazy_compile(r"\b(?:the|a|an|my|our|your|his|her|their|this|that)$", re.I)
+
+
+def _without_trailer(text: str) -> str:
+    """The text without a sign-off ("thanks", "bro"); "feed the dog" keeps its dog (L-chat-329):
+    a word after an article or "my" is the thing asked about, not who is addressed."""
+    found = _TRAILERS.search(text)
+    if found is None or _OWNED.search(text[: found.start()]):
+        return text
+    return _TRAILERS.sub(r"\1", text)
+
+
 def rephrase(question: str) -> str:
     """The question with its casual wrapper off: "hey, can you remind me
     when the dentist is please?" reads as "when the dentist is?". Text-speak
@@ -251,7 +263,7 @@ def rephrase(question: str) -> str:
         before = text
         for pattern in _WRAPPERS:
             text = pattern.sub("", text)
-        text = _TRAILERS.sub(r"\1", text)
+        text = _without_trailer(text)
         for pattern, spelled in _CONTRACTIONS:
             text = pattern.sub(spelled, text)
         if text == before:

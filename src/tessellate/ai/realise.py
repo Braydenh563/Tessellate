@@ -80,6 +80,12 @@ _PHRASES = (
     (r"\bwas I\b", "were you"),
     (r"\bAm I\b", "Are you"),
     (r"\bWas I\b", "Were you"),
+    #: The writer's group is the reader's too (L-chat-331: "You said that we agreed" was half
+    #: shifted): "we", "our" and "us" are "you", "your" and "you", one shifter for both.
+    (r"\bwe're\b", "you're"), (r"\bWe're\b", "You're"),
+    (r"\bwe've\b", "you've"), (r"\bWe've\b", "You've"),
+    (r"\bwe'll\b", "you'll"), (r"\bWe'll\b", "You'll"),
+    (r"\bwe'd\b", "you'd"), (r"\bWe'd\b", "You'd"),
 )
 _PHRASE_RES = tuple((re.compile(p), r) for p, r in _PHRASES)
 #: A "was" that shares the writer's "I" across "and": "I walked and was 20
@@ -95,8 +101,9 @@ _YOU_AND_WAS = lazy_compile(r"\b(you and [A-Z][a-z]+(?: [A-Z][a-z]+)?) was(n't)?
 _NOT_A_NAME = frozenset(
     "Then And But So When After Before Yesterday Today Tomorrow Later Also Now Once Last This Next Finally".split()
 )
-_WORDS = {"i": "you", "me": "you", "my": "your", "mine": "yours", "myself": "yourself"}
-_WORD_RE = lazy_compile(r"\b(I|me|my|mine|myself|Me|My|Mine|Myself|MY)\b")
+_WORDS = {"i": "you", "me": "you", "my": "your", "mine": "yours", "myself": "yourself",
+          "we": "you", "us": "you", "our": "your", "ours": "yours", "ourselves": "yourselves"}
+_WORD_RE = lazy_compile(r"\b(I|me|my|mine|myself|Me|My|Mine|Myself|MY|[Ww]e|us|[Oo]ur|[Oo]urs|[Oo]urselves)\b")
 #: Where someone else's words start: a quotation mark, or "said:"-like.
 _THEIRS = lazy_compile(r"[\"“][^\"“”]*[\"”]|\b(?:said|says|wrote|writes|told me|asked|replied)\s*:.*$", re.S)
 
@@ -115,7 +122,7 @@ def _case_like(word: str, said: str) -> str:
 #: "oh my", "my bad") or a numeral ("Part I", "World War I", "I/O"). Said as
 #: written; each has a pair in the tests.
 _KEEP = lazy_compile(
-    r"(?i:\b(?:let|excuse|trust|believe|pardon|beats)\s+me\b|\bbetween you and me\b|\boh my\b|\bmy (?:god|goodness|gosh|bad)\b)"
+    r"(?i:\b(?:let|excuse|trust|believe|pardon|beats)\s+(?:me|us)\b|\bbetween you and me\b|\boh my\b|\bmy (?:god|goodness|gosh|bad)\b)"
     r"|\b(?:Part|Chapter|Book|War|Phase|Season|Volume|Act|Henry|Elizabeth|Charles|George|Louis|Type|Level|Grade|Class)\s+I\b"
     r"|\bI/O\b|\bI-\d",
 )
@@ -156,8 +163,8 @@ def _shift_words(text: str) -> str:
     text = _AND_WAS.sub(lambda m: f"I{m.group(1)} were{m.group(2) or ''}", text)
     for pattern, said in _PHRASE_RES:
         text = pattern.sub(said, text)
-    text = _WORD_RE.sub(lambda m: _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
-    return _WE_TWO.sub(lambda m: f"{m.group(1)}the two of you", text)
+    text = _WE_TWO.sub(lambda m: f"{m.group(1)}the two of you", text)
+    return _WORD_RE.sub(lambda m: _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
 
 
 def _shift_part(text: str) -> str:
@@ -184,6 +191,27 @@ def shift_person(text: str, quoted: bool = False) -> str:
         cursor = match.end()
     out.append(_shift_part(text[cursor:]))
     return "".join(out)
+
+
+#: "you called mum, she was fine": two sentences joined by a comma alone. Only a comma before a
+#: subject pronoun and its verb, so a list ("fed the dog, took the bins out") is left as written.
+_SPLICE = lazy_compile(
+    r"(?<=[a-z0-9)]), (?!and |but |so |or |then |which |who )(?=(?:he|she|it|they|you|we|I|there) "
+    r"(?:was|is|were|are|had|has|have|did|felt|said|got|went|will|would|could|can|seemed|looked|loved|liked)\b)"
+)
+
+
+#: "In Rome, it was hot", "After you called, she was fine": a clause that leads in, not a sentence.
+_LEADS_IN = lazy_compile(r"^\W*(?:after|when|if|because|since|while|before|as|although|though|once|in|on|at|by|for|with|from|during|until|then|so|but|and)\b", re.I)
+_HAS_VERB = lazy_compile(r"\b(?:is|was|are|were|has|had|have|got|went|did|[a-z]{3,}ed)\b")
+
+
+def mend_splice(text: str) -> str:
+    """A comma splice in a sentence said back joined with "and" (L-chat-331); one at most."""
+    head = text.split(",", 1)[0]
+    if text.count(",") != 1 or _LEADS_IN.match(head) or not _HAS_VERB.search(head):
+        return text
+    return _SPLICE.sub(", and ", text, count=1)
 
 
 def first_person(text: str) -> bool:

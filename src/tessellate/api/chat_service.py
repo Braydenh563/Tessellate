@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_degrade, chat_extra
+from tessellate.api import chat_degrade, chat_extra, chat_turn_kind
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
 from tessellate.core.logbuffer import safe_value
@@ -250,6 +250,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
     follow = _follow_up(req)
     charted = None if req.skill or req.images_raw or req.body.note_ids or req.body.document_ids else composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
     early = charted or _app_first_events(req, follow, req.ollama.is_running())
+    chat_turn_kind.person_by_kind(req, follow)
     scoped = _cited_scope(req, follow)
     prepared = _prepare(
         req.session,

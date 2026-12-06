@@ -71,3 +71,45 @@ def test_a_question_that_points_back_is_never_general_knowledge(asked):
 
 def test_a_world_question_still_is():
     assert personal.general("what's the capital of France")
+
+
+def _pets(session):
+    """A dog defined by name, and the feeding notes that only say "the dog"."""
+    from datetime import datetime
+
+    from tessellate.entry import manager
+
+    for made, content in [("2026-06-01T10:00", "# Biscuit\n\nBiscuit is my dog, a three year old beagle. He eats twice a day."),
+                          ("2026-11-08T18:00", "Fed the dog at 6pm and walked him round the park."),
+                          ("2026-11-09T07:30", "Morning: fed the dog, took the bins out.")]:
+        entry = manager.create_entry(session, content, category_name="Life", tags=[])
+        entry.created_at = entry.updated_at = datetime.fromisoformat(made)
+    session.commit()
+
+
+def test_a_pet_asked_by_pronoun_is_found_by_what_the_notes_call_it(client, session):
+    seed.seed(session)
+    _pets(session)
+    said = _talk(client, ["who is Biscuit", "when did I last feed him"])
+    assert "fed the dog, took the bins out" in said[1]["text"], said[1]["text"]
+    assert "lemon tree" not in said[1]["text"]
+
+
+def test_a_sign_off_word_after_an_article_is_the_thing_asked():
+    from tessellate.ai import composer_ask
+
+    assert composer_ask.rephrase("when did I last feed the dog").endswith("the dog")
+    assert composer_ask.rephrase("where are my keys dog") == "where are my keys"
+
+
+def test_next_after_that_moves_along_the_dated_list(client, session):
+    seed.seed(session)
+    said = _talk(client, ["what's coming up", "which is due first", "what's next after that", "and after that"])
+    assert said[2]["text"] == "Next: Decision due by 20 November (Friday 20 November).", said[2]["text"]
+    assert said[3]["text"].startswith("Next: Check-up booked for 21 November"), said[3]["text"]
+
+
+def test_open_it_after_a_follow_on_opens_the_note_that_answered(client, session):
+    seed.seed(session)
+    said = _talk(client, ["tell me about Harbor", "when is the pricing decision due", "open it"])
+    assert said[2]["text"].startswith("Here it is: [Harbor pricing notes]"), said[2]["text"]
