@@ -167,10 +167,24 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     c.state.implied |= {"tag_note"} if c.name == "create_note" and c.arguments.get("tags") else set()  # the card carries the tags
     c.state.parked[c.name] = waiting + 1
     c.state.waiting_calls.add(c.signature)
+    _audit_parked(c)
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
     return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": tools.confirm_label(c.name, c.arguments, c.session), "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+
+
+def _audit_parked(c: _Call) -> None:
+    """A proposal parked for the person's say-so is on the audit log, named with the model that proposed it (L-general-148); a failure to write it never stops the turn."""
+    try:
+        from tessellate.core import deps
+        from tessellate.entry import manager
+
+        model = deps.get_model_manager().chat_model()
+        manager.log_action(c.session, "ai_parked", "chat", detail=f"{c.name} (waiting for approval)", actor=f"ai:{c.name}@{model}"[:60])
+        c.session.commit()
+    except Exception:  # noqa: BLE001  # an audit line is not worth a turn
+        c.session.rollback()
 
 
 def _tool_spent(c: _Call) -> _Verdict | None:

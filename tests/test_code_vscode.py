@@ -408,7 +408,7 @@ def test_the_outline_reads_symbols_for_code_and_never_moves_them():
     assert "if (heading.symbol) return;" in outline
     source = _source()
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
-    assert 'label: "Go to a symbol in this file", keys: "none",\n    code: true, run: () => docOpenSymbols() }' in table
+    assert 'label: "Go to a symbol in this file", keys: "Ctrl+Alt+O",\n    code: true, run: () => docOpenSymbols() }' in table
     app = app_js_text()
     assert 'newChat: { keys: "Ctrl+Shift+O"' in app, "if the chord is free again, give it to the symbols"
 
@@ -699,3 +699,14 @@ def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_k
     assert "docReferencesOf(CM, view.state, word.name)" in body and "changes: refs.map" in body
     kb = (Path(__file__).resolve().parents[1] / "frontend/js/diagram-kindbar.js").read_text(encoding="utf-8")
     assert kb.index("A new ${NOUN[to]}") < kb.index("S.io.set(fresh(S.source, to))")
+
+
+def test_go_to_symbol_has_a_key_and_the_run_limit_is_settable():
+    # L-documents-168: Ctrl+Alt+O (Ctrl+Shift+O is a new chat) and a stored run time limit
+    editing = _function("docCodeEditing")
+    assert '{ key: "Mod-Alt-o", run: () => docOpenSymbols() }' in editing
+    source = _source()
+    table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
+    assert 'keys: "Ctrl+Alt+O"' in table.split('id: "symbols"')[1][:200]
+    assert 'id: "run-timeout"' in table
+    assert "let DOC_RUN_TIMEOUT_MS" in source and "async function docSetRunTimeout" in source

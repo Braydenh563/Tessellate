@@ -290,3 +290,15 @@ def test_the_page_queues_an_outcome_pressed_before_its_turn_is_saved():
     assert "msg.saving" in kit and "msg.turnIndex" in kit
     assert "bubble.saving = []" in turn or ".saving = []" in turn
     assert "turnIndex = convRef.turns.length - 1" in turn and "saving.splice" in turn
+
+
+def test_a_pressed_cancel_is_audited_as_declined(client, session):
+    """L-general-148: Cancel leaves an `ai_declined` audit row, like a typed no."""
+    from tessellate.core.database_models_more import AuditLog
+
+    consent_store.reset_for_tests()
+    key = consent_store.park({"label": "x", "steps": STEPS, "skipped": []})
+    cid = _turn(client, consent_id=key)
+    client.put(f"/conversations/{cid}/turns/0/acts/0", json={"outcome": "cancelled", "consent_id": key, "label": "Pin the dentist note"})
+    session.expire_all()
+    assert session.query(AuditLog).filter(AuditLog.action == "ai_declined").count() == 1

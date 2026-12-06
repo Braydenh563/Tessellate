@@ -200,7 +200,7 @@ def execute_confirmed_tool(body: ToolExecuteBody, session: Session = Depends(get
         # step's own result is not sent back: the button only needs to know it
         # worked, and a tool's result can carry text written for the model.
         for name, arguments in reversed(calls):
-            _refuse_failed(name, tools.execute_tool(session, name, arguments))
+            _refuse_failed(name, tools.execute_tool(session, name, arguments, model=deps.get_model_manager().chat_model(), how="undo"))
         return {"label": f"Undid {len(calls)} changes."}
     if body.name not in tools.TOOLS:
         raise HTTPException(status_code=404, detail=f"There is no tool called '{body.name}'.")

@@ -176,8 +176,10 @@
       code: true, run: () => docEmmetBalance(true) },
     //: VS Code's Ctrl+Shift+O, without the chord: the registry gives it to a
     //: new chat. The outline panel lists the same symbols.
-    { id: "symbols", icon: "ph:list-magnifying-glass", label: "Go to a symbol in this file", keys: "none",
+    { id: "symbols", icon: "ph:list-magnifying-glass", label: "Go to a symbol in this file", keys: "Ctrl+Alt+O",
       code: true, run: () => docOpenSymbols() },
+    { id: "run-timeout", icon: "ph:timer", label: "Set the run time limit", keys: "none",
+      code: true, run: () => docSetRunTimeout() },
     { id: "definition", icon: "ph:arrow-square-in", label: "Go to where the name at the caret is defined", keys: "F12",
       code: true, run: () => docGoToDefinition() },
     { id: "references", icon: "ph:list-magnifying-glass", label: "List every use of the name at the caret", keys: "Shift+F12",
