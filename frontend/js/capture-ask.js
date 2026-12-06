@@ -620,6 +620,13 @@ function scheduleCaptureTagSuggestions() {
 //: once per complaint rather than at startup, so a composer that never
 //: errored carries no listener at all, and `{ once: true }` means the pair
 //: cannot accumulate over a session of near-misses.
+//: **The note limit, said before Save** (L-ui-modernisation-331: 520,000 characters were accepted and the
+//: server refused them with a retry line that failed again). `MAX_NOTE_CONTENT` in api/schemas.py.
+const NOTE_MAX_CHARS = 500000;
+function noteOverLimit(text) {
+  const over = text.length - NOTE_MAX_CHARS;
+  return over > 0 ? `This note is ${over.toLocaleString()} characters over the ${NOTE_MAX_CHARS.toLocaleString()} limit. Shorten it or split it in two.` : "";
+}
 function captureNeedsWords() {
   const status = $("save-status");
   status.textContent = "Write something first, then save.";
@@ -669,6 +676,12 @@ async function saveEntry() {
     //: an empty box left an error sitting under the composer for the rest of
     //: the session, long after it had stopped being true.
     captureNeedsWords();
+    return;
+  }
+  const tooLong = noteOverLimit(content);
+  if (tooLong) {
+    status.textContent = tooLong;
+    status.classList.add("error");
     return;
   }
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
@@ -785,6 +798,12 @@ async function saveEntryAsDraft() {
     //: an empty box left an error sitting under the composer for the rest of
     //: the session, long after it had stopped being true.
     captureNeedsWords();
+    return;
+  }
+  const tooLong = noteOverLimit(content);
+  if (tooLong) {
+    status.textContent = tooLong;
+    status.classList.add("error");
     return;
   }
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
