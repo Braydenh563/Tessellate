@@ -122,6 +122,7 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
     //: The copy kept on this device goes with it (note-edit-panels.js).
     if (typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
   }
+  const prevEditing = appState.get("note");
   setEditingNote(id);
   //: **On a phone the note page is put away first.** Tapping a note opens it
   //: as a full-page sheet (`openNotePage`, phone-shell.js) and its Edit button
@@ -132,8 +133,35 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
   //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
   if (focusTags) focusTagsAfterRender = id;
   else focusBodyAfterRender = id;
-  await renderEntries();
+  if (!swapNoteRows(prevEditing, id)) await renderEntries();
   requestAnimationFrame(() => scrollEditingEntryIntoView(id));
+  return true;
+}
+
+//: **An edit opens or closes by swapping its row** (L-ui-modernisation-335): the form is one `<li>`, so the
+//: rows named are redrawn in place and the other few hundred are left alone (a whole redraw was 1.2 s at 221
+//: notes, 1.5 s at 500, at 4x CPU). False when any of them is not on screen as a plain row (a windowed run, a
+//: stale list, a held menu, a card not yet loaded): the caller then redraws the list, as before.
+function swapNoteRows(...ids) {
+  const list = document.getElementById("entry-list");
+  if (!list || list.dataset.stale || !window.entryItem || window.notesSidebarOwed) return false;
+  if (document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]')) return false;
+  const swaps = [];
+  for (const id of new Set(ids.filter((v) => v != null))) {
+    const old = noteRowFor(id);
+    const entry = allEntries.find((e) => String(e.id) === String(id));
+    if (!old || !entry || old.parentElement !== list || entry.content_truncated && appState.get("note") === id) return false;
+    swaps.push([old, entry]);
+  }
+  for (const [old, entry] of swaps) {
+    const li = window.entryItem(entry, { actions: true, linksShown: notesViewMode === "cards" ? 2 : 0 });
+    if (old.classList.contains("thread-child")) {
+      li.classList.add("thread-child");
+      li.style.marginLeft = old.style.marginLeft;
+    }
+    old.replaceWith(li);
+  }
+  applyEntryListTabOrder(list);
   return true;
 }
 
