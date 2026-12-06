@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Guide rows for rename Atlas, thinking words, sort notes, file to a note. L-chat-349.
 - Private means unsearchable by body and counted on export. L-general-130.
 - Loopback spelled localhost. or *.localhost counts as this computer. L-general-122.
 - Gantt, Pie, State, Class and ER say their picture is not clickable. L-documents-129.
