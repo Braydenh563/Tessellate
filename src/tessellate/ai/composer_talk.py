@@ -439,7 +439,7 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
 
 
 def _day(d: date, today: date) -> str:
-    return f"{d.day} {d:%B}" if d.year == today.year else f"{d.day} {d:%B %Y}"
+    return realise.say_day(d, today, weekday=False)
 
 
 def _nearest_day(session: Session, window: tuple[date, date]) -> date | None:

@@ -534,6 +534,19 @@ def bullets(items: list[str]) -> str:
     return "\n".join(f"- {_cell(item)}" for item in items)
 
 
+def say_day(day: date, today: date | None = None, *, weekday: bool = True, short: bool = False) -> str:
+    """The one way an answer says a day: "Wednesday 9 December" ("Wed 9 Dec" short), the year
+    only when it is not `today`'s, in the person's date order (L-chat-335)."""
+    said = f"{day:%a} {day.day} {day:%b}" if short else f"{day:%A} {day.day} {day:%B}"
+    said = said if weekday else said.split(" ", 1)[1]
+    return localised_days(said + (f" {day.year}" if today is not None and day.year != today.year else ""))
+
+
+def capped(lines: list[str], cap: int) -> list[str]:
+    """A list whole up to its cap, then one line for the rest: never cut without a word (L-chat-335)."""
+    return lines if len(lines) <= cap else [*lines[:cap], "", f"And {len(lines) - cap} more."]
+
+
 def card(title: str, fields: dict) -> str:
     """One object as a callout with a line per field (the renderer's card)."""
     lines = [f"> [!note] {_cell(title)}"]

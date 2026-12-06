@@ -44,7 +44,7 @@ def _open(ctx: Ctx) -> list[dict]:
 
 def _day_said(due: datetime, today: date) -> str:
     gap = (due.date() - today).days
-    when = {0: "today", 1: "tomorrow", -1: "yesterday"}.get(gap) or f"{due:%A} {due.day} {due:%B}"
+    when = {0: "today", 1: "tomorrow", -1: "yesterday"}.get(gap) or realise.say_day(due.date())
     return f"{when} at {clock_words.clock_time(due)}"
 
 
@@ -140,7 +140,7 @@ def _kind(ctx: Ctx, found: re.Match) -> Reply | None:
     today = ctx.now.date()
     mine.sort(key=lambda r: r["due_at"])
     head = f"{_count(len(mine), 'open reminder')} on that:"
-    return Reply("\n".join([head, "", *[_line(r, today) for r in mine[:10]]]))
+    return Reply("\n".join([head, "", *realise.capped([_line(r, today) for r in mine], 10)]))
 
 
 def answer(ctx: Ctx) -> Reply | None:

@@ -171,11 +171,11 @@ def _name(day: date, today: date) -> str:
 
 
 def _long(day: date) -> str:
-    return realise.localised_days(f"{day:%A} {day.day} {day:%B}")
+    return realise.say_day(day)
 
 
 def _short(day: date) -> str:
-    return realise.localised_days(f"{day:%a} {day.day} {day:%b}")
+    return realise.say_day(day, short=True)
 
 
 def _add_months(day: date, n: int) -> date:
@@ -541,7 +541,7 @@ def _due(ctx: Ctx, win: tuple[date, date, str]) -> Reply | None:
     head = compose.sentence_case(head)
     lines = [head, *_grouped(found, today, headed=start != end)]
     if overdue:
-        lines += ["", "**Overdue**"] + [e.line(overdue=True) for e in overdue[:5]]
+        lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
     return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])])
@@ -688,7 +688,7 @@ def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
     lines = [compose.sentence_case(compose.frame("plan", ctx.mood, span=span))]
     lines += _grouped(found, today, limit=10) if found else ["", "Nothing is dated in that time."]
     if overdue:
-        lines += ["", "**Overdue**"] + [e.line(overdue=True) for e in overdue[:4]]
+        lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 4)
     if len(days) > 1 and found and (busy := _busiest(found, days, load)):
         lines += ["", busy]
     if tasks:
@@ -919,7 +919,7 @@ def _left(ctx: Ctx) -> Reply | None:
     else:
         lines = [compose.frame("left", ctx.mood, r=r, t=t)]
     if reminders:
-        lines += ["", "**Reminders**"] + [_reminder_line(x, today) for x in reminders[:MAX_ITEMS]]
+        lines += ["", "**Reminders**"] + realise.capped([_reminder_line(x, today) for x in reminders], MAX_ITEMS)
     if tasks:
         lines += ["", "**Open checklist items**"]
         lines += [f"- {task} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for task, note in tasks]

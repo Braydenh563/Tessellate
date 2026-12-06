@@ -17,7 +17,7 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame
+from tessellate.ai import composer_frame, realise
 from tessellate.core.database import Entry
 
 FRAME_TURNS = 4
@@ -59,7 +59,7 @@ def _count(n: int) -> str:
 
 
 def _day(d: date, today: date) -> str:
-    return f"{d.day} {d:%B}" + ("" if d.year == today.year else f" {d.year}")
+    return realise.say_day(d, today, weekday=False)
 
 
 def _ahead(d: date, today: date) -> str:
