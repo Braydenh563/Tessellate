@@ -54,3 +54,10 @@ def test_a_repeat_that_exists_is_pointed_out(go, client):
     client.post("/reminders", json={"text": "Feed Mossy rainwater", "due_at": "2026-11-01T09:00:00", "recurring": "weekly"})
     text, events = go("remind me every Sunday to feed mossy")
     assert "already have a weekly reminder" in text and "Feed Mossy rainwater" in text, text
+
+
+@pytest.mark.parametrize("question", ["every Sunday feed mossy", "feed mossy every Sunday"])
+def test_a_bare_repeat_that_exists_is_pointed_out(go, client, question):
+    client.post("/reminders", json={"text": "Feed Mossy rainwater", "due_at": "2026-11-01T09:00:00", "recurring": "weekly"})
+    text, _ = go(question)
+    assert "already have a weekly reminder" in text and "Feed Mossy rainwater" in text, text
