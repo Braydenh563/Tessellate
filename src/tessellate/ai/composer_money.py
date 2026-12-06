@@ -326,7 +326,8 @@ def _view_items(view, subject: list[str] | None, refunds: bool, test, dimension:
             #: "$84 on groceries and $35 on fuel": the sentence is about groceries, its fuel is not.
             named = [i for i in items if _names_subject(i.label, subject)]
             kept.append((sentence, named or items, bool(named)))
-    said = any(named for _, _, named in kept)
+    #: Money only: a note's times are all spent on what it is about ("Rested the dough for 12 hours" under "# Sourdough loaf").
+    said = dimension == "money" and any(named for _, _, named in kept)
     return [i for sentence, items, named in kept for i in items if named or not said or _names_subject(" ".join(sentence.words), subject)]
 
 
