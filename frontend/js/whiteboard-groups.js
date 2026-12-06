@@ -220,6 +220,9 @@
         if (el && el.offsetWidth && el.offsetHeight) {
           w = el.offsetWidth;
           h = el.offsetHeight;
+          //: **Kept for the gesture** (L-whiteboard-91): a drag opens this cache (`objDragStart`), and sizes do not
+          //: change while an item moves, so a connector's far end is read once, not as a forced layout per move.
+          wbMapNodeSizeCache?.set(item.id, { w, h });
         }
       }
     }

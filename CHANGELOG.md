@@ -43,6 +43,16 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the Present page picker is named "Page 2 of 4, Intro. Go to a page" (L-whiteboard-101; the grip and arrow names are still open there).
+- Fixed: the board rail marks the active tool with aria-pressed and every item and topic has a role and a name (L-whiteboard-92; the tool announcement and picture names are L-whiteboard-105).
+- Fixed: Escape on a keyboard-opened topic menu keeps the selection and returns focus to the board, and an arrow, Enter or Home on a reopened mind map selects its root (L-whiteboard-93, L-whiteboard-94).
+- Fixed: dragging a connected item on a big board reads each connector end's size once per gesture instead of a forced layout per move, 3.5 to 2.4 ms CPU per move at 100 connectors (L-whiteboard-91).
+- Fixed: Back from a board just opened returns to the board list, and a new board gets its own address and window title (L-whiteboard-89, L-whiteboard-90).
+- Fixed: Set as default style works on a sticky or text box; unset fields are no longer sent (L-whiteboard-88).
+- Fixed: Space presses a focused button, tab or switch in the board view instead of being taken for the pan (L-whiteboard-87).
+- Fixed: switching theme with a board open repaints the default ink, so a white shape no longer vanishes on a white board (L-whiteboard-86).
+- Fixed: Bring forward and Send backward on several items keep their order as a block, and one undo restores it (L-whiteboard-85).
+- Fixed: one Ctrl+Z on a new board no longer bins the board you are on; making a board is not an undo step on its own stack (L-whiteboard-84).
 - Fixed: command palette: a bare > lists commands, Ctrl+K a second time closes it, and word-start matches outrank mid-word ones (L-ui-modernisation-364).
 - Fixed: light Settings contrast: Packages unavailable cards, the SearXNG state chip and the tour blurbs now reach 4.5:1 (L-ui-modernisation-362).
 - Fixed: the History menu names a tab without its count badge, a reminder's time reads the same in its row and its toasts, and the palette asks "what time?" when it understood the day (L-ui-modernisation-361).

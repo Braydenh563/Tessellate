@@ -54,7 +54,7 @@ SEEDS = {
 #: Whole acts that do their write and put the step on the stack themselves, so
 #: a caller that hands them the work is covered.
 #: `announceSavedNote` pushes the made note's Undo itself (quick-note.js).
-WRAPPERS = {"announceSavedNote", "toastEntityMerge", "graphRemoveLink", "wbBoardMadeStep", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
+WRAPPERS = {"announceSavedNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
 #: Closures that are the inverse of an act, named for it. They take the
 #: coverage of the function that owns them.
 INVERSE_NAMES = {
@@ -464,6 +464,12 @@ def uncovered() -> dict[str, list[int]]:
 
 
 EXEMPT: dict[str, str] = {
+    "whiteboard-boards.js:createNewBoard": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-boards.js:wbCreateBlankBoard": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-export.js:wbImportOutlineFile": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-library.js:wbLibNewBoardFrom": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-map-marks.js:wbMapFromDocument": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-present.js:wbGenerateMapFromNotes": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
     "note-groups.js:newGroup": "job: makes an empty group; the group's own Delete removes it and no note is changed",
     "note-groups.js:toggle": "settings: a check row that is its own undo (press again) and no note text is changed",
     "note-groups.js:save": "settings: a check row that is its own undo (press again) and no note text is changed",

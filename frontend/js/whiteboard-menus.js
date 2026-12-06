@@ -549,8 +549,12 @@
         //: `C` is the key
         //: for the same thing with the canvas focused (below).
         if (document.activeElement?.closest(".wb-map-collapse, #wb-radial-collapse")) return null;
-        // preventDefault so the page does not scroll under the board, and so a
-        // focused toolbar button is not "clicked" by the space that is panning.
+        //: **Space presses a focused control** (L-whiteboard-87, WCAG 2.1.1): it was
+        //: swallowed for Insert, Present, Format, Undo and every other button in the
+        //: view. The pan is for the canvas and the body; a button, tab, switch or menu
+        //: row keeps its own Space.
+        if (document.activeElement?.closest("button, a[href], summary, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='checkbox'], [role='option']")) return null;
+        // preventDefault so the page does not scroll under the board.
         e.preventDefault();
         wbSetSpaceHeld(true);
         return null;
@@ -592,6 +596,21 @@
       ) {
         if (wbWalkItems(e.shiftKey ? -1 : 1)) e.preventDefault();
         return null;
+      }
+      //: **A map with nothing selected takes its root on the first arrow, Enter or Home** (L-whiteboard-94): a reopened
+      //: map had no way in from the keyboard (4 of 4 keys did nothing).
+      if (
+        wbIsMap() && !wbSelectedItem && wbMultiSelection.size === 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey
+        && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Home"].includes(e.key)
+        && [document.body, $("whiteboard-container")].includes(document.activeElement)
+      ) {
+        const root = wbMapIndex().roots[0];
+        if (root) {
+          e.preventDefault();
+          selectWbItem("object", root.id);
+          $("whiteboard-container")?.focus({ preventScroll: true });
+          return null;
+        }
       }
       const mapNode = wbSelectedMapNode();
       return { mapNode };

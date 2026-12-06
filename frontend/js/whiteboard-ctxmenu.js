@@ -785,6 +785,16 @@
     if (!e.target.closest("#wb-map-radial")) wbCloseMapRadial();
     if (!e.target.closest("#wb-map-link-radial")) wbCloseMapLinkRadial();
   });
+  //: **Escape closes a menu opened from the keyboard and nothing else** (L-whiteboard-93, WCAG 2.4.3): it cleared the
+  //: selection (the board's own Escape ran next) and focus fell to the app's first button. In the capture phase, so
+  //: the board's cascade never sees it; focus goes back to the canvas, the selection stays.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !wbCtxMenuEl || wbCtxMenuEl.classList.contains("hidden") || !wbCtxMenuEl.contains(document.activeElement)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    wbCloseContextMenu();
+    $("whiteboard-container")?.focus({ preventScroll: true });
+  }, true);
   document.addEventListener("keydown", (e) => {
     //: A keydown with no `key` (the owner's log, 2026-10-10: "Cannot read
     //: properties of undefined (reading 'startsWith')" here, from the desktop

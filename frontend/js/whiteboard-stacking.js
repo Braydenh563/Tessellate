@@ -181,17 +181,20 @@
 
   function wbZOrderStepPlan(peers, key, dir) {
     const order = peers
-      .map((p, i) => ({ key: p.key, z: Number(p.z) || 0, box: p.box, skip: Boolean(p.skip), i }))
+      .map((p, i) => ({ key: p.key, z: Number(p.z) || 0, box: p.box, skip: Boolean(p.skip), sel: Boolean(p.sel), i }))
       .sort((a, b) => a.z - b.z || a.i - b.i);
     const at = order.findIndex((p) => p.key === key);
     if (at < 0) return [];
     const me = order[at];
     let target = -1;
     for (let j = at + dir; j >= 0 && j < order.length; j += dir) {
+      //: A selected neighbour is a wall (L-whiteboard-85): stepping past it would leapfrog.
+      if (order[j].sel) break;
       if (!order[j].skip && wbBoxesOverlap(me.box, order[j].box)) { target = j; break; }
     }
     if (target < 0) {
       for (let j = at + dir; j >= 0 && j < order.length; j += dir) {
+        if (order[j].sel) break;
         if (!order[j].skip) { target = j; break; }
       }
     }
@@ -246,23 +249,41 @@
     return Boolean(wbState.layers.find((l) => l.id === id)?.[flag]);
   }
 
-  //: One step for every selected item, one undo step for the lot. Forward
-  //: walks the selection from the top down (backward from the bottom up) so
-  //: two selected items never leapfrog each other.
+  //: **The selection steps as a block** (L-whiteboard-85): `keys` is the selection
+  //: walked from the top down (bottom up for backward), `peersFor(key)` the
+  //: item's layer peers. Each item plans against the z values the earlier ones
+  //: were given, and a selected neighbour stops it, so the selection keeps its
+  //: inner order. Returns key to z for the items that end up changed, written once.
+  function wbZOrderBlockPlan(keys, peersFor, dir) {
+    const selected = new Set(keys);
+    const pending = new Map();
+    for (const key of keys) {
+      const peers = peersFor(key).map((p) => ({ ...p, z: pending.has(p.key) ? pending.get(p.key) : p.z, sel: p.key !== key && selected.has(p.key) }));
+      for (const [k, z] of wbZOrderStepPlan(peers, key, dir)) pending.set(k, z);
+    }
+    return pending;
+  }
+
+  //: One step for the whole selection, one undo step for the lot, one `before` per item.
   async function wbStepSelectionZOrder(dir) {
     const targets = wbZOrderTargets();
     if (!targets.length) return;
     targets.sort((a, b) => ((b.item.z || 0) - (a.item.z || 0)) * dir);
+    const keys = targets.map(({ kind, item }) => wbMultiKey(kind, item.id));
+    const byKey = new Map();
+    const target = new Map(keys.map((k, i) => [k, targets[i]]));
+    const peersFor = (key) => {
+      const peers = wbZOrderStepPeers(target.get(key).kind, target.get(key).item);
+      for (const p of peers) byKey.set(p.key, p);
+      return peers;
+    };
+    const plan = wbZOrderBlockPlan(keys, peersFor, dir);
     const entries = [];
     const rows = [];
-    for (const { kind, item } of targets) {
-      const peers = wbZOrderStepPeers(kind, item);
-      const byKey = new Map(peers.map((p) => [p.key, p]));
-      for (const [key, z] of wbZOrderStepPlan(peers, wbMultiKey(kind, item.id), dir)) {
-        const peer = byKey.get(key);
-        const entry = peer && wbWriteZ(peer.kind, peer.row, z, rows);
-        if (entry) entries.push(entry);
-      }
+    for (const [key, z] of plan) {
+      const peer = byKey.get(key);
+      const entry = peer && wbWriteZ(peer.kind, peer.row, z, rows);
+      if (entry) entries.push(entry);
     }
     await wbCommitMoves(rows, entries);
     wbAnnounce(entries.length
