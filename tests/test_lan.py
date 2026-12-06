@@ -521,6 +521,9 @@ def test_turning_lan_mode_on_and_off_applies_without_a_restart(tmp_path, network
             pytest.skip("this machine's network cannot be told apart (no router hardware address)")
         assert state["restart_required"] is False and state["other_devices"] is True, state
         lan = _Http(network_address, lan_port, cafile=cert)
+        # The answer says the port may open; the accept loop binds it on its next
+        # tick (up to 0.5 s after a shut gate), so wait on the port, not the clock.
+        assert _wait_listening(network_address, lan_port, cert, up=True, seconds=5)
         assert lan.call("GET", "/health")[0] == 200
         # The listener's own lines reach the launcher's log, so a failure here can be traced.
         assert "Other devices: LAN mode is on" in log.read_text(errors="replace")
