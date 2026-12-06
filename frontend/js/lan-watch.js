@@ -259,6 +259,8 @@
     if (!button) return;
     lanWirePanel();
     button.click();
+    //: Opened from the palette, the focus goes in with it (L-ui-modernisation-338).
+    setTimeout(() => $("lan-popover")?.querySelector("button, input, a[href], [tabindex]")?.focus({ preventScroll: true }), 120);
   }
 
   function lanRefreshOpenPanel() {

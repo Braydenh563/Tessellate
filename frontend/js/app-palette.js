@@ -144,6 +144,23 @@
     } finally {
       paletteCaught.live = false;
     }
+    paletteSettleFocus();
+  }
+
+  //: **Focus follows what a command opened** (L-ui-modernisation-338): `closePalette` hands focus back to the
+  //: opener, and a command that navigates (Recordings, Dictate, Count words, Translate) left it there, on a tab
+  //: button of the page it had just left. Once the run has settled, a focus still on the opener, the tab bar or
+  //: the body moves into the topmost open dialog or popup, else the shown page's first control.
+  function paletteSettleFocus() {
+    const stale = document.activeElement;
+    setTimeout(() => {
+      const now = document.activeElement;
+      if (now && now !== document.body && now !== stale && !now.closest("#tab-bar")) return;
+      const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter((el) => el.getClientRects().length && !el.closest("#palette-overlay"));
+      const root = open.pop() || document.querySelector("main [role=tabpanel]:not(.hidden):not([hidden]), .tab-content:not(.hidden):not([hidden])");
+      const target = root?.querySelector("button:not([disabled]), input:not([type=hidden]):not([disabled]), select, textarea, a[href], [tabindex='0']");
+      target?.focus({ preventScroll: true });
+    }, 350);
   }
 
   async function openPalette(opts) {

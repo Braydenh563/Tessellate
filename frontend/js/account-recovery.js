@@ -333,7 +333,7 @@
       $("recovery-key-error").textContent = "";
       const back = RECOVERY.opener;
       RECOVERY.opener = null;
-      if (back && back.isConnected) back.focus();
+      focusBackTo(back, "#tab-bar [aria-selected='true']");
     });
     return dialog;
   }
