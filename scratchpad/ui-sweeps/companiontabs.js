@@ -6,11 +6,12 @@
 // within 3px). Env: KIND (atlas), TABS (all), W (1440). Exits 1 when a tab
 // leaves it on a window bar ("bar" or "hang") while a panel was free, or a
 // ride loses its panel.
-const { boot } = require("./lib.js");
+const { boot, setBuddy } = require("./lib.js");
 
 (async () => {
   const { browser, page, OUT } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 } });
-  await page.evaluate((k) => { localStorage.removeItem("nm-buddy-spots"); const b = $("avatar-buddy"); b.value = k; b.dispatchEvent(new Event("change", { bubbles: true })); }, process.env.KIND || "atlas");
+  //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
+  await setBuddy(page, process.env.KIND || "atlas");
   // The companion's code is a lazy bundle: on a loaded CI runner it can arrive after a fixed wait (nm-buddy null on ddf0bda96).
   await page.waitForFunction(() => document.getElementById("nm-buddy") && typeof nmb !== "undefined", null, { timeout: 20000 });
   const tabs = (process.env.TABS || "dashboard,notes,chat,graph,library,documents,timeline,reminders").split(",");

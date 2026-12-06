@@ -19,11 +19,12 @@
 // or always sets Appearance > Companion movement: fades must enter by a
 // fade whatever else is set, always must travel even with MOTION=reduce.
 // The setting's hint is printed; it must name the reason it is not full.
-const { boot } = require("./lib.js");
+const { boot, setBuddy } = require("./lib.js");
 
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, reducedMotion: process.env.MOTION === "reduce" ? "reduce" : "no-preference" });
-  await page.evaluate(() => { localStorage.removeItem("nm-buddy-spots"); const b = $("avatar-buddy"); b.value = "atlas"; b.dispatchEvent(new Event("change", { bubbles: true })); });
+  //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
+  await setBuddy(page, "atlas");
   await page.evaluate(() => switchTab("dashboard"));
   await page.waitForTimeout(3500);
   await page.evaluate(() => { nameMarkBuddyAct(""); nameMarkBuddyMoveTo(document.getElementById("nm-buddy"), { kind: "card", pose: "stand", legs: "", x: 700, y: 420 }, true); });

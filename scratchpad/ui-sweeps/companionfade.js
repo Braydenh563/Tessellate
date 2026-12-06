@@ -8,16 +8,12 @@
 // combined presence (1 - (1 - a)(1 - b)). Exits 1 when the presence ever
 // drops under 0.75 (the old dip went to 0), or no copy was drawn.
 // Env: KIND (atlas), W (1440).
-const { boot } = require("./lib.js");
+const { boot, setBuddy } = require("./lib.js");
 
 (async () => {
   const { browser, page } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 }, reducedMotion: "reduce" });
-  await page.evaluate(async (k) => {
-    localStorage.removeItem("nm-buddy-spots");
-    const b = $("avatar-buddy");
-    b.value = k;
-    b.dispatchEvent(new Event("change", { bubbles: true }));
-  }, process.env.KIND || "atlas");
+  //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
+  await setBuddy(page, process.env.KIND || "atlas");
   // The companion's code is a lazy bundle: on a loaded CI runner it can arrive after a fixed wait (nm-buddy null on ddf0bda96).
   await page.waitForFunction(() => document.getElementById("nm-buddy") && typeof nmb !== "undefined", null, { timeout: 20000 });
   await page.waitForTimeout(3500);

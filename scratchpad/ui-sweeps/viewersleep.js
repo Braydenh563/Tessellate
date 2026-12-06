@@ -4,16 +4,12 @@
 // animations and opacity over time, the face's outline after a click and
 // after Tab, and (CPU=6) the same under CDP CPU throttling.
 // Env: KIND (atlas), W (1440), THEME, CPU (1), ORDER (sleep-first|open-first).
-const { boot } = require("./lib.js");
+const { boot, setBuddy } = require("./lib.js");
 (async () => {
   const W = Number(process.env.W || 1440);
   const { browser, page } = await boot({ viewport: { width: W, height: 900 }, ...(W < 600 ? { hasTouch: true, isMobile: true } : {}), ...(process.env.REDUCED ? { reducedMotion: "reduce" } : {}) });
-  await page.evaluate((k) => {
-    localStorage.removeItem("nm-buddy-spots");
-    const b = $("avatar-buddy");
-    b.value = k;
-    b.dispatchEvent(new Event("change", { bubbles: true }));
-  }, process.env.KIND || "atlas");
+  //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
+  await setBuddy(page, process.env.KIND || "atlas");
   console.log("booted");
   if (Number(process.env.CPU || 1) > 1) {
     const cdp = await page.context().newCDPSession(page);
