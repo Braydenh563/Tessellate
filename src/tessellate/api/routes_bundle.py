@@ -23,11 +23,23 @@ router = APIRouter()
 _NAME = re.compile(r"^[A-Za-z0-9_-]+\.js$")
 _MAX_FILES = 400
 _cache: dict[tuple, tuple[bytes, bytes]] = {}
+_listing: dict[str, object] = {"stamp": None, "files": {}}
+
+
+def _app_files() -> dict:
+    """The app's scripts by name, read from the folder itself: a path served is
+    one the listing gave, never one built from the query (CodeQL path-injection)."""
+    folder = FRONTEND_DIR / "js"
+    stamp = folder.stat().st_mtime_ns
+    if _listing["stamp"] != stamp:
+        _listing["files"] = {p.name: p for p in folder.iterdir() if p.is_file() and _NAME.match(p.name)}
+        _listing["stamp"] = stamp
+    return _listing["files"]  # type: ignore[return-value]
 
 
 def _bundle(names: tuple[str, ...]) -> tuple[bytes, bytes]:
-    folder = FRONTEND_DIR / "js"
-    paths = [folder / name for name in names]
+    files = _app_files()
+    paths = [files[name] for name in names]
     key = (names, tuple(p.stat().st_mtime_ns for p in paths))
     held = _cache.get(key)
     if held is None:
@@ -45,7 +57,7 @@ def bundle(request: Request, f: str = "") -> Response:
     names = tuple(f.split(","))
     if not f or len(names) > _MAX_FILES or not all(_NAME.match(n) for n in names):
         raise HTTPException(400, "That list of files is not valid.")
-    if not all((FRONTEND_DIR / "js" / n).is_file() for n in names):
+    if not all(n in _app_files() for n in names):
         raise HTTPException(404, "One of those files is not part of the app.")
     body, packed = _bundle(names)
     headers = {"Cache-Control": "public, max-age=31536000, immutable", "Vary": "Accept-Encoding"}

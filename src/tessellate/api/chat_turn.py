@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
-from tessellate.ai import composer_dialogue, task_routing
+from tessellate.ai import composer_dialogue, composer_shown, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
@@ -465,7 +465,7 @@ def _with_frame(result: dict, follow, req: _StreamRequest, current: list, today)
     note's subject, so "what temperature" next is asked of the banana bread, not of "flour"."""
     result["frame"] = frame = composer_dialogue.turn_frame(follow.question if follow else req.question, result, current, today)
     before = ((req.history or [{}])[-1] or {}).get("frame") or {}
-    if frame and follow is not None and before.get("subject") and composer_dialogue.keeps_subject(follow.kind, frame, before):
+    if frame and follow is not None and before.get("subject") and composer_shown.keeps_subject(follow.kind, frame, before):
         frame["subject"] = before["subject"]
 
 

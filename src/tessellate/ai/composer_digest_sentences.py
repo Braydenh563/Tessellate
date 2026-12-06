@@ -23,7 +23,7 @@ from tessellate.ai import (
     when as when_words,
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
-from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _FUNCTION_WORDS, _a_name, _dictionary, _verb_led
+from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -935,7 +935,7 @@ def _fragment(text: str, names: set[str]) -> str:
     #: An author and a year ("Hunter 1999", "Clark (2012), The ...") is a citation (E19).
     if _keeps_capital(word, names) or _CITED.match(text):
         return text
-    verb = _verb_led(text) or _did(word) or word.lower() in _FUNCTION_WORDS
+    verb = _verb_led(text) or _did(word) or word.lower() in FUNCTION_WORDS
     if _starts_a_title(text, bool(verb)):
         return text
     known = _dictionary()

@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
-from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, _LIST_NAME, keeps_subject  # noqa: F401  # chat_turn reads it here
+from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, _LIST_NAME
 from tessellate.ai import composer_chip_subject, composer_tables, composer_frame, composer_shift, question_noise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span

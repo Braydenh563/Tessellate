@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from tessellate.ai import recognise, recognise_windows
+from tessellate.ai import recognise, recognise_holidays
 
 TODAY = date(2026, 11, 14)
 
@@ -35,9 +35,9 @@ def test_a_moving_holiday_is_its_day(phrase, tense, day):
 
 
 def test_a_pointed_holiday_names_its_year():
-    assert recognise_windows.with_holiday_year("last Easter", date(2026, 4, 5)) == "last Easter (2026)"
-    assert recognise_windows.with_holiday_year("last Thanksgiving", date(2025, 11, 27)) == "last Thanksgiving (2025)"
-    assert recognise_windows.with_holiday_year("last Tuesday", date(2026, 11, 10)) == "last Tuesday"
+    assert recognise_holidays.with_holiday_year("last Easter", date(2026, 4, 5)) == "last Easter (2026)"
+    assert recognise_holidays.with_holiday_year("last Thanksgiving", date(2025, 11, 27)) == "last Thanksgiving (2025)"
+    assert recognise_holidays.with_holiday_year("last Tuesday", date(2026, 11, 10)) == "last Tuesday"
 
 
 def test_christmas_stays_the_fixed_table():

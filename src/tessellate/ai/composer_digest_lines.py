@@ -31,7 +31,7 @@ from tessellate.ai.composer_digest_sentences import (
     _note_called, _pin, _second_person, _span, _spans, _title_only,
     _unlinked, _vary, _your_note,
 )
-from tessellate.ai.composer_digest_words import _FUNCTION_WORDS, _a_name, _dictionary, _verb_led
+from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
     _REPORTS,
@@ -682,7 +682,7 @@ def _as_the_note_began(said: str, held: list[Fact]) -> str:
         return said
     word = first.group(0)
     body = _unlinked(held[0].body or "")
-    if not body.startswith(word[:1].upper() + word[1:]) or _verb_led(body) or _did(word) or word in _FUNCTION_WORDS or _starts_a_title(body, False):
+    if not body.startswith(word[:1].upper() + word[1:]) or _verb_led(body) or _did(word) or word in FUNCTION_WORDS or _starts_a_title(body, False):
         return said
     #: Only a noun phrase (a capital word, then a small one) is restored; a clause is left as lowered.
     return body[:1] + said[1:] if re.match(r"[A-Za-z][\w'-]*\s+[a-z]", body) else said

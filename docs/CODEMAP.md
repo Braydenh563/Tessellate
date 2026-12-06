@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9565, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13236, test files 3932, tests 27841, plan headings 702, app scripts 43, boot scripts 59, script files 628.
+Counts: frontend functions 9565, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3932, tests 27841, plan headings 702, app scripts 43, boot scripts 59, script files 628.
 
 ## Frontend functions (9565)
 
@@ -16343,7 +16343,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/bulk` | POST | `bulk` | src/tessellate/api/routes_library_meta.py:42 |
 | `/bulk` | POST | `bulk_action` | src/tessellate/api/routes_learned.py:343 |
 | `/bulk` | POST | `bulk_edit_tags` | src/tessellate/api/routes_tags.py:107 |
-| `/bundle.js` | GET | `bundle` | src/tessellate/api/routes_bundle.py:43 |
+| `/bundle.js` | GET | `bundle` | src/tessellate/api/routes_bundle.py:55 |
 | `/capabilities` | GET | `capabilities` | src/tessellate/api/routes_capabilities.py:95 |
 | `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1385 |
 | `/changelog` | GET | `changelog` | src/tessellate/api/app.py:1390 |
@@ -17025,7 +17025,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13236)
+## Backend modules (13237)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19303,18 +19303,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_items` | src/tessellate/ai/composer_goals.py:96 |
-| `_list` | src/tessellate/ai/composer_goals.py:66 |
-| `_list_ask` | src/tessellate/ai/composer_goals.py:116 |
-| `_named` | src/tessellate/ai/composer_goals.py:89 |
-| `_notes_on` | src/tessellate/ai/composer_goals.py:139 |
-| `_one` | src/tessellate/ai/composer_goals.py:101 |
-| `_open_goals` | src/tessellate/ai/composer_goals.py:43 |
-| `_progress` | src/tessellate/ai/composer_goals.py:57 |
-| `_repeating` | src/tessellate/ai/composer_goals.py:80 |
-| `_term_of` | src/tessellate/ai/composer_goals.py:62 |
-| `_when` | src/tessellate/ai/composer_goals.py:47 |
-| `answer` | src/tessellate/ai/composer_goals.py:122 |
+| `_items` | src/tessellate/ai/composer_goals.py:95 |
+| `_list` | src/tessellate/ai/composer_goals.py:65 |
+| `_list_ask` | src/tessellate/ai/composer_goals.py:115 |
+| `_named` | src/tessellate/ai/composer_goals.py:88 |
+| `_notes_on` | src/tessellate/ai/composer_goals.py:138 |
+| `_one` | src/tessellate/ai/composer_goals.py:100 |
+| `_open_goals` | src/tessellate/ai/composer_goals.py:42 |
+| `_progress` | src/tessellate/ai/composer_goals.py:56 |
+| `_repeating` | src/tessellate/ai/composer_goals.py:79 |
+| `_term_of` | src/tessellate/ai/composer_goals.py:61 |
+| `_when` | src/tessellate/ai/composer_goals.py:46 |
+| `answer` | src/tessellate/ai/composer_goals.py:121 |
 
 ### src/tessellate/ai/composer_graph.py (22)
 
@@ -26585,12 +26585,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:232 |
 | `update_bookmark` | src/tessellate/api/routes_bookmarks.py:213 |
 
-### src/tessellate/api/routes_bundle.py (2)
+### src/tessellate/api/routes_bundle.py (3)
 
 | Name | File:line |
 |---|---|
-| `_bundle` | src/tessellate/api/routes_bundle.py:28 |
-| `bundle` | src/tessellate/api/routes_bundle.py:44 |
+| `_app_files` | src/tessellate/api/routes_bundle.py:29 |
+| `_bundle` | src/tessellate/api/routes_bundle.py:40 |
+| `bundle` | src/tessellate/api/routes_bundle.py:56 |
 
 ### src/tessellate/api/routes_capabilities.py (3)
 

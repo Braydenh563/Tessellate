@@ -17,7 +17,7 @@ from typing import Any
 
 from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
-from tessellate.ai.recognise_holidays import POINTED_HOLIDAY, holiday_said, with_holiday_year  # noqa: F401
+from tessellate.ai.recognise_holidays import POINTED_HOLIDAY, holiday_said
 from tessellate.core.lazyre import lazy_compile
 
 

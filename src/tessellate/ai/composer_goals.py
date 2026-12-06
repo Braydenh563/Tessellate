@@ -37,7 +37,6 @@ _SHOW_LIST = re.compile(
     rf"^{_LEAD}(?:show(?: me)?|open|what(?:['’]?s| is) (?:on|in)|what(?:['’]?s| is) left on|read)\s+(?:my |the )?(?P<name>.+?)\s+list\W*$", re.I)
 #: Steps listed for one goal; more are counted.
 _STEPS = 12
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 
 def _open_goals(ctx: Ctx) -> list[dict]:

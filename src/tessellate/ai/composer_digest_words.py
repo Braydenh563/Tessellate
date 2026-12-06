@@ -28,7 +28,7 @@ _CALENDAR_WORD = lazy_compile(r"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Ja
 
 #: Words that open a clause, never a title: "At Mia's barbecue" is lowered
 #: though a name follows; "The Overstory" is not.
-_FUNCTION_WORDS = frozenset("""
+FUNCTION_WORDS = frozenset("""
 at in on with for to from by of and but or so after before when while if then this that these those my your his her our
 their it we they he she you a an as about into over under during since until because there here
 """.split())
