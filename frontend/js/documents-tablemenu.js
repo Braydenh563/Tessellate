@@ -725,20 +725,60 @@
     if (!other) return noop;
     return delta < 0 ? swap(other, blocks[at], false, false) : swap(blocks[at], other, false, false);
   }
+  //: **A selection moves as one** (L-documents-178): the whole blocks the selection touches swap
+  //: with the neighbouring block, gap lines kept where they were. Same shape as `docBlockMoveEdit`
+  //: plus `selFrom`/`selTo` (where the moved text sits after), `noop`, or null for "not mine".
+  function docRangeMoveEdit(text, a, b, delta) {
+    const source = String(text == null ? "" : text);
+    const lines = source.split("\n");
+    const starts = lines.map((_, k) => lines.slice(0, k).reduce((n, l) => n + l.length + 1, 0));
+    const rowOf = (off) => Math.max(0, starts.findLastIndex((x) => x <= off));
+    const close = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
+    const first = close > 0 ? close + 1 : 0;
+    const r0 = rowOf(Math.min(a, b));
+    let r1 = rowOf(Math.max(a, b));
+    if (b !== a && Math.max(a, b) === starts[r1] && r1 > r0) r1 -= 1;
+    const blocks = docMoveBlocks(lines, first);
+    const ia = blocks.findIndex((x) => r0 >= x.from && r0 < x.to);
+    if (r0 < first || ia < 0) return null;
+    const ib = Math.max(ia, blocks.findIndex((x) => r1 >= x.from && r1 < x.to));
+    const sel = { from: blocks[ia].from, to: blocks[ib].to };
+    const nb = blocks[delta < 0 ? ia - 1 : ib + 1];
+    if (!nb) return { noop: true };
+    const [A, B] = delta < 0 ? [nb, sel] : [sel, nb];
+    const part = (run) => lines.slice(run.from, run.to);
+    const gap = lines.slice(A.to, B.from);
+    const more = B.to < lines.length;
+    const width = (arr) => (arr.length ? arr.join("\n").length + 1 : 0);
+    const selFrom = starts[A.from] + (delta < 0 ? 0 : width([...part(B), ...gap]));
+    const edge = (run) => (run.to < lines.length ? starts[run.to] : source.length);
+    return {
+      from: starts[A.from],
+      to: edge(B),
+      insert: [...part(B), ...gap, ...part(A)].join("\n") + (more ? "\n" : ""),
+      caret: selFrom,
+      selFrom,
+      selTo: selFrom + part(sel).join("\n").length,
+      unit: { from: starts[sel.from], to: edge(sel) },
+      hopFrom: starts[nb.from],
+      hopTo: edge(nb),
+    };
+  }
   //: The key's half: only a markdown document (a code file keeps the editor's
-  //: own line move, which is what code wants), only a caret rather than a
-  //: selection (a selection of lines moves as lines, as it always did), and a
+  //: own line move, which is what code wants), a caret moves its block and a selection
+  //: moves the blocks it touches as one, and a
   //: decline hands the key back so the default still answers it.
   function docBlockMoveRun(view, delta) {
     if (!docFileType().previewable) return false;
     const selection = view.state.selection;
-    if (selection.ranges.length !== 1 || !selection.main.empty) return false;
-    const edit = docBlockMoveEdit(docStr(view.state.doc), selection.main.head, delta);
+    if (selection.ranges.length !== 1) return false;
+    const { from, to } = selection.main;
+    const edit = selection.main.empty ? docBlockMoveEdit(docStr(view.state.doc), selection.main.head, delta) : docRangeMoveEdit(docStr(view.state.doc), from, to, delta);
     if (!edit) return false;
     if (edit.noop) return true;
     view.dispatch({
       changes: { from: edit.from, to: edit.to, insert: edit.insert },
-      selection: { anchor: edit.caret },
+      selection: edit.selFrom == null ? { anchor: edit.caret } : { anchor: edit.selFrom, head: edit.selTo },
       scrollIntoView: true,
       userEvent: "move.line",
     });
@@ -753,5 +793,5 @@
   }
   //: The palette rows in documents-commands.js reach the move through this.
   docBlockMoveRun.command = docBlockMoveCommand;
-  Object.assign(window, { docBlockMoveEdit, docBlockMoveRun });
+  Object.assign(window, { docBlockMoveEdit, docRangeMoveEdit, docBlockMoveRun });
 })();
