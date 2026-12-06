@@ -531,25 +531,52 @@
       }
     }
     const vh = document.documentElement.clientHeight;
-    let node = el.parentElement;
-    while (node && node !== document.body) {
+    let scroller = null;
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
       const style = getComputedStyle(node);
-      const scrolls =
-        /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1;
-      if (scrolls) {
-        const box = el.getBoundingClientRect();
-        const host = node.getBoundingClientRect();
-        if (box.top < host.top + TOUR_EDGE || box.bottom > host.bottom - TOUR_EDGE) {
-          node.scrollTop += box.top - host.top - (host.height - box.height) / 2;
-        }
-        return;
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        scroller = node;
+        break;
       }
-      node = node.parentElement;
     }
     const box = el.getBoundingClientRect();
-    if (box.top < TOUR_EDGE || box.bottom > vh - TOUR_EDGE) {
-      const scroller = document.scrollingElement || document.documentElement;
+    if (scroller) {
+      const host = scroller.getBoundingClientRect();
+      if (box.top < host.top + TOUR_EDGE || box.bottom > host.bottom - TOUR_EDGE) {
+        scroller.scrollTop += box.top - host.top - (host.height - box.height) / 2;
+      }
+    } else if (box.top < TOUR_EDGE || box.bottom > vh - TOUR_EDGE) {
+      scroller = document.scrollingElement || document.documentElement;
       scroller.scrollTop += box.top - (vh - box.height) / 2;
+    }
+    tourClearOfBars(el, scroller || document.scrollingElement || document.documentElement);
+  }
+
+  //: **A control inside the window can still sit under a sticky bar.** The Notes
+  //: sub-tab bar sticks to the top of its scroller; a panel opened with the page
+  //: already scrolled (a long list on the tab before, which a fresh notebook
+  //: does not have) leaves the control at 87 to 131px, under the bar, in the
+  //: edge band `tourBringIntoView` leaves alone. `tourCovered` then reads it as
+  //: covered and the step is dropped: the Ask step vanished from the notes tour
+  //: at 390 in CI, where the sweeps before it had filled the notebook. Whatever
+  //: answers at the control's top or bottom edge and is not the control, nor
+  //: the tour's own layers, is a bar: scroll by the part of it that overlaps.
+  function tourClearOfBars(el, scroller) {
+    const vh = document.documentElement.clientHeight;
+    const box = el.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const own = "#tour-block, #tour-spot, #tour-card, #toast-box";
+    const front = (y) => document.elementsFromPoint(x, y).find((n) => !n.closest(own));
+    const above = front(box.top + 2);
+    if (above && !(el.contains(above) || above.contains(el))) {
+      const bar = above.getBoundingClientRect();
+      if (bar.height < vh / 2 && bar.top <= box.top && bar.bottom > box.top) scroller.scrollTop -= bar.bottom - box.top + TOUR_EDGE;
+    }
+    const after = el.getBoundingClientRect();
+    const below = front(after.bottom - 2);
+    if (below && !(el.contains(below) || below.contains(el))) {
+      const bar = below.getBoundingClientRect();
+      if (bar.height < vh / 2 && bar.bottom >= after.bottom && bar.top < after.bottom) scroller.scrollTop += after.bottom - bar.top + TOUR_EDGE;
     }
   }
 

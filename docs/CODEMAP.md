@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3754, tests 27126, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9460, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3755, tests 27127, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
-## Frontend functions (9459)
+## Frontend functions (9460)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9750,59 +9750,60 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toolConsentKey` | frontend/js/tool-consent.js:15 |
 | `toolConsentSuggestion` | frontend/js/tool-consent.js:25 |
 
-### frontend/js/tour.js (49)
+### frontend/js/tour.js (50)
 
 | Name | File:line |
 |---|---|
-| `openTour` | frontend/js/tour.js:1274 |
-| `renderTourReplay` | frontend/js/tour.js:1478 |
-| `tourActiveTab` | frontend/js/tour.js:721 |
+| `openTour` | frontend/js/tour.js:1301 |
+| `renderTourReplay` | frontend/js/tour.js:1505 |
+| `tourActiveTab` | frontend/js/tour.js:748 |
 | `tourAnchorFor` | frontend/js/tour.js:105 |
-| `tourBack` | frontend/js/tour.js:1372 |
+| `tourBack` | frontend/js/tour.js:1399 |
 | `tourBlockPanels` | frontend/js/tour.js:408 |
 | `tourBringIntoView` | frontend/js/tour.js:517 |
-| `tourBusy` | frontend/js/tour.js:1133 |
+| `tourBusy` | frontend/js/tour.js:1160 |
 | `tourCandidates` | frontend/js/tour.js:321 |
 | `tourChoose` | frontend/js/tour.js:376 |
 | `tourClamp` | frontend/js/tour.js:303 |
+| `tourClearOfBars` | frontend/js/tour.js:564 |
 | `tourClearSpotlight` | frontend/js/tour.js:464 |
-| `tourClearTheWay` | frontend/js/tour.js:833 |
-| `tourClose` | frontend/js/tour.js:1326 |
-| `tourContext` | frontend/js/tour.js:967 |
+| `tourClearTheWay` | frontend/js/tour.js:860 |
+| `tourClose` | frontend/js/tour.js:1353 |
+| `tourContext` | frontend/js/tour.js:994 |
 | `tourCovered` | frontend/js/tour.js:153 |
-| `tourDisable` | frontend/js/tour.js:1520 |
-| `tourFadedIn` | frontend/js/tour.js:778 |
-| `tourFrame` | frontend/js/tour.js:703 |
-| `tourLibraryView` | frontend/js/tour.js:901 |
-| `tourNavigate` | frontend/js/tour.js:873 |
-| `tourNext` | frontend/js/tour.js:1361 |
+| `tourDisable` | frontend/js/tour.js:1547 |
+| `tourFadedIn` | frontend/js/tour.js:805 |
+| `tourFrame` | frontend/js/tour.js:730 |
+| `tourLibraryView` | frontend/js/tour.js:928 |
+| `tourNavigate` | frontend/js/tour.js:900 |
+| `tourNext` | frontend/js/tour.js:1388 |
 | `tourOnScreen` | frontend/js/tour.js:121 |
-| `tourOpenFoldsAround` | frontend/js/tour.js:934 |
-| `tourOpenSettings` | frontend/js/tour.js:949 |
+| `tourOpenFoldsAround` | frontend/js/tour.js:961 |
+| `tourOpenSettings` | frontend/js/tour.js:976 |
 | `tourOrigin` | frontend/js/tour.js:287 |
 | `tourOverlap` | frontend/js/tour.js:310 |
-| `tourPinShell` | frontend/js/tour.js:1059 |
+| `tourPinShell` | frontend/js/tour.js:1086 |
 | `tourPlaceFixed` | frontend/js/tour.js:204 |
-| `tourPosition` | frontend/js/tour.js:556 |
-| `tourPrepareSection` | frontend/js/tour.js:993 |
-| `tourReflow` | frontend/js/tour.js:1446 |
-| `tourRender` | frontend/js/tour.js:639 |
+| `tourPosition` | frontend/js/tour.js:583 |
+| `tourPrepareSection` | frontend/js/tour.js:1020 |
+| `tourReflow` | frontend/js/tour.js:1473 |
+| `tourRender` | frontend/js/tour.js:666 |
 | `tourResolve` | frontend/js/tour.js:180 |
-| `tourReveal` | frontend/js/tour.js:1121 |
-| `tourSectionPlace` | frontend/js/tour.js:690 |
-| `tourSheetPlace` | frontend/js/tour.js:621 |
-| `tourShow` | frontend/js/tour.js:1151 |
+| `tourReveal` | frontend/js/tour.js:1148 |
+| `tourSectionPlace` | frontend/js/tour.js:717 |
+| `tourSheetPlace` | frontend/js/tour.js:648 |
+| `tourShow` | frontend/js/tour.js:1178 |
 | `tourSpotlight` | frontend/js/tour.js:490 |
-| `tourStep` | frontend/js/tour.js:1026 |
-| `tourStepsFor` | frontend/js/tour.js:1253 |
-| `tourStrand` | frontend/js/tour.js:1042 |
+| `tourStep` | frontend/js/tour.js:1053 |
+| `tourStepsFor` | frontend/js/tour.js:1280 |
+| `tourStrand` | frontend/js/tour.js:1069 |
 | `tourUsable` | frontend/js/tour.js:190 |
-| `tourVerifyCard` | frontend/js/tour.js:1072 |
+| `tourVerifyCard` | frontend/js/tour.js:1099 |
 | `tourVisible` | frontend/js/tour.js:71 |
-| `tourWaitForTarget` | frontend/js/tour.js:789 |
+| `tourWaitForTarget` | frontend/js/tour.js:816 |
 | `tourWatch` | frontend/js/tour.js:254 |
 | `tourWatchFrame` | frontend/js/tour.js:259 |
-| `tourWhiteboard` | frontend/js/tour.js:913 |
+| `tourWhiteboard` | frontend/js/tour.js:940 |
 
 ### frontend/js/translate-worker.js (6)
 
@@ -33886,7 +33887,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27126)
+## Tests (27127)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37254,6 +37255,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_touched_notes.py | 15 |
 | tests/test_tour_busy_l14.py | 6 |
 | tests/test_tour_follow.py | 9 |
+| tests/test_tour_sticky_bar.py | 1 |
 | tests/test_tour_targets.py | 4 |
 | tests/test_tour_visible_ancestors.py | 1 |
 | tests/test_trace_routes_i.py | 5 |
