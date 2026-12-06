@@ -7,7 +7,19 @@
 (() => {
 //: **A category row's press**: filter the list to it (clearing the Drafts and Favourites filters) and bring the
 //: list on screen. Lifted out of `drawSidebar` for the size cap; the row itself is still built there.
+//: The sidebar's own query rows (Meetings, Private): one choice among the rows, so a category, All, Drafts or
+//: Favourites press drops them from the box (L-ui-modernisation-323: Private then All lit both rows).
+const SIDEBAR_QUERIES = ["tag:meeting", "is:private"];
+function clearSidebarQuery(all) {
+  if (!all && !SIDEBAR_QUERIES.includes(noteSearch)) return;
+  noteSearch = "";
+  const box = $("note-search");
+  if (box) box.value = "";
+  $("save-search")?.classList.add("hidden");
+  notesCurrentPage = 1;
+}
 function sidebarPickCategory(category) {
+  clearSidebarQuery(!category);
   activeCategory = category;
   draftsOnly = false; // exclusive with the Drafts filter below
   favouritesOnly = false; // and with Favourites, for the same reason
@@ -46,7 +58,7 @@ function drawSidebar() {
     const li = document.createElement("li");
     //: "All" is the row for no filter at all, so it is not lit while Drafts
     //: or Favourites is (INBOX 432: two rows looked chosen at once).
-    if (category === activeCategory && !draftsOnly && !favouritesOnly && !(!category && noteSearch === "tag:meeting")) markSidebarRowCurrent(li);
+    if (category === activeCategory && !draftsOnly && !favouritesOnly && !SIDEBAR_QUERIES.includes(noteSearch)) markSidebarRowCurrent(li);
     //: The row a carried note is dropped on (obj-carry.js `OBJ_FILE_DESTS`).
     if (category && category !== "Uncategorised") li.dataset.category = category;
     const name = document.createElement("span");
@@ -154,6 +166,7 @@ drawSidebar.filterRow = (ul, label, count, current, title, run) => {
   return li;
 };
 drawSidebar.toggleFilter = (drafts) => () => {
+  clearSidebarQuery(false);
   if (drafts) draftsOnly = !draftsOnly;
   else favouritesOnly = !favouritesOnly;
   if (drafts) favouritesOnly = false;
