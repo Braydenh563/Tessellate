@@ -1046,8 +1046,11 @@ def test_every_declared_token_is_read():
 #: the count may only fall. 33 once the board's chrome compressed into -2..4
 #: (L-ui-modernisation-263: four levels, ties settled by document order); 18 once
 #: stage B2 put the 1045 to 3100 band on the over-modal, menu and lock tiers
-#: (L-ui-modernisation-262).
-Z_LITERALS_LEFT = 18
+#: (L-ui-modernisation-262); 16 once the sidebar's collapse toggle (raised + 1)
+#: and its peek (the panel tier) read the tokens (L-ui-modernisation-266). The
+#: document dock's menu list stays at 5: raised + 2 is 4, which would drop it
+#: under the other local 5s that share its stacking context.
+Z_LITERALS_LEFT = 16
 
 #: Layers that stay literal because they rank siblings inside one component's own
 #: stacking context (the board's chrome and objects are ranked by script with
@@ -1059,11 +1062,9 @@ LOCAL_LAYERS = {
     "02-chat-graph:.graph-overlay=6": "graph card, own context",
     "02-chat-graph:.graph-legend-row=5": "graph card, own context",
     "02-chat-graph:.graph-node-menu=80": "graph card, own context: above its popups, and no root value sits between",
-    "04-chat-dock-appearance:.doc-dock-menu-list=5": "inside the dock's own context",
+    "04-chat-dock-appearance:.doc-dock-menu-list=5": "inside the dock's own context, above its local 5s",
     "06-timeline-dialogs:#wb-back-to-boards=20": "board chrome",
     "06-timeline-dialogs:.wb-shape-menu=20": "board chrome",
-    "07-whiteboard-misc:.sidebar-collapse-toggle=20": "sidebar card, own context",
-    "07-whiteboard-misc:.layout-sidebar-collapsed>.sidebar-collapsed:hover, .layout-=100": "sidebar card, own context",
     "07-whiteboard-misc:.wb-board-menu=30": "board chrome",
     "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",

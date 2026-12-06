@@ -28,7 +28,9 @@
   position: absolute;
   top: var(--sidebar-toggle-inset);
   right: 1rem;
-  z-index: 20;
+  /* Above the head and the resize edge (both 2) inside the sidebar's own
+     context, as the expanded sidebar's rule in 05 already has it. */
+  z-index: calc(var(--layer-raised) + 1);
   width: var(--sidebar-toggle-size);
   height: var(--sidebar-toggle-size);
   /* The icon-button recipe (DESIGN.md → Buttons, a ghost since 2026-09-27),
@@ -130,7 +132,9 @@
 .layout-sidebar-collapsed>.sidebar-collapsed:hover,
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) {
   box-shadow: var(--glass-shadow);
-  z-index: 100;
+  /* Over the page, the dock (31) and the top bar (36), under the sheets and
+     the menus; the literal 100 sat above the modals too (L-ui-modernisation-266). */
+  z-index: var(--layer-panel);
   position: absolute;
   /* absolute on hover so it pops over */
   height: calc(100% - var(--space-6));
