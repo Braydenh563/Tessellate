@@ -1,4 +1,4 @@
-"""L-general-130: the Notes filter does not match a private note by its body."""
+"""Source text: the Notes filter runs in the browser, so the private-body rule is asserted on the script (L-general-130)."""
 
 from tests._app_js import app_js_text
 
