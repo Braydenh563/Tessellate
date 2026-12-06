@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
-| chat | 0 | 48 | 0 | 0 | 0 | 48 |
+| chat | 0 | 46 | 0 | 0 | 0 | 46 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
 | documents | 0 | 46 | 0 | 0 | 0 | 46 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 190 | 0 | 0 | 0 | 190 |
+| all | 0 | 188 | 0 | 0 | 0 | 188 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -48,8 +48,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-319** `chat` open, L: Slot answers bind the figure to the clause holding the asked verb or noun; a stated habit beats a count; table rows read as label and column. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #3: steam dumplings 3 min (note 6), bench 55 kg (latest 70), mist once (twice a day); 5 of 9 (composer_slots.py, composer_figures.py, composer_tally.py)
 - [ ] **L-chat-320** `chat` open, M: Money sums add only amounts whose own clause names the asked item; labels from nouns; income never under spent; one amount per source. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #4: '$57 on dumplings' from $32 plus 'is costing me $25'; income listed as spent; 3 of 7 (composer_money.py, composer_amounts.py, composer_chips.py:124)
 - [ ] **L-chat-321** `chat` open, M: Time words resolve against the note's date in one place at answer time; a present-tense bare weekday is recurring, never dated; 'booked for Thursday' keeps 'for'. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #5: 'this morning' in a 19 Nov note answered as 6 December; 'Tutorials are on Friday' dated; 5 of 5 (composer_doings.py, composer_digest_tense.py, composer_shift.py)
-- [ ] **L-chat-323** `chat` open, S: Yes/no and 'my X' polarity and owner: scheduled verbs are 'not yet, due D'; 'my X' first; age wording per kind. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #7: 'is the heater fixed' Yes from 'gets fixed on the 10th'; 'when is my birthday' misses 'on my birthday, 3 May'; 3 of 6 (composer_event_verdict.py, composer_ages.py)
-- [ ] **L-chat-325** `chat` open, S: Spell fix never corrects notebook vocabulary or common words, never to a shorter stem, and is dropped when it makes the answer worse. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #9: 'mossy' and 'most' corrected to 'moss', 3 of 3 (composer_ack.py:20-22, corrector upstream)
 - [ ] **L-chat-326** `chat` open, M: Window grammar parsed before topic words; leftover is a topic only if a content word; topic filter reads title, tag and category (the audit's matrix as fixtures; extends L-chat-315). From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #10: 14 of 40 window forms fail after the matrix in the audit; leftover words quoted as topic; topic in a window ignores tags (composer_calendar.py, composer_frame.py, entry/timewords.py)
 - [ ] **L-chat-327** `chat` open, M: Chip round-trip contract: every chip template sent with the turn's frame returns what it promises; the frame carries window and subject; no reminder chip for a past date. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #11: 'that week' 0 of 5; 'Remind me the day before' chip 0 of 4 (offered on past days); at least 20 of 84 chip round-trips wrong (follow_dates.py:86-99, composer_chips.py)
 - [ ] **L-chat-328** `chat` open, S: 'Move X to <day>' reschedules when the target parses as a time; a move never creates a category unless the consent line says so. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #12: 'move it to Saturday' on yes created category 'Saturday' and moved the note, reminder unchanged; DB checked (acts.py, task_acts.py, commands.py)

@@ -435,7 +435,7 @@ def _acknowledged(result: dict, asked: str, *, voice: str, seed: str, history: l
         return result
     fixed: list[tuple[str, str]] = []
     tidy = question_noise.tidy(" ".join(asked.split()))
-    repaired = composer_names.respell(question_noise.repair(tidy, fixed=fixed, known=known), names, fixed)
+    repaired = composer_names.respell(question_noise.repair(tidy, fixed=fixed, known=known), names, fixed, known)
     #: A worked answer says the reading the utility used, which may be a
     #: router's reading rather than the speller's: "what tmie is it in jaan"
     #: was answered for Tokyo under "I took that to mean 'what the is it in
