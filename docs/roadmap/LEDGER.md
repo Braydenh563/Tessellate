@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 6 | 0 | 0 | 0 | 6 |
+| all | 0 | 5 | 0 | 0 | 0 | 5 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-376** `chat` open, S: A misspelt greeting (hewwow, hellow) gets a greeting, not 'The question is missing.'. From owner 2026-12-06. Evidence: Chat: 'hewwow' and 'hellow' each answered 'The question is missing.' (Atlas, 9:47 and 9:48); a misspelt greeting should be greeted, not refused
 - [ ] **L-chat-377** `chat` open, M: An act's result opens what it made (start a meeting opens the meeting), on every act path. From owner 2026-12-06. Evidence: Popup Agent: 'Start a meeting', Confirm, 'Done: start meeting.' and nothing opened; ask-compose.js:271 drops result.open (worker r20-a1)
 
 ## whiteboard
