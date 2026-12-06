@@ -492,6 +492,20 @@ for (const type of ["pointerover", "focusin"]) {
   //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).
   warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()));
 }
+//: **The Diagram builder's doors warm Mermaid** (L-ui-modernisation-345, hub decision 2026-12-06): the dialog paints in about 30 ms,
+//: then Mermaid's first compile in the drawing frame was one 105 to 181 ms task. Its doors (Ctrl+K, the "/" menus, Quick access, the
+//: Library's New diagram, a board's Insert) are rows named for it, so the pointer or focus reaching one compiles it while it travels.
+function warmOnLabel(pattern, run) {
+  const types = ["pointerover", "focusin"];
+  const warm = (event) => {
+    const row = event.target?.closest?.('button, a, [role="option"], [role="menuitem"]');
+    if (!row || !pattern.test(row.textContent)) return;
+    types.forEach((type) => document.removeEventListener(type, warm, true));
+    run();
+  };
+  types.forEach((type) => document.addEventListener(type, warm, true));
+}
+warmOnLabel(/Diagram builder|New diagram/, () => ensureModule("mermaid").then((ok) => ok && window.mermaidRequest?.("flowchart TD\n  A")));
 //: The chat turn's code is fetched while the person types, so Send finds it in.
 warmOnFirst("focusin", "#chat-input", "chatTurn");
 //: The popup agent's box takes typing for commands too, so its turn is fetched at the first key, not the first focus.

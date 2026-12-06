@@ -139,3 +139,26 @@ def test_graph_and_library_bundles_warm_on_intent_only():
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
     # L-ui-modernisation-335: a note's Edit button starts the editor's bundle and engine before the press.
     assert json.loads(out) == ["|", "graph", "libraryList", "library", "codemirror"]
+
+
+@_NODE
+def test_a_diagram_builder_door_compiles_mermaid_on_intent():
+    """L-ui-modernisation-345: Mermaid's first compile (105 to 181 ms) landed after the builder's press; a row named for it starts it."""
+    entries = (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8")
+    start = entries.index("function warmOnLabel(")
+    body = entries[start : entries.index("//: The chat turn's code", start)]
+    script = (
+        "const log = []; const handlers = [];\n"
+        "const document = { addEventListener: (t, f) => handlers.push([t, f]), removeEventListener: (t, f) => {\n"
+        "  const i = handlers.findIndex((h) => h[0] === t && h[1] === f); if (i >= 0) handlers.splice(i, 1); } };\n"
+        "function ensureModule(m) { log.push(m); return Promise.resolve(true); }\n"
+        "const window = { mermaidRequest: (s) => log.push('draw ' + s.split('\\n')[0]) };\n"
+        + body
+        + "const row = (text) => ({ target: { closest: () => ({ textContent: text }) } });\n"
+        "const fire = (type, ev) => handlers.filter((h) => h[0] === type).forEach((h) => h[1](ev));\n"
+        "fire('pointerover', row('Calculator')); fire('pointerover', { target: { closest: () => null } }); log.push('|');\n"
+        "fire('focusin', row('ph:flow-arrow Diagram builder')); fire('pointerover', row('New diagram'));\n"
+        "setTimeout(() => process.stdout.write(JSON.stringify(log)));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
+    assert json.loads(out) == ["|", "mermaid", "draw flowchart TD"]
