@@ -86,17 +86,20 @@ jobs:
           python -m pytest -q -n auto -p no:warnings "${lints[@]}"
 
   test:
-    # Four legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
-    # together in leg 1): with two legs one leg of the 61,000 tests took 29 to 45 minutes, nearly all of it the pytest
-    # step (2026-12-06), so four legs halve the wall time; the minutes are free on a public repo.
-    name: Tests (Python ${{ matrix.python-version }}, leg ${{ matrix.shard }} of 4)
+    # Two legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
+    # together in leg 1). Four legs were tried (2026-12-06) and put back: the free plan's 20 concurrent jobs are shared
+    # by every repo on the account, so twelve test jobs starved the other project's CI for the same runner-minutes.
+    name: Tests (Python ${{ matrix.python-version }}, leg ${{ matrix.shard }} of 2)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
-        shard: [1, 2, 3, 4]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,7 +130,7 @@ jobs:
       # --durations=0 with a one-second floor names every slow test; the junit file is summed by test file below,
       # so one run shows the whole tail and not only the fifteen slowest (OPEN W24).
       - name: Run the test suite
-        run: python -m pytest -n auto --shard ${{ matrix.shard }}/4 --durations=0 --durations-min=1.0 --junitxml=junit.xml
+        run: python -m pytest -n auto --shard ${{ matrix.shard }}/2 --durations=0 --durations-min=1.0 --junitxml=junit.xml
 
       - name: Test time by file
         if: always()
@@ -158,6 +161,9 @@ jobs:
     # gated on it: the point is that the code runs somewhere on every push,
     # not that the whole suite runs twice.
     name: Tests (PDF extra)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -208,6 +214,9 @@ jobs:
     # docs/roadmap/agent-remaining/e2e-1005.md). No model: the no-model
     # filing path and the extractive Ask are what is asserted.
     name: E2E flows (Playwright)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -285,6 +294,9 @@ jobs:
     # take about 8 minutes alone, one worker; after the flows they outran the
     # e2e job's 15 (2026-11-22), so they have a runner of their own.
     name: E2E budgets (Playwright)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -335,6 +347,9 @@ jobs:
     # Over an hour of runs in all, so four jobs each run a share balanced by
     # the list's seconds (SLICE in scripts/ci_sweeps.sh).
     name: UI sweeps (stable list, ${{ matrix.slice }} of 4)
+    # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
+    # spread over the account's shared 20 job slots (2026-12-06).
+    needs: [lint, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

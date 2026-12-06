@@ -75,3 +75,11 @@ def test_the_ci_gate_job_runs_the_merge_gates_lint_set() -> None:
     assert "scripts/gate.sh --list-lints" in text
     gate = (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
     assert '--list-lints) LIST=1' in gate
+
+
+def test_the_heavy_ci_jobs_wait_for_the_fast_lint_jobs() -> None:
+    """The account's 20 concurrent jobs are shared across projects: a red lint must stop the run before the heavy jobs take slots."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    for job in ("test", "pdf", "e2e", "e2e-budgets", "ui-sweeps"):
+        body = re.search(rf"^  {re.escape(job)}:\n((?:    .*\n|\s*\n)*)", text, re.M)
+        assert body and "needs: [lint, gate]" in body.group(1), job
