@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tour.js and settings-data.js back under their caps; two source-text docstrings say why. L-ui-modernisation-346.
+- A closing name field returns focus to its row; single keys hold 300 ms after a field closes. L-ui-modernisation-349.
+- Copy restores focus and says Copied, sidebar fold reports aria-expanded, Guide New chat has Undo. L-ui-modernisation-351.
+- Attach-accept loads on the desk window. L-ui-modernisation-350.
 - Focus lands on a control after menu, export and gallery actions. L-whiteboard-100.
 - Gallery empty copy, touch select hint, named undo toast, shorter edit row. L-whiteboard-99.
 - Toasts stand above the board's zoom cluster. L-whiteboard-98.
