@@ -204,3 +204,37 @@ def test_a_press_with_other_arguments_is_refused_without_spending_the_real_card(
     assert consent_store.refusal_for_press(key, "delete_note", {"note_id": 9}) == "That card is for a different action."
     assert consent_store.refusal_for_press(key, "delete_note", {"note_id": 4}) == ""
     assert consent_store.refusal_for_press(key, "delete_note", {"note_id": 4}) == "That card is no longer waiting. Ask for it again."
+
+
+def test_a_refused_private_note_does_not_invite_a_retry(ai_client, session):
+    # L-chat-362: the audit read a private note and was told to "retry once with corrected arguments".
+    from tessellate.ai import tools
+    from tessellate.ai.agent_policy import _recovery_hint
+    from tessellate.core.database import Entry
+
+    row = Entry(content="PRIVATEMARK bank PIN", is_private=True)
+    session.add(row)
+    session.commit()
+    result = tools.execute_tool(session, "get_note", {"note_id": row.id})
+    assert "private" in result["error"]
+    advice = _recovery_hint("get_note", result["error"]).lower()
+    assert "retry" not in advice and "again" not in advice and "do not" in advice
+
+
+def test_a_search_with_no_match_says_none_matched_and_labels_the_newest(ai_client, session, monkeypatch):
+    from types import SimpleNamespace
+
+    from tessellate.ai import tools
+    from tessellate.core.database import Entry
+    from tessellate.search import search_manager
+
+    rows = [Entry(content=text) for text in ("Buy oat milk on Friday", "Walruses weigh a tonne")]
+    session.add_all(rows)
+    session.commit()
+    fell_back = SimpleNamespace(entries=rows, mode="recent", connected_ids=set(), when_phrase="", since=None, until=None)
+    monkeypatch.setattr(search_manager, "retrieve_detailed", lambda *a, **k: fell_back)
+    nothing = tools.execute_tool(session, "search_notes", {"query": "PRIVATEMARK bank PIN"})
+    assert nothing["found"] == 0 and len(nothing["notes"]) == 2
+    assert "not matches" in nothing["not_matches"]
+    newest = tools.execute_tool(session, "search_notes", {"query": "my last note"})  # a recency ask: the newest is the answer
+    assert newest["found"] == 2 and "not_matches" not in newest

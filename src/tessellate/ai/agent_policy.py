@@ -649,6 +649,10 @@ _RECOVERY_HINTS = {
         "once with corrected arguments. If you cannot work out what it wants, "
         "stop calling it and tell the user what you were trying to do."
     ),
+    "private": (
+        "That note is private, so it is not available to the AI and nothing about the call will change that. "
+        "Do not call a tool on this note. Tell the user it is private and that you cannot read it."
+    ),
     "web_off": (
         "Web access is off in Settings. Do not retry. Answer from the "
         "notebook, and say that a web lookup would need turning on."
@@ -692,6 +696,7 @@ _RECOVERY_HINTS = {
 _HINTS_FIRST = ((("not part of this skill",), "not_in_skill"),)
 _HINTS_MID = (
     (("turned off in settings",), "disabled"),
+    (("is private, so it isn't available",), "private"),
     (("web search is disabled",), "web_off"),
     (("rate limit", "too many requests", "429"), "rate_limited"),
 )

@@ -44,6 +44,7 @@ below). Versioning is `0.x` while the app stabilises.
 ### All changes
 
 - Fixed: the chat's confirm card is a named group, is announced once to a screen reader, and after Allow focus goes to the message box instead of the page body (L-chat-358).
+- Fixed: a refused private note no longer invites a retry, and a search that matched nothing reports none found instead of counting the newest notes (L-chat-362).
 - Fixed: pressing a confirm card with different arguments is refused and no longer spends the real card (L-chat-365).
 - Fixed: one model message that asks for the same destructive call twice shows one confirm card, not two (L-chat-360).
 - Fixed: Settings, Memory names who suggested a preference: an outside program by its name, or "after Atlas read outside text", instead of "Suggested by Atlas" for all (L-chat-355).
