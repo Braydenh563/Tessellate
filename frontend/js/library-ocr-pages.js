@@ -559,6 +559,8 @@ function closeOcrWorkspace() {
   const overlay = $("ocr-workspace");
   if (!overlay) return;
   overlay.classList.add("hidden");
+  focusBackTo(overlay.ocrOpener, "#tab-bar [aria-selected='true']");
+  overlay.ocrOpener = null;
   //: A popover kept open would be open again on the next visit, over a
   //: different file.
   for (const open of overlay.querySelectorAll("details[open]")) open.open = false;

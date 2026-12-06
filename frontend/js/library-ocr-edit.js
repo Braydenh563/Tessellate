@@ -556,7 +556,7 @@ onSurface("ocr", () => {
       const after = box.value;
       await analyseMediaRow(image, kind, { text: after, edited: true });
       renderLibraryImagesGallery();
-      ocrOfferTextUndo(image, kind, "Edit the reading", "Saved your changes.", before, after, true);
+      ocrOfferTextUndo(image, kind, "Edit the reading", !ocrWorkspaceRegions.length ? "Saved the text you typed." : "Saved your changes.", before, after, true);
       await ocrLoadPage(image, ocrWorkspacePage);
     } catch (error) {
       toast(error.message || voiceLine("failed", "save that"), true);

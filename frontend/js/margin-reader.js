@@ -113,7 +113,8 @@
     if (card.judged_by) head.append(chip("from the model", "item-label"));
     const text = document.createElement("p");
     text.className = "doc-margin-card-text";
-    text.textContent = card.text;
+    //: A note's own heading marks ("# Title") are markdown, not words to read (L-ui-modernisation-343).
+    text.textContent = String(card.text || "").replace(/^\s{0,3}#{1,6}\s+/gm, "");
     const reason = document.createElement("p");
     reason.className = "doc-margin-card-reason";
     reason.textContent = card.reason || "";

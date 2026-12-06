@@ -184,7 +184,21 @@ function ocrPaintEmpty(body, hasReading) {
   const hint = document.createElement("p");
   hint.className = "muted ocr-empty-line";
   hint.textContent = "Or drag on the page to read or describe just one part.";
-  box.replaceChildren(icon, title, line, hint);
+  //: A dead end with no engine is not one (L-ui-modernisation-337): the text can be typed or pasted, and the
+  //: reader installed from here. The text is then saved as typed by hand.
+  const actions = document.createElement("div");
+  actions.className = "row ocr-empty-actions";
+  const add = (id, label, run) => {
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", id });
+    setLabel(button, label);
+    button.addEventListener("click", run);
+    actions.append(button);
+  };
+  add("ocr-empty-type", "ph:keyboard Type or paste the text", () => ocrOpenEdit(true));
+  if (!["tesseract", "rapidocr", "vision", "ocr"].some((reader) => ocrCan(reader))) {
+    add("ocr-empty-install", "ph:download-simple Install a reader", () => (closeOcrWorkspace(), revealFeature("extra-row", "rapidocr")));
+  }
+  box.replaceChildren(icon, title, line, hint, actions);
   ocrReadersLoading.then(ocrSyncCanRead);
 }
 
@@ -237,9 +251,10 @@ function ocrRoveKeys(container, selector, onMove) {
   });
 }
 
-function ocrOpenEdit() {
+//: `typed`: nothing was read (no engine, or none run yet), so the pane opens empty to type or paste into (L-ui-modernisation-337).
+function ocrOpenEdit(typed = false) {
   const box = $("ocr-edit-box");
-  if (!box || !ocrWorkspaceRegions.length) return;
+  if (!box || (!typed && !ocrWorkspaceRegions.length)) return;
   box.value = ocrAllText();
   $("ocr-edit-panel")?.classList.remove("hidden");
   $("ocr-region-list")?.classList.add("hidden");

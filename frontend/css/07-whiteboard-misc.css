@@ -5643,6 +5643,7 @@ body.library-media-selecting
 .ocr-find .ocr-find-input {
   flex: 1 1 auto;
   min-width: 0;
+  min-block-size: var(--target-min);
   background: none;
   padding: 0;
   /* **`border: none` measured as `3px solid rgb(240,242,245)`**, the bright

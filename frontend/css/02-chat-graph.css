@@ -2125,6 +2125,8 @@ kbd {
 .accent-swatch {
   width: 2.2rem;
   height: 2.2rem;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
   border-radius: 50%;
   border: 2px solid transparent;
   padding: 0;

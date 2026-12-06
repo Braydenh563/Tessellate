@@ -315,7 +315,7 @@
 
   //: The saved peaks as bars, the played part in the accent, the playhead as
   //: a line in the ink, a tick per mark; a press or a drag seeks, the arrows
-  //: step five seconds. A canvas, as the recorder's own line is.
+  //: step a tenth of the clip, one to five seconds. A canvas, as the recorder's own line is.
   function recordingWave(rec, audio, time) {
     const canvas = document.createElement("canvas");
     canvas.className = "recording-wave";
@@ -367,7 +367,9 @@
     canvas.addEventListener("pointerup", drop);
     canvas.addEventListener("pointercancel", () => delete canvas.dataset.dragging);
     canvas.addEventListener("keydown", (event) => {
-      const keys = { ArrowRight: 5, ArrowLeft: -5, Home: -Infinity, End: Infinity };
+      //: The step is a tenth of a short clip (1 s on 10 s), never over five seconds (L-ui-modernisation-342).
+      const jump = Math.max(1, Math.min(5, Math.round((total() || 10) / 10)));
+      const keys = { ArrowRight: jump, ArrowLeft: -jump, Home: -Infinity, End: Infinity };
       if (!(event.key in keys)) return;
       event.preventDefault();
       const step = keys[event.key];
@@ -375,10 +377,27 @@
     });
     audio.addEventListener("timeupdate", draw);
     audio.addEventListener("durationchange", draw);
+    //: A recovered take was never measured (its peaks are []): read them from the audio once.
+    if (!rec.peaks.length && audio.src) recordingMeasurePeaks(audio.src).then((peaks) => peaks.length && ((rec.peaks = peaks), draw()));
     canvas.recordingSeek = seek;
     canvas.recordingDraw = draw;
     requestAnimationFrame(draw);
     return canvas;
+  }
+
+  //: 100 loudness bars (0 to 100) of the audio at `src`, the shape the recorder keeps; [] when it will not decode.
+  async function recordingMeasurePeaks(src) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const data = (await ctx.decodeAudioData(await (await fetch(src)).arrayBuffer())).getChannelData(0);
+      ctx.close?.();
+      const size = Math.floor(data.length / 100) || 1;
+      const bars = Array.from({ length: 100 }, (_, i) => data.subarray(i * size, (i + 1) * size).reduce((top, v) => Math.max(top, Math.abs(v)), 0));
+      const loud = Math.max(...bars) || 1;
+      return bars.map((v) => Math.round((v / loud) * 100));
+    } catch {
+      return [];
+    }
   }
 
   function recordingPaint(canvas, rec, played) {
