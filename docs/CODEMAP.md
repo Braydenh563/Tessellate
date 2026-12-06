@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9535, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13134, test files 3894, tests 27644, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9535, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13138, test files 3894, tests 27646, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9535)
 
@@ -160,39 +160,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterMenuExit` | frontend/js/menus.js:577 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1254 |
-| `buildMenuItemButton` | frontend/js/menus.js:1161 |
-| `cardOpener` | frontend/js/menus.js:201 |
-| `closeActionMenus` | frontend/js/menus.js:121 |
-| `closeActionMenusAfterScroll` | frontend/js/menus.js:68 |
-| `closeActionMenusOnScroll` | frontend/js/menus.js:59 |
-| `docBacklinkContext` | frontend/js/menus.js:1010 |
+| `afterMenuExit` | frontend/js/menus.js:579 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1256 |
+| `buildMenuItemButton` | frontend/js/menus.js:1163 |
+| `cardOpener` | frontend/js/menus.js:203 |
+| `closeActionMenus` | frontend/js/menus.js:123 |
+| `closeActionMenusAfterScroll` | frontend/js/menus.js:70 |
+| `closeActionMenusOnScroll` | frontend/js/menus.js:60 |
+| `docBacklinkContext` | frontend/js/menus.js:1012 |
 | `dragFlag` | frontend/js/menus.js:33 |
-| `escapeAndCapMenu` | frontend/js/menus.js:626 |
-| `escapeMenuIfClipped` | frontend/js/menus.js:525 |
-| `escapeMenuToBody` | frontend/js/menus.js:547 |
-| `fitActionMenuInWindow` | frontend/js/menus.js:248 |
-| `focusMenuItem` | frontend/js/menus.js:392 |
-| `historyActorLabel` | frontend/js/menus.js:1424 |
-| `isEditConflict` | frontend/js/menus.js:1419 |
-| `menuClippingAncestor` | frontend/js/menus.js:406 |
-| `menuExitMs` | frontend/js/menus.js:584 |
-| `menuFocusAnchor` | frontend/js/menus.js:1191 |
-| `menuFocusSettle` | frontend/js/menus.js:1198 |
-| `menuLeftFor` | frontend/js/menus.js:422 |
-| `menuSidePlan` | frontend/js/menus.js:226 |
-| `nearestScrollParent` | frontend/js/menus.js:177 |
-| `openActionMenu` | frontend/js/menus.js:278 |
-| `placeEscapedMenu` | frontend/js/menus.js:455 |
-| `promptSegmentField` | frontend/js/menus.js:1464 |
-| `refitOpenMenu` | frontend/js/menus.js:270 |
-| `restoreEscapedMenu` | frontend/js/menus.js:591 |
-| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:572 |
-| `sizeEscapedSelect` | frontend/js/menus.js:686 |
-| `wireEscapedActionMenu` | frontend/js/menus.js:717 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:993 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1068 |
+| `escapeAndCapMenu` | frontend/js/menus.js:628 |
+| `escapeMenuIfClipped` | frontend/js/menus.js:527 |
+| `escapeMenuToBody` | frontend/js/menus.js:549 |
+| `fitActionMenuInWindow` | frontend/js/menus.js:250 |
+| `focusMenuItem` | frontend/js/menus.js:394 |
+| `historyActorLabel` | frontend/js/menus.js:1426 |
+| `isEditConflict` | frontend/js/menus.js:1421 |
+| `menuClippingAncestor` | frontend/js/menus.js:408 |
+| `menuExitMs` | frontend/js/menus.js:586 |
+| `menuFocusAnchor` | frontend/js/menus.js:1193 |
+| `menuFocusSettle` | frontend/js/menus.js:1200 |
+| `menuLeftFor` | frontend/js/menus.js:424 |
+| `menuSidePlan` | frontend/js/menus.js:228 |
+| `nearestScrollParent` | frontend/js/menus.js:179 |
+| `openActionMenu` | frontend/js/menus.js:280 |
+| `placeEscapedMenu` | frontend/js/menus.js:457 |
+| `promptSegmentField` | frontend/js/menus.js:1466 |
+| `refitOpenMenu` | frontend/js/menus.js:272 |
+| `restoreEscapedMenu` | frontend/js/menus.js:593 |
+| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:574 |
+| `sizeEscapedSelect` | frontend/js/menus.js:688 |
+| `wireEscapedActionMenu` | frontend/js/menus.js:719 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:995 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1070 |
 
 ### frontend/js/menus-help.js (3)
 
@@ -16908,7 +16908,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13134)
+## Backend modules (13138)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17997,9 +17997,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_a_schedule_day` | src/tessellate/ai/composer_body.py:1138 |
+| `_a_schedule_day` | src/tessellate/ai/composer_body.py:1144 |
 | `_asked_span` | src/tessellate/ai/composer_body.py:714 |
-| `_body` | src/tessellate/ai/composer_body.py:944 |
+| `_body` | src/tessellate/ai/composer_body.py:947 |
 | `_broad_body` | src/tessellate/ai/composer_body.py:912 |
 | `_broad_pool` | src/tessellate/ai/composer_body.py:841 |
 | `_by_exact_title` | src/tessellate/ai/composer_body.py:440 |
@@ -18015,12 +18015,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_compare_shares` | src/tessellate/ai/composer_body.py:594 |
 | `_compare_side` | src/tessellate/ai/composer_body.py:656 |
 | `_confirmed_lead` | src/tessellate/ai/composer_body.py:751 |
-| `_dated_either_way` | src/tessellate/ai/composer_body.py:1094 |
-| `_days_named` | src/tessellate/ai/composer_body.py:1113 |
+| `_dated_either_way` | src/tessellate/ai/composer_body.py:1100 |
+| `_days_named` | src/tessellate/ai/composer_body.py:1119 |
 | `_disagreement` | src/tessellate/ai/composer_body.py:368 |
 | `_disagreements` | src/tessellate/ai/composer_body.py:376 |
 | `_earlier` | src/tessellate/ai/composer_body.py:336 |
-| `_fact_rest` | src/tessellate/ai/composer_body.py:932 |
+| `_fact_rest` | src/tessellate/ai/composer_body.py:935 |
 | `_fact_sentences` | src/tessellate/ai/composer_body.py:140 |
 | `_fresh_openers` | src/tessellate/ai/composer_body.py:103 |
 | `_insight_close` | src/tessellate/ai/composer_body.py:770 |
@@ -18032,9 +18032,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_length_lead` | src/tessellate/ai/composer_body.py:545 |
 | `_list_body` | src/tessellate/ai/composer_body.py:895 |
 | `_mentions` | src/tessellate/ai/composer_body.py:802 |
-| `_newest` | src/tessellate/ai/composer_body.py:1166 |
-| `_newest_lead` | src/tessellate/ai/composer_body.py:1158 |
-| `_notes_named_by` | src/tessellate/ai/composer_body.py:989 |
+| `_newest` | src/tessellate/ai/composer_body.py:1172 |
+| `_newest_lead` | src/tessellate/ai/composer_body.py:1164 |
+| `_notes_named_by` | src/tessellate/ai/composer_body.py:995 |
 | `_only_lead` | src/tessellate/ai/composer_body.py:496 |
 | `_opener_options` | src/tessellate/ai/composer_body.py:79 |
 | `_opening` | src/tessellate/ai/composer_body.py:53 |
@@ -18043,34 +18043,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_other` | src/tessellate/ai/composer_body.py:265 |
 | `_other_subjects` | src/tessellate/ai/composer_body.py:358 |
 | `_others` | src/tessellate/ai/composer_body.py:242 |
-| `_overview_line` | src/tessellate/ai/composer_body.py:1205 |
-| `_overview_list` | src/tessellate/ai/composer_body.py:1226 |
+| `_overview_line` | src/tessellate/ai/composer_body.py:1211 |
+| `_overview_list` | src/tessellate/ai/composer_body.py:1232 |
 | `_own_notes` | src/tessellate/ai/composer_body.py:400 |
 | `_parallel` | src/tessellate/ai/composer_body.py:417 |
 | `_prose_block` | src/tessellate/ai/composer_body.py:163 |
 | `_relation` | src/tessellate/ai/composer_body.py:196 |
 | `_said_insight` | src/tessellate/ai/composer_body.py:744 |
 | `_said_once` | src/tessellate/ai/composer_body.py:582 |
-| `_say_open` | src/tessellate/ai/composer_body.py:1042 |
-| `_say_open_notes` | src/tessellate/ai/composer_body.py:1009 |
-| `_say_until` | src/tessellate/ai/composer_body.py:1102 |
+| `_say_open` | src/tessellate/ai/composer_body.py:1048 |
+| `_say_open_notes` | src/tessellate/ai/composer_body.py:1015 |
+| `_say_until` | src/tessellate/ai/composer_body.py:1108 |
 | `_shared` | src/tessellate/ai/composer_body.py:638 |
 | `_side_picks` | src/tessellate/ai/composer_body.py:470 |
 | `_sides_own` | src/tessellate/ai/composer_body.py:458 |
 | `_span` | src/tessellate/ai/composer_body.py:113 |
 | `_status_body` | src/tessellate/ai/composer_body.py:878 |
-| `_still_open` | src/tessellate/ai/composer_body.py:1026 |
+| `_still_open` | src/tessellate/ai/composer_body.py:1032 |
 | `_summary` | src/tessellate/ai/composer_body.py:821 |
 | `_timeline` | src/tessellate/ai/composer_body.py:314 |
 | `_topic_extras` | src/tessellate/ai/composer_body.py:862 |
-| `_until_note` | src/tessellate/ai/composer_body.py:1063 |
+| `_until_note` | src/tessellate/ai/composer_body.py:1069 |
 | `_versus_answer` | src/tessellate/ai/composer_body.py:559 |
 | `_versus_lead` | src/tessellate/ai/composer_body.py:572 |
 | `_whole_list` | src/tessellate/ai/composer_body.py:154 |
 | `heading_name` | src/tessellate/ai/composer_body.py:650 |
 | `length_wish` | src/tessellate/ai/composer_body.py:697 |
 | `style_length` | src/tessellate/ai/composer_body.py:692 |
-| `told_as_past` | src/tessellate/ai/composer_body.py:1150 |
+| `told_as_past` | src/tessellate/ai/composer_body.py:1156 |
 
 ### src/tessellate/ai/composer_brief.py (5)
 
@@ -19627,16 +19627,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `named` | src/tessellate/ai/composer_oneword.py:19 |
 | `say` | src/tessellate/ai/composer_oneword.py:33 |
 
-### src/tessellate/ai/composer_ood.py (7)
+### src/tessellate/ai/composer_ood.py (8)
 
 | Name | File:line |
 |---|---|
 | `_about_the_world` | src/tessellate/ai/composer_ood.py:100 |
 | `_how_to_unsaid` | src/tessellate/ai/composer_ood.py:81 |
+| `_lead_parts` | src/tessellate/ai/composer_ood.py:113 |
 | `_names` | src/tessellate/ai/composer_ood.py:67 |
 | `_shown_text` | src/tessellate/ai/composer_ood.py:60 |
 | `_verb_unsaid` | src/tessellate/ai/composer_ood.py:72 |
-| `framed` | src/tessellate/ai/composer_ood.py:113 |
+| `framed` | src/tessellate/ai/composer_ood.py:128 |
 | `kind` | src/tessellate/ai/composer_ood.py:90 |
 
 ### src/tessellate/ai/composer_open.py (14)
@@ -19841,6 +19842,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_your_kind` | src/tessellate/ai/composer_quote.py:227 |
 | `decap` | src/tessellate/ai/composer_quote.py:323 |
 | `gap_before` | src/tessellate/ai/composer_quote.py:334 |
+
+### src/tessellate/ai/composer_rank.py (3)
+
+| Name | File:line |
+|---|---|
+| `_words` | src/tessellate/ai/composer_rank.py:18 |
+| `ranked` | src/tessellate/ai/composer_rank.py:38 |
+| `tier` | src/tessellate/ai/composer_rank.py:22 |
 
 ### src/tessellate/ai/composer_read.py (36)
 
@@ -34216,7 +34225,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27644)
+## Tests (27646)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35138,7 +35147,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_r9_tick_1109.py | 1 |
 | tests/test_composer_r9_typos_1109.py | 3 |
 | tests/test_composer_r9_values_1109.py | 5 |
-| tests/test_composer_rank_318.py | 1 |
+| tests/test_composer_rank_318.py | 3 |
 | tests/test_composer_ranker_1029.py | 12 |
 | tests/test_composer_read_cache_l157.py | 5 |
 | tests/test_composer_readers_1112.py | 16 |

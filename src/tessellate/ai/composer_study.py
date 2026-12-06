@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_cards, composer_frame, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
 from tessellate.ai.composer_decks import (
     _RETRY,
@@ -234,7 +234,7 @@ def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     #: One ranking rule (L-chat-318): the note titled for the subject first, then the rest as they came;
     #: the cap cuts the tail of that order, never the oldest, defining note.
     if subject:
-        notes = sorted(notes, key=lambda n: subject.lower() not in composer_frame.note_title(n).lower())
+        notes = composer_rank.ranked(notes, subject)
     shown = notes[:_SUMMARY_CAP]
     #: The head counts the list below it (L-chat-334): "7 notes match" over six paragraphs disagreed.
     if len(notes) > len(shown):

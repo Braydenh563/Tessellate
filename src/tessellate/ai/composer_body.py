@@ -14,7 +14,7 @@ import contextvars
 import re
 from datetime import date
 
-from tessellate.ai import composer_frame, factgraph, composer_versus, question_noise, recognise as rec, utilities, when as when_words
+from tessellate.ai import composer_frame, composer_rank, factgraph, composer_versus, question_noise, recognise as rec, utilities, when as when_words
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
@@ -917,15 +917,18 @@ def _broad_body(
     stems = {_stem(t) for t in terms}
     #: The note named for the subject leads ("Sourdough log" for
     #: sourdough); among the rest, the sentence the others lean towards.
+    #: One ranking rule (L-chat-318): title as asked, title holds it, tag, body; a title-only note never leads.
+    tiers = {s.note_id: composer_rank.tier(out.views[s.note_id].note, " ".join(terms)) for s in firsts}
     lead = max(
         firsts,
-        key=lambda s: (bool(stems) and stems <= out.views[s.note_id].title_words, rank.get(s.key, 0.0) * s.score, -s.rank),
+        key=lambda s: (-tiers[s.note_id], bool(stems) and stems <= out.views[s.note_id].title_words, rank.get(s.key, 0.0) * s.score, -s.rank),
     )
     if not _mentions(out, question, terms, list(out.views.values())):
         _summary(out, question, terms, firsts)
     more = _topic_extras(out, firsts, stems)
     _lead_block(out, shape, lead, [lead] + [s for s in more if s.note_id == lead.note_id], terms, question)
-    _others(out, meaning, lead, [s for s in firsts + more if s.note_id != lead.note_id and s.key not in skip], terms, question)
+    rest = [s for s in firsts + more if s.note_id != lead.note_id and s.key not in skip]
+    _others(out, meaning, lead, sorted(rest, key=lambda s: tiers.get(s.note_id, 3)), terms, question)
     return lead
 
 
@@ -962,6 +965,9 @@ def _body(
             return listed
     if broad:
         return _broad_body(out, shape, chosen, terms, question, meaning, skip)
+    if shape == "what":
+        #: A topic asked by its name leads with the note named for it (L-chat-318); a fact shape keeps its best sentence.
+        chosen = sorted(chosen, key=lambda s: composer_rank.tier(out.views[s.note_id].note, " ".join(terms)))
     lead = chosen[0]
     _lead_block(out, shape, lead, chosen, terms, question)
     rest = [s for s in chosen if s.note_id != lead.note_id and s.key not in skip]
