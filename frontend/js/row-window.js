@@ -35,6 +35,7 @@
   //: (p95 frame 150 ms down, 333 ms up). The shells that come near now queue, and each frame builds the two
   //: nearest the window, so a frame costs two cards however fast the scroll goes.
   const ROW_WINDOW_PER_FRAME = 2;
+  const ROW_WINDOW_REST_MS = 400;
   const ROW_WINDOW_FAR = 3000;
   const ROW_WINDOW_CARRY = ["rail-subject", "flash"];
 
@@ -156,16 +157,27 @@
   //: forced a style and layout pass every frame of a Timeline scroll (59 of 191 recalcs in 15 wheel ticks at
   //: 4x CPU). A shell that drifts out of the margin is reported again and let go; one already past it is let
   //: go here. One frame at a time, through prefs.js's `afterFrames` (the app's single frame loop for "after it has drawn").
-  function rowWindowQueue(runs, fill, isOff) {
+  //: **A batch at a time** (`o.batch`, L-general-160): two rows a frame put a DOM change, and so a whole page
+  //: repaint, in every frame of a wheel scroll (80 repaints in 15 ticks at 4x on the Timeline). A light row
+  //: waits in the queue until `o.batch` have come within the margin, or one is within half of it, or the
+  //: rows stop arriving for `ROW_WINDOW_REST_MS`, and the batch is built in one frame: a row enters the
+  //: margin 1,200px early, so the batch is built before any of it is on screen.
+  function rowWindowQueue(runs, fill, isOff, batch = 0) {
     const shells = new Map(); // shell -> its gap from the window when last reported
     let framed = false; // a `pump` is waiting for its frame
+    let rest = 0; // builds a part batch once rows stop arriving
+    const frame = () => { rest = 0; framed = true; afterFrames(pump, 1); };
+    const due = () => !batch || shells.size >= batch || [...shells.values()].some((gap) => gap < ROW_WINDOW_MARGIN_PX / 2);
     function wake() {
+      clearTimeout(rest);
       if (framed || !shells.size) return;
-      framed = true;
-      afterFrames(pump, 1);
+      if (due()) frame();
+      else rest = setTimeout(frame, ROW_WINDOW_REST_MS);
     }
     function near(shell, { boundingClientRect: r, rootBounds }) {
-      const box = rootBounds || { top: 0, bottom: innerHeight };
+      //: `rootBounds` is the root grown by the margin, so the window is that less the margin: measured against
+      //: it every queued shell read 0 and every batch was due at once (L-general-160).
+      const box = rootBounds ? { top: rootBounds.top + ROW_WINDOW_MARGIN_PX, bottom: rootBounds.bottom - ROW_WINDOW_MARGIN_PX } : { top: 0, bottom: innerHeight };
       const gap = Math.max(box.top - r.bottom, r.top - box.bottom, 0);
       if (gap > ROW_WINDOW_MARGIN_PX * 1.5) shells.delete(shell);
       else shells.set(shell, gap);
@@ -179,13 +191,14 @@
         else order.push([gap, shell]);
       }
       order.sort((a, b) => a[0] - b[0]);
-      for (const [, shell] of order.slice(0, ROW_WINDOW_PER_FRAME)) {
+      for (const [, shell] of order.slice(0, batch || ROW_WINDOW_PER_FRAME)) {
         shells.delete(shell);
         fill(shell);
       }
       wake();
     }
-    return { shells, wake, near };
+    const stop = () => { clearTimeout(rest); shells.clear(); };
+    return { shells, wake, near, stop };
   }
 
   //: Far shells and runs side by side fold back into spacers of `o.run` rows (the groups `rowWindowFoldGroups` found).
@@ -315,7 +328,7 @@
       o.onFill?.(li);
       return li;
     }
-    const queue = rowWindowQueue(runs, fill, () => off);
+    const queue = rowWindowQueue(runs, fill, () => off, o.batch);
     const queued = queue.shells;
     function settle() {
       if (off) return;
@@ -368,7 +381,7 @@
       off = true;
       observer.disconnect();
       clearTimeout(timer);
-      queued.clear();
+      queue.stop();
       runs.clear();
       els.clear();
       owned.clear();

@@ -176,7 +176,10 @@
 .timeline-scroll[data-feed-scrolling] .timeline-row {
   transition: none;
 }
-.timeline-feed .timeline-row:hover {
+/* Nor does the hover ground show while it scrolls: each row sliding under a resting pointer took it and gave it
+   back, a page repaint per wheel tick (15 of 23 in 15 ticks at 4x, L-general-160). The row under the pointer
+   takes it when the scroll stops. */
+.timeline-scroll:not([data-feed-scrolling]) .timeline-feed .timeline-row:hover {
   background: var(--surface-2);
   border-color: var(--divider);
 }
@@ -392,6 +395,7 @@
   flex: 0 0 auto;
 }
 .timeline-scrubber {
+  position: relative;
   flex: 0 0 auto;
   width: 2.5rem;
   align-self: stretch;
@@ -417,9 +421,19 @@
      pixel whatever the window does. */
   vector-effect: non-scaling-stroke;
 }
+/* Where the reader is: a layer of its own, placed by `transform` (drawTimelineWindow), so a move is the
+   compositor's and repaints nothing. As an SVG rect each move repainted the strip and the page, 15 of a
+   15-tick wheel scroll's frames (L-general-160). */
 .timeline-scrubber-window {
-  fill: var(--accent);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  background: var(--accent);
   opacity: 0.18;
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
 }
 /* The span a Shift and drag marks (L-timeline-2), read on release. */
 .timeline-scrubber-brush {

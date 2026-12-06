@@ -109,7 +109,7 @@ const check = (label, ok, detail) => {
       before,
       after: document.getElementById('timeline-scroll').scrollTop,
       landedOn: when ? when.getAttribute('datetime') : null,
-      window: Number(document.getElementById('timeline-scrubber-window').getAttribute('y')),
+      window: Number(document.getElementById('timeline-scrubber-window').dataset.y),
     };
   });
   check('a click on the strip lands on a row from that part of the range',

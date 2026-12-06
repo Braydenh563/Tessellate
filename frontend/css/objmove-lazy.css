@@ -70,6 +70,9 @@
   touch-action: none;
   user-select: none;
   transition: opacity var(--ui-fast) var(--ease-out);
+  /* A layer that stays: hidden on each scroll and shown at rest, its fade otherwise made and dropped a layer and
+     repainted the page twice a time (4 of 10 repaints in a Timeline wheel scroll at 4x, L-general-160). */
+  will-change: opacity;
 }
 .obj-grip.is-on {
   opacity: 1;
