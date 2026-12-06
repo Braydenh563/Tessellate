@@ -399,6 +399,14 @@ def _install_steps(python: str, src: Path) -> list[tuple[int, str, list[str]]]:
     ]
 
 
+def _forget_old_report(data_dir: Path) -> None:
+    """A fresh install has said nothing yet: the old run's report goes with the old copy (L-general-115)."""
+    try:
+        (Path(data_dir) / "searxng" / "searxng.log").unlink(missing_ok=True)
+    except OSError:  # held open on Windows by a run still going: its next start truncates it
+        pass
+
+
 def install_source(data_dir: Path, on_ready=None) -> None:
     """Fetch SearXNG into a virtualenv of its own. Minutes, not seconds.
 
@@ -421,11 +429,7 @@ def install_source(data_dir: Path, on_ready=None) -> None:
                 "auto_start": on_ready is not None,
             }
         )
-    #: A fresh install has said nothing yet: the old run's report goes with the old copy (L-general-115).
-    try:
-        (Path(data_dir) / "searxng" / "searxng.log").unlink(missing_ok=True)
-    except OSError:  # held open on Windows by a run still going: its next start truncates it
-        pass
+    _forget_old_report(data_dir)
     _install_stage(1, "Creating a virtualenv…")
     install_started = time.monotonic()
 

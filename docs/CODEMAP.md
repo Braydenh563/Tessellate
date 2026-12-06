@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9447, frontend ids 2918, CSS sections 557, backend routes 791, backend modules 12981, test files 3748, tests 27087, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9447, frontend ids 2918, CSS sections 557, backend routes 791, backend modules 12982, test files 3748, tests 27087, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
 ## Frontend functions (9447)
 
@@ -16780,7 +16780,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12981)
+## Backend modules (12982)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -33690,28 +33690,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `docker_installed` | src/tessellate/search/searxng_docker.py:57 |
 | `forget_docker_daemon_state` | src/tessellate/search/searxng_docker.py:116 |
 
-### src/tessellate/search/searxng_install.py (18)
+### src/tessellate/search/searxng_install.py (19)
 
 | Name | File:line |
 |---|---|
 | `_check_tree` | src/tessellate/search/searxng_install.py:309 |
 | `_download` | src/tessellate/search/searxng_install.py:230 |
-| `_drop_readonly` | src/tessellate/search/searxng_install.py:550 |
+| `_drop_readonly` | src/tessellate/search/searxng_install.py:554 |
 | `_fetch_source` | src/tessellate/search/searxng_install.py:318 |
+| `_forget_old_report` | src/tessellate/search/searxng_install.py:402 |
 | `_install_log` | src/tessellate/search/searxng_install.py:134 |
 | `_install_progress` | src/tessellate/search/searxng_install.py:153 |
 | `_install_stage` | src/tessellate/search/searxng_install.py:144 |
 | `_install_steps` | src/tessellate/search/searxng_install.py:365 |
-| `_remove_tree` | src/tessellate/search/searxng_install.py:566 |
+| `_remove_tree` | src/tessellate/search/searxng_install.py:570 |
 | `_tree_digest` | src/tessellate/search/searxng_install.py:298 |
 | `_unpack` | src/tessellate/search/searxng_install.py:259 |
 | `_unsafe_member` | src/tessellate/search/searxng_install.py:212 |
-| `install_source` | src/tessellate/search/searxng_install.py:402 |
+| `install_source` | src/tessellate/search/searxng_install.py:410 |
 | `is_checkout` | src/tessellate/search/searxng_install.py:159 |
-| `reinstall_source` | src/tessellate/search/searxng_install.py:648 |
+| `reinstall_source` | src/tessellate/search/searxng_install.py:652 |
 | `source_available` | src/tessellate/search/searxng_install.py:86 |
 | `source_installed` | src/tessellate/search/searxng_install.py:178 |
-| `uninstall_source` | src/tessellate/search/searxng_install.py:603 |
+| `uninstall_source` | src/tessellate/search/searxng_install.py:607 |
 
 ### src/tessellate/search/searxng_manager.py (31)
 
