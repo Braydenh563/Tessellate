@@ -20,7 +20,7 @@ from tessellate.ai import (
     when as when_words,
 )
 from tessellate.ai.composer_lists import clean
-from tessellate.ai.composer_digest_measures import _gone_quiet, _measures, _progress  # noqa: F401  (re-exported: the offers read _measures here)
+from tessellate.ai.composer_digest_measures import _gone_quiet, _progress
 from tessellate.ai.composer_jokes import context_facts as _context_facts, context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
     _FUNCTION_WORDS, _a_name, _starts_a_title,

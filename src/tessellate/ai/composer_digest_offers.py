@@ -10,8 +10,9 @@ from tessellate.ai.composer_digest_sentences import (
     Fact, PHRASES, _NAMES, _Out, _REVIEWED_WORDS, _STILL_TO, _day,
 )
 from tessellate.ai.composer_digest_lines import (
-    _GOING, _context_note, _measures, _topic,
+    _GOING, _context_note, _topic,
 )
+from tessellate.ai.composer_digest_measures import _measures
 
 
 

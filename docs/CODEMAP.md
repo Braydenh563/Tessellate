@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9535, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13136, test files 3894, tests 27644, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9535, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13136, test files 3894, tests 27645, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9535)
 
@@ -18780,18 +18780,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_count_offer` | src/tessellate/ai/composer_digest_offers.py:59 |
-| `_fact_offer` | src/tessellate/ai/composer_digest_offers.py:72 |
-| `_kind_offer` | src/tessellate/ai/composer_digest_offers.py:101 |
-| `_left` | src/tessellate/ai/composer_digest_offers.py:147 |
-| `_lift_table` | src/tessellate/ai/composer_digest_offers.py:112 |
-| `_likes_offer` | src/tessellate/ai/composer_digest_offers.py:28 |
-| `_more` | src/tessellate/ai/composer_digest_offers.py:173 |
-| `_note_offer` | src/tessellate/ai/composer_digest_offers.py:24 |
-| `_opinion_offer` | src/tessellate/ai/composer_digest_offers.py:51 |
-| `_overview_offer` | src/tessellate/ai/composer_digest_offers.py:85 |
-| `_reviewed_word` | src/tessellate/ai/composer_digest_offers.py:40 |
-| `_still_open` | src/tessellate/ai/composer_digest_offers.py:133 |
+| `_count_offer` | src/tessellate/ai/composer_digest_offers.py:60 |
+| `_fact_offer` | src/tessellate/ai/composer_digest_offers.py:73 |
+| `_kind_offer` | src/tessellate/ai/composer_digest_offers.py:102 |
+| `_left` | src/tessellate/ai/composer_digest_offers.py:148 |
+| `_lift_table` | src/tessellate/ai/composer_digest_offers.py:113 |
+| `_likes_offer` | src/tessellate/ai/composer_digest_offers.py:29 |
+| `_more` | src/tessellate/ai/composer_digest_offers.py:174 |
+| `_note_offer` | src/tessellate/ai/composer_digest_offers.py:25 |
+| `_opinion_offer` | src/tessellate/ai/composer_digest_offers.py:52 |
+| `_overview_offer` | src/tessellate/ai/composer_digest_offers.py:86 |
+| `_reviewed_word` | src/tessellate/ai/composer_digest_offers.py:41 |
+| `_still_open` | src/tessellate/ai/composer_digest_offers.py:134 |
 
 ### src/tessellate/ai/composer_digest_sentences.py (59)
 
@@ -34228,7 +34228,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27644)
+## Tests (27645)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34779,7 +34779,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chip_target.py | 2 |
 | tests/test_chips_paced_z1c.py | 3 |
 | tests/test_chunk_vectors.py | 11 |
-| tests/test_ci_shards.py | 5 |
+| tests/test_ci_shards.py | 6 |
 | tests/test_ci_supply_chain.py | 3 |
 | tests/test_ci_sweeps.py | 5 |
 | tests/test_citation_after_heading.py | 2 |
