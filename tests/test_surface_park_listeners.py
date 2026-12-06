@@ -1,4 +1,4 @@
-"""A parked surface takes its page-wide listeners off, and its next build puts the same ones back (L-general-152).
+"""Source text: the code under test is a classic browser script, so this reads its text and runs it in Node (no browser here) against stand-in targets. A parked surface takes its page-wide listeners off, and its next build puts the same ones back (L-general-152).
 
 A window or document listener a surface's files add through `SURFACES.on` keeps running while the
 surface is parked unless it is taken off (the board's capture-phase `pointermove` ran on every move

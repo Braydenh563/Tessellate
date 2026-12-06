@@ -20243,20 +20243,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_commas` | src/tessellate/ai/composer_sides.py:99 |
-| `_cut` | src/tessellate/ai/composer_sides.py:64 |
+| `_commas` | src/tessellate/ai/composer_sides.py:101 |
+| `_cut` | src/tessellate/ai/composer_sides.py:66 |
 | `_day` | src/tessellate/ai/composer_sides.py:159 |
-| `_phrase_sets` | src/tessellate/ai/composer_sides.py:50 |
-| `_phrases` | src/tessellate/ai/composer_sides.py:37 |
-| `_plain` | src/tessellate/ai/composer_sides.py:60 |
-| `_shared_words` | src/tessellate/ai/composer_sides.py:146 |
-| `_split_words` | src/tessellate/ai/composer_sides.py:88 |
-| `_title_words` | src/tessellate/ai/composer_sides.py:120 |
-| `listed` | src/tessellate/ai/composer_sides.py:109 |
-| `named_by_title` | src/tessellate/ai/composer_sides.py:124 |
-| `strip_format` | src/tessellate/ai/composer_sides.py:77 |
+| `_phrase_sets` | src/tessellate/ai/composer_sides.py:52 |
+| `_phrases` | src/tessellate/ai/composer_sides.py:39 |
+| `_plain` | src/tessellate/ai/composer_sides.py:62 |
+| `_shared_words` | src/tessellate/ai/composer_sides.py:148 |
+| `_split_words` | src/tessellate/ai/composer_sides.py:90 |
+| `_title_words` | src/tessellate/ai/composer_sides.py:122 |
+| `listed` | src/tessellate/ai/composer_sides.py:111 |
+| `named_by_title` | src/tessellate/ai/composer_sides.py:126 |
+| `strip_format` | src/tessellate/ai/composer_sides.py:79 |
 | `two_notes` | src/tessellate/ai/composer_sides.py:163 |
-| `whole_titles` | src/tessellate/ai/composer_sides.py:141 |
+| `whole_titles` | src/tessellate/ai/composer_sides.py:143 |
 
 ### src/tessellate/ai/composer_slots.py (90)
 
@@ -25543,7 +25543,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asset_hash` | src/tessellate/api/app.py:154 |
 | `asset_stamps` | src/tessellate/api/app.py:183 |
 | `clear_static_cache` | src/tessellate/api/app.py:524 |
-| `create_app` | src/tessellate/api/app.py:1437 |
+| `create_app` | src/tessellate/api/app.py:1439 |
 | `load_all_routes` | src/tessellate/api/app.py:1215 |
 | `pin_static_mime_types` | src/tessellate/api/app.py:121 |
 | `served_index_html` | src/tessellate/api/app.py:228 |
@@ -28758,7 +28758,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `SpaceCreate` | src/tessellate/api/schemas.py:27 |
 | `SpaceResponse` | src/tessellate/api/schemas.py:48 |
 | `SpaceUpdate` | src/tessellate/api/schemas.py:39 |
-| `TurnFrame` | src/tessellate/api/schemas.py:452 |
+| `TurnFrame` | src/tessellate/api/schemas.py:455 |
 | `known_note_colour` | src/tessellate/api/schemas.py:83 |
 | `not_blank` | src/tessellate/api/schemas.py:16 |
 

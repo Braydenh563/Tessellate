@@ -444,6 +444,9 @@ class EntryOut(BaseModel):
         for key in ("also_in", "groups"):
             if key in out and not out[key]:
                 del out[key]
+        #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.
+        if "links_total" in out and out["links_total"] is None:
+            del out["links_total"]
         return out
 
 

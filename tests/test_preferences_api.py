@@ -403,7 +403,7 @@ def test_the_audit_log_does_not_copy_a_settings_personal_or_long_words(client):
     rows = client.get("/audit?entity_type=preferences&limit=50").json()
     details = " | ".join(row["detail"] or "" for row in rows)
     assert "Marlowe" not in details and "Quentin" not in details
-    assert "communication_style=concise" in details
+    assert "Communication style: concise" in details  # the label map (L-general-139)
 
 
 def test_put_preferences_can_unset_a_setting_back_to_its_default(client) -> None:
