@@ -27,7 +27,7 @@ from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.core import activity, companion_events, deps, jobs
 from tessellate.core.config import days_from_today, user_now
-from tessellate.core.database import Entry, utcnow
+from tessellate.core.database import Entry, utcnow, writes_total
 from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
@@ -454,6 +454,9 @@ def patterns(session: Session = Depends(get_session)) -> dict:
     return {"patterns": [insights.as_row(i, known) for i in found]}
 
 
+_REMARKS_MEMO: dict = {}
+
+
 @router.get("/remarks")
 def remarks(session: Session = Depends(get_session)) -> dict:
     """What the companion could say about the notebook, best first
@@ -466,7 +469,12 @@ def remarks(session: Session = Depends(get_session)) -> dict:
     if not _personal(deps.get_config()):
         return {"remarks": []}
     now = user_now(deps.get_config())
-    found = remarks_proactive.build(session, now.date(), now)[:6]
+    # Warm, this built in 650 to 780 ms every call (L-general-120): kept until a
+    # write lands, the date changes or five minutes pass (a due time moves with the clock).
+    key = (str(session.get_bind().url), writes_total(), now.date(), now.hour * 12 + now.minute // 5)
+    if _REMARKS_MEMO.get("key") != key:
+        _REMARKS_MEMO.update(key=key, found=remarks_proactive.build(session, now.date(), now)[:6])
+    found = _REMARKS_MEMO["found"]
     if found:
         companion_events.record("remark")  # something to say: a kind and a time, never the line (W31)
     return {"remarks": [{"text": r["text"].replace("**", ""), "key": r["key"], "kind": r["kind"], "sources": r["sources"], "fact": r["fact"], "ttl_days": r["ttl_days"], "act": r.get("act")} for r in found]}
