@@ -30,6 +30,7 @@ from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
 from tessellate.core.database import MediaUpload
 from tessellate.repo import categories as categories_repo
+from tessellate.api.chat_meta import meta_event
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import uploads as uploads_repo
@@ -898,23 +899,22 @@ def _meta_event(req: _StreamRequest, prepared: dict, t: _Turn) -> dict:
         answered_by = "needle (tools only)"
     else:
         answered_by = req.model_manager.served_chat_model(req.ollama) if t.will_answer else None
-    return {
-        "type": "meta",
-        "raw_results": [] if prepared.get("tool_read") or prepared.get("quiz_turn") else [r.model_dump(mode="json") for r in prepared["raw_results"]],
-        "picture_alts": prepared.get("picture_alts") or {},
-        "picture_sizes": prepared.get("picture_sizes") or {},
-        "search_mode": prepared["search_mode"],
-        "connected_ids": prepared["connected_ids"],
-        "match_info": prepared["match_info"],
-        "when_phrase": prepared["when_phrase"],
-        "as_of": prepared.get("as_of"),
-        "as_of_revisions": prepared.get("as_of_revisions") or {},
-        "as_of_written": prepared.get("as_of_written") or {},
-        "answered_by": answered_by,
-        "ollama_running": t.ollama_running,
+    return meta_event(
+        raw_results=[] if prepared.get("tool_read") or prepared.get("quiz_turn") else [r.model_dump(mode="json") for r in prepared["raw_results"]],
+        picture_alts=prepared.get("picture_alts") or {},
+        picture_sizes=prepared.get("picture_sizes") or {},
+        search_mode=prepared["search_mode"],
+        connected_ids=prepared["connected_ids"],
+        match_info=prepared["match_info"],
+        when_phrase=prepared["when_phrase"],
+        as_of=prepared.get("as_of"),
+        as_of_revisions=prepared.get("as_of_revisions") or {},
+        as_of_written=prepared.get("as_of_written") or {},
+        answered_by=answered_by,
+        ollama_running=bool(t.ollama_running),
         #: The Ask box labels the answer "Composed from your notes, no AI".
-        "composed": t.composing,
-    }
+        composed=bool(t.composing),
+    )
 
 
 # --- compressing a long conversation (§35I) -----------------------------------

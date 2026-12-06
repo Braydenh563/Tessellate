@@ -174,8 +174,6 @@ async function loadConversationList() {
     list.appendChild(rowOf(conversation));
   }
   loadConversationList.rows.end(list);
-  //: The Group by control and the section headings (lazy, chat-groups.js).
-  lazyScript("/js/chat-groups.js").then((ok) => ok && chatGroups(list));
 }
 
 loadConversationList.rows = windowRows.keyed();

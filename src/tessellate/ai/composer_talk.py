@@ -109,7 +109,8 @@ def previous(question: str, answer: str, today: date) -> Prev:
         said = Prev(name, {"tag" if name == "tags" else "category"})
     if said is not None:
         return said
-    listed = "](#/notes/" in answer
+    #: A day that held only a document listed it (L-chat-315): it was not empty.
+    listed = "](#/notes/" in answer or "](#/docs/" in answer
     window = _window(question, today)
     if window and (name in ("today", "yesterday", "made") or not listed):
         return Prev("window", {"time"}, window, not listed)
@@ -481,6 +482,9 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
         return ["List my categories", *map(_chart_chip, others[:2])]
     if prev.kind == "categories":
         return ["Which tags do I use most?", *map(_chart_chip, others[:2])]
+    if prev.kind == "window" and prev.window and prev.window[0] == prev.window[1]:
+        #: A day's answer offers its week, made or changed (L-chat-310); "that week" reads as that day's week (`composer_shift`).
+        return [*map(_chart_chip, others[:1]), "What did I make or change that week?", "What did I write this week?"]
     if prev.kind in ("window", "notes", "chart"):
         return [*map(_chart_chip, others[:2]), "What did I write this week?"]
     #: The generic trio is for a first turn or a stumped one, never while an answer has a subject (F5).

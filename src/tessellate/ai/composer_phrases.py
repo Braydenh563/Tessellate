@@ -188,6 +188,10 @@ PHRASES: dict[str, str] = {
     ),
     # Recall by time (decision 31): "You wrote three notes last week, newest first:".
     "recall_a": "You wrote ",
+    #: A window that holds a note written earlier and edited in it (L-chat-310).
+    "recall_a_changed": "You wrote or changed ",
+    "next_that_week": "What did I make or change that week?",
+    "changed_on": ", changed ",
     "recall_note": " note ",
     "recall_notes": " notes ",
     "recall_b": ", newest first:",

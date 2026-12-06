@@ -577,7 +577,7 @@ def test_the_diagram_tab_chain_the_starter_and_the_keys_chip_are_in_the_guide() 
     kinds = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     assert "Hand-drawn look, under Look in the ... menu" in kinds and "press it again to take it back" in kinds
     assert '"ph:pencil-line Hand-drawn look"' in embed and "setLook(!hand)" in embed
-    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "a red line number", "Title names the document Done makes (blank dates it)"):
+    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "a red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
         assert words in reading, words
     assert "In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture" in reading
 

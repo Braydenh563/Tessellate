@@ -25,7 +25,7 @@ from tessellate.core.database import Conversation
 
 #: The sidebar's sorts (frontend `sortConversations`), plus the oldest first.
 CHAT_SORTS = ("recent", "oldest", "turns", "tokens", "alpha")
-#: The sidebar's Group by choices, plus "pinned", which the list always keeps first.
+#: How this read groups its answer ("pinned" splits pinned from the rest); the sidebar's own list is core/chat_view.GROUPS.
 CHAT_GROUPS = ("none", "pinned", "day", "month", "size")
 
 

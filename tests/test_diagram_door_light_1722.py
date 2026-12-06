@@ -64,7 +64,8 @@ def test_the_pieces_that_need_the_library_ask_for_it_when_they_run():
     assert mermaid.count('ensureModule("library")') >= 2
     embed = (JS / "diagram-embed.js").read_text(encoding="utf-8")
     assert embed.index('await ensureModule("library");') < embed.index("offerCreateUndo(made);")
-    assert 'typeof docs !== "undefined" && Array.isArray(docs)' in embed
+    #: The list a new name is checked against moved with `diagramModel.name` to documents-mermaid.js (L-documents-123).
+    assert 'typeof docs !== "undefined" && Array.isArray(docs)' in mermaid and "diagramModel.name(" in embed
 
 
 @needs_node

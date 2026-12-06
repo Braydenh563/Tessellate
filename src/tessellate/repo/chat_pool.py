@@ -168,11 +168,11 @@ def newest_contents(session: Session, filters: tuple, limit: int) -> list[tuple]
 
 
 def newest_notes_with_category(session: Session, filters: tuple, limit: int) -> list[tuple]:
-    """Rows of the newest notes passing these filters, with their category name."""
+    """Rows of the newest notes passing these filters, with their category name and the time their text last changed."""
     return list(
         session.execute(
             select(
-                Entry.id, Entry.content, Entry.created_at, Category.name, Entry.archived_at, Entry.is_draft, Entry.tags
+                Entry.id, Entry.content, Entry.created_at, Category.name, Entry.archived_at, Entry.is_draft, Entry.tags, Entry.edited_at
             )
             .outerjoin(Category, Entry.category_id == Category.id)
             .where(*filters)

@@ -1203,7 +1203,7 @@
         },
         onTip: (event) => { answerTip = event.text || ""; },
         //: Drawn with the foot, once the answer's text is final.
-        onPanel: (event) => answerPanels.push(event),
+        onPanel: (event) => { replyOpenNow(event); answerPanels.push(event); },
         //: The chart a no-model answer made (a window's counts, a graph ask):
         //: the box above the answer, the same recipe Chat draws (L-chat-60).
         onChart: (event) => ensureModule("askHistory").then(() => {
@@ -1599,7 +1599,14 @@
   function setAsking(active) {
     $("ask-btn").classList.toggle("hidden", active);
     $("stop-btn").classList.toggle("hidden", !active);
-    $("question").disabled = active;
+    const box = $("question");
+    box.disabled = active;
+    //: After an answer the box takes a follow-up ("what else did I do that
+    //: week", L-chat-310); a new chat puts the example back (`newChat`).
+    if (!active && lastQuestion) {
+      box.dataset.idlePlaceholder ??= box.placeholder;
+      box.placeholder = "Ask a follow-up";
+    }
   }
 
   //: **The trail above an Ask answer** (INBOX 490): the questions this one

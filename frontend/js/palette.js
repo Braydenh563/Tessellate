@@ -1449,7 +1449,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         renderToolConfirm(stepsHolder, event);
       },
       onUnsupported: (e) => (why = e?.message || why),
-      onPanel: (event) => panels.push(event),
+      onPanel: (event) => { replyOpenNow(event); panels.push(event); },
       onWebSources: (event) => panels.push({ web: event.sources }),
       onWhy: (event) => (trail = event.lines),
       onHint: (e) => (why = why || e?.text || ""),

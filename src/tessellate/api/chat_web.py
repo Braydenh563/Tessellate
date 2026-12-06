@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 
 from tessellate.ai import composer, composer_compose, composer_money, composer_unplaced, composer_web, note_rank, personal, toolwords
+from tessellate.api.chat_meta import meta_event
 from tessellate.api.chat_request import _StreamRequest, _composed
 from tessellate.core import deps
 
@@ -110,16 +111,12 @@ def _offer_events(found: dict) -> list[dict]:
 #: replaces the first, so the badge is not "From your notes" and Sources does
 #: not list the ten notes searched first (INBOX 1550: "Sources: 10 notes"
 #: under "the search service ... is not answering").
-NOT_NOTES = {
-    "type": "meta", "web": True, "raw_results": [], "picture_alts": {}, "picture_sizes": {}, "search_mode": "web",
-    "connected_ids": [], "match_info": {}, "when_phrase": None, "as_of": None, "as_of_revisions": {},
-    "answered_by": None, "ollama_running": False, "composed": False,
-}
+NOT_NOTES = meta_event(web=True, search_mode="web")
 
 
 def nothing_found_meta(prepared: dict, missed: bool = True) -> list[dict]:
     """The second meta of an answer that found nothing: no rows, so no sources under it (W8 B13); [] when found."""
-    return [{**NOT_NOTES, "web": False, "search_mode": prepared["search_mode"], "composed": True, "answered_by": None}] if missed else []
+    return [meta_event(web=False, search_mode=prepared["search_mode"], composed=True)] if missed else []
 
 
 def _search_service() -> tuple[str, str]:

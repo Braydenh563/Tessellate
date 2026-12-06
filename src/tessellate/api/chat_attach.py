@@ -57,7 +57,9 @@ def _grounding_candidates(
         {**note, "content": f"{note.get('content') or ''}\n\n" + "\n".join(note["files"])}
         if note.get("files") else note
         for note in notes
-        if note.get("id") is not None
+        #: Only notes: a window's documents ride in the pool (`chat_pool._window_documents`) with their own ids,
+        #: which a bare row here cited as the note of that number (L-chat-309).
+        if note.get("id") is not None and str(note.get("kind") or "note") == "note"
     ]
     seen = {note["id"] for note in rows}
     for note_id in dict.fromkeys(touched_note_ids):

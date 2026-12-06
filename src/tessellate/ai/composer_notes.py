@@ -62,6 +62,10 @@ PHRASES = {
         "The last time you wrote about it was {day}, in {link}.",
         "Your most recent note on it is {link} ({day}).",
     ),
+    #: After a note written before the window and edited in it (L-chat-310).
+    "recent_changed": (" (first written {day})",),
+    "recent_changed_head": ("Written earlier and changed {span}:",),
+    "recent_only_changed": ("Nothing new {span}; you changed {count} written earlier:",),
     "recent_more": (
         "And {n} more.",
         "{n} more are not shown.",
@@ -104,7 +108,9 @@ def _day(made: object) -> str:
 #: Words said between or after a window said twice ("this week, I mean this
 #: week"): they join or stress it and name no subject.
 _FILLER = re.compile(r"(?:^|[\s,;])(?:and|or|i mean|i said|as in|you know|that is|only|just|again|also|too)\W*$", re.I)
-_LEADING_FILLER = re.compile(r"^\W*(?:and|or|i mean|i said|as in|you know|that is|only|just|again|also|too)\b\W*", re.I)
+#: "during the week of 2 November about the gym": the subject's own "about"
+#: is not part of it, or the line said "anything about about the gym".
+_LEADING_FILLER = re.compile(r"^\W*(?:and|or|i mean|i said|as in|you know|that is|only|just|again|also|too|about|regarding|concerning)\b\W*", re.I)
 
 
 def _without_phrases(text: str, spans: list[tuple[int, int]]) -> str:
@@ -129,7 +135,8 @@ def _window(text: str, today: date) -> tuple[date, date, str, str] | None:
         span = when_words.span(phrase, today, "past")
         if span:
             same = [(a, b) for a, b, said in found[index:] if when_words.span(said, today, "past") == span]
-            return span[0], span[1], phrase, _without_phrases(text, same)
+            rest = _without_phrases(text, same)
+            return span[0], span[1], phrase, "" if when_words.only_window_leftover(rest) else rest
     return None
 
 
@@ -144,7 +151,26 @@ def _sentence_with(content: str, wanted: list[str]) -> str:
 
 def _made(note: dict) -> datetime | None:
     made = note.get("created_at")
+    if isinstance(made, str) and made:
+        #: A document row carries its day as ISO text (`chat_pool._document_row`).
+        try:
+            made = datetime.fromisoformat(made)
+        except ValueError:
+            return None
     return made.replace(tzinfo=None) if isinstance(made, datetime) and made.tzinfo else made if isinstance(made, datetime) else None
+
+
+def _changed(note: dict, start: date, end: date) -> date | None:
+    """The day a note written before the window was edited in it (L-chat-310), else None."""
+    made, edited = _made(note), note.get("edited_at")
+    if not isinstance(edited, datetime) or made is None or made.date() >= start:
+        return None
+    day = edited.replace(tzinfo=None).date()
+    return day if start <= day <= end else None
+
+
+def _is_document(note: dict) -> bool:
+    return note.get("kind") == "document"
 
 
 def _matching(ctx: Ctx, wanted: list[str], start: date, end: date) -> list[dict]:
@@ -152,9 +178,12 @@ def _matching(ctx: Ctx, wanted: list[str], start: date, end: date) -> list[dict]
     #: Archived notes are out of a list by date, as of a count, unless asked
     #: for (then only those).
     archived = question_noise.asks_archived(ctx.asked or ctx.question)
-    for note in ctx.notes:
+    #: A list by date with no subject holds the documents made in it beside the notes (L-chat-315).
+    documents = ctx.documents_made(start, end) if callable(ctx.documents_made) and not wanted else []
+    for note in [*ctx.notes, *documents]:
         made = _made(note)
-        if made is None or not start <= made.date() <= end or bool(note.get("archived")) != archived:
+        inside = made is not None and start <= made.date() <= end
+        if not (inside or _changed(note, start, end)) or bool(note.get("archived")) != archived:
             continue
         low = str(note.get("content") or "").lower()
         if all(w in low for w in wanted):
@@ -180,8 +209,17 @@ def _unboxed(line: str) -> str:
     return _BOXES.sub("; ", line).lstrip("; ") if _BOXES.search(line) else line
 
 
-def _item(note: dict, wanted: list[str]) -> str:
+def _item(note: dict, wanted: list[str], start: date | None = None, end: date | None = None) -> str:
     content = str(note.get("content") or "")
+    if _is_document(note):
+        #: Named and linked as a document (L-chat-309), never as a note.
+        return f"- {_day(_made(note))}, document [{study.title_of(content) or 'Untitled'}](#/docs/{int(note['id'])})"
+    changed = _changed(note, start, end) if start and end else None
+    if changed:
+        made = _made(note)
+        #: Written earlier, edited in the window: the day it changed leads, the day it was written follows.
+        return f"- {_day(datetime.combine(changed, datetime.min.time()))}, [{composer_frame.link_text(note)}](#/notes/{note['id']})" + (
+            PHRASES["recent_changed"][0].format(day=_day(made)) if made else "")
     if _is_label_note(content):
         #: Named the way every title-less note is (`composer_frame.name_of`),
         #: never "Untitled" and never its line said twice (audit 1031 C31).
@@ -218,7 +256,7 @@ def _read_recent(ctx: Ctx) -> tuple[list[str], date, date, str, str] | None:
         #: owner-1026b K20); "what did I write last week" stays the notes'.
         if activity.read(text, ctx.now.date()) is not None:
             return None
-        return [], start, end, said.strip(), "anything"  # no topic: every note of the window
+        return [], start, end, said.strip(), "anything"  # no topic: every note and document of the window
     return (wanted, start, end, said.strip(), topic.strip() or "that") if wanted else None
 
 
@@ -242,13 +280,27 @@ def recent(ctx: Ctx) -> Reply | None:
     if not hits:
         # No topic and an empty window: composer.empty_window says where the notes are.
         return _nothing(ctx, wanted, span, shown) if wanted else None
+    hits.sort(key=lambda note: _made(note) or datetime.min, reverse=True)
+    #: A note written before the window and edited in it is listed apart, under its own line: the count says
+    #: what was written, never "you wrote" an older note (L-chat-310).
+    changed = sorted((note for note in hits if _changed(note, start, end)), key=lambda note: _changed(note, start, end), reverse=True)
+    made = [note for note in hits if not _changed(note, start, end)]
+    docs = sum(1 for note in made if _is_document(note))
+    #: "three notes and one document": each named as what it is (INBOX 1739), the documents only when there are any.
+    count = " and ".join(realise.counted(k, what) for k, what in ((len(made) - docs, "note"), (docs, "document")) if k)
+    if made:
+        head = compose.sentence_case(compose.frame("recent", ctx.mood, count=count, span=span, topic=shown) if wanted
+                                     else compose.frame("recent_any", ctx.mood, count=count, span=span))
+    else:
+        head = compose.sentence_case(PHRASES["recent_only_changed"][0].format(span=span, count=realise.counted(len(changed), "note")))
+    shown_made = made[:MAX_LISTED]
+    shown_changed = changed[:max(0, MAX_LISTED - len(shown_made))]
+    lines = [head, ""] + [_item(note, wanted, start, end) for note in shown_made]
+    if shown_changed:
+        lines += (["", compose.sentence_case(PHRASES["recent_changed_head"][0].format(span=span))] if made else []) + [_item(note, wanted, start, end) for note in shown_changed]
     n = len(hits)
-    count = realise.counted(n, "note")
-    head = compose.sentence_case(compose.frame("recent", ctx.mood, count=count, span=span, topic=shown) if wanted
-                                 else compose.frame("recent_any", ctx.mood, count=count, span=span))
-    lines = [head, ""] + [_item(note, wanted) for note in hits[:MAX_LISTED]]
-    if n > MAX_LISTED:
-        lines += ["", pick(ctx.seed, "nt-more", PHRASES["recent_more"]).format(n=n - MAX_LISTED)]
+    if n > len(shown_made) + len(shown_changed):
+        lines += ["", pick(ctx.seed, "nt-more", PHRASES["recent_more"]).format(n=n - len(shown_made) - len(shown_changed))]
     return Reply("\n".join(lines))
 
 

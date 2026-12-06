@@ -167,8 +167,8 @@ MID_TOPICS.extend(
                 "The Chats list beside the chat shows your latest saved chats. "
                 "The search box above it finds a chat by its title or by anything "
                 "said in it and lists up to 32 matches. The sort and group button beside it sorts by Recent, "
-                "Oldest, Name or Most messages, groups by day or week, and "
-                "keeps pinned chats first; the choice is kept. Folders sit at the top: the folder-plus "
+                "Oldest, Name or Most messages, groups by day or week or shows One list, and "
+                "keeps pinned chats first; the choice is kept. Folders sit at the top whatever the grouping: the folder-plus "
                 "button makes one, drag a chat onto another chat to group the two in a new folder "
                 "(its name is ready to type) or onto a folder to file it, and a folder's menu renames it or "
                 "deletes it, asking whether its chats stay or go with it, with Undo. Each chat's menu "
@@ -731,7 +731,7 @@ MID_TOPICS.extend(
                 "follow-up", "follow up", "followup", "suggested question",
                 "ask next", "next question", "breadcrumb", "bread crumb",
                 "trail", "where did this question come from", "question chain",
-                "tell me more", "what about", "the second one", "two meanings",
+                "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
                 "Under a finished answer, Chat offers Next questions and Ask "
@@ -750,7 +750,9 @@ MID_TOPICS.extend(
                 "things in your notes (python the code, python the snake), "
                 "the answer takes the newer and offers one chip for the other. A "
                 "question the answer itself suggests (ask me \"...\") joins "
-                "them as a button that asks it."
+                "them as a button that asks it. A chip that reads Open "
+                "“title” opens that note or document at once, with or "
+                "without a model, and so does typing it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -914,6 +916,7 @@ MID_TOPICS.extend(
                 "saved recently", "recently saved", "lately", "last note", "latest note",
                 "newest note", "newest notes", "what did i write", "what did i save",
                 "recent notes", "out of date", "newer note", "older note",
+                "that week", "follow-up", "week of", "made or changed", "edited that week",
             ),
             "body": (
                 "Ask and Chat read a note's time words as the note meant them: "
@@ -923,7 +926,14 @@ MID_TOPICS.extend(
                 "notebook rather than by searching for the words: \"What have I "
                 "saved recently?\", \"what did I write lately\" or \"my last "
                 "note\" lists your newest notes newest first, each cited with when "
-                "it was written, and works with no AI model running. When a newer "
+                "it was written, and works with no AI model running. A span reads "
+                "whole: \"the week of 11 November\", \"the weekend before the "
+                "3rd\", \"the month of October\" or \"between 3 and 11 "
+                "November\", and a note written earlier and edited in it counts, "
+                "with the day it changed. After a date answer the question box "
+                "says Ask a follow-up: type \"what else did I do that week\" or "
+                "\"what did I make or change that day\" and \"that week\" is the "
+                "week you just asked about. When a newer "
                 "note says something else about the same thing (\"my address is "
                 "now ...\"), the answer comes from the newer one and one line says "
                 "what the older said; and a note that says how long it holds "

@@ -149,7 +149,7 @@ def test_the_new_diagram_window_has_a_title_that_names_the_document_and_the_expo
     assert 'const titleField = named ? el("input", "dgm-title") : null' in EMBED
     assert "get name() { return titleField?.value.trim() || title; }" in EMBED
     # Review round: the name given to Done is cleaned and made unique first (tests/test_diagram_1107c.py); Done still calls `onDone` once.
-    assert 'onDone(next, changed, titleField ? await documentName(typed) : "")' in EMBED
+    assert 'onDone(next, changed, titleField ? await diagramModel.name(next, typed) : "")' in EMBED
     assert "dialog.append(head, ...(titlebar ? [titlebar] : []), viewbar, body, foot)" in EMBED
     door = _js("documents-mermaid.js")
     assert door.count("named: true") == 2 and "onDone: async (next, _changed, name)" in door

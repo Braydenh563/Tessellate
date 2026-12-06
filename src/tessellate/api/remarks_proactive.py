@@ -41,6 +41,17 @@ def _open_questions(session: Session) -> list[dict]:
     return questions.listing(session, state="open", limit=50)["items"]
 
 
+def _counts(session: Session, today: date) -> composer_voice.Counts:
+    """The remarks' numbers, counted in SQL rather than read off the newest notes (L-chat-312)."""
+    week, by_category = voice.week_counts(session, today, composer_voice.WEEK_DAYS)
+    days = composer_voice.PATTERN_DAYS
+    return composer_voice.Counts(
+        week=week, week_by_category=by_category,
+        mentioning=lambda word: voice.written_with(session, today, days, word=word),
+        tagged=lambda tag: voice.written_with(session, today, days, tag=tag),
+    )
+
+
 def _voice_remarks(session: Session, today: date, now: datetime) -> tuple[list[dict], list[dict]]:
     """The voice's remarks (due now, one back note, this day, patterns, open
     items) and the notes they were read from."""
@@ -50,7 +61,8 @@ def _voice_remarks(session: Session, today: date, now: datetime) -> tuple[list[d
     extra = [*(e for e in voice.this_day_before(session, today) if e.id not in ids), *(e for e in back if e.id not in ids)]
     notes = voice.as_notes(session, [*recent, *extra])
     held = composer_proactive.due_now(reminder_repo.due_by(session, today), now)
-    return composer_voice.remarks(notes, today=today, reminders=held, resurfaced=[e.id for e in back]), notes
+    said = composer_voice.remarks(notes, today=today, reminders=held, resurfaced=[e.id for e in back], counts=_counts(session, today))
+    return said, notes
 
 
 def _views_of(session: Session, rows) -> list:  # noqa: ANN001

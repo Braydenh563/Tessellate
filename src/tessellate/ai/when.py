@@ -36,10 +36,10 @@ callers that use them, and reads nothing itself (`tests/test_one_reader.py`).
 
 from __future__ import annotations
 
-from tessellate.ai.recognise import find, resolve, span, window
+from tessellate.ai.recognise import find, only_window_leftover, resolve, span, window
 from tessellate.ai.recognise_questions import days_since
 from tessellate.ai.recognise_reminders import parse_reminder_text
 
 #: The names callers import from here; the re-export is deliberate (CodeQL reads an
 #: unlisted re-export as an unused import).
-__all__ = ["days_since", "find", "parse_reminder_text", "resolve", "span", "window"]
+__all__ = ["days_since", "find", "only_window_leftover", "parse_reminder_text", "resolve", "span", "window"]

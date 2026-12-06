@@ -26,7 +26,19 @@ log = logging.getLogger("tessellate.chat")
 
 def _notes(session: Session) -> list[dict]:
     rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)
-    return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags)} for i, c, made, cat, gone, draft, tags in rows]
+    return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags), "edited_at": edited}
+            for i, c, made, cat, gone, draft, tags, edited in rows]
+
+
+def _documents_made(session: Session):  # noqa: ANN202
+    """The documents made on some days, as note-shaped rows: a list by date names them beside the notes (L-chat-315)."""
+    from tessellate.repo import documents as documents_repo
+
+    def made(first, last) -> list[dict]:  # noqa: ANN001
+        return [{"id": d.id, "content": f"{d.title}\n\n", "created_at": d.created_at, "kind": "document", "archived": False}
+                for d in documents_repo.made_between(session, first, last, 8)]
+
+    return made
 
 
 def _tags(raw: str | None) -> list[str]:
@@ -153,7 +165,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     failure is logged and leaves the question to the older readers."""
     if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice)) is not None:
         return early
-    opened = _to_open(session, asked or question)
+    parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):
         return None  # the open act's own (ai/open_acts.py): a button per thing, not the composer's note links
     if _summary_goes_elsewhere(session, question):
@@ -161,21 +173,36 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     ctx = Ctx(question=question, notes=_notes(session), now=now, history=history, seed=seed, open_ids=open_ids,
-              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice)
+              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
+              documents_made=_documents_made(session))
     said = _extra_events(ctx)
     if said and opened:
         #: Only notes matched: the composer's own answer and link stay (the ranker's defining note, the follow-ons
         #: that read it), and the open act's buttons ride under it (reply-kit.js `replyOpenPanel`).
-        said = [*said, {"type": "panel", "panel": "open_items", "items": opened}]
+        from tessellate.ai import open_acts
+
+        said = [*said, open_acts.panel(parsed, opened)]
     return said
 
 
-def _to_open(session: Session, typed: str) -> list[dict]:
-    """The things "open Test Document" names (a document, board, map or a note by its title), for the open act."""
+def _to_open(session: Session, typed: str) -> tuple[dict | None, list[dict]]:
+    """How "open Test Document" was read and the things it names (a document, board, map or a note by its
+    title), for the open act."""
     from tessellate.ai import open_acts
 
     parsed = open_acts.read(typed)
-    return (open_acts.plan(session, parsed).get("open") or []) if parsed else []
+    return parsed, ((open_acts.plan(session, parsed).get("open") or []) if parsed else [])
+
+
+def open_events(session: Session, typed: str) -> list[dict] | None:
+    """The open act said and done, model or none (decision 75, L-chat-313): "Open “Cloud plan”" names one
+    thing, so the line and its button come back and the page opens it. None when nothing is named."""
+    from tessellate.ai import open_acts
+
+    parsed, opened = _to_open(session, typed)
+    if not opened:
+        return None
+    return [{"type": "answer", "delta": open_acts.plan(session, parsed)["line"]}, open_acts.panel(parsed, opened)]
 
 
 def _summary_goes_elsewhere(session: Session, question: str) -> bool:

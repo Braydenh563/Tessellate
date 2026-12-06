@@ -434,8 +434,45 @@
     return best && { from: best.from, to: best.to };
   }
 
+  //: A new diagram's name (L-documents-123): its kind and first label ("Flowchart: Start"), else its kind and the
+  //: local time; never a UTC stamp or random letters ("Diagram 2026-11-11 07:10 l0xb" was not recognised).
+  const DGM_KIND_NAMES = [[/^(?:flowchart|graph)\b/i, "Flowchart"], [/^sequenceDiagram\b/, "Sequence"], [/^mindmap\b/, "Mind map"],
+    [/^timeline\b/, "Timeline"], [/^gantt\b/, "Gantt chart"], [/^pie\b/, "Pie chart"], [/^stateDiagram/, "State diagram"],
+    [/^classDiagram\b/, "Class diagram"], [/^erDiagram\b/, "Entity diagram"], [/^journey\b/, "Journey"], [/^\w+/, "Diagram"]];
+  const DGM_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dgmCleanTitle = (text) => String(text || "").replace(/[\[\]|#]+/g, " ").replace(/\s+/g, " ").trim();
+  //: Links resolve `![[Title]]` to the first document of a title, so a name another document has gets " (2)", " (3)".
+  function dgmFreshTitle(base, taken) {
+    let title = base;
+    for (let n = 2; taken.has(title.toLowerCase()); n += 1) title = `${base} (${n})`;
+    return title;
+  }
+  function dgmFirstLabel(source, front, lines) {
+    const titled = front.map((l) => /^title:\s*(.+)$/.exec(l)?.[1]).find(Boolean);
+    if (titled) return titled;
+    const node = dgmParse(source)?.nodes[0];
+    if (node) return node.text;
+    for (const line of lines) {
+      const said = /^(?:title|participant|actor)\s+(?:\S+\s+as\s+)?(.+)$/i.exec(line)?.[1]
+        || /[\[({>]+"?([^\])}"*]+)"?[\])}]/.exec(line.replace(/\[\*\]/g, ""))?.[1]
+        || (/^(?:%%|dateFormat|axisFormat|direction|classDef|style|section|accTitle|accDescr)/.test(line) ? "" : line.replace(/^(?:class|state)\s+/, "").split(/[\s:{|-]/)[0]);
+      if (said?.trim()) return said;
+    }
+    return "";
+  }
+  function dgmTitle(source, now = new Date()) {
+    const { front, rest } = dgmFront(String(source ?? "").replace(/\r/g, ""));
+    const lines = dgmStatements(rest).map((l) => l.trim()).filter((l) => l && !l.startsWith("%%"));
+    const kind = (DGM_KIND_NAMES.find(([re]) => re.test(lines[0] || "")) || [null, "Diagram"])[1];
+    let label = dgmCleanTitle(dgmDecode(dgmFirstLabel(source, front, lines.slice(1))).replace(/<br\s*\/?>/gi, " ").replace(/[*_`"]+/g, ""));
+    if (label.length > 44) label = label.slice(0, 44).replace(/\s+\S*$/, "");
+    if (label) return `${kind}: ${label}`;
+    const two = (n) => String(n).padStart(2, "0");
+    return `${kind} ${now.getDate()} ${DGM_MONTHS[now.getMonth()]} ${now.getFullYear()} ${two(now.getHours())}:${two(now.getMinutes())}`;
+  }
+
   //: `decode`, `front` and `statements` are the readers the other kinds share (diagram-kinds.js).
-  const diagramModel = { MAX_NODES: DGM_MAX_NODES, parse: dgmParse, print: dgmPrint, decode: dgmDecode, front: dgmFront, statements: dgmStatements, fence: dgmFence };
+  const diagramModel = { MAX_NODES: DGM_MAX_NODES, parse: dgmParse, print: dgmPrint, decode: dgmDecode, front: dgmFront, statements: dgmStatements, fence: dgmFence, title: dgmTitle, fresh: dgmFreshTitle, clean: dgmCleanTitle };
   // DIAGRAM-MODEL-END
 
   //: Read (and so the print and the HTML export, which are drawn from it): each
@@ -644,7 +681,7 @@
         existing: { pick: () => chooseDiagram({ fresh: false, embedded: true }), open: async (row) => (await ensureModule("library"), switchTab("documents"), loadDocuments(row.id)) },
         //: The window's title names the document and the exports; blank is dated, so two Done presses are two names (DD-12, 1107).
         onDone: async (next, _changed, name) => {
-          const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: name || `Diagram ${new Date().toISOString().slice(0, 16).replace("T", " ")}`, content: next, file_type: "mmd" }) }).catch(() => (toast("The diagram was not saved. Try Done again.", "info"), null));
+          const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: name || (await diagramModel.name(next)), content: next, file_type: "mmd" }) }).catch(() => (toast("The diagram was not saved. Try Done again.", "info"), null));
           if (!made) return;
           if (!(await ensureModule("library"))) return toast("The diagram was saved. Open the Library to see it.", "info");
           switchTab("documents");
@@ -662,7 +699,7 @@
       //: The window hands back a clean, unused title, so `![[Title]]` finds this row.
       onDone: async (next, _changed, name) => {
         if (!String(next).trim()) return toast("Add a block first, or Cancel.", "info");
-        const title = name || `Diagram ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
+        const title = name || (await diagramModel.name(next));
         const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: next, file_type: "mmd" }) }).catch(() => (toast("The diagram was not saved. Try Done again.", "info"), null));
         if (!made) return;
         offerCreateUndo(made);
@@ -676,6 +713,12 @@
   diagramModel.starter = "flowchart TD\n  A[Start] --> B{Ready?}\n  B -->|yes| C[Ship it]";
   //: Exported on `diagramModel`, not as a global name of its own: callers ask for the library bundle first, or this file alone.
   diagramModel.door = diagramDoor;
+  //: The one name a new diagram document is saved under (L-documents-123): what was typed, else `title`, unique
+  //: against the server's whole list (the page's list may be stale).
+  diagramModel.name = async (source, typed = "") => {
+    const all = await apiPagedList("/documents", 200).catch(() => (typeof docs !== "undefined" && Array.isArray(docs) ? docs : []));
+    return dgmFreshTitle(dgmCleanTitle(typed) || dgmTitle(source), new Set(all.map((d) => String(d.title || "").trim().toLowerCase())));
+  };
   diagramModel.madeKnown = diagramMadeKnown;
 
   //: A toolbar is one Tab stop; Left and Right move between its visible controls. Here because the builder opens without the Library bundle.
