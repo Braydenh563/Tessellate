@@ -211,3 +211,20 @@ def test_starting_and_listing_load_no_embedding_model(tmp_path):
 
     seen = json.loads(out.stdout.strip().splitlines()[-1])
     assert seen == {"heavy": [], "model": False}
+
+
+def test_a_batch_past_the_limit_is_refused_whole_and_counts_nothing(client, monkeypatch):
+    """L-general-145: 3000 calls in one POST ran 30 s; a batch is capped."""
+    from tessellate.api import routes_mcp
+    from tessellate.core import mcp_clients
+
+    made = _made(client)
+    used = []
+    monkeypatch.setattr(mcp_clients, "note_use", lambda row_id: used.append(row_id))
+    batch = [_rpc("tools/list", msg_id=n) for n in range(routes_mcp.BATCH_LIMIT + 1)]
+    reply = _post(client, made["token"], batch)
+    assert reply.status_code == 413
+    assert reply.json()["error"]["message"] == routes_mcp.TOO_MANY
+    assert used == []
+    ok = _post(client, made["token"], batch[: routes_mcp.BATCH_LIMIT])
+    assert ok.status_code == 200 and len(ok.json()) == routes_mcp.BATCH_LIMIT

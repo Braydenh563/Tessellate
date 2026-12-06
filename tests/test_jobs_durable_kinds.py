@@ -214,3 +214,18 @@ def test_the_panel_paints_from_the_stream_and_the_poll_steps_aside():
     assert 'block.startsWith("event: tasks\\n")' in js and "else renderTasks(body);" in js
     # The poll still steps aside for the stream; it now also draws only while the Tasks pane is open (L-world-class-844).
     assert "!taskLineStream.controller) renderTasks(body);" in js
+
+
+def test_a_failed_durable_pull_ends_failed_with_its_reason(app_state, monkeypatch):
+    """L-general-147: a failed download read `done` with no error in `/jobs`;
+    the durable row's ending is what `pull_model` raises."""
+    from tessellate.ai.ollama_client import OllamaError
+
+    def failing(client, name, job):
+        job.status, job.error = "error", "pull model manifest: file does not exist"
+
+    monkeypatch.setattr(model_manager, "_run_pull", failing)
+    with pytest.raises(OllamaError, match="file does not exist"):
+        model_manager.pull_model("missing:1b")
+    monkeypatch.setattr(model_manager, "_run_pull", lambda client, name, job: setattr(job, "status", "success"))
+    model_manager.pull_model("tiny:1b")

@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13061, test files 3794, tests 27312, plan headings 701, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13061, test files 3794, tests 27314, plan headings 701, app scripts 43, boot scripts 59, script files 607.
 
 ## Frontend functions (9478)
 
@@ -16387,12 +16387,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/maps/from-note/{note_id}` | POST | `map_from_note` | src/tessellate/api/routes_map_from_notes.py:484 |
 | `/maps/from-notes` | POST | `map_from_notes` | src/tessellate/api/routes_map_from_notes.py:326 |
 | `/maps/from-text` | POST | `map_from_text` | src/tessellate/api/routes_map_from_notes.py:512 |
-| `/mcp` | GET | `mcp_get` | src/tessellate/api/routes_mcp.py:131 |
-| `/mcp` | POST | `mcp_post` | src/tessellate/api/routes_mcp.py:98 |
-| `/mcp-clients` | GET | `list_clients` | src/tessellate/api/routes_mcp.py:144 |
-| `/mcp-clients` | POST | `make_client` | src/tessellate/api/routes_mcp.py:151 |
-| `/mcp-clients/{client_id}` | DELETE | `revoke_client` | src/tessellate/api/routes_mcp.py:163 |
-| `/mcp-clients/{client_id}/restore` | POST | `restore_client` | src/tessellate/api/routes_mcp.py:170 |
+| `/mcp` | GET | `mcp_get` | src/tessellate/api/routes_mcp.py:138 |
+| `/mcp` | POST | `mcp_post` | src/tessellate/api/routes_mcp.py:103 |
+| `/mcp-clients` | GET | `list_clients` | src/tessellate/api/routes_mcp.py:151 |
+| `/mcp-clients` | POST | `make_client` | src/tessellate/api/routes_mcp.py:158 |
+| `/mcp-clients/{client_id}` | DELETE | `revoke_client` | src/tessellate/api/routes_mcp.py:170 |
+| `/mcp-clients/{client_id}/restore` | POST | `restore_client` | src/tessellate/api/routes_mcp.py:177 |
 | `/mcp-oauth/requests` | GET | `list_requests` | src/tessellate/api/routes_mcp_oauth.py:178 |
 | `/mcp-oauth/requests/{request_id}/approve` | POST | `approve_request` | src/tessellate/api/routes_mcp_oauth.py:183 |
 | `/mcp-oauth/requests/{request_id}/deny` | POST | `deny_request` | src/tessellate/api/routes_mcp_oauth.py:195 |
@@ -22052,20 +22052,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Feature` | src/tessellate/ai/model_manager.py:332 |
 | `Job` | src/tessellate/ai/model_manager.py:862 |
 | `ModelManager` | src/tessellate/ai/model_manager.py:442 |
-| `_check_room` | src/tessellate/ai/model_manager.py:1146 |
+| `_check_room` | src/tessellate/ai/model_manager.py:1151 |
 | `_is_app_client` | src/tessellate/ai/model_manager.py:1124 |
 | `_is_app_pair` | src/tessellate/ai/model_manager.py:965 |
-| `_ollama_models_dir` | src/tessellate/ai/model_manager.py:1142 |
+| `_ollama_models_dir` | src/tessellate/ai/model_manager.py:1147 |
 | `_reindex_pass` | src/tessellate/ai/model_manager.py:995 |
-| `_run_pull` | src/tessellate/ai/model_manager.py:1170 |
+| `_run_pull` | src/tessellate/ai/model_manager.py:1175 |
 | `_run_reindex` | src/tessellate/ai/model_manager.py:987 |
 | `cancel_pull` | src/tessellate/ai/model_manager.py:915 |
 | `cancel_reindex` | src/tessellate/ai/model_manager.py:905 |
-| `choose_chat_model_if_missing` | src/tessellate/ai/model_manager.py:1254 |
-| `choose_installed_chat_model` | src/tessellate/ai/model_manager.py:1234 |
+| `choose_chat_model_if_missing` | src/tessellate/ai/model_manager.py:1259 |
+| `choose_installed_chat_model` | src/tessellate/ai/model_manager.py:1239 |
 | `feature_pref_key` | src/tessellate/ai/model_manager.py:424 |
-| `is_chat_capable` | src/tessellate/ai/model_manager.py:1227 |
-| `is_installed_name` | src/tessellate/ai/model_manager.py:1245 |
+| `is_chat_capable` | src/tessellate/ai/model_manager.py:1232 |
+| `is_installed_name` | src/tessellate/ai/model_manager.py:1250 |
 | `is_ocr_model` | src/tessellate/ai/model_manager.py:237 |
 | `is_small_model` | src/tessellate/ai/model_manager.py:291 |
 | `known_feature` | src/tessellate/ai/model_manager.py:428 |
@@ -22075,12 +22075,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `reindex_notebook` | src/tessellate/ai/model_manager.py:975 |
 | `reindex_status` | src/tessellate/ai/model_manager.py:895 |
 | `reset_jobs` | src/tessellate/ai/model_manager.py:887 |
-| `same_model_name` | src/tessellate/ai/model_manager.py:1162 |
-| `served_name` | src/tessellate/ai/model_manager.py:1276 |
+| `same_model_name` | src/tessellate/ai/model_manager.py:1167 |
+| `served_name` | src/tessellate/ai/model_manager.py:1281 |
 | `start_pull` | src/tessellate/ai/model_manager.py:1097 |
 | `start_reindex` | src/tessellate/ai/model_manager.py:925 |
-| `stop_pulls` | src/tessellate/ai/model_manager.py:1300 |
-| `stop_reindex` | src/tessellate/ai/model_manager.py:1293 |
+| `stop_pulls` | src/tessellate/ai/model_manager.py:1305 |
+| `stop_reindex` | src/tessellate/ai/model_manager.py:1298 |
 
 ### src/tessellate/ai/natural_voice.py (15)
 
@@ -27319,18 +27319,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `NewClient` | src/tessellate/api/routes_mcp.py:137 |
-| `_bearer` | src/tessellate/api/routes_mcp.py:75 |
-| `_client_for` | src/tessellate/api/routes_mcp.py:88 |
-| `_from_this_computer` | src/tessellate/api/routes_mcp.py:65 |
-| `_refuse` | src/tessellate/api/routes_mcp.py:81 |
-| `_through_the_published_port` | src/tessellate/api/routes_mcp.py:53 |
-| `list_clients` | src/tessellate/api/routes_mcp.py:145 |
-| `make_client` | src/tessellate/api/routes_mcp.py:152 |
-| `mcp_get` | src/tessellate/api/routes_mcp.py:132 |
-| `mcp_post` | src/tessellate/api/routes_mcp.py:99 |
-| `restore_client` | src/tessellate/api/routes_mcp.py:171 |
-| `revoke_client` | src/tessellate/api/routes_mcp.py:164 |
+| `NewClient` | src/tessellate/api/routes_mcp.py:144 |
+| `_bearer` | src/tessellate/api/routes_mcp.py:80 |
+| `_client_for` | src/tessellate/api/routes_mcp.py:93 |
+| `_from_this_computer` | src/tessellate/api/routes_mcp.py:70 |
+| `_refuse` | src/tessellate/api/routes_mcp.py:86 |
+| `_through_the_published_port` | src/tessellate/api/routes_mcp.py:58 |
+| `list_clients` | src/tessellate/api/routes_mcp.py:152 |
+| `make_client` | src/tessellate/api/routes_mcp.py:159 |
+| `mcp_get` | src/tessellate/api/routes_mcp.py:139 |
+| `mcp_post` | src/tessellate/api/routes_mcp.py:104 |
+| `restore_client` | src/tessellate/api/routes_mcp.py:178 |
+| `revoke_client` | src/tessellate/api/routes_mcp.py:171 |
 
 ### src/tessellate/api/routes_mcp_oauth.py (17)
 
@@ -34027,7 +34027,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27312)
+## Tests (27314)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35958,7 +35958,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_job_stop_handlers.py | 5 |
 | tests/test_job_type.py | 9 |
 | tests/test_jobruns_no_raw_exceptions.py | 1 |
-| tests/test_jobs_durable_kinds.py | 14 |
+| tests/test_jobs_durable_kinds.py | 15 |
 | tests/test_jobs_pool.py | 11 |
 | tests/test_jobstore.py | 21 |
 | tests/test_joins_870.py | 5 |
@@ -36260,7 +36260,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_math_leftovers_1103.py | 3 |
 | tests/test_maths1527_leftovers.py | 4 |
 | tests/test_mcp_destructive_gate.py | 5 |
-| tests/test_mcp_http.py | 14 |
+| tests/test_mcp_http.py | 15 |
 | tests/test_mcp_oauth.py | 11 |
 | tests/test_mcp_scope.py | 8 |
 | tests/test_mcp_server.py | 37 |
@@ -38253,12 +38253,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:235 |
+| Needs hardware | docs/roadmap/LEDGER.md:233 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:231 |
+| Owner calls | docs/roadmap/LEDGER.md:229 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38438,7 +38438,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:240 |
+| Plan session briefs | docs/roadmap/LEDGER.md:238 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38500,25 +38500,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:45 |
-| chat | docs/roadmap/LEDGER.md:256 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:340 |
+| chat | docs/roadmap/LEDGER.md:254 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:338 |
 | documents | docs/roadmap/LEDGER.md:121 |
-| documents | docs/roadmap/LEDGER.md:280 |
+| documents | docs/roadmap/LEDGER.md:278 |
 | general | docs/roadmap/LEDGER.md:215 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:244 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:352 |
+| graph | docs/roadmap/LEDGER.md:242 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:350 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:169 |
-| mindmap | docs/roadmap/LEDGER.md:292 |
+| mindmap | docs/roadmap/LEDGER.md:290 |
 | timeline | docs/roadmap/LEDGER.md:211 |
-| timeline | docs/roadmap/LEDGER.md:316 |
+| timeline | docs/roadmap/LEDGER.md:314 |
 | ui-modernisation | docs/roadmap/LEDGER.md:171 |
-| ui-modernisation | docs/roadmap/LEDGER.md:304 |
+| ui-modernisation | docs/roadmap/LEDGER.md:302 |
 | whiteboard | docs/roadmap/LEDGER.md:98 |
-| whiteboard | docs/roadmap/LEDGER.md:268 |
+| whiteboard | docs/roadmap/LEDGER.md:266 |
 | world-class | docs/roadmap/LEDGER.md:213 |
-| world-class | docs/roadmap/LEDGER.md:328 |
+| world-class | docs/roadmap/LEDGER.md:326 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

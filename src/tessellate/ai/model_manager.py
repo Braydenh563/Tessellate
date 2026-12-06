@@ -1137,6 +1137,11 @@ def pull_model(name: str) -> None:
         if job is None or job.status != "running":
             job = _pull_jobs[name] = Job(kind="pull", name=name)
     _run_pull(APP_GETTERS["ollama"](), name, job)
+    if job.status == "error":
+        #: The durable row's ending comes from what this raises: swallowed,
+        #: a failed download read `state: "done", error: ""` in `/jobs` while
+        #: the Tasks history said failed (L-general-147).
+        raise OllamaError(job.error or f"Downloading {name} did not finish.")
 
 
 def _ollama_models_dir() -> Path:
