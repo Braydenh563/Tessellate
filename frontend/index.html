@@ -2572,6 +2572,14 @@ Link to another note with [[its first few words]]."></textarea>
                 <option value="list" data-label="Lists">Lists</option>
                 <option value="done" data-label="Finished">Finished</option>
               </select>
+              <select id="goals-term" aria-label="Which term to show" title="Which term to show">
+                <option value="">Any term</option>
+                <option value="short">Short term</option>
+                <option value="medium">Medium term</option>
+                <option value="long">Long term</option>
+                <option value="someday">Someday</option>
+                <option value="none">No term</option>
+              </select>
             </div>
             <div class="dock-actions">
               <button id="goals-new-goal" class="ghost small" type="button"
@@ -2589,8 +2597,11 @@ Link to another note with [[its first few words]]."></textarea>
             <p>A goal has steps you tick off, a progress bar and an optional
               target day; a list is for shopping, packing or anything you
               cross off. Add a line at the foot of a card, tick it, or remove
-              it with the cross. The menu renames, sets the target day,
-              finishes or deletes, and a delete offers Undo.</p>
+              it with the cross. The menu renames, sets the target day or
+              term (short, medium, long or someday), finishes or deletes,
+              and a delete offers Undo. A list can repeat every day, week or
+              month: ticks clear at each period, every line stays and the
+              period just ended is kept under History.</p>
             <p>Ask Chat to do the same: "make a goal called Learn Spanish",
               "add milk to the shopping list", "how far am I on my goals".</p>
           </div>

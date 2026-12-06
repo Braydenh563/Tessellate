@@ -4,7 +4,7 @@ const fs = require("fs");
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.setContent(`<section id="goals"><select id="goals-show"><option value="" data-label="All">All</option><option value="goal" data-label="Goals">Goals</option><option value="list" data-label="Lists">Lists</option><option value="done" data-label="Finished">Finished</option></select><button id="goals-new-goal"></button><button id="goals-new-list"></button><ul id="goals-list"></ul></section>`);
+  await page.setContent(`<section id="goals"><select id="goals-show"><option value="" data-label="All">All</option><option value="goal" data-label="Goals">Goals</option><option value="list" data-label="Lists">Lists</option><option value="done" data-label="Finished">Finished</option></select><select id="goals-term"><option value="">Any term</option></select><button id="goals-new-goal"></button><button id="goals-new-list"></button><ul id="goals-list"></ul></section>`);
   await page.evaluate(() => {
     window.$ = (id) => document.getElementById(id);
     const goal = { id: 1, title: "Pack", kind: "list", target_date: "", done_at: null, items: [{ id: 1, text: "socks", done: false }, { id: 2, text: "shoes", done: false }] };
