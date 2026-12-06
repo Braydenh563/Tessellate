@@ -130,9 +130,9 @@
   function settingRowsWarm() {
     //: Only while the window is open (L-general-152): a read still queued when it closed rebuilt every pane the close had just parked (settings left 5,383 elements in the page).
     if (document.getElementById("settings-modal")?.classList.contains("hidden")) return;
-    //: The topics are drawn here, not by the first query: that draw changed the Help pane under the first key (14 of 83 ms at 4x).
+    //: Drawn here, not by the first query (that draw changed the Help pane under the first key, 14 of 83 ms at 4x), and only once the box is in use: an open that never searches did not fetch the 146 KB of topics (L-general-161).
     const topics = document.getElementById("help-topics");
-    if (topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
+    if ((document.activeElement?.id === "settings-search" || $("settings-search")?.value) && topics && (!topics.firstElementChild || topics.dataset.dropping)) renderHelpTopics();
     //: A pane not yet in the page is built first, one a slot (L-world-class-355): `filterSettings` builds every pane on
     //: the first query, and with twenty-two to build that key was 400 ms at 4x CPU even after a pause on the box.
     const settingIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 50));

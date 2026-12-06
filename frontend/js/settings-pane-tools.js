@@ -27,6 +27,8 @@
   //: event that fires for all of them.
   async function loadChangelog() {
     if (changelogLoaded) return;
+    //: Only the About pane shows the fold: the 1 MB file is fetched when About is (`showSettingsSection`), not on every open (L-general-161).
+    if (typeof currentSettingsSection !== "undefined" && currentSettingsSection !== "about") return;
     const fold = $("changelog-fold");
     const body = $("changelog-body");
     if (!fold || !body) return;
