@@ -1411,7 +1411,50 @@
       icon.classList.add(pressed ? on : off);
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
-  Object.assign(window, { HISTORY_ACTION_WORDS, buildMenuGroupButton, buildMenuItemButton, cardOpener, closeActionMenus, docBacklinkContext, dragFlag, escapeAndCapMenu, escapeMenuToBody, focusMenuItem, historyActorLabel, isEditConflict, menuSidePlan, nearestScrollParent, openActionMenu, placeEscapedMenu, refitOpenMenu, restoreEscapedMenu, wireEscapedActionMenu, wireMenuKeyboard });
+  //: **The choice is named, and the two options fill their track.** Reported: "also redesign that whiteboard and mindmap toggle in the popup, its ugly", with a screenshot of the New board dialog. Two things were wrong in it and both are about the track. `.seg` is `display: inline-flex`, which in this card (a flex column that stretches its children) makes the *track* full width while the two buttons keep their content width: the right half of the pill was empty, so the control read as a stray bar with two words in it. And nothing on screen said what the choice was for, because `segment.label` only ever reached `aria-label`, which a sighted reader cannot see.  The label is now drawn, the buttons share the track equally (the CSS in 06-timeline-dialogs.css), and each option can carry an icon through `setLabel`'s "ph:name Label" contract, so Board and Mind map are told apart by shape before they are read.
+  //: One painter for the first draw and every press (dataset values are strings, hence String).
+  //: Moved from app.js's promptDialog, which calls it: the segment option's callers are all lazy, so the
+  //: builder need not sit in the boot script's gzip budget (tests/test_static_compression.py).
+  function promptSegmentField(segment, message, chosen, onChoose) {
+    const field = document.createElement("div");
+    field.className = "confirm-seg-field";
+    if (segment.label) {
+      const label = document.createElement("span");
+      label.className = "confirm-seg-label";
+      label.textContent = segment.label;
+      field.appendChild(label);
+    }
+    const row = document.createElement("div");
+    row.className = "seg seg-compact confirm-seg";
+    row.classList.add("seg-fill");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", segment.label || message);
+    field.appendChild(row);
+    //: One painter for the first draw and every press (dataset values are strings, hence String).
+    const paint = () => {
+      for (const sibling of row.children) {
+        const on = sibling.dataset.value === String(chosen);
+        sibling.classList.toggle("active", on);
+        sibling.setAttribute("aria-pressed", on);
+      }
+    };
+    for (const option of segment.options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      setLabel(button, option.label);
+      button.dataset.value = option.value;
+      button.title = option.title || "";
+      button.addEventListener("click", () => {
+        chosen = option.value;
+        paint();
+        onChoose(chosen);
+      });
+      row.appendChild(button);
+    }
+    paint();
+    return field;
+  }
+  Object.assign(window, { HISTORY_ACTION_WORDS, buildMenuGroupButton, buildMenuItemButton, cardOpener, closeActionMenus, docBacklinkContext, dragFlag, escapeAndCapMenu, escapeMenuToBody, focusMenuItem, historyActorLabel, isEditConflict, menuSidePlan, nearestScrollParent, openActionMenu, placeEscapedMenu, promptSegmentField, refitOpenMenu, restoreEscapedMenu, wireEscapedActionMenu, wireMenuKeyboard });
   //: For menus-help.js, on a name already shared.
   closeActionMenus.afterExit = afterMenuExit;
 })();

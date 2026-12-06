@@ -80,48 +80,6 @@ function fillModelSelect(select, names, extraFirst, savedValue) {
   if (match !== undefined) select.value = match;
 }
 
-function renderChatModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect($("chat-model-select"), names, null, status.chat_model);
-  //: The name beside the model, which is INBOX 225's decision for this
-  //: screen: the app speaks as Atlas everywhere else, and "Active: qwen2.5:7b"
-  //: was the one place it went back to naming the machinery. Both halves are
-  //: here on purpose, "which model" is the question this line exists to
-  //: answer and the name alone would not answer it.
-  //: Never chosen (a fresh install's default) is not "was running" (the
-  //: owner, 2026-10-07); a start-up choice says why, once more, here.
-  $("chat-model-note").textContent =
-    status.chat_model_installed === false
-      ? status.chat_model_chosen === false
-        ? "No chat model is chosen yet. Pick one you have, or download one below."
-        : `${aiNameNow()} was running “${status.chat_model}”, which is not installed any more. Pick another or download it below.`
-      : `${aiNameNow()} answers with ${status.chat_model}${status.chat_model_chosen_why ? ` (chosen at start: ${status.chat_model_chosen_why})` : ""}.`;
-  const note = $("chat-model-note").textContent.slice(0, -1);
-  //: B65: "Use this model" needs a model to pick; "Stop the model" needs
-  //: something to stop. Both were enabled with no model at all.
-  $("chat-model-apply").disabled = !names.length;
-  //: With one model and it already the one in use, the button has nothing to do.
-  $("chat-model-apply").classList.toggle("hidden", names.length === 1 && names[0] === status.chat_model);
-  const stop = $("chat-model-stop");
-  const noModel = status.chat_model_installed === false;
-  stop.disabled = noModel; // the rest waits for /activity, so a poll does not flicker it
-  stop.title = noModel ? "No model is running" : "Stop any answer and unload the model from memory";
-  //: Whether it is in memory now, beside its Stop (rule 5). Stop is live only
-  //: while the model is in memory or an answer can still be stopped.
-  apiJson("/activity", { silent: true })
-    .then((body) => {
-      const loaded = body && body.model ? body.model.loaded : null;
-      const answering = ((body && body.jobs) || []).some((job) => job.stoppable);
-      stop.disabled = noModel || !(loaded === true || answering);
-      if (stop.disabled && !noModel) stop.title = "The model is not loaded, and no answer is running";
-      if (loaded === null || noModel) return;
-      $("chat-model-note").textContent = `${note}${loaded ? ", which is ready now." : ", which loads when you ask."}`;
-    })
-    .catch(() => {
-      stop.disabled = noModel;
-    });
-}
-
 // Nielsen #6, recognition over recall: which model answers was previously
 // knowable only by opening Settings, Models, and only then if the backend
 // is Ollama (the picker above is gated on ollama_running). status.chat_model

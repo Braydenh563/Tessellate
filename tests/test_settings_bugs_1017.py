@@ -58,7 +58,7 @@ def _fn(js_name: str, name: str) -> str:
 # MODE=empty, apply.disabled false with 0 options; stop.disabled false with
 # loaded null).
 def test_b65_chat_model_buttons_follow_what_there_is_to_act_on():
-    body = _fn("ai-tools.js", "renderChatModelPicker")
+    body = _fn("status-settings.js", "renderChatModelPicker")
     assert re.search(r'chat-model-apply"\)\.disabled\s*=', body), "Use this model is never disabled"
     assert re.search(r'\bstop\.disabled\s*=', body) and '"chat-model-stop"' in body, "Stop the model is never disabled"
 

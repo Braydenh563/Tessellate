@@ -40,6 +40,7 @@ THROUGH = {
     "api/routes_files.py::attached_file_pdf_unlock",
     "api/routes_files.py::attached_file_pdf_page",
     "api/routes_files.py::attached_file_text",
+    "api/routes_files.py::_save_file_text",
     "api/routes_files_exports.py::_caption_picture",
     "api/routes_files.py::download_file",
     "api/routes_files.py::get_media",

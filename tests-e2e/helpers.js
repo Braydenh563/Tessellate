@@ -61,6 +61,8 @@ async function waitForApp(page) {
     .then((handle) => handle.jsonValue());
   if (locked === "lock") {
     await page.fill("#lock-password", PASSWORD);
+    // First run asks for the password twice (L-general-137).
+    if (await page.isVisible("#lock-password-confirm").catch(() => false)) await page.fill("#lock-password-confirm", PASSWORD);
     await page.click("#lock-submit");
   }
   await page.waitForFunction(

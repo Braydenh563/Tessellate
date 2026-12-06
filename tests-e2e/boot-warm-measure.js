@@ -44,6 +44,8 @@ const p50 = (rows, key) => m.p50(rows.map((r) => r[key]));
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 30000 });
   await page.fill('#lock-password', PW);
+  // First run asks for the password twice (L-general-137).
+  if (await page.isVisible('#lock-password-confirm').catch(() => false)) await page.fill('#lock-password-confirm', PW);
   await page.click('#lock-submit');
   await page.waitForFunction(() => !!localStorage.getItem('token'), null, { timeout: 30000 });
   await page.waitForTimeout(6000);

@@ -5320,7 +5320,7 @@ SEG_IN_POPUPS = {
     "log-view-toggle": "Settings: a view of one log",
 }
 SEG_BUILT_IN_SCRIPT = {
-    ("app.js", "seg seg-compact confirm-seg"): "promptDialog's `segment`, a value",
+    ("menus.js", "seg seg-compact confirm-seg"): "promptDialog's `segment`, a value",
     ("documents-export.js", "seg"): "the print setup's values",
     ("skills.js", "seg seg-compact chat-skill-pace"): "a skill's pace, a value",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: the format, a value",
