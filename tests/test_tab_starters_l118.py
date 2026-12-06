@@ -1,6 +1,6 @@
-"""Source text: the starter list lives in palette.js, so the test reads that source for the list and answers each starter through the engine.
+"""Source text: the starter list lives in palette-boot.js, so the test reads that source for the list and answers each starter through the engine.
 
-L118: every other tab's starter (palette.js AGENT_TAB_STARTERS) is answered by the engine with no model, never by a
+L118: every other tab's starter (palette-boot.js AGENT_TAB_STARTERS) is answered by the engine with no model, never by a
 nothing-found line; a starter that needs the open note, board or answer is given one."""
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import pytest
 
 from tests.test_starter_acts import FALLBACK, ROOT, _events, notebook  # noqa: F401
 
-JS = (ROOT / "frontend" / "js" / "palette.js").read_text("utf-8")
+JS = (ROOT / "frontend" / "js" / "palette-boot.js").read_text("utf-8")
 TABS = JS[JS.index("const AGENT_TAB_STARTERS = {") : JS.index("//: Which tab the palette is floating over")]
 STARTERS = sorted(set(re.findall(r'label: "([^"]+)", text: "([^"]+)"', TABS)), key=lambda p: p[1])
 #: The ones that read the open note, so the page sends it (`note_ids`), or the conversation before.

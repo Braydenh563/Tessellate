@@ -262,6 +262,8 @@ Object.assign(LAZY_MODULES, {
   skills: ["/js/skills.js"],
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
   timeline: ["/js/timeline.js", "/js/timeline-scrubber.js"],
+  //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
+  palette: ["/js/palette.js"],
 });
 //: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never
 //: opened has nothing to do, so that call does not fetch the file; every other call to it does (the stand-in).
@@ -275,6 +277,8 @@ window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
 };
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
 installStandIns({
+  //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
+  palette: ["toggleAgentPalette", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
   skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
@@ -498,6 +502,8 @@ for (const type of ["pointerover", "focusin"]) {
   warmOnFirst(type, "#tab-btn-library, #tab-library", "libraryList");
   //: The Timeline and the selection bar's actions (L-general-153), on the same terms.
   warmOnFirst(type, "#tab-btn-timeline", "timeline");
+  //: The popup agent's status-bar button.
+  warmOnFirst(type, "#status-agent", "palette");
   warmOnFirst(type, "#select-btn, #timeline-select-btn, #chat-input", "skills");
   //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
   //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).

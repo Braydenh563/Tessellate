@@ -465,6 +465,9 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "palette.js:messageMetaLine": "cmdPaletteFacts, drawn by cmdPaletteAsk after its `ensureModule(\"chatTurn\")` (which carries answer-kit.js) resolved (L-general-153)",
+    "palette.js:chatSourcesFrom": "cmdPaletteSources, drawn by cmdPaletteAsk after its `ensureModule(\"chatTurn\")` (which carries answer-kit.js) resolved (L-general-153)",
+    "palette.js:chatSourcesPanel": "cmdPaletteSources, drawn by cmdPaletteAsk after its `ensureModule(\"chatTurn\")` (which carries answer-kit.js) resolved (L-general-153)",
     "shortcut-run.js:closeFinder": "search, the findAnything shortcut, only while the box openFinder drew is open",
     "settings-health.js:loadSamplingSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",
     "settings-health.js:paintIntegrity": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",

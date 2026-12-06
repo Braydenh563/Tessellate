@@ -1,7 +1,7 @@
 """Every tab's starters are answered with no model (OPEN row 562).
 
 The dashboard's fourteen were held by `test_starter_acts.py`; the other tabs'
-(palette.js AGENT_TAB_STARTERS) fell through to the composed answer, which
+(palette-boot.js AGENT_TAB_STARTERS) fell through to the composed answer, which
 quotes notes rather than doing what the starter says.
 """
 
@@ -16,7 +16,7 @@ import pytest
 from tests.test_starter_acts import FALLBACK, _events, _outcome, notebook  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = (ROOT / "frontend" / "js" / "palette.js").read_text("utf-8")
+JS = (ROOT / "frontend" / "js" / "palette-boot.js").read_text("utf-8")
 
 #: text -> (what the turn sends, the expected outcome, a word the answer must hold)
 CASES = {
