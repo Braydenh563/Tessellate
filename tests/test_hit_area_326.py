@@ -1,4 +1,4 @@
-"""L-ui-modernisation-326: small chips, swatches and wiki links take presses out to `--target-min` (WCAG 2.5.8)."""
+"""Source text: CSS rules are read as text because a headless test cannot measure a touch overlay (L-ui-modernisation-326, 380): small chips, swatches and wiki links take presses out to `--target-min` (WCAG 2.5.8)."""
 
 from pathlib import Path
 

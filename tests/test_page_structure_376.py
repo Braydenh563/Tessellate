@@ -1,4 +1,4 @@
-"""L-ui-modernisation-376: one h1 stays in the accessibility tree and the skip links sit in a landmark."""
+"""Source text: the landmark and clip rules are read as text because axe needs a browser (L-ui-modernisation-376): one h1 stays in the accessibility tree and the skip links sit in a landmark."""
 
 import re
 from pathlib import Path
