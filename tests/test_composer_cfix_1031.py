@@ -1292,8 +1292,8 @@ def test_c49_a_group_line_gives_the_reason_of_the_link(notebook):
 @pytest.mark.parametrize("question", ["plan my week", "help me plan my week", "can you plan my week", "plan my week please"])
 def test_c50_my_week_from_a_saturday_is_the_coming_seven_days(notebook, question):
     said, _ = notebook(question)
-    #: The coming week runs to its Sunday: the one Monday to Sunday week (L-chat-336), was Friday the 6th.
-    assert "to Sun 8 Nov" in said, said
+    #: A weekend's week is the seven days ahead (C50, restored in 35d7c09b7 after L-chat-336 ran it to the next Sunday).
+    assert "to Fri 6 Nov" in said, said
 
 
 @pytest.mark.parametrize("question", [
