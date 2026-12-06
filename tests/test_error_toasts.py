@@ -275,6 +275,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'goals-view.js': {
+        'voiceLine("failed", "load that history")': "the read of a repeating list's past periods failed (L-chat-303)",
+    },
     'reminder-edit.js': {
         'voiceLine("failed", "add the outcome to its note", e.message)': 'the read or the save of the note failed (a refused write, a locked note)',
     },

@@ -387,7 +387,8 @@ function graphLinkEnd(entry) {
 //: **Suggested links by meaning** (the editor's "Similar notes" chips): the nearest notes not
 //: yet linked on this map, a chip each, under the action row until it is drawn again.
 async function graphSuggestLinks(entry) {
-  const related = await apiJson(`/entries/${entry.id}/related`).catch(() => []);
+  const related = await apiJson(`/entries/${entry.id}/related`).catch(() => null); // a failed read is not "none similar"
+  if (!related) return void toast("Could not load the similar notes. Try again.");
   const linked = graphAdjacency?.get(entry.id);
   const fresh = related.filter((other) => !linked?.has(other.id));
   if (!fresh.length) {

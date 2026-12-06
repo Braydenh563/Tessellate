@@ -309,7 +309,8 @@ def test_the_template_picker_filters_and_the_door_offers_the_existing_diagrams()
     assert "existing" in embed and "Open an existing diagram" in embed
     #: Intent unchanged, the list moved (R12): the open-an-existing button asks the sheet, which lists the mmd documents (diagram-suggest.js).
     mermaid = (ROOT / "frontend" / "js" / "documents-mermaid.js").read_text(encoding="utf-8")
-    assert 'file_type === "mmd"' in suggest and "chooseDiagram({ fresh: false })" in mermaid
+    #: L-documents-122: the same door also lists diagrams written inside documents (`embedded`).
+    assert 'file_type === "mmd"' in suggest and "chooseDiagram({ fresh: false, embedded: true })" in mermaid
 
 
 def test_templates_are_offered_most_used_first():

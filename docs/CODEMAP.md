@@ -6547,26 +6547,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:696 |
-| `closeGraphPopup` | frontend/js/graph-popup-more.js:676 |
+| `clearGraphKeyboardFocus` | frontend/js/graph-popup-more.js:697 |
+| `closeGraphPopup` | frontend/js/graph-popup-more.js:677 |
 | `graphLinkEnd` | frontend/js/graph-popup-more.js:383 |
-| `graphPopupActionList` | frontend/js/graph-popup-more.js:408 |
+| `graphPopupActionList` | frontend/js/graph-popup-more.js:409 |
 | `graphPopupDragEnd` | frontend/js/graph-popup-more.js:141 |
 | `graphPopupDragMove` | frontend/js/graph-popup-more.js:127 |
 | `graphPopupDragStart` | frontend/js/graph-popup-more.js:116 |
 | `graphPopupFollowSpot` | frontend/js/graph-popup-more.js:71 |
-| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:712 |
-| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:722 |
+| `graphPopupIsDirty` | frontend/js/graph-popup-more.js:713 |
+| `graphPopupMayLeave` | frontend/js/graph-popup-more.js:723 |
 | `graphShowNote` | frontend/js/graph-popup-more.js:174 |
 | `graphSuggestLinks` | frontend/js/graph-popup-more.js:389 |
 | `graphTopicFor` | frontend/js/graph-popup-more.js:230 |
-| `openGraphNewNote` | frontend/js/graph-popup-more.js:777 |
+| `openGraphNewNote` | frontend/js/graph-popup-more.js:778 |
 | `placeGraphPopup` | frontend/js/graph-popup-more.js:4 |
-| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:619 |
+| `renderGraphPopupActions` | frontend/js/graph-popup-more.js:620 |
 | `renderGraphPopupInfo` | frontend/js/graph-popup-more.js:314 |
 | `renderGraphPopupProps` | frontend/js/graph-popup-more.js:267 |
 | `renderGraphPopupTopic` | frontend/js/graph-popup-more.js:205 |
-| `saveGraphPopup` | frontend/js/graph-popup-more.js:737 |
+| `saveGraphPopup` | frontend/js/graph-popup-more.js:738 |
 | `showTopicInGraph` | frontend/js/graph-popup-more.js:249 |
 
 ### frontend/js/graph-popup.js (20)
@@ -16134,11 +16134,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/config/check` | POST | `check_board_config` | src/tessellate/api/routes_board_convert.py:41 |
 | `/confirm` | POST | `confirm_insight` | src/tessellate/api/routes_insights.py:528 |
 | `/confirmed` | GET | `list_confirmed` | src/tessellate/api/routes_insights.py:596 |
-| `/confirmed/{fact_id}` | DELETE | `remove_confirmed` | src/tessellate/api/routes_insights.py:629 |
-| `/confirmed/{fact_id}` | PATCH | `edit_confirmed` | src/tessellate/api/routes_insights.py:615 |
-| `/confirmed/{fact_id}/dismiss` | POST | `dismiss_confirmed` | src/tessellate/api/routes_insights.py:654 |
+| `/confirmed/{fact_id}` | DELETE | `remove_confirmed` | src/tessellate/api/routes_insights.py:630 |
+| `/confirmed/{fact_id}` | PATCH | `edit_confirmed` | src/tessellate/api/routes_insights.py:616 |
+| `/confirmed/{fact_id}/dismiss` | POST | `dismiss_confirmed` | src/tessellate/api/routes_insights.py:655 |
 | `/confirmed/{fact_id}/merge` | POST | `merge_confirmed` | src/tessellate/api/routes_insights_merge.py:22 |
-| `/confirmed/{fact_id}/restore` | POST | `restore_confirmed` | src/tessellate/api/routes_insights.py:640 |
+| `/confirmed/{fact_id}/restore` | POST | `restore_confirmed` | src/tessellate/api/routes_insights.py:641 |
 | `/confirmed/{fact_id}/unmerge` | POST | `unmerge_confirmed` | src/tessellate/api/routes_insights_merge.py:37 |
 | `/contents` | GET | `read_contents` | src/tessellate/api/routes_documents.py:588 |
 | `/contents` | POST | `write_contents` | src/tessellate/api/routes_documents.py:612 |
@@ -16161,8 +16161,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/diagnostics` | GET | `diagnostics` | src/tessellate/api/routes_diag.py:76 |
 | `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:229 |
 | `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:827 |
-| `/digest` | POST | `weekly_digest` | src/tessellate/api/routes_insights.py:926 |
-| `/digest/stream` | POST | `weekly_digest_stream` | src/tessellate/api/routes_insights.py:847 |
+| `/digest` | POST | `weekly_digest` | src/tessellate/api/routes_insights.py:927 |
+| `/digest/stream` | POST | `weekly_digest_stream` | src/tessellate/api/routes_insights.py:848 |
 | `/dismiss` | POST | `dismiss_insight` | src/tessellate/api/routes_insights.py:542 |
 | `/dismissed` | GET | `dismissed_suggestions` | src/tessellate/api/routes_inbox.py:206 |
 | `/dismissed/clear` | POST | `clear_dismissed_suggestions` | src/tessellate/api/routes_inbox.py:220 |
@@ -16424,7 +16424,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/ocr-readers` | GET | `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1285 |
 | `/ocr/language` | POST | `set_ocr_language` | src/tessellate/api/routes_files_ocr.py:1334 |
 | `/offer` | GET | `offer` | src/tessellate/api/routes_usage.py:40 |
-| `/on-this-day` | GET | `on_this_day` | src/tessellate/api/routes_insights.py:676 |
+| `/on-this-day` | GET | `on_this_day` | src/tessellate/api/routes_insights.py:677 |
 | `/openapi.json` | GET | `openapi_schema` | src/tessellate/api/app.py:1296 |
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:519 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
@@ -16590,7 +16590,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/system/open-logs-folder` | POST | `open_logs_folder` | src/tessellate/api/routes_maintenance.py:75 |
 | `/system/reinstall-on-start` | POST | `reinstall_on_start` | src/tessellate/api/routes_maintenance.py:63 |
 | `/system/restart` | POST | `restart_app` | src/tessellate/api/routes_settings.py:1533 |
-| `/tag-cloud` | GET | `tag_cloud` | src/tessellate/api/routes_insights.py:665 |
+| `/tag-cloud` | GET | `tag_cloud` | src/tessellate/api/routes_insights.py:666 |
 | `/take` | POST | `take` | src/tessellate/api/routes_origin_handoff.py:67 |
 | `/tasks` | GET | `list_tasks` | src/tessellate/api/routes_tasks.py:574 |
 | `/tasks/autonomous/last` | GET | `last_autonomous_pass` | src/tessellate/api/routes_tasks.py:819 |
@@ -21504,7 +21504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Insight` | src/tessellate/ai/insights.py:73 |
 | `Memory` | src/tessellate/ai/insights.py:446 |
 | `_capital` | src/tessellate/ai/insights.py:94 |
-| `_confirmed_on` | src/tessellate/ai/insights.py:697 |
+| `_confirmed_on` | src/tessellate/ai/insights.py:696 |
 | `_confirmed_rows` | src/tessellate/ai/insights.py:485 |
 | `_count_word` | src/tessellate/ai/insights.py:89 |
 | `_day` | src/tessellate/ai/insights.py:83 |
@@ -21514,7 +21514,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_holds` | src/tessellate/ai/insights.py:107 |
 | `_keys` | src/tessellate/ai/insights.py:480 |
 | `_leisure` | src/tessellate/ai/insights.py:174 |
-| `_notes_behind` | src/tessellate/ai/insights.py:705 |
+| `_notes_behind` | src/tessellate/ai/insights.py:704 |
 | `_own_plan` | src/tessellate/ai/insights.py:226 |
 | `_payload` | src/tessellate/ai/insights.py:642 |
 | `_plan_phrase` | src/tessellate/ai/insights.py:122 |
@@ -21532,17 +21532,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `confirmed_line` | src/tessellate/ai/insights.py:427 |
 | `contrast` | src/tessellate/ai/insights.py:269 |
 | `dismiss` | src/tessellate/ai/insights.py:554 |
-| `dismiss_confirmed` | src/tessellate/ai/insights.py:749 |
+| `dismiss_confirmed` | src/tessellate/ai/insights.py:748 |
 | `done` | src/tessellate/ai/insights.py:587 |
 | `drift` | src/tessellate/ai/insights.py:246 |
-| `edit_confirmed` | src/tessellate/ai/insights.py:720 |
+| `edit_confirmed` | src/tessellate/ai/insights.py:719 |
 | `for_subject` | src/tessellate/ai/insights.py:320 |
 | `from_session` | src/tessellate/ai/insights.py:367 |
 | `key` | src/tessellate/ai/insights.py:399 |
 | `listed` | src/tessellate/ai/insights.py:149 |
 | `load` | src/tessellate/ai/insights.py:294 |
 | `memory` | src/tessellate/ai/insights.py:461 |
-| `notebook` | src/tessellate/ai/insights.py:763 |
+| `notebook` | src/tessellate/ai/insights.py:762 |
 | `recurrence` | src/tessellate/ai/insights.py:181 |
 | `removed_confirmed` | src/tessellate/ai/insights.py:656 |
 | `restore_confirmed` | src/tessellate/ai/insights.py:662 |
@@ -26975,39 +26975,39 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_clean_greeting` | src/tessellate/api/routes_insights.py:137 |
 | `_composed_greeting` | src/tessellate/api/routes_insights.py:170 |
 | `_confirmed_or_404` | src/tessellate/api/routes_insights.py:583 |
-| `_digest_notes` | src/tessellate/api/routes_insights.py:768 |
+| `_digest_notes` | src/tessellate/api/routes_insights.py:769 |
 | `_greeting_prompts` | src/tessellate/api/routes_insights.py:256 |
 | `_greeting_voice` | src/tessellate/api/routes_insights.py:164 |
 | `_greeting_within` | src/tessellate/api/routes_insights.py:222 |
-| `_long_date` | src/tessellate/api/routes_insights.py:740 |
+| `_long_date` | src/tessellate/api/routes_insights.py:741 |
 | `_personal` | src/tessellate/api/routes_insights.py:182 |
 | `_refine_within` | src/tessellate/api/routes_insights.py:420 |
 | `_sentence_case` | src/tessellate/api/routes_insights.py:160 |
 | `_settle_name` | src/tessellate/api/routes_insights.py:278 |
 | `_true_fact` | src/tessellate/api/routes_insights.py:248 |
-| `_written_label` | src/tessellate/api/routes_insights.py:747 |
-| `composed_week` | src/tessellate/api/routes_insights.py:836 |
+| `_written_label` | src/tessellate/api/routes_insights.py:748 |
+| `composed_week` | src/tessellate/api/routes_insights.py:837 |
 | `confirm_insight` | src/tessellate/api/routes_insights.py:529 |
 | `day_digest_lines` | src/tessellate/api/routes_insights.py:393 |
-| `digest_question` | src/tessellate/api/routes_insights.py:760 |
-| `digest_structure_note` | src/tessellate/api/routes_insights.py:800 |
-| `dismiss_confirmed` | src/tessellate/api/routes_insights.py:655 |
+| `digest_question` | src/tessellate/api/routes_insights.py:761 |
+| `digest_structure_note` | src/tessellate/api/routes_insights.py:801 |
+| `dismiss_confirmed` | src/tessellate/api/routes_insights.py:656 |
 | `dismiss_insight` | src/tessellate/api/routes_insights.py:543 |
 | `done_insight` | src/tessellate/api/routes_insights.py:556 |
-| `edit_confirmed` | src/tessellate/api/routes_insights.py:616 |
+| `edit_confirmed` | src/tessellate/api/routes_insights.py:617 |
 | `greeting` | src/tessellate/api/routes_insights.py:188 |
 | `heatmap` | src/tessellate/api/routes_insights.py:365 |
 | `list_confirmed` | src/tessellate/api/routes_insights.py:597 |
-| `on_this_day` | src/tessellate/api/routes_insights.py:677 |
+| `on_this_day` | src/tessellate/api/routes_insights.py:678 |
 | `patterns` | src/tessellate/api/routes_insights.py:446 |
 | `remarks` | src/tessellate/api/routes_insights.py:458 |
-| `remove_confirmed` | src/tessellate/api/routes_insights.py:630 |
-| `restore_confirmed` | src/tessellate/api/routes_insights.py:641 |
+| `remove_confirmed` | src/tessellate/api/routes_insights.py:631 |
+| `restore_confirmed` | src/tessellate/api/routes_insights.py:642 |
 | `stats` | src/tessellate/api/routes_insights.py:44 |
-| `tag_cloud` | src/tessellate/api/routes_insights.py:666 |
+| `tag_cloud` | src/tessellate/api/routes_insights.py:667 |
 | `today_line` | src/tessellate/api/routes_insights.py:476 |
-| `weekly_digest` | src/tessellate/api/routes_insights.py:927 |
-| `weekly_digest_stream` | src/tessellate/api/routes_insights.py:848 |
+| `weekly_digest` | src/tessellate/api/routes_insights.py:928 |
+| `weekly_digest_stream` | src/tessellate/api/routes_insights.py:849 |
 
 ### src/tessellate/api/routes_insights_merge.py (3)
 

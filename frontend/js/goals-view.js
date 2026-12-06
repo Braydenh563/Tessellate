@@ -48,7 +48,7 @@
     if (goalsView.history.has(goal.id)) goalsView.history.delete(goal.id);
     else {
       const body = await send(`/${goal.id}/history`, "GET").catch(() => null);
-      if (!body) return toast(voiceLine("failed", "load that history"), true);
+      if (!body) return toast(voiceLine("failed", "load that history"), true, { action: ["Try again", () => toggleHistory(goal)] });
       goalsView.history.set(goal.id, body.periods);
     }
     return loadGoals();

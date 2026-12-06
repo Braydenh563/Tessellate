@@ -603,13 +603,14 @@ def list_confirmed(
 ) -> dict:
     """The confirmed patterns the person can open, newest first, a page at a
     time; `X-Total-Count` says how many there are, `X-Next-Cursor` where the next page starts."""
-    from tessellate.ai import insights
+    from tessellate.ai import insights, insights_twins
 
     offset = paging.start(cursor, offset)
     rows = insights.shown_confirmed(session)
     response.headers["X-Total-Count"] = str(len(rows))
     paging.finish(response, offset, limit, len(rows))
-    return {"items": [insights.confirmed_json(session, row, rows) for row in rows[offset : offset + limit]], "total": len(rows)}
+    items = [{**insights.confirmed_json(session, row), "twins": insights_twins.twins_of(row, rows)} for row in rows[offset : offset + limit]]
+    return {"items": items, "total": len(rows)}
 
 
 @router.patch("/confirmed/{fact_id}")
