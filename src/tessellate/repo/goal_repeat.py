@@ -64,7 +64,7 @@ def restore(goal: Goal, period_start: str, history: list | None) -> None:
     try:
         date.fromisoformat(period_start or "")
         goal.period_start = period_start
-    except ValueError:
+    except ValueError:  # not a day: the list keeps the period start it was made with
         pass
     rows = [r for r in (history or []) if isinstance(r, dict) and "start" in r and "items" in r]
     goal.history = json.dumps(rows[-MAX_HISTORY:]) if rows else ""
