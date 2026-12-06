@@ -137,7 +137,7 @@ OPENERS = {
     "chat-docs.js": ['go: { tab: "library", media: "files" }'],
     "lightbox-read.js": ['go: { tab: "library" }'],
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],
-    "capture-ask.js": ['go: { open: "entry", id: entry.id }', 'go: { open: "entry", id: status.similar.id }'],
+    "capture-save.js": ['go: { open: "entry", id: entry.id }', 'go: { open: "entry", id: status.similar.id }'],
     #: With the reminder from a chat answer, moved here from chat.js (boot budget).
     "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }', 'go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
     "selection.js": ['go: { open: "entry", id: created.id }', 'go: { open: "entry", id: entry.id }'],

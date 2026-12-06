@@ -46,8 +46,8 @@ ALLOWED = {
     "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
     #: New notes: the text is the person's, not a clipped row's.
     "ask-compose.js:digestOffer": _NEW,
-    "capture-ask.js:saveEntry": _NEW,
-    "capture-ask.js:saveEntryAsDraft": _NEW,
+    "capture-save.js:saveEntry": _NEW,
+    "capture-save.js:saveEntryAsDraft": _NEW,
     "chat-edit.js:chatTooLong": _NEW,
     "editor-inline-ai.js:offerToCreateWikiTarget": _NEW,
     "graph-canvas-card.js:gcWriteUnresolved": _NEW,

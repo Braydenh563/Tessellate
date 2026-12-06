@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-JS = Path(__file__).resolve().parent.parent / "frontend" / "js" / "capture-ask.js"
+JS = Path(__file__).resolve().parent.parent / "frontend" / "js" / "capture-save.js"
 
 
 def _function(source: str, head: str) -> str:
