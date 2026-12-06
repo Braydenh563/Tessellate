@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The diagram frame is sandboxed, so Mermaid lays out off the app's thread. L-documents-130.
+- One very long paragraph is no longer re-read whole per key. L-documents-131.
 - Window and list answers cite every note they found. L-chat-372.
 - One due line per due thing, a subject on every line, Overdue only from today. L-chat-336.
 - Two-window recall answers both weeks; time words read against the written day. L-chat-371.

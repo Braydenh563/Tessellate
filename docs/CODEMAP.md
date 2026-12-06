@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9556, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13217, test files 3924, tests 27789, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9562, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13217, test files 3925, tests 27796, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9556)
+## Frontend functions (9562)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4338,20 +4338,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmHighlight` | frontend/js/documents-cm-load.js:395 |
+| `docCmHighlight` | frontend/js/documents-cm-load.js:403 |
 | `docCmLanguageFor` | frontend/js/documents-cm-load.js:150 |
-| `docCmSearchCount` | frontend/js/documents-cm-load.js:332 |
-| `docCmViewShown` | frontend/js/documents-cm-load.js:523 |
-| `docHistoryPersist` | frontend/js/documents-cm-load.js:507 |
-| `docHistoryRestore` | frontend/js/documents-cm-load.js:491 |
-| `docListGuides` | frontend/js/documents-cm-load.js:290 |
-| `docLockPurged` | frontend/js/documents-cm-load.js:556 |
+| `docCmSearchCount` | frontend/js/documents-cm-load.js:340 |
+| `docCmViewShown` | frontend/js/documents-cm-load.js:531 |
+| `docHistoryPersist` | frontend/js/documents-cm-load.js:515 |
+| `docHistoryRestore` | frontend/js/documents-cm-load.js:499 |
+| `docListGuides` | frontend/js/documents-cm-load.js:298 |
+| `docLockPurged` | frontend/js/documents-cm-load.js:564 |
 | `docRedo` | frontend/js/documents-cm-load.js:20 |
-| `docReopenAfterLock` | frontend/js/documents-cm-load.js:568 |
-| `docResetDocument` | frontend/js/documents-cm-load.js:450 |
-| `docSearchCountText` | frontend/js/documents-cm-load.js:314 |
-| `docTableGridRules` | frontend/js/documents-cm-load.js:231 |
-| `docWatchLock` | frontend/js/documents-cm-load.js:527 |
+| `docReopenAfterLock` | frontend/js/documents-cm-load.js:576 |
+| `docResetDocument` | frontend/js/documents-cm-load.js:458 |
+| `docSearchCountText` | frontend/js/documents-cm-load.js:322 |
+| `docTableGridRules` | frontend/js/documents-cm-load.js:239 |
+| `docWatchLock` | frontend/js/documents-cm-load.js:535 |
 | `loadCodeMirror` | frontend/js/documents-cm-load.js:54 |
 | `warmDocumentEngine` | frontend/js/documents-cm-load.js:34 |
 
@@ -4751,20 +4751,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDocComplete` | frontend/js/documents-complete.js:308 |
+| `applyDocComplete` | frontend/js/documents-complete.js:313 |
 | `docBuildVocabulary` | frontend/js/documents-complete.js:15 |
-| `docCompleteAria` | frontend/js/documents-complete.js:64 |
+| `docCompleteAria` | frontend/js/documents-complete.js:69 |
 | `docCompleteEnabled` | frontend/js/documents-complete.js:9 |
-| `docCompleteGhostAt` | frontend/js/documents-complete.js:174 |
-| `docCompleteIndexOf` | frontend/js/documents-complete.js:135 |
-| `docCompleteKeydown` | frontend/js/documents-complete.js:339 |
-| `docCompleteMatchWords` | frontend/js/documents-complete.js:145 |
-| `docCompletePlace` | frontend/js/documents-complete.js:290 |
-| `docCompleteRowsAt` | frontend/js/documents-complete.js:160 |
-| `docFillAt` | frontend/js/documents-complete.js:110 |
+| `docCompleteGhostAt` | frontend/js/documents-complete.js:179 |
+| `docCompleteIndexOf` | frontend/js/documents-complete.js:140 |
+| `docCompleteKeydown` | frontend/js/documents-complete.js:344 |
+| `docCompleteMatchWords` | frontend/js/documents-complete.js:150 |
+| `docCompletePlace` | frontend/js/documents-complete.js:295 |
+| `docCompleteRowsAt` | frontend/js/documents-complete.js:165 |
+| `docFillAt` | frontend/js/documents-complete.js:115 |
 | `docWordFragment` | frontend/js/documents-complete.js:48 |
-| `hideDocComplete` | frontend/js/documents-complete.js:89 |
-| `renderDocComplete` | frontend/js/documents-complete.js:183 |
+| `hideDocComplete` | frontend/js/documents-complete.js:94 |
+| `renderDocComplete` | frontend/js/documents-complete.js:188 |
 
 ### frontend/js/documents-csvgrid.js (44)
 
@@ -5393,25 +5393,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docBulletRetype` | frontend/js/documents-prose-fill.js:711 |
+| `docBulletRetype` | frontend/js/documents-prose-fill.js:717 |
 | `docEmojiList` | frontend/js/documents-prose-fill.js:114 |
 | `docEmojiMatches` | frontend/js/documents-prose-fill.js:125 |
-| `docFenceCloseIndent` | frontend/js/documents-prose-fill.js:720 |
+| `docFenceCloseIndent` | frontend/js/documents-prose-fill.js:726 |
 | `docFillDate` | frontend/js/documents-prose-fill.js:41 |
-| `docFillGhost` | frontend/js/documents-prose-fill.js:231 |
-| `docFillOptions` | frontend/js/documents-prose-fill.js:165 |
+| `docFillGhost` | frontend/js/documents-prose-fill.js:237 |
+| `docFillOptions` | frontend/js/documents-prose-fill.js:171 |
 | `docFillSig` | frontend/js/documents-prose-fill.js:98 |
 | `docFillTable` | frontend/js/documents-prose-fill.js:58 |
 | `docFillToc` | frontend/js/documents-prose-fill.js:72 |
 | `docFillToken` | frontend/js/documents-prose-fill.js:146 |
 | `docIsoDay` | frontend/js/documents-prose-fill.js:31 |
-| `docListEnter` | frontend/js/documents-prose-fill.js:624 |
-| `docListExitText` | frontend/js/documents-prose-fill.js:704 |
+| `docListEnter` | frontend/js/documents-prose-fill.js:630 |
+| `docListExitText` | frontend/js/documents-prose-fill.js:710 |
 | `docLorem` | frontend/js/documents-prose-fill.js:19 |
-| `docPairBackspace` | frontend/js/documents-prose-fill.js:608 |
-| `docPairInput` | frontend/js/documents-prose-fill.js:568 |
-| `docProseFillOn` | frontend/js/documents-prose-fill.js:741 |
-| `docSmartPunct` | frontend/js/documents-prose-fill.js:248 |
+| `docPairBackspace` | frontend/js/documents-prose-fill.js:614 |
+| `docPairInput` | frontend/js/documents-prose-fill.js:574 |
+| `docProseFillOn` | frontend/js/documents-prose-fill.js:747 |
+| `docSmartPunct` | frontend/js/documents-prose-fill.js:254 |
 
 ### frontend/js/documents-prose-grammar.js (27)
 
@@ -5779,38 +5779,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docTableAddColumnEdits` | frontend/js/documents-tables.js:303 |
-| `docTableAddRowEdits` | frontend/js/documents-tables.js:276 |
-| `docTableAlignEdits` | frontend/js/documents-tables.js:403 |
-| `docTableAlignOf` | frontend/js/documents-tables.js:141 |
-| `docTableApplyEdits` | frontend/js/documents-tables.js:510 |
-| `docTableCell` | frontend/js/documents-tables.js:740 |
-| `docTableCellAt` | frontend/js/documents-tables.js:518 |
-| `docTableCellSpan` | frontend/js/documents-tables.js:247 |
-| `docTableColumnPad` | frontend/js/documents-tables.js:261 |
-| `docTableEscapeCell` | frontend/js/documents-tables.js:589 |
-| `docTableExitEdit` | frontend/js/documents-tables.js:577 |
-| `docTableFillRowEdits` | frontend/js/documents-tables.js:385 |
-| `docTableFilterHidden` | frontend/js/documents-tables.js:751 |
-| `docTableFormula` | frontend/js/documents-tables.js:713 |
-| `docTableFromGrid` | frontend/js/documents-tables.js:613 |
-| `docTableGridFromText` | frontend/js/documents-tables.js:602 |
-| `docTableIsDelimiter` | frontend/js/documents-tables.js:134 |
+| `docTableAddColumnEdits` | frontend/js/documents-tables.js:305 |
+| `docTableAddRowEdits` | frontend/js/documents-tables.js:278 |
+| `docTableAlignEdits` | frontend/js/documents-tables.js:405 |
+| `docTableAlignOf` | frontend/js/documents-tables.js:143 |
+| `docTableApplyEdits` | frontend/js/documents-tables.js:512 |
+| `docTableCell` | frontend/js/documents-tables.js:742 |
+| `docTableCellAt` | frontend/js/documents-tables.js:520 |
+| `docTableCellSpan` | frontend/js/documents-tables.js:249 |
+| `docTableColumnPad` | frontend/js/documents-tables.js:263 |
+| `docTableEscapeCell` | frontend/js/documents-tables.js:591 |
+| `docTableExitEdit` | frontend/js/documents-tables.js:579 |
+| `docTableFillRowEdits` | frontend/js/documents-tables.js:387 |
+| `docTableFilterHidden` | frontend/js/documents-tables.js:753 |
+| `docTableFormula` | frontend/js/documents-tables.js:715 |
+| `docTableFromGrid` | frontend/js/documents-tables.js:615 |
+| `docTableGridFromText` | frontend/js/documents-tables.js:604 |
+| `docTableIsDelimiter` | frontend/js/documents-tables.js:136 |
 | `docTableJoinRow` | frontend/js/documents-tables.js:115 |
-| `docTableMoveColumnEdits` | frontend/js/documents-tables.js:437 |
-| `docTableMoveRowEdits` | frontend/js/documents-tables.js:423 |
-| `docTableParse` | frontend/js/documents-tables.js:159 |
-| `docTablePasteEdits` | frontend/js/documents-tables.js:653 |
-| `docTableRemoveColumnEdits` | frontend/js/documents-tables.js:356 |
-| `docTableRemoveRowEdits` | frontend/js/documents-tables.js:293 |
+| `docTableMoveColumnEdits` | frontend/js/documents-tables.js:439 |
+| `docTableMoveRowEdits` | frontend/js/documents-tables.js:425 |
+| `docTableParse` | frontend/js/documents-tables.js:161 |
+| `docTablePasteEdits` | frontend/js/documents-tables.js:655 |
+| `docTableRemoveColumnEdits` | frontend/js/documents-tables.js:358 |
+| `docTableRemoveRowEdits` | frontend/js/documents-tables.js:295 |
 | `docTableRowLike` | frontend/js/documents-tables.js:128 |
-| `docTableSelectRanges` | frontend/js/documents-tables.js:485 |
-| `docTableSetCellEdits` | frontend/js/documents-tables.js:625 |
-| `docTableSortEdits` | frontend/js/documents-tables.js:456 |
+| `docTableSelectRanges` | frontend/js/documents-tables.js:487 |
+| `docTableSetCellEdits` | frontend/js/documents-tables.js:627 |
+| `docTableSortEdits` | frontend/js/documents-tables.js:458 |
 | `docTableSplitRow` | frontend/js/documents-tables.js:76 |
-| `docTableStepCell` | frontend/js/documents-tables.js:535 |
-| `docTableStepRow` | frontend/js/documents-tables.js:565 |
-| `docTableValues` | frontend/js/documents-tables.js:696 |
+| `docTableStepCell` | frontend/js/documents-tables.js:537 |
+| `docTableStepRow` | frontend/js/documents-tables.js:567 |
+| `docTableValues` | frontend/js/documents-tables.js:698 |
 
 ### frontend/js/documents-tabs.js (9)
 
@@ -6243,15 +6243,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:73 |
 | `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:348 |
 
-### frontend/js/graph-canvas-frame.js (6)
+### frontend/js/graph-canvas-frame.js (7)
 
 | Name | File:line |
 |---|---|
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:348 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:368 |
 | `gcDraw` | frontend/js/graph-canvas-frame.js:65 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:208 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:228 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:210 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
 
 ### frontend/js/graph-canvas-legend.js (16)
@@ -6320,20 +6321,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcDrawDrift` | frontend/js/graph-canvas-overlays.js:156 |
-| `gcDrawEdgeHover` | frontend/js/graph-canvas-overlays.js:169 |
-| `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:245 |
-| `gcDrawPill` | frontend/js/graph-canvas-overlays.js:222 |
-| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:486 |
-| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:420 |
-| `gcFillSparks` | frontend/js/graph-canvas-overlays.js:136 |
-| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:408 |
-| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:435 |
-| `gcLabelText` | frontend/js/graph-canvas-overlays.js:453 |
-| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:375 |
-| `gcLinkSpark` | frontend/js/graph-canvas-overlays.js:91 |
-| `gcQuadAt` | frontend/js/graph-canvas-overlays.js:81 |
-| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:558 |
+| `gcDrawDrift` | frontend/js/graph-canvas-overlays.js:157 |
+| `gcDrawEdgeHover` | frontend/js/graph-canvas-overlays.js:170 |
+| `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:246 |
+| `gcDrawPill` | frontend/js/graph-canvas-overlays.js:223 |
+| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:487 |
+| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:421 |
+| `gcFillSparks` | frontend/js/graph-canvas-overlays.js:137 |
+| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:409 |
+| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:436 |
+| `gcLabelText` | frontend/js/graph-canvas-overlays.js:454 |
+| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:376 |
+| `gcLinkSpark` | frontend/js/graph-canvas-overlays.js:92 |
+| `gcQuadAt` | frontend/js/graph-canvas-overlays.js:82 |
+| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:559 |
 
 ### frontend/js/graph-canvas-pane.js (11)
 
@@ -6410,20 +6411,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:140 |
 
-### frontend/js/graph-canvas-scene.js (10)
+### frontend/js/graph-canvas-scene.js (15)
 
 | Name | File:line |
 |---|---|
-| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:222 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:366 |
+| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:281 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:431 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:354 |
+| `gcLayerBand` | frontend/js/graph-canvas-scene.js:226 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:419 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:162 |
 | `gcRestBuild` | frontend/js/graph-canvas-scene.js:199 |
+| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:260 |
 | `gcSearchOver` | frontend/js/graph-canvas-scene.js:32 |
 | `gcVisibleAtTime` | frontend/js/graph-canvas-scene.js:76 |
+| `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:238 |
+| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:274 |
+| `gcWarmStep` | frontend/js/graph-canvas-scene.js:245 |
 
 ### frontend/js/graph-canvas-select.js (18)
 
@@ -7803,46 +7809,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `mermaidAltFor` | frontend/js/mermaid-draw.js:54 |
-| `mermaidCacheKey` | frontend/js/mermaid-draw.js:336 |
-| `mermaidDiskPrune` | frontend/js/mermaid-draw.js:348 |
-| `mermaidDrawBlock` | frontend/js/mermaid-draw.js:655 |
-| `mermaidDrawIn` | frontend/js/mermaid-draw.js:675 |
-| `mermaidDrawn` | frontend/js/mermaid-draw.js:489 |
+| `mermaidCacheKey` | frontend/js/mermaid-draw.js:339 |
+| `mermaidDiskPrune` | frontend/js/mermaid-draw.js:351 |
+| `mermaidDrawBlock` | frontend/js/mermaid-draw.js:658 |
+| `mermaidDrawIn` | frontend/js/mermaid-draw.js:678 |
+| `mermaidDrawn` | frontend/js/mermaid-draw.js:492 |
 | `mermaidEnsureFrame` | frontend/js/mermaid-draw.js:108 |
-| `mermaidFaded` | frontend/js/mermaid-draw.js:190 |
-| `mermaidFailure` | frontend/js/mermaid-draw.js:417 |
-| `mermaidFill` | frontend/js/mermaid-draw.js:621 |
-| `mermaidFillShare` | frontend/js/mermaid-draw.js:169 |
-| `mermaidFills` | frontend/js/mermaid-draw.js:180 |
-| `mermaidHex` | frontend/js/mermaid-draw.js:159 |
-| `mermaidHue` | frontend/js/mermaid-draw.js:206 |
-| `mermaidInkOn` | frontend/js/mermaid-draw.js:200 |
-| `mermaidInlineForExport` | frontend/js/mermaid-draw.js:762 |
-| `mermaidKnown` | frontend/js/mermaid-draw.js:410 |
-| `mermaidLook` | frontend/js/mermaid-draw.js:313 |
-| `mermaidLuma` | frontend/js/mermaid-draw.js:193 |
-| `mermaidMix` | frontend/js/mermaid-draw.js:164 |
+| `mermaidFaded` | frontend/js/mermaid-draw.js:193 |
+| `mermaidFailure` | frontend/js/mermaid-draw.js:420 |
+| `mermaidFill` | frontend/js/mermaid-draw.js:624 |
+| `mermaidFillShare` | frontend/js/mermaid-draw.js:172 |
+| `mermaidFills` | frontend/js/mermaid-draw.js:183 |
+| `mermaidHex` | frontend/js/mermaid-draw.js:162 |
+| `mermaidHue` | frontend/js/mermaid-draw.js:209 |
+| `mermaidInkOn` | frontend/js/mermaid-draw.js:203 |
+| `mermaidInlineForExport` | frontend/js/mermaid-draw.js:765 |
+| `mermaidKnown` | frontend/js/mermaid-draw.js:413 |
+| `mermaidLook` | frontend/js/mermaid-draw.js:316 |
+| `mermaidLuma` | frontend/js/mermaid-draw.js:196 |
+| `mermaidMix` | frontend/js/mermaid-draw.js:167 |
 | `mermaidOnMessage` | frontend/js/mermaid-draw.js:93 |
-| `mermaidRedrawAll` | frontend/js/mermaid-draw.js:776 |
-| `mermaidRequest` | frontend/js/mermaid-draw.js:474 |
+| `mermaidRedrawAll` | frontend/js/mermaid-draw.js:779 |
+| `mermaidRequest` | frontend/js/mermaid-draw.js:477 |
 | `mermaidResultAccepts` | frontend/js/mermaid-draw.js:24 |
-| `mermaidRgba` | frontend/js/mermaid-draw.js:145 |
-| `mermaidSettled` | frontend/js/mermaid-draw.js:648 |
-| `mermaidShow` | frontend/js/mermaid-draw.js:528 |
-| `mermaidTheme` | frontend/js/mermaid-draw.js:223 |
-| `mermaidThemeNow` | frontend/js/mermaid-draw.js:324 |
-| `mermaidTokenColour` | frontend/js/mermaid-draw.js:216 |
+| `mermaidRgba` | frontend/js/mermaid-draw.js:148 |
+| `mermaidSettled` | frontend/js/mermaid-draw.js:651 |
+| `mermaidShow` | frontend/js/mermaid-draw.js:531 |
+| `mermaidTheme` | frontend/js/mermaid-draw.js:226 |
+| `mermaidThemeNow` | frontend/js/mermaid-draw.js:327 |
+| `mermaidTokenColour` | frontend/js/mermaid-draw.js:219 |
 
 ### frontend/js/mermaid-frame.js (6)
 
 | Name | File:line |
 |---|---|
-| `mermaidFrameAccepts` | frontend/js/mermaid-frame.js:23 |
-| `mermaidFrameConfigure` | frontend/js/mermaid-frame.js:96 |
-| `mermaidFrameDraw` | frontend/js/mermaid-frame.js:116 |
-| `mermaidFrameSized` | frontend/js/mermaid-frame.js:60 |
-| `mermaidFrameVariables` | frontend/js/mermaid-frame.js:31 |
-| `mermaidReasonLine` | frontend/js/mermaid-frame.js:46 |
+| `mermaidFrameAccepts` | frontend/js/mermaid-frame.js:24 |
+| `mermaidFrameConfigure` | frontend/js/mermaid-frame.js:97 |
+| `mermaidFrameDraw` | frontend/js/mermaid-frame.js:117 |
+| `mermaidFrameSized` | frontend/js/mermaid-frame.js:61 |
+| `mermaidFrameVariables` | frontend/js/mermaid-frame.js:32 |
+| `mermaidReasonLine` | frontend/js/mermaid-frame.js:47 |
 
 ### frontend/js/model-bench.js (7)
 
@@ -31690,30 +31696,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `BodyCapMiddleware` | src/tessellate/core/security.py:209 |
-| `CspForPage` | src/tessellate/core/security.py:520 |
+| `CspForPage` | src/tessellate/core/security.py:528 |
 | `HostCheckMiddleware` | src/tessellate/core/security.py:100 |
 | `OriginCheckMiddleware` | src/tessellate/core/security.py:349 |
-| `SecurityHeadersMiddleware` | src/tessellate/core/security.py:568 |
-| `UnsafeUrl` | src/tessellate/core/security.py:889 |
+| `SecurityHeadersMiddleware` | src/tessellate/core/security.py:576 |
+| `UnsafeUrl` | src/tessellate/core/security.py:899 |
 | `_BodyTooLarge` | src/tessellate/core/security.py:200 |
-| `_backend_addresses` | src/tessellate/core/security.py:685 |
+| `_backend_addresses` | src/tessellate/core/security.py:695 |
 | `_body_limit` | src/tessellate/core/security.py:279 |
 | `_is_same_site` | src/tessellate/core/security.py:57 |
-| `_nat64_embedded` | src/tessellate/core/security.py:900 |
+| `_nat64_embedded` | src/tessellate/core/security.py:910 |
 | `_notebook_has_password` | src/tessellate/core/security.py:317 |
 | `_origin_of` | src/tessellate/core/security.py:42 |
-| `_refuses` | src/tessellate/core/security.py:768 |
-| `_resolve` | src/tessellate/core/security.py:677 |
+| `_refuses` | src/tessellate/core/security.py:778 |
+| `_resolve` | src/tessellate/core/security.py:687 |
 | `_sandbox_runtime_read` | src/tessellate/core/security.py:336 |
 | `_session_is_live` | src/tessellate/core/security.py:312 |
 | `_signed_in_limit` | src/tessellate/core/security.py:291 |
 | `_too_large` | src/tessellate/core/security.py:271 |
-| `assert_public_url` | src/tessellate/core/security.py:967 |
+| `assert_public_url` | src/tessellate/core/security.py:977 |
 | `build_csp` | src/tessellate/core/security.py:421 |
-| `check_backend_url` | src/tessellate/core/security.py:797 |
-| `embedded_ipv4` | src/tessellate/core/security.py:757 |
-| `is_internal_address` | src/tessellate/core/security.py:907 |
-| `public_addresses` | src/tessellate/core/security.py:934 |
+| `check_backend_url` | src/tessellate/core/security.py:807 |
+| `embedded_ipv4` | src/tessellate/core/security.py:767 |
+| `is_internal_address` | src/tessellate/core/security.py:917 |
+| `public_addresses` | src/tessellate/core/security.py:944 |
 | `register_auth` | src/tessellate/core/security.py:307 |
 | `without_userinfo` | src/tessellate/core/security.py:87 |
 
@@ -34382,7 +34388,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27789)
+## Tests (27796)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35727,7 +35733,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_panels_1543.py | 3 |
 | tests/test_doc_panels_1544.py | 12 |
 | tests/test_doc_paste.py | 15 |
-| tests/test_doc_perf_l130_131.py | 5 |
+| tests/test_doc_perf_l130_131.py | 8 |
 | tests/test_doc_properties.py | 10 |
 | tests/test_doc_prose_panel_fit.py | 4 |
 | tests/test_doc_recording_embed.py | 3 |
@@ -36132,6 +36138,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_copy.py | 2 |
 | tests/test_graph_focus_exit.py | 2 |
 | tests/test_graph_focus_named_l32.py | 5 |
+| tests/test_graph_frame_budget_l37.py | 4 |
 | tests/test_graph_furniture_1029b.py | 5 |
 | tests/test_graph_glide.py | 2 |
 | tests/test_graph_glide_spring_l10.py | 2 |
@@ -38738,12 +38745,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:54 |
+| Needs hardware | docs/roadmap/LEDGER.md:52 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:50 |
+| Owner calls | docs/roadmap/LEDGER.md:48 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38924,7 +38931,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:59 |
+| Plan session briefs | docs/roadmap/LEDGER.md:57 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38986,25 +38993,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:75 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:159 |
+| chat | docs/roadmap/LEDGER.md:73 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:157 |
 | documents | docs/roadmap/LEDGER.md:32 |
-| documents | docs/roadmap/LEDGER.md:99 |
-| general | docs/roadmap/LEDGER.md:45 |
+| documents | docs/roadmap/LEDGER.md:97 |
+| general | docs/roadmap/LEDGER.md:43 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:63 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:171 |
+| graph | docs/roadmap/LEDGER.md:61 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:169 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:36 |
-| mindmap | docs/roadmap/LEDGER.md:111 |
-| timeline | docs/roadmap/LEDGER.md:41 |
-| timeline | docs/roadmap/LEDGER.md:135 |
-| ui-modernisation | docs/roadmap/LEDGER.md:38 |
-| ui-modernisation | docs/roadmap/LEDGER.md:123 |
+| mindmap | docs/roadmap/LEDGER.md:34 |
+| mindmap | docs/roadmap/LEDGER.md:109 |
+| timeline | docs/roadmap/LEDGER.md:39 |
+| timeline | docs/roadmap/LEDGER.md:133 |
+| ui-modernisation | docs/roadmap/LEDGER.md:36 |
+| ui-modernisation | docs/roadmap/LEDGER.md:121 |
 | whiteboard | docs/roadmap/LEDGER.md:30 |
-| whiteboard | docs/roadmap/LEDGER.md:87 |
-| world-class | docs/roadmap/LEDGER.md:43 |
-| world-class | docs/roadmap/LEDGER.md:147 |
+| whiteboard | docs/roadmap/LEDGER.md:85 |
+| world-class | docs/roadmap/LEDGER.md:41 |
+| world-class | docs/roadmap/LEDGER.md:145 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
