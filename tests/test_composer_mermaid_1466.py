@@ -165,8 +165,8 @@ def test_notes_become_a_timeline_by_the_day_each_was_written():
 def test_notes_become_a_mind_map_with_each_note_a_branch():
     made = cm.diagram("", want="", notes=NOTES, subject="Home")
     branches = _mindmap(made.source)
-    # Each note under the composer's own name for it (`composer_write.note_name`): a title, else the first clause in quotes (owner 2026-11-10).
-    assert [w for d, w in branches if d == 1] == ["Boiler", "\u201cGarden: tomatoes went in\u201d", "\u201cPlumber call\u201d"]
+    # Each note under the composer's own name for it (`composer_write.note_name`): a title, else the first line cut to six words in quotes (owner, L-chat-333).
+    assert [w for d, w in branches if d == 1] == ["Boiler", "\u201cGarden: tomatoes went in. The beans\u2026\u201d", "\u201cPlumber call. He fixed the leak\u2026\u201d"]
     assert any(d == 2 and "beans need poles" in w for d, w in branches)
 
 
