@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 2 | 0 | 0 | 0 | 2 |
+| graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,10 +17,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 14 | 1 | 2 | 8 | 15 |
+| all | 0 | 13 | 1 | 2 | 8 | 14 |
 
 ## graph
-- [ ] **L-graph-26** `graph` open, S: Graph: label backgrounds and node outlines keep the old theme until a refresh (re-report). From owner 2026-12-05 11:58 (re-report after L-graph-24 not reproduced). Evidence: Owner: 'the label backgrounds and node outlines dont update as well until I refresh when I change the light/dark theme'. L-graph-24 (11-30) was closed as not reproduced with graph-theme-switch.js; reproduce through the owner's route (theme button in the top bar and Settings, Appearance; with a node selected, hovered and with Trace on), measure label chip and outline colours before and after.
 - [ ] **L-graph-27** `graph` open, M: Graph: offer the relevant ways to link notes from the graph itself. From owner 2026-12-01 22:54 (audit found only a Guide answer). Evidence: Owner: 'there are many other ways to link notes and more relevant ways to link notes in the graph'. Only the Guide reply 'How do I link two notes?' changed (CHANGELOG 2026-12-01). Survey what linking the graph offers (drag node to node, link from a selection, suggested links by meaning, link types) against the note editor's ways, and add the missing relevant ones in the graph with the existing recipes.
 
 ## chat

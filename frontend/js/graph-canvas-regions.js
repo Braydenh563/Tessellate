@@ -17,7 +17,11 @@
   function gcDrawNebulae(ctx, s, inView) {
     const nebulaBox = s.size === "full" ? GC.gcEl("graph-nebula") : null;
     if (nebulaBox ? !nebulaBox.checked : prefs.get("graph-nebula", null) === "0") return;
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    //: Dark is what the ground is, read from the card token the rest of the map
+    //: paints with: the "system" choice has no data-theme attribute at all, so
+    //: the attribute called a dark OS light and the wash blended wrongly.
+    const ground = gcHexToRgb(GC.s.gcTokens.card);
+    const dark = ground ? ground[0] + ground[1] + ground[2] < 384 : document.documentElement.getAttribute("data-theme") === "dark";
     const groups = new Map();
     for (const node of s.nodes) {
       if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;

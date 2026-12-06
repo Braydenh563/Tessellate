@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: Graph: the nebula behind each cluster follows the ground the map paints on, not the data-theme attribute (L-graph-26): the "system" theme has no attribute, so a dark OS got the light blend. The tokens, label plates and node outlines were already re-read on every route (0 differing pixels, top bar, Settings and palette, 5 states).
 - Fixed: Graph Trace: the picked start can be taken back from the keyboard (L-graph-25): Escape on the map unpicks the last end then the start, Enter or Space on the focused note picks or unpicks it like a click; the start already wore a ring and a click on it already unpicked (`tests/test_graph_trace_unpick.py`).
 - Fixed: the mycelium background preview no longer fails with "bgMyceliumColony is not defined" (L-ui-modernisation-307): bg-art.js puts it on the shared kit, and a test checks every name the sibling style files call.
 - Fixed: the Timeline's week and month feeds always draw this week or month and the next above it, even with nothing in them (L-timeline-16): a quiet current week was not drawn, so the feed began at last week with nothing above it, in any timezone; an empty bucket says "Nothing written this week yet."
