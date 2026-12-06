@@ -246,6 +246,11 @@ function selectionBarHide() {
 }
 
 function selectionBarShow(textarea) {
+  //: The menu code (editor.js) arrives with the first selection; the bar is drawn once it has (L-general-153).
+  if (!ensureModule.ready.has("editor")) {
+    ensureModule("editor").then(selectionBarSync);
+    return false;
+  }
   //: **A note box with its own bar gets no second one** (UI_MODERNISATION 13.2,
   //: L-ui-modernisation-39: the bar, the selection bar, the inline AI and the
   //: slash menu were four surfaces for one task). Capture's strip and the edit

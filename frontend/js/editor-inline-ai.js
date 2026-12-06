@@ -359,6 +359,7 @@ function inlineAiAvailable(textarea) {
 }
 
 function inlineAiOpen(textarea, instruction = "") {
+  if (!ensureModule.ready.has("editor")) return void ensureModule("editor").then(() => inlineAiOpen(textarea, instruction));
   if (!inlineAiAvailable(textarea)) {
     toast("Open a document first, inline AI writes into the document you're editing.");
     return;

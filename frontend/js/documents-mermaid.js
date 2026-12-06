@@ -664,6 +664,7 @@
     if (box && !pick) return null;
     if (box && pick !== true) {
       box.focus?.();
+      await ensureModule("editor");
       return editorBlock(box, `![[${pick.title}]]`, "", "");
     }
     //: **Anywhere else, the builder itself, then a .mmd document on Done** (the owner: "searching up and clicking

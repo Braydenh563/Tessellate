@@ -181,6 +181,7 @@
       return;
     }
     textarea.focus();
+    await ensureModule("editor");
     editorSplice(textarea, at, at, `[[${String(made.title).replace(/[[\]|]/g, "")}]]`, null);
     refresh();
   }

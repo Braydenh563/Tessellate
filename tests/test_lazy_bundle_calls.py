@@ -161,6 +161,17 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "editor-boot.js:editorHandleInput": "called only when `typeof editorHandleInput` says the bundle is in, or after editorEnsureSurfaceModule awaited it (L-general-153)",
+    "editor-selection-bar.js:editorCloseMenu": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
+    "editor-selection-bar.js:editorGroupStarts": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
+    "editor-selection-bar.js:editorNextGroupStart": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
+    "editor-selection-bar.js:editorPositionMenu": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
+    "editor-selection-bar.js:editorRunItem": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
+    "editor-selection-bar.js:editorSetActive": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
+    "editor-selection-bar.js:editorCaretPoint": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153); the bar's own call follows the guard in selectionBarShow",
+    "editor-inline-ai.js:editorCaretPoint": "reached only after `inlineAiOpen`, which loads the `editor` bundle first (L-general-153)",
+    "editor-inline-ai.js:editorNotifyHost": "reached only after `inlineAiOpen`, which loads the `editor` bundle first (L-general-153)",
+    "editor-inline-ai.js:editorSplice": "reached only after `inlineAiOpen`, which loads the `editor` bundle first (L-general-153)",
     "wiring.js:timelineVisibleRows": "inside `timelineSelectableRows`, called from the Timeline's Select all (bound in `onSurface(\"timeline\")`, a button only the loaded Timeline shows) and from skills.js's updateBatchCount behind `ensureModule.ready.has(\"timeline\")` (L-general-153, 2026-12-06)",
     "settings.js:ensureSettingsPaneTitle": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
     "settings.js:fillSettingsSection": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
@@ -465,6 +476,9 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "documents-mermaid.js:editorBlock": "awaits ensureModule('editor') on the line before (L-general-153)",
+    "documents-subpages.js:editorSplice": "awaits ensureModule('editor') on the line before (L-general-153)",
+    "editor.js:renderDocPreview": "editorNotifyHost reaches it only for a document surface, which exists once the library bundle (documents-preview.js) is in (L-general-153)",
     "palette.js:messageMetaLine": "cmdPaletteFacts, drawn by cmdPaletteAsk after its `ensureModule(\"chatTurn\")` (which carries answer-kit.js) resolved (L-general-153)",
     "palette.js:chatSourcesFrom": "cmdPaletteSources, drawn by cmdPaletteAsk after its `ensureModule(\"chatTurn\")` (which carries answer-kit.js) resolved (L-general-153)",
     "palette.js:chatSourcesPanel": "cmdPaletteSources, drawn by cmdPaletteAsk after its `ensureModule(\"chatTurn\")` (which carries answer-kit.js) resolved (L-general-153)",
@@ -613,7 +627,7 @@ def test_no_boot_file_silently_depends_on_a_lazy_bundle():
     lazy = _lazy_files()
     entries = _entry_points()
     boot = _boot_scripts()
-    assert "app.js" in boot and "editor.js" in boot, f"boot scripts look wrong: {boot}"
+    assert "app.js" in boot and "editor-boot.js" in boot, f"boot scripts look wrong: {boot}"
 
     boot_defined: set[str] = set()
     for name in boot:
