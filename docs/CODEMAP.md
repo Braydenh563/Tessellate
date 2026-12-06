@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3758, tests 27140, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9460, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3760, tests 27142, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
-## Frontend functions (9459)
+## Frontend functions (9460)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9750,59 +9750,60 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toolConsentKey` | frontend/js/tool-consent.js:15 |
 | `toolConsentSuggestion` | frontend/js/tool-consent.js:25 |
 
-### frontend/js/tour.js (49)
+### frontend/js/tour.js (50)
 
 | Name | File:line |
 |---|---|
-| `openTour` | frontend/js/tour.js:1274 |
-| `renderTourReplay` | frontend/js/tour.js:1478 |
-| `tourActiveTab` | frontend/js/tour.js:721 |
+| `openTour` | frontend/js/tour.js:1301 |
+| `renderTourReplay` | frontend/js/tour.js:1505 |
+| `tourActiveTab` | frontend/js/tour.js:748 |
 | `tourAnchorFor` | frontend/js/tour.js:105 |
-| `tourBack` | frontend/js/tour.js:1372 |
+| `tourBack` | frontend/js/tour.js:1399 |
 | `tourBlockPanels` | frontend/js/tour.js:408 |
 | `tourBringIntoView` | frontend/js/tour.js:517 |
-| `tourBusy` | frontend/js/tour.js:1133 |
+| `tourBusy` | frontend/js/tour.js:1160 |
 | `tourCandidates` | frontend/js/tour.js:321 |
 | `tourChoose` | frontend/js/tour.js:376 |
 | `tourClamp` | frontend/js/tour.js:303 |
+| `tourClearOfBars` | frontend/js/tour.js:564 |
 | `tourClearSpotlight` | frontend/js/tour.js:464 |
-| `tourClearTheWay` | frontend/js/tour.js:833 |
-| `tourClose` | frontend/js/tour.js:1326 |
-| `tourContext` | frontend/js/tour.js:967 |
+| `tourClearTheWay` | frontend/js/tour.js:860 |
+| `tourClose` | frontend/js/tour.js:1353 |
+| `tourContext` | frontend/js/tour.js:994 |
 | `tourCovered` | frontend/js/tour.js:153 |
-| `tourDisable` | frontend/js/tour.js:1520 |
-| `tourFadedIn` | frontend/js/tour.js:778 |
-| `tourFrame` | frontend/js/tour.js:703 |
-| `tourLibraryView` | frontend/js/tour.js:901 |
-| `tourNavigate` | frontend/js/tour.js:873 |
-| `tourNext` | frontend/js/tour.js:1361 |
+| `tourDisable` | frontend/js/tour.js:1547 |
+| `tourFadedIn` | frontend/js/tour.js:805 |
+| `tourFrame` | frontend/js/tour.js:730 |
+| `tourLibraryView` | frontend/js/tour.js:928 |
+| `tourNavigate` | frontend/js/tour.js:900 |
+| `tourNext` | frontend/js/tour.js:1388 |
 | `tourOnScreen` | frontend/js/tour.js:121 |
-| `tourOpenFoldsAround` | frontend/js/tour.js:934 |
-| `tourOpenSettings` | frontend/js/tour.js:949 |
+| `tourOpenFoldsAround` | frontend/js/tour.js:961 |
+| `tourOpenSettings` | frontend/js/tour.js:976 |
 | `tourOrigin` | frontend/js/tour.js:287 |
 | `tourOverlap` | frontend/js/tour.js:310 |
-| `tourPinShell` | frontend/js/tour.js:1059 |
+| `tourPinShell` | frontend/js/tour.js:1086 |
 | `tourPlaceFixed` | frontend/js/tour.js:204 |
-| `tourPosition` | frontend/js/tour.js:556 |
-| `tourPrepareSection` | frontend/js/tour.js:993 |
-| `tourReflow` | frontend/js/tour.js:1446 |
-| `tourRender` | frontend/js/tour.js:639 |
+| `tourPosition` | frontend/js/tour.js:583 |
+| `tourPrepareSection` | frontend/js/tour.js:1020 |
+| `tourReflow` | frontend/js/tour.js:1473 |
+| `tourRender` | frontend/js/tour.js:666 |
 | `tourResolve` | frontend/js/tour.js:180 |
-| `tourReveal` | frontend/js/tour.js:1121 |
-| `tourSectionPlace` | frontend/js/tour.js:690 |
-| `tourSheetPlace` | frontend/js/tour.js:621 |
-| `tourShow` | frontend/js/tour.js:1151 |
+| `tourReveal` | frontend/js/tour.js:1148 |
+| `tourSectionPlace` | frontend/js/tour.js:717 |
+| `tourSheetPlace` | frontend/js/tour.js:648 |
+| `tourShow` | frontend/js/tour.js:1178 |
 | `tourSpotlight` | frontend/js/tour.js:490 |
-| `tourStep` | frontend/js/tour.js:1026 |
-| `tourStepsFor` | frontend/js/tour.js:1253 |
-| `tourStrand` | frontend/js/tour.js:1042 |
+| `tourStep` | frontend/js/tour.js:1053 |
+| `tourStepsFor` | frontend/js/tour.js:1280 |
+| `tourStrand` | frontend/js/tour.js:1069 |
 | `tourUsable` | frontend/js/tour.js:190 |
-| `tourVerifyCard` | frontend/js/tour.js:1072 |
+| `tourVerifyCard` | frontend/js/tour.js:1099 |
 | `tourVisible` | frontend/js/tour.js:71 |
-| `tourWaitForTarget` | frontend/js/tour.js:789 |
+| `tourWaitForTarget` | frontend/js/tour.js:816 |
 | `tourWatch` | frontend/js/tour.js:254 |
 | `tourWatchFrame` | frontend/js/tour.js:259 |
-| `tourWhiteboard` | frontend/js/tour.js:913 |
+| `tourWhiteboard` | frontend/js/tour.js:940 |
 
 ### frontend/js/translate-worker.js (6)
 
@@ -33886,7 +33887,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27140)
+## Tests (27142)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37101,6 +37102,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sweep_1004_inbox_bounds.py | 3 |
 | tests/test_sweep_1004_log_scrub_speed.py | 2 |
 | tests/test_sweep_1004_private_entities.py | 1 |
+| tests/test_sweep_boot_quiet_look.py | 1 |
 | tests/test_sweep_hooks_l_ui_75.py | 6 |
 | tests/test_sync_extras.py | 13 |
 | tests/test_sync_lan.py | 15 |
@@ -37258,6 +37260,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_touched_notes.py | 15 |
 | tests/test_tour_busy_l14.py | 6 |
 | tests/test_tour_follow.py | 9 |
+| tests/test_tour_sticky_bar.py | 1 |
 | tests/test_tour_targets.py | 4 |
 | tests/test_tour_visible_ancestors.py | 1 |
 | tests/test_trace_routes_i.py | 5 |
@@ -38075,12 +38078,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:46 |
+| Needs hardware | docs/roadmap/LEDGER.md:45 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:42 |
+| Owner calls | docs/roadmap/LEDGER.md:41 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38260,7 +38263,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:66 |
+| Plan session briefs | docs/roadmap/LEDGER.md:65 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38322,25 +38325,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:82 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:166 |
+| chat | docs/roadmap/LEDGER.md:81 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:165 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:106 |
-| general | docs/roadmap/LEDGER.md:40 |
+| documents | docs/roadmap/LEDGER.md:105 |
+| general | docs/roadmap/LEDGER.md:39 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:70 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:178 |
+| graph | docs/roadmap/LEDGER.md:69 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:177 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:30 |
-| mindmap | docs/roadmap/LEDGER.md:118 |
+| mindmap | docs/roadmap/LEDGER.md:117 |
 | timeline | docs/roadmap/LEDGER.md:35 |
-| timeline | docs/roadmap/LEDGER.md:142 |
+| timeline | docs/roadmap/LEDGER.md:141 |
 | ui-modernisation | docs/roadmap/LEDGER.md:32 |
-| ui-modernisation | docs/roadmap/LEDGER.md:130 |
+| ui-modernisation | docs/roadmap/LEDGER.md:129 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:94 |
+| whiteboard | docs/roadmap/LEDGER.md:93 |
 | world-class | docs/roadmap/LEDGER.md:37 |
-| world-class | docs/roadmap/LEDGER.md:154 |
+| world-class | docs/roadmap/LEDGER.md:153 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
