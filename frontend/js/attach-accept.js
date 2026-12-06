@@ -9,7 +9,7 @@
 (() => {
   const ATTACH_ACCEPT = "image/*,.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.odt,.rtf,.epub,.txt,.text,.log,.csv,.tsv,.md,.markdown,.html,.htm,.json,.xml,.yaml,.yml,.py,.js,.mjs,.cjs,.ts,.tsx,.jsx,.css,.scss,.sass,.styl,.less,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.rb,.php,.swift,.kt,.r,.sh,.bash,.zsh,.sql,.toml,.ini,.cfg,.diff,.patch,.vb,.vbs,.dockerfile,.mk";
   //: A file pasted, dropped or picked into a note box, from settings-wiring.js's `handleFileUpload`.
-  handleFileUpload.run = async function (textarea, files) {
+  const run = async function (textarea, files) {
     // The capture composer is the one place that can stage: it is the only
     // textarea whose content becomes a note with an id a moment later. A
     // document's own editor writes into a document, which has no attachment
@@ -111,5 +111,8 @@
     }
     if (added) pushTextUndo("Added a file", textarea, originalText, textarea.value);
   };
+  //: The desk window has no `handleFileUpload` (capture-upload.js is the app's): without the guard this file threw at
+  //: its first line there and ATTACH_ACCEPT never existed (L-ui-modernisation-350).
+  if (typeof handleFileUpload === "function") handleFileUpload.run = run;
   Object.assign(window, { ATTACH_ACCEPT });
 })();
