@@ -18,6 +18,8 @@ const { boot } = require("./lib.js");
     b.value = k;
     b.dispatchEvent(new Event("change", { bubbles: true }));
   }, process.env.KIND || "atlas");
+  // The companion's code is a lazy bundle: on a loaded CI runner it can arrive after a fixed wait (nm-buddy null on ddf0bda96).
+  await page.waitForFunction(() => document.getElementById("nm-buddy") && typeof nmb !== "undefined", null, { timeout: 20000 });
   await page.waitForTimeout(3500);
   const r = await page.evaluate(async () => {
     const buddy = document.getElementById("nm-buddy");

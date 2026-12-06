@@ -11,6 +11,8 @@ const { boot } = require("./lib.js");
 (async () => {
   const { browser, page, OUT } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 } });
   await page.evaluate((k) => { localStorage.removeItem("nm-buddy-spots"); const b = $("avatar-buddy"); b.value = k; b.dispatchEvent(new Event("change", { bubbles: true })); }, process.env.KIND || "atlas");
+  // The companion's code is a lazy bundle: on a loaded CI runner it can arrive after a fixed wait (nm-buddy null on ddf0bda96).
+  await page.waitForFunction(() => document.getElementById("nm-buddy") && typeof nmb !== "undefined", null, { timeout: 20000 });
   const tabs = (process.env.TABS || "dashboard,notes,chat,graph,library,documents,timeline,reminders").split(",");
   let bad = false;
   for (const tab of tabs) {
