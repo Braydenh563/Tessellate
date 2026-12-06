@@ -747,12 +747,11 @@ function uiStateFingerprint(state) {
 // Write the mirrored keys to the server, coalesced. Debounced because the
 // appearance panel fires a change per slider tick, and a preferences write per
 // tick would be a write per pixel of a corner-radius drag.
-//: The backup copy is held for `UI_STATE_HOLD_MS` and written once, or at once when the page is hidden: a walk of the
+//: The backup copy is held for 15 s and written once, or at once when the page is hidden: a walk of the
 //: tabs wrote it 14 times in 60 s, each a round trip and a database write (L-general-164).
-const UI_STATE_HOLD_MS = 15000;
 function saveUiState() {
   clearTimeout(uiStateSaveTimer);
-  uiStateSaveTimer = setTimeout(flushUiState, UI_STATE_HOLD_MS);
+  uiStateSaveTimer = setTimeout(flushUiState, 15000);
 }
 function flushUiState() {
   uiStateSaveTimer = null;
