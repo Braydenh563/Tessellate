@@ -483,8 +483,6 @@ function initSpaceSwitcher() {
     const open = button.getAttribute("aria-expanded") === "true";
     button.setAttribute("aria-expanded", !open);
     menu.classList.toggle("hidden", open);
-    //: Focus goes into the menu it opens (L-ui-modernisation-338); Escape and a pick hand it back.
-    if (!open) menu.querySelector("button, [role=menuitem], [tabindex]")?.focus({ preventScroll: true });
   });
 
   document.addEventListener("click", (event) => {

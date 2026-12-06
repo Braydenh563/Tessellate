@@ -1,4 +1,6 @@
-"""L-ui-modernisation-340: controls that live in lazy surfaces keep the hit-target floor.
+"""Source text: the sizes are CSS that only a browser measures, so this pins the rules.
+
+L-ui-modernisation-340: controls that live in lazy surfaces keep the hit-target floor.
 
 Measured 2026-12-06 (Fable extras audit): accent swatches 35x35 and Questions source links 30 high at 390, the OCR find
 input 20 high at 1440. Each now carries `--target-min` (28 px, 44 on a touch screen), the floor DESIGN.md's "Hit

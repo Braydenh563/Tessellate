@@ -449,23 +449,11 @@ function nameMarkBuddyShowing() {
 //: seconds, not per keystroke. Callers that need the file check the boolean
 //: `lazyScript` / `ensureModule` resolve with and call this when it is false.
 function lazyLoadFailed(what = "That part of Tessellate") {
-  if (Date.now() - (lazyLoadFailed.at || 0) < 4000) return;
+  if (!navigator.onLine || Date.now() - lazyLoadFailed.at < 4000) return;
   lazyLoadFailed.at = Date.now();
-  //: Offline, the Offline pill and "Can't reach Tessellate" already say so: stay quiet, and say once on return
-  //: that the part can be opened again (L-ui-modernisation-344).
-  if (navigator.onLine === false) {
-    lazyLoadFailed.held = what;
-    return;
-  }
-  toast(`${what} needs a connection the first time. Try again once you are back online.`);
+  //: Offline, the Offline pill already says so: stay quiet (L-ui-modernisation-344).
+  toast(`${what} needs a connection. Try again once online.`);
 }
-
-window.addEventListener("online", () => {
-  if (!lazyLoadFailed.held) return;
-  const what = lazyLoadFailed.held;
-  lazyLoadFailed.held = "";
-  toast(`Back online. ${what} can be opened now.`, "info");
-});
 
 //: **A lazy bundle's "when the page is ready" is now.** A file loaded on first
 //: use missed its `DOMContentLoaded` listener (the Library sub-tabs had no

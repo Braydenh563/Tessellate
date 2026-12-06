@@ -188,24 +188,15 @@ function ocrPaintEmpty(body, hasReading) {
   //: reader installed from here. The text is then saved as typed by hand.
   const actions = document.createElement("div");
   actions.className = "row ocr-empty-actions";
-  const type = document.createElement("button");
-  type.type = "button";
-  type.className = "ghost small";
-  type.id = "ocr-empty-type";
-  setLabel(type, "ph:keyboard Type or paste the text");
-  type.addEventListener("click", () => ocrOpenEdit(true));
-  actions.append(type);
+  const add = (id, label, run) => {
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", id });
+    setLabel(button, label);
+    button.addEventListener("click", run);
+    actions.append(button);
+  };
+  add("ocr-empty-type", "ph:keyboard Type or paste the text", () => ocrOpenEdit(true));
   if (!["tesseract", "rapidocr", "vision", "ocr"].some((reader) => ocrCan(reader))) {
-    const install = document.createElement("button");
-    install.type = "button";
-    install.className = "ghost small";
-    install.id = "ocr-empty-install";
-    setLabel(install, "ph:download-simple Install a reader");
-    install.addEventListener("click", () => {
-      closeOcrWorkspace();
-      revealFeature("extra-row", "rapidocr");
-    });
-    actions.append(install);
+    add("ocr-empty-install", "ph:download-simple Install a reader", () => (closeOcrWorkspace(), revealFeature("extra-row", "rapidocr")));
   }
   box.replaceChildren(icon, title, line, hint, actions);
   ocrReadersLoading.then(ocrSyncCanRead);

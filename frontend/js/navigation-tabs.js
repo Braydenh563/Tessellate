@@ -3,8 +3,7 @@
 
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
-  surfaceBuild(name);
-  toastDropInfo();
+  surfaceBuild(name), infoOff();
   usageCount(`tab:${name}`);
   // Profiled directly: leaving the Graph tab left `graphSimulation` running
   //, it is only ever `.stop()`-ed "before every rebuild" (graph.js), never

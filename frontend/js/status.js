@@ -903,8 +903,8 @@ function toastMerge(box, key, act = null) {
 //: **An informational toast lives with the surface that raised it** (L-ui-modernisation-341): a new one
 //: replaces the last (consecutive commands gave "+1 more"), and a tab change takes them down ("Voice
 //: notes need an add-on" outlived Trim, Rename and Delete on another screen). Errors and actions stay.
-function toastDropInfo(box = $("toast-box")) {
-  [...(box?.children || [])].filter((t) => t.toastInfo).forEach(dismissToast);
+function infoOff() {
+  for (const t of $("toast-box").children) if (t.info) dismissToast(t);
 }
 
 //: Stamps a card for the stack: when it was born, what merges with it, how
@@ -1220,9 +1220,9 @@ const TOAST_LIFE_MS = 6000;
 function toast(message, isError = false, { exempt = false, retry, action = retry && ["Try again", retry] } = {}) {
   //: A read dropped by a space switch (app.js, the request helper) is nothing to report.
   if (isError && String(message).endsWith("Space changed.")) return;
-  const info = isError === "info";
   if (isError === "info" || (isError === true && [...toast.refused].some((m) => String(message).includes(m)))) {
-    isError = false;
+    isError = ""; //: Not false: a notice, replaced by the next and taken down on a tab change.
+    infoOff();
     exempt = true;
   }
   if (!exempt && !isError && notificationsMuted()) return;
@@ -1236,7 +1236,6 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   }, 0);
   const box = toastHost();
   if (toastMerge(box, key, action?.[1] || null)) return;
-  if (info) toastDropInfo(box);
   if (typeof nmbTickArm === "function") nmbTickArm(300); // the perch check looks at a toast soon
   //: An error makes the companion jump (avatars.js).
   if (isError && typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("startle", "error");
@@ -1272,7 +1271,7 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   }
   const timer = setTimeout(() => dismissToast(note), isError ? 9000 : TOAST_LIFE_MS);
   toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : TOAST_LIFE_MS, text: String(message) });
-  note.toastInfo = info;
+  note.info = isError === "";
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
   //: A tap on the words dismisses it, the way a phone's own banners go

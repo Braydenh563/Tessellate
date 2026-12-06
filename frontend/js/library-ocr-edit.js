@@ -418,8 +418,7 @@ onSurface("ocr", () => {
         //: (`readings[].in_regions`, INBOX 421 e): with the reader set to the
         //: model and the sections split from a Tesseract reading, the reader
         //: alone named the wrong field and Delete removed nothing on screen.
-        const typedByHand = !ocrWorkspaceRegions.length;
-    const shown = ocrWorkspaceReadings.find((r) => r.in_regions)?.source;
+        const shown = ocrWorkspaceReadings.find((r) => r.in_regions)?.source;
         const kind = shown
           ? (shown === "tesseract" ? "ocr" : "vision-ocr")
           : (ocrIsLocal(ocrReader()) ? "ocr" : "vision-ocr");
@@ -557,7 +556,7 @@ onSurface("ocr", () => {
       const after = box.value;
       await analyseMediaRow(image, kind, { text: after, edited: true });
       renderLibraryImagesGallery();
-      ocrOfferTextUndo(image, kind, "Edit the reading", typedByHand ? "Saved the text you typed." : "Saved your changes.", before, after, true);
+      ocrOfferTextUndo(image, kind, "Edit the reading", !ocrWorkspaceRegions.length ? "Saved the text you typed." : "Saved your changes.", before, after, true);
       await ocrLoadPage(image, ocrWorkspacePage);
     } catch (error) {
       toast(error.message || voiceLine("failed", "save that"), true);

@@ -1,4 +1,6 @@
-"""L-ui-modernisation-343: sketch canvases are named or hidden; the margin reader is a landmark with plain titles."""
+"""Source text: roles and names are markup a screen reader reads, which pytest has none of.
+
+L-ui-modernisation-343: sketch canvases are named or hidden; the margin reader is a landmark with plain titles."""
 
 from __future__ import annotations
 

@@ -391,12 +391,8 @@
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const data = (await ctx.decodeAudioData(await (await fetch(src)).arrayBuffer())).getChannelData(0);
       ctx.close?.();
-      const size = Math.max(1, Math.floor(data.length / 100));
-      const bars = Array.from({ length: 100 }, (_, i) => {
-        let top = 0;
-        for (let j = i * size; j < Math.min(data.length, (i + 1) * size); j++) top = Math.max(top, Math.abs(data[j]));
-        return top;
-      });
+      const size = Math.floor(data.length / 100) || 1;
+      const bars = Array.from({ length: 100 }, (_, i) => data.subarray(i * size, (i + 1) * size).reduce((top, v) => Math.max(top, Math.abs(v)), 0));
       const loud = Math.max(...bars) || 1;
       return bars.map((v) => Math.round((v / loud) * 100));
     } catch {
