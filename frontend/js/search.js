@@ -284,6 +284,12 @@ function finderResultsRole(results, listing) {
   document.getElementById("finder-input")?.removeAttribute("aria-activedescendant");
 }
 
+//: The list drawn again: its rows, and the Show more button that sits beside it.
+finderRender.clear = function finderClear(results) {
+  results.replaceChildren();
+  results.parentNode.querySelector(":scope > .finder-more")?.remove();
+};
+
 function finderRenderEmpty() {
   const results = document.getElementById("finder-results");
   const summary = document.getElementById("finder-summary");
@@ -494,8 +500,7 @@ function finderRender() {
   if (!results) return;
   finderRenderFilters();
   let rows = finderSorted();
-  results.replaceChildren();
-  results.parentNode.querySelector(":scope > .finder-more")?.remove();
+  finderRender.clear(results);
   finderState.active = -1;
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {

@@ -39,7 +39,7 @@ def test_379_show_more_is_outside_the_listbox():
 
 def test_377_wide_table_scroller_is_a_named_focusable_region():
     text = js("navigation.js")
-    assert "scroller.tabIndex = 0;" in text and 'scroller.setAttribute("aria-label", "Table")' in text
+    assert "box.tabIndex = 0;" in text and 'box.setAttribute("aria-label", "Table")' in text and "tableScroller()" in text
 
 
 def test_383_boards_empty_state_offers_a_board_and_a_mind_map():
@@ -70,3 +70,10 @@ def test_369_help_popover_takes_focus_and_gives_it_back():
 def test_381_graph_dock_takes_the_shared_dock_padding():
     assert '''.graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset''' in CSS and "padding: var(--space-3) var(--space-4);" in CSS
+
+
+def test_375_keyboard_opened_popups_take_focus_in():
+    assert "openNavHistoryMenu.focusFirst = function" in js("navigation.js")
+    assert "openNavHistoryMenu.focusFirst(anchorEl, menu)" in js("navigation.js")
+    assert "openNavHistoryMenu.focusFirst(button, menu)" in js("spaces-find.js")
+    assert "openNavHistoryMenu.focusFirst(button, panel)" in js("chat-attach.js")

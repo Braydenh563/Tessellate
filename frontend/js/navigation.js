@@ -570,12 +570,7 @@ function renderMarkdown(container, text, depth = 0) {
       }
       table.appendChild(tbody);
       // Let wide tables scroll sideways instead of breaking the layout.
-      const scroller = document.createElement("div");
-      scroller.className = "md-table-wrap";
-      //: A box that scrolls sideways is a stop for the keyboard and has a name (axe scrollable-region-focusable).
-      scroller.tabIndex = 0;
-      scroller.setAttribute("role", "region");
-      scroller.setAttribute("aria-label", "Table");
+      const scroller = openNavHistoryMenu.tableScroller();
       scroller.appendChild(table);
       //: The block is the table's own element from the start (so its source line, a digest's
       //: class and every reader of `.md-table-block` find it at once); its bar with Copy,
@@ -946,6 +941,24 @@ function closeNavHistoryMenu() {
 // inline top/left computed here is the same escape-a-container shape
 // `wireEscapedActionMenu` already uses for the Documents kebab, just
 // triggered manually instead of by a class toggle.
+//: The box a wide table scrolls sideways in: a stop for the keyboard, with a name (axe scrollable-region-focusable).
+openNavHistoryMenu.tableScroller = function tableScroller() {
+  const box = document.createElement("div");
+  box.className = "md-table-wrap";
+  box.tabIndex = 0;
+  box.setAttribute("role", "region");
+  box.setAttribute("aria-label", "Table");
+  return box;
+};
+
+//: A popup opened from the keyboard takes focus to its first item, as action menus and Notifications do (L-ui-modernisation-375);
+//: a pointer press leaves focus alone. `:focus-visible` on the opener is how a key press shows.
+openNavHistoryMenu.focusFirst = function focusMenuForKeyboard(opener, menu) {
+  if (!opener?.matches?.(":focus-visible")) return;
+  //: The first one that is drawn: a filter field stays `hidden` until a list is long.
+  [...menu.querySelectorAll('[role^="menuitem"], button, input, a[href]')].find((item) => item.getClientRects().length)?.focus({ preventScroll: true });
+};
+
 async function openNavHistoryMenu(anchorEl) {
   const menu = $("status-nav-history-menu");
   if (!menu || !(await ensureModule("navHistory"))) return;
@@ -976,6 +989,7 @@ async function openNavHistoryMenu(anchorEl) {
   //: of the window, so this is still "always upward"; it is just from the
   //: button rather than from the bar.
   menu.style.bottom = `${Math.round(window.innerHeight - anchor.top + 4)}px`;
+  openNavHistoryMenu.focusFirst(anchorEl, menu);
 }
 
 function paintTabHistory() {
