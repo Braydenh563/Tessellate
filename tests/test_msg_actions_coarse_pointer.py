@@ -1,4 +1,4 @@
-"""L-chat-367: the answer's action row is hit-testable whenever it can be
+"""Source text: the rule is CSS and a hit test needs a real browser pointer (the 1440 probe is in the commit). L-chat-367: the answer's action row is hit-testable whenever it can be
 tapped without a hover first (touch, pen, a hybrid's coarse pointer)."""
 import re
 from pathlib import Path

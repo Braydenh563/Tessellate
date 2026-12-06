@@ -252,9 +252,14 @@ def _item(note: dict, wanted: list[str], start: date | None = None, end: date | 
     return f"- {_day(_made(note))}, [{title}](#/notes/{note['id']}){body}"
 
 
+#: The chip under "3 more are not shown" asks the same question with this on its end (L-chat-368).
+_SHOW_ALL = " (show all)"
+
+
 def _recent_text(ctx: Ctx) -> str:
     #: A window follow-on ("what about last month") is read as the question it restates, not as the typed words (L-chat-251).
-    return " ".join(((ctx.question if ctx.follow_kind == "window" else ctx.asked or ctx.question) or "").split())
+    text = " ".join(((ctx.question if ctx.follow_kind == "window" else ctx.asked or ctx.question) or "").split())
+    return text.removesuffix(_SHOW_ALL)
 
 
 def _read_recent(ctx: Ctx) -> tuple[list[str], date, date, str, str] | None:
@@ -316,14 +321,18 @@ def recent(ctx: Ctx) -> Reply | None:
         return _nothing(ctx, wanted, span, shown) if wanted else None
     hits.sort(key=lambda note: _made(note) or datetime.min, reverse=True)
     head, made, changed = _recent_head(ctx, hits, wanted, span, shown, start, end)
-    shown_made = made[:MAX_LISTED]
-    shown_changed = changed[:max(0, MAX_LISTED - len(shown_made))]
+    everything = (ctx.asked or ctx.question or "").endswith(_SHOW_ALL)
+    cap = len(hits) if everything else MAX_LISTED
+    shown_made = made[:cap]
+    shown_changed = changed[:max(0, cap - len(shown_made))]
     lines = [head, ""] + [_item(note, wanted, start, end) for note in shown_made]
     if shown_changed:
         lines += (["", compose.sentence_case(PHRASES["recent_changed_head"][0].format(span=span))] if made else []) + [_item(note, wanted, start, end) for note in shown_changed]
-    n = len(hits)
-    if n > len(shown_made) + len(shown_changed):
-        lines += ["", pick(ctx.seed, "nt-more", PHRASES["recent_more"]).format(n=n - len(shown_made) - len(shown_changed))]
+    left = len(hits) - len(shown_made) - len(shown_changed)
+    if left > 0:
+        lines += ["", pick(ctx.seed, "nt-more", PHRASES["recent_more"]).format(n=left)]
+        #: The rest is a chip, not a dead end: the same question with every note listed.
+        return Reply("\n".join(lines), asks=[f"{_recent_text(ctx)}{_SHOW_ALL}"])
     return Reply("\n".join(lines))
 
 
