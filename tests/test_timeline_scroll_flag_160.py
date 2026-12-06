@@ -1,4 +1,6 @@
-"""L-general-160: the scroll flag must not restyle the Timeline's 2,000 row shells.
+"""Source text: the cost is a style invalidation in a browser trace, which no unit test can run (L-general-160).
+
+The scroll flag must not restyle the Timeline's 2,000 row shells.
 
 `data-scrolling` on <html> met a rule that names the `li` tag, so every `li` in
 the page (the Timeline's row shells included) was restyled twice per gesture:

@@ -592,8 +592,7 @@ function timelineQuery() {
   return url;
 }
 
-//: The feed's body takes no room while the empty state (or its failure message) shows. A class on the body, not
-//: `:has(+ #timeline-empty:not(.hidden))`: that restyled the whole feed on every row fill (L-general-160).
+//: The body takes no room while the empty state or its failure shows: a class, not a `:has` (restyled the feed per row fill, L-general-160).
 function timelineBodyEmpty(on) {
   $("timeline-empty").previousElementSibling?.classList.toggle("is-empty", on);
 }
