@@ -166,6 +166,7 @@
   //: **The perch check runs when something could have changed** (Brief 34 decision 7): within 1.5s of
   //: input, a resize or a toast, else once in 10s; never hidden or locked (it walked the controls 40 times a minute).
   const NMB_CHECK_IDLE_MS = 10000;
+  const NMB_IDLE_LOOK_MS = 60000;
   //: Armed, not polled (battery, INBOX 1351): one timer that sleeps the full
   //: idle span and shortens only for input or a toast; none in a hidden window.
   const NMB_IDLE_MARK_MS = 120000;
@@ -231,6 +232,7 @@
     const toasting = !!document.querySelector("#toast-box > :not(.hidden)");
     if (!(nmb.away || !document.getElementById("nm-buddy") || K.nameMarkBuddyCurtained())
         && (nmb.checkDue || toasting || now - (nmb.checkedAt || 0) >= NMB_CHECK_IDLE_MS)) {
+      nmb.idleLook = nmb.checkDue || toasting ? 0 : performance.now();
       nmb.checkDue = false;
       nmb.checkedAt = now;
       queueNameMarkBuddyCheck();
@@ -379,7 +381,13 @@
     //: window, same body children, no write to a tab page and no scroll since it found nothing under it.
     const same = `${nmb.x}|${nmb.y}|${nmb.pose}|${nmb.legs}|${innerWidth}x${innerHeight}|${document.body.childElementCount}`;
     const clear = nmb.lastClear;
-    if (clear && clear.same === same && performance.now() - clear.at < 600 && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
+    //: **The timer's look at rest is not repeated over a page that did not change** (L-world-class-928: companionperf's idle
+    //: window caught the ten-second look in about 1 run in 3, 17 to 34ms at 4x of face samples and obstacle reads, against a 0.2ms
+    //: a frame budget): a look the timer alone asked for (`nmb.idleLook`, `nmbTick`; no input, no toast) takes the same guard for
+    //: a minute, not 600ms, so it still looks once a minute for what changes with no write the page's observers see.
+    const idle = nmb.idleLook && performance.now() - nmb.idleLook < 2000;
+    nmb.idleLook = 0;
+    if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
     nmb.lastClear = { same, at: performance.now() };
     //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
     const under = nameMarkBuddyFaceControls(buddy, cut);
