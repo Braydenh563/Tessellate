@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 9 | 0 | 0 | 0 | 9 |
+| ui-modernisation | 0 | 10 | 0 | 0 | 0 | 10 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 27 | 0 | 0 | 0 | 27 |
+| all | 0 | 28 | 0 | 0 | 0 | 28 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -47,6 +47,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-319** `ui-modernisation` open, M: Input and boot lag: update-dialogs.js onload 780 ms, dashboard hover style recalc 948 ms, viewer chips 440 ms, library-links forced layout. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: dashboard boot update-dialogs.js onload 780 ms; pointerout on #dash-grid 952 ms (948 ms style and layout); library-links.js onload 187 ms (forced layout 144); pointerup on span.chip.nm-viewer-act 440 ms; avatars-state.js nameMarkBuddyAfterCleanTask 118 ms; documents inline setTimeout 269 ms
 - [ ] **L-ui-modernisation-320** `ui-modernisation` open, L: Undo and redo for every action: census the gaps, fix them, lint new call sites. From owner 2026-12-06: "everything should be undo or redoable and all navigation should be able to go forward or backward on and viewable in history". Evidence: status.js:1504 offerUndo; Goals Finish lacked Undo until 8fd278a30. Census every state-changing action (create, edit, move, tag, pin, archive, bin, delete, settings, board/doc/mindmap ops) for an Undo toast plus Ctrl+Z and Ctrl+Shift+Z/Ctrl+Y redo; fix gaps; a lint that a new mutating call site offers undo
 - [ ] **L-ui-modernisation-321** `ui-modernisation` open, M: Every navigation goes back and forward and shows in history: census the gaps and fix them. From owner 2026-12-06: "everything should be undo or redoable and all navigation should be able to go forward or backward on and viewable in history". Evidence: nav-history.js (history list), navigation.js:925-945 (history menu). Census every view change (sections, sub-tabs, note/doc/board open, Settings pages, panels, search, graph focus, filters) for a nav history entry with Back/Forward (Alt+Left/Right, mouse buttons, browser back) and a row in the history list; fix gaps; a test over every section and sub-tab
+- [ ] **L-ui-modernisation-322** `ui-modernisation` open, M: Desktop companion Atlas: idle arms and body jitter fast (calm the idle frames: amplitude and rate like the in-app idle), and a pink patch drawn over the mouth. From owner 2026-12-06 with two crops: "desktop companion atlas's arms and body move a lot and rigorously while idle and its arms go up and down a small margin quite fast and a lot. also sometimes it has this pink area on its mouth". Evidence: Windows overlay log: overlay ready, look=masculine, frames=65 at (284, 308) px (core/overlay/runner.py); idle loop jitters the arms up and down at a small amplitude and high rate; crops show a pink patch over the closed mouth line
 
 ## timeline
 
