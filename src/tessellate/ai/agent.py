@@ -880,6 +880,7 @@ def run_agent(
     approved: bool = False,
     must_call: bool = False,
     settle: bool = False,
+    why: str = "",
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -926,6 +927,7 @@ def run_agent(
         named_hosts=_hosts_named(question),
         approved=approved,
         asked=question or "",
+        why=" ".join(str(why or "").split())[:160],
     )
     state.outside = _from_outside(notes)
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)

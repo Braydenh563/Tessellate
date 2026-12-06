@@ -16,6 +16,15 @@
     return `${chatConv?.id || "new"}:${name}`;
   }
 
+  //: Whether "always for this chat" may apply to this card: never a removal, never a card the taint
+  //: guard parked (the turn read outside text), never an online tool. An earlier "always" does not press
+  //: such a card either: a clipped page could otherwise send the notebook out on one old press.
+  // TOOL-ALWAYS-BEGIN
+  function toolConsentRemembers(event) {
+    return !event.removes && !event.tainted && !event.outbound;
+  }
+  // TOOL-ALWAYS-END
+
   //: The tools whose card draws the edit as a suggestion, and where the text it replaces lives.
   const TOOL_CONSENT_EDITS = {
     edit_note: (args) => `/entries/${Number(args.note_id) || 0}`,
@@ -143,14 +152,14 @@
     const allowButton = smallButton("ph:check Allow", "Do this once", () => allow(false), false);
     row.appendChild(allowButton);
     //: Never for a removal: "always" there is how a chat bins twenty notes on one press.
-    if (!event.removes) row.appendChild(smallButton("Allow always for this chat", "Do this, and changes like it in this chat, without asking", () => allow(true)));
+    if (toolConsentRemembers(event)) row.appendChild(smallButton("Allow always for this chat", "Do this, and changes like it in this chat, without asking", () => allow(true)));
     const decline = () => {
       inEditor?.end();
       chatHistoryToSend.settle(card, event, "cancelled");
       toolConsentInstead(card, event);
     };
     row.appendChild(smallButton("Decline", "Don't do this, and say what to do instead", decline));
-    if (!event.removes && toolConsentAlways.has(toolConsentKey(event.name))) return allow(true);
+    if (toolConsentRemembers(event) && toolConsentAlways.has(toolConsentKey(event.name))) return allow(true);
     suggestion = await toolConsentSuggestion(event, contentArea).catch(() => null);
     if (suggestion) {
       suggestion.onChange = () => {

@@ -333,7 +333,7 @@ FRONT_TOPICS: list[dict] = [
             "and Reaches the web; turn one off and it is never "
             "offered, or a whole group with its Turn all off. Every change "
             "asks in the chat: what and why, with Allow, Allow always for this chat "
-            "(never for a removal) and Decline, which asks what instead. An edit "
+            "(never for a removal, a web request, or after Atlas has read outside text) and Decline, which asks what instead. An edit "
             "marks each change to keep or skip. Once Atlas has read a web page, "
             "a file, or a note clipped or imported from outside, every web request asks too. How many are offered at once: Only "
             "what the message needs or Always send all of them, "

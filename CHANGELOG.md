@@ -43,6 +43,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: a confirm card parked after the turn read outside text, and every online tool's card, no longer offers "Allow always for this chat" and is never pressed by an earlier one (L-chat-352).
+- Fixed: the confirm card's "Because you asked" quotes only what the person typed, trimmed, never note or page text from the prompt (L-chat-353).
 - Fixed: command palette: a bare > lists commands, Ctrl+K a second time closes it, and word-start matches outrank mid-word ones (L-ui-modernisation-364).
 - Fixed: light Settings contrast: Packages unavailable cards, the SearXNG state chip and the tour blurbs now reach 4.5:1 (L-ui-modernisation-362).
 - Fixed: the History menu names a tab without its count badge, a reminder's time reads the same in its row and its toasts, and the palette asks "what time?" when it understood the day (L-ui-modernisation-361).

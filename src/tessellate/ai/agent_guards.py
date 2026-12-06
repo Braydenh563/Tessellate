@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import tools
 from tessellate.ai.agent_policy import (
+    _OUTBOUND_TOOLS,
     _RECOVERY_HINTS,
     _WRITE_TOOLS,
     MAX_PARKED_CONFIRMS,
@@ -163,8 +164,10 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     c.state.ran_writes.add(c.name)
     c.state.implied |= {"tag_note"} if c.name == "create_note" and c.arguments.get("tags") else set()  # the card carries the tags
     c.state.parked[c.name] = waiting + 1
-    asked = next((m.get("content") for m in reversed(c.plan.messages) if m.get("role") == "user"), "")  # "why" is the person's own words (L-world-class-181)
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": tools.confirm_label(c.name, c.arguments, c.session), "removes": bool(c.spec and c.spec.destructive), "why": " ".join(str(asked or "").split())[:160]}]
+    #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
+    #: note text and outside text, and a clipped page could write the line that approves its own request.
+    #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": tools.confirm_label(c.name, c.arguments, c.session), "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
 
 
 def _tool_spent(c: _Call) -> _Verdict | None:
