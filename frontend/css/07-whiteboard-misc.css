@@ -17567,10 +17567,11 @@ header#top-bar[data-scrolled="1"],
   #capture .capture-commit-row,
   .agent-monitor > .monitor-header,
   .timeline-table thead th,
-  .doc-prose-panel > .doc-prose-head {
+  .doc-prose-panel > .doc-prose-head,
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
     container-type: scroll-state;
   }
-  @container scroll-state(stuck: top) or scroll-state(stuck: bottom) {
+  @container scroll-state(stuck: top) or scroll-state(stuck: bottom) or scroll-state(stuck: inline-end) {
     #sidebar > .sidebar-head::before,
     .contents-heading::before,
     .timeline-bucket-head::before,
@@ -17579,7 +17580,8 @@ header#top-bar[data-scrolled="1"],
     #capture .capture-commit-row::before,
     .agent-monitor > .monitor-header::before,
     .timeline-table thead th::before,
-    .doc-prose-panel > .doc-prose-head::before {
+    .doc-prose-panel > .doc-prose-head::before,
+    .dgm-dock:has(> .dgm-addsplit) .dgm-more::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -17602,7 +17604,8 @@ header#top-bar[data-scrolled="1"],
   #capture .capture-commit-row,
   .agent-monitor > .monitor-header,
   .timeline-table thead th,
-  .doc-prose-panel > .doc-prose-head {
+  .doc-prose-panel > .doc-prose-head,
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
     background: var(--card);
   }
 }
