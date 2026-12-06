@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9562, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13217, test files 3925, tests 27796, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9563, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13217, test files 3926, tests 27800, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9562)
+## Frontend functions (9563)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -370,35 +370,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list-load.js:151 |
+| `_loadEntries` | frontend/js/notes-list-load.js:160 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:699 |
-| `ensureCardCounts` | frontend/js/notes-list-load.js:511 |
-| `ensureMapChipsFor` | frontend/js/notes-list-load.js:557 |
-| `ensureOneCardCount` | frontend/js/notes-list-load.js:515 |
-| `entryListOrder` | frontend/js/notes-list-load.js:259 |
-| `loadEntries` | frontend/js/notes-list-load.js:140 |
-| `noteFold` | frontend/js/notes-list-load.js:63 |
-| `noteTopicChip` | frontend/js/notes-list-load.js:438 |
-| `notesListIdle` | frontend/js/notes-list-load.js:57 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:692 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:609 |
-| `notesRailSync` | frontend/js/notes-list-load.js:620 |
-| `notesRailWanted` | frontend/js/notes-list-load.js:637 |
-| `paintEntriesProgress` | frontend/js/notes-list-load.js:85 |
-| `referenceCountChip` | frontend/js/notes-list-load.js:367 |
-| `referenceCountText` | frontend/js/notes-list-load.js:355 |
-| `refreshEntries` | frontend/js/notes-list-load.js:267 |
-| `reminderCountChip` | frontend/js/notes-list-load.js:410 |
-| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:118 |
-| `renderNotesRail` | frontend/js/notes-list-load.js:656 |
-| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:133 |
-| `scheduleNotesRail` | frontend/js/notes-list-load.js:632 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:705 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:708 |
+| `ensureCardCounts` | frontend/js/notes-list-load.js:520 |
+| `ensureMapChipsFor` | frontend/js/notes-list-load.js:566 |
+| `ensureOneCardCount` | frontend/js/notes-list-load.js:524 |
+| `entryListOrder` | frontend/js/notes-list-load.js:268 |
+| `loadEntries` | frontend/js/notes-list-load.js:149 |
+| `noteFold` | frontend/js/notes-list-load.js:72 |
+| `noteTopicChip` | frontend/js/notes-list-load.js:447 |
+| `notesListIdle` | frontend/js/notes-list-load.js:66 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:701 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:618 |
+| `notesRailSync` | frontend/js/notes-list-load.js:629 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:646 |
+| `paintEntriesProgress` | frontend/js/notes-list-load.js:94 |
+| `referenceCountChip` | frontend/js/notes-list-load.js:376 |
+| `referenceCountText` | frontend/js/notes-list-load.js:364 |
+| `refreshEntries` | frontend/js/notes-list-load.js:276 |
+| `reminderCountChip` | frontend/js/notes-list-load.js:419 |
+| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:127 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:665 |
+| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:142 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:641 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:714 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
-| `syncNotesRailToggle` | frontend/js/notes-list-load.js:645 |
-| `topicRepeatsTag` | frontend/js/notes-list-load.js:432 |
-| `warmNoteFilterIndex` | frontend/js/notes-list-load.js:74 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:654 |
+| `topicRepeatsTag` | frontend/js/notes-list-load.js:441 |
+| `warmNoteFilterIndex` | frontend/js/notes-list-load.js:83 |
 
 ### frontend/js/capture-ask.js (43)
 
@@ -712,57 +712,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addReminder` | frontend/js/shell-reminders.js:1569 |
+| `addReminder` | frontend/js/shell-reminders.js:1572 |
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:870 |
-| `curtainShell` | frontend/js/shell-reminders.js:1711 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1620 |
+| `clipText` | frontend/js/shell-reminders.js:873 |
+| `curtainShell` | frontend/js/shell-reminders.js:1714 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1623 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:464 |
 | `glideStrip` | frontend/js/shell-reminders.js:331 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1735 |
-| `loadReminders` | frontend/js/shell-reminders.js:965 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1738 |
+| `loadReminders` | frontend/js/shell-reminders.js:968 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:539 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:614 |
-| `notePreviewText` | frontend/js/shell-reminders.js:905 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1515 |
+| `notePreviewText` | frontend/js/shell-reminders.js:908 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1518 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:646 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1341 |
-| `presetDate` | frontend/js/shell-reminders.js:1403 |
-| `previewBlocks` | frontend/js/shell-reminders.js:897 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1675 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1536 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1383 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1524 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1378 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1070 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1062 |
-| `reminderItem` | frontend/js/shell-reminders.js:1152 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1560 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1548 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1358 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1344 |
+| `presetDate` | frontend/js/shell-reminders.js:1406 |
+| `previewBlocks` | frontend/js/shell-reminders.js:900 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1678 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1539 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1386 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1527 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1381 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1073 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1065 |
+| `reminderItem` | frontend/js/shell-reminders.js:1155 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1563 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1551 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1361 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:291 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:784 |
-| `setDue` | frontend/js/shell-reminders.js:1452 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:787 |
+| `setDue` | frontend/js/shell-reminders.js:1455 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:880 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1466 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:883 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1469 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:435 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1458 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:697 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1461 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:700 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:250 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabCentreSpace` | frontend/js/shell-reminders.js:181 |
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1396 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1478 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1117 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:831 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:857 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:848 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1399 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1481 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1120 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:834 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:860 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:851 |
 
 ### frontend/js/markdown.js (33)
 
@@ -1574,69 +1574,70 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderUnfinishedWidget` | frontend/js/dashboard-activity.js:358 |
 | `undoActorFrom` | frontend/js/dashboard-activity.js:191 |
 
-### frontend/js/timeline.js (59)
+### frontend/js/timeline.js (60)
 
 | Name | File:line |
 |---|---|
-| `appendTimelineRows` | frontend/js/timeline.js:875 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1565 |
-| `closeTimelineRow` | frontend/js/timeline.js:1760 |
-| `dailyNotePair` | frontend/js/timeline.js:1235 |
+| `appendTimelineRows` | frontend/js/timeline.js:882 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1573 |
+| `closeTimelineRow` | frontend/js/timeline.js:1768 |
+| `dailyNotePair` | frontend/js/timeline.js:1243 |
 | `dailyNoteTitle` | frontend/js/timeline.js:198 |
-| `fillTimelineBandOptions` | frontend/js/timeline.js:927 |
-| `focusTimelineRow` | frontend/js/timeline.js:1710 |
-| `newTimelineWindow` | frontend/js/timeline.js:835 |
-| `openDayPage` | frontend/js/timeline.js:1200 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1773 |
-| `openTodaysPage` | frontend/js/timeline.js:1188 |
-| `paintTimeline` | frontend/js/timeline.js:990 |
-| `paintTimelineFeed` | frontend/js/timeline.js:1033 |
-| `renderTimeline` | frontend/js/timeline.js:595 |
-| `renderTimelineDayStrip` | frontend/js/timeline.js:1320 |
+| `fillTimelineBandOptions` | frontend/js/timeline.js:934 |
+| `focusTimelineRow` | frontend/js/timeline.js:1718 |
+| `newTimelineWindow` | frontend/js/timeline.js:842 |
+| `openDayPage` | frontend/js/timeline.js:1208 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1781 |
+| `openTodaysPage` | frontend/js/timeline.js:1196 |
+| `paintTimeline` | frontend/js/timeline.js:997 |
+| `paintTimelineFeed` | frontend/js/timeline.js:1041 |
+| `renderTimeline` | frontend/js/timeline.js:600 |
+| `renderTimelineDayStrip` | frontend/js/timeline.js:1328 |
 | `renderTimelineKinds` | frontend/js/timeline.js:368 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1476 |
-| `renderTimelineRecall` | frontend/js/timeline.js:679 |
-| `shortDate` | frontend/js/timeline.js:1824 |
-| `startDayNote` | frontend/js/timeline.js:1266 |
-| `startTodaysNote` | frontend/js/timeline.js:1262 |
-| `syncTimelineFilterChip` | frontend/js/timeline.js:957 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1484 |
+| `renderTimelineRecall` | frontend/js/timeline.js:686 |
+| `shortDate` | frontend/js/timeline.js:1832 |
+| `startDayNote` | frontend/js/timeline.js:1274 |
+| `startTodaysNote` | frontend/js/timeline.js:1270 |
+| `syncTimelineFilterChip` | frontend/js/timeline.js:964 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:424 |
-| `syncTimelineYears` | frontend/js/timeline.js:732 |
-| `timelineAheadBuckets` | frontend/js/timeline.js:1089 |
+| `syncTimelineYears` | frontend/js/timeline.js:739 |
+| `timelineAheadBuckets` | frontend/js/timeline.js:1097 |
 | `timelineAutoScale` | frontend/js/timeline.js:479 |
+| `timelineBodyEmpty` | frontend/js/timeline.js:596 |
 | `timelineBucketKey` | frontend/js/timeline.js:231 |
 | `timelineBucketLabel` | frontend/js/timeline.js:248 |
-| `timelineBucketSection` | frontend/js/timeline.js:1103 |
-| `timelineCountLine` | frontend/js/timeline.js:809 |
+| `timelineBucketSection` | frontend/js/timeline.js:1111 |
+| `timelineCountLine` | frontend/js/timeline.js:816 |
 | `timelineDailyNote` | frontend/js/timeline.js:215 |
-| `timelineDayKeys` | frontend/js/timeline.js:1420 |
-| `timelineDayLabel` | frontend/js/timeline.js:1315 |
-| `timelineDayPages` | frontend/js/timeline.js:1299 |
-| `timelineDayShift` | frontend/js/timeline.js:1256 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1874 |
-| `timelineFocusFirstIn` | frontend/js/timeline.js:866 |
+| `timelineDayKeys` | frontend/js/timeline.js:1428 |
+| `timelineDayLabel` | frontend/js/timeline.js:1323 |
+| `timelineDayPages` | frontend/js/timeline.js:1307 |
+| `timelineDayShift` | frontend/js/timeline.js:1264 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1882 |
+| `timelineFocusFirstIn` | frontend/js/timeline.js:873 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:334 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1463 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1471 |
 | `timelineKindChoice` | frontend/js/timeline.js:312 |
-| `timelineKindsText` | frontend/js/timeline.js:798 |
-| `timelineLoadMore` | frontend/js/timeline.js:757 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1530 |
-| `timelineMonthShift` | frontend/js/timeline.js:1457 |
-| `timelineMonthStart` | frontend/js/timeline.js:1453 |
+| `timelineKindsText` | frontend/js/timeline.js:805 |
+| `timelineLoadMore` | frontend/js/timeline.js:764 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1538 |
+| `timelineMonthShift` | frontend/js/timeline.js:1465 |
+| `timelineMonthStart` | frontend/js/timeline.js:1461 |
 | `timelineQuery` | frontend/js/timeline.js:565 |
 | `timelineResolvedScale` | frontend/js/timeline.js:506 |
 | `timelineRow` | frontend/js/timeline.js:127 |
-| `timelineRowByKey` | frontend/js/timeline.js:859 |
-| `timelineRowElement` | frontend/js/timeline.js:1593 |
-| `timelineRowEls` | frontend/js/timeline.js:854 |
-| `timelineRowGroups` | frontend/js/timeline.js:913 |
+| `timelineRowByKey` | frontend/js/timeline.js:866 |
+| `timelineRowElement` | frontend/js/timeline.js:1601 |
+| `timelineRowEls` | frontend/js/timeline.js:861 |
+| `timelineRowGroups` | frontend/js/timeline.js:920 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
 | `timelineScaleChoice` | frontend/js/timeline.js:463 |
-| `timelineStepScale` | frontend/js/timeline.js:1793 |
-| `timelineUnitText` | frontend/js/timeline.js:792 |
-| `timelineVisibleRows` | frontend/js/timeline.js:970 |
+| `timelineStepScale` | frontend/js/timeline.js:1801 |
+| `timelineUnitText` | frontend/js/timeline.js:799 |
+| `timelineVisibleRows` | frontend/js/timeline.js:977 |
 | `toggleTimelineKind` | frontend/js/timeline.js:443 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1734 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1742 |
 
 ### frontend/js/timeline-scrubber.js (21)
 
@@ -9786,53 +9787,53 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `paintTimelineCalendar` | frontend/js/timeline-calendar.js:183 |
-| `timelineCalAdd` | frontend/js/timeline-calendar.js:828 |
-| `timelineCalCell` | frontend/js/timeline-calendar.js:433 |
-| `timelineCalCellHead` | frontend/js/timeline-calendar.js:540 |
+| `timelineCalAdd` | frontend/js/timeline-calendar.js:830 |
+| `timelineCalCell` | frontend/js/timeline-calendar.js:435 |
+| `timelineCalCellHead` | frontend/js/timeline-calendar.js:542 |
 | `timelineCalDate` | frontend/js/timeline-calendar.js:79 |
-| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:390 |
+| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:392 |
 | `timelineCalDays` | frontend/js/timeline-calendar.js:131 |
-| `timelineCalDots` | frontend/js/timeline-calendar.js:561 |
-| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:864 |
-| `timelineCalDragOver` | frontend/js/timeline-calendar.js:852 |
-| `timelineCalDragStart` | frontend/js/timeline-calendar.js:843 |
-| `timelineCalDraw` | frontend/js/timeline-calendar.js:221 |
-| `timelineCalDrop` | frontend/js/timeline-calendar.js:871 |
-| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:839 |
+| `timelineCalDots` | frontend/js/timeline-calendar.js:563 |
+| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:866 |
+| `timelineCalDragOver` | frontend/js/timeline-calendar.js:854 |
+| `timelineCalDragStart` | frontend/js/timeline-calendar.js:845 |
+| `timelineCalDraw` | frontend/js/timeline-calendar.js:223 |
+| `timelineCalDrop` | frontend/js/timeline-calendar.js:873 |
+| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:841 |
 | `timelineCalFetch` | frontend/js/timeline-calendar.js:115 |
-| `timelineCalFill` | frontend/js/timeline-calendar.js:473 |
-| `timelineCalFit` | frontend/js/timeline-calendar.js:490 |
-| `timelineCalFocus` | frontend/js/timeline-calendar.js:809 |
-| `timelineCalGlyph` | frontend/js/timeline-calendar.js:586 |
-| `timelineCalHead` | frontend/js/timeline-calendar.js:313 |
-| `timelineCalItem` | frontend/js/timeline-calendar.js:597 |
-| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:793 |
-| `timelineCalKeys` | frontend/js/timeline-calendar.js:767 |
-| `timelineCalMonth` | frontend/js/timeline-calendar.js:398 |
-| `timelineCalMore` | frontend/js/timeline-calendar.js:461 |
-| `timelineCalMoreHint` | frontend/js/timeline-calendar.js:271 |
-| `timelineCalMount` | frontend/js/timeline-calendar.js:307 |
-| `timelineCalMove` | frontend/js/timeline-calendar.js:721 |
-| `timelineCalMovePage` | frontend/js/timeline-calendar.js:913 |
-| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:886 |
-| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:698 |
-| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:671 |
-| `timelineCalPick` | frontend/js/timeline-calendar.js:689 |
+| `timelineCalFill` | frontend/js/timeline-calendar.js:475 |
+| `timelineCalFit` | frontend/js/timeline-calendar.js:492 |
+| `timelineCalFocus` | frontend/js/timeline-calendar.js:811 |
+| `timelineCalGlyph` | frontend/js/timeline-calendar.js:588 |
+| `timelineCalHead` | frontend/js/timeline-calendar.js:315 |
+| `timelineCalItem` | frontend/js/timeline-calendar.js:599 |
+| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:795 |
+| `timelineCalKeys` | frontend/js/timeline-calendar.js:769 |
+| `timelineCalMonth` | frontend/js/timeline-calendar.js:400 |
+| `timelineCalMore` | frontend/js/timeline-calendar.js:463 |
+| `timelineCalMoreHint` | frontend/js/timeline-calendar.js:273 |
+| `timelineCalMount` | frontend/js/timeline-calendar.js:309 |
+| `timelineCalMove` | frontend/js/timeline-calendar.js:723 |
+| `timelineCalMovePage` | frontend/js/timeline-calendar.js:915 |
+| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:888 |
+| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:700 |
+| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:673 |
+| `timelineCalPick` | frontend/js/timeline-calendar.js:691 |
 | `timelineCalRange` | frontend/js/timeline-calendar.js:93 |
-| `timelineCalRefocus` | frontend/js/timeline-calendar.js:292 |
-| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:663 |
-| `timelineCalShowToday` | frontend/js/timeline-calendar.js:282 |
+| `timelineCalRefocus` | frontend/js/timeline-calendar.js:294 |
+| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:665 |
+| `timelineCalShowToday` | frontend/js/timeline-calendar.js:284 |
 | `timelineCalSpan` | frontend/js/timeline-calendar.js:85 |
 | `timelineCalSpanKeys` | frontend/js/timeline-calendar.js:67 |
-| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:362 |
-| `timelineCalStop` | frontend/js/timeline-calendar.js:425 |
-| `timelineCalTimed` | frontend/js/timeline-calendar.js:535 |
+| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:364 |
+| `timelineCalStop` | frontend/js/timeline-calendar.js:427 |
+| `timelineCalTimed` | frontend/js/timeline-calendar.js:537 |
 | `timelineCalUrl` | frontend/js/timeline-calendar.js:107 |
-| `timelineCalWeek` | frontend/js/timeline-calendar.js:616 |
-| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:650 |
-| `timelineCalendarOn` | frontend/js/timeline-calendar.js:744 |
-| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:756 |
-| `timelineCalendarToday` | frontend/js/timeline-calendar.js:735 |
+| `timelineCalWeek` | frontend/js/timeline-calendar.js:618 |
+| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:652 |
+| `timelineCalendarOn` | frontend/js/timeline-calendar.js:746 |
+| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:758 |
+| `timelineCalendarToday` | frontend/js/timeline-calendar.js:737 |
 
 ### frontend/js/timeline-detail.js (2)
 
@@ -15497,17 +15498,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | 7. Meta looks like meta | frontend/css/07-whiteboard-misc.css:3554 |
 | 8. A panel head is identity, one fact, then the actions, and it does not | frontend/css/01-forms-settings.css:1115 |
 | A CALMER TOP, NOTHING TAKEN AWAY (Full view) | frontend/css/03-dashboard-widgets.css:4844 |
-| A card's date is in the same corner on every card (INBOX 719) | frontend/css/07-whiteboard-misc.css:17200 |
+| A card's date is in the same corner on every card (INBOX 719) | frontend/css/07-whiteboard-misc.css:17189 |
 | A chip's x: a round target inset evenly (INBOX 403) | frontend/css/07-whiteboard-misc.css:14020 |
 | A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/07-whiteboard-misc.css:15832 |
 | A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:556 |
 | A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:14765 |
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1246 |
-| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:16886 |
+| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:16875 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:9088 |
 | A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3424 |
-| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17326 |
-| A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17182 |
+| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17315 |
+| A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17171 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2850 |
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4100 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14779 |
@@ -15557,15 +15558,15 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ocean: cool teal and deep blue. Crisp rather than cosy. | frontend/css/05-sidebars-themes.css:3133 |
 | On paper (DOCUMENTS_PLAN Phase 5 item 4, the print stylesheet) | frontend/css/09-editor.css:1032 |
 | On this day | frontend/css/03-dashboard-widgets.css:4621 |
-| One sidebar row recipe for every rail (INBOX 702) | frontend/css/07-whiteboard-misc.css:17149 |
-| One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:17236 |
+| One sidebar row recipe for every rail (INBOX 702) | frontend/css/07-whiteboard-misc.css:17138 |
+| One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:17225 |
 | PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:8192 |
 | Parchment: paper, ink and a little gold. Made for long writing. | frontend/css/05-sidebars-themes.css:3060 |
 | Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5868 |
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1252 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:805 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:935 |
-| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:17718 |
+| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:17707 |
 | Phase 11 item 12: one bar at the foot of a phone, not two | frontend/css/09-editor.css:1424 |
 | Phase 11 item 12: the status bar on a tablet is a touch bar | frontend/css/09-editor.css:1407 |
 | Phase 11 item 1: the phone top bar is three controls, not six | frontend/css/10-responsive.css:423 |
@@ -15589,7 +15590,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:9371 |
 | Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9778 |
 | Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6802 |
-| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:16450 |
+| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:16439 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3363 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1523 |
 | Rules that used to be inline style="" attributes. | frontend/css/06-timeline-dialogs.css:726 |
@@ -15621,7 +15622,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:13318 |
 | The bordered card | frontend/css/popup-anatomy-lazy.css:59 |
 | The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:13707 |
-| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:16791 |
+| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:16780 |
 | The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6050 |
 | The connection pill's menu button, concentric with the pill | frontend/css/07-whiteboard-misc.css:9560 |
 | The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:14329 |
@@ -15640,7 +15641,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:3965 |
 | The selection bar's AI row (editor-inline-ai.js) | frontend/css/07-whiteboard-misc.css:6458 |
 | The surface model pickers on a phone | frontend/css/07-whiteboard-misc.css:14244 |
-| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:17702 |
+| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:17691 |
 | The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:690 |
 | The two dialogs reported as off the modal recipe | frontend/css/07-whiteboard-misc.css:4067 |
 | The two rows that still wrapped at 1024 | frontend/css/07-whiteboard-misc.css:5038 |
@@ -15674,7 +15675,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Wrap and zoom sweep of the mind map and the Dashboard (owner, 2026-11-11) | frontend/css/07-whiteboard-misc.css:2796 |
 | Writing pace | frontend/css/03-dashboard-widgets.css:4630 |
 | [[wiki links]] | frontend/css/05-sidebars-themes.css:833 |
-| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:17898 |
+| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:17887 |
 | `.seg-multi`: one well, independent toggles | frontend/css/03-dashboard-widgets.css:413 |
 | `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1997 |
 | a Files row's facts line, one register (INBOX 421 f) | frontend/css/library-lazy.css:9128 |
@@ -15721,19 +15722,19 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | assistant message layout | frontend/css/05-sidebars-themes.css:4313 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2973 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18173 |
-| back / forward through pages | frontend/css/00-tokens-shell.css:3304 |
+| back / forward through pages | frontend/css/00-tokens-shell.css:3303 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2765 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:90 |
 | band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:9684 |
 | band 3 (600 to 820): the tab strip fits on its own row | frontend/css/10-responsive.css:13 |
 | band 3: 600-820, iPad portrait, and the sheet that band 4 inherits | frontend/css/07-whiteboard-misc.css:9906 |
-| band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:16162 |
+| band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:16151 |
 | band 4: an icon-only chip is still a target (Phase 11) | frontend/css/07-whiteboard-misc.css:14132 |
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:10254 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:246 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1367 |
 | board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19305 |
-| boot splash | frontend/css/00-tokens-shell.css:3326 |
+| boot splash | frontend/css/00-tokens-shell.css:3325 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1326 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2851 |
 | chat dock density pass (§37C) | frontend/css/04-chat-dock-appearance.css:1339 |
@@ -15796,16 +15797,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1273 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:50 |
 | motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:394 |
-| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:16273 |
+| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:16262 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
 | motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:17779 |
-| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:16344 |
+| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:16333 |
 | motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/07-whiteboard-misc.css:10221 |
 | motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:17774 |
 | motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:15976 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/01-forms-settings.css:2569 |
-| motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:16388 |
-| motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:16426 |
+| motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:16377 |
+| motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:16415 |
 | moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16119 |
 | moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14574 |
 | moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:8778 |
@@ -15842,7 +15843,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15905 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5034 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2244 |
-| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3481 |
+| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3480 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1803 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2150 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10684 |
@@ -15874,7 +15875,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2000 |
 | status and foot | frontend/css/sketch-pad.css:520 |
 | sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19169 |
-| tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2727 |
+| tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2726 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:905 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5598 |
@@ -15910,7 +15911,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the assistant's head and its three verbs (the owner, 2026-09-24: | frontend/css/04-chat-dock-appearance.css:4839 |
 | the assistant's three verbs (INBOX 192) | frontend/css/library-lazy.css:8674 |
 | the attachment card (INBOX 440 (2), DESIGN.md "A file attached to a | frontend/css/05-sidebars-themes.css:488 |
-| the bar's three zones | frontend/css/00-tokens-shell.css:2434 |
+| the bar's three zones | frontend/css/00-tokens-shell.css:2433 |
 | the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:115 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:1154 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:5200 |
@@ -15955,7 +15956,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:15362 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:13360 |
 | the formatting strip says what the caret is already in | frontend/css/09-editor.css:1133 |
-| the glass card | frontend/css/00-tokens-shell.css:3006 |
+| the glass card | frontend/css/00-tokens-shell.css:3005 |
 | the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:10274 |
 | the graph's floating controls clear its New note (INBOX 430) | frontend/css/03-dashboard-widgets.css:3828 |
 | the graph's legend: one container, not a pill in a box | frontend/css/03-dashboard-widgets.css:3813 |
@@ -15982,7 +15983,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the overview strip | frontend/css/library-lazy.css:48 |
 | the pad | frontend/css/sketch-pad.css:42 |
 | the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:11706 |
-| the page shell (§35L) | frontend/css/00-tokens-shell.css:2822 |
+| the page shell (§35L) | frontend/css/00-tokens-shell.css:2821 |
 | the palette on a touch screen (INBOX 464) | frontend/css/05-sidebars-themes.css:1225 |
 | the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5241 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3619 |
@@ -16000,9 +16001,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the settings sheet takes the touch floor | frontend/css/01-forms-settings.css:5747 |
 | the spine | frontend/css/library-lazy.css:241 |
 | the spine on the other edge (MINDMAP_PLAN.md §13e) | frontend/css/07-whiteboard-misc.css:8357 |
-| the status bar (§36D) | frontend/css/00-tokens-shell.css:2352 |
+| the status bar (§36D) | frontend/css/00-tokens-shell.css:2351 |
 | the status bar from 820 to 959: one item fewer | frontend/css/10-responsive.css:483 |
-| the status bar on a small phone | frontend/css/00-tokens-shell.css:2679 |
+| the status bar on a small phone | frontend/css/00-tokens-shell.css:2678 |
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1147 |
 | the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4292 |
@@ -16029,10 +16030,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | top bar polish | frontend/css/05-sidebars-themes.css:4268 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1684 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:10167 |
-| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:17386 |
+| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:17375 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1960 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:983 |
-| what a wide screen is for | frontend/css/00-tokens-shell.css:2832 |
+| what a wide screen is for | frontend/css/00-tokens-shell.css:2831 |
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:375 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1413 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5431 |
@@ -16046,14 +16047,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
 | File | Lines |
 |---|---|
-| frontend/css/00-tokens-shell.css | 3511 |
+| frontend/css/00-tokens-shell.css | 3510 |
 | frontend/css/01-forms-settings.css | 6846 |
 | frontend/css/02-chat-graph.css | 5520 |
 | frontend/css/03-dashboard-widgets.css | 5282 |
 | frontend/css/04-chat-dock-appearance.css | 6702 |
 | frontend/css/05-sidebars-themes.css | 6116 |
 | frontend/css/06-timeline-dialogs.css | 3764 |
-| frontend/css/07-whiteboard-misc.css | 17956 |
+| frontend/css/07-whiteboard-misc.css | 17945 |
 | frontend/css/09-editor.css | 1716 |
 | frontend/css/10-responsive.css | 633 |
 | frontend/css/agent-runs-lazy.css | 223 |
@@ -34388,7 +34389,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27796)
+## Tests (27800)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37849,6 +37850,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_timeline_recall_hold.py | 2 |
 | tests/test_timeline_render_superseded.py | 1 |
 | tests/test_timeline_scroll_160.py | 1 |
+| tests/test_timeline_scroll_flag_160.py | 4 |
 | tests/test_timeline_span_ask.py | 3 |
 | tests/test_timeline_span_digest.py | 16 |
 | tests/test_timeline_spans.py | 6 |
