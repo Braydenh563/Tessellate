@@ -1,4 +1,6 @@
-"""A diagram on a phone (audit 2026-12-06 rows 3, 4 and 14; L-documents-127, 128, 138).
+"""Source text: the diagram bar's phone layout is CSS and a click handler in the browser, which pytest cannot lay out; the measured sweep is named below and these pins keep its fixes from being removed.
+
+A diagram on a phone (audit 2026-12-06 rows 3, 4 and 14; L-documents-127, 128, 138).
 
 Measured at 390x844 before (`scratchpad/d1206docs/phone3.js`, untracked): List set
 `aria-pressed` and changed nothing on screen; the flowchart's menu lay at x 334 to 378

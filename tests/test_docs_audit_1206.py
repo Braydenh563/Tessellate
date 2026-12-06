@@ -1,4 +1,6 @@
-"""Small fixes from the documents audit of 2026-12-06 (rows 8 to 21; L-documents-132 to 145).
+"""Source text: each row is a rendered-UI or keyboard behaviour that needs a browser, so these tests pin the source lines that fixed it.
+
+Small fixes from the documents audit of 2026-12-06 (rows 8 to 21; L-documents-132 to 145).
 
 Each test names its row and the measured line it replaced; sweeps are in
 `scratchpad/d1206docs/` (untracked).

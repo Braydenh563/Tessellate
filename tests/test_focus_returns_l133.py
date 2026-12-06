@@ -1,4 +1,6 @@
-"""Focus goes back where it came from after a rename, a copy and Replace (L-documents-133).
+"""Source text: focus restoration is browser behaviour that pytest cannot drive, so these tests pin the source that restores it.
+
+Focus goes back where it came from after a rename, a copy and Replace (L-documents-133).
 
 Measured before the fix (scratchpad sweep focusprobe.js, 1440x900): naming a box on the
 picture (Enter, type, Enter) left focus on BODY; Copy as Mermaid and Copy as SVG in the

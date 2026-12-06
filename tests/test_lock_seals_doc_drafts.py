@@ -1,4 +1,6 @@
-"""A lock seals the unsaved document copies and the undo store (L-documents-125).
+"""Source text: the unlock bundle runs in the browser, so this loads the real vault-unlock.js under node with fakes and reads what it seals.
+
+A lock seals the unsaved document copies and the undo store (L-documents-125).
 
 The audit of 2026-12-06 found `doc-edit-drafts` (documents-surface.js) still in
 localStorage, in plain text, after Lock: note drafts were sealed, document
