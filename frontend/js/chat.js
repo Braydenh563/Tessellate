@@ -183,6 +183,14 @@ async function copyToClipboard(text, button) {
 //: newest. Everything after the question is removed first, an answer
 //: regenerated in the middle of a thread that keeps the turns built on the old
 //: one is a transcript that contradicts itself.
+//: The open act done (L-chat-313): a turn that named one thing with an open verb ('Open “Lecture”',
+//: typed or a chip) carries `open_now`, and the page opens it as the turn arrives. Chat, Ask and the
+//: palette call this from their live `onPanel`; a reloaded turn draws its button only.
+function replyOpenNow(event) {
+  const item = event?.panel === "open_items" && event.open_now ? (event.items || [])[0] : null;
+  if (item) ensureModule("libraryList").catch(() => {}).then(() => openLibraryItem({ kind: item.kind, id: item.id }));
+}
+
 const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").then(() => regenerateFrom(bubble, opts));
 
 //: How many times the last question has been asked again (`retries`, kept on

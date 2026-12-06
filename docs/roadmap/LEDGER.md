@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
-| chat | 0 | 6 | 0 | 0 | 0 | 6 |
+| chat | 0 | 5 | 0 | 0 | 0 | 5 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 25 | 0 | 0 | 0 | 25 |
+| all | 0 | 24 | 0 | 0 | 0 | 24 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -25,7 +25,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## chat
 - [ ] **L-chat-308** `chat` open, M: Composer: topic answer for 'classes and study notes' cites 2 of 11+ notes, misses the defining note and says nothing on assessments though two notes have them. From owner 2026-12-06 (4 screenshots, Ask, model off). Evidence: Owner: 'is this a correct response by the composer or should it have mentioned and talked about more notes'. Query 'classes and study notes', Default (off): answer 'You have two notes about classes study.' cites only #1 (three cloud computing lectures) and #2 (design class for prototyping) while Matching records lists 11+ on-topic Courses & Study notes. Wrong: (a) count says two; (b) the defining note #3 'one IT subject and three Design subjects ... this semester at university' is not led with or mentioned; (c) 'Nothing yet on assessments or due dates' is false: #5 'Uni is done ... final assignment on friday at 3:30am' (Mentions 30 Oct) and #10 'need to lock-in for my assignments'; (d) omits #4 uni days Tuesday and Thursday, #8 CAB432 LLM Agents lecture slides PDF, #5 uni finished, #11 cloud computing definition; (e) copy: 'about classes study' (query with words dropped), 'you had design class' (missing article); (f) 'Follow-up of classes and study notes' points at the same question just asked. Fix the class: topic summary reads every on-topic record (CHAT_PLAN decision 75 parity), leads with the defining note, never asserts an absence the records contradict, names the subject in the user's words.
-- [ ] **L-chat-309** `chat` open, S: Composer: a document named in a date answer is plain bold text, not a link, and is missing from Matching records. From owner 2026-12-06 (screenshot, Ask, model off, 'what did I write on november 11'). Evidence: Owner: 'can I access that diagram?? did I delete it?? does it still exist??'. The date answer lists 'Document **Diagram 2026-11-11 07:10 l0xb** (11 November)' as bold text: no link, no citation, absent from Matching records (1 record) and 'Cites 1 note'. The document exists (documents_repo.made_between skips binned and shelved, repo/documents.py:162). composer_answer.py:178 name() emits a ('title', text, id) part; for a kind=document view (api/chat_pool.py:644 _document_row) it must render as a link that opens the document, and the document belongs in the records and citations beside the notes. Fix the class: every document, board or map an answer names opens on click.
 - [ ] **L-chat-311** `chat` open, S: Blocking POST /chat answers 500 on composed no-match turns; one meta shape validated on both paths. From Fable backend audit 2026-12-06. Evidence: api/chat_service.py:222-236, chat_said.py:988, chat_web.py:115: 3 of 4 composed no-match questions gave 500 on blocking POST /chat (when_phrase None vs str); /chat/stream fine
 - [ ] **L-chat-312** `chat` open, S: Companion remark counts come from a capped scan; every number shown comes from a COUNT query. From Fable backend audit 2026-12-06. Evidence: ai/composer_voice.py:546-554, api/remarks_proactive.py:18,77: remark said 121 notes this week with 642 written that day (scan capped at 300)
 - [ ] **L-chat-313** `chat` open, S: Follow-up 'Open “title”' is sent as a chat question and finds nothing; it must open the note (an act), as every Open chip does. From owner log paste 2026-12-06 ~18:00 local. Evidence: chat_turn.py:558 and chat_service_composed.py:215 offer the follow-up 'Open “title”'; clicking it sent 'Open “I had three lectures for my…”' as a question: 0 notes via none search, 13 words

@@ -252,7 +252,7 @@
         }),
         //: The notebook's cards or the calculator (INBOX 1300 C06), drawn by
         //: the one reply renderer every answer surface shares.
-        onPanel: (event) => drawAnswerPanels(timeline.holder, [event]).then(chatScrollToEnd),
+        onPanel: (event) => { replyOpenNow(event); drawAnswerPanels(timeline.holder, [event]).then(chatScrollToEnd); },
         onConfirm: (event) => {
           clearPending();
           //: Waiting cards are output (`showWaiting`); an act's is the answer's own.

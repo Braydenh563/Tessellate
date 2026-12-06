@@ -1203,7 +1203,7 @@
         },
         onTip: (event) => { answerTip = event.text || ""; },
         //: Drawn with the foot, once the answer's text is final.
-        onPanel: (event) => answerPanels.push(event),
+        onPanel: (event) => { replyOpenNow(event); answerPanels.push(event); },
         //: The chart a no-model answer made (a window's counts, a graph ask):
         //: the box above the answer, the same recipe Chat draws (L-chat-60).
         onChart: (event) => ensureModule("askHistory").then(() => {

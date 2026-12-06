@@ -731,7 +731,7 @@ MID_TOPICS.extend(
                 "follow-up", "follow up", "followup", "suggested question",
                 "ask next", "next question", "breadcrumb", "bread crumb",
                 "trail", "where did this question come from", "question chain",
-                "tell me more", "what about", "the second one", "two meanings",
+                "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
                 "Under a finished answer, Chat offers Next questions and Ask "
@@ -750,7 +750,9 @@ MID_TOPICS.extend(
                 "things in your notes (python the code, python the snake), "
                 "the answer takes the newer and offers one chip for the other. A "
                 "question the answer itself suggests (ask me \"...\") joins "
-                "them as a button that asks it."
+                "them as a button that asks it. A chip that reads Open "
+                "“title” opens that note or document at once, with or "
+                "without a model, and so does typing it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

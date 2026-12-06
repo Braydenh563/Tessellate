@@ -149,6 +149,15 @@ def _candidates(session: Session, kind: str | None) -> list[dict]:
 
 
 _KIND_NAME = {"note": "note", "document": "document", "board": "board", "map": "mind map"}
+#: The verbs that ask for the thing itself: "find" and "show me" may mean a list, so they stay buttons.
+_OPEN_VERBS = {"open", "open up", "go to", "take me to", "pull up", "bring up", "jump to"}
+
+
+def panel(parsed: dict | None, items: list[dict]) -> dict:
+    """The open act's buttons (reply-kit.js `replyOpenPanel`). One thing named with an open verb is opened
+    at once (`open_now`, L-chat-313): 'Open “I had three lectures for my…”', typed or a chip, is the act."""
+    now = len(items) == 1 and str((parsed or {}).get("verb") or "").lower() in _OPEN_VERBS
+    return {"type": "panel", "panel": "open_items", "items": items, **({"open_now": True} if now else {})}
 
 
 def plan(session: Session, parsed: dict) -> dict:

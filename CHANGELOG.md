@@ -34,6 +34,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Chat: a follow-up that reads Open “title” opens that note or document at once, clicked or typed, with or without a model, and a cut title still finds it (L-chat-313).
 - Fixed: Chat: a document, board or mind map named in a composed answer is a link that opens it, and it is listed under Sources as itself; a document no longer cites the note that shares its number (L-chat-309).
 - Fixed: Chat: a window phrase (the week of 11 November, the week before or after a day, the weekend of, the fortnight of, the month of October) is read as its span and no word of it becomes a quoted subject; a list by date names the documents made in it beside the notes (L-chat-315).
 - Added: Chat: a follow-up typed after a date answer reads "that week" or "that day" as the asked day's; a window counts notes changed in it (listed apart, with the day they were first written), "what did I change" asks for one, a day's answer offers "What did I make or change that week?", and the question box reads "Ask a follow-up" after an answer (L-chat-310).
