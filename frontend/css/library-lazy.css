@@ -13631,6 +13631,13 @@ button.ghost.doc-template-choice.wb-template-choice {
   font-size: var(--text-sm);
 }
 
+.ocr-empty-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
 /* A row reached by the arrows draws the one focus ring inside its own box:
    the list scrolls, and a ring outside the row is cut by it (INBOX 685). */
 .ocr-region:focus-visible,
