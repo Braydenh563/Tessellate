@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 1 | 2 | 4 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 1 | 0 | 0 | 0 | 1 |
-| general | 0 | 2 | 0 | 0 | 6 | 2 |
-| all | 0 | 5 | 1 | 2 | 10 | 6 |
+| world-class | 0 | 0 | 0 | 0 | 0 | 0 |
+| general | 0 | 1 | 0 | 0 | 6 | 1 |
+| all | 0 | 3 | 1 | 2 | 10 | 4 |
 
 ## graph
 
@@ -35,10 +35,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## timeline
 
 ## world-class
-- [ ] **L-world-class-927** `world-class` open, S: companionreact private note: the hide act is gone (act empty) under 4x to 6x CPU. From companionreact sweep, 4x and 6x CPU. Evidence: 6 of 22 throttled runs (CPU 4 and 6, before and after 218185d9c): private note kind private but act empty; 0 at 1x and in CI
 
 ## general
-- [ ] **L-general-117** `general` open, S: Companion chooser and face look disagree over 0.75 peeks above the Ask/Agent pill. From L-general-113 investigation 2026-12-06. Evidence: frontend/js/avatars-state.js:174 windowFit and avatars-spots.js nameMarkBuddyChoose tuck place 0.75 peeks by the eyes-strip shape only; avatars-place.js nameMarkBuddyFaceControls samples the whole .nm-buddy-face box, including the click-transparent air above a peeking head (characters-lazy.css 2278-2290). At 1440 on Chat the 0.75 bar peeks at x 1204, 1244 and 1284 (y 791) pass the shape test and fail the face test over #chat-mode-seg; avatars-views.js nameMarkBuddyNextSpot uses nmb.faceBoxes only on the kept-spot path, not the chooser path. Each such pick costs one extra step aside; not seen to loop after the poof gate.
 
 ## Owner calls
 
