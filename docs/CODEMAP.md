@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9480, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3787, tests 27276, plan headings 701, app scripts 43, boot scripts 59, script files 608.
+Counts: frontend functions 9480, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3787, tests 27277, plan headings 701, app scripts 43, boot scripts 59, script files 608.
 
 ## Frontend functions (9480)
 
@@ -33991,7 +33991,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27276)
+## Tests (27277)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37724,7 +37724,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_when_realise_properties.py | 9 |
 | tests/test_when_windows.py | 7 |
 | tests/test_whiteboard.py | 51 |
-| tests/test_whiteboard_audit_1206.py | 9 |
+| tests/test_whiteboard_audit_1206.py | 10 |
 | tests/test_whiteboard_frame_turn.py | 8 |
 | tests/test_whiteboard_made_board_undo.py | 1 |
 | tests/test_whiteboard_plan_open.py | 2 |

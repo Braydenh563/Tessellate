@@ -228,7 +228,7 @@
     const words = opener.querySelector(".wb-present-pick-title");
     words.textContent = caption;
     opener.title = caption;
-    opener.setAttribute("aria-label", `${caption}. Go to a page`);
+    opener.setAttribute("aria-label", `Page ${at + 1} of ${steps.length}, ${steps[at].title()}. Go to a page`);
     const rows = [...wrap.pickMenu.querySelectorAll(".menu-item")];
     if (rows[at]) {
       rows[at].setAttribute("aria-current", "step");

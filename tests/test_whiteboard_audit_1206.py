@@ -69,3 +69,8 @@ def test_tools_and_items_carry_state_and_names_92() -> None:
     assert 'b.setAttribute("aria-pressed", String(b.dataset.tool === tool))' in frontend_text("whiteboard-render.js")
     items = frontend_text("whiteboard-items.js")
     assert 'this.setAttribute("aria-label", wbItemSpokenName("object", d))' in items
+
+
+def test_present_picker_name_starts_with_the_page_101() -> None:
+    src = frontend_text("whiteboard-present.js")
+    assert "`Page ${at + 1} of ${steps.length}, ${steps[at].title()}. Go to a page`" in src
