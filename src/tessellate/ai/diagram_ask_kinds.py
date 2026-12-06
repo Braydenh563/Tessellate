@@ -132,6 +132,7 @@ def _value(kind: str, raw) -> str | None:  # noqa: ANN001
     """A slice's number (above zero) or a task's timing, as written; None when it is neither."""
     text = _clean(raw, 40)
     if kind == "pie":
+        text = text.removesuffix("%").strip()  # "about a tenth" came back as "10%" (L-chat-374)
         return text if re.fullmatch(r"\d+(?:\.\d+)?", text) and float(text) > 0 else None
     return text or None
 
@@ -164,11 +165,13 @@ def _add_value(kind: str, op: dict, out: dict, new: dict) -> bool:
 def _chart_parent(kind: str, sim: _Sim, op: dict, kind_type: str, out: dict, new: dict) -> bool:
     asked = str(op.get("parent") or "").strip()
     parents = _ADD[kind][kind_type]
-    if asked and not any(parents) and sim.find(asked):
+    typed = tuple(k for k in parents if k)
+    found = sim.find(asked, typed) if asked and typed else None
+    if asked and not found and "" in parents and sim.find(asked):
         # A block kept at the top (an ER entity) cannot sit under another; the real 3B model gave INVOICE the parent
-        # ORDER, and the client refused the add and every op naming it. A parent naming a real block is left off.
+        # ORDER, and the client refused the add and every op naming it. The same for a Gantt task hung under the
+        # chart title (L-chat-374). A parent naming a real block that cannot hold it is left off.
         return True
-    found = sim.find(asked, tuple(k for k in parents if k)) if asked else None
     if (asked and not found) or (not asked and "" not in parents):
         return False
     if found:
