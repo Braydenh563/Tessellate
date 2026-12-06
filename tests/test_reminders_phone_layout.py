@@ -57,9 +57,10 @@ def test_a_reminder_row_in_the_bell_can_be_completed():
     # since is refused (409) rather than rolled twice, and the row says where it is now.
     assert "expected_due_at=${encodeURIComponent(item.reminderDue)}" in body
     assert "error?.status === 409" in body and "error.detail?.reminder" in body
-    # Focus lands on the row's new line (the button is gone) and the live region says it.
-    assert "announce(detail)" in body and "meta.focus()" in body
+    # Focus lands on the row's next control (the button is gone; L-ui-modernisation-355, 829508560, moved it
+    # off the plain text line, so `meta.focus()` is gone on purpose) and the live region says it.
+    assert "announce(detail)" in body and "meta.focus()" not in body and "next.focus()" in body
     assert "land(said)" in body and "land(detail)" in body
     # Review 5899369381: a failed reload of the panel still puts focus somewhere.
     landing = body.split("const land = (detail) => {", 1)[1].split("\n  };\n", 1)[0]
-    assert '.catch(() => $("notif-close")?.focus())' in landing
+    assert 'const close = () => $("notif-close")?.focus();' in landing and ".catch(close)" in landing
