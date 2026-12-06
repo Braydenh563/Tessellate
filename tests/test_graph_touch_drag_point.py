@@ -31,7 +31,7 @@ def _run(event_js: str):
     body = src[start : src.index("\n}\n", start)] + "\n}"
     script = (
         D3
-        + "const s = { canvas: { getBoundingClientRect: () => ({ left: 10, top: 20 }) }, transform: null };"
+        + "const s = { canvas: { clientLeft: 0, clientTop: 0, getBoundingClientRect: () => ({ left: 10, top: 20 }) }, transform: null };"
         + "const gcTab = s;\n"
         + body
         + f"\nconsole.log(JSON.stringify(gcWorldPoint({event_js}, s)));"
