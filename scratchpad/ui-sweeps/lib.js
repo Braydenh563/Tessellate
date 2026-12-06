@@ -504,13 +504,16 @@ async function setBuddy(page, kind) {
     await page.evaluate(() => openSettingsModal());
     await page.waitForSelector('#avatar-buddy', { state: 'attached', timeout: 10000 });
   }
-  // On a fresh profile the control is in the page before its change handler is wired, so the first event can fall on nothing:
-  // send it until the app's own preference holds the pick.
-  for (let i = 0; i < 20; i += 1) {
-    const held = await page.evaluate((k) => { localStorage.removeItem('nm-buddy-spots'); const b = document.getElementById('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); return prefs.get('avatar-buddy', null) === k; }, kind);
-    if (held) break;
-    await page.waitForTimeout(500);
+  // The control is in the page before its change listener (the lazy settingsControls bundle): on a loaded CI runner the
+  // bundle took longer than the ten seconds of retries and the pick fell on nothing, silently (companionfade, shard 4 on
+  // 6a9894d89: pref null). Wait for the bundle the way the app does, then send the change until the preference holds.
+  await page.evaluate(() => (typeof ensureModule === 'function' ? ensureModule('settingsControls') : true));
+  let held = false;
+  for (let i = 0; i < 20 && !held; i += 1) {
+    held = await page.evaluate((k) => { localStorage.removeItem('nm-buddy-spots'); const b = document.getElementById('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); return prefs.get('avatar-buddy', null) === k; }, kind);
+    if (!held) await page.waitForTimeout(500);
   }
+  if (!held) throw new Error(`setBuddy: the pick "${kind}" never held (avatar-buddy is ${await page.evaluate(() => prefs.get('avatar-buddy', null))})`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 }
