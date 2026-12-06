@@ -96,3 +96,20 @@ def stored(limit: int, db, seen: set) -> list[dict]:  # noqa: ANN001
         except Exception:  # noqa: BLE001
             logger.debug("could not read the run history", exc_info=True)
     return found
+
+
+_last: dict[tuple[str, str], str] = {}
+
+
+def level(kind: str, title: object, word: str = "") -> int:
+    """INFO the first time a run is seen and when its outcome changes, DEBUG
+    for a repeat, so a job that runs every minute logs once (audit 1206 #7).
+    `word` is "" for a start."""
+    key = (kind, str(title))
+    if not word:
+        return logging.INFO if key not in _last else logging.DEBUG
+    changed = _last.get(key) != word
+    if len(_last) > 200:
+        _last.clear()
+    _last[key] = word
+    return logging.INFO if changed or word == "failed" else logging.DEBUG

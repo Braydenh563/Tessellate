@@ -160,9 +160,6 @@ def peek_database(db=None):  # noqa: ANN001, ANN201
     return _database(db)
 
 
-#: The last outcome logged per (kind, title), so a repeating run is logged on change only.
-_last_outcome: dict[tuple[str, str], str] = {}
-
 #: Lines a running job keeps for its row's "What it's doing" fold.
 LOG_LINES = 50
 
@@ -480,8 +477,7 @@ class Run:
         #: In the app log under its run id, so Settings, Logs can show this
         #: run's lines (the Logs button filters on "[run-12]").
         title = str(self.title).replace("\r", " ").replace("\n", " ")
-        #: A run that keeps coming back with the same outcome says so once.
-        logger.log(logging.DEBUG if (self.kind, title) in _last_outcome else logging.INFO, "[%s] %s started", self.id, title)
+        logger.log(jobrun_log.level(self.kind, title), "[%s] %s started", self.id, title)
         if self._db is None:
             return
         try:
@@ -523,12 +519,7 @@ class Run:
         self._to_ledger()
         if not self._skipped and not self._finished:
             word = "failed" if self._status == "failed" else "finished"
-            key = (self.kind, str(self.title))
-            changed = _last_outcome.get(key) != word
-            if len(_last_outcome) > 200:
-                _last_outcome.clear()
-            _last_outcome[key] = word
-            logger.log(logging.INFO if changed or word == "failed" else logging.DEBUG, "[%s] %s %s", self.id, self.title, word)
+            logger.log(jobrun_log.level(self.kind, self.title, word), "[%s] %s %s", self.id, self.title, word)
         if self._db is None or self._finished:
             return
         self._finished = True

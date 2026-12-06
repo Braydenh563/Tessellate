@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.core import jobruns, logbuffer
+from tessellate.core import jobrun_log, jobruns, logbuffer
 
 
 def _access(path: str, status: int = 200) -> logging.LogRecord:
@@ -20,7 +20,7 @@ def test_polling_access_lines_stay_out_and_other_requests_stay_in():
 
 
 def test_a_repeating_run_logs_once_until_its_outcome_changes(caplog):
-    jobruns._last_outcome.clear()
+    jobrun_log._last.clear()
     with caplog.at_level(logging.INFO, logger=jobruns.logger.name):
         for _ in range(5):
             with jobruns.job_run("warm", title="Warming up: the search model", persist=False):
