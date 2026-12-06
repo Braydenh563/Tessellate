@@ -117,3 +117,15 @@ def test_a_diagram_hint_names_the_builder_keys():
     css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert "#tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code," in css
     assert "#tab-documents.doc-is-diagram .doc-hint-diagram {" in css
+
+
+def test_diagram_announcements_name_the_item_and_say_connector():
+    """Row 20: "Added lost.", "Deleted First with 1 join." and a Gantt row heard as
+    "Milestone, task, milestone, milestone, 0d"."""
+    kinds = (JS / "diagram-kinds.js").read_text(encoding="utf-8")
+    assert 'const said = tile.said || `${/^[aeiou]/i.test(tile.name) ? "an" : "a"} ${tile.name.toLowerCase()}`;' in kinds
+    assert 'said: "a lost message"' in kinds and "kit.commit(S, `Added ${said}${where}" in kinds
+    builder = (JS / "diagram-builder.js").read_text(encoding="utf-8")
+    assert '"connector" : "connectors"' in builder and '"join" : "joins"' not in builder
+    more = (JS / "diagram-kinds-more.js").read_text(encoding="utf-8")
+    assert 'return { meta: when || (mile ? "no length" : n.spec), show: n.spec, kind };' in more

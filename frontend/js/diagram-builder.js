@@ -441,7 +441,7 @@
     const gone = diagramOps.remove(S.m, key);
     if (!gone) return;
     S.sel = near && near !== key ? near : null;
-    const extra = [gone.joins ? `${gone.joins} ${gone.joins === 1 ? "join" : "joins"}` : "", gone.lifted ? `${gone.lifted} ${gone.lifted === 1 ? "block" : "blocks"} stayed` : ""].filter(Boolean);
+    const extra = [gone.joins ? `${gone.joins} ${gone.joins === 1 ? "connector" : "connectors"}` : "", gone.lifted ? `${gone.lifted} ${gone.lifted === 1 ? "block" : "blocks"} stayed` : ""].filter(Boolean);
     commit(S, `Deleted ${name}${extra.length ? ` with ${extra.join(", ")}` : ""}.`);
   }
 

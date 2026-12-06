@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Diagram announcements name the item ("Added a lost message."), say connector rather than join, and a Gantt row is read once per fact (L-documents-144).
 - Fixed: A diagram's hint line names the builder's keys (Enter, Insert, Delete, Ctrl+Z) instead of the code file's Ctrl+J and Ctrl+Shift+Enter (L-documents-136).
 - Fixed: Locking with a document open no longer empties it: the lock stops every save of the emptied editor, and unlock opens the document again with its unsaved words (L-documents-146).
 - Fixed: Typing a "/" word that matches no block shows "No command matches" until Escape or a space, instead of closing without a word (L-documents-145).
