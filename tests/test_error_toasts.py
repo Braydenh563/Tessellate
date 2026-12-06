@@ -275,6 +275,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'graph-popup-more.js': {
+        'voiceLine("failed", "load the similar notes")': "the read of a note's nearest notes by meaning failed (a server error, not an empty result)",
+    },
     'goals-view.js': {
         'voiceLine("failed", "load that history")': "the read of a repeating list's past periods failed (L-chat-303)",
     },

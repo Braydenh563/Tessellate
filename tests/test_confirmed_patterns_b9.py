@@ -206,10 +206,10 @@ def test_settings_lists_them_as_their_own_group_with_the_three_actions():
     section = html[html.index('id="settings-memory"') :][:6000]
     assert "Confirmed patterns are the Patterns lines you" in section
     js = with_pieces("settings-controls.js")
-    built = js[js.index("const confirmedHost = () => {") :][:1200]
+    built = js[js.index("function confirmedHost() {") :][:1200]
     assert '$("settings-memory")' in built and '"settings-group"' in built and '"Confirmed patterns"' in built
     assert 'host.id = "memory-confirmed-list"' in built and "const host = confirmedHost();" in js
-    body = js[js.index("const drawConfirmed = async () => {") :][:2600]
+    body = js[js.index("async function drawConfirmed() {") :][:2600]
     # Intent moved (PR 216 review): the list is read page by page to its end (`confirmedPages`), not
     # as the first 200 rows; the route and the draw are the same.
     assert "confirmedPages()" in body and "/insights/confirmed?limit=200&offset=" in js
@@ -292,7 +292,7 @@ def test_it_stays_while_any_of_its_notes_can_be_opened(client, session):
 
 def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     js = with_pieces("settings-controls.js")
-    body = js[js.index("const drawConfirmed = async () => {") :][:2600]
+    body = js[js.index("async function drawConfirmed() {") :][:2600]
     #: A failed list or menu says so; it is never "None yet".
     assert "Couldn't load your confirmed patterns." in body
     items = frontend_text("confirmed-patterns.js")
