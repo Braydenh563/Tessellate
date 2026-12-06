@@ -226,3 +226,11 @@ def test_a_breakpoint_change_is_announced_and_the_marker_is_named():
     assert (
         'dot.setAttribute("aria-label", dot.title)' in text and "Toggle a breakpoint (F9)" in text
     )
+
+
+def test_changing_a_documents_type_says_so_and_can_be_undone():
+    """L-documents-163: md to js swapped the whole editor with no toast and no way back."""
+    text = frontend_text("documents-file-kind.js")
+    at = text.index("async function docTypeChoose")
+    body = text[at : at + 1500]
+    assert "offerUndo(" in body and "docTypeChoose(before, true)" in body

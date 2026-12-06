@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: changing a document's file type says so and can be undone (L-documents-163).
 - Fixed: setting a breakpoint is announced to screen readers and the marker and empty lane say what they are (L-documents-162).
 - Fixed: the code find panel says which match it is on, such as 2 of 4 (L-documents-161).
 - Fixed: Ctrl+F in the second half of a split code view opens find there, not in the first half (L-documents-160).
