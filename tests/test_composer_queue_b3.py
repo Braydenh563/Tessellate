@@ -66,7 +66,7 @@ setTimeout(() => { out.painted = painted.length > 0; console.log(JSON.stringify(
 
 @node
 def test_the_queue_waits_while_busy_sends_in_order_and_stop_holds_it() -> None:
-    src = _fn(_read("palette.js"), "function composerQueue(")
+    src = _fn(_read("palette-boot.js"), "function composerQueue(")
     proc = subprocess.run(["node", "-e", HARNESS, src], capture_output=True, text=True, timeout=60, check=False)
     assert proc.returncode == 0, proc.stderr
     out = json.loads(proc.stdout.strip().splitlines()[-1])
@@ -85,11 +85,11 @@ def test_the_queue_waits_while_busy_sends_in_order_and_stop_holds_it() -> None:
 
 def test_every_surface_makes_its_queue_from_the_one_component() -> None:
     chat = _read("chat.js")
-    palette = _read("palette.js")
+    palette = _read("palette-boot.js")
     guide = _read("help-chat.js")
-    # Chat's spec stays in chat.js; the component is in palette.js, off the capped boot bytes
+    # Chat's spec stays in chat.js; the component is in palette-boot.js, off the capped boot bytes
     assert "const chatQueue = {" in chat and 'composerQueue("chat", chatQueue)' in palette
-    assert [p.name for p in JS.glob("*.js") if "function composerQueue(" in p.read_text(encoding="utf-8")] == ["palette.js"]
+    assert [p.name for p in JS.glob("*.js") if "function composerQueue(" in p.read_text(encoding="utf-8")] == ["palette-boot.js"]
     assert 'composerQueue("agent", {' in palette
     assert 'composerQueue("guide", {' in guide
     # replaced, not copied: Chat's own names are gone everywhere

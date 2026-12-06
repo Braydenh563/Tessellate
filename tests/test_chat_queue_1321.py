@@ -25,7 +25,7 @@ def test_a_send_mid_answer_queues_and_the_end_of_a_turn_sends_the_next():
     assert "if (chatQueue.busy())" in send and "chatQueue.take(" in send
     assert "chatQueue.next()" in send.split("} finally {")[1]
     chat = _read("chat.js")
-    queue = _read("palette.js")[_read("palette.js").index("function composerQueue("):]
+    queue = _read("palette-boot.js")[_read("palette-boot.js").index("function composerQueue("):]
     assert "!q.held && q.items.length && !q.busy() && q.send(q.items.shift())" in queue
     assert 'composerQueue("chat", chatQueue)' in queue
     assert 'busy: () => !$("chat-stop").classList.contains("hidden")' in chat[chat.index("const chatQueue = {"):]

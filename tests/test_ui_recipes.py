@@ -7818,7 +7818,7 @@ def test_a_message_sent_mid_reply_waits_in_the_composer_queue():
     """DESIGN.md, "One composer queue" (CHAT_PLAN B3): every chat surface makes its queue from `composerQueue`, none disables its box mid-reply, one painter."""
     js = ROOT / "frontend" / "js"
     texts = {p.name: p.read_text(encoding="utf-8") for p in js.glob("*.js")}
-    for name, made in (("palette.js", 'composerQueue("chat", chatQueue)'), ("palette.js", 'composerQueue("agent", {'), ("help-chat.js", 'composerQueue("guide", {')):
+    for name, made in (("palette-boot.js", 'composerQueue("chat", chatQueue)'), ("palette-boot.js", 'composerQueue("agent", {'), ("help-chat.js", 'composerQueue("guide", {')):
         assert made in texts[name], name
     assert [n for n, t in texts.items() if "composerQueue.paint = " in t] == ["reply-kit.js"]
     assert [n for n, t in texts.items() if 'className = "chat-queue"' in t] == ["reply-kit.js"]

@@ -72,7 +72,7 @@ def _outcome(events: list[dict]) -> str:
 
 def test_the_fixture_is_the_palettes_starters():
     """The fixture is the set the palette offers, so it cannot drift."""
-    js = (ROOT / "frontend" / "js" / "palette.js").read_text("utf-8")
+    js = "".join((ROOT / "frontend" / "js" / name).read_text("utf-8") for name in ("palette.js", "palette-boot.js"))
     offered = re.findall(r'label: "([^"]+)", text: "([^"]+)"', js)
     labels = {label for label, _ in offered}
     assert len(STARTERS) == 14
