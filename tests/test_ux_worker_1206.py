@@ -65,3 +65,8 @@ def test_370_composer_row_is_a_finger_tall_under_touch():
 def test_369_help_popover_takes_focus_and_gives_it_back():
     text = js("menus-help.js")
     assert "panel.focus({ preventScroll: true })" in text and "trigger.focus({ preventScroll: true })" in text
+
+
+def test_381_graph_dock_takes_the_shared_dock_padding():
+    assert '''.graph-overlay .dock[data-dock-name="graph"] {
+  /* The one dock inset''' in CSS and "padding: var(--space-3) var(--space-4);" in CSS
