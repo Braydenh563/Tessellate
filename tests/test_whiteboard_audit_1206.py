@@ -92,3 +92,9 @@ def test_layer_row_buttons_carry_a_name_106() -> None:
     body = src[src.index("function wbLayerButton") : src.index("// --- Named layers")]
     assert "aria-label" in body
     assert 'setAttribute("aria-label", side === 1' in frontend_text("scroll-row.js")
+
+
+def test_gallery_defaults_to_rows_on_a_phone_102() -> None:
+    """With no saved view, the board gallery draws rows at phone width; a saved choice still wins."""
+    src = frontend_text("boards-gallery.js")
+    assert 'savedView == null && window.matchMedia("(max-width: 600px)").matches' in src
