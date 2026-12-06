@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9582, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13240, test files 3938, tests 27877, plan headings 702, app scripts 43, boot scripts 58, script files 631.
+Counts: frontend functions 9582, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13240, test files 3938, tests 27877, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9582)
 
@@ -46,18 +46,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1152 |
 | `confirmVerb` | frontend/js/app.js:1140 |
-| `ensureModule` | frontend/js/app.js:1642 |
+| `ensureModule` | frontend/js/app.js:1643 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:744 |
 | `initAuth` | frontend/js/app.js:757 |
-| `installStandIns` | frontend/js/app.js:1828 |
-| `lazyAssetStamp` | frontend/js/app.js:1599 |
-| `lazyScript` | frontend/js/app.js:1617 |
+| `installStandIns` | frontend/js/app.js:1829 |
+| `lazyAssetStamp` | frontend/js/app.js:1600 |
+| `lazyScript` | frontend/js/app.js:1618 |
 | `lockFieldForPin` | frontend/js/app.js:647 |
 | `lockNow` | frontend/js/app.js:716 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1674 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1675 |
 | `promptDialog` | frontend/js/app.js:1257 |
 | `purgeLockedContent` | frontend/js/app.js:689 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -76,7 +76,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:806 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1580 |
+| `whenScriptsLoaded` | frontend/js/app.js:1581 |
 | `wireBackdropClose` | frontend/js/app.js:1354 |
 
 ### frontend/js/prefs.js (8)
@@ -105,20 +105,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:384 |
-| `charactersLost` | frontend/js/lazy-entries.js:393 |
-| `emblemHead` | frontend/js/lazy-entries.js:401 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:430 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:552 |
-| `lazyFiles` | frontend/js/lazy-entries.js:565 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:463 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:424 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:451 |
-| `onDomReady` | frontend/js/lazy-entries.js:475 |
-| `plainHead` | frontend/js/lazy-entries.js:407 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:415 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:490 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:515 |
+| `afterCharacters` | frontend/js/lazy-entries.js:392 |
+| `charactersLost` | frontend/js/lazy-entries.js:401 |
+| `emblemHead` | frontend/js/lazy-entries.js:409 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:438 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:560 |
+| `lazyFiles` | frontend/js/lazy-entries.js:573 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:471 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:432 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:459 |
+| `onDomReady` | frontend/js/lazy-entries.js:483 |
+| `plainHead` | frontend/js/lazy-entries.js:415 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:423 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:498 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:523 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -389,52 +389,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `topicRepeatsTag` | frontend/js/notes-list-load.js:441 |
 | `warmNoteFilterIndex` | frontend/js/notes-list-load.js:83 |
 
-### frontend/js/capture-ask.js (42)
+### frontend/js/capture-ask.js (34)
 
 | Name | File:line |
 |---|---|
-| `announce` | frontend/js/capture-ask.js:876 |
-| `captureNeedsWords` | frontend/js/capture-ask.js:629 |
-| `clearAskAnswerFoot` | frontend/js/capture-ask.js:1142 |
-| `clearCaptureTagSuggestions` | frontend/js/capture-ask.js:563 |
-| `copyAnswer` | frontend/js/capture-ask.js:1313 |
-| `createDocumentNamed` | frontend/js/capture-ask.js:298 |
-| `evidenceSwitchReset` | frontend/js/capture-ask.js:1108 |
-| `filedByText` | frontend/js/capture-ask.js:230 |
-| `filingOutcomeText` | frontend/js/capture-ask.js:185 |
-| `flashCategory` | frontend/js/capture-ask.js:1057 |
-| `flashEntry` | frontend/js/capture-ask.js:934 |
-| `flashReminder` | frontend/js/capture-ask.js:1031 |
-| `focusCaptureBox` | frontend/js/capture-ask.js:525 |
-| `heldOffline` | frontend/js/capture-ask.js:646 |
-| `holdPictureTokens` | frontend/js/capture-ask.js:1125 |
-| `liveMarkdownRenderer` | frontend/js/capture-ask.js:1221 |
-| `loadAskHistoryBadge` | frontend/js/capture-ask.js:1349 |
-| `loadCaptureDocuments` | frontend/js/capture-ask.js:286 |
-| `loadSuggestions` | frontend/js/capture-ask.js:1319 |
-| `loadTemplates` | frontend/js/capture-ask.js:1406 |
-| `newChat` | frontend/js/capture-ask.js:1292 |
-| `noteSurfaceIfAny` | frontend/js/capture-ask.js:490 |
-| `noteTemplateForUse` | frontend/js/capture-ask.js:464 |
-| `noteTemplateText` | frontend/js/capture-ask.js:447 |
-| `offerJumpToNewNote` | frontend/js/capture-ask.js:12 |
-| `openDocumentFromNote` | frontend/js/capture-ask.js:494 |
-| `openNoteAtPassage` | frontend/js/capture-ask.js:1026 |
-| `pictureItems` | frontend/js/capture-ask.js:1100 |
-| `renderCaptureDocumentAdder` | frontend/js/capture-ask.js:361 |
-| `renderCaptureDocuments` | frontend/js/capture-ask.js:323 |
-| `renderCaptureTagSuggestions` | frontend/js/capture-ask.js:574 |
-| `resetCaptureForm` | frontend/js/capture-ask.js:532 |
-| `retryAnswer` | frontend/js/capture-ask.js:1309 |
-| `saveEntry` | frontend/js/capture-ask.js:662 |
-| `saveEntryAsDraft` | frontend/js/capture-ask.js:779 |
-| `scheduleCaptureTagSuggestions` | frontend/js/capture-ask.js:600 |
-| `scrollEditingEntryIntoView` | frontend/js/capture-ask.js:909 |
-| `settleCaptureStatus` | frontend/js/capture-ask.js:129 |
-| `stampDate` | frontend/js/capture-ask.js:440 |
-| `stopAnswer` | frontend/js/capture-ask.js:1288 |
-| `watchFiling` | frontend/js/capture-ask.js:52 |
-| `withTitle` | frontend/js/capture-ask.js:510 |
+| `announce` | frontend/js/capture-ask.js:440 |
+| `captureNeedsWords` | frontend/js/capture-ask.js:380 |
+| `clearAskAnswerFoot` | frontend/js/capture-ask.js:706 |
+| `clearCaptureTagSuggestions` | frontend/js/capture-ask.js:314 |
+| `copyAnswer` | frontend/js/capture-ask.js:877 |
+| `createDocumentNamed` | frontend/js/capture-ask.js:49 |
+| `evidenceSwitchReset` | frontend/js/capture-ask.js:672 |
+| `flashCategory` | frontend/js/capture-ask.js:621 |
+| `flashEntry` | frontend/js/capture-ask.js:498 |
+| `flashReminder` | frontend/js/capture-ask.js:595 |
+| `focusCaptureBox` | frontend/js/capture-ask.js:276 |
+| `holdPictureTokens` | frontend/js/capture-ask.js:689 |
+| `liveMarkdownRenderer` | frontend/js/capture-ask.js:785 |
+| `loadAskHistoryBadge` | frontend/js/capture-ask.js:913 |
+| `loadCaptureDocuments` | frontend/js/capture-ask.js:37 |
+| `loadSuggestions` | frontend/js/capture-ask.js:883 |
+| `loadTemplates` | frontend/js/capture-ask.js:970 |
+| `newChat` | frontend/js/capture-ask.js:856 |
+| `noteSurfaceIfAny` | frontend/js/capture-ask.js:241 |
+| `noteTemplateForUse` | frontend/js/capture-ask.js:215 |
+| `noteTemplateText` | frontend/js/capture-ask.js:198 |
+| `openDocumentFromNote` | frontend/js/capture-ask.js:245 |
+| `openNoteAtPassage` | frontend/js/capture-ask.js:590 |
+| `pictureItems` | frontend/js/capture-ask.js:664 |
+| `renderCaptureDocumentAdder` | frontend/js/capture-ask.js:112 |
+| `renderCaptureDocuments` | frontend/js/capture-ask.js:74 |
+| `renderCaptureTagSuggestions` | frontend/js/capture-ask.js:325 |
+| `resetCaptureForm` | frontend/js/capture-ask.js:283 |
+| `retryAnswer` | frontend/js/capture-ask.js:873 |
+| `scheduleCaptureTagSuggestions` | frontend/js/capture-ask.js:351 |
+| `scrollEditingEntryIntoView` | frontend/js/capture-ask.js:473 |
+| `stampDate` | frontend/js/capture-ask.js:191 |
+| `stopAnswer` | frontend/js/capture-ask.js:852 |
+| `withTitle` | frontend/js/capture-ask.js:261 |
 
 ### frontend/js/chat.js (24)
 
@@ -1263,103 +1255,59 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `richPickerSplitLabel` | frontend/js/rich-picker.js:33 |
 | `richPickerTile` | frontend/js/rich-picker.js:86 |
 
-### frontend/js/editor.js (59)
+### frontend/js/editor-boot.js (15)
 
 | Name | File:line |
 |---|---|
-| `agentCommands` | frontend/js/editor.js:737 |
-| `calloutHint` | frontend/js/editor.js:397 |
-| `calloutKindOf` | frontend/js/editor.js:330 |
-| `calloutRewriteHead` | frontend/js/editor.js:344 |
-| `chatCommands` | frontend/js/editor.js:679 |
-| `chatSlashRows` | frontend/js/editor.js:654 |
-| `editorApplyAction` | frontend/js/editor.js:528 |
-| `editorApplyNamed` | frontend/js/editor.js:586 |
-| `editorBackOverTrail` | frontend/js/editor.js:1078 |
-| `editorBareSlashRows` | frontend/js/editor.js:1847 |
-| `editorBlock` | frontend/js/editor.js:875 |
-| `editorBlockRows` | frontend/js/editor.js:950 |
-| `editorCaretPoint` | frontend/js/editor.js:1224 |
-| `editorCloseMenu` | frontend/js/editor.js:1286 |
-| `editorCodeLanguageRows` | frontend/js/editor.js:904 |
-| `editorCommands` | frontend/js/editor.js:1091 |
-| `editorDocIsCode` | frontend/js/editor.js:82 |
-| `editorEnsureSurfaceModule` | frontend/js/editor.js:143 |
-| `editorFinishFence` | frontend/js/editor.js:1305 |
-| `editorFuzzyMatch` | frontend/js/editor.js:352 |
-| `editorFuzzyRank` | frontend/js/editor.js:373 |
-| `editorGroupStarts` | frontend/js/editor.js:1736 |
-| `editorHandleInput` | frontend/js/editor.js:1917 |
-| `editorHeavyOk` | frontend/js/editor.js:261 |
-| `editorHintAllPlaceholders` | frontend/js/editor.js:231 |
-| `editorHintPlaceholder` | frontend/js/editor.js:203 |
-| `editorHomeMenu` | frontend/js/editor.js:1241 |
-| `editorInsertBlock` | frontend/js/editor.js:602 |
-| `editorInsertBoardObject` | frontend/js/editor.js:632 |
-| `editorInsertBookmarkLink` | frontend/js/editor.js:619 |
-| `editorLinkBox` | frontend/js/editor.js:1276 |
-| `editorLinkMatches` | frontend/js/editor.js:1381 |
-| `editorLoadFiles` | frontend/js/editor.js:1510 |
-| `editorMenuIcon` | frontend/js/editor.js:1550 |
-| `editorMenuList` | frontend/js/editor.js:1555 |
-| `editorNextGroupStart` | frontend/js/editor.js:1746 |
-| `editorNoModelEdit` | frontend/js/editor.js:920 |
-| `editorNotifyHost` | frontend/js/editor.js:423 |
-| `editorOpenMenu` | frontend/js/editor.js:1806 |
-| `editorOpenMenuByShortcut` | frontend/js/editor.js:186 |
-| `editorPickGlyph` | frontend/js/editor.js:505 |
-| `editorPositionMenu` | frontend/js/editor.js:1246 |
-| `editorRankCommands` | frontend/js/editor.js:1374 |
-| `editorRecentIds` | frontend/js/editor.js:848 |
-| `editorRefreshMenu` | frontend/js/editor.js:1852 |
-| `editorRememberBlock` | frontend/js/editor.js:857 |
-| `editorRenderMenu` | frontend/js/editor.js:1559 |
-| `editorRenderPreview` | frontend/js/editor.js:1651 |
-| `editorRevealRow` | frontend/js/editor.js:1713 |
-| `editorRunItem` | frontend/js/editor.js:1758 |
-| `editorSetActive` | frontend/js/editor.js:1692 |
-| `editorSplice` | frontend/js/editor.js:465 |
-| `editorSurfaceFor` | frontend/js/editor.js:119 |
-| `editorSurfaceKind` | frontend/js/editor.js:86 |
-| `editorTokenAt` | frontend/js/editor.js:1325 |
-| `editorWarmSurfaceModule` | frontend/js/editor.js:267 |
-| `editorWebLink` | frontend/js/editor.js:448 |
-| `pickIconOrEmoji` | frontend/js/editor.js:491 |
-| `skillCommands` | frontend/js/editor.js:760 |
+| `calloutHint` | frontend/js/editor-boot.js:368 |
+| `calloutKindOf` | frontend/js/editor-boot.js:301 |
+| `calloutRewriteHead` | frontend/js/editor-boot.js:315 |
+| `editorDocIsCode` | frontend/js/editor-boot.js:53 |
+| `editorEnsureSurfaceModule` | frontend/js/editor-boot.js:114 |
+| `editorFuzzyMatch` | frontend/js/editor-boot.js:323 |
+| `editorFuzzyRank` | frontend/js/editor-boot.js:344 |
+| `editorHeavyOk` | frontend/js/editor-boot.js:232 |
+| `editorHintAllPlaceholders` | frontend/js/editor-boot.js:202 |
+| `editorHintPlaceholder` | frontend/js/editor-boot.js:174 |
+| `editorOpenMenuByShortcut` | frontend/js/editor-boot.js:157 |
+| `editorSurfaceFor` | frontend/js/editor-boot.js:90 |
+| `editorSurfaceKind` | frontend/js/editor-boot.js:57 |
+| `editorWarmSurfaceModule` | frontend/js/editor-boot.js:238 |
+| `pickIconOrEmoji` | frontend/js/editor-boot.js:382 |
 
 ### frontend/js/editor-selection-bar.js (12)
 
 | Name | File:line |
 |---|---|
-| `askAboutSelection` | frontend/js/editor-selection-bar.js:484 |
-| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:508 |
-| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:398 |
-| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:394 |
-| `isEditorSurface` | frontend/js/editor-selection-bar.js:356 |
+| `askAboutSelection` | frontend/js/editor-selection-bar.js:489 |
+| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:513 |
+| `editorCloseOrphans` | frontend/js/editor-selection-bar.js:403 |
+| `editorSurfaceGone` | frontend/js/editor-selection-bar.js:399 |
+| `isEditorSurface` | frontend/js/editor-selection-bar.js:361 |
 | `selectionBarElement` | frontend/js/editor-selection-bar.js:159 |
 | `selectionBarHide` | frontend/js/editor-selection-bar.js:240 |
 | `selectionBarShow` | frontend/js/editor-selection-bar.js:248 |
-| `selectionBarSync` | frontend/js/editor-selection-bar.js:360 |
-| `selectionContextFrom` | frontend/js/editor-selection-bar.js:432 |
-| `selectionContextSource` | frontend/js/editor-selection-bar.js:465 |
-| `selectionOffsets` | frontend/js/editor-selection-bar.js:442 |
+| `selectionBarSync` | frontend/js/editor-selection-bar.js:365 |
+| `selectionContextFrom` | frontend/js/editor-selection-bar.js:437 |
+| `selectionContextSource` | frontend/js/editor-selection-bar.js:470 |
+| `selectionOffsets` | frontend/js/editor-selection-bar.js:447 |
 
 ### frontend/js/editor-inline-ai.js (13)
 
 | Name | File:line |
 |---|---|
 | `inlineAiAvailable` | frontend/js/editor-inline-ai.js:356 |
-| `inlineAiClose` | frontend/js/editor-inline-ai.js:398 |
+| `inlineAiClose` | frontend/js/editor-inline-ai.js:399 |
 | `inlineAiDescribeScope` | frontend/js/editor-inline-ai.js:298 |
 | `inlineAiElement` | frontend/js/editor-inline-ai.js:184 |
 | `inlineAiFocusables` | frontend/js/editor-inline-ai.js:267 |
 | `inlineAiIsCode` | frontend/js/editor-inline-ai.js:319 |
 | `inlineAiOpen` | frontend/js/editor-inline-ai.js:361 |
 | `inlineAiPosition` | frontend/js/editor-inline-ai.js:277 |
-| `inlineAiRetry` | frontend/js/editor-inline-ai.js:429 |
-| `inlineAiSubmit` | frontend/js/editor-inline-ai.js:445 |
+| `inlineAiRetry` | frontend/js/editor-inline-ai.js:430 |
+| `inlineAiSubmit` | frontend/js/editor-inline-ai.js:446 |
 | `inlineAiSyncModel` | frontend/js/editor-inline-ai.js:327 |
-| `inlineAiUndo` | frontend/js/editor-inline-ai.js:417 |
+| `inlineAiUndo` | frontend/js/editor-inline-ai.js:418 |
 | `offerToCreateWikiTarget` | frontend/js/editor-inline-ai.js:12 |
 
 ### frontend/js/dashboard.js (60)
@@ -2863,6 +2811,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setCaptureMode` | frontend/js/capture-card.js:294 |
 | `showCaptureCard` | frontend/js/capture-card.js:383 |
 | `wireCaptureCard` | frontend/js/capture-card.js:141 |
+
+### frontend/js/capture-save.js (8)
+
+| Name | File:line |
+|---|---|
+| `filedByText` | frontend/js/capture-save.js:227 |
+| `filingOutcomeText` | frontend/js/capture-save.js:182 |
+| `heldOffline` | frontend/js/capture-save.js:260 |
+| `offerJumpToNewNote` | frontend/js/capture-save.js:9 |
+| `saveEntry` | frontend/js/capture-save.js:276 |
+| `saveEntryAsDraft` | frontend/js/capture-save.js:393 |
+| `settleCaptureStatus` | frontend/js/capture-save.js:126 |
+| `watchFiling` | frontend/js/capture-save.js:49 |
 
 ### frontend/js/capture-stage.js (11)
 
@@ -5115,7 +5076,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docMermaidWhenDrawn` | frontend/js/documents-mermaid.js:491 |
 | `docRenderMermaidIn` | frontend/js/documents-mermaid.js:483 |
 | `openDiagramBuilder` | frontend/js/documents-mermaid.js:631 |
-| `wireToolbarRoving` | frontend/js/documents-mermaid.js:725 |
+| `wireToolbarRoving` | frontend/js/documents-mermaid.js:726 |
 
 ### frontend/js/documents-outline.js (12)
 
@@ -5516,7 +5477,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `chosenTitle` | frontend/js/documents-subpages.js:153 |
 | `create` | frontend/js/documents-subpages.js:82 |
-| `crumbs` | frontend/js/documents-subpages.js:189 |
+| `crumbs` | frontend/js/documents-subpages.js:190 |
 | `decorate` | frontend/js/documents-subpages.js:45 |
 | `keepOpened` | frontend/js/documents-subpages.js:12 |
 | `menuItems` | frontend/js/documents-subpages.js:159 |
@@ -5869,6 +5830,55 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `editConflictPrompt` | frontend/js/edit-conflict.js:7 |
+
+### frontend/js/editor.js (44)
+
+| Name | File:line |
+|---|---|
+| `agentCommands` | frontend/js/editor.js:357 |
+| `chatCommands` | frontend/js/editor.js:299 |
+| `chatSlashRows` | frontend/js/editor.js:274 |
+| `editorApplyAction` | frontend/js/editor.js:148 |
+| `editorApplyNamed` | frontend/js/editor.js:206 |
+| `editorBackOverTrail` | frontend/js/editor.js:698 |
+| `editorBareSlashRows` | frontend/js/editor.js:1456 |
+| `editorBlock` | frontend/js/editor.js:495 |
+| `editorBlockRows` | frontend/js/editor.js:570 |
+| `editorCaretPoint` | frontend/js/editor.js:835 |
+| `editorCloseMenu` | frontend/js/editor.js:897 |
+| `editorCodeLanguageRows` | frontend/js/editor.js:524 |
+| `editorCommands` | frontend/js/editor.js:711 |
+| `editorFinishFence` | frontend/js/editor.js:916 |
+| `editorGroupStarts` | frontend/js/editor.js:1345 |
+| `editorHandleInput` | frontend/js/editor.js:1526 |
+| `editorHomeMenu` | frontend/js/editor.js:852 |
+| `editorInsertBlock` | frontend/js/editor.js:222 |
+| `editorInsertBoardObject` | frontend/js/editor.js:252 |
+| `editorInsertBookmarkLink` | frontend/js/editor.js:239 |
+| `editorLinkBox` | frontend/js/editor.js:887 |
+| `editorLinkMatches` | frontend/js/editor.js:992 |
+| `editorLoadFiles` | frontend/js/editor.js:1120 |
+| `editorMenuIcon` | frontend/js/editor.js:1159 |
+| `editorMenuList` | frontend/js/editor.js:1164 |
+| `editorNextGroupStart` | frontend/js/editor.js:1355 |
+| `editorNoModelEdit` | frontend/js/editor.js:540 |
+| `editorNotifyHost` | frontend/js/editor.js:55 |
+| `editorOpenMenu` | frontend/js/editor.js:1415 |
+| `editorPickGlyph` | frontend/js/editor.js:125 |
+| `editorPositionMenu` | frontend/js/editor.js:857 |
+| `editorRankCommands` | frontend/js/editor.js:985 |
+| `editorRecentIds` | frontend/js/editor.js:468 |
+| `editorRefreshMenu` | frontend/js/editor.js:1461 |
+| `editorRememberBlock` | frontend/js/editor.js:477 |
+| `editorRenderMenu` | frontend/js/editor.js:1168 |
+| `editorRenderPreview` | frontend/js/editor.js:1260 |
+| `editorRevealRow` | frontend/js/editor.js:1322 |
+| `editorRunItem` | frontend/js/editor.js:1367 |
+| `editorSetActive` | frontend/js/editor.js:1301 |
+| `editorSplice` | frontend/js/editor.js:97 |
+| `editorTokenAt` | frontend/js/editor.js:936 |
+| `editorWebLink` | frontend/js/editor.js:80 |
+| `skillCommands` | frontend/js/editor.js:380 |
 
 ### frontend/js/embed-choices.js (14)
 
