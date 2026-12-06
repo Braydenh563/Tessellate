@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
-| whiteboard | 0 | 18 | 0 | 0 | 0 | 18 |
+| whiteboard | 0 | 17 | 0 | 0 | 0 | 17 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 175 | 0 | 0 | 0 | 175 |
+| all | 0 | 174 | 0 | 0 | 0 | 174 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -104,7 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-367** `chat` open, S: low ux: "Regenerate from here" is covered until the answer is hovered: a real pointer click at the button's centre lands on `.msg-role-assistant` (opacity 1, 29.5x28). From harness audit 2026-12-06 row 26. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 26
 
 ## whiteboard
-- [ ] **L-whiteboard-87** `whiteboard` open, M: Space does not press a focused button anywhere in the board view. From deep audit 2026-12-06 board #4 (med, a11y 2.1.1). Evidence: Measured on Insert (menu stays closed, `aria-expanded="false"`), Present, Format, Undo, Zoom in: nothing happens; Enter works on all five.
 - [ ] **L-whiteboard-88** `whiteboard` open, M: "Set as default style" (Edit menu, Ctrl+Alt+D) fails on a sticky or text box. From deep audit 2026-12-06 board #5 (med, bug). Evidence: `PUT /whiteboard/boards/N` 422, toast "Check the defaults and try again." The request carries nulls the server refuses: `{"text":{"color":null,"bg":"#fff4a3","border_color":null,"font_size":null,"radii":null,...}}`.
 - [ ] **L-whiteboard-89** `whiteboard` open, M: Browser Back from an open board does not leave it. From deep audit 2026-12-06 board #6 (med, bug, ux). Evidence: `#/library/board/7` then Back: hash becomes `#/library/boards`, the board is still shown, the gallery hidden. Forward is fine; reload on a board hash restores the board.
 - [ ] **L-whiteboard-90** `whiteboard` open, M: A board made with "New board" keeps the hash `#/library/boards`. From deep audit 2026-12-06 board #7 (med, bug, ux). Evidence: reload lands on the gallery, not the board, and the address cannot be bookmarked until the board is reopened from the gallery (then `#/library/board/39`). The document title never names the board: "Library · Tessellate" or "Boards · Library · Tessellate" with a board open.

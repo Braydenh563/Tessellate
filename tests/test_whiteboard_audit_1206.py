@@ -10,3 +10,12 @@ def test_theme_switch_repaints_the_board_86() -> None:
     """The stored black and white default inks remap only while rendering, so a theme switch must render again."""
     src = frontend_text("whiteboard-clipboard.js")
     assert "new MutationObserver" in src and '"data-theme"' in src and "wbScheduleRender()" in src
+
+
+def test_space_is_not_swallowed_on_a_focused_control_87() -> None:
+    """The Space-to-pan handler returns before preventDefault when focus is on a button, tab or switch."""
+    src = frontend_text("whiteboard-menus.js")
+    start = src.index('if (e.code === "Space") {')
+    block = src[start : src.index("wbSetSpaceHeld(true)", start)]
+    assert "[role='switch']" in block and "button" in block
+    assert block.index("[role='switch']") < block.index("e.preventDefault()")

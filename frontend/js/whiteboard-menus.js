@@ -549,8 +549,12 @@
         //: `C` is the key
         //: for the same thing with the canvas focused (below).
         if (document.activeElement?.closest(".wb-map-collapse, #wb-radial-collapse")) return null;
-        // preventDefault so the page does not scroll under the board, and so a
-        // focused toolbar button is not "clicked" by the space that is panning.
+        //: **Space presses a focused control** (L-whiteboard-87, WCAG 2.1.1): it was
+        //: swallowed for Insert, Present, Format, Undo and every other button in the
+        //: view. The pan is for the canvas and the body; a button, tab, switch or menu
+        //: row keeps its own Space.
+        if (document.activeElement?.closest("button, a[href], summary, [role='button'], [role='tab'], [role='switch'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='checkbox'], [role='option']")) return null;
+        // preventDefault so the page does not scroll under the board.
         e.preventDefault();
         wbSetSpaceHeld(true);
         return null;

@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Space presses a focused button, tab or switch in the board view instead of being taken for the pan (L-whiteboard-87).
 - Fixed: switching theme with a board open repaints the default ink, so a white shape no longer vanishes on a white board (L-whiteboard-86).
 - Fixed: Bring forward and Send backward on several items keep their order as a block, and one undo restores it (L-whiteboard-85).
 - Fixed: one Ctrl+Z on a new board no longer bins the board you are on; making a board is not an undo step on its own stack (L-whiteboard-84).
