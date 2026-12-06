@@ -120,7 +120,7 @@ def _after_what(rest: str):
     return _AFTER.match(rest) if len(rest) <= AFTER_MAX else None
 
 
-_LABEL_TAIL = frozenset({"is", "are", "was", "were", "cost", "costs", "about"})
+_LABEL_TAIL = frozenset({"is", "are", "was", "were", "cost", "costs", "costing", "about", "me", "us"})
 
 
 def _what(clause: str, at: int, end: int, last: str) -> str:
@@ -315,14 +315,20 @@ def _is_done(view, sentence, dimension: str, forms: frozenset) -> bool:  # noqa:
 def _items_by(views: list, win: _Win | None, subject: list[str] | None, refunds: bool, test, dimension: str = "money", forms: frozenset = frozenset()) -> list[Item]:  # noqa: ANN001
     found = []
     for view in sorted(_noted(views, dimension), key=lambda v: v.rank):
-        if _in_window(view, win):
-            for sentence in view.sentences:
-                if _about(view, sentence, subject or [], test) and _is_done(view, sentence, dimension, forms):
-                    items = _clause_items(view, sentence, refunds, dimension)
-                    #: "$84 on groceries and $35 on fuel": the sentence is
-                    #: about groceries, its fuel is not.
-                    named = [i for i in items if subject and any(st in set(composer._words(i.label)) for st in subject)]  # noqa: SLF001
-                    found.extend(named or items)
+        if not _in_window(view, win):
+            continue
+        kept: list[tuple[object, list[Item], bool]] = []
+        for sentence in view.sentences:
+            if _about(view, sentence, subject or [], test) and _is_done(view, sentence, dimension, forms):
+                items = _clause_items(view, sentence, refunds, dimension)
+                #: "$84 on groceries and $35 on fuel": the sentence is
+                #: about groceries, its fuel is not.
+                named = [i for i in items if subject and any(st in set(composer._words(i.label)) for st in subject)]  # noqa: SLF001
+                kept.append((sentence, named or items, bool(named)))
+        #: A note that names the subject in one sentence does not lend it to another that never says it ("The wok is costing me $25" under "Dumpling night").
+        said = any(named for _, _, named in kept)
+        for sentence, items, named in kept:
+            found.extend(items if named or not said or not subject or any(st in set(sentence.words) for st in subject) else [])
     return found
 
 
@@ -518,7 +524,7 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     for view in views:
         for sentence in view.sentences:
             hit = _RATE.search(sentence.text)
-            if not hit or not _about(view, sentence, subject):
+            if not hit or not _about(view, sentence, subject) or _NOT_SPENT.search(sentence.text):
                 continue
             before = sentence.text[: hit.start()]
             label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view)  # noqa: SLF001
