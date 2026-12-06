@@ -140,10 +140,12 @@ window.wireNotesRail = function wireNotesRail() {
     if (typeof ResizeObserver === "function" && $("sidebar")) {
       let last = 0;
       renderNotesRail.ro = new ResizeObserver((entries) => {
-        for (const { target, contentRect } of entries) {
-          //: L705: read after layout.
+        for (const { target, contentRect, borderBoxSize } of entries) {
+          //: L705: read after layout. The entry's own border box, not a read: the list grows as the row window
+          //: builds rows, and a box read here paid a style pass on every scroll step, 199 to 283 ms
+          //: in ten wheel steps at 4x CPU (L-ui-modernisation-334).
           if (target.id === "entry-list") {
-            if (target.getBoundingClientRect().width >= NOTES_RAIL_MIN_READING) continue;
+            if ((borderBoxSize?.[0]?.inlineSize ?? contentRect.width) >= NOTES_RAIL_MIN_READING) continue;
             const rail = $("notes-rail");
             rail.hidden = true;
             rail.dataset.cramped = "1";

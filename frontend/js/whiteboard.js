@@ -1235,6 +1235,9 @@ function wbShowCanvasView() {
   //: arriving mid-layout (owner, 2026-10-12).
   view?.classList.add("wb-entering");
   view?.classList.remove("hidden");
+  //: For the toast's place over the board (07-whiteboard-misc.css): a `body:has()` asked the whole page about every
+  //: row the Notes list built (L-ui-modernisation-334).
+  document.documentElement.toggleAttribute("data-wb-canvas", Boolean(view));
   setTimeout(initWhiteboard, 50);
   setTimeout(() => view?.classList.remove("wb-entering"), 250);
 }
@@ -1248,6 +1251,7 @@ function wbShowBoardsLanding() {
   // like when it was left on.
   wbLeaveFullscreen();
   $("wb-canvas-view")?.classList.add("hidden");
+  document.documentElement.removeAttribute("data-wb-canvas");
   $("wb-boards-landing")?.classList.remove("hidden");
   renderLibraryBoardsGallery();
   if (typeof scheduleUndoBar === "function") scheduleUndoBar();

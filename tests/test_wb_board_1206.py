@@ -38,7 +38,9 @@ def test_toasts_stand_above_the_board_zoom_cluster():
     from pathlib import Path
 
     text = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text()
-    assert "body:has(#wb-canvas-view:not(.hidden)) #toast-box" in text
+    assert ":root[data-wb-canvas] body #toast-box#toast-box" in text
+    board = frontend_text("whiteboard.js")
+    assert 'toggleAttribute("data-wb-canvas", Boolean(view))' in board and 'removeAttribute("data-wb-canvas")' in board
 
 
 def test_row_99_copy_fixes():
