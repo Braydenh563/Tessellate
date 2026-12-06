@@ -381,12 +381,33 @@ def _may_digest(prepared: dict, question: str) -> bool:
     return not str(prepared.get("search_mode") or "").endswith("recent") or composer_lists.computed_kind(question) is not None or composer_digest_sentences.shows_the_lot(question)
 
 
+#: "Biscuit is my dog, a beagle": what the person or pet is, as the other notes call it.
+_KIND_OF = r"\b{name} is (?:my|our) ((?:[a-z-]+ ){{0,2}}[a-z-]+)(?=[,.;!]|\s+(?:who|and|that|called|named)\b|$)"
+
+
+def _person_by_kind(req: _StreamRequest, follow) -> None:  # noqa: ANN001
+    """"when did I last feed him" after "who is Biscuit": when no other note names Biscuit, the
+    notes about feeding call him "the dog", so the question asks for the dog (L-chat-329)."""
+    if follow is None or follow.kind != "pronoun" or follow.note_ids:
+        return
+    frame = next((t["frame"] for t in reversed((req.history or [])[-4:]) if isinstance(t.get("frame"), dict) and t["frame"].get("person")), {})
+    person, ids = str(frame.get("person") or ""), [i for i in frame.get("note_ids") or [] if isinstance(i, int)][:1]
+    if not person or not ids or not re.search(rf"\b{re.escape(person)}\b", follow.question):
+        return
+    lead = visible_notes.by_ids(req.session, ids)
+    found = re.search(_KIND_OF.format(name=re.escape(person)), lead[0].content or "", re.I) if lead else None
+    if found is None or visible_notes.holding(req.session, person, limit=1, besides=ids):
+        return
+    follow.question = re.sub(rf"\b{re.escape(person)}\b", "the " + found.group(1).split()[-1].lower(), follow.question, count=1)
+
+
 def _cited_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001
     """The note the last answer led with, when this question only leans on it
     ("when is it", "how much does it cost", "what time", "what did we decide
     about it": audit 1030 Z53). It is read like an open note: the follow-on
     keeps its subject, and the slot runs on that note rather than on
     whichever note best matches the bare words."""
+    _person_by_kind(req, follow)
     if follow is not None and follow.note_ids and not req.body.note_ids:
         return _framed_scope(req, follow)
     objects = ((req.history or [{}])[-1].get("objects") or []) if req.history else []
