@@ -4929,6 +4929,16 @@ button.answer-figure-open {
   margin-top: 0;
 }
 
+#tool-list .tool-group-fold {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  min-height: var(--target-min);
+}
+#tool-list:not(.is-filtering) > li.is-folded {
+  display: none;
+}
+
 #tool-list .tool-desc {
   display: -webkit-box;
   -webkit-box-orient: vertical;

@@ -99,7 +99,7 @@
     async function check() {
       const text = input.value;
       if (text === state.checked || !proseOnly(text)) return;
-      if (prefsCache && prefsCache.grammar_check === false) return;
+      if ((prefsCache && prefsCache.grammar_check === false) || !editorHeavyOk()) return;
       //: Findings exist only once the bundle is in, so the click below needs no guard of its own.
       if (!(await ensureModule("library"))) return;
       if (!docGrammarEnabled()) return;

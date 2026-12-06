@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
+  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
 
   //: **A moving map strokes its thin links as hairlines** (GR1 and GR2 1101).
   //: A link is 1.3 CSS px wide at every zoom, and a stroke wider than one
@@ -25,6 +25,38 @@
     ctx.lineWidth = (hair ? 1 / (s.dpr || 1) : width) / k;
     ctx.globalAlpha = hair ? Math.min(1, alpha * device) : alpha;
     if (hair) s.hairDrawn = true;
+  }
+
+  //: **An ink line measures 3:1 after antialiasing** (L-graph-38: a bridge
+  //: between two categories, ink at 0.5 over 0.85 px, peaked at 2.28:1 in light
+  //: on the 40 fixture). A thin line covers `GC_LINE_COVER` of its brightest
+  //: pixel (measured at 1x); `gcInkAlpha` is the least alpha that keeps ink over
+  //: the ground at `GC_LINE_CONTRAST` there, so the light theme lifts its quiet
+  //: lines and the dark one, already over, keeps them.
+  const GC_LINE_CONTRAST = 3.1;
+  const GC_LINE_COVER = 0.75;
+
+  function gcInkAlpha(ink, ground) {
+    const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a) => { const L = [lum(ground.map((g, i) => g + (ink[i] - g) * a * GC_LINE_COVER)), lum(ground)].sort((p, q) => q - p); return (L[0] + 0.05) / (L[1] + 0.05); };
+    if (ratio(1) < GC_LINE_CONTRAST) return 1;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (ratio(mid) < GC_LINE_CONTRAST) lo = mid; else hi = mid; }
+    return hi;
+  }
+
+  //: This theme's floor, read once per token read (`gcThemeChanged` makes new tokens).
+  function gcInkFloor(s) {
+    const tokens = GC.s.gcTokens;
+    if (tokens.inkFloor != null) return tokens.inkFloor;
+    let el = s.canvas, ground = null;
+    for (; el && !ground; el = el.parentElement) {
+      const c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+      if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) ground = c.slice(0, 3);
+    }
+    const ink = GC.gcHexToRgb(tokens.ink);
+    tokens.inkFloor = ink && ground ? gcInkAlpha(ink, ground) : 0;
+    return tokens.inkFloor;
   }
 
   //: A camera that has not moved for this long is at rest (`gcDraw`'s kept canvas).
@@ -283,7 +315,10 @@
       // `.graph-edge.graph-dim` is opacity 0.06 in the stylesheet; kept, because
       // a dimmed edge that is still readable defeats the spotlight.
       //: The Map of meaning is about distance: its lines are a footnote, 0.6 of a link's strength.
-      const alpha = ((over ? 0 : 0.06) + (style.alpha - (over ? 0 : 0.06)) * (bucket.level / 10)) * (s.tree?.map ? 0.6 : 1);
+      let alpha = (over ? 0 : 0.06) + (style.alpha - (over ? 0 : 0.06)) * (bucket.level / 10);
+      //: An ink line is no fainter than 3:1 (`gcInkFloor`); a dimmed one keeps its dimming.
+      if (!bucket.tint && style.colour === "ink") alpha = Math.max(alpha, gcInkFloor(s) * (bucket.level / 10));
+      alpha *= s.tree?.map ? 0.6 : 1;
       //: An arrowed link thins from its source half to its target half.
       gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);
       ctx.setLineDash(style.dash ? style.dash.map((v) => v / k) : []);
@@ -318,6 +353,7 @@
     // pinned, held, hub or on a path get their own stroke.
     const haloByColour = new Map();
     const labelZoom = s.size === "full" ? gcLabelZoom() : GC_LABEL_ZOOM;
+    s.dotScale = gcDotScale(k, labelZoom);
     const ringed = (s.ringed = []);
     const hubs = { path: new Path2D(), any: false };
     const labelled = [];
@@ -358,7 +394,7 @@
       //: without breaking the colour batching every other node relies on.
       const heat = gcHoverGrow(node, 1, s);
       if (heat > 0) hotHalos.push({ node, heat });
-      const r = node.r + node._grow;
+      const r = gcDotR(node, s);
       halo.nodes.push(node);
       drawn.push(node);
       node._dim = dim;
@@ -398,8 +434,8 @@
         // `beginPath`/`stroke` each was 2,000 stroke calls a frame at the fitted
         // zoom and on its own blew the 16 ms budget. Every hub ring is the same
         // colour and the same width, so it is one path and one stroke.
-        hubs.path.moveTo(node.x + node.r + node._grow, node.y);
-        hubs.path.arc(node.x, node.y, node.r + node._grow, 0, Math.PI * 2);
+        hubs.path.moveTo(node.x + gcDotR(node, s), node.y);
+        hubs.path.arc(node.x, node.y, gcDotR(node, s), 0, Math.PI * 2);
         hubs.any = true;
       }
       // Labels come on by zoom, and a hovered or spotlit note always shows its

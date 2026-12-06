@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import parse_qs
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -38,7 +38,7 @@ from tessellate import __version__
 from tessellate.ai import autonomous, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import asset_strip, routes_auth, routes_diag, routes_update
+from tessellate.api import asset_strip, routes_auth, routes_bundle, routes_diag, routes_update
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -1385,7 +1385,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # of that module's update machinery, so it moved to sit next to it.
 
     @app.get("/changelog", tags=["system"], dependencies=locked)
-    def changelog() -> dict:
+    def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=0, ge=0, le=2000)) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.
 
         Behind the unlock like everything else. It was the one route outside
@@ -1413,7 +1413,18 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # A response built here is encoded on the worker thread; a returned
             # dict would be encoded on the event loop, and this one is 750 KB
             # (audit 2026-10-05, ARCH-25: 132 ms p50 a call).
-            return JSONResponse({"markdown": path.read_text(encoding="utf-8")})
+            text = path.read_text(encoding="utf-8")
+            if not limit:
+                return JSONResponse({"markdown": text})
+            # A window of `limit` lines from line `offset`, ended at the next entry or
+            # version heading so no bullet is cut; `next` is where the following window
+            # starts, null at the end (L-general-120: the whole file is 2.8 MB).
+            lines = text.split("\n")
+            end = min(len(lines), offset + limit)
+            while end < len(lines) and not lines[end].startswith(("- ", "## ")):
+                end += 1
+            nxt = end if end < len(lines) else None
+            return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt})
         except OSError:
             # A packaged build may not ship it. Missing notes are not an error
             # worth a 500: the About panel just doesn't offer them.
@@ -1528,6 +1539,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     locked = [Depends(require_unlock), Depends(deadline.guard)]
     _include_routers(app, locked, eager=not lazy_routes)
     _add_system_routes(app, locked)
+    app.include_router(routes_bundle.router)
 
     # The owner's benches (tools/avatar-lab.html, tools/companion-sim.html)
     # are served beside the app so they can load its own renderers from

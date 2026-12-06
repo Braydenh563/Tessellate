@@ -7,6 +7,31 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- One idle callback per beat. L-general-166.
+- Each running model request is its own row with a Stop. L-general-149.
+- Polling access lines and repeat run lines stay out of the kept log; the pane prints the oldest kept record. L-general-146.
+- Activity labels come from a path table, an MCP call is its own row from an outside program. L-general-144.
+- A lazy bundle's scripts load in one request. L-general-143.
+- An ink line measures 3:1 after antialiasing. L-graph-38.
+- Zooming in brings names. L-graph-36.
+- A Shape change frames the map again once it settles. L-graph-46.
+- A plan's spread line places tasks, not a note's title. L-chat-340.
+- Diagram asks read the Diagrams store; a link with no reason is still the link's answer. L-chat-339.
+- Bare 'every Sunday feed mossy' finds the existing weekly reminder; undo log counts as pending. L-chat-342.
+- Remember, counter and complete phrasings read; table 25 acts. L-chat-346.
+- 'N more' under a dated list is a chip that lists the rest. L-chat-368.
+- Answer actions stay visible for any coarse pointer. L-chat-367.
+- F2 renames the name at the caret everywhere in the file. L-documents-124.
+- The batch bar names shared acts with the note menu's words. L-ui-modernisation-332.
+- The AI backend and the search model switches offer Undo and Redo. L-ui-modernisation-320.
+- Notes scroll stops forcing style per built row. L-ui-modernisation-334.
+- The phone tab dock is a named landmark. L-ui-modernisation-376.
+- Phone Settings lists fold (Extras rows under Details, Tools by group). L-ui-modernisation-372.
+- /tidy and /duplicates kept until the notebook changes. L-general-158.
+- GET /entries default page is 200 (was 1000); dashboard asks for 1000 explicitly. L-general-120.
+- Search counts at zero, unknown title field and long tags answered. L-general-132.
+- Preference activity detail and error field names go through label maps. L-general-139.
+- CI: a new Gate job runs the merge gate's lint set in minutes, and the heavy jobs wait for it and the lint job, so a red lint no longer takes the account's shared job slots.
 - Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-97.
 - Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-102.
 - Layers tab builds rows in chunks of 80, more on scroll. L-whiteboard-106.

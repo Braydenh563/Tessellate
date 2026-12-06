@@ -119,11 +119,13 @@ def test_a_dashboard_input_row_always_has_a_name_and_a_target():
 let t = 9_000_000; Date.now = () => (t += 1000);
 const card = el("DIV", "", root);
 run("lagInput")({ name: "pointerover", duration: 424, target: null, startTime: 0, processingStart: 10, processingEnd: 400 });
+run("lagInput")({ name: "click", duration: 424, target: null, startTime: 0, processingStart: 10, processingEnd: 400 });
 run("lagInput")({ name: "", duration: 400, target: card, startTime: 0, processingStart: 10, processingEnd: 300 });
 console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
 """
     )
-    assert out == ["pointerover on an element that has gone", "input on div in #dash-grid"]
+    # a hover on a vanished element is the frame row again, so it is not logged (L-general-162)
+    assert out == ["click on an element that has gone", "input on div in #dash-grid"]
 
 
 @needs_node

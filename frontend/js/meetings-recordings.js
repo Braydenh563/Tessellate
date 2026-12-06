@@ -389,7 +389,7 @@
   async function recordingMeasurePeaks(src) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const data = (await ctx.decodeAudioData(await (await fetch(src)).arrayBuffer())).getChannelData(0);
+      const data = (await ctx.decodeAudioData(await (await api(new URL(src, location.href).pathname)).arrayBuffer())).getChannelData(0);
       ctx.close?.();
       const size = Math.floor(data.length / 100) || 1;
       const bars = Array.from({ length: 100 }, (_, i) => data.subarray(i * size, (i + 1) * size).reduce((top, v) => Math.max(top, Math.abs(v)), 0));

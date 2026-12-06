@@ -349,6 +349,19 @@
   //: How much bigger this node is drawing right now, in world units. Zero for
   //: every node that is neither entering nor leaving the hover, which is all but
   //: two of them.
+  //: **Past the name zoom a dot keeps its size on screen** (L-graph-36: dots
+  //: grew with the zoom and covered a third of the canvas at every zoom, so 0
+  //: of 230 notes in view were named at k 2 on 500 notes; 64 of 130 at k 2.67
+  //: now, 42 with the square root). The layout's radius, `node.r`, is untouched.
+  function gcDotScale(k, gate) {
+    return k > gate ? gate / k : 1;
+  }
+
+  //: The radius a dot is drawn, hit and kept clear at this frame.
+  function gcDotR(node, s = gcTab) {
+    return node.r * (s.dotScale || 1) + (node._grow || 0);
+  }
+
   function gcHoverGrow(node, base, s = gcTab) {
     if (node.id === s.hoverTo) return base * s.hoverEase;
     if (node.id === s.hoverFrom) return base * (1 - s.hoverEase);
@@ -661,6 +674,6 @@
     gcRequestDraw(s, true);
   }
 
-  Object.assign(GC, { GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
+  Object.assign(GC, { gcDotR, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
   Object.assign(window, { gcAutoFitTurnedOn, gcFitInsets, gcRequestDraw });
 })();

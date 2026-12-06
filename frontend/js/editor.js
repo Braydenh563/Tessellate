@@ -255,13 +255,20 @@ for (const name of ["notes", "chat", "documents", "library", "quickNote"]) onSur
 //: It waits out the arrival and runs when the page is idle. A key that needs
 //: the adapter before then still asks for the bundle itself
 //: (`editorSurfaceFor`), so the first "/" is replayed, not lost.
+//: **Heavy downloads only on a link and a pointer that can take them** (L-general-154): one focus pulled 203 files, 1.5 MB, and the first
+//: typed words the grammar checker's 8 MB; a phone on the LAN passes a cores check. Data saving, a link slower than 4g or a touch
+//: screen as the main pointer skips the focus warm and the composer's grammar pass (a "/" still fetches the bundle and is replayed).
+function editorHeavyOk() {
+  const link = navigator.connection;
+  return !(link?.saveData || (link?.effectiveType && link.effectiveType !== "4g") || matchMedia("(pointer: coarse)").matches);
+}
 const EDITOR_WARM_DELAY_MS = 2000;
 const editorWarm = { timer: 0 };
 function editorWarmSurfaceModule(el) {
   clearTimeout(editorWarm.timer);
   editorWarm.timer = setTimeout(() => {
     const run = () => {
-      if (document.activeElement === el && typeof asSurface !== "function") editorEnsureSurfaceModule(el);
+      if (editorHeavyOk() && document.activeElement === el && typeof asSurface !== "function") editorEnsureSurfaceModule(el);
     };
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 });
     else run();

@@ -201,3 +201,12 @@ def test_the_library_strip_asks_about_its_own_siblings_not_the_whole_tab():
     tab = index[index.index('id="tab-library"') :]
     # The sibling form only works while the strip precedes the views, at the same depth.
     assert tab.index('id="library-subtabs"') < tab.index('id="library-view-whiteboard"')
+
+
+def test_the_board_toast_place_does_not_ask_the_body():
+    """L-ui-modernisation-334: `body:has(#wb-canvas-view:not(.hidden)) #toast-box` flagged <body>, so every
+    row the Notes row window built re-styled every row, chip and count on the page through the shared
+    `:has()` set: 1,007 to 710 ms of style in ten wheel steps at 221 notes, 4x CPU."""
+    css = "".join(p.read_text(encoding="utf-8") for p in CSS)
+    assert "body:has(#wb-canvas-view" not in css
+    assert ":root[data-wb-canvas] body #toast-box#toast-box" in css

@@ -386,7 +386,9 @@
         const meta = document.createElement("p");
         meta.className = "muted extras-meta";
         meta.textContent = members.map((extra) => String(extra.packages[0] || extra.id).split(/[[\s]/)[0]).join(", ");
-        li.append(about, meta);
+        const more = packagesMore();
+        more.append(about, meta);
+        li.append(more);
         //: No Install above when every missing package cannot be installed in one click: say so (W24).
         if (!missing.length && members.some((extra) => extra.unavailable && !extra.installed)) {
           const why = document.createElement("p");
@@ -446,6 +448,17 @@
       packagesSyncBar();
     });
     return pick;
+  }
+
+  //: A closed "Details" fold below 600px, open above it (set once, when the row is drawn).
+  function packagesMore() {
+    const more = document.createElement("details");
+    more.className = "extras-more";
+    more.open = !matchMedia("(max-width: 599.98px)").matches;
+    const summary = document.createElement("summary");
+    summary.textContent = "Details";
+    more.append(summary);
+    return more;
   }
 
   function packagesRow(extra, body) {
@@ -518,7 +531,10 @@
     const enables = document.createElement("p");
     enables.className = "muted extras-enables";
     enables.textContent = extra.enables;
-    li.appendChild(enables);
+    //: On a phone the description and facts fold under a "Details" line: 29 rows of 300px made Extras 12,557px
+    //: tall (L-ui-modernisation-372). Open at desktop widths, where they cost a line or two.
+    const more = packagesMore();
+    more.append(enables);
 
     //: Installed, the row says what is there: its version and the size of its
     //: own files (never its dependencies', core/extras.footprint). Before,
@@ -529,7 +545,8 @@
       ? [extra.packages.join(", "), extra.version ? `version ${extra.version}` : "", extra.disk_bytes ? `${formatFileSize(extra.disk_bytes)} on disk` : ""]
       : [extra.packages.join(", "), extra.size];
     meta.textContent = [...facts, extra.licence].filter(Boolean).join(" · ");
-    li.appendChild(meta);
+    more.append(meta);
+    li.appendChild(more);
 
     //: How it ended in the bulk action this screen started: a failure or a
     //: skip in its own words, under the row it is about.
@@ -550,14 +567,14 @@
       const caveat = document.createElement("p");
       caveat.className = "muted extras-caveat";
       setLabel(caveat, `ph:warning ${extra.caveat}`);
-      li.appendChild(caveat);
+      more.appendChild(caveat);
     }
     // The reason the button is grey, in full: also enforced by core/extras.py.
     if (extra.unavailable) {
       const why = document.createElement("p");
       why.className = "muted extras-caveat";
       setLabel(why, `ph:traffic-cone ${extra.unavailable}`);
-      li.appendChild(why);
+      more.appendChild(why);
     }
     return li;
   }

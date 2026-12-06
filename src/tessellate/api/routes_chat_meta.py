@@ -210,7 +210,8 @@ def execute_confirmed_tool(body: ToolExecuteBody, session: Session = Depends(get
         body.consent_id, body.name, body.arguments
     ):  # a press spends the card
         raise HTTPException(status_code=409, detail=why)
-    result = tools.execute_tool(session, body.name, arguments)
+    how = "card pressed" if body.consent_id else "undo or redo"
+    result = tools.execute_tool(session, body.name, arguments, model=deps.get_model_manager().chat_model(), how=how)
     if "error" in result:
         _refuse_failed(body.name, result)
     #: Named fields only, never the whole result: a tool's result can carry

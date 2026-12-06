@@ -1170,8 +1170,9 @@ class EmbeddingService:
         except EmbeddingNeedsConsent as exc:
             #: Asked for, not failed: no cooldown (a yes takes effect on the
             #: next save), no traceback, the sentence for the Models screen.
-            self.last_error = str(exc)
-            logger.info("search by meaning waits for a yes before downloading")
+            before_error, self.last_error = self.last_error, str(exc)
+            if self.last_error != before_error:  # said once, not on every search
+                logger.info("search by meaning waits for a yes before downloading")
             return None
         except Exception as exc:
             # No semantic features right now; the rest of the app must

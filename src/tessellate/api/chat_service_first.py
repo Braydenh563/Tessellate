@@ -224,12 +224,24 @@ _BULK_DELETE = re.compile(
 )
 
 
+def _last_frame(req: _StreamRequest) -> dict:
+    """The frame the last answer was sent with (`composer_dialogue.turn_frame`), or {}."""
+    frame = ((req.history or [{}])[-1] or {}).get("frame")
+    return frame if isinstance(frame, dict) else {}
+
+
+def _last_frame_lead(req: _StreamRequest) -> list[int]:
+    """The note the last answer led with: "when did I write it" right after an answer means
+    that note, never "which note do you mean" (L-chat-329)."""
+    return [i for i in _last_frame(req).get("note_ids") or [] if isinstance(i, int)][:1]
+
+
 def _this_note_said(req: _StreamRequest) -> str | None:
     """"When did I make this note?" with one note attached or open: said from
     that note's own record, no other note read (INBOX 1461, `composer_this`)."""
     from tessellate.ai import composer_this
 
-    ids = req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else [])
+    ids = req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req)
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
     if not ids:
@@ -255,8 +267,29 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
 
 
 def _this_note_events(req: _StreamRequest) -> list[dict] | None:
-    said = _this_note_said(req)
-    return [{"type": "answer", "delta": said}] if said else None
+    said = _this_note_said(req) or _soon_said(req)
+    if not said:
+        return None
+    #: Said of the note the last answer led with: the frame stays, so the next "it" is that note too.
+    frame = _last_frame(req) if not (req.body.note_ids or req.body.open_note_id) else {}
+    return [{"type": "answer", "delta": said}, *([{"type": "frame", "frame": frame}] if frame else [])]
+
+
+#: "is it soon", "how long until it": the day the last answer named, counted from today.
+_SOON = re.compile(r"^(?:and |so )?(?:is (?:it|that) (?:soon|close|coming up|far(?: off| away)?)|how (?:long|many days|far) (?:is it )?(?:until|till|to|away is) (?:it|that))[?.!\s]*$", re.I)
+
+
+def _soon_said(req: _StreamRequest) -> str | None:
+    from tessellate.ai import composer_this
+
+    if not _SOON.match((req.question or "").strip()):
+        return None
+    lead = _last_frame_lead(req)
+    #: The day may have been named a turn or two back about the same note ("where is it" said
+    #: the date, "what should I bring" did not).
+    frames = [t.get("frame") for t in reversed((req.history or [])[-4:]) if isinstance((t or {}).get("frame"), dict)]
+    days = next((f["dates"] for f in frames if lead and f.get("dates") and f.get("note_ids", [])[:1] == lead), [])
+    return composer_this.how_soon(str(days[0]), user_now(deps.get_config()).date()) if days else None
 
 
 def _quiz_said(events: list[dict]) -> bool:

@@ -1477,6 +1477,7 @@ function docCodeEditing(CM, type) {
       //: VS Code's own keys for these two (INBOX 404), free in the registry.
       { key: "F12", run: () => docGoToDefinition() },
       { key: "Shift-F12", run: () => docShowReferences() },
+      { key: "F2", run: () => { docRenameSymbol(); return true; } },
       //: The quick fixes at the caret, on the prose menu's own chord, and the
       //: problems one at a time on the prose findings' own keys.
       { key: "Alt-Enter", run: () => docOpenCodeFixes() },

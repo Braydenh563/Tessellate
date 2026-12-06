@@ -27,10 +27,12 @@
   //: event that fires for all of them.
   async function loadChangelog() {
     if (changelogLoaded) return;
+    //: Only the About pane shows the fold: the 1 MB file is fetched when About is (`showSettingsSection`), not on every open (L-general-161).
+    if (typeof currentSettingsSection !== "undefined" && currentSettingsSection !== "about") return;
     const fold = $("changelog-fold");
     const body = $("changelog-body");
     if (!fold || !body) return;
-    const data = await apiJson("/changelog", { silent: true }).catch(() => null);
+    const data = await apiJson("/changelog?limit=60", { silent: true }).catch(() => null);
     if (!data || !data.markdown) {
       // A packaged build may not ship the file. Hiding the control is better
       // than offering one that opens onto nothing.
@@ -46,17 +48,18 @@
       //: `closeSettingsModal` 208ms after it): the whole file is 1.7MB, 11,650 elements and a
       //: 444,000px page at once. At 4x CPU the toggle was 1,576ms and closing Settings 2,116ms.
       //: A part ends at an entry or a version heading.
-      const lines = data.markdown.split("\n");
-      let at = 0;
+      let next = 0;
+      let first = data;
       const more = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", textContent: "Show older changes" });
-      more.addEventListener("click", () => {
-        let end = Math.min(lines.length, at + 60);
-        while (end < lines.length && !/^(- |## )/.test(lines[end])) end += 1;
+      more.addEventListener("click", async () => {
+        const page = first || (await apiJson(`/changelog?limit=60&offset=${next}`, { silent: true }).catch(() => null));
+        first = null;
+        if (!page) return;
         const part = document.createElement("div");
         more.before(part);
-        renderMarkdown(part, lines.slice(at, end).join("\n"));
-        at = end;
-        more.classList.toggle("hidden", at >= lines.length);
+        renderMarkdown(part, page.markdown);
+        next = page.next;
+        more.classList.toggle("hidden", next == null);
       });
       body.append(more);
       more.click();

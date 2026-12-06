@@ -638,16 +638,21 @@
     //: list). A finding the edit went into no longer reads its text and is not
     //: drawn; the start moves right of an insertion at it and the end stays left.
     remap(changes) {
-      docProseFound = docProseFound.map((finding) => ({
+      const was = docProseFound;
+      docProseFound = was.map((finding) => ({
         ...finding,
         start: changes.mapPos(finding.start, 1),
         end: changes.mapPos(finding.end, -1),
       }));
+      //: The marks on screen moved with the same edit, so they still draw this list (L-documents-131).
+      if (this.painted === was) this.painted = docProseFound;
     },
     //: What the marks say, to know whether a repaint would draw anything new.
-    sig() {
-      return docProseFound.map((f) => `${f.rule}:${f.start}:${f.end}:${f.text}:${f.message}`).join("|");
+    //: Built only when a pass hands in a new list, never on a key (L-documents-131: 0.6 ms a key at 4x).
+    sig(list = docProseFound) {
+      return list.map((f) => `${f.rule}:${f.start}:${f.end}:${f.text}:${f.message}`).join("|");
     },
+    //: The list the marks were last drawn from (remapped with each edit), not its string.
     painted: null,
     frame: 0,
     //: The full pass, once the writer has paused: when the browser is idle, at

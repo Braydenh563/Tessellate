@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import captioning, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, presets, questions, skills, tools, vocative
+from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, presets, questions, skills, tools, vocative
 from tessellate.api import bounds
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -423,6 +423,11 @@ def _named_note(session: Session, body: ChatRequest) -> bool:
     q = " ".join((body.question or "").split()).rstrip("?.! ")
     if not _TITLED_ASK.match(q):
         return False
+    #: "which is longer, my gym routine or my meal prep note" names two notes: binding the last alone drops the first (L-chat-337).
+    from tessellate.ai import composer
+
+    if composer.compare_sides(q):
+        return False
     for which, pattern in enumerate(_NOTE_NAMED):
         for found in pattern.finditer(q):
             words = found.group("x").split()
@@ -501,6 +506,7 @@ def _apply_open(session: Session, body: ChatRequest) -> None:
     if body.note_ids or body.document_ids or body.scope:
         _attached_only(body)
         return
+    body.question = composer_ask.recap_as_recall(body.question or "")
     if _named_note(session, body):
         return
     _first_more_is_this(body)

@@ -38,7 +38,10 @@ _MAP_OF = re.compile(
     rf"{_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on)\s+(?:the |my )?(?P<t>.+)$", re.I)
 _MAP_INTO = re.compile(rf"{_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
 #: The sentence the tool cue `save_user_preference` names (act_registry `TOOL_CUES`): a preference of the person's, never a note.
-_REMEMBER = re.compile(rf"{_LEAD}remember that\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
+_REMEMBER = re.compile(rf"{_LEAD}(?:remember(?: that)?|keep in mind(?: that)?|note(?: that)?|bear in mind(?: that)?)\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
+#: "I prefer short answers, remember that" and "from now on use British spelling" (L-chat-346).
+_REMEMBER_AFTER = re.compile(rf"{_LEAD}(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+?),?\s+(?:please\s+)?(?:remember|keep) that$", re.I)
+_REMEMBER_FROM = re.compile(rf"{_LEAD}from now on,?\s+(?P<t>(?:use|write|answer|reply|keep|give|call|speak)\b.+)$", re.I)
 _THEME = (
     re.compile(rf"{_LEAD}(?:switch|change|go|turn|set|use|put|enable|activate|swap)(?: (?:it|the app|this|everything|me|over))*(?: (?:to|on|into))?\s+(?:the |my )?(?P<t>dark|light|system)\s+(?:mode|theme)(?:\s+(?:on|please))?$", re.I),
     re.compile(rf"{_LEAD}(?:switch|go|change|swap)\s+(?:over\s+)?to\s+(?:the )?(?P<t>dark|light)$", re.I),
@@ -83,7 +86,7 @@ def read(text: str, one_target) -> dict | None:  # noqa: ANN001
         return {"intent": "delete_document", "name": name}
     if name := _named(_SKILL, text):
         return {"intent": "delete_skill", "name": name}
-    if found := _REMEMBER.match(text):
+    if found := _REMEMBER.match(text) or _REMEMBER_AFTER.match(text) or _REMEMBER_FROM.match(text):
         said = _name(found.group("t"))
         return {"intent": "remember", "preference": said[:1].upper() + said[1:]} if said and len(said) <= 200 else None
     if found := _BOARD.match(text):

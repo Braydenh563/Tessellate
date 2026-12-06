@@ -41,6 +41,13 @@ def _documents_made(session: Session):  # noqa: ANN202
     return made
 
 
+def _documents_of(session: Session):  # noqa: ANN202
+    """The live documents of one file type, newest edit first (L-chat-339: "my diagrams" is the .mmd store)."""
+    from tessellate.repo import documents as documents_repo
+
+    return lambda file_type: [{"id": d.id, "title": d.title} for d in documents_repo.live(session, limit=40, file_type=file_type)]
+
+
 def _tags(raw: str | None) -> list[str]:
     """A note's tags (the column is a JSON array); none when it is not one."""
     try:
@@ -176,7 +183,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
         return read
     ctx = Ctx(question=question, notes=_notes(session), now=now, history=history, seed=seed, open_ids=open_ids,
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
-              documents_made=_documents_made(session))
+              documents_made=_documents_made(session), documents_of=_documents_of(session))
     said = _extra_events(ctx)
     if said and opened:
         #: Only notes matched: the composer's own answer and link stay (the ranker's defining note, the follow-ons
@@ -310,13 +317,15 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
 
 
 def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
-    """What the Goals table answers to `question` ("what goals do I have",
-    "what's left on X"), as an answer event, or None: the composer's answer
+    """What the Goals table (or the Diagrams store) answers to `question` ("what goals do I have",
+    "what's left on X", "what diagrams do I have"), as an answer event, or None: the composer's answer
     with no model, the model's facts with one (decision 75 parity)."""
     from tessellate.ai.composer_study import Ctx
 
     try:  # through composer_extra, the composer's front door for these asks (tests/test_composer_boundary.py)
-        reply = composer_extra.composer_goals.answer(Ctx(question=" ".join((question or "").split()), notes=[], now=now, goals=_goals(session)))
+        ctx = Ctx(question=" ".join((question or "").split()), notes=[], now=now, goals=_goals(session), documents_of=_documents_of(session))
+        #: A kind noun reads its store either way (L-chat-339): goals and lists, then diagrams.
+        reply = composer_extra.composer_goals.answer(ctx) or composer_extra.composer_diagrams.answer(ctx)
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the goals reader failed")
         return None

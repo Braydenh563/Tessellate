@@ -615,13 +615,14 @@ function docFindingsPlugin(CM) {
   function build(view) {
     const doc = view.state.doc;
     const ranges = [];
+    //: On screen first, then the text read: the read was most of a rebuild on every key (L-documents-131).
     docProseFound.forEach((finding, index) => {
       if (DOC_FINDING_SKIP.has(finding.rule)) return;
-      if (doc.sliceString(finding.start, finding.end) !== finding.text) return;
       const visible = view.visibleRanges.some(
         (range) => finding.start < range.to && finding.end > range.from
       );
       if (!visible) return;
+      if (doc.sliceString(finding.start, finding.end) !== finding.text) return;
       ranges.push(
         Decoration.mark({
           class: `cm-finding cm-finding-${docFindingKind(finding)}`,
@@ -632,7 +633,7 @@ function docFindingsPlugin(CM) {
         }).range(finding.start, finding.end)
       );
     });
-    docProse.painted = docProse.sig();
+    docProse.painted = docProseFound;
     return Decoration.set(ranges, true);
   }
 
@@ -671,9 +672,10 @@ function docCmRepaintFindings(soon = false) {
   const send = () => {
     docProse.frame = 0;
     if (!docCmView || !docFindingsEffect) return;
-    const sig = docProse.sig();
-    if (sig === docProse.painted) return;
-    docProse.painted = sig;
+    const was = docProse.painted;
+    const same = was === docProseFound || (Array.isArray(was) && docProse.sig(was) === docProse.sig());
+    docProse.painted = docProseFound;
+    if (same) return;
     docCmView.dispatch({ effects: docFindingsEffect.of(null) });
   };
   if (soon === true && !document.hidden) {

@@ -182,6 +182,8 @@
       code: true, run: () => docGoToDefinition() },
     { id: "references", icon: "ph:list-magnifying-glass", label: "List every use of the name at the caret", keys: "Shift+F12",
       code: true, run: () => docShowReferences() },
+    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", keys: "F2",
+      code: true, run: () => docRenameSymbol() },
     //: Every find chord named in one list, since Ctrl+G reads by file type
     //: (VS Code's Go to line in code, find next in prose, where F3 does it
     //: too and is the key listed; audit 1028 D32).

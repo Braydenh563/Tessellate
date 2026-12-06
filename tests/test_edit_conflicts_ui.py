@@ -31,7 +31,11 @@ def test_taking_their_document_takes_their_title_too():
     docs = documents_text()
     start = docs.index("async function docResolveConflict(")
     theirs = docs[docs.index('answer === "theirs"', start): docs.index("\n}\n", start)]
-    assert '$("doc-title").value = current.title' in theirs
+    # The body moved into `docTakeTheirs`, which the conflict dialog calls (documents-save.js).
+    assert "docTakeTheirs(current)" in theirs
+    saves = documents_text()
+    taker = saves[saves.index("function docTakeTheirs("):]
+    assert '$("doc-title").value = current.title' in taker[: taker.index("\n  }\n")]
 
 
 def test_the_note_form_sends_only_the_fields_it_changed(client):

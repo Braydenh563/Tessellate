@@ -34,3 +34,21 @@ def test_menu_close_on_scroll_is_one_per_frame():
     js = app_js_text()
     assert re.search(r"function closeActionMenusOnScroll\(event\) \{\s*menuScrollTarget = event\.target;", js)
     assert "requestAnimationFrame" in _body(js, "function closeActionMenusOnScroll(event)")
+
+
+def test_meta_fit_observer_reads_nothing_and_skips_a_width_it_has_fitted():
+    # The row window builds rows as a list scrolls; each callback's `checkVisibility` then paid a
+    # whole style pass (476 ms in ten wheel steps at 4x CPU). The observer's box says the same.
+    js = app_js_text()
+    body = js[js.index("const noteMetaFit = new ResizeObserver(") :][:500]
+    assert "checkVisibility" not in body and "getBoundingClientRect" not in body
+    assert "noteMetaFitWidth.get(target) === width" in body
+    assert "afterFrames(() => setTimeout(fitNoteMetasDue), 1)" in body
+
+
+def test_rail_room_check_takes_the_observed_box():
+    # The list grows as rows are built; a read there paid a style pass per scroll step (199 to 283 ms).
+    js = app_js_text()
+    body = js[js.index("renderNotesRail.ro = new ResizeObserver(") :][:900]
+    assert "getBoundingClientRect" not in body
+    assert "borderBoxSize?.[0]?.inlineSize" in body

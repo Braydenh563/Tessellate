@@ -471,12 +471,12 @@ function watchOverlays() {
   // isn't an overlay, then coalesce the rest into one check per frame, the
   // lock must never become a cost on the hot path.
   const touchesOverlay = (record) => {
+    //: The editor's own lines never hold an overlay; scanning them cost 12 ms of a key at 4x CPU (L-documents-131).
     const target = record.target;
+    if ((target instanceof Element ? target : target.parentElement)?.closest(".cm-editor")) return false;
     if (target instanceof Element && target.matches(OVERLAY_SELECTOR)) return true;
     // An added/removed node may BE an overlay (the lightbox) or contain one.
-    const isOverlay = (node) =>
-      node instanceof Element &&
-      (node.matches(OVERLAY_SELECTOR) || node.querySelector(OVERLAY_SELECTOR) !== null);
+    const isOverlay = (node) => node instanceof Element && (node.matches(OVERLAY_SELECTOR) || node.querySelector(OVERLAY_SELECTOR) !== null);
     return [...record.addedNodes, ...record.removedNodes].some(isOverlay);
   };
 

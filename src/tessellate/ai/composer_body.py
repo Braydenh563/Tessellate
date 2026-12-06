@@ -14,7 +14,7 @@ import contextvars
 import re
 from datetime import date
 
-from tessellate.ai import composer_frame, factgraph, composer_versus, question_noise, recognise as rec, utilities, when as when_words
+from tessellate.ai import composer_frame, composer_sides, factgraph, composer_versus, question_noise, recognise as rec, utilities, when as when_words
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
@@ -474,7 +474,7 @@ def _side_picks(sides: tuple[str, ...], views: list[NoteView], meaning_for):  # 
     other sides' notes that mentions this side is still theirs."""
     terms = [subject_terms(label) for label in sides]
     stems = [{_stem(t) for t in ts} for ts in terms]
-    own = _sides_own(stems, views)
+    own = composer_sides.named_by_title(sides, _sides_own(stems, views), views)
     picks = [select("compare", terms[i], own[i] or views, limit=6, meaning=meaning_for(terms[i])) for i in range(len(sides))]
     #: A note the person named is read from its top, not by which of its
     #: sentences repeat the name.
@@ -610,6 +610,12 @@ def _compare_grid(out: _Answer, sides: tuple[str, ...], own: list[list[NoteView]
         out.parts.append(("template", grid))
 
 
+def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sides: tuple[str, ...], views: list[NoteView], stems: list[set[str]]) -> None:
+    """The lead: both lengths, figures or days; else how many found notes name each side (a note about both is a mention of each), none when each side is one note's whole title (L-chat-337)."""
+    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.whole_titles(own, sides)):
+        _compare_lead(out, sides, [sum(1 for v in views if any(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
+
+
 def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meaning_for, question: str = "") -> bool:  # noqa: ANN001
     """A line that counts each side, each side its own short list, then what
     speaks of two or more of them."""
@@ -617,13 +623,10 @@ def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meanin
     only, both = _compare_shares(stems, own, picks)
     if not any(only):
         return False
-    if not _length_lead(out, question, own) and not _versus_lead(out, question, own, sides):
-        #: Every found note that names a side, not the lines shown under it:
-        #: a note about both is a mention of each (the blind panel's Q6).
-        _compare_lead(out, sides, [sum(1 for v in views if any(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
+    _compare_opening(out, question, own, sides, views, stems)
     #: The lead names only what follows (probe P15): no "Here is what
     #: each says." before the headings that say it.
-    out.t("stop")
+    out.t(*(("stop",) if out.parts else ()))
     for label, side, side_terms in zip(sides, only, terms):
         if side or not any(only):
             _compare_side(out, label, side, side_terms)

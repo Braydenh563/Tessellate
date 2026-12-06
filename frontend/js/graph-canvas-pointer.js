@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_DRAG_THRESHOLD_PX, GC_MAX_RADIUS, GC_SLOP_PX, gcBowPoint, gcBowScratch, gcCameraStill, gcCat, gcCurvedLinks, gcHoverChanged, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcRequestDraw, gcRequestMinimapFrame, gcSetHovered, gcTab, gcTopicCore, gcTopicMembers, gcVisibleAtTime } = GC;
+  const { gcDotR, GC_DRAG_THRESHOLD_PX, GC_MAX_RADIUS, GC_SLOP_PX, gcBowPoint, gcBowScratch, gcCameraStill, gcCat, gcCurvedLinks, gcHoverChanged, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcRequestDraw, gcRequestMinimapFrame, gcSetHovered, gcTab, gcTopicCore, gcTopicMembers, gcVisibleAtTime } = GC;
 
   // --- hit-testing ----------------------------------------------------------------
 
@@ -30,7 +30,7 @@
     if (!s.nodes.length) return null;
     const slop = GC_SLOP_PX / ((s.transform && s.transform.k) || 1);
     const found = gcTreeIndex(s).find(x, y, GC_MAX_RADIUS + slop + 8);
-    if (found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= found.r + slop) return found;
+    if (found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop) return found;
     //: Q31: in the Tessellation view the whole cell answers, not only its dot.
     //: A gesture asks for the dot alone (`dotOnly`): cells tile the whole view,
     //: so a cell that refused the pan left only borders to drag by (the owner,
@@ -47,7 +47,16 @@
     let src = event;
     while (src.sourceEvent) src = src.sourceEvent;
     const finger = src.changedTouches?.[0] || src.touches?.[0];
-    const point = d3.pointer(finger || event, s.canvas);
+    //: **The canvas's box is read once per 120 ms, not once per pointer event**
+    //: (L-graph-37: `d3.pointer` measured it every move, 73 ms of the 2,000-note
+    //: hover profile at 4x, a layout read after each frame's paint).
+    const now = performance.now();
+    if (!s._ptrRect || now - s._ptrRectAt > 120) {
+      s._ptrRect = s.canvas.getBoundingClientRect();
+      s._ptrRectAt = now;
+    }
+    const from = finger || src;
+    const point = [from.clientX - s._ptrRect.left - s.canvas.clientLeft, from.clientY - s._ptrRect.top - s.canvas.clientTop];
     const t = s.transform || d3.zoomIdentity;
     return t.invert(point);
   }

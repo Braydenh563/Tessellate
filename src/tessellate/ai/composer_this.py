@@ -105,3 +105,18 @@ def answer(question: str, content: str, created: datetime | None, edited: dateti
     minutes = round(count / rate)
     read = "about a minute" if minutes <= 1 else f"about {realise.count_noun(minutes, 'minute')}"
     return f"It is {realise.count_noun(count, noun)}, {read} to read: {which}."
+
+
+def how_soon(day_iso: str, today: date) -> str | None:
+    """"Is it soon": the day the last answer named (ISO), counted from today (L-chat-329)."""
+    try:
+        day = date.fromisoformat(day_iso[:10])
+    except ValueError:
+        return None
+    gap, said = (day - today).days, f"{day.day} {realise._MONTHS[day.month - 1]}"
+    if gap < 0:
+        return f"That has passed: {said} was {realise.count_noun(-gap, 'day')} ago."
+    if gap == 0:
+        return f"Yes, it is today, {said}."
+    lead = "Yes, soon" if gap <= 14 else "Not for a while"
+    return f"{lead}: {said} is in {realise.count_noun(gap, 'day')}."

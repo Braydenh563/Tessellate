@@ -154,7 +154,19 @@ def search(
         "limit": limit,
         "more": more,
         "counts": engine.index_counts(session),
+        #: What this search found per kind, every kind present: a query with no hits says zero
+        #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
+        "found": _found_per_kind(hits, search_index.KINDS),
     }
+
+
+def _found_per_kind(hits: list, kinds) -> dict[str, int]:
+    found = dict.fromkeys(kinds, 0)
+    for hit in hits:
+        kind = hit.get("kind") if isinstance(hit, dict) else getattr(hit, "kind", None)
+        if kind in found:
+            found[kind] += 1
+    return found
 
 
 def _deep_total(session: Session, q: str, ctx: dict, hybrid: bool, kinds: list[str]) -> int:

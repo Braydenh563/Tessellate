@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
   function gcAddLandmarkLabels(f, labelled, drawn) {
     const { s, k, labelsOn, labelZoom } = f;
@@ -92,7 +92,7 @@
         let alpha = gcLitAlpha(node._lit) * born;
         if (over) alpha = gcSmooth(node._lit) * born;
         if (node.type === "unresolved") alpha *= 0.4;
-        const rWorld = Math.max(node.r + node._grow, GC_MIN_DOT_PX / k);
+        const rWorld = Math.max(gcDotR(node, s), GC_MIN_DOT_PX / k);
         if (rWorld * pixelScale < GC_LOD_PX && !node._grow) {
           const key = `${halo.colour}|${Math.round(alpha * 8)}`;
           let batch = lodPaths.get(key);
@@ -148,7 +148,7 @@
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
       ctx.beginPath();
-      ctx.arc(node.x, node.y, node.r + (node._grow || 0), 0, Math.PI * 2);
+      ctx.arc(node.x, node.y, gcDotR(node, s), 0, Math.PI * 2);
       if (node === s.dropTarget) {
         ctx.strokeStyle = GC.s.gcTokens.ok;
         ctx.lineWidth = 4 / k;
@@ -159,7 +159,7 @@
         //: The focus ring, offset (`gcHoverMark.draw`'s comment): a fresh path
         //: at the gap rather than on the node's edge.
         ctx.beginPath();
-        ctx.arc(node.x, node.y, node.r + (node._grow || 0) + (gcHoverMark.ringGap + gcHoverMark.ringW / 2) / k, 0, Math.PI * 2);
+        ctx.arc(node.x, node.y, gcDotR(node, s) + (gcHoverMark.ringGap + gcHoverMark.ringW / 2) / k, 0, Math.PI * 2);
         ctx.strokeStyle = GC.s.gcTokens.accent;
         ctx.lineWidth = gcHoverMark.ringW / k;
       } else if (item.matched) {
@@ -291,6 +291,8 @@
     book.labelsPriority = 0;
     const padX = 4 / k;
     const padY = 2 / k;
+    //: Past the name zoom (`gcDotScale` below 1) a name may cross a line (`GC_LABEL_ZOOM_SHARE`).
+    const zoomed = !beside && (s.dotScale || 1) < 1;
     const items = [];
     for (const node of labelled) {
       const text = GC.gcLabelText(node, s);
@@ -303,8 +305,8 @@
         node._labelWidth = GC.gcLabelWidth(text, size);
       }
       const width = node._labelWidth;
-      const x = beside ? node.x + node.r + 7 : node.x;
-      const y = beside ? node.y : node.y + node.r + 13;
+      const x = beside ? node.x + gcDotR(node, s) + 7 : node.x;
+      const y = beside ? node.y : node.y + gcDotR(node, s) + 13;
       const left = (beside ? x : x - width / 2) - padX;
       const rank = labelRank(node);
       if (rank < 2) book.labelsPriority += 1;
@@ -315,7 +317,7 @@
       //: in view, because in the dense middle "under" is always another dot.
       //: A tree keeps its one place (beside), which its row spacing is built
       //: around.
-      const r = node.r + (node._grow || 0);
+      const r = gcDotR(node, s);
       const half = size / 2 + padY;
       const alts = beside ? [] : gcLabelAlts(node, r, k, width, padX, half);
       // The id and the rank ride along with the geometry because the only
@@ -337,6 +339,7 @@
         alts,
         landmark: landmarkIds.has(node.id),
         cand: Boolean(f.candIds?.has(node.id)),
+        cross: zoomed,
       });
     }
     return items;
@@ -382,7 +385,7 @@
         id: node.id,
         x: node.x,
         y: node.y,
-        r: node.r + (node._grow || 0),
+        r: gcDotR(node, s),
       }));
       // `paint-order: stroke` on `.graph-label`, the halo goes down first so a
       // label stays legible over an edge or another node.
@@ -462,7 +465,7 @@
       //: at, so a pill may sit over it; a lit one may not.
       const dots = drawn
         .filter((node) => !node._dim)
-        .map((node) => ({ x: node.x, y: node.y, r: node.r + (node._grow || 0) + 2 / k }));
+        .map((node) => ({ x: node.x, y: node.y, r: gcDotR(node, s) + 2 / k }));
       // Strongest first, so if space runs out it is the weakest that overlaps.
       const pills = s.simScoreLabels.slice().sort((p, q) => q.score - p.score);
       s.simScoreLabels = [];

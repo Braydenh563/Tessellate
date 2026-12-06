@@ -31,11 +31,13 @@ def test_placement_keeps_the_wanted_box_and_never_nudges_a_frame_later() -> None
     assert "requestAnimationFrame" not in place
 
 
-def test_a_showing_step_is_watched_by_observers_not_a_frame_loop() -> None:
+def test_a_showing_step_is_watched_by_events_not_a_frame_loop() -> None:
     watch = _body("tourWatchFrame")
     assert "requestAnimationFrame(tourWatchFrame)" not in watch
     arm = _body("tourWatch")
-    assert "ResizeObserver" in arm and "MutationObserver" in arm
+    # No observer of its own (tests/test_frontend_wake_sources.py): the one body watch in status-bar.js calls its hook.
+    assert "ResizeObserver" not in arm and "MutationObserver" not in arm
+    assert "bodyNodesAdded.hook = ask" in arm and '"transitionend"' in arm and '"resize"' in arm
     assert "requestAnimationFrame(tourWatchFrame)" in arm
     assert "_tourWant" in watch
     assert "tourPosition()" in watch

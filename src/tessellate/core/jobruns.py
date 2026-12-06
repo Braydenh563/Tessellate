@@ -85,6 +85,8 @@ KINDS: dict[str, str] = {
     "redate": "Reading dates in notes",
     "extra": "Package install",
     "searxng": "SearXNG setup",
+    #: One call from an outside program (an MCP client), named for the client.
+    "mcp": "Outside program request",
 }
 
 #: Kinds that are runs to watch but never a "last run" row (no database
@@ -179,6 +181,8 @@ ORIGINS: dict[str, str] = {
     "schedule": "on its schedule",
     "start-up": "at start-up",
     "app": "the app",
+    #: A program outside the app (an MCP client) asked.
+    "outside": "an outside program",
     #: Something that happened (a note saved, an image added) set it going.
     "event": "after something happened",
 }
@@ -190,6 +194,7 @@ ORIGIN_WHY: dict[str, str] = {
     "schedule": "It was due on its schedule.",
     "start-up": "The app does it each time it starts.",
     "app": "The app started it to do something else you asked for.",
+    "outside": "A program you connected asked for it.",
     "event": "Something changed, so it ran.",
 }
 
@@ -471,7 +476,8 @@ class Run:
         _bump()
         #: In the app log under its run id, so Settings, Logs can show this
         #: run's lines (the Logs button filters on "[run-12]").
-        logger.info("[%s] %s started", self.id, str(self.title).replace("\r", " ").replace("\n", " "))
+        title = str(self.title).replace("\r", " ").replace("\n", " ")
+        logger.log(jobrun_log.level(self.kind, title), "[%s] %s started", self.id, title)
         if self._db is None:
             return
         try:
@@ -512,7 +518,8 @@ class Run:
                 _live.remove(self)
         self._to_ledger()
         if not self._skipped and not self._finished:
-            logger.info("[%s] %s %s", self.id, self.title, "failed" if self._status == "failed" else "finished")
+            word = "failed" if self._status == "failed" else "finished"
+            logger.log(jobrun_log.level(self.kind, self.title, word), "[%s] %s %s", self.id, self.title, word)
         if self._db is None or self._finished:
             return
         self._finished = True

@@ -1439,7 +1439,7 @@
   function wbExportReturnFocus(from) {
     if (from?.isConnected && from.checkVisibility?.()) return from.focus();
     const menuId = from?.closest?.(".wb-board-menu")?.id || "";
-    (document.querySelector(`.wb-board-menu-wrap [data-wb-menu-toggle][aria-controls="${menuId}"]`) || document.getElementById("whiteboard-container"))?.focus();
+    (document.querySelector(`.wb-board-menu-wrap [data-wb-menu-toggle][aria-controls="${menuId}"]`) || wbInstances.container())?.focus();
   }
 
   function wbExportBoard({ branch = false } = {}) {

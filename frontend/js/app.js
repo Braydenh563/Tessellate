@@ -1614,7 +1614,7 @@ function lazyAssetStamp(file) {
 //: `async = false` script runs in insertion order with every other one, so a
 //: bundle reusing a file still in flight still runs after it.
 const lazyFileLoads = new Map();
-function lazyScript(file) {
+function lazyScript(file, bare) {
   if (!lazyFileLoads.has(file)) {
     lazyFileLoads.set(
       file,
@@ -1624,7 +1624,7 @@ function lazyScript(file) {
         const el = document.createElement(css ? "link" : "script");
         if (css) el.rel = "stylesheet";
         el.async = false; // document order, not network order (a link ignores it)
-        el[css ? "href" : "src"] = file + lazyAssetStamp(file);
+        el[css ? "href" : "src"] = file + (bare ? "" : lazyAssetStamp(file));
         el.onload = () => resolve(true);
         //: A failed load is forgotten (audit 1031 N41), so the next try refetches.
         el.onerror = () => (lazyFileLoads.delete(file), el.remove(), resolve(false));
@@ -1634,6 +1634,24 @@ function lazyScript(file) {
     );
   }
   return lazyFileLoads.get(file);
+}
+
+//: **A bundle's scripts in one request** (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
+//: The url names the files and a hash of their stamps (the cache key); one already loaded (d3) stays out of it.
+function lazyBundleUrl(files) {
+  const js = files.filter((f) => f.endsWith(".js") && !lazyFileLoads.has(f));
+  let h = 0;
+  for (const c of js.map(lazyAssetStamp).join()) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+  return js.length < 4 ? "" : `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}`;
+}
+function lazyFiles(files) {
+  const url = lazyBundleUrl(files);
+  if (url) {
+    const one = lazyScript(url, 1);
+    for (const f of files) if (f.endsWith(".js") && !lazyFileLoads.has(f)) lazyFileLoads.set(f, one);
+    one.then((ok) => ok || files.forEach((f) => lazyFileLoads.get(f) == one && lazyFileLoads.delete(f)));
+  }
+  return files.map((f) => lazyScript(f));
 }
 
 //: Bundles whose every file has run. A bundle's real functions replace their stand-ins file by file,
@@ -1649,7 +1667,7 @@ function ensureModule(name) {
     const file = "/js/graph-worker.js";
     if (name === "graph") ensureModule.graphWorker ||= Object.assign(new Worker(file + lazyAssetStamp(file)), { onerror() { this.failed = true; } });
     //: `files` again: each script's load, true when it ran (the shorter served text keeps app.js under its ratchet).
-    lazyModuleLoads.set(name, Promise.all(files.map(lazyScript)).then((files) => (files.every(Boolean) ? (ensureModule.ready.add(name), ensureModule.waits?.[name]?.forEach((done) => done(true)), true) : !lazyModuleLoads.delete(name))));
+    lazyModuleLoads.set(name, Promise.all(lazyFiles(files)).then((files) => (files.every(Boolean) ? (ensureModule.ready.add(name), ensureModule.waits?.[name]?.forEach((done) => done(true)), true) : !lazyModuleLoads.delete(name))));
   }
   return lazyModuleLoads.get(name);
 }

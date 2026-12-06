@@ -61,6 +61,7 @@ def _run(steps: str) -> list:
         "const log = [];\n"
         "function lazyScript(f) { log.push(f); return Promise.resolve(true); }\n"
         "function lazyAssetStamp() { return ''; }\n"
+        "function lazyFiles(files) { return files.map(lazyScript); }\n"
         + body
         + "\n(async () => {\n"
         + steps

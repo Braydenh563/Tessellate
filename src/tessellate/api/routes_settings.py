@@ -16,6 +16,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 
 from pydantic import BaseModel, Field, field_validator
+
+from tessellate.core.validation_copy import preference_label, preference_value
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
@@ -1092,8 +1094,8 @@ def _preference_detail(key: str, value: object) -> str:
     )
     plain = short_list or isinstance(value, (bool, int, float)) or (isinstance(value, str) and len(value) <= 80)
     if key in _PERSONAL_PREFERENCE_KEYS or not plain:
-        return f"{key}=…"
-    return f"{key}={value}"
+        return f"{preference_label(key)}: changed"
+    return f"{preference_label(key)}: {preference_value(value)}"
 
 
 #: One window per model, cleaned at the door.

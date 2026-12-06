@@ -215,8 +215,12 @@
     return `${before}ms before rendering with no script over 5ms in it (${owner}), then ${paint}ms rendering`;
   }
 
+  //: Hover events on an element the page has already replaced are the frame row's own delay seen again
+  //: (13 of 46 rows in one walk, audit 2026-12-06 perf #11), so they are not logged twice.
+  const LAG_HOVER = new Set(["pointerout", "pointerleave", "pointerover", "pointerenter", "mouseout", "mouseover"]);
   function lagInput(e) {
     if (e.duration < LAG_INPUT_MS) return;
+    if (LAG_HOVER.has(e.name) && lagTarget(e.target) === "an element that has gone") return;
     lagNote("input", e.duration, `${e.name || "input"} on ${lagTarget(e.target)}`, {
       wait_ms: Math.round(e.processingStart - e.startTime),
       run_ms: Math.round(e.processingEnd - e.processingStart),
@@ -359,10 +363,23 @@
   //: reports what ran in that spell: the frame loops by owner (the sampler), the timers by owner (wrapped only while a
   //: spell lasts, so a quiet page pays nothing for them), and the animations running, by the element that holds them.
   const LAG_IDLE = { quiet: 10000, budget: 100, seconds: 10, inputAt: Date.now(), on: false, free: 0, busy: [], raf: new Map(), timers: null };
-  LAG_IDLE.loop = (deadline) => {
-    if (!LAG_IDLE.on) return;
-    LAG_IDLE.free += Math.min(50, deadline.timeRemaining());
+  //: **One idle callback per beat, not one per idle period** (audit 2026-12-06 perf #15: 4,556 callbacks in 60 s, 76 a
+  //: second, the page never slept). The beat re-arms it, and each sample counts as the idle share it saw (of the 50 ms
+  //: the browser offers at most) times the time since the last sample.
+  LAG_IDLE.last = null;
+  LAG_IDLE.armed = false;
+  LAG_IDLE.arm = () => {
+    if (!LAG_IDLE.on || LAG_IDLE.armed) return;
+    LAG_IDLE.armed = true;
     requestIdleCallback(LAG_IDLE.loop);
+  };
+  LAG_IDLE.loop = (deadline) => {
+    LAG_IDLE.armed = false;
+    if (!LAG_IDLE.on) return;
+    const now = performance.now();
+    const gap = LAG_IDLE.last !== null ? Math.min(now - LAG_IDLE.last, 200) : 0;
+    LAG_IDLE.last = now;
+    LAG_IDLE.free += (Math.min(50, deadline.timeRemaining()) / 50) * gap;
   };
   //: **A second cross-check** (L463 report: 986 to 1000 ms a second every time, while the same page measured 4 to 30 ms of
   //: real task time under DevTools): idle callbacks that a browser withholds (an occluded or unfocused window, a throttled
@@ -376,6 +393,7 @@
     if (!I.on || document.hidden) return;
     const now = performance.now();
     if (due) I.late += Math.max(0, now - due);
+    I.arm();
     const next = now + I.beatMs;
     (I.timers?.st || setTimeout)(() => I.beat(next), I.beatMs);
   };
@@ -385,7 +403,7 @@
     const idle = !document.hidden && Date.now() - I.inputAt >= I.quiet && "requestIdleCallback" in globalThis;
     if (!idle || !I.on) {
       I.end();
-      if (idle) (I.on = true), (I.free = 0), (I.late = 0), requestIdleCallback(I.loop), I.beat(0);
+      if (idle) (I.on = true), (I.free = 0), (I.late = 0), (I.last = performance.now()), I.arm(), I.beat(0);
       return;
     }
     let busy = Math.max(0, 1000 - I.free);

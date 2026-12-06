@@ -375,6 +375,7 @@
     //: grouped table (read, write, destructive)"), each group under an
     //: `h4.setting-subhead` (DESIGN.md: a subdivision inside a group) that
     //: spans both columns. Within a group, the catalog's own order.
+    const shut = matchMedia("(max-width: 599.98px)").matches;
     for (const [key, title] of TOOL_GROUPS) {
       const members = catalog.filter((t) => (t.group || "read") === key);
       if (!members.length) continue;
@@ -383,7 +384,18 @@
       head.dataset.group = key;
       const h4 = document.createElement("h4");
       h4.className = "setting-subhead";
-      h4.textContent = title;
+      //: Below 600 each group folds to its head (90 rows were 9,660px of Tools, L-ui-modernisation-372); a filter shows every match.
+      const fold = document.createElement("button");
+      fold.type = "button";
+      fold.className = "linklike tool-group-fold";
+      fold.textContent = title;
+      fold.setAttribute("aria-expanded", String(!shut));
+      fold.addEventListener("click", () => {
+        const open = fold.getAttribute("aria-expanded") !== "true";
+        fold.setAttribute("aria-expanded", String(open));
+        for (const row of list.querySelectorAll(`:scope > li[data-group="${key}"][data-tool]`)) row.classList.toggle("is-folded", !open);
+      });
+      h4.append(fold);
       head.append(h4);
       //: One switch for the group (audit 1031 HR14: seventy-two switches in ten groups).
       const all = document.createElement("button");
@@ -393,6 +405,7 @@
       head.append(all);
       list.append(head);
       for (const tool of members) appendToolRow(list, tool, disabled, key);
+      if (shut) for (const row of list.querySelectorAll(`:scope > li[data-group="${key}"][data-tool]`)) row.classList.add("is-folded");
     }
     applyToolFilter();
   }
@@ -613,6 +626,7 @@
     const empty = $("tool-filter-empty");
     if (!list) return;
     const needle = (box?.value || "").trim().toLowerCase();
+    list.classList.toggle("is-filtering", Boolean(needle));
     const rows = [...list.querySelectorAll(":scope > li[data-tool]")];
     let shown = 0;
     const groupsShown = new Set();

@@ -24,6 +24,9 @@ _LEAD = r"^(?:please |pls |can you |could you )*"
 _ADD = re.compile(rf"{_LEAD}(?:add|put|give) {_N} (?:more )?(?:to|onto) (?:my |the )?{_NAME}(?: counter| tally| count)?[.!]*$", re.I)
 _COUNT = re.compile(rf"{_LEAD}(?:count|tally) {_N} {_NAME}[.!]*$", re.I)
 _PLUS = re.compile(rf"^\+(?P<n>\d{{1,4}}) {_NAME}[.!]*$", re.I)
+#: "plus one coffee", "log a coffee", "increment coffee", "bump coffee by 2" (L-chat-346).
+_PLUS_WORD = re.compile(rf"{_LEAD}(?:plus|log) {_N} {_NAME}[.!]*$", re.I)
+_BUMP = re.compile(rf"{_LEAD}(?:increment|bump|up) (?:my |the )?{_NAME}(?: counter| tally| count)?(?: by (?P<n>\d{{1,4}}|one|two|three|four|five))?[.!]*$", re.I)
 #: A list or a note is not a counter: "add 2 to the shopping list" is the append act's.
 _NOT_A_COUNTER = re.compile(r"\b(?:list|note|notes|checklist|journal|diary|log|tracker|reminders?|todo|to-do|tasks?|folder|category|tag|board|map)\b", re.I)
 _HOW_MANY = re.compile(rf"^how many {_NAME}(?: (?:have|did|do|had|has) (?:i|we) (?:had|have|got|logged|counted|drunk|eaten|done|taken|made|written|read|run|ran|do|log|count|add))?(?: (?P<when>.+))?$", re.I)
@@ -43,14 +46,14 @@ def key(name: str) -> str:
 def read(text: str) -> dict | None:
     """The act `text` is ("add 2 to coffee"), or None."""
     said = " ".join((text or "").split())
-    for pattern in (_ADD, _COUNT, _PLUS):
+    for pattern in (_ADD, _COUNT, _PLUS, _PLUS_WORD, _BUMP):
         found = pattern.match(said)
         if not found:
             continue
         name = found.group("name").strip(" '-")
         if _NOT_A_COUNTER.search(name) or not name:
             return None
-        raw = found.group("n").lower()
+        raw = (found.group("n") or "1").lower()
         n = int(raw) if raw.isdigit() else _WORDS[raw]
         if 0 < n < 10000:
             return {"intent": "counter", "name": key(name), "shown": name.lower(), "n": n}

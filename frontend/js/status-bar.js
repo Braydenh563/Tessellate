@@ -683,7 +683,12 @@ function syncModelGatedControls(status = modelStatus) {
 //: nodes covers every lazily built control, including ones not written yet,
 //: rather than asking each builder to remember a call. The records of one
 //: task arrive together, so one gate pass however many nodes land.
+//: It is also the app's one always-on watch for nodes arriving anywhere: a feature that must notice the page changed
+//: under it (the tour re-placing its ring when content loads above a control) sets `bodyNodesAdded.hook`, instead of
+//: opening an observer of its own (tests/test_frontend_wake_sources.py).
+const bodyNodesAdded = { hook: null };
 new MutationObserver((records) => {
+  bodyNodesAdded.hook?.();
   if (modelStatus && records.some((r) => [...r.addedNodes].some((n) => n.querySelector?.("[data-needs-model]") || n.matches?.("[data-needs-model]")))) syncModelGatedControls();
 }).observe(document.body, { childList: true, subtree: true });
 

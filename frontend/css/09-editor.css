@@ -492,11 +492,36 @@ sheet-host[hidden] {
      everything else on the screen rather than pushed to an edge the eye is
      not reading from on a narrow page. */
   .extras-row .entry-title {
-    flex: 1 1 100%;
+    flex: 1 1 10rem;
   }
   .extras-row .entry-actions {
     margin-left: 0;
     flex-wrap: wrap;
+  }
+}
+
+/* The description and facts of an extras row fold under "Details" below 600 (L-ui-modernisation-372:
+   29 rows of 300px were 12,557px of Settings); above it the fold is open and its label is not drawn. */
+.extras-more {
+  flex: 1 1 100%;
+}
+@media (max-width: 599.98px) {
+  .extras-row {
+    padding: var(--space-3) 0;
+    gap: 0 var(--space-3);
+  }
+}
+.extras-more > summary {
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+@media (min-width: 600px) {
+  .extras-more > summary {
+    display: none;
   }
 }
 

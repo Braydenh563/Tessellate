@@ -205,3 +205,14 @@ def test_a_tracked_job_that_fails_on_a_file_keeps_the_sentence_not_the_path():
     with pytest.raises(OSError):
         fail_on_a_file()
     assert seen["run"]._error == "No space left on device"
+
+
+def test_two_running_model_requests_are_two_rows_each_with_a_stop(client):
+    first = jobruns.begin("ai-call", title="AI request to llama3.2")
+    second = jobruns.begin("ai-call", title="AI request to llama3.2")
+    try:
+        rows = [row for row in client.get("/activity").json()["jobs"] if row["kind"] == "ai-call"]
+    finally:
+        first.finish()
+        second.finish()
+    assert len({row["id"] for row in rows}) == 2 and all(row["stoppable"] for row in rows)

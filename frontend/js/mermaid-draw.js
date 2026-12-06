@@ -337,6 +337,73 @@
     return `${themeKey}\u0000${source}`;
   }
 
+  //: **Drawn pictures outlast a reload** (L-documents-130): a 40-box flowchart took 3 s of the main
+  //: thread at 4x CPU to load Mermaid and lay it out on every open. The finished SVG is kept in
+  //: IndexedDB on this device, keyed as the memory cache is (theme and source), so a diagram seen
+  //: before is shown without the frame. The newest `MERMAID_DISK_MAX` are kept; the lock empties
+  //: the store with the undo histories (vault-unlock.js), since a picture holds its words.
+  // MERMAID-DISK-BEGIN
+  const MERMAID_DISK_MAX = 120;
+  //: The keys to drop so `max` remain: the ones used longest ago. `rows` is [key, usedAt].
+  function mermaidDiskPrune(rows, max) {
+    if (rows.length <= max) return [];
+    return rows.slice().sort((a, b) => a[1] - b[1]).slice(0, rows.length - max).map((row) => row[0]);
+  }
+  // MERMAID-DISK-END
+  const mermaidDisk = {
+    db: null,
+    open() {
+      if (this.db) return this.db;
+      this.db = new Promise((resolve) => {
+        if (typeof indexedDB === "undefined") return resolve(null);
+        try {
+          const request = indexedDB.open("memorymap-mermaid", 1);
+          request.onupgradeneeded = () => request.result.createObjectStore("svg");
+          //: The lock's delete is not held up by this open connection.
+          request.onsuccess = () => resolve(Object.assign(request.result, { onversionchange: () => (request.result.close(), (this.db = null)) }));
+          request.onerror = request.onblocked = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+      return this.db;
+    },
+    //: Resolves to the kept result or null; a store that will not open is simply a miss.
+    get(key) {
+      return this.open().then((db) => db && new Promise((resolve) => {
+        try {
+          const request = db.transaction("svg").objectStore("svg").get(key);
+          request.onsuccess = () => resolve(typeof request.result?.svg === "string" ? request.result : null);
+          request.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      }));
+    },
+    put(key, result) {
+      this.open().then((db) => {
+        if (!db) return;
+        try {
+          const store = db.transaction("svg", "readwrite").objectStore("svg");
+          store.put({ svg: result.svg, key: result.key, at: Date.now() }, key);
+          //: The count is read in the same transaction; pruning walks the rows only past the cap.
+          const count = store.count();
+          count.onsuccess = () => {
+            if (count.result <= MERMAID_DISK_MAX) return;
+            const rows = [];
+            store.openCursor().onsuccess = (event) => {
+              const cursor = event.target.result;
+              if (cursor) return rows.push([cursor.key, cursor.value.at || 0]), cursor.continue();
+              for (const old of mermaidDiskPrune(rows, MERMAID_DISK_MAX)) store.delete(old);
+            };
+          };
+        } catch {
+          /* a full or closed store keeps the memory cache only */
+        }
+      });
+    },
+  };
+
   //: The answer already known for this source in the theme in force, or null.
   //: A figure built from a known answer is complete at once, which is what lets
   //: a print or a redraw on a caret move be synchronous.
@@ -410,6 +477,16 @@
     const key = mermaidCacheKey(theme.key, source);
     const hit = mermaidState.cache.get(key);
     if (hit) return Promise.resolve(hit);
+    return mermaidDisk.get(key).then((kept) => {
+      if (!kept) return mermaidDrawn(source, theme, key, marks);
+      mermaidState.cache.set(key, kept);
+      if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
+      return kept;
+    });
+  }
+
+  //: A source neither cache holds, drawn by the frame and kept in both.
+  function mermaidDrawn(source, theme, key, marks) {
     return mermaidEnsureFrame().then((ok) => {
       if (!ok) return { error: "The diagram renderer did not load.", transient: true };
       return new Promise((resolve) => {
@@ -436,6 +513,7 @@
         mermaidState.cache.set(key, result);
         if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
         mermaidState.bad.delete(source);
+        mermaidDisk.put(key, result);
       } else if (!result.transient) {
         mermaidState.bad.set(source, result.error);
       }

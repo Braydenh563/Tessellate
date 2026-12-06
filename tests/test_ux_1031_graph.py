@@ -20,7 +20,8 @@ def _js(name: str) -> str:
 def test_a_dot_has_a_floor_on_a_coarse_pointer():
     text = _js("graph-canvas.js")
     assert '"(pointer: coarse)")?.matches ? 2.5 : 0;' in text
-    assert "Math.max(node.r + node._grow, GC_MIN_DOT_PX / k)" in text
+    # The drawn radius is `gcDotR` since L-graph-36 (a dot keeps its screen size past the name zoom).
+    assert "Math.max(gcDotR(node, s), GC_MIN_DOT_PX / k)" in text
 
 
 def test_the_open_card_is_named_note_and_its_title():

@@ -267,11 +267,18 @@ def _deed_rest(text: str) -> str | None:
     return f"{verb} {found.group('rest')}" if verb else None
 
 
+#: "the dentist reminder is done", "dentist reminder done": the kind word must be said, as for the loose leads (L-chat-346).
+_DONE_AFTER = lazy_compile(r"^(?:the |my )?(?P<r>.+?\b(?:reminder|task|todo|to-do))\s+(?:is |was |has been )?(?:done|finished|complete|completed|ticked off)[.!]*$", re.IGNORECASE)
+
+
 def read_complete(text: str) -> dict | None:
     """The task a sentence completes, as {"intent": "complete", "about",
     "kind"?}, or None. kind is "reminder" or "checklist" when the sentence
     says which, else both are looked in."""
     rest = _complete_rest(text)
+    if rest is None and (after := _DONE_AFTER.match(text.strip())):
+        about, said = _split_kind(after.group("r"))
+        return _task_found("complete", about, said) if said else None
     deed = _deed_rest(text) if rest is None else None
     if deed:
         about, said = _split_kind(deed)

@@ -11,16 +11,27 @@ from contextlib import contextmanager
 from tessellate.core.jobruns import Run, _bound, _clip, _request_scope, active, bound, failure_reason
 
 
+#: What a request is for, in words, keyed by the end of its path. Wording is
+#: written here, never derived from a route function's name (audit 1206 #5).
+PURPOSES: dict[str, str] = {
+    "/improve": "Improve writing",
+    "/followups": "Suggest follow-up questions",
+    "/tools/execute": "Run a tool you confirmed",
+    "/mcp": "Request from an outside program",
+}
+
+
+def _outside(path: str) -> bool:
+    return path.rstrip("/").endswith("/mcp")
+
+
 def _purpose() -> str:
-    """What the request is for, in words, from its endpoint's name."""
+    """What the request is for, in words, from its path."""
     scope = _request_scope.get()
     if not scope:
         return ""
-    name = getattr(scope.get("endpoint"), "__name__", "") or ""
-    if name:
-        return name.replace("_", " ").strip().capitalize()
-    path = str(scope.get("path") or "")
-    return f"AI request for {path}" if path else ""
+    path = str(scope.get("path") or "").rstrip("/")
+    return next((words for tail, words in PURPOSES.items() if path.endswith(tail)), "")
 
 
 def _seconds(t0: float) -> str:
@@ -47,13 +58,23 @@ def _named(provider, model: str) -> str:  # noqa: ANN001
     return "needle" if getattr(provider, "name", "") == "needle" else model
 
 
+def _origin_of(scope) -> str:  # noqa: ANN001
+    if not scope:
+        return "app"
+    return "outside" if _outside(str(scope.get("path") or "")) else "you"
+
+
+def _why_of(scope) -> str:  # noqa: ANN001
+    return {"you": "Your request needed the model.", "outside": "An outside program asked for it."}.get(_origin_of(scope), "")
+
+
 def _open_call(model: str, tools: bool) -> tuple["Run", "Run | None", str]:
     name = _clip(model) or "the model"
     parent = active()
     own = None
     if parent is None:
         scope = _request_scope.get()
-        own = Run("ai-call", None, title=_purpose() or f"AI request to {name}", origin="you" if scope else "app", why="Your request needed the model." if scope else "")
+        own = Run("ai-call", None, title=_purpose() or f"AI request to {name}", origin=_origin_of(scope), why=_why_of(scope))
         own.start()
     run = parent or own
     run.say(f"Asked {name}{' with tools' if tools else ''}.")

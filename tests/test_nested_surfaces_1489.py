@@ -47,6 +47,8 @@ BARE_STICKY = {
     ".agent-monitor > .monitor-header",
     ".timeline-table thead th",
     ".doc-prose-panel > .doc-prose-head",
+    # The diagram dock's "more" menu, stuck to the bar's end while the bar scrolls (L-documents-128).
+    ".dgm-dock:has(> .dgm-addsplit) .dgm-more",
 }
 
 

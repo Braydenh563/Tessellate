@@ -522,7 +522,7 @@ MID_TOPICS: list[dict] = [
         #: (documents-code.js); the chords are checked against the first.
         "body": (
             "A document can be code: give it the extension (fix.py, index.html). "
-            "You get syntax colours (PHP loads on first open), error underlines listed in the Problems "
+            "You get syntax colours, error underlines listed in the Problems "
             "panel, hover notes, colour swatches, indent guides and brackets "
             "that close themselves. Spelling covers comments and strings only. Completions and snippets open as you type "
             "(the Code completions topic). HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type ! or ul>li*3 "
@@ -532,7 +532,7 @@ MID_TOPICS: list[dict] = [
             "wraps long lines, Ctrl+G goes to a line (on a phone a bar has Tab, "
             "Undo and the brackets), F8 and Shift+F8 step through problems, "
             "Alt+Enter offers quick fixes, F12 goes to a definition, Shift+F12 "
-            "lists every use, Ctrl+Shift+F finds in every document, and Go to "
+            "lists every use, F2 renames a name, Ctrl+Shift+F finds in every document, and Go to "
             "a symbol is in the palette. Ctrl+Shift+Enter runs the file (the "
             "Running code topic) in a sandbox, its "
             "output in a panel under the editor; F5 debugs it (the Debugging "

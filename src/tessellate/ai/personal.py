@@ -399,11 +399,21 @@ _WHO_NAME = lazy_compile(r"^who(?:'s| is| was) (?!the |a |an )\w+(?: \w+)?[?.]*$
 _COUNTDOWN = lazy_compile(r"^how (?:long|many (?:days|weeks|months)) (?:is it |is there |left )?(?:until|till|before)\b")
 
 
+#: "when did I last feed him", "which is due first", "what's left": a word that points back at the
+#: talk or at the person's own deadlines, never a question about the world (L-chat-329).
+_POINTS_BACK = lazy_compile(r"\b(?:it|its|that|this|they|them|those|these|he|she|him|her|his|hers|one|ones|due|left)\b")
+
+
+def points_back(question: str) -> bool:
+    """Whether `question` leans on the talk before (a pronoun) or the person's own deadlines."""
+    return bool(_POINTS_BACK.search(_clean(question)))
+
+
 def general(question: str) -> bool:
     """A question about the world, not the person or their notes ("what's
     the capital of France"): with nothing found it is said as such."""
     q = _clean(question)
-    if _WHO_NAME.match(q) or _TOPIC_NUDGE.match(q) or _COUNTDOWN.match(q):
+    if _WHO_NAME.match(q) or _TOPIC_NUDGE.match(q) or _COUNTDOWN.match(q) or _POINTS_BACK.search(q):
         return False
     return bool(_GENERAL.match(q)) and not _PERSONAL.search(q) and not _OWN_NUMBER.search(q) and not re.search(r"\b(?:you|your|note|notes)\b", q)
 

@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serial
 
 from tessellate.core.validation_copy import Said
 from tessellate.entry.cleantext import is_blank
-from tessellate.entry.tagnames import normalise_tags
+from tessellate.entry.tagnames import MAX_TAG_LENGTH, normalise_tags
 
 
 def not_blank(value: str | None, what: str = "note") -> str | None:
@@ -91,6 +91,30 @@ class EntryCreate(BaseModel):
     tags: list[str] = Field(default_factory=list, max_length=200)
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
+
+    #: Set by `_answer_the_input`: a tag was cut to the tag limit, said in a response header.
+    tags_clipped: bool = Field(default=False, exclude=True)
+
+    #: Not a field a note has: sent, it is answered rather than dropped silently.
+    title: str | None = Field(default=None, exclude=True)
+
+    @field_validator("title")
+    @classmethod
+    def _no_title(cls, title: str | None) -> str | None:
+        if title is not None:
+            raise Said("A note has no title field. Its first line is its title.")
+        return title
+
+    @model_validator(mode="before")
+    @classmethod
+    def _answer_the_input(cls, data: object) -> object:
+        """A `title` is refused (a note's title is its first line), a long tag is flagged (L-general-132)."""
+        if not isinstance(data, dict):
+            return data
+        tags = data.get("tags")
+        if isinstance(tags, list) and any(isinstance(t, str) and len(t.strip().lstrip("#").strip()) > MAX_TAG_LENGTH for t in tags):
+            data = {**data, "tags_clipped": True}
+        return data
 
     @field_validator("content")
     @classmethod
@@ -393,6 +417,8 @@ class EntryOut(BaseModel):
     deleted_at: datetime | None = None  # set only in the recycle-bin view
     archived_at: datetime | None = None  # set only when archived (BACKLOG §30b)
     links: list[LinkOut] = Field(default_factory=list)
+    #: Set only by `GET /entries/{id}`, which caps `links` at 100 (L-general-120); None means all are listed.
+    links_total: int | None = None
     attachments: list[AttachmentOut] = Field(default_factory=list)
     # Documents this note is attached to: [{"id": 3, "title": "Trip plan"}].
     documents: list["DocumentRefOut"] = Field(default_factory=list)
