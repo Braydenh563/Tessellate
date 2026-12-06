@@ -13,6 +13,7 @@ belongs to the tasks and reminders readers.
 
 from __future__ import annotations
 
+import difflib
 import re
 
 from tessellate.core.lazyre import lazy_compile
@@ -43,7 +44,7 @@ _PERIOD = r"(?P<value>daily|weekly|monthly|every\s+day|every\s+week|every\s+mont
 _REPEAT = lazy_compile(rf"{_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+(?:to\s+)?repeat\s+{_PERIOD}\W*$", re.I)
 _REPEAT_OFF = lazy_compile(rf"{_LEAD}(?:stop|end)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+repeating\W*$", re.I)
 _TERM = lazy_compile(
-    rf"{_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+goal\s+(?:to\s+be\s+|to\s+|a\s+|an\s+)?(?P<value>short|medium|long|someday)(?:[- ]term|\s+goal)?\W*$", re.I)
+    rf"{_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+goal\s+(?:to\s+be\s+|to\s+|a\s+|an\s+)?(?P<value>[a-z]+)(?:[- ]term|\s+goal)?\W*$", re.I)
 _WORD_OF = {"day": "daily", "week": "weekly", "month": "monthly"}
 
 
@@ -54,9 +55,17 @@ def _read_set(said: str) -> dict | None:
         return {"intent": "goal_set", "goal": found.group("g").strip(), "field": "repeat", "value": _WORD_OF.get(value.split()[-1], value)}
     if found := _REPEAT_OFF.match(said):
         return {"intent": "goal_set", "goal": found.group("g").strip(), "field": "repeat", "value": ""}
-    if found := _TERM.match(said):
-        return {"intent": "goal_set", "goal": found.group("g").strip(), "field": "term", "value": found.group("value").lower()}
+    if (found := _TERM.match(said)) and (term := _term_of(found.group("value"))):
+        return {"intent": "goal_set", "goal": found.group("g").strip(), "field": "term", "value": term}
     return None
+
+
+def _term_of(word: str) -> str | None:
+    """The term `word` names, or is one slip from ("log" is "long": the speller leaves "log" alone, it is a word the
+    commands use); None for any other word, so "make the Harbor goal public" is not a term."""
+    from tessellate.repo import goal_repeat
+
+    return next(iter(difflib.get_close_matches(word.lower(), goal_repeat.TERMS, n=1, cutoff=0.75)), None)
 
 
 def _read_link(said: str) -> dict | None:

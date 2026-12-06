@@ -89,3 +89,13 @@ def test_repeat_is_set_on_a_list_and_a_goal_is_told_it_cannot(board):
     assert "card" not in refused and "only a list repeats" in refused["line"], refused
     same = _do(board, "make the Chores list repeat weekly")
     assert "card" not in same and "already" in same["line"], same
+
+
+@pytest.mark.parametrize(("said", "term"), [("make the Learn Spanish goal log term", "long"), ("set the Learn Spanish goal to shrt term", "short"), ("make the Learn Spanish goal someday", "someday")])
+def test_a_slipped_term_word_still_sets_the_term(said, term):
+    """"log" is a word the commands use, so the speller leaves it; the term reader takes it as "long"."""
+    assert goal_acts._read_set(said) == {"intent": "goal_set", "goal": "Learn Spanish", "field": "term", "value": term}
+
+
+def test_a_word_that_is_no_term_is_not_read_as_one():
+    assert goal_acts._read_set("make the Harbor goal public") is None

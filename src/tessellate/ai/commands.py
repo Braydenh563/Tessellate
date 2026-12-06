@@ -415,7 +415,7 @@ def _slipped(tidy: str, now: datetime, locale: str | None) -> dict | None:
 #: "delete the Learn Spanish gaol" is the goal and "open the noe about the boiler" the note search, not a thing called that.
 _NARROW = {"delete": {"delete_skill", "delete_document", "goal_delete"}, "link": {"board_link", "goal_link"}, "find": {"similar"}, "move": {"reschedule", "chat_folder"},
            "rename": {"chat_rename"}, "pin": {"chat_pin"}, "tag": {"tag_many"}, "complete": {"goal_tick"}, "open_object": {"open", "find", "similar"},
-           None: {"make_map", "make_board", "similar", "board_card", "set_theme", "make_goal", "goal_step", "goal_finish"}}
+           None: {"make_map", "make_board", "similar", "board_card", "set_theme", "make_goal", "goal_step", "goal_finish", "goal_set"}}
 
 
 def _narrower(tidy: str, found: dict | None, now: datetime, locale: str | None) -> dict | None:

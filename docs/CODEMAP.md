@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12996, test files 3754, tests 27124, plan headings 700, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9459, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3754, tests 27126, plan headings 700, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9459)
 
@@ -6371,12 +6371,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:468 |
 | `gcPinSelection` | frontend/js/graph-canvas-select.js:169 |
 | `gcPointInPolygon` | frontend/js/graph-canvas-select.js:10 |
-| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:504 |
+| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:511 |
 | `gcSelectedNodes` | frontend/js/graph-canvas-select.js:193 |
 | `gcSelectionChanged` | frontend/js/graph-canvas-select.js:147 |
 | `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:409 |
-| `gcThemeGhost` | frontend/js/graph-canvas-select.js:521 |
-| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:497 |
+| `gcThemeGhost` | frontend/js/graph-canvas-select.js:528 |
+| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:504 |
 | `gcWireLasso` | frontend/js/graph-canvas-select.js:52 |
 | `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:345 |
 | `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:197 |
@@ -16800,7 +16800,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12996)
+## Backend modules (12997)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21219,25 +21219,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `learn` | src/tessellate/ai/glossary.py:88 |
 | `spells` | src/tessellate/ai/glossary.py:42 |
 
-### src/tessellate/ai/goal_acts.py (15)
+### src/tessellate/ai/goal_acts.py (16)
 
 | Name | File:line |
 |---|---|
-| `_card` | src/tessellate/ai/goal_acts.py:123 |
-| `_goal` | src/tessellate/ai/goal_acts.py:100 |
-| `_link_target` | src/tessellate/ai/goal_acts.py:150 |
-| `_plan_finish` | src/tessellate/ai/goal_acts.py:133 |
-| `_plan_link` | src/tessellate/ai/goal_acts.py:167 |
-| `_plan_make` | src/tessellate/ai/goal_acts.py:127 |
-| `_plan_set` | src/tessellate/ai/goal_acts.py:182 |
-| `_plan_tick` | src/tessellate/ai/goal_acts.py:140 |
-| `_read_link` | src/tessellate/ai/goal_acts.py:62 |
-| `_read_set` | src/tessellate/ai/goal_acts.py:50 |
-| `_step_of` | src/tessellate/ai/goal_acts.py:110 |
-| `_steps` | src/tessellate/ai/goal_acts.py:71 |
-| `plan` | src/tessellate/ai/goal_acts.py:192 |
-| `read` | src/tessellate/ai/goal_acts.py:76 |
-| `reminder_step` | src/tessellate/ai/goal_acts.py:214 |
+| `_card` | src/tessellate/ai/goal_acts.py:132 |
+| `_goal` | src/tessellate/ai/goal_acts.py:109 |
+| `_link_target` | src/tessellate/ai/goal_acts.py:159 |
+| `_plan_finish` | src/tessellate/ai/goal_acts.py:142 |
+| `_plan_link` | src/tessellate/ai/goal_acts.py:176 |
+| `_plan_make` | src/tessellate/ai/goal_acts.py:136 |
+| `_plan_set` | src/tessellate/ai/goal_acts.py:191 |
+| `_plan_tick` | src/tessellate/ai/goal_acts.py:149 |
+| `_read_link` | src/tessellate/ai/goal_acts.py:71 |
+| `_read_set` | src/tessellate/ai/goal_acts.py:51 |
+| `_step_of` | src/tessellate/ai/goal_acts.py:119 |
+| `_steps` | src/tessellate/ai/goal_acts.py:80 |
+| `_term_of` | src/tessellate/ai/goal_acts.py:63 |
+| `plan` | src/tessellate/ai/goal_acts.py:201 |
+| `read` | src/tessellate/ai/goal_acts.py:85 |
+| `reminder_step` | src/tessellate/ai/goal_acts.py:223 |
 
 ### src/tessellate/ai/greeting_compose.py (8)
 
@@ -33885,7 +33886,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27124)
+## Tests (27126)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35519,7 +35520,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_goal_agenda_l281.py | 4 |
 | tests/test_goal_notes_l279.py | 9 |
 | tests/test_goal_remind_l292.py | 6 |
-| tests/test_goal_repeat_chat_l303.py | 7 |
+| tests/test_goal_repeat_chat_l303.py | 9 |
 | tests/test_goal_repeat_l303.py | 11 |
 | tests/test_goal_undo_l307.py | 5 |
 | tests/test_goals_api_98.py | 10 |

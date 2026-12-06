@@ -478,15 +478,22 @@
     const made = [];
     for (const node of fresh) {
       const body = JSON.stringify({ target_id: target.id, reason: details.reason, link_type: details.link_type });
-      const ok = await apiJson(`/entries/${node.id}/links`, { method: "POST", body }).catch(() => null);
+      let ok = null;
+      try {
+        ok = await apiJson(`/entries/${node.id}/links`, { method: "POST", body });
+      } catch {
+        // counted below: a link that was not made is named in the toast, not skipped quietly
+      }
       const linkId = ok?.links?.find((link) => link.entry_id === target.id)?.link_id;
       if (linkId != null) made.push({ from: node.id, to: target.id, linkId, reason: details.reason, linkType: details.link_type });
     }
     renderGraph();
     if (!made.length) return toast("Those notes could not be linked.", true, { action: ["Try again", () => gcLinkSelectionToOne(s)] });
     const words = nounCount(made.length, "link");
+    const missed = fresh.length - made.length;
+    const short = missed ? ` ${nounCount(missed, "note")} couldn't be linked.` : "";
     const action = pushUndo(`Linked ${words} to “${there.preview}”`, () => gcUnlinkPairs(made), () => gcRelinkPairs(made));
-    toastAction(`Linked ${words} to “${there.preview}”.`, "Undo", async () => {
+    toastAction(`Linked ${words} to “${there.preview}”.${short}`, "Undo", async () => {
       settleUndoFromToast(action);
       await gcUnlinkPairs(made);
     });
