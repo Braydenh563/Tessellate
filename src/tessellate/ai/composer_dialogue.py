@@ -1025,16 +1025,10 @@ def _place(text: str, today) -> str:  # noqa: ANN001  # a date
 
 def _frame_days(text: str, today) -> list[str]:  # noqa: ANN001  # a date
     lead = text.strip().split("\n\n", 1)[0]
-    days: list[str] = []
-    for _s, _e, phrase in when_words.find(lead):
-        got = when_words.resolve(phrase, datetime.combine(today, time_type(9)))
-        #: A day with no year that `resolve` rolled a year ahead ("on 6 November" said on 10 November) was this
-        #: year's, said of the past: the frame keeps the day the answer meant (L-chat-327).
-        if got is not None and not re.search(r"\b\d{4}\b", phrase) and (got.date() - today).days > 300:
-            got = got.replace(year=got.year - 1)
-        if got is not None and got.date().isoformat() not in days:
-            days.append(got.date().isoformat())
-    return days[:FRAME_NOTES]
+    found = [when_words.resolve(phrase, datetime.combine(today, time_type(9))) for _s, _e, phrase in when_words.find(lead)]
+    #: A yearless day `resolve` rolled a year on was this year's, said of the past (L-chat-327).
+    days = [d.replace(year=d.year - 1) if (d.date() - today).days > 300 and not re.search(r"\d{4}", p) else d for d, p in zip(found, [x[2] for x in when_words.find(lead)]) if d]
+    return list(dict.fromkeys(d.date().isoformat() for d in days))[:FRAME_NOTES]
 
 
 #: The question's own words inside or at the edge of a subject span: "book am I reading" holds
