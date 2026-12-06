@@ -891,7 +891,7 @@ TAIL_TOPICS.extend(
                 "type next is the new topic's words), Ctrl+D copies it as the next sibling, Ctrl+Shift and the arrows move it among its "
                 "siblings, Shift+Tab outdents it, Ctrl+Enter gives it a new parent, M (Move under…) re-parents it, "
                 "the arrow keys walk the tree, F2 or double-click renames (while typing, Enter breaks the line, Esc "
-                "keeps the name, Tab adds a child, Alt+Enter the next topic, Ctrl+Enter a parent, / and [[ add "
+                "keeps the name, Tab a child, Alt+Enter the next, / and [[ add "
                 "links), Delete removes the topic and everything under it, C folds or unfolds its branch (or click the "
                 "chevron), Alt+1 to Alt+9 show that many levels "
                 "(Alt+1: the trunks alone), Alt+= and Alt+- show one more or one less level, Shift+C draws a cross-link to another topic, F shows "
