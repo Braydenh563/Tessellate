@@ -499,12 +499,20 @@ def build_csp(script_hashes: list[str]) -> str:
 #:   external, no inline script and no eval.
 #: - `img-src data:`, `font-src 'self'`: nothing else may be fetched
 #:   (`default-src 'none'` catches the rest, connect-src included).
+#: - `sandbox allow-scripts`: an opaque origin, so the frame can run in a process of its own.
 #: - `frame-ancestors 'self'`: named because `default-src 'none'` would
 #:   otherwise forbid the app framing it; see HTML_PREVIEW_CSP's comment.
 MERMAID_FRAME_CSP = (
-    "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
+    "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
     "font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 )
+
+#: The two scripts the frame loads. The frame is sandboxed without its origin (`sandbox
+#: allow-scripts` here and on the element), so the browser can lay diagrams out in another
+#: process and a cold 40-box flowchart no longer stalls the app for a second at 4x CPU
+#: (L-documents-130); to that opaque origin these are cross-origin reads, which the default
+#: `same-origin` resource policy refuses. Public library code, no notebook data.
+MERMAID_FRAME_SCRIPTS = frozenset({"/vendor/mermaid/mermaid.min.js", "/js/mermaid-frame.js"})
 
 #: The frame's page. No inline script: the main policy hashes inline scripts,
 #: and this response carries a policy of its own.
@@ -617,6 +625,8 @@ class SecurityHeadersMiddleware:
                 # again. Loopback is plain http and is never told this.
                 if scope.get("scheme") == "https":
                     headers.setdefault("Strict-Transport-Security", "max-age=15552000")
+                if scope.get("path") in MERMAID_FRAME_SCRIPTS:
+                    headers.setdefault("Cross-Origin-Resource-Policy", "cross-origin")
                 headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
                 # API answers hold note text: a shared phone's back/forward
                 # cache or a proxy must not keep them after lock (audit 1028

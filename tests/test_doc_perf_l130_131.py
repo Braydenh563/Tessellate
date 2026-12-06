@@ -116,3 +116,19 @@ console.log(JSON.stringify([docFillToken(long + ":smi", ""), docFillToken(":smi"
     tables = frontend_text("documents-tables.js")
     row = tables[tables.index("function docTableRowLike(") :]
     assert row.index('text.includes("|")') < row.index("docTableSplitRow(text)")
+
+
+def test_the_diagram_frame_is_sandboxed_without_its_origin(client):
+    """A same-origin frame shared the app's main thread: a cold 40-box flowchart was one 1.1 s task
+    at 4x CPU. Sandboxed without `allow-same-origin` it runs in another process where the browser
+    isolates sites (dgm130.js with site isolation: longest task 1,111 -> 113 to 150 ms)."""
+    assert 'frame.setAttribute("sandbox", "allow-scripts")' in DRAW
+    assert "allow-same-origin" not in DRAW
+    assert 'mermaidState.frame.contentWindow, "null")' in DRAW
+    frame_js = frontend_text("mermaid-frame.js")
+    assert "const APP_ORIGIN = new URL(location.href).origin;" in frame_js
+    assert "location.origin" not in frame_js
+    assert client.get("/mermaid-frame").headers["content-security-policy"].startswith("sandbox allow-scripts;")
+    for path in ("/vendor/mermaid/mermaid.min.js", "/js/mermaid-frame.js"):
+        assert client.get(path).headers["cross-origin-resource-policy"] == "cross-origin", path
+    assert client.get("/js/mermaid-draw.js").headers["cross-origin-resource-policy"] == "same-origin"
