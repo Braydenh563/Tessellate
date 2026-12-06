@@ -95,7 +95,7 @@ def test_the_streams_end_gives_the_box_the_focus_only_from_the_stop_button() -> 
     end = app[app.index("// The composer belongs to whatever conversation is on screen.") :]
     end = end[: end.index("clearPending();")]
     assert 'document.activeElement === $("chat-stop")' in end
-    assert "if (fromStop) input.focus();" in end
+    assert "if (fromStop) input.focus({ preventScroll: true });" in end
     assert "\n      input.focus();\n" not in end, "the box takes the focus unconditionally again"
 
 

@@ -110,7 +110,9 @@
         //: it as the answer ends (the review, 2026-09-27).
         const fromStop = document.activeElement === $("chat-stop") || document.activeElement === document.body;
         hide("chat-stop");
-        if (fromStop) input.focus();
+        //: Without a scroll (L-ui-modernisation-353): the box is in the dock, always on screen, and a focus
+        //: that scrolls lays out the page the answer has just grown, in the turn's last task.
+        if (fromStop) input.focus({ preventScroll: true });
       }
     },
     // The finished answer drawn: sources, citations, why trail, footer, resume controls.
