@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 6 | 0 | 0 | 0 | 6 |
-| chat | 0 | 21 | 0 | 0 | 0 | 21 |
+| chat | 0 | 20 | 0 | 0 | 0 | 20 |
 | whiteboard | 0 | 3 | 0 | 0 | 0 | 3 |
 | documents | 0 | 4 | 0 | 0 | 0 | 4 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 20 | 0 | 0 | 0 | 20 |
-| all | 0 | 67 | 0 | 0 | 0 | 67 |
+| all | 0 | 66 | 0 | 0 | 0 | 66 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -29,7 +29,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## chat
 - [ ] **L-chat-318** `chat` open, M: One ranking rule for every shape (title match, title contains, tag, body); a title-only note never leads or is 'the latest'; caps cut from the tail. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #2: composer_study.py:206 notes[:6] newest first drops the defining note; 4 of 5 overviews, 2 of 3 summaries (relates L-chat-308)
-- [ ] **L-chat-319** `chat` open, L: Slot answers bind the figure to the clause holding the asked verb or noun; a stated habit beats a count; table rows read as label and column. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #3: steam dumplings 3 min (note 6), bench 55 kg (latest 70), mist once (twice a day); 5 of 9 (composer_slots.py, composer_figures.py, composer_tally.py)
 - [ ] **L-chat-320** `chat` open, M: Money sums add only amounts whose own clause names the asked item; labels from nouns; income never under spent; one amount per source. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #4: '$57 on dumplings' from $32 plus 'is costing me $25'; income listed as spent; 3 of 7 (composer_money.py, composer_amounts.py, composer_chips.py:124)
 - [ ] **L-chat-321** `chat` open, M: Time words resolve against the note's date in one place at answer time; a present-tense bare weekday is recurring, never dated; 'booked for Thursday' keeps 'for'. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #5: 'this morning' in a 19 Nov note answered as 6 December; 'Tutorials are on Friday' dated; 5 of 5 (composer_doings.py, composer_digest_tense.py, composer_shift.py)
 - [ ] **L-chat-326** `chat` open, M: Window grammar parsed before topic words; leftover is a topic only if a content word; topic filter reads title, tag and category (the audit's matrix as fixtures; extends L-chat-315). From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #10: 14 of 40 window forms fail after the matrix in the audit; leftover words quoted as topic; topic in a window ignores tags (composer_calendar.py, composer_frame.py, entry/timewords.py)
