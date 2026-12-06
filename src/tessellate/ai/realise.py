@@ -30,10 +30,11 @@ checked against the note it came from.
 
 from __future__ import annotations
 
+import calendar
 import re
 
 from tessellate.core.lazyre import lazy_compile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from tessellate.search.snippet import clip_words
 
@@ -216,6 +217,23 @@ def past_plan(text: str, due: date | None, today: date) -> str:
     for pattern, said in _PLAN_PAST:
         text = pattern.sub(said, text)
     return text
+
+
+_DEICTIC = lazy_compile(r"\b(?P<w>yesterday|today|tonight|this (?:morning|afternoon|evening))\b", re.I)
+
+
+def pin_deictic(text: str, written: date | None, today: date) -> str:
+    """"yesterday", "today" and "this morning" in a note written before today
+    are said as the day they meant ("on 4 November"): said now they are stale
+    (L-chat-331). Unchanged for a note written today or with no day."""
+    if written is None or written >= today:
+        return text
+
+    def said(m: re.Match) -> str:
+        day = written - timedelta(days=1) if m.group("w").lower() == "yesterday" else written
+        return f"on {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
+
+    return _DEICTIC.sub(said, text)
 
 
 # --- days and counts ------------------------------------------------------------------

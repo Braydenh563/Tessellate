@@ -273,10 +273,11 @@ class _Answer:
         None when nothing changes or the sentence is not the person's prose."""
         if not self.shift or s.kind not in ("prose", "item", "task") or self.verbatim:
             return None
-        shifted = realise.shift_person(text)
+        note = self.views[s.note_id]
+        shifted = realise.pin_deictic(realise.shift_person(text), note.written, self.today)
         if shifted == text:
             return None
-        shifted = realise.past_plan(shifted, _due(self.views[s.note_id].note, s), self.today)
+        shifted = realise.past_plan(shifted, _due(note.note, s), self.today)
         if text[:1].isupper():
             shifted = shifted[:1].upper() + shifted[1:]
         return shifted

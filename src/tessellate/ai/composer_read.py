@@ -104,6 +104,10 @@ class NoteView:
 
 #: Only a heading's marks: the text after them is read in code, as a pattern
 #: running on to the line's end backtracks over runs of whitespace (CodeQL).
+_SALUTATION = lazy_compile(r"^(?:dear|hi|hello|hey)\s+(?:diary|journal|notebook)\s*[,:]\s*(?=\S)", re.I)
+_REPEATED_STOP = lazy_compile(r"([!?])[!?]+")
+#: A line of code ("rent = 280", "print(rent + food)") keeps its case: quoted as written, never raised as prose (L-chat-330).
+_CODE_START = lazy_compile(r"^[a-z_][\w.]*(?:\(|\s*[-+*/]?=\s*\S)")
 _HEADING_LEAD = lazy_compile(r"[ \t]{0,3}#{1,6}[ \t]+")
 
 
@@ -289,13 +293,17 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
         raw = raw[discourse.end():]
     end = start + len(raw)
     text = plain_words(" ".join(raw.split()))
+    #: A salutation opens no claim ("Dear diary, today ...") and "!!" is one
+    #: stop said twice (L-chat-331); both leave a span of the note itself.
+    if kind == "prose":
+        text = _REPEATED_STOP.sub(r"\1", _SALUTATION.sub("", text, count=1))
     if not text:
         return None
     if len(text) > MAX_QUOTE_CHARS:
         cut = text[:MAX_QUOTE_CHARS]
         space = cut.rfind(" ")
         text = (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
-    if text[0].islower():
+    if text[0].islower() and not _CODE_START.match(text):
         text = text[0].upper() + text[1:]
     words = _words(text)
     #: A fragment of one or two words ("Booked.", "Ideas") is not a claim and
