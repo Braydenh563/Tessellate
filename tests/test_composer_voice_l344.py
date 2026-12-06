@@ -22,7 +22,7 @@ def test_beside_names_skip_ordinary_words_and_title_words():
 
 
 def test_a_first_turn_confusion_is_not_a_retry():
-    said = composer_smalltalk.social("hmm", "smalltalk", previous="", last_question="")
+    said = composer_smalltalk.social("what", "smalltalk", first_turn=True)
     assert "clumsy" not in said and "redo" not in said
 
 

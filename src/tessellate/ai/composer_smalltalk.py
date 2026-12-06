@@ -274,6 +274,7 @@ def social(
     recent: list[str] | tuple = (),
     seed: str = "",
     invite: str = "",
+    first_turn: bool = False,
 ) -> str:
     """The app's reply to a conversational turn with no model running (INBOX
     741: "any and all conversational messages"): warm, short, of the turn's
@@ -288,7 +289,7 @@ def social(
     #: (`composer_social.repair`); anywhere else it is confusion.
     kind = social_kind(message, intent).replace("repair", "confused")
     #: Retry copy ("that was clumsy, I will redo it") answers an answer: on a first turn there is none (L-chat-344).
-    if kind == "confused" and not (previous or "").strip() and not (last_question or "").strip():
+    if kind == "confused" and first_turn:
         kind = "unclear"
     line = _social_line(message, kind, previous, last_question, voice, recent, seed)
     if kind == "joke" and (about := _JOKE_ABOUT.search(message or "")):
