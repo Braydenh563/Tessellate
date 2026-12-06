@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9479, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3786, tests 27265, plan headings 701, app scripts 43, boot scripts 59, script files 608.
+Counts: frontend functions 9480, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3786, tests 27267, plan headings 701, app scripts 43, boot scripts 59, script files 608.
 
-## Frontend functions (9479)
+## Frontend functions (9480)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -12109,20 +12109,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbWireLinkLabelDrag` | frontend/js/whiteboard-sketch-text.js:635 |
 | `wbWrapShapeLabel` | frontend/js/whiteboard-sketch-text.js:54 |
 
-### frontend/js/whiteboard-stacking.js (24)
+### frontend/js/whiteboard-stacking.js (25)
 
 | Name | File:line |
 |---|---|
-| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:550 |
+| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:571 |
 | `wbBoxesOverlap` | frontend/js/whiteboard-stacking.js:178 |
-| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:531 |
-| `wbCaptureBulkMoveOrigin` | frontend/js/whiteboard-stacking.js:331 |
-| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:538 |
-| `wbDragIsBulkMove` | frontend/js/whiteboard-stacking.js:322 |
-| `wbItemHidden` | frontend/js/whiteboard-stacking.js:234 |
-| `wbNamedLayerFlag` | frontend/js/whiteboard-stacking.js:244 |
+| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:552 |
+| `wbCaptureBulkMoveOrigin` | frontend/js/whiteboard-stacking.js:352 |
+| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:559 |
+| `wbDragIsBulkMove` | frontend/js/whiteboard-stacking.js:343 |
+| `wbItemHidden` | frontend/js/whiteboard-stacking.js:237 |
+| `wbNamedLayerFlag` | frontend/js/whiteboard-stacking.js:247 |
 | `wbPlaceSketchBands` | frontend/js/whiteboard-stacking.js:100 |
-| `wbSendSelectionZOrder` | frontend/js/whiteboard-stacking.js:302 |
+| `wbSendSelectionZOrder` | frontend/js/whiteboard-stacking.js:323 |
 | `wbSetZOrder` | frontend/js/whiteboard-stacking.js:157 |
 | `wbSketchBands` | frontend/js/whiteboard-stacking.js:71 |
 | `wbStackBand` | frontend/js/whiteboard-stacking.js:22 |
@@ -12130,13 +12130,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbStackNewZ` | frontend/js/whiteboard-stacking.js:50 |
 | `wbStackOrder` | frontend/js/whiteboard-stacking.js:38 |
 | `wbStackRanks` | frontend/js/whiteboard-stacking.js:59 |
-| `wbStepSelectionZOrder` | frontend/js/whiteboard-stacking.js:252 |
-| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:493 |
-| `wbWriteZ` | frontend/js/whiteboard-stacking.js:275 |
+| `wbStepSelectionZOrder` | frontend/js/whiteboard-stacking.js:268 |
+| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:514 |
+| `wbWriteZ` | frontend/js/whiteboard-stacking.js:296 |
+| `wbZOrderBlockPlan` | frontend/js/whiteboard-stacking.js:257 |
 | `wbZOrderPeers` | frontend/js/whiteboard-stacking.js:148 |
-| `wbZOrderStepPeers` | frontend/js/whiteboard-stacking.js:225 |
+| `wbZOrderStepPeers` | frontend/js/whiteboard-stacking.js:228 |
 | `wbZOrderStepPlan` | frontend/js/whiteboard-stacking.js:182 |
-| `wbZOrderTargets` | frontend/js/whiteboard-stacking.js:284 |
+| `wbZOrderTargets` | frontend/js/whiteboard-stacking.js:305 |
 
 ### frontend/js/whiteboard-strokes.js (1)
 
@@ -33990,7 +33991,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27265)
+## Tests (27267)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37690,7 +37691,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_wrap_range.py | 3 |
 | tests/test_wb_zoom_field_target.py | 1 |
 | tests/test_wb_zoom_keys.py | 2 |
-| tests/test_wb_zorder_step.py | 9 |
+| tests/test_wb_zorder_step.py | 11 |
 | tests/test_wcag_pass.py | 1 |
 | tests/test_web_analyse_2210.py | 5 |
 | tests/test_web_clipper_redesign_l692.py | 6 |
@@ -38208,12 +38209,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:222 |
+| Needs hardware | docs/roadmap/LEDGER.md:221 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:218 |
+| Owner calls | docs/roadmap/LEDGER.md:217 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38393,7 +38394,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:227 |
+| Plan session briefs | docs/roadmap/LEDGER.md:226 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38455,25 +38456,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:45 |
-| chat | docs/roadmap/LEDGER.md:243 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:327 |
-| documents | docs/roadmap/LEDGER.md:129 |
-| documents | docs/roadmap/LEDGER.md:267 |
-| general | docs/roadmap/LEDGER.md:200 |
+| chat | docs/roadmap/LEDGER.md:242 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:326 |
+| documents | docs/roadmap/LEDGER.md:128 |
+| documents | docs/roadmap/LEDGER.md:266 |
+| general | docs/roadmap/LEDGER.md:199 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:231 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:339 |
+| graph | docs/roadmap/LEDGER.md:230 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:338 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:154 |
-| mindmap | docs/roadmap/LEDGER.md:279 |
-| timeline | docs/roadmap/LEDGER.md:196 |
-| timeline | docs/roadmap/LEDGER.md:303 |
-| ui-modernisation | docs/roadmap/LEDGER.md:156 |
-| ui-modernisation | docs/roadmap/LEDGER.md:291 |
+| mindmap | docs/roadmap/LEDGER.md:153 |
+| mindmap | docs/roadmap/LEDGER.md:278 |
+| timeline | docs/roadmap/LEDGER.md:195 |
+| timeline | docs/roadmap/LEDGER.md:302 |
+| ui-modernisation | docs/roadmap/LEDGER.md:155 |
+| ui-modernisation | docs/roadmap/LEDGER.md:290 |
 | whiteboard | docs/roadmap/LEDGER.md:106 |
-| whiteboard | docs/roadmap/LEDGER.md:255 |
-| world-class | docs/roadmap/LEDGER.md:198 |
-| world-class | docs/roadmap/LEDGER.md:315 |
+| whiteboard | docs/roadmap/LEDGER.md:254 |
+| world-class | docs/roadmap/LEDGER.md:197 |
+| world-class | docs/roadmap/LEDGER.md:314 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

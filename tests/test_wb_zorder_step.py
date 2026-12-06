@@ -121,3 +121,34 @@ def test_sketches_paint_in_z_order() -> None:
     #: Placed in stack order by the bands (decision 43), which replaced d3's
     #: `sort`: a stroke can paint between two cards now.
     assert "wbPlaceSketchBands(" in render
+
+
+def _block(zs: list, selected: str, direction: int) -> str:
+    """Four overlapping items A to D at `zs`; the order after a block step on `selected`."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    peers = [{"key": n, "z": z, "box": _box(10 * i)} for i, (n, z) in enumerate(zip("ABCD", zs))]
+    keys = sorted(selected, key=lambda k: peers["ABCD".index(k)]["z"] * -direction)
+    script = (
+        _function("wbBoxesOverlap")
+        + _function("wbZOrderStepPlan")
+        + _function("wbZOrderBlockPlan")
+        + f"\nconst p = {json.dumps(peers)};"
+        + f"\nconsole.log(JSON.stringify([...wbZOrderBlockPlan({json.dumps(keys)}, () => p, {direction})]));\n"
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    changes = {k: z for k, z in json.loads(out.stdout.strip())}
+    final = {p["key"]: changes.get(p["key"], p["z"]) for p in peers}
+    return "".join(sorted(final, key=lambda k: (final[k], "ABCD".index(k))))
+
+
+def test_forward_on_the_whole_selection_keeps_its_inner_order() -> None:
+    """L-whiteboard-85: select all and `]` scrambled four stickies to D B A C."""
+    assert _block([1, 2, 3, 4], "ABCD", 1) == "ABCD"
+    assert _block([1, 2, 3, 4], "ABCD", -1) == "ABCD"
+
+
+def test_forward_on_a_block_moves_it_past_the_next_unselected_item() -> None:
+    assert _block([1, 2, 3, 4], "AB", 1) == "CABD"
+    assert _block([1, 2, 3, 4], "CD", -1) == "ACDB"
