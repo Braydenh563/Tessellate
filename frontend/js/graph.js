@@ -1025,6 +1025,10 @@ $("graph-fullscreen")?.addEventListener("click", toggleGraphFullscreen);
   shape.addEventListener("change", () => {
     prefs.set("graph-shape", shape.value);
     graphHighlightIds = null;
+    //: **A new shape is framed again once it settles** (L-graph-46: Clusters left
+    //: 4 notes off screen, the fit having been done for the old shape). A camera
+    //: the person moved (`userZoomed`) keeps where it is.
+    if (!(typeof gcTab !== "undefined" && gcTab?.userZoomed)) graphAutoFitDone = false;
     renderGraph();
   });
 })();
