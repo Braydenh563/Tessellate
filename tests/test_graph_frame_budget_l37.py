@@ -11,6 +11,7 @@ repainted whole at each 2x of a wheel zoom). After: hover max 67 to 83, zoom max
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import shutil
 import subprocess
 
@@ -20,6 +21,7 @@ from tests._app_js import app_js_text
 from tests._js_scope import canvas_text
 
 JS = canvas_text()
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -121,3 +123,9 @@ def test_a_fade_the_frames_cannot_play_is_landed_on_a_big_map():
     #: Hover p95 50 ms at 4x CPU on 2,000 notes: four 45 ms frames of two full-canvas blends each.
     body = _between(JS, "function gcFadeStep", "// --- the draw")
     assert "dt >= 45 && (s.nodes ? s.nodes.length : 0) >= 1000" in body
+
+
+def test_the_line_hit_grid_is_built_when_the_map_rests_not_by_the_first_pointer_move():
+    body = _between(JS, "function gcSceneWarm", "const scene = s.scene || null;")
+    assert "s.edgeGridAsked !== s.edges" in body and "gcEdgeGrid(s), 250" in body
+    assert "gcEdgeAtWorld, gcEdgeGrid," in (ROOT / "frontend/js/graph-canvas-pointer.js").read_text()

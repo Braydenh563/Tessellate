@@ -259,6 +259,12 @@
 
   function gcSceneWarm(s) {
     if (s.size !== "full" || s.nodes.length < GC_SLICE_NODES || s.layoutRunning || s.dragNode || s.sceneStale) return;
+    //: The line-hit grid is built once the map rests, not by the first pointer move over it: that move
+    //: was a 39 ms handler (26 ms of it the grid) in a 4x CPU hover on 2,000 notes (L-graph-37).
+    if (s.edgeGridAsked !== s.edges) {
+      s.edgeGridAsked = s.edges;
+      setTimeout(() => !s.layoutRunning && !s.dragNode && GC.gcEdgeGrid(s), 250);
+    }
     if ((s.scene && s.scene.dim) || (s.sceneWarm && gcWarmCurrent(s, s.sceneWarm))) return;
     const scene = s.scene || null;
     const w = (s.sceneWarm = {
