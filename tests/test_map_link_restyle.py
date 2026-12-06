@@ -32,7 +32,7 @@ def _rules_naming(token):
     out = []
     for sheet in sorted(CSS.glob("*.css")):
         text = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
-        for selector in re.findall(r"([^{}]+)\{", text):
+        for selector in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{", text):
             for part in _top_level(selector):
                 if token in part:
                     out.append((sheet.name, " ".join(part.split())))
