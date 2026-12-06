@@ -111,6 +111,14 @@
     closeActionMenus();
   }
   window.addEventListener("scroll", closeActionMenusOnScroll, true);
+  //: A card holding an open dock menu rises above its neighbours (07-whiteboard-misc.css): a class from the menu's toggle,
+  //: not a `:has()` the card re-checks whenever anything inside it is added (L-general-160). `toggle` does not bubble.
+  document.addEventListener("toggle", (event) => {
+    const menu = event.target;
+    if (!menu.matches?.("details.dock-menu")) return;
+    const card = menu.closest(".card");
+    card?.classList.toggle("dock-menu-open", Boolean(card.querySelector("details.dock-menu[open]")));
+  }, true);
 
   // Track recent wheel events over menus to prevent them from closing during 
   // momentum scrolls where the :hover state might temporarily detach.

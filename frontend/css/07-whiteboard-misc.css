@@ -9358,8 +9358,10 @@ summary > .ph-lead,
    card's whole subtree, the editor included, and marks every node in it, so
    each keystroke's write inside the editor re-checked the rule and restyled
    the card and `.doc-layout` (about 2 ms a key at 4x CPU). Its one such
-   menu, #doc-view-menu, sets the class from its toggle (documents-file-kind.js). */
-.card:not(.doc-main):has(details.dock-menu[open]),
+   menu, #doc-view-menu, sets the class from its toggle (documents-file-kind.js). Every other card takes `dock-menu-open`
+   from the one toggle listener in menus.js: a `:has()` there was re-checked for every row the Timeline built
+   (300 `Affected by :has()` marks on the card over 15 wheel ticks, L-general-160). */
+.card:not(.doc-main).dock-menu-open,
 .card.doc-main.doc-view-menu-open {
   position: relative;
   z-index: calc(var(--layer-dock) - 1);
