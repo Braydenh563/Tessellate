@@ -156,3 +156,14 @@ def test_a_public_sub_page_never_shows_its_private_parents_title(client, session
     session.commit()
     [crumb] = client.get(f"/documents/{child['id']}").json()["parents"]
     assert crumb == {"id": parent["id"], "title": "A private document"}
+
+
+def test_a_document_says_whether_it_is_private(client, session):
+    """L-documents-179: the editor marks its kept copy private from this, so a lock that cannot seal it discards it."""
+    from tessellate.core.database import Document
+
+    doc = _doc(client, "Plan")
+    assert client.get(f"/documents/{doc['id']}").json()["is_private"] is False
+    session.get(Document, doc["id"]).is_private = True
+    session.commit()
+    assert client.get(f"/documents/{doc['id']}").json()["is_private"] is True

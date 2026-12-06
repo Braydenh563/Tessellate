@@ -39,11 +39,12 @@ let sealed = null, cleared = 0, kept = 0;
 const CAP = %d;
 function undoStoreClear() { cleared += 1; }
 window.keepDocEditLocally = () => { kept += 1; };
-function toast() {}
+const toasts = [];
+function toast(text) { toasts.push(text); }
 async function apiJson(url, opts = {}) {
   if (opts.method === "PUT") {
     const fields = JSON.parse(opts.body).fields;
-    if (Object.values(fields).reduce((n, v) => n + v.length, 0) > CAP) throw new Error("413");
+    if (Object.values(fields).reduce((n, v) => n + v.length, 0) > CAP) throw Object.assign(new Error("Too much typed text to keep."), { status: 413 });
     sealed = fields;
     return {};
   }
@@ -55,7 +56,7 @@ async function api() { sealed = null; }
         + source
         + "\n(async () => {\n"
         + steps
-        + "\nconsole.log(JSON.stringify({ store: Object.fromEntries(store), sealed, cleared, kept }));\n})();\n"
+        + "\nconsole.log(JSON.stringify({ store: Object.fromEntries(store), sealed, cleared, kept, toasts }));\n})();\n"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(out.stdout)
@@ -81,18 +82,59 @@ await typedWords("restore");
 
 @needs_node
 def test_a_copy_too_big_to_seal_stays_and_the_boxes_are_still_sealed():
-    """Over the seal's cap: the note draft is still sealed; the document copy stays as before."""
-    big = "x" * 50
+    """Over the seal's cap: the note draft is still sealed; a copy of a document that is not private stays as before."""
+    big = json.dumps({"7": {"id": 7, "title": "T", "content": "x" * 50, "at": 1, "private": False}})
     got = _run(
         f"""
 prefs.set("note-edit-draft", "half a note");
-prefs.set("doc-edit-drafts", "{big}");
+prefs.set("doc-edit-drafts", {json.dumps(big)});
 await typedWords("keep");
 """,
-        cap=20,
+        cap=60,
     )
     assert got["sealed"] == {"@note-edit-draft": "half a note"}
     assert got["store"] == {"doc-edit-drafts": big}
+
+
+@needs_node
+def test_a_private_copy_too_big_to_seal_never_stays_readable():
+    """L-documents-179: over the cap, the copy of a private document (or one whose privacy is not
+    known) stayed in localStorage in plain text after Lock. It is discarded, the copies of documents
+    that are not private stay, and the unlock says some changes were discarded."""
+    drafts = {
+        "7": {"id": 7, "title": "T", "content": PROBE + "x" * 50, "at": 1, "private": True},
+        "new": {"id": "new", "title": "N", "content": PROBE, "at": 2},
+        "8": {"id": 8, "title": "P", "content": "open words", "at": 3, "private": False},
+    }
+    got = _run(
+        f"""
+prefs.set("note-edit-draft", "half a note");
+prefs.set("doc-edit-drafts", {json.dumps(json.dumps(drafts))});
+await typedWords("keep");
+const afterLock = JSON.stringify(Object.fromEntries(store));
+if (afterLock.includes("{PROBE}")) throw new Error("private draft readable after lock: " + afterLock);
+await typedWords("restore");
+""",
+        cap=60,
+    )
+    assert json.loads(got["store"]["doc-edit-drafts"]) == {"8": drafts["8"]}
+    assert got["store"]["note-edit-draft"] == "half a note"
+    assert "doc-drafts-discarded" not in got["store"]
+    assert got["toasts"] == ["Some unsaved document changes were too large to keep through the lock and were discarded."]
+
+
+@needs_node
+def test_a_failed_seal_that_is_not_over_the_cap_keeps_every_copy():
+    """A refusal that is not the size cap (sign-in off, offline) loses nothing: the copies stay."""
+    drafts = json.dumps({"7": {"id": 7, "title": "T", "content": "words", "at": 1, "private": True}})
+    got = _run(
+        f"""
+apiJson = async () => {{ throw Object.assign(new Error("Unlock first."), {{ status: 409 }}); }};
+prefs.set("doc-edit-drafts", {json.dumps(drafts)});
+await typedWords("keep");
+"""
+    )
+    assert got["store"] == {"doc-edit-drafts": drafts}
 
 
 def test_every_kept_text_key_is_on_the_lock_list():
@@ -201,3 +243,11 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     restore = restore[: restore.index("\n  }\n")]
     assert restore.index("prefs.set(id.slice(1), value)") < restore.index('new CustomEvent("typed-words-back")')
     assert 'document.addEventListener("typed-words-back", docReopenAfterLock);' in cm
+
+
+def test_the_kept_copy_records_whether_its_document_is_private():
+    """The lock's discard (L-documents-179) reads this flag; without it every copy counts as private."""
+    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    keep = surface[surface.index("function keepDocEditLocally()"):]
+    keep = keep[: keep.index("\n  }\n")]
+    assert "private: Boolean(currentDoc.is_private)" in keep

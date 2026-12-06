@@ -66,6 +66,25 @@
   const fieldsOf = (ids) => ids.map((id) => document.getElementById(id)).filter((el) => el && el.value);
   const typedFields = () => fieldsOf(TYPED_IDS);
 
+  //: A private document's copy never stays readable behind the lock: one that could not be sealed
+  //: goes, as does one whose privacy is not known (made before the flag, or not yet saved). The
+  //: unlock says so (`DROPPED_NOTE`); the copies of documents that are not private stay.
+  const DROPPED_NOTE = "doc-drafts-discarded";
+  function dropPrivateDocDrafts() {
+    let all = {};
+    try {
+      all = JSON.parse(prefs.get("doc-edit-drafts", "{}")) || {};
+    } catch {
+      all = {};
+    }
+    const open = Object.fromEntries(Object.entries(all).filter(([, kept]) => kept?.private === false));
+    const left = Object.keys(open).length;
+    if (left && left === Object.keys(all).length) return;
+    if (left) prefs.set("doc-edit-drafts", JSON.stringify(open));
+    else prefs.remove("doc-edit-drafts");
+    prefs.set(DROPPED_NOTE, "1");
+  }
+
   //: Seal what is typed, then empty it. A refusal (sign-in off: nothing is private) or a failed
   //: request leaves the words where they are: losing a draft is worse than a cover that is not.
   async function keepTypedWords() {
@@ -89,10 +108,12 @@
     const seal = () => apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields }), silent: true, ownsAuthErrors: true });
     try {
       await seal();
-    } catch {
-      //: Over the seal's size cap (MAX_CHARS) with the document copies: the boxes are still
-      //: sealed, and those copies stay where they were, as before this row.
-      if (!fields["@doc-edit-drafts"]) return false;
+    } catch (error) {
+      //: Over the seal's size cap (MAX_CHARS, a total, so parts would not fit either) with the
+      //: document copies: the boxes are still sealed without them; a private document's copy is
+      //: discarded (L-documents-179), the others stay where they were.
+      if (error?.status !== 413 || !fields["@doc-edit-drafts"]) return false;
+      dropPrivateDocDrafts();
       delete fields["@doc-edit-drafts"];
       kept = kept.filter((key) => key !== "doc-edit-drafts");
       if (!found.length && !kept.length) return false;
@@ -136,6 +157,10 @@
     if (entries.length) await api("/kept-words", { method: "DELETE", silent: true }).catch(() => {});
     //: The document open at the lock opens again, now its kept copy is back to be offered (L-documents-146).
     document.dispatchEvent(new CustomEvent("typed-words-back"));
+    if (prefs.has(DROPPED_NOTE)) {
+      prefs.remove(DROPPED_NOTE);
+      toast("Some unsaved document changes were too large to keep through the lock and were discarded.");
+    }
     if (back) toast(`Your typed words are back. ${back === 1 ? "One box" : `${back} boxes`} to finish.`, false, { action: ["Where you left off", openLeftOff] });
   }
 

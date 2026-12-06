@@ -252,6 +252,8 @@ def _summary(document: Document) -> dict:
         "archived_at": document.archived_at.isoformat() if document.archived_at else None,
         #: The Library draws the tree from this (D14); null is the top level.
         "parent_id": document.parent_id,
+        #: A kept copy of a private document's unsaved words is never left readable behind the lock (L-documents-179).
+        "is_private": bool(document.is_private),
         # The frontmatter's keys and values, so the Library can filter on a
         # property without a request per document (DOCUMENTS_PLAN Phase 3 item
         # 4's second clause). It rides on the summary rather than on `_full`
