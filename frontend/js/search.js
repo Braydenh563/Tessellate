@@ -67,7 +67,7 @@ let finderCounts = {};
 let finderIndexTotals = {};
 //: The corrected query the hits are for, if the route fixed a typo.
 //: `page` and `more`: the route's paging, for "Show more".
-const finderState = { corrected: "", notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
+const finderState = { total: null, corrected: "", notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
 //: The box's private counters live on `finderState` rather than as four more
 //: top-level lets (tests/test_global_scope_ratchet.py): `timer` the typing
 //: pause, `run` so a slow answer cannot paint over a newer one, `active` the
@@ -224,6 +224,7 @@ async function finderSearch(append = false) {
   finderState.corrected = body.corrected || "";
   finderState.notices = body.notices || [];
   finderState.more = Boolean(body.more);
+  if (body.total != null) finderState.total = body.total; // page 1 only: later pages keep it
   if (append) {
     finderHits = [...finderHits.filter((hit) => hit.kind !== "action"), ...(body.hits || []), ...finderHits.filter((hit) => hit.kind === "action")];
     finderRender();
@@ -499,11 +500,13 @@ function finderRender() {
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
     finderRenderNothing(results);
-    if (summary) summary.textContent = finderState.notices.join(" ");
+    //: Said in the live region too (L-ui-modernisation-330: zero was silent).
+    if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ");
     return;
   }
   if (summary) {
-    summary.textContent = `${nounCount(rows.length, "result")}${
+    const of = finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result");
+    summary.textContent = `${of}${
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
     }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
   }
