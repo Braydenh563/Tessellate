@@ -540,7 +540,6 @@ EXEMPT: dict[str, str] = {
     "chat-docs.js:keepUnreadableChatFile": "send: keeps a dropped file the chat cannot read in Library > Files, which says so in its toast; deleting it there is the way back",
     "documents-templates.js:docDropIfUntouched": "purge: bins only a document never written in, so there is nothing to restore",
     "palette.js:agentCommitFiles": "send: stages files for the popup agent's turn, deleting them again if the send fails",
-    "usage-ledger.js:(anonymous /usage)": "telemetry: telemetry or a background warm-up; no user data",
     "settings-controls-appearance.js:(anonymous /debug/health/integrity)": "telemetry: telemetry or a background warm-up; no user data",
     "settings-data.js:(anonymous /suggestions/dismissed/clear)": "settings: clears the dismissed-suggestions list, a preference",
     "settings-data.js:dismissedRestore": "settings: restores one dismissed suggestion, a preference; its Undo is settingsClearDone's (offerUndo and Recent changes)",

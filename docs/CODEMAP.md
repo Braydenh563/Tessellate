@@ -9955,7 +9955,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `applySimpleMode` | frontend/js/usage-ledger.js:59 |
 | `renderCaptureCommand` | frontend/js/usage-ledger.js:78 |
-| `renderChatContextPop` | frontend/js/usage-ledger.js:125 |
+| `renderChatContextPop` | frontend/js/usage-ledger.js:127 |
 | `renderSimpleMode` | frontend/js/usage-ledger.js:71 |
 | `renderUsage` | frontend/js/usage-ledger.js:34 |
 | `usageLabels` | frontend/js/usage-ledger.js:19 |

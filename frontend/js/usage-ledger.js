@@ -101,14 +101,16 @@
         //: browser (app-palette.js `palettePick`, Brief 90).
         prefs.remove("palette-picks");
         prefs.remove("palette-recent");
-        const undo = before?.features?.length
-          ? { action: ["Undo", async () => {
-              await apiJson("/usage/restore", { method: "POST", body: JSON.stringify({ features: before.features }) });
-              renderUsage();
-              toast("The counts are back.");
-            }] }
-          : {};
-        toast("Every count is cleared.", false, undo);
+        const restore = async () => {
+          await apiJson("/usage/restore", { method: "POST", body: JSON.stringify({ features: before.features }) });
+          renderUsage();
+        };
+        const clearAgain = async () => {
+          await apiJson("/usage", { method: "DELETE" });
+          renderUsage();
+        };
+        if (before?.features?.length) offerUndo("Clear usage counts", "Every count is cleared.", restore, clearAgain);
+        else toast("Every count is cleared.");
       } catch (error) {
         toast(error.message || voiceLine("failed", "clear the counts"), true);
       }

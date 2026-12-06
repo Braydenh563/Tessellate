@@ -80,7 +80,8 @@ def test_ctrl_enter_reaches_the_box_under_the_editor():
     # The capture listener claims the chord (or the editor inserts a line too)
     # and answers Cmd on a Mac.
     wiring = _read("settings-wiring.js")
-    capture = wiring[wiring.index('$("entry-content").addEventListener("keydown"'):][:300]
+    #: One listener on each of the form's fields since L-ui-modernisation-329.
+    capture = wiring[wiring.index('for (const id of ["entry-title", "entry-content", "entry-tags"])'):][:400]
     assert "preventDefault" in capture and "metaKey" in capture
     # The edit form has the same chord.
     form = _function(_read("note-edit-panels.js"), "renderEditForm")

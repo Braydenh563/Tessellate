@@ -3,11 +3,11 @@
 
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
-  surfaceBuild(name), infoOff();
+  surfaceBuild(name);
+  infoOff();
   usageCount(`tab:${name}`);
-  // Profiled directly: leaving the Graph tab left `graphSimulation` running
-  //, it is only ever `.stop()`-ed "before every rebuild" (graph.js), never
-  // on navigating away: so its tick handler kept costing real main-thread
+  // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed
+  // "before every rebuild" in graph.js, never on navigating away), so its tick handler kept costing real main-thread
   // time on every *other* tab until its own alpha naturally decayed. Under
   // 6x CPU throttling on a 120-note graph: busy time on the Dashboard tab
   // measured 21% before ever opening Graph, 58% immediately after leaving
