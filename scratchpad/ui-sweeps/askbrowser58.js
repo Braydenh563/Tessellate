@@ -3,12 +3,32 @@
 const PART = process.env.PART || '1';
 if (!['1', '2', '3'].includes(PART)) throw new Error('PART must be one of 1, 2, 3');
 
+
+//: boot() no longer seeds notes, so each part seeds the courses and study notes its question asks about:
+//: two tag threads (study, courses) of three notes each, which the answer offers as thread chips.
+async function seedCourses(page) {
+  await page.evaluate(async () => {
+    const rows = [
+      ['study', 'Study plan for the statistics course: two chapters a week, notes after each.'],
+      ['study', 'Study group meets Thursdays to go over the course problem sets.'],
+      ['study', 'Study tip from the course lecturer: summarise each lecture in five lines.'],
+      ['courses', 'Courses I want to take next year: statistics, databases, a writing course.'],
+      ['courses', 'The databases course starts in September and needs the study guide.'],
+      ['courses', 'Course fees for the writing course are due before the term starts.'],
+    ];
+    for (const [tag, content] of rows) {
+      await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content, tags: [tag], category: 'General' }) });
+    }
+  });
+}
+
 if (PART === '1') {
 // L-chat-58: the Ask tab as a smart browser. Slice 1 numbers: the thread chips, the filter, the "N of M" heading.
 //   BASE=http://127.0.0.1:8795 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/askbrowser58.js  (W=390, THEME=dark)
 const { boot } = require('./lib.js');
 (async () => {
   const { browser, page } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 } });
+  await seedCourses(page);
   await page.evaluate(() => { switchTab('notes'); showNotesSection('ask'); });
   await page.waitForTimeout(800);
   await page.evaluate((q) => askQuestion(q), process.env.Q || 'What have I saved about courses & study?').catch(() => {});
@@ -41,6 +61,7 @@ if (PART === '2') {
 const { boot } = require('./lib.js');
 (async () => {
   const { browser, page } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 } });
+  await seedCourses(page);
   await page.evaluate(() => { switchTab('notes'); showNotesSection('ask'); });
   await page.waitForTimeout(800);
   await page.evaluate((q) => askQuestion(q), process.env.Q || 'What have I saved about courses & study?').catch(() => {});
@@ -77,6 +98,7 @@ if (PART === '3') {
 const { boot } = require('./lib.js');
 (async () => {
   const { browser, page } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 } });
+  await seedCourses(page);
   await page.evaluate(() => { switchTab('notes'); showNotesSection('ask'); });
   await page.waitForTimeout(800);
   await page.evaluate((q) => askQuestion(q), 'What have I saved about courses & study?').catch(() => {});
