@@ -37,3 +37,16 @@ def test_what_first_orders_by_due_date(ask, question):
     text = ask(question)
     order = [text.find(w) for w in ("Coffee with Anna", "pay rent", "Dentist", "Next check in")]
     assert all(i >= 0 for i in order) and order == sorted(order), text
+
+
+@pytest.mark.parametrize("said", ["plan my week", "what should I do this weekend", "spread these over the week"])
+def test_a_plan_line_places_tasks_not_a_note_title(client, session, monkeypatch, said):
+    """L-chat-340: "Tuesday is the lightest day for Shopping list (5)" placed a
+    note's title; a unit is now said as a task, its items kept together (Z57)."""
+    import re
+
+    seed_1030.seed(session)
+    text = seed_1030.asker(client, monkeypatch)(said)[0]
+    line = next(p for p in text.split("\n\n") if "spread them" in p or " is the lightest day" in p)
+    assert not re.search(r"\w \(\d+\)", line), line
+    assert "four items on Shopping list" in line, line

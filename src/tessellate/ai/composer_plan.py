@@ -652,11 +652,12 @@ def _task_groups(tasks: list) -> list[str]:
 def _units(undated: list) -> list[str]:
     """The open items grouped by their note, as one errand each: a shopping
     list is one trip, not four (audit 1030 Z57). A note's one item is said
-    as itself, more as the note's title and how many."""
+    as itself, more as a task, "the four items on Shopping list", never the
+    bare title (L-chat-340)."""
     by_note: dict[int, list] = {}
     for task, note, _d in undated:
         by_note.setdefault(note["id"], [note]).append(task)
-    return [rows[1] if len(rows) == 2 else f"{composer_frame.name_of(rows[0])} ({len(rows) - 1})" for rows in by_note.values()]
+    return [rows[1] if len(rows) == 2 else f"the {realise.count_word(len(rows) - 1)} items on {composer_frame.name_of(rows[0])}" for rows in by_note.values()]
 
 
 def _spread_line(undated: list, days: list[date], load: dict) -> list[str]:
