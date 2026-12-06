@@ -7659,8 +7659,8 @@ body.library-media-selecting
 @media (max-width: 1399.98px) {
   [data-dock-name="notes"] .dock-word {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inline-size: 1px;
+    block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -7844,9 +7844,15 @@ body.library-media-selecting
    so this frees ~174px exactly where the bar is tightest -- which is what
    lets the centred layout below start at 1200px instead of 1500px, covering
    the common 1366/1440 laptop widths that were reported. */
+/* Clipped, not `display: none`: the wordmark is the page's one h1, and a hidden one
+   leaves the page with no heading level one for a screen reader (L-ui-modernisation-376). */
 @media (max-width: 1499px) {
   header#top-bar > h1 {
-    display: none;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 /* Centred on the window at every width the header holds it (INBOX 430: "the
@@ -8771,8 +8777,8 @@ input[type="file"] {
    and stay only as the screen reader's "Loading" status they carry. */
 .boot-splash-dots {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inline-size: 1px;
+  block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -13469,8 +13475,8 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .dash-customise .dock-word,
   .dock .dock-menu > summary .dock-word {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inline-size: 1px;
+    block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -14062,8 +14068,8 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 .msg.user .msg-role {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inline-size: 1px;
+  block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

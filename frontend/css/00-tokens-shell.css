@@ -1433,7 +1433,11 @@ header#top-bar h1 {
 }
 @media (max-width: 599.98px) {
   header#top-bar h1 {
-    display: none;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 /* The wordmark gives way before the tabs do (INBOX 465): with every control
@@ -1442,7 +1446,11 @@ header#top-bar h1 {
    window title and the logo's own label. */
 @media (max-width: 1439.98px) and (min-width: 1100px) {
   header#top-bar h1 {
-    display: none;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   /* And the tabs' sides close in by a step (16px to 12px a side, the 36px
      height and 16px labels kept): 1280 was still 56px short of one row. */
