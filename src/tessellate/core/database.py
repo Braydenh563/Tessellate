@@ -1388,10 +1388,9 @@ class Bookmark(Base, WorkspaceMixin):
 
 
 class Goal(Base):
-    """A goal or a list (Brief 98): a titled set of ticked-off items with its progress. `kind` is "goal" (may carry a
-    `target_date`, and is marked achieved with `done_at`) or "list" (a shopping or packing list). Its own small
-    tables, not notes: a list's items are ticked and counted, which a note's text cannot be without parsing it.
-    A new table, so `create_all` builds it: no migration, as `jobs`."""
+    """A goal or a list (Brief 98): titled, ticked-off items with progress. `kind` is "goal" (`target_date`, achieved with `done_at`) or "list".
+    `term` (L-chat-304) is short, medium, long, someday or "". `repeat` (daily, weekly, monthly; lists only), its `period_start` and the JSON
+    `history` of past periods are L-chat-303 (`repo/goal_repeat.py`). Additive columns: `_add_missing_columns` puts them on an old database."""
 
     __tablename__ = "goals"
 
@@ -1400,6 +1399,10 @@ class Goal(Base):
     kind: Mapped[str] = mapped_column(String(8), default="goal")
     target_date: Mapped[str] = mapped_column(String(10), default="")
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    term: Mapped[str] = mapped_column(String(8), default="")
+    repeat: Mapped[str] = mapped_column(String(8), default="")
+    period_start: Mapped[str] = mapped_column(String(10), default="")
+    history: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
