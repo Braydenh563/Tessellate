@@ -138,7 +138,8 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         same_figure = bool(figures & composer_answer.figures_of(f.sentence.text))
         #: Between sources that say it equally well, the one the search ranked first.
         #: Of the notes that fit the subject equally, the newest one for a "latest" ask.
-        newest = (f.view.written or date.min) if latest else date.min
+        #: A title-only note says nothing new, so it is never "the latest" (L-chat-318).
+        newest = (f.view.written or date.min) if latest and not _title_only(f.view) else date.min
         newest_own = _sentence_day(f) if latest else date.min
         #: The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2).
         says_it = _says_the_ask(f, words, asks, stems, predicate)

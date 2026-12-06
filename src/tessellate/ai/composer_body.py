@@ -876,7 +876,8 @@ def _topic_extras(out: _Answer, pool: list[Sentence], stems: set[str]) -> list[S
 
 
 def _status_body(out: _Answer, chosen: list[Sentence], terms: list[str], question: str, skip: set[tuple]) -> Sentence:
-    ordered = sorted(chosen, key=lambda s: (out.views[s.note_id].written or date.min, s.score), reverse=True)
+    #: A title-only note says nothing new, so it never leads "the latest" (L-chat-318).
+    ordered = sorted(chosen, key=lambda s: (not composer_frame.own_title(str(out.views[s.note_id].note.get("content") or "")), out.views[s.note_id].written or date.min, s.score), reverse=True)
     lead = ordered[0]
     view = out.views[lead.note_id]
     same = sorted(_with_context(out, [s for s in ordered if s.note_id == lead.note_id and s.kind == "prose"]), key=lambda s: s.order)
