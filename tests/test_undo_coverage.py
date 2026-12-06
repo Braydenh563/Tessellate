@@ -773,6 +773,22 @@ def test_exempt_only_shrinks():
     assert not stale, "Remove from EXEMPT, they now offer undo or are gone:\n  " + "\n  ".join(stale)
 
 
+#: **A new write offers Undo, it does not join EXEMPT** (L-ui-modernisation-320,
+#: the owner 2026-12-06: "everything should be undo or redoable"). The counts
+#: as measured when the row was worked; each may only go down. A write whose
+#: undo is meaningless takes the place of one that gained an Undo.
+EXEMPT_CAPS = {"job": 72, "settings": 26, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+
+
+def test_exempt_does_not_grow():
+    counts = collections.Counter(v.split(":", 1)[0] for v in EXEMPT.values())
+    over = {k: (counts[k], cap) for k, cap in EXEMPT_CAPS.items() if counts[k] > cap}
+    assert not over, (
+        "EXEMPT grew (class: (now, cap)). A new write offers Undo and Redo "
+        f"(offerUndo or pushUndo, status.js) instead of an exemption: {over}"
+    )
+
+
 def test_exempt_reasons_are_classed():
     classes = ("auth", "read", "send", "settings", "telemetry", "job", "inverse", "board", "purge")
     bad = [k for k, v in EXEMPT.items() if not v.startswith(tuple(c + ":" for c in classes))]
