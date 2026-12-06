@@ -224,7 +224,7 @@ def _insight_level() -> str:
     except Exception:  # noqa: BLE001  # no preference is the default
         logging.getLogger(__name__).debug("_insight_level: no preference is the default", exc_info=True)
         return "one"
-    return value if value in composer_digest.INSIGHT_LEVELS else "one"
+    return composer_digest.insight_level(value)
 
 
 def _meaning_loading() -> bool:

@@ -117,8 +117,6 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
                  study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck))
 
 
-flashcards = _flashcards  #: the deck a cards run in Chat steps through (composer_cards, L-chat-287)
-
 
 # --- the quiz ----------------------------------------------------------------------
 
