@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 9 | 0 | 0 | 0 | 9 |
+| all | 0 | 10 | 0 | 0 | 0 | 10 |
 
 ## graph
 
@@ -35,6 +35,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-309** `ui-modernisation` open, S: Ask: the caret can sit after the placeholder (ghost) text in #question. From owner 2026-12-06 (screenshot). Evidence: Owner verbatim: 'I can sometimes manage to put my typing carete after the ghost text in the ask tab search bar'. Screenshot: Ask your notebook, #question shows 'e.g. What jokes have I saved?' with the caret drawn after the question mark. #question is a native input placeholder (index.html:2316, data-autocorrect); a native placeholder takes no caret position, so either the value holds the example text or an overlay draws it. Not reproduced 2026-12-06 (agent askcaret-1206, chromium, 1440 and 390, light and dark): empty #question had value '', selectionStart 0 after click at 5/30/50/90/99% of the width, Tab, Escape, ArrowUp, End, type then Ctrl+A delete, a tab switch back and a reload; ':placeholder-shown' true whenever empty, no overlay (the composer-lint mirror is display none; chat-ghost.js does not cover #question). Only a chip or Ask-next fills the value (caret 0, placeholder gone). Untried: a real IME or dictation composition, Windows/Safari, touch caret handle. Ask the owner for browser and device. Again not reproduced 2026-12-06 (agent carets-1206, chromium, 1440 and 390, both themes): also tried double and triple click on the ghost, drag-select both ways, Shift+End, Ctrl+End, Ctrl+A then ArrowRight, Home, insertText of a space (value ' ': placeholder hides, caret 1, no ghost then), undo and redo, a programmatic set then clear, the clear button, 146 and 200 character values cleared (scrollLeft 0 after, sw = cw, selectionStart 0, placeholder shown every time). No path puts a caret after a visible ghost.
+- [ ] **L-ui-modernisation-315** `ui-modernisation` open, M: Atlas blinks: the closed-eye lid or strokes show over a still-visible open eye (two blink systems on one group). From owner 2026-12-06 (screenshot, Atlas close-up). Evidence: Owner: 'sometimes the blink or closed eyes show on top of the open eyes so the open eyes can be seen behind the blink if it is off or a bit transparent. some of the blinking animations on atlas are off and dont form right'. Screenshot: the closed-eye strokes drawn over a still-visible open eye. Atlas has its own lid-sweep blink (characters-lazy.css:4123 atl-lid-blink on .atl-blink .atl-lid, atlas-parts.js:199) AND the shared scale blinks act on the same .nm-blinks group: nmb-blink-twice / nmb-shut / nmb-drowse (characters-lazy.css:564/574/667), avatars-lines.js:142 lid.animate on every .nm-blinks, and the night/drowsy/sleep scales (2318, 2327, 2378); only groggy (2366) excludes .atl-blink. A scaled open eye under a shown lid or closed-stroke layer (the 'lids' layer, atlas.js:490) leaves the open eye visible behind. Fix the class: one blink owner per figure (Atlas closes by its lid; scale acts skip .atl-blink or drive the lid), closed strokes shown only when the open eye is fully covered, any partial opacity on the lid removed; a test asserting no scale rule or animate() targets .atl-blink, and a sweep sampling the eye region pixels mid-blink, mid-yawn, drowsy, night and sleep (open-eye pixels 0 when the closed strokes show).
 
 ## timeline
 
