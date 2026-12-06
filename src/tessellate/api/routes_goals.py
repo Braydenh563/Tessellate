@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.repo import goal_repeat, goals
 
@@ -33,7 +34,7 @@ class GoalCreate(BaseModel):
 
 
 class GoalUpdate(BaseModel):
-    title: str | None = Field(default=None, max_length=200)
+    title: bounds.name_of(200) | None = None
     kind: Literal["goal", "list"] | None = None
     target_date: str | None = Field(default=None, max_length=10)
     done: bool | None = None
@@ -42,7 +43,7 @@ class GoalUpdate(BaseModel):
 
 
 class ItemUpdate(BaseModel):
-    text: str | None = Field(default=None, max_length=300)
+    text: bounds.name_of(300) | None = None
     done: bool | None = None
 
 

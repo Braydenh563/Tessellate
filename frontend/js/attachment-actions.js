@@ -225,7 +225,7 @@
     //: is read from it.
     rename: async (spec) => {
       const label = attachmentLabel(spec);
-      const typed = (await promptDialog(`Rename “${label}”`, label, { confirmLabel: "Rename" }))
+      const typed = (await promptDialog(`Rename “${label}”`, label, { confirmLabel: "Rename", required: true }))
         .replace(/[[\]\n]/g, "")
         .trim();
       if (!typed || typed === label) return;

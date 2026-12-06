@@ -1098,7 +1098,7 @@ def _put_notes_back(session: Session, changed: dict) -> None:
 
 
 class AttachmentRenameBody(BaseModel):
-    filename: str = Field(min_length=1, max_length=bounds.NAME_MAX)
+    filename: bounds.name_of(bounds.NAME_MAX)
 
 
 @router.put("/files/{attachment_id}", response_model=EntryOut)

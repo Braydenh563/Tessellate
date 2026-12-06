@@ -196,7 +196,7 @@ def open_exports_folder() -> dict:
 
 
 class MediaRenameBody(BaseModel):
-    original_name: str = Field(min_length=1, max_length=300)
+    original_name: bounds.name_of(300)
 
 
 @router.put("/media/{upload_id}", response_model=MediaUploadOut)

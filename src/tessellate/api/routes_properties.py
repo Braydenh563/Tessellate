@@ -19,6 +19,7 @@ from tessellate.api import routes_entries
 from tessellate.api.schemas import EntryOut, EntryUpdate
 from tessellate.core.database import NOTE_FIELD_KINDS, NoteType
 from tessellate.core import deps
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text
 from tessellate.entry import properties as note_properties
@@ -110,7 +111,7 @@ class NoteTypeIn(BaseModel):
 
 
 class NoteTypePatch(BaseModel):
-    name: str | None = Field(default=None, max_length=60)
+    name: bounds.name_of(60) | None = None
     icon: str | None = Field(default=None, max_length=30)
     colour: str | None = Field(default=None, max_length=16)
     fields: list[FieldIn] | None = Field(default=None, max_length=30)

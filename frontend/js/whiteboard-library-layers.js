@@ -257,7 +257,7 @@
       } },
       ...wbFmtState.layersMore.rows(layer),
       { label: "ph:pencil-simple Rename", run: async () => {
-        const name = await promptDialog("Rename the layer", layer.name, { confirmLabel: "Rename" });
+        const name = await promptDialog("Rename the layer", layer.name, { confirmLabel: "Rename", required: true });
         if (name && name.trim()) wbNamedLayerSet(layer.id, { name: name.trim().slice(0, 60) }, "Layer renamed.");
       } },
       { label: "ph:trash Delete the layer", title: "Its items stay on the board, on no layer", group: "delete", run: async () => {
@@ -532,7 +532,7 @@
       toast("A card is named by its note's title: rename the note.");
       return;
     }
-    const name = await promptDialog("Name it in the layers", wbLayerName(kind, item), { confirmLabel: "Rename" });
+    const name = await promptDialog("Name it in the layers", wbLayerName(kind, item), { confirmLabel: "Rename", required: true });
     if (name === null || name === undefined) return;
     const clean = String(name).trim().slice(0, 80);
     await wbRecordGesture(async () => {

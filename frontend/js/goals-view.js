@@ -81,7 +81,7 @@
     return kebabMenu(
       [
         { label: "ph:pencil-simple Rename", run: async () => {
-          const title = await promptDialog("Rename it", goal.title);
+          const title = await promptDialog("Rename it", goal.title, { required: true });
           if (title && title.trim() && title !== goal.title) await change(() => send(`/${goal.id}`, "PATCH", { title }), "rename that");
         } },
         ...(goal.kind === "goal" ? [{ label: "ph:calendar-blank Target day", title: "Pick a day or type one, like next Friday", run: async () => {

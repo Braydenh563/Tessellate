@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.repo import tags as tags_repo
 
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/tags", tags=["tags"])
 
 class RenameBody(BaseModel):
     old: str = Field(min_length=1)
-    new: str = Field(min_length=1, max_length=60)
+    new: bounds.name_of(60)
 
 
 class DeleteBody(BaseModel):

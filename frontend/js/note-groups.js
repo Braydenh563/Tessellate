@@ -70,7 +70,7 @@
           }),
           sheetRow("ph ph-pencil-simple", "Rename…", async () => {
             close();
-            const name = await promptDialog("Rename the group", group.name, { confirmLabel: "Rename" });
+            const name = await promptDialog("Rename the group", group.name, { confirmLabel: "Rename", required: true });
             if (!name || !name.trim() || name.trim() === group.name) return;
             try {
               await apiJson(`/groups/${group.id}`, { method: "PATCH", body: JSON.stringify({ name: name.trim() }) });

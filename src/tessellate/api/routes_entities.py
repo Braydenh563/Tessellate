@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry.manager_text import plain_label
 from tessellate.entry.mentions import sentence_around
@@ -338,7 +339,7 @@ def names_in_note(session: Session, entry: Entry) -> list[dict]:
 
 
 class EntityPatch(BaseModel):
-    name: str | None = Field(default=None, max_length=200)
+    name: bounds.name_of(200) | None = None
     kind: str | None = Field(default=None, max_length=16)
     aliases: list[str] | None = Field(default=None, max_length=50)
 

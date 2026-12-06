@@ -262,7 +262,7 @@
         label: "ph:pencil-simple Rename",
         title: "Change its name; the old one is kept as another name",
         run: async () => {
-          const name = await promptDialog("Rename", page.name, { confirmLabel: "Rename" });
+          const name = await promptDialog("Rename", page.name, { confirmLabel: "Rename", required: true });
           if (!name || !name.trim() || name.trim() === page.name) return;
           entitySave(page, { name: name.trim(), aliases: [...page.aliases, page.name] }, "Renamed.");
         },

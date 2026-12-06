@@ -155,7 +155,7 @@
 
   async function renameTagEverywhere(tag) {
     const counts = await fetchTagCounts();
-    const answer = await promptDialog(`Rename the tag “${tag}”`, tag, { confirmLabel: "Rename" });
+    const answer = await promptDialog(`Rename the tag “${tag}”`, tag, { confirmLabel: "Rename", required: true });
     const next = (answer || "").trim().replace(/^#/, "");
     if (!next || next === tag) return;
     const existing = Object.keys(counts).find((name) => name !== tag && name.toLowerCase() === next.toLowerCase());

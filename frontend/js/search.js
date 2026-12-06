@@ -834,7 +834,7 @@ async function saveFinderSearch() {
 }
 
 async function renameSavedFind(item) {
-  const name = await promptDialog("Rename this search", item.name, { confirmLabel: "Rename" });
+  const name = await promptDialog("Rename this search", item.name, { confirmLabel: "Rename", required: true });
   if (!name || name === item.name) return;
   const next = savedFinds()
     .filter((other) => other.name !== name)
