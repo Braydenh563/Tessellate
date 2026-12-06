@@ -80,3 +80,24 @@ def test_finder_names_the_chosen_row_in_aria_activedescendant():
     assert "row.id = `finder-option-${index}`" in text
     assert 'setAttribute("aria-activedescendant", row.id)' in text
     assert 'removeAttribute("aria-activedescendant")' in text
+
+
+def test_focus_is_kept_by_row_key_after_a_reminder_redraw_and_edit_layout():
+    text = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+    start = text.index("function reminderFocusHeld")
+    end = text.index("\n}\n", text.index("function reminderFocusBack")) + 3
+    script = (
+        "const mk=(id)=>({dataset:{id},focused:false,querySelector(){return this.box;},focus(){this.focused=true;},box:null});"
+        "const rows=[mk('1'),mk('2'),mk('3')];rows.forEach(r=>{r.box={focus(){r.focused=true;}};});"
+        "const box={contains:(n)=>rows.includes(n)||n===box,querySelectorAll:()=>rows};"
+        "const document={body:{},activeElement:null};"
+        + text[start:end]
+        + "rows[1].closest=()=>rows[1];"
+        "document.activeElement={closest:()=>rows[1],matches:()=>true};"
+        "const held=reminderFocusHeld(box);"
+        "document.activeElement=document.body;rows.splice(1,1);"
+        "reminderFocusBack(box,held);console.log(held.id,rows[1].focused);"
+    )
+    assert _node(script) == "2 true"
+    focus = (JS / "dashboard-focus.js").read_text(encoding="utf-8")
+    assert '$("dash-edit")?.focus({ preventScroll: true });' in focus

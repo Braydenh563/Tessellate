@@ -561,7 +561,11 @@
       //: The edit line is plain text (audit 1031 N28: a hidden `role=status` is read
       //: out when it later shows, and 25 such regions exist at once); the one
       //: status region says what began.
-      else announce("Editing layout. Drag a card to move it, make it wide or narrow, or remove it. Done ends it.");
+      else {
+        //: Entering: the menu row that was pressed is gone with its menu, so focus goes to Done, the mode's first control (L-ui-modernisation-359).
+        $("dash-edit")?.focus({ preventScroll: true });
+        announce("Editing layout. Drag a card to move it, make it wide or narrow, or remove it. Done ends it.");
+      }
     });
   });
 

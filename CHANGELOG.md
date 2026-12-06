@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: completing a reminder with Space keeps focus on its row (or the one that takes its place), and entering Edit layout on the dashboard puts focus on Done instead of the page (L-ui-modernisation-359).
 - Fixed: the finder's search box tells a screen reader which result is chosen (aria-activedescendant), as the command palette does (L-ui-modernisation-357).
 - Fixed: the Library's title count reads "12 of 238 items" while a search filters, and the total again when it is cleared (L-ui-modernisation-356).
 - Fixed: the notification panel's Done on a reminder and Clear all show an Undo toast, and focus lands on the next control instead of a plain text line (L-ui-modernisation-355).
