@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Escape on a keyboard-opened topic menu keeps the selection and returns focus to the board, and an arrow, Enter or Home on a reopened mind map selects its root (L-whiteboard-93, L-whiteboard-94).
 - Fixed: dragging a connected item on a big board reads each connector end's size once per gesture instead of a forced layout per move, 3.5 to 2.4 ms CPU per move at 100 connectors (L-whiteboard-91).
 - Fixed: Back from a board just opened returns to the board list, and a new board gets its own address and window title (L-whiteboard-89, L-whiteboard-90).
 - Fixed: Set as default style works on a sticky or text box; unset fields are no longer sent (L-whiteboard-88).

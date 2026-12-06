@@ -48,3 +48,17 @@ def test_a_drag_keeps_connector_end_sizes_for_the_gesture_91() -> None:
     boxes = frontend_text("whiteboard-groups.js")
     assert "wbMapNodeSizeCache = new Map()" in drag[drag.index("function objDragStart") : drag.index("function objDragMove")]
     assert "wbMapNodeSizeCache?.set(item.id, { w, h })" in boxes
+
+
+def test_escape_on_a_keyboard_menu_keeps_selection_and_focus_93() -> None:
+    """A capture-phase Escape closes the open menu, stops the board's cascade and refocuses the canvas."""
+    src = frontend_text("whiteboard-ctxmenu.js")
+    start = src.index("Escape closes a menu opened from the keyboard")
+    block = src[start : start + 900]
+    assert "stopImmediatePropagation" in block and '$("whiteboard-container")?.focus' in block and block.rstrip().count("}, true);") >= 1
+
+
+def test_a_map_with_nothing_selected_takes_its_root_on_a_key_94() -> None:
+    src = frontend_text("whiteboard-menus.js")
+    block = src[src.index("A map with nothing selected takes its root") :][:900]
+    assert 'selectWbItem("object", root.id)' in block and '"Home"' in block

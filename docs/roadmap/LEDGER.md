@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 21 | 0 | 0 | 0 | 21 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
-| whiteboard | 0 | 13 | 0 | 0 | 0 | 13 |
+| whiteboard | 0 | 11 | 0 | 0 | 0 | 11 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 170 | 0 | 0 | 0 | 170 |
+| all | 0 | 168 | 0 | 0 | 0 | 168 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -105,8 +105,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## whiteboard
 - [ ] **L-whiteboard-92** `whiteboard` open, M: State and names missing from the accessibility tree. From deep audit 2026-12-06 board #9 (med, a11y 4.1.2). Evidence: (a) The active tool is a class only: `aria-pressed` and `aria-checked` are null on every rail tool, and a tool change by key leaves `#wb-announcer` empty. (b) Gallery select ticks ('Select "Img"') have `aria-pressed` null and `aria-checked` null when ticked (4 of 4). (c) Board items and map topics have no role and no name: 5 of 5 topics `role=null`, `aria-label=null`; an uploaded picture is `alt="
-- [ ] **L-whiteboard-93** `whiteboard` open, M: Closing a topic's Shift+F10 menu with Escape drops the selection and sends focus to `#space-switcher-btn` in the app shell. From deep audit 2026-12-06 board #10 (med, a11y 2.4.3). Evidence: The next Delete does nothing and the next Tab starts from the top of the page. Before: selected "B", focus `#whiteboard-container`. After: selected "", focus `space-switcher-btn`.
-- [ ] **L-whiteboard-94** `whiteboard` open, M: A reopened mind map has no keyboard way in. From deep audit 2026-12-06 board #11 (med, a11y, ux). Evidence: Nothing is selected and focus is on `body`; ArrowRight, ArrowDown, Enter and Home select nothing (4 of 4), and Tab goes to the skip link. The on-canvas hint says "Click a topic for its ring of actions, or press Tab to add one under it."
 - [ ] **L-whiteboard-95** `whiteboard` open, S: Mind map keys disagree with themselves. From deep audit 2026-12-06 board #12 (low, ux). Evidence: While typing in a topic, Ctrl+Enter adds a sibling; with the topic selected and not being typed in, Ctrl+Enter inserts a parent (tree after Tab "A", Escape, Ctrl+Enter "B": `Map3(B(A))`). Plain Enter while typing adds a line break (topic text became "Child A\n\nChild B"), where XMind, MindNode and Freeplane finish the topic.
 - [ ] **L-whiteboard-96** `whiteboard` open, S: No keyboard context menu for a board item (Shift+F10 opens nothing on a sticky; it is handled for map topics only), and shapes cannot be placed by key. From deep audit 2026-12-06 board #13 (low, a11y 2.1.1). Evidence: R then Enter places 0 shapes, while N, T and F place with Enter.
 - [ ] **L-whiteboard-97** `whiteboard` open, S: Other per-action costs on the 500-item board (CPU, unthrottled). From deep audit 2026-12-06 board #14 (low, performance). Evidence: Find runs a full search on every keystroke, 80 to 100 ms per key (551 to 701 ms for 7 keys), no debounce; the Layers tab builds all 500 rows, 756 ms to open and 200 ms per selection while open; each tool switch 36 to 43 ms, 146 of 181 sampled ms in `getBoundingClientRect < wbParkContextOnRail`; typing a tool letter 42 ms per key; pan 11 to 14 ms per move.
