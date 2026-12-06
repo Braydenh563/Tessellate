@@ -1,4 +1,4 @@
-"""L-graph-46: a Shape change frames the map again once it settles."""
+"""Source text: the refit runs in the browser after a worker settle, which no unit test drives; L-graph-46: a Shape change frames the map again once it settles."""
 from pathlib import Path
 
 GRAPH_JS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph.js"
