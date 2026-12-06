@@ -2393,19 +2393,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBellErrand` | frontend/js/avatars-notice.js:205 |
-| `nameMarkBuddyChatErrand` | frontend/js/avatars-notice.js:215 |
-| `nameMarkBuddyContext` | frontend/js/avatars-notice.js:345 |
-| `nameMarkBuddyErrand` | frontend/js/avatars-notice.js:187 |
+| `nameMarkBuddyBellErrand` | frontend/js/avatars-notice.js:209 |
+| `nameMarkBuddyChatErrand` | frontend/js/avatars-notice.js:219 |
+| `nameMarkBuddyContext` | frontend/js/avatars-notice.js:349 |
+| `nameMarkBuddyErrand` | frontend/js/avatars-notice.js:191 |
 | `nameMarkBuddyHeadAt` | frontend/js/avatars-notice.js:21 |
-| `nameMarkBuddyLean` | frontend/js/avatars-notice.js:142 |
-| `nameMarkBuddyLeanSide` | frontend/js/avatars-notice.js:137 |
-| `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:313 |
-| `nameMarkBuddyNotice` | frontend/js/avatars-notice.js:62 |
-| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:405 |
-| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:470 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:459 |
-| `nameMarkBuddySound` | frontend/js/avatars-notice.js:323 |
+| `nameMarkBuddyLean` | frontend/js/avatars-notice.js:146 |
+| `nameMarkBuddyLeanSide` | frontend/js/avatars-notice.js:141 |
+| `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:317 |
+| `nameMarkBuddyNotice` | frontend/js/avatars-notice.js:66 |
+| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:409 |
+| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:474 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:463 |
+| `nameMarkBuddySound` | frontend/js/avatars-notice.js:327 |
 
 ### frontend/js/avatars-place.js (21)
 

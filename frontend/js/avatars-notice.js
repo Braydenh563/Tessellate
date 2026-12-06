@@ -31,7 +31,11 @@
           const box = document.querySelector("#nm-buddy .nm-buddy-face")?.getBoundingClientRect();
           if (!box?.width) return;
           const k = box.height / NMB_H;
-          nmb.headBox = { at: performance.now(), head: [box.left + box.width / 2, box.top + (NMB_HEAD / 2) * k, k] };
+          const head = [box.left + box.width / 2, box.top + (NMB_HEAD / 2) * k, k];
+          nmb.headBox = { at: performance.now(), head };
+          //: The first move of a visit was measured from the perch (nothing held yet), so a pointer that then stopped
+          //: was never looked at; one more look from the box just read.
+          if (nmb.pointer && (!held || Math.hypot(head[0] - held.head[0], head[1] - held.head[1]) > 40)) nameMarkBuddyPointer(Date.now());
         });
       }
       if (held) return held.head;

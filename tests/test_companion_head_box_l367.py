@@ -16,3 +16,13 @@ def test_head_box_is_never_read_in_the_event_path():
     assert body.index("getBoundingClientRect()") > hook, "the box is read only inside the hook"
     assert "performance.now() - held.at >= 250" in body
     assert "if (held) return held.head;" in body
+
+
+def test_first_read_of_a_visit_looks_at_the_pointer_again():
+    # The first move of a visit had no held box and was measured from the perch, so a pointer that then stopped was
+    # never looked at (companionviewer: `--nmb-ex` stayed 0 to the left). The first read, or a head that moved, looks again.
+    js = all_js_text()
+    body = js[js.index("function nameMarkBuddyHeadAt(") :].split("\n  }\n", 1)[0]
+    hook = body[body.index("function nameMarkBuddyHeadRead()") :]
+    assert "nameMarkBuddyPointer(Date.now())" in hook
+    assert "!held ||" in hook
