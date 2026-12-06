@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
+from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, _LIST_NAME, keeps_subject  # noqa: F401  # chat_turn reads it here
 from tessellate.ai import composer_chip_subject, composer_tables, composer_frame, composer_shift, question_noise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
@@ -411,15 +412,9 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
     return _NOT_THIS
 
 
-#: "the third item", "how many are left" after a checklist answer (CHAT_PLAN U13): said again about that list.
-_ITEM_NTH = lazy_compile(r"^\s*(?:and |what(?:'s| is) )?(?:the )?(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last)(?: item| one| thing)?[\s?.]*$", re.I)
-_ITEMS_LEFT = lazy_compile(r"^\s*(?:and )?how many (?:items |are |is )*(left|open|done|remaining|ticked|unticked|to go)[\s?.]*$", re.I)
-_LIST_NAME = lazy_compile(r"\bYour (?:note )?\**([^*\n]+?)\**(?: note)? has\b")
-
-
 def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
-    nth, left = _ITEM_NTH.match(text), _ITEMS_LEFT.match(text)
-    if not (nth or left):
+    nth, left, which = _ITEM_NTH.match(text), _ITEMS_LEFT.match(text), _ITEMS_WHICH.match(text)
+    if not (nth or left or which):
         return _NOT_THIS
     #: The list may be a turn or two back ("the second one", then "how many are left").
     named = next((m for t in reversed(turns[-4:]) if "- [" in str(t.get("answer") or "") and (m := _LIST_NAME.search(str(t.get("answer"))))), None)
@@ -427,7 +422,8 @@ def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any
         return _NOT_THIS
     if nth:
         return FollowOn(f"what is the {nth.group(1).lower()} item on the {named.group(1)}", previous, "", "ordinal")
-    state = "done" if left.group(1).lower() in ("done", "ticked") else "open"
+    word = (left or which).group(1).lower()
+    state = "done" if word in ("done", "ticked", "finished") else "open"
     return FollowOn(f"how many items are {state} on the {named.group(1)}", previous, "", "ordinal")
 
 
