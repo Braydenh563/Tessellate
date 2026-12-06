@@ -111,8 +111,8 @@ def _edit_note(session: Session, args: dict) -> dict:
         parts.append(f"tags now {', '.join(result['tags']) or 'none'}")
     if "content" in changed:
         parts.append("text changed")
-    #: "still in Home" only says where a note stayed when nothing else was said (L-chat-341).
-    if not parts:
+    #: Where the note stayed is always said when it did not move: a 3B model read a retag as a move (test_tool_contracts).
+    if "category" not in changed:
         parts.append(f"still in {after_category}")
     result["label"] = f"ph:note-pencil Updated {_named(entry)}: {'; '.join(parts)}"
     result["undo"] = undo
