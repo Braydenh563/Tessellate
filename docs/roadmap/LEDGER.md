@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 1 | 2 | 3 | 4 |
+| ui-modernisation | 0 | 2 | 1 | 2 | 4 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 8 | 1 | 2 | 8 | 9 |
+| all | 0 | 7 | 1 | 2 | 9 | 8 |
 
 ## graph
 - [ ] **L-graph-29** `graph` open, M: Graph linking, the rest: click-to-link asks how notes connect, link a multi-selection to one note, Mentioned not linked on the map. From L-graph-27 survey. Evidence: frontend/js/graph-canvas-card.js:428 click-link completes without the type dialog
@@ -33,7 +33,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-309** `ui-modernisation` open, S: Ask: the caret can sit after the placeholder (ghost) text in #question. From owner 2026-12-06 (screenshot). Evidence: Owner verbatim: 'I can sometimes manage to put my typing carete after the ghost text in the ask tab search bar'. Screenshot: Ask your notebook, #question shows 'e.g. What jokes have I saved?' with the caret drawn after the question mark. #question is a native input placeholder (index.html:2316, data-autocorrect); a native placeholder takes no caret position, so either the value holds the example text or an overlay draws it.
-- [ ] **L-ui-modernisation-312** `ui-modernisation` open, M: Forced layouts from the owner's 12-05 lag log: profile in the running app (long-task observer) before changing; code read found no read-after-write in the handlers named, so each needs a measured trace. From L-ui-modernisation-308 follow-up. Evidence: owner log 12-05: ocrScheduleFitDock 169 ms (library-ocr-tools.js:708, binary-search apply/measure by design), router popstate 172 ms (router.js:229), phone-shell tab click 129 ms, settings-btn 107 ms, diagram-suggest ~190 ms, avatars-notice onpointermove 62 ms (avatars-notice.js:368, no layout read in the handler: its cost is the style recalc after class writes), ocr-regions json 371 ms, nameMarkBuddyAfterCleanTask 89-103 ms, atlas-motion idle 838 ms/s on reminders (idle loop, not touched)
 
 ## timeline
 
@@ -64,6 +63,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-294** `ui-modernisation` owner-call, S: Decision 24 against INBOX 904: the About heading reads Tessellate Notes. From docs/roadmap/UI_MODERNISATION_PLAN.md:1081. Evidence: Decision 24 (2026-10-27) says the word notes is gone from the About group; frontend/surfaces/settings.html:5365 still has <h3>Tessellate Notes</h3> and tests/test_about_name_904.py pins it (INBOX 904 B15: 'Tessellate Notes, Tessellate for short'). Two owner calls disagree; the newer date wins, and neither is dated against the other here. Either drop the word and that test's heading, or amend decision 24.
 - [ ] **L-general-108** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-107** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: src/tessellate/core/ocr.py: theirs' _rapidocr_prepared kept, ours' _rapidocr_input removed; corners no longer divided by scale
+- [ ] **L-ui-modernisation-313** `ui-modernisation` blocked-hardware, S: Windows re-measure of the 12-05 lag-log handlers (L-ui-modernisation-312 follow-up). From L-ui-modernisation-312 measurement 2026-12-06. Evidence: Windows only: owner lag log 12-05 handlers (ocrScheduleFitDock 169 ms, popstate 172, phone-shell tab click 129, settings-btn 107, diagram-suggest ~190, ocr-regions json 371, nameMarkBuddyAfterCleanTask 89-103) did not reproduce on Linux Chromium at 1x (all under 50 ms, no read-after-write waste in LoAF forced-layout attribution); re-run scratchpad-style Event Timing plus long-animation-frame observer on the owner's Windows window and name the script and forced ms before changing code
 
 ## Plan session briefs
 
