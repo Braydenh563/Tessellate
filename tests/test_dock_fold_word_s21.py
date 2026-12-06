@@ -51,6 +51,6 @@ def test_a_dock_word_is_collapsed_by_the_screen_reader_clip_never_by_removal():
     below. Reads source text because the rule is CSS; the numbers are a browser run.
     """
     rule = re.search(r'\[data-dock-name="notes"\] \.dock-word \{(.*?)\}', CSS, flags=re.S).group(1)
-    for declaration in ("position: absolute", "width: 1px", "height: 1px", "overflow: hidden", "clip-path: inset(50%)"):
+    for declaration in ("position: absolute", "inline-size: 1px", "block-size: 1px", "overflow: hidden", "clip-path: inset(50%)"):
         assert declaration in rule
     assert "display: none" not in rule
