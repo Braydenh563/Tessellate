@@ -255,8 +255,15 @@
     for (const [way, done, none] of [["undo", "Undone.", "Nothing to undo."], ["redo", "Redone.", "Nothing to redo."]]) {
       const run = io[way];
       io[way] = (...args) => {
+        //: L-documents-171: the change undone or redone is named when the builder's own trail holds it (a typed edit clears the trail).
+        const trail = S.trail;
+        const undo = way === "undo";
+        const top = trail && (undo ? trail.done : trail.undone).at(-1);
+        const named = top && (!undo || top.src === S.source);
+        if (trail && top && !named) trail.done.length = trail.undone.length = 0;
         const ok = run(...args);
-        say(S, ok ? done : none);
+        if (ok && named) (undo ? trail.undone : trail.done).push((undo ? trail.done : trail.undone).pop());
+        say(S, ok ? (named ? `${done.slice(0, -1)}: ${top.said}` : done) : none);
         return ok;
       };
     }

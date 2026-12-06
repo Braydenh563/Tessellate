@@ -50,6 +50,10 @@
       S.io.set(src);
       if (tidy) said = `${said} Tidied the source.`;
     }
+    //: What Undo and Redo name (L-documents-171): each printed change with the source it left.
+    const trail = (S.trail ||= { done: [], undone: [] });
+    trail.done.push({ said, src: S.source });
+    trail.undone.length = 0;
     say(S, said);
     (S.k ? S.k.render : render)(S);
     drawPicture(S);
@@ -320,13 +324,19 @@
       });
     }
     items.push(...(diagramModel.style?.items?.(S, helpers, key) || []));
-    items.push(
-      { label: "ph:arrow-up Move up", run: () => stepBlock(S, key, -1), group: "move" },
-      { label: "ph:arrow-down Move down", run: () => stepBlock(S, key, 1), group: "move" },
-      { label: "ph:arrow-line-right Nest into the group above", run: () => nestBlock(S, key, true), group: "move" },
-      { label: "ph:arrow-line-left Lift out of its group", run: () => nestBlock(S, key, false), group: "move" },
-      { label: isNode ? "ph:trash Delete" : "ph:trash Delete group", danger: true, run: () => removeBlock(S, key), group: "end" }
-    );
+    //: A row that cannot act is dimmed and its title says why (L-documents-170); a click still says it in the live line.
+    const kept = key[0] === "k";
+    const hold = "A kept line stays where it is.";
+    const step = (dir) => (kept ? hold : ((w) => (w ? `It ${w}.` : ""))(diagramModel.outline?.whyNot(S.m, key, dir) || ""));
+    const can = (op) => !kept && op(structuredClone(S.m), key);
+    const rows = [
+      ["ph:arrow-up Move up", () => stepBlock(S, key, -1), step(-1)],
+      ["ph:arrow-down Move down", () => stepBlock(S, key, 1), step(1)],
+      ["ph:arrow-line-right Nest into the group above", () => nestBlock(S, key, true), kept ? hold : can(diagramOps.nest) ? "" : "There is no group just above to nest into."],
+      ["ph:arrow-line-left Lift out of its group", () => nestBlock(S, key, false), kept ? hold : can(diagramOps.lift) ? "" : "It is not inside a group."],
+    ];
+    for (const [label, run, why] of rows) items.push({ label, run: why ? () => say(S, why) : run, disabled: Boolean(why), title: why || undefined, group: "move" });
+    items.push({ label: isNode ? "ph:trash Delete" : "ph:trash Delete group", danger: true, run: () => removeBlock(S, key), group: "end" });
     return items;
   }
 

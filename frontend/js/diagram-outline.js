@@ -119,11 +119,20 @@
     return true;
   }
 
+  //: Why Alt+Up or Down would do nothing ("" when it would act): the row menu dims its row with this (L-documents-170) and `move` says it.
+  function whyNot(m, key, dir) {
+    const trial = structuredClone(m);
+    const fixed = stuck(m, key, dir);
+    if (fixed ? swap(trial, key, dir) : diagramModel.ops.step(trial, key, dir)) return "";
+    return fixed ? "is part of a branch. Drag its grip" : `is already ${dir < 0 ? "first" : "last"}`;
+  }
+
   //: Alt+Up or Down and the row menu: a block the arrows order swaps by rewiring them, the rest move in the source; a branch says to drag.
   function move(S, h, key, dir) {
-    const fixed = stuck(S.m, key, dir);
     const name = h.name(S, key);
-    if (fixed ? !swap(S.m, key, dir) : !diagramModel.ops.step(S.m, key, dir)) return h.say(S, `${name} ${fixed ? "is part of a branch. Drag its grip" : `is already ${dir < 0 ? "first" : "last"}`}.`);
+    const why = whyNot(S.m, key, dir);
+    if (why) return h.say(S, `${name} ${why}.`);
+    if (stuck(S.m, key, dir) ? !swap(S.m, key, dir) : !diagramModel.ops.step(S.m, key, dir)) return;
     h.commit(S, `Moved ${name} ${dir < 0 ? "up" : "down"}.`);
   }
 
@@ -144,5 +153,5 @@
     h.commit(S, `Boxed ${h.name(S, key)}. Rename the box to say what it holds.`);
   }
 
-  diagramModel.outline = { order, offer, stuck, swap, move, drop, tail, box };
+  diagramModel.outline = { order, offer, stuck, swap, move, whyNot, drop, tail, box };
 })();
