@@ -42,7 +42,9 @@ def test_every_action_has_a_word_and_a_title_in_one_list() -> None:
     #: "captions" is added after "trace" only for a note with a saved picture (d4e103578).
     #: "linkto" and "suggest" are the popup's Link to and Suggest links (L-graph-27).
     assert keys == ["open", "similar", "trace", "grow", "focus", "pin", "link", "linkto", "suggest", "remind", "favourite", "bin", "captions"]
-    assert len(re.findall(r"\bword:", body)) == 13 and len(re.findall(r"\btitle:", body)) == 13
+    #: An action's own fields sit six spaces in; the focus action's `run` builds a `{ id, title }`
+    #: record deeper down (graphFocusNamed, L32) that is not a second title.
+    assert len(re.findall(r"^ {6}word:", body, re.M)) == 13 and len(re.findall(r"^ {6}title:", body, re.M)) == 13
     assert "danger: true" in body, "the bin stays the red row"
 
 
