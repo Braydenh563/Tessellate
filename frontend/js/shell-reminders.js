@@ -274,8 +274,12 @@ function syncTabOverflowFade() {
     //: previous class, so 1500 wrapped where 1440 centred depending on the
     //: resize order. No feedback to damp: none of the three numbers moves
     //: with the mode (topbarmode.js sweep).
+    //: A phone on its side (under 500px tall) keeps one header row and lets
+    //: the strip scroll under its edge fade: the second row measured 108px of a
+    //: 390px screen (L-ui-modernisation-363).
+    const low = window.innerHeight < 500 && window.matchMedia("(pointer: coarse)").matches;
     const mode = tabBarMode(needed, space, tabCentreSpace());
-    header.classList.toggle("tabs-wrapped", mode === "wrapped");
+    header.classList.toggle("tabs-wrapped", mode === "wrapped" && !low);
     header.classList.toggle("tabs-centred", mode === "centred");
   }
   syncEdgeFade(bar);
