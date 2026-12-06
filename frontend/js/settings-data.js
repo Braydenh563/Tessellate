@@ -542,7 +542,7 @@
     try {
       const response = await apiJson("/import/directory", {
         method: "POST",
-        body: { path: pathInput },
+        body: JSON.stringify({ path: pathInput }),
       });
       status.textContent = "Import started in the background. Check your library soon.";
       $("import-dir-path").value = "";

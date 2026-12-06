@@ -1132,7 +1132,7 @@ function plainHttpError(status, detail, fallback = "") {
   if (typeof detail?.message === "string" && detail.message.trim()) return detail.message;
   if (Array.isArray(detail) && detail.length) {
     const first = detail[0] || {};
-    const loc = Array.isArray(first.loc) ? first.loc.filter((part) => part !== "body" && part !== "query") : [];
+    const loc = Array.isArray(first.loc) ? first.loc.filter((part) => part !== "body" && part !== "query" && typeof part !== "number") : [];
     const field = loc.length ? String(loc.at(-1)).replace(/_/g, " ") : "";
     return field ? `Check the ${field} and try again.` : "That was not accepted. Check what you entered and try again.";
   }

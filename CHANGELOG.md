@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: typing a folder path under Settings, Import and export, imports instead of saying "Check the 1 and try again" (the path went out as a plain object, and the error reader named the list position as a field; L-general-141).
 - Fixed: a request with `Origin: null` (a sandboxed frame, a `data:` or `file:` page) is refused on every route, not only `/auth/*`, before and after a password exists; on a fresh notebook it could import, empty the bin, read the JSON export and restore a bundle over the notebook, and it could clear a held origin hand-off (L-general-118, L-general-122 in part). The Python run sandbox still reads its runtime from `/documents/pyodide/`
 - Fixed: `POST /sync/pass` asks for the password again, checked and throttled like `/auth/recovery-key`, before it hands out a sync pass or the data key; a password change, Re-encrypt, a restore, a reset and Lock everywhere now end every sync pass, so the paired computer pairs again (L-world-class-929)
 - Fixed: reopening the app on Chat (or any tab whose surface builds during boot) threw "Cannot access 'PHONE_TABS' before initialization" and left the tab bar and Ctrl+K dead; the bottom-sheet stamp now runs after the boot script. A new sweep, boottabs, reopens on every tab (audit 2026-12-06 AI row 1)

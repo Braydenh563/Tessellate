@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 46 | 0 | 0 | 0 | 46 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 123 | 0 | 0 | 0 | 123 |
+| general | 0 | 9 | 0 | 0 | 0 | 9 |
+| all | 0 | 122 | 0 | 0 | 0 | 122 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -156,7 +156,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-130** `general` open, S: Private notes: one statement of what private means and every surface matches it (Notes filter, exports name how many private notes go out). From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: Notes filter (client-side) finds sealed private note by a body word; /search, finder and /entries?q= return 0; /export/json and /export/markdown include private notes in plain text with no parameter
 - [ ] **L-general-132** `general` open, S: Notes polish: bidi controls isolated in one-line previews, export.md title-less double line, NUL refused, search counts at zero, unknown fields and long tags answered. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: /search returns whole-index counts with no hits; U+202E reverses a row's visible text in list, timeline, finder; export.md of a title-less note writes its first line twice; NUL accepted and stored; POST /entries drops unknown title silently and cuts tags over 60 chars silently
 - [ ] **L-general-139** `general` open, S: Field names and preference keys pass through a label map; a missing label fails a test (with L-ui-modernisation-347). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #15: toast 'Web search enabled: off to on'; error 'Check the up to and try again.' (validation_copy.py:104)
-- [ ] **L-general-141** `general` open, S: Import from a typed folder path works; 422 messages name the field. From Fable shell audit 2026-12-06. Evidence: row 2: settings-data.js:545 sends body {path} unstringified, 422; 422 reader prints index as field ('Check the 1')
 - [ ] **L-general-142** `general` open, S: First-run password: server minimum 8 like the page, all-space refused. From Fable shell audit 2026-12-06. Evidence: row 3: routes_auth.py:665-669 min_length=4, no strip; 8 spaces accepted at first run
 - [ ] **L-general-143** `general` open, M: First Library open loads its lazy scripts in one batch, not 176 requests. From Fable shell audit 2026-12-06. Evidence: row 6: first Library open requests 176 lazy JS files at 200 notes
 
