@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 19 | 0 | 0 | 0 | 19 |
+| documents | 0 | 18 | 0 | 0 | 0 | 18 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 39 | 0 | 0 | 0 | 39 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 134 | 0 | 0 | 0 | 134 |
+| all | 0 | 133 | 0 | 0 | 0 | 133 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -94,7 +94,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-132** `documents` open, S: Diagram undo and redo announce what changed. From Fable docs audit 2026-12-06. Evidence: row 8: .dgm-live unchanged through 4 undos and 4 redos
 - [ ] **L-documents-133** `documents` open, S: Focus returns to the picture or opener after diagram actions and Replace. From Fable docs audit 2026-12-06. Evidence: row 9: focus to BODY after rename commit, More action, Replace in every document
 - [ ] **L-documents-134** `documents` open, S: Copy as Mermaid and Copy as SVG confirm like Copy as picture. From Fable docs audit 2026-12-06. Evidence: row 10: diagram-embed.js:67,71 no toast
-- [ ] **L-documents-135** `documents` open, S: Diagram delete count uses the plural helper. From Fable docs audit 2026-12-06. Evidence: row 11: diagram-multi.js:107 'Deleted 1 blocks.'
 - [ ] **L-documents-136** `documents` open, S: Document hint line names only keys that work on a diagram. From Fable docs audit 2026-12-06. Evidence: row 12: hint names Ctrl+J and Ctrl+Shift+Enter, which do nothing on a diagram
 - [ ] **L-documents-137** `documents` open, S: One Add menu recipe for every diagram kind. From Fable docs audit 2026-12-06. Evidence: row 13: Add is a dropdown for flowchart, a modal sheet for 8 other kinds
 - [ ] **L-documents-139** `documents` open, S: Diagram rename field inherits the app font. From Fable docs audit 2026-12-06. Evidence: row 15: .dgm-rename 13.33px browser default (diagram-lazy.css:2187)

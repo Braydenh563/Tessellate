@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: deleting, moving, grouping or reshaping one picked diagram block says "1 block", not "1 blocks" (L-documents-135).
 - Fixed: on a phone, a diagram's List button opens the blocks sheet, the toolbar's More menu stays at the bar's end while the rest scrolls, and Picture, List and Source are 44 px targets (L-documents-127, 128, 138).
 - Fixed: diagram builder messages (refusals, moves, saves) now show on screen under the toolbar for five seconds, as well as to a screen reader (L-documents-126).
 - Fixed: Lock seals the unsaved document copies (`doc-edit-drafts`) with the typed boxes and clears the stored undo histories even when no editor loaded; unlock puts them back and the document reopens with its words. Locking mid-edit no longer saves the emptied editor over the document after unlock (L-documents-125).

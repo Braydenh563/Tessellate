@@ -50,3 +50,12 @@ def test_the_two_reported_places_use_it():
 def test_unguarded_plural_literals_only_go_down():
     found = _unguarded()
     assert len(found) <= CAP, f"{len(found)} `${{n}} <noun>s` literals (cap {CAP}); use nounCount: {found}"
+
+
+def test_diagram_block_counts_use_it():
+    """L-documents-135 (audit 2026-12-06 row 11): deleting one box from the picture said "Deleted 1 blocks."."""
+    multi = (JS_DIR / "diagram-multi.js").read_text(encoding="utf-8")
+    for said in ('`Deleted ${nounCount(gone, "block")}.`', '`Duplicated ${nounCount(made.keys.length, "block")}.`', '`Grouped ${nounCount(n, "block")} into a box.`'):
+        assert said in multi
+    assert '${nounCount(n, "block")} ${n === 1 ? "is" : "are"} now' in multi
+    assert '`Moved ${nounCount(set.length, "block")}.`' in (JS_DIR / "diagram-pointer.js").read_text(encoding="utf-8")
