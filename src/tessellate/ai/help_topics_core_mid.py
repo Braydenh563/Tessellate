@@ -70,7 +70,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Account & security: set a password and the notebook "
-            "asks for it when it opens. The lock button in the top bar locks it "
+            "asks for it when it opens (typed twice the first time). The lock button in the top bar locks it "
             "now, and it locks itself after the idle time you choose there. "
             "After a few wrong passwords the lock screen says how long to wait and "
             "Unlock counts it down. "

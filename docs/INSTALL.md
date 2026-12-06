@@ -282,7 +282,7 @@ needs a reverse proxy with TLS (the proxy gets the certificate; the app does
 not): list its name under Address names (adding one asks for your password)
 or in `TESSELLATE_ALLOWED_HOSTS` (Docker section above).
 
-On first run you choose a password (bcrypt-hashed, kept on your machine). Then
+On first run you choose a password and type it twice (bcrypt-hashed, kept on your machine). Then
 add a model: see [MODELS.md](MODELS.md).
 
 Other commands:
