@@ -105,6 +105,9 @@ class Reply:
     #: What the Library keeps of this turn (L-chat-285): a quiz or deck with
     #: its cards, or a finished quiz's score; `api/study_sets` writes it.
     study: dict | None = None
+    #: The notes it found, `{"note_id", "sentence"}` a row, the ones behind "3 more" too: the turn's
+    #: grounding, so the answer carries "Cites N notes" like every other cited answer (L-chat-372).
+    cites: list[dict] = field(default_factory=list)
 
 
 def pick(seed: str, key: str, options: tuple | list) -> str:

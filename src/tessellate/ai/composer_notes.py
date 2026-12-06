@@ -330,11 +330,20 @@ def recent(ctx: Ctx) -> Reply | None:
     if shown_changed:
         lines += (["", compose.sentence_case(PHRASES["recent_changed_head"][0].format(span=span))] if made else []) + [_item(note, wanted, start, end) for note in shown_changed]
     left = len(hits) - len(shown_made) - len(shown_changed)
+    cites = [_cite(note, wanted, start, end) for note in [*made, *changed]]
     if left > 0:
         lines += ["", pick(ctx.seed, "nt-more", PHRASES["recent_more"]).format(n=left)]
         #: The rest is a chip, not a dead end: the same question with every note listed.
-        return Reply("\n".join(lines), asks=[f"{_recent_text(ctx)}{_SHOW_ALL}"])
-    return Reply("\n".join(lines))
+        return Reply("\n".join(lines), asks=[f"{_recent_text(ctx)}{_SHOW_ALL}"], cites=cites)
+    return Reply("\n".join(lines), cites=cites)
+
+
+def _cite(note: dict, wanted: list[str], start: date, end: date) -> dict:
+    """A grounding row for a listed note: its list line as plain words (L-chat-372)."""
+    said = re.sub(r"\[([^\]]*)\]\(#/notes/\d+\)", r"\1", _item(note, wanted, start, end)).removeprefix("- ")
+    #: The label names the source card of a note the search did not return (one behind "3 more").
+    label = composer_frame.link_text(note).replace("**", "").strip("“”")
+    return {"note_id": note["id"], "sentence": said.replace("**", ""), "label": label}
 
 
 # --- outline ------------------------------------------------------------------------------
