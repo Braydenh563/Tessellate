@@ -209,7 +209,11 @@
         paletteUsage.clear();
         paletteGen.memo.q = "";
         for (const f of res.features || []) paletteUsage.set(f.name, f.count);
-        if (!$("palette-input").value && !$("palette-overlay").classList.contains("hidden")) renderPalette("");
+        if ($("palette-input").value || $("palette-overlay").classList.contains("hidden")) return;
+        //: Redrawn only when the counts moved a row: an unchanged order redrew all 24 rows (66 ms at 4x CPU, L-ui-modernisation-384).
+        const next = paletteMatches("");
+        const shown = paletteView.query === "" ? paletteView.matches : [];
+        if (next.length !== shown.length || next.some((row, i) => row.label !== shown[i].label)) renderPalette("", next);
       })
       .catch(() => {});
   }

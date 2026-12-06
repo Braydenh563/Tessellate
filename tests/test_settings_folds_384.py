@@ -66,3 +66,10 @@ def test_palette_keys_match_in_their_own_task_and_draw_in_the_next_frame():
     assert "function renderPalette(query, matches = paletteMatches(query))" in src
     # An arrow before the frame draws what is typed first; Enter reads it through paletteShown.
     assert "if (paletteFrame || paletteRank) paletteRenderNow();" in src
+
+
+def test_the_usage_answer_redraws_the_palette_only_when_it_moves_a_row():
+    # An unchanged order redrew all 24 rows after the open (66 ms at 4x CPU).
+    src = read("frontend/js/app-palette.js")
+    late = src[src.index('apiJson("/usage/summary"') :][:900]
+    assert "next.some((row, i) => row.label !== shown[i].label)) renderPalette(\"\", next)" in late

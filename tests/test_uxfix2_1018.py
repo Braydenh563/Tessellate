@@ -38,7 +38,7 @@ def test_palette_focuses_before_it_draws_the_catalogue():
     assert body.index('$("palette-input").focus()') < body.index("renderPalette($(\"palette-input\").value)")
     assert "requestAnimationFrame" not in body
     # A late usage answer must not draw 108 rows into a closed palette.
-    assert 'classList.contains("hidden")) renderPalette("")' in body
+    assert 'classList.contains("hidden")) return;' in body and 'renderPalette("", next)' in body
 
 
 def test_system_log_lines_do_not_count_as_unread():
