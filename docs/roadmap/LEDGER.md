@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| graph | 0 | 3 | 0 | 0 | 0 | 3 |
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,9 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 13 | 1 | 2 | 8 | 14 |
+| all | 0 | 16 | 1 | 2 | 8 | 17 |
 
 ## graph
+- [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
+- [ ] **L-graph-26** `graph` open, S: Graph: label backgrounds and node outlines keep the old theme until a refresh (re-report). From owner 2026-12-05 11:58 (re-report after L-graph-24 not reproduced). Evidence: Owner: 'the label backgrounds and node outlines dont update as well until I refresh when I change the light/dark theme'. L-graph-24 (11-30) was closed as not reproduced with graph-theme-switch.js; reproduce through the owner's route (theme button in the top bar and Settings, Appearance; with a node selected, hovered and with Trace on), measure label chip and outline colours before and after.
+- [ ] **L-graph-27** `graph` open, M: Graph: offer the relevant ways to link notes from the graph itself. From owner 2026-12-01 22:54 (audit found only a Guide answer). Evidence: Owner: 'there are many other ways to link notes and more relevant ways to link notes in the graph'. Only the Guide reply 'How do I link two notes?' changed (CHANGELOG 2026-12-01). Survey what linking the graph offers (drag node to node, link from a selection, suggested links by meaning, link types) against the note editor's ways, and add the missing relevant ones in the graph with the existing recipes.
 
 ## chat
 - [ ] **L-chat-301** `chat` open, M: Quiz me: a bare request picks one thin note, explains parser formats, and a following sure is read as a search. From owner 2026-12-06 screenshot. Evidence: Owner: 'the quizes are unintuitive to use'. 'quiz me' picked one 23-word note (IT and Design subjects) and replied it 'has too little I can ask about: I look for definitions (X is Y, Term: meaning), bold terms, lists under headings and Q: / A: pairs. Add a few and ask again.' The owner then said 'sure' and got 'Understood. Just say what you want to look up. Say more if you want to see other notes on quiz.' Expected: a bare quiz me offers subjects or quizzes across notes with enough material; no format jargon; a yes after an offer continues the quiz.
