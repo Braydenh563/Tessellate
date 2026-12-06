@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code editor, a test now holds the phone ⋯ menu to its three code rows (Format, Snippets, Assistant); the audit's claim that no menu reached them did not reproduce (L-documents-153).
 - Code editor, Enter in a completion list that holds only the word already typed is a new line, no longer a no-op that glued the next line onto this one (L-documents-150).
 - Code editor, downloading a code document keeps the dot in its name: greet.py saves as greet.py, not greetpy.py (L-documents-149).
 - Code editor, a 20,000-line file scrolls and types lighter: bracket colours count only the text past the last scan instead of from offset 0, the space width is not re-read on a scroll, and a code file is no longer scanned for front matter on each key (L-documents-152).

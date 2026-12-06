@@ -74,3 +74,12 @@ def test_enter_is_a_newline_when_the_only_row_is_the_word_typed():
     emmet = frontend_text("documents-code-emmet.js")
     body = emmet[emmet.index("function docCompleteEnter(") :][:700]
     assert "chosen.apply" in body and "view.state.sliceDoc(Math.max(0, head - chosen.label.length), head) !== chosen.label" in body
+
+
+def test_the_phone_dock_menu_carries_the_code_actions_the_bar_hides():
+    """L-documents-153: on a phone Format, Snippets and Assistant are display:none in the bar; the ⋯ menu is their way in."""
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    menu = html[html.index('id="doc-dock-menu"') :][:9000]
+    for target in ("doc-code-format", "doc-code-snippets-open", "doc-code-assist-open"):
+        row = next(ln for ln in menu.splitlines() if f'data-click-proxy="{target}"' in ln)
+        assert "doc-phone-only" in row and 'type="button"' in row
