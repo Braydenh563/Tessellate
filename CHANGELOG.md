@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- People check, one self-description, no retry copy on a first turn. L-chat-344.
+- One consent sentence and one result sentence, no ids. L-chat-341.
 - The code-card helpers hang off their owners, so the shared scope gains no names. L-documents-165.
 - A type change keeps the title, and Ctrl+Z from the type button takes it back. L-documents-175.
 - A large file waits 1.5 s for its facts; counts without a per-character walk. L-documents-173.
