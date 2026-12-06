@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, context, fence, model_errors, recognise
+from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -612,7 +612,7 @@ def _dates_hint(note: dict) -> str:
         precision = item.get("precision") or "day"
         day = f"{when:%A} {when.day} {when:%B %Y}"
         if precision == "minute" and hasattr(when, "hour"):
-            span = f"{day} at {recognise.clock_time(when)}"
+            span = f"{day} at {clock_words.clock_time(when)}"
         else:
             span = day if precision in ("day", "minute") else f"the {precision} of {day}"
         worded.append(f'"{item.get("phrase", "")}" meant {span}')

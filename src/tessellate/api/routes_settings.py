@@ -1268,9 +1268,9 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
 
         recognise.configure_date_order(str(value))
     if key == "time_format":
-        from tessellate.ai import recognise
+        from tessellate.ai import clock_words
 
-        recognise.configure_time_format(str(value))
+        clock_words.configure_time_format(str(value))
     if key == "before_includes_day":
         from tessellate.search import query as search_query
 

@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import composer_clean, recognise
+from tessellate.ai import clock_words, composer_clean
 
 AT = datetime(2026, 12, 6, 19, 0)
 HALF = datetime(2026, 12, 6, 9, 30)
@@ -15,14 +15,14 @@ HALF = datetime(2026, 12, 6, 9, 30)
 @pytest.fixture(autouse=True)
 def _reset():
     yield
-    recognise.configure_time_format("auto")
+    clock_words.configure_time_format("auto")
 
 
 def test_clock_time_follows_the_setting():
-    recognise.configure_time_format("12")
-    assert (recognise.clock_time(AT), recognise.clock_time(HALF)) == ("7pm", "9:30am")
-    recognise.configure_time_format("24")
-    assert (recognise.clock_time(AT), recognise.clock_time(HALF)) == ("19:00", "09:30")
+    clock_words.configure_time_format("12")
+    assert (clock_words.clock_time(AT), clock_words.clock_time(HALF)) == ("7pm", "9:30am")
+    clock_words.configure_time_format("24")
+    assert (clock_words.clock_time(AT), clock_words.clock_time(HALF)) == ("19:00", "09:30")
 
 
 def test_a_flattened_table_is_label_value_pairs():

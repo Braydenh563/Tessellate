@@ -960,7 +960,7 @@ def _start_services() -> Path:
     # dependency container that imports it.
     # INBOX 509: off loads it on first use instead (a lighter start; the
     # first note waits the model's cold load, about 7 s, to be filed).
-    from tessellate.ai import recognise
+    from tessellate.ai import clock_words, recognise
 
     #: The season setting and the locale the browser last reported, before the
     #: first question reads "last summer" (Settings, Calendar, Seasons).
@@ -971,7 +971,7 @@ def _start_services() -> Path:
     from tessellate.search import query as search_query
 
     recognise.configure_date_order(deps.get_config().get_preference("date_order", "auto"))
-    recognise.configure_time_format(deps.get_config().get_preference("time_format", "auto"))
+    clock_words.configure_time_format(deps.get_config().get_preference("time_format", "auto"))
     from tessellate.ai import currency_rates
 
     currency_rates.configure_rates(deps.get_config().get_preference("currency_rates", {}))

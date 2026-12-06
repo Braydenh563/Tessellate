@@ -17,7 +17,7 @@ import calendar
 import re
 from datetime import datetime, timedelta
 
-from tessellate.ai import phrasing, realise, recognise
+from tessellate.ai import clock_words, phrasing, realise, recognise
 from tessellate.ai import recognise_questions
 
 Reading = tuple[str | None, str | None]
@@ -47,7 +47,7 @@ def _day(at: datetime, now: datetime) -> str:
 
 
 def _clock(at: datetime) -> str:
-    return recognise.clock_time(at)
+    return clock_words.clock_time(at)
 
 
 def _stated_clock(phrase: str, now: datetime) -> bool:

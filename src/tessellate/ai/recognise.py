@@ -85,8 +85,6 @@ from tessellate.ai.recognise_windows import (
     ahead_window,
     configure_date_order,
     configure_hemisphere,
-    _TIME_FORMAT,
-    configure_time_format,
     count_of,
     hemisphere_of,
     looks_dated,
@@ -116,8 +114,6 @@ __all__ = [
     "ahead_window",
     "configure_date_order",
     "configure_hemisphere",
-    "clock_time",
-    "configure_time_format",
     "count_of",
     "hemisphere_of",
     "looks_dated",
@@ -1068,15 +1064,6 @@ def _reads_month_first(locale: str | None) -> bool:
     if _DATE_ORDER["setting"] != "auto":
         return _DATE_ORDER["setting"] == "month"
     return (locale or _CALL_LOCALE.get() or _HEMISPHERE["reported"] or "").lower() in _MONTH_FIRST
-
-
-def clock_time(at: datetime) -> str:
-    """The one way an answer says a time: "7pm" or "7:30pm" on a 12 hour clock, "19:00" on a 24 hour one."""
-    twelve = _TIME_FORMAT["setting"] == "12" or (_TIME_FORMAT["setting"] == "auto" and _reads_month_first(None))
-    if not twelve:
-        return f"{at:%H:%M}"
-    mark = "pm" if at.hour >= 12 else "am"
-    return f"{at.hour % 12 or 12}{f':{at.minute:02d}' if at.minute else ''}{mark}"
 
 
 def _numeric_readings(a: int, b: int, year: int | None, month_first: bool, today: date, tense: str | None) -> list:

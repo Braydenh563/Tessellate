@@ -555,9 +555,9 @@ def _when(raw: object, today: date) -> str:
         moment = datetime.fromisoformat(str(raw))
     except ValueError:
         return ""
-    from tessellate.ai import recognise
+    from tessellate.ai import clock_words
 
-    return f"{relative_day(moment.date(), today).removeprefix('on ')} at {recognise.clock_time(moment)}"
+    return f"{relative_day(moment.date(), today).removeprefix('on ')} at {clock_words.clock_time(moment)}"
 
 
 _EMPTY = {"form": None, "text": "", "chart": None}
