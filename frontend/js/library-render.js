@@ -297,7 +297,7 @@ function libraryActions(item) {
   if (libraryIsDoc(item.kind)) {
     return [...libraryActions.retake(item),
       makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-        const next = await promptDialog("Rename this document", item.title);
+        const next = await promptDialog("Rename this document", item.title, { required: true });
         if (!next) return;
         await renameDocumentWithUndo(item, next).catch((e) => toast(e.message, true));
         reload();
@@ -474,7 +474,7 @@ function libraryActions(item) {
   if (item.kind === "tag") {
     return [
       makeMenuItem("ph:pencil-simple Rename", "Rename this tag everywhere (merge if it exists)", async () => {
-        const next = await promptDialog(`Rename the tag “${item.title}”`, item.title);
+        const next = await promptDialog(`Rename the tag “${item.title}”`, item.title, { required: true });
         if (!next || next === item.title) return;
         if (!(await ensureModule("tagManager"))) return;
         await runTagEdit(`Renamed “${item.title}” to “${next}”`, "/tags/rename", { old: item.title, new: next }, { [item.title]: next });

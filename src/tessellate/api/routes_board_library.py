@@ -75,6 +75,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     utcnow,
 )
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 
 router = APIRouter(tags=["board-library"])
@@ -608,7 +609,7 @@ def create_library_item(body: LibraryItemCreate, db: Session = Depends(get_sessi
 
 
 class LibraryItemUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=MAX_NAME)
+    name: bounds.name_of(MAX_NAME) | None = None
     tags: list[str] | None = None
     payload: dict | None = None
     favourite: bool | None = None

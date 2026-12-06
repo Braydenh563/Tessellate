@@ -32,6 +32,7 @@ from tessellate.core.database import (
     utcnow,
     like_escape,
 )
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import link_offers, private_space
 from tessellate.repo import content as content_repo
@@ -86,7 +87,7 @@ class DocumentBody(BaseModel):
 
 
 class DocumentPatch(BaseModel):
-    title: str | None = Field(default=None, min_length=1, max_length=200)
+    title: bounds.name_of(200) | None = None
     content: str | None = Field(default=None, max_length=MAX_CONTENT)
     #: None means "leave it alone", the same convention as the two fields
     #: above, so an autosave sending only `content` cannot reset a

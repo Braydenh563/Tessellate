@@ -227,6 +227,7 @@ async function boot(opts={}) {
   }, null, {timeout:Number(process.env.BOOT_MS||(process.env.SLOW?90000:20000)), polling:100})).jsonValue();
   if (way === 'lock') {
     await page.fill('#lock-password', PW);
+    if (await page.isVisible('#lock-password-confirm')) await page.fill('#lock-password-confirm', PW); // first-run setup asks twice
     await page.click('#lock-submit');
   }
   //: Was a fixed 3 s on every boot; the app is ready when the lock is down, the splash is gone and the
@@ -250,7 +251,7 @@ async function boot(opts={}) {
   //: disabled input until the timeout. Give the first unlock the time it needs.
   if (way === 'lock') await page.waitForFunction(() => document.getElementById('lock-overlay')?.classList.contains('hidden'), null, { timeout: Number(process.env.BOOT_MS||20000), polling: 200 }).catch(() => {});
   if (way === 'lock' && await page.$('#lock-password') && await page.isVisible('#lock-password')) {
-    await page.fill('#lock-password', PW); await page.click('#lock-submit'); await page.waitForTimeout(3000);
+    await page.fill('#lock-password', PW); if (await page.isVisible('#lock-password-confirm')) await page.fill('#lock-password-confirm', PW); await page.click('#lock-submit'); await page.waitForTimeout(3000);
   }
   //: **The server preference wins over localStorage** (UX audit, 2026-10-18):
   //: THEME=dark wrote the key before load, but the saved theme then won, so
@@ -400,7 +401,7 @@ async function routeBefore(ctx, page, dir = process.env.BEFORE_DIR) {
   }
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(800);
-  if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', PW); await page.click('#lock-submit'); }
+  if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', PW); if (await page.isVisible('#lock-password-confirm')) await page.fill('#lock-password-confirm', PW); await page.click('#lock-submit'); }
   await page.waitForTimeout(2500);
   return true;
 }

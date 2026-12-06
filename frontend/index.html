@@ -312,6 +312,12 @@
         <button type="button" id="lock-password-show" class="ghost icon-only lock-password-show" aria-pressed="false"
           aria-label="Show password" title="Show password"><i class="ph ph-eye" aria-hidden="true"></i></button>
       </div>
+      <!-- L-general-137: first run asks twice, as Change password and the forgot card do. Shown by `data-mode="setup"`
+           alone (01-forms-settings.css), so unlock and the one-action prompt never see it. -->
+      <div class="lock-password-wrap lock-confirm">
+        <input id="lock-password-confirm" type="password" placeholder="Type it again"
+          aria-label="Confirm password" autocomplete="new-password">
+      </div>
       <!-- **What this password is for, said before it is chosen, not after.**
            Measured on five fresh data directories, 2026-09-21: the first screen
            a new person sees asked for a credential in 26 words that never said

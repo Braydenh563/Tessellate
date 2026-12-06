@@ -753,7 +753,7 @@
       const menu = kebabMenu(
         [
           makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-            const next = await promptDialog("Rename this document", doc.title || "");
+            const next = await promptDialog("Rename this document", doc.title || "", { required: true });
             if (!next || next === doc.title) return;
             await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
           }),

@@ -997,7 +997,7 @@
   }
 
   async function wbLibRename(entry) {
-    const name = await promptDialog("Rename this library item", entry.name, { confirmLabel: "Rename" });
+    const name = await promptDialog("Rename this library item", entry.name, { confirmLabel: "Rename", required: true });
     if (!name || !name.trim() || name.trim() === entry.name) return;
     const put = (body) => async () => {
       await apiJson(`/board-library/${entry.ref.slice(5)}`, { method: "PUT", body: JSON.stringify(body) });

@@ -330,6 +330,10 @@ async function submitLockForm() {
     lockFail("Use at least 8 characters.");
     return;
   }
+  if (mode === "setup" && $("lock-password-confirm").value !== password) {
+    lockFail("The two passwords don't match.", $("lock-password-confirm"));
+    return;
+  }
   if (mode !== "setup" && !password) {
     lockFail("Type your password.");
     return;
@@ -365,6 +369,7 @@ function lockOpened(body, mode, password) {
   vaultOpen = mode === "setup" ? true : Boolean(body.vault_open);
   lockedByHand = false;
   $("lock-password").value = "";
+  $("lock-password-confirm").value = "";
   // **Give the focus back, or every single-key shortcut in the app is
   // dead.** Hiding the overlay does not move focus off the field inside
   // it, so `document.activeElement` stayed `#lock-password` for the whole
@@ -445,6 +450,7 @@ $("lock-password-show").addEventListener("click", (event) => {
   const field = $("lock-password");
   const show = field.type === "password";
   field.type = show ? "text" : "password";
+  $("lock-password-confirm").type = field.type;
   const button = event.currentTarget;
   button.setAttribute("aria-pressed", show);
   button.title = show ? "Hide password" : "Show password";
@@ -453,6 +459,10 @@ $("lock-password-show").addEventListener("click", (event) => {
   field.focus();
 });
 $("lock-password").addEventListener("input", () => $("lock-password").removeAttribute("aria-invalid"));
+$("lock-password-confirm").addEventListener("input", () => $("lock-password-confirm").removeAttribute("aria-invalid"));
+$("lock-password-confirm").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") submitLockForm();
+});
 $("lock-password").addEventListener("keydown", (e) => {
   if (e.key === "Enter") submitLockForm();
   if (e.key === "Escape" && lockPrompt) {

@@ -62,7 +62,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import facts_kinds, question_cues
+from tessellate.ai import facts_kinds, line_kind, question_cues
 from tessellate.ai import presets
 from tessellate.core import jobruns, model_gate, undo_bin
 from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
@@ -339,6 +339,8 @@ def _answered_like_a_joke(content: str, end: int, line_end: int) -> bool:
 def kept_question(content: str, start: int, end: int) -> bool:
     """`own_question`, less the kinds it does not see: a rhetorical question,
     one on a quoted line, one pasted from a page (`question_cues.not_asked`)."""
+    if line_kind.task_line(_line_around(content, start, end)[0]):
+        return False  # a checkbox line is a task, whatever words it holds (L-general-136)
     return own_question(content, start, end) and not question_cues.not_asked(content, start, end)
 
 
@@ -403,6 +405,9 @@ def candidates(content: str) -> list[Candidate]:
     found: list[Candidate] = []
     for text, start, end in sentences(content):
         if not (MIN_SENTENCE_CHARS <= len(text) <= MAX_SENTENCE_CHARS):
+            continue
+        #: A checkbox line is a task, not a question or a claim (L-general-136), so no "[ ]" reaches the view.
+        if line_kind.task_line(text):
             continue
         words = {word.strip("'\"`").lower() for word in re.findall(r"[A-Za-z']+", text)}
         if question_cues.asks(text):

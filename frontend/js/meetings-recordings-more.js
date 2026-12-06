@@ -204,7 +204,7 @@
         if (picked === null || picked === undefined || !names.includes(picked.trim())) return;
         from = picked.trim();
       }
-      const to = await promptDialog(`New name for ${from}`, from, { confirmLabel: "Rename" });
+      const to = await promptDialog(`New name for ${from}`, from, { confirmLabel: "Rename", required: true });
       if (to === null || to === undefined || to.trim() === from) return;
       const put = (a, b) => apiJson(`/recordings/${rec.id}/speakers`, { method: "PUT", body: JSON.stringify({ from_name: a, to_name: b }) }).then(renderRecordings);
       await put(from, to.trim());
@@ -225,7 +225,7 @@
   }
 
   async function renameRecording(rec) {
-    const title = await promptDialog("Name this recording", rec.title || "", { confirmLabel: "Rename" });
+    const title = await promptDialog("Name this recording", rec.title || "", { confirmLabel: "Rename", required: true });
     if (title === null || title === undefined || title.trim() === (rec.title || "")) return;
     const before = rec.title || "";
     const put = (value) => apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify({ title: value }) }).then(renderRecordings);

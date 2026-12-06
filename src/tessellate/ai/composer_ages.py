@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import line_kind
 from tessellate.ai.composer_study import Ctx, Reply
 
 _NAME = r"[A-Za-z][\w'’ -]{0,24}?"
@@ -92,7 +93,6 @@ def _says(name: str, how: str) -> str:
 #: Asking what the to-do list holds (`_TODO_ASK`): the note titled by `_TODO_TITLES`, or a checklist (R3-31).
 _TODO_ASK = re.compile(r"^(?:what(?:'s|’s| is| are)?|show me|read me)\s+(?:in|inside|on)\s+(?:my |the |our )?(?:to-?do|todo|to do)(?:\s+(?:list|note))?\W*$", re.I)
 _TODO_TITLES = frozenset({"todo", "to do", "to-do", "todos", "to dos", "to-dos", "todo list", "to do list", "to-do list"})
-_CHECKBOX = re.compile(r"^\s*[-*+]\s*\[[ xX]\]", re.M)
 
 
 def no_todo(question: str, notes: list[dict]) -> str | None:
@@ -101,6 +101,6 @@ def no_todo(question: str, notes: list[dict]) -> str | None:
         return None
     for note in notes:
         first = str(note.get("content") or "").lstrip().split("\n", 1)[0].lstrip("# ").strip().lower().rstrip(":")
-        if first in _TODO_TITLES or _CHECKBOX.search(str(note.get("content") or "")):
+        if first in _TODO_TITLES or line_kind.TASK_LINE.search(str(note.get("content") or "")):
             return None
     return "You have no note called Todo, and no checklist yet. Write one with lines like “- [ ] buy stamps”."

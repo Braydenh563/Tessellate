@@ -2231,6 +2231,10 @@ button:not(.ghost) > .spinner {
 .lock-password-wrap input::-ms-reveal {
   display: none;
 }
+/* The first-run confirmation (L-general-137): the setup card only. */
+.lock-overlay:not([data-mode="setup"]) .lock-confirm {
+  display: none;
+}
 .lock-password-show {
   position: absolute;
   inset: 0 var(--space-1) 0 auto;

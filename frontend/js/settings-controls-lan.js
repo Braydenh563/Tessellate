@@ -198,6 +198,37 @@
     return li;
   }
 
+  //: **Open sessions** (L-general-138): each one's device and last use, an End
+  //: button on the others, and how long an idle one lasts. The count alone
+  //: ("47") could not say whose they were or when they would go.
+  async function renderSessions() {
+    const list = $("account-sessions");
+    if (!list) return;
+    const state = await apiJson("/auth/sessions").catch(() => null);
+    if (!state) return;
+    const reload = async (path, options) => {
+      try {
+        await apiJson(path, options);
+      } catch (error) {
+        toast(error.message, true);
+      }
+      renderAccount().catch(() => {});
+    };
+    list.replaceChildren(
+      ...state.sessions.map((row) =>
+        lanListRow(
+          row.current ? `${row.device} (this session)` : row.device,
+          [row.where, `last used ${relativeTime(new Date(row.last_used_at * 1000).toISOString())}`],
+          row.current
+            ? []
+            : [{ label: "End", title: "Sign this session out", danger: true, run: () => reload("/auth/sessions/end", { method: "POST", body: JSON.stringify({ id: row.id }) }) }]
+        )
+      )
+    );
+    const hours = state.idle_minutes % 60 === 0 ? `${state.idle_minutes / 60} hour${state.idle_minutes === 60 ? "" : "s"}` : `${state.idle_minutes} minutes`;
+    $("account-sessions-note").textContent = `A session ends after ${hours} without use, and after ${state.max_days} days however busy it is. A new browser profile starts its own session.`;
+  }
+
   function lanEmptyRow(words) {
     const li = document.createElement("li");
     li.className = "muted empty-line";
@@ -727,5 +758,5 @@
   }
 
   Object.assign(SC, { pickJsonFile, textToInputs, textToSteps });
-  Object.assign(window, { lanAllowHere, lanEmptyRow, lanNetworkRows, lanTrustNetwork, renderLanAccess, renderLanAddresses, renderLanState, renderMemorySettings, settingsControlState });
+  Object.assign(window, { renderSessions, lanAllowHere, lanEmptyRow, lanNetworkRows, lanTrustNetwork, renderLanAccess, renderLanAddresses, renderLanState, renderMemorySettings, settingsControlState });
 })();

@@ -12,9 +12,9 @@ import re
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import line_kind
 from tessellate.core.database import Entry
 
-_CHECK_LINE = re.compile(r"^\s*[-*+]\s+\[[ xX]\]\s")
 _BULLET_LINE = re.compile(r"^\s*[-*+]\s+(?!\[)")
 _ITEM_LEAD = re.compile(r"^\s*(?:[-*+]\s+)?(?:\[[ xX]\]\s+)?")
 #: What "add to today's note" says when it must start the note.
@@ -28,7 +28,7 @@ def appended(content: str, text: str) -> str:
     body = content.rstrip()
     last = next((line for line in reversed(body.split("\n")) if line.strip()), "")
     item = _ITEM_LEAD.sub("", text.strip(), count=1) or text.strip()
-    if _CHECK_LINE.match(last):
+    if line_kind.task_line(last):
         return f"{body}\n- [ ] {item}"
     if _BULLET_LINE.match(last):
         return f"{body}\n- {item}"

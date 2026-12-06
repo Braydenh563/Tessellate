@@ -341,7 +341,7 @@ function drawLibraryBoardsGallery(listed) {
             remindAbout({ title: board.title, entryId: board.id })
           ),
           makeMenuItem("ph:pencil-simple Rename", "Rename this board", async () => {
-            const next = await promptDialog("Rename this board", board.title);
+            const next = await promptDialog("Rename this board", board.title, { required: true });
             if (next) await renameBoardWithUndo(next);
           }),
           //: L348, L280: the model names it from what is on it, else its first words do; renamed through Rename's undoable path.

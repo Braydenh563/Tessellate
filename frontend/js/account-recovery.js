@@ -23,7 +23,7 @@
 //: One const for this file's state (tests/test_global_scope_ratchet.py: no new
 //: top-level lets). `wired`: the card's listeners are attached once.
 (() => {
-  const RECOVERY = { wired: false, dialogWired: false, file: "tessellate-recovery-key.txt" };
+  const RECOVERY = { wired: false, dialogWired: false, keyTaken: false, opener: null, file: "tessellate-recovery-key.txt" };
 
   const RECOVERY_LEAD =
     "Save it away from this computer, such as a password manager or on paper. It is shown only this once.";
@@ -284,10 +284,31 @@
     const dialog = $("recovery-key-dialog");
     if (RECOVERY.dialogWired) return dialog;
     RECOVERY.dialogWired = true;
-    $("recovery-key-copy").addEventListener("click", (event) =>
-      copyToClipboard($("recovery-key-value").textContent, event.currentTarget)
-    );
+    $("recovery-key-copy").addEventListener("click", (event) => {
+      RECOVERY.keyTaken = true;
+      copyToClipboard($("recovery-key-value").textContent, event.currentTarget);
+    });
+    //: **A key shown once is not dismissible by accident** (L-general-133). Replacing a key has already voided
+    //: the old one and the close wipes this one, so Escape and the X are held until Copy or Download was used;
+    //: "I've saved it" is the person saying so and always closes.
+    const held = () => !$("recovery-key-show").classList.contains("hidden") && !RECOVERY.keyTaken
+      && !!$("recovery-key-value").textContent;
+    const hold = () => {
+      $("recovery-key-error").textContent = "Copy or download the key first, or choose I've saved it.";
+      $("recovery-key-copy").focus();
+    };
+    dialog.addEventListener("cancel", (event) => {
+      if (!held()) return;
+      event.preventDefault();
+      hold();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-close-dialog]") || !held()) return;
+      event.stopPropagation();
+      hold();
+    }, true);
     $("recovery-key-download").addEventListener("click", () => {
+      RECOVERY.keyTaken = true;
       const key = $("recovery-key-value").textContent;
       if (!key) return;
       const text = [
@@ -310,6 +331,9 @@
     dialog.addEventListener("close", () => {
       $("recovery-key-value").textContent = "";
       $("recovery-key-error").textContent = "";
+      const back = RECOVERY.opener;
+      RECOVERY.opener = null;
+      if (back && back.isConnected) back.focus();
     });
     return dialog;
   }
@@ -325,8 +349,12 @@
     $("recovery-key-offer").classList.add("hidden");
     $("recovery-key-show").classList.remove("hidden");
     $("recovery-key-value").textContent = key;
-    if (!dialog.open) dialog.showModal();
-    $("recovery-key-done").focus();
+    RECOVERY.keyTaken = false;
+    if (!dialog.open) {
+      RECOVERY.opener = document.activeElement;
+      dialog.showModal();
+    }
+    $("recovery-key-copy").focus();
     await new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
   }
 
@@ -376,7 +404,8 @@
         $("recovery-key-offer").classList.add("hidden");
         $("recovery-key-show").classList.remove("hidden");
         $("recovery-key-value").textContent = body.recovery_key;
-        $("recovery-key-done").focus();
+        RECOVERY.keyTaken = false;
+        $("recovery-key-copy").focus();
       } catch (error) {
         $("recovery-key-error").textContent = error.message;
       } finally {
@@ -396,6 +425,7 @@
       },
       { once: true }
     );
+    RECOVERY.opener = document.activeElement;
     dialog.showModal();
     make.focus();
   }

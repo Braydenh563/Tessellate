@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.repo import memberships
@@ -24,7 +25,7 @@ ALSO_IN_MAX = 8
 
 
 class GroupBody(BaseModel):
-    name: str = Field(min_length=1, max_length=memberships.NAME_MAX)
+    name: bounds.name_of(memberships.NAME_MAX)
 
 
 class NotesBody(BaseModel):

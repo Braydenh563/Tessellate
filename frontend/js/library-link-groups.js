@@ -206,7 +206,7 @@ function manageBookmarkGroups() {
       actions.className = "row bookmark-group-row-actions";
       actions.append(
         smallButton("ph:pencil-simple", `Rename "${group}"`, async () => {
-          const next = (await promptDialog(`Rename "${group}"`, group)).trim();
+          const next = (await promptDialog(`Rename "${group}"`, group, { required: true })).trim();
           if (!next || next === group) return;
           const moved = await renameBookmarkGroup(group, next);
           await renderBookmarks();

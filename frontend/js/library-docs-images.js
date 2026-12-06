@@ -117,7 +117,7 @@ libraryDocsScroll.item = function (doc) {
           }], 0);
         }),
         makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-          const next = await promptDialog("Rename this document", doc.title || "");
+          const next = await promptDialog("Rename this document", doc.title || "", { required: true });
           if (!next) return;
           await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
           renderLibraryDocuments();

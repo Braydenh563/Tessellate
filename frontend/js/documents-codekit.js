@@ -675,7 +675,7 @@
 
   async function docSnippetRename(entry) {
     const shown = [entry.name, ...entry.tags.map((t) => `#${t}`)].join(" ");
-    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename" });
+    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename", required: true });
     if (answer === null || answer === undefined || answer.trim() === shown) return;
     const { name, tags } = docKitSplitName(answer);
     if (!name) return toast(`A ${docKitNoun()} needs a name.`, "info");

@@ -30,6 +30,7 @@ from tessellate.core import activity, deps, jobs, recordings, sealed_files, spac
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
 from tessellate.core.database_base import SealedWriteRefused
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import bin as other_bin
 from tessellate.entry import manager_text
@@ -76,7 +77,7 @@ class RecordingTrim(BaseModel):
 
 
 class RecordingPatch(BaseModel):
-    title: str | None = Field(default=None, max_length=200)
+    title: bounds.name_of(200) | None = None
     #: A number, or `{at, note}` for a mark with a comment (Brief 96).
     markers: list[float | dict] | None = Field(default=None, max_length=recordings.MARKERS_MAX)
     entry_id: int | None = None
