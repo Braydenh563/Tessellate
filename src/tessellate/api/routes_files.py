@@ -1158,8 +1158,9 @@ def rename_file(
 # window.
 
 def reveal_folder(folder: Path, what: str) -> None:
-    """Open `folder` in the OS file manager, creating it first; a 500 that
-    names the path when the OS refuses. Shared with Settings, About,
+    """Open `folder` in the OS file manager, creating it first; a 503 that
+    names the path when the OS refuses (no file manager is the environment,
+    not a fault of the server: L-general-122, audit 1030 Y13). Shared with Settings, About,
     Maintenance's launcher logs (routes_maintenance.py)."""
     folder.mkdir(parents=True, exist_ok=True)
     try:
@@ -1180,7 +1181,7 @@ def reveal_folder(folder: Path, what: str) -> None:
     except OSError as exc:
         logger.warning("couldn't open %s", what, exc_info=True)
         raise HTTPException(
-            status_code=500,
+            status_code=503,
             detail=f"Couldn't open {what}. You can find it at {folder}.",
         ) from exc
 
