@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 17 | 0 | 0 | 0 | 17 |
+| graph | 0 | 16 | 0 | 0 | 0 | 16 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
 | documents | 0 | 47 | 0 | 0 | 0 | 47 |
@@ -17,14 +17,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 198 | 0 | 0 | 0 | 198 |
+| all | 0 | 197 | 0 | 0 | 0 | 197 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
 - [ ] **L-graph-38** `graph` open, M: Lines between notes are close to invisible by measurement. From deep audit 2026-12-06 graph #6 (med, a11y, legibility). Evidence: peak contrast of the pixels along the middle of each line against the canvas background, median 1.47:1 light (min 1.06, max 2.21, 56 lines) and 1.60:1 dark (max 3.12). Dots: lowest category colour 2.34:1 in light (p10 2.38, median 3.35); dark 3.62 minimum. WCAG 1.4.11 asks 3:1 for graphics needed to understand the content. Names are fine (15.8:1 light, 13.0:1 dark, 16 px box).
-- [ ] **L-graph-40** `graph` open, S: After Enter opens the popup and Escape closes it, the keyboard position resets to the first note in the payload (`graphKeyboardId` 6 became 1), so the. From deep audit 2026-12-06 graph #8 (low, a11y). Evidence: After Enter opens the popup and Escape closes it, the keyboard position resets to the first note in the payload (`graphKeyboardId` 6 became 1), so the next arrow key starts somewhere else.
 - [ ] **L-graph-41** `graph` open, S: The stats line is wrong outside the force layout. From deep audit 2026-12-06 graph #9 (low, copy, bug). Evidence: Tree, Radial and Arc: "40 notes · 46 filed under a category · no links yet" (57 links exist; 46 is more than 40). Treemap and Tessellation: "40 notes · no links yet". With Tags on: "45 notes · 57 links" while 97 lines are drawn (tag nodes counted as notes).
 - [ ] **L-graph-42** `graph` open, S: The stats line does not follow filters. From deep audit 2026-12-06 graph #10 (low, bug). Evidence: All categories hidden: empty state "All 40 notes are filtered out by the legend" beside "11 notes · 10 links". Time filter showing 12 notes: still "40 notes".
 - [ ] **L-graph-43** `graph` open, S: Time filter. From deep audit 2026-12-06 graph #11 (low, a11y). Evidence: the slider has no `aria-valuetext` and its value is epoch milliseconds (min 1720882800000); its accessible name resolves to "Filter"; the Play button keeps `aria-label` "Play through time" while playing (only `title` flips to "Pause"); the date label is not a live region.
