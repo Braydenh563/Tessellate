@@ -47,3 +47,12 @@ def test_383_boards_empty_state_offers_a_board_and_a_mind_map():
     empty = html[html.index('<div id="library-boards-empty"') :].split("</div>", 1)[0]
     assert "library-boards-new-board" in empty and "library-boards-new-map" in empty
     assert 'wbNewUntitledBoard());' in js("whiteboard.js")
+
+
+def test_382_copy_has_no_trailing_ellipsis_in_placeholders_and_no_entry_word():
+    import re
+
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r'placeholder="[^"]*…"', html)
+    assert ">All Time<" not in html and "on any entry" not in html
+    assert "Edit this entry" not in js("entry-card.js")

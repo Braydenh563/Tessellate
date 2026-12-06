@@ -487,7 +487,7 @@ function openGlobalFind(opts = {}) {
   const findInput = $("global-find-input");
   if (findInput) {
     const words = scope ? "Find in this page" : "Find on this page";
-    findInput.placeholder = `${words}…`;
+    findInput.placeholder = words;
     findInput.setAttribute("aria-label", words);
   }
   // Ctrl+F while the lightbox's own document find is already showing

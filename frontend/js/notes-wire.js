@@ -79,7 +79,7 @@ function initEntryListKeyboardNav() {
       // this app has no separate "note view" to open: editing in place is
       // what opening a note means here.
       event.preventDefault();
-      current.querySelector(".entry-actions [title='Edit this entry']")?.click();
+      current.querySelector(".entry-actions [title='Edit this note']")?.click();
     }
   });
 }

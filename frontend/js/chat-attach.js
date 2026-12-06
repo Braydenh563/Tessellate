@@ -840,7 +840,7 @@ function setNotePickerSource(source, { focus = "search" } = {}) {
   }
   const search = $("note-picker-search");
   search.value = "";
-  search.placeholder = `Search your ${notePickerShape(source).nouns}…`;
+  search.placeholder = `Search your ${notePickerShape(source).nouns}`;
   renderNotePickerList();
   if (focus === "search") search.focus();
 }

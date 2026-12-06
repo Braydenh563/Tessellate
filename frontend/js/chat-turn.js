@@ -1553,7 +1553,7 @@
     row.className = "run-continue run-continue-manual";
     const note = document.createElement("input");
     note.type = "text";
-    note.placeholder = "Add anything before the next step (optional)…";
+    note.placeholder = "Add anything before the next step (optional)";
     note.maxLength = 500;
     const button = document.createElement("button");
     button.type = "button";

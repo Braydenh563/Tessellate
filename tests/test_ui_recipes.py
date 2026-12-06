@@ -6223,7 +6223,7 @@ def test_no_popup_head_paints_a_block_of_its_own() -> None:
 #: its own field because its list does more than hide rows (a sort, a scope,
 #: a count). May only shrink; a new long list calls `listFilter`.
 HAND_BUILT_FILTERS = {
-    "Filter widgets…", "Filter notes", "Filter headings…", "Filter this index…",
+    "Filter widgets", "Filter notes", "Filter headings", "Filter this index",
     "Filter logs", "Filter tags", "Filter categories", "Filter names",
 }
 
