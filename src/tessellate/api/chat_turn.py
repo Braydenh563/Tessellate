@@ -240,9 +240,7 @@ def _meaning_loading() -> bool:
             #: Not installed never loads (E30): saying "still loading" told
             #: the person to wait for something that would not come.
             return False
-        #: Only while a load is in flight (the launch warm-up, or the one this
-        #: turn's search queued): a cold model nothing is loading said "still
-        #: loading" for 25 minutes (L-chat-343).
+        #: Only while a load is in flight: a cold model nothing loads said "still loading" for 25 minutes (L-chat-343).
         in_flight = bool(getattr(embeddings, "_warm_loading", False)) and bool(callable(cold) and cold())
         return in_flight or (embedding_service.warmup_running() and not embeddings.is_ready())
     except Exception:  # noqa: BLE001  # no backend is a state, not an error
