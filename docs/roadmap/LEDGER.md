@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 9 | 0 | 0 | 0 | 9 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 5 | 0 | 0 | 0 | 5 |
+| documents | 0 | 3 | 0 | 0 | 0 | 3 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 30 | 0 | 0 | 0 | 30 |
+| general | 0 | 9 | 0 | 0 | 0 | 9 |
+| all | 0 | 27 | 0 | 0 | 0 | 27 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -38,9 +38,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## documents
 - [ ] **L-documents-130** `documents` open, L: Large diagrams: open and rename without multi-second main-thread stalls. From Fable docs audit 2026-12-06. Evidence: row 6: 4x CPU 40-node flowchart open 2977 ms; rename 742+1370 ms; mermaid self 736 ms
 - [ ] **L-documents-131** `documents` open, M: Typing in a long document stays under the long-task line. From Fable docs audit 2026-12-06. Evidence: row 7: 4x CPU typing in 14,463-word doc: 42 long tasks, max 336 ms (renderDocProse, docCmUpdate, docToolsOnInput)
-- [ ] **L-documents-168** `documents` open, S: Against VS Code and Zed. From deep audit 2026-12-06 code #23 (low, missing). Evidence: no rename symbol (F2 does nothing), no "Go to symbol" key, the 10 s run timeout is not configurable, 500,000-character cap ("The text can be at most 500,000 characters.") (run).
 - [ ] **L-documents-176** `documents` open, S: Every document, code file and diagram row in the documents sidebar (Recent and the file list) drags into the tray, a note and a board like a Library card, through obj-ref.js; a sweep drags one in. From owner screenshot 2026-12-06. Evidence: The documents sidebar's Recent list (.py, .md, .mmd rows) cannot be dragged into the status-bar tray; Library cards can (boards-gallery.js:245 reads the card through obj-ref.js)
-- [ ] **L-documents-177** `documents` open, S: A spell or prose finding whose message names one replacement in quotes offers it as the fix (Enter applies it) when the checker gave no suggestion list; the finding's word shows whole up to a sensible length in the popover heading. From owner screenshot 2026-12-06. Evidence: The prose popover over 'markdown' says 'The canonical dictionary spelling is title case: “Markdown”.' then 'No single answer for this one, it is a place to look, not a correction.' with only Ignore: the named spelling is not offered as a fix (documents-suggest.js:321). Its heading shows the 8-letter word cut to 'markd...' with room beside it
 
 ## mindmap
 
@@ -56,7 +54,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
-- [ ] **L-general-148** `general` open, S: low logs: A confirmed delete is audited as `ai:delete_note` with no model name; parked and declined proposals are not logged anywhere. From harness audit 2026-12-06 row 19. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 19
 - [ ] **L-general-152** `general` open, M: Nothing is unmounted when a surface closes, so the page grows all session. From deep audit 2026-12-06 perf #1 (high, run). Evidence: Elements 2,156 at boot, 8,949 after one visit to each of the 7 tabs, 14,340 after Settings open and close (Settings leaves about 5,391 elements and 580 listeners mounted), about 21,800 after one board open and back (about 7,300 elements and 3,480 listeners stay), 23,257 to 23,601 after one document. JS listeners 974 to 9,411, heap 7.4 MB to 32 to 40 MB. The app's own `lag.log` shows nodes going 93
 - [ ] **L-general-153** `general` open, M: 70 percent of the script bytes loaded at boot are in functions that never run before a gesture. From deep audit 2026-12-06 perf #2 (high, run). Evidence: Precise coverage on the landing tab, 14 s after load, no input: 1,179,119 bytes served, 820,673 in functions never called (1,843 of 2,509 functions). Largest eager files only a gesture reaches (never-run share, wire bytes): `editor.js` 92% (17.3 KB), `timeline.js` 93% (14.5 KB) and `timeline-scrubber.js` 96% (5.9 KB), `palette.js` 88% (10.5 KB), `capture-ask.js` 90% (9.8 KB), `skills.js` 90% (8.0 
 - [ ] **L-general-154** `general` open, M: The first focus of any note box or the chat input downloads the whole Library and documents bundle. From deep audit 2026-12-06 perf #3 (high, run). Evidence: One focus: 203 to 204 requests, 1,547 KB (122 `documents-*` files, 38 `library-*`, CodeMirror 291,474 bytes); 88 files are requested twice (the low-priority `fetch` prefetch in `frontend/js/library-contents-more.js:440-452`, then the script tag). Typing then starts the grammar worker, which pulls `/vendor/harper/harper_wasm_slim_bg.wasm`: 15,935,196 bytes, 8,044,456 gzipped. Measured: first captur

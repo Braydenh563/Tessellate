@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Go to symbol on Ctrl+Alt+O and a settable run time limit. L-documents-168.
+- Audit parked proposals, pressed Cancel and the undo batch with the model. L-general-148.
+- Measured in the running app. L-documents-177.
 - A selection of blocks moves as one. L-documents-178.
 - The desktop companion's idle tweens between its shipped frames. L-ui-modernisation-368.
 - Frame carries the window; "that week" reads the coming date; no chip repeats the ask; "9 Nov to 14 Nov" keeps one year. L-chat-327.
