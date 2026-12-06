@@ -134,7 +134,7 @@
     </div>
     <nav id="tab-bar" role="tablist" aria-label="App sections">
       <button role="tab" id="tab-btn-dashboard" data-tab="dashboard"
-        aria-selected="false" aria-controls="tab-dashboard" tabindex="-1" aria-label="Dashboard" title="Dashboard (t then d)"><i class="ph ph-layout tab-icon" aria-hidden="true"></i><span class="tab-label" data-short="Home">Dashboard</span></button>
+        aria-selected="false" aria-controls="tab-dashboard" tabindex="-1" aria-label="Home dashboard" title="Home dashboard (t then d)"><i class="ph ph-layout tab-icon" aria-hidden="true"></i><span class="tab-label" data-short="Home">Dashboard</span></button>
       <button role="tab" id="tab-btn-notes" data-tab="notes" class="active"
         aria-selected="true" aria-controls="tab-notes" aria-label="Notes" title="Notes (t then n)"><i class="ph ph-note tab-icon" aria-hidden="true"></i><span class="tab-label">Notes</span></button>
       <button role="tab" id="tab-btn-chat" data-tab="chat"
@@ -602,7 +602,7 @@
            second action and a labelled button for it is what made the old head
            row two buttons wide. -->
       <form id="help-chat-form" class="row help-chat-form atlas-composer">
-        <input type="text" id="help-chat-input" data-autocorrect data-no-selection-popup placeholder="Ask about the app…" maxlength="1000" autocomplete="off" aria-label="Ask Atlas a question">
+        <input type="text" id="help-chat-input" data-autocorrect data-no-selection-popup placeholder="Ask about the app" maxlength="1000" autocomplete="off" aria-label="Ask Atlas a question">
         <button type="submit" id="help-chat-send" class="icon-only icon-primary" title="Ask Atlas" aria-label="Ask Atlas"><i class="ph ph-paper-plane-right" aria-hidden="true"></i></button>
         <button type="button" class="icon-only ghost small graph-help-toggle"
           data-help-for="help-chat-help" aria-controls="help-chat-help" aria-expanded="false"
@@ -700,7 +700,7 @@
              it starts exactly the height the old input was and grows from
              there: see `cmdPaletteGrow` in app.js. -->
         <textarea id="command-palette-input" class="command-palette-input" rows="1"
-          placeholder="Ask the agent to do something…" enterkeyhint="send"
+          placeholder="Ask the agent to do something" enterkeyhint="send"
           aria-label="Ask the agent to do something"></textarea>
         <button type="button" id="command-palette-attach" class="ghost icon-only small" title="Attach files to your next message" aria-label="Attach files to your next message"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
         <input type="file" id="command-palette-attach-input" class="hidden" multiple aria-label="Choose files to attach to your next message">
@@ -1396,7 +1396,7 @@
       </span>
     </div>
     <p class="muted">Add, remove or widen any dashboard widget. Changes save right away.</p>
-    <input type="search" id="dash-widgets-search" aria-label="Filter widgets" placeholder="Filter widgets…" autocomplete="off">
+    <input type="search" id="dash-widgets-search" aria-label="Filter widgets" placeholder="Filter widgets" autocomplete="off">
     <div id="dash-widgets-list" class="dash-widgets-list"></div>
     <div class="row right space-dialog-actions">
       <button type="button" class="ghost small" data-close-dialog="dash-widgets-dialog">Done</button>
@@ -2071,7 +2071,7 @@ Link to another note with [[its first few words]]."></textarea>
                 </span>
               </div>
               <textarea id="draft-thoughts" data-autocorrect rows="7"
-                placeholder="Just get it down, order doesn't matter…"></textarea>
+                placeholder="Just get it down, order doesn't matter"></textarea>
               <!-- **What to write, in what voice, at what length, from what.**
                    Three selects and an adder, the same shapes the chat dock's
                    own strip under its composer uses, rather than four controls
@@ -2194,7 +2194,7 @@ Link to another note with [[its first few words]]."></textarea>
                    wedged between buttons that do not read it. -->
               <div class="row draft-controls draft-refine-row ask-composer">
                 <input id="draft-instruction" data-autocorrect type="text" maxlength="300"
-                  placeholder="Refine: “make it shorter”, “add a summary”…"
+                  placeholder="Refine: “make it shorter”, “add a summary”"
                   data-offline-placeholder="Refine: “shorter”, “add a summary”, “as bullets”, “formal”, “tidy it up”"
                   aria-label="An instruction for the next pass">
                 <button id="draft-refine" class="ghost" type="button"
@@ -2379,7 +2379,7 @@ Link to another note with [[its first few words]]."></textarea>
             role="region" aria-label="Question history">
             <div class="ask-history-toolbar row space-between">
               <input id="ask-history-search" type="search"
-                placeholder="Search your past questions and answers…"
+                placeholder="Search your past questions and answers"
                 aria-label="Search question history">
               <label class="row align-center checkbox-label small" title="Only show pinned questions">
                 <input type="checkbox" id="ask-history-pinned-only"> Pinned only
@@ -2786,7 +2786,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div id="capture-bar" class="capture-bar" role="group" aria-label="Add a note">
             <div id="capture-bar-row" class="capture-bar-row">
               <input id="capture-bar-input" class="capture-bar-input" type="text" autocomplete="off"
-                placeholder="Add a note…" aria-label="Add a note: opens the note card">
+                placeholder="Add a note" aria-label="Add a note: opens the note card">
               <!-- The Note / To-do seg left the row (INBOX 1572): at rest the bar is one quiet line, and
                    To-do is an icon that opens the card in that mode. The card keeps the seg. -->
               <button type="button" id="capture-bar-list" class="ghost icon-only capture-bar-icon capture-bar-list" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-check-square" aria-hidden="true"></i></button>
@@ -3321,7 +3321,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <div class="search-field">
                   <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
                   <input id="note-picker-search" type="search" class="search-field-input"
-                    placeholder="Search your notes…" aria-label="Search what to attach">
+                    placeholder="Search your notes" aria-label="Search what to attach">
                 </div>
                 <ul id="note-picker-list" class="note-picker-list"></ul>
                 <!-- The dialog footer recipe (`.space-dialog-actions`): what is
@@ -3368,7 +3368,7 @@ Link to another note with [[its first few words]]."></textarea>
                  scroll sideways inside one line. Enter still sends; Shift+Enter
                  is a newline, which an <input> could not offer at all. -->
             <textarea id="chat-input" data-holds-notebook data-autocorrect rows="1" class="autogrow chat-input"
-              aria-label="Message" placeholder="Ask your notebook anything…"></textarea>
+              aria-label="Message" placeholder="Ask your notebook anything"></textarea>
             <button type="button" id="chat-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
             <button id="mic-chat" class="ghost icon-only" title="Dictate your question (local Whisper)" aria-label="Dictate your question"><i class="ph ph-microphone" aria-hidden="true"></i></button>
             <button id="chat-send">Send</button>
@@ -3722,7 +3722,7 @@ Link to another note with [[its first few words]]."></textarea>
                dimming them in place (TIMELINE_PLAN decision 2). -->
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-            <input type="search" id="timeline-search" data-search-scope="notes" class="timeline-search search-field-input" placeholder="Find notes…" aria-label="Find matching notes">
+            <input type="search" id="timeline-search" data-search-scope="notes" class="timeline-search search-field-input" placeholder="Find notes" aria-label="Find matching notes">
           </div>
           <!-- Which kinds of thing the journal holds (TIMELINE_PLAN.md Phase 4,
                decision 9), as one dropdown (INBOX 214): four chips or a seg well
@@ -4083,7 +4083,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock-group dock-find">
             <div class="search-field dock-search">
               <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-              <input id="graph-search" data-search-scope="notes" class="search-field-input" type="search" placeholder="Highlight notes…"
+              <input id="graph-search" data-search-scope="notes" class="search-field-input" type="search" placeholder="Highlight notes"
                 aria-label="Highlight matching notes in the graph">
             </div>
             <!-- Said in words and politely (audit 1029 G11); Enter and Shift+Enter walk the matches, Esc clears. -->
@@ -4893,7 +4893,7 @@ Link to another note with [[its first few words]]."></textarea>
           <input id="graph-new-note-title" data-autocorrect type="text" maxlength="200"
             placeholder="Optional title" aria-label="Optional title">
           <textarea id="graph-new-content" data-autocorrect rows="3"
-            placeholder="Type the thought: Atlas will file it…" aria-label="Note content"></textarea>
+            placeholder="Type the thought: Atlas will file it" aria-label="Note content"></textarea>
           <input id="graph-new-tags" type="text" placeholder="Tags, comma separated"
             aria-label="Tags">
           <div class="row">
@@ -4923,7 +4923,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div id="graph-empty-fresh" class="graph-empty-variant">
             <p class="empty-title">Nothing to map yet</p>
             <p class="muted">
-              Save a few notes and link some together (<i class="ph ph-link ph-lead" aria-hidden="true"></i> on any entry): 
+              Save a few notes and link some together (<i class="ph ph-link ph-lead" role="img" aria-label="link"></i> on any note): 
               they'll appear here as a constellation.
             </p>
             <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Capture a note</button>
@@ -5090,7 +5090,7 @@ Link to another note with [[its first few words]]."></textarea>
                  survives a reload is an outline with most of the document
                  missing and nothing saying why. -->
             <input id="doc-outline-filter" data-holds-notebook type="search" class="doc-outline-filter hidden"
-              placeholder="Filter headings…" aria-label="Filter the outline"
+              placeholder="Filter headings" aria-label="Filter the outline"
               autocomplete="off" spellcheck="false">
             <ul id="doc-outline" data-holds-notebook class="doc-outline"></ul>
           </div>
@@ -5772,7 +5772,7 @@ Link to another note with [[its first few words]]."></textarea>
             <div id="doc-editor" class="doc-editor hidden"></div>
             <!-- The margin reader's column (margin-reader.js): at most three
                  cards about the paragraph under the caret, from your notes. -->
-            <aside id="doc-margin" class="doc-margin hidden" aria-label="Margin reader" aria-live="polite"></aside>
+            <aside id="doc-margin" class="doc-margin hidden" role="complementary" aria-label="Margin reader" aria-live="polite"></aside>
             <!-- **The code panel** (INBOX 788): a column beside a code file's
                  editor, VS Code's secondary side bar, holding the snippets
                  library (the owner: "maybe even add a code modules library
@@ -5845,8 +5845,8 @@ Link to another note with [[its first few words]]."></textarea>
                      question and its send, at the asks' height. -->
                 <form id="doc-assist-form" class="search-field doc-assist-form">
                   <input id="doc-assist-question" data-autocorrect class="search-field-input" type="text" maxlength="2000" autocomplete="off"
-                    placeholder="Ask about this code…" aria-label="Ask about this code"
-                    data-offline-placeholder="No model: format, run the tests, find where a name is used…">
+                    placeholder="Ask about this code" aria-label="Ask about this code"
+                    data-offline-placeholder="No model: format, run the tests, find where a name is used">
                   <button type="submit" id="doc-assist-send" class="small accent icon-only" title="Ask (Enter)" aria-label="Ask"><i class="ph ph-paper-plane-right" aria-hidden="true"></i></button>
                 </form>
                 <!-- An empty Ask says so here, under the field it is about: the
@@ -5867,7 +5867,7 @@ Link to another note with [[its first few words]]."></textarea>
                   <div class="search-field">
                     <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
                     <input id="doc-snippet-search" type="search" class="search-field-input"
-                      placeholder="Search snippets…" aria-label="Search snippets" autocomplete="off" spellcheck="false">
+                      placeholder="Search snippets" aria-label="Search snippets" autocomplete="off" spellcheck="false">
                   </div>
                   <button id="doc-snippet-save" class="ghost small" type="button"
                     title="Save the selected code as a snippet" aria-label="Save the selected code as a snippet"><i class="ph ph-plus ph-lead" aria-hidden="true"></i>Save</button>
@@ -6120,7 +6120,7 @@ Link to another note with [[its first few words]]."></textarea>
       <p id="reminder-magic-status" class="status" role="status"></p>
       <div class="reminder-form">
         <input id="reminder-text" data-autocorrect type="text" maxlength="500"
-          placeholder="Remind me to…" aria-label="Reminder text">
+          placeholder="Add a reminder" aria-label="Reminder text">
         <!-- Split deliberately. One datetime-local field means tabbing through
              six segments in a fixed order to change a time, and its picker is
              the worst of the native controls. Two plain fields are each easy,
@@ -6376,7 +6376,7 @@ Link to another note with [[its first few words]]."></textarea>
               <div class="search-field dock-search">
                 <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
                 <input id="library-search" data-search-scope="library" type="search" class="library-search search-field-input"
-                  placeholder="Search titles and previews…"
+                  placeholder="Search titles and previews"
                   aria-label="Search the library">
               </div>
               <details class="doc-dock-menu dock-menu" id="library-filter-menu">
@@ -6522,7 +6522,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock-group dock-find">
             <div class="search-field dock-search">
               <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-              <input id="library-docs-search" data-search-scope="documents" class="search-field-input" type="search" placeholder="Search documents…"
+              <input id="library-docs-search" data-search-scope="documents" class="search-field-input" type="search" placeholder="Search documents"
                 aria-label="Search documents by title or content">
             </div>
           </div>
@@ -6672,7 +6672,7 @@ Link to another note with [[its first few words]]."></textarea>
               <div class="search-field dock-search">
                 <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
                 <input id="skills-search" data-search-scope="skills" class="skills-search search-field-input" type="search"
-                  placeholder="Search skills…" aria-label="Search your skills">
+                  placeholder="Search skills" aria-label="Search your skills">
               </div>
             </div>
             <!-- The arrange zone the comment above said a skill library did not
@@ -6781,7 +6781,7 @@ Link to another note with [[its first few words]]."></textarea>
                  already returns every board in one small array. -->
             <div class="search-field dock-search">
               <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-              <input id="library-boards-search" data-search-scope="boards" class="search-field-input" type="search" placeholder="Search boards…"
+              <input id="library-boards-search" data-search-scope="boards" class="search-field-input" type="search" placeholder="Search boards"
                 aria-label="Search boards by title">
             </div>
           </div>
@@ -6889,6 +6889,7 @@ Link to another note with [[its first few words]]."></textarea>
                board??" No (WHITEBOARD_PLAN decision 38): a fresh install has this. The dock's New makes a board,
                so the one button here is the other kind. -->
           <span class="row wb-empty-actions">
+            <button class="ghost small" type="button" id="library-boards-new-board"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New board</button>
             <button class="ghost small" type="button" id="library-boards-new-map"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> New mind map</button>
           </span>
         </div>
@@ -9126,7 +9127,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input id="library-images-search" data-search-scope="images" type="search" class="library-search search-field-input"
-              placeholder="Search filenames, captions and text found in files…"
+              placeholder="Search filenames, captions and text found in files"
               aria-label="Search the images">
           </div>
           <!-- **Files is a reading list now, so it filters by whether a thing
@@ -9257,7 +9258,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input id="bookmark-search" data-search-scope="bookmarks" type="search" class="library-search search-field-input"
-              placeholder="Search saved bookmarks…" aria-label="Search saved bookmarks">
+              placeholder="Search saved bookmarks" aria-label="Search saved bookmarks">
           </div>
         </div>
         <div class="dock-group dock-arrange">
@@ -9367,7 +9368,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input id="recordings-search" data-search-scope="recordings" type="search" class="library-search search-field-input"
-              placeholder="Search recordings…" aria-label="Search recordings">
+              placeholder="Search recordings" aria-label="Search recordings">
           </div>
         </div>
         <div class="dock-actions">
@@ -9411,7 +9412,7 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="dock-group dock-find">
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-            <input id="contents-filter" class="search-field-input" type="search" placeholder="Filter this index…"
+            <input id="contents-filter" class="search-field-input" type="search" placeholder="Filter this index"
               aria-label="Filter the index by title">
           </div>
         </div>
@@ -10083,7 +10084,7 @@ Link to another note with [[its first few words]]."></textarea>
                layout. Searching the sections' actual contents turns that guess
                into typing the word you already have in mind (§36B). -->
           <input id="settings-search" type="search" class="settings-search"
-            placeholder="Search…" aria-label="Search settings"
+            placeholder="Search" aria-label="Search settings"
             aria-describedby="settings-search-count">
           <p id="settings-search-count" class="muted settings-search-count hidden"
             role="status"></p>
@@ -10176,7 +10177,7 @@ Link to another note with [[its first few words]]."></textarea>
        which tab or scroll position is underneath it, not eleven copies of
        the same input. -->
   <div id="global-find-bar" class="global-find-bar hidden" role="search" aria-label="Find on this page">
-    <input id="global-find-input" type="search" placeholder="Find on this page…" aria-label="Find on this page">
+    <input id="global-find-input" type="search" placeholder="Find on this page" aria-label="Find on this page">
     <span id="global-find-count" class="muted global-find-count" aria-live="polite"></span>
     <button id="global-find-prev" class="ghost small icon-button" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
     <button id="global-find-next" class="ghost small icon-button" type="button" title="Next match (Enter)" aria-label="Next match"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
@@ -10199,7 +10200,7 @@ Link to another note with [[its first few words]]."></textarea>
     <div class="card" id="palette-card">
       <!-- A close x for a hand that does not know Escape (INBOX 1603); no minimise. -->
       <div class="palette-head">
-        <input id="palette-input" type="text" placeholder="Run a command or go to a place…"
+        <input id="palette-input" type="text" placeholder="Run a command or go to a place"
           autocomplete="off" aria-label="Command or place" aria-controls="palette-list"
           role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-autocomplete="list">
         <button type="button" id="palette-close" class="icon-only ghost small dialog-head-btn"
@@ -10693,7 +10694,7 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="search-field">
         <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
         <input id="features-search" type="search" class="search-field-input" autocomplete="off"
-          placeholder="Search everything Tessellate can do…" aria-label="Search features">
+          placeholder="Search everything Tessellate can do" aria-label="Search features">
       </div>
       <p class="muted" id="features-count" aria-live="polite"></p>
       <div id="features-list" class="features-list"></div>
@@ -10746,7 +10747,7 @@ Link to another note with [[its first few words]]."></textarea>
   <!-- `data-panel-fixed`: the card is placed by the tour beside the control it
        names, so the panel chrome (move, dock, minimise) is not added to it: it
        made eight buttons for a four-step tour (1031 SH17). -->
-  <div id="tour-card" class="card tour-card hidden" role="dialog" aria-modal="true" data-panel-fixed
+  <div id="tour-card" class="card tour-card hidden" role="dialog" aria-modal="true" data-panel-fixed aria-label="Guided tour"
     aria-labelledby="tour-title" aria-describedby="tour-text" tabindex="-1">
     <div class="tour-head dialog-head">
       <span id="tour-section" class="chip tour-section-chip"></span>

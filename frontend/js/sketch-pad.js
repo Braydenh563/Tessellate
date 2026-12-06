@@ -457,9 +457,9 @@
   }
 
   function buildStage() {
-    const paper = h("canvas", { class: "sp-layer sp-paper", width: W, height: H, "data-sp": "paper-canvas" });
-    const ink = h("canvas", { class: "sp-layer sp-ink", width: W, height: H, "data-sp": "ink-canvas", "aria-label": "Drawing area", role: "img" });
-    const preview = h("canvas", { class: "sp-layer sp-preview", width: W, height: H, "data-sp": "preview" });
+    const paper = h("canvas", { class: "sp-layer sp-paper", width: W, height: H, "data-sp": "paper-canvas", "aria-hidden": "true" });
+    const ink = h("canvas", { class: "sp-layer sp-ink", width: W, height: H, "data-sp": "ink-canvas", "aria-label": "Drawing area, the page you sketch on", role: "img" });
+    const preview = h("canvas", { class: "sp-layer sp-preview", width: W, height: H, "data-sp": "preview", "aria-hidden": "true" });
     const ring = h("div", { class: "sp-ring hidden", "data-sp": "ring", "aria-hidden": "true" });
     const stage = h("div", { class: "sp-stage", "data-sp": "stage" }, paper, ink, preview, ring);
     for (const [type, fn] of [["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onCancelPointer], ["pointerleave", onLeave], ["dblclick", onDouble]]) {

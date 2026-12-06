@@ -191,7 +191,10 @@
       close() {
         if (!openHelpPopovers.has(entry)) return;
         openHelpPopovers.delete(entry);
+        //: Focus that went into the panel on open goes back to its '?' (not when a press elsewhere already moved it).
+        const focusInside = panel.contains(document.activeElement);
         panel.classList.add("hidden");
+        if (focusInside) trigger.focus({ preventScroll: true });
         trigger.setAttribute("aria-expanded", "false");
         //: **After the exit, not now** (motion-1005: "Help popovers close at
         //: once"): moving the node home cancelled its fade, so the placement
@@ -261,6 +264,15 @@
       placeHelpPopover(panel, trigger);
       //: After it is placed: a panel that fills or focuses into itself once open (lan-watch.js, obj-tray.js).
       panel._afterOpen?.();
+      //: A keyboard or screen-reader user hears the text: focus moves into the panel (named for its '?'), unless the panel
+      //: already took it to a field of its own. A pointer press sees no ring (script focus is not :focus-visible).
+      if (!panel.contains(document.activeElement)) {
+        if (!panel.hasAttribute("aria-label") && !panel.hasAttribute("aria-labelledby")) {
+          panel.setAttribute("aria-label", trigger.getAttribute("aria-label") || trigger.title || "Help");
+        }
+        panel.tabIndex = -1;
+        panel.focus({ preventScroll: true });
+      }
     };
     entry.toggle = () => {
       if (openHelpPopovers.has(entry)) entry.close();

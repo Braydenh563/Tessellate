@@ -238,7 +238,7 @@
           pushUndo("Started a meeting", binned.undo, binned.redo);
           //: Straight into the note: the meeting is where the writing happens.
           flashEntry(made.id);
-          if (record) return meetingRecordInto(made.id);
+          if (record) return meetingRecordInto(made.id, true);
           openNoteEditor(made.id);
           toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
         };
@@ -576,10 +576,12 @@
   //: The recorder, aimed at one meeting: its transcript goes under that
   //: meeting's Notes. `.meeting-into` hides the name field (the meeting has
   //: its name) and swaps the save's words (02-chat-graph.css).
-  function meetingRecordInto(entryId) {
+  function meetingRecordInto(entryId, start = false) {
     openMeetingRecorder();
     $("meeting-overlay").dataset.target = String(entryId);
     $("meeting-overlay").classList.add("meeting-into");
+    //: "Start and open recorder" starts it (L-ui-modernisation-342); the mic prompt, if any, follows the press.
+    if (start && !meetingRecorder) toggleMeetingRecording();
   }
 
   //: Moved from media.js (boot) on 2026-10-06: the recorder is only reached

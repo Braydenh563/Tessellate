@@ -144,6 +144,19 @@
     } finally {
       paletteCaught.live = false;
     }
+    paletteSettleFocus();
+  }
+
+  //: **Focus follows what a command opened** (L-ui-modernisation-338): `closePalette` hands focus back to the
+  //: opener, and a command that navigates (Recordings, Dictate, Count words, Translate) left it there, on a tab
+  //: button of the page it had just left. Once the run has settled, a focus still on the opener, the tab bar or
+  //: the body moves into the topmost open dialog or popup, else the shown page's first control.
+  function paletteSettleFocus() {
+    setTimeout(() => {
+      if (document.activeElement !== document.body && !document.activeElement?.closest("#tab-bar")) return;
+      const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter((el) => el.getClientRects().length && !el.closest("#palette-overlay"));
+      (open.pop() || document.querySelector("main [role=tabpanel]:not(.hidden)"))?.querySelector("button:not([disabled]), input:not([type=hidden]), select, textarea, a[href]")?.focus({ preventScroll: true });
+    }, 350);
   }
 
   async function openPalette(opts) {
@@ -154,6 +167,7 @@
     //: meanwhile stays, and an Enter pressed meanwhile runs the first row.
     const early = window.paletteEarly;
     window.paletteEarly = null;
+    if (early?.cancelled) return;
     //: "days until 25 Dec" is a different answer tomorrow: each opening asks again.
     paletteWorked.clear();
     if (early) $("palette-input").removeEventListener("keydown", early.onKey);

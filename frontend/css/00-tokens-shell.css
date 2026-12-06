@@ -1778,6 +1778,11 @@ button.scroll-row-arrow[hidden] {
   opacity: 1;
   pointer-events: auto;
 }
+.ai-status-wrap.dismissed .ai-status-popup {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
 .ai-status-popup strong {
   color: var(--ink);
 }

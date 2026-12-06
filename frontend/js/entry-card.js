@@ -1015,7 +1015,7 @@
         //: `openNoteEditor` scrolls the form into view after the redraw (the
         //: nearest scroller, DESIGN.md) and asks before dropping another
         //: note's unsaved changes.
-        smallButton("ph:pencil-simple", "Edit this entry", () => openNoteEditor(entry.id))
+        smallButton("ph:pencil-simple", "Edit this note", () => openNoteEditor(entry.id))
       );
       // And a button beside Edit, since the chip alone was not read as one.
       if (entry.is_draft) {
@@ -1023,7 +1023,7 @@
       }
       actions.appendChild(entryOverflowMenu(entry));
       //: **The icon buttons say which note they act on** (audit 1029 N17): a list
-      //: of buttons read "Edit this entry" once per card. The note's name after
+      //: of buttons read "Edit this note" once per card. The note's name after
       //: the verb tells them apart; `title` stays (notes-list.js finds Edit by it).
       const cardName = (entry.title || noteNamePlain(entry.content || "", 60) || "").trim();
       if (cardName) {

@@ -1179,6 +1179,7 @@ onDomReady(() => {
   //: map tab. Bound here, not in navigation.js's empty-state table, because
   //: the empty state is drawn by this file, and the boot scripts are capped.
   $("library-boards-new-map")?.addEventListener("click", () => wbNewUntitledBoard("map"));
+  $("library-boards-new-board")?.addEventListener("click", () => wbNewUntitledBoard());
   $("wb-boards-new")?.addEventListener("click", () => wbNewUntitledBoard());
   //: Import (§5 item 17). The button opens the hidden input, the input does
   //: the work: the app's own file-picking pattern (`pickJsonFile`,

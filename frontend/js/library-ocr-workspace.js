@@ -265,6 +265,8 @@ function openOcrWorkspace(image, images, page = 0) {
   //: the first frame is already the right shape: a dialog that arrives as a
   //: card and becomes the page a frame later is a flash of the wrong thing.
   ocrPhonePage(window.matchMedia(PHONE_TABS).matches);
+  //: Remembered for the close, which hands focus back to it (L-ui-modernisation-338).
+  if (overlay.classList.contains("hidden")) overlay.ocrOpener = document.activeElement;
   overlay.classList.remove("hidden");
   //: Focus starts inside the window, on its first control, not on <body> (audit 1029 X21).
   $("ocr-close")?.focus({ preventScroll: true });

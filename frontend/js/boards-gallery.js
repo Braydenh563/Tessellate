@@ -450,7 +450,7 @@ onDomReady(() => onSurface("library", () => {
   //: cards are up. A press before it has run fetches it, then presses again.
   $("wb-boards-landing")?.addEventListener("click", (event) => {
     if (window.initWhiteboard) return;
-    const button = event.target.closest?.("#wb-boards-new, #library-boards-new-map, #wb-boards-generate, #wb-boards-import");
+    const button = event.target.closest?.("#wb-boards-new, #library-boards-new-board, #library-boards-new-map, #wb-boards-generate, #wb-boards-import");
     if (!button) return;
     event.stopPropagation();
     event.preventDefault();

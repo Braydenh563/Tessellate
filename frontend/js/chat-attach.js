@@ -840,7 +840,7 @@ function setNotePickerSource(source, { focus = "search" } = {}) {
   }
   const search = $("note-picker-search");
   search.value = "";
-  search.placeholder = `Search your ${notePickerShape(source).nouns}…`;
+  search.placeholder = `Search your ${notePickerShape(source).nouns}`;
   renderNotePickerList();
   if (focus === "search") search.focus();
 }
@@ -928,7 +928,10 @@ function openChatDockMore() {
   const button = $("chat-dock-more-btn");
   panel.classList.remove("hidden");
   button.setAttribute("aria-expanded", "true");
-  if (!window.matchMedia(PHONE_TABS).matches) return;
+  if (!window.matchMedia(PHONE_TABS).matches) {
+    openNavHistoryMenu.focusFirst(button, panel);
+    return;
+  }
   const home = panel.parentElement;
   chatDockMoreSheetClose = openSheet({
     label: "How it answers",
