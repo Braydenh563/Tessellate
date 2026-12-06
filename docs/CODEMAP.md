@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13117, test files 3884, tests 27609, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13121, test files 3885, tests 27612, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -16897,7 +16897,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13117)
+## Backend modules (13121)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19115,20 +19115,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `gist` | src/tessellate/ai/composer_gist.py:22 |
 
-### src/tessellate/ai/composer_goals.py (10)
+### src/tessellate/ai/composer_goals.py (12)
 
 | Name | File:line |
 |---|---|
-| `_list` | src/tessellate/ai/composer_goals.py:63 |
-| `_named` | src/tessellate/ai/composer_goals.py:86 |
-| `_notes_on` | src/tessellate/ai/composer_goals.py:123 |
-| `_one` | src/tessellate/ai/composer_goals.py:93 |
-| `_open_goals` | src/tessellate/ai/composer_goals.py:40 |
-| `_progress` | src/tessellate/ai/composer_goals.py:54 |
-| `_repeating` | src/tessellate/ai/composer_goals.py:77 |
-| `_term_of` | src/tessellate/ai/composer_goals.py:59 |
-| `_when` | src/tessellate/ai/composer_goals.py:44 |
-| `answer` | src/tessellate/ai/composer_goals.py:108 |
+| `_items` | src/tessellate/ai/composer_goals.py:96 |
+| `_list` | src/tessellate/ai/composer_goals.py:66 |
+| `_list_ask` | src/tessellate/ai/composer_goals.py:116 |
+| `_named` | src/tessellate/ai/composer_goals.py:89 |
+| `_notes_on` | src/tessellate/ai/composer_goals.py:139 |
+| `_one` | src/tessellate/ai/composer_goals.py:101 |
+| `_open_goals` | src/tessellate/ai/composer_goals.py:43 |
+| `_progress` | src/tessellate/ai/composer_goals.py:57 |
+| `_repeating` | src/tessellate/ai/composer_goals.py:80 |
+| `_term_of` | src/tessellate/ai/composer_goals.py:62 |
+| `_when` | src/tessellate/ai/composer_goals.py:47 |
+| `answer` | src/tessellate/ai/composer_goals.py:122 |
 
 ### src/tessellate/ai/composer_graph.py (22)
 
@@ -24652,11 +24654,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_top_groups` | src/tessellate/ai/tools/tool_off.py:26 |
 | `switched_off_line` | src/tessellate/ai/tools/tool_off.py:35 |
 
-### src/tessellate/ai/tools/tool_path.py (1)
+### src/tessellate/ai/tools/tool_path.py (3)
 
 | Name | File:line |
 |---|---|
-| `_path_between` | src/tessellate/ai/tools/tool_path.py:19 |
+| `_by_name` | src/tessellate/ai/tools/tool_path.py:28 |
+| `_mentions` | src/tessellate/ai/tools/tool_path.py:21 |
+| `_path_between` | src/tessellate/ai/tools/tool_path.py:35 |
 
 ### src/tessellate/ai/tools/tool_read.py (28)
 
@@ -34168,7 +34172,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27609)
+## Tests (27612)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34933,6 +34937,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_compare_z58.py | 3 |
 | tests/test_composer_compose_1026.py | 20 |
 | tests/test_composer_confirm_1029.py | 9 |
+| tests/test_composer_connected_l339.py | 2 |
 | tests/test_composer_context_leak_1108.py | 3 |
 | tests/test_composer_conversations_1729.py | 6 |
 | tests/test_composer_cosine_evals.py | 3 |
@@ -34969,7 +34974,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_fragment_1561.py | 3 |
 | tests/test_composer_frame_1110.py | 25 |
 | tests/test_composer_frames_1029.py | 15 |
-| tests/test_composer_goals.py | 9 |
+| tests/test_composer_goals.py | 10 |
 | tests/test_composer_grammar.py | 3 |
 | tests/test_composer_grammar_1029b.py | 14 |
 | tests/test_composer_graph_l158.py | 20 |
