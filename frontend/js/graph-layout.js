@@ -671,6 +671,7 @@ function setTracePanelOpen(open) {
   if (!open) clearTrace({ quiet: true });
   $("graph-trace").classList.toggle("hidden", !open);
   $("graph-trace-toggle")?.setAttribute("aria-expanded", String(open));
+  $("graph-trace-toggle")?.setAttribute("aria-pressed", String(open));
   $("graph-trace-toggle")?.classList.toggle("is-on", open);
   // A mode has to look like one. Without this the map behaves differently
   // from a moment ago with nothing on screen saying so, which is the

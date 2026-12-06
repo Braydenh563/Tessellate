@@ -294,6 +294,7 @@ document.addEventListener(
     event.preventDefault();
     event.stopPropagation();
     closeGraphLinkPeek();
+    document.getElementById("graph-box")?.focus(); //: back on the map, not the page (L-graph-47)
   },
   true
 );
@@ -957,8 +958,8 @@ window.addEventListener("keydown", (event) => {
   event.stopPropagation();
   run();
 }, true);
-$("graph-zoom-in").addEventListener("click", () => graphZoomBy(1.3));
-$("graph-zoom-out").addEventListener("click", () => graphZoomBy(1 / 1.3));
+$("graph-zoom-in").addEventListener("click", (event) => event.currentTarget.getAttribute("aria-disabled") !== "true" && graphZoomBy(1.3));
+$("graph-zoom-out").addEventListener("click", (event) => event.currentTarget.getAttribute("aria-disabled") !== "true" && graphZoomBy(1 / 1.3));
 $("graph-zoom-fit").addEventListener("click", () => {
   if (graphNodesRef && graphNodesRef.length) {
     fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
@@ -1415,10 +1416,10 @@ onSurface("graph", () => {
     renderGraph();
   });
   $("graph-export-png")?.addEventListener("click", exportGraphPng);
-  $("graph-similarity").addEventListener("change", renderGraph);
-  $("graph-entities")?.addEventListener("change", renderGraph);
-  $("graph-documents")?.addEventListener("change", renderGraph);
-  $("graph-maps")?.addEventListener("change", renderGraph);
+  $("graph-similarity").addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
+  $("graph-entities")?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
+  $("graph-documents")?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
+  $("graph-maps")?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
   $("graph-options-toggle").addEventListener("click", (event) => {
     // The click must not reach the document listener below, which would read
     // the panel it has just opened as a click outside it and close it again.

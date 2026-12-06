@@ -81,6 +81,7 @@ def test_two_notes_with_one_title_are_told_apart() -> None:
         "const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\n"
         "const GC_LABEL_SMALL_WORDS = new Set();\n"
         + _function(CANVAS, "gcLabelCut")
+        + _function(CANVAS, "gcLabelTail")
         + _function(CANVAS, "gcLabelText")
         + """
 const s = { tree: null, hoveredId: null, adj: new Map(), dupTitles: new Set(["Ice Breakers:"]) };
@@ -143,10 +144,11 @@ def test_a_big_maps_overview_names_are_short_and_zooming_in_restores_them() -> N
         "const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\n"
         "const GC_LABEL_SMALL_WORDS = new Set();\n"
         + _function(CANVAS, "gcLabelCut")
+        + _function(CANVAS, "gcLabelTail")
         + _function(CANVAS, "gcLabelText")
         + """
 const note = { id: 1, preview: "Quarterly planning with the whole team" };
-const at = (k, n) => gcLabelText(note, { tree: null, hoveredId: null, adj: new Map(), dims: { w: 1400 }, transform: { k }, nodes: { length: n }, dupTitles: null });
+const at = (k, n) => gcLabelText(note, { tree: null, hoveredId: null, adj: new Map(), dims: { w: 1400 }, transform: { k }, nodes: Array(n).fill({}), dupTitles: null });
 console.log(JSON.stringify([at(0.5, 500), at(2, 500), at(0.5, 100)]));
 """
     )
