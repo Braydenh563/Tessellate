@@ -17,7 +17,10 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
   // The stack's frames are the finder, the console method, then the caller:
   // the first frame from the third on is the user's own source.
   function prelude(post) {
-    return "(function(){var P=" + post + ";function F(v){if(typeof v==='string')return v;" +
+    //: The policy has no `webrtc` directive this browser reads (Chromium 158 says "Unrecognized"), and `connect-src 'none'`
+    //: does not cover ICE: the run's page sent STUN packets to a local socket. So the run's own realm loses the constructors (L-documents-151).
+    return "(function(){['RTCPeerConnection','webkitRTCPeerConnection'].forEach(function(k){try{Object.defineProperty(self,k,{value:undefined,writable:false,configurable:false})}catch(e){}});" +
+      "var P=" + post + ";function F(v){if(typeof v==='string')return v;" +
       "if(v instanceof Error)return v.name+': '+v.message;try{var s=JSON.stringify(v);return s===undefined?String(v):s}catch(e){return String(v)}}" +
       "function L(){var s=(new Error().stack||'').split('\\n');if(/\\beval at /.test(s[3]||''))return null;for(var i=3;i<s.length;i++){var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);" +
       "if(m)return Number(m[1])}return null}" +

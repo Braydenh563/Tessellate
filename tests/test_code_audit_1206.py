@@ -32,3 +32,11 @@ def test_menu_typeahead_ignores_keys_typed_in_a_text_field():
     menus = frontend_text("menus.js")
     helper = menus[menus.index("wireMenuKeyboard.typeahead = ") :][:900]
     assert 'event.target.closest?.("input, textarea")' in helper
+
+
+def test_the_run_prelude_removes_the_webrtc_constructors():
+    """L-documents-151: the sandbox's no-network held for HTTP only; ICE sent STUN packets out."""
+    from tessellate.api import run_sandbox
+
+    prelude_line = next(ln for ln in run_sandbox.RUN_SANDBOX_HTML.splitlines() if "'RTCPeerConnection'" in ln)
+    assert "'webkitRTCPeerConnection'" in prelude_line and "value:undefined" in prelude_line

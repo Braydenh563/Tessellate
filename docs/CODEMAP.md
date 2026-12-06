@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13060, test files 3794, tests 27311, plan headings 701, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13060, test files 3794, tests 27312, plan headings 701, app scripts 43, boot scripts 59, script files 607.
 
 ## Frontend functions (9478)
 
@@ -34026,7 +34026,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27311)
+## Tests (27312)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34590,7 +34590,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_cm_measure_loop_1031.py | 5 |
 | tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |
-| tests/test_code_audit_1206.py | 2 |
+| tests/test_code_audit_1206.py | 3 |
 | tests/test_code_colour.py | 5 |
 | tests/test_code_completion.py | 29 |
 | tests/test_code_documents.py | 53 |
