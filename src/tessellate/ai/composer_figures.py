@@ -127,10 +127,14 @@ def _name_of(entry: Entry) -> str:
 
 
 def _amounts(entry: Entry) -> dict[str, tuple[str, float]]:
+    return budget_lines(entry.content or "")
+
+
+def budget_lines(content: str) -> dict[str, tuple[str, float]]:
     """"Rent 650. Groceries 140." in a note titled budget, costs or spending: label -> (label, amount)."""
-    if not _BUDGETISH.search(_name_of(entry)):
+    if not _BUDGETISH.search(composer_frame.note_title(content) or "Untitled"):
         return {}
-    body = (entry.content or "").split("\n", 1)[-1]
+    body = content.split("\n", 1)[-1]
     out: dict[str, tuple[str, float]] = {}
     for chunk in re.split(r"[.;\n]", body):
         found = _LINE.match(chunk)

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_frame
+from tessellate.ai import composer_chat, composer_figures, composer_frame
 
 MAX_CHIPS = 4
 #: The generic trio (`composer_talk.acts_for`): only on a first turn or after a stumped one.
@@ -118,10 +118,12 @@ def _fact_chips(body: str, said: str, asked: str) -> list[str]:
     return out
 
 
-def _rows_chips(shown: list[dict]) -> list[str]:
-    """What a pair of budgets raises, and the other rows of a list (an Open for each, not the first only)."""
+def _rows_chips(shown: list[dict], text: str) -> list[str]:
+    """What a pair of budgets raises, and the other rows of a list (an Open for each, not the first only).
+    "Which is higher?" only when two budgets list their lines or the answer holds two figures (L-chat-320)."""
     titles = [composer_frame.note_title(n) for n in shown]
-    out = ["Which is higher?"] if len(shown) >= 2 and all(re.search(r"budget|cost|spend", t, re.I) for t in titles[:2]) else []
+    budgets = len(shown) >= 2 and all(composer_figures.budget_lines(str(n.get("content") or "")) for n in shown[:2])
+    out = ["Which is higher?"] if budgets or composer_chat.comparable(text) else []
     named = composer_frame.title_line(shown[1].get("content") or "") if len(shown) >= 2 else ""
     return out + ([f"What does “{titles[1]}” say?"] if named and titles[1] else [])
 
@@ -166,7 +168,7 @@ def frame_chips(frame: dict, notes: list[dict], text: str, today: str = "") -> l
     body, asked, person = str(shown[0].get("content") or ""), str(frame.get("ask") or ""), str(frame.get("person") or "")
     out = _person_chips(person, body, text) if person else []
     out += _fact_chips(body, text, asked) if len(shown) == 1 or not person else []
-    return out + _day_chips(frame, composer_frame.note_title(shown[0]) if composer_frame.title_line(body) else "", today) + _rows_chips(shown)
+    return out + _day_chips(frame, composer_frame.note_title(shown[0]) if composer_frame.title_line(body) else "", today) + _rows_chips(shown, text)
 
 
 def asks_time(text: str) -> bool:
