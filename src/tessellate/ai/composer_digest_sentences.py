@@ -39,7 +39,7 @@ _BASE = {
     "who_once": "{name} comes up once‹, on {day}›: {fact}.",
     "who_many": "{name} comes up in {count}‹, {span}›.",
     "pick": "The {side}, by your notes: {why}.",
-    "more_right": "{count} more on the right.",
+    "more_right": "{count} more besides.",
     "more_named": "The others are {names}.",
     "more_named_one": "The other is {names}.",
     "more_show": "Show {count} more",
