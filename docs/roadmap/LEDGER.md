@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 53 | 0 | 0 | 0 | 53 |
+| chat | 0 | 52 | 0 | 0 | 0 | 52 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 132 | 0 | 0 | 0 | 132 |
+| all | 0 | 131 | 0 | 0 | 0 | 131 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -73,7 +73,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-362** `chat` open, S: low ai: A refused private note carries `what_to_do: "The arguments were wrong. From harness audit 2026-12-06 row 15. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 15
 - [ ] **L-chat-363** `chat` open, S: low copy: With web off, the tool error reads `The 'read_url' tool is turned off in Settings, Tools it can use`; the switch is under Settings, Web search. From harness audit 2026-12-06 row 16. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 16
 - [ ] **L-chat-364** `chat` open, S: low perf: A 19,500-character question of one repeated word takes 13.74 s before any model call (0.86, 1.84, 5.3, 12.7 s at 2.5k, 5k, 10k, 19.5k: worse than linear). From harness audit 2026-12-06 row 17. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 17
-- [ ] **L-chat-365** `chat` open, S: low bug: Pressing a card with different arguments spends the real card: 409 `That card is for a different action.` and then the true press gets `That card is no longer waiting`. From harness audit 2026-12-06 row 18. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 18
 - [ ] **L-chat-366** `chat` open, S: low ux: Prompt composition reports `history_dropped: 3` when 40 turns were sent and 1 was kept. From harness audit 2026-12-06 row 20. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 20
 - [ ] **L-chat-367** `chat` open, S: low ux: "Regenerate from here" is covered until the answer is hovered: a real pointer click at the button's centre lands on `.msg-role-assistant` (opacity 1, 29.5x28). From harness audit 2026-12-06 row 26. Evidence: /tmp/claude-0/-home-user-tessellate/ddc79cd5-0c31-58d4-b82f-505846463c68/scratchpad/audit-1206-harness.md row 26
 

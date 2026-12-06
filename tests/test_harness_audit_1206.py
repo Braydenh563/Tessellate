@@ -194,3 +194,13 @@ def test_an_identical_waiting_card_is_reused_not_parked_again(monkeypatch, sessi
     _ran, cards = _run(monkeypatch, session, "delete notes 4 and 5", [calls, []])
     assert [c["arguments"]["note_id"] for c in cards] == [4, 5]
 
+
+def test_a_press_with_other_arguments_is_refused_without_spending_the_real_card() -> None:
+    # L-chat-365: the audit's sequence, a wrong press and then the true one.
+    from tessellate.ai import consent_store
+
+    consent_store.reset_for_tests()
+    key = consent_store.park({"label": "x", "tool": {"name": "delete_note", "arguments": {"note_id": 4}}})
+    assert consent_store.refusal_for_press(key, "delete_note", {"note_id": 9}) == "That card is for a different action."
+    assert consent_store.refusal_for_press(key, "delete_note", {"note_id": 4}) == ""
+    assert consent_store.refusal_for_press(key, "delete_note", {"note_id": 4}) == "That card is no longer waiting. Ask for it again."
