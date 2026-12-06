@@ -61,3 +61,16 @@ def reply(question: str, history: list[dict]) -> list[dict] | None:
         {"type": "answer", "delta": f"Cancelled: {what.rstrip('.')}. Nothing was changed."},
         {"type": "act", "cancel": True, "label": pending},
     ]
+
+
+def nothing_reply(question: str, history: list[dict]) -> list[dict] | None:
+    """"cancel that" or "undo that" with no card waiting and nothing to take back says so (L-chat-342): it
+    was answered from the notes ("Lecture was cancelled on Friday ..."). Other drop-words are left alone."""
+    from tessellate.ai import consent_store
+
+    low = " ".join(re.sub(r"[,.;:!?]+", " ", str(question or "").lower().replace("’", "'")).split())
+    if Dialogue.from_history(history).pending_act or consent_store.latest_undo():
+        return None
+    if not (says_cancel(question) and re.search(r"\b(?:cancel|undo)\b", low)) and not _UNDO.match(low):
+        return None
+    return [{"type": "answer", "delta": "Nothing is waiting to cancel, and there is nothing to undo."}]

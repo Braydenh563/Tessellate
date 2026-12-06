@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_goals, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web  # noqa: F401  # composer_walk is re-exported (tests/test_composer_boundary.py)
+from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_follow, composer_free, composer_goals, composer_notes, composer_plan, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web  # noqa: F401  # composer_walk is re-exported (tests/test_composer_boundary.py)
 from tessellate.ai.composer_study import Ctx, Reply
 
 # `composer_walk` is read as `composer_extra.composer_walk` (the front door the boundary test counts).
@@ -65,7 +65,7 @@ def start_it(ctx: Ctx) -> Reply | None:
 
 
 def answer(ctx: Ctx) -> Reply | None:
-    for first in (open_it, start_it, composer_switch.answer, composer_study.open_named, composer_goals.answer):
+    for first in (open_it, start_it, composer_switch.answer, composer_study.open_named, composer_goals.answer, composer_free.answer):
         if opened := first(ctx):
             return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):

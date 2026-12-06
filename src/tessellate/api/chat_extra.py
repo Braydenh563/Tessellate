@@ -148,6 +148,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return dropped
     if (undone := composer_cancel.undo_reply(session, typed, history)) is not None:
         return undone
+    if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
+        return nothing
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).
