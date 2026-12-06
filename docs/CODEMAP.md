@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9563, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13217, test files 3926, tests 27800, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9563, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13218, test files 3927, tests 27804, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9563)
 
@@ -27,9 +27,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `onSurface` | frontend/js/settings-body.js:289 |
-| `surfaceBuild` | frontend/js/settings-body.js:243 |
-| `surfaceFind` | frontend/js/settings-body.js:277 |
+| `onSurface` | frontend/js/settings-body.js:339 |
+| `surfaceBuild` | frontend/js/settings-body.js:293 |
+| `surfaceFind` | frontend/js/settings-body.js:327 |
 
 ### frontend/js/app.js (43)
 
@@ -847,16 +847,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:422 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:383 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:402 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:427 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:329 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:423 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:384 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:403 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:428 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:330 |
 | `switchTab` | frontend/js/navigation-tabs.js:4 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:265 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:246 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:256 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:235 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:266 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:247 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:257 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:236 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -5095,14 +5095,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docSpellNameKind` | frontend/js/documents-instruments.js:306 |
 | `docSpellRoot` | frontend/js/documents-instruments.js:371 |
 | `docSpellable` | frontend/js/documents-instruments.js:254 |
-| `docWordGoalKey` | frontend/js/documents-instruments.js:460 |
+| `docWordGoalKey` | frontend/js/documents-instruments.js:463 |
 | `docWordKnown` | frontend/js/documents-instruments.js:324 |
 | `docWordlistReady` | frontend/js/documents-instruments.js:215 |
 | `docWordlistReadyNow` | frontend/js/documents-instruments.js:238 |
-| `getDocWordGoal` | frontend/js/documents-instruments.js:464 |
-| `promptDocWordGoal` | frontend/js/documents-instruments.js:522 |
-| `renderDocStats` | frontend/js/documents-instruments.js:489 |
-| `setDocWordGoal` | frontend/js/documents-instruments.js:469 |
+| `getDocWordGoal` | frontend/js/documents-instruments.js:467 |
+| `promptDocWordGoal` | frontend/js/documents-instruments.js:525 |
+| `renderDocStats` | frontend/js/documents-instruments.js:492 |
+| `setDocWordGoal` | frontend/js/documents-instruments.js:472 |
 
 ### frontend/js/documents-json-schema.js (14)
 
@@ -16256,7 +16256,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/bulk` | POST | `bulk` | src/tessellate/api/routes_library_meta.py:42 |
 | `/bulk` | POST | `bulk_action` | src/tessellate/api/routes_learned.py:343 |
 | `/bulk` | POST | `bulk_edit_tags` | src/tessellate/api/routes_tags.py:107 |
-| `/bundle.js` | GET | `bundle` | src/tessellate/api/routes_bundle.py:43 |
+| `/bundle.js` | GET | `bundle` | src/tessellate/api/routes_bundle.py:61 |
 | `/capabilities` | GET | `capabilities` | src/tessellate/api/routes_capabilities.py:95 |
 | `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1385 |
 | `/changelog` | GET | `changelog` | src/tessellate/api/app.py:1387 |
@@ -16938,7 +16938,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13217)
+## Backend modules (13218)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26449,12 +26449,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:232 |
 | `update_bookmark` | src/tessellate/api/routes_bookmarks.py:213 |
 
-### src/tessellate/api/routes_bundle.py (2)
+### src/tessellate/api/routes_bundle.py (3)
 
 | Name | File:line |
 |---|---|
-| `_bundle` | src/tessellate/api/routes_bundle.py:28 |
-| `bundle` | src/tessellate/api/routes_bundle.py:44 |
+| `_bundle` | src/tessellate/api/routes_bundle.py:46 |
+| `_line_map` | src/tessellate/api/routes_bundle.py:29 |
+| `bundle` | src/tessellate/api/routes_bundle.py:62 |
 
 ### src/tessellate/api/routes_capabilities.py (3)
 
@@ -34389,7 +34390,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27800)
+## Tests (27804)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37743,6 +37744,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_support_email.py | 5 |
 | tests/test_surface_fill_nested.py | 1 |
 | tests/test_surface_idle_park.py | 3 |
+| tests/test_surface_park_listeners.py | 4 |
 | tests/test_surface_scripts.py | 12 |
 | tests/test_surface_template_budget.py | 3 |
 | tests/test_surface_templates.py | 11 |
