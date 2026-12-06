@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- 'move X to <day>' reschedules, never files under a day. L-chat-328.
 - Tighten the complexity ratchet to the measured count. L-general-167.
 - Bound the surface templates' bytes. L-general-159.
 - Ratchet the count of JS functions over 100 lines. L-general-168.
