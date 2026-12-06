@@ -10,7 +10,7 @@ def _tail():
 
 def test_the_librarys_first_arrival_fetches_the_rest_of_the_bundle_and_the_editor_in_idle():
     tail = _tail()
-    assert "lazyBundleUrl(LAZY_MODULES.library)" in tail  # one url, the one ensureModule asks for (L-general-143)
+    assert "lazyBundleRuns(LAZY_MODULES.library)" in tail  # one url, the one ensureModule asks for (L-general-143)
     assert '"/vendor/codemirror/codemirror.min.js"' in tail
     assert 'priority: "low"' in tail
     assert "requestIdleCallback" in tail

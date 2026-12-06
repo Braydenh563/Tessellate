@@ -44,9 +44,9 @@ def _bundle(names: tuple[str, ...]) -> tuple[bytes, bytes]:
 def bundle(request: Request, f: str = "") -> Response:
     names = tuple(f.split(","))
     if not f or len(names) > _MAX_FILES or not all(_NAME.match(n) for n in names):
-        raise HTTPException(400, "bad file list")
+        raise HTTPException(400, "That list of files is not valid.")
     if not all((FRONTEND_DIR / "js" / n).is_file() for n in names):
-        raise HTTPException(404, "unknown file")
+        raise HTTPException(404, "One of those files is not part of the app.")
     body, packed = _bundle(names)
     headers = {"Cache-Control": "public, max-age=31536000, immutable", "Vary": "Accept-Encoding"}
     if "gzip" in request.headers.get("accept-encoding", ""):

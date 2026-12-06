@@ -471,56 +471,41 @@ function onDomReady(fn) {
 ensureModule.waits = {};
 ensureModule.when = (name) => new Promise((done) => (ensureModule.ready.has(name) ? done(true) : (ensureModule.waits[name] ||= []).push(done)));
 
-//: The library bundle (documents and the list; the boards, d3 and the whiteboard files are `boards`, fetched on a first board) is
-//: not fetched at boot at all (perf 1031 row 21, PF4: 103 scripts and 6.5 MB
-//: parsed in the first nine seconds on a tab that opened nothing). It is warmed
-//: after the person first touches the page, and only with four cores or more
-//: and no data saving (audit 1030 Y16); a visit to a surface that needs it
-//: fetches it on the spot (`ensureModule`). One file at a time, the graph's
-//: first, each after 2.5 s without a press (INBOX 1516: a tab switch ran twenty).
-function warmLibraryAfterInput() {
-  if (navigator.connection?.saveData || (navigator.hardwareConcurrency || 2) < 4) return;
-  let calmAt = 0;
-  //: Stylesheets stay out (library-lazy.css restyled the Dashboard), all but a script's own: value-field.js upgrades every
-  //: slider as it runs, and without value-field.css the graph options' readouts grew their rows to 51px (2026-11-29).
-  const all = [...LAZY_MODULES.graph, ...LAZY_MODULES.library];
-  const stem = (f) => f.slice(f.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
-  const scripts = new Set(all.filter((f) => f[1] > "c").map(stem));
-  const files = all.filter((f) => f[1] > "c" || scripts.has(stem(f)));
-  //: Marked as the warm-up's (L-general-109): a stand-in it calls as it runs waits for a visit instead of
-  //: fetching the rest of the bundle and its stylesheets (`installStandIns`). lazyScript appends the tag now.
-  const warmFile = (file) => {
-    const load = lazyScript(file);
-    if (document.head.lastElementChild?.src?.includes(file)) document.head.lastElementChild.dataset.warm = "";
-    return load;
-  };
-  //: Calm is asked again in an idle slot, just before the file: a file's eval
-  //: is 50 to 200 ms at 4x CPU, and one that started as a pane opened landed
-  //: inside its first show (graph.js in Settings -> Data, L-world-class-355).
-  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 0));
-  const warmNext = () =>
-    Date.now() < calmAt ? setTimeout(warmNext, 600) : idle(() => (Date.now() < calmAt ? setTimeout(warmNext, 600) : files[0] && warmFile(files.shift()).then(() => setTimeout(warmNext, 600))));
-  const warm = (event) => {
-    //: Typing the password is not the person arriving: the lock screen is over
-    //: the page until they are in.
-    if (event.target?.closest?.("#lock-overlay")) return;
-    calmAt || setTimeout(warmNext);
-    calmAt = Date.now() + 2500;
-  };
-  //: `click` too: a screen reader's activation is a click with no pointerdown.
-  for (const type of ["pointerdown", "keydown", "click"]) window.addEventListener(type, warm, { capture: true, passive: true });
-}
-warmLibraryAfterInput();
 
 //: One helper for the three "fetch it before it is wanted" doors: `bundle` is
 //: fetched the first time `type` reaches a target matching `selector`.
+//: `bundle` may be a function, run in place of `ensureModule`.
 function warmOnFirst(type, selector, bundle) {
   document.addEventListener(type, function warm(event) {
     if (!event.target?.closest?.(selector)) return;
     document.removeEventListener(type, warm);
-    ensureModule(bundle);
+    typeof bundle === "function" ? bundle() : ensureModule(bundle);
   });
 }
+//: **Graph and Library code on intent, never in idle** (L-general-154, hub decision 2026-12-06): an idle warm after the first
+//: touch pulled the graph bundle, d3 and the library bundle into a session that only wrote notes (25 requests, 220 KB after one
+//: focus of the note box). The pointer or focus reaching a tab's button or page starts its bundle, so the press finds it in flight.
+for (const type of ["pointerover", "focusin"]) {
+  warmOnFirst(type, "#tab-btn-graph, #tab-graph", "graph");
+  warmOnFirst(type, "#tab-btn-library, #tab-library", "libraryList");
+  //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
+  //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).
+  warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()));
+}
+//: **The Diagram builder's doors warm Mermaid** (L-ui-modernisation-345, hub decision 2026-12-06): the dialog paints in about 30 ms,
+//: then Mermaid's first compile in the drawing frame was one 105 to 181 ms task. Its doors (Ctrl+K, the "/" menus, Quick access, the
+//: Library's New diagram, a board's Insert) are rows named for it, so the pointer or focus reaching one compiles it while it travels.
+function warmOnLabel(pattern, run) {
+  const types = ["pointerover", "focusin"];
+  const warm = (event) => {
+    const row = event.target?.closest?.('button, a, [role="option"], [role="menuitem"]');
+    if (!row || !pattern.test(row.textContent)) return;
+    types.forEach((type) => document.removeEventListener(type, warm, true));
+    run();
+  };
+  types.forEach((type) => document.addEventListener(type, warm, true));
+}
+warmOnLabel(/Diagram builder|New diagram/, () => ensureModule("mermaid").then((ok) => ok && window.mermaidRequest?.("flowchart TD\n  A")));
 //: The chat turn's code is fetched while the person types, so Send finds it in.
 warmOnFirst("focusin", "#chat-input", "chatTurn");
 //: The popup agent's box takes typing for commands too, so its turn is fetched at the first key, not the first focus.
@@ -543,3 +528,32 @@ installStandIns({ chatList: ["loadConversationList", "openConversation"] });
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });
+
+//: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
+//: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the
+//: run) naming the files and a hash of their stamps (the cache key); one already loaded stays out of it.
+function lazyBundleRuns(files) {
+  const runs = [];
+  let cur = [];
+  for (const f of [...files, ""]) {
+    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) cur.push(f);
+    else if (cur.length) (runs.push(cur), (cur = []));
+  }
+  return runs.filter((js) => js.length >= 4).map((js) => {
+    let h = 0;
+    for (const c of js.map(lazyAssetStamp).join()) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+    return { js, url: `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}` };
+  });
+}
+function lazyFiles(files) {
+  const first = new Map(lazyBundleRuns(files).map((run) => [run.js[0], run]));
+  return files.map((f) => {
+    const run = first.get(f);
+    if (run) {
+      const one = lazyScript(run.url, 1);
+      for (const g of run.js) lazyFileLoads.set(g, one);
+      one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
+    }
+    return lazyScript(f);
+  });
+}

@@ -126,6 +126,9 @@ def test_no_network_and_no_app_imports():
     # tessellate.ai.recognise_around (2026-12-06, L-chat-315): a unit of days around a day, the same rule, checked below.
     layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units", "tessellate.ai.recognise_around"}
     assert names <= {"__future__", "re", "dataclasses", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre"} | layers, names
+    # tessellate.ai.recognise_holidays (L-chat-326): the holiday prepositions moved out of recognise_windows to keep it under its size cap, same layer.
+    assert imported("src/tessellate/ai/recognise_years.py") <= {"__future__", "datetime"}
+    assert imported("src/tessellate/ai/recognise_holidays.py") <= {"__future__", "re", "datetime", "tessellate.core.lazyre"}
     assert imported("src/tessellate/ai/recognise_around.py") <= {"__future__", "re", "calendar", "datetime", "tessellate.core.lazyre"}
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
@@ -133,7 +136,7 @@ def test_no_network_and_no_app_imports():
     windows = imported("src/tessellate/ai/recognise_windows.py")
     # "holidays" (MIT, offline calendar tables, imported lazily) is the one outside
     # name allowed: the test guards against network and app imports, and it has neither.
-    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "holidays", "tessellate.core.lazyre", "tessellate.ai.recognise_around"}, windows
+    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "holidays", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
     assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
 
 

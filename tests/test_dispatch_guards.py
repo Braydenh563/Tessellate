@@ -144,3 +144,13 @@ def test_a_read_whose_result_is_already_held_is_answered_with_a_pointer(session)
     assert events == [{"type": "tool", "label": "↩︎ count notes, already read", "ok": True}]
     assert _told(state)["already_done"] is True
     assert state.tool_failures == {}
+
+
+def test_a_parked_card_is_audited_with_the_model(session):
+    """L-general-148: a parked proposal leaves an audit row naming the tool and the model."""
+    from tessellate.core.database_models_more import AuditLog
+
+    state = _TurnState(messages=[], offered=[], parked={})
+    _dispatch(session, _plan(), state, {"name": "delete_document", "arguments": {"id": 1}})
+    row = session.query(AuditLog).filter(AuditLog.action == "ai_parked").one()
+    assert row.actor.startswith("ai:delete_document@") and "delete_document" in (row.detail or "")

@@ -124,7 +124,6 @@ class Space(Base):
     name: Mapped[str] = mapped_column(String, nullable=False)
     icon: Mapped[str] = mapped_column(String, nullable=False, default="ph-circles-four")
     #: Keep this space's contents out of "All spaces".
-    #:
     #: Asked for directly: "how do I hide a specific space's notes and
     #: images/documents etc, all the content from the 'all spaces' space if I
     #: wish??" There was no way, `Space` carried only id/name/icon, and
@@ -219,8 +218,7 @@ def _add_workspace_filter(execute_state):
                     )
                 )
 
-#: `session.info` key that lets a block read binned documents and reminders
-#: (`entry/bin.including_binned`).
+#: `session.info` key that lets a block read binned documents and reminders (`entry/bin.including_binned`).
 INCLUDE_BINNED = "include_binned"
 
 

@@ -1636,24 +1636,6 @@ function lazyScript(file, bare) {
   return lazyFileLoads.get(file);
 }
 
-//: **A bundle's scripts in one request** (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
-//: The url names the files and a hash of their stamps (the cache key); one already loaded (d3) stays out of it.
-function lazyBundleUrl(files) {
-  const js = files.filter((f) => f.endsWith(".js") && !lazyFileLoads.has(f));
-  let h = 0;
-  for (const c of js.map(lazyAssetStamp).join()) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-  return js.length < 4 ? "" : `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}`;
-}
-function lazyFiles(files) {
-  const url = lazyBundleUrl(files);
-  if (url) {
-    const one = lazyScript(url, 1);
-    for (const f of files) if (f.endsWith(".js") && !lazyFileLoads.has(f)) lazyFileLoads.set(f, one);
-    one.then((ok) => ok || files.forEach((f) => lazyFileLoads.get(f) == one && lazyFileLoads.delete(f)));
-  }
-  return files.map((f) => lazyScript(f));
-}
-
 //: Bundles whose every file has run. A bundle's real functions replace their stand-ins file by file,
 //: so a caller in the gap between can reach one whose neighbours have not run yet (the edit form's
 //: `mountGutterFor` before `docGutterPref`, note-edit-panels.js).
@@ -1849,10 +1831,8 @@ function installStandIns(table) {
       // A name this file (or another that always loads) already defines is that
       // file's, and must not be shadowed.
       if (typeof window[name] === "function") continue;
-      //: **Not from a file the idle warm-up runs** (L-general-109): it reached a name whose file had not run yet and
-      //: fetched the rest of the bundle with its stylesheets at once (documents-focus.js's toolbars: 373ms at 4x, idle).
       const standIn = (...args) =>
-        (document.currentScript?.hasAttribute("data-warm") ? ensureModule.when : ensureModule)(module).then(() => {
+        ensureModule(module).then(() => {
           const real = window[name];
           //: The module failed to load (offline, or the file is gone). Calling
           //: the stand-in again here would recurse forever, so this is where it stops.
@@ -1866,6 +1846,6 @@ function installStandIns(table) {
 installStandIns(LAZY_ENTRY_POINTS);
 //: Fetched soon after boot, not on first use: the outbox is for the moment
 //: the server is gone, when no script can be fetched (quick-note.js).
-//: The library bundle is warmed after the first touch (lazy-entries.js), not here.
+//: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
 //: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
 setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000);

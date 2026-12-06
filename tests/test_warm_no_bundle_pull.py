@@ -1,4 +1,4 @@
-"""The library warm-up fetches one file at a time and no stylesheet (L-general-109).
+"""A warmed file waits for its bundle and fetches no stylesheet (L-general-109); bundles warm on intent (L-general-154).
 
 The owner's lag log: `input 376ms ... pointerover on span.status-zone in #status-bar`
 on an idle dashboard. Traced at 4x CPU (scratchpad probe, Atlas shown): the
@@ -96,35 +96,69 @@ def test_the_wait_ends_when_a_visit_runs_the_bundle():
 
 
 @_NODE
-def test_a_stand_in_called_by_a_warmed_file_waits_and_fetches_nothing():
-    """documents-focus.js's toolbars reached a stand-in as the warm-up ran it; that pulled the bundle (373ms, idle)."""
+def test_a_stand_in_fetches_its_bundle_and_the_idle_warm_is_gone():
+    """L-general-154: the idle warm-up (and its `data-warm` tag) is replaced by intent, so every stand-in call fetches."""
     app = _app_js()
     start = app.find("\nfunction installStandIns(table) {")
     assert start > 0, "installStandIns is gone from app.js"
     body = app[start : app.index("\n}\n", start) + 3]
     script = (
         "const window = globalThis; const log = [];\n"
-        "const document = { currentScript: null };\n"
         "function ensureModule(m) { log.push('fetch ' + m); return Promise.resolve(true); }\n"
-        "ensureModule.when = (m) => (log.push('wait ' + m), new Promise(() => {}));\n"
         "function lazyLoadFailed() {}\n"
         + body
         + "installStandIns({ library: ['initMarkdownToolbars'] });\n"
-        "document.currentScript = { hasAttribute: (a) => a === 'data-warm' };\n"
-        "initMarkdownToolbars();\n"
-        "document.currentScript = { hasAttribute: () => false };\n"
-        "initMarkdownToolbars();\n"
-        "document.currentScript = null;\n"
         "initMarkdownToolbars();\n"
         "process.stdout.write(JSON.stringify(log));"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
-    assert json.loads(out) == ["wait library", "fetch library", "fetch library"]
-
-
-def test_the_warm_up_marks_each_file_it_fetches():
-    """The stand-in tells a warmed file's call apart by its tag's `data-warm`, set as the warm-up appends it."""
+    assert json.loads(out) == ["fetch library"]
     entries = (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8")
-    assert "warmFile(files.shift())" in entries
-    assert 'document.head.lastElementChild.dataset.warm = ""' in entries
-    assert 'document.currentScript?.hasAttribute("data-warm") ? ensureModule.when : ensureModule' in _app_js()
+    assert "warmLibraryAfterInput" not in entries and "data-warm" not in app
+
+
+@_NODE
+def test_graph_and_library_bundles_warm_on_intent_only():
+    """L-general-154: a note box's focus fetched the graph bundle and d3; only the tab's button or page starts its bundle."""
+    entries = (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8")
+    start = entries.index("//: `bundle` may be a function")
+    body = entries[start : entries.index('warmOnFirst("focusin", "#chat-input"', start)]
+    script = (
+        "const log = []; const handlers = [];\n"
+        "const document = { addEventListener: (t, f) => handlers.push([t, f]), removeEventListener: (t, f) => {\n"
+        "  const i = handlers.findIndex((h) => h[0] === t && h[1] === f); if (i >= 0) handlers.splice(i, 1); } };\n"
+        "function ensureModule(m) { log.push(m); return Promise.resolve(true); }\n"
+        "const window = { loadCodeMirror: () => log.push('codemirror') };\n"
+        + body
+        + "const fire = (type, sel) => handlers.filter((h) => h[0] === type).forEach((h) => h[1]({ target: { closest: (s) => s.split(', ').includes(sel) } }));\n"
+        "fire('focusin', '#entry-content'); fire('pointerover', '#quick-note-text'); log.push('|');\n"
+        "fire('pointerover', '#tab-btn-graph'); fire('pointerover', '#tab-btn-graph'); fire('focusin', '#tab-library');\n"
+        "fire('pointerover', 'li[data-id] button[title=\"Edit this note\"]');\n"
+        "setTimeout(() => process.stdout.write(JSON.stringify(log)));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
+    # L-ui-modernisation-335: a note's Edit button starts the editor's bundle and engine before the press.
+    assert json.loads(out) == ["|", "graph", "libraryList", "library", "codemirror"]
+
+
+@_NODE
+def test_a_diagram_builder_door_compiles_mermaid_on_intent():
+    """L-ui-modernisation-345: Mermaid's first compile (105 to 181 ms) landed after the builder's press; a row named for it starts it."""
+    entries = (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8")
+    start = entries.index("function warmOnLabel(")
+    body = entries[start : entries.index("//: The chat turn's code", start)]
+    script = (
+        "const log = []; const handlers = [];\n"
+        "const document = { addEventListener: (t, f) => handlers.push([t, f]), removeEventListener: (t, f) => {\n"
+        "  const i = handlers.findIndex((h) => h[0] === t && h[1] === f); if (i >= 0) handlers.splice(i, 1); } };\n"
+        "function ensureModule(m) { log.push(m); return Promise.resolve(true); }\n"
+        "const window = { mermaidRequest: (s) => log.push('draw ' + s.split('\\n')[0]) };\n"
+        + body
+        + "const row = (text) => ({ target: { closest: () => ({ textContent: text }) } });\n"
+        "const fire = (type, ev) => handlers.filter((h) => h[0] === type).forEach((h) => h[1](ev));\n"
+        "fire('pointerover', row('Calculator')); fire('pointerover', { target: { closest: () => null } }); log.push('|');\n"
+        "fire('focusin', row('ph:flow-arrow Diagram builder')); fire('pointerover', row('New diagram'));\n"
+        "setTimeout(() => process.stdout.write(JSON.stringify(log)));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
+    assert json.loads(out) == ["|", "mermaid", "draw flowchart TD"]

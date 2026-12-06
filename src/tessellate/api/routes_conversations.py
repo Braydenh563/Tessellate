@@ -1137,7 +1137,7 @@ def _may_become(card: dict, outcome: str) -> bool:
     return state == "done" and not card.get("outcome") and not card.get("done")
 
 
-def _apply_outcome(card: dict, body: ActOutcomeBody) -> None:
+def _apply_outcome(card: dict, body: ActOutcomeBody, session: Session) -> None:
     """The server-side effect of an outcome: spend the offer's id, keep the result and Undo, or decline the parked card."""
     key = card.get("consent_id") or ""
     if body.outcome == "done" and card.get("type") == "offer":
@@ -1149,6 +1149,8 @@ def _apply_outcome(card: dict, body: ActOutcomeBody) -> None:
         card["undo"] = [step for step in (result.get("undo") or []) if isinstance(step, dict)]
     elif body.outcome == "cancelled":
         consent_store.decline(key)
+        #: The press of Cancel is audited like a typed no (L-general-148).
+        log_action(session, "ai_declined", "chat", detail=f"{str(card.get('label') or '')[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
 
 
 @router.put("/{conversation_id}/turns/{index}/acts/{n}")
@@ -1174,7 +1176,7 @@ def set_turn_act_outcome(
         return {"saved": True, "state": body.outcome}
     if not _may_become(card, body.outcome):
         raise HTTPException(status_code=409, detail="That card was already answered.")
-    _apply_outcome(card, body)
+    _apply_outcome(card, body, session)
     card["outcome"] = body.outcome
     conversations_repo.set_quietly(session, conversation, messages=json.dumps(messages))
     session.commit()

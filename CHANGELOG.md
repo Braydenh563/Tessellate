@@ -7,6 +7,30 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Span pinning split out of _pin. L-chat-331.
+- The pet-by-kind rewrite in its own module. L-chat-329.
+- Quoted spans are the note's own words, with a fixture lint. L-chat-330.
+- The Diagram builder's doors compile Mermaid on intent. L-ui-modernisation-345.
+- A note's Edit button warms the editor's bundle and engine. L-ui-modernisation-335.
+- Graph, library and the editor warm on intent, never in idle. L-general-154.
+- Chat turn tasks measured under 100 ms; end-of-turn focus does not scroll. L-ui-modernisation-353.
+- Notes first page is a screenful, filter folds kept, capture focus does not scroll. L-ui-modernisation-336.
+- Sweep drives every documents row into the tray, a note and a board. L-documents-176.
+- The boards bundle loads again, so opening and leaving a board adds no listeners. L-general-156.
+- Test that a frame row names the slow animation callback. L-general-162.
+- Dock fold skips docks that are not shown. L-general-165.
+- Go to symbol on Ctrl+Alt+O and a settable run time limit. L-documents-168.
+- Audit parked proposals, pressed Cancel and the undo batch with the model. L-general-148.
+- Measured in the running app. L-documents-177.
+- A selection of blocks moves as one. L-documents-178.
+- The desktop companion's idle tweens between its shipped frames. L-ui-modernisation-368.
+- Frame carries the window; "that week" reads the coming date; no chip repeats the ask; "9 Nov to 14 Nov" keeps one year. L-chat-327.
+- Window grammar reads lead-ins and open "from" forms; "during last week" is the calendar week. L-chat-326.
+- "when did I last" reads done lines only; a later clause's day stays in its clause. L-chat-321.
+- Money sums add only the asked item's paid amounts; one Which is higher rule. L-chat-320.
+- Tests updated where their stated intent moved. L-chat-333.
+- No connector between unrelated notes; "your only note" only when it is. L-chat-332.
+- A title-only note is not told in "the latest" chronology; the topic lead uses composer_rank.by_tier. L-chat-318.
 - One idle callback per beat. L-general-166.
 - Each running model request is its own row with a Stop. L-general-149.
 - Polling access lines and repeat run lines stay out of the kept log; the pane prints the oldest kept record. L-general-146.

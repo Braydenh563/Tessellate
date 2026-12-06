@@ -125,6 +125,16 @@
     return [docLivePlugin(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docMermaidField(CM), docMathRender.graphField(CM), docMathRender.baseField(CM), docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
   }
 
+  //: The stretch that differs between two texts: common head length, common tail length.
+  function docLiveDiff(old, next) {
+    const room = Math.min(old.length, next.length);
+    let from = 0;
+    while (from < room && old.charCodeAt(from) === next.charCodeAt(from)) from += 1;
+    let tail = 0;
+    while (tail < room - from && old.charCodeAt(old.length - 1 - tail) === next.charCodeAt(next.length - 1 - tail)) tail += 1;
+    return { from, tail, old, next };
+  }
+
   //: **A drag handle for a Live block** (audit 1102 DX29; Notion's grip). Beside
   //: the block under the pointer a grip appears in the page margin; dragging it
   //: and letting go moves the whole block (a paragraph, a list item with what is
@@ -208,8 +218,11 @@
           if (!line.text.trim()) return;
           this.seen = line.from;
           const text = docStr(doc);
-          let edit = docBlockMoveEdit(text, line.from, 1);
-          if (!edit || edit.noop) edit = docBlockMoveEdit(text, line.from, -1);
+          const sel = view.state.selection.main;
+          const many = !sel.empty && line.to >= sel.from && line.from <= sel.to;
+          const move = (d) => (many ? docRangeMoveEdit(text, sel.from, sel.to, d) : docBlockMoveEdit(text, line.from, d));
+          const edit = [move(1), move(-1)].find((e) => e && !e.noop) || null;
+          this.range = many && edit ? { from: sel.from, to: sel.to } : null;
           if (!edit || edit.noop || !edit.unit) return this.hide();
           const box = view.coordsAtPos(edit.unit.from);
           if (!box) return this.hide();
@@ -226,7 +239,7 @@
           if (event.button !== 0 || !this.unit) return;
           //: Not a text press: the editor keeps its focus and its caret.
           event.preventDefault();
-          this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, drag: false, unit: this.unit, text: docStr(this.view.state.doc) };
+          this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, drag: false, unit: this.unit, range: this.range, text: docStr(this.view.state.doc) };
           this.plan = null;
           try {
             this.el.setPointerCapture(event.pointerId);
@@ -240,21 +253,23 @@
         planFor(drop) {
           const press = this.press;
           let text = press.text;
-          let at = press.unit.from;
+          let at = press.range ? press.range.from : press.unit.from;
           let edge = null;
           let steps = 0;
           const delta = drop > at ? 1 : -1;
+          let span = press.range;
           while (steps < 500) {
-            const edit = docBlockMoveEdit(text, at, delta);
+            const edit = span ? docRangeMoveEdit(text, span.from, span.to, delta) : docBlockMoveEdit(text, at, delta);
             if (!edit || edit.noop) break;
             if (delta > 0 ? drop < edit.hopTo : drop > edit.hopFrom) break;
             text = text.slice(0, edit.from) + edit.insert + text.slice(edit.to);
             if (delta > 0 && drop >= edit.to) drop += edit.insert.length - (edit.to - edit.from);
             at = edit.caret;
+            if (span) span = { from: edit.selFrom, to: edit.selTo };
             edge = delta > 0 ? edit.hopTo : edit.hopFrom;
             steps += 1;
           }
-          return { text, at, edge, steps };
+          return { text, at, edge, steps, span };
         }
 
         drag(event) {
@@ -293,16 +308,10 @@
           if (!press.drag || !plan || !plan.steps || view.state.doc.length !== press.text.length) return;
           //: The move is a swap of text the document already has, so the change is
           //: the stretch that differs: one edit, one transaction, one Undo.
-          const old = press.text;
-          const next = plan.text;
-          const room = Math.min(old.length, next.length);
-          let from = 0;
-          while (from < room && old.charCodeAt(from) === next.charCodeAt(from)) from += 1;
-          let tail = 0;
-          while (tail < room - from && old.charCodeAt(old.length - 1 - tail) === next.charCodeAt(next.length - 1 - tail)) tail += 1;
+          const { from, tail, old, next } = docLiveDiff(press.text, plan.text);
           view.dispatch({
             changes: { from, to: old.length - tail, insert: next.slice(from, next.length - tail) },
-            selection: { anchor: plan.at },
+            selection: plan.span ? { anchor: plan.span.from, head: plan.span.to } : { anchor: plan.at },
             userEvent: "move.line",
           });
         }

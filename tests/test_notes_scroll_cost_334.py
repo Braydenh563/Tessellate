@@ -33,7 +33,8 @@ def test_meta_fit_waits_once_per_draw():
 def test_menu_close_on_scroll_is_one_per_frame():
     js = app_js_text()
     assert re.search(r"function closeActionMenusOnScroll\(event\) \{\s*menuScrollTarget = event\.target;", js)
-    assert "requestAnimationFrame" in _body(js, "function closeActionMenusOnScroll(event)")
+    # afterFrames (prefs.js) is requestAnimationFrame; the wake-source refactor moved the call onto it. Intent unchanged: one per frame.
+    assert re.search(r"requestAnimationFrame|afterFrames\(", _body(js, "function closeActionMenusOnScroll(event)"))
 
 
 def test_meta_fit_observer_reads_nothing_and_skips_a_width_it_has_fitted():

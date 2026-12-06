@@ -476,9 +476,8 @@ def _titled_any(views: list, obj: list[str]):  # noqa: ANN202
 
 
 def _yours(thing: str) -> str:
-    """"my Q1 running goal" said back is "your Q1 running goal"."""
-    swap = {"my": "your", "mine": "yours", "me": "you", "i": "you", "myself": "yourself"}
-    return re.sub(r"\b(?:my|mine|me|i|myself)\b", lambda m: swap[m.group(0).lower()], thing, flags=re.I)
+    """"my Q1 running goal" said back is "your Q1 running goal" (the one shifter, L-chat-331)."""
+    return realise.shift_person(thing)
 
 
 def _titled_for(view, obj: list[str]) -> bool:  # noqa: ANN001

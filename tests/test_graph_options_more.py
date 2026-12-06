@@ -1,4 +1,4 @@
-"""L-graph-50: the map options panel's first screen is the View and the
+"""Source text: the panel's fold order is markup and builder order, which needs a browser to see; the source pins it. L-graph-50: the map options panel's first screen is the View and the
 actions; the six folds sit behind one closed "More"."""
 import re
 from pathlib import Path

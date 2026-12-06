@@ -34,7 +34,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from tessellate.ai import recognise_questions
+from tessellate.ai import realise, recognise_questions
 from tessellate.core import clock
 from tessellate.search import query as query_understanding
 
@@ -338,10 +338,8 @@ _PROFESSIONAL = (
 
 def _you(value: str) -> str:
     """A note's first-person value said to the person who wrote it ("my
-    sister" is "your sister"), never spliced in as written."""
-    for first, second in ((r"\bI am\b", "you are"), (r"\bI'm\b", "you are"), (r"\bI\b", "you"), (r"\bmy\b", "your"), (r"\bmine\b", "yours"), (r"\bme\b", "you")):
-        value = re.sub(first, second, value)
-    return value
+    sister" is "your sister"), never spliced in as written: the one shifter (L-chat-331)."""
+    return realise.shift_person(value)
 
 
 def older_line(replaced: list[Replaced], *, voice: str = "natural", today: date | None = None, seed: int = 0) -> str:

@@ -80,8 +80,7 @@ _BASE = {
     #: two words between directly giving me what I can see from the notes
     #: on the right ... feels like the response is completely useless").
     #: Each a full clause, each from the dates or the notes, never a guess;
-    #: several wordings, picked by the question, so answers do not all read
-    #: the same.
+    #: several wordings, picked by the question, so answers do not all read the same.
     "gap": ("{gap} later, ", "{gap} on, ", "after {gap}, "),
     #: A note told as what happened (the owner, 2026-10-11): its event re-said
     #: from today, then its facts in one flowing sentence, never label lines.
@@ -650,8 +649,7 @@ _ASKS = {
 }
 
 
-#: A question that opens with none of these is a topic ("games notes"):
-#: an overview.
+#: A question that opens with none of these is a topic ("games notes"): an overview.
 _ASKED = lazy_compile(r"^(?:what|what's|whats|when|who|whom|whose|how|how's|do|does|did|is|are|was|were|where|why|which|can|could|should|will|have|has|had|tell|show|list|give|any)\b"
                     r"|^(?:the )?(?:latest|newest|most recent|news|updates?) (?:on|about|with)\b", re.I)
 
@@ -1086,7 +1084,7 @@ def _fresh(written: date | None) -> bool:
 def _second_person(text: str, written: date | None = None) -> str:
     """The writer's words said to them: "I'm doing" to "you're doing", and a
     diary line with no subject ("Went to the range") given its "you"."""
-    text = realise.shift_person(text)
+    text = realise.mend_splice(realise.shift_person(text))
     if _DOING_NOW.match(text):
         #: "thinking of buying the mouse": what the writer was doing then,
         #: or still is when the note is recent.
@@ -1120,9 +1118,11 @@ _SUBJECT_STEMS: ContextVar[frozenset] = ContextVar("digest_subject_stems", defau
 #: wrong is not quoted, one pinned is said as theirs.
 _KNOWN: ContextVar = ContextVar("digest_known", default=None)
 _PIN = lazy_compile(
-    r"\b(?P<pre>(?:before|by|until|in|from) )?(?:the (?P<nth>\d{1,2})(?:st|nd|rd|th) of )?(?P<which>next|this|last) (?P<unit>week|month|weekend)\b",
+    r"\b(?P<pre>(?:before|by|until|in|from) )?(?:the (?P<nth>\d{1,2})(?:st|nd|rd|th) of )?(?P<which>next|this|last) (?P<unit>week|month|weekend)\b(?! of\b)",
     re.I,
 )
+#: "the last week of term", "the next month of training": a span of something else, not a day to pin (L-chat-331).
+_OF_SOMETHING = lazy_compile(r"^\s+of\b", re.I)
 
 
 def _pin(text: str, written: date) -> str:
@@ -1164,11 +1164,17 @@ def _pin(text: str, written: date) -> str:
             return gone[-1]
         return f"{pre}the week of {_day(monday, today)}"
 
-    text = _PIN.sub(said, text)
-    #: "Trimmed my first bowl today", written 2 September, is "on 2
-    #: September"; under that day's own label the day is dropped (`_lines`).
+    text, planned = _pin_spans(_PIN.sub(said, text), written, today, gone)
+    return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
+
+
+def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[str, bool]:
+    """"Trimmed my first bowl today", written 2 September, is "on 2
+    September"; under that day's own label the day is dropped (`_lines`).
+    The flag says a gone tomorrow or tonight was pinned: a plan, said as one."""
+    planned = False
     for found in reversed(_spans(text, written)):
-        if _in_a_title(text, found):
+        if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]):
             continue
         if found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and _RELATIVE_TIME.match(found.text))):
             day = found.value.date() if isinstance(found.value, datetime) else found.value
@@ -1181,8 +1187,19 @@ def _pin(text: str, written: date) -> str:
             if day < today:
                 gone.append(_when_gone(on, day, today))
                 on = gone[-1]
+                planned = planned or bool(re.match(r"(?:tomorrow|tonight|later today)\b", found.text, re.I))
             text = f"{text[:found.start].rstrip()} {on}{text[found.end:]}"
-    return _said_gone(_pin_weekdays(text, written, today, gone), gone)
+    return text, planned
+
+
+#: A plain present verb after the writer: "you start", "I finish" (not "you were", "you started").
+_PLAIN_DOING = lazy_compile(r"\b(I|you) (?!(?:am|are|was|were|had|have|has|will|would|could|should|can|did|do|does|might|must|may|need|want|plan|still|just|also|never)\b)([a-z]+)\b(?<!ed)(?<!'s)", re.I)
+
+
+def _was_going(text: str) -> str:
+    """"Tomorrow I start the first one" in a note of 20 October, read in December: that start
+    was a plan, said as one ("you were going to start"), not a present that is no longer true (L-chat-331)."""
+    return _PLAIN_DOING.sub(lambda m: f"{m.group(1)} {'was' if m.group(1) == 'I' else 'were'} going to {m.group(2)}", text, count=1)
 
 
 def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
@@ -1239,7 +1256,9 @@ def _said_gone(text: str, gone: list[str]) -> str:
         return text
     text = re.sub(r"\b(is|are|am)\b", lambda m: _COPULA_PAST[m.group(1).lower()], text)
     phrase = gone[0]
-    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text:
+    #: Only a day of the first clause leads: "you skipped gym, knee hurts after the run yesterday" keeps the
+    #: run's day where it is, never as the day of the skip (L-chat-321).
+    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text and not re.search(r"[,;]", text[: text.index(phrase)]):
         rest = re.sub(r"\s{2,}", " ", text.replace(f" {phrase}", "", 1)).strip(" ,")
         return f"{phrase}, {rest[:1].lower()}{rest[1:]}"
     for phrase in gone:

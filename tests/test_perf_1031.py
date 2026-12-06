@@ -158,17 +158,12 @@ def test_the_open_suggestions_panel_is_redrawn_at_most_every_400ms_while_typing(
 
 def test_the_library_bundle_is_not_fetched_at_boot_or_by_the_password():
     # 103 scripts and 6.5 MB decoded in the first nine seconds on a tab that opened
-    # nothing; now 85 and 3.6 MB. Typing the password is on the lock screen.
+    # nothing; now 85 and 3.6 MB. L-general-154: no idle warm after the first press either
+    # (a note box's focus pulled the graph bundle and d3); the tab's button starts its bundle.
     js = frontend_text("app.js")
-    warm = _between(frontend_text("lazy-entries.js"), "function warmLibraryAfterInput() {", "warmLibraryAfterInput();")
-    assert 'event.target?.closest?.("#lock-overlay")' in warm
-    # INBOX 1516: one file at a time, in a lull after the last press (not one idle
-    # callback that ran all twenty scripts in a press's frames).
-    assert "setTimeout(warmNext" in warm
-    # L-general-109 wraps the fetch in warmFile (it tags the script data-warm); still one file per lull.
-    assert "warmFile(files.shift())" in warm
-    assert "const load = lazyScript(file);" in warm
-    assert "LAZY_MODULES.library" in warm
+    entries = frontend_text("lazy-entries.js")
+    assert "warmLibraryAfterInput" not in entries
+    assert '"#tab-btn-library, #tab-library", "libraryList"' in entries
     boot = next(row for row in js.splitlines() if '"dragEdge", "search"' in row and "setTimeout" in row)
     assert "library" not in boot
 

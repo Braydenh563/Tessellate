@@ -220,16 +220,15 @@ def test_y3_a_folds_summary_heading_is_never_hidden_as_an_echo():
 
 def test_y16_the_library_preload_waits_when_the_browser_saves_data():
     """Audit 1030 Y16: boards and documents (330 KB gzipped) were fetched
-    three seconds after unlock on every link, metered or not. Since perf 1031
-    row 21 the warm is after the first touch of the page and still skipped
-    when the browser saves data or has fewer than four cores."""
+    three seconds after unlock on every link, metered or not. Since
+    L-general-154 (hub decision 2026-12-06) there is no idle warm at all:
+    the graph and library bundles start on intent (a tab button's hover or
+    focus), so a metered link fetches them only for a person heading there."""
     from tests._app_js import app_js_text
 
     js = app_js_text()
-    body = js.split("function warmLibraryAfterInput() {", 1)[1].split("\n}\n", 1)[0]
-    assert "navigator.connection?.saveData" in body
-    assert "hardwareConcurrency" in body
-    assert "LAZY_MODULES.library" in body  # INBOX 1516: the paced warm names the files, not ensureModule
+    assert "function warmLibraryAfterInput" not in js
+    assert 'warmOnFirst(type, "#tab-btn-library, #tab-library", "libraryList")' in js
     line = next(row for row in js.splitlines() if '"dragEdge", "search"' in row and "setTimeout" in row)
     assert '"library"' not in line  # not at boot
     assert line.rstrip().endswith(".forEach(ensureModule), 3000);")

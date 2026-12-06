@@ -380,6 +380,10 @@ def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: 
         out.lines.append(line)
         out.rows.append(_row(line, Fact(done.view, done.sentence, "Started", done.sentence.text, "")))
         return []
+    latest = composer_doings.last(clean(question), list(_VIEWS.get()), today)
+    #: "when did I last go to the gym": the newest line that says it was done, never "skipped gym" (L-chat-321).
+    if latest is not None and _event_lead(out, Fact(latest.view, latest.sentence, "Done", latest.sentence.text, ""), today):
+        return []
     if _WHEN_DID.match(clean(question)) and _event_lead(out, lead, today):
         return []
     days = _DAYS_PLURAL.search(lead.body)
@@ -1198,7 +1202,8 @@ def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[F
     elif kind in ("overview", "likes") and (told := _narrate(out, members[0], facts, today)):
         #: One note with an event: told as what happened, then the rest.
         _lines(out, [f for f in facts if f.sentence.key not in told], 2)
-        if asks_for_a_topic(asked):
+        #: Not after one note of several that hold the topic (L-chat-332: "your only note on it" after a list).
+        if asks_for_a_topic(asked) and len(_scored_members(_subject(asked), _VIEWS.get())) <= 1:
             out.lines.append(PHRASES["only_note"])
     elif kind in ("overview", "likes"):
         _single(out, "fact", asked, members, facts, today)

@@ -273,7 +273,7 @@ IRREGULAR_PAST = {
     "chosen": "choose", "forgot": "forget", "forgotten": "forget", "sent": "send", "built": "build", "heard": "hear",
     "won": "win", "lost": "lose", "sat": "sit", "stood": "stand", "taught": "teach", "caught": "catch",
     "brought": "bring", "drank": "drink", "drunk": "drink", "sang": "sing", "sung": "sing", "wore": "wear", "worn": "wear",
-    "woke": "wake", "grew": "grow", "grown": "grow",
+    "woke": "wake", "grew": "grow", "grown": "grow", "fed": "feed",
 }
 
 

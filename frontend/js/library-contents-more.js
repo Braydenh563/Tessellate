@@ -441,15 +441,21 @@ function noteAnyImage(entry) {
 //: the 850 KB editor (response end 630 ms, now 270). The scripts carry the stamp `lazyScript` gives them (the cache
 //: key); `loadCodeMirror` loads the editor unstamped (documents.js `DOC_CM_BUNDLE`), so it is fetched unstamped.
 //: The paced warm's gate: four cores or more, no data saving.
-if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
-  (window.requestIdleCallback || setTimeout)(() => {
+//: **On intent only** (L-general-154, hub decision 2026-12-06): this bundle also arrives for a note box's slash menu, and the editor's
+//: 291 KB followed it into sessions that never open a document. It starts when the Library is shown or the pointer or focus reaches it.
+function libraryWarmDocEngine() {
+    if (libraryWarmDocEngine.done) return;
+    libraryWarmDocEngine.done = true;
     //: One bundle url, the one `ensureModule` asks for (L-general-143), so the first open is a cache hit and no file is asked twice.
-    const bytes = [lazyBundleUrl(LAZY_MODULES.library), "/vendor/codemirror/codemirror.min.js"].filter(Boolean);
+    const bytes = [...lazyBundleRuns(LAZY_MODULES.library).map((run) => run.url), "/vendor/codemirror/codemirror.min.js"];
     //: Then, once every file has settled, the evaluation in a later idle slot: the editor's 80 ms and the documents file's 130 ms
     //: stop landing on the first open (documents.js `warmDocumentEngine` keeps its own phone and data-saving guard).
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.
     Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(() =>
       setTimeout(() => (window.requestIdleCallback || setTimeout)(() => ensureModule("library").then(() => window.warmDocumentEngine() && window.loadCodeMirror()).then((CM) => CM && (window.requestIdleCallback || setTimeout)(() => (ensureDocEditor(), loadDocTypeTable())))), 1000)
     );
-  });
+}
+if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
+  if ($("tab-library")?.classList.contains("hidden") === false) (window.requestIdleCallback || setTimeout)(libraryWarmDocEngine);
+  else for (const type of ["pointerover", "focusin"]) warmOnFirst(type, "#tab-btn-library, #tab-library", libraryWarmDocEngine);
 }

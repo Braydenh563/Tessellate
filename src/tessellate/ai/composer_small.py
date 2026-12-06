@@ -365,6 +365,8 @@ def something_old(question: str, notes: list[dict], *, today: date | None = None
         out.parts.append(("template", "."))
         return _result(out.parts, "what")
     out.parts.append(("template", ". It begins: "))
+    #: "It begins:" promises the note's own words, so they are quoted as written (L-chat-330).
+    out.verbatim = True
     out.q(first, [])
     return _result(out.parts, "what", out.rows)
 

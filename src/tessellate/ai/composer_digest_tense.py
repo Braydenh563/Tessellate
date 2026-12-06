@@ -46,6 +46,9 @@ def _unpinned(said: str) -> tuple[str, str]:
     return plain, ", " + " and ".join(f"the {day} being {date}" for day, date in dict.fromkeys(pins))
 
 
+_SHIFTED = lazy_compile(r"\byou(?:r|rs|rself|'re|'ve|'ll|'d)?\b", re.I)
+
+
 def _wrote(body: str, i: int) -> str:
     """`body`, words of the note with no subject of their own, after a verb
     of writing that does not change who they are about (audit 1030 Z1, Z2):
@@ -61,6 +64,10 @@ def _wrote(body: str, i: int) -> str:
     if _CALENDAR_WORD.match(first.capitalize()) or (first.lower() in _IMPERATIVES and not (len(body.split()) >= 2 and body.split()[1].lower() in _NOUN_AFTER)):
         #: Quoted as written, capital and all: it is the note's sentence.
         said = _DAY_NAME.sub(lambda m: m.group(0).capitalize(), body[:1].upper() + body[1:].rstrip("."))
+        if _SHIFTED.search(said):
+            #: Already said in the reader's words ("We ship Friday??" as "Friday, you ship?"):
+            #: no longer the note's own, so reported, never put inside quote marks (L-chat-330).
+            return _REPORTS[i % len(_REPORTS)] + said.rstrip("?!. ")
         said, pinned = _unpinned(said)
         return f"{_QUOTED_AS[i % len(_QUOTED_AS)]} “{composer_story.clipped(said, 30)}”{pinned}"
     #: A noun phrase is what the note says, not a speech act ("You jotted

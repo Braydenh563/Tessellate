@@ -148,7 +148,8 @@ _COMPARE = re.compile(rf"^{_POLITE}(?:and )?(?:which|what)(?: one| is| was| one 
 _NUM = r"[£$€]?\d[\d,]*(?:\.\d+)?%?"
 _STOP = {"this", "that", "and", "but", "so", "then", "in", "on", "at", "for", "to", "of", "the", "a", "an"}
 _AFTER = re.compile(rf"(?P<n>{_NUM})(?P<unit> [a-z]+)? (?:on|for|in|at|to|from) (?:the |a |an |my |your )?(?P<label>[a-z][a-z']*(?: [a-z][a-z']*)?)")
-_BEFORE = re.compile(rf"(?P<label>[A-Z][\w' ]{{0,28}}?)\s*(?::|-|is|was|are|were|costs|cost|at|=)\s*(?P<n>{_NUM})(?P<unit> [a-z]+)?")
+#: "Rent $280" names its figure with no verb between, when the figure carries its currency.
+_BEFORE = re.compile(rf"(?P<label>[A-Z][\w' ]{{0,28}}?)\s*(?:(?::|-|is|was|are|were|costs|cost|at|=)\s*|(?=[£$€]))(?P<n>{_NUM})(?P<unit> [a-z]+)?")
 
 
 def _value(raw: str) -> float:
@@ -172,6 +173,10 @@ def _pairs(answer: str) -> list[tuple[str, str, float]]:
         for m in pattern.finditer(text):
             unit = (m.group("unit") or "").strip()
             label = _label(m.group("label"))
+            #: "$340 spent on rent and groceries" is the sum of both, not a figure for rent (L-chat-320).
+            #: "Your notes record $340" is the answer speaking, not a labelled figure.
+            if (pattern is _AFTER and re.search(r"^\S+ and (?![£$€]?\d)", text[m.start("label"):])) or label.split()[:1] in (["you"], ["your"], ["i"]):
+                continue
             if label and label not in {"november", "december"}:
                 found.append((m.start(), label, f"{m.group('n')}{' ' + unit if unit and unit not in _STOP else ''}", _value(m.group("n"))))
     seen: set[str] = set()
@@ -193,6 +198,11 @@ _NO_PAIR = [
     "I do not see two numbers in my last answer to compare. Which ones do you mean?",
     "My last answer has no pair of figures to weigh up. Tell me which two and I will compare them.",
 ]
+
+
+def comparable(answer: str) -> bool:
+    """Whether an answer holds two labelled figures that "Which is higher?" can weigh."""
+    return len(_pairs(answer)) >= 2
 
 
 def compare(question: str, history: list[dict] | None, seed: str = "") -> str | None:
@@ -467,24 +477,58 @@ _FIRST_DUE = re.compile(rf"^{_POLITE}(?:so )?(?:which|what)(?:'s| is| one is| co
 _DAY_HEAD = re.compile(r"^\*\*([^*\n]{3,40})\*\*\s*$")
 
 
+#: "what's next after that", "and after that", "then what" right after a dated list or a pick from it.
+_AFTER_THAT = re.compile(rf"^{_POLITE}(?:so )?(?:then what|(?:what(?:'s| is| comes)? )?(?:next |due )?after (?:that|it|this)(?: one)?){_END}")
+_PICKED = re.compile(r"^(?:First up|Next|Last): (.+) \(([^()]+)\)\.$")
+
+
+def _dated_list(history: list[dict] | None) -> list[tuple[str, str]]:
+    """The items of the newest answer that put a list under days, each with its day."""
+    for turn in reversed((history or [])[-4:]):
+        dated, day = [], ""
+        for line in str(turn.get("answer") or "").splitlines():
+            head = _DAY_HEAD.match(line.strip())
+            if head:
+                day = head.group(1).strip()
+            elif day and line.lstrip().startswith(("- ", "* ")):
+                dated.append((_plain(re.sub(r"\s*\(\[[^\]]*\]\([^)]*\)\)\s*$", "", line.strip()[2:])).rstrip(". "), day))
+        if dated:
+            return dated
+    return []
+
+
+def _said(item: str, when: str, which: str) -> str:
+    return f"{which}: {item[:1].upper() + item[1:]} ({when})."
+
+
+def after_that(question: str, history: list[dict] | None) -> str | None:
+    """The item after the one the last answer picked from a dated list, or after the whole list
+    shown, so "what's next after that" moves along the list and never searches for "after"."""
+    if not _AFTER_THAT.match(_clean(question)):
+        return None
+    dated = _dated_list(history)
+    if not dated:
+        return None
+    picked = _PICKED.match(_last_answer(history).strip())
+    keys = [(item[:1].upper() + item[1:], when) for item, when in dated]
+    at = keys.index((picked.group(1), picked.group(2))) if picked and (picked.group(1), picked.group(2)) in keys else len(dated) - 1
+    if at + 1 < len(dated):
+        return _said(*dated[at + 1], "Next")
+    item, when = dated[-1]
+    return f"Nothing else is dated after that in what I showed: the last one is {item[:1].lower() + item[1:]} ({when})."
+
+
 def first_due(question: str, history: list[dict] | None) -> str | None:
     """The first (or last) item of the last answer's dated list, said with its day, so the turn
     is about what was shown and never a new search for "due" (L-chat-329)."""
     found = _FIRST_DUE.match(_clean(question))
     if not found:
-        return None
-    dated, day = [], ""
-    for line in _last_answer(history).splitlines():
-        head = _DAY_HEAD.match(line.strip())
-        if head:
-            day = head.group(1).strip()
-        elif day and line.lstrip().startswith(("- ", "* ")):
-            dated.append((_plain(re.sub(r"\s*\(\[[^\]]*\]\([^)]*\)\)\s*$", "", line.strip()[2:])).rstrip(". "), day))
+        return after_that(question, history)
+    dated = _dated_list(history[-1:] if history else [])
     if len(dated) < 2:
         return None
-    item, when = dated[-1] if found.group("end") in ("last", "latest") else dated[0]
-    which = "Last" if found.group("end") in ("last", "latest") else "First up"
-    return f"{which}: {item[:1].upper() + item[1:]} ({when})."
+    last = found.group("end") in ("last", "latest")
+    return _said(*(dated[-1] if last else dated[0]), "Last" if last else "First up")
 
 
 def reply(question: str, history: list[dict] | None, seed: str = "") -> str | None:

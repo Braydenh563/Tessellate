@@ -277,6 +277,9 @@ class _Answer:
         shifted = realise.shift_person(text)
         if shifted == text:
             return None
+        #: Said in the reader's words, not quoted, so a stale "yesterday" is the day it meant (L-chat-331);
+        #: a sentence with nothing to shift stays a quote, and a quote keeps its words (L-chat-330).
+        shifted = realise.pin_deictic(realise.mend_splice(shifted), note.written, self.today)
         shifted = realise.past_plan(shifted, _due(note.note, s), self.today)
         if text[:1].isupper():
             shifted = shifted[:1].upper() + shifted[1:]
@@ -404,7 +407,7 @@ class _Answer:
 
 #: The openers that promise the person's words as written: after one, the
 #: run is quoted, not shifted (`_Answer.t`).
-_CLAIMS_WORDS = lazy_compile(r"\b(?:wrote|written|put it|own words|phrasing|exactly|noted|jotted|write)\b[^:]*:\s*$", re.I)
+_CLAIMS_WORDS = lazy_compile(r"\b(?:wrote|written|put it|own words|your words|phrasing|exactly|noted|jotted|write)\b[^:]*:\s*$", re.I)
 
 
 def _due(note: dict, s: Sentence) -> date | None:

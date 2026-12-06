@@ -24,13 +24,13 @@ NOW = "2026-06-03T12:00:00"  # a Wednesday
 
 
 def _source() -> str:
-    text = with_pieces("notes-list.js")
+    text = with_pieces("notes-list.js") + with_pieces("notes-list-load.js")
     out = []
-    for name in ("LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE"):
+    for name in ("LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE", "_noteFolds", "_noteQueryParsed"):
         m = re.search(rf"^const {name} =.*?;\n", text, re.M | re.S)
         assert m, name
         out.append(m.group(0))
-    for name in ("parseNoteQuery", "noteQueryIsEmpty", "matchesSearch"):
+    for name in ("parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"):
         m = re.search(rf"^function {name}\(.*?^\}}\n", text, re.M | re.S)
         assert m, name
         out.append(m.group(0))

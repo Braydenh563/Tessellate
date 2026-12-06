@@ -365,6 +365,13 @@
         }
       }
     }
+    //: A checker that named one replacement in quotes in its message, with no
+    //: list: that is the fix (L-documents-177). Not the lowercase-folded `push`,
+    //: since a case change ("markdown" to "Markdown") is the whole answer.
+    if (!out.length && !finding.alternatives?.length) {
+      const quoted = [...String(finding.message || "").matchAll(/\u201c([^\u201d]{1,60})\u201d/g)].map((m) => m[1]);
+      if (quoted.length === 1 && quoted[0] !== finding.text) out.push(quoted[0]);
+    }
     return out.slice(0, DOC_SUGGEST_MAX);
   }
   //: **One drawing of a finding, wherever one is drawn** (DOCUMENTS_PLAN 12 D1).

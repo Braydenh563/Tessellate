@@ -907,14 +907,6 @@ function appendTimelineRows(fresh) {
     shownRows);
 }
 
-//: The end of the feed is the request for the next page. 600px of warning
-//: rather than the last pixel, so the rows are there before the scroll
-//: reaches them; on the scroll box itself rather than the window, because the
-//: feed is what scrolls (05-sidebars-themes.css).
-//: Once a frame, whatever the number of scroll events (libtl-0926: the
-//: strip's window was worked out, with its hit tests, per event).
-let timelineScrollFrame = 0;
-
 // What a row belongs to under the current grouping: the value the band filter
 // matches against. Threads are named by the note they continue, which is the
 // only name a thread has.

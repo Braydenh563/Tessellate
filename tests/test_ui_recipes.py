@@ -5143,7 +5143,7 @@ def test_the_autonomous_override_names_what_it_falls_back_to():
     model, and the autonomous pass's own override), and the override's
     default now says which model it means, in the per-feature pickers' words
     (INBOX 430): "Same as utility model (currently llama3.2)" (op4-1005)."""
-    js = with_pieces("ai-tools.js")
+    js = with_pieces("status-settings.js")  # moved off boot with the other Settings pickers (2026-12-06)
     body = _function_body(js, "renderAutonomousModelPicker")
     assert "Same as utility model (currently ${fallback})" in body
     assert "status.utility_model || status.chat_model" in body

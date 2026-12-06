@@ -191,8 +191,7 @@ _SWAP = lazy_compile(
 )
 
 
-#: "why?", "and when?", "how come?": the asking word alone, about the turn
-#: before's subject.
+#: "why?", "and when?", "how come?": the asking word alone, about the turn before's subject.
 #: The "Did you mean “how”?" chip, pressed.
 #: Closing quote and "?" come off in code: `(.+?)...\s*\?*\s*$` was quadratic
 #: on a run of whitespace (CodeQL); so for `_CORRECTION`, `_LENGTH`,
@@ -457,8 +456,7 @@ def _follow_window(text: str, previous: str, last: dict, turns: list[dict]) -> A
     window = _WINDOW_ONLY.match(text)
     window_text = window.group("w").rstrip(" \t?.!") if window else ""
     found_time = when_words.find(window_text) if window else []
-    #: Only a turn that is nothing but a time ("and last week?"): "what did
-    #: I write yesterday" is a question of its own.
+    #: Only a turn that is nothing but a time ("and last week?"): "what did I write yesterday" is a question of its own.
     if not (found_time and not window_text.replace(found_time[0][2], "").strip(" ,")):
         return _NOT_THIS
     base = previous
@@ -1055,8 +1053,7 @@ def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # n
     ids = _frame_ids(result)
     if not ids:
         return {}
-    by_id = {n.get("source_id", n.get("id")): n for n in notes or []}
-    lead = by_id.get(ids[0]) or {}
+    lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0]) or {}
     span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'")) if asked else ""
     text = str(result.get("text") or "")
     place = _place(text, today)
@@ -1067,6 +1064,7 @@ def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # n
         **({"place": place} if place else {}),
         "ask": " ".join(asked.split())[:200],
         "dates": _frame_days(text, today),
+        "window": composer_shift.frame_window(asked, today),
         "items": [_plain(m.group("line")) for m in _LIST_LINE.finditer(text)][:FRAME_ITEMS],
     }
 

@@ -310,15 +310,19 @@
     captureCard.settle();
   }
 
+  //: **No layout between mounting and focus** (L-ui-modernisation-336: focus 259 ms at 4x, and the scroll it
+  //: started read the page again in navigation-scroll.js). The caret is placed before the focus, which keeps
+  //: it, and the focus does not scroll: the card is in the bar just pressed, and `settle` brings it fully
+  //: into view once the layout has settled.
   function focusCaptureCard() {
     if (captureCard.mode === "todo") {
       const inputs = [...captureCardField("rows").querySelectorAll("input")];
-      (inputs.find((input) => !input.value) || inputs.at(-1))?.focus();
+      (inputs.find((input) => !input.value) || inputs.at(-1))?.focus({ preventScroll: true });
       return;
     }
     const body = captureCardField("body");
-    body.focus();
     body.setSelectionRange(body.value.length, body.value.length);
+    body.focus({ preventScroll: true });
   }
 
   // --- The draft ---------------------------------------------------------------
