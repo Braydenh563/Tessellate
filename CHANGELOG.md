@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Pin Chat's danger ink and record the contrast sweep. L-ui-modernisation-348.
+- Display names for abbreviated synced keys, with a lint. L-ui-modernisation-347.
+- Chat inline targets reach the floor. L-ui-modernisation-352.
 - Turning LAN mode on reads the network through the missed-read hold. L-general-125.
 - Boot scripts back under the gzip cap: the selection bar's More menu (batch-more.js), the Settings skill form (skill-editor.js) and the composer nudges (chat-nudge.js) load on first use, behind stand-ins in skills.js.
 - Keyboard-opened popups take focus in. L-ui-modernisation-375.
