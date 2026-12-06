@@ -720,8 +720,6 @@ class DeskCompanion:
         #: Why the see-through figure is not used on this machine (Wayland), shown in the card's menu.
         self.overlay_note = ""
         self.look = "masculine"
-        #: Until the app window answers once, the look it gave last run (`LOOK_PREF`) stands for the default (L-general-114).
-        self._look_known = False
         #: Appearance > Companion size as the app window last said it (0.7 to 1.6; Medium is 1).
         self.size_pref = sizing.MEDIUM
         #: The page may still say the old size for a moment after the handle wrote a new one: not believed until then.
@@ -923,11 +921,11 @@ class DeskCompanion:
             self.size_pref = sizing.clamp(data["size"])
         if data is None:
             #: A minimised or undrawn window does not answer (a hidden webview runs no script): its last look is the owner's.
-            if not self._look_known and _drawable_look(saved := _pref(LOOK_PREF, None)):
+            #: Also after an answer was read once: a start that fell back to Atlas set `self.look` to Atlas, not the saved look.
+            if _drawable_look(saved := _pref(LOOK_PREF, None)):
                 look = saved
             logger.info("desk companion: the app window gave no look, keeping %s", _look_label(look))
         else:
-            self._look_known = True
             look, motion = _look_in_force(data, look)
             self._explain_figure(data)
             self._want_frames(data)

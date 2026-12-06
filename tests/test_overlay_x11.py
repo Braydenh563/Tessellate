@@ -671,3 +671,11 @@ def test_a_failed_overlay_start_shows_the_note_on_every_platform(monkeypatch, pr
     c = dc.attach(FakeWebview(), FakeWindow(), lambda *_a: None, lambda: "http://x", transparent=None, overlay_factory=None)
     c.overlay_failed = True
     assert "could not start" in dc.DeskApi(c).panel_motion()["note"]
+
+
+def test_a_window_thread_given_up_on_does_not_run_the_ready_path() -> None:
+    """L-general-114: `start` timed out and `stop` ran; the thread then made its window, which must close without a ready event."""
+    h, w, sink = host()
+    h._stopping = True
+    h._run()
+    assert sink.events == [] and "destroy" in w.names()

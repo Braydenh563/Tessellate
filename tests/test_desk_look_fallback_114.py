@@ -27,7 +27,7 @@ def prefs(monkeypatch):
 
 def _companion(answer):
     companion = dc.DeskCompanion.__new__(dc.DeskCompanion)
-    companion.look, companion.motion, companion._look_known = "masculine", None, False
+    companion.look, companion.motion = "masculine", None
     companion.size_pref, companion._size_unsent, companion._size_held = 1.0, None, 0.0
     companion._walk_forced = False
     companion._ask_main = lambda script, what, wait=0: answer
@@ -67,3 +67,14 @@ def test_atlas_chosen_on_purpose_is_saved(prefs):
     chosen = {"look": "feminine", "who": "atlas", "figure": None, "locked": False}
     look, _motion = dc._look_in_force(chosen, KEY)
     assert look == "feminine" and prefs[dc.LOOK_PREF] == "feminine"
+
+
+def test_no_answer_after_an_atlas_fallback_start_still_returns_to_the_saved_look(prefs):
+    """The start in the drawn frames timed out and Atlas was tried (`self.look` is Atlas); a window that then gives nothing must not keep it."""
+    prefs[dc.LOOK_PREF] = KEY
+    companion = _companion({"look": "masculine", "who": "me", "figure": None, "locked": False})
+    companion._read_look()  # an answer was read once
+    companion._ask_main = lambda script, what, wait=0: None
+    companion._settled = lambda data: data
+    companion.look = "masculine"
+    assert companion._read_look()[0] == KEY

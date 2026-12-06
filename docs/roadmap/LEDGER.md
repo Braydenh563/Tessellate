@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 2 | 1 | 2 | 4 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
-| general | 0 | 3 | 0 | 0 | 5 | 3 |
-| all | 0 | 6 | 1 | 2 | 9 | 7 |
+| general | 0 | 2 | 0 | 0 | 6 | 2 |
+| all | 0 | 5 | 1 | 2 | 10 | 6 |
 
 ## graph
 
@@ -39,7 +39,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-113** `general` open, M: In-app companion jitters and rescales in the chat corner; avatars-state.js timers burn 665 ms/s idle. From owner 2026-12-05 screenshot + log. Evidence: Owner: in-app companion is stuck moving a little left to right in the bottom corner getting larger and then smaller and looks like it is jumping. Screenshot: it sits on the chat dock over the Ask/Agent pill. Log: idle 665ms on chat: main thread 665 ms/s for 10 s with no input; timers: avatars-state.js 1759ms x53, avatars-follow.js nameMarkBuddyTempo 7ms x8, avatars-place.js nameMarkBuddyCheck 3ms x26; animations: #nm-buddy 11.
-- [ ] **L-general-114** `general` open, M: Desk companion overlay ready after a start timeout trips an assertion; the desk companion falls back to Atlas instead of the owner look. From owner 2026-12-05 log. Evidence: Log: overlay: the window thread did not start within 10.0 s; overlay: setup failed; runner.py _apply line 802 assert engine is not None and spr is not None and host is not None AssertionError (from _ready on the ready event); fell back to the card window. Also: the app window gave no look, keeping an Atlas look (the owner earlier: the desktop companion cant be my custom one, it goes to atlas).
 
 ## Owner calls
 
@@ -63,6 +62,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-108** `general` blocked-hardware, S: Build docker/Dockerfile and run docker/compose.yaml on a machine with a daemon: image offline, /mcp and the OAuth metadata answer the host through the published loopback port (TESSELLATE_PUBLISHED_ON_LOOPBACK). From L-world-class-560 leftover (d1b586e89, was L-general-63). Evidence: Needs the owner's machine with a Docker daemon; the agent's container had a CLI and no daemon. Owner decided 2026-11-29: the owner runs it; steps in docs/DOCKER.md, Check a build on your machine
 - [ ] **L-general-107** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From merge of sharp-hypatia into world-class-plan, 2026-12-05. Evidence: src/tessellate/core/ocr.py: theirs' _rapidocr_prepared kept, ours' _rapidocr_input removed; corners no longer divided by scale
 - [ ] **L-ui-modernisation-313** `ui-modernisation` blocked-hardware, S: Windows re-measure of the 12-05 lag-log handlers (L-ui-modernisation-312 follow-up). From L-ui-modernisation-312 measurement 2026-12-06. Evidence: Windows only: owner lag log 12-05 handlers (ocrScheduleFitDock 169 ms, popstate 172, phone-shell tab click 129, settings-btn 107, diagram-suggest ~190, ocr-regions json 371, nameMarkBuddyAfterCleanTask 89-103) did not reproduce on Linux Chromium at 1x (all under 50 ms, no read-after-write waste in LoAF forced-layout attribution); re-run scratchpad-style Event Timing plus long-animation-frame observer on the owner's Windows window and name the script and forced ms before changing code
+- [ ] **L-general-116** `general` blocked-hardware, S: Windows check of L-general-114: with a cold start slower than 10 s the late window closes, no assertion, and the custom companion look stays (not Atlas) while the app window is minimised. From owner 2026-12-05 log. Evidence: host.py _run, desk_companion.py _read_look; tests/test_overlay_late_start_114.py, tests/test_desk_look_fallback_114.py
 
 ## Plan session briefs
 

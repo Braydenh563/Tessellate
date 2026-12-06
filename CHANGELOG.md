@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Fixed: a desk companion start that fell back to Atlas no longer keeps Atlas while the app window gives no look (L-general-114): the saved look stands again; the X11 window thread given up on closes without its ready path, as the Windows one does. A late ready after the 10 s start wait is dropped by `_stopped` and `_apply` (8f25b9371); the 10 s wait is unchanged (no evidence it is short; INBOX 1692 k measured 1 s over a 3 s wait).
 - Changed: token census for L-ui-modernisation-266 (2026-12-06): TOKEN_BUDGET stays 407; no safe alias, single-read or per-context duplicate family is left (the rest are script-set or test-pinned), recorded in the LEDGER row.
 - Added: Mentioned, not linked in a note's map popup (L-graph-30): `graph-popup-mentions.js` lists notes that name this one without a link (from `GET /entries/{id}/backlinks`), a chip each; one click writes the [[link]] and the map redraws with the new edge (measured 0 to 1 edges at 1440, 1 to 2 at 390).
 - Measured: the 12-05 lag-log handlers (L-ui-modernisation-312) in the running app at 1440 and 390, both themes, at 1x and 4x CPU with Event Timing and long-animation-frame attribution: none passes 50 ms at 1x and no read-after-write was found, so no code changed; the Windows re-measure is a blocked-hardware row.
