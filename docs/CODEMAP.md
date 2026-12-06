@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9563, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13218, test files 3928, tests 27806, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9564, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13219, test files 3928, tests 27811, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9563)
+## Frontend functions (9564)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6734,23 +6734,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tessOrder` | frontend/js/graph-tessellate.js:83 |
 | `tessWrap` | frontend/js/graph-tessellate.js:261 |
 
-### frontend/js/graph-trace.js (21)
+### frontend/js/graph-trace.js (22)
 
 | Name | File:line |
 |---|---|
-| `askLinkDetails` | frontend/js/graph-trace.js:550 |
+| `askLinkDetails` | frontend/js/graph-trace.js:564 |
 | `clearTrace` | frontend/js/graph-trace.js:108 |
-| `drawTrace` | frontend/js/graph-trace.js:502 |
+| `drawTrace` | frontend/js/graph-trace.js:516 |
 | `fitTraceToView` | frontend/js/graph-trace.js:200 |
-| `graphColourMode` | frontend/js/graph-trace.js:758 |
-| `graphGroupColour` | frontend/js/graph-trace.js:783 |
-| `graphGroups` | frontend/js/graph-trace.js:768 |
-| `graphNodeUnder` | frontend/js/graph-trace.js:510 |
-| `graphSetGroups` | frontend/js/graph-trace.js:777 |
-| `graphSizeMode` | frontend/js/graph-trace.js:721 |
-| `graphSizeRadius` | frontend/js/graph-trace.js:726 |
-| `linkByDrop` | frontend/js/graph-trace.js:659 |
-| `renderTraceReadout` | frontend/js/graph-trace.js:331 |
+| `graphColourMode` | frontend/js/graph-trace.js:772 |
+| `graphGroupColour` | frontend/js/graph-trace.js:797 |
+| `graphGroups` | frontend/js/graph-trace.js:782 |
+| `graphNodeUnder` | frontend/js/graph-trace.js:524 |
+| `graphSetGroups` | frontend/js/graph-trace.js:791 |
+| `graphSizeMode` | frontend/js/graph-trace.js:735 |
+| `graphSizeRadius` | frontend/js/graph-trace.js:740 |
+| `linkByDrop` | frontend/js/graph-trace.js:673 |
+| `renderTraceReadout` | frontend/js/graph-trace.js:350 |
 | `renderTraceState` | frontend/js/graph-trace.js:6 |
 | `runTrace` | frontend/js/graph-trace.js:137 |
 | `selectTraceRoute` | frontend/js/graph-trace.js:229 |
@@ -6758,7 +6758,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `showTraceMessage` | frontend/js/graph-trace.js:100 |
 | `storyPrompt` | frontend/js/graph-trace.js:318 |
 | `traceEscape` | frontend/js/graph-trace.js:92 |
-| `tracePath` | frontend/js/graph-trace.js:488 |
+| `tracePath` | frontend/js/graph-trace.js:502 |
+| `tracePathHandOff` | frontend/js/graph-trace.js:333 |
 
 ### frontend/js/graph-untangle-more-worker.js (16)
 
@@ -16938,7 +16939,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13218)
+## Backend modules (13219)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20814,14 +20815,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `counted` | src/tessellate/ai/composer_voice_counts.py:22 |
 | `week_top_category` | src/tessellate/ai/composer_voice_counts.py:27 |
 
-### src/tessellate/ai/composer_walk.py (4)
+### src/tessellate/ai/composer_walk.py (5)
 
 | Name | File:line |
 |---|---|
-| `_link_into` | src/tessellate/ai/composer_walk.py:47 |
-| `_quote_step` | src/tessellate/ai/composer_walk.py:57 |
-| `_say` | src/tessellate/ai/composer_walk.py:43 |
-| `walk` | src/tessellate/ai/composer_walk.py:66 |
+| `_link_into` | src/tessellate/ai/composer_walk.py:85 |
+| `_quote_step` | src/tessellate/ai/composer_walk.py:102 |
+| `_say` | src/tessellate/ai/composer_walk.py:81 |
+| `link_kind` | src/tessellate/ai/composer_walk.py:68 |
+| `walk` | src/tessellate/ai/composer_walk.py:111 |
 
 ### src/tessellate/ai/composer_web.py (12)
 
@@ -34390,7 +34392,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27806)
+## Tests (27811)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35398,7 +35400,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_w8_1110.py | 28 |
 | tests/test_composer_w8b_1111.py | 19 |
 | tests/test_composer_w9b_1111.py | 4 |
-| tests/test_composer_walk_trace.py | 9 |
+| tests/test_composer_walk_trace.py | 14 |
 | tests/test_composer_web_2210.py | 12 |
 | tests/test_composer_welcome_1026.py | 9 |
 | tests/test_composer_who_paragraph_l210.py | 2 |
@@ -38750,12 +38752,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:52 |
+| Needs hardware | docs/roadmap/LEDGER.md:51 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:48 |
+| Owner calls | docs/roadmap/LEDGER.md:47 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38936,7 +38938,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:57 |
+| Plan session briefs | docs/roadmap/LEDGER.md:56 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38998,25 +39000,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:73 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:157 |
+| chat | docs/roadmap/LEDGER.md:72 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:156 |
 | documents | docs/roadmap/LEDGER.md:32 |
-| documents | docs/roadmap/LEDGER.md:97 |
+| documents | docs/roadmap/LEDGER.md:96 |
 | general | docs/roadmap/LEDGER.md:43 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:61 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:169 |
+| graph | docs/roadmap/LEDGER.md:60 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:168 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:34 |
-| mindmap | docs/roadmap/LEDGER.md:109 |
+| mindmap | docs/roadmap/LEDGER.md:108 |
 | timeline | docs/roadmap/LEDGER.md:39 |
-| timeline | docs/roadmap/LEDGER.md:133 |
+| timeline | docs/roadmap/LEDGER.md:132 |
 | ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:121 |
+| ui-modernisation | docs/roadmap/LEDGER.md:120 |
 | whiteboard | docs/roadmap/LEDGER.md:30 |
-| whiteboard | docs/roadmap/LEDGER.md:85 |
+| whiteboard | docs/roadmap/LEDGER.md:84 |
 | world-class | docs/roadmap/LEDGER.md:41 |
-| world-class | docs/roadmap/LEDGER.md:145 |
+| world-class | docs/roadmap/LEDGER.md:144 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

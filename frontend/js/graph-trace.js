@@ -328,6 +328,25 @@ function storyPrompt(shape, route) {
   );
 }
 
+//: "Generate from path" hands the chat the route's notes (a stop's string id is refused) and one link between
+//: each pair, as Trace says it or "via entity “Paris”"; `ai/composer_walk.py` says each (L-graph-53).
+function tracePathHandOff(route) {
+  const noteIds = [];
+  const pathSteps = [];
+  let via = "";
+  route.nodes.forEach((node, i) => {
+    const step = route.steps[i - 1];
+    if (typeof node.id !== "number") {
+      if (!via) via = `via ${node.type} “${node.preview || ""}”`;
+      return;
+    }
+    if (noteIds.length) pathSteps.push(via || (step && step.how) || "");
+    noteIds.push(node.id);
+    via = "";
+  });
+  return { noteIds, pathSteps };
+}
+
 function renderTraceReadout(result) {
   const box = $("graph-trace-result");
   if (!box) return;
@@ -456,12 +475,7 @@ function renderTraceReadout(result) {
       story.open = false;
       const route = graphTraceRoutes[graphTraceIndex] || result;
       switchTab("chat");
-      sendChatMessage(storyPrompt(shape, route), {
-        noteIds: graphTrace.ids,
-        attachedNotesOnly: true,
-        //: What the person wrote on each link, "" for one the app only inferred: the composer's walk quotes the first and leaves the second out.
-        pathSteps: route.steps.map((step) => /^linked to \((.*)\)$/.exec(step.how || "")?.[1] || ""),
-      });
+      sendChatMessage(storyPrompt(shape, route), { ...tracePathHandOff(route), attachedNotesOnly: true });
     });
     list.appendChild(item);
   }
