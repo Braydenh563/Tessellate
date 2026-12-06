@@ -230,6 +230,8 @@
     const button = document.getElementById("wb-colour-eyedrop");
     button?.setAttribute("aria-pressed", "true");
     document.getElementById("wb-colour-take")?.classList.remove("hidden");
+    //: The "Take a shape's border" row made the box taller: place it again so its foot stays in the window.
+    if (menu._escapedOpener) placeEscapedMenu(menu, menu._escapedOpener);
     const head = document.getElementById("wb-colour-head");
     if (head) head.textContent = `${kit.wbColourName(wbColourState.input)}: click a shape or a colour`;
     wbAnnounce(`Picking a colour for the ${kit.wbColourName(wbColourState.input).toLowerCase()}. Click a shape or a colour button; Alt takes a border. Escape stops.`);

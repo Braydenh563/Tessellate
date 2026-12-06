@@ -63,3 +63,16 @@ def test_draw_io_seed_sets_follow_the_saved_palettes():
     for colours in sets.values():
         assert len(set(colours)) == len(colours) and all(len(c) == 6 and int(c, 16) >= 0 for c in colours)
     assert ".then(() => seeds(box, pick, current))" in _kit_function("wbColourPalettes")
+
+
+def test_late_rows_and_the_eyedropper_row_re_place_the_popover_by_the_shared_helper():
+    # L-mindmap-30: the 64 seed swatches land after the popover is placed and the
+    # "Take a shape's border" row appears with the eyedropper. Both nudged or left
+    # the box: it ran 30px under the status bar at 1280x752. `placeEscapedMenu`
+    # caps to the room beside the opener and scrolls inside, so both ask it.
+    seeds = _kit_function("seeds")
+    assert "placeEscapedMenu(menu, menu._escapedOpener)" in seeds
+    assert "menu.style.top" not in seeds
+    menu_js = frontend_text("whiteboard-format-colour-menu.js")
+    start = menu_js[menu_js.index("function wbStartEyedrop"):]
+    assert "placeEscapedMenu(menu, menu._escapedOpener)" in start[: start.index("function wbStopEyedrop")]

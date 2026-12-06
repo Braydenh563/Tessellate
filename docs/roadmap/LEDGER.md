@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
-| mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
+| mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 3 | 1 | 2 | 3 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 5 | 4 |
-| all | 0 | 15 | 1 | 2 | 8 | 16 |
+| all | 0 | 14 | 1 | 2 | 8 | 15 |
 
 ## graph
 - [ ] **L-graph-25** `graph` open, S: Graph Trace: the first picked node shows no highlight and cannot be deselected. From owner 2026-11-30 22:39 (audit found unrecorded). Evidence: Owner: 'when selecting things to trace, there is no visual highlight on the node initially selected. can I deselect my initial' node. L-graph-22 and 23 covered the button contrast, routes and camera, not the start node.
@@ -34,7 +34,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-122** `documents` open, S: Diagram builder's Open an existing diagram misses diagrams saved in documents. From owner 2026-12-05 screenshot. Evidence: Owner: 'I have at least one other diagram saved in my documents editor but it isnt showing here'. Diagram builder, Open an existing diagram, Choose a diagram lists only 'Diagram 2026-11-11 07:10 l0xb, Changed 3 weeks ago'. A diagram (mermaid block or .mmd/diagram document) saved inside the documents editor is missing: the picker likely lists only standalone diagram files, not diagrams embedded in documents.
 
 ## mindmap
-- [ ] **L-mindmap-30** `mindmap` open, S: Mind map topic colour popover overflows the bottom of the window. From owner 2026-12-05 screenshot. Evidence: Owner: 'the menu went off the screen for colour picking on the mind map'. Topic colour popover (Recent, Colours, Preset colours, More colours, Custom hex/RGB, Pick from the board, From screen, Take a shape's border) runs past the window bottom at about 1280x752 logical: the toggle row is cut off under the taskbar.
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-306** `ui-modernisation` open, S: Confirmed patterns cards: empty left action column pushes the text right; Exercise and Gym duplicate patterns. From owner 2026-12-05 screenshot. Evidence: Owner: 'the confirmed patterns look wierd and there is massive blank space on the left'. Confirmed patterns cards: a ~360px empty left column where the actions sit (Edit and the more menu show on the hovered card only, at its top left), text starts far right; Exercise and Gym are near-duplicates with the same four notes.

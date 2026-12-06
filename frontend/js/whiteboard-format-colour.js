@@ -500,10 +500,10 @@
         const row = swatchPicker({ label: name, value: colours.includes(current) ? current : null, palette: Object.fromEntries(colours.map((c) => [c, c])), none: null, onChoose: pick });
         box.append(wbColourHeading(name), row);
       }
-      //: The rows landed after the popover was placed: pull it back inside the window if they pushed it out.
+      //: The rows landed after the popover was placed: place it again by the shared helper, which caps it
+      //: to the room beside its opener (the status bar's top, not the window's) and scrolls inside (L-mindmap-30).
       const menu = box.closest("#wb-colour-menu");
-      const over = menu ? menu.getBoundingClientRect().bottom - (window.innerHeight - 8) : 0;
-      if (over > 0) menu.style.top = `${Math.max(8, Math.round(menu.getBoundingClientRect().top - over))}px`;
+      if (menu && !menu.classList.contains("hidden") && menu._escapedOpener) placeEscapedMenu(menu, menu._escapedOpener);
     }
 
     return {
