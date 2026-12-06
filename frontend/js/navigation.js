@@ -1195,6 +1195,14 @@ function restoreSettingsScroll(section, top) {
   requestAnimationFrame(put);
 }
 
+function restoreTimelineView(entry) {
+  if (entry.tab !== "timeline" || !/^view:(feed|table|calendar)$/.test(entry.section || "")) return false;
+  prefs.set("timeline-view", entry.section.slice("view:".length));
+  syncTimelineViewSeg();
+  paintTimeline();
+  return true;
+}
+
 //: Open the view one history entry names: the tab, then its sub-tab or the
 //: thing open in it. Shared by the history walk above and the router's fresh
 //: visits (a reload, a pasted link: `routerOpen`, router.js), which are the
@@ -1242,13 +1250,8 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     // before any sub-tab click) has no `section`, falls back to "All"
     // (`library-view-documents`, the sub-tab that kept its old id) rather
     // than leaving whatever sub-view happened to be on screen already.
-    //: **A board is a place, and `board:{id}` is not a sub-tab id.**
-    //: `openWhiteboardBoard` records one now (see whiteboard.js), so this
-    //: has to know how to go back to one, without this branch the selector
-    //: below would look for `button[data-target="board:12"]`, match nothing,
-    //: and Back would silently do nothing at all. Recording a place you
-    //: cannot return to is worse than not recording it: the entry appears in
-    //: the history popup and then refuses to work.
+    //: **A board is a place, and `board:{id}` is not a sub-tab id** (whiteboard.js records one): without this branch the selector
+    //: below would match nothing and Back would silently do nothing; a place you cannot return to is worse than none.
     if (entry.section?.startsWith("board:")) {
       //: Awaited for the same reason chat's `conv:` and documents' `doc:`
       //: branches are: it fetches before it finishes, and returning early
@@ -1287,10 +1290,8 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     // calling recordTabVisit, so an un-awaited call here would clear
     // tabHistory.navigating too early and turn this into a fresh entry.
     await openDocument(Number(entry.section.slice("doc:".length)));
-  } else if (entry.tab === "timeline" && /^view:(feed|table|calendar)$/.test(entry.section || "")) {
-    prefs.set("timeline-view", entry.section.slice("view:".length));
-    syncTimelineViewSeg();
-    paintTimeline();
+  } else if (restoreTimelineView(entry)) {
+    // the timeline's view was a stop in the history
   } else if (entry.tab === "graph") {
     // switchTab's own "graph" branch above already rendered once with
     // whatever graphFocusModeId happened to hold; set it to match this

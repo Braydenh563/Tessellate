@@ -500,15 +500,9 @@ onSurface("notes", () => {
     showAskAsOf(false);
     $("question").focus();
   });
-  //: Ctrl+Enter saves from every field of the form, as it does in the capture card (L-ui-modernisation-329:
-  //: the title and tags boxes ignored it); Ctrl+S is the registry's `save` chord, which reaches the Save button.
+  //: Ctrl+Enter saves from every field of the form, as in the capture card (L-ui-modernisation-329); Ctrl+S is the `save` chord.
   for (const id of ["entry-title", "entry-content", "entry-tags"]) {
-    $(id).addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        saveEntry();
-      }
-    });
+    $(id).addEventListener("keydown", (e) => e.key === "Enter" && (e.ctrlKey || e.metaKey) && (e.preventDefault(), saveEntry()));
   }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
   $("entry-content").addEventListener("input", () => {
@@ -616,8 +610,7 @@ function saveWhatIsInFront() {
 //: Item 9: a key within 1.5 s of typing in an editor is not a command. The
 //: document editor stops its letters at its host and sets this itself.
 const typingBurst = { at: 0, closedAt: 0 };
-//: A field that closes (Enter, Escape, blur, a row redrawn under it) ends a spell too: no single key is a command for 300 ms
-//: after (L-ui-modernisation-349: naming a chat folder "Pets" and pressing Enter opened Settings on the next letters).
+//: A field that closes ends a spell too: no single key is a command for 300 ms after (L-ui-modernisation-349).
 document.addEventListener("focusout", (e) => (typingBurst.closedAt = inEditable(e.target) ? performance.now() : typingBurst.closedAt), true);
 //: Which chords a press passes over once an editor already answered; split from the keydown handler.
 typingBurst.skips = (id, e) => {
