@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3763, tests 27151, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12998, test files 3764, tests 27156, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9463)
 
@@ -16804,7 +16804,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12997)
+## Backend modules (12998)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29831,90 +29831,91 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_FirstByteWatcher` | src/tessellate/core/lanserve.py:247 |
-| `_accept` | src/tessellate/core/lanserve.py:435 |
-| `_addresses_now` | src/tessellate/core/lanserve.py:225 |
-| `_answer_plain_http` | src/tessellate/core/lanserve.py:361 |
-| `_port_step` | src/tessellate/core/lanserve.py:408 |
+| `_FirstByteWatcher` | src/tessellate/core/lanserve.py:251 |
+| `_accept` | src/tessellate/core/lanserve.py:439 |
+| `_addresses_now` | src/tessellate/core/lanserve.py:229 |
+| `_answer_plain_http` | src/tessellate/core/lanserve.py:365 |
+| `_port_step` | src/tessellate/core/lanserve.py:412 |
 | `_record_incoming` | src/tessellate/core/lanserve.py:184 |
-| `_route` | src/tessellate/core/lanserve.py:376 |
+| `_route` | src/tessellate/core/lanserve.py:380 |
 | `_text_response` | src/tessellate/core/lanserve.py:108 |
 | `_trust_page` | src/tessellate/core/lanserve.py:115 |
 | `_trust_request` | src/tessellate/core/lanserve.py:134 |
-| `client_allowed` | src/tessellate/core/lanserve.py:232 |
+| `client_allowed` | src/tessellate/core/lanserve.py:236 |
 | `drop_connections` | src/tessellate/core/lanserve.py:167 |
 | `handshake_failures` | src/tessellate/core/lanserve.py:104 |
 | `open_trust_page` | src/tessellate/core/lanserve.py:93 |
 | `own_v6_prefixes` | src/tessellate/core/lanserve.py:197 |
-| `redirect_response` | src/tessellate/core/lanserve.py:330 |
+| `redirect_response` | src/tessellate/core/lanserve.py:334 |
 | `refresh_own_prefixes` | src/tessellate/core/lanserve.py:215 |
-| `serve` | src/tessellate/core/lanserve.py:466 |
+| `serve` | src/tessellate/core/lanserve.py:470 |
 | `trust_page_open` | src/tessellate/core/lanserve.py:100 |
 | `trust_response` | src/tessellate/core/lanserve.py:147 |
 
-### src/tessellate/core/lantrust.py (59)
+### src/tessellate/core/lantrust.py (60)
 
 | Name | File:line |
 |---|---|
-| `_address_gone` | src/tessellate/core/lantrust.py:326 |
-| `_bump` | src/tessellate/core/lantrust.py:100 |
-| `_entry` | src/tessellate/core/lantrust.py:250 |
-| `_expire` | src/tessellate/core/lantrust.py:740 |
-| `_group_of` | src/tessellate/core/lantrust.py:454 |
-| `_held_reading` | src/tessellate/core/lantrust.py:318 |
-| `_here` | src/tessellate/core/lantrust.py:305 |
-| `_listed_row` | src/tessellate/core/lantrust.py:478 |
-| `_move_to_trusted` | src/tessellate/core/lantrust.py:518 |
-| `_named` | src/tessellate/core/lantrust.py:462 |
-| `_network_groups` | src/tessellate/core/lantrust.py:466 |
-| `_note_untrusted` | src/tessellate/core/lantrust.py:274 |
-| `_now` | src/tessellate/core/lantrust.py:85 |
-| `_now_text` | src/tessellate/core/lantrust.py:203 |
-| `_one_network` | src/tessellate/core/lantrust.py:441 |
-| `_online` | src/tessellate/core/lantrust.py:290 |
-| `_path` | src/tessellate/core/lantrust.py:134 |
-| `_read_network` | src/tessellate/core/lantrust.py:335 |
-| `_remember` | src/tessellate/core/lantrust.py:262 |
-| `_same` | src/tessellate/core/lantrust.py:242 |
-| `_stopped_trusting` | src/tessellate/core/lantrust.py:210 |
-| `_write_pending` | src/tessellate/core/lantrust.py:691 |
-| `adopt` | src/tessellate/core/lantrust.py:711 |
-| `allow_current` | src/tessellate/core/lantrust.py:427 |
-| `clear_switched_off` | src/tessellate/core/lantrust.py:626 |
-| `current_network` | src/tessellate/core/lantrust.py:388 |
-| `decide` | src/tessellate/core/lantrust.py:781 |
-| `device_known` | src/tessellate/core/lantrust.py:655 |
-| `devices` | src/tessellate/core/lantrust.py:829 |
-| `evaluate` | src/tessellate/core/lantrust.py:217 |
-| `forget_device` | src/tessellate/core/lantrust.py:836 |
-| `forget_network` | src/tessellate/core/lantrust.py:502 |
-| `hold` | src/tessellate/core/lantrust.py:748 |
-| `is_open` | src/tessellate/core/lantrust.py:384 |
-| `listed` | src/tessellate/core/lantrust.py:494 |
-| `load` | src/tessellate/core/lantrust.py:138 |
-| `mark_switched_off` | src/tessellate/core/lantrust.py:618 |
-| `mark_turned_on` | src/tessellate/core/lantrust.py:603 |
-| `network_for_display` | src/tessellate/core/lantrust.py:395 |
-| `note_used` | src/tessellate/core/lantrust.py:586 |
-| `pending` | src/tessellate/core/lantrust.py:771 |
-| `persist_use` | src/tessellate/core/lantrust.py:592 |
-| `plain_http_on` | src/tessellate/core/lantrust.py:183 |
-| `refresh` | src/tessellate/core/lantrust.py:352 |
-| `remember_current` | src/tessellate/core/lantrust.py:412 |
-| `remember_device` | src/tessellate/core/lantrust.py:673 |
-| `reset_for_tests` | src/tessellate/core/lantrust.py:850 |
-| `save` | src/tessellate/core/lantrust.py:190 |
-| `set_flag` | src/tessellate/core/lantrust.py:642 |
-| `settle` | src/tessellate/core/lantrust.py:821 |
-| `status` | src/tessellate/core/lantrust.py:403 |
-| `touch_device` | src/tessellate/core/lantrust.py:660 |
-| `touch_version` | src/tessellate/core/lantrust.py:635 |
-| `trust_network` | src/tessellate/core/lantrust.py:535 |
-| `untrust_network` | src/tessellate/core/lantrust.py:553 |
-| `unused_since` | src/tessellate/core/lantrust.py:614 |
-| `version` | src/tessellate/core/lantrust.py:127 |
-| `wait_decision` | src/tessellate/core/lantrust.py:803 |
-| `wait_version_change` | src/tessellate/core/lantrust.py:109 |
+| `_address_gone` | src/tessellate/core/lantrust.py:333 |
+| `_bump` | src/tessellate/core/lantrust.py:107 |
+| `_entry` | src/tessellate/core/lantrust.py:257 |
+| `_expire` | src/tessellate/core/lantrust.py:758 |
+| `_group_of` | src/tessellate/core/lantrust.py:472 |
+| `_held_reading` | src/tessellate/core/lantrust.py:325 |
+| `_here` | src/tessellate/core/lantrust.py:312 |
+| `_listed_row` | src/tessellate/core/lantrust.py:496 |
+| `_look` | src/tessellate/core/lantrust.py:342 |
+| `_move_to_trusted` | src/tessellate/core/lantrust.py:536 |
+| `_named` | src/tessellate/core/lantrust.py:480 |
+| `_network_groups` | src/tessellate/core/lantrust.py:484 |
+| `_note_untrusted` | src/tessellate/core/lantrust.py:281 |
+| `_now` | src/tessellate/core/lantrust.py:92 |
+| `_now_text` | src/tessellate/core/lantrust.py:210 |
+| `_one_network` | src/tessellate/core/lantrust.py:459 |
+| `_online` | src/tessellate/core/lantrust.py:297 |
+| `_path` | src/tessellate/core/lantrust.py:141 |
+| `_read_network` | src/tessellate/core/lantrust.py:351 |
+| `_remember` | src/tessellate/core/lantrust.py:269 |
+| `_same` | src/tessellate/core/lantrust.py:249 |
+| `_stopped_trusting` | src/tessellate/core/lantrust.py:217 |
+| `_write_pending` | src/tessellate/core/lantrust.py:709 |
+| `adopt` | src/tessellate/core/lantrust.py:729 |
+| `allow_current` | src/tessellate/core/lantrust.py:445 |
+| `clear_switched_off` | src/tessellate/core/lantrust.py:644 |
+| `current_network` | src/tessellate/core/lantrust.py:406 |
+| `decide` | src/tessellate/core/lantrust.py:799 |
+| `device_known` | src/tessellate/core/lantrust.py:673 |
+| `devices` | src/tessellate/core/lantrust.py:847 |
+| `evaluate` | src/tessellate/core/lantrust.py:224 |
+| `forget_device` | src/tessellate/core/lantrust.py:854 |
+| `forget_network` | src/tessellate/core/lantrust.py:520 |
+| `hold` | src/tessellate/core/lantrust.py:766 |
+| `is_open` | src/tessellate/core/lantrust.py:402 |
+| `listed` | src/tessellate/core/lantrust.py:512 |
+| `load` | src/tessellate/core/lantrust.py:145 |
+| `mark_switched_off` | src/tessellate/core/lantrust.py:636 |
+| `mark_turned_on` | src/tessellate/core/lantrust.py:621 |
+| `network_for_display` | src/tessellate/core/lantrust.py:413 |
+| `note_used` | src/tessellate/core/lantrust.py:604 |
+| `pending` | src/tessellate/core/lantrust.py:789 |
+| `persist_use` | src/tessellate/core/lantrust.py:610 |
+| `plain_http_on` | src/tessellate/core/lantrust.py:190 |
+| `refresh` | src/tessellate/core/lantrust.py:370 |
+| `remember_current` | src/tessellate/core/lantrust.py:430 |
+| `remember_device` | src/tessellate/core/lantrust.py:691 |
+| `reset_for_tests` | src/tessellate/core/lantrust.py:868 |
+| `save` | src/tessellate/core/lantrust.py:197 |
+| `set_flag` | src/tessellate/core/lantrust.py:660 |
+| `settle` | src/tessellate/core/lantrust.py:839 |
+| `status` | src/tessellate/core/lantrust.py:421 |
+| `touch_device` | src/tessellate/core/lantrust.py:678 |
+| `touch_version` | src/tessellate/core/lantrust.py:653 |
+| `trust_network` | src/tessellate/core/lantrust.py:553 |
+| `untrust_network` | src/tessellate/core/lantrust.py:571 |
+| `unused_since` | src/tessellate/core/lantrust.py:632 |
+| `version` | src/tessellate/core/lantrust.py:134 |
+| `wait_decision` | src/tessellate/core/lantrust.py:821 |
+| `wait_version_change` | src/tessellate/core/lantrust.py:116 |
 
 ### src/tessellate/core/lantrust_names.py (3)
 
@@ -33890,7 +33891,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27151)
+## Tests (27156)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35871,6 +35872,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lan.py | 137 |
 | tests/test_lan_accept_not_lost_240.py | 3 |
 | tests/test_lan_gate_arp_flicker.py | 5 |
+| tests/test_lan_spurious_offline_93.py | 5 |
 | tests/test_lan_trust_page.py | 7 |
 | tests/test_languagetool_1731.py | 16 |
 | tests/test_large_multipart_bodies.py | 3 |
@@ -38270,7 +38272,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:52 |
+| Plan session briefs | docs/roadmap/LEDGER.md:51 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38332,25 +38334,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:68 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:152 |
+| chat | docs/roadmap/LEDGER.md:67 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:151 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:92 |
+| documents | docs/roadmap/LEDGER.md:91 |
 | general | docs/roadmap/LEDGER.md:38 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:56 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:164 |
+| graph | docs/roadmap/LEDGER.md:55 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:163 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:30 |
-| mindmap | docs/roadmap/LEDGER.md:104 |
+| mindmap | docs/roadmap/LEDGER.md:103 |
 | timeline | docs/roadmap/LEDGER.md:34 |
-| timeline | docs/roadmap/LEDGER.md:128 |
+| timeline | docs/roadmap/LEDGER.md:127 |
 | ui-modernisation | docs/roadmap/LEDGER.md:32 |
-| ui-modernisation | docs/roadmap/LEDGER.md:116 |
+| ui-modernisation | docs/roadmap/LEDGER.md:115 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:80 |
+| whiteboard | docs/roadmap/LEDGER.md:79 |
 | world-class | docs/roadmap/LEDGER.md:36 |
-| world-class | docs/roadmap/LEDGER.md:140 |
+| world-class | docs/roadmap/LEDGER.md:139 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
