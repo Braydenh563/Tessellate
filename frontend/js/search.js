@@ -495,6 +495,7 @@ function finderRender() {
   finderRenderFilters();
   let rows = finderSorted();
   results.replaceChildren();
+  results.parentNode.querySelector(":scope > .finder-more")?.remove();
   finderState.active = -1;
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
@@ -655,14 +656,14 @@ function finderRender() {
     results.appendChild(row);
   });
   if (finderState.more) {
-    //: Past the list's options, not one of them: a listbox holds results, and
-    //: this is an action on the list, reached by Tab or the pointer.
+    //: Past the list's options, not one of them: a listbox holds results only (axe aria-required-children),
+    //: so this action on the list is the listbox's next sibling, reached by Tab or the pointer.
     const more = document.createElement("button");
     more.type = "button";
     more.className = "ghost small finder-more";
     setLabel(more, "ph:caret-down Show more results");
     more.addEventListener("click", () => finderSearch(true));
-    results.appendChild(more);
+    results.after(more);
   }
 }
 
