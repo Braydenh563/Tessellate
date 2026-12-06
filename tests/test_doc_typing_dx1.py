@@ -395,3 +395,29 @@ console.log(JSON.stringify({ one, owners: owners.size, shared: stacks, mark: LAG
     assert got["owners"] == 1
     assert got["one"] <= 3, "64 fresh closures of one source take a stack at most once in 32"
     assert got["mark"] == "" and got["shared"] > 50, "a source two owners share takes the stack every time once seen"
+
+
+@needs_node
+def test_a_long_fresh_frame_closure_is_known_by_its_source():
+    """L-graph-37: the graph's draw and the avatars' eye-follow ask for a frame
+    with a fresh closure over 160 characters on every pointer move, and each
+    took a stack (`lagRafOwner`, 46 ms self of the 2,000-note hover profile at
+    4x CPU). A long source is known by its length, head and tail."""
+    lag = unwrapped((JS / "lag-watch.js").read_text(encoding="utf-8"))
+    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner("))
+    const = re.search(r"^const LAG_RAF = .*$", lag, re.M).group(0)
+    got = _node(
+        const
+        + "\n"
+        + fns
+        + """
+let stacks = 0;
+const real = lagStackOwner;
+lagStackOwner = (s) => { stacks += 1; return real(s); };
+const owners = new Set();
+for (let i = 0; i < 64; i += 1) owners.add(lagRafOwner(() => { const a = i; const b = a + 1; const c = b + 2; const d = c + 3; const e = d + 4; const f = e + 5; const g = f + 6; const h = g + 7; const j = h + 8; return [a, b, c, d, e, f, g, h, j]; }));
+console.log(JSON.stringify({ stacks, owners: owners.size }));
+"""
+    )
+    assert got["owners"] == 1
+    assert got["stacks"] <= 3, "64 fresh long closures of one source take a stack at most once in 32"

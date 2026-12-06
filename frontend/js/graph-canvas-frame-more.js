@@ -53,7 +53,7 @@
       //: GC_LABEL_LANDMARKS; the rest are named past the zoom gate.
       // Every shape but Organic (`_straight`), whose overview keeps its
       // best-connected third on pills, the look the owner kept.
-      const grouped = s.nodes.some((node) => node._straight);
+      const grouped = s.straightFor === s.nodes ? s.straightAll : s.nodes.some((node) => node._straight);
       const big = s.nodes.length > GC_LABEL_ALL_MAX;
       const count = big || grouped
         ? GC_LABEL_LANDMARKS
