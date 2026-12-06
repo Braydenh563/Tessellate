@@ -145,16 +145,7 @@ async function switchTab(name) {
     setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
     drawing = renderGraph();
   }
-  if (name === "timeline") {
-    // Match the saved bucket choice on arrival, not only on change: a notebook
-    // left on Month that comes back on Auto is a control that lies about the
-    // feed beside it, which is the same bug the graph's layout picker had.
-    $("timeline-scale").value = timelineScaleChoice();
-    // Same for which view: a saved choice the segment does not show is a
-    // control that lies about the thing under it.
-    syncTimelineViewSeg();
-    renderTimeline();
-  }
+  if (name === "timeline") openTimelineTab();
   if (name === "documents") {
     drawing = loadDocuments();
     renderDocStorage();

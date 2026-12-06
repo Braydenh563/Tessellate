@@ -10867,7 +10867,7 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/chat-attach.js?v=0.8.0"></script>
   <script src="/js/sidebar-resize.js?v=0.8.0"></script>
   <script src="/js/sheets-selects.js?v=0.8.0"></script>
-  <script src="/js/skills.js?v=0.8.0"></script>
+  <script src="/js/skills-boot.js?v=0.8.0"></script>
   <script src="/js/shell-reminders.js?v=0.8.0"></script>
   <script src="/js/markdown.js?v=0.8.0"></script>
   <script src="/js/navigation.js?v=0.8.0"></script>
@@ -10924,20 +10924,8 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/dashboard-cards.js?v=0.8.0"></script>
   <script src="/js/dashboard-focus.js?v=0.8.0"></script>
   <script src="/js/dashboard-activity.js?v=0.8.0"></script>
-  <!-- Timeline: the feed, the table view, the density scrubber, the kind
-       chips and the daily page (split out of app.js on 2026-09-23, when the
-       gzipped app.js crossed test_static_compression.py's bound a third
-       time). Loaded after app.js and shares its global scope, the same terms
-       as dashboard.js above: its own top-level lines only register listeners
-       and read what app.js has already defined, and every call app.js makes
-       into it (switchTab's timeline branch, the select-mode toggles, the
-       shortcuts table) runs from a click or a closure, never at parse time.
-       No bare top-level line had to move with it and no `typeof` guard was
-       added, so this position is not load-bearing; it sits before
-       settings.js because settings.js's tail is the one that must run last.
-       See timeline.js's own header for what stayed in app.js and why. -->
-  <script src="/js/timeline.js?v=0.8.0"></script>
-  <script src="/js/timeline-scrubber.js?v=0.8.0"></script>
+  <!-- The Timeline is lazy (bundle `timeline`, lazy-entries.js; L-general-153): only its date helpers boot. -->
+  <script src="/js/timeline-boot.js?v=0.8.0"></script>
   <!-- Popup agent (Ctrl+K): split out of app.js on 2026-09-24, when the
        gzipped app.js crossed test_static_compression.py's bound a fourth
        time. Same terms as timeline.js above: its top-level lines only read

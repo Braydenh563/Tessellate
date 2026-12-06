@@ -664,7 +664,7 @@ skillCard.gate = function skillCardGate(skill, run) {
   const syncGate = () => {
     const off = aiIsOff() && !skill.composer;
     run.disabled = off;
-    run.title = off ? runSkill.why : `Run “${skill.name}” in the chat`;
+    run.title = off ? SKILL_NEEDS_MODEL : `Run “${skill.name}” in the chat`;
     gate.hidden = !off;
   };
   syncGate();

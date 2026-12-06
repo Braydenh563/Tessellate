@@ -257,6 +257,11 @@ Object.assign(LAZY_MODULES, {
   docBoard: ["/js/documents-board.js"],
   //: The csv and tsv grid, fetched on the first press of Grid (documents-csvgrid.js).
   docCsvGrid: ["/css/doc-csv-grid-lazy.css", "/js/documents-csvgrid.js"],
+  //: Skills, the composer's nudges, saving a file and the selection bar's actions (skills.js; L-general-153): no
+  //: boot path runs them, so they come with the first gesture; what boot reads synchronously is skills-boot.js.
+  skills: ["/js/skills.js"],
+  //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
+  timeline: ["/js/timeline.js", "/js/timeline-scrubber.js"],
 });
 //: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never
 //: opened has nothing to do, so that call does not fetch the file; every other call to it does (the stand-in).
@@ -270,6 +275,9 @@ window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
 };
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
 installStandIns({
+  timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
+  //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
+  skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
   libraryBulk: ["libraryMeta"],
   //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).
   statusTasks: ["noticeTaskTransitions"],
@@ -488,6 +496,9 @@ function warmOnFirst(type, selector, bundle) {
 for (const type of ["pointerover", "focusin"]) {
   warmOnFirst(type, "#tab-btn-graph, #tab-graph", "graph");
   warmOnFirst(type, "#tab-btn-library, #tab-library", "libraryList");
+  //: The Timeline and the selection bar's actions (L-general-153), on the same terms.
+  warmOnFirst(type, "#tab-btn-timeline", "timeline");
+  warmOnFirst(type, "#select-btn, #timeline-select-btn, #chat-input", "skills");
   //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
   //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).
   warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()));

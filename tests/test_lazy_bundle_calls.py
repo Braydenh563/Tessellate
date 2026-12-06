@@ -161,6 +161,7 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "wiring.js:timelineVisibleRows": "inside `timelineSelectableRows`, called from the Timeline's Select all (bound in `onSurface(\"timeline\")`, a button only the loaded Timeline shows) and from skills.js's updateBatchCount behind `ensureModule.ready.has(\"timeline\")` (L-general-153, 2026-12-06)",
     "settings.js:ensureSettingsPaneTitle": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
     "settings.js:fillSettingsSection": "a call made only once the Settings window is open and a section is being shown, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-sections.js) first (L-world-class-914)",
     "settings.js:filterSettings": "a call made only once the Settings window is open or being searched, and openSettingsModal awaits ensureModule(\"settingsControls\") (which carries settings-pane-tools.js) first (L-world-class-914)",

@@ -21,7 +21,7 @@ from tests._js_functions import function_spans
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 #: The nudge itself loads on demand from chat-nudge.js (drawChatNudge, behind skills.js's
 #: renderChatNudge stand-in); the menu and run functions stay in skills.js.
-SRC = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("skills.js", "chat-nudge.js"))
+SRC = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("skills-boot.js", "skills.js", "chat-nudge.js"))
 WANTED = ("skillMatchingDraft", "drawChatNudge", "fillSkillSelect", "runSkill", "allSkills", "looksLikeAnAgentRequest")
 
 SKILLS = [
