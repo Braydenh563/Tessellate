@@ -1,0 +1,52 @@
+"""Pay the insight and read routes' one-time costs once, off the request.
+
+At 200 notes `/insights/patterns`, `/insights/day` and `/read` answer in 10 to
+40 ms warm, but the first call of each took 0.8 s, 1.6 s and 0.1 to 1.5 s
+(L-general-169): `inflect` builds its engine on first use (about 1.5 s of
+import), and the recogniser compiles its date and window patterns on first
+use. Neither is per note, so the fix is to spend them on the job pool right
+after the unlock (`api/app.py` `_warm_search_at_launch`), once per process,
+and to fill the existing fact cache; nothing new is cached per notebook.
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import date, datetime, timedelta
+
+logger = logging.getLogger(__name__)
+
+_DONE = {"ran": False}
+
+#: Enough notes for each Patterns rule to run its recogniser: the same shapes a notebook has.
+_NOTES = [
+    {"id": i + 1, "content": text, "created_at": (date(2026, 1, 5) + timedelta(days=7 * i)).isoformat(), "tags": ["golf"]}
+    for i, text in enumerate(
+        ("Played golf on Saturday. I want to learn guitar.", "Golf again after work. Went to the dentist on 3 March.", "Another round of golf on Sunday.", "Golf practice, then I plan to book the dentist.")
+    )
+]
+
+
+def warm(session_factory=None) -> None:  # noqa: ANN001
+    """Run each route's cold path once, and read the newest notes' facts into
+    `factgraph`'s cache (built once per note revision, about 3 ms a note, so a
+    cold `/insights/patterns` at 200 notes took 0.7 s); a failure leaves the
+    first request to pay as before."""
+    if _DONE["ran"]:
+        return
+    _DONE["ran"] = True
+    try:
+        from tessellate.ai import insights, reading, realise
+
+        realise.count_noun(2, "note")
+        realise.count_noun(2, "box")
+        insights.notebook(_NOTES, date(2026, 2, 20))
+        reading.read("in 5 minutes", now=datetime(2026, 2, 20, 9, 0))
+        if session_factory is not None:
+            from tessellate.ai import factgraph
+
+            with session_factory() as session:
+                for note in insights.recent_notes(session):
+                    factgraph.facts(note)
+    except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
+        logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)

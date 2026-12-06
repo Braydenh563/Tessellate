@@ -1009,6 +1009,9 @@ def _warm_search_at_launch() -> None:
     from tessellate.ai import spelling
 
     spelling.warm_in_background()
+    from tessellate.ai import warm_reads
+
+    jobs.enqueue("warm", warm_reads.warm, deps.get_db().session, name="the insight reads", dedupe_key="reads-warm")
 
 
 class Layer(NamedTuple):
