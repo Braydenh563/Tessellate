@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 6 | 0 | 0 | 0 | 6 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 6 | 0 | 0 | 0 | 6 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 32 | 0 | 0 | 0 | 32 |
+| all | 0 | 31 | 0 | 0 | 0 | 31 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
@@ -51,7 +51,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-345** `ui-modernisation` open, S: Lazy surfaces (diagram builder, OCR workspace) block on open: paint the frame first, build the rest in idle slices. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: longtask: diagram builder open 129-183 ms plus 53-69 ms; OCR workspace 80 and 51 ms (1440, unthrottled)
 - [ ] **L-ui-modernisation-353** `ui-modernisation` open, M: Chat turn render under 100 ms per task, measured in a sweep. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #18: long tasks 196 to 344 ms per chat turn at 1x CPU (276 with the web panel)
 - [ ] **L-ui-modernisation-367** `ui-modernisation` open, M: Companion placement and pointer reads force layout on a page the last act dirtied (chip, Library press, dashboard hover), plus follow-on from L-ui-modernisation-319. From agent atlas-1206 lag probe 2026-12-06. Evidence: 4x CPU, event timing: chip pointerup 200 to 272 ms and click proc 38 to 72 ms (nameMarkBuddyHeadAt getBoundingClientRect 494 ms inclusive in a 6-chip profile, forced layout of the page the act just dirtied; avatars-notice.js onpointermove forced 108 ms); Library tab press frame 1133 ms (app.js Response.json.then 703 ms, forced 563 ms); nameMarkBuddyAfterCleanTask 287 ms forced 259 ms; dash-grid pointerout 120 to 152 ms on a near-empty dashboard (the owner's 952 ms needs a full dashboard); library-links onload forced layout not reproduced (11 ms, forced 0)
-- [ ] **L-ui-modernisation-368** `ui-modernisation` open, M: Desktop companion idle: smoother, more biological, flowy not framey (frame rate or interpolation). From agent atlas-1206 2026-12-06. Evidence: arms are calm and deterministic (arm band 553/1308 to 67/124); the owner also asked flowy not framey: idle is 24 frames at 6 fps, so smoothness needs more frames or interpolation between frames in the overlay
 
 ## timeline
 
