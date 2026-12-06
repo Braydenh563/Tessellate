@@ -210,7 +210,7 @@ const SURFACES = Object.assign(new Map(), {
     frag.append(...host.childNodes);
     host.append((entry.tpl = document.createElement("template")));
     Object.assign(entry, { frag, done: false, parked: true });
-    SURFACES.listen(frag, name, "removeEventListener");
+    for (const [target, args] of entry.globals ?? []) target.removeEventListener(...args);
     for (const run of entry.parks ?? []) try { run(); } catch (error) { console.error(error); }
   },
   //: `run` each time the surface is parked: a cache only its open view reads can go with it.
@@ -218,54 +218,14 @@ const SURFACES = Object.assign(new Map(), {
     const entry = SURFACES.get(name);
     if (entry) (entry.parks ||= []).push(run);
   },
-  //: **Parked means unwired** (L-general-152): parked nodes kept every listener, so a closed board still held 1,873
-  //: of them. Each listener on an element, and each window or document one a surface's own files add once it is
-  //: built, is written down here; a park takes them off and the next build puts the same ones back.
-  owners: { board: /\bwhiteboard[\w-]*\.js/, documents: /\bdocuments[\w-]*\.js/ },
-  wired: new WeakMap(),
-  globals: [],
-  //: `way` is "addEventListener" or "removeEventListener", called past the recording (`native`).
-  listen(root, name, way) {
-    const call = SURFACES.native[way];
-    for (const el of root.querySelectorAll("*")) for (const r of SURFACES.wired.get(el) ?? []) call.call(el, r.type, r.fn, r.opts);
-    for (const r of SURFACES.globals) if (r.owner === name) call.call(r.target, r.type, r.fn, r.opts);
-  },
-  //: The built surface whose files are on the stack, for a window or document listener; null for the rest.
-  listenerOwner() {
-    //: A lazy bundle's frame names the bundle; its line is turned back into the file (`bundleLines`, routes_bundle.py).
-    const stack = (new Error().stack ?? "").replace(/(\S+\/bundle\.js\?[^\s:)]*):(\d+):\d+/g, (all, url, line) => window.bundleLines?.get(url)?.findLast(([start]) => start <= +line)?.[1] ?? "bundle");
-    return Object.keys(SURFACES.owners).find((name) => SURFACES.get(name)?.done && SURFACES.owners[name].test(stack)) ?? null;
-  },
-  //: An element's record list (made on the first listener). Window and document listeners of the page's own
-  //: code are not written down: only those whose stack is a built surface's files (`listenerOwner`).
-  elementList(target) {
-    if (target?.nodeType !== 1) return null;
-    if (!SURFACES.wired.has(target)) SURFACES.wired.set(target, []);
-    return SURFACES.wired.get(target);
-  },
-  trackListeners() {
-    const proto = EventTarget.prototype;
-    const native = (SURFACES.native = { addEventListener: proto.addEventListener, removeEventListener: proto.removeEventListener });
-    const capture = (opts) => (typeof opts === "boolean" ? opts : !!opts?.capture);
-    const find = (list, target, type, fn, opts) => list.findIndex((r) => r.target === target && r.type === type && r.fn === fn && capture(r.opts) === capture(opts));
-    proto.addEventListener = function (type, fn, opts) {
-      native.addEventListener.call(this, type, fn, opts);
-      //: A `once` listener is left alone: once fired it is gone, and putting it back would fire it twice.
-      if (!fn || opts?.once) return;
-      const owner = this === window || this === document ? SURFACES.listenerOwner() : undefined;
-      const list = owner === undefined ? SURFACES.elementList(this) : owner && SURFACES.globals;
-      if (!list || find(list, this, type, fn, opts) >= 0) return;
-      const record = { target: this, type, fn, opts, owner };
-      list.push(record);
-      //: An aborted signal removed it; so is its record, or a build would put it back.
-      if (opts?.signal) native.addEventListener.call(opts.signal, "abort", () => list.includes(record) && list.splice(list.indexOf(record), 1), { once: true });
-    };
-    proto.removeEventListener = function (type, fn, opts) {
-      native.removeEventListener.call(this, type, fn, opts);
-      const list = this === window || this === document ? SURFACES.globals : SURFACES.wired.get(this);
-      const at = list ? find(list, this, type, fn, opts) : -1;
-      if (at >= 0) list.splice(at, 1);
-    };
+  //: **A parked surface's page-wide listeners come off** (L-general-152): a window or document listener a surface's
+  //: files add through `on` is taken off at its park and put back at its next build (added now unless it is parked).
+  //: Element listeners stay on: a parked node gets no events, and unwiring them (a page-wide `EventTarget` patch,
+  //: 18 µs a window listener) freed no heap: 13.51 MB parked with it, 13.27 MB without.
+  on(name, target, ...args) {
+    const entry = SURFACES.get(name);
+    if (entry) (entry.globals ||= []).push([target, args]);
+    if (!entry?.parked || entry.done) target.addEventListener(...args);
   },
   //: **Closed for a minute, out of the page** (L-general-152): the board's 5,300 elements stayed in the page for the
   //: rest of the session after one visit. A surface here is parked a minute after it was last hidden: whoever hides
@@ -286,7 +246,6 @@ const SURFACES = Object.assign(new Map(), {
   },
 });
 SURFACES.register(document);
-SURFACES.trackListeners();
 SURFACES.warmLater(3000);
 
 //: Puts the surface in the page, once; false when it already is (or no such surface).
@@ -302,7 +261,7 @@ function surfaceBuild(name) {
   entry.tpl = entry.frag = null;
   const host = (entry.host = tpl.parentNode);
   tpl.replaceWith(frag);
-  if (entry.parked) SURFACES.listen(host, name, "addEventListener");
+  for (const [target, args] of entry.globals ?? []) target.addEventListener(...args);
   // The sweeps the page ran over every element at boot, now over the ones that
   // just arrived: help popovers, closed dock-menu lists, tooltip chords.
   window.initHelpToggles?.(host);

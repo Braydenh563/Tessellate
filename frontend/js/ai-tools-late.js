@@ -1,31 +1,6 @@
 // ai-tools-late.js: functions of ai-tools.js that only lazy files call (L-general-153: boot bytes in functions nothing runs before a gesture).
 // Moved out for the boot gzip budget; listed first in every bundle (lazy-entries.js, app.js) that carries one of their callers.
 
-// The button lives in index.html (see `#reindex-box`) rather than being built
-// here: `test_frontend_ids.py` refuses an id this file looks up that the
-// markup never declares, and it is right to, a control that exists only in
-// JS is one nobody can find by reading the page.
-function wireReindexButton() {
-  const button = $("reindex-start");
-  if (!button || button.dataset.wired === "1") return;
-  button.dataset.wired = "1";
-  setLabel(button, "ph:arrows-clockwise Rebuild search index");
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    try {
-      await apiJson("/models/reindex", { method: "POST" });
-      toast("Rebuilding the search index…");
-      refreshModelStatus?.();
-    } catch (error) {
-      // A 409 is not a failure to report as one: it means the thing the user
-      // asked for is already happening.
-      toast(error.message, !/already running/i.test(error.message || ""));
-    } finally {
-      button.disabled = false;
-    }
-  });
-}
-
 //: A search model switch is a step (L-ui-modernisation-320). Search keeps the
 //: old model until the new set is built, so Undo first stops a switch still
 //: running (nothing has changed yet) and otherwise switches back, which reads

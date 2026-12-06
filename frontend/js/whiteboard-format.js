@@ -960,7 +960,7 @@
     wbFormatCommandButtons();
     //: Capture phase: a drag's own handlers stop the event, and the read waits
     //: for the next frame, after they have moved the item.
-    document.addEventListener("pointermove", wbFormatLiveSoon, true);
+    SURFACES.on("board", document, "pointermove", wbFormatLiveSoon, true);
     //: The panel's two end lists are the bar's, groups and drawn examples
     //: included (the row label says which end).
     for (const which of ["start", "end"]) {

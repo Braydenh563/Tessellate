@@ -43,8 +43,7 @@ async function switchTab(name) {
   // The Library's Images/Files sub-tab polls `/media` every six seconds
   // (library.js), and only another Library *sub-tab* stopped it: leaving the
   // Library itself left it fetching on every other tab until the person came
-  // back (INBOX 424 d). Stopped on leaving; restarted on return when that
-  // sub-tab is still the one showing.
+  // back (INBOX 424 d). Stopped on leaving; restarted on return when that sub-tab is still the one showing.
   if (typeof stopLibraryImagesPoll === "function") {
     if (name !== "library") stopLibraryImagesPoll();
     else if ($("library-view-media") && !$("library-view-media").classList.contains("hidden")) startLibraryImagesPoll();

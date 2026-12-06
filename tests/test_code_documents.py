@@ -506,7 +506,7 @@ def test_ctrl_k_waits_for_its_second_chord_before_the_palette():
     ide = _js_scope.unwrapped((JS / "documents-ide.js").read_text(encoding="utf-8"))
     start = ide.index("const DOC_IDE_CHORD_WAIT_MS")
     end = ide.index("}, true);", start) + len("}, true);")
-    chord = ide[start:end].replace("window.addEventListener(\"keydown\",", "const onKey =", 1).replace("}, true);", "};", 1)
+    chord = ide[start:end].replace("SURFACES.on(\"documents\", window, \"keydown\",", "const onKey =", 1).replace("}, true);", "};", 1)
     prelude = """
 const log = [];
 const timers = [];

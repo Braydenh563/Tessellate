@@ -19,7 +19,7 @@ from pathlib import Path
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 #: Opened by code, not by a press on a button that stays on screen.
-PROGRAMMATIC = {"markdown.js": "a menu at a pointer", "selection.js": "the selection menu from the keyboard"}
+PROGRAMMATIC = {"markdown.js": "a menu at a pointer", "shortcut-run.js": "the selection menu from the keyboard"}
 CLOSE_WORDS = ('classList.contains("hidden")', "closeActionMenus()")
 
 

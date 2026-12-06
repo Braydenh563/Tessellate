@@ -1,6 +1,21 @@
 // shortcut-run.js: what a keyboard shortcut does when it fires, and the Reset and status-line helpers of the shortcuts list.
 // Moved out of settings-wiring.js (L-world-class-914) for the boot gzip budget. Loaded by the `shortcutRun` bundle (lazy-entries.js), warmed three seconds after boot; `runShortcut`, `resetShortcuts`, `setShortcutStatus` and `setShortcutStatusError` are `installStandIns` stand-ins there, so a chord pressed before it arrives loads it first. The key matching (`matchesShortcut`, `captureShortcutKey`) stays in settings-wiring.js: it must answer inside the keydown.
 
+// Open the selection menu from the keyboard, for a Shift+Arrow selection:
+// otherwise the menu needed a pointer. Out of selection.js (a boot file): its one caller is here.
+function openSelectionMenuFromKeyboard() {
+  syncSelectionPopup();
+  if (!selectionPopupText) {
+    toast("Select some text first, then press this again.");
+    return;
+  }
+  const opener = selectionPopupEl?.querySelector("[aria-haspopup]");
+  const menu = selectionPopupEl?.querySelector(".action-menu");
+  if (!opener || !menu) return;
+  openActionMenu(menu, opener);
+  clampSelectionMenu(menu);
+}
+
 function runShortcut(id) {
   const actions = {
     //: Handed to editor.js, which owns the menu and knows which surfaces have

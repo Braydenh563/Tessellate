@@ -98,6 +98,7 @@ FAKE_DOM = r"""
 class Node {
   constructor(id) { this.id = id; this.kids = []; this.parentNode = null; this.listeners = []; this.dataset = {}; }
   get childNodes() { return [...this.kids]; }
+  get isConnected() { let n = this; while (n.parentNode) n = n.parentNode; return n === root; }
   append(...nodes) { for (const n of nodes) { const list = n.isFrag ? n.childNodes : [n]; for (const k of list) { if (k.parentNode) k.parentNode.kids.splice(k.parentNode.kids.indexOf(k), 1); k.parentNode = this; this.kids.push(k); } } }
   replaceWith(frag) { const p = this.parentNode; const at = p.kids.indexOf(this); p.kids.splice(at, 1); this.parentNode = null; const moved = frag.childNodes; for (const k of moved) { frag.kids.splice(frag.kids.indexOf(k), 1); k.parentNode = p; } p.kids.splice(at, 0, ...moved); }
   getElementById(id) { for (const k of this.kids) { if (k.id === id) return k; const deep = k.getElementById(id); if (deep) return deep; } return null; }

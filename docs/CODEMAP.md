@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9564, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13220, test files 3930, tests 27817, plan headings 702, app scripts 43, boot scripts 59, script files 629.
+Counts: frontend functions 9564, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13219, test files 3930, tests 27819, plan headings 702, app scripts 43, boot scripts 59, script files 628.
 
 ## Frontend functions (9564)
 
@@ -27,9 +27,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `onSurface` | frontend/js/settings-body.js:339 |
-| `surfaceBuild` | frontend/js/settings-body.js:293 |
-| `surfaceFind` | frontend/js/settings-body.js:327 |
+| `onSurface` | frontend/js/settings-body.js:298 |
+| `surfaceBuild` | frontend/js/settings-body.js:252 |
+| `surfaceFind` | frontend/js/settings-body.js:286 |
 
 ### frontend/js/app.js (43)
 
@@ -826,16 +826,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:415 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:376 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:395 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:420 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:322 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:414 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:375 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:394 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:419 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:321 |
 | `switchTab` | frontend/js/navigation-tabs.js:4 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:258 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:239 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:249 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:228 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:257 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:238 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:248 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:227 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -1788,13 +1788,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopActivityModel` | frontend/js/activity-panel.js:186 |
 | `stopAllActivity` | frontend/js/activity-panel.js:197 |
 
-### frontend/js/ai-tools-late.js (3)
+### frontend/js/ai-tools-late.js (2)
 
 | Name | File:line |
 |---|---|
-| `featureModelState` | frontend/js/ai-tools-late.js:48 |
-| `offerEmbedSwitchUndo` | frontend/js/ai-tools-late.js:33 |
-| `wireReindexButton` | frontend/js/ai-tools-late.js:8 |
+| `featureModelState` | frontend/js/ai-tools-late.js:23 |
+| `offerEmbedSwitchUndo` | frontend/js/ai-tools-late.js:8 |
 
 ### frontend/js/answer-cite.js (19)
 
@@ -8834,12 +8833,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncFinderStar` | frontend/js/search.js:739 |
 | `wireFinder` | frontend/js/search.js:749 |
 
-### frontend/js/selection-late.js (1)
-
-| Name | File:line |
-|---|---|
-| `openSelectionMenuFromKeyboard` | frontend/js/selection-late.js:6 |
-
 ### frontend/js/semantic-notice.js (5)
 
 | Name | File:line |
@@ -9391,14 +9384,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sharedFiles` | frontend/js/shared-intake.js:37 |
 | `takeSharedIntake` | frontend/js/shared-intake.js:60 |
 
-### frontend/js/shortcut-run.js (4)
+### frontend/js/shortcut-run.js (5)
 
 | Name | File:line |
 |---|---|
-| `resetShortcuts` | frontend/js/shortcut-run.js:117 |
-| `runShortcut` | frontend/js/shortcut-run.js:4 |
-| `setShortcutStatus` | frontend/js/shortcut-run.js:128 |
-| `setShortcutStatusError` | frontend/js/shortcut-run.js:135 |
+| `openSelectionMenuFromKeyboard` | frontend/js/shortcut-run.js:6 |
+| `resetShortcuts` | frontend/js/shortcut-run.js:132 |
+| `runShortcut` | frontend/js/shortcut-run.js:19 |
+| `setShortcutStatus` | frontend/js/shortcut-run.js:143 |
+| `setShortcutStatusError` | frontend/js/shortcut-run.js:150 |
 
 ### frontend/js/shortcut-sheet.js (3)
 
@@ -9687,17 +9681,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadMostUsed` | frontend/js/status-quick.js:37 |
 | `loadRecentQuestions` | frontend/js/status-quick.js:9 |
 
-### frontend/js/status-settings.js (7)
+### frontend/js/status-settings.js (8)
 
 | Name | File:line |
 |---|---|
 | `renderAutonomousModelPicker` | frontend/js/status-settings.js:282 |
 | `renderChatModelPicker` | frontend/js/status-settings.js:167 |
 | `renderOcrModelPicker` | frontend/js/status-settings.js:263 |
-| `renderReindex` | frontend/js/status-settings.js:297 |
+| `renderReindex` | frontend/js/status-settings.js:323 |
 | `renderSettings` | frontend/js/status-settings.js:6 |
 | `renderUtilityModelPicker` | frontend/js/status-settings.js:210 |
 | `renderVisionModelPicker` | frontend/js/status-settings.js:233 |
+| `wireReindexButton` | frontend/js/status-settings.js:302 |
 
 ### frontend/js/status-tasks.js (4)
 
@@ -16347,7 +16342,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/bulk` | POST | `bulk` | src/tessellate/api/routes_library_meta.py:42 |
 | `/bulk` | POST | `bulk_action` | src/tessellate/api/routes_learned.py:343 |
 | `/bulk` | POST | `bulk_edit_tags` | src/tessellate/api/routes_tags.py:107 |
-| `/bundle.js` | GET | `bundle` | src/tessellate/api/routes_bundle.py:61 |
+| `/bundle.js` | GET | `bundle` | src/tessellate/api/routes_bundle.py:43 |
 | `/capabilities` | GET | `capabilities` | src/tessellate/api/routes_capabilities.py:95 |
 | `/change-password` | POST | `change_password` | src/tessellate/api/routes_auth.py:1385 |
 | `/changelog` | GET | `changelog` | src/tessellate/api/app.py:1390 |
@@ -17029,7 +17024,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13220)
+## Backend modules (13219)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26547,13 +26542,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:232 |
 | `update_bookmark` | src/tessellate/api/routes_bookmarks.py:213 |
 
-### src/tessellate/api/routes_bundle.py (3)
+### src/tessellate/api/routes_bundle.py (2)
 
 | Name | File:line |
 |---|---|
-| `_bundle` | src/tessellate/api/routes_bundle.py:46 |
-| `_line_map` | src/tessellate/api/routes_bundle.py:29 |
-| `bundle` | src/tessellate/api/routes_bundle.py:62 |
+| `_bundle` | src/tessellate/api/routes_bundle.py:28 |
+| `bundle` | src/tessellate/api/routes_bundle.py:44 |
 
 ### src/tessellate/api/routes_capabilities.py (3)
 
@@ -34488,7 +34482,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27817)
+## Tests (27819)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37843,7 +37837,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_support_email.py | 5 |
 | tests/test_surface_fill_nested.py | 1 |
 | tests/test_surface_idle_park.py | 3 |
-| tests/test_surface_park_listeners.py | 4 |
+| tests/test_surface_park_listeners.py | 6 |
 | tests/test_surface_scripts.py | 12 |
 | tests/test_surface_template_budget.py | 3 |
 | tests/test_surface_templates.py | 11 |

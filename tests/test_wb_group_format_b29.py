@@ -75,7 +75,7 @@ def test_a_selection_of_several_can_be_sized_on_one_axis_from_the_panel() -> Non
 
 def test_the_panel_numbers_follow_a_drag_while_it_is_held() -> None:
     assert "function wbFormatLiveSoon(" in FORMAT
-    assert 'addEventListener("pointermove", wbFormatLiveSoon' in FORMAT, "a held move or resize must refresh x/y/w/h"
+    assert 'SURFACES.on("board", document, "pointermove", wbFormatLiveSoon' in FORMAT, "a held move or resize must refresh x/y/w/h"
     # A group's live sketch path is part of its box mid-resize.
     assert "_liveD" in _function(BOARD, "wbItemBBox")
 

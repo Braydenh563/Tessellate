@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Warm the insight and read routes' cold costs after unlock. L-general-169.
 - The asker's own thinking is never a search subject. L-chat-338.
 - Goal due days, the chip's day and the counter's source say a day through realise.say_day. L-chat-335.
+- Boot diet: the reindex button's wiring and the keyboard selection menu moved beside their one lazy caller; boot scripts 250,584 to 250,321 bytes gzipped (cap 250,450, unchanged).
+- A parked board or documents tab takes off only its own window and document listeners (`SURFACES.on`); the page-wide listener patch is gone. L-general-152.
 - The diagram frame is sandboxed, so Mermaid lays out off the app's thread. L-documents-130.
 - One very long paragraph is no longer re-read whole per key. L-documents-131.
 - Window and list answers cite every note they found. L-chat-372.
