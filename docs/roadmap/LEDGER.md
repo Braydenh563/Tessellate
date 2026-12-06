@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 6 | 0 | 0 | 0 | 6 |
 | chat | 0 | 26 | 0 | 0 | 0 | 26 |
-| whiteboard | 0 | 4 | 0 | 0 | 0 | 4 |
+| whiteboard | 0 | 3 | 0 | 0 | 0 | 3 |
 | documents | 0 | 5 | 0 | 0 | 0 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 22 | 0 | 0 | 0 | 22 |
-| all | 0 | 76 | 0 | 0 | 0 | 76 |
+| all | 0 | 75 | 0 | 0 | 0 | 75 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -58,7 +58,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## whiteboard
 - [ ] **L-whiteboard-97** `whiteboard` open, S: Other per-action costs on the 500-item board (CPU, unthrottled). From deep audit 2026-12-06 board #14 (low, performance). Evidence: Find runs a full search on every keystroke, 80 to 100 ms per key (551 to 701 ms for 7 keys), no debounce; the Layers tab builds all 500 rows, 756 ms to open and 200 ms per selection while open; each tool switch 36 to 43 ms, 146 of 181 sampled ms in `getBoundingClientRect < wbParkContextOnRail`; typing a tool letter 42 ms per key; pan 11 to 14 ms per move.
 - [ ] **L-whiteboard-102** `whiteboard` open, S: Phone gallery has none of the desktop list controls (Sort, Rows or Cards, Reload. From deep audit 2026-12-06 board #19 (low, ux). Evidence: 13 controls on desktop), and cards are about 318 px tall, so two fit a screen. The phone "More board commands" sheet is 4,510 px tall with 98 rows and no search field at the top.
-- [ ] **L-whiteboard-103** `whiteboard` open, S: Dark theme. From deep audit 2026-12-06 board #20 (low, ui). Evidence: the sticky's drag grip is `rgb(181,179,173)` on `rgb(255,244,163)`, 1.87:1 (needs 3:1 as a control glyph). Everything else measured in the board view and its five menus passed (0 other failures; disabled shortcut hints 3.75:1 are exempt).
 - [ ] **L-whiteboard-106** `whiteboard` open, M: Name the Pages grip and the map template row arrow (rest of L-whiteboard-101). From deep audit 2026-12-06 board #18. Evidence: frontend/index.html:8586 Pages grip 28x28 unnamed, map template .scroll-row-arrow unnamed
 
 ## documents
