@@ -8670,8 +8670,8 @@ def test_a_diagram_builder_message_is_seen_as_well_as_heard():
     builder = (js / "diagram-builder.js").read_text(encoding="utf-8")
     say = builder[builder.index("const say = (S, text) =>") :]
     say = say[: say.index("\n  };\n")]
-    assert "S.live.textContent = text" in say and "diagramModel.bar?.said?.(S, text)" in say
-    bar = (js / "diagram-bar.js").read_text(encoding="utf-8")
+    assert "S.live.textContent = text" in say and "diagramModel.kindbar?.said(S, text)" in say
+    bar = (js / "diagram-kindbar.js").read_text(encoding="utf-8")
     said = bar[bar.index("function said(S, text)") :]
     said = said[: said.index("\n  }\n")]
     assert "S.said.textContent = text" in said and 'setAttribute("aria-hidden", "true")' in said

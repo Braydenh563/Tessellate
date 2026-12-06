@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: diagram Undo and Redo (buttons, keys and menu) say "Undone." or "Nothing to undo.", and every diagram kind, not only flowcharts, shows its messages under the toolbar (L-documents-132).
 - Fixed: deleting, moving, grouping or reshaping one picked diagram block says "1 block", not "1 blocks" (L-documents-135).
 - Fixed: on a phone, a diagram's List button opens the blocks sheet, the toolbar's More menu stays at the bar's end while the rest scrolls, and Picture, List and Source are 44 px targets (L-documents-127, 128, 138).
 - Fixed: diagram builder messages (refusals, moves, saves) now show on screen under the toolbar for five seconds, as well as to a screen reader (L-documents-126).

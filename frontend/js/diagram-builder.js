@@ -30,7 +30,7 @@
     S.live.textContent = "";
     //: A second message in the same turn still reads: the region is emptied, then filled a tick later.
     setTimeout(() => (S.live.textContent = text), 20);
-    diagramModel.bar?.said?.(S, text); //: Seen too (diagram-bar.js, L-documents-126).
+    diagramModel.kindbar?.said(S, text); //: Seen too (diagram-kindbar.js, L-documents-126).
   };
 
   const titleOf = (S, id) => diagramOps.node(S.m, id)?.text ?? diagramOps.group(S.m, id)?.title ?? id;
@@ -689,6 +689,7 @@
     }
     if (S && (await ensureModule("diagramAi"))) diagramModel.ai.wire(S, helpers);
     if (S) refreshMore(S);
+    if (S) diagramModel.kindbar.hist(S, say);
     //: A diagram page (its io has a key; the dialog's has none) gets Export in its head.
     if (S && io.key && (await ensureModule("diagramEmbed"))) diagramModel.embed.headExport();
     //: The phone's palette sheet and pinch (diagram-touch.js).

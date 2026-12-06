@@ -1,0 +1,46 @@
+"""Small fixes from the documents audit of 2026-12-06 (rows 8 to 21; L-documents-132 to 145).
+
+Each test names its row and the measured line it replaced; sweeps are in
+`scratchpad/d1206docs/` (untracked).
+"""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+
+
+def _read(name: str) -> str:
+    return (JS / name).read_text(encoding="utf-8")
+
+
+@needs_node
+def test_undo_and_redo_say_what_they_did():
+    """L-documents-132 (row 8): `.dgm-live` kept "Renamed to Second." through four undos and four redos.
+    undoprobe.js at 1440 after: "Undone.", "Nothing to undo.", "Redone.", "Nothing to redo." seen and heard,
+    on a flowchart and a sequence diagram."""
+    kindbar = _read("diagram-kindbar.js")
+    hist = kindbar[kindbar.index("  function hist(S, say) {") :]
+    hist = hist[: hist.index("\n  }\n") + 4]
+    script = (
+        hist
+        + """
+const said = [];
+let at = 1;
+const io = { undo: () => at > 0 && ((at -= 1), true), redo: () => at < 1 && ((at += 1), true) };
+const S = { io };
+hist(S, (_, text) => said.push(text));
+hist(S, (_, text) => said.push("twice"));
+io.undo(); io.undo(); io.redo(); io.redo();
+console.log(JSON.stringify(said));
+"""
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == ["Undone.", "Nothing to undo.", "Redone.", "Nothing to redo."]
+    builder = _read("diagram-builder.js")
+    assert "if (S) diagramModel.kindbar.hist(S, say);" in builder
