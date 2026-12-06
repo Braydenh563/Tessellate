@@ -151,6 +151,17 @@
   wire("backup-retention").addEventListener("change", async (e) => {
     const status = $("backup-retention-status");
     const keep = Number(e.target.value);
+    //: Out of range (0 and an empty box included) is said beside the field, with the bounds, and the field goes
+    //: back to what is saved; the number is never sent (L-ui-modernisation-360).
+    const low = Number(e.target.min) || 1;
+    const high = Number(e.target.max) || 100;
+    const fine = e.target.value.trim() !== "" && Number.isInteger(keep) && keep >= low && keep <= high;
+    e.target.setAttribute("aria-invalid", String(!fine));
+    if (!fine) {
+      status.textContent = `Keep a whole number from ${low} to ${high}.`;
+      renderBackupRetention();
+      return;
+    }
     try {
       const result = await apiJson("/backups/retention", {
         method: "PUT",

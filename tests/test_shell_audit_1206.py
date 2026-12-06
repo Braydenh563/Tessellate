@@ -101,3 +101,24 @@ def test_focus_is_kept_by_row_key_after_a_reminder_redraw_and_edit_layout():
     assert _node(script) == "2 true"
     focus = (JS / "dashboard-focus.js").read_text(encoding="utf-8")
     assert '$("dash-edit")?.focus({ preventScroll: true });' in focus
+
+
+def test_backup_retention_out_of_range_is_said_and_never_sent():
+    text = (JS / "settings-controls.js").read_text(encoding="utf-8")
+    start = text.index('wire("backup-retention")')
+    end = text.index("renderBackups();\n    } catch", start)
+    body = text[start:end]
+    script = (
+        "const out=[];const status={textContent:''};"
+        "const $=()=>status;const apiJson=async()=>{out.push('sent');return {removed:0};};"
+        "const renderBackupRetention=()=>{};const renderBackups=()=>{};const pushRequestUndo=()=>{};"
+        "const wire=()=>({addEventListener:(n,f)=>{globalThis.h=f;}});"
+        + body
+        + "renderBackups();} catch(e){} });"
+        "(async()=>{for(const v of ['0','','-5','101','7']){const attrs={};"
+        "await h({target:{value:v,min:'1',max:'100',dataset:{},setAttribute:(k,x)=>{attrs[k]=x;}}});"
+        "out.push(v+':'+attrs['aria-invalid']+':'+status.textContent);}console.log(out.join('|'));})();"
+    )
+    said = _node(script)
+    assert said.startswith("0:true:Keep a whole number from 1 to 100.|:true:")
+    assert said.count("sent") == 1 and said.endswith("sent|7:false:Saved.")
