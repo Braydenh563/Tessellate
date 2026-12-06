@@ -22,7 +22,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## graph
 
 ## chat
-- [ ] **L-chat-301** `chat` open, M: Quiz me: a bare request picks one thin note, explains parser formats, and a following sure is read as a search. From owner 2026-12-06 screenshot. Evidence: Owner: 'the quizes are unintuitive to use'. 'quiz me' picked one 23-word note (IT and Design subjects) and replied it 'has too little I can ask about: I look for definitions (X is Y, Term: meaning), bold terms, lists under headings and Q: / A: pairs. Add a few and ask again.' The owner then said 'sure' and got 'Understood. Just say what you want to look up. Say more if you want to see other notes on quiz.' Expected: a bare quiz me offers subjects or quizzes across notes with enough material; no format jargon; a yes after an offer continues the quiz.
+- [ ] **L-chat-302** `chat` open, S: Quiz in Chat: one question shows a stray sources line, and the Hint, Skip, Stop chips are 24px tall on a phone. From L-chat-301 sweep 2026-12-06. Evidence: scratchpad sweep at 1440 dark: quiz question 4 of 6 (Explain Joins in your own words) carried a 'Sources: 1 note · attached' line no other question had; quiz chips measure 24px tall at 390 (under a 44px touch target)
 
 ## whiteboard
 - [ ] **L-whiteboard-83** `whiteboard` open, S: Whiteboard: resetting a rotated frame (double-click the rotate handle) leaves its stickies rotated. From owner 2026-12-05 screenshot. Evidence: Owner: 'I rotated the whole frame but when I double click reset the rotation, the sticky notes didnt change back with the rest'. Screenshot: Frame 1 back at 0 degrees with its cards, but the sticky 'test note' (and its handles) still tilted about 10 degrees and nudged out of the frame top-left.
