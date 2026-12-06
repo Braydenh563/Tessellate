@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import question_noise, realise, study, tool_say_links
+from tessellate.ai import question_noise, realise, study
 from tessellate.core import cjk
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -213,7 +213,7 @@ def _item(note: dict, wanted: list[str], start: date | None = None, end: date | 
     content = str(note.get("content") or "")
     if _is_document(note):
         #: Named and linked as a document (L-chat-309), never as a note.
-        return f"- {_day(_made(note))}, document [{study.title_of(content) or 'Untitled'}]({tool_say_links.document_at(note['id'])})"
+        return f"- {_day(_made(note))}, document [{study.title_of(content) or 'Untitled'}](#/docs/{int(note['id'])})"
     changed = _changed(note, start, end) if start and end else None
     if changed:
         made = _made(note)

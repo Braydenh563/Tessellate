@@ -35,13 +35,13 @@ _OWNS_IT = re.compile(r"\b(?:in your note|you noted)\b", re.I)
 
 
 def _address_of(view: NoteView) -> str:
-    """The in-app address of a source that is not a note, by its own id ("" for a note or a web page)."""
-    from tessellate.ai import tool_say_links
-
-    own = view.note.get("source_id", view.id)
+    """The in-app address of a source that is not a note, by its own id ("" for a note or a web page).
+    Written here as the composer writes "#/notes/<id>" (router.js `ROUTE_OBJECTS`): importing
+    `tool_say_links` for two f-strings widened the composer boundary (`tests/test_composer_boundary.py`)."""
+    own = int(view.note.get("source_id", view.id))
     if view.kind == "document":
-        return tool_say_links.document_at(own)
-    return tool_say_links.board_at(own) if view.kind in ("board", "map") else ""
+        return f"#/docs/{own}"
+    return f"#/library/board/{own}" if view.kind in ("board", "map") else ""
 
 
 class _Answer:

@@ -43,7 +43,7 @@ from datetime import date, datetime, timedelta
 from tessellate.ai import composer, composer_quote, composer_read, scheduled_acts
 from tessellate.ai.composer import NoteView, Sentence, _Answer, read_note
 from tessellate.ai.composer_answer import _count_word
-from tessellate.ai.voice_counts import Counts, counted
+from tessellate.ai.composer_voice_counts import Counts, counted
 from tessellate.search import query as query_understanding
 
 #: The voice's fixed phrases: the only words written here. The punctuation keys
