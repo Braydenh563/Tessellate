@@ -163,6 +163,8 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
 def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
     """The preview of a parsed act: the line and the card that waits for Confirm
     or a typed yes (`ai/consent.py`); no act runs before one."""
+    if parsed.get("chat") == "this chat" and req.body.chat_id:
+        parsed = {**parsed, "chat": str(req.body.chat_id)}  # the page names the open chat (L-chat-346)
     planned = acts.preview(req.session, parsed, req.body.note_ids)
     card = planned.get("card")
     #: The steps come first and fold up as the answer starts, the order a

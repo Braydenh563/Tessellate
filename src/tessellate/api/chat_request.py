@@ -185,6 +185,8 @@ class ChatRequest(BaseModel):
     # all, since it looks like it worked. Capped at 4, matching the
     # composer's own `attachedDocuments.length >= 4` limit.
     document_ids: list[int] = Field(default_factory=list, max_length=4)
+    #: The saved chat the page has open, so "rename this chat to X" names it (L-chat-346).
+    chat_id: int | None = None
     # Files from the Library, attached by hand. Asked for directly: "I want to
     # be able to attach not just existing notes to a chat for context, but also
     # already uploaded files, documents, and images." A PDF, a spreadsheet or a

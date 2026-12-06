@@ -24,6 +24,11 @@ _SORT = re.compile(rf"{_LEAD}(?:sort|order|arrange|list|show)\s+{_CHATS}\s+(?:by
 _GROUP = re.compile(rf"{_LEAD}(?:group|bundle|organi[sz]e|arrange|split)\s+{_CHATS}\s+(?:by|into|per)\s+(?:a |the )?(?P<g>day|days|week|weeks|folder|folders|nothing)$", re.I)
 _UNGROUP = re.compile(rf"{_LEAD}(?:ungroup|stop grouping)\s+{_CHATS}$", re.I)
 _RENAME = re.compile(rf"{_LEAD}(?:rename|retitle)\s+{_CHAT}(?P<c>.+?)\s+(?:to|as)\s+(?P<t>.+)$", re.I)
+#: "rename this chat to Mossy", "call this chat Mossy": the open chat, named by the page (`THIS`), read before any note name (L-chat-346).
+THIS = "this chat"
+_THIS = r"(?:this|the current|the open|current)\s+(?:chat|conversation)"
+_RENAME_THIS = re.compile(rf"{_LEAD}(?:(?:rename|retitle)\s+{_THIS}\s+(?:to|as)|(?:call|title|name)\s+{_THIS})\s+(?P<t>.+)$", re.I)
+_PIN_THIS = re.compile(rf"{_LEAD}(?P<v>pin|unpin)\s+{_THIS}$", re.I)
 _PIN = re.compile(rf"{_LEAD}(?P<v>pin|unpin)\s+{_CHAT}(?P<c>.+)$", re.I)
 _FOLDER = re.compile(rf"{_LEAD}(?:move|put|file|add)\s+{_CHAT}(?P<c>.+?)\s+(?:to|into|in)\s+(?:the |a )?(?:folder|group)\s+(?:called |named )?(?P<f>.+)$", re.I)
 _UNFOLDER = re.compile(rf"{_LEAD}(?:take|move|remove|get)\s+{_CHAT}(?P<c>.+?)\s+(?:out of|from)\s+(?:its|the|any)\s+(?:folder|group)$", re.I)
@@ -49,6 +54,10 @@ def read(text: str) -> dict | None:
         return {"intent": "chat_group", "group": group, "about": group}
     if _UNGROUP.match(text):
         return {"intent": "chat_group", "group": "none", "about": "none"}
+    if found := _RENAME_THIS.match(text):
+        return {"intent": "chat_rename", "chat": THIS, "title": _name(found.group("t")), "about": THIS}
+    if found := _PIN_THIS.match(text):
+        return {"intent": "chat_pin", "chat": THIS, "pinned": found.group("v").lower() == "pin", "about": THIS}
     if found := _RENAME.match(text):
         return {"intent": "chat_rename", "chat": _name(found.group("c")), "title": _name(found.group("t")), "about": _name(found.group("c"))}
     if found := _PIN.match(text):

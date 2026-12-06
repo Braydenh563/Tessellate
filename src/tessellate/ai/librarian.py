@@ -319,10 +319,16 @@ def history_dropped(history: list[dict] | None, messages: list[dict]) -> int:
 
     Audit 1028 E57: `context.fit_history` drops the oldest pairs without a
     word, so a model that "forgot" the start of a long chat looked wrong. The
-    turn's stats carry this count so the chat can say so. The fixed
-    MAX_HISTORY_TURNS clip is not counted: that is a rule, not an overflow.
+    turn's stats carry this count so the chat can say so. Counted from the
+    exchanges the client sent: 40 sent and 1 kept is 39 left out, not the 3 that
+    survived the MAX_HISTORY_TURNS clip (L-chat-366).
     """
-    return max(0, len(history_messages(history)) - max(0, len(messages) - 2)) // 2
+    sent = sum(
+        1
+        for turn in (history or [])
+        if str(turn.get("question", "")).strip() and str(turn.get("answer", "")).strip()
+    )
+    return max(0, sent - max(0, len(messages) - 2) // 2)
 
 
 def history_messages(history: list[dict] | None) -> list[dict]:

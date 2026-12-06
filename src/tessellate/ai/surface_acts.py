@@ -42,6 +42,13 @@ _REMEMBER = re.compile(rf"{_LEAD}remember that\s+(?P<t>i(?:['’]m)?\s+(?:prefer
 _THEME = (
     re.compile(rf"{_LEAD}(?:switch|change|go|turn|set|use|put|enable|activate|swap)(?: (?:it|the app|this|everything|me|over))*(?: (?:to|on|into))?\s+(?:the |my )?(?P<t>dark|light|system)\s+(?:mode|theme)(?:\s+(?:on|please))?$", re.I),
     re.compile(rf"{_LEAD}(?:switch|go|change|swap)\s+(?:over\s+)?to\s+(?:the )?(?P<t>dark|light)$", re.I),
+    #: "change the theme to light", "set the theme to system", "follow the system theme" (L-chat-346).
+    re.compile(rf"{_LEAD}(?:switch|change|set|swap|put|make|use|follow)\s+(?:the |my )?(?:app |colou?r )?theme\s+(?:to |on |into )?(?:the )?(?P<t>dark|light|system)$", re.I),
+    re.compile(rf"{_LEAD}(?:follow|match|use)\s+(?:the )?(?P<t>system)\s+(?:mode|theme|setting)$", re.I),
+    re.compile(rf"{_LEAD}(?:make (?:it|this|everything|the app)|go|switch to|turn (?:it|the app))\s+(?P<t>dark|light)$", re.I),
+    re.compile(rf"{_LEAD}(?P<t>dark|light) (?:mode|theme) (?:on|please)$", re.I),
+    re.compile(rf"{_LEAD}(?P<t>night) mode(?: on| please)?$", re.I),
+    re.compile(rf"{_LEAD}(?:the )?lights?\s+(?P<t>on|off)$", re.I),
 )
 _THEME_OFF = re.compile(rf"{_LEAD}(?:turn off|disable|switch off)\s+(?:the |my )?dark\s+(?:mode|theme)$", re.I)
 _NOTE_WORD = re.compile(r"\b(?:note|entry)\b|#\d|\bnumber \d", re.I)
@@ -63,7 +70,7 @@ def _theme_of(text: str) -> str:
     if _THEME_OFF.match(text):
         return "light"
     found = next((m for pattern in _THEME if (m := pattern.match(text))), None)
-    return found.group("t").lower() if found else ""
+    return {"night": "dark", "on": "light", "off": "dark"}.get(found.group("t").lower(), found.group("t").lower()) if found else ""
 
 
 def read(text: str, one_target) -> dict | None:  # noqa: ANN001
