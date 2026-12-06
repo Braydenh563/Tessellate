@@ -59,7 +59,7 @@ const prefs = {
 const toasts = [];
 function toastAction(message, label) { toasts.push([message, label]); }
 function clipText(t) { return t; }
-const title = { value: "Packing list" };
+const title = { value: "Packing list", matches: () => false }; // also the lock overlay keepDocEditLocally reads (L-documents-125)
 function $(id) { return title; }
 function docText() { return "Passport. Charger."; }
 """

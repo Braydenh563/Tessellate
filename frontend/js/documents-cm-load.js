@@ -519,6 +519,11 @@
     docWatchLock.observer = new MutationObserver(() => {
       if (overlay.classList.contains("hidden")) return;
       if (overlay.dataset.mode === "prompt") return;
+      //: The open document is let go too: its unsaved words are sealed (vault-unlock.js), and a
+      //: pending or later save of the emptied editor wrote "" over it after unlock (L-documents-125).
+      clearTimeout(docSaveTimer);
+      docDirty = false;
+      currentDoc = null;
       if (!docCmView) return;
       //: `setState`, not a change transaction: the history is part of the
       //: state, and an undo that could bring the document back after a lock

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 44 | 0 | 0 | 0 | 44 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 23 | 0 | 0 | 0 | 23 |
+| documents | 0 | 22 | 0 | 0 | 0 | 22 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 36 | 0 | 0 | 0 | 36 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 15 | 0 | 0 | 0 | 15 |
-| all | 0 | 119 | 0 | 0 | 0 | 119 |
+| all | 0 | 118 | 0 | 0 | 0 | 118 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -73,7 +73,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## documents
 - [ ] **L-documents-123** `documents` open, S: Diagram auto-titles use UTC time and four random letters ('Diagram 2026-11-11 07:10 l0xb'). From owner 2026-12-06 (screenshot, Ask, model off, 'what did I write on november 11'). Evidence: Diagram builder embeds are auto-titled 'Diagram 2026-11-11 07:10 l0xb': frontend/js/diagram-embed.js:119 uses toISOString() (UTC, not the owner's local time) plus Math.random().toString(36).slice(2,6); documents-mermaid.js:647/665 and diagram-embed.js:236 use the same UTC stamp. Owner did not recognise the name ('did I delete it??'). Fix: local time, a readable name (the diagram kind plus its first label, e.g. 'Flowchart: Start'), uniqueness by ' (2)' not random letters; one helper for all four call sites.
 - [ ] **L-documents-124** `documents` open, S: Diagram builder kinds start inconsistently and the status line is stale after a kind change. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: Sequence, Mind map, Timeline open empty while Gantt, Pie, State, Class, ER open with samples; status line keeps the old kind's sentence (diagram-kinds.js, diagram-kinds-more.js)
-- [ ] **L-documents-125** `documents` open, M: Seal or clear document drafts and undo stacks on Lock, like note drafts. From Fable docs audit 2026-12-06. Evidence: row 1: doc-edit-drafts plain text in localStorage after lockNow (documents-surface.js:1052-1054); note drafts are sealed (vault-unlock.js:67-84)
 - [ ] **L-documents-126** `documents` open, M: Diagram builder feedback shows on screen, not only to a screen reader. From Fable docs audit 2026-12-06. Evidence: row 2: all 89 say() calls in diagram-*.js reach only visually hidden .dgm-live
 - [ ] **L-documents-127** `documents` open, S: Phone: the diagram List button shows the list. From Fable docs audit 2026-12-06. Evidence: row 3: at 390 List sets aria-pressed but .dgm-listcol stays display:none
 - [ ] **L-documents-128** `documents` open, S: Phone: the diagram toolbar fits or scrolls with an affordance; More stays reachable. From Fable docs audit 2026-12-06. Evidence: row 4: .dgm-dock scrollWidth 341 in clientWidth 300; More for this diagram clipped to 31 px

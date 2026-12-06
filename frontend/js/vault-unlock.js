@@ -59,26 +59,49 @@
   const SEARCH_ONLY_IDS = ["command-palette-input", "finder-input", "palette-input", "global-find-input", "note-picker-search"];
 
   const EDIT_DRAFT = "note-edit-draft";
+  //: Every kept copy of typed text this browser holds: each goes into the seal and off the
+  //: device at a lock (L-documents-125: `doc-edit-drafts` stayed readable after Lock). A new
+  //: kept-text key joins this list (tests/test_lock_seals_doc_drafts.py reads every prefs key).
+  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts"];
   const fieldsOf = (ids) => ids.map((id) => document.getElementById(id)).filter((el) => el && el.value);
   const typedFields = () => fieldsOf(TYPED_IDS);
 
   //: Seal what is typed, then empty it. A refusal (sign-in off: nothing is private) or a failed
   //: request leaves the words where they are: losing a draft is worse than a cover that is not.
   async function keepTypedWords() {
+    //: Stored undo histories hold document text: they go at every lock, also when no editor loaded
+    //: this session (the editor's own purge runs only with it open; L-documents-125). With the
+    //: bundle in, the open document's unsaved words first join its kept copy: the purge empties the editor.
+    if (typeof undoStoreClear === "function") {
+      window.keepDocEditLocally?.();
+      undoStoreClear();
+    } else if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-undo");
     const found = typedFields();
     const fields = Object.fromEntries(found.map((el) => [el.id, el.value]));
     //: A private note being edited keeps its text in this browser too (`note-edit-draft`, the
-    //: edit form's copy): it goes into the same seal and off the page (INBOX 1747, row 26).
-    const editing = prefs.get(EDIT_DRAFT, "");
-    if (editing) fields[`@${EDIT_DRAFT}`] = editing;
-    if (!found.length && !editing) return true;
+    //: edit form's copy), and so does an unsaved document (`doc-edit-drafts`): both go into the
+    //: same seal and off the device (INBOX 1747, row 26; L-documents-125).
+    let kept = KEPT_TEXT_KEYS.filter((key) => prefs.get(key, ""));
+    for (const key of kept) fields[`@${key}`] = prefs.get(key, "");
+    if (!found.length && !kept.length) return true;
+    const seal = () => apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields }), silent: true, ownsAuthErrors: true });
     try {
-      await apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields }), silent: true, ownsAuthErrors: true });
+      await seal();
     } catch {
-      return false;
+      //: Over the seal's size cap (MAX_CHARS) with the document copies: the boxes are still
+      //: sealed, and those copies stay where they were, as before this row.
+      if (!fields["@doc-edit-drafts"]) return false;
+      delete fields["@doc-edit-drafts"];
+      kept = kept.filter((key) => key !== "doc-edit-drafts");
+      if (!found.length && !kept.length) return false;
+      try {
+        await seal();
+      } catch {
+        return false;
+      }
     }
     for (const el of [...found, ...fieldsOf(SEARCH_ONLY_IDS)]) el.value = "";
-    prefs.remove(EDIT_DRAFT);
+    for (const key of kept) prefs.remove(key);
     if (typeof noteFormDraft !== "undefined") noteFormDraft = null;
     return true;
   }
@@ -94,6 +117,12 @@
         //: Back in this browser's store; the edit form offers it beside its note (note-edit-panels.js).
         if (!prefs.has(EDIT_DRAFT)) prefs.set(EDIT_DRAFT, value);
         if (typeof offerKeptNoteEdit === "function") offerKeptNoteEdit();
+        continue;
+      }
+      if (id.startsWith("@") && KEPT_TEXT_KEYS.includes(id.slice(1))) {
+        //: A document's kept copy: back in the store, offered when that document opens
+        //: (documents-surface.js `offerKeptDocEdit`); one kept since the lock is never overwritten.
+        if (!prefs.has(id.slice(1))) prefs.set(id.slice(1), value);
         continue;
       }
       const el = TYPED_IDS.includes(id) ? document.getElementById(id) : null;

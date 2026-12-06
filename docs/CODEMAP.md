@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9472, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13008, test files 3775, tests 27215, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9472, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13008, test files 3776, tests 27219, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
 ## Frontend functions (9472)
 
@@ -5676,7 +5676,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docAfterFirstPaint` | frontend/js/documents-surface.js:822 |
 | `docBoxEl` | frontend/js/documents-surface.js:179 |
 | `docEventFromCm` | frontend/js/documents-surface.js:469 |
-| `docKeptDrafts` | frontend/js/documents-surface.js:1020 |
+| `docKeptDrafts` | frontend/js/documents-surface.js:1017 |
 | `docListen` | frontend/js/documents-surface.js:485 |
 | `docMirrorPoint` | frontend/js/documents-surface.js:86 |
 | `docPlaceholderFor` | frontend/js/documents-surface.js:197 |
@@ -5685,7 +5685,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPreviewShowing` | frontend/js/documents-surface.js:41 |
 | `docRememberPosition` | frontend/js/documents-surface.js:995 |
 | `docRememberPositionNow` | frontend/js/documents-surface.js:976 |
-| `docRestorePosition` | frontend/js/documents-surface.js:1131 |
+| `docRestorePosition` | frontend/js/documents-surface.js:1130 |
 | `docSetPlaceholder` | frontend/js/documents-surface.js:184 |
 | `docStr` | frontend/js/documents-surface.js:416 |
 | `docSurface` | frontend/js/documents-surface.js:404 |
@@ -5693,13 +5693,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docSurfaceChanged` | frontend/js/documents-surface.js:397 |
 | `docText` | frontend/js/documents-surface.js:446 |
 | `docTopOffset` | frontend/js/documents-surface.js:969 |
-| `forgetDocEditLocally` | frontend/js/documents-surface.js:1060 |
-| `keepDocEditLocally` | frontend/js/documents-surface.js:1039 |
+| `forgetDocEditLocally` | frontend/js/documents-surface.js:1059 |
+| `keepDocEditLocally` | frontend/js/documents-surface.js:1036 |
 | `loadDocuments` | frontend/js/documents-surface.js:636 |
 | `loadDocumentsNow` | frontend/js/documents-surface.js:649 |
 | `noteSurfaceFor` | frontend/js/documents-surface.js:16 |
 | `noteSurfaceMeta` | frontend/js/documents-surface.js:30 |
-| `offerKeptDocEdit` | frontend/js/documents-surface.js:1082 |
+| `offerKeptDocEdit` | frontend/js/documents-surface.js:1081 |
 | `openDocument` | frontend/js/documents-surface.js:833 |
 | `renderDocList` | frontend/js/documents-surface.js:694 |
 | `setDocView` | frontend/js/documents-surface.js:529 |
@@ -9934,13 +9934,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `ensureVaultOpen` | frontend/js/vault-unlock.js:33 |
-| `fieldsOf` | frontend/js/vault-unlock.js:62 |
-| `jumpToTyped` | frontend/js/vault-unlock.js:125 |
-| `keepTypedWords` | frontend/js/vault-unlock.js:67 |
-| `openLeftOff` | frontend/js/vault-unlock.js:112 |
-| `restoreTypedWords` | frontend/js/vault-unlock.js:88 |
-| `typedFields` | frontend/js/vault-unlock.js:63 |
-| `typedWords` | frontend/js/vault-unlock.js:136 |
+| `fieldsOf` | frontend/js/vault-unlock.js:66 |
+| `jumpToTyped` | frontend/js/vault-unlock.js:154 |
+| `keepTypedWords` | frontend/js/vault-unlock.js:71 |
+| `openLeftOff` | frontend/js/vault-unlock.js:141 |
+| `restoreTypedWords` | frontend/js/vault-unlock.js:111 |
+| `typedFields` | frontend/js/vault-unlock.js:67 |
+| `typedWords` | frontend/js/vault-unlock.js:165 |
 | `unlockPrivateNotes` | frontend/js/vault-unlock.js:12 |
 
 ### frontend/js/web-clip.js (11)
@@ -33919,7 +33919,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27215)
+## Tests (27219)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36023,6 +36023,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lock_empty_529.py | 1 |
 | tests/test_lock_reveal.py | 1 |
 | tests/test_lock_screen_notices_1553.py | 14 |
+| tests/test_lock_seals_doc_drafts.py | 4 |
 | tests/test_lock_setup_note_short_ui4.py | 2 |
 | tests/test_locked_downloads.py | 2 |
 | tests/test_log_console.py | 46 |
@@ -38126,12 +38127,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:163 |
+| Needs hardware | docs/roadmap/LEDGER.md:162 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:159 |
+| Owner calls | docs/roadmap/LEDGER.md:158 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38311,7 +38312,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:168 |
+| Plan session briefs | docs/roadmap/LEDGER.md:167 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38373,25 +38374,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:184 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:268 |
+| chat | docs/roadmap/LEDGER.md:183 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:267 |
 | documents | docs/roadmap/LEDGER.md:73 |
-| documents | docs/roadmap/LEDGER.md:208 |
-| general | docs/roadmap/LEDGER.md:142 |
+| documents | docs/roadmap/LEDGER.md:207 |
+| general | docs/roadmap/LEDGER.md:141 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:172 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:280 |
+| graph | docs/roadmap/LEDGER.md:171 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:279 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:98 |
-| mindmap | docs/roadmap/LEDGER.md:220 |
-| timeline | docs/roadmap/LEDGER.md:138 |
-| timeline | docs/roadmap/LEDGER.md:244 |
-| ui-modernisation | docs/roadmap/LEDGER.md:100 |
-| ui-modernisation | docs/roadmap/LEDGER.md:232 |
+| mindmap | docs/roadmap/LEDGER.md:97 |
+| mindmap | docs/roadmap/LEDGER.md:219 |
+| timeline | docs/roadmap/LEDGER.md:137 |
+| timeline | docs/roadmap/LEDGER.md:243 |
+| ui-modernisation | docs/roadmap/LEDGER.md:99 |
+| ui-modernisation | docs/roadmap/LEDGER.md:231 |
 | whiteboard | docs/roadmap/LEDGER.md:71 |
-| whiteboard | docs/roadmap/LEDGER.md:196 |
-| world-class | docs/roadmap/LEDGER.md:140 |
-| world-class | docs/roadmap/LEDGER.md:256 |
+| whiteboard | docs/roadmap/LEDGER.md:195 |
+| world-class | docs/roadmap/LEDGER.md:139 |
+| world-class | docs/roadmap/LEDGER.md:255 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
