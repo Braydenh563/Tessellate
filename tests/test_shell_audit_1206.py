@@ -54,3 +54,15 @@ def test_reminder_add_ignores_a_second_click_while_the_first_runs():
         "await reminderComposeAdd();console.log(calls.length);})();"
     )
     assert _node(script) == "2"
+
+
+def test_notification_done_and_clear_all_offer_undo_and_place_focus():
+    notif = (JS / "notifications.js").read_text(encoding="utf-8")
+    done = notif[notif.index("function reminderDoneButton"):]
+    assert 'toastAction(`${said}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
+    assert "meta.focus()" not in done
+    shell = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    clear = shell[shell.index('$("notif-clear").addEventListener'):]
+    clear = clear[: clear.index("});\n\n") if "});\n\n" in clear else 1500]
+    assert 'toastAction("Notifications cleared."' in clear and "pushUndo(" in clear
+    assert '$("notif-close")?.focus()' in clear

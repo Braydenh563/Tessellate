@@ -43,6 +43,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the notification panel's Done on a reminder and Clear all show an Undo toast, and focus lands on the next control instead of a plain text line (L-ui-modernisation-355).
 - Fixed: Reminders, Add pressed twice quickly makes one reminder (it made two; L-ui-modernisation-354).
 - Fixed: a first-run password of only spaces is refused by the server (it created the notebook, and 8 spaces unlocked it; L-general-142).
 - Fixed: typing a folder path under Settings, Import and export, imports instead of saying "Check the 1 and try again" (the path went out as a plain object, and the error reader named the list position as a field; L-general-141).

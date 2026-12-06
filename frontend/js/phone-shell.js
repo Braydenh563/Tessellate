@@ -291,9 +291,27 @@ $("notif-close").addEventListener("click", () => {
   $("notif-btn").setAttribute("aria-expanded", "false");
 });
 $("notif-clear").addEventListener("click", () => {
+  const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null)];
   prefs.remove(NOTIFICATIONS_KEY);
   prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
-  openNotifications(); // redraw in place: the panel stays open, now empty
+  //: Clearing is undoable, as every other clearing act here is (L-ui-modernisation-355); focus
+  //: goes to Close, since the Clear button has nothing left to act on.
+  const back = async () => {
+    if (kept[0] !== null) prefs.set(NOTIFICATIONS_KEY, kept[0]);
+    if (kept[1] !== null) prefs.set(NOTIFICATIONS_READ_KEY, kept[1]);
+    await openNotifications();
+  };
+  const action = pushUndo("Cleared the notifications", back, async () => {
+    prefs.remove(NOTIFICATIONS_KEY);
+    await openNotifications();
+  });
+  if (kept[0] !== null) {
+    toastAction("Notifications cleared.", "Undo", async () => {
+      settleUndoFromToast(action);
+      await back();
+    });
+  }
+  openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
 });
 // Asked for directly: the mute toggle reachable from the panel it affects,
 // not only three screens away in Settings, and the bell itself says

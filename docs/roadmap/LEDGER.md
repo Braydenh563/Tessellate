@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 45 | 0 | 0 | 0 | 45 |
+| ui-modernisation | 0 | 44 | 0 | 0 | 0 | 44 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 120 | 0 | 0 | 0 | 120 |
+| all | 0 | 119 | 0 | 0 | 0 | 119 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -132,7 +132,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-351** `ui-modernisation` open, S: Chat small a11y and undo: one copy helper that restores focus and announces; aria-expanded lint for region toggles; Guide New chat gets Undo. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #13, #14, #16: LAN copy leaves focus on body, no Copied announced (chat.js:108-148); sidebar toggle has no aria-expanded; Guide New chat clears 4 turns with no Undo (help-chat.js)
 - [ ] **L-ui-modernisation-352** `ui-modernisation` open, S: Chat inline targets meet the target-size rule (extend the L-ui-modernisation-326 sweep to Chat). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #17: citation marks 10x13, Composer badge 173x20, Guide badge 95x20, #chat-jump-latest 124x33 phone, #chat-title 24 px phone
 - [ ] **L-ui-modernisation-353** `ui-modernisation` open, M: Chat turn render under 100 ms per task, measured in a sweep. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #18: long tasks 196 to 344 ms per chat turn at 1x CPU (276 with the web panel)
-- [ ] **L-ui-modernisation-355** `ui-modernisation` open, S: Notification panel Done and Clear all offer Undo and keep focus. From Fable shell audit 2026-12-06. Evidence: row 5: notification Done no toast or Undo, focus to div.notif-meta; Clear all no confirm or Undo
 - [ ] **L-ui-modernisation-356** `ui-modernisation` open, S: Library count reads '12 of 238' while a search filters. From Fable shell audit 2026-12-06. Evidence: row 7: '238 items' while search shows 12
 - [ ] **L-ui-modernisation-357** `ui-modernisation` open, S: Finder input sets aria-activedescendant like the palette. From Fable shell audit 2026-12-06. Evidence: row 8: #finder-input never sets aria-activedescendant
 - [ ] **L-ui-modernisation-358** `ui-modernisation` open, S: Timeline calendar items and phone rows meet the target size. From Fable shell audit 2026-12-06. Evidence: row 9: timeline-cal-item 188x20 at 1440; timeline-row 337x34 at 390
