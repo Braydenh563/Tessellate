@@ -173,3 +173,24 @@ def test_a_script_with_a_live_timer_keeps_its_ten_seconds():
         "const waiting = data.pending > 0" in body
         and "if (!waiting) clearTimeout(docRun.timer)" in body
     )
+
+
+def test_the_prose_only_commands_are_marked_so_a_code_file_does_not_list_them():
+    """L-documents-158: Bold, the headings, lists and the Markdown downloads sat in a .js file's keys sheet and palette and did nothing."""
+    text = frontend_text("documents-commands.js")
+    for command in (
+        "bold",
+        "italic",
+        "h1",
+        "h6",
+        "ul",
+        "ol",
+        "task",
+        "quote",
+        "link",
+        "export-md",
+        "export-docx",
+        "paste-code",
+    ):
+        row = next(line for line in text.splitlines() if f'{{ id: "{command}"' in line)
+        assert "prose: true" in row, command
