@@ -16137,20 +16137,9 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-.ui-settle > :nth-child(2) { transition-delay: var(--ui-step); }
-
-.ui-settle > :nth-child(3) { transition-delay: calc(var(--ui-step) * 2); }
-
-.ui-settle > :nth-child(4) { transition-delay: calc(var(--ui-step) * 3); }
-
-.ui-settle > :nth-child(5) { transition-delay: calc(var(--ui-step) * 4); }
-
-.ui-settle > :nth-child(6) { transition-delay: calc(var(--ui-step) * 5); }
-
-.ui-settle > :nth-child(7) { transition-delay: calc(var(--ui-step) * 6); }
-
-.ui-settle > :nth-child(n + 8) { transition-delay: calc(var(--ui-step) * 7); }
-
+/* The stagger (`--ui-step` apart for the first eight, then together) is set by clearSkeletons as an inline
+   transition-delay and removed with the class: an `:nth-child` rule here marked the list positional for good, and
+   every row filled into it afterwards restyled the rows below (L-general-160). */
 .sheet-overlay .sheet-card { transition: transform var(--ui-exit) var(--ease-out); }
 
 /* Focus mode opens the documents sidebar whole as its own panel, folded on

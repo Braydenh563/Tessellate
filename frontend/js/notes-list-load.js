@@ -37,7 +37,16 @@ function clearSkeletons(container) {
   //: swap: the class is gone before any later redraw.
   if (held.length) {
     container.classList.add("ui-settle");
-    setTimeout(() => container.classList.remove("ui-settle"), 600);
+    //: The stagger is an inline delay on the first rows, not `:nth-child` rules: those flagged the list positional
+    //: for good, and every later row fill restyled the rows below it (L-general-160). A microtask, because the
+    //: caller draws its rows right after this in the same task; a write, so no layout is read.
+    queueMicrotask(() => {
+      [...container.children].slice(0, 16).forEach((el, i) => el.style.setProperty("transition-delay", `calc(var(--ui-step) * ${Math.min(i, 7)})`));
+    });
+    setTimeout(() => {
+      container.classList.remove("ui-settle");
+      for (const el of [...container.children].slice(0, 16)) el.style.removeProperty("transition-delay");
+    }, 600);
   }
 }
 

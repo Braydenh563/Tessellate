@@ -592,6 +592,11 @@ function timelineQuery() {
   return url;
 }
 
+//: The body takes no room while the empty state or its failure shows: a class, not a `:has` (restyled the feed per row fill, L-general-160).
+function timelineBodyEmpty(on) {
+  $("timeline-empty").previousElementSibling?.classList.toggle("is-empty", on);
+}
+
 async function renderTimeline() {
   const render = (timelineRenders.n += 1);
   const url = `${timelineQuery()}&limit=${TIMELINE_FIRST}`;
@@ -609,9 +614,11 @@ async function renderTimeline() {
   //: a notebook full of dated notes. See `surfaceFailed`.
   if (!body) {
     surfaceFailed($("timeline-empty"), "your timeline", renderTimeline);
+    timelineBodyEmpty(true);
     return;
   }
   surfaceRecovered($("timeline-empty"));
+  timelineBodyEmpty(false);
   timelineDensity = body?.density || {};
   timelineNextCursor = body?.next_cursor || null;
   timelineRenders.total = Number.isFinite(body?.total) ? body.total : null;
@@ -1000,6 +1007,7 @@ function paintTimeline() {
   //: with nothing in it is still a month to look at and drop a reminder on.
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
+  timelineBodyEmpty(nothingLoaded);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
   $("tab-timeline").classList.toggle("is-calendar", calendar);
