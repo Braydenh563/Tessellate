@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 35 | 0 | 0 | 0 | 35 |
+| ui-modernisation | 0 | 46 | 0 | 0 | 0 | 46 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 15 | 0 | 0 | 0 | 15 |
-| all | 0 | 118 | 0 | 0 | 0 | 118 |
+| general | 0 | 18 | 0 | 0 | 0 | 18 |
+| all | 0 | 132 | 0 | 0 | 0 | 132 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -133,6 +133,17 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-351** `ui-modernisation` open, S: Chat small a11y and undo: one copy helper that restores focus and announces; aria-expanded lint for region toggles; Guide New chat gets Undo. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #13, #14, #16: LAN copy leaves focus on body, no Copied announced (chat.js:108-148); sidebar toggle has no aria-expanded; Guide New chat clears 4 turns with no Undo (help-chat.js)
 - [ ] **L-ui-modernisation-352** `ui-modernisation` open, S: Chat inline targets meet the target-size rule (extend the L-ui-modernisation-326 sweep to Chat). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #17: citation marks 10x13, Composer badge 173x20, Guide badge 95x20, #chat-jump-latest 124x33 phone, #chat-title 24 px phone
 - [ ] **L-ui-modernisation-353** `ui-modernisation` open, M: Chat turn render under 100 ms per task, measured in a sweep. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #18: long tasks 196 to 344 ms per chat turn at 1x CPU (276 with the web panel)
+- [ ] **L-ui-modernisation-354** `ui-modernisation` open, S: Reminders Add is guarded against a double submit. From Fable shell audit 2026-12-06. Evidence: row 4: two clicks on #reminder-add make 2 reminders
+- [ ] **L-ui-modernisation-355** `ui-modernisation` open, S: Notification panel Done and Clear all offer Undo and keep focus. From Fable shell audit 2026-12-06. Evidence: row 5: notification Done no toast or Undo, focus to div.notif-meta; Clear all no confirm or Undo
+- [ ] **L-ui-modernisation-356** `ui-modernisation` open, S: Library count reads '12 of 238' while a search filters. From Fable shell audit 2026-12-06. Evidence: row 7: '238 items' while search shows 12
+- [ ] **L-ui-modernisation-357** `ui-modernisation` open, S: Finder input sets aria-activedescendant like the palette. From Fable shell audit 2026-12-06. Evidence: row 8: #finder-input never sets aria-activedescendant
+- [ ] **L-ui-modernisation-358** `ui-modernisation` open, S: Timeline calendar items and phone rows meet the target size. From Fable shell audit 2026-12-06. Evidence: row 9: timeline-cal-item 188x20 at 1440; timeline-row 337x34 at 390
+- [ ] **L-ui-modernisation-359** `ui-modernisation` open, S: Re-renders keep focus by row key (reminder complete, dashboard Edit layout). From Fable shell audit 2026-12-06. Evidence: row 10: focus to body after Space-completing a reminder and after Edit layout
+- [ ] **L-ui-modernisation-360** `ui-modernisation` open, S: Backup retention out of range says so beside the field, 0 included. From Fable shell audit 2026-12-06. Evidence: row 11: settings-controls.js:151 retention 0 resets with no message
+- [ ] **L-ui-modernisation-361** `ui-modernisation` open, S: Copy slips: history label, one reminder date format, palette remind line. From Fable shell audit 2026-12-06. Evidence: row 12: History menu 'Reminders 1'; toast vs row date formats; palette '(when?)' after a parsed day
+- [ ] **L-ui-modernisation-362** `ui-modernisation` open, S: Light Settings contrast: dimmed package cards and small notes meet 4.5:1. From Fable shell audit 2026-12-06. Evidence: row 13: Packages dimmed cards 2.44-2.56:1; #searxng-host-state 4.28; .tour-row-blurb 4.35 at 12px
+- [ ] **L-ui-modernisation-363** `ui-modernisation` open, S: Phone landscape and 320 wide: short-viewport header, headings fit. From Fable shell audit 2026-12-06. Evidence: row 14: 844x390 header 108px, dock hidden; 320 wide Reminders heading clipped
+- [ ] **L-ui-modernisation-364** `ui-modernisation` open, S: Command palette: '>' lists commands, Ctrl+K toggles, word-start matching. From Fable shell audit 2026-12-06. Evidence: row 15: '>' alone 0 results; Ctrl+K again does not close; 'lock' matches 'block'
 
 ## timeline
 
@@ -154,6 +165,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-131** `general` open, S: Raw provider exception text in the UI: map provider errors to the app's own 'No model is connected' line everywhere. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: Settings > templates > Draft with no model shows "ProviderError('Ollama is not running at http://127.0.0.1:11434')" (librarian.py:76, settings-controls.js:1298); owner's log shows the same class on link reasons (L-general-124)
 - [ ] **L-general-132** `general` open, S: Notes polish: bidi controls isolated in one-line previews, export.md title-less double line, NUL refused, search counts at zero, unknown fields and long tags answered. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: /search returns whole-index counts with no hits; U+202E reverses a row's visible text in list, timeline, finder; export.md of a title-less note writes its first line twice; NUL accepted and stored; POST /entries drops unknown title silently and cuts tags over 60 chars silently
 - [ ] **L-general-139** `general` open, S: Field names and preference keys pass through a label map; a missing label fails a test (with L-ui-modernisation-347). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #15: toast 'Web search enabled: off to on'; error 'Check the up to and try again.' (validation_copy.py:104)
+- [ ] **L-general-141** `general` open, S: Import from a typed folder path works; 422 messages name the field. From Fable shell audit 2026-12-06. Evidence: row 2: settings-data.js:545 sends body {path} unstringified, 422; 422 reader prints index as field ('Check the 1')
+- [ ] **L-general-142** `general` open, S: First-run password: server minimum 8 like the page, all-space refused. From Fable shell audit 2026-12-06. Evidence: row 3: routes_auth.py:665-669 min_length=4, no strip; 8 spaces accepted at first run
+- [ ] **L-general-143** `general` open, M: First Library open loads its lazy scripts in one batch, not 176 requests. From Fable shell audit 2026-12-06. Evidence: row 6: first Library open requests 176 lazy JS files at 200 notes
 
 ## Owner calls
 
