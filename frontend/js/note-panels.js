@@ -364,6 +364,14 @@
     }
     renderEntries();
   }
+  async function linkToPicked(entry) {
+    if (typeof pickLibraryItemDialog !== "function") return;
+    const chosen = await pickLibraryItemDialog("Link to which note?", { sources: ["note"], exclude: new Set([entry.id]) });
+    const other = chosen && allEntries.find((e) => e.id === chosen.id);
+    if (!other) return;
+    linkSource = entry.id;
+    beginOrCompleteLink(other);
+  }
   function beginOrCompleteLink(entry) {
     //: A private note is not a link end by hand: the `[[` picker skips it and
     //: the server refuses it while locked, so link mode says the same thing
@@ -399,8 +407,11 @@
     const picked = linkSource === "pick";
     if (picked) linkSource = null;
     if (linkSource === null) {
+      //: "Link to another" opens the note picker (L-ui-modernisation-328: the old toast pointed at a Link
+      //: button no card has); the Guide's "Start a link" still waits for a click on the graph.
+      if (!picked) return linkToPicked(entry);
       linkSource = entry.id;
-      toast(picked ? "Now click the note to link it to (Esc cancels)." : "Now click Link on the entry you want to connect it to (Esc cancels).");
+      toast("Now click the note to link it to (Esc cancels).");
       renderEntries();
       return;
     }
