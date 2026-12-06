@@ -12,7 +12,8 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import librarian
+from tessellate.ai import librarian, model_errors
+from tessellate.ai.provider import ProviderError
 from tessellate.api.routes_entries import (
     LinkBody,
     LinkPatchBody,
@@ -173,6 +174,9 @@ def generate_link_reason_endpoint(
             deps.get_ollama(),
         )
         return {"reason": reason}
+    except ProviderError as exc:
+        #: A model that is not answering is not a bug: 503, one plain line, one warning, no traceback (L-general-124).
+        raise model_errors.refuse(exc, "link reason") from None
     except Exception:
         logger.error("Failed to generate link reason", exc_info=True)
         raise HTTPException(status_code=500, detail="Couldn't generate a reason right now.") from None
