@@ -387,7 +387,7 @@ CANVAS_TOPICS: list[dict] = [
             "[ and ] fold the list and the picture to a rail. On a phone, once there is an arrow (another kind: a block), Blocks list opens the list as a sheet. "
             "In Source, Tab indents and Shift+Tab takes it back, Escape leaves the text, Ctrl+Z steps the blocks' history, and a red line number is the line an error names; its note has Undo the last edit. Ctrl+Space lists words; Enter takes one. "
             "In the bar Left and Right walk the buttons; the ... menu has Look, Save as and Copy as. On the picture Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister, Ctrl+D copies, Ctrl+A picks all, Delete removes, Ctrl+F or / finds by name, and a double press on empty space adds a box. "
-            "The New diagram window's Title names the document Done makes (blank dates it) and the files you export."
+            "The New diagram window's Title names the document Done makes and the files you export; left blank, it is the kind and first label, such as Flowchart: Start, with (2) after a name already taken."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },

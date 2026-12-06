@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 21 | 0 | 0 | 0 | 21 |
+| all | 0 | 20 | 0 | 0 | 0 | 20 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -25,7 +25,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## chat
 - [ ] **L-chat-308** `chat` open, M: Composer: topic answer for 'classes and study notes' cites 2 of 11+ notes, misses the defining note and says nothing on assessments though two notes have them. From owner 2026-12-06 (4 screenshots, Ask, model off). Evidence: Owner: 'is this a correct response by the composer or should it have mentioned and talked about more notes'. Query 'classes and study notes', Default (off): answer 'You have two notes about classes study.' cites only #1 (three cloud computing lectures) and #2 (design class for prototyping) while Matching records lists 11+ on-topic Courses & Study notes. Wrong: (a) count says two; (b) the defining note #3 'one IT subject and three Design subjects ... this semester at university' is not led with or mentioned; (c) 'Nothing yet on assessments or due dates' is false: #5 'Uni is done ... final assignment on friday at 3:30am' (Mentions 30 Oct) and #10 'need to lock-in for my assignments'; (d) omits #4 uni days Tuesday and Thursday, #8 CAB432 LLM Agents lecture slides PDF, #5 uni finished, #11 cloud computing definition; (e) copy: 'about classes study' (query with words dropped), 'you had design class' (missing article); (f) 'Follow-up of classes and study notes' points at the same question just asked. Fix the class: topic summary reads every on-topic record (CHAT_PLAN decision 75 parity), leads with the defining note, never asserts an absence the records contradict, names the subject in the user's words.
-- [ ] **L-chat-314** `chat` open, S: Chat list Group by: 'No grouping' reads wrong when folders still group; name what it does (folders stay on top, the rest in one list) and keep one MODES list. From owner 2026-12-06 screenshot: "so Im selected on no grouping but I have notes in a folder, is that accurate?". Evidence: chat-groups.js:8 and chat-order.js:19 both name 'No grouping' while folders (and Pinned) still show as sections; two lists of the same modes
 
 ## whiteboard
 

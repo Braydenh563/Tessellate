@@ -103,7 +103,7 @@
     return { from: text.lastIndexOf("\n", at.from - 2) + 1, to: end < 0 ? text.length : end };
   }
 
-  //: Makes the `.mmd` row; the toast button runs `offer` to link its source. The random tail keeps `![[Title]]` unique.
+  //: Makes the `.mmd` row; the toast button runs `offer` to link its source. `diagramModel.name` keeps `![[Title]]` unique.
   async function save(source, offer = null) {
     if (offer?.fence) {
       const [view, fenceSource, near] = offer.fence;
@@ -116,7 +116,7 @@
     }
     const text = String(source || "").trim();
     if (!text) return toast("Add a block first.");
-    const title = `Diagram ${new Date().toISOString().slice(0, 16).replace("T", " ")} ${Math.random().toString(36).slice(2, 6)}`;
+    const title = await diagramModel.name(text);
     const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: `${text}\n`, file_type: "mmd" }) }).catch(() => (toast("Not saved. Try again.", "info"), null));
     if (!made) return;
     //: The undo store is the Library's; the builder may have opened without it (INBOX 1722), so it comes in now, after the save.
@@ -222,21 +222,6 @@
     return (kept.length ? `---\n${kept.join("\n")}\n---\n` : "") + rest;
   };
   //: end withCurve
-
-  //: The document's name from the Title field: nothing a `![[ ]]` link or a `Title#^id` block reference reads as syntax, and never a name
-  //: another document has (links resolve to the first document of that title, so a repeat would show the earlier diagram). Blank is dated.
-  const cleanTitle = (text) => String(text || "").replace(/[\[\]|#]+/g, " ").replace(/\s+/g, " ").trim();
-  const freshTitle = (base, taken) => {
-    let title = base;
-    for (let n = 2; taken.has(title.toLowerCase()); n += 1) title = `${base} ${n}`;
-    return title;
-  };
-  //: end freshTitle
-  const documentName = async (typed) => {
-    const base = cleanTitle(typed) || `Diagram ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
-    const all = await apiPagedList("/documents", 200).catch(() => (typeof docs !== "undefined" && Array.isArray(docs) ? docs : []));
-    return freshTitle(base, new Set(all.map((d) => String(d.title || "").trim().toLowerCase())));
-  };
 
   // --- the kept draft (blind test 1108) ----------------------------------------------
   //: A reload with the dialog open lost everything. The document editor keeps its unsaved text on this device and offers it back
@@ -561,7 +546,8 @@
       //: Done keeps the diagram and Discard was confirmed: either way the draft has done its work.
       draftForget(draftId);
       leave();
-      if (done && onDone) onDone(next, changed, titleField ? await documentName(typed) : "");
+      //: The name from the Title field, cleaned of link syntax and never one another document has; blank is the diagram's own (`diagramModel.name`).
+      if (done && onDone) onDone(next, changed, titleField ? await diagramModel.name(next, typed) : "");
     };
     const foot = el("div", "row right space-dialog-actions");
     const cancel = smallButton("Cancel", "Close without keeping changes", () => finish(false));
