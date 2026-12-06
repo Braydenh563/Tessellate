@@ -1482,9 +1482,30 @@ def _storied(out: _Out, question: str, members, facts, today: date) -> bool:  # 
 _COUNT_ASKED = lazy_compile(r"^\W*(?:please\s+)?(?:how many|(?:the )?number of|count|tally|check|total)\b", re.I)
 
 
+def _defined(question: str, members) -> bool:  # noqa: ANN001
+    """A note is titled for the subject ("Mossy the moss monster" for "mossy"): the answer is that note's facts first
+    (L-chat-317); the chronology is for a topic no note defines, or a question about the course of it."""
+    topic = _topic(question, members).lower()
+    return bool(topic) and any(v.titled and topic in (v.title or "").lower() for v in members)
+
+
+def _definer_first(question: str, members, facts):  # noqa: ANN001
+    """One ranking for the lines: the note titled for the subject first, the rest as they were (L-chat-318)."""
+    topic = _topic(question, members).lower()
+    if not topic:
+        return members, facts
+    rank = lambda v: 0 if v.titled and topic in (v.title or "").lower() else 1  # noqa: E731
+    return sorted(members, key=rank), sorted(facts, key=lambda f: rank(f.view))
+
+
+#: A question about the course of the subject, which the chronology answers (L-chat-317).
+_HISTORY_ASKED = lazy_compile(r"\bhistory of\b|\bhow (?:has|have|did) .+ (?:gone|changed|developed|progressed)\b|\bover time\b|\btimeline\b", re.I)
+
+
 def _overview(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
-    if kind == "overview" and not _GOING.search(question) and not _COUNT_ASKED.search(question) and _storied(out, question, _chosen_members(question, members, kind), facts, today):
+    if kind == "overview" and (_HISTORY_ASKED.search(question) or not _defined(question, members)) and not _GOING.search(question) and not _COUNT_ASKED.search(question) and _storied(out, question, _chosen_members(question, members, kind), facts, today):
         return
+    members, facts = _definer_first(question, members, facts)
     groups, counted = _counted_groups(question, members, kind)
     moved, facts = _overview_opening(out, question, members, facts, today, kind, counted)
     shown_notes = {f.view.id for f in facts}

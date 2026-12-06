@@ -169,14 +169,14 @@ def _summary(ctx: Ctx, topic: str, level: int) -> Reply | None:
     #: word; a note titled exactly as asked still wins.
     named = category_notes(topic, ctx, limit=8)
     if len(named) > 1 and not any(composer_frame.note_title(n).lower() == (topic or "").strip().lower() for n in ctx.notes):
-        return _summaries(ctx, named)
+        return _summaries(ctx, named, _subject(topic))
     if (many := _several(ctx, topic)) is not None:
         return many
     notes, reply = _target(ctx, topic, "Summarise", "summarise", strict=True)
     if not notes:
         return reply
     if re.search(r"\bnotes\b", topic or "", re.I) and len(notes) > 1 and not re.search(r"\bthis\b", topic or "", re.I):
-        return _summaries(ctx, notes)
+        return _summaries(ctx, notes, _subject(topic))
     parts = study.summary(str(notes[0].get("content") or ""), level)
     if not parts:
         return Reply(_list_said(notes[0]) or _too_little(notes[0]))
@@ -223,6 +223,10 @@ def _summary_line(note: dict) -> str:
 def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     """Several notes asked for together ("summarise my COMP2001 notes"): each
     in a line or two, newest first, never the first one alone."""
+    #: One ranking rule (L-chat-318): the note titled for the subject first, then the rest as they came;
+    #: the cap cuts the tail of that order, never the oldest, defining note.
+    if subject:
+        notes = sorted(notes, key=lambda n: subject.lower() not in composer_frame.note_title(n).lower())
     shown = notes[:_SUMMARY_CAP]
     #: The head counts the list below it (L-chat-334): "7 notes match" over six paragraphs disagreed.
     if len(notes) > len(shown):
