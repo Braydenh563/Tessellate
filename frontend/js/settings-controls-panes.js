@@ -285,6 +285,7 @@
     //: "Unlock with Windows Hello", beside the PIN (hello-unlock.js).
     if (info.hello) privateSpaces("hello", "settings", info.hello);
     renderLanAccess().catch(() => {});
+    renderSessions().catch(() => {});
     for (const [label, value] of rows) {
       //: A label column and a value column (`.account-facts`), not "Label: value"
       //: in bold run-in: four facts read as a table, so they are laid out as one.

@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - The one-time recovery key holds Escape and the close button until Copy or Download was used, starts focus on Copy and returns it to the opener (L-general-133). The web clip window checks the page's claimed address against `event.origin` (L-general-134). A rename to blank is refused: `promptDialog` takes `required`, every Rename prompt sets it, and the PATCH bodies for recordings, entities, goals, documents, library items, groups, tags, files and note types trim then want one character (L-general-135). The Questions view no longer lists a checkbox line as a question: one line classifier (`ai/line_kind.py`) serves facts, act_steps, composer_ages and chat_pool (L-general-136). First run asks for the password twice, on the lock card in setup mode only, with Help, the Guide's Account topic and the INSTALL line moved with it (L-general-137).
+- Settings, Account and security lists each open session with its device and last use, an End button on the others, and the idle and seven-day limits; the count had no cause beyond one session per fresh browser profile or unlock (L-general-138).
 
 ## [0.8.0] - 2026-12-06
 
