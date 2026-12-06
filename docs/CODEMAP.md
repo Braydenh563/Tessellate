@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9572, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27858, plan headings 702, app scripts 43, boot scripts 58, script files 630.
+Counts: frontend functions 9572, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3936, tests 27858, plan headings 702, app scripts 43, boot scripts 58, script files 631.
 
 ## Frontend functions (9572)
 
@@ -105,20 +105,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:380 |
-| `charactersLost` | frontend/js/lazy-entries.js:389 |
-| `emblemHead` | frontend/js/lazy-entries.js:397 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:426 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:546 |
-| `lazyFiles` | frontend/js/lazy-entries.js:559 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:459 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:420 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:447 |
-| `onDomReady` | frontend/js/lazy-entries.js:471 |
-| `plainHead` | frontend/js/lazy-entries.js:403 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:411 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:486 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:509 |
+| `afterCharacters` | frontend/js/lazy-entries.js:384 |
+| `charactersLost` | frontend/js/lazy-entries.js:393 |
+| `emblemHead` | frontend/js/lazy-entries.js:401 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:430 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:552 |
+| `lazyFiles` | frontend/js/lazy-entries.js:565 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:463 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:424 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:451 |
+| `onDomReady` | frontend/js/lazy-entries.js:475 |
+| `plainHead` | frontend/js/lazy-entries.js:407 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:415 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:490 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:515 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -1524,46 +1524,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineBucketKey` | frontend/js/timeline-boot.js:16 |
 | `timelineDayShift` | frontend/js/timeline-boot.js:32 |
 
-### frontend/js/palette.js (36)
+### frontend/js/palette-boot.js (4)
 
 | Name | File:line |
 |---|---|
-| `agentActStarters` | frontend/js/palette.js:184 |
-| `agentCommitFiles` | frontend/js/palette.js:1007 |
-| `agentCurrentTab` | frontend/js/palette.js:119 |
-| `agentFocusStarter` | frontend/js/palette.js:1611 |
-| `agentOpenSubject` | frontend/js/palette.js:260 |
-| `agentPaletteShut` | frontend/js/palette.js:481 |
-| `agentPhoneSheet` | frontend/js/palette.js:449 |
-| `agentRenderChips` | frontend/js/palette.js:946 |
-| `agentScopeForRun` | frontend/js/palette.js:313 |
-| `agentStageFiles` | frontend/js/palette.js:976 |
-| `agentStarterButtons` | frontend/js/palette.js:1607 |
-| `agentStarterRecents` | frontend/js/palette.js:147 |
-| `agentTabLabel` | frontend/js/palette.js:134 |
-| `agentUnstage` | frontend/js/palette.js:969 |
-| `agentUploadOne` | frontend/js/palette.js:991 |
-| `cmdNoteLink` | frontend/js/palette.js:845 |
-| `cmdNoteName` | frontend/js/palette.js:832 |
-| `cmdPaletteAsk` | frontend/js/palette.js:1045 |
-| `cmdPaletteBusy` | frontend/js/palette.js:621 |
-| `cmdPaletteFacts` | frontend/js/palette.js:654 |
-| `cmdPaletteGoToNote` | frontend/js/palette.js:692 |
-| `cmdPaletteGrow` | frontend/js/palette.js:1590 |
-| `cmdPaletteLinkNotes` | frontend/js/palette.js:880 |
-| `cmdPaletteReset` | frontend/js/palette.js:520 |
-| `cmdPaletteSaveAsChat` | frontend/js/palette.js:539 |
-| `cmdPaletteSend` | frontend/js/palette.js:1630 |
-| `cmdPaletteSources` | frontend/js/palette.js:707 |
-| `cmdPaletteStepFold` | frontend/js/palette.js:1034 |
-| `cmdSourceRow` | frontend/js/palette.js:746 |
-| `composerQueue` | frontend/js/palette.js:400 |
-| `paletteLater` | frontend/js/palette.js:1657 |
-| `rememberAgentStarter` | frontend/js/palette.js:164 |
-| `renderAgentStarters` | frontend/js/palette.js:197 |
-| `renderCmdPaletteMenu` | frontend/js/palette.js:594 |
-| `syncAgentOpenNoteToggle` | frontend/js/palette.js:336 |
-| `toggleAgentPalette` | frontend/js/palette.js:422 |
+| `agentCurrentTab` | frontend/js/palette-boot.js:56 |
+| `agentOpenSubject` | frontend/js/palette-boot.js:74 |
+| `composerQueue` | frontend/js/palette-boot.js:126 |
+| `paletteLater` | frontend/js/palette-boot.js:154 |
 
 ### frontend/js/settings.js (56)
 
@@ -8212,6 +8180,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteText` | frontend/js/palette-utility.js:7 |
 | `paletteUtilityAnswer` | frontend/js/palette-utility.js:81 |
 | `utilityPaletteRows` | frontend/js/palette-utility.js:16 |
+
+### frontend/js/palette.js (32)
+
+| Name | File:line |
+|---|---|
+| `agentActStarters` | frontend/js/palette.js:121 |
+| `agentCommitFiles` | frontend/js/palette.js:869 |
+| `agentFocusStarter` | frontend/js/palette.js:1473 |
+| `agentPaletteShut` | frontend/js/palette.js:343 |
+| `agentPhoneSheet` | frontend/js/palette.js:311 |
+| `agentRenderChips` | frontend/js/palette.js:807 |
+| `agentScopeForRun` | frontend/js/palette.js:207 |
+| `agentStageFiles` | frontend/js/palette.js:837 |
+| `agentStarterButtons` | frontend/js/palette.js:1469 |
+| `agentStarterRecents` | frontend/js/palette.js:84 |
+| `agentTabLabel` | frontend/js/palette.js:71 |
+| `agentUnstage` | frontend/js/palette.js:830 |
+| `agentUploadOne` | frontend/js/palette.js:852 |
+| `cmdNoteLink` | frontend/js/palette.js:706 |
+| `cmdNoteName` | frontend/js/palette.js:693 |
+| `cmdPaletteAsk` | frontend/js/palette.js:907 |
+| `cmdPaletteBusy` | frontend/js/palette.js:482 |
+| `cmdPaletteFacts` | frontend/js/palette.js:515 |
+| `cmdPaletteGoToNote` | frontend/js/palette.js:553 |
+| `cmdPaletteGrow` | frontend/js/palette.js:1452 |
+| `cmdPaletteLinkNotes` | frontend/js/palette.js:741 |
+| `cmdPaletteReset` | frontend/js/palette.js:381 |
+| `cmdPaletteSaveAsChat` | frontend/js/palette.js:400 |
+| `cmdPaletteSend` | frontend/js/palette.js:1492 |
+| `cmdPaletteSources` | frontend/js/palette.js:568 |
+| `cmdPaletteStepFold` | frontend/js/palette.js:896 |
+| `cmdSourceRow` | frontend/js/palette.js:607 |
+| `rememberAgentStarter` | frontend/js/palette.js:101 |
+| `renderAgentStarters` | frontend/js/palette.js:134 |
+| `renderCmdPaletteMenu` | frontend/js/palette.js:455 |
+| `syncAgentOpenNoteToggle` | frontend/js/palette.js:230 |
+| `toggleAgentPalette` | frontend/js/palette.js:284 |
 
 ### frontend/js/panel-movable.js (58)
 
