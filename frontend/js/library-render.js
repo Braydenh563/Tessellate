@@ -63,11 +63,7 @@ function renderLibrary(options) {
         : items.filter(wordMatch);
   }
   items = librarySorted(items);
-  //: The dock's count follows the search: "12 of 238 items", then back to the total when it is cleared (L-ui-modernisation-356).
-  const dockTitle = document.querySelector('.dock[data-dock-name="library"] .dock-identity h2');
-  if (dockTitle && libraryEverything) {
-    dockTitle.textContent = query ? `${items.length} of ${nounCount(libraryEverything, "item")}` : nounCount(libraryEverything, "item");
-  }
+  libraryDockCount(items.length, query);
   //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
   if (prefs.get("activeTab", null) === "library") announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true });
 

@@ -535,6 +535,14 @@ async function loadLibrary() {
  *  chips never carried is the prose, how much disk the attachments take and
  *  how much writing is in the documents, so that stays, as one quiet line.
  */
+//: The dock's count follows the search: "12 of 238 items", then the total again when it is cleared (L-ui-modernisation-356).
+function libraryDockCount(shown, query) {
+  const title = document.querySelector('.dock[data-dock-name="library"] .dock-identity h2');
+  if (title && libraryEverything) {
+    title.textContent = query ? `${shown} of ${nounCount(libraryEverything, "item")}` : nounCount(libraryEverything, "item");
+  }
+}
+
 function renderLibraryOverview() {
   const box = $("library-overview");
   if (!box) return;

@@ -69,6 +69,7 @@ def test_notification_done_and_clear_all_offer_undo_and_place_focus():
 
 
 def test_library_count_says_n_of_m_while_a_search_filters():
-    render = (JS / "library-render.js").read_text(encoding="utf-8")
-    assert "`${items.length} of ${nounCount(libraryEverything, \"item\")}`" in render
-    assert "libraryEverything = count;" in (JS / "library-doc-types.js").read_text(encoding="utf-8")
+    assert "libraryDockCount(items.length, query);" in (JS / "library-render.js").read_text(encoding="utf-8")
+    types = (JS / "library-doc-types.js").read_text(encoding="utf-8")
+    assert "`${shown} of ${nounCount(libraryEverything, \"item\")}`" in types
+    assert "libraryEverything = count;" in types
