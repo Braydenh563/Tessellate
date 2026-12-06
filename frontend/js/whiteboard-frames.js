@@ -360,5 +360,5 @@
   //: drag went, rather than refusing it.
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameHolds, wbFrameContents, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
+  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
 })();
