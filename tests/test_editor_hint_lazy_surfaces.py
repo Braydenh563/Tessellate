@@ -21,4 +21,4 @@ def test_surface_build_hints_the_boxes_it_brings():
 
 def test_the_hint_function_is_the_editors_own():
     """Source text: which function runs is decided in the shared page scope; this pins the name each surface calls."""
-    assert "function editorHintAllPlaceholders" in (JS / "editor.js").read_text()
+    assert "function editorHintAllPlaceholders" in (JS / "editor-boot.js").read_text()

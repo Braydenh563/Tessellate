@@ -111,7 +111,7 @@ MOVED_OUT = {
     "lightbox.js": ("lightbox-actions.js",),
     "settings.js": ("settings-health.js", "settings-controls.js", "settings-controls-data.js", "settings-controls-lan.js", "settings-controls-maintenance.js", "settings-controls-panes.js", "settings-log.js", "settings-pane-tools.js", "settings-sections.js", "settings-looks.js", "settings-appearance.js", "settings-controls-appearance.js", "settings-controls-learned.js", "settings-controls-about.js", "settings-late.js",),
     "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-readings.js", "library-media-select.js",),
-    "editor.js": ("editor-inline-ai.js", "editor-selection-bar.js"),
+    "editor.js": ("editor-inline-ai.js", "editor-selection-bar.js", "editor-boot.js"),
     "timeline.js": ("timeline-boot.js", "timeline-scrubber.js", "timeline-late.js",),
     "selection.js": ("library-pick.js",),
     "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "dash-art.js", "dashboard-activity.js", "dashboard-focus.js", "dashboard-cards.js", "dashboard-widgets.js"),
@@ -125,7 +125,6 @@ MOVED_OUT = {
     "status.js": ("status-panels.js", "answer-kit.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "status-banners.js", "status-bar.js", "status-bar-late.js", "status-late.js",),
     "wiring.js": ("answer-kit.js",),
     "palette.js": ("palette-boot.js",),
-    "editor.js": ("editor-boot.js",),
     "skills.js": ("skills-boot.js", "batch-more.js", "skill-editor.js", "chat-nudge.js", "answer-kit.js", "settings-controls.js", "settings-controls-data.js", "settings-controls-lan.js", "settings-controls-maintenance.js", "settings-controls-panes.js", "settings-pane-tools.js", "settings-sections.js", "settings-looks.js", "settings-appearance.js", "settings-controls-appearance.js", "settings-controls-learned.js", "settings-controls-about.js"),
     #: settings-controls.js hands its sections to wrapped `settings-controls-<topic>.js` pieces sharing `SettingsControlsKit` (L-world-class-914).
     "settings-controls.js": ("settings-controls-data.js", "settings-controls-lan.js", "settings-controls-maintenance.js", "settings-controls-panes.js", "settings-pane-tools.js", "settings-sections.js", "settings-looks.js", "settings-appearance.js", "settings-controls-appearance.js", "settings-controls-learned.js", "settings-controls-about.js",),

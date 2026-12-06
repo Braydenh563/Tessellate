@@ -53,7 +53,7 @@ def test_the_picker_is_fetched_on_first_use_with_its_own_styles():
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "/js/icon-picker.js" not in index and "/css/icon-picker.css" not in index, "the picker must not load at boot"
     for path in JS.glob("*.js"):
-        if path.name in ("icon-picker.js", "editor.js"):
+        if path.name in ("icon-picker.js", "editor.js", "editor-boot.js"):
             continue
         assert "openIconPicker(" not in path.read_text(encoding="utf-8"), f"{path.name} calls openIconPicker; use pickIconOrEmoji"
 
