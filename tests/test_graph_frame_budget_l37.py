@@ -101,4 +101,12 @@ def test_a_layer_at_its_own_scale_is_placed_by_an_offset_not_a_source_rectangle(
     #: source rectangle, 4.5 ms with `drawImage(layer, -sx, -sy)`; blended at alpha 21.4 against 10.8.
     body = _between(JS, "function gcDrawComposed", "//: The hover's labels fade")
     assert "if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);" in body
-    assert "else ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);" in body
+    assert "ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);" in body
+
+
+def test_a_big_maps_scaled_layer_is_sampled_by_nearest_neighbour_until_it_is_rebuilt():
+    #: 11.3 ms of raster against 23.5 for the bilinear copy (4x CPU, 2,000 notes, a 1.05 scale).
+    body = _between(JS, "function gcDrawComposed", "//: The hover's labels fade")
+    assert 'ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);' in body
+    assert "ctx.imageSmoothingEnabled = true;" in body
+    assert "const GC_NEAREST_NODES = 1000;" in JS

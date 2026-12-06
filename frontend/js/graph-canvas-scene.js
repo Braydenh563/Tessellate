@@ -278,6 +278,9 @@
     return true;
   }
 
+  //: From this many notes a scaled layer is sampled by nearest neighbour while the camera moves.
+  const GC_NEAREST_NODES = 1000;
+
   function gcDrawComposed(s) {
     if (s.sceneStale || s.ctx.canvas !== s.canvas || !s.dims.w || !s.nodes.length) return false;
     const t = s.transform || d3.zoomIdentity;
@@ -369,9 +372,16 @@
       //: rectangle took 11.5 ms (copy) and 21.4 ms (alpha) of raster at 4x CPU on 2,000 notes, the same
       //: pixels placed by an offset 4.5 and 10.8 (L-graph-37), and a hover or a pan is always at scale 1.
       if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);
-      else ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
+      else {
+        //: A big map's scaled layer is sampled by nearest neighbour: 11.3 ms of raster against 23.5 for
+        //: the bilinear copy at 4x CPU on 2,000 notes. It is on screen only until the camera is still
+        //: and the layer is rebuilt sharp in bands (L-graph-37).
+        ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);
+        ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
+      }
       first = false;
     }
+    ctx.imageSmoothingEnabled = true;
     if (first) ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
