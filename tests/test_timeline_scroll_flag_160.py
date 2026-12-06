@@ -26,9 +26,22 @@ def test_no_root_flag_rule_names_a_timeline_row():
     assert not [r for r in root_rules if "timeline-row" in r]
 
 
-def test_the_empty_state_rule_does_not_hang_a_has_on_the_card():
+def test_the_empty_state_rule_is_a_class_not_a_has():
     # `.card:has(> #timeline-empty:not(.hidden))` re-matched on every row fill (a row replaced inside the card):
-    # style recalc over 15 ticks at 4x CPU 973 ms with it, 740 ms with the sibling form.
+    # style recalc over 15 ticks at 4x CPU 973 ms with it, 740 as a sibling :has, 670 as a class.
     css = (ROOT / "frontend/css/06-timeline-dialogs.css").read_text(encoding="utf-8")
-    assert ".card:has(> #timeline-empty" not in css
-    assert ".timeline-body:has(+ #timeline-empty:not(.hidden))" in css
+    assert "#timeline-empty:not(.hidden)" not in css
+    assert ".timeline-body.is-empty {" in css
+    js = (ROOT / "frontend/js/timeline.js").read_text(encoding="utf-8")
+    assert "timelineBodyEmpty(nothingLoaded)" in js
+    assert js.count("timelineBodyEmpty(") >= 4
+
+
+def test_ui_settle_staggers_by_script_not_by_nth_child():
+    # `.ui-settle > :nth-child(n)` flagged the list as positional for good: every row replaced in it later
+    # restyled all the rows after it (Timeline, 15 ticks at 4x CPU: recalc 821 ms, 324 ms without the rules).
+    css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert ".ui-settle > :nth-child" not in css
+    assert ".ui-settle > * {" in css
+    js = (ROOT / "frontend/js/notes-list-load.js").read_text(encoding="utf-8")
+    assert "\"transition-delay\"" in js

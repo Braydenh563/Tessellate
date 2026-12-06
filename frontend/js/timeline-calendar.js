@@ -208,9 +208,11 @@
       if (!read) {
         timelineCal.url = "";
         surfaceFailed($("timeline-empty"), "your calendar", paintTimelineCalendar);
+        timelineBodyEmpty(true);
         return;
       }
       surfaceRecovered($("timeline-empty"));
+      timelineBodyEmpty(false);
       timelineCal.url = url;
       timelineCal.rows = read.rows;
       timelineCal.more = read.more;
