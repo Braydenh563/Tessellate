@@ -213,7 +213,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachmentObjectUrl` | frontend/js/lightbox.js:14 |
 | `captionCredit` | frontend/js/lightbox.js:33 |
 
-### frontend/js/selection.js (28)
+### frontend/js/selection.js (27)
 
 | Name | File:line |
 |---|---|
@@ -226,7 +226,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hideSelectionPopup` | frontend/js/selection.js:614 |
 | `initSelectionPopup` | frontend/js/selection.js:799 |
 | `noteFieldPickButton` | frontend/js/selection.js:331 |
-| `openSelectionMenuFromKeyboard` | frontend/js/selection.js:898 |
 | `pickEntryDialog` | frontend/js/selection.js:297 |
 | `pickerDialog` | frontend/js/selection.js:131 |
 | `pickerEmpty` | frontend/js/selection.js:215 |
@@ -1070,36 +1069,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:213 |
 | `withoutEndStop` | frontend/js/status-bar.js:710 |
 
-### frontend/js/ai-tools.js (26)
+### frontend/js/ai-tools.js (25)
 
 | Name | File:line |
 |---|---|
 | `applyFeatureModel` | frontend/js/ai-tools.js:265 |
-| `applyPalette` | frontend/js/ai-tools.js:846 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:780 |
+| `applyPalette` | frontend/js/ai-tools.js:820 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:754 |
 | `featureModelChoiceLabel` | frontend/js/ai-tools.js:257 |
 | `featureModelMenuItem` | frontend/js/ai-tools.js:316 |
 | `featureModelRow` | frontend/js/ai-tools.js:239 |
 | `featureModelState` | frontend/js/ai-tools.js:247 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:647 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:815 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:583 |
+| `flushUiState` | frontend/js/ai-tools.js:621 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:789 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:557 |
 | `offerEmbedSwitchUndo` | frontend/js/ai-tools.js:291 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:801 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:775 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
 | `renderFeatureModels` | frontend/js/ai-tools.js:302 |
-| `saveUiState` | frontend/js/ai-tools.js:643 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:728 |
+| `saveUiState` | frontend/js/ai-tools.js:617 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:702 |
 | `syncFeatureModelSelects` | frontend/js/ai-tools.js:350 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:630 |
-| `uiStatePayload` | frontend/js/ai-tools.js:617 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:769 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:696 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:604 |
+| `uiStatePayload` | frontend/js/ai-tools.js:591 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:743 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:670 |
 | `wireFeatureModelSelects` | frontend/js/ai-tools.js:415 |
-| `wireReindexButton` | frontend/js/ai-tools.js:437 |
 
 ### frontend/js/phone-settings-jump.js (2)
 
@@ -9320,14 +9318,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sharedFiles` | frontend/js/shared-intake.js:37 |
 | `takeSharedIntake` | frontend/js/shared-intake.js:60 |
 
-### frontend/js/shortcut-run.js (4)
+### frontend/js/shortcut-run.js (5)
 
 | Name | File:line |
 |---|---|
-| `resetShortcuts` | frontend/js/shortcut-run.js:117 |
-| `runShortcut` | frontend/js/shortcut-run.js:4 |
-| `setShortcutStatus` | frontend/js/shortcut-run.js:128 |
-| `setShortcutStatusError` | frontend/js/shortcut-run.js:135 |
+| `openSelectionMenuFromKeyboard` | frontend/js/shortcut-run.js:6 |
+| `resetShortcuts` | frontend/js/shortcut-run.js:132 |
+| `runShortcut` | frontend/js/shortcut-run.js:19 |
+| `setShortcutStatus` | frontend/js/shortcut-run.js:143 |
+| `setShortcutStatusError` | frontend/js/shortcut-run.js:150 |
 
 ### frontend/js/shortcut-sheet.js (3)
 
@@ -9603,17 +9602,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadMostUsed` | frontend/js/status-quick.js:37 |
 | `loadRecentQuestions` | frontend/js/status-quick.js:9 |
 
-### frontend/js/status-settings.js (7)
+### frontend/js/status-settings.js (8)
 
 | Name | File:line |
 |---|---|
 | `renderAutonomousModelPicker` | frontend/js/status-settings.js:282 |
 | `renderChatModelPicker` | frontend/js/status-settings.js:167 |
 | `renderOcrModelPicker` | frontend/js/status-settings.js:263 |
-| `renderReindex` | frontend/js/status-settings.js:297 |
+| `renderReindex` | frontend/js/status-settings.js:323 |
 | `renderSettings` | frontend/js/status-settings.js:6 |
 | `renderUtilityModelPicker` | frontend/js/status-settings.js:210 |
 | `renderVisionModelPicker` | frontend/js/status-settings.js:233 |
+| `wireReindexButton` | frontend/js/status-settings.js:302 |
 
 ### frontend/js/status-tasks.js (4)
 

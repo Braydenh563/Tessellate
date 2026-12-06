@@ -609,7 +609,7 @@ EXEMPT: dict[str, str] = {
     "activity-panel.js:stopAllActivity": "job: starts or stops work or a model; deletes no user data",
     "chat-tasks.js:renderTasks": "job: starts or stops work or a model; deletes no user data",
     "improve-panel.js:runImprove": "read: reads or asks the model; shows a result, writes nothing",
-    "ai-tools.js:wireReindexButton": "job: starts or stops work or a model; deletes no user data",
+    "status-settings.js:wireReindexButton": "job: starts or stops work or a model; deletes no user data",
     "app-palette.js:openPalette": "telemetry: telemetry or a background warm-up; no user data",
     "app.js:lockNow": "auth: sign-in, recovery or lock; no user data",
     "lightbox.js:submit": "auth: a locked PDF's password, kept in memory for the run (askPdfPassword); no user data",
