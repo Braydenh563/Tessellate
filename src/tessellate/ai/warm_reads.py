@@ -50,3 +50,13 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
                     factgraph.facts(note)
     except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
         logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
+
+
+def warm_in_background(session_factory) -> None:  # noqa: ANN001
+    """Queue `warm` on the job pool once per process: a run already made
+    queues nothing, so no second "Warming up" row reaches the history."""
+    if _DONE["ran"]:
+        return
+    from tessellate.core import jobs
+
+    jobs.enqueue("warm", warm, session_factory, name="the insight reads", dedupe_key="reads-warm")

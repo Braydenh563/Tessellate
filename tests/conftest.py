@@ -286,6 +286,11 @@ def app_state(tmp_path, monkeypatch):
     # the spelling lists"), so test_tasks passed or failed on the order a worker
     # ran its files in. No test wants the job, and the lists load on first use.
     spelling._WARMED["started"] = True
+    # The same for the insight reads' warm-up (L-general-169): its "Warming up" run
+    # reached the history tests' lists (test_process_ledger).
+    from tessellate.ai import warm_reads
+
+    warm_reads._DONE["ran"] = True
     # The extras installer's one-at-a-time record is process-global too: an
     # install a test queued and the pool then dropped (or a removal still
     # running at teardown) stayed "running" for the next test, which saw
