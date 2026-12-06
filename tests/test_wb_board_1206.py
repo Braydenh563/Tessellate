@@ -37,3 +37,11 @@ def test_toasts_stand_above_the_board_zoom_cluster():
 
     text = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text()
     assert "body:has(#wb-canvas-view:not(.hidden)) #toast-box" in text
+
+
+def test_row_99_copy_fixes():
+    gallery = frontend_text("boards-gallery.js")
+    assert 'empty?.classList.toggle("hidden", boards.length > 0);' in gallery
+    assert "Undone: ${step}" in frontend_text("whiteboard-textedit.js")
+    assert "Tap to select" in frontend_text("whiteboard-hints.js")
+    assert "Write in the shape or label" not in frontend_text("whiteboard-commands.js")

@@ -184,7 +184,7 @@
     { id: "find", group: "Edit", icon: "ph:magnifying-glass", label: "Find on this board", menu: "Find on this board", keys: "Ctrl+F", surface: "both", run: () => wbOpenBoardSearch() },
     { id: "replace", group: "Edit", icon: "ph:swap", label: "Find and replace on this board", menu: "Find and replace", keys: "Ctrl+H", surface: "board", run: () => wbOpenBoardSearch({ replace: true }) },
     // The item
-    { id: "text", group: "Item", icon: "ph:text-aa", label: "Write in the shape or label the connector", keys: "Enter", surface: "board", needs: "shape",
+    { id: "text", group: "Item", icon: "ph:text-aa", label: "Label the shape or connector", keys: "Enter", surface: "board", needs: "shape",
       run: () => {
         const target = wbCommandTextTarget();
         if (target?.kind === "shape") wbEditShapeLabel(target.sketch);

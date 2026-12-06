@@ -49,7 +49,9 @@
     "link-straight": "Drag from one item to another to join them with a straight connector.",
     rect: SHAPE_LINE, circle: SHAPE_LINE, triangle: SHAPE_LINE, diamond: SHAPE_LINE,
   };
-  const hintFor = (tool) => TOOL_HINTS[tool] || (String(tool).startsWith("shape-") ? SHAPE_LINE : "");
+  //: A touch screen has no Shift-click and no click (L-whiteboard-99).
+  const TOUCH_SELECT = "Tap to select; drag on empty space to box-select.";
+  const hintFor = (tool) => (tool === "select" && matchMedia("(pointer: coarse)").matches ? TOUCH_SELECT : TOOL_HINTS[tool]) || (String(tool).startsWith("shape-") ? SHAPE_LINE : "");
   //: Returns the line shown, or "" when the tool has none or has been hinted before.
   function toolHint(tool) {
     const line = hintFor(tool);

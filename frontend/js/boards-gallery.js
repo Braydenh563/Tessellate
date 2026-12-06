@@ -222,12 +222,10 @@ function drawLibraryBoardsGallery(listed) {
   grid.classList.toggle("library-list", rowsMode);
   grid.replaceChildren();
   if (!shown.length) {
-    const isFilteredEmpty = Boolean(needle) && boards.length > 0;
-    empty?.classList.toggle("hidden", isFilteredEmpty);
-    noMatch?.classList.toggle("hidden", !isFilteredEmpty);
-    if (noMatch && isFilteredEmpty) {
-      noMatch.textContent = `No boards match “${needle}”.`;
-    }
+    //: First-run copy only with no boards at all (L-whiteboard-99).
+    empty?.classList.toggle("hidden", boards.length > 0);
+    noMatch?.classList.toggle("hidden", !boards.length);
+    if (noMatch && boards.length) noMatch.textContent = needle ? `No boards match “${needle}”.` : "No boards of this kind. Pick another filter.";
     return;
   }
   empty?.classList.add("hidden");
