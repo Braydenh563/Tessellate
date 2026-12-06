@@ -45,3 +45,12 @@ def test_row_99_copy_fixes():
     assert "Undone: ${step}" in frontend_text("whiteboard-textedit.js")
     assert "Tap to select" in frontend_text("whiteboard-hints.js")
     assert "Write in the shape or label" not in frontend_text("whiteboard-commands.js")
+
+
+def test_row_100_focus_goes_somewhere_real():
+    assert "wbFocusMenuFirst" in frontend_text("whiteboard-menus.js")
+    assert 'e.key !== "ArrowDown"' in frontend_text("whiteboard-menus.js")
+    assert "wbExportReturnFocus(returnFocus)" in frontend_text("whiteboard-export.js")
+    gallery = frontend_text("boards-gallery.js")
+    assert '$("library-boards-search")?.focus()' in gallery
+    assert '$("whiteboard-container")?.focus' in gallery
