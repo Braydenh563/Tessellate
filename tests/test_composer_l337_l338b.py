@@ -42,3 +42,10 @@ def test_the_offered_busiest_month_ask_answers(client, session):
     _seed(session, *GYM, ("# Old plan\n\nSomething from September.", "2026-09-02T09:00"))
     said = _said(client, "which was my busiest month")
     assert "November 2026" in said and "3 notes" in said, said
+
+
+def test_a_period_summary_answers_with_the_period_notes_not_nothing(client, session):
+    _seed(session, *GYM, ("# Old plan\n\nSomething from September.", "2026-09-02T09:00"))
+    for q in ("sum up my november", "summarise november", "sum up my notes from november"):
+        said = _said(client, q)
+        assert "In November, you wrote three notes" in said and "Old plan" not in said, said
