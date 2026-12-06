@@ -100,6 +100,18 @@ def _client_for(request: Request) -> dict | JSONResponse:
     return row
 
 
+def _traced(caller: dict, message: object, mcp_server) -> dict | None:  # noqa: ANN001
+    """One Activity row per tool call, named for the client and the tool."""
+    params = message.get("params") if isinstance(message, dict) else None
+    if not (isinstance(message, dict) and message.get("method") == "tools/call" and isinstance(params, dict)):
+        return mcp_server.handle_as(caller, message)
+    from tessellate.core import jobruns
+
+    title = f"{str(caller['name'])[:60]}: {str(params.get('name'))[:60].replace('_', ' ')}"
+    with jobruns.job_run("mcp", title=title, origin="outside", persist=False):
+        return mcp_server.handle_as(caller, message)
+
+
 @open_router.post("/mcp")
 async def mcp_post(request: Request) -> Response:
     from starlette.concurrency import run_in_threadpool
@@ -124,7 +136,7 @@ async def mcp_post(request: Request) -> Response:
             if isinstance(message, dict) and "id" in message:
                 logger.info("mcp over http: %s from client %s", str(message.get("method"))[:40], row["id"])
                 mcp_clients.note_use(row["id"])
-            reply = mcp_server.handle_as(caller, message)
+            reply = _traced(caller, message, mcp_server)
             if reply is not None:
                 replies.append(reply)
         return replies

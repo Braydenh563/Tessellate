@@ -228,3 +228,14 @@ def test_a_batch_past_the_limit_is_refused_whole_and_counts_nothing(client, monk
     assert used == []
     ok = _post(client, made["token"], batch[: routes_mcp.BATCH_LIMIT])
     assert ok.status_code == 200 and len(ok.json()) == routes_mcp.BATCH_LIMIT
+
+
+def test_a_tool_call_is_one_activity_row_named_for_the_client(client):
+    from tessellate.core import jobruns
+
+    made = _made(client, name="Claude Desktop")
+    jobruns.clear_finished()
+    reply = _post(client, made["token"], _rpc("tools/call", name="search_notes", arguments={"query": "x"}))
+    assert reply.status_code == 200
+    rows = [r for r in jobruns.finished() if r["kind"] == "mcp"]
+    assert [(r["title"], r["origin"]) for r in rows] == [("Claude Desktop: search notes", "outside")]

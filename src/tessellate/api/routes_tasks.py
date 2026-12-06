@@ -1015,14 +1015,16 @@ def activity_rows() -> list[dict]:
         if live["kind"] in covered:
             continue
         rows.append({
-            "id": f"run:{live['kind']}",
+            #: One row per run: two model requests at once are two rows (audit 1206 #21).
+            "id": f"run:{live['id']}" if live["kind"] == "ai-call" else f"run:{live['kind']}",
             "kind": live["kind"],
             "label": live["title"],
             "detail": live.get("detail", ""),
             "progress": live.get("progress"),
             "started": live.get("started"),
             "queued": False,
-            "stoppable": False,
+            #: A model request's Stop is the model's (`/activity/model/stop`).
+            "stoppable": live["kind"] == "ai-call",
             "run_id": live["id"],
             "lines": live["lines"],
         })

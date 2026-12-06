@@ -59,7 +59,7 @@
     if (job.stoppable || job.report) {
       const actions = document.createElement("span");
       actions.className = "entry-actions";
-      if (job.stoppable) actions.appendChild(smallButton("ph:stop-circle Stop", `Stop ${job.label.toLowerCase()} at its next step`, () => stopActivityJob(job.id, job.kind)));
+      if (job.stoppable) actions.appendChild(smallButton("ph:stop-circle Stop", `Stop ${job.label.toLowerCase()} at its next step`, () => (job.kind === "ai-call" ? stopActivityModel() : stopActivityJob(job.id, job.kind))));
       //: A finished job with a page (an import's report, WORLD_CLASS 25b).
       if (job.report) actions.appendChild(smallButton("ph:file-text Report", `Open the report of ${job.label.toLowerCase()}`, () => openActivityReport(job.report)));
       row.appendChild(actions);
