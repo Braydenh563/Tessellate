@@ -492,9 +492,7 @@ let themeArtTimer = 0;
 function repaintThemeAtOnce(apply) {
   const root = document.documentElement;
   root.classList.add("theme-switching");
-  apply();
-  //: Boards remap their default ink only while rendering, so they hear the switch (whiteboard-clipboard.js).
-  document.dispatchEvent(new Event("appearance-changed"));
+  apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
   //: Force the new custom properties to be computed while the suppression is
   //: still on, so no transition can be started from the old values.
   void getComputedStyle(root).backgroundColor;
@@ -1336,8 +1334,7 @@ function applyAppearance() {
   if (appearancePref("glass-controls") === "on") ensureModule("glassControls");
   root.dataset.pageWash = appearancePref("page-wash");
   root.style.setProperty("--glass-sheen-strength", Number(appearancePref("glass-sheen-strength")) / 100);
-  root.dataset.themePreset = activeThemePreset();
-  document.dispatchEvent(new Event("appearance-changed"));
+  root.dataset.themePreset = activeThemePreset(), document.dispatchEvent(new Event("appearance-changed"));
   root.dataset.uiMotion = appearancePref("ui-motion");
   MOTION.apply(appearancePref("motion"), perf);
   //: The Capture box holds its line-number column from first paint when this is on.
