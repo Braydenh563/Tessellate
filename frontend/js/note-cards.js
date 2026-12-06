@@ -408,11 +408,31 @@ let notesSpanMemo = { list: null, many: false };
 //: The other facts ellipsise if it is still too long (a component file (08-consistency.css until UI plan 13b)).
 //: Every line on a resize is reset in one pass, read in one layout and folded
 //: in a third, so a list of a hundred cards costs two layouts, not a hundred.
-const noteMetaFit = new ResizeObserver((seen) => fitNoteMetas(seen.map((s) => s.target)));
+//: The observer's own box says what a read would: a width of 0 is a row not drawn yet (it reports again when
+//: drawn), and the width a line was last fitted at needs no refit. The fit itself waits for a timer past the
+//: frame, all lines in one pass: inside the callback, while the row window was building rows, `checkVisibility`
+//: and then the width reads each paid a whole style pass, 476 ms in ten wheel steps at 4x CPU
+//: (L-ui-modernisation-334).
+const noteMetaFitWidth = new WeakMap();
+const noteMetaFitDue = new Set();
+const noteMetaFit = new ResizeObserver((seen) => {
+  for (const { target, contentRect: { width } } of seen) {
+    if (!width || noteMetaFitWidth.get(target) === width) continue;
+    noteMetaFitWidth.set(target, width);
+    if (noteMetaFitDue.size === 0) afterFrames(() => setTimeout(fitNoteMetasDue), 1);
+    noteMetaFitDue.add(target);
+  }
+});
+function fitNoteMetasDue() {
+  const due = [...noteMetaFitDue];
+  noteMetaFitDue.clear();
+  fitNoteMetas(due);
+}
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
+  if (!metas.length) return;
   const drawn = [];
   for (const meta of metas) {
     const more = meta.querySelector(":scope > .note-meta-more");
