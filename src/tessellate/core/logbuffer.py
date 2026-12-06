@@ -57,6 +57,18 @@ _NOISE_MARKERS = (
 )
 
 
+#: Pages that ask again every few seconds: their access lines said nothing
+#: and pushed 188 s of real history out of a 500-record buffer (audit 1206 #7).
+_POLLING_PATHS = frozenset({"/activity", "/tasks", "/models/spec"})
+
+
+def _is_polling(record: logging.LogRecord) -> bool:
+    args = record.args
+    if not (isinstance(args, tuple) and len(args) >= 5):
+        return False
+    return str(args[2]).split("?", 1)[0] in _POLLING_PATHS and args[4] == 200
+
+
 class NoiseFilter(logging.Filter):
     """Drop known-benign platform chatter before it reaches the buffer."""
 
@@ -65,6 +77,8 @@ class NoiseFilter(logging.Filter):
             text = record.getMessage()
         except (TypeError, ValueError, KeyError, IndexError):  # a bad format string isn't noise
             return True
+        if record.name == "uvicorn.access" and _is_polling(record):
+            return False
         return not any(marker in text for marker in _NOISE_MARKERS)
 
 
@@ -344,6 +358,9 @@ def stats(limit: int = 200) -> dict:
             "capacity": MAX_RECORDS,
             "dropped": _dropped,
             "dropped_since": _dropped_since,
+            #: The oldest record still held: what the pane prints, since
+            #: `dropped_since` is when the first one was lost.
+            "oldest_kept": _records[0]["time"] if _records else None,
             "truncated": max(0, held - limit),
         }
 

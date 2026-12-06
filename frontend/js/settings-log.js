@@ -20,8 +20,8 @@
       note.textContent = "";
       return;
     }
-    const since = stats.dropped_since
-      ? ` The oldest record still kept is from ${new Date(stats.dropped_since).toLocaleTimeString(undefined, clockOptions())}.`
+    const since = stats.oldest_kept
+      ? ` The oldest record still kept is from ${new Date(stats.oldest_kept).toLocaleTimeString(undefined, clockOptions())}.`
       : "";
     note.textContent =
       `${stats.dropped.toLocaleString()} earlier record${stats.dropped === 1 ? "" : "s"} ` +
