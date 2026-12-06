@@ -3059,17 +3059,12 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    takes the branch's colour, shape, weight and taper from the renderer
    (`wbMapCrossLinkLook` in whiteboard.js), so this rule only has to stop
    the stroke width and paint the attributes carry from being overridden,
-   and it no longer dashes or mutes the line. */
-@media (hover: hover) {
-.sketch-group.wb-map-crosslink .sketch-path:where(:not(:is(.doc-list-item, .bookmark-row):is(:hover, :focus-within) :is(.doc-list-icon, .bookmark-mark))) {
-  opacity: 1;
-}
-}
-
-@media (hover: none) {
+   and it no longer dashes or mutes the line.
+   No cascade guard here (L-mindmap-31): a link's path is never a list icon, and
+   the guard's `:hover` and `:focus-within` restyled all 300 links of a map on
+   the pick-up of every branch drag. */
 .sketch-group.wb-map-crosslink .sketch-path {
   opacity: 1;
-}
 }
 
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
@@ -7033,9 +7028,12 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 /* The stroke takes the accent, the same answer the cards' outline gives; a
-   `drop-shadow` glow here was a filter on hover (INBOX 405). */
+   `drop-shadow` glow here was a filter on hover (INBOX 405). The keyboard twin
+   is the group's own focus: a `:has()` here put every link's path in the `:has`
+   invalidation set, so the drag's delete target showing restyled all of them
+   (L-mindmap-31). Nothing inside a link's group takes focus. */
 #whiteboard-container[data-current-tool^="link-"] .sketch-group:hover .sketch-path,
-#whiteboard-container[data-current-tool^="link-"] .sketch-group:is(:focus-visible, :has(:focus-visible)) .sketch-path {
+#whiteboard-container[data-current-tool^="link-"] .sketch-group:focus-visible .sketch-path {
   stroke: var(--accent);
   cursor: crosshair;
 }
