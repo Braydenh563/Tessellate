@@ -59,3 +59,11 @@ def test_the_phone_lane_hides_until_used_167():
     block = css.split("L-documents-167", 1)[1].split("}\n}", 1)[0]
     assert "max-width: 599.98px" in block and ":has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)" in block
     assert "width: 0;" in block and "overflow: hidden" in block
+
+
+def test_a_clean_document_reloads_when_another_window_saved_164():
+    js = (ROOT / "frontend" / "js" / "documents-save.js").read_text(encoding="utf-8")
+    body = js.split("async function docRefreshIfMoved()", 1)[1].split("\n  }\n", 1)[0]
+    assert "docDirty" in body and "fresh.content_hash === currentDoc.content_hash" in body
+    assert 'document.addEventListener("visibilitychange", docRefreshIfMoved)' in js
+    assert "docTakeTheirs(fresh)" in body
