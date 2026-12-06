@@ -279,7 +279,7 @@
   font-size: var(--text-sm);
 }
 
-.dsec-node:is(:hover, :focus-visible) rect {
+.dsec-node:is(:hover, :focus-visible) > .dsec-box {
   fill: var(--accent-soft);
 }
 

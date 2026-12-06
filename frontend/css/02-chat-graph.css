@@ -3642,8 +3642,8 @@ mark.lightbox-hit {
   opacity: 0.55;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
-.graph-minimap:hover > :is(button, svg),
-.graph-minimap:is(:focus-visible, :has(:focus-visible)) > :is(button, svg),
+.graph-minimap:hover > :is(.graph-minimap-toggle, #graph-minimap-svg),
+.graph-minimap:is(:focus-visible, :has(:focus-visible)) > :is(.graph-minimap-toggle, #graph-minimap-svg),
 .graph-minimap:focus-within > * {
   opacity: 1;
 }
@@ -4749,29 +4749,6 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
   margin-top: 0;
 }
 
-/* `@media all`, not `(prefers-reduced-motion: no-preference)`, on purpose:
-   the same call renderEmblem makes for the logo (app.js). These faces are
-   the app's own decoration with its own switches (Avatar animation, Reduce
-   motion); with the system hint as the gate, Windows' "Animation effects"
-   switch froze every face while the logo beside them kept turning. The
-   system hint still gets its answer: the reduce block below calms them. */
-@media all {
-  :is(
-    :root[data-avatar-motion="always"]:not([data-motion="reduced"]) .name-mark[data-nm-on],
-    :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live .name-mark,
-    :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live .name-mark,
-    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, .persona-picker, button, label, [role="option"]):hover .name-mark,
-    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .name-mark:hover
-  ),
-  :is(
-    :root[data-avatar-motion="always"]:not([data-motion="reduced"]) .name-mark[data-nm-on],
-    :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live .name-mark,
-    :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live .name-mark,
-    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, .persona-picker, button, label, [role="option"]):is(:focus-visible, :has(:focus-visible)) .name-mark,
-    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .name-mark:is(:focus-visible, :has(:focus-visible))
-  ) {
-  }
-}
 /* The conversation's name, which is also the control that renames it. It has
    to look like a heading first, it is the page's title, and reveal that it
    is pressable on approach, which is the same rule the note titles follow. */
