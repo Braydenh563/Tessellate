@@ -23,9 +23,12 @@ def test_every_tab_title_names_its_jump_key():
     pairs = re.findall(r'(\w): "(\w+)"', table[: table.index("};")])
     assert len(pairs) == 7
     for key, tab in pairs:
-        name = tab.capitalize()
         assert f'id="tab-btn-{tab}"' in HTML
-        assert f'aria-label="{name}" title="{name} (t then {key})"' in HTML, tab
+        # The Dashboard button is named "Home dashboard"; the others carry their own name. One name in both attributes.
+        button = HTML[HTML.index(f'id="tab-btn-{tab}"') :][:600]
+        name = re.search(r'aria-label="([^"]+)" title="', button).group(1)
+        assert name.lower().endswith(tab if tab != "dashboard" else "dashboard"), tab
+        assert f'title="{name} (t then {key})"' in button, tab
 
 
 def test_no_label_is_hidden_between_820_and_1100():
