@@ -215,8 +215,12 @@
     return `${before}ms before rendering with no script over 5ms in it (${owner}), then ${paint}ms rendering`;
   }
 
+  //: Hover events on an element the page has already replaced are the frame row's own delay seen again
+  //: (13 of 46 rows in one walk, audit 2026-12-06 perf #11), so they are not logged twice.
+  const LAG_HOVER = new Set(["pointerout", "pointerleave", "pointerover", "pointerenter", "mouseout", "mouseover"]);
   function lagInput(e) {
     if (e.duration < LAG_INPUT_MS) return;
+    if (LAG_HOVER.has(e.name) && lagTarget(e.target) === "an element that has gone") return;
     lagNote("input", e.duration, `${e.name || "input"} on ${lagTarget(e.target)}`, {
       wait_ms: Math.round(e.processingStart - e.startTime),
       run_ms: Math.round(e.processingEnd - e.processingStart),
