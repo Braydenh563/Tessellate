@@ -1069,7 +1069,7 @@
           //: this Escape, so inside Settings the Escape went on to close the
           //: whole Settings window and left the list floating over the page).
           ':scope > [role="option"], ' +
-          ':scope > [role="menuitem"], :scope > .menu-group > [role="menuitem"], ' +
+          ':scope > [role="menuitem"], :scope > .menu-group > [role="menuitem"], :scope > [role="menuitemradio"], ' +
           //: `role="group"` as well as `.menu-group`, so a menu written in
           //: markup can use the wrapper ARIA actually names. `kebabMenu` builds
           //: its own groups as `.menu-group` divs with no role, and the board's
@@ -1146,12 +1146,14 @@
   // matter how deep the item is nested.
   function buildMenuItemButton(item) {
     const button = document.createElement("button");
-    button.setAttribute("role", "menuitem");
+    button.setAttribute("role", item.radio ? "menuitemradio" : "menuitem");
     button.className = "menu-item" + (item.danger ? " menu-danger" : "") + (item.disabled ? " menu-item-unavailable" : "");
     setLabel(button, item.label);
     if (item.title) button.title = item.title;
-    //: `current` marks the chosen row of a choice or the "on" row of a setting, as `kebabMenu.rows` does.
-    if (item.current) button.setAttribute("aria-current", "true");
+    //: `current` marks the chosen row of a choice or the "on" row of a setting, as `kebabMenu.rows` does. A row with
+    //: `radio` is one of a set of which exactly one is on (a goal's term): `menuitemradio`, `aria-checked` says which.
+    if (item.radio) button.setAttribute("aria-checked", item.current ? "true" : "false");
+    else if (item.current) button.setAttribute("aria-current", "true");
     if (item.disabled) button.setAttribute("aria-disabled", "true");
     button.addEventListener("click", () => {
       closeActionMenus();
@@ -1203,7 +1205,7 @@
   // click, Right arrow or Enter opens it; Left arrow or Escape closes it back to
   // the row. Where `SUBMENU_STACK` matches it is a nested level instead (the
   // group's rows replace the menu's, under a back row).
-  function buildMenuGroupButton(label, subItems) {
+  function buildMenuGroupButton(label, subItems, title = "") {
     let openedByHoverAt = 0;
     const groupWrap = document.createElement("div");
     groupWrap.className = "menu-group";
@@ -1214,6 +1216,7 @@
     trigger.setAttribute("aria-haspopup", "menu");
     trigger.setAttribute("aria-expanded", "false");
     trigger.className = "menu-item has-submenu";
+    if (title) trigger.title = title;
     const labelSpan = document.createElement("span");
     // setLabel, not textContent: a label carries its icon as "ph:name text".
     setLabel(labelSpan, label);
@@ -1230,7 +1233,16 @@
     submenu.setAttribute("aria-label", label.replace(/^ph:\S+ /, ""));
     //: An entry may be a button that already exists: the document editor's ⋯
     //: rows carry ids `documents.js` binds, so a group *moves* them, never rebuilds.
+    //: A hairline where an item's `group` changes, as the top level draws it (a set's "No term" row stands apart).
+    let lastGroup = null;
     for (const item of subItems) {
+      if (!(item instanceof HTMLElement) && lastGroup !== null && item.group && item.group !== lastGroup) {
+        const rule = document.createElement("div");
+        rule.className = "menu-sep";
+        rule.setAttribute("role", "separator");
+        submenu.appendChild(rule);
+      }
+      if (item.group) lastGroup = item.group;
       submenu.appendChild(item instanceof HTMLElement ? item : buildMenuItemButton(item));
     }
 
@@ -1317,7 +1329,7 @@
       else if (Date.now() - openedByHoverAt > 600) closeSubmenu();
     });
     submenu.addEventListener("keydown", (event) => {
-      const subItems = [...submenu.querySelectorAll(':scope > [role="menuitem"]')];
+      const subItems = [...submenu.querySelectorAll(':scope > [role="menuitem"], :scope > [role="menuitemradio"]')];
       const current = subItems.indexOf(document.activeElement);
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
@@ -1333,7 +1345,7 @@
       if (event.key === "ArrowRight" || event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         openSubmenu();
-        submenu.querySelector('[role="menuitem"]:not(.menu-back)')?.focus();
+        submenu.querySelector('[role="menuitem"]:not(.menu-back), [role="menuitemradio"]')?.focus();
       }
     });
 

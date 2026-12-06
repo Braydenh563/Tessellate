@@ -546,11 +546,12 @@ function editorChoiceDialog(message, choices) {
     const returnFocus = document.activeElement;
     const cancel = smallButton("Cancel", "Leave the link unresolved", () => close(null));
     row.appendChild(cancel);
-    for (const choice of choices) {
-      row.appendChild(
-        smallButton(choice.label, choice.title || choice.label, () => close(choice.value), false)
-      );
-    }
+    //: **At most one filled button** (L-ui-modernisation-316: five equal primaries ran off the card's edge and took the
+    //: Cancel with them): the first choice is the suggested one, the rest are ghost, and `.confirm-actions` wraps. A
+    //: choice among many is a menu (`kebabMenu` with `radio` rows), not this dialog.
+    choices.forEach((choice, at) => {
+      row.appendChild(smallButton(choice.label, choice.title || choice.label, () => close(choice.value), at > 0));
+    });
     card.append(text, row);
     overlay.appendChild(card);
     wireBackdropClose(overlay, () => close(null));
