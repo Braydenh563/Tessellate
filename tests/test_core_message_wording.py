@@ -114,6 +114,8 @@ SOURCES: tuple[Source, ...] = (
     Source("ai/model_manager.py", raises=("ValueError",), functions=("known_feature",)),
     Source("ai/extractor.py", raises=("ValueError",), functions=("build_extraction",)),
     Source("ai/skills.py", raises=("SkillError",)),
+    #: The bench's too-few-notes sentence (L-general-151), raised by routes_bench.start.
+    Source("ai/bench.py", assigns=("text",), functions=("too_few",)),
     Source("api/wb_config.py", raises=("ValueError",), consts=("WRONG_KIND",)),
     Source("ai/model_cards.py", returns=("inspect_model_name",), calls=("_bad",)),
     Source("ai/librarian.py", consts=("AI_FAILED_MESSAGE", "OFFLINE_MESSAGE")),
@@ -317,6 +319,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_bench.py", "NOT_RUNNING"): "a constant in routes_bench.py, checked below",
     ("routes_bench.py", "NO_MODELS"): "a constant in routes_bench.py, checked below",
     ("routes_bench.py", "OFF"): "a constant in routes_bench.py, checked below",
+    ("routes_bench.py", "short"): "bench.too_few in ai/bench.py: one sentence of counts, checked in SOURCES",
     ("routes_entries.py", "private_space.MOVE_OUT_TO_SHARE"): "a constant in entry/private_space.py, checked in SOURCES",
     ("routes_private_spaces.py", "LOCKED_DETAIL"): "a constant in routes_private_spaces.py, checked below",
     ("routes_hello.py", "NOT_UNLOCKED"): "a constant in routes_hello.py, checked below",
