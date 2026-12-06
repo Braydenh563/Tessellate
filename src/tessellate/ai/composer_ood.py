@@ -40,6 +40,11 @@ _WHO_DID = lazy_compile(r"^who\s+(?!(?:is|was|are|were|am)\b)\w+", re.I)
 #: "How do I change my flight": a how-to in the person's own words, whose verb is the world's to answer.
 #: Its second group is the thing the how-to is about ("bread" in "how do I make the bread").
 _HOW_TO = lazy_compile(r"^how\s+(?:do|can|should|would|could)\s+(?:i|we)\s+(\w+)\s*(?:(?:my|the|a|an|our|some)\s+)?(\w*)", re.I)
+#: Looking after a thing names no one doing: any note shown that names the thing is its answer
+#: ("how do I look after the fern" shown "Water the fern every Sunday").
+_CARE_FOR = lazy_compile(
+    r"^how\s+(?:do|can|should|would|could)\s+(?:i|we)\s+(?:look after|care for|take care of|tend to|deal with)\s+(?:(?:my|the|a|an|our|some|this|that)\s+)?(\w+)", re.I
+)
 _CAPITAL = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][\w']+")
 
 #: Topics only the world knows (live scores, trivia): with no name typed, these say a question is about the world.
@@ -99,6 +104,8 @@ def _how_to_unsaid(asked: str, result: dict, notes: list[dict]) -> bool:
     if not found or not result.get("grounding") or _NOTEBOOK.search(asked):
         return False
     if found.group(2) and _titled_for(found.group(2).lower(), result, notes):
+        return False
+    if (cared := _CARE_FOR.match(asked)) and re.search(rf"\b{re.escape(cared.group(1).lower())}", _shown_text(result, notes)):
         return False
     return not re.search(rf"\b{re.escape(found.group(1).lower())}", _shown_text(result, notes))
 
