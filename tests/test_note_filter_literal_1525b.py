@@ -106,12 +106,12 @@ def test_a_clipped_row_says_whether_the_whole_text_holds_a_wiki_link(client):
 
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-_PIECES = ["parseNoteQuery", "noteQueryIsEmpty", "matchesSearch"]
-_CONSTS = ["LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE"]
+_PIECES = ["parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"]
+_CONSTS = ["LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE", "_noteFolds", "_noteQueryParsed"]
 
 
 def _list_source() -> str:
-    text = with_pieces("notes-list.js")
+    text = with_pieces("notes-list.js") + with_pieces("notes-list-load.js")
     out = []
     for name in _CONSTS:
         m = re.search(rf"^const {name} =.*?;\n", text, re.M | re.S)
@@ -178,7 +178,7 @@ def test_an_exclusion_past_a_clipped_preview_is_the_servers_call():
 
 
 def test_a_null_answer_is_no_answer_not_every_note():
-    text = with_pieces("notes-list.js")
+    text = with_pieces("notes-list.js") + with_pieces("notes-list-load.js")
     #: The ask moved into `literal`, which the pickers share (the `[[` menu, Attach notes); the rule is the same.
     body = text[text.index("  literal(slot, text, redraw) {") :][:600]
     assert "ids: r.ids && new Set(r.ids)" in body and "new Set(r.ids) : true" not in body

@@ -50,6 +50,30 @@ function clearSkeletons(container) {
 // is the size of the first paint, not of the list: a notebook larger than this
 // still ends up exactly as complete, one page later.
 const ENTRIES_PAGE_SIZE = 200;
+//: **The first page is one screenful** (L-ui-modernisation-336): 200 rows were 0.58 s and 290 kB at 4x CPU
+//: before anything drew, and the 46 rows a window keeps are all a first paint shows. The rest waits for an
+//: idle moment (`notesListIdle`), so the tab's first frames are the list's alone.
+const ENTRIES_FIRST_PAGE = 50;
+const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 0)));
+
+//: **A note's filter words, folded once** (L-ui-modernisation-336): each keystroke lowercased every
+//: note's text, tags and categories again. Kept per row object and rebuilt when what it was folded
+//: from changes; `warmNoteFilterIndex` folds the list at idle after a load, before the first key.
+const _noteFolds = new WeakMap();
+function noteFold(entry) {
+  const key = `${entry.is_private ? 1 : 0}\u0001${entry.content || ""}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
+  const kept = _noteFolds.get(entry);
+  if (kept && kept.key === key) return kept;
+  const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
+  const tags = (entry.tags || []).map((t) => t.toLowerCase());
+  const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
+  const fold = { key, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
+  _noteFolds.set(entry, fold);
+  return fold;
+}
+function warmNoteFilterIndex(rows) {
+  for (const entry of rows || []) noteFold(entry);
+}
 
 //: How long the list may go without showing a newly arrived page while the
 //: background paging runs. Short enough that a big notebook still visibly
@@ -165,7 +189,9 @@ async function _loadEntries() {
     //: of 200, 1.1 to 1.4 s each on a loaded host). The first page stays small for the first paint; the first
     //: response's total says how much is left, so one more request (up to the server's own page, 1000) fetches
     //: it. A notebook past 1,200 still pages, in thousands.
-    const want = first ? ENTRIES_PAGE_SIZE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
+    const want = first ? ENTRIES_FIRST_PAGE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
+    if (!first) await notesListIdle();
+    if (generation !== _entriesLoadGeneration) return; // superseded while it waited
     const response = await api(`/entries?limit=${want}${after}&preview=300`);
     const page = await response.json();
     if (generation !== _entriesLoadGeneration) return; // superseded mid-load
@@ -208,6 +234,7 @@ async function _loadEntries() {
     if (page.length === 0) break; // safety: never loop forever on a stale total
   }
   if (generation === _entriesLoadGeneration) entriesComplete = true;
+  notesListIdle().then(() => warmNoteFilterIndex(allEntries));
   nudgeUntaggedNotes();
   nudgeReviewQueue();
 }

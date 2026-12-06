@@ -469,9 +469,12 @@ function noteSemanticLoaded() {
   return Boolean(noteSearch) && noteEngine.semanticFor === noteSearch && Boolean($("semantic-search-toggle")?.checked);
 }
 
+//: The query is parsed once a search, not once a note.
+const _noteQueryParsed = { raw: null, query: null };
 function matchesSearch(entry) {
   if (!noteSearch) return true;
-  const query = parseNoteQuery(noteSearch);
+  if (_noteQueryParsed.raw !== noteSearch) Object.assign(_noteQueryParsed, { raw: noteSearch, query: parseNoteQuery(noteSearch) });
+  const { query } = _noteQueryParsed;
   if (noteQueryIsEmpty(query)) return true;
 
   if (query.structural.length) {
@@ -483,10 +486,7 @@ function matchesSearch(entry) {
     if (!ids || !ids.has(entry.id)) return false;
   }
   // A private note's words are not searchable anywhere (/search, finder, ?q= answer none), so the filter agrees.
-  const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
-  const tags = (entry.tags || []).map((t) => t.toLowerCase());
-  const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
-  const haystack = `${content} ${tags.join(" ")}`;
+  const { content, tags, category, haystack } = noteFold(entry);
 
   // A tag: or cat: filter is a statement about which notes count at all.
   //: A tag matches whole, or as the parent of a nested one (`tag:home`
