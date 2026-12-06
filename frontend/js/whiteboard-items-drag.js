@@ -11,6 +11,8 @@
     // A link tool on a text box starts a *link* from it, through the same
     // three handlers the cards use, see `wbLinkItem`.
     if (window.currentTool?.startsWith("link-")) { d._linkKind = "object"; return dragStart.call(this, event, d); }
+    //: Opens the size cache for the gesture; the pointer's release empties it (whiteboard-map-link.js).
+    if (!wbMapNodeSizeCache) wbMapNodeSizeCache = new Map();
     d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
     // A map node's tree edges are not sketches (see `wbMapEdgesFor`), so the line above finds none of them: collected
     // here for the same reason and at the same moment.

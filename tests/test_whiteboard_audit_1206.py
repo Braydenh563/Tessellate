@@ -40,3 +40,11 @@ def test_a_new_board_records_its_visit_90() -> None:
     """wbCreateBlankBoard records `board:{id}` with the title, so the address and the window title name it."""
     src = frontend_text("whiteboard-boards.js")
     assert 'recordTabVisit("library", `board:${board.id}`' in src
+
+
+def test_a_drag_keeps_connector_end_sizes_for_the_gesture_91() -> None:
+    """objDragStart opens the size cache and wbItemBBox stores what it measures, so a move reads no layout."""
+    drag = frontend_text("whiteboard-items-drag.js")
+    boxes = frontend_text("whiteboard-groups.js")
+    assert "wbMapNodeSizeCache = new Map()" in drag[drag.index("function objDragStart") : drag.index("function objDragMove")]
+    assert "wbMapNodeSizeCache?.set(item.id, { w, h })" in boxes
