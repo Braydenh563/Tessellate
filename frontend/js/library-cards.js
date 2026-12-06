@@ -1,6 +1,19 @@
 // library-cards.js: the Library card, card sizes and opening an item, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
+//: A code file's card: its type's glyph, and its first lines as written, in monospace (a `#` is a comment, not a heading).
+//: The glyph is for any item (the type's, else the kind's); the preview says whether it took the item (L-documents-165).
+function libraryCardGlyph(icon, item, meta) {
+  const code = item.kind === "document" ? docCodeKind(item) : null;
+  setLabel(icon, code ? `ph:${code.icon}` : meta ? meta.icon : "•");
+}
+function libraryCodePreview(preview, item) {
+  if (item.kind !== "document" || !docCodeKind(item)) return false;
+  preview.classList.add("library-card-preview-code");
+  preview.textContent = item.preview;
+  return true;
+}
+
 function libraryTitleAndPreview(title, preview, mayBeClipped = true) {
   const text = String(preview || "").trim();
   const bare = String(title || "").replace(/…$/, "").trim();
@@ -121,8 +134,7 @@ function libraryCard(item) {
   }
   const icon = document.createElement("span");
   icon.className = "library-card-icon";
-  const codeKind = item.kind === "document" ? docCodeKind(item) : null;
-  setLabel(icon, codeKind ? `ph:${codeKind.icon}` : meta ? meta.icon : "•");
+  libraryCardGlyph(icon, item, meta);
   if (meta && meta.label) {
     icon.setAttribute("role", "img");
     icon.setAttribute("aria-label", meta.label);
@@ -193,11 +205,7 @@ function libraryCard(item) {
     //: and a settings change is said in words (`activityDetailText`).
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
-    } else if (codeKind) {
-      //: A file's own first lines, as written: a `#` is a comment, not a heading (L-documents-165).
-      preview.classList.add("library-card-preview-code");
-      preview.textContent = item.preview;
-    } else {
+    } else if (!libraryCodePreview(preview, item)) {
       const cleanPreview = shownPreview.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
       renderInlineMarkdown(preview, cleanPreview, []);
     }

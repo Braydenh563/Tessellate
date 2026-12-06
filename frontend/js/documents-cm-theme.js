@@ -550,6 +550,8 @@
       ".cm-tooltip.cm-tooltip-hover.cm-tooltip-above": { transform: "translateY(calc(-1 * var(--space-1)))" },
       ".cm-tooltip.cm-tooltip-hover.cm-tooltip-below": { transform: "translateY(var(--space-1))" },
       ".cm-tooltip.cm-tooltip-autocomplete": {
+        //: The box and its rows in the editor's own face, not the page's (L-documents-166).
+        fontFamily: "var(--mono, ui-monospace, monospace)",
         borderRadius: "var(--radius-sm, 6px)",
         boxShadow: "var(--shadow-md)",
         overflow: "hidden",

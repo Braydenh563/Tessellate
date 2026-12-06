@@ -39,3 +39,16 @@ def test_a_rejected_promise_is_formatted_by_the_console_shim():
 
     html = run_sandbox.RUN_SANDBOX_HTML
     assert "'Uncaught (in promise) '+C.fmt([r])" in html and "+F(r)" not in html
+
+
+def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
+    # L-documents-166: the button said "Run" for a stylesheet and a drawing; `tot` offered TimeoutError.
+    tools = frontend_text("documents-code-tools.js")
+    shown = tools.split("const DOC_RUN_SHOWN = {", 1)[1].split("};", 1)[0]
+    assert 'word: "Preview"' in shown and 'word: "Table"' in shown
+    assert "DOC_RUN_SHOWN[type.ext]" in tools
+    for name in ("documents-code.js", "documents-ide.js"):
+        assert "maxRenderedOptions: 60, filterStrict: true" in frontend_text(name)
+    theme = frontend_text("documents-cm-theme.js")
+    box = theme.split('".cm-tooltip.cm-tooltip-autocomplete": {', 1)[1].split("},", 1)[0]
+    assert "fontFamily" in box

@@ -350,6 +350,13 @@ function docFindInDocuments(typed = "") {
 //: the panel need before it is in.
 const DOC_RUN_KINDS = { js: "main", ts: "main", sql: "main", html: "main", css: "main", svg: "main", csv: "main", py: "python" };
 
+//: The types the button shows rather than runs: its word and its title.
+const DOC_RUN_SHOWN = {
+  css: { word: "Preview", title: "Preview this stylesheet on a sample page" },
+  svg: { word: "Preview", title: "Preview this drawing" },
+  csv: { word: "Table", title: "Show this file as a table" },
+};
+
 //: Preview live (D6): how long after the last keystroke a preview refreshes.
 const DOC_RUN_LIVE_MS = 400;
 
@@ -471,7 +478,13 @@ async function docRunSyncAvailability(type) {
   if (python && !ready) extraNoticeMount(card, "pyodide", { fresh: true });
   else card?.querySelector(':scope > .extra-notice[data-extra="pyodide"]')?.remove();
   run.disabled = !ready;
-  run.title = ready ? (type.ext === "csv" ? "Show this file as a table (Ctrl+Shift+Enter)" : "Run this file in a sandbox and show its output (Ctrl+Shift+Enter)") : "Running Python needs the Python package: install it in Settings, Packages";
+  //: A stylesheet, a drawing and a table are shown, not run: the button and its title say so (L-documents-166).
+  const shown = DOC_RUN_SHOWN[type.ext];
+  run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run this file in a sandbox and show its output (Ctrl+Shift+Enter)") : "Running Python needs the Python package: install it in Settings, Packages";
+  const word = shown ? shown.word : "Run";
+  run.setAttribute("aria-label", word);
+  const wordEl = run.querySelector(".toolbar-word");
+  if (wordEl) wordEl.textContent = ` ${word}`;
   why.classList.toggle("hidden", ready || !docRunnable(type));
   const showWhy = !why.classList.contains("hidden");
   //: A class the dock wears while the line shows, so its CSS needs no `:has()`.

@@ -472,7 +472,8 @@
   function docIdeSplitTools(CM) {
     const type = docFileType();
     if (type.previewable || ["txt", "csv"].includes(type.ext)) return [];
-    const config = { activateOnTyping: true, maxRenderedOptions: 60 };
+    //: Words that start with what is typed, not every name that holds its letters in order (`tot` offered TimeoutError).
+    const config = { activateOnTyping: true, maxRenderedOptions: 60, filterStrict: true };
     if (type.ext === "css") config.override = docCssSources(CM);
     const native = ["js", "ts", "py", "css", "html"].includes(type.ext);
     return [

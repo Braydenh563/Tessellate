@@ -541,7 +541,8 @@ function docCompletionExtras(CM, type) {
   const sheet = DOC_EMMET_SYNTAX[type.ext] === "sass" || DOC_EMMET_SYNTAX[type.ext] === "stylus" ? DOC_EMMET_SYNTAX[type.ext] : null;
   if (sheet && !docEmmetSourceCache[`data-${sheet}`]) docEmmetSourceCache[`data-${sheet}`] = [{ autocomplete: docEmmetSource(CM, sheet) }];
   if (!docEmmetXmlData) docEmmetXmlData = [{ autocomplete: docEmmetSource(CM, "xml") }];
-  const config = { activateOnTyping: true, maxRenderedOptions: 60 };
+  //: Words that start with what is typed, not every name that holds its letters in order (`tot` offered TimeoutError).
+  const config = { activateOnTyping: true, maxRenderedOptions: 60, filterStrict: true };
   if (type.ext === "css") config.override = docCssSources(CM);
   return [
     //: Before `autocompletion`: the list's own Enter is Prec.highest too, and the earlier extension answers first.
