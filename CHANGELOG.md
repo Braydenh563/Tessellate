@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Trace's "Generate from path" says how every note joins the next. L-graph-53.
 - The diagram ask box keeps a pie value written as a percent and a Gantt task hung under the title. L-chat-374.
 - Count_notes takes a query and counts matches only, private excluded. L-chat-373.
 - L-ui-modernisation-385, 386: sheet stacking measured, not a defect; order pinned by a live test. L-ui-modernisation-385.
