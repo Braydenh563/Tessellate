@@ -365,7 +365,11 @@
       ctx.globalAlpha = alpha;
       ctx.globalCompositeOperation = first && alpha >= 1 ? "copy" : "source-over";
       if (first && alpha < 1) ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
+      //: At the layer's own scale the frame is a shifted copy, not a resample: `drawImage` with a source
+      //: rectangle took 11.5 ms (copy) and 21.4 ms (alpha) of raster at 4x CPU on 2,000 notes, the same
+      //: pixels placed by an offset 4.5 and 10.8 (L-graph-37), and a hover or a pan is always at scale 1.
+      if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);
+      else ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);
       first = false;
     }
     if (first) ctx.clearRect(0, 0, W, H);

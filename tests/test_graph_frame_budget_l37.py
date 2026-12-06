@@ -94,3 +94,11 @@ def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
     )
     assert s2 == [1]
     assert "over && !s.searchOver ? gcOverEdges(s) : s.edges" in JS
+
+
+def test_a_layer_at_its_own_scale_is_placed_by_an_offset_not_a_source_rectangle():
+    #: Measured at 4x CPU on 2,000 notes (1422x801 canvas, 1848x1041 layers): copy 11.5 ms with a
+    #: source rectangle, 4.5 ms with `drawImage(layer, -sx, -sy)`; blended at alpha 21.4 against 10.8.
+    body = _between(JS, "function gcDrawComposed", "//: The hover's labels fade")
+    assert "if (r === 1) ctx.drawImage(layer.canvas, -sx, -sy);" in body
+    assert "else ctx.drawImage(layer.canvas, sx, sy, W / r, H / r, 0, 0, W, H);" in body
