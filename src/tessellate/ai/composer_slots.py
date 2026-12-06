@@ -21,6 +21,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_doings, composer_lists, realise, recognise
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body
+from tessellate.ai import composer_named_days
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
@@ -648,7 +649,7 @@ def _one_line(found):  # noqa: ANN001, ANN202
 
 
 def _when_said(view, sentence, today: date) -> date | None:  # noqa: ANN001
-    for day, at in composer_body._days_named(view, today, "past"):  # noqa: SLF001
+    for day, at in composer_named_days._days_named(view, today, "past"):  # noqa: SLF001
         if sentence.start <= at < sentence.end:
             return day
     return view.written
@@ -1122,7 +1123,7 @@ def _start_day(view, today: date) -> tuple[date, object] | None:  # noqa: ANN001
     for s in view.sentences:
         if not _START & set(_norm(s.text)):
             continue
-        for day, at in composer_body._days_named(view, today, "past"):  # noqa: SLF001
+        for day, at in composer_named_days._days_named(view, today, "past"):  # noqa: SLF001
             if s.start <= at < s.end:
                 found.append((day, s))
     return min(found, key=lambda f: f[0]) if found else None

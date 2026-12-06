@@ -55,7 +55,7 @@ CAPS = {
     #: The digest's words and sentence rules, then its facts and lines, moved out whole in two layers (audit K24): 6,230 lines before.
     "ai/composer_digest.py": 1770,
     "ai/composer_digest_lines.py": 1727,
-    "ai/composer_digest_sentences.py": 1291,
+    "ai/composer_digest_sentences.py": 1240,
 }
 #: How far under its cap a file may fall before the cap must come down.
 SLACK = 50

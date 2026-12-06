@@ -23,14 +23,15 @@ from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_measures import _gone_quiet, _progress
 from tessellate.ai.composer_jokes import context_facts as _context_facts, context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
-    _FUNCTION_WORDS, _a_name, _starts_a_title,
+    _starts_a_title,
     Fact, LINES, PHRASES, VOICES, _ACTION, _ASKS_WORDS, _BASE,
     _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _DAY_NAMES, _FRAME_WORDS, _GAPS,
     _KNOWN, _NAMES, _Out, _REGISTER, _RELATIVE, _SEED, _STILL_TO,
-    _STRONG_CUES, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY, _TURN, _VOICE, _bare_gap, _clause_list, _day, _dictionary, _did, _fragment, _gap, _lead_day,
+    _STRONG_CUES, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY, _TURN, _VOICE, _bare_gap, _clause_list, _day, _did, _fragment, _gap, _lead_day,
     _note_called, _pin, _second_person, _span, _spans, _title_only,
-    _unlinked, _vary, _verb_led, _your_note,
+    _unlinked, _vary, _your_note,
 )
+from tessellate.ai.composer_digest_words import _FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
     _REPORTS,
@@ -1559,9 +1560,9 @@ _WHEN_NOW = re.compile(r"^\s*(?:when(?:'s|\u2019s|s|\s+(?:is|are|does|will))|wha
 
 def _ahead(fact: Fact, today: date) -> bool:
     """Whether the sentence names a day that is today or still to come (R3-18)."""
-    from tessellate.ai import composer_body
+    from tessellate.ai import composer_named_days
 
-    return any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_body._days_named(fact.view, today, "future"))  # noqa: SLF001
+    return any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_named_days._days_named(fact.view, today, "future"))  # noqa: SLF001
 
 
 #: "When did I last see the dentist": the day that went by, never the booking still ahead.
@@ -1570,9 +1571,9 @@ _WHEN_LAST = re.compile(r"^\s*(?:when\s+(?:did|have)\s+(?:i|we)\s+last|when\s+wa
 
 def _behind_if(on: bool, fact: Fact, today: date | None) -> bool:
     """Whether a "when did I last" ask is answered by a sentence naming a day that has gone by."""
-    from tessellate.ai import composer_body
+    from tessellate.ai import composer_named_days
 
-    return on and today is not None and any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_body._days_named(fact.view, today, "past"))  # noqa: SLF001
+    return on and today is not None and any(fact.sentence.start <= at < fact.sentence.end for _day, at in composer_named_days._days_named(fact.view, today, "past"))  # noqa: SLF001
 
 
 def _ahead_if(on: bool, fact: Fact) -> bool:

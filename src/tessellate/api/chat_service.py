@@ -11,7 +11,6 @@ docstring) and never `routes_chat`. Tests patch names here, e.g.
 from __future__ import annotations
 
 import json
-import logging
 import time
 from collections.abc import Iterator
 from dataclasses import replace as with_changes
@@ -35,7 +34,6 @@ from tessellate.ai.grounding import ground_answer_sentences, support as groundin
 from tessellate.api import chat_degrade, chat_extra, chat_turn_kind
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
-from tessellate.core.logbuffer import safe_value
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
 from tessellate.api.chat_meta import check_meta
@@ -43,7 +41,7 @@ from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamReques
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, stop_when_gone, _agent_events, consent_events, _first_agent_event
-from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn, _slash_chart, reply_panel
+from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
 from tessellate.api import chat_turn
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _cited_scope, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _searched_question, _trim_answer, _uncut, _verdicts, _why, _will_answer
 
@@ -52,6 +50,7 @@ from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _fr
 from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _composer_voice, _meaning_off, _composer_embed, _assist, WEB_PAGES_DEADLINE, _web_pages, _web_answer, _web_events, _notes_answer_due, _reminder_window_args, _tool_read_events  # noqa: F401
 from tessellate.api.chat_service_offline import _capability_response, _welcome, _hello_reply, _social_reply, _repair_reply, _call_events, _app_said, _stats_events, _exact_events, _fact_events, _no_notes_line, _with_older, _changed_line, _with_lapsed, _small_talk_events, _conversational_messages, _personal_unsearched, _unplaced_events, _no_notes_events, _no_notes_answer  # noqa: F401
 from tessellate.api.chat_service_composed import _digest_for, _told_sources, _earlier_rows, _compose_for, _compose_over, _composed_result, _composed_grounding_event, _with_next_step, _composed_events, _world_reply, _composed_text, _missed_events, _asked_back_events, _web_events_or_down  # noqa: F401
+from tessellate.api.chat_service_slash import _guarded_slash_lines, _slash_lines  # noqa: F401
 from tessellate.api.chat_service_first import _early_events, _no_model_events, _plain_events, _pre_answer_events, _act_events, _act_planned_events, _forced_notes, _BULK_DELETE, _this_note_said, _extra_events, _this_note_events, _app_first_events, _quiz_turn, _first_events, _starter_events, _spoken_act, _exact_note_events, _note_tool_read, _follow_up, _tools_provider  # noqa: F401
 
 
@@ -618,46 +617,6 @@ def _answer_lines(req: _StreamRequest) -> Iterator[str]:
     """The turn's stream: a slash command's exact lines, else the full turn."""
     commanded = _guarded_slash_lines(req)
     return iter(commanded) if commanded is not None else _interactive_lines(req)
-
-
-def _guarded_slash_lines(req: _StreamRequest) -> list[str] | None:
-    """`_slash_lines`, but a command that raises is no 500: the turn carries
-    on as an ordinary one. The log names the failure's class through
-    `safe_value`, never the exception's text or the question, which can quote
-    the person's notes."""
-    try:
-        return _slash_lines(req)
-    except Exception as exc:  # noqa: BLE001  # an unforeseen command failure is an ordinary turn
-        logging.getLogger("tessellate.chat").warning(
-            "chat: slash command failed (%s); answering as an ordinary turn", safe_value(type(exc).__name__, 60),
-        )
-        return None
-
-
-def _slash_lines(req: _StreamRequest) -> list[str] | None:
-    """**A slash command answers exactly, before any search** (O6,
-    `ai/slash.py`): the stream's lines for a typed `/command`, or for an
-    ordinary sentence that asks for one when no model answers ("which notes
-    have no tags"); None otherwise, and for a skill's run."""
-    from tessellate.ai import slash
-
-    if req.skill:
-        return None
-    typed_only = req.ollama.is_running() and not _composed(req, True)
-    now = user_now(deps.get_config()).replace(tzinfo=None)
-    said = slash.answer(req.session, req.body.question or "", now, typed_only=typed_only)
-    if said is None:
-        return None
-    events = [{"type": "answer", "delta": said}]
-    typed = slash.parse(req.body.question or "")
-    drawn = _slash_chart(req.session, typed[0]) if typed else None
-    if drawn is not None:
-        events.append({"type": "chart", "chart": drawn})
-    strip = slash.timeline(req.session, typed[0], typed[1], now) if typed else None
-    if strip is not None:
-        events.append(strip)
-    panel = reply_panel(typed[0], typed[1]) if typed else None
-    return _composed_lines(req, events + ([panel] if panel else []))
 
 
 def _skill_lines(req: _StreamRequest) -> Iterator[str]:

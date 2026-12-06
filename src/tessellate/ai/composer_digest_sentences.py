@@ -11,7 +11,6 @@ from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache, wraps
-from pathlib import Path
 from tessellate.ai import (
     composer,
     composer_ahead,
@@ -24,6 +23,7 @@ from tessellate.ai import (
     when as when_words,
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
+from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -858,18 +858,6 @@ def _capitalised_inside(views: list[composer.NoteView]) -> set[str]:
     return names
 
 
-@lru_cache(maxsize=1)
-def _dictionary() -> frozenset[str]:
-    """The shipped English word list (the one spelling uses), read once; a
-    word not in it ("Minecraft") is a name and keeps its capital."""
-    root = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) if getattr(sys, "frozen", False) \
-        else Path(__file__).resolve().parents[3]
-    try:
-        return frozenset((root / "frontend/vendor/wordlist/en.txt").read_text(encoding="utf-8").split())
-    except OSError:
-        return frozenset()
-
-
 # --- naming and fragments (audit 1029 C1, C2, C3, C8, C38, C39) ---------------------
 #: One rule for every frame the answer puts a note's words in: a fragment
 #: keeps a name's or a title's capital, a verb frame ("you still need to",
@@ -883,9 +871,6 @@ def _unlinked(text: str) -> str:
     """"Check [[Reading list]] later" as "Check Reading list later"; an
     alias ("[[Trips|the trip note]]") is said as the alias."""
     return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
-
-
-_CALENDAR_WORD = lazy_compile(r"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|January|February|March|April|May|June|July|August|September|October|November|December)\b")
 
 
 def _titles() -> list[str]:
@@ -917,14 +902,6 @@ def _title_capitals() -> set[str]:
     #: Skills Guide" every word has a capital, so none is a name by it.
     mixed = [t for t in _titles() if re.search(r"\s(?!(?:of|and|the|a|an|to|in|on|for|by)\b)[a-z]", t)]
     return {w.lower() for t in mixed for w in re.findall(r"(?<=\s)[A-Z][\w'-]*", t)}
-
-
-#: Words that open a clause, never a title: "At Mia's barbecue" is lowered
-#: though a name follows; "The Overstory" is not.
-_FUNCTION_WORDS = frozenset("""
-at in on with for to from by of and but or so after before when while if then this that these those my your his her our
-their it we they he she you a an as about into over under during since until because there here
-""".split())
 
 
 def _keeps_capital(word: str, names: set[str]) -> bool:
@@ -965,53 +942,6 @@ def _fragment(text: str, names: set[str]) -> str:
     if known and (word.lower() not in known or _a_name(word.lower(), known)):
         return text
     return text[0].lower() + text[1:]
-
-
-def _a_name(word: str, known: frozenset[str]) -> bool:
-    """Whether a capitalised word the shipped list holds is a name all the
-    same ("Lisbon", "Tokyo", "Sara"): the list is lower case, so a name
-    and a word look alike in it; a word has its kin there ("glaze", "glazes",
-    "glazed"), a name has none, and it is not one of the common words.
-    Calendar words are names in English (hub, 2026-10-31: "proper-noun
-    casing must survive the clause rewrite")."""
-    from tessellate.ai import common_words
-
-    if _CALENDAR_WORD.fullmatch(word.capitalize()):
-        return True
-    if word in common_words.WORDS or len(word) < 3:
-        return False
-    kin = {word + end for end in ("s", "es", "ed", "d", "ing", "er", "ers", "ly", "al", "y")}
-    kin |= {word[: -len(end)] + add for end, add in (("s", ""), ("es", ""), ("ed", ""), ("ed", "e"), ("ing", ""), ("ing", "e"), ("y", "ies")) if word.endswith(end)}
-    return not kin & known
-
-
-#: The verbs a to-do or a piece of advice starts with. A list item that does
-#: not start with one ("passport", "Tom to draft the spec", "pay cut") is a
-#: thing, never put after "you still need to" (C3).
-_LEAD_VERBS = frozenset("""
-ask book buy call cancel change charge check clean collect compare confirm cook count decide do draft drop email
-file fill find finish fix follow get give go invite keep learn listen look make meet message move order organise organize
-pack pay phone pick plan post practise practice prepare print protect read register remember renew reply research
-return review revise ring schedule sell send ship sign sort start stop study submit suggest take text tidy try update
-use visit wash watch water write bring breathe arrange apply back focus feed hand note plant print prep put
-set share slow smile stay walk wait sweep save see spend
-""".split())
-#: A verb that is also the first half of a noun ("pay cut", "book club",
-#: "check list"): the item is the noun.
-_NOUN_AFTER = frozenset("cut cuts rise raise slip day date list club form centre center room line rate card shop shelf store".split())
-
-
-def _verb_led(text: str) -> bool:
-    """Whether `text` starts with a verb, so a verb frame fits it."""
-    words = re.findall(r"[A-Za-z][\w'-]*", text or "")
-    if not words or words[0].lower() not in _LEAD_VERBS:
-        return False
-    # "Do not buy perfume again" is a rule to quote, and "Order 4471 from Amazon" names a thing: neither fits "you planned to" (R3-10).
-    if len(words) >= 2 and words[0].lower() == "do" and words[1].lower() in ("not", "nt"):
-        return False
-    if re.match(r"\s*[A-Za-z][\w'-]*\s+#?\d{3,}\b", text or ""):
-        return False
-    return not (len(words) >= 2 and words[1].lower() in _NOUN_AFTER)
 
 
 def _note_called(title: str) -> str:

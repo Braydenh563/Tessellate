@@ -15,8 +15,9 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_digest_sentences import (
     _as_you, VOICES, _BASE,
-    _CALENDAR_WORD, _LEAD_VERBS, _NAMES, _NOUN_AFTER, _SEED, _TURN, _VOICE, _did, _fragment, _fresh,
+    _NAMES, _SEED, _TURN, _VOICE, _did, _fragment, _fresh,
 )
+from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER
 
 
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.

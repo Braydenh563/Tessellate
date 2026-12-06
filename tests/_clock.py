@@ -50,6 +50,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.chat_service_first", "user_now"),
     ("tessellate.api.chat_service_offline", "user_now"),
     ("tessellate.api.chat_service_retrieve", "user_now"),
+    ("tessellate.api.chat_service_slash", "user_now"),
     ("tessellate.api.chat_turn", "user_now"),
     ("tessellate.api.routes_board_library", "utcnow"),
     ("tessellate.api.routes_chat_meta", "user_now"),
