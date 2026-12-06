@@ -412,7 +412,7 @@ function docCmExtensions(CM) {
     docCmParts.language.of(docCmViewLanguage(CM)),
     docCmParts.theme.of(docCmThemeKept(CM)),
     docCmHighlight(CM),
-    docCmParts.placeholder.of(CM.view.placeholder(docPlaceholderText || "")),
+    docCmParts.placeholder.of(docCmPlaceholder(CM, docPlaceholderText || "")),
     //: This app's chords first, then CodeMirror's own defaults, so a binding
     //: the editor already had wins over the library's.
     docRedoChord(CM),

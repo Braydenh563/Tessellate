@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9462, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3762, tests 27149, plan headings 701, app scripts 42, boot scripts 58, script files 606.
+Counts: frontend functions 9463, frontend ids 2920, CSS sections 557, backend routes 792, backend modules 12997, test files 3763, tests 27151, plan headings 701, app scripts 42, boot scripts 58, script files 606.
 
-## Frontend functions (9462)
+## Frontend functions (9463)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4331,15 +4331,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCmRunRules` | frontend/js/documents-cm-theme-rules.js:10 |
 | `docCmThemeRules` | frontend/js/documents-cm-theme-rules.js:692 |
 
-### frontend/js/documents-cm-theme.js (6)
+### frontend/js/documents-cm-theme.js (7)
 
 | Name | File:line |
 |---|---|
-| `docCmChromeRules` | frontend/js/documents-cm-theme.js:263 |
-| `docCmCompletionRules` | frontend/js/documents-cm-theme.js:489 |
-| `docCmDiagnosticRules` | frontend/js/documents-cm-theme.js:364 |
+| `docCmChromeRules` | frontend/js/documents-cm-theme.js:306 |
+| `docCmCompletionRules` | frontend/js/documents-cm-theme.js:531 |
+| `docCmDiagnosticRules` | frontend/js/documents-cm-theme.js:406 |
+| `docCmPlaceholder` | frontend/js/documents-cm-theme.js:268 |
 | `docCmTableRules` | frontend/js/documents-cm-theme.js:153 |
-| `docCmTheme` | frontend/js/documents-cm-theme.js:561 |
+| `docCmTheme` | frontend/js/documents-cm-theme.js:603 |
 | `docCmThemeKept` | frontend/js/documents-cm-theme.js:257 |
 
 ### frontend/js/documents-cm-widgets.js (1)
@@ -33889,7 +33890,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27149)
+## Tests (27151)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34446,6 +34447,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_clock_weekday.py | 5 |
 | tests/test_clock_widgets_1617.py | 5 |
 | tests/test_cm_measure_loop_1031.py | 5 |
+| tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |
 | tests/test_code_colour.py | 5 |
 | tests/test_code_completion.py | 29 |
@@ -38268,7 +38270,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:53 |
+| Plan session briefs | docs/roadmap/LEDGER.md:52 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38330,25 +38332,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:69 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:153 |
+| chat | docs/roadmap/LEDGER.md:68 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:152 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:93 |
+| documents | docs/roadmap/LEDGER.md:92 |
 | general | docs/roadmap/LEDGER.md:38 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:57 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:165 |
+| graph | docs/roadmap/LEDGER.md:56 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:164 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
 | mindmap | docs/roadmap/LEDGER.md:30 |
-| mindmap | docs/roadmap/LEDGER.md:105 |
+| mindmap | docs/roadmap/LEDGER.md:104 |
 | timeline | docs/roadmap/LEDGER.md:34 |
-| timeline | docs/roadmap/LEDGER.md:129 |
+| timeline | docs/roadmap/LEDGER.md:128 |
 | ui-modernisation | docs/roadmap/LEDGER.md:32 |
-| ui-modernisation | docs/roadmap/LEDGER.md:117 |
+| ui-modernisation | docs/roadmap/LEDGER.md:116 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:81 |
+| whiteboard | docs/roadmap/LEDGER.md:80 |
 | world-class | docs/roadmap/LEDGER.md:36 |
-| world-class | docs/roadmap/LEDGER.md:141 |
+| world-class | docs/roadmap/LEDGER.md:140 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

@@ -331,7 +331,7 @@
       CM.language.bracketMatching(),
       docCmThemeKept(CM),
       docCmHighlight(CM),
-      CM.view.placeholder(host.placeholder || ""),
+      docCmPlaceholder(CM, host.placeholder || ""),
       //: This app's chords first, so Ctrl+B is bold in a note for the same reason it is bold in a document.
       docRedoChord(CM),
       CM.view.keymap.of([
