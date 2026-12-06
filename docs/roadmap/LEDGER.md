@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 15 | 0 | 0 | 0 | 15 |
+| graph | 0 | 14 | 0 | 0 | 0 | 14 |
 | chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 21 | 0 | 0 | 0 | 21 |
 | documents | 0 | 47 | 0 | 0 | 0 | 47 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 16 | 0 | 0 | 0 | 16 |
-| all | 0 | 196 | 0 | 0 | 0 | 196 |
+| all | 0 | 195 | 0 | 0 | 0 | 195 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -26,7 +26,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-41** `graph` open, S: The stats line is wrong outside the force layout. From deep audit 2026-12-06 graph #9 (low, copy, bug). Evidence: Tree, Radial and Arc: "40 notes · 46 filed under a category · no links yet" (57 links exist; 46 is more than 40). Treemap and Tessellation: "40 notes · no links yet". With Tags on: "45 notes · 57 links" while 97 lines are drawn (tag nodes counted as notes).
 - [ ] **L-graph-42** `graph` open, S: The stats line does not follow filters. From deep audit 2026-12-06 graph #10 (low, bug). Evidence: All categories hidden: empty state "All 40 notes are filtered out by the legend" beside "11 notes · 10 links". Time filter showing 12 notes: still "40 notes".
 - [ ] **L-graph-43** `graph` open, S: Time filter. From deep audit 2026-12-06 graph #11 (low, a11y). Evidence: the slider has no `aria-valuetext` and its value is epoch milliseconds (min 1720882800000); its accessible name resolves to "Filter"; the Play button keeps `aria-label` "Play through time" while playing (only `title` flips to "Pause"); the date label is not a live region.
-- [ ] **L-graph-44** `graph` open, S: "Focus Mode active. From deep audit 2026-12-06 graph #12 (low, copy). Evidence: Showing local neighborhood." and "Exited Focus Mode": title case and US spelling in an app that writes sentence case and British spelling elsewhere (standing order 6).
 - [ ] **L-graph-45** `graph` open, S: Show switches with nothing to add (Similarity, Entities, Documents, Boards, Attachments, Unwritten links) change nothing and say nothing. From deep audit 2026-12-06 graph #13 (low, ux). Evidence: same node and line counts before and after, no toast, no hint. Similarity in the force layout drew 0 lines while Map of meaning's stats said "52 similarity lines" on the same notebook with no vectors.
 - [ ] **L-graph-46** `graph` open, S: With the options panel open, Shape set to Clusters left 4 notes off-screen to the left (x -247 to -111) and 1 after returning to Organic, with autofit. From deep audit 2026-12-06 graph #14 (low, bug). Evidence: With the panel closed: 0 off-screen.
 - [ ] **L-graph-47** `graph` open, S: Small keyboard and state gaps. From deep audit 2026-12-06 graph #15 (low, a11y). Evidence: Escape on a line's peek leaves focus on `BODY`; the trace toggle has no `aria-pressed`; Zoom in and Zoom out are not disabled at the limits (k 0.05 and 5); double-click pin gives no toast and no announcement (Ctrl+Z does say "Undone: Pinned a note"); Escape on the map does not clear a lasso selection (only its X does).

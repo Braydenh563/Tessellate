@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph, focus mode's toasts read "Focus mode on. Showing this note and its neighbours." and "Left focus mode." (were title case and US spelling). L-graph-44.
 - Graph, Enter then Escape on a note keeps the keyboard on that note; the next arrow key starts from it, not from the first note in the map (keyboard note after Escape: 1 to the note opened). L-graph-40.
 - Graph, the camera follows the keyboard: an arrow key that moves the focus to a note off the canvas pans the least that brings it in (at k 4 on 500 notes, focused note on screen 0 of 6 moves to 6 of 6). L-graph-39.
 - Graph, on a touch screen a drag that starts on a note moves the note again (it panned the map: `d3.pointer` reads no point from a TouchEvent); two fingers are always the pinch (390x844: note moved 0 to 75 world units, camera 77 px to 0; pinch ratio 3.5). L-graph-35.

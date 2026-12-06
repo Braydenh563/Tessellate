@@ -472,7 +472,7 @@ function graphPopupActionList(entry) {
         recordTabVisit("graph", `focus:${entry.id}`);
         graphSyncFocusChip();
         renderGraph();
-        toast("Focus Mode active. Showing local neighborhood.");
+        toast("Focus mode on. Showing this note and its neighbours.");
       },
     });
   }

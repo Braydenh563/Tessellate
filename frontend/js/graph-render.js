@@ -103,7 +103,7 @@ function graphExitFocus() {
   recordTabVisit("graph", null);
   graphSyncFocusChip();
   renderGraph();
-  toast(voiceLine("done", "Exited Focus Mode"));
+  toast(voiceLine("done", "Left focus mode"));
 }
 
 function graphSyncFocusChip() {
