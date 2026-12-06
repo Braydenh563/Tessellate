@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import composer_done, composer_plan, due_summary, realise, study
+from tessellate.ai import composer_done, composer_plan, due_summary, realise, recognise, study
 from tessellate.ai.composer_study import Ctx, Reply
 
 _LEAD = r"(?:(?:so|ok|okay|hey|and|please)[, ]+)*"
@@ -45,7 +45,7 @@ def _open(ctx: Ctx) -> list[dict]:
 def _day_said(due: datetime, today: date) -> str:
     gap = (due.date() - today).days
     when = {0: "today", 1: "tomorrow", -1: "yesterday"}.get(gap) or f"{due:%A} {due.day} {due:%B}"
-    return f"{when} at {due:%H:%M}"
+    return f"{when} at {recognise.clock_time(due)}"
 
 
 def _line(r: dict, today: date) -> str:

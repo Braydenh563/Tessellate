@@ -290,7 +290,7 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
         if key in seen:
             continue
         seen.add(key)
-        at = f"{due:%H:%M}"
+        at = recognise.clock_time(due)
         ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), "", at, str(r.get("priority") or ""))
         if due.date() < ctx.now.date():
             overdue.append(ev)
@@ -891,7 +891,7 @@ def _open_reminders(ctx: Ctx) -> list[dict]:
 def _reminder_line(r: dict, today: date) -> str:
     due = r["due_at"]
     late = ", overdue" if due.date() < today else ""
-    return f"- {str(r.get('text') or '').strip()} ({_short(due.date())}, {due:%H:%M}{late})"
+    return f"- {str(r.get('text') or '').strip()} ({_short(due.date())}, {recognise.clock_time(due)}{late})"
 
 
 def _not_reminded(reminders: list[dict], tasks: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
@@ -944,7 +944,7 @@ def _when_is(ctx: Ctx, subject: str) -> Reply | None:
         return None
     today = ctx.now.date()
     due = mine[0]["due_at"]
-    when = f"{_name(due.date(), today)} at {due:%H:%M}"
+    when = f"{_name(due.date(), today)} at {recognise.clock_time(due)}"
     lines = [pick(ctx.seed, "whenhead", PHRASES["when_head"]).format(what=str(mine[0].get("text") or "").strip(), when=when)]
     far = today + timedelta(days=900)
     #: The note's own sentence, not the merged list: `_merge` folds a note

@@ -971,6 +971,7 @@ def _start_services() -> Path:
     from tessellate.search import query as search_query
 
     recognise.configure_date_order(deps.get_config().get_preference("date_order", "auto"))
+    recognise.configure_time_format(deps.get_config().get_preference("time_format", "auto"))
     from tessellate.ai import currency_rates
 
     currency_rates.configure_rates(deps.get_config().get_preference("currency_rates", {}))

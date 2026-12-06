@@ -1045,6 +1045,14 @@ def configure_date_order(setting: str | None) -> None:
     _DATE_ORDER["setting"] = setting if setting in ("day", "month") else "auto"
 
 
+#: The clock the person chose (Settings, `time_format`): "12", "24" or "auto" (follows the date order's locale).
+_TIME_FORMAT = {"setting": "auto"}
+
+
+def configure_time_format(setting: str | None) -> None:
+    _TIME_FORMAT["setting"] = setting if setting in ("12", "24") else "auto"
+
+
 def note_locale(locale: str | None) -> None:
     """The locale a request carried is the freshest report of the person's
     place (kept in memory only; Settings holds the saved one)."""
