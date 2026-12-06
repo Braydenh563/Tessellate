@@ -1,4 +1,6 @@
-"""Timeline views are places Back and Forward walk (L-ui-modernisation-321).
+"""Source text: Back and Forward are browser history, which pytest cannot drive, so these read the source that pushes the entries.
+
+Timeline views are places Back and Forward walk (L-ui-modernisation-321).
 
 Measured with a sweep over every top tab, Notes and Library sub-tab: all
 recorded an entry except the Timeline's Feed, Table and Calendar buttons.

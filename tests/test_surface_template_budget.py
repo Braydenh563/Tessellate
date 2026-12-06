@@ -1,4 +1,6 @@
-"""The inert `text/x-surface` templates in index.html are bounded (L-general-159).
+"""Source text: the rule is about the text of index.html, so the check reads that text.
+
+The inert `text/x-surface` templates in index.html are bounded (L-general-159).
 
 They are 80+ percent of the page's bytes and parsed as text on every load, yet the boot caps
 (`BOOT_JS_CAP`, `BOOT_CSS_CAP`, `BOOT_ELEMENTS_CAP`) never saw them, so the Library template could grow

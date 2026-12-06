@@ -1,4 +1,6 @@
-"""A closed suggestion box is not measured or placed on each keystroke (L-general-157)."""
+"""Source text: placing a box is browser layout, so these read the source that guards the measuring.
+
+A closed suggestion box is not measured or placed on each keystroke (L-general-157)."""
 
 from __future__ import annotations
 

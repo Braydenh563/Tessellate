@@ -1,4 +1,6 @@
-"""Documents worker rows of 2026-12-06 (L-documents-170 and 171), run in node on the real files."""
+"""Source text: the worker runs in a browser, so node loads the real files and these tests also read their source.
+
+Documents worker rows of 2026-12-06 (L-documents-170 and 171), run in node on the real files."""
 
 import json
 import shutil

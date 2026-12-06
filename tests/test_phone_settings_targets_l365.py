@@ -1,4 +1,6 @@
-"""Phone Settings: persona faces reach 44px and model badges wrap (L-ui-modernisation-365).
+"""Source text: target sizes and wrapping are rendered layout pytest cannot measure, so these read the CSS that sets them.
+
+Phone Settings: persona faces reach 44px and model badges wrap (L-ui-modernisation-365).
 
 Measured at 390: `.persona-mark` 36x36; "In use for chat" 82px of text in a 59px
 box (the one-row badges clipped their last label).

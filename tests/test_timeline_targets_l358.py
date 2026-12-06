@@ -1,4 +1,6 @@
-"""Timeline calendar items and table rows meet the target size (L-ui-modernisation-358).
+"""Source text: target sizes are rendered layout pytest cannot measure, so these read the CSS that sets them.
+
+Timeline calendar items and table rows meet the target size (L-ui-modernisation-358).
 
 Measured: `.timeline-cal-item` 188x20 at 1440 and a phone `<tr>` 337x34. The
 calendar's row is WCAG 2.2's 24px at every pointer; a table row's cells carry

@@ -1,4 +1,6 @@
-"""The ui_state backup is held and written once, or when the page hides (L-general-164)."""
+"""Source text: the hold and the page-hide write are browser events, so these read the source that wires them.
+
+The ui_state backup is held and written once, or when the page hides (L-general-164)."""
 
 from __future__ import annotations
 

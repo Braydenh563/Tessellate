@@ -1,4 +1,6 @@
-"""`_rows_auto_tags` counts peers per tag once, not by scanning every peer per tag (L-general-158)."""
+"""Source text: the cost is in how the loop is written, which a result cannot show, so this reads the source.
+
+`_rows_auto_tags` counts peers per tag once, not by scanning every peer per tag (L-general-158)."""
 
 from __future__ import annotations
 
