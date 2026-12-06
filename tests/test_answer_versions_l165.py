@@ -85,3 +85,10 @@ def test_regenerate_without_a_model_is_composed_by_the_app(ai_client, fake_ollam
 def test_the_regenerate_with_menu_lists_models_and_the_composer():
     js = app_js_text()
     assert "Regenerate with" in js and "Same model" in js and "Without a model" in js
+
+
+def test_regenerate_with_never_lists_an_embedding_model():
+    """L-chat-361: the list is chat-capable models only (an embedder cannot answer)."""
+    js = app_js_text()
+    assert "chatCapableModels(s.installed_models)" in js
+    assert "!/embed/i.test(n)" in js

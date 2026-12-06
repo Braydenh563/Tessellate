@@ -841,6 +841,7 @@ def _gap_cost(word: str, i: int) -> float:
     return 0.4 if i > 1 and word[i - 1] == word[i - 2] else 0.5 if word[i - 1] in "aeiou" else 1.0
 
 
+@lru_cache(maxsize=65536)  # L-chat-364: a pasted word repeated 3,000 times was 3,000 identical searches
 def distance(a: str, b: str) -> float:
     """Weighted edit distance: a neighbouring key 0.5, a swap of two letters
     0.6, a doubled letter added or dropped 0.4, a vowel 0.5, anything else 1."""

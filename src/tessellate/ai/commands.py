@@ -113,7 +113,8 @@ def _untag(text: str) -> dict | None:
         return {**found, "intent": "untag"} if found else None
     tags, target = split
     tail = _TAG_TAIL.search(tags)
-    if verb.lower() not in ("untag", "unlabel") and not (lead or tail):
+    #: "remove #books from the dune note": a #token is a tag, whatever the verb (L-chat-348).
+    if verb.lower() not in ("untag", "unlabel") and not (lead or tail or tags.lstrip().startswith("#")):
         return None
     tags = _tags(_drop_article(tags[: tail.start()] if tail else tags))
     found = _target(target)
@@ -256,6 +257,9 @@ def _append(text: str) -> dict | None:
     if needs_list and not (found and (named or target.lower().rstrip().endswith(("note", "entry")))):
         return None
     words = words.strip(" '\"“”")
+    #: "add #books to the dune note" tags it; the #token is never the words of an append (L-chat-348).
+    if found and found.get("single", True) and re.fullmatch(r"(?:#[\w-]+\s*)+", words):
+        return {"intent": "tag", **found, "tags": _tags(words)}
     if found and found.get("single", True) and words:
         return {"intent": "append", **found, "single": True, "content": _cap(words)}
     return None
@@ -455,10 +459,21 @@ def _every_act(command: str, now: datetime, locale: str | None) -> dict | None:
     return _reminder(f"remind me every {found.group('day')} to {found.group('act')}", now, locale) if found else None
 
 
+#: L-chat-347: chatter before the act ("hey, ", "ok, ", "atlas, ", "hey atlas ") is not part of it; any run
+#: of these words, each with its comma, goes once before every reader below.
+_CHATTER = lazy_compile(r"^\s*(?:(?:hey|hi|hello|hiya|yo|ok|okay|alright|um+|uh+|erm|atlas)\b[\s,.!:;-]*)+", re.I)
+
+
+def _without_chatter(text: str) -> str:
+    """`text` without its greeting, filler and the assistant's name; unchanged when nothing else is left."""
+    rest = _CHATTER.sub("", text, count=1)
+    return rest if rest.strip() else text
+
+
 def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     """The command `text` is, as {"intent", ...arguments}, or None. `locale`
     orders a numeric date in a reminder ("3/4"); none reads day first."""
-    command, question, polite, urgent = _fold_urgent(text)
+    command, question, polite, urgent = _fold_urgent(_without_chatter(text))
     if not command or composer_calendar.bulk(command):
         return None
     command = composer_calendar.restate(command)

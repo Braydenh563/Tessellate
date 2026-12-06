@@ -363,3 +363,10 @@ def tool_enabled(name: str) -> bool:
         return False
     disabled = config.get_preference("disabled_tools", []) if config else []
     return name not in set(disabled)
+
+
+def off_pane(name: str) -> str:
+    """The Settings pane whose switch is holding `name` off (L-chat-363): the web tools sit under Web search."""
+    config = deps.peek_config()
+    web_on = config.get_preference("web_search_enabled", False) if config else False
+    return "Web search" if name in ONLINE_TOOLS and not web_on else "Tools it can use"
