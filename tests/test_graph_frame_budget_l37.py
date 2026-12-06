@@ -110,3 +110,8 @@ def test_a_big_maps_scaled_layer_is_sampled_by_nearest_neighbour_until_it_is_reb
     assert 'ctx.imageSmoothingEnabled = !(s.size === "full" && s.nodes.length >= GC_NEAREST_NODES);' in body
     assert "ctx.imageSmoothingEnabled = true;" in body
     assert "const GC_NEAREST_NODES = 1000;" in JS
+
+
+def test_the_over_frame_asks_the_lit_set_before_the_view_tests():
+    body = _between(JS, "function gcCollectNodes", "node._lit = over")
+    assert body.index("s.overLit.get(node.id)") < body.index("Number.isFinite(node.x)") < body.index("inView(node)")

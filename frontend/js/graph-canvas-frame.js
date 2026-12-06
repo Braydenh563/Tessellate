@@ -380,11 +380,14 @@
     const drawn = [];
     const hotHalos = [];
     for (const node of s.nodes) {
+      //: The hover's lit set is asked first: on an `over` frame only its notes are drawn, and the
+      //: visibility, view and finite tests for the other 2,000 were 100 to 127 ms of a hover or zoom
+      //: profile at 4x CPU (L-graph-37).
+      const lift = over ? (s.searchOver ? 1 : s.overLit.get(node.id)) : 1;
+      if (!lift) continue;
       if (!Number.isFinite(node.x)) continue;
       if (!gcVisibleAtTime(node, s)) continue;
       if (!inView(node)) continue;
-      const lift = over ? (s.searchOver ? 1 : s.overLit.get(node.id)) : 1;
-      if (!lift) continue;
       const dim = !(hl.searchOk(node) && (over || hl.hoverOk(node.id)));
       if (over && dim) continue;
       //: A scene layer or the hover writes its own lit-ness here; the whole
