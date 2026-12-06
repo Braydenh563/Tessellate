@@ -204,9 +204,8 @@ function updatePeekAvailability(section) {
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
 async function openSettingsModal(section = "models", scrollToId = null) {
-  //: The body is a file fetched on the first open (L-world-class-760), begun at the gear under the pointer; an open
-  //: that comes first (the palette, a link, a key) waits for it here, before the build would read it with a blocking
-  //: request (L-general-161). Later opens stay synchronous.
+  //: The body is fetched on the first open (L-world-class-760), begun at the gear; an open that comes first (palette,
+  //: link, key) waits here, before the build would read it with a blocking request (L-general-161).
   if (SURFACES.pending("settings")) await SURFACES.load("settings");
   //: Built first: the control lookups below read the lazy body (settings-body.js).
   surfaceBuild("settings");

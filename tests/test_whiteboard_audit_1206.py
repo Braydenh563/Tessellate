@@ -66,7 +66,7 @@ def test_a_map_with_nothing_selected_takes_its_root_on_a_key_94() -> None:
 
 def test_tools_and_items_carry_state_and_names_92() -> None:
     """The rail's tools say aria-pressed and each painted object has a role and the announcer's name."""
-    assert 'b.setAttribute("aria-pressed", String(b.dataset.tool === tool))' in frontend_text("whiteboard-render.js")
+    assert 'b.setAttribute("aria-pressed", String(b.classList.toggle("active", b.dataset.tool === tool)))' in frontend_text("whiteboard-render.js")
     items = frontend_text("whiteboard-items.js")
     assert 'this.setAttribute("aria-label", wbItemSpokenName("object", d))' in items
 

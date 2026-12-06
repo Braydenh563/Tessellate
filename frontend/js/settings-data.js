@@ -1002,17 +1002,7 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-  //: Names a camelCase or dashed split cannot make: an abbreviation reads as "Bg style" (347: "BgArt: on to off");
-  //: `tests/test_setting_names_347.py` fails a mirrored key with a one or two letter word and no entry here.
-  const SETTING_NAMES = {
-    bgArt: "background art",
-    "bg-style": "background style",
-    "bg-motion": "background motion",
-    "bg-intensity": "background intensity",
-    "ui-motion": "interface motion",
-    "wb-bg-color": "whiteboard background colour",
-    "page-bg": "page background",
-  };
+  const SETTING_NAMES = { bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
   function settingName(key) {
     const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);

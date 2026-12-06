@@ -152,14 +152,12 @@
     // for every answer after it.
     if (mode) body.mode = mode;
     if (typeof useTools === "boolean") body.use_tools = useTools;
-    //: The Ask box's answer switch (INBOX 688, ask-compose.js): "notes" asks
-    //: for the answer composed from the notes; the server composes anyway when
-    //: no model runs, so an unset switch needs no reading here.
+    //: The Ask box's answer switch (INBOX 688, ask-compose.js): "notes" asks for the answer composed from the notes;
+    //: the server composes anyway when no model runs, so an unset switch needs no reading here.
     if (notesOnly) Object.assign(body, { notes_only: true, peek, answer_from: prefs.get("ask-answer-from") });
     // The closed-set case (Trace's "Generate story from path"): retrieval adds no notes beyond the attached ones.
     if (attachedNotesOnly) body.attached_notes_only = true;
-    //: The open saved chat, so "rename this chat to X" names it (L-chat-346).
-    if (Number.isInteger(chatConv?.id)) body.chat_id = chatConv.id;
+    if (Number.isInteger(chatConv?.id)) body.chat_id = chatConv.id; //: so "rename this chat to X" names it (L-chat-346)
     //: Trace's walk: note_ids are the route in order, these the person's reason for each link (`ai/composer_walk.py`).
     if (Array.isArray(pathSteps)) body.path_steps = pathSteps;
     //: Row 7: the notes holding open questions only (`_apply_scope`).

@@ -1703,65 +1703,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1084 |
-| `accentTone` | frontend/js/settings.js:1088 |
-| `activeAccent` | frontend/js/settings.js:582 |
-| `activePalette` | frontend/js/settings.js:1572 |
-| `activeThemePreset` | frontend/js/settings.js:924 |
-| `appearancePref` | frontend/js/settings.js:941 |
-| `applyAppearance` | frontend/js/settings.js:1316 |
-| `applyCustomAccent` | frontend/js/settings.js:1112 |
-| `applyCustomCss` | frontend/js/settings.js:1156 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1179 |
-| `applyEffectiveAccent` | frontend/js/settings.js:644 |
-| `applyPageBackground` | frontend/js/settings.js:1129 |
-| `applyResolvedMode` | frontend/js/settings.js:1417 |
-| `applyThemeChoice` | frontend/js/settings.js:1439 |
-| `applyThemePreset` | frontend/js/settings.js:961 |
-| `applyZoomVar` | frontend/js/settings.js:1312 |
-| `bgArtOn` | frontend/js/settings.js:1596 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1590 |
-| `bgArtStyle` | frontend/js/settings.js:1609 |
-| `bgLuma` | frontend/js/settings.js:1070 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:432 |
-| `closeSettingsModal` | frontend/js/settings.js:337 |
-| `currentAccentHex` | frontend/js/settings.js:599 |
-| `currentPageBackground` | frontend/js/settings.js:1140 |
-| `downloadSupportBundle` | frontend/js/settings.js:409 |
-| `effectiveDensity` | frontend/js/settings.js:1231 |
-| `effectiveTheme` | frontend/js/settings.js:1379 |
-| `hexRatio` | frontend/js/settings.js:1075 |
-| `hexToHsl` | frontend/js/settings.js:1012 |
-| `hexToRgbParts` | frontend/js/settings.js:1052 |
-| `hslToHex` | frontend/js/settings.js:1033 |
-| `jobDurationWords` | frontend/js/settings.js:1886 |
-| `jobRunLine` | frontend/js/settings.js:1897 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1203 |
-| `logLevelRank` | frontend/js/settings.js:394 |
-| `measureLabelOptics` | frontend/js/settings.js:1268 |
-| `noticePerfMode` | frontend/js/settings.js:1829 |
+| `accentInk` | frontend/js/settings.js:1083 |
+| `accentTone` | frontend/js/settings.js:1087 |
+| `activeAccent` | frontend/js/settings.js:581 |
+| `activePalette` | frontend/js/settings.js:1571 |
+| `activeThemePreset` | frontend/js/settings.js:923 |
+| `appearancePref` | frontend/js/settings.js:940 |
+| `applyAppearance` | frontend/js/settings.js:1315 |
+| `applyCustomAccent` | frontend/js/settings.js:1111 |
+| `applyCustomCss` | frontend/js/settings.js:1155 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1178 |
+| `applyEffectiveAccent` | frontend/js/settings.js:643 |
+| `applyPageBackground` | frontend/js/settings.js:1128 |
+| `applyResolvedMode` | frontend/js/settings.js:1416 |
+| `applyThemeChoice` | frontend/js/settings.js:1438 |
+| `applyThemePreset` | frontend/js/settings.js:960 |
+| `applyZoomVar` | frontend/js/settings.js:1311 |
+| `bgArtOn` | frontend/js/settings.js:1595 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1589 |
+| `bgArtStyle` | frontend/js/settings.js:1608 |
+| `bgLuma` | frontend/js/settings.js:1069 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:431 |
+| `closeSettingsModal` | frontend/js/settings.js:336 |
+| `currentAccentHex` | frontend/js/settings.js:598 |
+| `currentPageBackground` | frontend/js/settings.js:1139 |
+| `downloadSupportBundle` | frontend/js/settings.js:408 |
+| `effectiveDensity` | frontend/js/settings.js:1230 |
+| `effectiveTheme` | frontend/js/settings.js:1378 |
+| `hexRatio` | frontend/js/settings.js:1074 |
+| `hexToHsl` | frontend/js/settings.js:1011 |
+| `hexToRgbParts` | frontend/js/settings.js:1051 |
+| `hslToHex` | frontend/js/settings.js:1032 |
+| `jobDurationWords` | frontend/js/settings.js:1885 |
+| `jobRunLine` | frontend/js/settings.js:1896 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1202 |
+| `logLevelRank` | frontend/js/settings.js:393 |
+| `measureLabelOptics` | frontend/js/settings.js:1267 |
+| `noticePerfMode` | frontend/js/settings.js:1828 |
 | `openSettingsModal` | frontend/js/settings.js:206 |
-| `paintJobLine` | frontend/js/settings.js:1929 |
-| `perfModeOn` | frontend/js/settings.js:1209 |
-| `perfModeReason` | frontend/js/settings.js:1218 |
-| `refreshJobRuns` | frontend/js/settings.js:1945 |
-| `renderActiveLogView` | frontend/js/settings.js:425 |
-| `renderLogErrorBadge` | frontend/js/settings.js:438 |
-| `renderThemeToggle` | frontend/js/settings.js:1407 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:493 |
-| `resolvedTheme` | frontend/js/settings.js:1390 |
-| `scheduleThemeArt` | frontend/js/settings.js:509 |
+| `paintJobLine` | frontend/js/settings.js:1928 |
+| `perfModeOn` | frontend/js/settings.js:1208 |
+| `perfModeReason` | frontend/js/settings.js:1217 |
+| `refreshJobRuns` | frontend/js/settings.js:1944 |
+| `renderActiveLogView` | frontend/js/settings.js:424 |
+| `renderLogErrorBadge` | frontend/js/settings.js:437 |
+| `renderThemeToggle` | frontend/js/settings.js:1406 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:492 |
+| `resolvedTheme` | frontend/js/settings.js:1389 |
+| `scheduleThemeArt` | frontend/js/settings.js:508 |
 | `setSettingsPeek` | frontend/js/settings.js:182 |
 | `settingsScroller` | frontend/js/settings.js:71 |
 | `showSettingsSection` | frontend/js/settings.js:118 |
-| `smallMachine` | frontend/js/settings.js:1196 |
-| `sortLogRecords` | frontend/js/settings.js:400 |
-| `startBgArt` | frontend/js/settings.js:1614 |
-| `stopBgArt` | frontend/js/settings.js:1600 |
-| `taskLogButton` | frontend/js/settings.js:1806 |
-| `themeSwatch` | frontend/js/settings.js:909 |
-| `themeValue` | frontend/js/settings.js:934 |
-| `toggleTheme` | frontend/js/settings.js:521 |
+| `smallMachine` | frontend/js/settings.js:1195 |
+| `sortLogRecords` | frontend/js/settings.js:399 |
+| `startBgArt` | frontend/js/settings.js:1613 |
+| `stopBgArt` | frontend/js/settings.js:1599 |
+| `taskLogButton` | frontend/js/settings.js:1805 |
+| `themeSwatch` | frontend/js/settings.js:908 |
+| `themeValue` | frontend/js/settings.js:933 |
+| `toggleTheme` | frontend/js/settings.js:520 |
 | `updatePeekAvailability` | frontend/js/settings.js:194 |
 
 ### frontend/js/account-recovery.js (20)
@@ -1879,47 +1879,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addAssistantBubble` | frontend/js/answer-kit.js:841 |
-| `agentRunStep` | frontend/js/answer-kit.js:1484 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1462 |
-| `agentRunTool` | frontend/js/answer-kit.js:1516 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1436 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1454 |
-| `assistantLabel` | frontend/js/answer-kit.js:387 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1345 |
-| `chatHistoryToSend` | frontend/js/answer-kit.js:346 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:1051 |
-| `chatMessageActions` | frontend/js/answer-kit.js:392 |
-| `chatScrollToEnd` | frontend/js/answer-kit.js:780 |
-| `chatSourcesFrom` | frontend/js/answer-kit.js:902 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:1106 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1302 |
-| `followupChain` | frontend/js/answer-kit.js:1371 |
-| `followupParent` | frontend/js/answer-kit.js:1365 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1388 |
-| `livingInterval` | frontend/js/answer-kit.js:659 |
-| `messageMetaLine` | frontend/js/answer-kit.js:482 |
-| `metaItem` | frontend/js/answer-kit.js:448 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1418 |
-| `paintNamedHead` | frontend/js/answer-kit.js:821 |
-| `paintPersonaAvatar` | frontend/js/answer-kit.js:809 |
-| `progressLine` | frontend/js/answer-kit.js:680 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1399 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1325 |
-| `renderFollowups` | frontend/js/answer-kit.js:1311 |
-| `restoreChatPosition` | frontend/js/answer-kit.js:769 |
-| `rewriteAnswerWith` | frontend/js/answer-kit.js:640 |
-| `savedPersona` | frontend/js/answer-kit.js:805 |
-| `sourceLines` | frontend/js/answer-kit.js:889 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:1024 |
-| `sourcesFoundBy` | frontend/js/answer-kit.js:1099 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1413 |
+| `addAssistantBubble` | frontend/js/answer-kit.js:839 |
+| `agentRunStep` | frontend/js/answer-kit.js:1482 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1460 |
+| `agentRunTool` | frontend/js/answer-kit.js:1514 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1434 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1452 |
+| `assistantLabel` | frontend/js/answer-kit.js:385 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1343 |
+| `chatHistoryToSend` | frontend/js/answer-kit.js:344 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:1049 |
+| `chatMessageActions` | frontend/js/answer-kit.js:390 |
+| `chatScrollToEnd` | frontend/js/answer-kit.js:778 |
+| `chatSourcesFrom` | frontend/js/answer-kit.js:900 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1104 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1300 |
+| `followupChain` | frontend/js/answer-kit.js:1369 |
+| `followupParent` | frontend/js/answer-kit.js:1363 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1386 |
+| `livingInterval` | frontend/js/answer-kit.js:657 |
+| `messageMetaLine` | frontend/js/answer-kit.js:480 |
+| `metaItem` | frontend/js/answer-kit.js:446 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1416 |
+| `paintNamedHead` | frontend/js/answer-kit.js:819 |
+| `paintPersonaAvatar` | frontend/js/answer-kit.js:807 |
+| `progressLine` | frontend/js/answer-kit.js:678 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1397 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1323 |
+| `renderFollowups` | frontend/js/answer-kit.js:1309 |
+| `restoreChatPosition` | frontend/js/answer-kit.js:767 |
+| `rewriteAnswerWith` | frontend/js/answer-kit.js:638 |
+| `savedPersona` | frontend/js/answer-kit.js:803 |
+| `sourceLines` | frontend/js/answer-kit.js:887 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:1022 |
+| `sourcesFoundBy` | frontend/js/answer-kit.js:1097 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1411 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
-| `toolPhaseVerb` | frontend/js/answer-kit.js:673 |
-| `userMarkEl` | frontend/js/answer-kit.js:792 |
-| `verificationRow` | frontend/js/answer-kit.js:1474 |
-| `webPageContextBlock` | frontend/js/answer-kit.js:648 |
+| `toolPhaseVerb` | frontend/js/answer-kit.js:671 |
+| `userMarkEl` | frontend/js/answer-kit.js:790 |
+| `verificationRow` | frontend/js/answer-kit.js:1472 |
+| `webPageContextBlock` | frontend/js/answer-kit.js:646 |
 
 ### frontend/js/answer-tools.js (14)
 
@@ -6058,13 +6058,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutNote` | frontend/js/entry-menu.js:478 |
+| `askAtlasAboutNote` | frontend/js/entry-menu.js:475 |
 | `fillEntryMenu` | frontend/js/entry-menu.js:9 |
-| `generateEntryTitle` | frontend/js/entry-menu.js:526 |
-| `inlineActionIs` | frontend/js/entry-menu.js:566 |
-| `removeEntryTitle` | frontend/js/entry-menu.js:551 |
-| `toggleEntryPrivacy` | frontend/js/entry-menu.js:483 |
-| `translateNoteInDesk` | frontend/js/entry-menu.js:576 |
+| `generateEntryTitle` | frontend/js/entry-menu.js:523 |
+| `inlineActionIs` | frontend/js/entry-menu.js:563 |
+| `removeEntryTitle` | frontend/js/entry-menu.js:548 |
+| `toggleEntryPrivacy` | frontend/js/entry-menu.js:480 |
+| `translateNoteInDesk` | frontend/js/entry-menu.js:573 |
 
 ### frontend/js/extra-notice.js (14)
 
@@ -8991,7 +8991,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `importMarkdown` | frontend/js/settings-data.js:624 |
 | `importSummary` | frontend/js/settings-data.js:559 |
 | `markdownPreview` | frontend/js/settings-data.js:604 |
-| `noteSettingChange` | frontend/js/settings-data.js:1088 |
+| `noteSettingChange` | frontend/js/settings-data.js:1078 |
 | `paintClearRow` | frontend/js/settings-data.js:772 |
 | `previewCaches` | frontend/js/settings-data.js:747 |
 | `previewCount` | frontend/js/settings-data.js:756 |
@@ -9003,37 +9003,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBackupRetention` | frontend/js/settings-data.js:509 |
 | `renderBackupSchedule` | frontend/js/settings-data.js:305 |
 | `renderBackups` | frontend/js/settings-data.js:349 |
-| `renderExportsList` | frontend/js/settings-data.js:1406 |
+| `renderExportsList` | frontend/js/settings-data.js:1396 |
 | `renderIntegrityNotice` | frontend/js/settings-data.js:497 |
 | `renderPrivacyRange` | frontend/js/settings-data.js:90 |
 | `renderPrivacyReceipt` | frontend/js/settings-data.js:138 |
 | `renderSettingsClear` | frontend/js/settings-data.js:779 |
-| `renderSettingsHistory` | frontend/js/settings-data.js:1388 |
+| `renderSettingsHistory` | frontend/js/settings-data.js:1378 |
 | `renderStorageBreakdown` | frontend/js/settings-data.js:209 |
 | `renderStorageSpaceNotice` | frontend/js/settings-data.js:476 |
 | `restoreGuideTurns` | frontend/js/settings-data.js:957 |
 | `saveBackupCopyDir` | frontend/js/settings-data.js:327 |
-| `searchRecentAll` | frontend/js/settings-data.js:1141 |
-| `searchRecentClearAll` | frontend/js/settings-data.js:1153 |
-| `searchRecentRestore` | frontend/js/settings-data.js:1159 |
-| `settingChangeWords` | frontend/js/settings-data.js:1049 |
-| `settingLabelFor` | frontend/js/settings-data.js:1042 |
-| `settingListWords` | frontend/js/settings-data.js:1023 |
-| `settingName` | frontend/js/settings-data.js:1016 |
+| `searchRecentAll` | frontend/js/settings-data.js:1131 |
+| `searchRecentClearAll` | frontend/js/settings-data.js:1143 |
+| `searchRecentRestore` | frontend/js/settings-data.js:1149 |
+| `settingChangeWords` | frontend/js/settings-data.js:1039 |
+| `settingLabelFor` | frontend/js/settings-data.js:1032 |
+| `settingListWords` | frontend/js/settings-data.js:1013 |
+| `settingName` | frontend/js/settings-data.js:1006 |
 | `settingShown` | frontend/js/settings-data.js:995 |
 | `settingsClearCount` | frontend/js/settings-data.js:741 |
 | `settingsClearDone` | frontend/js/settings-data.js:909 |
-| `settingsHistoryAdd` | frontend/js/settings-data.js:1200 |
-| `settingsHistoryApply` | frontend/js/settings-data.js:1228 |
-| `settingsHistoryDropLast` | frontend/js/settings-data.js:1212 |
-| `settingsHistoryEntry` | frontend/js/settings-data.js:1181 |
-| `settingsHistoryFind` | frontend/js/settings-data.js:1220 |
-| `settingsHistoryLoad` | frontend/js/settings-data.js:1170 |
-| `settingsHistoryRedo` | frontend/js/settings-data.js:1340 |
-| `settingsHistoryRow` | frontend/js/settings-data.js:1354 |
-| `settingsHistorySave` | frontend/js/settings-data.js:1174 |
-| `settingsHistoryUndo` | frontend/js/settings-data.js:1323 |
-| `settingsPrefsSeen` | frontend/js/settings-data.js:1067 |
+| `settingsHistoryAdd` | frontend/js/settings-data.js:1190 |
+| `settingsHistoryApply` | frontend/js/settings-data.js:1218 |
+| `settingsHistoryDropLast` | frontend/js/settings-data.js:1202 |
+| `settingsHistoryEntry` | frontend/js/settings-data.js:1171 |
+| `settingsHistoryFind` | frontend/js/settings-data.js:1210 |
+| `settingsHistoryLoad` | frontend/js/settings-data.js:1160 |
+| `settingsHistoryRedo` | frontend/js/settings-data.js:1330 |
+| `settingsHistoryRow` | frontend/js/settings-data.js:1344 |
+| `settingsHistorySave` | frontend/js/settings-data.js:1164 |
+| `settingsHistoryUndo` | frontend/js/settings-data.js:1313 |
+| `settingsPrefsSeen` | frontend/js/settings-data.js:1057 |
 | `undoImport` | frontend/js/settings-data.js:569 |
 
 ### frontend/js/settings-find.js (39)
@@ -38443,12 +38443,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:116 |
+| Needs hardware | docs/roadmap/LEDGER.md:117 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:112 |
+| Owner calls | docs/roadmap/LEDGER.md:113 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38629,7 +38629,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:121 |
+| Plan session briefs | docs/roadmap/LEDGER.md:122 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38691,25 +38691,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:30 |
-| chat | docs/roadmap/LEDGER.md:137 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:221 |
-| documents | docs/roadmap/LEDGER.md:60 |
-| documents | docs/roadmap/LEDGER.md:161 |
-| general | docs/roadmap/LEDGER.md:88 |
+| chat | docs/roadmap/LEDGER.md:138 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:222 |
+| documents | docs/roadmap/LEDGER.md:61 |
+| documents | docs/roadmap/LEDGER.md:162 |
+| general | docs/roadmap/LEDGER.md:89 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:125 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:233 |
+| graph | docs/roadmap/LEDGER.md:126 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:234 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:67 |
-| mindmap | docs/roadmap/LEDGER.md:173 |
-| timeline | docs/roadmap/LEDGER.md:84 |
-| timeline | docs/roadmap/LEDGER.md:197 |
-| ui-modernisation | docs/roadmap/LEDGER.md:69 |
-| ui-modernisation | docs/roadmap/LEDGER.md:185 |
-| whiteboard | docs/roadmap/LEDGER.md:55 |
-| whiteboard | docs/roadmap/LEDGER.md:149 |
-| world-class | docs/roadmap/LEDGER.md:86 |
-| world-class | docs/roadmap/LEDGER.md:209 |
+| mindmap | docs/roadmap/LEDGER.md:68 |
+| mindmap | docs/roadmap/LEDGER.md:174 |
+| timeline | docs/roadmap/LEDGER.md:85 |
+| timeline | docs/roadmap/LEDGER.md:198 |
+| ui-modernisation | docs/roadmap/LEDGER.md:70 |
+| ui-modernisation | docs/roadmap/LEDGER.md:186 |
+| whiteboard | docs/roadmap/LEDGER.md:56 |
+| whiteboard | docs/roadmap/LEDGER.md:150 |
+| world-class | docs/roadmap/LEDGER.md:87 |
+| world-class | docs/roadmap/LEDGER.md:210 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
