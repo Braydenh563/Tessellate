@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 6 | 0 | 0 | 0 | 6 |
+| graph | 0 | 5 | 0 | 0 | 0 | 5 |
 | chat | 0 | 20 | 0 | 0 | 0 | 20 |
 | whiteboard | 0 | 3 | 0 | 0 | 0 | 3 |
 | documents | 0 | 4 | 0 | 0 | 0 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 20 | 0 | 0 | 0 | 20 |
-| all | 0 | 66 | 0 | 0 | 0 | 66 |
+| all | 0 | 65 | 0 | 0 | 0 | 65 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -25,7 +25,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-38** `graph` open, M: Lines between notes are close to invisible by measurement. From deep audit 2026-12-06 graph #6 (med, a11y, legibility). Evidence: peak contrast of the pixels along the middle of each line against the canvas background, median 1.47:1 light (min 1.06, max 2.21, 56 lines) and 1.60:1 dark (max 3.12). Dots: lowest category colour 2.34:1 in light (p10 2.38, median 3.35); dark 3.62 minimum. WCAG 1.4.11 asks 3:1 for graphics needed to understand the content. Names are fine (15.8:1 light, 13.0:1 dark, 16 px box).
 - [ ] **L-graph-46** `graph` open, S: With the options panel open, Shape set to Clusters left 4 notes off-screen to the left (x -247 to -111) and 1 after returning to Organic, with autofit. From deep audit 2026-12-06 graph #14 (low, bug). Evidence: With the panel closed: 0 off-screen.
 - [ ] **L-graph-50** `graph` open, S: The options panel is 336x550 with 1,736 px of content when its folds are open and about 50 controls (Physics, Show, Display, Filter, Time, Groups, Min. From deep audit 2026-12-06 graph #18 (low, ux). Evidence: On a phone the sheet holds 2,326 px. This is the owner's "tools are not easy to understand" (INBOX 1413) measured, not a new defect.
-- [ ] **L-graph-52** `graph` open, S: On a phone the fit at 500 and 2,000 notes stops at k 0.25. From deep audit 2026-12-06 graph #20 (low, phone). Evidence: median dot radius 1.9 px (drawn at the 2.5 px floor), largest 3.8 px, every note in a 362x698 box. A tap still finds a note through the 20 px slop, but which one is a guess at that density.
 
 ## chat
 - [ ] **L-chat-318** `chat` open, M: One ranking rule for every shape (title match, title contains, tag, body); a title-only note never leads or is 'the latest'; caps cut from the tail. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #2: composer_study.py:206 notes[:6] newest first drops the defining note; 4 of 5 overviews, 2 of 3 summaries (relates L-chat-308)

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Phone fit frames the densest window past 150 notes and says so. L-graph-52.
 - Slot answers bind the figure to what was asked. L-chat-319.
 - Composer follow-on chips never repeat the question just asked. L-chat-369.
 - An out-of-scope how-to quotes no note. L-chat-370.
