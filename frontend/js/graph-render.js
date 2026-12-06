@@ -559,6 +559,28 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
   };
 }
 
+//: **A phone does not fit a crowd into a thumbnail** (L-graph-52, audit graph #20: at 500 and 2,000
+//: notes the fit stopped at the 0.25 floor, median dot 1.9 px, a tap a guess). On a coarse pointer
+//: with more than `GRAPH_PART_MIN` notes the whole-map fit frames the densest window that fills the
+//: screen at `GRAPH_PART_K` instead, and says so; the map is still all there to pan or zoom out.
+const GRAPH_PART_MIN = 150;
+
+const GRAPH_PART_K = 0.9;
+
+function graphDensestBox(nodes, width, height, insets) {
+  const ww = (width - (insets?.left || 0) - (insets?.right || 0)) / GRAPH_PART_K;
+  const hh = (height - (insets?.top || 0) - (insets?.bottom || 0)) / GRAPH_PART_K;
+  const pts = nodes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+  const step = Math.max(1, Math.floor(pts.length / 200));
+  let best = null;
+  for (let i = 0; i < pts.length; i += step) {
+    let count = 0;
+    for (const n of pts) if (Math.abs(n.x - pts[i].x) <= ww / 2 && Math.abs(n.y - pts[i].y) <= hh / 2) count++;
+    if (!best || count > best.count) best = { count, x: pts[i].x, y: pts[i].y };
+  }
+  return best ? { minX: best.x - ww / 2, maxX: best.x + ww / 2, minY: best.y - hh / 2, maxY: best.y + hh / 2, count: best.count } : null;
+}
+
 // Zoom/pan so every node fits with a margin (Wave N).
 function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false) {
   if (!nodes.length) return;
@@ -603,7 +625,16 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   //: framed on some of it (a topic) is a place the person was taken to.
   if (tab) gcTab.userZoomed = nodes.length !== gcTab.nodes.length;
   const name = GRAPH_FIT_NAME_PX;
-  const fit = graphFitFrame(box, width, height, tab ? gcFitInsets(gcTab) : null, { left: name, right: name, top: name, bottom: name });
+  const insets = tab ? gcFitInsets(gcTab) : null;
+  const over = { left: name, right: name, top: name, bottom: name };
+  let fit = graphFitFrame(box, width, height, insets, over);
+  const crowd = tab && nodes.length === gcTab.nodes.length && nodes.length > GRAPH_PART_MIN && window.matchMedia?.("(pointer: coarse)")?.matches;
+  const part = crowd && fit.k < GRAPH_PART_K * 0.5 ? graphDensestBox(nodes, width, height, insets) : null;
+  if (part) fit = graphFitFrame(part, width, height, insets, over);
+  if (crowd && Boolean(part) !== Boolean(gcTab.fitPart)) {
+    gcTab.fitPart = Boolean(part);
+    if (part) toast("Showing part of the map. Zoom out to see every note.");
+  }
   const scale = fit.k;
   const tx = fit.x;
   const ty = fit.y;
