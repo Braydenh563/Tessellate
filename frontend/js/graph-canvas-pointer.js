@@ -38,8 +38,16 @@
     return !dotOnly && s.tree && s.tree.tess ? gcTess.nodeAt(x, y, s) : null;
   }
 
+  //: **A finger has its own point** (L-graph-35): `d3.pointer` follows
+  //: `sourceEvent` to a TouchEvent and reads its `clientX`, which a TouchEvent
+  //: lacks, so the zoom filter and the drag subject found no note under a
+  //: finger and a drag that began on a note panned the map. The touch itself
+  //: is measured instead (a Touch has `clientX`).
   function gcWorldPoint(event, s = gcTab) {
-    const point = d3.pointer(event, s.canvas);
+    let src = event;
+    while (src.sourceEvent) src = src.sourceEvent;
+    const finger = src.changedTouches?.[0] || src.touches?.[0];
+    const point = d3.pointer(finger || event, s.canvas);
     const t = s.transform || d3.zoomIdentity;
     return t.invert(point);
   }
@@ -176,6 +184,8 @@
         if (event.button) return false;
         // Shift and drag on empty map is the lasso, not a pan.
         if (event.shiftKey) return false;
+        //: Two fingers are a pinch wherever they land (L-graph-35: a finger now finds the note under it).
+        if (event.touches?.length > 1) return true;
         const [x, y] = gcWorldPoint(event, s);
         //: Nor a topic's name plate in the force layout: that is its handle.
         return !gcNodeAtWorld(x, y, s, true) && !(s.layoutKind === "force" && gcPlateAtWorld(x, y, s));
@@ -236,6 +246,8 @@
         // against the canvas: an offset that is zero today and stops being zero
         // the moment anything is laid out above the canvas inside the box.
         .container(() => s.canvas)
+        //: d3's own rule, and never a second finger: that one is the pinch's.
+        .filter((event) => !event.ctrlKey && !event.button && !(event.touches?.length > 1))
         .subject((event) => {
           //: **Nothing is dragged in a computed layout.** A tree, a ring or an
           //: arc *is* its shape, and a node pulled out of it makes the picture
