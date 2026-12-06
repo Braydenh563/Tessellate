@@ -124,7 +124,8 @@ def test_no_network_and_no_app_imports():
     # tessellate.ai.recognise_windows (2026-11-11, K24): the span-of-days half moved out whole; it follows the same rule.
     # The units, reminders and questions halves (2026-11-11, K24/BK11) moved out whole under the same rule: standard library, lazyre and the recogniser's own layers.
     # tessellate.ai.recognise_around (2026-12-06, L-chat-315): a unit of days around a day, the same rule, checked below.
-    layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units", "tessellate.ai.recognise_around"}
+    # tessellate.ai.recognise_holidays (2026-12-06): read as `recognise.with_holiday_year`, the front door; the layer's own imports are checked below.
+    layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays"}
     assert names <= {"__future__", "re", "dataclasses", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre"} | layers, names
     # tessellate.ai.recognise_holidays (L-chat-326): the holiday prepositions moved out of recognise_windows to keep it under its size cap, same layer.
     assert imported("src/tessellate/ai/recognise_years.py") <= {"__future__", "datetime"}

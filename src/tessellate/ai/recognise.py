@@ -19,9 +19,8 @@ another), and nothing read a unit at all. Now there is one:
   and the unit and currency names `ai/utilities.py` converts with live here;
   both modules import them back.
 
-The month and weekday tables and the span-of-days reading (`span`, `find`,
-`window`) live in `ai/recognise_windows.py` (audit-1028 K24) and are imported
-back here, so `recognise.span` and the rest keep working.
+The month and weekday tables and the span-of-days reading (`span`, `find`, `window`) live in
+`ai/recognise_windows.py` (K24), holidays in `ai/recognise_holidays.py`; both are imported back here.
 
 No network and no app imports (decision 56; `tests/test_recognise.py` checks
 the imports): currency rates stay in `utilities` with their date. The rule
@@ -39,6 +38,7 @@ from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
 from tessellate.ai.recognise_around import only_window_leftover
+from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_windows import (
     _ANCHORED,
     _CALL_LOCALE,
@@ -125,6 +125,7 @@ __all__ = [
     "window",
     "without_ahead_words",
     "without_windows",
+    "with_holiday_year",
 ]
 
 # --- "in 20 minutes": an offset, not a wall-clock target (from reminder_parser) ----

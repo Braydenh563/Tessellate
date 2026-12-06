@@ -435,6 +435,16 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
     return reading.cited_follow(question, turns, now) or (other[0] if other and other[1] == "other" else None)
 
 
+def keep_subject(frame: dict, kind: str, before: dict) -> None:
+    """A follow-on's frame keeps the subject of the frame before when it reads the same note or holds
+    that subject with a new verb (`composer_shown.keeps_subject`, L-chat-329): "what temperature"
+    after "how much flour" is still asked of the banana bread."""
+    from tessellate.ai import composer_shown
+
+    if frame and before.get("subject") and composer_shown.keeps_subject(kind, frame, before):
+        frame["subject"] = before["subject"]
+
+
 # --- what to offer next ---------------------------------------------------------
 
 

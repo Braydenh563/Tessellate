@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, realise, recognise as rec, recognise_holidays
+from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_answer import _Answer, _SESSION
 from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_help import _result
@@ -81,7 +81,7 @@ def window_said(phrase: str, window: tuple | None = None) -> str:
     October", "in the last 7 days"; "last week" and "today" as they are):
     `recognise.adverbial`, the one reader of it; said with its capitals (audit
     1030 Z45). `window` (first day, last day) lets "last Christmas" name its year."""
-    return recognise_holidays.with_holiday_year(rec.proper_days(rec.adverbial(phrase)), window[0] if window else None)
+    return rec.with_holiday_year(rec.proper_days(rec.adverbial(phrase)), window[0] if window else None)
 
 
 def _as_typed(word: str, question: str) -> str:
