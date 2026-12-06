@@ -17,7 +17,6 @@ from sqlalchemy import func, select
 from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
-from tessellate.repo import tags as tags_repo
 from tessellate.ai.tools.reminder_rules import held_reminder, reminder_time
 from tessellate.ai.tools.tool_read import _named
 
@@ -525,25 +524,3 @@ def _complete_reminder(session: Session, args: dict) -> dict:
         "done": done,
         "label": f"ph:check-circle Marked reminder #{reminder.id} {'done' if done else 'not done'}",
     }
-
-
-def _rename_tag(session: Session, args: dict) -> dict:
-    try:
-        changed = len(tags_repo.rename(session, [str(args["old"])], str(args["new"])))
-        session.commit()
-    except ValueError as exc:
-        # A blank new name: told to the model as a tool error it can fix,
-        # not raised as a crash of the whole turn.
-        raise ToolError(str(exc)) from exc
-    return {
-        "entries_changed": changed,
-        "label": f"ph:tag Renamed tag “{args['old']}” → “{args['new']}” ({changed} notes)",
-        "undo": {"tool": "rename_tag", "arguments": {"old": str(args["new"]), "new": str(args["old"])}},
-    }
-
-
-def _delete_tag(session: Session, args: dict) -> dict:
-    name = str(args["name"])
-    held = tags_repo.remove(session, [name])
-    session.commit()
-    return {"entries_changed": len(held), "label": f"ph:tag Removed the tag “{name}” from {len(held)} notes", **tags_repo.put_back(held, name)}
