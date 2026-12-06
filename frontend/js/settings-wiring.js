@@ -1942,6 +1942,14 @@ function singleKeysOn() {
       input.focus();
     }
     // Still set after the load: the file never came, so close it here.
+    //: Escape before the file arrives: close at once; `cancelled` stops the late open (app-palette.js).
+    window.closePalette ||= () => {
+      const early = window.paletteEarly;
+      if (early) early.cancelled = true;
+      input.removeEventListener("keydown", early?.onKey);
+      $("palette-overlay").classList.add("hidden");
+      early?.returnFocus?.focus?.();
+    };
     return load(...args).finally(() => {
       const early = window.paletteEarly;
       if (!early) return;

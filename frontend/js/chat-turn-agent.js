@@ -564,7 +564,7 @@
     const other = document.createElement("input");
     other.type = "text";
     other.className = "agent-ask-other-input";
-    other.placeholder = "Or write your own answer…";
+    other.placeholder = "Or write your own answer";
     other.setAttribute("aria-label", "Your own answer");
     const send = smallButton("ph:paper-plane-right Send answer", "Send this answer", () => submit(), false);
     send.disabled = true;

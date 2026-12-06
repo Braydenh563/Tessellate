@@ -483,6 +483,8 @@ function initSpaceSwitcher() {
     const open = button.getAttribute("aria-expanded") === "true";
     button.setAttribute("aria-expanded", !open);
     menu.classList.toggle("hidden", open);
+    //: After the frame: the menu is drawn again as it opens, which would drop the focus.
+    if (!open) requestAnimationFrame(() => openNavHistoryMenu.focusFirst(button, menu));
   });
 
   document.addEventListener("click", (event) => {

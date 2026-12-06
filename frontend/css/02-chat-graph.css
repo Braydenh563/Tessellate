@@ -5051,7 +5051,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
      floor for the first paint and for a browser with no ResizeObserver, and
      the truth arrives before anything can be seen to be in the wrong place.
      The same treatment, for the same reason, as `--header-h` in app.js. */
-  --graph-dock-h: calc(var(--control-h-lg) + var(--space-2) * 2 + 2px);
+  --graph-dock-h: calc(var(--control-h-lg) + var(--space-3) * 2 + 2px);
   --graph-chrome-top: calc(var(--space-3) * 2 + var(--graph-dock-h));
 }
 .graph-overlay {
@@ -5098,7 +5098,8 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   -webkit-backdrop-filter: none;
 }
 .graph-overlay .dock[data-dock-name="graph"] {
-  padding: var(--space-2) var(--space-3);
+  /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
+  padding: var(--space-3) var(--space-4);
 }
 /* The trace's result got the shell above (border, ground)
    without its padding: a one-line "no route within 6 steps" drew as a strip

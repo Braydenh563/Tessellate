@@ -1086,7 +1086,7 @@ function dockChatAttachments(toStrip) {
   if (box) {
     if (toStrip && !box.dataset.placeholderHome) {
       box.dataset.placeholderHome = box.placeholder;
-      box.placeholder = "Ask anything…";
+      box.placeholder = "Ask anything";
     } else if (!toStrip && box.dataset.placeholderHome) {
       box.placeholder = box.dataset.placeholderHome;
       delete box.dataset.placeholderHome;

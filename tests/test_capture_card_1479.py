@@ -34,7 +34,7 @@ def test_the_bar_is_one_line_in_the_notes_tab_above_the_list():
     bar = INDEX.index('id="capture-bar"')
     assert INDEX.index('id="entries-heading"') < bar < INDEX.index('id="entry-list"')
     assert 'id="capture-bar-input"' in INDEX
-    assert 'placeholder="Add a note…"' in INDEX
+    assert 'placeholder="Add a note"' in INDEX
 
 
 def test_the_card_is_a_lazy_file_not_a_boot_script():

@@ -3390,6 +3390,21 @@ mark.global-find-hit.global-find-current {
      ("http://127.0.0.1:!") at the shared 880px. */
   width: min(64rem, 96vw);
 }
+/* Settings on a phone fills the screen: a 24px frame and a floating card left 274 of 360px for the content
+   (L-ui-modernisation-372). */
+@media (max-width: 479.98px) {
+  #settings-modal.modal-overlay {
+    padding: 0;
+  }
+  #settings-modal.modal-overlay > .modal-card {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border-width: 0;
+  }
+}
 .modal-body {
   display: grid;
   /* 13rem, was 160px. Measured at 1440: six of the seventeen section labels
