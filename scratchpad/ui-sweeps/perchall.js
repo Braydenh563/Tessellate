@@ -50,8 +50,12 @@ async function settle(page) {
 //: that is off its perch and stays where it is fails as before: the limit (gap over 4px) is not touched.
 async function measure(page) {
   const first = await measureOnce(page);
-  if (first.err || !(first.gap > 4 || !first.paint)) return first;
-  await page.waitForTimeout(1500);
+  const covering = first.over?.length > 0;
+  if (first.err || !(first.gap > 4 || !first.paint || covering)) return first;
+  //: Over a control, the app waits out its churn gate before it steps off (L-ui-modernisation-317: a control under it
+  //: holds 600ms and a move comes once in 3s, `NMB_MOVE_GAP_MS`); a tab switch inside 3s of the last move read it
+  //: mid-wait (CI shard 2: graph and timeline, over their toolbar). Read again past the gate; one that stays still fails.
+  await page.waitForTimeout(covering ? 3300 : 1500);
   const second = await measureOnce(page);
   return String(second.at) !== String(first.at) ? second : first;
 }

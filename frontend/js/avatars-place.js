@@ -419,7 +419,6 @@
     const idle = nmb.idleLook && performance.now() - nmb.idleLook < 2000;
     nmb.idleLook = 0;
     if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
-    nmb.lastClear = { same, at: performance.now() };
     //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
     //: **A page being written is not scanned** (L-ui-modernisation-367: three scans in the half second after a Library press, 12 to 16
     //: hit tests, the first of each laid out a page still being drawn: 52 to 76ms of forced layout at 4x). Written to in the last 100ms
@@ -432,13 +431,19 @@
       return;
     }
     const under = nameMarkBuddyFaceControls(buddy, cut);
-    nmb.faceScan = under.length ? "" : scanned;
     //: Kept for `nameMarkBuddyNextSpot`, so the beat does not put it back where this look just moved it from (L-general-113).
     if (under.length) nmb.faceBoxes = { tab, key: `${innerWidth}x${innerHeight}`, at: performance.now(), boxes: under };
+    //: **Clear is written only by a look that found it clear** (perchall, CI and here 1 run in 3: hung under the top bar over
+    //: the Timeline's view buttons, its legs on them, for a minute). Stamped before the scan, a look skipped above as "page being
+    //: written" left a clear it never measured, the look 150ms on took it, and nothing asked again until the minute's look; and
+    //: a face scan that found nothing while the legs hit a control was kept as a clear scan.
     if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) {
+      nmb.faceScan = scanned;
+      nmb.lastClear = { same, at: performance.now() };
       nmbChurnClear("cover");
       return;
     }
+    nmb.faceScan = "";
     nmb.lastClear = null;
     if (!nmbChurnGate("cover")) return;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];

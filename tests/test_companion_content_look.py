@@ -39,7 +39,23 @@ def test_a_face_scan_is_not_repeated_over_a_page_being_written():
     assert "performance.now() - nmb.pageAt < 100" in body[gate:gate + 120]
     assert "setTimeout(queueNameMarkBuddyCheck, 150)" in body[gate:gate + 300]
     assert gate < body.index("nameMarkBuddyFaceControls(buddy, cut)"), "before the read"
-    assert 'nmb.faceScan = under.length ? "" : scanned' in body, "only an empty answer stands in for the next look"
+    # Stricter since perchall's stuck hang: only a look that found nothing under the face AND nothing under the legs
+    # stands in for the next one (a face-only empty answer kept a figure on the Timeline's buttons).
+    clear = body.index("nmb.faceScan = scanned;")
+    assert "!nameMarkBuddyHits(" in body[clear - 260:clear], "only a wholly clear look stands in for the next look"
+    assert 'nmb.faceScan = "";' in body[clear:clear + 300]
+
+
+def test_clear_is_stamped_only_by_a_look_that_measured_it():
+    """perchall (CI shard 2 and 1 run in 3 here): stamped before the scan, a look skipped as "page being written" left a
+    clear it never measured; the look 150ms on took it, and the figure hung over the Timeline's view buttons for a minute."""
+    src = (JS / "avatars-place.js").read_text()
+    body = src[src.index("function nameMarkBuddyCheck()"):]
+    body = body[: body.index("\n  function ", 10)]
+    stamps = [i for i in range(len(body)) if body.startswith("nmb.lastClear = { same", i)]
+    assert len(stamps) == 1, "one stamp, in the clear branch"
+    assert body.index("nameMarkBuddyFaceControls(buddy, cut)") < stamps[0], "after the read, never before the skip"
+    assert body.index("nmbChurnClear(\"cover\")") > stamps[0]
 
 
 def test_the_row_window_retune_reads_after_the_frame_that_draws_the_rows():
