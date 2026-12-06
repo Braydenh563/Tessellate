@@ -765,7 +765,7 @@
   };
   //: **A mouse passing or pressing far away is not input to it** (L-ui-modernisation-367): each move or press woke the
   //: rest and played its 103 loops, so every frame of a press or a hover across the page restyled the figure (3 s of a
-  //: far mouse at 4x: 1,480 to 2,183 ms of style recalc awake, 292 to 354 resting; companionevents.js). Beyond
+  //: far mouse at 4x: 1,480 to 2,183 ms of style recalc awake, 292 to 354 resting). Beyond
   //: the reach it would look from (220px a size, `nameMarkBuddyNotice`) a move leaves it resting; nearer, its eyes follow
   //: and a close pointer still wakes a dozing one. Its place is the held one (`nameMarkBuddyHeadAt`): no layout is read.
   atlasTailCalm.rest.far = (event) => {

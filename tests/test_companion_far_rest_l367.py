@@ -4,7 +4,7 @@ A far mouse leaves Atlas resting, and the figure's writers skip unchanged values
 
 Every pointer move or press anywhere on the page woke the resting figure and played its hundred loops, so each frame
 of a press or a hover across the page restyled the whole figure (3 s of a far mouse at 4x: 1,480 to 2,183 ms of style
-recalc awake, 292 to 354 resting; scratchpad/ui-sweeps/companionevents.js measures the events). The look's custom
+recalc awake, 292 to 354 resting, a far-mouse trace). The look's custom
 properties and the tail's paths are written only when they change.
 """
 

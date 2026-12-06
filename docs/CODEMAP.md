@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9584, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3938, tests 27882, plan headings 702, app scripts 43, boot scripts 58, script files 634.
+Counts: frontend functions 9584, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3939, tests 27885, plan headings 702, app scripts 43, boot scripts 58, script files 634.
 
 ## Frontend functions (9584)
 
@@ -1986,24 +1986,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:998 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1015 |
 | `atlasCornerCovered` | frontend/js/atlas-life.js:555 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:508 |
 | `atlasIdleTimed` | frontend/js/atlas-life.js:504 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1308 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1283 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1325 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1300 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
 | `atlasTailCalm` | frontend/js/atlas-life.js:702 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:939 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:951 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:558 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
 | `atlasTailPick` | frontend/js/atlas-life.js:456 |
-| `atlasTailRest` | frontend/js/atlas-life.js:898 |
+| `atlasTailRest` | frontend/js/atlas-life.js:910 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:917 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:929 |
 
 ### frontend/js/atlas-looks.js (4)
 
@@ -2191,14 +2191,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `nameMarkBuddyAct` | frontend/js/avatars-act.js:126 |
 | `nameMarkBuddyAim` | frontend/js/avatars-act.js:392 |
-| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:508 |
-| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:480 |
-| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:512 |
-| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:706 |
-| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:528 |
-| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:477 |
-| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:519 |
-| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:498 |
+| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:509 |
+| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:481 |
+| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:513 |
+| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:707 |
+| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:529 |
+| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:478 |
+| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:520 |
+| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:499 |
 | `nameMarkBuddyLieRoom` | frontend/js/avatars-act.js:278 |
 | `nameMarkBuddyNextVariant` | frontend/js/avatars-act.js:116 |
 | `nameMarkBuddyPickVariant` | frontend/js/avatars-act.js:298 |
@@ -2206,16 +2206,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyQuietWay` | frontend/js/avatars-act.js:23 |
 | `nameMarkBuddyRefit` | frontend/js/avatars-act.js:66 |
 | `nameMarkBuddyRefitClear` | frontend/js/avatars-act.js:101 |
-| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:557 |
+| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:558 |
 | `nameMarkBuddyScene` | frontend/js/avatars-act.js:349 |
-| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:584 |
-| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:691 |
-| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:685 |
+| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:585 |
+| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:692 |
+| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:686 |
 | `nameMarkBuddyShowy` | frontend/js/avatars-act.js:16 |
-| `nameMarkBuddyState` | frontend/js/avatars-act.js:641 |
-| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:634 |
-| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:456 |
-| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:618 |
+| `nameMarkBuddyState` | frontend/js/avatars-act.js:642 |
+| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:635 |
+| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:457 |
+| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:619 |
 | `nameMarkBuddyVary` | frontend/js/avatars-act.js:319 |
 | `nameMarkBuddyWalkIn` | frontend/js/avatars-act.js:44 |
 
@@ -34576,7 +34576,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27882)
+## Tests (27885)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35211,6 +35211,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_face_controls_900.py | 4 |
 | tests/test_companion_fall_split_1463.py | 3 |
 | tests/test_companion_far_201.py | 5 |
+| tests/test_companion_far_rest_l367.py | 3 |
 | tests/test_companion_hangwalk_1698.py | 2 |
 | tests/test_companion_head_box_l367.py | 2 |
 | tests/test_companion_i21_1112.py | 5 |
