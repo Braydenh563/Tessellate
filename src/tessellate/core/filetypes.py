@@ -179,6 +179,27 @@ def require(value: str) -> str:
     return known
 
 
+def is_code(value: str | None) -> bool:
+    """A file the Library names by its lines and shows as source: not the
+    rendered markdown and not a diagram (the one rule `docSizeText` draws)."""
+    ft = get(value)
+    return not ft.previewable and ft.ext != "mmd"
+
+
+def code_lines(content: str | None) -> int:
+    """Lines as the status bar counts them: a last newline ends a line."""
+    text = content or ""
+    return text.count("\n") + (0 if text.endswith("\n") else 1) if text else 0
+
+
+def code_preview(content: str | None, limit: int = 240, rows: int = 6) -> str:
+    """The first lines of a file as written (newlines, indentation and comment
+    marks kept), for a card drawn in monospace. Blank lines at the top go."""
+    lines = (content or "").lstrip("\n").split("\n")[:rows]
+    text = "\n".join(line.rstrip() for line in lines).rstrip()
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
 def get(value: str | None) -> FileType:
     """The FileType for any spelling, never None."""
     return _BY_EXT[normalise(value)]

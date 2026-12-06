@@ -524,7 +524,8 @@
   //: text, so the cost lands once after a burst; a short document keeps 120.
   function docFactsDelay() {
     const len = docCmView ? docCmView.state.doc.length : 0;
-    return len > 120000 ? 600 : len > 40000 ? 300 : 120;
+    //: A 20,000-line file (about 480,000 characters) cost 31 ms a pass, outline and counts: once after a burst, 1.5 s on (L-documents-173).
+    return len > 300000 ? 1500 : len > 120000 ? 600 : len > 40000 ? 300 : 120;
   }
 
   function scheduleDocFacts() {

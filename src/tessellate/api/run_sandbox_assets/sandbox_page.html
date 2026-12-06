@@ -58,7 +58,11 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
   function prelude(post) {
     //: The policy has no `webrtc` directive this browser reads (Chromium 158 says "Unrecognized"), and `connect-src 'none'`
     //: does not cover ICE: the run's page sent STUN packets to a local socket. So the run's own realm loses the constructors (L-documents-151).
+    //: A frame the page builds is a new realm with the constructors back, and no policy reaches ICE: a frame (or object, or embed) is
+    //: removed as it is added, before its page loads. Its window is cross-origin to this one, so nothing reaches into it first (L-documents-172).
     return "(function(){['RTCPeerConnection','webkitRTCPeerConnection'].forEach(function(k){try{Object.defineProperty(self,k,{value:undefined,writable:false,configurable:false})}catch(e){}});" +
+      "if(typeof document!=='undefined'&&self.MutationObserver){var Q='iframe,frame,object,embed';function Z(n){if(n.nodeType!==1)return;if(n.matches(Q))n.remove();else n.querySelectorAll(Q).forEach(function(e){e.remove()})}" +
+      "new MutationObserver(function(rs){rs.forEach(function(r){r.addedNodes.forEach(Z)})}).observe(document,{childList:true,subtree:true})}" +
       "var P=" + post + ";" + consoleShim() +
       "function L(){var s=(new Error().stack||'').split('\\n');if(/\\beval at /.test(s[3]||''))return null;for(var i=3;i<s.length;i++){var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);" +
       "if(m)return Number(m[1])}return null}" +
@@ -70,7 +74,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
       "M('group','log',C.group);M('groupCollapsed','log',C.group);M('groupEnd','log',C.groupEnd);" +
       "self.addEventListener('unhandledrejection',function(e){var r=e.reason,s=String(r&&r.stack||'').split('\\n'),n=null;" +
       "for(var i=0;i<s.length&&n===null;i++){var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);if(m)n=Number(m[1])}" +
-      "P({t:'log',level:'error',text:'Uncaught (in promise) '+F(r),line:n})});})();";
+      "P({t:'log',level:'error',text:'Uncaught (in promise) '+C.fmt([r]),line:n})});})();";
   }
   function stop() {
     if (worker) { worker.terminate(); worker = null; }

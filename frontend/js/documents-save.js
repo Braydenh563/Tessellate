@@ -189,21 +189,42 @@
       if (fromSave) await docSaveOnce(silent);
       else await saveDocument({ silent: false });
     } else if (answer === "theirs") {
-      currentDoc = { ...currentDoc, ...current };
-      //: Their comment threads too: the panel's copy is the one the next save sends.
-      renderDocComments.reload();
-      //: The title box too (audit 1028 D10): left on the old title, the next
-      //: save sent it back over the one just taken.
-      $("doc-title").value = current.title || "";
-      docSurface().text = current.content || "";
-      renderDocComments();
-      renderDocPreview();
-      docDirty = false;
-      $("doc-saved").textContent = "Saved";
-      docs = docs.map((d) => (d.id === current.id ? { ...d, ...current } : d));
-      renderDocList();
+      docTakeTheirs(current);
     }
   }
+
+  //: Their text in the editor as saved (the answer "theirs", and a window
+  //: that comes back to a clean document another window has since saved).
+  function docTakeTheirs(current) {
+    currentDoc = { ...currentDoc, ...current };
+    //: Their comment threads too: the panel's copy is the one the next save sends.
+    renderDocComments.reload();
+    //: The title box too (audit 1028 D10): left on the old title, the next
+    //: save sent it back over the one just taken.
+    $("doc-title").value = current.title || "";
+    docSurface().text = current.content || "";
+    renderDocComments();
+    renderDocPreview();
+    docDirty = false;
+    $("doc-saved").textContent = "Saved";
+    docs = docs.map((d) => (d.id === current.id ? { ...d, ...current } : d));
+    renderDocList();
+  }
+
+  //: A second window's save reaches this one when it is looked at again, not on
+  //: the next edit's 409 (L-documents-164): a clean document whose server copy
+  //: moved is reloaded, and said once. An unsaved edit is never replaced.
+  async function docRefreshIfMoved() {
+    const open = currentDoc;
+    if (!open || docDirty || docSaveQueue.inFlight || docConflictOpen || docConflictPending || docSaveQueue.purged || document.hidden) return;
+    const fresh = await apiJson(`/documents/${open.id}`).catch(() => null);
+    if (!fresh || currentDoc?.id !== open.id || docDirty || docSaveQueue.inFlight) return;
+    if (!fresh.content_hash || fresh.content_hash === currentDoc.content_hash) return;
+    docTakeTheirs(fresh);
+    toast("Updated from another window.");
+  }
+  document.addEventListener("visibilitychange", docRefreshIfMoved);
+  window.addEventListener("focus", docRefreshIfMoved);
 
   //: The file's surface: what other files call (L335).
   Object.assign(window, { markDocDirty, docSaveQueue, saveDocument });

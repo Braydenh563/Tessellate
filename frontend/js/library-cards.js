@@ -1,6 +1,19 @@
 // library-cards.js: the Library card, card sizes and opening an item, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
+//: A code file's card: its type's glyph, and its first lines as written, in monospace (a `#` is a comment, not a heading).
+//: The glyph is for any item (the type's, else the kind's); the preview says whether it took the item (L-documents-165).
+libraryCard.glyph = function (icon, item, meta) {
+  const code = item.kind === "document" ? loadDocTypeTable.codeKind(item) : null;
+  setLabel(icon, code ? `ph:${code.icon}` : meta ? meta.icon : "•");
+};
+libraryCard.codePreview = function (preview, item) {
+  if (item.kind !== "document" || !loadDocTypeTable.codeKind(item)) return false;
+  preview.classList.add("library-card-preview-code");
+  preview.textContent = item.preview;
+  return true;
+};
+
 function libraryTitleAndPreview(title, preview, mayBeClipped = true) {
   const text = String(preview || "").trim();
   const bare = String(title || "").replace(/…$/, "").trim();
@@ -121,7 +134,7 @@ function libraryCard(item) {
   }
   const icon = document.createElement("span");
   icon.className = "library-card-icon";
-  setLabel(icon, meta ? meta.icon : "•");
+  libraryCard.glyph(icon, item, meta);
   if (meta && meta.label) {
     icon.setAttribute("role", "img");
     icon.setAttribute("aria-label", meta.label);
@@ -192,7 +205,7 @@ function libraryCard(item) {
     //: and a settings change is said in words (`activityDetailText`).
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
-    } else {
+    } else if (!libraryCard.codePreview(preview, item)) {
       const cleanPreview = shownPreview.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
       renderInlineMarkdown(preview, cleanPreview, []);
     }

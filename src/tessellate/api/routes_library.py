@@ -27,7 +27,7 @@ import re
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from tessellate.core import cjk
+from tessellate.core import cjk, filetypes
 from tessellate.core.database import (
     Conversation,
     Entry,
@@ -226,12 +226,19 @@ def _entry_kind(entry: Entry) -> str:
     return entry.board_kind or "note"
 
 
+def _code_detail(doc) -> str:
+    lines = filetypes.code_lines(doc.content)
+    return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
+
+
 def _documents(session: Session, q: str = "") -> list[dict]:
     rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
     items = []
     for doc in rows:
         words = cjk.word_count(doc.content)
         studied = study_sets.marked(doc)
+        #: A code file is its lines and its type, as its Documents row says (L-documents-165).
+        code = not studied and filetypes.is_code(doc.file_type)
         items.append(
             {
                 #: A diagram is a document of the `mmd` type (1546 D5), and a quiz or deck one Chat
@@ -240,9 +247,10 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                "preview": _clip(study_sets.questions(doc.content) if studied else doc.content),
+                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else doc.content),
                 "updated_at": doc.updated_at.isoformat(),
-                "detail": study_sets.detail(studied) if studied else f"{words:,} word{'' if words == 1 else 's'}",
+                "detail": study_sets.detail(studied) if studied else _code_detail(doc) if code else f"{words:,} word{'' if words == 1 else 's'}",
+                "file_type": filetypes.normalise(doc.file_type),
                 #: The words that take the quiz or deck again in Chat.
                 "retake": studied.get("retake", "") if studied else None,
                 # What "biggest" means for this kind. Deliberately not

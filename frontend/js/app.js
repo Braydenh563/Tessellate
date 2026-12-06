@@ -705,6 +705,12 @@ function purgeLockedContent() {
   }
   // `.value` survives `replaceChildren`, so the editor's text needs its own clear.
   for (const id of ["doc-content", "doc-title"]) if ($(id)) $(id).value = "";
+  //: The debugger's breakpoints hold lines and their conditions (code): they go with the lock (L-documents-174).
+  try {
+    localStorage.removeItem("doc-debug-breakpoints");
+  } catch {
+    /* blocked site data: nothing stored to drop */
+  }
 }
 
 async function lockNow() {

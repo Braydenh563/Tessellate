@@ -46,13 +46,13 @@ libraryDocsScroll.item = function (doc) {
       syncLibraryDocsSelectbar();
     });
     const icon = mk("span", "doc-list-icon");
-    setLabel(icon, "ph:file-text");
+    const codeKind = loadDocTypeTable.codeKind(doc);
+    setLabel(icon, codeKind ? `ph:${codeKind.icon}` : "ph:file-text");
     icon.setAttribute("aria-hidden", "true");
     top.append(tick, icon);
 
     const body = mk("span", "doc-list-body");
     const title = mk("span", "doc-list-title", doc.title || "Untitled");
-    cardOpener(title, openDoc);
     const meta = mk("span", "muted doc-list-meta");
     // Words and when it was last touched, the two facts that tell you which
     // of five similarly-named drafts is the one you meant.
@@ -60,6 +60,8 @@ libraryDocsScroll.item = function (doc) {
     //: its words (1031 CE8; `docSizeText` is the one rule).
     const words = docSizeText(doc, true);
     meta.textContent = [words, doc.updated_at ? relativeTime(doc.updated_at) : ""].filter(Boolean).join(" · ");
+    //: Named for what the row shows (kind, size, when), as the Library cards are.
+    cardOpener(title, openDoc, `${doc.title || "Untitled"}, ${meta.textContent}`);
     body.append(title, meta);
 
     // The document's own opening, which is the thing that actually tells four
@@ -71,11 +73,12 @@ libraryDocsScroll.item = function (doc) {
     //: What follows the title, not the title again: a document's body starts
     //: with its own "# Title" line, so the snippet began with the title the
     //: row prints in bold one line up (`libraryTitleAndPreview`).
-    const docPreview = libraryTitleAndPreview(doc.title || "", doc.preview || "", false).preview;
+    //: A code file's lines are shown as written, its title is a filename (L-documents-165).
+    const docPreview = codeKind ? doc.preview || "" : libraryTitleAndPreview(doc.title || "", doc.preview || "", false).preview;
     //: **A page, not a line of grey text** (INBOX 1325, L-documents-54): the heading and the opening lines on a small page,
     //: drawn from the summary the list already has (nothing stored, nothing fetched); `.doc-list-page` in library-lazy.css.
-    const page = libraryDocsScroll.thumb(doc, docPreview);
-    if (docPreview) body.append(mk("span", "doc-list-preview", docPreview));
+    const page = libraryDocsScroll.thumb(doc, docPreview, Boolean(codeKind));
+    if (docPreview) body.append(mk("span", codeKind ? "doc-list-preview doc-list-preview-code" : "doc-list-preview", docPreview));
 
     // Same three actions `libraryActions()` gives a document's card in the
     // "All" view: kept as its own copy rather than calling that function
@@ -154,7 +157,7 @@ libraryDocsScroll.item = function (doc) {
     return item;
 };
 //: The page thumbnail of a document row, split from `libraryDocsScroll.item`.
-libraryDocsScroll.thumb = (doc, docPreview) => {
+libraryDocsScroll.thumb = (doc, docPreview, code = false) => {
   const mk = libraryDocsScroll.el;
   const page = document.createElement("span");
   page.className = "doc-list-page";
@@ -162,7 +165,7 @@ libraryDocsScroll.thumb = (doc, docPreview) => {
   const leaf = mk("span", "doc-list-page-leaf");
   const leafHead = mk("span", "doc-list-page-head");
   leafHead.textContent = doc.title || "Untitled";
-  const leafLines = mk("span", "doc-list-page-lines");
+  const leafLines = mk("span", code ? "doc-list-page-lines doc-list-page-lines-code" : "doc-list-page-lines");
   leafLines.textContent = docPreview;
   leaf.append(leafHead, leafLines);
   page.append(leaf);

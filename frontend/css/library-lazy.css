@@ -10741,6 +10741,14 @@ body.printing-doc #doc-preview p,
   font-size: var(--text-base);
 }
 
+/* A code file's card: its first lines as written, in the editor's monospace (L-documents-165). */
+.library-card-preview-code,
+.doc-list-preview-code,
+.doc-list-page-lines-code {
+  font-family: var(--mono, ui-monospace, monospace);
+  white-space: pre;
+}
+
 .wb-map-legend-title {
   color: var(--muted);
   font-size: var(--text-base);
@@ -14234,6 +14242,20 @@ button.ghost.doc-template-choice.wb-template-choice {
 @media (pointer: coarse) {
   .cm-editor .cm-gutters .cm-debug-gutter .cm-gutterElement {
     width: var(--target-min);
+  }
+}
+
+/* On a phone the lane is 44px of a 334px editor (L-documents-167): it shows
+   only once a breakpoint is set (the first cell is the width spacer) or the run panel is open, and a debug session
+   (its bar is in the panel) keeps it. Desktop keeps it always. */
+@media (pointer: coarse) and (max-width: 599.98px) {
+  .cm-editor:not(:has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)) .cm-gutters .cm-debug-gutter {
+    /* Collapsed, not display: none: the editor's own base rule sets the
+       gutter's display with !important. */
+    flex: 0 0 0;
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
   }
 }
 

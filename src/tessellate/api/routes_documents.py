@@ -241,8 +241,9 @@ def _summary(document: Document) -> dict:
         #: What describes a code file better than its words (1031 CE8: "19
         #: words just now" for a script); the card says lines and type.
         #: A last newline ends a line, it does not start one: the status bar counts this way, so the two agree.
-        "lines": (document.content or "").count("\n") + (0 if (document.content or "").endswith("\n") else 1) if document.content else 0,
-        "preview": _preview(document.content),
+        "lines": filetypes.code_lines(document.content),
+        #: A code file's card shows its first lines as written (L-documents-165).
+        "preview": filetypes.code_preview(document.content, PREVIEW_CHARS) if filetypes.is_code(document.file_type) else _preview(document.content),
         "cover": _cover(document.content),
         # Normalised on the way out as well as in: a row written before this
         # column existed, or by a restore from an older backup, can hold

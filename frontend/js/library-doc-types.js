@@ -200,6 +200,13 @@ function docTypeMenu(onPick, ariaLabel) {
   return { wrap, menu, opener };
 }
 
+//: The type of a code file (the one `docSizeText` names by its lines), or null for prose and diagrams: the Library draws it
+//: with the type's own glyph and its first lines as written (L-documents-165).
+loadDocTypeTable.codeKind = function (doc) {
+  const kind = doc.file_type && doc.file_type !== "mmd" ? docFileTypes.find((t) => t.ext === doc.file_type) : null;
+  return kind && !kind.previewable ? kind : null;
+};
+
 //: How big a list row says a document is: a code file's lines, a prose
 //: document's words (1031 CE8: "19 words" for a script). Both lists use it.
 function docSizeText(doc, withKind = false) {
@@ -476,7 +483,8 @@ async function loadLibrary() {
   //: second segment style).
   renderLibraryView();
   showSkeletons(grid);
-  const body = await apiJson("/library").catch(() => null);
+  //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
+  const [body] = await Promise.all([apiJson("/library").catch(() => null), loadDocTypeTable()]);
   clearSkeletons(grid);
   if (!body) {
     surfaceFailed(document.getElementById("library-empty"), "your library", loadLibrary);
