@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The code-card helpers hang off their owners, so the shared scope gains no names. L-documents-165.
+- A type change keeps the title, and Ctrl+Z from the type button takes it back. L-documents-175.
+- A large file waits 1.5 s for its facts; counts without a per-character walk. L-documents-173.
+- A clean document reloads when another window saved it. L-documents-164.
+- The breakpoint lane collapses on a phone until used. L-documents-167.
+- Preview and Table buttons, strict completion, monospace popup. L-documents-166.
+- A nested frame in an HTML preview is removed as it is added. L-documents-172.
+- Lock clears the breakpoints key; the lane is 24 px. L-documents-174.
+- Code-keys sweep expects finding-next and finding-previous. L-documents-169.
 - Pin Chat's danger ink and record the contrast sweep. L-ui-modernisation-348.
 - Display names for abbreviated synced keys, with a lint. L-ui-modernisation-347.
 - Chat inline targets reach the floor. L-ui-modernisation-352.

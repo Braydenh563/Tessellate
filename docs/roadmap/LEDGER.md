@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 6 | 0 | 0 | 0 | 6 |
 | chat | 0 | 28 | 0 | 0 | 0 | 28 |
 | whiteboard | 0 | 4 | 0 | 0 | 0 | 4 |
-| documents | 0 | 14 | 0 | 0 | 0 | 14 |
+| documents | 0 | 5 | 0 | 0 | 0 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 22 | 0 | 0 | 0 | 22 |
-| all | 0 | 87 | 0 | 0 | 0 | 87 |
+| all | 0 | 78 | 0 | 0 | 0 | 78 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
@@ -68,16 +68,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-129** `documents` open, L: Gantt, Pie, State, Class and ER diagrams get pickable boxes, or say they are edited as text. From Fable docs audit 2026-12-06. Evidence: row 5: Gantt, Pie, State, Class, ER have 0 overlay boxes
 - [ ] **L-documents-130** `documents` open, L: Large diagrams: open and rename without multi-second main-thread stalls. From Fable docs audit 2026-12-06. Evidence: row 6: 4x CPU 40-node flowchart open 2977 ms; rename 742+1370 ms; mermaid self 736 ms
 - [ ] **L-documents-131** `documents` open, M: Typing in a long document stays under the long-task line. From Fable docs audit 2026-12-06. Evidence: row 7: 4x CPU typing in 14,463-word doc: 42 long tasks, max 336 ms (renderDocProse, docCmUpdate, docToolsOnInput)
-- [ ] **L-documents-164** `documents` open, S: A second tab with no local edits never shows the other tab's save (stale text, reads "Saved"); on edit it gets 409 and "Changed in another window. From deep audit 2026-12-06 code #19 (low, ux). Evidence: Resolve". Resolve then "Keep mine" works and saves (no loss) (run).
-- [ ] **L-documents-165** `documents` open, S: Library card for a code file. From deep audit 2026-12-06 code #20 (low, ui, copy). Evidence: icon `ph-file-text` (same as prose), "12 words" although the list API returns `lines: 5`, preview in system-ui with the code flattened and the comment mark dropped ("from tab two · def greet(name): return ..."), no `aria-label` (run).
-- [ ] **L-documents-166** `documents` open, S: Run button reads "Run" with title "Run this file in a sandbox and show its output" for CSS and SVG previews; the completion popup is in system-ui whil. From deep audit 2026-12-06 code #21 (low, ui, copy). Evidence: Run button reads "Run" with title "Run this file in a sandbox and show its output" for CSS and SVG previews; the completion popup is in system-ui while the editor is ui-monospace 14.72 px; typing `tot` suggests unrelated fuzzy matches (TimeoutError, GeneratorExit) (run).
-- [ ] **L-documents-167** `documents` open, S: Phone. From deep audit 2026-12-06 code #22 (low, ui). Evidence: the gutters take 89 of 334 px (27%) of the editor; content scrolls sideways (580 against 334) (run).
 - [ ] **L-documents-168** `documents` open, S: Against VS Code and Zed. From deep audit 2026-12-06 code #23 (low, missing). Evidence: no rename symbol (F2 does nothing), no "Go to symbol" key, the 10 s run timeout is not configurable, 500,000-character cap ("The text can be at most 500,000 characters.") (run).
-- [ ] **L-documents-169** `documents` open, S: Sweep `code-keys.js` fails 1 of 39. From deep audit 2026-12-06 code #24 (low, tests). Evidence: "every keyed row has an expectation here: finding-next, finding-previous" (stale sweep); `codedocs.js` stops at the assistant diff (needs a fake model). `code-debug` 22/22 and `code-run` 39/39 pass (Python skipped).
-- [ ] **L-documents-172** `documents` open, S: Hostile HTML preview can still reach WebRTC through a nested frame. From code editor audit 1206 row 6, follow-up of L-documents-151. Evidence: src/tessellate/api/run_sandbox_assets/sandbox_page.html prelude: Chromium 158 answers 'Unrecognized Content-Security-Policy directive webrtc', so no policy can block ICE; an HTML preview with a nested srcdoc iframe that builds RTCPeerConnection still sent 4 STUN packets (probe rtc4.js)
-- [ ] **L-documents-173** `documents` open, S: 20,000-line code file: outline and counts still run per typing pause. From code editor audit 1206 row 7, follow-up of L-documents-152. Evidence: profile prof.js type, 20,001-line .js at 4x: renderDocOutline (documents-commands.js:590) 53 ms and textCounts (settings-wiring.js:1520) 41 ms self time remain per 29 typed characters; docCodeScan 45 ms
-- [ ] **L-documents-174** `documents` open, S: Clear the debugger breakpoints key on Lock. From code editor audit 1206 row 14, follow-up of L-documents-162. Evidence: localStorage key doc-debug-breakpoints is still present after Lock (audit measured); it belongs to the lock and wipe path that L-documents-146's worker owns, so it was not touched here. Also open from the row: the breakpoint lane is 14 px wide on desktop (touch has the 44 px floor).
-- [ ] **L-documents-175** `documents` open, S: Decide whether a type change renames the title, and check Ctrl+Z from the type button. From code editor audit 1206 row 18, follow-up of L-documents-163. Evidence: After a md to js change the title still has no extension (a decision: is a title renamed with the type?), and Ctrl+Z with focus on the type button undid editor text (audit measured; not reproduced here: the toast's Undo and the app undo stack now carry the type change).
 
 ## mindmap
 
