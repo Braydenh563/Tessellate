@@ -832,8 +832,16 @@ $("ai-status").addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     toggleAiStatusPopup(false);
     $("ai-status").focus();
+    //: WCAG 1.4.13: CSS shows the popup on focus and hover, so Escape marks it dismissed until focus or the pointer leaves.
+    $("ai-status").closest(".ai-status-wrap")?.classList.add("dismissed");
   }
 });
+{
+  const wrap = $("ai-status").closest(".ai-status-wrap");
+  const undismiss = () => wrap?.classList.remove("dismissed");
+  wrap?.addEventListener("focusout", undismiss);
+  wrap?.addEventListener("mouseleave", undismiss);
+}
 
 // The status bar (§36D). Every item goes somewhere: a count you cannot act on
 // is a number, and a number in permanent furniture is the decoration the
