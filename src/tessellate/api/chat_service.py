@@ -35,7 +35,7 @@ from tessellate.ai.grounding import (
     ground_answer_sentences,
     support as grounding_support,
 )
-from tessellate.api import chat_extra
+from tessellate.api import chat_degrade, chat_extra
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
 from tessellate.core.logbuffer import safe_value
@@ -354,7 +354,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         # carries the remedy; the caller forwards it before the plain stream.
         return events, first
     t.agentic = True
-    return chain([first], agent_events), None
+    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False)), None
 
 
 def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:

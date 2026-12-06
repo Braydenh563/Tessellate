@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import and_, func, or_, select
 from tessellate.core import deps, mcp_scope
 from tessellate.entry import link_wording, manager, manager_links, paths
-from tessellate.ai import note_rank
+from tessellate.ai import note_rank, note_recency
 from tessellate.repo import memberships
 from tessellate.search import search_manager
 from tessellate.entry.properties import strip as strip_properties
@@ -63,13 +63,16 @@ def _search_notes(session: Session, args: dict) -> dict:
             # actually happened is that they once linked the two.
             summary["why"] = "not a match: connected to one of the matches above"
         notes.append(summary)
+    fell_back = found.mode == "recent" and bool(entries) and note_recency.recency(str(args["query"]), bare=True) is None  # none matched (L-chat-362)
     result = {
-        "found": len(entries),
+        "found": 0 if fell_back else len(entries),
         "search_mode": found.mode,
         "notes": notes,
         "how_to_read_more": _READ_MORE,
         "label": f"ph:magnifying-glass Searched notes for “{_clip(str(args['query']), 40)}”",
     }
+    if fell_back:
+        result["not_matches"] = "Nothing matched. These are the newest notes, not matches: do not report them as found."
     if found.when_phrase:
         # The question carried a date range and it was applied. Said out loud
         # so the model does not answer "you have no notes about that" when the

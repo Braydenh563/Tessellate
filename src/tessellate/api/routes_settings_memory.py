@@ -52,6 +52,16 @@ class ProposalAnswer(BaseModel):
     accept: bool
 
 
+def source_label(source: str | None) -> str:
+    """Who suggested a preference, in words (L-chat-355): never "Atlas" for an outside program or after outside text."""
+    source = source or ""
+    if source.startswith("mcp:"):
+        return f"Suggested by an outside program: {source[4:] or 'unnamed'}"
+    if source == "outside":
+        return "Suggested after Atlas read outside text"
+    return "Suggested by Atlas"
+
+
 def _preference_out(row) -> dict:  # noqa: ANN001  # a UserPreference
     return {
         "id": row.id,
@@ -62,6 +72,8 @@ def _preference_out(row) -> dict:  # noqa: ANN001  # a UserPreference
         # shows it as a question rather than as a switch someone flipped.
         "proposed": bool(getattr(row, "proposed", False)),
         "created_at": row.created_at.isoformat() if row.created_at else None,
+        "source": getattr(row, "source", "") or "",
+        "source_label": source_label(getattr(row, "source", "")),
     }
 
 

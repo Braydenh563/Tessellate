@@ -8512,7 +8512,10 @@ def test_the_agent_asks_in_one_card_and_a_suggested_edit_is_the_document_diff() 
     consent = (js_dir / "tool-consent.js").read_text(encoding="utf-8")
     assert "docRenderDiff(view, ops, { hunks, skipped, onToggleHunk" in consent
     assert "diff-removed" not in consent and "diff-added" not in consent
-    assert "if (!event.removes) row.appendChild(" in consent
+    # L-chat-352: the one rule (toolConsentRemembers) also covers a removal, a parked taint card and
+    # an online tool, so the button test moved from `!event.removes` into that function.
+    assert "if (toolConsentRemembers(event)) row.appendChild(" in consent
+    assert "removes" in consent[consent.index("function toolConsentRemembers") :][:400]
     assert "skip_hunks: skip" in consent
     others = [p.name for p in js_dir.glob("*.js") if p.name != "tool-consent.js" and "/chat/tools/execute\", {" in p.read_text(encoding="utf-8") and "Allow always" in p.read_text(encoding="utf-8")]
     assert others == []

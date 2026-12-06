@@ -10,6 +10,7 @@ land somewhere with no dependency back on any of them.
 
 from __future__ import annotations
 
+import contextlib
 import contextvars
 import logging
 from dataclasses import dataclass
@@ -59,6 +60,8 @@ __all__ = [
     "_keyword_context",
     "mark_outside",
     "outside_seen",
+    "tainted_turn",
+    "turn_tainted",
 ]
 
 #: **Did this tool call hand the model text from outside?** (SEC-02, audit
@@ -76,6 +79,25 @@ def mark_outside() -> None:
     flag = _OUTSIDE.get()
     if flag is not None:
         flag[0] = True
+
+
+#: Whether the agent turn running this call had already read outside text, so a tool that records who
+#: proposed something (a suggested preference) can say so (L-chat-355). A context variable for the same
+#: reason as `_OUTSIDE`: the handler's signature is the registry's, not the turn's.
+_TURN_TAINTED: contextvars.ContextVar[bool] = contextvars.ContextVar("tool_turn_tainted", default=False)
+
+
+def turn_tainted() -> bool:
+    return _TURN_TAINTED.get()
+
+
+@contextlib.contextmanager
+def tainted_turn(flag: bool):
+    token = _TURN_TAINTED.set(bool(flag))
+    try:
+        yield
+    finally:
+        _TURN_TAINTED.reset(token)
 
 
 def outside_seen() -> contextvars.ContextVar[list[bool] | None]:

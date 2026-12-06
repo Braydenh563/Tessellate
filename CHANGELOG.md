@@ -53,6 +53,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: switching theme with a board open repaints the default ink, so a white shape no longer vanishes on a white board (L-whiteboard-86).
 - Fixed: Bring forward and Send backward on several items keep their order as a block, and one undo restores it (L-whiteboard-85).
 - Fixed: one Ctrl+Z on a new board no longer bins the board you are on; making a board is not an undo step on its own stack (L-whiteboard-84).
+- Fixed: the chat's confirm card is a named group, is announced once to a screen reader, and after Allow focus goes to the message box instead of the page body (L-chat-358).
+- Fixed: a refused private note no longer invites a retry, and a search that matched nothing reports none found instead of counting the newest notes (L-chat-362).
+- Fixed: pressing a confirm card with different arguments is refused and no longer spends the real card (L-chat-365).
+- Fixed: one model message that asks for the same destructive call twice shows one confirm card, not two (L-chat-360).
+- Fixed: Settings, Memory names who suggested a preference: an outside program by its name, or "after Atlas read outside text", instead of "Suggested by Atlas" for all (L-chat-355).
+- Fixed: in Agent mode a model that is down, or one that writes nothing, now answers from your notes under the usual "model stopped" line, the way Ask does; the bubble no longer ends on a bare error (L-chat-354).
+- Fixed: a confirm card parked after the turn read outside text, and every online tool's card, no longer offers "Allow always for this chat" and is never pressed by an earlier one (L-chat-352).
+- Fixed: the confirm card's "Because you asked" quotes only what the person typed, trimmed, never note or page text from the prompt (L-chat-353).
 - Fixed: command palette: a bare > lists commands, Ctrl+K a second time closes it, and word-start matches outrank mid-word ones (L-ui-modernisation-364).
 - Fixed: light Settings contrast: Packages unavailable cards, the SearXNG state chip and the tour blurbs now reach 4.5:1 (L-ui-modernisation-362).
 - Fixed: the History menu names a tab without its count badge, a reminder's time reads the same in its row and its toasts, and the palette asks "what time?" when it understood the day (L-ui-modernisation-361).

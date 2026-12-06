@@ -768,6 +768,8 @@ class _TurnState:
     tool_failures: dict[str, int] = field(default_factory=dict)
     #: Destructive calls parked for the user's approval this turn, per tool.
     parked: dict[str, int] = field(default_factory=dict)
+    #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
+    waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a
     #: search result, a file)? Then reaching out again needs a confirm.
     outside: bool = False
@@ -794,6 +796,9 @@ class _TurnState:
     #: E66: the question, and the registry's card for every note an "all"
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
+    #: The person's own typed message, trimmed: the confirm card's "Because you asked" quotes this and
+    #: nothing built for the model. Empty for a skill step or a background pass, whose card says nothing.
+    why: str = ""
     whole_card: dict | None = None
     #: L-chat-274: the registry's card for the sentence when it reads it exactly (worked out at the
     #: first write call; {} when it does not), and whether it has been parked.

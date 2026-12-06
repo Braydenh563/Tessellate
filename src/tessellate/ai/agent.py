@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, consent_store, librarian, tools
 from tessellate.ai import budget as run_budget
+from tessellate.ai.tools import _common as tools_common
 from tessellate.ai.agent_policy import (
     _CLAIMED_ACTIONS,
     _WRITE_TOOLS,
@@ -242,9 +243,10 @@ def _run_and_record(
         result = {"error": over}
     else:
         yield from _query_said(name, arguments)
-        result = tools.execute_tool(
-            session, name, arguments, context_tokens=plan.window, model=plan.agent_model
-        )
+        with tools_common.tainted_turn(state.outside):
+            result = tools.execute_tool(
+                session, name, arguments, context_tokens=plan.window, model=plan.agent_model
+            )
     _count_call()
     # SEC-02: the result carries a clipped or imported note's words (or an
     # imported document's): from here on the turn is tainted, exactly as
@@ -880,6 +882,7 @@ def run_agent(
     approved: bool = False,
     must_call: bool = False,
     settle: bool = False,
+    why: str = "",
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -926,6 +929,7 @@ def run_agent(
         named_hosts=_hosts_named(question),
         approved=approved,
         asked=question or "",
+        why=" ".join(str(why or "").split())[:160],
     )
     state.outside = _from_outside(notes)
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)

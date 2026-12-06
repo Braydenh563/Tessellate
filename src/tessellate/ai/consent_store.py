@@ -168,14 +168,16 @@ def refusal_for_press(key: str | None, name: str, arguments: dict) -> str:
     redo of a change that already ran, which the card never covered."""
     if not key:
         return ""
-    held = take(key)
+    held = peek(key)
     if held is None:
         return "That card is no longer waiting. Ask for it again."
     tool = held.get("tool")
     if not isinstance(tool, dict) or tool.get("name") != name or (tool.get("arguments") or {}) != (arguments or {}):
-        return "That card is for a different action."
+        return "That card is for a different action."  # a wrong press leaves the real card waiting (L-chat-365)
     if not tag_matches(name, arguments, None, tool.get("sig")):
         return "That card is for a different action."
+    if take(key) is None:  # spent by another press between the look and the take
+        return "That card is no longer waiting. Ask for it again."
     return ""
 
 

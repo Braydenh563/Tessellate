@@ -89,6 +89,7 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
             allowed_tools=req.allowed_tools,
             images=req.images,
             image_context=req.image_context,
+            why=_in_full(req),
             **shared,
         )
     return agent_events
