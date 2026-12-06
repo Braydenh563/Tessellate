@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A negative act table, #tags route to tag acts, 'in the X note that' appends. L-chat-348.
+- Strip greetings, fillers and the assistant's name once before the act readers. L-chat-347.
+- The chat stream beats every 5 s while the model is silent. L-chat-357.
+- A failed web step is said once in the answer and in the Why trail. L-chat-350.
+- Memoise the spelling distance so a repeated word is searched once. L-chat-364.
+- A slow /api/show is asked once a minute, with a 2 s read. L-chat-356.
+- Regenerate with lists chat-capable models only. L-chat-361.
+- A web tool that is off names the Web search pane. L-chat-363.
+- Memory meter counts the memory block, not the default persona. L-chat-359.
 - L-ui-modernisation-358, 366: keep to the ratchets (row recipe selector, settings-data line cap). L-ui-modernisation-358.
 - Phone persona faces 44px, model badges wrap. L-ui-modernisation-365.
 - Onboarding dialog named by its heading; empty file is not a failure. L-ui-modernisation-366.

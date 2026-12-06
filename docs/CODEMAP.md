@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9507, frontend ids 2922, CSS sections 557, backend routes 795, backend modules 13077, test files 3835, tests 27463, plan headings 702, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9508, frontend ids 2922, CSS sections 557, backend routes 795, backend modules 13082, test files 3840, tests 27479, plan headings 702, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9507)
+## Frontend functions (9508)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1889,47 +1889,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addAssistantBubble` | frontend/js/answer-kit.js:841 |
-| `agentRunStep` | frontend/js/answer-kit.js:1484 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1462 |
-| `agentRunTool` | frontend/js/answer-kit.js:1516 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1436 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1454 |
-| `assistantLabel` | frontend/js/answer-kit.js:387 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1345 |
-| `chatHistoryToSend` | frontend/js/answer-kit.js:346 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:1051 |
-| `chatMessageActions` | frontend/js/answer-kit.js:392 |
-| `chatScrollToEnd` | frontend/js/answer-kit.js:780 |
-| `chatSourcesFrom` | frontend/js/answer-kit.js:902 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:1106 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1302 |
-| `followupChain` | frontend/js/answer-kit.js:1371 |
-| `followupParent` | frontend/js/answer-kit.js:1365 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1388 |
-| `livingInterval` | frontend/js/answer-kit.js:659 |
-| `messageMetaLine` | frontend/js/answer-kit.js:482 |
-| `metaItem` | frontend/js/answer-kit.js:448 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1418 |
-| `paintNamedHead` | frontend/js/answer-kit.js:821 |
-| `paintPersonaAvatar` | frontend/js/answer-kit.js:809 |
-| `progressLine` | frontend/js/answer-kit.js:680 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1399 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1325 |
-| `renderFollowups` | frontend/js/answer-kit.js:1311 |
-| `restoreChatPosition` | frontend/js/answer-kit.js:769 |
-| `rewriteAnswerWith` | frontend/js/answer-kit.js:640 |
-| `savedPersona` | frontend/js/answer-kit.js:805 |
-| `sourceLines` | frontend/js/answer-kit.js:889 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:1024 |
-| `sourcesFoundBy` | frontend/js/answer-kit.js:1099 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1413 |
+| `addAssistantBubble` | frontend/js/answer-kit.js:839 |
+| `agentRunStep` | frontend/js/answer-kit.js:1482 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1460 |
+| `agentRunTool` | frontend/js/answer-kit.js:1514 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1434 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1452 |
+| `assistantLabel` | frontend/js/answer-kit.js:385 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1343 |
+| `chatHistoryToSend` | frontend/js/answer-kit.js:344 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:1049 |
+| `chatMessageActions` | frontend/js/answer-kit.js:390 |
+| `chatScrollToEnd` | frontend/js/answer-kit.js:778 |
+| `chatSourcesFrom` | frontend/js/answer-kit.js:900 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1104 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1300 |
+| `followupChain` | frontend/js/answer-kit.js:1369 |
+| `followupParent` | frontend/js/answer-kit.js:1363 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1386 |
+| `livingInterval` | frontend/js/answer-kit.js:657 |
+| `messageMetaLine` | frontend/js/answer-kit.js:480 |
+| `metaItem` | frontend/js/answer-kit.js:446 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1416 |
+| `paintNamedHead` | frontend/js/answer-kit.js:819 |
+| `paintPersonaAvatar` | frontend/js/answer-kit.js:807 |
+| `progressLine` | frontend/js/answer-kit.js:678 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1397 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1323 |
+| `renderFollowups` | frontend/js/answer-kit.js:1309 |
+| `restoreChatPosition` | frontend/js/answer-kit.js:767 |
+| `rewriteAnswerWith` | frontend/js/answer-kit.js:638 |
+| `savedPersona` | frontend/js/answer-kit.js:803 |
+| `sourceLines` | frontend/js/answer-kit.js:887 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:1022 |
+| `sourcesFoundBy` | frontend/js/answer-kit.js:1097 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1411 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
-| `toolPhaseVerb` | frontend/js/answer-kit.js:673 |
-| `userMarkEl` | frontend/js/answer-kit.js:792 |
-| `verificationRow` | frontend/js/answer-kit.js:1474 |
-| `webPageContextBlock` | frontend/js/answer-kit.js:648 |
+| `toolPhaseVerb` | frontend/js/answer-kit.js:671 |
+| `userMarkEl` | frontend/js/answer-kit.js:790 |
+| `verificationRow` | frontend/js/answer-kit.js:1472 |
+| `webPageContextBlock` | frontend/js/answer-kit.js:646 |
 
 ### frontend/js/answer-tools.js (14)
 
@@ -3209,32 +3209,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderMemoryProposal` | frontend/js/chat-turn-agent.js:637 |
 | `skillResultBox` | frontend/js/chat-turn-agent.js:20 |
 
-### frontend/js/chat-turn.js (28)
+### frontend/js/chat-turn.js (29)
 
 | Name | File:line |
 |---|---|
 | `addBubble` | frontend/js/chat-turn.js:1071 |
 | `appendRunResumeControls` | frontend/js/chat-turn.js:965 |
-| `askSkillInputs` | frontend/js/chat-turn.js:1613 |
-| `assistantMessageActions` | frontend/js/chat-turn.js:1282 |
+| `askSkillInputs` | frontend/js/chat-turn.js:1615 |
+| `assistantMessageActions` | frontend/js/chat-turn.js:1284 |
 | `chatAttachmentStrip` | frontend/js/chat-turn.js:840 |
+| `chatCapableModels` | frontend/js/chat-turn.js:1172 |
 | `chatSendTurn` | frontend/js/chat-turn.js:22 |
 | `chatTurnPayload` | frontend/js/chat-turn.js:54 |
 | `commitStagedImages` | frontend/js/chat-turn.js:745 |
-| `continueRunControls` | frontend/js/chat-turn.js:1475 |
-| `deleteChatTurn` | frontend/js/chat-turn.js:1417 |
-| `forkFromBubble` | frontend/js/chat-turn.js:1520 |
-| `manualPauseControls` | frontend/js/chat-turn.js:1551 |
-| `markAnswerNotRight` | frontend/js/chat-turn.js:1222 |
-| `markFollowup` | frontend/js/chat-turn.js:1577 |
+| `continueRunControls` | frontend/js/chat-turn.js:1477 |
+| `deleteChatTurn` | frontend/js/chat-turn.js:1419 |
+| `forkFromBubble` | frontend/js/chat-turn.js:1522 |
+| `manualPauseControls` | frontend/js/chat-turn.js:1553 |
+| `markAnswerNotRight` | frontend/js/chat-turn.js:1224 |
+| `markFollowup` | frontend/js/chat-turn.js:1579 |
 | `mountChatTimer` | frontend/js/chat-turn.js:794 |
 | `offerFollowups` | frontend/js/chat-turn.js:680 |
 | `offerReminder` | frontend/js/chat-turn.js:619 |
 | `paintChatTimer` | frontend/js/chat-turn.js:781 |
-| `regenerateAsItems` | frontend/js/chat-turn.js:1252 |
-| `regenerateWithItems` | frontend/js/chat-turn.js:1267 |
-| `removeChatBubble` | frontend/js/chat-turn.js:1601 |
-| `renderRecordsDetails` | frontend/js/chat-turn.js:1373 |
+| `regenerateAsItems` | frontend/js/chat-turn.js:1254 |
+| `regenerateWithItems` | frontend/js/chat-turn.js:1269 |
+| `removeChatBubble` | frontend/js/chat-turn.js:1603 |
+| `renderRecordsDetails` | frontend/js/chat-turn.js:1375 |
 | `revalidateSelection` | frontend/js/chat-turn.js:563 |
 | `saveFollowups` | frontend/js/chat-turn.js:766 |
 | `selectionContextBlock` | frontend/js/chat-turn.js:718 |
@@ -16456,11 +16457,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/media/{upload_id}/region-read` | POST | `media_region_read` | src/tessellate/api/routes_files_readings.py:424 |
 | `/media/{upload_id}/vision-ocr` | POST | `vision_ocr_media` | src/tessellate/api/routes_files_readings.py:729 |
 | `/meetings` | POST | `create_meeting` | src/tessellate/api/routes_meetings.py:52 |
-| `/memory` | GET | `list_memory` | src/tessellate/api/routes_settings_memory.py:94 |
-| `/memory` | POST | `add_memory` | src/tessellate/api/routes_settings_memory.py:118 |
-| `/memory/{preference_id}` | DELETE | `forget_memory` | src/tessellate/api/routes_settings_memory.py:210 |
-| `/memory/{preference_id}` | PATCH | `update_memory` | src/tessellate/api/routes_settings_memory.py:189 |
-| `/memory/{preference_id}/answer` | POST | `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:155 |
+| `/memory` | GET | `list_memory` | src/tessellate/api/routes_settings_memory.py:100 |
+| `/memory` | POST | `add_memory` | src/tessellate/api/routes_settings_memory.py:124 |
+| `/memory/{preference_id}` | DELETE | `forget_memory` | src/tessellate/api/routes_settings_memory.py:216 |
+| `/memory/{preference_id}` | PATCH | `update_memory` | src/tessellate/api/routes_settings_memory.py:195 |
+| `/memory/{preference_id}/answer` | POST | `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:161 |
 | `/merge` | POST | `merge_notes` | src/tessellate/api/routes_duplicates.py:136 |
 | `/merge` | POST | `merge_tags` | src/tessellate/api/routes_tags.py:85 |
 | `/merges/accept` | POST | `accept_merge` | src/tessellate/api/routes_inbox.py:132 |
@@ -16857,7 +16858,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13077)
+## Backend modules (13082)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17535,120 +17536,122 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_messages` | src/tessellate/ai/code_assist.py:96 |
 | `fenced_code` | src/tessellate/ai/code_assist.py:87 |
 
-### src/tessellate/ai/commands.py (84)
+### src/tessellate/ai/commands.py (85)
 
 | Name | File:line |
 |---|---|
-| `Command` | src/tessellate/ai/commands.py:531 |
+| `Command` | src/tessellate/ai/commands.py:546 |
 | `__getattr__` | src/tessellate/ai/commands.py:72 |
-| `_add_another` | src/tessellate/ai/commands.py:808 |
-| `_already_there` | src/tessellate/ai/commands.py:919 |
-| `_append` | src/tessellate/ai/commands.py:238 |
-| `_append_parts` | src/tessellate/ai/commands.py:211 |
-| `_as_typed` | src/tessellate/ai/commands.py:340 |
-| `_attached` | src/tessellate/ai/commands.py:612 |
-| `_bare_call` | src/tessellate/ai/commands.py:487 |
-| `_bare_event` | src/tessellate/ai/commands.py:507 |
-| `_bin_reminder` | src/tessellate/ai/commands.py:1362 |
-| `_card` | src/tessellate/ai/commands.py:664 |
-| `_clip` | src/tessellate/ai/commands.py:1284 |
-| `_confirm` | src/tessellate/ai/commands.py:1031 |
-| `_deletes_all` | src/tessellate/ai/commands.py:1140 |
-| `_every_act` | src/tessellate/ai/commands.py:453 |
-| `_existing_category` | src/tessellate/ai/commands.py:623 |
-| `_filed_notes` | src/tessellate/ai/commands.py:1288 |
-| `_has_note_saying` | src/tessellate/ai/commands.py:814 |
-| `_has_open_reminder` | src/tessellate/ai/commands.py:832 |
-| `_item` | src/tessellate/ai/commands.py:1246 |
-| `_link` | src/tessellate/ai/commands.py:132 |
-| `_narrower` | src/tessellate/ai/commands.py:421 |
-| `_new_list_offer` | src/tessellate/ai/commands.py:1231 |
-| `_no_notes_to_tag_or_move` | src/tessellate/ai/commands.py:840 |
-| `_notes_about` | src/tessellate/ai/commands.py:586 |
-| `_now_for_plan` | src/tessellate/ai/commands.py:1006 |
-| `_object_of` | src/tessellate/ai/commands.py:552 |
-| `_one_steps` | src/tessellate/ai/commands.py:1162 |
-| `_open_reminder_at` | src/tessellate/ai/commands.py:822 |
-| `_other_splits` | src/tessellate/ai/commands.py:190 |
-| `_parity_helpers` | src/tessellate/ai/commands.py:1013 |
-| `_plan_delete_all` | src/tessellate/ai/commands.py:1145 |
-| `_plan_intent` | src/tessellate/ai/commands.py:949 |
-| `_plan_meeting` | src/tessellate/ai/commands.py:896 |
-| `_plan_new_note` | src/tessellate/ai/commands.py:877 |
-| `_plan_object` | src/tessellate/ai/commands.py:983 |
-| `_plan_one` | src/tessellate/ai/commands.py:1191 |
-| `_plan_read` | src/tessellate/ai/commands.py:1302 |
-| `_plan_reminder` | src/tessellate/ai/commands.py:769 |
-| `_plan_similar` | src/tessellate/ai/commands.py:1266 |
-| `_plan_tag_or_move` | src/tessellate/ai/commands.py:850 |
-| `_plan_task` | src/tessellate/ai/commands.py:748 |
-| `_plan_untag` | src/tessellate/ai/commands.py:906 |
-| `_put_back` | src/tessellate/ai/commands.py:330 |
-| `_read_folded` | src/tessellate/ai/commands.py:513 |
-| `_read_numbered` | src/tessellate/ai/commands.py:1251 |
-| `_reminder_note` | src/tessellate/ai/commands.py:711 |
-| `_rename` | src/tessellate/ai/commands.py:165 |
-| `_rename_called` | src/tessellate/ai/commands.py:147 |
-| `_resolve_one` | src/tessellate/ai/commands.py:1104 |
-| `_respellings` | src/tessellate/ai/commands.py:315 |
-| `_run_one` | src/tessellate/ai/commands.py:1400 |
-| `_said` | src/tessellate/ai/commands.py:1079 |
-| `_similar` | src/tessellate/ai/commands.py:293 |
-| `_skipped_said` | src/tessellate/ai/commands.py:682 |
-| `_slipped` | src/tessellate/ai/commands.py:394 |
-| `_split_allowed` | src/tessellate/ai/commands.py:633 |
-| `_start_meeting` | src/tessellate/ai/commands.py:1347 |
-| `_starter_place` | src/tessellate/ai/commands.py:231 |
-| `_step_undo` | src/tessellate/ai/commands.py:1376 |
-| `_summarise` | src/tessellate/ai/commands.py:272 |
-| `_task_into_note` | src/tessellate/ai/commands.py:732 |
-| `_the_list_note` | src/tessellate/ai/commands.py:1222 |
-| `_the_titled` | src/tessellate/ai/commands.py:1084 |
-| `_time_of` | src/tessellate/ai/commands.py:438 |
-| `_title_holds` | src/tessellate/ai/commands.py:1097 |
-| `_undo_steps` | src/tessellate/ai/commands.py:1423 |
+| `_add_another` | src/tessellate/ai/commands.py:823 |
+| `_already_there` | src/tessellate/ai/commands.py:934 |
+| `_append` | src/tessellate/ai/commands.py:239 |
+| `_append_parts` | src/tessellate/ai/commands.py:212 |
+| `_as_typed` | src/tessellate/ai/commands.py:344 |
+| `_attached` | src/tessellate/ai/commands.py:627 |
+| `_bare_call` | src/tessellate/ai/commands.py:502 |
+| `_bare_event` | src/tessellate/ai/commands.py:522 |
+| `_bin_reminder` | src/tessellate/ai/commands.py:1377 |
+| `_card` | src/tessellate/ai/commands.py:679 |
+| `_clip` | src/tessellate/ai/commands.py:1299 |
+| `_confirm` | src/tessellate/ai/commands.py:1046 |
+| `_deletes_all` | src/tessellate/ai/commands.py:1155 |
+| `_every_act` | src/tessellate/ai/commands.py:457 |
+| `_existing_category` | src/tessellate/ai/commands.py:638 |
+| `_filed_notes` | src/tessellate/ai/commands.py:1303 |
+| `_has_note_saying` | src/tessellate/ai/commands.py:829 |
+| `_has_open_reminder` | src/tessellate/ai/commands.py:847 |
+| `_item` | src/tessellate/ai/commands.py:1261 |
+| `_link` | src/tessellate/ai/commands.py:133 |
+| `_narrower` | src/tessellate/ai/commands.py:425 |
+| `_new_list_offer` | src/tessellate/ai/commands.py:1246 |
+| `_no_notes_to_tag_or_move` | src/tessellate/ai/commands.py:855 |
+| `_notes_about` | src/tessellate/ai/commands.py:601 |
+| `_now_for_plan` | src/tessellate/ai/commands.py:1021 |
+| `_object_of` | src/tessellate/ai/commands.py:567 |
+| `_one_steps` | src/tessellate/ai/commands.py:1177 |
+| `_open_reminder_at` | src/tessellate/ai/commands.py:837 |
+| `_other_splits` | src/tessellate/ai/commands.py:191 |
+| `_parity_helpers` | src/tessellate/ai/commands.py:1028 |
+| `_plan_delete_all` | src/tessellate/ai/commands.py:1160 |
+| `_plan_intent` | src/tessellate/ai/commands.py:964 |
+| `_plan_meeting` | src/tessellate/ai/commands.py:911 |
+| `_plan_new_note` | src/tessellate/ai/commands.py:892 |
+| `_plan_object` | src/tessellate/ai/commands.py:998 |
+| `_plan_one` | src/tessellate/ai/commands.py:1206 |
+| `_plan_read` | src/tessellate/ai/commands.py:1317 |
+| `_plan_reminder` | src/tessellate/ai/commands.py:784 |
+| `_plan_similar` | src/tessellate/ai/commands.py:1281 |
+| `_plan_tag_or_move` | src/tessellate/ai/commands.py:865 |
+| `_plan_task` | src/tessellate/ai/commands.py:763 |
+| `_plan_untag` | src/tessellate/ai/commands.py:921 |
+| `_put_back` | src/tessellate/ai/commands.py:334 |
+| `_read_folded` | src/tessellate/ai/commands.py:528 |
+| `_read_numbered` | src/tessellate/ai/commands.py:1266 |
+| `_reminder_note` | src/tessellate/ai/commands.py:726 |
+| `_rename` | src/tessellate/ai/commands.py:166 |
+| `_rename_called` | src/tessellate/ai/commands.py:148 |
+| `_resolve_one` | src/tessellate/ai/commands.py:1119 |
+| `_respellings` | src/tessellate/ai/commands.py:319 |
+| `_run_one` | src/tessellate/ai/commands.py:1415 |
+| `_said` | src/tessellate/ai/commands.py:1094 |
+| `_similar` | src/tessellate/ai/commands.py:297 |
+| `_skipped_said` | src/tessellate/ai/commands.py:697 |
+| `_slipped` | src/tessellate/ai/commands.py:398 |
+| `_split_allowed` | src/tessellate/ai/commands.py:648 |
+| `_start_meeting` | src/tessellate/ai/commands.py:1362 |
+| `_starter_place` | src/tessellate/ai/commands.py:232 |
+| `_step_undo` | src/tessellate/ai/commands.py:1391 |
+| `_summarise` | src/tessellate/ai/commands.py:276 |
+| `_task_into_note` | src/tessellate/ai/commands.py:747 |
+| `_the_list_note` | src/tessellate/ai/commands.py:1237 |
+| `_the_titled` | src/tessellate/ai/commands.py:1099 |
+| `_time_of` | src/tessellate/ai/commands.py:442 |
+| `_title_holds` | src/tessellate/ai/commands.py:1112 |
+| `_undo_steps` | src/tessellate/ai/commands.py:1438 |
 | `_untag` | src/tessellate/ai/commands.py:100 |
-| `_voice` | src/tessellate/ai/commands.py:1019 |
-| `_which` | src/tessellate/ai/commands.py:646 |
-| `_which_note` | src/tessellate/ai/commands.py:1068 |
-| `_words_as_typed` | src/tessellate/ai/commands.py:358 |
-| `ask_when` | src/tessellate/ai/commands.py:1056 |
-| `ask_when_for` | src/tessellate/ai/commands.py:1041 |
-| `failure_reason` | src/tessellate/ai/commands.py:1393 |
-| `not_done` | src/tessellate/ai/commands.py:690 |
-| `parse` | src/tessellate/ai/commands.py:567 |
-| `plan` | src/tessellate/ai/commands.py:927 |
-| `read` | src/tessellate/ai/commands.py:458 |
-| `read_typed` | src/tessellate/ai/commands.py:372 |
-| `retitled` | src/tessellate/ai/commands.py:1128 |
-| `run` | src/tessellate/ai/commands.py:1430 |
-| `summarise_done` | src/tessellate/ai/commands.py:698 |
+| `_voice` | src/tessellate/ai/commands.py:1034 |
+| `_which` | src/tessellate/ai/commands.py:661 |
+| `_which_note` | src/tessellate/ai/commands.py:1083 |
+| `_without_chatter` | src/tessellate/ai/commands.py:467 |
+| `_words_as_typed` | src/tessellate/ai/commands.py:362 |
+| `ask_when` | src/tessellate/ai/commands.py:1071 |
+| `ask_when_for` | src/tessellate/ai/commands.py:1056 |
+| `failure_reason` | src/tessellate/ai/commands.py:1408 |
+| `not_done` | src/tessellate/ai/commands.py:705 |
+| `parse` | src/tessellate/ai/commands.py:582 |
+| `plan` | src/tessellate/ai/commands.py:942 |
+| `read` | src/tessellate/ai/commands.py:473 |
+| `read_typed` | src/tessellate/ai/commands.py:376 |
+| `retitled` | src/tessellate/ai/commands.py:1143 |
+| `run` | src/tessellate/ai/commands.py:1445 |
+| `summarise_done` | src/tessellate/ai/commands.py:713 |
 
-### src/tessellate/ai/commands_notes.py (21)
+### src/tessellate/ai/commands_notes.py (22)
 
 | Name | File:line |
 |---|---|
-| `_asks_a_kind` | src/tessellate/ai/commands_notes.py:206 |
-| `_asks_an_order` | src/tessellate/ai/commands_notes.py:214 |
-| `_clock_ask` | src/tessellate/ai/commands_notes.py:321 |
-| `_delete` | src/tessellate/ai/commands_notes.py:370 |
-| `_find` | src/tessellate/ai/commands_notes.py:221 |
-| `_find_by_head` | src/tessellate/ai/commands_notes.py:239 |
-| `_found_object` | src/tessellate/ai/commands_notes.py:264 |
-| `_listing` | src/tessellate/ai/commands_notes.py:137 |
-| `_meeting` | src/tessellate/ai/commands_notes.py:291 |
+| `_asks_a_kind` | src/tessellate/ai/commands_notes.py:224 |
+| `_asks_an_order` | src/tessellate/ai/commands_notes.py:232 |
+| `_clock_ask` | src/tessellate/ai/commands_notes.py:339 |
+| `_delete` | src/tessellate/ai/commands_notes.py:388 |
+| `_find` | src/tessellate/ai/commands_notes.py:239 |
+| `_find_by_head` | src/tessellate/ai/commands_notes.py:257 |
+| `_found_object` | src/tessellate/ai/commands_notes.py:282 |
+| `_listing` | src/tessellate/ai/commands_notes.py:155 |
+| `_meeting` | src/tessellate/ai/commands_notes.py:309 |
 | `_name_and_words` | src/tessellate/ai/commands_notes.py:36 |
-| `_navigate` | src/tessellate/ai/commands_notes.py:340 |
-| `_new_note` | src/tessellate/ai/commands_notes.py:92 |
-| `_note_at_the_end` | src/tessellate/ai/commands_notes.py:50 |
-| `_note_lead` | src/tessellate/ai/commands_notes.py:84 |
-| `_note_topic` | src/tessellate/ai/commands_notes.py:130 |
-| `_pin` | src/tessellate/ai/commands_notes.py:384 |
-| `_plan_clock` | src/tessellate/ai/commands_notes.py:358 |
-| `_plan_navigate` | src/tessellate/ai/commands_notes.py:352 |
-| `_sums_money` | src/tessellate/ai/commands_notes.py:257 |
-| `_word_notes` | src/tessellate/ai/commands_notes.py:190 |
-| `_wordless_note` | src/tessellate/ai/commands_notes.py:73 |
+| `_navigate` | src/tessellate/ai/commands_notes.py:358 |
+| `_new_note` | src/tessellate/ai/commands_notes.py:108 |
+| `_note_at_the_end` | src/tessellate/ai/commands_notes.py:66 |
+| `_note_in_the_note` | src/tessellate/ai/commands_notes.py:56 |
+| `_note_lead` | src/tessellate/ai/commands_notes.py:100 |
+| `_note_topic` | src/tessellate/ai/commands_notes.py:148 |
+| `_pin` | src/tessellate/ai/commands_notes.py:402 |
+| `_plan_clock` | src/tessellate/ai/commands_notes.py:376 |
+| `_plan_navigate` | src/tessellate/ai/commands_notes.py:370 |
+| `_sums_money` | src/tessellate/ai/commands_notes.py:275 |
+| `_word_notes` | src/tessellate/ai/commands_notes.py:208 |
+| `_wordless_note` | src/tessellate/ai/commands_notes.py:89 |
 
 ### src/tessellate/ai/commands_reminders.py (23)
 
@@ -22482,26 +22485,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `OllamaClient` | src/tessellate/ai/ollama_client.py:297 |
-| `_failed` | src/tessellate/ai/ollama_client.py:258 |
-| `_is_down` | src/tessellate/ai/ollama_client.py:173 |
-| `_is_refusal` | src/tessellate/ai/ollama_client.py:268 |
-| `_mark_down` | src/tessellate/ai/ollama_client.py:164 |
-| `_mark_up` | src/tessellate/ai/ollama_client.py:169 |
-| `_normalised_tool_calls` | src/tessellate/ai/ollama_client.py:272 |
-| `_note_failure` | src/tessellate/ai/ollama_client.py:251 |
-| `_quiet_key` | src/tessellate/ai/ollama_client.py:201 |
-| `_recovered_text_calls` | src/tessellate/ai/ollama_client.py:287 |
-| `_up_key` | src/tessellate/ai/ollama_client.py:221 |
+| `OllamaClient` | src/tessellate/ai/ollama_client.py:300 |
+| `_failed` | src/tessellate/ai/ollama_client.py:261 |
+| `_is_down` | src/tessellate/ai/ollama_client.py:176 |
+| `_is_refusal` | src/tessellate/ai/ollama_client.py:271 |
+| `_mark_down` | src/tessellate/ai/ollama_client.py:167 |
+| `_mark_up` | src/tessellate/ai/ollama_client.py:172 |
+| `_normalised_tool_calls` | src/tessellate/ai/ollama_client.py:275 |
+| `_note_failure` | src/tessellate/ai/ollama_client.py:254 |
+| `_quiet_key` | src/tessellate/ai/ollama_client.py:204 |
+| `_recovered_text_calls` | src/tessellate/ai/ollama_client.py:290 |
+| `_up_key` | src/tessellate/ai/ollama_client.py:224 |
 | `describe_http_error` | src/tessellate/ai/ollama_client.py:66 |
-| `forget_quiet` | src/tessellate/ai/ollama_client.py:238 |
-| `held_off` | src/tessellate/ai/ollama_client.py:188 |
-| `hold_off` | src/tessellate/ai/ollama_client.py:183 |
-| `is_quiet` | src/tessellate/ai/ollama_client.py:234 |
-| `mark_quiet` | src/tessellate/ai/ollama_client.py:205 |
-| `note_online` | src/tessellate/ai/ollama_client.py:242 |
-| `recently_up` | src/tessellate/ai/ollama_client.py:230 |
-| `remember_up` | src/tessellate/ai/ollama_client.py:225 |
+| `forget_quiet` | src/tessellate/ai/ollama_client.py:241 |
+| `held_off` | src/tessellate/ai/ollama_client.py:191 |
+| `hold_off` | src/tessellate/ai/ollama_client.py:186 |
+| `is_quiet` | src/tessellate/ai/ollama_client.py:237 |
+| `mark_quiet` | src/tessellate/ai/ollama_client.py:208 |
+| `note_online` | src/tessellate/ai/ollama_client.py:245 |
+| `recently_up` | src/tessellate/ai/ollama_client.py:233 |
+| `remember_up` | src/tessellate/ai/ollama_client.py:228 |
 
 ### src/tessellate/ai/open_acts.py (13)
 
@@ -23662,17 +23665,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_swapped_small` | src/tessellate/ai/spelling.py:723 |
 | `_two_letter_reading` | src/tessellate/ai/spelling.py:549 |
 | `_vowel_slip` | src/tessellate/ai/spelling.py:316 |
-| `_warm` | src/tessellate/ai/spelling.py:884 |
+| `_warm` | src/tessellate/ai/spelling.py:885 |
 | `_y_then_ending` | src/tessellate/ai/spelling.py:295 |
 | `_y_to_i` | src/tessellate/ai/spelling.py:465 |
-| `distance` | src/tessellate/ai/spelling.py:844 |
+| `distance` | src/tessellate/ai/spelling.py:845 |
 | `drop_stray` | src/tessellate/ai/spelling.py:780 |
 | `fix` | src/tessellate/ai/spelling.py:628 |
 | `is_word` | src/tessellate/ai/spelling.py:271 |
 | `rejoin` | src/tessellate/ai/spelling.py:751 |
 | `set_topic_source` | src/tessellate/ai/spelling.py:119 |
 | `split_run_on` | src/tessellate/ai/spelling.py:795 |
-| `warm_in_background` | src/tessellate/ai/spelling.py:871 |
+| `warm_in_background` | src/tessellate/ai/spelling.py:872 |
 
 ### src/tessellate/ai/starter_acts.py (31)
 
@@ -24245,9 +24248,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_window_said` | src/tessellate/ai/tool_say.py:385 |
 | `_written_rows` | src/tessellate/ai/tool_say.py:98 |
 | `count_word_of` | src/tessellate/ai/tool_say.py:327 |
-| `form_args` | src/tessellate/ai/tool_say.py:977 |
+| `form_args` | src/tessellate/ai/tool_say.py:979 |
 | `matched` | src/tessellate/ai/tool_say.py:171 |
-| `say` | src/tessellate/ai/tool_say.py:982 |
+| `say` | src/tessellate/ai/tool_say.py:984 |
 
 ### src/tessellate/ai/tool_say_links.py (16)
 
@@ -24621,12 +24624,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_confirm_move_notes` | src/tessellate/ai/tools/tool_run.py:26 |
 | `_fold_key` | src/tessellate/ai/tools/tool_run.py:89 |
 | `_precheck` | src/tessellate/ai/tools/tool_run.py:185 |
-| `_run_handler` | src/tessellate/ai/tools/tool_run.py:213 |
+| `_run_handler` | src/tessellate/ai/tools/tool_run.py:215 |
 | `_schema_key` | src/tessellate/ai/tools/tool_run.py:121 |
 | `check_arguments` | src/tessellate/ai/tools/tool_run.py:153 |
 | `confirm_label` | src/tessellate/ai/tools/tool_run.py:61 |
 | `example_arguments` | src/tessellate/ai/tools/tool_run.py:95 |
-| `execute_tool` | src/tessellate/ai/tools/tool_run.py:239 |
+| `execute_tool` | src/tessellate/ai/tools/tool_run.py:241 |
 
 ### src/tessellate/ai/tools/tool_schema.py (12)
 
@@ -24645,10 +24648,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `with_relation_types` | src/tessellate/ai/tools/tool_schema.py:50 |
 | `within_budget` | src/tessellate/ai/tools/tool_schema.py:251 |
 
-### src/tessellate/ai/tools/tool_sets.py (2)
+### src/tessellate/ai/tools/tool_sets.py (3)
 
 | Name | File:line |
 |---|---|
+| `off_pane` | src/tessellate/ai/tools/tool_sets.py:368 |
 | `tool_enabled` | src/tessellate/ai/tools/tool_sets.py:355 |
 | `web_barred` | src/tessellate/ai/tools/tool_sets.py:348 |
 
@@ -25073,14 +25077,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `transcribe_segments` | src/tessellate/ai/voice.py:190 |
 | `whisper_available` | src/tessellate/ai/voice.py:95 |
 
-### src/tessellate/ai/why.py (4)
+### src/tessellate/ai/why.py (5)
 
 | Name | File:line |
 |---|---|
-| `_answer_say` | src/tessellate/ai/why.py:77 |
-| `_search_say` | src/tessellate/ai/why.py:59 |
-| `_secs` | src/tessellate/ai/why.py:55 |
-| `lines` | src/tessellate/ai/why.py:89 |
+| `_answer_say` | src/tessellate/ai/why.py:79 |
+| `_search_say` | src/tessellate/ai/why.py:61 |
+| `_secs` | src/tessellate/ai/why.py:57 |
+| `lines` | src/tessellate/ai/why.py:105 |
+| `says_web_failed` | src/tessellate/ai/why.py:100 |
 
 ### src/tessellate/ai/wiring.py (3)
 
@@ -25203,18 +25208,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_agent_events` | src/tessellate/api/chat_agent.py:37 |
-| `_close_quietly` | src/tessellate/api/chat_agent.py:186 |
-| `_first_agent_event` | src/tessellate/api/chat_agent.py:98 |
-| `_refuse_failed` | src/tessellate/api/chat_agent.py:209 |
-| `_refuse_if_off` | src/tessellate/api/chat_agent.py:201 |
-| `_starter_read` | src/tessellate/api/chat_agent.py:29 |
-| `_stoppable` | src/tessellate/api/chat_agent.py:195 |
-| `_typed_tool_events` | src/tessellate/api/chat_agent.py:241 |
-| `_undo_steps` | src/tessellate/api/chat_agent.py:224 |
-| `consent_events` | src/tessellate/api/chat_agent.py:258 |
-| `run_card_events` | src/tessellate/api/chat_agent.py:230 |
-| `stop_when_gone` | src/tessellate/api/chat_agent.py:136 |
+| `_agent_events` | src/tessellate/api/chat_agent.py:38 |
+| `_close_quietly` | src/tessellate/api/chat_agent.py:195 |
+| `_first_agent_event` | src/tessellate/api/chat_agent.py:99 |
+| `_refuse_failed` | src/tessellate/api/chat_agent.py:218 |
+| `_refuse_if_off` | src/tessellate/api/chat_agent.py:210 |
+| `_starter_read` | src/tessellate/api/chat_agent.py:30 |
+| `_stoppable` | src/tessellate/api/chat_agent.py:204 |
+| `_typed_tool_events` | src/tessellate/api/chat_agent.py:250 |
+| `_undo_steps` | src/tessellate/api/chat_agent.py:233 |
+| `consent_events` | src/tessellate/api/chat_agent.py:267 |
+| `run_card_events` | src/tessellate/api/chat_agent.py:239 |
+| `stop_when_gone` | src/tessellate/api/chat_agent.py:137 |
 
 ### src/tessellate/api/chat_attach.py (21)
 
@@ -25376,12 +25381,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ChatResponse` | src/tessellate/api/chat_request.py:746 |
 | `ChatTurn` | src/tessellate/api/chat_request.py:73 |
 | `CommandRunBody` | src/tessellate/api/chat_request.py:849 |
-| `CompressBody` | src/tessellate/api/chat_request.py:951 |
+| `CompressBody` | src/tessellate/api/chat_request.py:953 |
 | `FollowupBody` | src/tessellate/api/chat_request.py:44 |
 | `PlanRun` | src/tessellate/api/chat_request.py:104 |
 | `RememberBody` | src/tessellate/api/chat_request.py:40 |
 | `ScreenBody` | src/tessellate/api/chat_request.py:117 |
-| `ToolExecuteBody` | src/tessellate/api/chat_request.py:957 |
+| `ToolExecuteBody` | src/tessellate/api/chat_request.py:959 |
 | `_StreamRequest` | src/tessellate/api/chat_request.py:782 |
 | `_Turn` | src/tessellate/api/chat_request.py:859 |
 | `_apply_open` | src/tessellate/api/chat_request.py:494 |
@@ -25395,12 +25400,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_chat_model_sees_images` | src/tessellate/api/chat_request.py:636 |
 | `_check_refs` | src/tessellate/api/chat_request.py:343 |
 | `_composed` | src/tessellate/api/chat_request.py:842 |
-| `_event` | src/tessellate/api/chat_request.py:893 |
+| `_event` | src/tessellate/api/chat_request.py:895 |
 | `_first_more_is_this` | src/tessellate/api/chat_request.py:386 |
 | `_image_caption_context` | src/tessellate/api/chat_request.py:659 |
 | `_in_full` | src/tessellate/api/chat_request.py:837 |
 | `_linked_labels` | src/tessellate/api/chat_request.py:61 |
-| `_meta_event` | src/tessellate/api/chat_request.py:897 |
+| `_meta_event` | src/tessellate/api/chat_request.py:899 |
 | `_named_note` | src/tessellate/api/chat_request.py:418 |
 | `_nothing_open` | src/tessellate/api/chat_request.py:551 |
 | `_open_surface` | src/tessellate/api/chat_request.py:482 |
@@ -25410,7 +25415,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_resolve_skill` | src/tessellate/api/chat_request.py:718 |
 | `_small_model_mode` | src/tessellate/api/chat_request.py:697 |
 | `_titled_note` | src/tessellate/api/chat_request.py:469 |
-| `_with_hunks_skipped` | src/tessellate/api/chat_request.py:983 |
+| `_with_hunks_skipped` | src/tessellate/api/chat_request.py:985 |
 | `take_up_offer` | src/tessellate/api/chat_request.py:450 |
 
 ### src/tessellate/api/chat_said.py (64)
@@ -25486,31 +25491,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_address` | src/tessellate/api/chat_service.py:492 |
-| `_answer_lines` | src/tessellate/api/chat_service.py:617 |
-| `_asked` | src/tessellate/api/chat_service.py:476 |
+| `_address` | src/tessellate/api/chat_service.py:495 |
+| `_answer_lines` | src/tessellate/api/chat_service.py:624 |
+| `_asked` | src/tessellate/api/chat_service.py:479 |
 | `_chat_images` | src/tessellate/api/chat_service.py:197 |
 | `_check_model_prose` | src/tessellate/api/chat_service.py:360 |
 | `_choose_events` | src/tessellate/api/chat_service.py:328 |
 | `_composed_chat` | src/tessellate/api/chat_service.py:207 |
 | `_ground_final` | src/tessellate/api/chat_service.py:389 |
-| `_guarded_slash_lines` | src/tessellate/api/chat_service.py:623 |
-| `_interactive_lines` | src/tessellate/api/chat_service.py:597 |
-| `_lines_for` | src/tessellate/api/chat_service.py:611 |
+| `_guarded_slash_lines` | src/tessellate/api/chat_service.py:630 |
+| `_interactive_lines` | src/tessellate/api/chat_service.py:604 |
+| `_lines_for` | src/tessellate/api/chat_service.py:618 |
 | `_offered_open` | src/tessellate/api/chat_service.py:283 |
 | `_plan_turn` | src/tessellate/api/chat_service.py:299 |
 | `_prepare` | src/tessellate/api/chat_service.py:61 |
 | `_prime_model_notes` | src/tessellate/api/chat_service.py:317 |
 | `_settle_turn` | src/tessellate/api/chat_service.py:429 |
-| `_skill_lines` | src/tessellate/api/chat_service.py:663 |
-| `_slash_lines` | src/tessellate/api/chat_service.py:637 |
-| `_stop_when_gone` | src/tessellate/api/chat_service.py:590 |
-| `_stream_lines` | src/tessellate/api/chat_service.py:448 |
+| `_skill_lines` | src/tessellate/api/chat_service.py:670 |
+| `_slash_lines` | src/tessellate/api/chat_service.py:644 |
+| `_stop_when_gone` | src/tessellate/api/chat_service.py:597 |
+| `_stream_lines` | src/tessellate/api/chat_service.py:451 |
 | `_stream_prepare` | src/tessellate/api/chat_service.py:243 |
-| `_stream_request` | src/tessellate/api/chat_service.py:515 |
+| `_stream_request` | src/tessellate/api/chat_service.py:518 |
 | `_unsaid_greeting` | src/tessellate/api/chat_service.py:419 |
 | `blocking_turn` | src/tessellate/api/chat_service.py:108 |
-| `stream_lines` | src/tessellate/api/chat_service.py:576 |
+| `stream_lines` | src/tessellate/api/chat_service.py:579 |
 
 ### src/tessellate/api/chat_service_assist.py (15)
 
@@ -25631,57 +25636,57 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_NoModel` | src/tessellate/api/chat_turn.py:135 |
-| `_chat_reply` | src/tessellate/api/chat_turn.py:88 |
-| `_checks_grounding` | src/tessellate/api/chat_turn.py:485 |
-| `_cited_scope` | src/tessellate/api/chat_turn.py:385 |
-| `_composed_support` | src/tessellate/api/chat_turn.py:448 |
-| `_composes_offline` | src/tessellate/api/chat_turn.py:207 |
-| `_detect_intent` | src/tessellate/api/chat_turn.py:42 |
-| `_empty_recall` | src/tessellate/api/chat_turn.py:511 |
-| `_engine_answers` | src/tessellate/api/chat_turn.py:495 |
-| `_facts_turn` | src/tessellate/api/chat_turn.py:582 |
-| `_find_act_facts` | src/tessellate/api/chat_turn.py:571 |
-| `_flush_held` | src/tessellate/api/chat_turn.py:673 |
-| `_fold_break` | src/tessellate/api/chat_turn.py:626 |
-| `_fold_event` | src/tessellate/api/chat_turn.py:635 |
-| `_frame_events` | src/tessellate/api/chat_turn.py:473 |
-| `_framed_scope` | src/tessellate/api/chat_turn.py:401 |
-| `_insight_level` | src/tessellate/api/chat_turn.py:219 |
-| `_insight_memory` | src/tessellate/api/chat_turn.py:364 |
-| `_is_composing` | src/tessellate/api/chat_turn.py:523 |
-| `_live_grounder` | src/tessellate/api/chat_turn.py:659 |
-| `_log_question` | src/tessellate/api/chat_turn.py:63 |
-| `_may_digest` | src/tessellate/api/chat_turn.py:378 |
-| `_meaning_loading` | src/tessellate/api/chat_turn.py:230 |
-| `_model_by_task` | src/tessellate/api/chat_turn.py:191 |
-| `_model_stream_events` | src/tessellate/api/chat_turn.py:282 |
-| `_names_a_note_word` | src/tessellate/api/chat_turn.py:777 |
-| `_not_again` | src/tessellate/api/chat_turn.py:453 |
-| `_note_kind` | src/tessellate/api/chat_turn.py:615 |
-| `_note_with_hint` | src/tessellate/api/chat_turn.py:746 |
-| `_notes_first` | src/tessellate/api/chat_turn.py:794 |
-| `_notes_messages` | src/tessellate/api/chat_turn.py:252 |
-| `_own_words` | src/tessellate/api/chat_turn.py:431 |
-| `_relay_events` | src/tessellate/api/chat_turn.py:687 |
-| `_said_plainly_instead` | src/tessellate/api/chat_turn.py:422 |
-| `_scrubbed_answer` | src/tessellate/api/chat_turn.py:681 |
-| `_searched_question` | src/tessellate/api/chat_turn.py:477 |
-| `_slot_cue` | src/tessellate/api/chat_turn.py:436 |
-| `_social_line` | src/tessellate/api/chat_turn.py:787 |
-| `_trim_answer` | src/tessellate/api/chat_turn.py:728 |
-| `_uncut` | src/tessellate/api/chat_turn.py:567 |
-| `_verdicts` | src/tessellate/api/chat_turn.py:352 |
-| `_visible_elsewhere` | src/tessellate/api/chat_turn.py:442 |
-| `_why` | src/tessellate/api/chat_turn.py:752 |
-| `_will_answer` | src/tessellate/api/chat_turn.py:537 |
-| `_with_frame` | src/tessellate/api/chat_turn.py:463 |
-| `model_chips` | src/tessellate/api/chat_turn.py:550 |
-| `model_may_run` | src/tessellate/api/chat_turn.py:171 |
-| `one_turn_models` | src/tessellate/api/chat_turn.py:182 |
-| `one_turn_provider` | src/tessellate/api/chat_turn.py:176 |
-| `save_power` | src/tessellate/api/chat_turn.py:154 |
-| `save_power_events` | src/tessellate/api/chat_turn.py:164 |
+| `_NoModel` | src/tessellate/api/chat_turn.py:136 |
+| `_chat_reply` | src/tessellate/api/chat_turn.py:89 |
+| `_checks_grounding` | src/tessellate/api/chat_turn.py:486 |
+| `_cited_scope` | src/tessellate/api/chat_turn.py:386 |
+| `_composed_support` | src/tessellate/api/chat_turn.py:449 |
+| `_composes_offline` | src/tessellate/api/chat_turn.py:208 |
+| `_detect_intent` | src/tessellate/api/chat_turn.py:43 |
+| `_empty_recall` | src/tessellate/api/chat_turn.py:512 |
+| `_engine_answers` | src/tessellate/api/chat_turn.py:496 |
+| `_facts_turn` | src/tessellate/api/chat_turn.py:583 |
+| `_find_act_facts` | src/tessellate/api/chat_turn.py:572 |
+| `_flush_held` | src/tessellate/api/chat_turn.py:676 |
+| `_fold_break` | src/tessellate/api/chat_turn.py:627 |
+| `_fold_event` | src/tessellate/api/chat_turn.py:638 |
+| `_frame_events` | src/tessellate/api/chat_turn.py:474 |
+| `_framed_scope` | src/tessellate/api/chat_turn.py:402 |
+| `_insight_level` | src/tessellate/api/chat_turn.py:220 |
+| `_insight_memory` | src/tessellate/api/chat_turn.py:365 |
+| `_is_composing` | src/tessellate/api/chat_turn.py:524 |
+| `_live_grounder` | src/tessellate/api/chat_turn.py:662 |
+| `_log_question` | src/tessellate/api/chat_turn.py:64 |
+| `_may_digest` | src/tessellate/api/chat_turn.py:379 |
+| `_meaning_loading` | src/tessellate/api/chat_turn.py:231 |
+| `_model_by_task` | src/tessellate/api/chat_turn.py:192 |
+| `_model_stream_events` | src/tessellate/api/chat_turn.py:283 |
+| `_names_a_note_word` | src/tessellate/api/chat_turn.py:781 |
+| `_not_again` | src/tessellate/api/chat_turn.py:454 |
+| `_note_kind` | src/tessellate/api/chat_turn.py:616 |
+| `_note_with_hint` | src/tessellate/api/chat_turn.py:749 |
+| `_notes_first` | src/tessellate/api/chat_turn.py:798 |
+| `_notes_messages` | src/tessellate/api/chat_turn.py:253 |
+| `_own_words` | src/tessellate/api/chat_turn.py:432 |
+| `_relay_events` | src/tessellate/api/chat_turn.py:690 |
+| `_said_plainly_instead` | src/tessellate/api/chat_turn.py:423 |
+| `_scrubbed_answer` | src/tessellate/api/chat_turn.py:684 |
+| `_searched_question` | src/tessellate/api/chat_turn.py:478 |
+| `_slot_cue` | src/tessellate/api/chat_turn.py:437 |
+| `_social_line` | src/tessellate/api/chat_turn.py:791 |
+| `_trim_answer` | src/tessellate/api/chat_turn.py:731 |
+| `_uncut` | src/tessellate/api/chat_turn.py:568 |
+| `_verdicts` | src/tessellate/api/chat_turn.py:353 |
+| `_visible_elsewhere` | src/tessellate/api/chat_turn.py:443 |
+| `_why` | src/tessellate/api/chat_turn.py:755 |
+| `_will_answer` | src/tessellate/api/chat_turn.py:538 |
+| `_with_frame` | src/tessellate/api/chat_turn.py:464 |
+| `model_chips` | src/tessellate/api/chat_turn.py:551 |
+| `model_may_run` | src/tessellate/api/chat_turn.py:172 |
+| `one_turn_models` | src/tessellate/api/chat_turn.py:183 |
+| `one_turn_provider` | src/tessellate/api/chat_turn.py:177 |
+| `save_power` | src/tessellate/api/chat_turn.py:155 |
+| `save_power_events` | src/tessellate/api/chat_turn.py:165 |
 
 ### src/tessellate/api/chat_turn_change.py (1)
 
@@ -27871,19 +27876,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `server_logs` | src/tessellate/api/routes_settings_logs.py:30 |
 | `stream_server_logs` | src/tessellate/api/routes_settings_logs.py:149 |
 
-### src/tessellate/api/routes_settings_memory.py (9)
+### src/tessellate/api/routes_settings_memory.py (10)
 
 | Name | File:line |
 |---|---|
 | `PreferenceBody` | src/tessellate/api/routes_settings_memory.py:41 |
 | `ProposalAnswer` | src/tessellate/api/routes_settings_memory.py:49 |
+| `_memory_block_chars` | src/tessellate/api/routes_settings_memory.py:94 |
 | `_preference_out` | src/tessellate/api/routes_settings_memory.py:65 |
-| `add_memory` | src/tessellate/api/routes_settings_memory.py:119 |
-| `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:156 |
-| `forget_memory` | src/tessellate/api/routes_settings_memory.py:211 |
-| `list_memory` | src/tessellate/api/routes_settings_memory.py:95 |
+| `add_memory` | src/tessellate/api/routes_settings_memory.py:125 |
+| `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:162 |
+| `forget_memory` | src/tessellate/api/routes_settings_memory.py:217 |
+| `list_memory` | src/tessellate/api/routes_settings_memory.py:101 |
 | `source_label` | src/tessellate/api/routes_settings_memory.py:55 |
-| `update_memory` | src/tessellate/api/routes_settings_memory.py:190 |
+| `update_memory` | src/tessellate/api/routes_settings_memory.py:196 |
 
 ### src/tessellate/api/routes_settings_transfer.py (31)
 
@@ -34073,7 +34079,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27463)
+## Tests (27479)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34088,7 +34094,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_accent_text.py | 3 |
 | tests/test_account.py | 19 |
 | tests/test_act_card_reopen.py | 24 |
+| tests/test_act_chatter_l347.py | 2 |
 | tests/test_act_claim_guard_1114.py | 8 |
+| tests/test_act_negatives_l348.py | 3 |
 | tests/test_act_parity_l288.py | 3 |
 | tests/test_act_phrasings_1030.py | 2 |
 | tests/test_activity.py | 12 |
@@ -34148,7 +34156,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_answer_support.py | 10 |
 | tests/test_answer_support_cleared.py | 1 |
 | tests/test_answer_trim.py | 3 |
-| tests/test_answer_versions_l165.py | 8 |
+| tests/test_answer_versions_l165.py | 9 |
 | tests/test_answer_voice.py | 5 |
 | tests/test_answered_by_served.py | 3 |
 | tests/test_apg_comparison_p12.py | 7 |
@@ -34483,7 +34491,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_char_docreader_read_and_store.py | 12 |
 | tests/test_char_embedswitch_swap.py | 5 |
 | tests/test_char_entity_page.py | 5 |
-| tests/test_char_execute_tool.py | 11 |
+| tests/test_char_execute_tool.py | 12 |
 | tests/test_char_extract_converted.py | 12 |
 | tests/test_char_extras_frozen_remove.py | 6 |
 | tests/test_char_facts_run.py | 7 |
@@ -36357,7 +36365,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_meeting_undo.py | 2 |
 | tests/test_meetings_644.py | 23 |
 | tests/test_meetings_languages.py | 5 |
-| tests/test_memory_stream.py | 22 |
+| tests/test_memory_stream.py | 23 |
 | tests/test_mention_link_names.py | 4 |
 | tests/test_mentions_1487.py | 5 |
 | tests/test_menu_check_row_floor_l84.py | 1 |
@@ -36397,7 +36405,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_model_offer.py | 2 |
 | tests/test_model_sees_links_l101.py | 4 |
 | tests/test_model_sizes.py | 5 |
-| tests/test_model_specs.py | 18 |
+| tests/test_model_specs.py | 19 |
 | tests/test_model_threads_l_chat_277.py | 3 |
 | tests/test_model_writes_facts_1027.py | 27 |
 | tests/test_models_api.py | 51 |
@@ -37011,6 +37019,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_remote_image_note_1029.py | 5 |
 | tests/test_render_blocking_css_l_general_60.py | 5 |
 | tests/test_repair_ladder_surfaces_l209.py | 4 |
+| tests/test_repeated_word_cost_l364.py | 2 |
 | tests/test_reply_cards.py | 14 |
 | tests/test_reply_variety.py | 11 |
 | tests/test_repo_ask_history.py | 3 |
@@ -37635,6 +37644,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_vscode_extension.py | 5 |
 | tests/test_vscode_extension_editors.py | 4 |
 | tests/test_vscode_extension_routes.py | 9 |
+| tests/test_wait_heartbeat_l357.py | 2 |
 | tests/test_wait_helper_772.py | 3 |
 | tests/test_waiting_cards.py | 4 |
 | tests/test_warm12_1101.py | 10 |
@@ -37829,6 +37839,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_web_down_notes_l217.py | 4 |
 | tests/test_web_engine_memory.py | 2 |
 | tests/test_web_engine_notice.py | 4 |
+| tests/test_web_failed_line_l350.py | 3 |
 | tests/test_web_reader_site_builders.py | 4 |
 | tests/test_web_reply_meta_1550.py | 1 |
 | tests/test_web_result_highlight.py | 7 |
@@ -38340,12 +38351,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:180 |
+| Needs hardware | docs/roadmap/LEDGER.md:171 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:176 |
+| Owner calls | docs/roadmap/LEDGER.md:167 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38526,7 +38537,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:185 |
+| Plan session briefs | docs/roadmap/LEDGER.md:176 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38588,25 +38599,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:37 |
-| chat | docs/roadmap/LEDGER.md:201 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:285 |
-| documents | docs/roadmap/LEDGER.md:85 |
-| documents | docs/roadmap/LEDGER.md:225 |
-| general | docs/roadmap/LEDGER.md:146 |
+| chat | docs/roadmap/LEDGER.md:192 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:276 |
+| documents | docs/roadmap/LEDGER.md:76 |
+| documents | docs/roadmap/LEDGER.md:216 |
+| general | docs/roadmap/LEDGER.md:137 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:189 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:297 |
+| graph | docs/roadmap/LEDGER.md:180 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:288 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:101 |
-| mindmap | docs/roadmap/LEDGER.md:237 |
-| timeline | docs/roadmap/LEDGER.md:142 |
-| timeline | docs/roadmap/LEDGER.md:261 |
-| ui-modernisation | docs/roadmap/LEDGER.md:103 |
-| ui-modernisation | docs/roadmap/LEDGER.md:249 |
-| whiteboard | docs/roadmap/LEDGER.md:77 |
-| whiteboard | docs/roadmap/LEDGER.md:213 |
-| world-class | docs/roadmap/LEDGER.md:144 |
-| world-class | docs/roadmap/LEDGER.md:273 |
+| mindmap | docs/roadmap/LEDGER.md:92 |
+| mindmap | docs/roadmap/LEDGER.md:228 |
+| timeline | docs/roadmap/LEDGER.md:133 |
+| timeline | docs/roadmap/LEDGER.md:252 |
+| ui-modernisation | docs/roadmap/LEDGER.md:94 |
+| ui-modernisation | docs/roadmap/LEDGER.md:240 |
+| whiteboard | docs/roadmap/LEDGER.md:68 |
+| whiteboard | docs/roadmap/LEDGER.md:204 |
+| world-class | docs/roadmap/LEDGER.md:135 |
+| world-class | docs/roadmap/LEDGER.md:264 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |
