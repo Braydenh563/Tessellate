@@ -114,7 +114,7 @@ const { items, list, win } = make(100);
 win.add(list, items, (item, i) => i < 2);
 list.kids.forEach((k, i) => { k.top = i * 100; k.height = 90; });          // the window is 0..800
 const near = [list.kids[40], list.kids[10], list.kids[9], list.kids[12]];  // 9 and 10 are the nearest
-io.cb(near.map((target) => ({ target, isIntersecting: true, boundingClientRect: { top: 0, height: 90 } })));
+io.cb(near.map((target) => ({ target, isIntersecting: true, boundingClientRect: target.getBoundingClientRect() })));
 const afterCallback = built.length;                                          // nothing built in the callback
 const order = [];
 let frames_run = 0;
@@ -135,10 +135,10 @@ const { items, list, win } = make(100);
 win.add(list, items, (item, i) => i < 2);
 list.kids.forEach((k, i) => { k.top = i * 100; k.height = 90; });
 const far = list.kids[60];                       // 6,000 px down: past the margin
-io.cb([{ target: far, isIntersecting: true, boundingClientRect: { top: 0, height: 90 } }]);
+io.cb([{ target: far, isIntersecting: true, boundingClientRect: far.getBoundingClientRect() }]);
 runFrame();
 const dropped = built.length === 2;
-io.cb([{ target: list.kids[5], isIntersecting: true, boundingClientRect: { top: 0, height: 90 } }]);
+io.cb([{ target: list.kids[5], isIntersecting: true, boundingClientRect: list.kids[5].getBoundingClientRect() }]);
 win.stop();
 runFrame();
 process.stdout.write(JSON.stringify({ dropped, built: built.length }));

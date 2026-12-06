@@ -534,6 +534,13 @@ onSurface("timeline", () => {
     sentinel.observe(more);
   }, { root: $("timeline-scroll"), rootMargin: "0px 0px 600px 0px" });
   sentinel.observe(more);
+  //: While the feed scrolls the row hover fade and the breathing marks hold: they restyled every frame (L-general-160).
+  let still = 0;
+  const hold = (on) => { $("timeline-scroll").toggleAttribute("data-feed-scrolling", on); for (const art of document.querySelectorAll(".emblem-art")) art.classList.toggle("is-held", on); };
+  $("timeline-scroll").addEventListener("scroll", () => {
+    if (!still) hold(true); else clearTimeout(still);
+    still = setTimeout(() => { still = 0; hold(false); }, 150);
+  }, { passive: true });
   //: The popover is wired once and its trigger is static markup. The grid is
   //: built by the shell's `_beforeOpen`, so it is placed at its real size; a
   //: listener on the button never ran, because the shared capture listener in

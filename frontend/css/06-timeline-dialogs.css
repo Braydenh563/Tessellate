@@ -169,6 +169,13 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
 }
+/* The hover fade stands down while the feed scrolls (timeline-scrubber.js): rows sliding under a
+   resting pointer each eased their ground over ten frames, a style recalc and a page repaint every frame of a
+   wheel scroll (L-general-160). The built rows only, never `li`: the feed's row shells are `li`s too. A name of its
+   own: Blink keys invalidation by attribute name, and the page's `data-scrolling` rules name `li`. */
+.timeline-scroll[data-feed-scrolling] .timeline-row {
+  transition: none;
+}
 .timeline-feed .timeline-row:hover {
   background: var(--surface-2);
   border-color: var(--divider);
