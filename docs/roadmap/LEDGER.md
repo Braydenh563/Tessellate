@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,15 +17,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 8 | 0 | 0 | 0 | 8 |
+| all | 0 | 6 | 0 | 0 | 0 | 6 |
 
 ## graph
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
 - [ ] **L-graph-53** `graph` open, M: Graph Trace 'Generate from path' does not work well with the composer: make the generated text useful. From accounting U6, owner report. Evidence: L-graph-22 fixed only the Generate from path button look
 
 ## chat
-- [ ] **L-chat-373** `chat` open, S: count_notes with a private-marker query reports the total as matches: count only matches, private excluded. From accounting U4. Evidence: count_notes with a private-marker query returns the total (6) as matches
-- [ ] **L-chat-374** `chat` open, M: Real-model eval: the diagram ask box fails on a chart kind; reproduce with llama-dev.sh and fix. From accounting U7, owner eval run 11-29. Evidence: tests/test_diagram_ask_charts_l_documents_86.py::test_a_real_model_answers_the_ask_box_on_each_chart_kind failed with the real model
 
 ## whiteboard
 

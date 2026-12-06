@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The diagram ask box keeps a pie value written as a percent and a Gantt task hung under the title. L-chat-374.
+- Count_notes takes a query and counts matches only, private excluded. L-chat-373.
 - L-ui-modernisation-385, 386: sheet stacking measured, not a defect; order pinned by a live test. L-ui-modernisation-385.
 - L-ui-modernisation-385, 386: sheet stacking measured, not a defect; order pinned by a live test. L-ui-modernisation-386.
 - The month-summary test reads the activity recap's head. L-chat-337.
