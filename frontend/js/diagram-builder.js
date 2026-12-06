@@ -324,18 +324,7 @@
       });
     }
     items.push(...(diagramModel.style?.items?.(S, helpers, key) || []));
-    //: A row that cannot act is dimmed and its title says why (L-documents-170); a click still says it in the live line.
-    const kept = key[0] === "k";
-    const hold = "A kept line stays where it is.";
-    const step = (dir) => (kept ? hold : ((w) => (w ? `It ${w}.` : ""))(diagramModel.outline?.whyNot(S.m, key, dir) || ""));
-    const can = (op) => !kept && op(structuredClone(S.m), key);
-    const rows = [
-      ["ph:arrow-up Move up", () => stepBlock(S, key, -1), step(-1)],
-      ["ph:arrow-down Move down", () => stepBlock(S, key, 1), step(1)],
-      ["ph:arrow-line-right Nest into the group above", () => nestBlock(S, key, true), kept ? hold : can(diagramOps.nest) ? "" : "There is no group just above to nest into."],
-      ["ph:arrow-line-left Lift out of its group", () => nestBlock(S, key, false), kept ? hold : can(diagramOps.lift) ? "" : "It is not inside a group."],
-    ];
-    for (const [label, run, why] of rows) items.push({ label, run: why ? () => say(S, why) : run, disabled: Boolean(why), title: why || undefined, group: "move" });
+    items.push(...diagramModel.outline.moveRows(S, helpers, key));
     items.push({ label: isNode ? "ph:trash Delete" : "ph:trash Delete group", danger: true, run: () => removeBlock(S, key), group: "end" });
     return items;
   }
@@ -435,13 +424,7 @@
 
   const stepBlock = (S, key, dir) => key[0] !== "k" && diagramModel.outline.move(S, helpers, key, dir);
 
-  function nestBlock(S, key, into) {
-    if (key[0] === "k") return;
-    const ok = into ? diagramOps.nest(S.m, key) : diagramOps.lift(S.m, key);
-    if (!ok) return say(S, into ? "There is no group just above to nest into." : `${nameOf(S, key)} is not inside a group.`);
-    const parent = diagramOps.parentOf(S.m, key);
-    commit(S, into ? `Nested ${nameOf(S, key)} into ${nameOf(S, diagramOps.key("g", parent))}.` : `Lifted ${nameOf(S, key)} out.`);
-  }
+  const nestBlock = (S, key, into) => diagramModel.outline.nest(S, helpers, key, into);
 
   function removeBlock(S, key) {
     if (key[0] === "k") return;

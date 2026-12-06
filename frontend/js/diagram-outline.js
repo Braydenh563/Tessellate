@@ -136,6 +136,29 @@
     h.commit(S, `Moved ${name} ${dir < 0 ? "up" : "down"}.`);
   }
 
+  //: Alt+Right and Alt+Left, and their menu rows: into the group above, or out of its group (moved here from the builder's size budget).
+  function nest(S, h, key, into) {
+    if (key[0] === "k") return;
+    const ops = diagramModel.ops;
+    if (!(into ? ops.nest(S.m, key) : ops.lift(S.m, key))) return h.say(S, into ? "There is no group just above to nest into." : `${h.name(S, key)} is not inside a group.`);
+    h.commit(S, into ? `Nested ${h.name(S, key)} into ${h.name(S, ops.key("g", ops.parentOf(S.m, key)))}.` : `Lifted ${h.name(S, key)} out.`);
+  }
+
+  //: The four move rows of a block's menu (L-documents-170): a row that cannot act is dimmed and its title says why; a click still says it in the live line.
+  function moveRows(S, h, key) {
+    const kept = key[0] === "k";
+    const hold = "A kept line stays where it is.";
+    const step = (dir) => (kept ? hold : ((w) => (w ? `It ${w}.` : ""))(whyNot(S.m, key, dir)));
+    const can = (op) => !kept && op(structuredClone(S.m), key);
+    const rows = [
+      ["ph:arrow-up Move up", () => move(S, h, key, -1), step(-1)],
+      ["ph:arrow-down Move down", () => move(S, h, key, 1), step(1)],
+      ["ph:arrow-line-right Nest into the group above", () => nest(S, h, key, true), kept ? hold : can(diagramModel.ops.nest) ? "" : "There is no group just above to nest into."],
+      ["ph:arrow-line-left Lift out of its group", () => nest(S, h, key, false), kept ? hold : can(diagramModel.ops.lift) ? "" : "It is not inside a group."],
+    ];
+    return rows.map(([label, run, why]) => ({ label, run: why ? () => h.say(S, why) : run, disabled: Boolean(why), title: why || undefined, group: "move" }));
+  }
+
   //: A grip dropped before or after the block the arrows put right next to it: the same swap, since moving it in the source alone changes nothing drawn.
   function drop(m, key, { op, key: over }) {
     const [from, to] = op === "before" ? [over.slice(2), key.slice(2)] : [key.slice(2), over.slice(2)];
@@ -153,5 +176,5 @@
     h.commit(S, `Boxed ${h.name(S, key)}. Rename the box to say what it holds.`);
   }
 
-  diagramModel.outline = { order, offer, stuck, swap, move, whyNot, drop, tail, box };
+  diagramModel.outline = { order, offer, stuck, swap, move, whyNot, nest, moveRows, drop, tail, box };
 })();

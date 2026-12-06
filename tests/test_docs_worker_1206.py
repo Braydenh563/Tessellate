@@ -49,9 +49,10 @@ console.log(JSON.stringify([w("n:A", -1), w("n:C", 1), w("n:B", -1), w("n:B", 1)
 
 
 def test_the_block_menu_dims_rows_that_cannot_act():
-    builder = (JS / "diagram-builder.js").read_text(encoding="utf-8")
-    assert "disabled: Boolean(why), title: why || undefined" in builder
-    assert "There is no group just above to nest into." in builder and "It is not inside a group." in builder
+    outline = (JS / "diagram-outline.js").read_text(encoding="utf-8")
+    assert "disabled: Boolean(why), title: why || undefined" in outline
+    assert "There is no group just above to nest into." in outline and "It is not inside a group." in outline
+    assert "outline.moveRows(S, helpers, key)" in (JS / "diagram-builder.js").read_text(encoding="utf-8")
 
 
 @needs_node
