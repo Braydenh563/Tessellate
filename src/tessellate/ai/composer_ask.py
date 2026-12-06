@@ -227,7 +227,8 @@ def what_is(text: str) -> str:
 
 _RECAP_PERIOD = lazy_compile(
     r"^(?:please\s+)?(?:sum up|summari[sz]e|recap|round up|give me a (?:summary|recap) of)\s+(?:my\s+)?(?:notes\s+(?:from|in|of)\s+)?(?:the\s+)?"
-    r"(?:(?P<m>january|february|march|april|may|june|july|august|september|october|november|december)|(?P<r>(?:this|last|past)\s+(?:week|month|year)|yesterday|today))\s*[?.!]*$",
+    #: Month names only: "summarise this week" is the week in review (`review_words`, audit 2 G4), as "summarise my week" is.
+    r"(?P<m>january|february|march|april|may|june|july|august|september|october|november|december)\s*[?.!]*$",
     re.I,
 )
 
@@ -237,7 +238,7 @@ def recap_as_recall(text: str) -> str:
     found = _RECAP_PERIOD.match(text.strip())
     if not found:
         return text
-    return f"what did I write in {found.group('m')}" if found.group("m") else f"what did I write {found.group('r')}"
+    return f"what did I write in {found.group('m')}"
 
 
 def rephrase(question: str) -> str:
