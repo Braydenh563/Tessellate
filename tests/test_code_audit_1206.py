@@ -209,3 +209,11 @@ def test_the_split_half_has_its_own_find():
     at = ide.index("function docIdeToggleSplit")
     body = ide[at : at + 4500]
     assert "CM.search.search({ top: true })" in body and "...CM.search.searchKeymap" in body
+
+
+def test_the_find_panel_says_which_match_it_is_on():
+    """L-documents-161: the panel read "4 matches" and never "2 of 4"."""
+    text = frontend_text("documents-cm-load.js")
+    at = text.index("function docSearchCountText")
+    assert "`${at} of ${n}`" in text[at : at + 1100]
+    assert "!update.docChanged && !update.selectionSet" in text

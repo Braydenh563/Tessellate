@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: the code find panel says which match it is on, such as 2 of 4 (L-documents-161).
 - Fixed: Ctrl+F in the second half of a split code view opens find there, not in the first half (L-documents-160).
 - Fixed: the Insert today's date command no longer shows a fixed example date in its name (L-documents-159).
 - Fixed: a code file's shortcut sheet and command palette no longer list prose commands that do nothing there (L-documents-158).
