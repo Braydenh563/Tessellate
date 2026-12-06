@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Span pinning split out of _pin. L-chat-331.
+- The pet-by-kind rewrite in its own module. L-chat-329.
+- Quoted spans are the note's own words, with a fixture lint. L-chat-330.
 - The Diagram builder's doors compile Mermaid on intent. L-ui-modernisation-345.
 - A note's Edit button warms the editor's bundle and engine. L-ui-modernisation-335.
 - Graph, library and the editor warm on intent, never in idle. L-general-154.
