@@ -21,7 +21,7 @@ from itertools import chain
 from sqlalchemy.orm import Session
 
 from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import cite_marks, composer_story, consent, recognise, timetravel
+from tessellate.ai import cite_marks, composer_story, consent, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
@@ -439,9 +439,12 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     #: A model that wrote a counted answer's words still gets its panel
     #: (INBOX 1300 C06; decision 75: the panel assists, the model leads).
     yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds))
+    if t.web_failed and t.answer_text and not why.says_web_failed(t.answer_text):
+        t.answer_text += f"\n\n{why.WEB_FAILED_LINE}"
+        yield _event({"type": "answer", "delta": f"\n\n{why.WEB_FAILED_LINE}"})
     if t.answer_text:
         t.marks["done"] = time.perf_counter() - t.started
-        yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text)})
+        yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})
 
 

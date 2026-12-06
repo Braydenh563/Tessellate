@@ -23,6 +23,7 @@ from tessellate.ai import composer_dialogue, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.ai.tools._common import ONLINE_TOOLS
 from tessellate.api import chat_degrade
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_pool import _Found
@@ -623,6 +624,8 @@ def _fold_break(t: _Turn, kind: str, payload: dict) -> None:
     """A tool or step event ends the paragraph; a tool's touched notes are kept."""
     t.in_prose = False
     if kind == "tool":
+        if payload.get("ok") is False and payload.get("tool") in ONLINE_TOOLS:
+            t.web_failed = t.web_failed or str(payload.get("error") or "the web could not be reached")
         for item in payload.get("touched") or []:
             if item.get("kind") == "note" and isinstance(item.get("id"), int):
                 t.touched_note_ids.append(item["id"])
@@ -745,7 +748,7 @@ def _note_with_hint(note: dict) -> str:
     return f"{note.get('content') or ''}{librarian._dates_hint(note)}"
 
 
-def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_running, shape, marks, text="") -> list[dict]:
+def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_running, shape, marks, text="", web_failed="") -> list[dict]:
     """B30's lines for this turn (`ai/why.py`). A note the answer links is a
     note it used, whether or not retrieval or a grounding row counted it
     (audit 1028 E72: a summary read its note and said "nothing matched")."""
@@ -764,6 +767,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         loading=bool(prepared.get("meaning_loading")),
         read_by=str(prepared.get("read_by") or ""),
         marks=marks,
+        web_failed=web_failed,
     )
 
 
