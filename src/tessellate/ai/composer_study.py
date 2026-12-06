@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_cards, composer_frame, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
 from tessellate.ai.composer_decks import (
     _RETRY,
@@ -203,17 +203,6 @@ def _too_little(note: dict) -> str:
 _SUMMARY_CAP = 6
 
 
-def _without_name(note: dict, body: str) -> str:
-    """`body` without the words the note is named by, so a line shows the rest, not the same words again (L-chat-333)."""
-    untitled = composer_frame.link_text(note) != composer_frame.note_title(note)
-    body = body or (" ".join(str(note.get("content") or "").split()) if untitled else "")
-    name = composer_frame.clipped_words(note).rstrip("…") if untitled else composer_frame.note_title(note)
-    if name and body.lower().startswith(name.lower()):
-        body = body[len(name):].lstrip(" .:-,;")
-        body = body[:1].upper() + body[1:]
-    return body + "." if body and body[-1] not in ".!?”\"" else body
-
-
 def _summary_line(note: dict) -> str:
     """One note's bullet in a several-notes summary."""
     #: One sentence a section drops a short note's second fact (the date
@@ -224,7 +213,7 @@ def _summary_line(note: dict) -> str:
         parts = study.summary(str(note.get("content") or ""), 1)
     body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
     body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
-    body = _without_name(note, body)
+    body = composer_frame.name_rest(note, body)
     return f"- {_link(note)}: {body or 'Only a title, nothing more to say.'}"
 
 
@@ -234,7 +223,7 @@ def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     #: One ranking rule (L-chat-318): the note titled for the subject first, then the rest as they came;
     #: the cap cuts the tail of that order, never the oldest, defining note.
     if subject:
-        notes = sorted(notes, key=lambda n: subject.lower() not in composer_frame.note_title(n).lower())
+        notes = composer_rank.ranked(notes, subject)
     shown = notes[:_SUMMARY_CAP]
     #: The head counts the list below it (L-chat-334): "7 notes match" over six paragraphs disagreed.
     if len(notes) > len(shown):

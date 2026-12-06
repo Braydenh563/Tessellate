@@ -347,32 +347,18 @@ def _titled(title: str) -> str:
 _CLIP_WORDS = 6
 
 
-#: A stop after one of these is part of the word, not the end of a clause.
-_ABBREVIATIONS = frozenset("dr mr mrs ms st vs etc approx cf prof jr sr no".split())
 #: A list, task or heading mark at the start of a line: not part of its words.
 _LINE_MARK = lazy_compile(r"(?:#{1,6}[ \t]+|[-*+][ \t]+|\d{1,3}[.)][ \t]+)?(?:\[[ xX]\][ \t]+)?")
 
 
-def _clause_end(first: str) -> int:
-    """Where the first clause of a line ends: at a semicolon or sentence stop
-    followed by a space, but not after an abbreviation ("Dr. Smith") or a
-    single initial ("J. Smith"). A comma does not end it: "Here are some
-    refined, non-corny lines" is not named "Here are some refined" (1420)."""
-    for found in re.finditer(r"(?<=\w)[;.!?](?=\s|$)", first):
-        word = first[: found.start()].rsplit(None, 1)[-1].lower()
-        if found.group() == "." and (word in _ABBREVIATIONS or len(word) == 1 or "." in word):
-            continue
-        return found.start()
-    return len(first)
-
-
 def clipped_words(note: dict) -> str:
-    """The first clause of a title-less note, six words at most, cut with an
+    """The first line of a title-less note, six words at most, cut with an
     ellipsis, unquoted ("Dentist said to floss more and…"); "" for a note
-    with no words. The chip and the link text quote it themselves."""
+    with no words. The chip and the link text quote it themselves. Six words,
+    never the first sentence (owner decision, L-chat-333): "gym today. bench
+    60 kg" and "gym today. squats 80 kg" were two notes both named “gym today”."""
     first = _first_line(str(note.get("content") or "").strip())
-    first = _LINE_MARK.sub("", first, count=1).strip()
-    words = first[: _clause_end(first)].split()
+    words = _LINE_MARK.sub("", first, count=1).strip().split()
     said = " ".join(words[:_CLIP_WORDS]).rstrip(",;:")
     return said + ("…" if len(words) > _CLIP_WORDS else "") if said else ""
 
@@ -386,6 +372,20 @@ def without_own_day(name: str) -> str:
     """`name` without the note's own "today" ("Pottery: trimmed my first bowl"),
     unchanged when nothing else would be left."""
     return " ".join(_OWN_DAY.sub("", name).split()).replace(" ”", "”").replace("“ ", "“") or name
+
+
+def name_rest(note: dict, body: str) -> str:
+    """`body` without the words the note is named by, so a line after the name shows the rest, not the same
+    words again (L-chat-333): one rule for a summary line and a recap row."""
+    untitled = link_text(note) != note_title(note)
+    body = body or (" ".join(str(note.get("content") or "").split()) if untitled else "")
+    name = clipped_words(note).rstrip("…") if untitled else note_title(note)
+    if name and body.lower().startswith(name.lower()):
+        #: A name cut mid-sentence is carried on ("…sore."), a name that ends a sentence is followed by the next.
+        mid = untitled and body[len(name):len(name) + 1] not in ".!?:;"
+        body = body[len(name):].lstrip(" .:-,;")
+        body = ("…" + body if mid else body[:1].upper() + body[1:]) if body else ""
+    return body + "." if body and body[-1] not in ".!?”\"" else body
 
 
 def link_text(note: dict) -> str:

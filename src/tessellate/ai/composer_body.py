@@ -14,7 +14,7 @@ import contextvars
 import re
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_sides, factgraph, composer_versus, question_noise, recognise as rec, utilities, when as when_words
+from tessellate.ai import composer_frame, composer_rank, composer_sides, factgraph, composer_versus, question_noise, recognise as rec, utilities, when as when_words
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
@@ -244,7 +244,7 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
     what came before by how it relates to it (also, later, separately), each
     topic its own paragraph. Prose only: a list item quoted inside a sentence
     loses the list that gave it its meaning."""
-    rest = _with_context(out, [s for s in rest if s.kind == "prose" or s.kind.startswith("picture")])
+    rest = composer_rank.worded(_with_context(out, [s for s in rest if s.kind == "prose" or s.kind.startswith("picture")]), out.views)
     if not rest:
         return
     units = [sorted((s for s in rest if s.note_id == i), key=lambda s: s.order) for i in _by_note(rest)]
@@ -254,9 +254,10 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
         for g, unit in enumerate(group):
             #: Two notes to a paragraph at most: a topic's paragraph that runs
             #: on through five notes reads as a wall.
-            out.t("space" if g % 2 else "para")
             view = out.views[unit[0].note_id]
             relation = _relation(out, meaning, unit[0], said or [lead], lead)
+            #: Another subject starts its own paragraph, no connector; its citation names it (L-chat-332).
+            out.t("space" if g % 2 and relation != "separately" else "para")
             _other(out, unit, relation, used, terms, f"{question}:{view.id}", view.written)
             out.cite(view)
             said.extend(unit)
@@ -300,9 +301,7 @@ def _joiners(relation: str, first: Sentence) -> list[str]:
     (INBOX 741). A joiner for the same subject only where the quote can
     follow it after a comma: "On top of that: Subject: ..." is two colons
     and no sentence."""
-    if relation != "also":
-        return ["separately", "elsewhere", "another_note"]
-    return ["", "and_join", "on_top"] if _lowered(first) else [""]
+    return ["", "and_join", "on_top"] if relation == "also" and _lowered(first) else [""]
 
 
 #: A sentence that names its own date ("on 3 October", "11 November"), which the day it was written must not stand in front of.
@@ -891,7 +890,7 @@ def _status_body(out: _Answer, chosen: list[Sentence], terms: list[str], questio
         out.t("latest_undated")
         _quotes(out, same or [lead], terms)
     out.cite(view)
-    _earlier(out, [s for s in ordered if s.note_id != lead.note_id and s.key not in skip], terms)
+    _earlier(out, composer_rank.worded([s for s in ordered if s.note_id != lead.note_id and s.key not in skip], out.views), terms)
     return lead
 
 
@@ -918,17 +917,19 @@ def _broad_body(
     firsts = _broad_pool(out, chosen, terms)
     rank = centrality(firsts, meaning)
     stems = {_stem(t) for t in terms}
-    #: The note named for the subject leads ("Sourdough log" for
-    #: sourdough); among the rest, the sentence the others lean towards.
+    #: One ranking rule (composer_rank, L-chat-318) picks the lead ("Sourdough log" for sourdough;
+    #: never a title-only note); among equals, the sentence the others lean towards.
+    tiers = {s.note_id: composer_rank.tier(out.views[s.note_id].note, " ".join(terms)) for s in firsts}
     lead = max(
         firsts,
-        key=lambda s: (bool(stems) and stems <= out.views[s.note_id].title_words, rank.get(s.key, 0.0) * s.score, -s.rank),
+        key=lambda s: (-tiers[s.note_id], bool(stems) and stems <= out.views[s.note_id].title_words, rank.get(s.key, 0.0) * s.score, -s.rank),
     )
     if not _mentions(out, question, terms, list(out.views.values())):
         _summary(out, question, terms, firsts)
     more = _topic_extras(out, firsts, stems)
     _lead_block(out, shape, lead, [lead] + [s for s in more if s.note_id == lead.note_id], terms, question)
-    _others(out, meaning, lead, [s for s in firsts + more if s.note_id != lead.note_id and s.key not in skip], terms, question)
+    rest = [s for s in firsts + more if s.note_id != lead.note_id and s.key not in skip]
+    _others(out, meaning, lead, sorted(rest, key=lambda s: tiers.get(s.note_id, 3)), terms, question)
     return lead
 
 
@@ -965,6 +966,8 @@ def _body(
             return listed
     if broad:
         return _broad_body(out, shape, chosen, terms, question, meaning, skip)
+    #: A topic asked by its name leads with the note named for it (L-chat-318); a fact shape keeps its best sentence.
+    chosen = composer_rank.by_tier(chosen, out.views, terms) if shape == "what" else chosen
     lead = chosen[0]
     _lead_block(out, shape, lead, chosen, terms, question)
     rest = [s for s in chosen if s.note_id != lead.note_id and s.key not in skip]

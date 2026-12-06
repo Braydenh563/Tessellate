@@ -2,7 +2,11 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
+<<<<<<< HEAD
 Counts: frontend functions 9549, frontend ids 2925, CSS sections 557, backend routes 796, backend modules 13170, test files 3911, tests 27712, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+=======
+Counts: frontend functions 9535, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13138, test files 3894, tests 27646, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+>>>>>>> origin/worker-r5-ca
 
 ## Frontend functions (9549)
 
@@ -16923,7 +16927,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
+<<<<<<< HEAD
 ## Backend modules (13170)
+=======
+## Backend modules (13138)
+>>>>>>> origin/worker-r5-ca
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18013,11 +18021,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
+<<<<<<< HEAD
 | `_a_schedule_day` | src/tessellate/ai/composer_body.py:1141 |
 | `_asked_span` | src/tessellate/ai/composer_body.py:717 |
 | `_body` | src/tessellate/ai/composer_body.py:947 |
 | `_broad_body` | src/tessellate/ai/composer_body.py:915 |
 | `_broad_pool` | src/tessellate/ai/composer_body.py:844 |
+=======
+| `_a_schedule_day` | src/tessellate/ai/composer_body.py:1144 |
+| `_asked_span` | src/tessellate/ai/composer_body.py:714 |
+| `_body` | src/tessellate/ai/composer_body.py:947 |
+| `_broad_body` | src/tessellate/ai/composer_body.py:912 |
+| `_broad_pool` | src/tessellate/ai/composer_body.py:841 |
+>>>>>>> origin/worker-r5-ca
 | `_by_exact_title` | src/tessellate/ai/composer_body.py:440 |
 | `_by_note` | src/tessellate/ai/composer_body.py:237 |
 | `_by_opening` | src/tessellate/ai/composer_body.py:449 |
@@ -18030,10 +18046,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_compare_lead` | src/tessellate/ai/composer_body.py:515 |
 | `_compare_opening` | src/tessellate/ai/composer_body.py:613 |
 | `_compare_shares` | src/tessellate/ai/composer_body.py:594 |
+<<<<<<< HEAD
 | `_compare_side` | src/tessellate/ai/composer_body.py:659 |
 | `_confirmed_lead` | src/tessellate/ai/composer_body.py:754 |
 | `_dated_either_way` | src/tessellate/ai/composer_body.py:1097 |
 | `_days_named` | src/tessellate/ai/composer_body.py:1116 |
+=======
+| `_compare_side` | src/tessellate/ai/composer_body.py:656 |
+| `_confirmed_lead` | src/tessellate/ai/composer_body.py:751 |
+| `_dated_either_way` | src/tessellate/ai/composer_body.py:1100 |
+| `_days_named` | src/tessellate/ai/composer_body.py:1119 |
+>>>>>>> origin/worker-r5-ca
 | `_disagreement` | src/tessellate/ai/composer_body.py:368 |
 | `_disagreements` | src/tessellate/ai/composer_body.py:376 |
 | `_earlier` | src/tessellate/ai/composer_body.py:336 |
@@ -18047,11 +18070,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_kinds` | src/tessellate/ai/composer_body.py:413 |
 | `_lead_block` | src/tessellate/ai/composer_body.py:172 |
 | `_length_lead` | src/tessellate/ai/composer_body.py:545 |
+<<<<<<< HEAD
 | `_list_body` | src/tessellate/ai/composer_body.py:898 |
 | `_mentions` | src/tessellate/ai/composer_body.py:805 |
 | `_newest` | src/tessellate/ai/composer_body.py:1169 |
 | `_newest_lead` | src/tessellate/ai/composer_body.py:1161 |
 | `_notes_named_by` | src/tessellate/ai/composer_body.py:992 |
+=======
+| `_list_body` | src/tessellate/ai/composer_body.py:895 |
+| `_mentions` | src/tessellate/ai/composer_body.py:802 |
+| `_newest` | src/tessellate/ai/composer_body.py:1172 |
+| `_newest_lead` | src/tessellate/ai/composer_body.py:1164 |
+| `_notes_named_by` | src/tessellate/ai/composer_body.py:995 |
+>>>>>>> origin/worker-r5-ca
 | `_only_lead` | src/tessellate/ai/composer_body.py:496 |
 | `_opener_options` | src/tessellate/ai/composer_body.py:79 |
 | `_opening` | src/tessellate/ai/composer_body.py:53 |
@@ -18060,14 +18091,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_other` | src/tessellate/ai/composer_body.py:265 |
 | `_other_subjects` | src/tessellate/ai/composer_body.py:358 |
 | `_others` | src/tessellate/ai/composer_body.py:242 |
+<<<<<<< HEAD
 | `_overview_line` | src/tessellate/ai/composer_body.py:1208 |
 | `_overview_list` | src/tessellate/ai/composer_body.py:1229 |
+=======
+| `_overview_line` | src/tessellate/ai/composer_body.py:1211 |
+| `_overview_list` | src/tessellate/ai/composer_body.py:1232 |
+>>>>>>> origin/worker-r5-ca
 | `_own_notes` | src/tessellate/ai/composer_body.py:400 |
 | `_parallel` | src/tessellate/ai/composer_body.py:417 |
 | `_prose_block` | src/tessellate/ai/composer_body.py:163 |
 | `_relation` | src/tessellate/ai/composer_body.py:196 |
 | `_said_insight` | src/tessellate/ai/composer_body.py:747 |
 | `_said_once` | src/tessellate/ai/composer_body.py:582 |
+<<<<<<< HEAD
 | `_say_open` | src/tessellate/ai/composer_body.py:1045 |
 | `_say_open_notes` | src/tessellate/ai/composer_body.py:1012 |
 | `_say_until` | src/tessellate/ai/composer_body.py:1105 |
@@ -18088,6 +18125,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `length_wish` | src/tessellate/ai/composer_body.py:700 |
 | `style_length` | src/tessellate/ai/composer_body.py:695 |
 | `told_as_past` | src/tessellate/ai/composer_body.py:1153 |
+=======
+| `_say_open` | src/tessellate/ai/composer_body.py:1048 |
+| `_say_open_notes` | src/tessellate/ai/composer_body.py:1015 |
+| `_say_until` | src/tessellate/ai/composer_body.py:1108 |
+| `_shared` | src/tessellate/ai/composer_body.py:638 |
+| `_side_picks` | src/tessellate/ai/composer_body.py:470 |
+| `_sides_own` | src/tessellate/ai/composer_body.py:458 |
+| `_span` | src/tessellate/ai/composer_body.py:113 |
+| `_status_body` | src/tessellate/ai/composer_body.py:878 |
+| `_still_open` | src/tessellate/ai/composer_body.py:1032 |
+| `_summary` | src/tessellate/ai/composer_body.py:821 |
+| `_timeline` | src/tessellate/ai/composer_body.py:314 |
+| `_topic_extras` | src/tessellate/ai/composer_body.py:862 |
+| `_until_note` | src/tessellate/ai/composer_body.py:1069 |
+| `_versus_answer` | src/tessellate/ai/composer_body.py:559 |
+| `_versus_lead` | src/tessellate/ai/composer_body.py:572 |
+| `_whole_list` | src/tessellate/ai/composer_body.py:154 |
+| `heading_name` | src/tessellate/ai/composer_body.py:650 |
+| `length_wish` | src/tessellate/ai/composer_body.py:697 |
+| `style_length` | src/tessellate/ai/composer_body.py:692 |
+| `told_as_past` | src/tessellate/ai/composer_body.py:1156 |
+>>>>>>> origin/worker-r5-ca
 
 ### src/tessellate/ai/composer_brief.py (5)
 
@@ -19664,11 +19723,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_about_the_world` | src/tessellate/ai/composer_ood.py:100 |
 | `_how_to_unsaid` | src/tessellate/ai/composer_ood.py:81 |
+<<<<<<< HEAD
 | `_lead_parts` | src/tessellate/ai/composer_ood.py:115 |
 | `_names` | src/tessellate/ai/composer_ood.py:67 |
 | `_shown_text` | src/tessellate/ai/composer_ood.py:60 |
 | `_verb_unsaid` | src/tessellate/ai/composer_ood.py:72 |
 | `framed` | src/tessellate/ai/composer_ood.py:130 |
+=======
+| `_lead_parts` | src/tessellate/ai/composer_ood.py:113 |
+| `_names` | src/tessellate/ai/composer_ood.py:67 |
+| `_shown_text` | src/tessellate/ai/composer_ood.py:60 |
+| `_verb_unsaid` | src/tessellate/ai/composer_ood.py:72 |
+| `framed` | src/tessellate/ai/composer_ood.py:128 |
+>>>>>>> origin/worker-r5-ca
 | `kind` | src/tessellate/ai/composer_ood.py:90 |
 
 ### src/tessellate/ai/composer_open.py (14)
@@ -19874,7 +19941,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `decap` | src/tessellate/ai/composer_quote.py:323 |
 | `gap_before` | src/tessellate/ai/composer_quote.py:334 |
 
+<<<<<<< HEAD
 ### src/tessellate/ai/composer_read.py (38)
+=======
+### src/tessellate/ai/composer_rank.py (3)
+
+| Name | File:line |
+|---|---|
+| `_words` | src/tessellate/ai/composer_rank.py:18 |
+| `ranked` | src/tessellate/ai/composer_rank.py:38 |
+| `tier` | src/tessellate/ai/composer_rank.py:22 |
+
+### src/tessellate/ai/composer_read.py (36)
+>>>>>>> origin/worker-r5-ca
 
 | Name | File:line |
 |---|---|
@@ -34297,7 +34376,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
+<<<<<<< HEAD
 ## Tests (27712)
+=======
+## Tests (27646)
+>>>>>>> origin/worker-r5-ca
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35226,7 +35309,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_r9_tick_1109.py | 1 |
 | tests/test_composer_r9_typos_1109.py | 3 |
 | tests/test_composer_r9_values_1109.py | 5 |
-| tests/test_composer_rank_318.py | 1 |
+| tests/test_composer_rank_318.py | 3 |
 | tests/test_composer_ranker_1029.py | 12 |
 | tests/test_composer_read_cache_l157.py | 5 |
 | tests/test_composer_readers_1112.py | 16 |
