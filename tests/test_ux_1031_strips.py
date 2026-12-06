@@ -25,12 +25,13 @@ def test_a_control_has_one_of_four_heights():
     for path in CSS:
         for name, value in re.findall(r"(--control-h-[a-z]+):\s*([^;]+);", path.read_text(encoding="utf-8")):
             declared.setdefault(name, []).append(value.strip())
-    # Dense is the touch height on a coarse pointer (its second declaration).
+    # Dense is the touch height on a coarse pointer (its second declaration); the composers' row is the finger's
+    # 44px there too (07-whiteboard-misc.css: "36px on a phone was the audit's 16 short controls").
     assert declared == {
         "--control-h-lg": ["2rem"],
         "--control-h-dense": ["1.75rem", "var(--control-h-touch)"],
         "--control-h-touch": ["2.5rem"],
-        "--control-h-body": ["2.25rem"],
+        "--control-h-body": ["2.25rem", "var(--target-min)"],
         # The small hit square (a close, a menu dot, a swatch), 24px: measured in 1031 already, a token since
         # L-ui-modernisation-282 decided it (2026-12-05); it is not a control row height.
         "--control-h-hit": ["1.5rem"],

@@ -23,5 +23,5 @@ def test_the_note_rows_menu_answers_a_44px_finger():
 
 def test_edit_and_read_are_44px_across_under_a_finger():
     css = (CSS_DIR / "library-lazy.css").read_text(encoding="utf-8")
-    block = re.search(r"@media \(pointer: coarse\) \{\s*#tab-documents #doc-view-seg > button \{(.*?)\}", css, re.S)
+    block = re.search(r"@media \(pointer: coarse\) \{\s*#tab-documents :is\(#doc-view-seg, #doc-diagram-seg\) > button \{(.*?)\}", css, re.S)
     assert block and "min-width: var(--target-min)" in block.group(1)
