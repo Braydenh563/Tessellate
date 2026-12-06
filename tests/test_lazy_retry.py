@@ -16,6 +16,8 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
 NOTES = frontend_text("notes-list.js")
+#: `lazyFiles` (a bundle's scripts, one request per run) lives in lazy-entries.js, which loads straight after app.js.
+ENTRIES = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
 
@@ -48,7 +50,8 @@ def test_a_failed_load_is_retried_and_leaves_no_dead_tag(tmp_path):
     text = APP.replace("function ensureModule(name) {", "function ensureModule(name) {", 1)
     end = text.index("//: **The note editor's door, kept at boot.**")
     patched = tmp_path / "app-slice.js"
-    patched.write_text(text[:end] + "\n" + marker + "\n", encoding="utf-8")
+    loader = ENTRIES[ENTRIES.index("function lazyBundleRuns(") :]
+    patched.write_text(text[:end] + "\n" + loader + "\n" + marker + "\n", encoding="utf-8")
     runner = tmp_path / "run.js"
     runner.write_text(HARNESS, encoding="utf-8")
     out = subprocess.run(["node", str(runner), str(patched)], capture_output=True, text=True, timeout=30)
