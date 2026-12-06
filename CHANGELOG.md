@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A parked board or documents tab takes off only its own window and document listeners (`SURFACES.on`); the page-wide listener patch is gone. L-general-152.
 - The diagram frame is sandboxed, so Mermaid lays out off the app's thread. L-documents-130.
 - One very long paragraph is no longer re-read whole per key. L-documents-131.
 - Window and list answers cite every note they found. L-chat-372.

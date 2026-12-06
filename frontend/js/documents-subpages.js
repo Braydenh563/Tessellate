@@ -231,7 +231,7 @@
     trail.replaceChildren(...links);
   }
 
-  document.addEventListener("doc-shown", (event) => event.detail?.id && crumbs(event.detail.id));
+  SURFACES.on("documents", document, "doc-shown", (event) => event.detail?.id && crumbs(event.detail.id));
   //: Opened before this file landed: draw for the document already on screen.
   if (typeof currentDoc !== "undefined" && currentDoc?.id) crumbs(currentDoc.id);
 

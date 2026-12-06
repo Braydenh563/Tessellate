@@ -426,7 +426,7 @@
     });
   }
 
-  window.addEventListener("keydown", (event) => {
+  SURFACES.on("documents", window, "keydown", (event) => {
     if (!docIde.chordAt) return;
     if (["Control", "Meta", "Shift", "Alt"].includes(event.key) || matchesShortcut(event, "Ctrl+K")) return;
     if (matchesShortcut(event, "Ctrl+S")) {
