@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- L-ui-modernisation-341, 344, 338: fit the gzip ratchet, fix info-toast flag, tidy tests. L-ui-modernisation-341.
+- L-ui-modernisation-341, 344, 338: fit the gzip ratchet, fix info-toast flag, tidy tests. L-ui-modernisation-344.
+- OCR workspace with no engine offers typing, pasting and an install button. L-ui-modernisation-337.
+- Lazy controls keep the hit-target floor (swatches, OCR find, Questions links). L-ui-modernisation-340.
+- Focus follows what a palette command opens and returns on close. L-ui-modernisation-338.
+- Sketch layers named or hidden, margin reader landmark, plain titles. L-ui-modernisation-343.
+- Recorder starts from Start and open, key step scales, recovered takes get a waveform. L-ui-modernisation-342.
 - 'move X to <day>' reschedules, never files under a day. L-chat-328.
 - Tighten the complexity ratchet to the measured count. L-general-167.
 - Bound the surface templates' bytes. L-general-159.
