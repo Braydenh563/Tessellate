@@ -13,3 +13,12 @@ def test_plain_line_kinds_are_drawn_in_ink_and_strong_enough_38() -> None:
         assert row, kind
         assert float(row.group(1)) >= 0.9 and row.group(2) == "ink", kind
     assert "const GC_EDGE_TINTED = { link: 1," in src
+
+
+def test_labels_help_says_what_is_drawn_36() -> None:
+    """The Labels help names the policy (best-connected, more on zoom, never over a dot or line), not 'under every note'."""
+    from pathlib import Path
+
+    html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text()
+    assert "a short name under every note" not in html
+    assert "A name never covers a dot or a line" in html
