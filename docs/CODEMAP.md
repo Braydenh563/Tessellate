@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9576, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13240, test files 3938, tests 27876, plan headings 702, app scripts 43, boot scripts 58, script files 631.
+Counts: frontend functions 9582, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13240, test files 3938, tests 27877, plan headings 702, app scripts 43, boot scripts 58, script files 631.
 
-## Frontend functions (9576)
+## Frontend functions (9582)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6112,12 +6112,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:368 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:373 |
 | `gcDraw` | frontend/js/graph-canvas-frame.js:65 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:228 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:233 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
-| `gcOverEdges` | frontend/js/graph-canvas-frame.js:210 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:215 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
 
 ### frontend/js/graph-canvas-legend.js (16)
@@ -6277,25 +6277,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:147 |
 
-### frontend/js/graph-canvas-scene.js (15)
+### frontend/js/graph-canvas-scene.js (21)
 
 | Name | File:line |
 |---|---|
-| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:290 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:451 |
+| `gcComposeBase` | frontend/js/graph-canvas-scene.js:419 |
+| `gcDimLayer` | frontend/js/graph-canvas-scene.js:326 |
+| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:456 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:596 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
-| `gcLayerBand` | frontend/js/graph-canvas-scene.js:226 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:439 |
+| `gcHoverBox` | frontend/js/graph-canvas-scene.js:348 |
+| `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:299 |
+| `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:374 |
+| `gcLayerBand` | frontend/js/graph-canvas-scene.js:227 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:584 |
+| `gcOverCanvas` | frontend/js/graph-canvas-scene.js:305 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:162 |
-| `gcRestBuild` | frontend/js/graph-canvas-scene.js:199 |
-| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:260 |
+| `gcRestBuild` | frontend/js/graph-canvas-scene.js:200 |
+| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:261 |
 | `gcSearchOver` | frontend/js/graph-canvas-scene.js:32 |
 | `gcVisibleAtTime` | frontend/js/graph-canvas-scene.js:76 |
-| `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:238 |
-| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:280 |
-| `gcWarmStep` | frontend/js/graph-canvas-scene.js:245 |
+| `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:239 |
+| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:281 |
+| `gcWarmStep` | frontend/js/graph-canvas-scene.js:246 |
 
 ### frontend/js/graph-canvas-select.js (18)
 
@@ -34550,7 +34556,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27876)
+## Tests (27877)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36304,7 +36310,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_copy.py | 2 |
 | tests/test_graph_focus_exit.py | 2 |
 | tests/test_graph_focus_named_l32.py | 5 |
-| tests/test_graph_frame_budget_l37.py | 9 |
+| tests/test_graph_frame_budget_l37.py | 10 |
 | tests/test_graph_furniture_1029b.py | 5 |
 | tests/test_graph_glide.py | 2 |
 | tests/test_graph_glide_spring_l10.py | 2 |
