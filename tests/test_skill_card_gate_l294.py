@@ -33,7 +33,7 @@ def gate(off: bool, composer: bool) -> dict:
         pytest.skip("node is not installed")
     script = f"""
 const aiIsOff = () => {json.dumps(off)};
-const runSkill = {{ why: "WHY" }};
+const SKILL_NEEDS_MODEL = "WHY";  // skills-boot.js since L-general-153: the card reads it before skills.js is in
 const run = {{ disabled: false, title: "" }}, gate = {{ hidden: true }};
 const skill = {{ name: "S", composer: {json.dumps(composer)} }};
 {_sync()}

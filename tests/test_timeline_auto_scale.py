@@ -89,7 +89,8 @@ EXPECTED = {
 
 def _run(shapes: dict[str, dict[str, int]]) -> dict[str, str]:
     source = frontend_text("timeline.js")
-    key_fn = _between(source, "function timelineBucketKey", "// The header a bucket wears")
+    #: timeline-boot.js since L-general-153, so the function's own closing brace ends it.
+    key_fn = _between(source, "function timelineBucketKey", "\n}\n") + "\n}\n"
     auto = _between(source, "const TIMELINE_AUTO_MAX_HEADERS", "// Cached on the strip itself")
     script = (
         key_fn

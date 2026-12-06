@@ -217,30 +217,6 @@ function timelineDailyNote(bucketKey, rows) {
   return rows.find((row) => TIMELINE_DAILY_KINDS.has(row.kind) && row.title.trim() === wanted) || null;
 }
 
-//: **The buckets are computed here, not fetched.** `/timeline` labels every
-//: entry with a bucket for the `scale` it was asked for, which made a change
-//: of scale a round trip, and made "auto" impossible: the rule for auto is a
-//: count of what is in range, which is only known once the range has arrived.
-//: Bucketing from the row's own moment instead makes Day/Week/Month/Year a
-//: repaint (measured at 0 requests), and keeps one definition of "which week
-//: is this" rather than one here and one in Python.
-//:
-//: Monday starts the week, matching `routes_timeline.py`'s `weekday()`, so the
-//: two agree for as long as the endpoint's own labels are still read by
-//: anything.
-function timelineBucketKey(when, scale) {
-  const day = new Date(when.getTime());
-  day.setHours(0, 0, 0, 0);
-  if (scale === "week") day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
-  if (scale === "month") day.setDate(1);
-  if (scale === "year") {
-    day.setMonth(0);
-    day.setDate(1);
-  }
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(
-    day.getDate()
-  ).padStart(2, "0")}`;
-}
 
 // The header a bucket wears. A day gets the words people use for it, which is
 // what makes the feed read as a journal rather than as a list of dates; a
@@ -1207,13 +1183,6 @@ async function openDayPage(key) {
   openDocument(Number(String(existing.key).split(":")[1]));
 }
 
-//: The day `delta` days from `key`, as a key. Local time, like every other
-//: bucket key here; `setDate` carries over month ends and clock changes.
-function timelineDayShift(key, delta) {
-  const day = new Date(`${key}T00:00:00`);
-  day.setDate(day.getDate() + delta);
-  return timelineBucketKey(day, "day");
-}
 
 function startTodaysNote() {
   startDayNote(timelineBucketKey(new Date(), "day"));
@@ -1775,14 +1744,6 @@ function timelineStepScale(delta) {
   announce(`Grouped by ${to}.`);
   return true;
 }
-// A date with no time, in the reader's locale. Used where a full timestamp is
-// noise: a card header, a tooltip's second line.
-function shortDate(iso) {
-  const date = parseServerTime(iso) || new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? ""
-    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-}
 
 //: **The density strip** (TIMELINE_PLAN decision 7). The one thing the feed
 //: cannot show: how much was written across the *whole* range, including the
@@ -1968,3 +1929,12 @@ const timelineSpans = {
     });
   },
 };
+
+//: The Timeline tab's arrival (navigation-tabs.js), here so the tab's first press loads this file through one
+//: stand-in (L-general-153). Match the saved bucket choice on arrival, not only on change: a notebook left on
+//: Month that comes back on Auto is a control that lies about the feed beside it; the same for which view.
+function openTimelineTab() {
+  $("timeline-scale").value = timelineScaleChoice();
+  syncTimelineViewSeg();
+  renderTimeline();
+}

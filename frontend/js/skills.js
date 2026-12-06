@@ -1,20 +1,10 @@
 // skills.js: skills, the composer's nudges, agent tools, sharing, saving a
 // file, batch operations. Moved out of app.js on 2026-09-26 as one contiguous
 // range (INBOX 426 cc, docs/roadmap/agent-remaining/appjs-split.md). A classic
-// script sharing app.js's globals, loaded in app.js's old order; nothing in an
-// earlier file calls into it while the page loads (scratchpad/appjs-map.js
-// --check).
+// script sharing app.js's globals. Lazy since L-general-153 (bundle `skills`,
+// lazy-entries.js): what boot reads synchronously is in skills-boot.js.
 
 // --- skills (§21): named, repeatable jobs over the notebook ----------------------
-
-// A skill used to be {name, prompt} and clicking one dropped its prompt into
-// the chat box. It is now a job: what to do, the steps to do it in, the tools
-// it may use, and the values it asks for first. The built-in ones used to be
-// a list right here, which meant the server could not resolve a skill the
-// user clicked; they are served from GET /skills now, alongside the user's own.
-let skillsCache = [];
-//: The user skills folder (B8): its path and the files there that did not load.
-const skillsState = { folder: null, limits: { steps: 10, tools: 12, inputs: 5 }, dismissChat: null };
 
 async function loadSkills() {
   const body = await apiJson("/skills").catch(() => null);
@@ -25,20 +15,7 @@ async function loadSkills() {
   return skillsCache;
 }
 
-function allSkills() {
-  return skillsCache;
-}
 
-//: The skills saved in Settings, which are what `saveSkillList` writes back.
-//: Not the folder's: those are the person's own files, and copying one into
-//: the preferences would leave a second copy behind when the file is deleted.
-function customSkills() {
-  return skillsCache.filter((skill) => !skill.builtin && !skill.folder);
-}
-
-// Which custom skill (by name) the editor is currently editing, if any.
-// Tracking it lets Edit rename a skill instead of leaving a duplicate.
-let editingSkillName = null;
 
 //: Stand-in: the skill form's fill, reset, tool pickers and verify row live in the lazy skill-editor.js.
 //: `step` is start, stop, tools, verify or sync; the form is only drawn once Settings, Skills is open.
@@ -60,7 +37,7 @@ function runSkill(skill) {
   }
   startSkill(skill, {});
 }
-runSkill.why = "Unavailable while no model is connected: this skill writes in its own words. Connect one in Settings, Models.";
+runSkill.why = SKILL_NEEDS_MODEL;
 
 async function startSkill(skill, values) {
   // Both entry points land here, the Skill dropdown and a run the agent started
@@ -476,75 +453,6 @@ function downloadJson(filename, payload) {
 // serving rather than by sniffing the user agent, pywebview's user agent is
 // not reliably distinguishable, and a wrong guess here is a silent failure in
 // the direction we are trying to fix.
-let isDesktopShell = null; // null = not yet asked
-//: One `/health` read for both questions below (kept on the function: one global fewer).
-function healthFacts() {
-  healthFacts.once ||= apiJson("/health", { silent: true }).catch(() => null);
-  return healthFacts.once;
-}
-
-//: `/health` answers per device: a phone on the network is never the desktop
-//: shell, so it downloads its exports to itself rather than writing them onto
-//: the computer's disk (the owner, 2026-10-11: "I pressed open file location
-//: for the support bundle on my phone and it opened up file explorer on my
-//: computer").
-async function desktopShell() {
-  if (isDesktopShell === null) {
-    const health = await healthFacts();
-    isDesktopShell = !!(health && health.desktop);
-  }
-  return isDesktopShell;
-}
-
-//: The desktop's one-time console question (onboarding.js, lazy), asked only where it can be: in a browser the
-//: stand-in fetched the bundle, and with it the faces (554 KB), at boot just to learn this was not the app.
-async function askConsoleViewIntro() {
-  if (prefsCache && !prefsCache.console_view_intro_seen && (await desktopShell())) maybeShowConsoleViewIntro();
-}
-
-//: The words the server refuses with (`api/this_computer.py` REFUSAL), shown
-//: before the press rather than after it. tests/test_ui_recipes.py holds them equal.
-const THIS_COMPUTER_ONLY = "Not available on this device. Do it on the computer Tessellate runs on.";
-
-//: DESIGN.md, "A control that acts on the computer Tessellate runs on": on
-//: another device, each `[data-this-computer]` block gets one note line and
-//: dimmed controls, `="hide"` is hidden, and a press toasts the note instead
-//: of asking the server for a 403. Help toggles inside still work.
-async function markOtherDevice() {
-  const health = await healthFacts();
-  if (!health || health.this_computer !== false) return;
-  document.documentElement.dataset.otherDevice = "1";
-  for (const block of document.querySelectorAll("[data-this-computer]:not([data-this-computer='hide'])")) {
-    const note = document.createElement("p");
-    note.className = "muted small this-computer-note";
-    note.textContent = THIS_COMPUTER_ONLY;
-    if (block.tagName === "SECTION") block.prepend(note);
-    else block.before(note);
-  }
-  document.addEventListener("click", refuseOnOtherDevice, true);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") refuseOnOtherDevice(event);
-  }, true);
-}
-
-function onOtherDevice() {
-  return document.documentElement.dataset.otherDevice === "1";
-}
-
-//: At load, not from `startApp`: `/health` is open before the unlock, and the
-//: settings markup is already parsed (app.js is held to its gzip ratchet).
-markOtherDevice().catch(() => {});
-
-function refuseOnOtherDevice(event) {
-  const target = event.target instanceof Element ? event.target : null;
-  const control = target?.closest("button, input, select, textarea, label, a");
-  if (!control?.closest("[data-this-computer]")) return;
-  if (control.closest("[data-help-for], .help-body, summary")) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  toast(THIS_COMPUTER_ONLY, "info");
-}
-
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -654,10 +562,6 @@ async function saveFile(filename, blob) {
 }
 
 // --- Wave M: batch operations on notes ----------------------------------------------
-
-let selectMode = false;
-const selectedIds = new Set();
-
 function updateBatchCount() {
   const n = selectedIds.size;
   $("batch-count").textContent = `${n} selected`;
@@ -672,7 +576,8 @@ function updateBatchCount() {
   const notesAll = $("batch-select-all");
   if (notesAll) setLabel(notesAll, label(libraryVisibleRows()));
   const timelineAll = $("timeline-batch-select-all");
-  if (timelineAll) setLabel(timelineAll, label(timelineSelectableRows()));
+  //: The Timeline's rows exist once its tab has brought timeline.js (L-general-153); before that its bar is not shown.
+  if (timelineAll && ensureModule.ready.has("timeline")) setLabel(timelineAll, label(timelineSelectableRows()));
 }
 
 // **One step, not three.** This used to be a `<select>` of categories beside
@@ -719,11 +624,10 @@ function enterSelectMode() {
   updateBatchCount();
   show("batch-bar");
   setActiveChoice($("select-btn"), true);
-  syncTimelineSelectUi();
   // The table's tick column only exists while the mode is on, so entering or
   // leaving the mode is a repaint of it. Measured the other way: after a bulk
   // action the table kept a column of boxes for a mode that had ended.
-  paintTimeline();
+  repaintTimelineSelect();
   renderEntries();
 }
 
@@ -734,15 +638,15 @@ function exitSelectMode() {
   selectedIds.clear();
   hide("batch-bar");
   setActiveChoice($("select-btn"), false);
-  syncTimelineSelectUi();
-  paintTimeline();
+  repaintTimelineSelect();
   renderEntries();
 }
 
-function batchSelection() {
-  const ids = [...selectedIds];
-  if (!ids.length) toast("Tick some notes first.", "info");
-  return ids;
+//: Before the Timeline's first visit there is no table to repaint, so a Notes select does not fetch it (L-general-153).
+function repaintTimelineSelect() {
+  if (!ensureModule.ready.has("timeline")) return;
+  syncTimelineSelectUi();
+  paintTimeline();
 }
 
 async function batchMove(category) {
@@ -798,9 +702,6 @@ async function batchEach(labelFor, ids, forward, backward) {
   });
 }
 
-function batchNoun(ids) {
-  return nounCount(ids.length, "note");
-}
 
 //: Stand-in: the selection bar's More menu and the actions it holds live in the lazy batch-more.js.
 function fillBatchMore(hostId = "batch-more-host") {

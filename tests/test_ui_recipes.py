@@ -6158,7 +6158,8 @@ def test_a_control_that_acts_on_this_computer_says_so_elsewhere() -> None:
     scan = _ThisComputerScan()
     scan.feed((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
     assert not THIS_COMPUTER_CONTROLS - scan.marked, sorted(THIS_COMPUTER_CONTROLS - scan.marked)
-    skills = (ROOT / "frontend" / "js" / "skills.js").read_text(encoding="utf-8")
+    #: skills-boot.js since L-general-153: the other-device answer is asked at load, so it stayed eager.
+    skills = (ROOT / "frontend" / "js" / "skills-boot.js").read_text(encoding="utf-8")
     assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in skills
     assert "markOtherDevice().catch" in skills
 

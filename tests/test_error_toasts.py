@@ -202,7 +202,7 @@ EXPECTED = {
         '"An empty answer isn\'t a correction: delete the message instead."',
         '"Microphone access was blocked, allow it in your browser."',
     ],
-    'skills.js': [
+    'skills-boot.js': [  # with batchSelection, L-general-153
         '"Tick some notes first."',
     ],
     'suggestions-inbox.js': [
