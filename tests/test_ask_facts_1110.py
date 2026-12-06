@@ -105,8 +105,11 @@ def test_did_i_pay_the_phone_bill_reads_the_reminder(client, seeded):
 
 
 def test_when_do_the_bins_go_out_reads_the_reminder(client, seeded):
+    from tessellate.ai import clock_words
+
     said = ask(client, "when do the bins go out")
-    assert "Take bins out" in said and "19:00" in said, said
+    #: The time as the one clock formatter says it (L-chat-335: "7pm" by default, "19:00" on a 24 hour clock).
+    assert "Take bins out" in said and clock_words.clock_time(datetime(2026, 11, 10, 19, 0)) in said, said
 
 
 def test_a_reminder_question_is_not_answered_from_a_note_that_omits_it(client, seeded):

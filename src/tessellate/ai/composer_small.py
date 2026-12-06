@@ -266,6 +266,8 @@ def where_written(question: str, notes: list[dict], *, today: date | None = None
     out.parts.append(("template", f". It is in {realise.count_word(others)} other note{'s' if others != 1 else ''} too." if others else "."))
     if best is not None:  # the title alone may hold the words
         out.parts.append(("template", " It reads: "))
+        #: "It reads:" promises the note's own words, as "It begins:" does (L-chat-330): quoted, not shifted.
+        out.verbatim = True
         out.q(best, words)
     return _result(out.parts, "where", out.rows)
 

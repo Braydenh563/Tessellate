@@ -347,6 +347,10 @@ def _titled(title: str) -> str:
 _CLIP_WORDS = 6
 
 
+#: A stop after one of these is part of the word, not the end of a sentence.
+_ABBREVIATIONS = frozenset("dr mr mrs ms st vs etc approx cf prof jr sr no".split())
+#: A sentence stop after a word of two letters or more (not "J." or "e.g.").
+_SENTENCE_END = lazy_compile(r"(?<![.\s])\w{2,}\.$")
 #: A list, task or heading mark at the start of a line: not part of its words.
 _LINE_MARK = lazy_compile(r"(?:#{1,6}[ \t]+|[-*+][ \t]+|\d{1,3}[.)][ \t]+)?(?:\[[ xX]\][ \t]+)?")
 
@@ -360,6 +364,9 @@ def clipped_words(note: dict) -> str:
     first = _first_line(str(note.get("content") or "").strip())
     words = _LINE_MARK.sub("", first, count=1).strip().split()
     said = " ".join(words[:_CLIP_WORDS]).rstrip(",;:")
+    #: Six words that end a sentence are the whole clause: no stop, no ellipsis ("…slept badly", voice 1110).
+    if len(words) > _CLIP_WORDS and _SENTENCE_END.search(said) and said.rsplit(None, 1)[-1].lower().rstrip(".") not in _ABBREVIATIONS:
+        return said[:-1]
     return said + ("…" if len(words) > _CLIP_WORDS else "") if said else ""
 
 

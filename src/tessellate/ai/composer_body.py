@@ -258,9 +258,23 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
             relation = _relation(out, meaning, unit[0], said or [lead], lead)
             #: Another subject starts its own paragraph, no connector; its citation names it (L-chat-332).
             out.t("space" if g % 2 and relation != "separately" else "para")
+            dated = relation == "separately" and _day_first(out, unit, f"{question}:{view.id}", view.written)
             _other(out, unit, relation, used, terms, f"{question}:{view.id}", view.written)
-            out.cite(view)
+            #: No connector before another subject, so its citation is what Ask again varies; a day said first is enough.
+            out.cite(view, opening="cite_apart" if relation == "separately" and not dated else "cite_from")
             said.extend(unit)
+
+
+def _day_first(out: _Answer, unit: list[Sentence], salt: str, written: date | None) -> bool:
+    """Ask again may open an other-subject note with the day it was written: a day, not a connector
+    (L-chat-332), so asking again changes more than the citation (L-chat-191). Never a day already said."""
+    day = out.day(written) if written else ""
+    if not (_RETRY.get() and day and unit[0].kind == "prose" and _pick(salt, "dated", ["", "dated"])):
+        return False
+    if any(p[0] == "measure" and p[1] == day for p in out.parts):
+        return False
+    out.t("wrote_on_a").m(day).t("wrote_on_b")
+    return True
 
 
 def _other(out: _Answer, unit: list[Sentence], relation: str, used: set[str], terms: list[str], salt: str, written: date | None) -> None:

@@ -227,7 +227,7 @@ class _Answer:
 
         return composer_frame.name_of(view.note)
 
-    def cite(self, view: NoteView, again: bool = False) -> _Answer:
+    def cite(self, view: NoteView, again: bool = False, opening: str = "cite_from") -> _Answer:
         """The note an answer rests on, once per note unless `again`. No bracketed
         title follows the quote (decision D25, owner 2026-11-10): the numbered mark
         and the Sources list name it. What they cannot say is written, lightly: a
@@ -253,10 +253,10 @@ class _Answer:
             self.parts.append(("title", bold, view.id))
             return self.t("bold", "close_paren")
         if re.match(r"(?:the|a|an|my|your)\b", bold.strip(), re.I) or re.search(r"\bnotes?$", bold.strip(), re.I):
-            self.t("cite_from_note", "bold")
+            self.t(f"{opening}_note", "bold")
             self.parts.append(("title", bold, view.id))
             return self.t("bold", "stop")
-        self.t("cite_from", "bold")
+        self.t(opening, "bold")
         self.parts.append(("title", bold, view.id))
         return self.t("bold", "cite_note")
 

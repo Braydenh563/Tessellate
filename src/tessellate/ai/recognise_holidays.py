@@ -1,9 +1,10 @@
-"""A holiday or a bare weekend as a time phrase: the preposition it takes and the year a pointed one names. Moved from `recognise_windows`."""
+"""A holiday or a bare weekend as a time phrase: the preposition it takes and the year a pointed one names. Moved from `recognise_windows`.
+Also a note's own "yesterday" or "this morning" and the day it meant, for `realise.pin_deictic`."""
 
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from tessellate.core.lazyre import lazy_compile
 
@@ -29,3 +30,12 @@ def with_holiday_year(phrase: str, day: date | None) -> str:
     """"last Christmas" as "last Christmas (2025)": a holiday asked by pointer names its year, so the answer says which one
     it read (W8B 1111). Any other phrase, or no day, is left as it is."""
     return f"{phrase} ({day.year})" if day is not None and POINTED_HOLIDAY.fullmatch(" ".join(phrase.split())) else phrase
+
+
+#: A note's own day words, said stale once the note is a day old (L-chat-331).
+NOTE_DEICTIC = lazy_compile(r"\b(?P<w>yesterday|today|tonight|this (?:morning|afternoon|evening))\b", re.I)
+
+
+def deictic_day(word: str, written: date) -> date:
+    """The day a note's "yesterday", "today" or "this morning" meant, read from the day it was written."""
+    return written - timedelta(days=1) if word.lower() == "yesterday" else written

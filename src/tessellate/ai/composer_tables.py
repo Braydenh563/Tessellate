@@ -92,6 +92,8 @@ _PAIRS_ADDED: dict[str, dict[str, list[str]]] = {
     "lists": {"natural": [], "professional": [" enumerates ", " itemises ", " sets out "]},
     "cite_from": {"natural": [], "professional": [" Source: your ", " Recorded in your ", " Taken from your "]},
     "cite_from_note": {"natural": [], "professional": [" Source: your note ", " Recorded in your note ", " Taken from your note "]},
+    "cite_apart": {"natural": [" You can find that in your ", " You put that down in your ", " That comes from your "], "professional": [" Recorded in your ", " Documented in your ", " Source: your "]},
+    "cite_apart_note": {"natural": [" You can find that in your note ", " You put that down in your note ", " That comes from your note "], "professional": [" Recorded in your note ", " Documented in your note ", " Source: your note "]},
     "next_tag_a": {"natural": [], "professional": ["What further records exist on ", "Which other entries address "]},
     "next_tag_b": {"natural": [], "professional": ["?", "?"]},
     "next_note_a": {"natural": [], "professional": ["What does the entry “", "What is recorded in the entry “"]},

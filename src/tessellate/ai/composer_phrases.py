@@ -40,6 +40,9 @@ PHRASES: dict[str, str] = {
     "cite_from": " From your ",
     "cite_note": " note.",
     "cite_from_note": " From your note ",
+    #: A note on another subject has no connector (L-chat-332), so its citation is where Ask again varies.
+    "cite_apart": " That is in your ",
+    "cite_apart_note": " That is in your note ",
     #: "2 + 2 is 4." (`_sum`): the sum as asked, then its value.
     "sum_is": " is ",
     "and": " and ",
