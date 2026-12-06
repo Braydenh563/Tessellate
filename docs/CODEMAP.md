@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9569, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3934, tests 27848, plan headings 702, app scripts 43, boot scripts 58, script files 630.
+Counts: frontend functions 9569, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13237, test files 3934, tests 27853, plan headings 702, app scripts 43, boot scripts 58, script files 630.
 
 ## Frontend functions (9569)
 
@@ -6173,42 +6173,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcAimNodes` | frontend/js/graph-canvas-motion.js:495 |
+| `gcAimNodes` | frontend/js/graph-canvas-motion.js:503 |
 | `gcAutoFitTurnedOn` | frontend/js/graph-canvas-motion.js:179 |
 | `gcBalanceFit` | frontend/js/graph-canvas-motion.js:25 |
 | `gcBornAlpha` | frontend/js/graph-canvas-motion.js:242 |
-| `gcCameraStill` | frontend/js/graph-canvas-motion.js:614 |
-| `gcCoolGap` | frontend/js/graph-canvas-motion.js:534 |
-| `gcCooling` | frontend/js/graph-canvas-motion.js:515 |
+| `gcCameraStill` | frontend/js/graph-canvas-motion.js:622 |
+| `gcCoolGap` | frontend/js/graph-canvas-motion.js:542 |
+| `gcCooling` | frontend/js/graph-canvas-motion.js:523 |
 | `gcDotR` | frontend/js/graph-canvas-motion.js:361 |
 | `gcDotScale` | frontend/js/graph-canvas-motion.js:356 |
-| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:556 |
+| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:564 |
 | `gcDrawLeaving` | frontend/js/graph-canvas-motion.js:308 |
 | `gcDrawLeavingLines` | frontend/js/graph-canvas-motion.js:298 |
-| `gcDrawTick` | frontend/js/graph-canvas-motion.js:525 |
+| `gcDrawTick` | frontend/js/graph-canvas-motion.js:533 |
 | `gcEaseOut` | frontend/js/graph-canvas-motion.js:333 |
-| `gcFadeStep` | frontend/js/graph-canvas-motion.js:426 |
-| `gcFadeToward` | frontend/js/graph-canvas-motion.js:413 |
+| `gcFadeStep` | frontend/js/graph-canvas-motion.js:427 |
+| `gcFadeToward` | frontend/js/graph-canvas-motion.js:414 |
 | `gcFitInsets` | frontend/js/graph-canvas-motion.js:138 |
-| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:583 |
-| `gcGlideStep` | frontend/js/graph-canvas-motion.js:564 |
+| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:591 |
+| `gcGlideStep` | frontend/js/graph-canvas-motion.js:572 |
 | `gcHoverChanged` | frontend/js/graph-canvas-motion.js:341 |
 | `gcHoverGrow` | frontend/js/graph-canvas-motion.js:365 |
 | `gcHoverStep` | frontend/js/graph-canvas-motion.js:373 |
-| `gcLitAlpha` | frontend/js/graph-canvas-motion.js:419 |
+| `gcLitAlpha` | frontend/js/graph-canvas-motion.js:420 |
 | `gcMarkLeaving` | frontend/js/graph-canvas-motion.js:262 |
-| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:456 |
+| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:464 |
 | `gcOverlayBoxes` | frontend/js/graph-canvas-motion.js:115 |
 | `gcRefitForPanels` | frontend/js/graph-canvas-motion.js:171 |
-| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:636 |
-| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:666 |
-| `gcSmooth` | frontend/js/graph-canvas-motion.js:408 |
-| `gcTabHidden` | frontend/js/graph-canvas-motion.js:605 |
-| `gcTickDraw` | frontend/js/graph-canvas-motion.js:539 |
-| `gcTickSettles` | frontend/js/graph-canvas-motion.js:522 |
-| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:460 |
+| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:644 |
+| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:674 |
+| `gcSmooth` | frontend/js/graph-canvas-motion.js:409 |
+| `gcTabHidden` | frontend/js/graph-canvas-motion.js:613 |
+| `gcTickDraw` | frontend/js/graph-canvas-motion.js:547 |
+| `gcTickSettles` | frontend/js/graph-canvas-motion.js:530 |
+| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:468 |
 | `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:194 |
-| `gcUnframed` | frontend/js/graph-canvas-motion.js:632 |
+| `gcUnframed` | frontend/js/graph-canvas-motion.js:640 |
 
 ### frontend/js/graph-canvas-overlays.js (14)
 
@@ -6308,20 +6308,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:281 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:431 |
+| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:290 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:451 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
 | `gcLayerBand` | frontend/js/graph-canvas-scene.js:226 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:419 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:439 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:162 |
 | `gcRestBuild` | frontend/js/graph-canvas-scene.js:199 |
 | `gcSceneWarm` | frontend/js/graph-canvas-scene.js:260 |
 | `gcSearchOver` | frontend/js/graph-canvas-scene.js:32 |
 | `gcVisibleAtTime` | frontend/js/graph-canvas-scene.js:76 |
 | `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:238 |
-| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:274 |
+| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:280 |
 | `gcWarmStep` | frontend/js/graph-canvas-scene.js:245 |
 
 ### frontend/js/graph-canvas-select.js (18)
@@ -34540,7 +34540,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27848)
+## Tests (27853)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36292,7 +36292,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_copy.py | 2 |
 | tests/test_graph_focus_exit.py | 2 |
 | tests/test_graph_focus_named_l32.py | 5 |
-| tests/test_graph_frame_budget_l37.py | 4 |
+| tests/test_graph_frame_budget_l37.py | 9 |
 | tests/test_graph_furniture_1029b.py | 5 |
 | tests/test_graph_glide.py | 2 |
 | tests/test_graph_glide_spring_l10.py | 2 |
