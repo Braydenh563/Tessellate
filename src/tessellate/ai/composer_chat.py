@@ -86,6 +86,13 @@ def _lead(options: list[str], key: str, history: list[dict] | None, seed: str) -
 
 def _shorter(answer: str, history: list[dict] | None, seed: str) -> str:
     sentences = _sentences(answer)
+    if len(sentences) > 1 and sentences[0].endswith(":"):
+        #: A list's lead line alone says nothing: its items go on one line after it (L-chat-329).
+        items = [re.sub(r"^\[[ xX]\]\s*", "", m.group(1)).strip() for m in re.finditer(r"^\s*(?:[-*]|\d+\.)\s+(.+)$", _plain(answer), re.M)]
+        if items:
+            shown = items[:5]
+            more = f", and {len(items) - 5} more" if len(items) > 5 else ""
+            return f"{sentences[0]} {', '.join(shown)}{more}."
     if len(sentences) > 1:
         return sentences[0]
     return f"{sentences[0] if sentences else answer} {_lead(_SHORT_SAME, 'short', history, seed)}"
@@ -455,9 +462,34 @@ def answered_how(question: str, history: list[dict] | None, seed: str = "") -> s
     return _lead(lines, said, history, seed).format(what=what)
 
 
+#: "which is due first", "what's next", "which comes last" over a list the last answer put under days.
+_FIRST_DUE = re.compile(rf"^{_POLITE}(?:so )?(?:which|what)(?:'s| is| one is| comes| one comes)?(?: due)? (?P<end>first|soonest|next|earliest|last|latest)(?: one)?{_END}")
+_DAY_HEAD = re.compile(r"^\*\*([^*\n]{3,40})\*\*\s*$")
+
+
+def first_due(question: str, history: list[dict] | None) -> str | None:
+    """The first (or last) item of the last answer's dated list, said with its day, so the turn
+    is about what was shown and never a new search for "due" (L-chat-329)."""
+    found = _FIRST_DUE.match(_clean(question))
+    if not found:
+        return None
+    dated, day = [], ""
+    for line in _last_answer(history).splitlines():
+        head = _DAY_HEAD.match(line.strip())
+        if head:
+            day = head.group(1).strip()
+        elif day and line.lstrip().startswith(("- ", "* ")):
+            dated.append((_plain(re.sub(r"\s*\(\[[^\]]*\]\([^)]*\)\)\s*$", "", line.strip()[2:])).rstrip(". "), day))
+    if len(dated) < 2:
+        return None
+    item, when = dated[-1] if found.group("end") in ("last", "latest") else dated[0]
+    which = "Last" if found.group("end") in ("last", "latest") else "First up"
+    return f"{which}: {item[:1].upper() + item[1:]} ({when})."
+
+
 def reply(question: str, history: list[dict] | None, seed: str = "") -> str | None:
     """Whatever the readers make of this turn, or None to search."""
-    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
+    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or first_due(question, history) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
 
 
 def reaction(question: str, history: list[dict] | None, seed: str = "") -> str | None:

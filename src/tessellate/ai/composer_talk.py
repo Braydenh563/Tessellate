@@ -428,6 +428,8 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
 
     if composer_dialogue.other_in_frames(question, history):
         return None  # the frames bind "and the other" to the next note of the list the pick came from
+    if composer_dialogue.item_of_list(question, history):
+        return None  # "the first one" after a checklist is its first item, not the first note cited (L-chat-329)
     #: "and the other one?" is the question before about the other note it cited (B21), which `cited_follow` leaves to acts.
     other = reading.follow(question, turns, now)
     return reading.cited_follow(question, turns, now) or (other[0] if other and other[1] == "other" else None)

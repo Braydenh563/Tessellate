@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_registry, realise, recognise
+from tessellate.ai import act_registry, personal, realise, recognise
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.core.lazyre import lazy_compile
 
@@ -89,7 +89,7 @@ def kind(question: str, result: dict, notes: list[dict]) -> str:
 def _about_the_world(asked: str, result: dict, notes: list[dict]) -> bool:
     """A question about the world: in no one's own words, naming none of the notebook's nouns, and
     with a typed name the notes shown lack, a who-did verb unsaid, or a world topic and nothing found."""
-    if result.get("shape") == "utility" or _PERSONAL.search(asked) or _NOTEBOOK.search(asked) or not _QUESTION.match(asked):
+    if result.get("shape") == "utility" or _PERSONAL.search(asked) or _NOTEBOOK.search(asked) or not _QUESTION.match(asked) or personal.points_back(asked):
         return False
     shown = _shown_text(result, notes)
     if _verb_unsaid(result, asked, shown) or any(n not in shown for n in _names(asked)):

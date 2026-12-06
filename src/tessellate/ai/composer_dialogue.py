@@ -407,11 +407,19 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
 _ITEM_NTH = lazy_compile(r"^\s*(?:and |what(?:'s| is) )?(?:the )?(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last)(?: item| one| thing)?[\s?.]*$", re.I)
 _ITEMS_LEFT = lazy_compile(r"^\s*(?:and )?how many (?:items |are |is )*(left|open|done|remaining|ticked|unticked|to go)[\s?.]*$", re.I)
 _LIST_NAME = lazy_compile(r"\bYour (?:note )?\**([^*\n]+?)\**(?: note)? has\b")
+#: "which one is done", "which are left" after a checklist: its items in that state.
+_ITEMS_WHICH = lazy_compile(r"^\s*(?:and |so )?which (?:ones?|items?|things?)? ?(?:is|are|have i|did i)? ?(?:still )?(left|open|done|remaining|ticked|unticked|finished|to do|not done)(?: yet)?[\s?.]*$", re.I)
+
+
+def item_of_list(question: str, history: list[dict] | None) -> bool:
+    """Whether `question` asks about an item of the checklist the last answer showed."""
+    shown = any("- [" in str((t or {}).get("answer") or "") for t in (history or [])[-4:])
+    return shown and bool(_ITEM_NTH.match(question or "") or _ITEMS_LEFT.match(question or "") or _ITEMS_WHICH.match(question or ""))
 
 
 def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
-    nth, left = _ITEM_NTH.match(text), _ITEMS_LEFT.match(text)
-    if not (nth or left):
+    nth, left, which = _ITEM_NTH.match(text), _ITEMS_LEFT.match(text), _ITEMS_WHICH.match(text)
+    if not (nth or left or which):
         return _NOT_THIS
     #: The list may be a turn or two back ("the second one", then "how many are left").
     named = next((m for t in reversed(turns[-4:]) if "- [" in str(t.get("answer") or "") and (m := _LIST_NAME.search(str(t.get("answer"))))), None)
@@ -419,7 +427,8 @@ def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any
         return _NOT_THIS
     if nth:
         return FollowOn(f"what is the {nth.group(1).lower()} item on the {named.group(1)}", previous, "", "ordinal")
-    state = "done" if left.group(1).lower() in ("done", "ticked") else "open"
+    word = (left or which).group(1).lower()
+    state = "done" if word in ("done", "ticked", "finished") else "open"
     return FollowOn(f"how many items are {state} on the {named.group(1)}", previous, "", "ordinal")
 
 
@@ -1042,6 +1051,16 @@ _SPAN_EDGE = re.compile(r"^(?:(?:left|on|in|my|the|of|about|for)\s+)+", re.I)
 def _noun_span(span: str) -> str:
     """A subject span as a noun phrase: no question verb inside it, no leading state word."""
     return _SPAN_EDGE.sub("", _SPAN_VERB.sub("", span)).strip()
+
+
+def holds_subject(span: str, before: str) -> bool:
+    """Whether a follow-on's subject span is the subject before with the new question's verb
+    around it ("bring to the stats exam" holds "stats exam"): the frame keeps the subject before."""
+    words = re.findall(r"[\w'-]+", (span or "").lower())
+    held = re.findall(r"[\w'-]+", (before or "").lower())
+    if not held or len(words) <= len(held):
+        return False
+    return any(words[i:i + len(held)] == held for i in range(len(words) - len(held) + 1))
 
 
 def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # noqa: ANN001  # a date
