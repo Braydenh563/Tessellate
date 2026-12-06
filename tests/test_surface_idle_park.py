@@ -22,13 +22,18 @@ def test_park_uses_the_host_the_surface_was_built_into():
     assert "entry?.host ?? document.getElementById(name)" in _method("park")
 
 
-def test_idle_park_waits_for_a_hidden_minute_and_parks():
-    body = _method("idlePark")
+def test_idle_arm_parks_a_minute_after_a_hide_with_one_timeout_and_no_poll():
+    body = _method("idleArm")
     assert "ms = 60000" in body
     assert "getClientRects().length" in body
     assert "SURFACES.park(name)" in body
-    assert "clearInterval(entry.idle)" in body
+    assert "clearTimeout(entry.idleTimer)" in body
+    assert "setInterval" not in BODY
 
 
-def test_the_board_arms_it_when_built():
-    assert 'if (name === "board") SURFACES.idlePark(name);' in BODY
+def test_the_board_and_the_documents_tab_are_armed_whenever_hidden():
+    assert 'idle: ["board", "documents"],' in BODY
+    tabs = (Path(__file__).resolve().parents[1] / "frontend/js/navigation-tabs.js").read_text()
+    board = (Path(__file__).resolve().parents[1] / "frontend/js/whiteboard.js").read_text()
+    assert "surfaceBuild(name);\n  SURFACES.idleArm();" in tabs
+    assert '"wb-canvas-open", Boolean(view) && !view.classList.contains("hidden"))) SURFACES.idleArm();' in board

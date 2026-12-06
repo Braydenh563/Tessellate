@@ -10,6 +10,7 @@ in `frontend/js` are read."""
 from __future__ import annotations
 
 import gzip
+import json
 import re
 
 from fastapi import APIRouter, HTTPException, Request
@@ -25,6 +26,23 @@ _MAX_FILES = 400
 _cache: dict[tuple, tuple[bytes, bytes]] = {}
 
 
+def _line_map(names: tuple[str, ...], parts: list[bytes]) -> bytes:
+    """Each file's first line in the bundle, set on the page by the bundle itself.
+
+    A stack frame in a bundle names the bundle, not the file; settings-body.js turns its line
+    back into the file, to know which surface a window listener belongs to (L-general-152).
+    """
+    starts, line = [], 1
+    for name, part in zip(names, parts):
+        starts.append([line, name])
+        line += part.count(b"\n") + 2
+    return (
+        b"\n;(window.bundleLines ||= new Map()).set(document.currentScript?.src, "
+        + json.dumps(starts).encode()
+        + b");\n"
+    )
+
+
 def _bundle(names: tuple[str, ...]) -> tuple[bytes, bytes]:
     folder = FRONTEND_DIR / "js"
     paths = [folder / name for name in names]
@@ -34,7 +52,7 @@ def _bundle(names: tuple[str, ...]) -> tuple[bytes, bytes]:
         parts = [asset_strip.strip_for_path(p.name, p.read_bytes()) for p in paths]
         #: A newline and a semicolon between files: a file ending in a line comment or
         #: an unterminated statement must not swallow the next one's first token.
-        body = b"\n;\n".join(parts)
+        body = b"\n;\n".join(parts) + _line_map(names, parts)
         _cache.clear()
         held = _cache[key] = (body, gzip.compress(body, 9, mtime=0))
     return held
