@@ -30,6 +30,10 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("nothing-happens", r"\bnothing (?:happens|works|responds)\b|\b(?:doesn'?t|does not|won'?t) (?:work|respond)\b", ("troubleshooting",)),
     #: What the controls on screen are called (L-chat-349): each led by another topic's keywords before.
     ("composer", r"\bcomposer\b", ("ask-chat",)),
+    ("rename-atlas", r"\b(?:renam\w*|change|set)\b.{0,15}\b(?:atlas|the assistant|the ai)(?:'s)?\b(?: name)?\s*$|\bchange\b.{0,12}\batlas'?s? name\b", ("nicknames", "personas")),
+    ("thinking-words", r"\bthinking words?\b", ("personas",)),
+    ("sort-notes", r"\b(?:sort|order)\b.{0,12}\b(?:my |the )?notes\b(?!.{0,20}\bchat)", ("notes-list",)),
+    ("file-to-note", r"\b(?:add|attach|put|upload)\b.{0,15}\b(?:a |an )?(?:file|image|picture|photo)\b.{0,15}\b(?:to|in|into|on)\b.{0,12}\b(?:a |my |the )?notes?\b", ("attachments",)),
     ("plan-mode", r"\bplan (?:mode|first)\b", ("chat-controls",)),
     ("confirm-act", r"\bconfirm(?:ation)?\b", ("chat-acts",)),
     ("undo-act", r"\bundo\b.{0,25}\b(?:action|act|what (?:atlas|it) did)\b", ("chat-acts", "undo-bin")),
@@ -140,7 +144,7 @@ HARD = frozenset(
         "ram-need", "ai-slow", "app-slow", "use-chatgpt", "no-answer", "export-chat", "clear-chat", "fork-chat",
         "delete-account", "delete-note", "connect-model", "switch-model", "desktop-companion",
         "spell-how", "find-a-note", "empty-bin", "cant-undo", "bin-restore", "own-order", "move-note", "retitle-note", "rename-board",
-        "composer", "plan-mode", "confirm-act", "undo-act", "rename-chat", "find-old-chat", "delete-message", "delete-chat", "compress-chat", "cited-note", "why-answer", "meaning-search", "companion-quiet",
+        "composer", "plan-mode", "confirm-act", "undo-act", "rename-chat", "find-old-chat", "delete-message", "delete-chat", "compress-chat", "cited-note", "why-answer", "meaning-search", "companion-quiet", "rename-atlas", "thinking-words", "sort-notes", "file-to-note",
     }
 )
 

@@ -4,8 +4,6 @@ Without a model the Guide answers from its first topic, so a question whose firs
 topic is another control's (a chat pin answered with note starring) is a wrong
 answer. Each row is a question and the topic ids that may lead it. The controls
 the audit found unanswered (composer, plan mode, confirm, stop) are rows.
-Not yet answered: "rename Atlas", "change the thinking words", offline use,
-adding a file to a note, sorting notes, the context window setting.
 """
 
 from __future__ import annotations
@@ -114,6 +112,12 @@ LEADS = [
     ("how do I use Atlas to write", "write-with-atlas"),
     ("how do I see background tasks", "background-tasks"),
     ("how do I ask a follow up", "follow-up-trail"),
+    ("how do I rename Atlas", "nicknames|personas"),
+    ("how do I change the thinking words", "personas"),
+    ("does it work offline", "privacy"),
+    ("how do I add a file to a note", "attachments"),
+    ("how do I sort my notes", "notes-list"),
+    ("how do I change the context window", "chat-context|context-window"),
 ]
 
 

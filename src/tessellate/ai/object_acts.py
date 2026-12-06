@@ -185,6 +185,11 @@ _BIN_TAIL = re.compile(r"\s+(?:from|out of|in) (?:the |my )?(?:bin|trash|rubbish
 _OTHER_THING = re.compile(r"(?:the |a |my )?(?:tags?|labels?|reminders?|categor(?:y|ies)|boards?|maps?|documents?|settings?|defaults?)\b", re.IGNORECASE)
 
 
+def _names_a_note(rest: str) -> bool:
+    """"recover the passport note" names one; "get back to John about the boiler note" does not."""
+    return bool(_NOTE_END.search(rest)) and not rest.lower().startswith(("to ", "from ", "with ", "in ", "on "))
+
+
 def read_restore(text: str, one_target) -> dict | None:  # noqa: ANN001
     """"restore the passport note", "bring back my boiler note from the bin",
     "undelete note 12". A title alone is read only with "from the bin" after
@@ -199,7 +204,7 @@ def read_restore(text: str, one_target) -> dict | None:  # noqa: ANN001
     binned = _BIN_TAIL.search(rest)
     if binned:
         rest = rest[: binned.start()].strip()
-    if head in _BIN_ONLY_HEADS and binned is None and not (_NOTE_END.search(rest) and not rest.lower().startswith(("to ", "from ", "with ", "in ", "on "))):
+    if head in _BIN_ONLY_HEADS and binned is None and not _names_a_note(rest):
         #: "get back to John about the boiler note" and "recover from the flu" are sentences.
         return None
     if not rest or _OTHER_THING.match(rest):
