@@ -263,7 +263,8 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
         # two; a student asking on Sunday night means the next seven
         # (dogfood 2026-10-25 round 2, item 4).
         if phrase == "this week" and (found[1] - start).days <= 1:
-            return start, recognise_windows.week_bounds(today, 1)[1], phrase
+            #: The coming seven days, not the next calendar week: a weekend ask is the days ahead (C50).
+            return start, start + timedelta(days=6), phrase
         return start, found[1], phrase
     return None
 
@@ -760,7 +761,7 @@ def _plan_window(text: str, said: str, today: date) -> tuple[date, date, str]:
     #: A weekend's "my week" is the coming seven days, as `window` reads "this
     #: week" there (audit 1031 C50).
     end = recognise_windows.week_bounds(today)[1]
-    return today, end if (end - today).days > 1 else recognise_windows.week_bounds(today, 1)[1], "this week"
+    return today, end if (end - today).days > 1 else today + timedelta(days=6), "this week"
 
 
 #: **One window for "what is due" with no time named** (audit 1030 Z27: "due
