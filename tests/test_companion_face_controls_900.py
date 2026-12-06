@@ -54,12 +54,14 @@ def test_a_face_behind_the_ride_clip_line_finds_no_control_under_it():
     # tabs; the face is behind the shutter there, so those tabs are not covered and it stays on its card.
     script = (
         "const NAME_MARK_BUDDY_NEVER_COVER = 'button';\nconst innerWidth = 1440, innerHeight = 900;\n"
+        # L-general-117: the look samples inside the drawn shape (the whole box unless peeking), in NMB_W x NMB_H units
+        "const NMB_W = 64, NMB_H = 92;\n"
         "let resets = 0; const nameMarkBuddyIndexReset = () => { resets += 1; };\n"
         "const tab = { getBoundingClientRect: () => ({ left: 600, top: 6, width: 80, height: 40 }),"
         " closest: (s) => (s === '#nm-buddy' ? null : tab) };\n"
         "const nmb = { under: (x, y) => (y < 60 ? tab : null) };\n"
         "const face = { getBoundingClientRect: () => ({ left: 600, top: 10, width: 40, height: 40 }) };\n"
-        "const buddy = { querySelector: () => face };\n"
+        "const buddy = { querySelector: () => face, dataset: {} };\n"
         + _body("nameMarkBuddyFaceControls")
         + "\nconsole.log(JSON.stringify([nameMarkBuddyFaceControls(buddy).length,"
         " nameMarkBuddyFaceControls(buddy, 96).length, nameMarkBuddyFaceControls(buddy, 30).length, resets]));"
