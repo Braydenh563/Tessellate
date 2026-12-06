@@ -61,6 +61,12 @@
     renameInline(made.name);
   }
 
+  //: Focus back on the folder's row once its name field is gone (L-ui-modernisation-349: it fell to the body).
+  function focusFolderRow(name) {
+    const row = [...document.querySelectorAll("#conversation-list li.conv-folder")].find((li) => li.dataset.folder === name);
+    row?.querySelector("button, [tabindex]")?.focus({ preventScroll: true });
+  }
+
   //: The name field in place of the folder's name: Enter or leaving keeps it, Escape does not.
   function renameInline(name) {
     const row = [...document.querySelectorAll("#conversation-list li.conv-folder")].find((li) => li.dataset.folder === name);
@@ -77,12 +83,19 @@
       if (done) return;
       done = true;
       const next = input.value.replace(/\s+/g, " ").trim();
-      if (!keep || !next || next === name) return void (input.replaceWith(label));
+      const hadFocus = document.activeElement === input;
+      typingBurst.closedAt = performance.now();
+      if (!keep || !next || next === name) {
+        input.replaceWith(label);
+        return void (hadFocus && focusFolderRow(name));
+      }
       try {
         await renameFolder(name, next);
+        if (hadFocus) focusFolderRow(next);
       } catch (error) {
         toast(error.message, true);
         input.replaceWith(label);
+        if (hadFocus) focusFolderRow(name);
       }
     };
     input.addEventListener("keydown", (event) => {

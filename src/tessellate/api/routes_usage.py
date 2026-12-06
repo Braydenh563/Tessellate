@@ -37,6 +37,16 @@ def summary(body: KnownIn) -> dict:
     return usage.summary(deps.get_config().data_dir, body.known)
 
 
+class RestoreIn(BaseModel):
+    features: list[dict] = Field(default_factory=list, max_length=2000)
+
+
+@router.post("/restore")
+def restore(body: RestoreIn) -> dict:
+    """Undo of `clear`: the page sends back the counts it read before clearing."""
+    return {"restored": usage.restore(deps.get_config().data_dir, body.features)}
+
+
 @router.get("/offer")
 def offer(known: list[str] = Query(default_factory=list, max_length=2000)) -> dict:
     """The one feature to try this week, or none (`usage.weekly_offer`). A GET

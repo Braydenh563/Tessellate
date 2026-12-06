@@ -277,7 +277,7 @@ def test_the_kind_bar_offers_all_nine_kinds_and_each_starter_reads_as_its_kind()
     for key in ("gantt", "pie", "state", "class", "er"):
         assert f"    {key}: " in sample, f"{key} has no drawn sample"
     starters = dict(re.findall(r'^    (\w+): ("(?:[^"\\]|\\.)*"|\'.*\'),$', block, re.M))
-    assert set(starters) == {"gantt", "pie", "state", "class", "er"}
+    assert set(starters) == {"sequence", "mindmap", "timeline", "gantt", "pie", "state", "class", "er"}  # L-documents-124: every kind but the flowchart
     src = {k: json.loads(v) if v.startswith('"') else v[1:-1].replace("\\n", "\n") for k, v in starters.items()}
     got = _run(f"""
 const src = {json.dumps(src)};

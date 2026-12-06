@@ -517,6 +517,8 @@ onSurface("atlasChat", () => {
 //: up there was what made that row two buttons wide. `kebabMenu` is the app's
 //: one menu recipe.
 function helpChatNewChat() {
+  const keptHistory = helpChatHistory;
+  const kept = [];
   helpChatHistory = [];
   const list = $("help-chat-messages");
   //: Everything except the self-description, which is what an empty chat is
@@ -524,13 +526,24 @@ function helpChatNewChat() {
   //: left a blank rectangle under the field.
   if (list) {
     for (const child of [...list.children]) {
-      if (child.id !== "help-chat-empty") child.remove();
+      if (child.id !== "help-chat-empty") {
+        kept.push(child);
+        child.remove();
+      }
     }
   }
   const empty = $("help-chat-empty");
   if (empty) empty.hidden = false;
   $("help-chat-starters")?.classList.remove("hidden");
   $("help-chat-input")?.focus();
+  //: A cleared transcript comes back with Undo (L-ui-modernisation-351: it cleared four turns with no way back).
+  if (!kept.length || !list) return;
+  toast("Started a new Guide chat.", false, { action: ["Undo", () => {
+    for (const child of kept) list.appendChild(child);
+    helpChatHistory = keptHistory;
+    if (empty) empty.hidden = true;
+    $("help-chat-starters")?.classList.add("hidden");
+  }] });
 }
 
 function renderHelpChatMenu() {

@@ -82,7 +82,23 @@ def summary(data_dir: Path, known: list[str] | None = None, today: date | None =
         name for name in (known or [])
         if NAME.match(name) and (name not in ledger or str(ledger[name].get("last") or "") < cutoff)
     ]
-    return {"features": rows, "unused": unused, "unused_days": UNUSED_DAYS}
+    #: The notebook's own age in the ledger: the first day anything was counted, so "not used in 90 days" is only claimed
+    #: once the ledger reaches back that far (L-ui-modernisation-347).
+    firsts = [r["first"] for r in rows if r["first"]]
+    return {"features": rows, "unused": unused, "unused_days": UNUSED_DAYS, "since": min(firsts) if firsts else None}
+
+
+def restore(data_dir: Path, rows: list[dict]) -> int:
+    """Put cleared counts back (the Undo of `clear`): only well-formed rows, capped at MAX_FEATURES."""
+    ledger: dict[str, dict] = {}
+    for row in rows[:MAX_FEATURES]:
+        name = row.get("name")
+        if not isinstance(name, str) or not NAME.match(name):
+            continue
+        ledger[name] = {"count": max(0, int(row.get("count") or 0)), "first": str(row.get("first") or ""), "last": str(row.get("last") or "")}
+    with _lock:
+        atomic_write_text(_path(data_dir), json.dumps(ledger, sort_keys=True))
+    return len(ledger)
 
 
 OFFER_EVERY_DAYS = 7

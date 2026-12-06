@@ -1002,9 +1002,9 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-
+  const SETTING_NAMES = { bgArt: "background art" }; //: needs more than a camelCase split (347: "BgArt: on to off")
   function settingName(key) {
-    const words = String(key).replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
 

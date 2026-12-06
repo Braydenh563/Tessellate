@@ -204,17 +204,10 @@
   function tourPlaceFixed(el, left, top) {
     //: Placed, so it may be seen (hidden in `openTour` until now).
     if (el.id === "tour-card") el.style.visibility = "";
-    //: **Measured against a probe that never moves, then checked a frame
-    //: later** (INBOX 397, the owner's desktop window, three reports). The
-    //: old pass wrote a position, read the element straight back and added
-    //: the difference. That is right for a containing block and wrong for
-    //: anything that makes the element's own box lag behind its style (a
-    //: transition, an animation, a compositor that has not caught up): the
-    //: read-back is where the box *was*, the "correction" doubles the move,
-    //: and the owner's screenshots show exactly that, the ring the right size
-    //: and 620px to one side, right on one run and left on the next, with the
-    //: card thrown off the window the same way. Headless Chromium never showed
-    //: it at any size, scale or with real scrollbars.
+    //: **Measured against a probe that never moves, then checked a frame later** (INBOX 397, three reports). The old
+    //: pass wrote a position, read the element straight back and added the difference: wrong when the element's box
+    //: lags its style (a transition, an animation, a compositor behind), where the "correction" doubles the move (the
+    //: ring 620px to one side, the card off the window). Headless Chromium never showed it.
     //:
     //: The frame's origin is read from `#tour-origin`, a 0x0 fixed box at
     //: 0,0 in the same parent that nothing ever moves, so an ancestor's
@@ -238,29 +231,36 @@
     el._tourWant = { left: Math.round(left), top: Math.round(top) };
   }
 
-  //: **The tour follows what it points at, every frame it is up** (INBOX 426
-  //: y). A step was placed once, when its control's box had held still for
-  //: two frames, and again only on a resize or a scroll event. A control can
-  //: move without either: content loading above it (a tab's list arriving, a
-  //: face drawn, a fold opening), a transform settling on a layer between it
-  //: and the window. Images 95 and 96 are that: the companion step's card over
-  //: its own control until Next then Back placed it again. So while a card is
-  //: showing, each frame reads the control's box and where the card and the
-  //: ring were actually drawn, and places the step again when the control
-  //: moved or either layer is not where it was asked to be. One
-  //: `getBoundingClientRect` of each per frame; a layer that refuses to land
-  //: (something outside the tour holding it) is left alone after ten tries
-  //: rather than chased for ever.
+  //: **The tour follows what it points at** (INBOX 426 y): content loading above a control, or a transform settling on a
+  //: layer, moves it with no resize or scroll. Observers (resize, mutation, transition end; 346: the old per-frame loop ran
+  //: 179 frames in 3 s) ask for one check on the next frame; it re-places the step when the control moved or a layer is
+  //: not where it was asked to be, and asks again. A layer that refuses to land is left alone after ten tries.
   function tourWatch() {
-    if (tourWatch.frame) return;
-    tourWatch.frame = requestAnimationFrame(tourWatchFrame);
+    tourWatch.stop?.();
+    const run = tourRun;
+    if (!run) return;
+    const ask = () => void (tourWatch.frame ||= requestAnimationFrame(tourWatchFrame));
+    const ro = new ResizeObserver(ask);
+    for (const el of [run.el, document.getElementById("tour-card")]) if (el) ro.observe(el);
+    const mo = new MutationObserver(ask);
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open"] });
+    const types = ["transitionend", "animationend", "load"];
+    types.forEach((type) => document.addEventListener(type, ask, true));
+    tourWatch.ask = ask;
+    tourWatch.stop = () => {
+      for (const o of [ro, mo]) o.disconnect();
+      types.forEach((type) => document.removeEventListener(type, ask, true));
+      cancelAnimationFrame(tourWatch.frame);
+      tourWatch.frame = 0;
+      tourWatch.stop = tourWatch.ask = null;
+    };
+    ask();
   }
 
   function tourWatchFrame() {
     tourWatch.frame = 0;
     const run = tourRun;
-    if (!run) return;
-    tourWatch.frame = requestAnimationFrame(tourWatchFrame);
+    if (!run) return void tourWatch.stop?.();
     const card = document.getElementById("tour-card");
     if (!run.el || !card || card.getAttribute("aria-busy") === "true") return;
     const box = run.el.getBoundingClientRect();
@@ -271,15 +271,12 @@
       return Math.abs(drawn.left - el._tourWant.left) > 1.5 || Math.abs(drawn.top - el._tourWant.top) > 1.5;
     };
     const moved = key !== run.watchKey;
-    const off = drift(card) || drift(document.getElementById("tour-spot"));
-    if (!moved && !off) {
-      run.watchMisses = 0;
-      return;
-    }
+    if (!moved && !drift(card) && !drift(document.getElementById("tour-spot"))) return void (run.watchMisses = 0);
     run.watchKey = key;
     if (!moved && (run.watchMisses = (run.watchMisses || 0) + 1) > 10) return;
     if (!tourVisible(run.el) || !tourOnScreen(run.el)) return;
     tourPosition();
+    tourWatch.ask?.();
   }
 
   //: The window-coordinate origin of the frame the tour's layers are laid out
@@ -1354,6 +1351,7 @@
     if (!tourRun) return;
     const run = tourRun;
     tourRun = null;
+    tourWatch.stop?.();
     tourBusy(run, false);
     tourReveal(null);
     for (const id of TOUR_LAYERS) document.getElementById(id).classList.add("hidden");
