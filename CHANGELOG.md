@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The asker's own thinking is never a search subject. L-chat-338.
 - Goal due days, the chip's day and the counter's source say a day through realise.say_day. L-chat-335.
 - The diagram frame is sandboxed, so Mermaid lays out off the app's thread. L-documents-130.
 - One very long paragraph is no longer re-read whole per key. L-documents-131.
