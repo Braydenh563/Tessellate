@@ -561,7 +561,7 @@
 
     &.nmb-act-look .name-mark .nm-eyes { animation: nmb-look-eyes 2.4s ease-in-out; }
 
-    &.nmb-act-blink .name-mark .nm-blinks { animation: nmb-blink-twice 0.7s linear; }
+    &.nmb-act-blink .name-mark .nm-blinks:not(.atl-blink) { animation: nmb-blink-twice 0.7s linear; }
 
     &:is(.nmb-act-hop, .nmb-act-startle) .nm-buddy-char { animation: nmb-hop 0.75s var(--ease-out); }
 
@@ -571,7 +571,7 @@
 
     &.nmb-act-yawn .nm-buddy-head { animation: nmb-yawn 2.2s ease-in-out; }
 
-    &.nmb-act-yawn .name-mark .nm-blinks { animation: nmb-shut 2.2s ease-in-out; }
+    &.nmb-act-yawn .name-mark .nm-blinks:not(.atl-blink) { animation: nmb-shut 2.2s ease-in-out; }
 
     &.nmb-act-kick .nmb-leg-l { animation: nmb-kick 0.6s ease-in-out 4 alternate; }
 
@@ -664,7 +664,7 @@
 
     &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-char .nm-buddy-head { animation: nm-breathe 6.4s ease-in-out infinite; }
 
-    &.nmb-act-sloth .name-mark .nm-blinks { animation: nmb-drowse 9s ease-in-out; }
+    &.nmb-act-sloth .name-mark .nm-blinks:not(.atl-blink) { animation: nmb-drowse 9s ease-in-out; }
 
     &.nmb-act-land .nm-buddy-char { animation: nmb-land 0.45s var(--ease-out); }
 
@@ -2315,7 +2315,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-act-carry .nmb-arm-r { transform: rotate(-70deg); }
 
 /* Late at night its eyes are heavier; reading, it looks down the page. */
-#nm-buddy.nmb-night .name-mark .nm-blinks { scale: 1 0.72; }
+#nm-buddy.nmb-night .name-mark .nm-blinks:not(.atl-blink) { scale: 1 0.72; }
 
 #nm-buddy.nmb-reading .name-mark .nm-eyes { translate: 0 1.4px; }
 
@@ -2324,7 +2324,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-music .nm-buddy-head { transform-origin: 50% 100%; }
 
 /* Drowsy (three idle minutes): heavy eyelids. */
-#nm-buddy.nmb-drowsy .name-mark .nm-blinks { scale: 1 0.55; }
+#nm-buddy.nmb-drowsy .name-mark .nm-blinks:not(.atl-blink) { scale: 1 0.55; }
 
 /* Woken: the raised arms of a stretch. */
 #nm-buddy.nmb-act-wake .nmb-hold { opacity: 1; }
@@ -2375,7 +2375,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    outranks this, so a scaleY here never showed. */
 #nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-head { rotate: 14deg; }
 
-#nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-blinks { scale: 1 0.12; }
+#nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-blinks:not(.atl-blink) { scale: 1 0.12; }
 
 #nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nmc-lids { opacity: 1; }
 
