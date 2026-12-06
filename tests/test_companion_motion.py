@@ -1038,10 +1038,11 @@ def test_asleep_reads_as_asleep_without_the_zs() -> None:
     # reduced motion, as its other loops are: the switch decides).
     sleepy = "#nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie)"
     assert f"{sleepy} .nm-buddy-head {{ rotate: 14deg; }}" in CSS08
-    assert f"{sleepy} .nm-blinks {{ scale: 1 0.12; }}" in CSS08
+    # `:not(.atl-blink)`: the Atlas lid owns its blink (83394a04b); the eyes still close.
+    assert f"{sleepy} .nm-blinks:not(.atl-blink) {{ scale: 1 0.12; }}" in CSS08
     assert ".name-mark .nm-blinks {\n  animation: none;\n  transform: scaleY(0.12)" not in CSS08
     for state, k in (("night", "0.72"), ("drowsy", "0.55")):
-        assert f"#nm-buddy.nmb-{state} .name-mark .nm-blinks {{ scale: 1 {k}; }}" in CSS08
+        assert f"#nm-buddy.nmb-{state} .name-mark .nm-blinks:not(.atl-blink) {{ scale: 1 {k}; }}" in CSS08
     assert f"{sleepy} .nmc-lids {{ opacity: 1; }}" in CSS08
     assert f"{sleepy} .nm-eyewear {{ translate: 0 -10px; }}" in CSS08
     assert '[data-pose="hang"]:is(.nmb-act-scratch, .nmb-sleep)) .nmb-hold-r { opacity: 0; }' in CSS08
