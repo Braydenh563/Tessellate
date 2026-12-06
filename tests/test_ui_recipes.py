@@ -8699,5 +8699,10 @@ def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
     for block in blocks:
         menu = block[block.index(".dgm-dock:has(> .dgm-addsplit) .dgm-more {") :]
         menu = menu[: menu.index("}")]
-        for decl in ("position: sticky;", "inset-inline-end: 0;", "var(--modal-bg-opaque)"):
+        for decl in ("position: sticky;", "inset-inline-end: 0;"):
             assert decl in menu
+        # The ground is the stuck-ground recipe's (bare at rest, opaque once stuck), not a --card of its own (INBOX 1489).
+        assert "var(--card)" not in menu
+    recipe = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    recipe = recipe[recipe.index("@supports (container-type: scroll-state)") :][:2500]
+    assert ".dgm-dock:has(> .dgm-addsplit) .dgm-more::before" in recipe and "var(--modal-bg-opaque)" in recipe
