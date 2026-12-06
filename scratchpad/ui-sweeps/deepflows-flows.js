@@ -135,7 +135,7 @@ flows.note = async (env) => {
   await env.overflow('list with the new note');
   env.at('open the row and press Edit');
   await openRow(env, made.id);
-  await actionsOf(env, made.id).locator('button[aria-label^="Edit this entry"]').first().click();
+  await actionsOf(env, made.id).locator('button[aria-label^="Edit this note"]').first().click();
   await env.wait(800);
   await env.overflow('edit form');
   env.at('type into the edit form');
@@ -205,7 +205,7 @@ flows.private = async (env) => {
   const made = await fixtureNote(env, `Private flow ${env.STAMP}${env.width}${env.theme} secret text`);
   await showNotesList(env);
   env.at('Make private');
-  await rowMenu(env, made.id, 'Make private', 'Share and export'); // the share group holds who reads it (L-world-class-129)
+  await rowMenu(env, made.id, 'Make private', 'Manage'); // Manage holds who reads it since L-ui-modernisation-332
   await confirmYes(env);
   await env.wait(800);
   let now = await env.js(async (id) => (await apiJson(`/entries/${id}`)).is_private, made.id);
@@ -215,7 +215,7 @@ flows.private = async (env) => {
   if (!chip) throw new Error('the row has no private chip');
   await env.overflow('a private row');
   env.at('Make readable');
-  await rowMenu(env, made.id, 'Make readable', 'Share and export');
+  await rowMenu(env, made.id, 'Make readable', 'Manage');
   await env.wait(900);
   now = await env.js(async (id) => (await apiJson(`/entries/${id}`)).is_private, made.id);
   if (now) throw new Error('note is still private after Make readable');
@@ -228,11 +228,13 @@ flows.link = async (env) => {
   const a = await fixtureNote(env, `Link flow A ${env.STAMP}${env.width}${env.theme}`);
   const b = await fixtureNote(env, `Link flow B ${env.STAMP}${env.width}${env.theme}`);
   await showNotesList(env);
-  env.at('Link to another on A');
+  //: "Link to another" opens a note picker (L-ui-modernisation-328); the old two-step link mode is the Guide's only.
+  env.at('Link to another on A, pick B in the picker');
   await rowMenu(env, a.id, 'Link to another', 'Connect');
-  await showNotesList(env);
-  env.at('Link to another on B');
-  await rowMenu(env, b.id, 'Link to another', 'Connect');
+  const dialog = env.page.locator('[role="dialog"][aria-label="Link to which note?"]');
+  await dialog.locator('input[type="search"]').fill(`Link flow B ${env.STAMP}${env.width}${env.theme}`);
+  await env.wait(600);
+  await dialog.locator('[role="option"]').first().click();
   await env.wait(1200);
   const links = await env.js(async (id) => (await apiJson(`/entries/${id}`)).links.map((l) => l.entry_id), a.id);
   if (!links.includes(b.id)) throw new Error(`A is not linked to B: ${JSON.stringify(links)}`);
