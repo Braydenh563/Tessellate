@@ -47,10 +47,18 @@ const facePoint = () => {
     return { panel: panel.className, landed: [landed.kind, landed.pose, Math.round(landed.x), Math.round(landed.y)] };
   });
   if (setup.error) { console.log(setup.error); await browser.close(); process.exitCode = 1; return; }
-  const face = await page.evaluate(facePoint);
-  await page.mouse.click(face[0], face[1], { button: 'right' });
-  // The menu is lazy (companion-menu.js): it is there once its file has come.
-  await page.waitForFunction(() => nmb.menu && [...nmb.menu.querySelectorAll('button')].some((b) => /Stay here/.test(b.textContent)), null, { timeout: 15000 });
+  // The menu is lazy (companion-menu.js): it is there once its file has come. On a
+  // loaded CI runner the first press can land while the drop's walk is still
+  // settling (companionpin timed out on ddf0bda96, passes locally), so the face is
+  // found again and pressed again, three tries in the same 15 seconds.
+  const hasMenu = () => page.waitForFunction(() => nmb.menu && [...nmb.menu.querySelectorAll('button')].some((b) => /Stay here/.test(b.textContent)), null, { timeout: 5000 }).then(() => true, () => false);
+  let opened = false;
+  for (let i = 0; i < 3 && !opened; i++) {
+    const face = await page.evaluate(facePoint);
+    await page.mouse.click(face[0], face[1], { button: 'right' });
+    opened = await hasMenu();
+  }
+  if (!opened) { console.log('FAIL the companion menu with "Stay here" did not open'); await browser.close(); process.exitCode = 1; return; }
   await page.evaluate(() => [...nmb.menu.querySelectorAll('button')].find((b) => /Stay here/.test(b.textContent)).click());
   await page.waitForTimeout(300);
   const where = () => page.evaluate(() => {
