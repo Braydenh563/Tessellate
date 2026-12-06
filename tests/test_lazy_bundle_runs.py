@@ -1,4 +1,6 @@
-"""L-general-156: a bundle url names only /js/ files, and a vendor file splits the run.
+"""Source text: the loader lives in a browser script; the test lifts its text and runs it in node, since pytest has no page.
+
+L-general-156: a bundle url names only /js/ files, and a vendor file splits the run.
 
 Why: `f.slice(4)` turned "/vendor/d3.v7.min.js" into "dor/d3.v7.min.js", /bundle.js answered 400, and the
 boards bundle never loaded (a board could not open, so every open retried). Measured: a board

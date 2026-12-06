@@ -1,4 +1,6 @@
-"""L-general-160: the feed asks for its next page from a sentinel, not by reading the scroll box each frame."""
+"""Source text: the feed's paging is wiring in a browser script (a sentinel observer); pytest has no page to scroll.
+
+L-general-160: the feed asks for its next page from a sentinel, not by reading the scroll box each frame."""
 from pathlib import Path
 
 from tests._app_js import frontend_text
