@@ -56,6 +56,7 @@ from tessellate.ai import variants
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, Attachment, EmbeddingRecord, Entry, EntryLink, Reminder, like_escape
 from tessellate.entry.highlights import has_highlight
+from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks
 from tessellate.search import matrix_hooks
@@ -132,8 +133,8 @@ class Hit:
             "kind": self.kind,
             "id": self.ref_id,
             "source": self.source,
-            "title": self.title,
-            "snippet": self.snippet,
+            "title": strip_bidi(self.title),
+            "snippet": strip_bidi(self.snippet),
             "scores": {name: round(value, 4) for name, value in self.scores.items()},
             "score": round(self.score, 4),
             "explain": self.explain,

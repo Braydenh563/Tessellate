@@ -204,7 +204,8 @@ def scope_of(host: str) -> str:
     text = (host or "").strip().strip("[]").lower()
     if "%" in text:  # fe80::1%eth0, a scoped IPv6 address
         text = text.split("%", 1)[0]
-    if text in _LOOPBACK_NAMES or text in _own_names:
+    text = text.rstrip(".")  # "localhost." is the same name
+    if text in _LOOPBACK_NAMES or text in _own_names or text.endswith(".localhost"):
         return "this_computer"
     try:
         address = ipaddress.ip_address(text)

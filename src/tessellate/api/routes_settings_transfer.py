@@ -87,6 +87,7 @@ def export_json(session: Session = Depends(get_session)) -> Response:
         "categories": [{"id": c.id, "name": c.name} for c in categories],
         "entries": [],
         "links": [],
+        "private_notes": sum(1 for e in entries if e.is_private),
     }
 
     category_names = manager.bulk_category_names(session, entries)
@@ -146,7 +147,7 @@ def export_json(session: Session = Depends(get_session)) -> Response:
     return Response(
         content=json.dumps(payload, indent=2),
         media_type="application/json",
-        headers={"Content-Disposition": "attachment; filename=tessellate-export.json"},
+        headers={"Content-Disposition": "attachment; filename=tessellate-export.json", "X-Private-Notes": str(payload["private_notes"])},
     )
 
 
@@ -229,10 +230,12 @@ def export_markdown(
     notes go under _recycle-bin/, exports never silently drop data. With
     `ids`, only those notes (the Notes selection's Export)."""
     chosen = [int(part) for part in ids.split(",") if part.strip().isdigit()] if ids.strip() else None
+    private = sum(1 for e in _export_rows(session)[1] if e.is_private and (chosen is None or e.id in chosen))
+    headers = {"Content-Disposition": "attachment; filename=tessellate-markdown.zip", "X-Private-Notes": str(private)}
     return Response(
         content=build_markdown_export(session, chosen),
         media_type="application/zip",
-        headers={"Content-Disposition": "attachment; filename=tessellate-markdown.zip"},
+        headers=headers,
     )
 
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from collections import defaultdict
 
 
@@ -20,12 +22,16 @@ MAX_BANDS = 8
 OTHER_BAND = "Everything else"
 
 
+_BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
+
+
 def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
     """A preview that says it's a preview. A bare `text[:limit]` slice: 
     what this used to be, cuts a note off mid-word with nothing to say so,
     which is the "no ellipsis" the grid view was reported for: the card
     genuinely had less text than the note, and nothing on screen said that.
     """
+    text = _BIDI.sub("", text)  # a right-to-left override would reverse the row's visible text
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
