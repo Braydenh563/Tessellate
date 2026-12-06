@@ -27,7 +27,7 @@ def _run(steps: str) -> dict:
     source = frontend_text("documents.js")
     body = "\n".join(
         _function(source, head)
-        for head in ("async function saveDocument(", "async function docSaveOnce(", "async function docResolveConflict(")
+        for head in ("async function saveDocument(", "async function docSaveOnce(", "async function docResolveConflict(", "function docTakeTheirs(")
     )
     script = (
         """
