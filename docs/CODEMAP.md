@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9476, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3782, tests 27256, plan headings 701, app scripts 43, boot scripts 59, script files 607.
+Counts: frontend functions 9478, frontend ids 2922, CSS sections 557, backend routes 794, backend modules 13032, test files 3782, tests 27256, plan headings 701, app scripts 43, boot scripts 59, script files 607.
 
-## Frontend functions (9476)
+## Frontend functions (9478)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -936,99 +936,101 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:291 |
 | `startMicLevelMeter` | frontend/js/media.js:206 |
 
-### frontend/js/status.js (89)
+### frontend/js/status.js (91)
 
 | Name | File:line |
 |---|---|
-| `agentActivityNotice` | frontend/js/status.js:741 |
-| `agentActivityQuiet` | frontend/js/status.js:733 |
+| `agentActivityNotice` | frontend/js/status.js:778 |
+| `agentActivityQuiet` | frontend/js/status.js:770 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1597 |
-| `armReminderTimer` | frontend/js/status.js:521 |
-| `askNotificationPermission` | frontend/js/status.js:383 |
-| `boardHistoryActive` | frontend/js/status.js:1562 |
-| `checkDueReminders` | frontend/js/status.js:587 |
+| `appStackIsNewer` | frontend/js/status.js:1634 |
+| `armReminderTimer` | frontend/js/status.js:558 |
+| `askNotificationPermission` | frontend/js/status.js:420 |
+| `boardHistoryActive` | frontend/js/status.js:1599 |
+| `checkDueReminders` | frontend/js/status.js:624 |
+| `clearNotifications` | frontend/js/status.js:369 |
 | `closeNotifications` | frontend/js/status.js:355 |
-| `dismissToast` | frontend/js/status.js:960 |
+| `dismissToast` | frontend/js/status.js:997 |
 | `dismissedNotificationIds` | frontend/js/status.js:221 |
 | `forcedReadIds` | frontend/js/status.js:176 |
 | `forcedUnreadIds` | frontend/js/status.js:145 |
-| `insightLine` | frontend/js/status.js:1479 |
-| `insightSend` | frontend/js/status.js:1450 |
-| `insightVerdictItems` | frontend/js/status.js:1445 |
-| `insightVerdicts` | frontend/js/status.js:1456 |
-| `integrityWords` | frontend/js/status.js:1382 |
+| `insightLine` | frontend/js/status.js:1516 |
+| `insightSend` | frontend/js/status.js:1487 |
+| `insightVerdictItems` | frontend/js/status.js:1482 |
+| `insightVerdicts` | frontend/js/status.js:1493 |
+| `integrityWords` | frontend/js/status.js:1419 |
 | `isNotificationUnread` | frontend/js/status.js:200 |
-| `jobsRunning` | frontend/js/status.js:1836 |
+| `jobsRunning` | frontend/js/status.js:1873 |
 | `keepToastAction` | frontend/js/status.js:324 |
-| `lockFieldWants` | frontend/js/status.js:1016 |
-| `noteDamagedNotebook` | frontend/js/status.js:1386 |
-| `notificationsMuted` | frontend/js/status.js:718 |
+| `lockFieldWants` | frontend/js/status.js:1053 |
+| `noteDamagedNotebook` | frontend/js/status.js:1423 |
+| `notificationsMuted` | frontend/js/status.js:755 |
 | `notificationsReadAt` | frontend/js/status.js:132 |
-| `notify` | frontend/js/status.js:464 |
-| `offerUndo` | frontend/js/status.js:1504 |
-| `openLanPanel` | frontend/js/status.js:669 |
-| `openReminderList` | frontend/js/status.js:568 |
-| `paintReminderList` | frontend/js/status.js:556 |
-| `paintTitle` | frontend/js/status.js:497 |
-| `paintUndoDoor` | frontend/js/status.js:1699 |
-| `performRedo` | frontend/js/status.js:1618 |
-| `performRedoNow` | frontend/js/status.js:1649 |
-| `performUndo` | frontend/js/status.js:1612 |
-| `performUndoNow` | frontend/js/status.js:1624 |
-| `plainHttpError` | frontend/js/status.js:1130 |
-| `playReminderChime` | frontend/js/status.js:426 |
-| `pollReminders` | frontend/js/status.js:550 |
-| `primeReminderAudio` | frontend/js/status.js:399 |
-| `pushEntryPutUndo` | frontend/js/status.js:1537 |
-| `pushUndo` | frontend/js/status.js:1415 |
+| `notify` | frontend/js/status.js:501 |
+| `numberFieldFine` | frontend/js/status.js:395 |
+| `offerUndo` | frontend/js/status.js:1541 |
+| `openLanPanel` | frontend/js/status.js:706 |
+| `openReminderList` | frontend/js/status.js:605 |
+| `paintReminderList` | frontend/js/status.js:593 |
+| `paintTitle` | frontend/js/status.js:534 |
+| `paintUndoDoor` | frontend/js/status.js:1736 |
+| `performRedo` | frontend/js/status.js:1655 |
+| `performRedoNow` | frontend/js/status.js:1686 |
+| `performUndo` | frontend/js/status.js:1649 |
+| `performUndoNow` | frontend/js/status.js:1661 |
+| `plainHttpError` | frontend/js/status.js:1167 |
+| `playReminderChime` | frontend/js/status.js:463 |
+| `pollReminders` | frontend/js/status.js:587 |
+| `primeReminderAudio` | frontend/js/status.js:436 |
+| `pushEntryPutUndo` | frontend/js/status.js:1574 |
+| `pushUndo` | frontend/js/status.js:1452 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
 | `reminderNoticeKey` | frontend/js/status.js:217 |
-| `renderAgentActivityMode` | frontend/js/status.js:798 |
+| `renderAgentActivityMode` | frontend/js/status.js:835 |
 | `renderNotifMuteToggle` | frontend/js/status.js:256 |
 | `renderNotificationBadge` | frontend/js/status.js:236 |
-| `renderUndoBar` | frontend/js/status.js:1681 |
-| `renderWebSearchToggle` | frontend/js/status.js:1868 |
-| `reopenAnswerPanel` | frontend/js/status.js:776 |
-| `resetStatusCadence` | frontend/js/status.js:1788 |
-| `sayChatModelChosen` | frontend/js/status.js:1756 |
-| `scheduleUndoBar` | frontend/js/status.js:1673 |
+| `renderUndoBar` | frontend/js/status.js:1718 |
+| `renderWebSearchToggle` | frontend/js/status.js:1905 |
+| `reopenAnswerPanel` | frontend/js/status.js:813 |
+| `resetStatusCadence` | frontend/js/status.js:1825 |
+| `sayChatModelChosen` | frontend/js/status.js:1793 |
+| `scheduleUndoBar` | frontend/js/status.js:1710 |
 | `setForcedReadIds` | frontend/js/status.js:185 |
 | `setForcedUnreadIds` | frontend/js/status.js:154 |
-| `setTitleCount` | frontend/js/status.js:502 |
-| `setTitleView` | frontend/js/status.js:507 |
-| `settingsOpen` | frontend/js/status.js:1804 |
+| `setTitleCount` | frontend/js/status.js:539 |
+| `setTitleView` | frontend/js/status.js:544 |
+| `settingsOpen` | frontend/js/status.js:1841 |
 | `settleNotification` | frontend/js/status.js:110 |
-| `settleUndoFromToast` | frontend/js/status.js:1525 |
-| `startReminderWatch` | frontend/js/status.js:680 |
+| `settleUndoFromToast` | frontend/js/status.js:1562 |
+| `startReminderWatch` | frontend/js/status.js:717 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1579 |
-| `syncNotifBlocked` | frontend/js/status.js:373 |
+| `surfaceHistory` | frontend/js/status.js:1616 |
+| `syncNotifBlocked` | frontend/js/status.js:410 |
 | `taskEndingWords` | frontend/js/status.js:124 |
-| `toast` | frontend/js/status.js:1211 |
-| `toastAction` | frontend/js/status.js:1358 |
-| `toastActionButton` | frontend/js/status.js:1338 |
-| `toastActions` | frontend/js/status.js:1329 |
-| `toastAtTop` | frontend/js/status.js:822 |
-| `toastClear` | frontend/js/status.js:1073 |
-| `toastCloseButton` | frontend/js/status.js:981 |
-| `toastHold` | frontend/js/status.js:970 |
-| `toastHost` | frontend/js/status.js:1099 |
-| `toastLayout` | frontend/js/status.js:836 |
-| `toastLift` | frontend/js/status.js:1087 |
-| `toastLive` | frontend/js/status.js:826 |
-| `toastMark` | frontend/js/status.js:905 |
-| `toastMerge` | frontend/js/status.js:879 |
-| `toastName` | frontend/js/status.js:1195 |
-| `toastProgress` | frontend/js/status.js:1293 |
-| `toastReduced` | frontend/js/status.js:917 |
-| `toastStack` | frontend/js/status.js:921 |
-| `toastYield` | frontend/js/status.js:1038 |
+| `toast` | frontend/js/status.js:1248 |
+| `toastAction` | frontend/js/status.js:1395 |
+| `toastActionButton` | frontend/js/status.js:1375 |
+| `toastActions` | frontend/js/status.js:1366 |
+| `toastAtTop` | frontend/js/status.js:859 |
+| `toastClear` | frontend/js/status.js:1110 |
+| `toastCloseButton` | frontend/js/status.js:1018 |
+| `toastHold` | frontend/js/status.js:1007 |
+| `toastHost` | frontend/js/status.js:1136 |
+| `toastLayout` | frontend/js/status.js:873 |
+| `toastLift` | frontend/js/status.js:1124 |
+| `toastLive` | frontend/js/status.js:863 |
+| `toastMark` | frontend/js/status.js:942 |
+| `toastMerge` | frontend/js/status.js:916 |
+| `toastName` | frontend/js/status.js:1232 |
+| `toastProgress` | frontend/js/status.js:1330 |
+| `toastReduced` | frontend/js/status.js:954 |
+| `toastStack` | frontend/js/status.js:958 |
+| `toastYield` | frontend/js/status.js:1075 |
 | `toggleNotificationMute` | frontend/js/status.js:272 |
 | `unreadNotifications` | frontend/js/status.js:230 |
-| `voiceLine` | frontend/js/status.js:1201 |
-| `whenText` | frontend/js/status.js:1189 |
+| `voiceLine` | frontend/js/status.js:1238 |
+| `whenText` | frontend/js/status.js:1226 |
 
 ### frontend/js/status-banners.js (10)
 
@@ -1128,47 +1130,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:984 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1095 |
-| `dockChatTools` | frontend/js/phone-shell.js:1153 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:841 |
-| `dockTabBar` | frontend/js/phone-shell.js:680 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:962 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1073 |
+| `dockChatTools` | frontend/js/phone-shell.js:1131 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:819 |
+| `dockTabBar` | frontend/js/phone-shell.js:658 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1703 |
-| `focusTabPage` | frontend/js/phone-shell.js:406 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:711 |
-| `initHeaderHeightToken` | frontend/js/phone-shell.js:575 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1618 |
-| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:610 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1053 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1208 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:755 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:877 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1729 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:911 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:1017 |
-| `openSheet` | frontend/js/phone-shell.js:1268 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1571 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1536 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1074 |
-| `refreshNotePage` | frontend/js/phone-shell.js:979 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1681 |
+| `focusTabPage` | frontend/js/phone-shell.js:384 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:689 |
+| `initHeaderHeightToken` | frontend/js/phone-shell.js:553 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1596 |
+| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:588 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1031 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1186 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:733 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:855 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1707 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:889 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:995 |
+| `openSheet` | frontend/js/phone-shell.js:1246 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1549 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1514 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1052 |
+| `refreshNotePage` | frontend/js/phone-shell.js:957 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:218 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:255 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1220 |
-| `sheetRow` | frontend/js/phone-shell.js:1466 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1198 |
+| `sheetRow` | frontend/js/phone-shell.js:1444 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1580 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1545 |
-| `tabFromTop` | frontend/js/phone-shell.js:507 |
-| `tabPageScroller` | frontend/js/phone-shell.js:422 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1558 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1523 |
+| `tabFromTop` | frontend/js/phone-shell.js:485 |
+| `tabPageScroller` | frontend/js/phone-shell.js:400 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:823 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:801 |
 
 ### frontend/js/wiring.js (33)
 
@@ -8908,27 +8910,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addMemoryByHand` | frontend/js/settings-controls.js:1906 |
-| `addPersona` | frontend/js/settings-controls.js:1517 |
-| `addTemplate` | frontend/js/settings-controls.js:1707 |
-| `applyBackendChoice` | frontend/js/settings-controls.js:1449 |
-| `applyChatModel` | frontend/js/settings-controls.js:1631 |
-| `applyOcrModel` | frontend/js/settings-controls.js:1647 |
-| `applyUtilityModel` | frontend/js/settings-controls.js:1666 |
-| `applyVisionModel` | frontend/js/settings-controls.js:1685 |
-| `changePassword` | frontend/js/settings-controls.js:205 |
-| `findDuplicates` | frontend/js/settings-controls.js:1864 |
+| `addMemoryByHand` | frontend/js/settings-controls.js:1894 |
+| `addPersona` | frontend/js/settings-controls.js:1505 |
+| `addTemplate` | frontend/js/settings-controls.js:1695 |
+| `applyBackendChoice` | frontend/js/settings-controls.js:1437 |
+| `applyChatModel` | frontend/js/settings-controls.js:1619 |
+| `applyOcrModel` | frontend/js/settings-controls.js:1635 |
+| `applyUtilityModel` | frontend/js/settings-controls.js:1654 |
+| `applyVisionModel` | frontend/js/settings-controls.js:1673 |
+| `changePassword` | frontend/js/settings-controls.js:193 |
+| `findDuplicates` | frontend/js/settings-controls.js:1852 |
 | `lanSwitch` | frontend/js/settings-controls.js:81 |
-| `refreshSearxngHost` | frontend/js/settings-controls.js:1330 |
-| `resetAllFeatureModels` | frontend/js/settings-controls.js:1614 |
-| `restartMemoryMap` | frontend/js/settings-controls.js:1815 |
-| `runEmbeddingFallback` | frontend/js/settings-controls.js:1550 |
-| `saveExportSaveDir` | frontend/js/settings-controls.js:1889 |
-| `saveModelContextWindow` | frontend/js/settings-controls.js:1484 |
-| `saveRunBudget` | frontend/js/settings-controls.js:1745 |
-| `saveWebSearchSettings` | frontend/js/settings-controls.js:1782 |
-| `showVoiceSample` | frontend/js/settings-controls.js:701 |
-| `waitForRestart` | frontend/js/settings-controls.js:1841 |
+| `refreshSearxngHost` | frontend/js/settings-controls.js:1318 |
+| `resetAllFeatureModels` | frontend/js/settings-controls.js:1602 |
+| `restartMemoryMap` | frontend/js/settings-controls.js:1803 |
+| `runEmbeddingFallback` | frontend/js/settings-controls.js:1538 |
+| `saveExportSaveDir` | frontend/js/settings-controls.js:1877 |
+| `saveModelContextWindow` | frontend/js/settings-controls.js:1472 |
+| `saveRunBudget` | frontend/js/settings-controls.js:1733 |
+| `saveWebSearchSettings` | frontend/js/settings-controls.js:1770 |
+| `showVoiceSample` | frontend/js/settings-controls.js:689 |
+| `waitForRestart` | frontend/js/settings-controls.js:1829 |
 | `wire` | frontend/js/settings-controls.js:31 |
 
 ### frontend/js/settings-data.js (55)

@@ -151,25 +151,13 @@
   wire("backup-retention").addEventListener("change", async (e) => {
     const status = $("backup-retention-status");
     const keep = Number(e.target.value);
-    //: Out of range (0 and an empty box included) is said beside the field, with the bounds, and the field goes
-    //: back to what is saved; the number is never sent (L-ui-modernisation-360).
-    const low = Number(e.target.min) || 1;
-    const high = Number(e.target.max) || 100;
-    const fine = e.target.value.trim() !== "" && Number.isInteger(keep) && keep >= low && keep <= high;
-    e.target.setAttribute("aria-invalid", String(!fine));
-    if (!fine) {
-      status.textContent = `Keep a whole number from ${low} to ${high}.`;
-      renderBackupRetention();
-      return;
-    }
+    if (!numberFieldFine(e.target, status, "Keep")) return renderBackupRetention();
     try {
       const result = await apiJson("/backups/retention", {
         method: "PUT",
         body: JSON.stringify({ keep }),
       });
-      status.textContent = result.removed
-        ? `Saved: removed ${result.removed} old backup${result.removed === 1 ? "" : "s"}.`
-        : "Saved.";
+      status.textContent = result.removed ? `Saved: removed ${nounCount(result.removed, "old backup")}.` : "Saved.";
       //: The number is a setting, so Ctrl+Z puts it back (L694); backups already removed stay removed.
       const was = Number(e.target.dataset.keep);
       e.target.dataset.keep = String(keep);

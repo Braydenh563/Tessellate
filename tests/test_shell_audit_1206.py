@@ -61,10 +61,10 @@ def test_notification_done_and_clear_all_offer_undo_and_place_focus():
     done = notif[notif.index("function reminderDoneButton"):]
     assert 'toastAction(`${said}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
     assert "meta.focus()" not in done
-    shell = (JS / "phone-shell.js").read_text(encoding="utf-8")
-    clear = shell[shell.index('$("notif-clear").addEventListener'):]
-    clear = clear[: clear.index("});\n\n") if "});\n\n" in clear else 1500]
+    clear = frontend_text("status.js")
+    clear = clear[clear.index("function clearNotifications"):][:1500]
     assert 'toastAction("Notifications cleared."' in clear and "pushUndo(" in clear
+    assert '$("notif-clear").addEventListener("click", clearNotifications)' in (JS / "phone-shell.js").read_text(encoding="utf-8")
     assert '$("notif-close")?.focus()' in clear
 
 
@@ -108,8 +108,12 @@ def test_backup_retention_out_of_range_is_said_and_never_sent():
     start = text.index('wire("backup-retention")')
     end = text.index("renderBackups();\n    } catch", start)
     body = text[start:end]
+    status_js = frontend_text("status.js")
+    helper = status_js[status_js.index("function numberFieldFine"):]
+    helper = helper[: helper.index("\n}\n") + 3]
     script = (
-        "const out=[];const status={textContent:''};"
+        helper
+        + "const nounCount=(n,w)=>n+' '+w;const out=[];const status={textContent:''};"
         "const $=()=>status;const apiJson=async()=>{out.push('sent');return {removed:0};};"
         "const renderBackupRetention=()=>{};const renderBackups=()=>{};const pushRequestUndo=()=>{};"
         "const wire=()=>({addEventListener:(n,f)=>{globalThis.h=f;}});"
