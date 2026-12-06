@@ -61,8 +61,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/build.sh",
-  "sha256": "8622ab9997023f039f70b4d598dd4a001a47e25a0d0d4dd149e6157a1a04cfc4",
-  "size": 3076,
+  "sha256": "32873da309b1f499bb7fe3a69ab9a4a90ac4a58c5ad07da6eeed798ca260807d",
+  "size": 3718,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
@@ -71,8 +71,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/codemirror.min.js",
-  "sha256": "014344c113166a3557d973f83b916e1c47ff4c90ffebe6341a508d7461cdabe2",
-  "size": 852196,
+  "sha256": "48084303f13965dd115c3ef97103788068356faedbf71e53b46ddd2a2325a341",
+  "size": 852197,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
