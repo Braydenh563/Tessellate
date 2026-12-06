@@ -103,9 +103,19 @@ def _acting(members: list[composer.NoteView], question: str) -> list[composer.No
     return said or members
 
 
-def _members(question: str, views: list[composer.NoteView]) -> list[composer.NoteView]:
+_JOINED = lazy_compile(r"\b([\w'-]+)\s+(?:and|&|or)\s+([\w'-]+)\b", re.I)
+
+
+def joined(question: str, stems: list[str]) -> bool:
+    """"classes and study notes" names two topics, so a note on either is on it (L-chat-308: only the one
+    note holding both words was said, of eleven)."""
+    return any(composer._stem(a) in stems and composer._stem(b) in stems for a, b in _JOINED.findall(clean(question).lower()))
+
+
+def _members(question: str, views: list[composer.NoteView], *, either: bool = False) -> list[composer.NoteView]:
     """The notes the question is about: a category it names, else the notes
-    that hold most of its words (in the text, the title or the tags)."""
+    that hold most of its words (in the text, the title or the tags); with
+    `either`, every note holding one of two topics joined by "and"."""
     q = clean(question).lower()
     stems = _subject(question)
     named = _named_in(q, views)
@@ -124,7 +134,7 @@ def _members(question: str, views: list[composer.NoteView]) -> list[composer.Not
     if not scored or _unanswerable(stems, views):
         return []
     best = max(h for h, _ in scored)
-    need = best if best >= 2 else 1
+    need = 1 if either and joined(question, stems) else best if best >= 2 else 1
     return _acting(_typed_first([v for h, v in scored if h >= need], question), question)
 
 
@@ -263,7 +273,16 @@ def _topic_said(question: str, members: list[composer.NoteView]) -> str:
     terms = composer.subject_terms(q)
     if shared and (not terms or shared[0] in " ".join(terms)):
         return shared[0]
-    return " ".join(terms) or (shared[0] if shared else "this")
+    return _terms_as_typed(q, terms) or (shared[0] if shared else "this")
+
+
+def _terms_as_typed(q: str, terms: list[str]) -> str:
+    """The subject's words with the "and" or comma the person put between them: "classes and study", never
+    "classes study" (L-chat-308)."""
+    if len(terms) < 2:
+        return " ".join(terms)
+    joined = re.search(r"\b" + r"(?:\s*,\s*|\s+(?:and|&|or)\s+|\s*,\s*(?:and|or)\s+)".join(re.escape(x) for x in terms) + r"\b", q, re.I)
+    return joined.group(0).lower() if joined else " ".join(terms)
 
 
 #: A note that is weighing a purchase, not one with a price in it (audit 1031 C20).
@@ -279,6 +298,9 @@ def _missing(members: list[composer.NoteView], asked: str | None = None) -> str:
     "purchase" and a dentist note holding "essay" no "study" (audit 1031
     C20). `asked` None is the open category, where the notes are the topic."""
     text = " ".join(s.text for v in members for s in v.sentences)
+    #: A gap is checked against every record the search matched, not only the notes said: "Nothing yet on
+    #: assessments" over a matched note about the final assignment was false (L-chat-308).
+    matched = " ".join([text, *(s.text for v in _VIEWS.get() or () for s in v.sentences)])
     for name, topic, facets in FACETS:
         #: The question names the topic, asks for a plan ("what's the plan
         #: for Lisbon": a plan has the gaps its topic lists), or (a purchase
@@ -288,7 +310,7 @@ def _missing(members: list[composer.NoteView], asked: str | None = None) -> str:
         if asked is not None and not topic.search(asked) and not _PLAN_ASK.search(asked) and not (name == "purchase" and _WEIGHING.search(text)):
             continue
         if len(topic.findall(text)) >= 2 or (len(members) == 1 and topic.search(text)):
-            absent = [name for name, cue in facets if not cue.search(text)]
+            absent = [name for name, cue in facets if not cue.search(matched)]
             if absent:
                 return PHRASES["nothing_yet"].format(facets=" or ".join(absent[:2]))
             return ""

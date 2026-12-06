@@ -220,6 +220,9 @@ def _defined(view, first, title: str) -> Unit | None:  # noqa: ANN001
     return Unit(view, f"your {title} note defines the term as {_lower(said.group('what')).strip()}", first)
 
 
+_LABELLED = re.compile(r"^\*\*([^*:]{1,40}):?\*\*:?\s+(.+)$")
+
+
 def _clause(line: str, title: str, quote: str) -> str:
     """The told line as a clause beginning "you" or "your", with no time lead and
     one sentence; a line with no such start (or "that uni is done") is quoted."""
@@ -230,6 +233,12 @@ def _clause(line: str, title: str, quote: str) -> str:
         body = body[reported.end():] if re.match(r"you\b", body[reported.end():], re.I) else "-"
     #: One sentence a unit: the claim is the first, and a second would be uncited.
     body = _FROM_NOTE.sub("", re.split(r"(?<=[a-z0-9])\.\s+(?=[A-Z])", body, maxsplit=1)[0])
+    #: A cut inside a quote closes it: "you wrote “Uni is done" lost its mark and the line with it (L-chat-308).
+    body += "”" * (body.count("“") - body.count("”"))
+    #: "**This semester:** at university you are doing ..." is a labelled line: the label is part of the claim,
+    #: never the whole of it ("you wrote “This semester”" told nothing; L-chat-308).
+    if (labelled := _LABELLED.match(body)) and re.search(r"\byou\b", labelled.group(2), re.I):
+        return _caps_days(f"you noted that {_lower(labelled.group(1).strip())} {_short_quotes(labelled.group(2).strip())}")
     if title and (this := _THIS_NOTE.match(body)):
         return _caps_days(f"your “{_clean_quote(title)}” note {_short_quotes(body[this.end():])}")
     if _PRESENT.match(body) and re.match(r"(?:my|i)\b", quote, re.I):

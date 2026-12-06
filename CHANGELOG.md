@@ -34,6 +34,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Chat: a topic answer covers every note on it. "classes and study notes" names two topics, so a note on either is told (eleven of eleven, was two); the topic is said as typed (classes and study); a facet a matched note holds is never "Nothing yet"; a labelled line reads as what it says; a quote cut at its first sentence keeps its closing mark (L-chat-308).
 - Fixed: Documents: a new diagram is named by its kind and first label (Flowchart: Start), or its kind and the local time, with (2) after a taken name; never a UTC stamp and random letters. One helper names it at all four places a diagram is made (L-documents-123).
 - Fixed: Chat: the chat list's first Group by choice is One list and says folders stay on top; the older second Group by control is gone, so there is one list of modes (L-chat-314).
 - Fixed: Chat: a companion remark's numbers (notes this week, its main category, the four-week patterns) are counted in the notebook, never read off the newest 120 notes (L-chat-312).

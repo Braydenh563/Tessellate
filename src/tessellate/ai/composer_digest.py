@@ -1403,13 +1403,13 @@ def _show_checklist(out: _Out, view: composer.NoteView) -> None:
 _KIND_WORDS = frozenset({"list", "checklist", "note", "tasklist"})
 
 
-def _pick_members(asked: str, views: list, wants_context: bool) -> list:
+def _pick_members(asked: str, views: list, wants_context: bool, kind: str = "") -> list:
     """The notes the question is about, oldest first; jokes and quotes in the search's order, so
     the top matching record is the one said (the owner's 2026-10-10 jokes bug, L-chat-19)."""
     if wants_context:
         members = [v for v in views if _context_note(v) or any(composer._holds(st, v.words) for st in composer._words(asked))]
         return sorted(members, key=lambda v: v.rank)
-    members = _members(asked, views)
+    members = _members(asked, views, either=kind == "overview")
     members.sort(key=lambda v: (v.written or date.min, v.rank))
     return members
 
@@ -1437,7 +1437,7 @@ def _kind_if_mine(asked: str) -> str | None:
 def _chosen(asked: str, kind: str, views: list, wants_context: bool, question: str = "") -> tuple[list, tuple | None]:
     """The notes the answer is about, the defining one first, and the tie an
     overview splits on (None when there is none)."""
-    members = composer_close.close_by_meaning(kind, question or asked, views, _corrected_first(asked, _defining_first(asked, _pick_members(asked, views, wants_context))))
+    members = composer_close.close_by_meaning(kind, question or asked, views, _corrected_first(asked, _defining_first(asked, _pick_members(asked, views, wants_context, kind))))
     tie = _tie(asked, members) if members and kind == "overview" else None
     return (tie[0] if tie else members), tie
 

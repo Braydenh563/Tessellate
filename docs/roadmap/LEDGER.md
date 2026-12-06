@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 5 | 0 | 0 | 0 | 5 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 7 | 0 | 0 | 0 | 7 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 0 | 1 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 20 | 0 | 0 | 0 | 20 |
+| all | 0 | 23 | 0 | 0 | 0 | 23 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -25,11 +25,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## chat
 - [ ] **L-chat-308** `chat` open, M: Composer: topic answer for 'classes and study notes' cites 2 of 11+ notes, misses the defining note and says nothing on assessments though two notes have them. From owner 2026-12-06 (4 screenshots, Ask, model off). Evidence: Owner: 'is this a correct response by the composer or should it have mentioned and talked about more notes'. Query 'classes and study notes', Default (off): answer 'You have two notes about classes study.' cites only #1 (three cloud computing lectures) and #2 (design class for prototyping) while Matching records lists 11+ on-topic Courses & Study notes. Wrong: (a) count says two; (b) the defining note #3 'one IT subject and three Design subjects ... this semester at university' is not led with or mentioned; (c) 'Nothing yet on assessments or due dates' is false: #5 'Uni is done ... final assignment on friday at 3:30am' (Mentions 30 Oct) and #10 'need to lock-in for my assignments'; (d) omits #4 uni days Tuesday and Thursday, #8 CAB432 LLM Agents lecture slides PDF, #5 uni finished, #11 cloud computing definition; (e) copy: 'about classes study' (query with words dropped), 'you had design class' (missing article); (f) 'Follow-up of classes and study notes' points at the same question just asked. Fix the class: topic summary reads every on-topic record (CHAT_PLAN decision 75 parity), leads with the defining note, never asserts an absence the records contradict, names the subject in the user's words.
+- [ ] **L-chat-316** `chat` open, M: Composer: a note saying 'this semester' gets a date a year out (2027-10-21), so a topic answer offers 'Remind me about This semester the day before'. From agent comp-1206, L-chat-308 repro. Evidence: composer_chips.py:145; tests/test_composer_topic_cover_1206.py notebook: frame dates ['2027-10-21'] for the July 'This semester' note
+- [ ] **L-chat-317** `chat` open, M: Composer story: month openers mislabel ('By August' over a September note); a sentence's opener names the month of every note in it. From agent comp-1206, L-chat-308 repro. Evidence: composer_story.py:288 _when; topic_cover_1206 answer: 'By August, you wrote CAB432 tutorial... and wrote Lecture slides' (10 Sept note)
+- [ ] **L-chat-318** `chat` open, M: Composer stemmer folds 'studied' to 'studi' but 'study' to 'study', so a past-tense note misses a topic search by words. From agent comp-1206. Evidence: composer._stem: study->study, studied->studi, studying->study
+- [ ] **L-chat-319** `chat` open, M: Chat tool's CHAT_GROUPS differs from the chat list's GROUPS; one list of group modes. From agent comp-1206, L-chat-314. Evidence: ai/tools/chats.py:29 ('none','pinned','day','month','size') vs core/chat_view.py:9 ('none','day','week','folder')
 
 ## whiteboard
 
 ## documents
-- [ ] **L-documents-123** `documents` open, S: Diagram auto-titles use UTC time and four random letters ('Diagram 2026-11-11 07:10 l0xb'). From owner 2026-12-06 (screenshot, Ask, model off, 'what did I write on november 11'). Evidence: Diagram builder embeds are auto-titled 'Diagram 2026-11-11 07:10 l0xb': frontend/js/diagram-embed.js:119 uses toISOString() (UTC, not the owner's local time) plus Math.random().toString(36).slice(2,6); documents-mermaid.js:647/665 and diagram-embed.js:236 use the same UTC stamp. Owner did not recognise the name ('did I delete it??'). Fix: local time, a readable name (the diagram kind plus its first label, e.g. 'Flowchart: Start'), uniqueness by ' (2)' not random letters; one helper for all four call sites.
 
 ## mindmap
 
