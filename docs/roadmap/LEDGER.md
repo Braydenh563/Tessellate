@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
-| chat | 0 | 38 | 0 | 0 | 0 | 38 |
+| chat | 0 | 44 | 0 | 0 | 0 | 44 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 32 | 0 | 0 | 0 | 32 |
+| ui-modernisation | 0 | 38 | 0 | 0 | 0 | 38 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 20 | 0 | 0 | 0 | 20 |
-| all | 0 | 94 | 0 | 0 | 0 | 94 |
+| general | 0 | 21 | 0 | 0 | 0 | 21 |
+| all | 0 | 107 | 0 | 0 | 0 | 107 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -62,6 +62,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-343** `chat` open, S: 'Search by meaning is still loading' only while a load is in progress; absent or failed says nothing or once 'off'. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #27: 'search by meaning is still loading' on every no-match turn for 25 minutes (chat_turn.py:230-245, composer_digest_sentences.py:112)
 - [ ] **L-chat-344** `chat` open, S: People come from a people check, never the subject's own name parts; one self-description; retry copy only after an answer; one article or quote helper for topics. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #28: 'named beside Becker and Priya' (owner's surname), 'beside Clear, Daniel and Fast'; I'm Atlas vs Atlas's assistant; retry copy on a first turn (composer_entity.py:33-40, composer_smalltalk.py, composer_retry.py)
 - [ ] **L-chat-345** `chat` open, S: Chip subject is the frame's noun phrase that exists; no chip repeating the question just asked. From Fable composer audit 2026-12-06 (scratchpad audit-1206-composer.md). Evidence: #29: 14 of 84 chip texts glued ('latest on Tom owe?'); chip repeats the question (composer_chip_subject.py, composer_digest_chips.py)
+- [ ] **L-chat-346** `chat` open, M: Act phrasing table per act (10 or more each) as a ratcheted test; 'this chat' deixis resolved before note matching. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #3: 45 of 215 bare act phrasings not read (theme 3 of 9, goal 5 of 10, restore 4 of 7); 'rename this chat to Mossy' spell-fixed to moss (commands.py:458-530, act_registry.py:115-260)
+- [ ] **L-chat-347** `chat` open, S: Strip greetings, fillers and the assistant's name once before every act reader. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #4: 'hey, / ok, / atlas' lead words halve act recognition 4 of 10 vs 8 of 10 (commands.py _read_folded)
+- [ ] **L-chat-348** `chat` open, M: Negative act phrasing table beside the positive one; #tag tokens route to tag acts first. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #5: 'write down in the budget note that…' makes a new note; 'remove #books from the dune note' read as delete; 'note to self is a good film' (commands.py, act_registry.py)
+- [ ] **L-chat-349** `chat` open, M: Guide topic ranking: a question fixture set of 100 in-app questions with the expected lead topic, ratcheted; topics for composer, plan mode, desk companion, confirm, stop. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #6: no-model Guide leads with the wrong topic on about 34 of 104 in-app questions ('how do I pin a chat' gives note starring); 5 say no help for on-screen things (help_chat.py, help_topics_more.py)
+- [ ] **L-chat-350** `chat` open, S: A failed web step always says so in one line and in the Why trail. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #9: /websearch 502 answered from notes with no word the web was not reached
+- [ ] **L-chat-351** `chat` open, M: Notes made from an answer carry a source mark and are excluded from that chat's retrieval or cited as 'your saved answer'. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #10: 'Save this answer as a draft note' fed back: Regenerate said nine notes, quoted the question
 
 ## whiteboard
 
@@ -104,6 +110,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-345** `ui-modernisation` open, S: Lazy surfaces (diagram builder, OCR workspace) block on open: paint the frame first, build the rest in idle slices. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: longtask: diagram builder open 129-183 ms plus 53-69 ms; OCR workspace 80 and 51 ms (1440, unthrottled)
 - [ ] **L-ui-modernisation-346** `ui-modernisation` open, S: Background loops: tour follows its target by observers not a frame loop; lag-watch heartbeat pauses when hidden and widens at idle; bg art pauses when hidden or covered. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: tour.js:253-263 tourWatchFrame 179 rAF in 3 s; lag-watch.js:378 LAG_IDLE.beat setTimeout every 50 ms for the page's life; bg-art.js 60 fps canvas on every tab (pause on hidden/modal not checked)
 - [ ] **L-ui-modernisation-347** `ui-modernisation` open, S: Copy and console: preference keys need display names (lint), Tools count matches what it lists, usage ledger claims and Undo, clean console in Library Images. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: settings-data.js:1046 toast 'BgArt: on to off'; dashboard.js:1758 says 307 things while the catalogue lists 144; usage-ledger.js:52 'Not used in 90 days (105)' on an hour-old notebook, Clear the counts has no Undo; Library Images logs sandboxed about:blank script errors 4x
+- [ ] **L-ui-modernisation-348** `ui-modernisation` open, S: Chat contrast: a rendered sweep over Chat in both themes with a 4.5:1 floor; danger ink token per theme. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #7: pixel contrast in Chat: peek 'Open note' 1.32:1 dark, 'Delete this chat' 2.39:1 dark, 'You' label 1.35:1 light (03-dashboard-widgets.css:3561-3564), row meta 3.14:1, Plan/Agent 1.96 to 3.04:1
+- [ ] **L-ui-modernisation-349** `ui-modernisation` open, S: Inline rename and save return focus to the row; single-key shortcuts never fire within 300 ms of an input closing (with L-ui-modernisation-325). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #8 and #12: naming a new chat folder with Enter drops focus to body and typing fires shortcuts ('Pets' opened Settings); desk companion Save and search leave focus on body
+- [ ] **L-ui-modernisation-350** `ui-modernisation` open, S: Desk companion page errors on load: fix the script list, and a zero-page-error sweep over every STAMPED_PAGES page (app.py:209). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #11: desktop-companion.html throws 'handleFileUpload is not defined' (attach-accept.js:12) and 'ATTACH_ACCEPT is not defined' (capture-stage.js:23) on every load; quick note has no attach button
+- [ ] **L-ui-modernisation-351** `ui-modernisation` open, S: Chat small a11y and undo: one copy helper that restores focus and announces; aria-expanded lint for region toggles; Guide New chat gets Undo. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #13, #14, #16: LAN copy leaves focus on body, no Copied announced (chat.js:108-148); sidebar toggle has no aria-expanded; Guide New chat clears 4 turns with no Undo (help-chat.js)
+- [ ] **L-ui-modernisation-352** `ui-modernisation` open, S: Chat inline targets meet the target-size rule (extend the L-ui-modernisation-326 sweep to Chat). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #17: citation marks 10x13, Composer badge 173x20, Guide badge 95x20, #chat-jump-latest 124x33 phone, #chat-title 24 px phone
+- [ ] **L-ui-modernisation-353** `ui-modernisation` open, M: Chat turn render under 100 ms per task, measured in a sweep. From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #18: long tasks 196 to 344 ms per chat turn at 1x CPU (276 with the web panel)
 
 ## timeline
 
@@ -130,6 +142,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-136** `general` open, S: Questions view lists unticked to-dos with the raw box: one line-kind classifier shared with the to-do readers, markers stripped. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: ai/facts.py:339-342 kept_question and :401 candidates: '- [ ] Is this a todo?' listed as a question showing '[ ] '
 - [ ] **L-general-137** `general` open, S: First-run password has no confirm field: confirm any field that sets a secret. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: first-run lock overlay has one #lock-password; Change password and recovery ask twice
 - [ ] **L-general-138** `general` open, M: Sessions: list device and last used with an end button, or state the expiry; why 47 in an hour. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: Account and security says 'Open sessions 47' after an hour with no list and no way to end one
+- [ ] **L-general-139** `general` open, S: Field names and preference keys pass through a label map; a missing label fails a test (with L-ui-modernisation-347). From Fable AI audit 2026-12-06 (scratchpad audit-1206-ai.md). Evidence: #15: toast 'Web search enabled: off to on'; error 'Check the up to and try again.' (validation_copy.py:104)
 
 ## Owner calls
 
