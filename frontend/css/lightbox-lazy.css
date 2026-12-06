@@ -38,7 +38,7 @@
   height: 60vh;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: white;
 }
 /* Syntax highlighting in the file viewer (REDESIGN.md §R7.1 item 3).
    Existing semantic tokens rather than a new syntax palette: each already

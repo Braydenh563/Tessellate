@@ -955,11 +955,10 @@ COLOUR_LITERALS_LEFT = {
     #: 08 dissolved (UI plan 13b, 2026-11-12): its 58 moved with their rules,
     #: 23 into the two colour files, 28 to the faces, five to 07 (the Ring room
     #: section), one each to 02 and 04.
-    "04-chat-dock-appearance.css": 2,
-    #: Moved from 07-whiteboard-misc.css with the lightbox CSS (4668f1456): the
-    #: HTML preview's white page ground, on purpose.
-    "lightbox-lazy.css": 1,
-    "01-forms-settings.css": 1,
+    #: L-ui-modernisation-266 (2026-12-06): the last four. The table zebra reads
+    #: `gray`, the HTML preview's page ground (on purpose, theme-proof) reads
+    #: `white`, and the dock's glass and the settings card's top rim are
+    #: `color-mix` of a token or of `white` over transparent: the same pixels.
 }
 COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?)\(")
 
@@ -1046,8 +1045,11 @@ def test_every_declared_token_is_read():
 #: the count may only fall. 33 once the board's chrome compressed into -2..4
 #: (L-ui-modernisation-263: four levels, ties settled by document order); 18 once
 #: stage B2 put the 1045 to 3100 band on the over-modal, menu and lock tiers
-#: (L-ui-modernisation-262).
-Z_LITERALS_LEFT = 18
+#: (L-ui-modernisation-262); 16 once the sidebar's collapse toggle (raised + 1)
+#: and its peek (the panel tier) read the tokens (L-ui-modernisation-266). The
+#: document dock's menu list stays at 5: raised + 2 is 4, which would drop it
+#: under the other local 5s that share its stacking context.
+Z_LITERALS_LEFT = 16
 
 #: Layers that stay literal because they rank siblings inside one component's own
 #: stacking context (the board's chrome and objects are ranked by script with
@@ -1059,11 +1061,9 @@ LOCAL_LAYERS = {
     "02-chat-graph:.graph-overlay=6": "graph card, own context",
     "02-chat-graph:.graph-legend-row=5": "graph card, own context",
     "02-chat-graph:.graph-node-menu=80": "graph card, own context: above its popups, and no root value sits between",
-    "04-chat-dock-appearance:.doc-dock-menu-list=5": "inside the dock's own context",
+    "04-chat-dock-appearance:.doc-dock-menu-list=5": "inside the dock's own context, above its local 5s",
     "06-timeline-dialogs:#wb-back-to-boards=20": "board chrome",
     "06-timeline-dialogs:.wb-shape-menu=20": "board chrome",
-    "07-whiteboard-misc:.sidebar-collapse-toggle=20": "sidebar card, own context",
-    "07-whiteboard-misc:.layout-sidebar-collapsed>.sidebar-collapsed:hover, .layout-=100": "sidebar card, own context",
     "07-whiteboard-misc:.wb-board-menu=30": "board chrome",
     "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",
@@ -1219,8 +1219,11 @@ def test_a_drop_shadow_is_an_elevation_token():
 #: motion-still), the Appearance border-style and the `.hidden` utility they
 #: answer, the native selects kept out of flow whose id rules outrank a class,
 #: print, the companion's states and inline styles set by script; each goes by
-#: specificity, and the count only falls.
-IMPORTANT_LEFT = 12
+#: specificity, and the count only falls. 9 (L-ui-modernisation-266): the OCR
+#: menu-held buttons won by `button.ghost` at (0,3,1), and the two borderless
+#: interiors (`#question`, `#ocr-find`) by `--border-style: none`, the token the
+#: Appearance rule reads, instead of a second `!important`.
+IMPORTANT_LEFT = 9
 
 #: `!important` that is the right tool, by name, each with its reason and the
 #: number of declarations it covers (L-ui-modernisation-226). The pattern is read
