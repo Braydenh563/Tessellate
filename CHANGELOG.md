@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Hubs in a crowd are named on a leader, landmarks in view first. L-general-170.
 - The idle tween test no longer reads the step before (6 of 75 loaded runs failed, now 0): the overlay fake's `drained()` waits for queued presents.
 - The companion no longer stays hung over a tab's toolbar buttons after a tab switch (a look skipped while the page was being written counted as clear).
+- The graph names its ten best-connected notes in view even in a crowd: a name with no room beside its dot goes out on a thin leader line, still never over a dot.
+- A far mouse leaves the companion resting, and its look writes only what changed (fewer restyles while you work).
 - The companion's large view looks at a pointer that stopped after its first move (eyes stayed centred to the left).
 - Capture-ask.js sheds its gesture-only functions to a lazy file. L-general-153.
 - Cut the hover frame at 2,000 notes under 4x CPU. L-graph-37.
