@@ -133,7 +133,9 @@ async function _loadEntries() {
   noteEngine.body.q = noteEngine.body.pending = "";
   showEntrySkeletons();
 
-  const isSemantic = document.getElementById("semantic-search-toggle")?.checked;
+  const semanticDown = noteEngine.semanticDown;
+  noteEngine.semanticDown = false; // one fall back, the next load asks the engine again
+  const isSemantic = document.getElementById("semantic-search-toggle")?.checked && !semanticDown;
   //: The Semantic toggle asks the engine, in notes-lazy.js (`loadSemanticEntries`).
   if (isSemantic && noteSearch) return loadSemanticEntries(noteSearch, generation);
 

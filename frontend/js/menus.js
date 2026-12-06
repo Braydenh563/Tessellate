@@ -1156,11 +1156,43 @@
     if (item.radio) button.setAttribute("aria-checked", item.current ? "true" : "false");
     else if (item.current) button.setAttribute("aria-current", "true");
     if (item.disabled) button.setAttribute("aria-disabled", "true");
-    button.addEventListener("click", () => {
-      closeActionMenus();
-      item.run();
-    });
+    button.addEventListener("click", () => buildMenuItemButton.run(button, item.run));
     return button;
+  }
+
+  //: Close the menu, run the row, then settle focus (`menuFocusSettle`): the one runner both menu builders share.
+  buildMenuItemButton.run = async (button, run) => {
+    const keep = menuFocusAnchor(button);
+    closeActionMenus();
+    try {
+      await run();
+    } finally {
+      menuFocusSettle(keep);
+    }
+  };
+
+  //: **Focus after a menu action** (L-ui-modernisation-325: it fell to `body` after Copy wiki link, Archive,
+  //: Restore from bin and more, because the list redraws under the opener). One runner: note where the menu
+  //: belongs before it closes, and once the action has settled give focus to the opener, else the same card,
+  //: else the card now at that place in the list. Nothing moves if focus already sits somewhere real.
+  function menuFocusAnchor(button) {
+    const menu = button.closest(".action-menu");
+    const opener = menu?._escapedOpener || menu?.parentElement?.querySelector("[aria-haspopup]") || null;
+    const card = opener?.closest("li[data-id]") || null;
+    const list = card?.parentElement || null;
+    return { opener, id: card?.dataset.id || "", list, index: card && list ? [...list.children].indexOf(card) : -1 };
+  }
+  function menuFocusSettle({ opener, id, list, index }) {
+    const settle = () => {
+      const held = document.activeElement;
+      if (held && held !== document.body && held.isConnected) return;
+      if (opener?.isConnected) return opener.focus({ preventScroll: true });
+      const same = id && list?.isConnected ? list.querySelector(`li[data-id="${CSS.escape(id)}"]`) : null;
+      const row = same || (list?.isConnected ? list.children[Math.max(0, Math.min(index, list.children.length - 1))] : null);
+      const target = row?.querySelector("[aria-haspopup]") || row;
+      if (target) target.focus({ preventScroll: true });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(settle));
   }
 
   // At most one grouped flyout (Atlas / Connect / Add / Share and export) is ever open at

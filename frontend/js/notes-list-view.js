@@ -380,17 +380,20 @@ function renderEntries(appendOnly = false) {
       : activeCategory
         ? allEntries.filter((e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e)).length
         : allEntries.filter(noteListed).length;
+  //: Meaning search holds only its answer in `allEntries`: the notebook's size is what it was before.
+  const outOf = noteSemanticLoaded() && noteEngine.fullTotal ? noteEngine.fullTotal : total;
   $("entries-heading-label").textContent =
     noteSearchCorrectionShown
       ? `${scope}: showing results for “${noteSearchCorrection.corrected}”`
-      : noteSearch && visible.length !== total
-        ? `${scope}: ${visible.length} of ${total}`
+      : noteSearch && visible.length !== outOf
+        ? `${scope}: ${visible.length} of ${outOf}`
         : scope;
   liveQueryBar(visible);
   //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
   if (prefs.get("activeTab", null) === "notes") announce(`${scope}: ${nounCount(visible.length, "note")}`, { settle: 600, once: true });
   // Distinguish "empty notebook" from "filter matched nothing".
-  const notebookEmpty = allEntries.length === 0;
+  //: A meaning-search answer with no rows is "nothing matched", never an empty notebook (L-ui-modernisation-324).
+  const notebookEmpty = allEntries.length === 0 && !noteSemanticLoaded();
   empty.classList.toggle("hidden", !notebookEmpty);
   noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
   noMatchHint(noMatch);
@@ -545,6 +548,9 @@ function compareCategoryNames(a, b) {
 //: notes app.
 function wireSidebarRowKeys(li) {
   li.tabIndex = 0;
+  //: A row says what it is (L-ui-modernisation-327: a screen reader read "list item"). A tree item, not an
+  //: option, because a row can hold its own ⋯ menu button, which an option may not.
+  li.setAttribute("role", "treeitem");
   li.addEventListener("keydown", (event) => {
     if (event.target !== li) return;
     if (event.key === "Enter" || event.key === " ") {

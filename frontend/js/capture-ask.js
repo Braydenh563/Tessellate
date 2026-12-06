@@ -620,6 +620,12 @@ function scheduleCaptureTagSuggestions() {
 //: once per complaint rather than at startup, so a composer that never
 //: errored carries no listener at all, and `{ once: true }` means the pair
 //: cannot accumulate over a session of near-misses.
+//: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
+captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
+  const over = text.length - 500000; // MAX_NOTE_CONTENT, api/schemas.py
+  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+  return over > 0;
+};
 function captureNeedsWords() {
   const status = $("save-status");
   status.textContent = "Write something first, then save.";
@@ -671,6 +677,7 @@ async function saveEntry() {
     captureNeedsWords();
     return;
   }
+  if (captureNeedsWords.overLimit(content)) return;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
   const category = await resolveCategoryChoice($("entry-category"));
   if (category === undefined) return;
@@ -787,6 +794,7 @@ async function saveEntryAsDraft() {
     captureNeedsWords();
     return;
   }
+  if (captureNeedsWords.overLimit(content)) return;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
   const payload = { content, tags, document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
