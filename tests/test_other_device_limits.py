@@ -180,7 +180,7 @@ def test_the_phone_cannot_write_a_file_into_the_exports_folder(phone, here):
         ("update_check_enabled", False, True, False),
         ("web_search_enabled", False, True, False),
         ("local_only_ai", True, False, True),
-        ("session_idle_ttl_minutes", 60, 100000, 5),
+        ("session_idle_ttl_minutes", 60, 10000, 5),  # under the week cap (L-general-122)
     ],
 )
 def test_host_preferences_only_tighten_from_another_device(phone, here, key, start, looser, tighter):

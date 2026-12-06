@@ -37,6 +37,11 @@ open_router = APIRouter(tags=["mcp"])
 router = APIRouter(tags=["mcp"])
 
 PARSE_ERROR = -32700
+#: A JSON-RPC batch past this many messages is refused whole (L-general-145:
+#: 3000 calls in one POST ran 30 s and flushed the log buffer). A client
+#: that needs more sends more requests, each counted on its token.
+BATCH_LIMIT = 20
+TOO_MANY = f"A batch holds at most {BATCH_LIMIT} messages; send the rest in another request."
 NOT_HERE = "The tool server answers only on this computer. Turn on LAN mode in Settings to use it from another device."
 NO_TOKEN = "This needs a tool server token from Settings, Tools it can use, sent as Authorization: Bearer, or an OAuth sign-in approved there."
 
@@ -110,6 +115,8 @@ async def mcp_post(request: Request) -> Response:
         return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": PARSE_ERROR, "message": "Parse error"}}, status_code=400)
     caller = {"name": row.get("name") or "mcp client", "writes": bool(row.get("writes")), "scope": row.get("scope")}
     messages = body if isinstance(body, list) else [body]
+    if len(messages) > BATCH_LIMIT:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": TOO_MANY}}, status_code=413)
 
     def answer() -> list:
         replies = []

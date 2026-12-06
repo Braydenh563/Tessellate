@@ -466,7 +466,8 @@ class PreferencesBody(BaseModel):
     searxng_autostart: bool | None = None
     # Whether the app may install search by meaning itself: see core.config.
     semantic_auto_install: bool | None = None
-    session_idle_ttl_minutes: int | None = Field(default=None, ge=1)
+    #: Past a week the seven-day cap ends a session first (L-general-122: 100000000 was taken).
+    session_idle_ttl_minutes: int | None = Field(default=None, ge=1, le=7 * 24 * 60)
     private_space_idle_minutes: int | None = Field(default=None, ge=1, le=240)
     # The desktop launcher's console window: see core.config's own comment.
     show_console_on_startup: bool | None = None

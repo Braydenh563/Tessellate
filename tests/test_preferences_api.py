@@ -308,6 +308,13 @@ def test_session_idle_ttl_minutes_round_trips_through_get(client):
     assert client.get("/preferences").json()["session_idle_ttl_minutes"] == 30
 
 
+def test_session_idle_ttl_is_at_most_the_seven_day_cap(client):
+    """L-general-122: 100000000 minutes was taken; past a week the seven-day
+    session cap ends a session first, so a longer idle time means nothing."""
+    assert client.put("/preferences", json={"session_idle_ttl_minutes": 100_000_000}).status_code == 422
+    assert client.put("/preferences", json={"session_idle_ttl_minutes": 7 * 24 * 60}).status_code == 200
+
+
 def test_response_mode_was_silently_dropped_before_this_fix(client):
     """setResponseMode (app.js) PUTs response_mode on every pick in the
     Quick/Normal/Detailed dropdown, but PreferencesBody never declared the

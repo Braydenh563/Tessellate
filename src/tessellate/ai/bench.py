@@ -45,7 +45,7 @@ from typing import Callable
 
 from tessellate.ai import presets
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.fence import fence
@@ -237,6 +237,33 @@ def _candidates(session: Session) -> list[tuple[int, str, str]]:
         .order_by(Entry.id)
     ).all()
     return [(i, c or "", n) for i, c, n in rows if len((c or "").strip()) >= 40]
+
+
+def too_few(session: Session) -> str | None:
+    """Why the bench cannot start on this notebook, or None when it can.
+
+    Notes made through the API sit unfiled, and the bench only tests on filed
+    ones, so the sentence counts those and says where to file them
+    (L-general-151: 133 notes read as "this notebook has 0")."""
+    available = len(_candidates(session))
+    if available >= MIN_NOTES:
+        return None
+    text = f"The bench needs at least {MIN_NOTES} filed notes to test on; this notebook has {available}."
+    unfiled = session.execute(
+        select(func.count(Entry.id))
+        .join(Category, Entry.category_id == Category.id, isouter=True)
+        .where(
+            Entry.is_deleted.is_(False),
+            Entry.is_private.is_(False),
+            Entry.is_board.is_(False),
+            Entry.archived_at.is_(None),
+            (Entry.category_id.is_(None)) | (Category.name == UNCATEGORISED),
+        )
+    ).scalar_one()
+    if unfiled:
+        noun = "note is" if unfiled == 1 else "notes are"
+        text += f" {unfiled:,} {noun} not filed yet: open Notes, Tidy to file them."
+    return text
 
 
 def build_set(session: Session, size: int = DEFAULT_SIZE, seed: int = 0) -> list[Item]:
