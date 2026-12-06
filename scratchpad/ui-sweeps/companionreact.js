@@ -73,6 +73,9 @@ const { boot } = require('./lib.js');
   // Every other way to a note goes through flashEntry (search, a link, the
   // palette, the Library, the timeline): the palette's jump reads along.
   await reset();
+  // palette.js loads on its first gesture (L-general-153): open it, as a person would, before its jump.
+  await page.evaluate(() => toggleAgentPalette());
+  await page.waitForFunction(() => typeof cmdPaletteGoToNote === 'function', null, { timeout: 15000 });
   await page.evaluate((i) => { expandedNotes.delete(i); expandedNotes.delete(Number(i)); cmdPaletteGoToNote(Number(i)); }, ids[0]);
   await page.waitForTimeout(600);
   const jumped = await reacted();
