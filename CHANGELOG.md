@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code editor, downloading a code document keeps the dot in its name: greet.py saves as greet.py, not greetpy.py (L-documents-149).
 - Code editor, a 20,000-line file scrolls and types lighter: bracket colours count only the text past the last scan instead of from offset 0, the space width is not re-read on a scroll, and a code file is no longer scanned for front matter on each key (L-documents-152).
 - Code editor, an HTML preview can no longer open a WebRTC connection from its own page (STUN packets to a local socket 4 to 0); a nested frame can still, which has its own ledger row (L-documents-151).
 - Code editor, typing in a type picker filter no longer moves the focus to a row: the menu type-ahead ignores keys typed in a text field, for every menu with a filter (L-documents-148).

@@ -55,3 +55,15 @@ def test_the_bracket_colours_count_only_new_text_and_the_space_width_is_not_read
     assert "docBracketScan(cache, view.state, ranges[0].from, end, CM.language.syntaxTree(view.state))" in emmet
     assert "docBracketDepths(view.state.sliceDoc(0, end)" not in emmet
     assert "const faceKey = (view) =>" in emmet and "keys.get(view.contentDOM) === key" in emmet
+
+
+def test_a_code_documents_download_name_keeps_its_dot():
+    """L-documents-149: "greet.py" downloaded as "greetpy.py"."""
+    from tessellate.api.downloads import safe_filename
+
+    assert safe_filename("greet.py", "py", "document") == "greet.py"
+    assert safe_filename("notes v1.2", "md") == "notes-v1.2.md"
+    assert safe_filename("My note", "md") == "My-note.md"
+    assert safe_filename("..", "md", "document") == "document.md"
+    assert safe_filename("../../etc/passwd", "md") == "etcpasswd.md"
+    assert safe_filename("a..b", "md") == "a.b.md"
