@@ -161,17 +161,27 @@
       const st = PANEL_STATE.get(el);
       const side = st && panelShown(el) ? panelPushSide(el, st.dock) : "";
       if (st && st.push) st.push.hidden = !side;
-      if (st && st.push) st.push.setAttribute("aria-pressed", String(panelPushOn()));
+      if (st && st.push) panelSetIfChanged(st.push, "aria-pressed", String(panelPushOn()));
       if (!side || !panelPushOn()) continue;
       const b = el.getBoundingClientRect();
       if (side === "left") l = Math.max(l, Math.round(b.right));
       else r = Math.max(r, Math.round(vw - b.left));
     }
     if (vw - l - r < PANEL_PUSH_MIN) l = r = 0;
+    //: Written only when a value moves, and 0 is the stylesheet's fallback (unset): any write to the root's
+    //: inline style restyles the whole page, and "" to "0px" cost 53 to 75 ms over 675 elements at 4x CPU
+    //: on every Settings open (L-ui-modernisation-384).
     const root = document.documentElement;
-    root.style.setProperty("--dock-push-left", `${l}px`);
-    root.style.setProperty("--dock-push-right", `${r}px`);
+    for (const [name, px] of [["--dock-push-left", l], ["--dock-push-right", r]]) {
+      const value = px ? `${px}px` : "";
+      if (root.style.getPropertyValue(name) === value) continue;
+      if (value) root.style.setProperty(name, value);
+      else root.style.removeProperty(name);
+    }
     root.toggleAttribute("data-dock-push", l + r > 0);
+  }
+  function panelSetIfChanged(el, name, value) {
+    if (el.getAttribute(name) !== value) el.setAttribute(name, value);
   }
   //: `data-panel-zones="left right max"` on a panel limits its zones.
   function panelZoneFor(panel, zone) {

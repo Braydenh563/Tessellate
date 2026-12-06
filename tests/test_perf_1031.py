@@ -30,9 +30,9 @@ def test_the_palette_draws_a_window_and_listens_once():
     # 117 rows with two listeners each on every key and arrow: +1,086 nodes and +458
     # listeners per open, 12 long tasks for ten arrows at 4x.
     js = _js_scope.unwrapped(frontend_text("app-palette.js"))
-    draw = _between(js, "function paletteDrawRows(upTo) {", "function renderPalette(query) {")
+    draw = _between(js, "function paletteDrawRows(upTo) {", "function renderPalette(query, matches = paletteMatches(query)) {")
     assert "addEventListener" not in draw
-    render = _between(js, "function renderPalette(query) {", "$(\"palette-list\").addEventListener(\"click\"")
+    render = _between(js, "function renderPalette(query, matches = paletteMatches(query)) {", "$(\"palette-list\").addEventListener(\"click\"")
     assert "addEventListener" not in render
     assert "paletteDrawRows(Math.max(PALETTE_WINDOW" in render
     assert 'closest?.("li[data-index]")' in js

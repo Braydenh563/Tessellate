@@ -43,3 +43,33 @@ def test_palette_feature_rows_are_cached_per_signature():
     js = read("frontend/js/app-palette.js")
     body = js[js.index("function paletteFeatureRows") :][:1600]
     assert "paletteGen.features" in body and "signature" in body
+
+
+def test_panel_push_writes_the_root_only_when_a_value_moves():
+    # Every Settings open wrote "0px" over an unset push to the root's inline style: a whole-page
+    # restyle (53 to 75 ms over 675 elements at 4x CPU). 0 is the stylesheet's fallback, so it is unset.
+    src = read("frontend/js/panel-movable.js")
+    body = src[src.index("function panelPushSync") :][:1600]
+    assert "root.style.getPropertyValue(name) === value) continue" in body
+    assert 'px ? `${px}px` : ""' in body and "root.style.removeProperty(name)" in body
+    assert 'panelSetIfChanged(st.push, "aria-pressed"' in body
+    assert "var(--dock-push-left, 0px)" in read("frontend/css/panel-movable-lazy.css")
+
+
+def test_palette_keys_match_in_their_own_task_and_draw_in_the_next_frame():
+    # Matching and drawing 24 rows inside the key came to 49 to 123 ms per key at 4x CPU; split into a
+    # ranking task and a frame, no key task passes 50 ms (median of 5 runs, six keys each).
+    src = read("frontend/js/app-palette.js")
+    wiring = src[src.index("let paletteRank = 0") :][:1200]
+    assert "paletteRank = setTimeout(" in wiring and "paletteMatches(query)" in wiring
+    assert "requestAnimationFrame(() => paletteRenderNow(ranked))" in wiring
+    assert "function renderPalette(query, matches = paletteMatches(query))" in src
+    # An arrow before the frame draws what is typed first; Enter reads it through paletteShown.
+    assert "if (paletteFrame || paletteRank) paletteRenderNow();" in src
+
+
+def test_the_usage_answer_redraws_the_palette_only_when_it_moves_a_row():
+    # An unchanged order redrew all 24 rows after the open (66 ms at 4x CPU).
+    src = read("frontend/js/app-palette.js")
+    late = src[src.index('apiJson("/usage/summary"') :][:900]
+    assert "next.some((row, i) => row.label !== shown[i].label)) renderPalette(\"\", next)" in late
