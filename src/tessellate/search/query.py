@@ -587,7 +587,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         #: talk about, so it is searched for, not read as a day of writing.
         remainder, since, until, phrase, soft = kept, None, None, "", False
 
-    subject = _strip_scaffolding(remainder)
+    subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
     #: **A window that has not happened yet filters nothing**: no note was
     #: written next month, so "my running plan for next month" found no notes
     #: while a half marathon plan sat in the notebook (1324). The subject
@@ -751,6 +751,14 @@ _LEADING_COMMAND = lazy_compile(r"^\s*(?:please\s+)?(?:pull|bring)\s+up\b")
 
 _TODO_NAME = re.compile(r"\bto[- ]dos?(?= (?:list|lists|note|notes|items?)\b)")
 
+#: The asker's own thinking is how a question is put, not its subject: "what was I thinking" and
+#: "what do I think" quoted the "Thinking, Fast and Slow" note (L-chat-338). "Notes on thinking" keeps it.
+_OWN_THOUGHT = lazy_compile(
+    r"\b(?:(?:i|we)\s+(?:(?:was|were|am|are|do|did|have been|had been|keep|kept|still)\s+)?|(?:do|did|was|were|am|are)\s+(?:i|we)\s+(?:\w+\s+)?)"
+    r"(?:think|thinks|thinking|thought)\b",
+    re.I,
+)
+
 
 def search_terms(text: str) -> list[str]:
     """The words worth matching on, in the order they were typed.
@@ -765,6 +773,7 @@ def search_terms(text: str) -> list[str]:
     plain = without_contractions(_LEADING_COMMAND.sub("", (text or "").lower()))
     #: "to-do list" is the note called Todo, not the stop words "to" and "do" (L103).
     plain = _TODO_NAME.sub("todo", plain)
+    plain = _OWN_THOUGHT.sub(" ", plain)
     #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]
