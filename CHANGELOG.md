@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- 'N more' under a dated list is a chip that lists the rest. L-chat-368.
+- Answer actions stay visible for any coarse pointer. L-chat-367.
 - F2 renames the name at the caret everywhere in the file. L-documents-124.
 - The batch bar names shared acts with the note menu's words. L-ui-modernisation-332.
 - The AI backend and the search model switches offer Undo and Redo. L-ui-modernisation-320.
