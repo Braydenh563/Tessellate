@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- /tidy and /duplicates kept until the notebook changes. L-general-158.
+- GET /entries default page is 200 (was 1000); dashboard asks for 1000 explicitly. L-general-120.
 - Search counts at zero, unknown title field and long tags answered. L-general-132.
 - Preference activity detail and error field names go through label maps. L-general-139.
 - CI: a new Gate job runs the merge gate's lint set in minutes, and the heavy jobs wait for it and the lint job, so a red lint no longer takes the account's shared job slots.
