@@ -193,6 +193,8 @@ class _Found:
     as_of_then: dict = field(default_factory=dict)
     #: The days a time recall asked about, so the documents made then are read beside the notes.
     window: tuple | None = None
+    #: Notes written before the window and edited in it (L-chat-310).
+    changed: set = field(default_factory=set)
 
 
 @dataclass
@@ -218,7 +220,8 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
     only words are its window and the question's verb."""
     archived = question_noise.asks_archived(question)
     if asked.kind == "recall":
-        found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived)
+        found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived, changed=True)
+        found.changed = {e.id for e in found.entries if not (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])}
     else:
         #: "How much did I save in October": the question's own verb is no
         #: term, so nothing was searched; the window's notes are the pool the

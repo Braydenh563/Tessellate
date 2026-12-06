@@ -26,7 +26,19 @@ log = logging.getLogger("tessellate.chat")
 
 def _notes(session: Session) -> list[dict]:
     rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)
-    return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags)} for i, c, made, cat, gone, draft, tags in rows]
+    return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags), "edited_at": edited}
+            for i, c, made, cat, gone, draft, tags, edited in rows]
+
+
+def _documents_made(session: Session):  # noqa: ANN202
+    """The documents made on some days, as note-shaped rows: a list by date names them beside the notes (L-chat-315)."""
+    from tessellate.repo import documents as documents_repo
+
+    def made(first, last) -> list[dict]:  # noqa: ANN001
+        return [{"id": d.id, "content": f"{d.title}\n\n", "created_at": d.created_at, "kind": "document", "archived": False}
+                for d in documents_repo.made_between(session, first, last, 8)]
+
+    return made
 
 
 def _tags(raw: str | None) -> list[str]:
@@ -161,7 +173,8 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     ctx = Ctx(question=question, notes=_notes(session), now=now, history=history, seed=seed, open_ids=open_ids,
-              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice)
+              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
+              documents_made=_documents_made(session))
     said = _extra_events(ctx)
     if said and opened:
         #: Only notes matched: the composer's own answer and link stay (the ranker's defining note, the follow-ons

@@ -15,8 +15,8 @@ import logging
 from tessellate.ai import composer, composer_chips, grounding
 
 _log = logging.getLogger("tessellate.chat")
-#: Chips that act or open: not tried against the notes.
-_NOT_TRIED = ("Open ", "Remind me", "What else is on that", "Tomorrow", "Friday", "In an hour", "Which is higher")
+#: Chips that act or open, or read the turn before ("that week", L-chat-310, which a trial has not got): not tried against the notes.
+_NOT_TRIED = ("Open ", "Remind me", "What else is on that", "What did I make or change that", "Tomorrow", "Friday", "In an hour", "Which is higher")
 
 
 def _asked(history: list[dict] | None, question: str) -> list[str]:

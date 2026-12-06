@@ -1312,6 +1312,8 @@ function newChat() {
   $("new-chat-btn").classList.add("hidden");
   $("ask-status").textContent = "";
   $("question").value = "";
+  const box = $("question");
+  if (box.dataset.idlePlaceholder) box.placeholder = box.dataset.idlePlaceholder;
   loadSuggestions();
 }
 

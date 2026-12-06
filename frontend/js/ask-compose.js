@@ -1599,7 +1599,14 @@
   function setAsking(active) {
     $("ask-btn").classList.toggle("hidden", active);
     $("stop-btn").classList.toggle("hidden", !active);
-    $("question").disabled = active;
+    const box = $("question");
+    box.disabled = active;
+    //: After an answer the box takes a follow-up ("what else did I do that
+    //: week", L-chat-310); a new chat puts the example back (`newChat`).
+    if (!active && lastQuestion) {
+      box.dataset.idlePlaceholder ??= box.placeholder;
+      box.placeholder = "Ask a follow-up";
+    }
   }
 
   //: **The trail above an Ask answer** (INBOX 490): the questions this one

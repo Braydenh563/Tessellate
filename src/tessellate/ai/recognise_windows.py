@@ -15,6 +15,7 @@ from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
+from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -248,6 +249,14 @@ _EDGES = (
     r"since (?:the )?(?:" + "|".join((*_EDGE_INNER, _WEEKDAY_RE, r"yesterday", r"\d{4}-\d{2}-\d{2}", _SINCE_PART)) + r")",
 )
 
+#: A unit of days around a named day ("the week of 11 November") or a named month: the whole phrase
+#: is the window, never one day and a subject "during the week" (L-chat-315, `recognise_around`).
+_AROUND_DAY_INNER = (*_DAY_FORMS, r"(?:the )?" + _ORD, r"\d{4}-\d{2}-\d{2}", r"(?:last |this |next )?" + _WEEKDAY_RE, r"today|yesterday")
+_AROUND_DAY = (
+    _LEAD_IN + r"(?:the )?(?:week|weekend|week-end|fortnight|month) (?:of|before|after|following|around|leading up to) (?:" + "|".join(_AROUND_DAY_INNER) + r")",
+    _LEAD_IN + r"the month of " + _MONTH_RE + _YEAR_NAMED,
+)
+
 #: Every phrase `span` reads, longest forms first, as one pattern for `find`
 #: (`_date_phrase`).
 #: Word boundaries on both sides; nothing here backtracks over a run of
@@ -267,6 +276,7 @@ _DATE_PHRASE_SOURCE = (
     r"\b(?:"
     + "|".join(
         (
+            *_AROUND_DAY,
             "(?:on )?" + _DAY_IN_WEEK,
             *_EDGES,
             *_PERIODS,
@@ -1105,9 +1115,26 @@ def _span_season(text: str, a: date, tense: str | None) -> Any:
     return first, last, "season"
 
 
+def _span_around_day(text: str, a: date, tense: str | None) -> Any:
+    """"the week of 11 November", "the weekend before Friday", "the month of October"."""
+    found = AROUND_RX.fullmatch(text)
+    if not found:
+        return _MISS
+    unit, word, rest = found.groups()
+    inner = span(rest, a, tense)
+    if inner is None:
+        return _MISS
+    first, last, grain = inner
+    if grain == "month" and unit == "month" and word == "of":
+        return inner
+    if first != last:
+        return _MISS
+    return unit_around(unit, word, first)
+
+
 #: Tried in this order: an earlier reader's pattern can be a prefix of a later one's.
 _SPAN_READERS = (
-    _span_edge, _span_fixed, _span_day_run, _span_between, _span_week_before_last, _span_calendar_unit, _span_weekend, _span_ahead, _span_recent, _span_lately, _span_to_date,
+    _span_around_day, _span_edge, _span_fixed, _span_day_run, _span_between, _span_week_before_last, _span_calendar_unit, _span_weekend, _span_ahead, _span_recent, _span_lately, _span_to_date,
     _span_other_day, _span_same_day, _span_ago, _span_in,
     _span_nth, _span_day_in_week, _span_weekday, _span_year, _span_iso, _span_month_day, _span_day_and_month, _span_ordinal,
     _span_part_of_period, _span_season, _span_part_of_month, _span_end_of, _span_month, _span_holiday,
@@ -1168,7 +1195,7 @@ def _window_words() -> re.Pattern[str]:
     global _WINDOW_WORDS
     if _WINDOW_WORDS is None:
         _WINDOW_WORDS = re.compile(
-            r"\b(?:" + "|".join((*_EDGES, *_PERIODS, _WEEKEND, *_ROLLING, _FORTNIGHT_AHEAD, *_TO_DATE, *_PART_OF_DAY, _BETWEEN, *_DAY_RUNS, *_DAY_FORMS, _PART_WORD, _MONTH_YEAR, _LATELY, _BEFORE_LAST,
+            r"\b(?:" + "|".join((*_AROUND_DAY, *_EDGES, *_PERIODS, _WEEKEND, *_ROLLING, _FORTNIGHT_AHEAD, *_TO_DATE, *_PART_OF_DAY, _BETWEEN, *_DAY_RUNS, *_DAY_FORMS, _PART_WORD, _MONTH_YEAR, _LATELY, _BEFORE_LAST,
                                  _QUARTER, _PREVIOUS_UNIT)) + r"|(?:the\s+)?(?:last|this|next|past|previous|coming)\s+(?:few\s+|couple\s+of\s+|\d{1,3}\s+|two\s+|three\s+|four\s+|five\s+|six\s+|seven\s+|eight\s+|nine\s+|ten\s+|eleven\s+|twelve\s+)?"
             r"(?:days?|weeks?|weekend|months?|years?|night|morning|evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
             r"|(?:the\s+)?week\s+before\s+last|(?:\d{1,3}|a|an|one|two|three|four|five|six)\s+(?:days?|weeks?|months?|years?)\s+ago"

@@ -77,6 +77,10 @@ class Ctx:
     ask: bool = False
     prefer_numbers: bool = True
     voice: str = "natural"
+    #: The documents made on the days asked about, `(first, last) -> rows`
+    #: shaped as notes (`kind: "document"`), read only by a list by date
+    #: (L-chat-315); None where the caller has no notebook.
+    documents_made: object = None
 
     @property
     def mood(self) -> compose.Mood:

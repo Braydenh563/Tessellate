@@ -35,6 +35,9 @@ _NEAR = lazy_compile(
     re.I,
 )
 _BACK = {"before", "earlier", "prior", "previous", "preceding"}
+#: "what else did I do that week", "notes I made or updated that day" (L-chat-310):
+#: the unit of the window the turn before asked about, said as its days.
+_THAT_UNIT = lazy_compile(r"\b(?:(?:during|in|on|over|for|across|throughout) )?(?:that|the same) (?P<unit>day|week|weekend|fortnight|month)\b", re.I)
 
 
 def _said(day: date, today: date) -> str:
@@ -95,6 +98,32 @@ def _that_week(text: str, last: dict, today: date) -> str | None:
     return f"what is due between {_said(monday, today)} and {_said(monday + timedelta(days=6), today)}?"
 
 
+def _unit_days(unit: str, first: date, last: date) -> tuple[date, date] | None:
+    """The days "that <unit>" names after a window of `first` to `last`: the
+    window itself when it is already that long, else the unit holding its first day."""
+    if unit == "day":
+        return (first, last) if first == last else None
+    if unit == "week":
+        return (first, last) if 1 <= (last - first).days <= 7 else (first - timedelta(days=first.weekday()), first - timedelta(days=first.weekday()) + timedelta(days=6))
+    if unit == "fortnight":
+        return (first, last) if 7 < (last - first).days <= 14 else (first - timedelta(days=first.weekday()), first - timedelta(days=first.weekday()) + timedelta(days=13))
+    if unit == "weekend":
+        saturday = first - timedelta(days=1) if first.weekday() == 6 else first + timedelta(days=(5 - first.weekday()) % 7)
+        return saturday, saturday + timedelta(days=1)
+    return first.replace(day=1), date(first.year, first.month, calendar.monthrange(first.year, first.month)[1])
+
+
+def _that_unit(text: str, previous: str, today: date) -> str | None:
+    found = _THAT_UNIT.search(text)
+    window = recognise_questions.question_day(previous, today) if found else None
+    days = _unit_days(found.group("unit").lower(), window[0], window[1]) if window else None
+    if not days:
+        return None
+    first, last = days
+    said = f"on {_said(first, today)}" if first == last else f"from {_said(first, today)} to {_said(last, today)}"
+    return " ".join(f"{text[:found.start()]} {said} {text[found.end():]}".split()).rstrip(" ?.!") + "?"
+
+
 def follow(text: str, previous: str, last: dict, today: date) -> str | None:
     """The plain question `text` stands for after `previous`, or None."""
-    return _shifted(text, previous, today) or _that_week(text, last, today) or _around(text, previous, today)
+    return _shifted(text, previous, today) or _that_week(text, last, today) or _around(text, previous, today) or _that_unit(text, previous, today)

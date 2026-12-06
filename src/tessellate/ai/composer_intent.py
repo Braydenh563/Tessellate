@@ -44,6 +44,8 @@ _WHY = lazy_compile(r"^\s*(?:why|how come|what (?:made|makes|caused|causes)|expl
 _RECALL = lazy_compile(
     r"\bwhat (?:did|have|had) (?:i|we) (?:do|did|done|write|wrote|written|get up to|work on|worked on|note|noted|been up to)\b"
     r"|\bwhat (?:did|have|had) (?:i|we) (?:add|added|save|saved|make|made|jot|jotted|capture|captured)\b"
+    #: "what did I change last week", "notes I edited this week" (L-chat-310): a note changed in the window is in it.
+    r"|\bwhat (?:notes? )?(?:did|have|had) (?:i|we) (?:change|changed|edit|edited|update|updated|revise|revised|touch|touched)\b"
     r"|\banything (?:i|we) (?:added|saved|made|wrote|noted|jotted|did|captured)\b|\bdid (?:i|we) (?:add|write|save|make|note|jot) anything\b"
     r"|\bwhat happened\b|\bwhat was i (?:doing|up to)\b|\bwhat(?:'s| is| was) (?:been )?going on\b|\banything (?:new|happen)\b",
     re.I,
@@ -55,7 +57,7 @@ _RECALL = lazy_compile(
 _ANYTHING_ON = lazy_compile(r"^\W*(?:do i have|have i got|have i|got|is there|are there)\s+(?:anything|something)\b", re.I)
 
 
-_RECALL_VERBS = frozenset("add added save saved make made jot jotted capture captured anything write wrote note noted".split())
+_RECALL_VERBS = frozenset("add added save saved make made jot jotted capture captured anything write wrote note noted change changed edit edited update updated revise revised".split())
 
 
 _INSIGHT = lazy_compile(r"\b(?:patterns?|habits?|trends?|keeps? coming up|how often do i|what do i (?:keep|always))\b", re.I)

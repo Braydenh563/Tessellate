@@ -6,7 +6,7 @@ read back through `_cs()` at call time so the patch still takes effect.
 from __future__ import annotations
 
 import sys
-from datetime import date
+from datetime import date, timezone
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -235,6 +235,13 @@ def _placed(dates) -> dict | None:  # noqa: ANN001
     return {"on": first.at.date().isoformat(), "phrase": first.phrase, "precision": first.precision}
 
 
+def _local_day(when, zone) -> str:  # noqa: ANN001
+    """The person's day of a stored UTC instant, as an ISO date ("" for none)."""
+    if when is None:
+        return ""
+    return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).astimezone(zone).date().isoformat()
+
+
 def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
     found, as_of = ctx.found, ctx.as_of
     content = _note_content(ctx, entry)
@@ -258,6 +265,8 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         # to the note about X" instead of implying it was a hit.
         "connected": entry.id in found.connected_ids,
         "dated_in_window": entry.id in found.mentioned,
+        #: Written before the window a recall asked about and edited in it: the day it changed (L-chat-310).
+        "changed_in_window": _local_day(entry.edited_at, ctx.zone) if entry.id in found.changed else "",
         # Already computed (match_info feeds the frontend's similarity/hops
         # badges) and shown to the user, just never reached the model itself.
         # Asked for directly: "can the ai see the link reasons and similarity

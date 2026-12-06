@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
+from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_windows import (
     _ANCHORED,
     _CALL_LOCALE,
@@ -108,6 +109,7 @@ __all__ = [
     "WEEKDAY_WORD",
     "YEAR_SHIFT",
     "a_topic_phrase",
+    "only_window_leftover",
     "adverbial",
     "ahead_window",
     "configure_date_order",

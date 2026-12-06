@@ -123,15 +123,17 @@ def test_no_network_and_no_app_imports():
     names = imported("src/tessellate/ai/recognise.py")
     # tessellate.ai.recognise_windows (2026-11-11, K24): the span-of-days half moved out whole; it follows the same rule.
     # The units, reminders and questions halves (2026-11-11, K24/BK11) moved out whole under the same rule: standard library, lazyre and the recogniser's own layers.
-    layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units"}
+    # tessellate.ai.recognise_around (2026-12-06, L-chat-315): a unit of days around a day, the same rule, checked below.
+    layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units", "tessellate.ai.recognise_around"}
     assert names <= {"__future__", "re", "dataclasses", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre"} | layers, names
+    assert imported("src/tessellate/ai/recognise_around.py") <= {"__future__", "re", "calendar", "datetime", "tessellate.core.lazyre"}
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
         assert got <= {"__future__", "re", "datetime", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows"}, (upper, got)
     windows = imported("src/tessellate/ai/recognise_windows.py")
     # "holidays" (MIT, offline calendar tables, imported lazily) is the one outside
     # name allowed: the test guards against network and app imports, and it has neither.
-    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "holidays", "tessellate.core.lazyre"}, windows
+    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "holidays", "tessellate.core.lazyre", "tessellate.ai.recognise_around"}, windows
     assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
 
 

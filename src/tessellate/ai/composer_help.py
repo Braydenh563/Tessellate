@@ -576,4 +576,6 @@ def _in_window(view: NoteView, window: tuple, *, mentions: bool = True) -> bool:
     writing ("what did I write on Friday"), which only creation answers."""
     if mentions and view.note.get("dated_in_window"):
         return True
+    if view.note.get("changed_in_window"):
+        return True
     return view.written is not None and window[0] <= view.written <= window[1]

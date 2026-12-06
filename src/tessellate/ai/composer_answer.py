@@ -330,7 +330,12 @@ class _Answer:
     def dated(self, view: NoteView) -> _Answer:
         """" (3 March)" after a note's name, when the day is known."""
         if view.written:
-            self.t("open_paren").m(self.day(view.written)).t("close_paren")
+            self.t("open_paren").m(self.day(view.written))
+            changed = str(view.note.get("changed_in_window") or "")
+            #: Written earlier and edited in the window asked about (L-chat-310): both days.
+            if changed[:10] and changed[:10] != view.written.isoformat():
+                self.t("changed_on").m(self.day(date.fromisoformat(changed[:10])))
+            self.t("close_paren")
         return self
 
     def placed_day(self, view: NoteView) -> date | None:

@@ -92,13 +92,14 @@ def _recall_lead(out: _Answer, p: Plan, inside: list[NoteView], said: str, wrote
 
 def _recall_count(out: _Answer, notes: list[NoteView], docs: list[NoteView], said: str) -> None:
     """"You wrote two notes and made one document on <day>": notes and documents, each named as what it is."""
+    lead = "recall_a_changed" if any(v.note.get("changed_in_window") for v in notes) else "recall_a"
     if docs and notes:
-        out.t("recall_a").m(out.count(len(notes))).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
+        out.t(lead).m(out.count(len(notes))).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
         out.m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     elif docs:
         out.t("recall_made").m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     else:
-        out.t("recall_a").m(out.count(len(notes))).t("recall_note" if len(notes) == 1 else "recall_notes").asked(said)
+        out.t(lead).m(out.count(len(notes))).t("recall_note" if len(notes) == 1 else "recall_notes").asked(said)
 
 
 def _recall_name(out: _Answer, view: NoteView) -> None:
@@ -163,6 +164,12 @@ def _nearest_first(out: _Answer, p: Plan, inside: list[NoteView]) -> tuple[list[
     return kept, _near_said(out, p)
 
 
+def _last_day(view: NoteView) -> date:
+    """The day a note last belonged to the window: the day it changed, else the day it was written."""
+    changed = str(view.note.get("changed_in_window") or "")[:10]
+    return date.fromisoformat(changed) if changed else (view.written or date.min)
+
+
 def _recall(out: _Answer, p: Plan, views: list[NoteView], question: str) -> None:
     """Recall by time (decision 31's schema): the notes in the window, newest
     first, grouped by day, under the count; "nothing from then" when none."""
@@ -170,7 +177,7 @@ def _recall(out: _Answer, p: Plan, views: list[NoteView], question: str) -> None
     #: A board or a mind map is made, not written: it is no "note" in the count.
     inside = sorted(
         (v for v in views if _in_window(v, p.window, mentions=not wrote) and str(v.note.get("kind") or "note") not in ("board", "map")),
-        key=lambda v: (v.written, -v.rank), reverse=True,
+        key=lambda v: (_last_day(v), -v.rank), reverse=True,
     )
     said = window_said(_as_typed(p.window_phrase, question), p.window)
     if p.around:
@@ -471,4 +478,9 @@ def _recall_next(window: tuple, views: list[NoteView]) -> list[list[tuple]]:
         for label, held in _overview().themes(inside, set(), _stem, views)
     ]
     picks += _overview_tag_chip(inside, "")
-    return [p for p in picks if len("".join(part[1] for part in p)) <= NEXT_MAX_CHARS][:3]
+    picks = [p for p in picks if len("".join(part[1] for part in p)) <= NEXT_MAX_CHARS][:3]
+    #: A day's answer offers its week, made or changed (L-chat-310): the typed
+    #: follow-up "that week" reads as that day's week (`composer_shift`).
+    if window and window[0] == window[1]:
+        picks = [*picks[:2], [("template", PHRASES["next_that_week"])]]
+    return picks
