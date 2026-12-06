@@ -955,6 +955,8 @@ def _error(tool: str, message: str, args: dict) -> Said:
     text = re.sub(rf"^{re.escape(tool)}:\s*", "", str(message or "")).strip()
     if re.search(r"turned off in Settings|is disabled in Settings", text):
         what = "Web search" if tool in ("web_search", "read_url") or tool.startswith("browser_") else "That tool"
+        if what == "Web search":
+            return f"{what} is turned off.", "Turn it on in Settings, Web search, then ask again.", _chips(("Open Settings, Web search", settings_at("websearch")))
         return f"{what} is turned off.", "Turn it on in Settings, Tools it can use, then ask again.", _chips(("Open Settings, Tools it can use", settings_at("tools")))
     if re.search(r"starts a run rather|answered by the person|hands the summary", text):
         return SAYERS[tool]({}, args) if tool in SAYERS else ("That needs you to take the next step.", "", "")
