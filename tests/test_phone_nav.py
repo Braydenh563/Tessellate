@@ -73,7 +73,7 @@ def test_more_sheet_is_lazy_and_grouped():
     boot = "\n".join(path.read_text(encoding="utf-8") for path in app_js_files())
     assert "function openPhoneMoreSheet" not in boot
     loader = (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8")
-    assert re.search(r'phoneMore: \["/js/phone-more\.js"\]', loader)
+    assert re.search(r'phoneMore: \["/js/phone-shell-late\.js", "/js/phone-more\.js"\]', loader)
     assert re.search(r'phoneMore: \["openPhoneMoreSheet"\]', loader)
     body = lazy.split("function openPhoneMoreSheet", 1)[1]
     assert body.index("PHONE_MORE_TABS") < body.index('"Ask the agent"')
