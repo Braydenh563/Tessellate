@@ -163,12 +163,11 @@
 
   //: **A theme switch repaints the sketches** (L-whiteboard-86): the stored black or white
   //: default ink is remapped only while a shape renders (`wbDefaultInk`), so a board open
-  //: across a switch kept white ink on white (1.00:1). The root's theme attributes are watched.
-  if (typeof MutationObserver === "function") {
-    new MutationObserver(() => {
-      if (window.currentBoardId != null && wbInstances.container()) wbScheduleRender();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-theme-preset", "class"] });
-  }
+  //: across a switch kept white ink on white (1.00:1). Heard as `appearance-changed`, which settings.js
+  //: fires after a theme or preset change (an observer here was one more wake source at rest).
+  document.addEventListener("appearance-changed", () => {
+    if (window.currentBoardId != null && wbInstances.container()) wbScheduleRender();
+  });
 
   //: One call per frame with the newest event, for a pointermove handler that
   //: only paints (audit B5): the browser fires these faster than it paints, and

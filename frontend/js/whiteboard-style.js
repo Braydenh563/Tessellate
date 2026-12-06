@@ -291,10 +291,11 @@
   let wbParkFrame = 0;
   function wbParkContextSoon() {
     if (wbParkFrame) return;
-    wbParkFrame = requestAnimationFrame(() => {
+    wbParkFrame = 1;
+    afterFrames(() => {
       wbParkFrame = 0;
       if (!wbSelectedItem && wbMultiSelection.size === 0 && wbFillContextBar() === "rail") wbParkContextOnRail(true);
-    });
+    }, 1);
   }
 
   //: What the bar holds, from `WB_CONTEXT_CONTROLS`. Returns "rail" when it is

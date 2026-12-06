@@ -729,9 +729,7 @@
     // for the layout that follows it. Measuring in the first frame reads the
     // outgoing tab's geometry, which is how a card ends up beside where a
     // control used to be.
-    await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve))
-    );
+    await new Promise((resolve) => afterFrames(resolve, 2));
   }
 
   //: Which tab is actually showing, asked of the markup rather than of
@@ -1509,7 +1507,7 @@
       if (typeof closeSettingsModal === "function") closeSettingsModal();
       // On the next frame, not in the same one as the close: the first step's
       // rectangle is measured against the page the modal was covering.
-      requestAnimationFrame(() => openTour(sectionId));
+      afterFrames(() => openTour(sectionId), 1);
     };
     const all = document.getElementById("tour-start-btn");
     if (all && !all.dataset.wired) {

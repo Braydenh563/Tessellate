@@ -737,7 +737,7 @@
       if (!anchor.width && !anchor.height && !anchor.top) {
         if (retry) {
           menu.style.visibility = "hidden";
-          requestAnimationFrame(() => place(false));
+          afterFrames(() => place(false), 1);
           return;
         }
         //: Out of retries: show it where the stylesheet puts it rather than
@@ -1192,7 +1192,7 @@
       const target = row?.querySelector("[aria-haspopup]") || row;
       if (target) target.focus({ preventScroll: true });
     };
-    requestAnimationFrame(() => requestAnimationFrame(settle));
+    afterFrames(settle, 2);
   }
 
   // At most one grouped flyout (Atlas / Connect / Add / Share and export) is ever open at

@@ -57,10 +57,10 @@
   function announceTool(tool) {
     if (lastAnnounced === tool) return;
     lastAnnounced = tool;
-    requestAnimationFrame(() => {
+    afterFrames(() => {
       const label = document.querySelector("#wb-tool-group [data-tool].active")?.getAttribute("aria-label") || "";
       if (label) wbAnnounce(`${label.replace(/\s*\([^)]*\)\s*$/, "")} tool`);
-    });
+    }, 1);
   }
   //: Returns the line shown, or "" when the tool has none or has been hinted before.
   function toolHint(tool) {
