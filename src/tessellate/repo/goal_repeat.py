@@ -57,6 +57,19 @@ def set_repeat(goal: Goal, repeat: str) -> None:
     goal.period_start = start_of(repeat, clock.today()) if repeat else ""
 
 
+def restore(goal: Goal, period_start: str, history: list | None) -> None:
+    """Put a deleted list's period and past periods back (its Undo); a day or a row that is not one is dropped."""
+    if not goal.repeat:
+        return
+    try:
+        date.fromisoformat(period_start or "")
+        goal.period_start = period_start
+    except ValueError:
+        pass
+    rows = [r for r in (history or []) if isinstance(r, dict) and "start" in r and "items" in r]
+    goal.history = json.dumps(rows[-MAX_HISTORY:]) if rows else ""
+
+
 def history_of(goal: Goal) -> list[dict]:
     try:
         rows = json.loads(goal.history or "[]")

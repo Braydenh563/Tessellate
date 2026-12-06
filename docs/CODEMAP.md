@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9450, frontend ids 2919, CSS sections 557, backend routes 792, backend modules 12994, test files 3750, tests 27105, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9450, frontend ids 2919, CSS sections 557, backend routes 792, backend modules 12995, test files 3751, tests 27110, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
 ## Frontend functions (9450)
 
@@ -16006,7 +16006,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_entries` | src/tessellate/api/routes_entries.py:397 |
 |  | GET | `list_facts` | src/tessellate/api/routes_learned.py:219 |
 |  | GET | `list_folders` | src/tessellate/api/routes_chat_folders.py:50 |
-|  | GET | `list_goals` | src/tessellate/api/routes_goals.py:51 |
+|  | GET | `list_goals` | src/tessellate/api/routes_goals.py:53 |
 |  | GET | `list_questions` | src/tessellate/api/routes_questions.py:26 |
 |  | GET | `list_reminders` | src/tessellate/api/routes_reminders.py:518 |
 |  | GET | `list_tags` | src/tessellate/api/routes_tags.py:40 |
@@ -16026,7 +16026,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_conversation` | src/tessellate/api/routes_conversations.py:657 |
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:546 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:150 |
-|  | POST | `create_goal` | src/tessellate/api/routes_goals.py:72 |
+|  | POST | `create_goal` | src/tessellate/api/routes_goals.py:74 |
 |  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:555 |
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
 |  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:66 |
@@ -16755,12 +16755,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{fact_id}/accept` | POST | `accept_fact` | src/tessellate/api/routes_learned.py:446 |
 | `/{fact_id}/reset` | POST | `reset_fact` | src/tessellate/api/routes_learned.py:435 |
 | `/{fact_id}/restore` | POST | `restore_fact` | src/tessellate/api/routes_learned.py:489 |
-| `/{goal_id}` | DELETE | `delete_goal` | src/tessellate/api/routes_goals.py:86 |
-| `/{goal_id}` | PATCH | `update_goal` | src/tessellate/api/routes_goals.py:79 |
-| `/{goal_id}/history` | GET | `goal_history` | src/tessellate/api/routes_goals.py:65 |
-| `/{goal_id}/items` | POST | `add_item` | src/tessellate/api/routes_goals.py:94 |
-| `/{goal_id}/items/{item_id}` | DELETE | `delete_item` | src/tessellate/api/routes_goals.py:109 |
-| `/{goal_id}/items/{item_id}` | PATCH | `update_item` | src/tessellate/api/routes_goals.py:102 |
+| `/{goal_id}` | DELETE | `delete_goal` | src/tessellate/api/routes_goals.py:88 |
+| `/{goal_id}` | PATCH | `update_goal` | src/tessellate/api/routes_goals.py:81 |
+| `/{goal_id}/history` | GET | `goal_history` | src/tessellate/api/routes_goals.py:67 |
+| `/{goal_id}/items` | POST | `add_item` | src/tessellate/api/routes_goals.py:96 |
+| `/{goal_id}/items/{item_id}` | DELETE | `delete_item` | src/tessellate/api/routes_goals.py:111 |
+| `/{goal_id}/items/{item_id}` | PATCH | `update_item` | src/tessellate/api/routes_goals.py:104 |
 | `/{key}` | DELETE | `delete_type` | src/tessellate/api/routes_relations.py:77 |
 | `/{key}` | GET | `tidy_rows` | src/tessellate/api/routes_tidy.py:88 |
 | `/{key}` | PATCH | `patch_type` | src/tessellate/api/routes_relations.py:70 |
@@ -16785,7 +16785,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12994)
+## Backend modules (12995)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24394,13 +24394,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_create` | src/tessellate/ai/tools/tool_goals.py:43 |
-| `_edit_goals` | src/tessellate/ai/tools/tool_goals.py:117 |
+| `_edit_goals` | src/tessellate/ai/tools/tool_goals.py:119 |
 | `_item_by_words` | src/tessellate/ai/tools/tool_goals.py:32 |
-| `_item_change` | src/tessellate/ai/tools/tool_goals.py:97 |
+| `_item_change` | src/tessellate/ai/tools/tool_goals.py:99 |
 | `_list_goals` | src/tessellate/ai/tools/tool_goals.py:16 |
-| `_note_link` | src/tessellate/ai/tools/tool_goals.py:68 |
-| `_remind` | src/tessellate/ai/tools/tool_goals.py:51 |
-| `_setting` | src/tessellate/ai/tools/tool_goals.py:86 |
+| `_note_link` | src/tessellate/ai/tools/tool_goals.py:70 |
+| `_remind` | src/tessellate/ai/tools/tool_goals.py:53 |
+| `_setting` | src/tessellate/ai/tools/tool_goals.py:88 |
 | `_undo` | src/tessellate/ai/tools/tool_goals.py:28 |
 
 ### src/tessellate/ai/tools/tool_handoff.py (2)
@@ -26748,18 +26748,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `GoalCreate` | src/tessellate/api/routes_goals.py:24 |
-| `GoalUpdate` | src/tessellate/api/routes_goals.py:33 |
+| `GoalUpdate` | src/tessellate/api/routes_goals.py:35 |
 | `ItemIn` | src/tessellate/api/routes_goals.py:19 |
-| `ItemUpdate` | src/tessellate/api/routes_goals.py:42 |
-| `_out` | src/tessellate/api/routes_goals.py:47 |
-| `add_item` | src/tessellate/api/routes_goals.py:95 |
-| `create_goal` | src/tessellate/api/routes_goals.py:73 |
-| `delete_goal` | src/tessellate/api/routes_goals.py:87 |
-| `delete_item` | src/tessellate/api/routes_goals.py:110 |
-| `goal_history` | src/tessellate/api/routes_goals.py:66 |
-| `list_goals` | src/tessellate/api/routes_goals.py:52 |
-| `update_goal` | src/tessellate/api/routes_goals.py:80 |
-| `update_item` | src/tessellate/api/routes_goals.py:103 |
+| `ItemUpdate` | src/tessellate/api/routes_goals.py:44 |
+| `_out` | src/tessellate/api/routes_goals.py:49 |
+| `add_item` | src/tessellate/api/routes_goals.py:97 |
+| `create_goal` | src/tessellate/api/routes_goals.py:75 |
+| `delete_goal` | src/tessellate/api/routes_goals.py:89 |
+| `delete_item` | src/tessellate/api/routes_goals.py:112 |
+| `goal_history` | src/tessellate/api/routes_goals.py:68 |
+| `list_goals` | src/tessellate/api/routes_goals.py:54 |
+| `update_goal` | src/tessellate/api/routes_goals.py:82 |
+| `update_item` | src/tessellate/api/routes_goals.py:105 |
 
 ### src/tessellate/api/routes_graph.py (64)
 
@@ -32960,14 +32960,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_tick_the_step` | src/tessellate/repo/goal_reminders.py:28 |
 | `open_step` | src/tessellate/repo/goal_reminders.py:14 |
 
-### src/tessellate/repo/goal_repeat.py (6)
+### src/tessellate/repo/goal_repeat.py (7)
 
 | Name | File:line |
 |---|---|
 | `check_repeat` | src/tessellate/repo/goal_repeat.py:38 |
 | `check_term` | src/tessellate/repo/goal_repeat.py:45 |
-| `history_of` | src/tessellate/repo/goal_repeat.py:60 |
-| `roll` | src/tessellate/repo/goal_repeat.py:68 |
+| `history_of` | src/tessellate/repo/goal_repeat.py:73 |
+| `restore` | src/tessellate/repo/goal_repeat.py:60 |
+| `roll` | src/tessellate/repo/goal_repeat.py:81 |
 | `set_repeat` | src/tessellate/repo/goal_repeat.py:52 |
 | `start_of` | src/tessellate/repo/goal_repeat.py:29 |
 
@@ -32980,12 +32981,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_text` | src/tessellate/repo/goals.py:61 |
 | `_title` | src/tessellate/repo/goals.py:32 |
 | `_valid_date` | src/tessellate/repo/goals.py:46 |
-| `add_item` | src/tessellate/repo/goals.py:208 |
+| `add_item` | src/tessellate/repo/goals.py:210 |
 | `create` | src/tessellate/repo/goals.py:162 |
-| `delete` | src/tessellate/repo/goals.py:196 |
-| `delete_item` | src/tessellate/repo/goals.py:228 |
+| `delete` | src/tessellate/repo/goals.py:198 |
+| `delete_item` | src/tessellate/repo/goals.py:230 |
 | `find` | src/tessellate/repo/goals.py:68 |
-| `find_by_words` | src/tessellate/repo/goals.py:237 |
+| `find_by_words` | src/tessellate/repo/goals.py:239 |
 | `get` | src/tessellate/repo/goals.py:72 |
 | `get_item` | src/tessellate/repo/goals.py:83 |
 | `items_of` | src/tessellate/repo/goals.py:79 |
@@ -32993,8 +32994,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `progress` | src/tessellate/repo/goals.py:90 |
 | `shape` | src/tessellate/repo/goals.py:97 |
 | `targeted` | src/tessellate/repo/goals.py:114 |
-| `update` | src/tessellate/repo/goals.py:175 |
-| `update_item` | src/tessellate/repo/goals.py:217 |
+| `update` | src/tessellate/repo/goals.py:177 |
+| `update_item` | src/tessellate/repo/goals.py:219 |
 
 ### src/tessellate/repo/graph_layers.py (32)
 
@@ -33868,7 +33869,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27105)
+## Tests (27110)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35503,6 +35504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_goal_remind_l292.py | 6 |
 | tests/test_goal_repeat_chat_l303.py | 7 |
 | tests/test_goal_repeat_l303.py | 11 |
+| tests/test_goal_undo_l307.py | 5 |
 | tests/test_goals_api_98.py | 10 |
 | tests/test_goals_focus_98.py | 1 |
 | tests/test_goals_lists_l254.py | 2 |
@@ -38049,12 +38051,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:51 |
+| Needs hardware | docs/roadmap/LEDGER.md:50 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:47 |
+| Owner calls | docs/roadmap/LEDGER.md:46 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38234,7 +38236,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:69 |
+| Plan session briefs | docs/roadmap/LEDGER.md:68 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38296,25 +38298,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:85 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:169 |
-| documents | docs/roadmap/LEDGER.md:31 |
-| documents | docs/roadmap/LEDGER.md:109 |
-| general | docs/roadmap/LEDGER.md:43 |
+| chat | docs/roadmap/LEDGER.md:84 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:168 |
+| documents | docs/roadmap/LEDGER.md:30 |
+| documents | docs/roadmap/LEDGER.md:108 |
+| general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:73 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:181 |
+| graph | docs/roadmap/LEDGER.md:72 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:180 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:121 |
-| timeline | docs/roadmap/LEDGER.md:39 |
-| timeline | docs/roadmap/LEDGER.md:145 |
-| ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:133 |
-| whiteboard | docs/roadmap/LEDGER.md:29 |
-| whiteboard | docs/roadmap/LEDGER.md:97 |
-| world-class | docs/roadmap/LEDGER.md:41 |
-| world-class | docs/roadmap/LEDGER.md:157 |
+| mindmap | docs/roadmap/LEDGER.md:32 |
+| mindmap | docs/roadmap/LEDGER.md:120 |
+| timeline | docs/roadmap/LEDGER.md:38 |
+| timeline | docs/roadmap/LEDGER.md:144 |
+| ui-modernisation | docs/roadmap/LEDGER.md:34 |
+| ui-modernisation | docs/roadmap/LEDGER.md:132 |
+| whiteboard | docs/roadmap/LEDGER.md:28 |
+| whiteboard | docs/roadmap/LEDGER.md:96 |
+| world-class | docs/roadmap/LEDGER.md:40 |
+| world-class | docs/roadmap/LEDGER.md:156 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

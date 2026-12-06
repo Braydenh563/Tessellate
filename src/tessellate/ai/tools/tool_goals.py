@@ -43,7 +43,9 @@ def _item_by_words(session: Session, goal, ref) -> object:  # noqa: ANN001
 def _create(session: Session, action: str, args: dict) -> dict:
     """`goal` is the new title; a goal may say its target day, a list's lines come as `items`."""
     kind = action.removeprefix("make_")
-    made = goals.create(session, str(args.get("goal") or ""), kind, str(args.get("target_date") or ""), [{"text": t} for t in args.get("items") or []])
+    lines = [{"text": t} if isinstance(t, str) else t for t in args.get("items") or [] if isinstance(t, (str, dict))]
+    made = goals.create(session, str(args.get("goal") or ""), kind, str(args.get("target_date") or ""), lines, str(args.get("term") or ""), str(args.get("repeat") or ""),
+                        str(args.get("period_start") or ""), args.get("history") if isinstance(args.get("history"), list) else None)
     session.commit()
     return {"id": made.id, "label": f"ph:target Made the {kind} “{made.title[:50]}”", "undo": _undo(action="delete", goal=str(made.id))}
 
@@ -129,7 +131,8 @@ def _edit_goals(session: Session, args: dict) -> dict:
         if action == "delete":
             gone = goals.delete(session, goal.id)
             session.commit()
-            return {"id": goal.id, "deleted": True, "label": f"ph:trash Deleted the {gone['kind']} “{gone['title'][:50]}”", "undo": _undo(action="make_" + gone["kind"], goal=gone["title"], target_date=gone["target_date"], items=[i["text"] for i in gone["items"]])}
+            return {"id": goal.id, "deleted": True, "label": f"ph:trash Deleted the {gone['kind']} “{gone['title'][:50]}”", "undo": _undo(action="make_" + gone["kind"], goal=gone["title"], target_date=gone["target_date"], items=[{"text": i["text"], "done": i["done"]} for i in gone["items"]],
+                                                                                                                                                      term=gone["term"], repeat=gone["repeat"], period_start=gone["period_start"], history=gone["history"])}
         if action in ("set_term", "set_repeat"):
             return _setting(session, goal, action, args)
         if action in ("link_note", "unlink_note"):
@@ -155,7 +158,11 @@ EDIT_GOALS = ToolSpec(
             "action": {"type": "string", "enum": list(ACTIONS)},
             "goal": {"type": "string"},
             "item": {"type": "string"},
-            "items": {"type": "array", "items": {"type": "string"}},
+            "items": {"type": "array", "items": {"type": ["string", "object"]}},
+            "term": {"type": "string"},
+            "repeat": {"type": "string"},
+            "period_start": {"type": "string"},
+            "history": {"type": "array", "items": {"type": "object"}},
             "when": {"type": "string"},
             "note_id": {"type": "integer"},
             "value": {"type": "string"},

@@ -28,6 +28,8 @@ class GoalCreate(BaseModel):
     items: list[ItemIn] = Field(default_factory=list, max_length=goals.MAX_ITEMS)
     term: str = Field(default="", max_length=16)
     repeat: str = Field(default="", max_length=8)
+    period_start: str = Field(default="", max_length=10)
+    history: list[dict] = Field(default_factory=list, max_length=goal_repeat.MAX_HISTORY)
 
 
 class GoalUpdate(BaseModel):
@@ -71,7 +73,7 @@ def goal_history(goal_id: int, session: Session = Depends(get_session)) -> dict:
 
 @router.post("", status_code=201)
 def create_goal(body: GoalCreate, session: Session = Depends(get_session)) -> dict:
-    goal = goals.create(session, body.title, body.kind, body.target_date, [i.model_dump() for i in body.items], body.term, body.repeat)
+    goal = goals.create(session, body.title, body.kind, body.target_date, [i.model_dump() for i in body.items], body.term, body.repeat, body.period_start, body.history)
     session.commit()
     return _out(session, goal)
 

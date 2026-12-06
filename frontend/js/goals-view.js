@@ -99,7 +99,7 @@
     //: Undo makes it again (a new id), so Redo deletes that one.
     let current = null;
     const again = async () => {
-      current = await send("", "POST", { title: gone.title, kind: gone.kind, target_date: gone.target_date, items: gone.items, term: gone.term, repeat: gone.repeat });
+      current = await send("", "POST", { title: gone.title, kind: gone.kind, target_date: gone.target_date, items: gone.items, term: gone.term, repeat: gone.repeat, period_start: gone.period_start, history: gone.history });
       await loadGoals();
     };
     const redo = async () => {

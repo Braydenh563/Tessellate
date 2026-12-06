@@ -159,14 +159,16 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, [])} for row in rows], "counts": counts}
 
 
-def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "") -> Goal:
-    """A goal or list with its items. `items` is `[{text, done}]`, so an Undo of a delete puts it back as it was."""
+def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "",
+           period_start: str = "", history: list | None = None) -> Goal:
+    """A goal or list with its items. `items` is `[{text, done}]`; with the period and history, an Undo of a delete puts it back as it was."""
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
         raise Invalid("There are too many goals and lists; delete some first.")
     goal = Goal(title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term))
     session.add(goal)
     session.flush()
     goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
+    goal_repeat.restore(goal, period_start, history)
     for row in (items or [])[:MAX_ITEMS]:
         add_item(session, goal, row.get("text", ""), bool(row.get("done")))
     return goal
@@ -197,7 +199,7 @@ def delete(session: Session, goal_id: int) -> dict:
     """Delete it and its items; the answer is the whole thing as it was, so Undo can create it again."""
     goal = get(session, goal_id)
     items = items_of(session, goal_id)
-    before = shape(goal, items)
+    before = {**shape(goal, items), "history": goal_repeat.history_of(goal)}
     session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal_id))
     goal_notes.drop_goal(session, goal_id)
     session.delete(goal)
