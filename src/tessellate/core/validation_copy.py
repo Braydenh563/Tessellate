@@ -38,6 +38,7 @@ LABELS: dict[str, str] = {
     "q": "search",
     #: The bench's body: "The models is missing." (L-general-150).
     "models": "model list",
+    "session_idle_ttl_minutes": "idle sign-out time in minutes",
 }
 
 
