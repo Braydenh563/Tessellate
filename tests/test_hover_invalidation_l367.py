@@ -70,3 +70,30 @@ def test_the_scan_catches_the_two_shapes_it_was_written_for():
 def test_the_button_ground_does_not_inherit():
     # Written on `button:hover`, read only by the button that set it; inherited, it restyled the button's contents.
     assert re.search(r"@property --button-ground \{ syntax: \"\*\"; inherits: false; \}", BUTTONS)
+
+
+SVG_TAGS = r"svg|g|path|rect|circle|ellipse|line|polyline|polygon|use|text|tspan|defs|mask|clipPath"
+FIGURE = re.compile(r"\.(?:atl-|nm-atlas|name-mark|nm-figure|nm-char)")
+
+
+def _bare_tag(compound):
+    bare = re.sub(r"::?(?!is\(|where\()[a-z-]+(?:\((?:[^()]|\([^()]*\))*\))?$", "", compound)
+    return re.fullmatch(rf"(?:{SVG_TAGS})|:is\(\s*(?:{SVG_TAGS})(?:\s*,\s*[a-zA-Z]+)*\s*\)|:is\((?:[a-zA-Z]+\s*,\s*)+(?:{SVG_TAGS})\s*\)", bare)
+
+
+def test_no_hover_rule_reaches_an_svg_tag_or_a_figure_part():
+    # `.graph-minimap:hover > :is(button, svg)` put `svg` in the shared :hover set, and the Atlas
+    # motion gate (`:is(li, ...):hover .nm-atlas` with `& .atl-rig` and the rest nested under it) put
+    # every figure class there: a hover onto the companion's face restyled 260 of its parts
+    # (scratch invalidation trace, 17-step pointer pass). The hovered row is `[data-nm-hover]` now.
+    bad = [f"{name}: {part}" for name, part, last in _hover_tails() if _bare_tag(last) or FIGURE.search(part.split(":hover", 1)[1])]
+    assert not bad, bad
+    assert _bare_tag(":is(button, svg)") and _bare_tag("rect") and not _bare_tag(".dsec-box")
+
+
+def test_the_hover_motion_gate_is_an_attribute_set_by_script():
+    chars = (CSS_DIR / "characters-lazy.css").read_text(encoding="utf-8")
+    assert '[data-avatar-motion="hover"]:not([data-motion="reduced"]) .nm-atlas[data-nm-hover]' in chars
+    js = (CSS_DIR.parent / "js" / "avatars.js").read_text(encoding="utf-8")
+    assert 'document.addEventListener("pointerover", nameMarkHoverRows' in js
+    assert "mark.dataset.nmHover = \"\"" in js and "delete mark.dataset.nmHover" in js

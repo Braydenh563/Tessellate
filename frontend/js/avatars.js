@@ -1178,6 +1178,29 @@
     nameMarkObserver.observe(svg);
   }
 
+  //: **Avatar animation "on hover"**: the row the pointer is over (or the
+  //: mark itself) wakes the marks inside it, as `[data-nm-hover]` on each.
+  //: Not a `:hover` rule: Chrome keeps one invalidation set for `:hover`, and
+  //: the figure classes such a rule reaches joined it, so every hover over
+  //: the companion's face restyled the whole figure (L-ui-modernisation-367).
+  const NM_HOVER_ROWS = "li, .msg, .persona-picker, button, label, [role='option'], .nm-atlas";
+  const nameMarkHovered = new Set();
+  function nameMarkHoverRows(e) {
+    const on = new Set();
+    if (document.documentElement.dataset.avatarMotion === "hover") {
+      for (let row = e.target instanceof Element ? e.target.closest(NM_HOVER_ROWS) : null; row; row = row.parentElement?.closest(NM_HOVER_ROWS)) {
+        if (row.matches(".nm-atlas")) on.add(row);
+        for (const mark of row.querySelectorAll(".nm-atlas")) on.add(mark);
+      }
+    }
+    for (const mark of nameMarkHovered) if (!on.has(mark)) delete mark.dataset.nmHover;
+    for (const mark of on) if (!nameMarkHovered.has(mark)) mark.dataset.nmHover = "";
+    nameMarkHovered.clear();
+    for (const mark of on) nameMarkHovered.add(mark);
+  }
+  document.addEventListener("pointerover", nameMarkHoverRows, { passive: true });
+  document.documentElement.addEventListener("pointerleave", nameMarkHoverRows, { passive: true });
+
   //: **A face you can reach from the keyboard** (INBOX 425 h): one that is not
   //: inside a control takes a tab stop and says what Enter does; one inside a
   //: control (the Settings head button) stays the control's decoration.

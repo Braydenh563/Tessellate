@@ -4103,16 +4103,19 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .atl-classic-props .atl-cl-pom { fill: white; }
 
 /* --- Atlas's life: loops while the mark is on screen and motion is on ---
-   The same four gates as the generated faces (Avatar animation always,
-   live, hovered row, hovered mark; Reduce motion and Off win), for the
-   same reason written above them: `@media all`, not the system hint. */
+   Four gates (Avatar animation always, live, hovered row or mark; Reduce
+   motion and Off win). `@media all`, not the system hint: Windows'
+   "Animation effects" switch froze the faces while the logo kept turning.
+   The hovered row is `[data-nm-hover]`, set by nameMarkHoverRows, not
+   `:hover`: Chrome keeps one invalidation set for `:hover`, and every
+   class a `:hover` rule reaches joined it, so any hover over the
+   companion's face restyled the whole figure (L-ui-modernisation-367). */
 @media all {
   :is(
     :root[data-avatar-motion="always"]:not([data-motion="reduced"]) .nm-atlas[data-nm-on],
     :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live .nm-atlas,
     :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live .nm-atlas,
-    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, .persona-picker, button, label, [role="option"]):hover .nm-atlas,
-    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .nm-atlas:hover
+    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .nm-atlas[data-nm-hover]
   ),
   :is(
     :root[data-avatar-motion="always"]:not([data-motion="reduced"]) .nm-atlas[data-nm-on],
