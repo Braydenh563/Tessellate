@@ -44,12 +44,12 @@ def test_the_add_library_is_grouped_by_meaning_and_every_tile_has_a_hint():
     assert ".dgm-compact :is(.dgm-palette, .dgm-lib-hint" in CSS
 
 
-def test_the_phone_add_sheet_lists_the_same_groups_with_a_hint_on_every_row():
+def test_the_kinds_add_menu_lists_the_same_groups_with_a_hint_on_every_row():
+    # Intent moved (L-documents-137): the kinds' Add was a modal sheet at every width; it is the flowchart's dropdown recipe now.
     touch = _read("diagram-touch.js")
-    assert '.dgm-palette .dgm-lib-group' in touch and "dgm-add-head" in touch and "dgm-add-hint" in touch and "tile.dataset.hint" in touch
-    assert 'className = "sheet-list dgm-add-list"' in touch
-    # The sheet is tall enough that its last row is on screen without a scroll.
-    assert '.sheet-overlay[data-sheet="diagram-add"] .sheet-card {\n  max-height: 88dvh;' in CSS
+    assert '.dgm-palette .dgm-lib-group' in touch and "title: tile.dataset.hint" in touch and "openMenuAtPoint(rows" in touch
+    assert "openSheet" not in touch[touch.index("function addMenu") : touch.index("function listSheet")]
+    assert "dgm-add-head" not in CSS and "diagram-add" not in CSS
 
 
 def test_a_connector_reads_as_start_to_next_with_its_label_and_is_not_a_chip():
