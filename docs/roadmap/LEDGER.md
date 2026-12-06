@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 0 | 3 | 4 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 2 | 0 | 0 | 0 | 2 |
-| general | 0 | 2 | 0 | 0 | 6 | 2 |
-| all | 0 | 6 | 0 | 3 | 10 | 6 |
+| world-class | 0 | 0 | 0 | 0 | 0 | 0 |
+| general | 0 | 1 | 0 | 0 | 6 | 1 |
+| all | 0 | 3 | 0 | 3 | 10 | 3 |
 
 ## graph
 
@@ -35,11 +35,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## timeline
 
 ## world-class
-- [ ] **L-world-class-927** `world-class` open, S: companionreact private note: the hide act is gone (act empty) under 4x to 6x CPU. From companionreact sweep, 4x and 6x CPU. Evidence: 6 of 22 throttled runs (CPU 4 and 6, before and after 218185d9c): private note kind private but act empty; 0 at 1x and in CI
-- [ ] **L-world-class-928** `world-class` open, S: Atlas idle script cost sits at the companionperf budget: sweeps-c fails about 1 run in 3. From CI sweeps-c on 8ef1cb115, 2026-12-06. Evidence: companionperf (scratchpad/ui-sweeps/companionperf.js:195, budget dIdle 0.2ms/frame): CI atlas idle +0.216 on 8ef1cb115 (FAIL), +0.114 on 155b4f9f5 (PASS). Local, alternating base 011d3575b and head, KINDS=off,atlas, 3 runs each: base 0.148, 0.154, 0.301; head 0.159, 0.004, -0.001; an earlier head pair 0.199, 0.317. Same on both sides, so not the L-general-113 fix; Atlas's idle script under rest 'still' averages near the budget and its spread crosses it. Find what Atlas still runs at rest (CI idle scriptMsPerSec 16.3 vs 2.6 off) and bring the mean well under.
 
 ## general
-- [ ] **L-general-117** `general` open, S: Companion chooser and face look disagree over 0.75 peeks above the Ask/Agent pill. From L-general-113 investigation 2026-12-06. Evidence: frontend/js/avatars-state.js:174 windowFit and avatars-spots.js nameMarkBuddyChoose tuck place 0.75 peeks by the eyes-strip shape only; avatars-place.js nameMarkBuddyFaceControls samples the whole .nm-buddy-face box, including the click-transparent air above a peeking head (characters-lazy.css 2278-2290). At 1440 on Chat the 0.75 bar peeks at x 1204, 1244 and 1284 (y 791) pass the shape test and fail the face test over #chat-mode-seg; avatars-views.js nameMarkBuddyNextSpot uses nmb.faceBoxes only on the kept-spot path, not the chooser path. Each such pick costs one extra step aside; not seen to loop after the poof gate.
 
 ## Owner calls
 
