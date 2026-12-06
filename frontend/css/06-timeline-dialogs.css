@@ -556,7 +556,7 @@
 /* A table row is `.timeline-row`'s step too: `min-height` does nothing on a
    `<tr>`, so the cells carry it (a cell's `height` is a floor). Measured 34px
    at 390 before. */
-.timeline-table tbody td {
+.timeline-row > td {
   height: var(--row-h);
 }
 /* The row is a tab stop of its own (`.timeline-trow`), so its focused twin

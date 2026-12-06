@@ -558,16 +558,12 @@
   //: (the files or notes it could not read). Said even when nothing was made.
   function importSummary(result) {
     const made = result.imported ?? (result.ids || []).length;
-    const already = result.already || 0;
     //: An empty file is left out, not a failure: the status line beside this names it.
-    const left = result.skipped || [];
-    const empty = left.filter((line) => /: empty$/.test(line)).length;
-    const failed = left.length - empty;
-    const parts = [`Imported ${nounCount(made, "note")}`];
-    if (already) parts.push(`skipped ${already} already here`);
-    if (empty) parts.push(`${empty} empty ${empty === 1 ? "file" : "files"} left out`);
-    if (failed) parts.push(`${failed} failed`);
-    return `${parts.join(", ")}.`;
+    const empty = (result.skipped || []).filter((line) => /: empty$/.test(line)).length;
+    const failed = (result.skipped || []).length - empty;
+    const parts = [`Imported ${nounCount(made, "note")}`, result.already && `skipped ${result.already} already here`];
+    parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, failed && `${failed} failed`);
+    return `${parts.filter(Boolean).join(", ")}.`;
   }
 
   function undoImport(result, status) {

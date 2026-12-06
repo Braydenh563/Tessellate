@@ -20,4 +20,4 @@ def test_calendar_row_is_24px_at_every_pointer():
 
 def test_table_cells_carry_the_row_step():
     text = (CSS / "06-timeline-dialogs.css").read_text(encoding="utf-8")
-    assert re.search(r"\.timeline-table tbody td \{\s*height: var\(--row-h\);", text)
+    assert re.search(r"\.timeline-row > td \{\s*height: var\(--row-h\);", text)
