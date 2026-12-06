@@ -54,8 +54,8 @@ const I = vm.runInContext("LAG_IDLE", ctx);
 const bucket = new Map([["atlasTailFrame", { n: 60, ms: 40 }], ["graphTick", { n: 2, ms: 3 }]]);
 // One second: the idle loop runs its pending callbacks with `freeEach` ms offered across 20 idle periods.
 const second = () => {
-  clock += 1000;
-  for (let i = 0; i < 20; i += 1) { const fn = idle.shift(); if (fn) fn({ timeRemaining: () => freeEach }); }
+  clock += 1000; if (I.on) I.last = perf;
+  for (let i = 0; i < 20; i += 1) { perf += 50; if (!idle.length) I.arm(); const fn = idle.shift(); if (fn) fn({ timeRemaining: () => freeEach }); }
   I.second(bucket);
 };
 """
@@ -156,3 +156,20 @@ def test_the_sampler_tick_feeds_the_idle_watch_and_every_input_resets_it():
     resets = src[src.index("Any input ends an idle spell") :][:400]
     for t in ('"pointermove"', '"wheel"', '"keydown"', '"pointerdown"', '"touchstart"'):
         assert t in resets
+
+
+@needs_node
+def test_the_idle_loop_asks_for_one_callback_per_beat_not_one_per_idle_period():
+    # audit 2026-12-06 perf #15: 76 idle callbacks a second kept the page awake (L-general-166).
+    out = _node(
+        r"""
+I.inputAt = clock - 20000;
+second();
+let asked = 0;
+const count = ctx.requestIdleCallback;
+ctx.requestIdleCallback = (fn) => { asked += 1; return count(fn); };
+for (let i = 0; i < 10; i += 1) { perf += 100; const f = idle.shift(); if (f) f({ timeRemaining: () => 50 }); I.beat(perf); const t = queued.shift(); }
+process.stdout.write(JSON.stringify({ asked }));
+"""
+    )
+    assert out["asked"] <= 10
