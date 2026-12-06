@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 44 | 0 | 0 | 0 | 44 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 2 | 0 | 0 | 0 | 2 |
+| documents | 0 | 23 | 0 | 0 | 0 | 23 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 36 | 0 | 0 | 0 | 36 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 15 | 0 | 0 | 0 | 15 |
-| all | 0 | 98 | 0 | 0 | 0 | 98 |
+| all | 0 | 119 | 0 | 0 | 0 | 119 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each Not reproduced 2026-12-06 (agent/idle-1206): 0 rAF draws in 8 s, 6 s warm-up 8 to 25 s, on the Graph tab at 8 and 300 notes (hover, click, pointer away), and with the notes and documents local-map pane open; so the trigger is a state the sweep did not reach (a live layout that never cools, time play, or a pointer held over a node on a slow machine). Needs the owner's lag log line with the graph state.
@@ -73,6 +73,27 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## documents
 - [ ] **L-documents-123** `documents` open, S: Diagram auto-titles use UTC time and four random letters ('Diagram 2026-11-11 07:10 l0xb'). From owner 2026-12-06 (screenshot, Ask, model off, 'what did I write on november 11'). Evidence: Diagram builder embeds are auto-titled 'Diagram 2026-11-11 07:10 l0xb': frontend/js/diagram-embed.js:119 uses toISOString() (UTC, not the owner's local time) plus Math.random().toString(36).slice(2,6); documents-mermaid.js:647/665 and diagram-embed.js:236 use the same UTC stamp. Owner did not recognise the name ('did I delete it??'). Fix: local time, a readable name (the diagram kind plus its first label, e.g. 'Flowchart: Start'), uniqueness by ' (2)' not random letters; one helper for all four call sites.
 - [ ] **L-documents-124** `documents` open, S: Diagram builder kinds start inconsistently and the status line is stale after a kind change. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: Sequence, Mind map, Timeline open empty while Gantt, Pie, State, Class, ER open with samples; status line keeps the old kind's sentence (diagram-kinds.js, diagram-kinds-more.js)
+- [ ] **L-documents-125** `documents` open, M: Seal or clear document drafts and undo stacks on Lock, like note drafts. From Fable docs audit 2026-12-06. Evidence: row 1: doc-edit-drafts plain text in localStorage after lockNow (documents-surface.js:1052-1054); note drafts are sealed (vault-unlock.js:67-84)
+- [ ] **L-documents-126** `documents` open, M: Diagram builder feedback shows on screen, not only to a screen reader. From Fable docs audit 2026-12-06. Evidence: row 2: all 89 say() calls in diagram-*.js reach only visually hidden .dgm-live
+- [ ] **L-documents-127** `documents` open, S: Phone: the diagram List button shows the list. From Fable docs audit 2026-12-06. Evidence: row 3: at 390 List sets aria-pressed but .dgm-listcol stays display:none
+- [ ] **L-documents-128** `documents` open, S: Phone: the diagram toolbar fits or scrolls with an affordance; More stays reachable. From Fable docs audit 2026-12-06. Evidence: row 4: .dgm-dock scrollWidth 341 in clientWidth 300; More for this diagram clipped to 31 px
+- [ ] **L-documents-129** `documents` open, L: Gantt, Pie, State, Class and ER diagrams get pickable boxes, or say they are edited as text. From Fable docs audit 2026-12-06. Evidence: row 5: Gantt, Pie, State, Class, ER have 0 overlay boxes
+- [ ] **L-documents-130** `documents` open, L: Large diagrams: open and rename without multi-second main-thread stalls. From Fable docs audit 2026-12-06. Evidence: row 6: 4x CPU 40-node flowchart open 2977 ms; rename 742+1370 ms; mermaid self 736 ms
+- [ ] **L-documents-131** `documents` open, M: Typing in a long document stays under the long-task line. From Fable docs audit 2026-12-06. Evidence: row 7: 4x CPU typing in 14,463-word doc: 42 long tasks, max 336 ms (renderDocProse, docCmUpdate, docToolsOnInput)
+- [ ] **L-documents-132** `documents` open, S: Diagram undo and redo announce what changed. From Fable docs audit 2026-12-06. Evidence: row 8: .dgm-live unchanged through 4 undos and 4 redos
+- [ ] **L-documents-133** `documents` open, S: Focus returns to the picture or opener after diagram actions and Replace. From Fable docs audit 2026-12-06. Evidence: row 9: focus to BODY after rename commit, More action, Replace in every document
+- [ ] **L-documents-134** `documents` open, S: Copy as Mermaid and Copy as SVG confirm like Copy as picture. From Fable docs audit 2026-12-06. Evidence: row 10: diagram-embed.js:67,71 no toast
+- [ ] **L-documents-135** `documents` open, S: Diagram delete count uses the plural helper. From Fable docs audit 2026-12-06. Evidence: row 11: diagram-multi.js:107 'Deleted 1 blocks.'
+- [ ] **L-documents-136** `documents` open, S: Document hint line names only keys that work on a diagram. From Fable docs audit 2026-12-06. Evidence: row 12: hint names Ctrl+J and Ctrl+Shift+Enter, which do nothing on a diagram
+- [ ] **L-documents-137** `documents` open, S: One Add menu recipe for every diagram kind. From Fable docs audit 2026-12-06. Evidence: row 13: Add is a dropdown for flowchart, a modal sheet for 8 other kinds
+- [ ] **L-documents-138** `documents` open, S: Phone: diagram segment targets 44 px and the picture clears the dock. From Fable docs audit 2026-12-06. Evidence: row 14: #doc-diagram-seg 37x36 at 390; chrome 409 of 844 px; picture bottom behind dock
+- [ ] **L-documents-139** `documents` open, S: Diagram rename field inherits the app font. From Fable docs audit 2026-12-06. Evidence: row 15: .dgm-rename 13.33px browser default (diagram-lazy.css:2187)
+- [ ] **L-documents-140** `documents` open, S: Document find panel labels in sentence case, close button full size. From Fable docs audit 2026-12-06. Evidence: row 16: CodeMirror find panel labels lower case; close 24x24
+- [ ] **L-documents-141** `documents` open, S: Invalid find pattern says so and clears the count. From Fable docs audit 2026-12-06. Evidence: row 17: regexp '(alpha' keeps stale '6 matches' (documents-cm-load.js:330-350)
+- [ ] **L-documents-142** `documents` open, S: Reword the replace-in-all confirm line. From Fable docs audit 2026-12-06. Evidence: row 18: documents-replace.js:195
+- [ ] **L-documents-143** `documents` open, S: Prose check: every one-suggestion finding offers Change it; Fix all count matches. From Fable docs audit 2026-12-06. Evidence: row 19: single-suggestion findings offer only Ignore; Fix all 5 with 9 listed
+- [ ] **L-documents-144** `documents` open, S: Diagram announcements and labels read naturally and say connector. From Fable docs audit 2026-12-06. Evidence: row 20: 'Added lost.', Gantt aria-label, join vs connector
+- [ ] **L-documents-145** `documents` open, S: Slash menu shows No command matches. From Fable docs audit 2026-12-06. Evidence: row 21: /zzzz closes silently
 
 ## mindmap
 
