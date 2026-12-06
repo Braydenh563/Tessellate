@@ -307,14 +307,17 @@ def _missing(members: list[composer.NoteView], asked: str | None = None) -> str:
         #: only) the notes say they are weighing one: "what is there about a
         #: gaming mouse" holds a note that is looking at a new one, and its
         #: gap is where to buy it.
-        if asked is not None and not topic.search(asked) and not _PLAN_ASK.search(asked) and not (name == "purchase" and _WEIGHING.search(text)):
+        if _off_topic(name, topic, asked, text):
             continue
         if len(topic.findall(text)) >= 2 or (len(members) == 1 and topic.search(text)):
             absent = [name for name, cue in facets if not cue.search(matched)]
-            if absent:
-                return PHRASES["nothing_yet"].format(facets=" or ".join(absent[:2]))
-            return ""
+            return PHRASES["nothing_yet"].format(facets=" or ".join(absent[:2])) if absent else ""
     return ""
+
+
+def _off_topic(name: str, topic, asked: str | None, text: str) -> bool:  # noqa: ANN001
+    """Whether the question is not about this facet list's topic."""
+    return asked is not None and not topic.search(asked) and not _PLAN_ASK.search(asked) and not (name == "purchase" and _WEIGHING.search(text))
 
 
 #: A question about what is open or due, where any to-do is on topic.

@@ -56,18 +56,20 @@ def _subject_slot(tokens: list[str], i: int) -> bool:
     return before in _POSSESSIVE and i + 1 < len(tokens) and tokens[i + 1].strip("?.!,;:").lower() == "list"
 
 
-def respell(question: str, names: frozenset[str], fixed: list | None = None) -> str:
+def respell(question: str, names: frozenset[str], fixed: list | None = None, known: frozenset[str] = frozenset()) -> str:
     """`question` with a subject word that is one slip from one of `names` put right; `fixed` gets
-    (typed, chosen) as the speller's repairs do, which is what lets the answer say how it read the question."""
+    (typed, chosen) as the speller's repairs do, which is what lets the answer say how it read the question.
+    A word of the notebook's own (`known`) or an everyday word is never corrected, and never to a shorter
+    stem ("mossy" is not "moss", "most" is not "moss"; L-chat-325)."""
     if not names or not question:
         return question
     tokens = question.split(" ")
     for i, token in enumerate(tokens):
         word = token.strip("?.!,;:").lower()
-        if len(word) < 4 or not word.isalpha() or word in names or not _subject_slot(tokens, i):
+        if len(word) < 4 or not word.isalpha() or word in names or word in known or word in _ORDINARY or not _subject_slot(tokens, i):
             continue
         chosen = question_noise.nearest(word, names, english=False)
-        if chosen:
+        if chosen and len(chosen) >= len(word):
             tokens[i] = token.lower().replace(word, chosen)
             if fixed is not None:
                 fixed.append((token, tokens[i]))

@@ -200,25 +200,38 @@ def _too_little(note: dict) -> str:
     return f"{_link(note)} is short, so here it is whole: {rest[:240]}"
 
 
+_SUMMARY_CAP = 6
+
+
+def _summary_line(note: dict) -> str:
+    """One note's bullet in a several-notes summary."""
+    #: One sentence a section drops a short note's second fact (the date
+    #: beside the topic), so a note with a single section gets its first
+    #: four sentences; a long one still gets a line per section.
+    parts = study.summary(str(note.get("content") or ""), -1)
+    if len(parts) < 2:
+        parts = study.summary(str(note.get("content") or ""), 1)
+    body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
+    body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
+    title = composer_frame.note_title(note)
+    if title and body.startswith(title):
+        body = body[len(title):].lstrip(" .:-,;")
+        body = body[:1].upper() + body[1:]
+    return f"- {_link(note)}: {body or 'Only a title, nothing more to say.'}"
+
+
 def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     """Several notes asked for together ("summarise my COMP2001 notes"): each
     in a line or two, newest first, never the first one alone."""
-    lines = [pick(ctx.seed, "multihead", (f"{len(notes)} notes match. The short version of each:", f"Here are your {len(notes)} matching notes, one short paragraph each:")), ""]
-    for note in notes[:6]:
-        #: One sentence a section drops a short note's second fact (the date
-        #: beside the topic), so a note with a single section gets its first
-        #: four sentences; a long one still gets a line per section.
-        parts = study.summary(str(note.get("content") or ""), -1)
-        if len(parts) < 2:
-            parts = study.summary(str(note.get("content") or ""), 1)
-        body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
-        body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
-        title = composer_frame.note_title(note)
-        if title and body.startswith(title):
-            body = body[len(title):].lstrip(" .:-,;")
-            body = body[:1].upper() + body[1:]
-        body = body or "Only a title, nothing more to say."
-        lines += [f"- {_link(note)}: {body}"]
+    shown = notes[:_SUMMARY_CAP]
+    #: The head counts the list below it (L-chat-334): "7 notes match" over six paragraphs disagreed.
+    if len(notes) > len(shown):
+        lines = [f"{len(notes)} notes match. The short version of the first {realise.count_word(len(shown))}:", ""]
+    else:
+        lines = [pick(ctx.seed, "multihead", (f"{len(notes)} notes match. The short version of each:", f"Here are your {len(notes)} matching notes, one short paragraph each:")), ""]
+    lines += [_summary_line(note) for note in shown]
+    if len(notes) > len(shown):
+        lines += ["", f"And {len(notes) - len(shown)} more matching."]
     #: The subject as the notes write it ("Harbor"), not as it was typed.
     for note in notes:
         found = re.search(rf"\b{re.escape(subject)}\b", composer_frame.note_title(note), re.I) if subject else None

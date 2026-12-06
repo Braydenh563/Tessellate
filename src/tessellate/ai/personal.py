@@ -59,6 +59,9 @@ _READERS: tuple[tuple[str, re.Pattern, Callable[[re.Match], tuple[str, str]]], .
     ("work", re.compile(r"\bmy job is ([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"your job is {m.group(1)}", m.group(1))),
     ("birthday", re.compile(r"\bmy (?:birthday|bday) is (?:on )?([^,.;!?]+?)" + _STOP, re.I),
      lambda m: (f"your birthday is {m.group(1)}", m.group(1))),
+    #: "a gift from Priya on my birthday, 3 May": the date after the phrase is the birthday (L-chat-323).
+    ("birthday", re.compile(r"\bon my (?:birthday|bday),? ((?:\d{1,2}(?:st|nd|rd|th)? [A-Z][a-z]{2,8})|(?:[A-Z][a-z]{2,8} \d{1,2}(?:st|nd|rd|th)?))\b"),
+     lambda m: (f"your birthday is {m.group(1)}", m.group(1))),
     ("born", re.compile(r"\bI was born (?:on |in )?([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"you were born {m.group(1)}", m.group(1))),
     ("favourite", re.compile(r"\b(?:my )?fav(?:ou?rite)? ([a-z]+(?: [a-z]+)?) (?:is|are) ([^,.;!?]+?)" + _STOP, re.I),
      lambda m: (f"your favourite {m.group(1).lower()} is {m.group(2)}", f"{m.group(1).lower()}={m.group(2)}")),
