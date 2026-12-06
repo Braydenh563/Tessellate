@@ -63,4 +63,4 @@ def test_every_chip_returns_what_it_promises(client, session, ask):
         if chip == WEEK_CHIP:
             assert "dated" in said or "due" in said or "is clear" in said, (ask, chip, said)
         if chip.startswith("Remind me about "):
-            assert "remind you on" in said or "When do you want" in said, (ask, chip, said)
+            assert "remind you on" in said.lower() or "When do you want" in said, (ask, chip, said)
