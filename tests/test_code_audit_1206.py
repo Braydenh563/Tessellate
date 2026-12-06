@@ -217,3 +217,12 @@ def test_the_find_panel_says_which_match_it_is_on():
     at = text.index("function docSearchCountText")
     assert "`${at} of ${n}`" in text[at : at + 1100]
     assert "!update.docChanged && !update.selectionSet" in text
+
+
+def test_a_breakpoint_change_is_announced_and_the_marker_is_named():
+    """L-documents-162: F9 changed a dot nobody could hear and the dot had no name."""
+    text = frontend_text("documents-code-debug.js")
+    assert "EditorView.announce.of(said)" in text
+    assert (
+        'dot.setAttribute("aria-label", dot.title)' in text and "Toggle a breakpoint (F9)" in text
+    )
