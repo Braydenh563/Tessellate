@@ -16,7 +16,7 @@ from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-from tessellate.core import concurrency
+from tessellate.core import concurrency, database_ids
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 
@@ -303,6 +303,7 @@ class DatabaseManager(IndexesMixin):
         if not stamped:
             self._add_missing_columns()
         self._rebuild_categories_unique_constraint()
+        database_ids.make_ids_permanent(self.engine, Base.metadata)
         if not stamped:
             self._stamp_schema()
         self._backfill_inherited_workspaces()
@@ -432,7 +433,7 @@ class DatabaseManager(IndexesMixin):
                 connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
                 connection.exec_driver_sql(
                     'CREATE TABLE "categories_rebuilt" ('
-                    " id INTEGER NOT NULL PRIMARY KEY,"
+                    " id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                     " name VARCHAR(100) NOT NULL,"
                     " description TEXT,"
                     " colour VARCHAR(16),"

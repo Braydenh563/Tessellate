@@ -21,6 +21,7 @@ class Document(Base, WorkspaceMixin):
     """
 
     __tablename__ = "documents"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(SealedTitle(200, locked="Private document"), default="Untitled")
@@ -282,6 +283,7 @@ class Recording(Base, WorkspaceMixin):
     """
 
     __tablename__ = "recordings"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(SealedTitle(200, locked="A private recording"), default="")
@@ -363,6 +365,7 @@ class WhiteboardNode(Base, WorkspaceMixin):
     """A note card placed on the whiteboard canvas."""
 
     __tablename__ = "whiteboard_nodes"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     board_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"), default=None)
@@ -405,6 +408,7 @@ class WhiteboardSketch(Base, WorkspaceMixin):
     """A freehand sketch placed on the whiteboard canvas."""
 
     __tablename__ = "whiteboard_sketches"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     board_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"), default=None)
@@ -432,6 +436,7 @@ class WhiteboardObject(Base, WorkspaceMixin):
     """
 
     __tablename__ = "whiteboard_objects"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     board_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"), default=None)
@@ -493,6 +498,7 @@ class MediaUpload(Base, WorkspaceMixin):
     """
 
     __tablename__ = "media_uploads"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     #: The stored, random filename, `/media/{filename}` serves it.

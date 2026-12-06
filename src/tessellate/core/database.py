@@ -516,6 +516,7 @@ class Category(Base, WorkspaceMixin):
     __tablename__ = "categories"
     __table_args__ = (
         UniqueConstraint("workspace_id", "name", name="uq_categories_workspace_name"),
+        {"sqlite_autoincrement": True},
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -571,6 +572,7 @@ class NoteGroupMember(Base):
 
 class Entry(Base, WorkspaceMixin):
     __tablename__ = "entries"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     content: Mapped[str] = mapped_column(Text)
@@ -1208,6 +1210,7 @@ class Attachment(Base, WorkspaceMixin):
     filename is kept for downloads."""
 
     __tablename__ = "attachments"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"))
@@ -1260,6 +1263,7 @@ class Conversation(Base, WorkspaceMixin):
     on this table."""
 
     __tablename__ = "conversations"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     #: Sealed in a private space (INBOX 1727): a chat opened inside one reads its notes.
@@ -1346,6 +1350,7 @@ class Bookmark(Base, WorkspaceMixin):
     problem this doesn't have."""
 
     __tablename__ = "bookmarks"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     url: Mapped[str] = mapped_column(SealedTitle(2000, locked="A private link"))
@@ -1393,6 +1398,7 @@ class Goal(Base):
     `history` of past periods are L-chat-303 (`repo/goal_repeat.py`). Additive columns: `_add_missing_columns` puts them on an old database."""
 
     __tablename__ = "goals"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(200))
@@ -1473,6 +1479,7 @@ class Reminder(Base, WorkspaceMixin):
     """A reminder, optionally attached to an entry."""
 
     __tablename__ = "reminders"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     entry_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"), default=None)
@@ -1773,6 +1780,7 @@ class BoardLibraryItem(Base):
     reaches a board. `deleted_at` is the library's bin, with Undo."""
 
     __tablename__ = "board_library_items"
+    __table_args__ = {"sqlite_autoincrement": True}  # never reuse an id (L-general-126)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     library_id: Mapped[int] = mapped_column(ForeignKey("board_libraries.id"), index=True)
