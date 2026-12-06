@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9443, frontend ids 2918, CSS sections 557, backend routes 791, backend modules 12980, test files 3745, tests 27079, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9443, frontend ids 2918, CSS sections 557, backend routes 791, backend modules 12980, test files 3745, tests 27080, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
 ## Frontend functions (9443)
 
@@ -2274,9 +2274,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMotionOK` | frontend/js/atlas-motion.js:246 |
 | `atlasProbeWatch` | frontend/js/atlas-motion.js:296 |
 | `atlasRigAttach` | frontend/js/atlas-motion.js:254 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:580 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:583 |
 | `atlasRigGesture` | frontend/js/atlas-motion.js:347 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:539 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:542 |
 | `atlasRigRead` | frontend/js/atlas-motion.js:312 |
 | `atlasRigSpring` | frontend/js/atlas-motion.js:377 |
 | `atlasRigWake` | frontend/js/atlas-motion.js:400 |
@@ -33840,7 +33840,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27079)
+## Tests (27080)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -33989,7 +33989,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_fade_1107.py | 5 |
 | tests/test_atlas_fem_1696.py | 4 |
 | tests/test_atlas_flat_251.py | 10 |
-| tests/test_atlas_frame_reads.py | 10 |
+| tests/test_atlas_frame_reads.py | 11 |
 | tests/test_atlas_idle_cost_1031.py | 7 |
 | tests/test_atlas_idle_frames_95.py | 9 |
 | tests/test_atlas_idle_writes_1114.py | 2 |

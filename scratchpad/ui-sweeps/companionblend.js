@@ -29,11 +29,13 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(3000);
   await page.evaluate(() => {
     clearTimeout(nmb.timer);
-    window.nameMarkBuddySchedule = () => {}; window.nameMarkBuddyTick = () => {};
-    window.nameMarkBuddyQueuePlace = () => {}; window.nameMarkBuddyCheck = () => {};
     const buddy = document.getElementById('nm-buddy');
     nameMarkBuddyRide(null, 700, 420);
     nameMarkBuddyMoveTo(buddy, { kind: 'card', pose: 'stand', legs: '', x: 700, y: 420 }, true);
+    // Nothing of its own moves it while this measures: pinned, its check, beat and content look return early. The
+    // companion's code is wrapped (`window.AvatarKit`), so stubs on window (this setup's old way) no longer reached
+    // its own calls, and a placement walk ran under the acts on a notebook with notes.
+    nmb.pinned = true;
   });
   await page.waitForTimeout(800);
   // The figure must be at rest before each act is measured: a walk still going (the placement above under load, or a
