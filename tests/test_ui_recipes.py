@@ -4790,7 +4790,7 @@ def test_a_chat_folder_is_one_row_made_dragged_and_managed_in_one_way():
     css = (ROOT / "frontend" / "css" / "chat-folders-lazy.css").read_text(encoding="utf-8")
     assert "kebabMenu(folderMenuItems(folder)" in js and 'className = "conv-folder"' in js
     assert 'smallButton("ph:folder-plus"' in js and 'button.id = "chat-new-folder"' in js
-    assert "Delete folder only" in js and "Delete folder and" in js and js.count("offerUndo(") >= 3
+    assert "confirmDialog(" in js and "Also delete" in js and "appendChild(overlay)" not in js and js.count("offerUndo(") >= 3
     assert "li.draggable = true" in js and 'addEventListener("drop"' in js
     order = (ROOT / "frontend" / "js" / "chat-order.js").read_text(encoding="utf-8")
     assert "New folder…" in order and "Manage folders" in order, "the picker is the keyboard route"

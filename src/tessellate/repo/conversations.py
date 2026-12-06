@@ -85,3 +85,21 @@ def attachments_by_ids(session: Session, ids: Iterable[int]) -> list[Attachment]
 def entries_by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:
     ids = list(ids)
     return session.query(Entry).filter(Entry.id.in_(ids)).all() if ids else []
+
+
+def in_folder(session: Session, name: str) -> list[Conversation]:
+    """Every chat filed under a folder name, archived ones too (a folder's delete or rename moves them all)."""
+    return list(session.scalars(select(Conversation).where(Conversation.folder == name).order_by(Conversation.id)))
+
+
+def folder_counts(session: Session) -> dict[str, int]:
+    """Live chats per folder name; the unfiled ones are left out."""
+    counts: dict[str, int] = {}
+    for (folder,) in session.execute(select(Conversation.folder).where(LIVE, Conversation.folder != "")):
+        if folder:
+            counts[folder] = counts.get(folder, 0) + 1
+    return counts
+
+
+def get(session: Session, conversation_id: int) -> Conversation | None:
+    return session.get(Conversation, conversation_id)

@@ -20,7 +20,16 @@
   //: The folders the server knows (kept empty ones too), or null when it cannot be read.
   async function foldersLoad() {
     try {
-      return (await apiJson("/chat-folders")).folders;
+      const rows = [];
+      let total = Infinity;
+      while (rows.length < total) {
+        const response = await api(`/chat-folders?limit=200&offset=${rows.length}`);
+        const page = (await response.json()).folders;
+        if (!page.length) break;
+        rows.push(...page);
+        total = Number(response.headers.get("X-Total-Count")) || rows.length;
+      }
+      return rows;
     } catch {
       return null;
     }
@@ -96,53 +105,14 @@
     await loadConversationList();
   }
 
-  //: What deleting asks: keep the chats, or take them too. Resolves "keep", "delete" or null.
-  function deleteChoice(name, count) {
-    return new Promise((resolve) => {
-      const overlay = document.createElement("div");
-      overlay.className = "modal-overlay confirm-overlay";
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      const card = document.createElement("div");
-      card.className = "card modal-card confirm-card";
-      const text = document.createElement("p");
-      text.className = "confirm-text";
-      const body = document.createElement("span");
-      body.textContent = `It holds ${plural(count, "chat", "chats")}. Delete the folder only to keep ${count === 1 ? "it" : "them"}, or delete ${count === 1 ? "it" : "them"} with the folder. Undo brings either back.`;
-      text.appendChild(body);
-      const row = document.createElement("div");
-      row.className = "row confirm-actions chat-folder-choices";
-      const returnFocus = document.activeElement;
-      let settled = false;
-      const close = (answer) => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        returnFocus?.focus?.();
-        resolve(answer);
-      };
-      const onKey = (event) => {
-        if (event.key !== "Escape") return;
-        event.stopPropagation();
-        close(null);
-      };
-      const cancel = smallButton("Cancel", "Leave the folder as it is", () => close(null));
-      const keep = smallButton("Delete folder only", "The folder goes, its chats stay in your list", () => close("keep"));
-      const both = smallButton(`Delete folder and ${count === 1 ? "its chat" : "its chats"}`, "The folder and every chat in it", () => close("delete"), false);
-      both.classList.add("danger");
-      row.append(cancel, keep, both);
-      //: The `.dialog-head` recipe (the title, the icon X last), so the panel can be moved like the rest.
-      const head = dialogHead(`Delete the folder “${name}”?`, () => close(null));
-      head.querySelector("h2").id = "chat-folder-delete-name";
-      overlay.setAttribute("aria-labelledby", "chat-folder-delete-name");
-      card.append(head, text, row);
-      overlay.appendChild(card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      confirmDialog.host().appendChild(overlay);
-      cancel.focus();
-    });
+  //: What deleting asks, through the shared confirm dialog: the folder only, or its chats with it. Resolves "keep", "delete" or null.
+  async function deleteChoice(name, count) {
+    const them = count === 1 ? "it" : "them";
+    const answer = await confirmDialog(
+      `Delete the folder “${name}”?\n\nIt holds ${plural(count, "chat", "chats")}. They stay in your list unless you delete ${them} too. Undo brings either back.`,
+      { confirmLabel: "Delete folder", checkbox: { label: `Also delete ${count === 1 ? "its chat" : "its chats"}`, title: "The folder and every chat in it" } },
+    );
+    return answer.ok ? (answer.checked ? "delete" : "keep") : null;
   }
 
   async function deleteFolder(name, count) {

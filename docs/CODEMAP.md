@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9443, frontend ids 2918, CSS sections 557, backend routes 791, backend modules 12980, test files 3745, tests 27079, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9443, frontend ids 2918, CSS sections 557, backend routes 791, backend modules 12981, test files 3745, tests 27079, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
 ## Frontend functions (9443)
 
@@ -3090,22 +3090,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `closedSet` | frontend/js/chat-folders.js:16 |
-| `deleteChoice` | frontend/js/chat-folders.js:100 |
-| `deleteFolder` | frontend/js/chat-folders.js:148 |
-| `draw` | frontend/js/chat-folders.js:251 |
-| `dropTarget` | frontend/js/chat-folders.js:174 |
-| `fileChat` | frontend/js/chat-folders.js:30 |
-| `folderMenuItems` | frontend/js/chat-folders.js:166 |
-| `folderRow` | frontend/js/chat-folders.js:217 |
+| `deleteChoice` | frontend/js/chat-folders.js:109 |
+| `deleteFolder` | frontend/js/chat-folders.js:118 |
+| `draw` | frontend/js/chat-folders.js:221 |
+| `dropTarget` | frontend/js/chat-folders.js:144 |
+| `fileChat` | frontend/js/chat-folders.js:39 |
+| `folderMenuItems` | frontend/js/chat-folders.js:136 |
+| `folderRow` | frontend/js/chat-folders.js:187 |
 | `foldersLoad` | frontend/js/chat-folders.js:21 |
-| `makeFolder` | frontend/js/chat-folders.js:38 |
-| `manage` | frontend/js/chat-folders.js:288 |
-| `mount` | frontend/js/chat-folders.js:276 |
+| `makeFolder` | frontend/js/chat-folders.js:47 |
+| `manage` | frontend/js/chat-folders.js:258 |
+| `mount` | frontend/js/chat-folders.js:246 |
 | `plural` | frontend/js/chat-folders.js:17 |
 | `post` | frontend/js/chat-folders.js:18 |
-| `renameFolder` | frontend/js/chat-folders.js:91 |
-| `renameInline` | frontend/js/chat-folders.js:56 |
-| `wireRow` | frontend/js/chat-folders.js:195 |
+| `renameFolder` | frontend/js/chat-folders.js:100 |
+| `renameInline` | frontend/js/chat-folders.js:65 |
+| `wireRow` | frontend/js/chat-folders.js:165 |
 
 ### frontend/js/chat-ghost.js (6)
 
@@ -15909,7 +15909,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 204 |
 | frontend/css/characters-lazy.css | 4527 |
-| frontend/css/chat-folders-lazy.css | 83 |
+| frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-groups-lazy.css | 21 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -15997,7 +15997,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_entities` | src/tessellate/api/routes_entities.py:68 |
 |  | GET | `list_entries` | src/tessellate/api/routes_entries.py:397 |
 |  | GET | `list_facts` | src/tessellate/api/routes_learned.py:219 |
-|  | GET | `list_folders` | src/tessellate/api/routes_chat_folders.py:63 |
+|  | GET | `list_folders` | src/tessellate/api/routes_chat_folders.py:50 |
 |  | GET | `list_goals` | src/tessellate/api/routes_goals.py:47 |
 |  | GET | `list_questions` | src/tessellate/api/routes_questions.py:26 |
 |  | GET | `list_reminders` | src/tessellate/api/routes_reminders.py:518 |
@@ -16021,7 +16021,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_goal` | src/tessellate/api/routes_goals.py:58 |
 |  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:555 |
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
-|  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:68 |
+|  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:66 |
 |  | POST | `start` | src/tessellate/api/routes_bench.py:197 |
 |  | PUT | `keep` | src/tessellate/api/routes_kept_words.py:44 |
 | `/` | GET | `get_whiteboard_state` | src/tessellate/api/wb_board.py:115 |
@@ -16142,7 +16142,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/daily/{day}` | GET | `daily_note` | src/tessellate/api/routes_entries.py:216 |
 | `/daily/{day}` | POST | `open_daily_note` | src/tessellate/api/routes_entries.py:232 |
 | `/day` | GET | `day_digest_lines` | src/tessellate/api/routes_insights.py:392 |
-| `/delete` | POST | `delete_folder` | src/tessellate/api/routes_chat_folders.py:105 |
+| `/delete` | POST | `delete_folder` | src/tessellate/api/routes_chat_folders.py:103 |
 | `/delete` | POST | `delete_model` | src/tessellate/api/routes_models.py:1421 |
 | `/delete` | POST | `delete_tag` | src/tessellate/api/routes_tags.py:95 |
 | `/desktop/fullscreen` | GET | `desktop_fullscreen_state` | src/tessellate/api/routes_tasks.py:860 |
@@ -16490,7 +16490,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/reindex` | POST | `rebuild_search_index` | src/tessellate/api/routes_models.py:1381 |
 | `/releases` | GET | `list_releases` | src/tessellate/api/routes_update.py:653 |
 | `/remarks` | GET | `remarks` | src/tessellate/api/routes_insights.py:457 |
-| `/rename` | POST | `rename_folder` | src/tessellate/api/routes_chat_folders.py:87 |
+| `/rename` | POST | `rename_folder` | src/tessellate/api/routes_chat_folders.py:85 |
 | `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:72 |
 | `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:441 |
 | `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:380 |
@@ -16776,7 +16776,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12980)
+## Backend modules (12981)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26055,20 +26055,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `chat_stream` | src/tessellate/api/routes_chat.py:66 |
 | `run_command` | src/tessellate/api/routes_chat.py:41 |
 
-### src/tessellate/api/routes_chat_folders.py (10)
+### src/tessellate/api/routes_chat_folders.py (8)
 
 | Name | File:line |
 |---|---|
-| `DeleteBody` | src/tessellate/api/routes_chat_folders.py:40 |
-| `MakeBody` | src/tessellate/api/routes_chat_folders.py:27 |
-| `RenameBody` | src/tessellate/api/routes_chat_folders.py:35 |
-| `_chats_in` | src/tessellate/api/routes_chat_folders.py:46 |
-| `_listing` | src/tessellate/api/routes_chat_folders.py:58 |
-| `_used` | src/tessellate/api/routes_chat_folders.py:50 |
-| `delete_folder` | src/tessellate/api/routes_chat_folders.py:106 |
-| `list_folders` | src/tessellate/api/routes_chat_folders.py:64 |
-| `make_folder` | src/tessellate/api/routes_chat_folders.py:69 |
-| `rename_folder` | src/tessellate/api/routes_chat_folders.py:88 |
+| `DeleteBody` | src/tessellate/api/routes_chat_folders.py:39 |
+| `MakeBody` | src/tessellate/api/routes_chat_folders.py:26 |
+| `RenameBody` | src/tessellate/api/routes_chat_folders.py:34 |
+| `_listing` | src/tessellate/api/routes_chat_folders.py:45 |
+| `delete_folder` | src/tessellate/api/routes_chat_folders.py:104 |
+| `list_folders` | src/tessellate/api/routes_chat_folders.py:51 |
+| `make_folder` | src/tessellate/api/routes_chat_folders.py:67 |
+| `rename_folder` | src/tessellate/api/routes_chat_folders.py:86 |
 
 ### src/tessellate/api/routes_chat_meta.py (10)
 
@@ -32837,7 +32835,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unshelved` | src/tessellate/repo/content.py:247 |
 | `walk` | src/tessellate/repo/content.py:223 |
 
-### src/tessellate/repo/conversations.py (8)
+### src/tessellate/repo/conversations.py (11)
 
 | Name | File:line |
 |---|---|
@@ -32846,6 +32844,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `delete` | src/tessellate/repo/conversations.py:70 |
 | `entries_by_ids` | src/tessellate/repo/conversations.py:85 |
 | `exists` | src/tessellate/repo/conversations.py:75 |
+| `folder_counts` | src/tessellate/repo/conversations.py:95 |
+| `get` | src/tessellate/repo/conversations.py:104 |
+| `in_folder` | src/tessellate/repo/conversations.py:90 |
 | `live_page` | src/tessellate/repo/conversations.py:28 |
 | `search_candidates` | src/tessellate/repo/conversations.py:34 |
 | `set_quietly` | src/tessellate/repo/conversations.py:49 |

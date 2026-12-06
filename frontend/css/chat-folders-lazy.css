@@ -78,6 +78,3 @@
 .chat-folder-manage-none {
   padding: var(--space-3) 0;
 }
-.chat-folder-choices {
-  flex-wrap: wrap;
-}

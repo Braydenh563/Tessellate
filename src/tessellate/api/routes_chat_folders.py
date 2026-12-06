@@ -9,14 +9,13 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.api import paging
 from tessellate.api.routes_conversations import _restore_row
 from tessellate.core import chat_folders, deps
-from tessellate.core.database import Conversation
 from tessellate.core.deps import get_session
 from tessellate.entry.manager import log_action
 from tessellate.repo import conversations as conversations_repo
@@ -43,26 +42,25 @@ class DeleteBody(BaseModel):
     chats: Literal["keep", "delete"] = "keep"
 
 
-def _chats_in(session: Session, name: str) -> list[Conversation]:
-    return list(session.scalars(select(Conversation).where(Conversation.folder == name).order_by(Conversation.id)))
-
-
-def _used(session: Session) -> dict[str, int]:
-    counts: dict[str, int] = {}
-    for (folder,) in session.execute(select(Conversation.folder).where(conversations_repo.LIVE, Conversation.folder != "")):
-        if folder:
-            counts[folder] = counts.get(folder, 0) + 1
-    return counts
-
-
 def _listing(session: Session) -> list[dict]:
-    counts = _used(session)
+    counts = conversations_repo.folder_counts(session)
     return [{"name": n, "count": counts.get(n, 0)} for n in chat_folders.known(deps.get_config(), set(counts))]
 
 
 @router.get("")
-def list_folders(session: Session = Depends(get_session)) -> dict:
-    return {"folders": _listing(session)}
+def list_folders(
+    response: Response,
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    cursor: str | None = paging.cursor_param(),
+    session: Session = Depends(get_session),
+) -> dict:
+    """A page of folders (`X-Total-Count` is all of them); the sidebar pages until it has them."""
+    start = paging.start(cursor, offset)
+    folders = _listing(session)
+    response.headers["X-Total-Count"] = str(len(folders))
+    paging.finish(response, start, limit, len(folders))
+    return {"folders": folders[start : start + limit]}
 
 
 @router.post("", status_code=201)
@@ -76,7 +74,7 @@ def make_folder(body: MakeBody, session: Session = Depends(get_session)) -> dict
     elif same:
         name = same
     for chat_id in body.chat_ids:
-        chat = session.get(Conversation, chat_id)
+        chat = conversations_repo.get(session, chat_id)
         if chat is not None:
             conversations_repo.set_quietly(session, chat, folder=name)
     chat_folders.save(config, [*chat_folders.kept(config), name])
@@ -95,7 +93,7 @@ def rename_folder(body: RenameBody, session: Session = Depends(get_session)) -> 
         raise HTTPException(status_code=404, detail="That folder is not here.")
     if new != old and any(k.casefold() == new.casefold() and k != old for k in known):
         raise HTTPException(status_code=409, detail=f"There is already a folder called “{new}”.")
-    for chat in _chats_in(session, old):
+    for chat in conversations_repo.in_folder(session, old):
         conversations_repo.set_quietly(session, chat, folder=new)
     chat_folders.save(config, [n for n in chat_folders.kept(config) if n != old] + [new])
     session.commit()
@@ -111,7 +109,7 @@ def delete_folder(body: DeleteBody, session: Session = Depends(get_session)) -> 
         raise HTTPException(status_code=404, detail="That folder is not here.")
     moved: list[int] = []
     restore: list[dict] = []
-    for chat in _chats_in(session, name):
+    for chat in conversations_repo.in_folder(session, name):
         if body.chats == "delete" and chat.archived_at is None:
             restore.append(_restore_row(chat))
             log_action(session, "deleted", "conversation", chat.id)
