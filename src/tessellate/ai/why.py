@@ -97,6 +97,11 @@ _WEBWORD = r"\b(?:web|internet|online|search)\b"
 _SAYS_FAILED = re.compile(rf"{_WEBWORD}[^.]{{0,60}}{_FAIL}|{_FAIL}[^.]{{0,60}}{_WEBWORD}", re.I)
 
 
+def web_failed_tail(failed: str, text: str) -> str:
+    """The line that closes an answer written after a failed web step, unless the answer already says so."""
+    return f"\n\n{WEB_FAILED_LINE}" if failed and text and not says_web_failed(text) else ""
+
+
 def says_web_failed(text: str) -> bool:
     """Whether an answer already tells the reader the web step failed."""
     return bool(_SAYS_FAILED.search(text or ""))

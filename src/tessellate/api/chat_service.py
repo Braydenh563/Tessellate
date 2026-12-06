@@ -31,10 +31,7 @@ from tessellate.ai import (
     starter_acts,
     validate,
 )
-from tessellate.ai.grounding import (
-    ground_answer_sentences,
-    support as grounding_support,
-)
+from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_degrade, chat_extra
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
@@ -45,7 +42,7 @@ from tessellate.api.chat_meta import check_meta
 from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
-from tessellate.api.chat_agent import stop_when_gone, _agent_events, consent_events, _first_agent_event
+from tessellate.api.chat_agent import HEARTBEAT_SECONDS, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn, _slash_chart, reply_panel
 from tessellate.api import chat_turn
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _cited_scope, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _searched_question, _trim_answer, _uncut, _verdicts, _why, _will_answer
@@ -439,9 +436,9 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     #: A model that wrote a counted answer's words still gets its panel
     #: (INBOX 1300 C06; decision 75: the panel assists, the model leads).
     yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds))
-    if t.web_failed and t.answer_text and not why.says_web_failed(t.answer_text):
-        t.answer_text += f"\n\n{why.WEB_FAILED_LINE}"
-        yield _event({"type": "answer", "delta": f"\n\n{why.WEB_FAILED_LINE}"})
+    if tail := why.web_failed_tail(t.web_failed, t.answer_text):
+        t.answer_text += tail
+        yield _event({"type": "answer", "delta": tail})
     if t.answer_text:
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
@@ -587,11 +584,6 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     _apply_open(session, body)
     req = _stream_request(body, session)
     return _stop_when_gone(req, private_turn.stepped(_answer_lines(req), body.private))
-
-
-
-#: L-chat-357: how often a silent wait on the model is reported to the page.
-HEARTBEAT_SECONDS = 5.0
 
 
 async def _stop_when_gone(req, lines):  # noqa: ANN001

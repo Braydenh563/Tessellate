@@ -7,7 +7,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
-from tessellate.ai.tools._common import ONLINE_TOOLS
+from tessellate.ai.tools._common import ONLINE_TOOLS, off_pane  # noqa: F401  (re-exported: tool_run, tests)
 from tessellate.core import deps
 from tessellate.ai import personal, toolwords
 from tessellate.ai.provider import set_write_tools
@@ -364,9 +364,3 @@ def tool_enabled(name: str) -> bool:
     disabled = config.get_preference("disabled_tools", []) if config else []
     return name not in set(disabled)
 
-
-def off_pane(name: str) -> str:
-    """The Settings pane whose switch is holding `name` off (L-chat-363): the web tools sit under Web search."""
-    config = deps.peek_config()
-    web_on = config.get_preference("web_search_enabled", False) if config else False
-    return "Web search" if name in ONLINE_TOOLS and not web_on else "Tools it can use"

@@ -134,6 +134,10 @@ def _first_agent_event(req: _StreamRequest, agent_events: Iterator[dict]) -> dic
     return first
 
 
+#: L-chat-357: how often a silent wait on the model is reported to the page.
+HEARTBEAT_SECONDS = 5.0
+
+
 async def stop_when_gone(stop, lines, heartbeat: float = 0.0):  # noqa: ANN001
     """The stream's lines, with the browser's Stop (or a closed tab) made the
     model's Stop (audit 1028 E3). Starlette cancels this generator when the

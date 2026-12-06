@@ -21,7 +21,7 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, deps, mcp_scope
+from tessellate.core import clock, deps, events, mcp_scope
 from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import EmbeddingRecord, Entry
@@ -30,6 +30,8 @@ from tessellate.entry import manager_text
 
 __all__ = [
     "ONLINE_TOOLS",
+    "off_pane",
+    "proposer",
     "BROWSER_CONFIRMS",
     "ToolError",
     "ToolSpec",
@@ -589,3 +591,20 @@ def _refresh_embedding(session: Session, entry: Entry) -> None:
         return
     deps.store_quietly(session, entry)
 
+
+
+
+
+def off_pane(name: str) -> str:
+    """The Settings pane whose switch is holding `name` off (L-chat-363): the web tools sit under Web search."""
+    config = deps.peek_config()
+    web_on = config.get_preference("web_search_enabled", False) if config else False
+    return "Web search" if name in ONLINE_TOOLS and not web_on else "Tools it can use"
+
+
+def proposer() -> str:
+    """Who is proposing this preference: an outside client by name, a turn that read outside text, or Atlas."""
+    actor = events.current_actor()
+    if actor.startswith(events.ACTOR_AGENT_PREFIX) and "@" in actor:
+        return f"mcp:{actor.split('@', 1)[1]}"[:60]
+    return "outside" if turn_tainted() else ""
