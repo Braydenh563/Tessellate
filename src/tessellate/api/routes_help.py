@@ -3,10 +3,11 @@ never touching the database, see `ai/help_chat.py` for why."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
@@ -59,11 +60,25 @@ class AskBody(BaseModel):
     actions: list[str] = Field(default_factory=list, max_length=10)
 
 
+_TOPICS_CACHE: dict[str, object] = {}
+
+
 @router.get("/topics")
-def topics() -> dict:
+def topics(request: Request) -> Response:
     """Every help entry, grouped, for Settings, Help to list (INBOX 448): one
-    source for the page and the Guide, where the page used to be a copy."""
-    return help_chat.help_listing()
+    source for the page and the Guide, where the page used to be a copy.
+
+    The listing is fixed for the life of the process, so it is encoded once and
+    answered 304 to a repeat ask (L-general-120: 445 KB, built and encoded per call)."""
+    if not _TOPICS_CACHE:
+        raw = json.dumps(help_chat.help_listing(), separators=(",", ":")).encode()
+        _TOPICS_CACHE["body"] = raw
+        _TOPICS_CACHE["tag"] = '"' + hashlib.sha1(raw).hexdigest()[:16] + '"'
+    tag = str(_TOPICS_CACHE["tag"])
+    headers = {"ETag": tag, "Cache-Control": "no-cache"}
+    if request.headers.get("if-none-match") == tag:
+        return Response(status_code=304, headers=headers)
+    return Response(content=_TOPICS_CACHE["body"], media_type="application/json", headers=headers)
 
 
 @router.post("/ask")

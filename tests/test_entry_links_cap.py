@@ -11,3 +11,10 @@ def test_a_heavily_linked_note_lists_a_hundred_links(client):
     body = client.get(f"/entries/{hub}").json()
     assert len(body["links"]) == 100
     assert body["links_total"] == 105
+
+
+def test_help_topics_answer_304_to_the_same_tag(client):
+    first = client.get("/help/topics")
+    assert first.status_code == 200 and first.json()["groups"]
+    again = client.get("/help/topics", headers={"If-None-Match": first.headers["etag"]})
+    assert again.status_code == 304
