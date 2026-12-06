@@ -33,6 +33,10 @@ _WROTE_ANY = re.compile(
     r"(?:\s+down)?\s+(?P<t>(?:in|on|during|over|from|since|for|this|last)\b.*?)\W*$", re.I)
 _NOTES_ON = re.compile(
     rf"^{_LEAD}(?:show|list|find|get|give)?\s*(?:me\s+)?(?:all\s+)?(?:my\s+)?(?:the\s+)?notes?\s+(?:i\s+(?:wrote|made|saved|took|jotted)\s+)?(?:about|on|for|regarding)\s+(?P<t>.+?)\W*$", re.I)
+#: "diary entries from last week", "what are my uni notes from last week": the noun is the topic (L-chat-326).
+_TOPIC_NOTES = re.compile(
+    rf"^{_LEAD}(?:(?:what|which)\s+(?:are|were)\s+|show\s+|list\s+|find\s+|get\s+|give\s+)?(?:me\s+)?(?:all\s+)?(?:my\s+|the\s+)?"
+    r"(?P<t>[a-z][\w-]*(?:\s+[a-z][\w-]*)?\s+(?:notes|entries)\s+(?:from|in|during|over|since|on)\b.*?)\W*$", re.I)
 _OUTLINE = re.compile(
     rf"^{_LEAD}(?:(?:give|show|make|write|draw|build)\s+(?:me\s+)?(?:an?\s+|the\s+)?)?(?:outline|structure|table of contents|contents|headings|skeleton|sections|toc)"
     r"(?:\s+(?:of|for|from|in|to))?\s*(?P<t>.*?)\W*$|"
@@ -141,7 +145,7 @@ def _window(text: str, today: date) -> tuple[date, date, str, str] | None:
 
 
 def _wanted(topic: str) -> list[str]:
-    return study.content_stems(re.sub(r"\b(?:my|the|notes?|about|on|of|for|in|from|and|a|an|all|everything|please|stuff|anything)\b", " ", topic, flags=re.I))
+    return study.content_stems(re.sub(r"\b(?:my|the|notes?|entry|entries|about|on|of|for|in|from|and|a|an|all|everything|please|stuff|anything)\b", " ", topic, flags=re.I))
 
 
 def _sentence_with(content: str, wanted: list[str]) -> str:
@@ -185,10 +189,16 @@ def _matching(ctx: Ctx, wanted: list[str], start: date, end: date) -> list[dict]
         inside = made is not None and start <= made.date() <= end
         if not (inside or _changed(note, start, end)) or bool(note.get("archived")) != archived:
             continue
-        low = str(note.get("content") or "").lower()
-        if all(w in low for w in wanted):
+        if all(w in _haystack(note) for w in wanted):
             out.append(note)
     return out
+
+
+def _haystack(note: dict) -> str:
+    """What a topic is looked for in: the body (its first line is the title) and the note's tags and category (L-chat-326)."""
+    tags = note.get("tags") or []
+    tags = [tags] if isinstance(tags, str) else [str(getattr(t, "name", t)) for t in tags]
+    return " ".join([str(note.get("content") or ""), *tags, str(note.get("category") or "")]).lower()
 
 
 #: A note that is one "Label: value" line and no heading ("Blockers: none."):
@@ -249,7 +259,7 @@ def _recent_text(ctx: Ctx) -> str:
 
 def _read_recent(ctx: Ctx) -> tuple[list[str], date, date, str, str] | None:
     text = _recent_text(ctx)
-    found = _WROTE.match(text) or _NOTES_ON.match(text)
+    found = _WROTE.match(text) or _NOTES_ON.match(text) or _TOPIC_NOTES.match(text)
     any_topic = None if found else _WROTE_ANY.match(text)
     window = _window((found or any_topic).group("t"), ctx.now.date()) if (found or any_topic) and len(text) <= 160 else None
     if window is None:
