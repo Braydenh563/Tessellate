@@ -52,7 +52,8 @@ def test_the_fetch_stays_eager_because_it_decides_visibility():
     """A packaged build may not ship the changelog file, and a disclosure that
     opens onto nothing is worse than none. Only the render waits."""
     body = _load_changelog_source()
-    assert 'apiJson("/changelog"' in body
+    #: The call grew a `?limit=60` window (INBOX 1620); the fetch is the same eager one.
+    assert 'apiJson("/changelog?limit=60"' in body
     assert 'fold.classList.add("hidden")' in body
 
 

@@ -7,8 +7,12 @@ was 494 ms inclusive, the forced layout of a page the act had just dirtied.
 from tests._app_js import all_js_text
 
 
-def test_head_box_is_held_while_the_page_is_dirty():
+def test_head_box_is_never_read_in_the_event_path():
+    # The hold on a dirtied page (250 ms) still read in the event once it lapsed; the read now happens only in the
+    # layout hook, after the frame's layout, and the event answers from the held box.
     js = all_js_text()
     body = js[js.index("function nameMarkBuddyHeadAt(") :].split("\n  }\n", 1)[0]
-    assert "now - held.at < 250 && nmb.pageAt > held.at" in body
-    assert body.index("return held.head") < body.index("getBoundingClientRect()")
+    hook = body.index("nmb.afterLayout(function nameMarkBuddyHeadRead()")
+    assert body.index("getBoundingClientRect()") > hook, "the box is read only inside the hook"
+    assert "performance.now() - held.at >= 250" in body
+    assert "if (held) return held.head;" in body

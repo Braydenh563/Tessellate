@@ -108,7 +108,7 @@ def test_thumb_survives_a_card_note_write_that_leaves_its_title(client):
     of the cards' notes, which any write moves (a pin, a body edit, the
     janitor), so the default board's picture went back to the drawn fallback
     without the board changing. Only the title is drawn."""
-    note = client.post("/entries", json={"title": "Alpha", "content": "# Alpha\nfirst body"}).json()
+    note = client.post("/entries", json={"content": "# Alpha\nfirst body"}).json()
     placed = client.post("/whiteboard/nodes", json={"entry_id": note["id"], "board_id": None, "x": 10, "y": 10})
     assert placed.status_code == 200, placed.text
     fp = _state(client, 0)["fp"]

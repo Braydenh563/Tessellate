@@ -109,4 +109,4 @@ def test_the_documents_and_media_bars_offer_the_meta_menu_from_a_lazy_file():
     text = frontend_text("library.js")
     assert text.count('libraryMeta("menu", "document"') == 1 and text.count('libraryMeta("menu", "media"') == 1
     entries = Path("frontend/js/lazy-entries.js").read_text()
-    assert '["/js/library-bulk.js"]' in entries and 'libraryBulk: ["libraryMeta"]' in entries
+    assert '["/js/phone-shell-late.js", "/js/library-bulk.js"]' in entries and 'libraryBulk: ["libraryMeta"]' in entries

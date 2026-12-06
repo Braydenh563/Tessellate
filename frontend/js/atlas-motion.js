@@ -135,7 +135,10 @@
       iris.style.setProperty("--nmb-ex", ex.toFixed(2));
       iris.style.setProperty("--nmb-ey", ey.toFixed(2));
     }
-    atlasBlink.saccade.hold(irises);
+    //: Its transitions are found after the frame's layout (`nmb.afterLayout`, L-ui-modernisation-367): asked here, right
+    //: after the writes above, `getAnimations` settled them and the page's pending layout (6 ms forced at 4x on a move).
+    const later = typeof nmb === "object" && nmb.afterLayout;
+    later ? later(() => atlasBlink.saccade.hold(irises)) : atlasBlink.saccade.hold(irises);
     return true;
   };
   //: **On the companion the step is eased with the dress's tick** (L-ui-modernisation-201): the iris is an SVG group, so
@@ -157,25 +160,31 @@
       }
     }
   };
+  //: The held ones are asked after the frame's layout too: `playState` and the timing of a CSS transition settle
+  //: the page's style first, and the morph's frame had just written (14 ms forced at 4x, L-ui-modernisation-367).
   atlasBlink.saccade.pace = (on) => {
     const s = atlasBlink.saccade;
     s.paced = on;
     if (!s.held.length) return;
-    const now = document.timeline.currentTime;
-    //: One replaced by a newer look is idle and dropped; a finished one has ended (its `transitionend` fires).
-    s.held = s.held.filter(([a, t0]) => {
-      if (a.playState !== "paused") return false;
-      if (!on) {
-        a.startTime = t0;
-        return false;
-      }
-      if (now - t0 >= a.effect.getComputedTiming().endTime) {
-        a.finish();
-        return false;
-      }
-      a.currentTime = now - t0;
-      return true;
-    });
+    const run = () => {
+      const now = document.timeline.currentTime;
+      //: One replaced by a newer look is idle and dropped; a finished one has ended (its `transitionend` fires).
+      s.held = s.held.filter(([a, t0]) => {
+        if (a.playState !== "paused") return false;
+        if (!on) {
+          a.startTime = t0;
+          return false;
+        }
+        if (now - t0 >= a.effect.getComputedTiming().endTime) {
+          a.finish();
+          return false;
+        }
+        a.currentTime = now - t0;
+        return true;
+      });
+    };
+    const later = typeof nmb === "object" && nmb.afterLayout;
+    later ? later(run) : run();
   };
   function atlasBlinkStart() {
     if (!atlasState.blinkTimer) atlasState.blinkTimer = setTimeout(atlasBlinkTick, 1800);
@@ -455,7 +464,10 @@
   //: `callback` in the task after the `frames`th frame has drawn: its reads find the style settled.
   //: Returns 1, a truthy token like a frame id (`rig.raf` is only ever tested and zeroed).
   atlasRigWake.afterPaint = (callback, frames) => {
-    atlasRigWake.after(() => setTimeout(function atlasRigWakeFirstLook() { callback(performance.now()); }, 0), frames);
+    //: After that frame's own layout where the companion's hook is (`nmb.afterLayout`, L-ui-modernisation-367): a timer
+    //: after the frame read whatever the page had written since, and laid it out. The desk page has a timer.
+    const later = (typeof nmb === "object" && nmb.afterLayout) || setTimeout;
+    atlasRigWake.after(() => later(function atlasRigWakeFirstLook() { callback(performance.now()); }, 0), frames);
     return 1;
   };
   //: **Where the CSS has the figure, read in a task after a drawn frame** (INBOX 1766; it was the top of

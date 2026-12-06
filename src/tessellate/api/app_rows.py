@@ -84,6 +84,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_translate", "router", LOCKED, "/translate"),
     Row("routes_translate", "files_router", OPEN, "/translate"),
     Row("routes_update", "router", LOCKED, "/update"),
+    # A lazy bundle's scripts in one request: public static text like `/js/` (L-general-143).
+    Row("routes_bundle", "router", OPEN, "/bundle.js"),
     Row("routes_websearch", "router", LOCKED, "/websearch"),
     Row("routes_webclip", "router", LOCKED, "/links"),
     Row("routes_backups", "router", LOCKED, "/backups /storage"),

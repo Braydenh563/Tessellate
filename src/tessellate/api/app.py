@@ -38,7 +38,7 @@ from tessellate import __version__
 from tessellate.ai import autonomous, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import asset_strip, routes_auth, routes_bundle, routes_diag, routes_update
+from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -1388,7 +1388,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # of that module's update machinery, so it moved to sit next to it.
 
     @app.get("/changelog", tags=["system"], dependencies=locked)
-    def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=0, ge=0, le=2000)) -> dict:
+    def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=0, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.
 
         Behind the unlock like everything else. It was the one route outside
@@ -1422,12 +1422,14 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # A window of `limit` lines from line `offset`, ended at the next entry or
             # version heading so no bullet is cut; `next` is where the following window
             # starts, null at the end (L-general-120: the whole file is 2.8 MB).
+            offset = paging.start(cursor, offset)
             lines = text.split("\n")
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
             nxt = end if end < len(lines) else None
-            return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt})
+            headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
+            return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)
         except OSError:
             # A packaged build may not ship it. Missing notes are not an error
             # worth a 500: the About panel just doesn't offer them.
@@ -1542,7 +1544,6 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     locked = [Depends(require_unlock), Depends(deadline.guard)]
     _include_routers(app, locked, eager=not lazy_routes)
     _add_system_routes(app, locked)
-    app.include_router(routes_bundle.router)
 
     # The owner's benches (tools/avatar-lab.html, tools/companion-sim.html)
     # are served beside the app so they can load its own renderers from

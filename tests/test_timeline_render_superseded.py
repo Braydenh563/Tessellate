@@ -36,6 +36,7 @@ const paintTimeline = () => painted.push(timelineRows.map((r) => r.key).join(","
 const timelineViewMode = () => "table";
 const requestAnimationFrame = () => {};
 const timelineRecall = { hold: () => {} };  // the on-this-day row's hold, outside this test
+const timelineBodyEmpty = () => {};  // toggles a class on the feed body, no DOM here
 %s
 (async () => {
   const first = renderTimeline();

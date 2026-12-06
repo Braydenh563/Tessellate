@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
-from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, _LIST_NAME
+from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
 from tessellate.ai import composer_chip_subject, composer_tables, composer_frame, composer_shift, question_noise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
@@ -416,7 +416,7 @@ def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     if not (nth or left or which):
         return _NOT_THIS
     #: The list may be a turn or two back ("the second one", then "how many are left").
-    named = next((m for t in reversed(turns[-4:]) if "- [" in str(t.get("answer") or "") and (m := _LIST_NAME.search(str(t.get("answer"))))), None)
+    named = next((m for t in reversed(turns[-4:]) if "- [" in str(t.get("answer") or "") and (m := SHOWN_LIST_NAME.search(str(t.get("answer"))))), None)
     if not named:
         return _NOT_THIS
     if nth:
