@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcCat, gcEl, gcIsNote, gcKeyboardId, gcLabelText, gcRequestDraw, gcSelectionChanged, gcTab } = GC;
+  const { gcDotR, gcCat, gcEl, gcIsNote, gcKeyboardId, gcLabelText, gcRequestDraw, gcSelectionChanged, gcTab } = GC;
 
   //: The word "entity" explains nothing on its own, and it is the label on a
   //: switch, a legend entry and a node. INBOX 183, the owner: "idk what entities
@@ -73,7 +73,7 @@
     const node = s.byId && s.byId.get(card._for);
     if (!p || !node || card._ax == null) return false;
     const t = s.transform;
-    const r = (node.r + (node._grow || 0)) * t.k;
+    const r = gcDotR(node, s) * t.k;
     const sx = node.x * t.k + t.x;
     const sy = node.y * t.k + t.y;
     const rect = s.canvas.getBoundingClientRect();
@@ -295,7 +295,7 @@
     const t = s.transform;
     const sx = node.x * t.k + t.x;
     const sy = node.y * t.k + t.y;
-    const r = (node.r + (node._grow || 0)) * t.k;
+    const r = gcDotR(node, s) * t.k;
     const w = card._w || 0;
     const h = card._h || 0;
     const gap = 12;

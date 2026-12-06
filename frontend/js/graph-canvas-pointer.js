@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_DRAG_THRESHOLD_PX, GC_MAX_RADIUS, GC_SLOP_PX, gcBowPoint, gcBowScratch, gcCameraStill, gcCat, gcCurvedLinks, gcHoverChanged, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcRequestDraw, gcRequestMinimapFrame, gcSetHovered, gcTab, gcTopicCore, gcTopicMembers, gcVisibleAtTime } = GC;
+  const { gcDotR, GC_DRAG_THRESHOLD_PX, GC_MAX_RADIUS, GC_SLOP_PX, gcBowPoint, gcBowScratch, gcCameraStill, gcCat, gcCurvedLinks, gcHoverChanged, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcRequestDraw, gcRequestMinimapFrame, gcSetHovered, gcTab, gcTopicCore, gcTopicMembers, gcVisibleAtTime } = GC;
 
   // --- hit-testing ----------------------------------------------------------------
 
@@ -30,7 +30,7 @@
     if (!s.nodes.length) return null;
     const slop = GC_SLOP_PX / ((s.transform && s.transform.k) || 1);
     const found = gcTreeIndex(s).find(x, y, GC_MAX_RADIUS + slop + 8);
-    if (found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= found.r + slop) return found;
+    if (found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop) return found;
     //: Q31: in the Tessellation view the whole cell answers, not only its dot.
     //: A gesture asks for the dot alone (`dotOnly`): cells tile the whole view,
     //: so a cell that refused the pan left only borders to drag by (the owner,
