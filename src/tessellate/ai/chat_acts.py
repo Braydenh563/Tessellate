@@ -98,7 +98,8 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     #: The line is said from the matches, never from a caught error's text: exception text
     #: never reaches the page (CodeQL py/stack-trace-exposure on /read/act).
     wanted = str(parsed["chat"] or "").strip()
-    if not wanted:
+    #: "this chat" the page did not name (the model's turn, or no chat open) is no title to search for.
+    if not wanted or wanted == THIS:
         return {"line": "Say which chat: its id, or words from its title."}
     rows = match_chats(session, wanted)
     if len(rows) != 1:
