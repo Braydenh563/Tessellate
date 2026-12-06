@@ -316,3 +316,9 @@ def test_each_chart_kind_has_a_template_that_reads_and_prints_unchanged():
         for words in (t["name"], t["hint"], *re.findall(r'"([^"]+)"', t["source"])):
             assert "\u2014" not in words and "!" not in words, words
         assert t["name"][0].isupper() and t["hint"].endswith(".")
+
+
+def test_picture_only_kinds_say_the_picture_is_not_clickable():
+    # L-documents-129: Gantt, Pie, State, Class and ER have no overlay boxes; the pane says so instead of leaving a dead picture.
+    text = (Path(__file__).resolve().parent.parent / "frontend/js/diagram-kinds.js").read_text()
+    assert "Pick a block in the list to edit it. The picture of this" in text

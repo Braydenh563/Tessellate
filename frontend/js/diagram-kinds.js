@@ -1205,8 +1205,10 @@
     S.tidy = Boolean(parsed && text.trim() && A.print(parsed) !== text);
     S.plain = !parsed;
     S.root.classList.toggle("dgm-plain", !parsed);
-    S.note.classList.toggle("hidden", Boolean(parsed));
-    S.note.textContent = parsed ? "" : big ? `This diagram has more than ${ops.MAX} blocks, so it opens in Source with its picture.` : `Blocks cannot read this ${A.noun}, so it opens in Source with its picture.`;
+    //: The five MORE kinds draw no overlay boxes, so a press on their picture picks nothing (L-documents-129): the line says where to edit.
+    const picOnly = Boolean(parsed) && MORE.test(A.name);
+    S.note.classList.toggle("hidden", Boolean(parsed) && !picOnly);
+    S.note.textContent = picOnly ? `Pick a block in the list to edit it. The picture of this ${A.noun} is not clickable.` : parsed ? "" : big ? `This diagram has more than ${ops.MAX} blocks, so it opens in Source with its picture.` : `Blocks cannot read this ${A.noun}, so it opens in Source with its picture.`;
     S.m = parsed || A.empty();
     //: With a block the phone's list is a sheet (diagram-touch.js) and the picture takes the page, as a flowchart's with an arrow.
     S.root.classList.toggle("dgm-listless", !A.blank(S.m));
