@@ -1459,7 +1459,7 @@ def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, 
             continue
         done.append((name, args, result))
         undo.extend(_undo_steps(act_steps.lock_undo(session, name, args, _step_undo(name, args, result))))
-        opened = result.get("open") or opened
+        opened = result.get("open") or open_acts.open_target(name, result) or opened
     summary = summarise_done([str(r.get("label") or n.replace("_", " ")) for n, _a, r in done], failed, say)
     summary = library_acts.with_readbacks(session, summary, done)
     out = {
