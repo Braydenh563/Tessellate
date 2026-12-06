@@ -89,7 +89,7 @@ def test_ctrl_enter_reaches_the_box_under_the_editor():
 
 
 def test_saving_puts_the_caret_back_in_the_box():
-    capture = _read("capture-ask.js")
+    capture = _read("capture-save.js")
     for name in ("saveEntry", "saveEntryAsDraft"):
         body = _function(capture, name)
         reset = body.index("resetCaptureForm(")
@@ -97,7 +97,7 @@ def test_saving_puts_the_caret_back_in_the_box():
 
 
 def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
-    capture = _read("capture-ask.js")
+    capture = _read("capture-save.js")
     watch = _function(capture, "watchFiling")
     assert "settleCaptureStatus(status)" in watch and "!shown" in watch
     outcome = _function(capture, "filingOutcomeText")

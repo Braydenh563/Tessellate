@@ -9,7 +9,7 @@ regions hold them, both runnable in node with no DOM:
 
 * `MD-BLOCKS-BEGIN` / `MD-BLOCKS-END` in app.js: columns, dividers, quote
   attribution, the table of contents and the callout head.
-* `EDITOR-BLOCKS-BEGIN` / `EDITOR-BLOCKS-END` in editor.js: the callout
+* `EDITOR-BLOCKS-BEGIN` / `EDITOR-BLOCKS-END` in editor-boot.js: the callout
   kinds with their aliases, and the "/" menu's fuzzy ranking.
 
 What matters most is what must *not* become a block: a `:::columns` inside a
@@ -30,7 +30,7 @@ from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_JS = ROOT / "frontend" / "js" / "app.js"
-EDITOR_JS = ROOT / "frontend" / "js" / "editor.js"
+EDITOR_JS = ROOT / "frontend" / "js" / "editor-boot.js"
 
 
 def region(path: Path, name: str) -> str:

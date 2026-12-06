@@ -207,7 +207,7 @@ def test_an_old_row_stored_as_one_hundred_is_shown_capped(sure_work_client, sess
 def test_the_composer_says_doubt_and_who_filed_it():
     from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "capture-ask.js").read_text()
+    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "capture-save.js").read_text()
     assert "only ${status.ai_confidence}% sure" in js
     assert "Filed by you under" in js
     assert "unsurePick" in js

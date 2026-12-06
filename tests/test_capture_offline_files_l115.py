@@ -21,7 +21,7 @@ def _src(name):
 
 
 def test_the_staged_bytes_are_held_with_the_note_not_refused():
-    text = _src("capture-ask.js")
+    text = _src("capture-save.js")
     block = text[text.index("async function heldOffline"):]
     block = block[: block.index("\nasync function saveEntry")]
     # no longer a refusal for staged pictures and files

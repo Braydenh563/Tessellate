@@ -64,6 +64,6 @@ def test_graph_hit_testing_is_reachable_for_the_sweeps():
 
 
 def test_editor_hint_is_applied_as_each_surface_is_built():
-    text = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    text = (ROOT / "frontend" / "js" / "editor-boot.js").read_text(encoding="utf-8")
     # The loop names its variable `name` now; the call per built surface is the same.
     assert 'onSurface(name, editorHintAllPlaceholders);' in text

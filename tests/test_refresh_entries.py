@@ -45,9 +45,9 @@ def test_refresh_patches_from_one_request_and_checks_the_total():
 
 def test_the_named_paths_patch_rather_than_re_read():
     for file, name in (
-        ("capture-ask.js", "saveEntry"),
-        ("capture-ask.js", "saveEntryAsDraft"),
-        ("capture-ask.js", "watchFiling"),
+        ("capture-save.js", "saveEntry"),
+        ("capture-save.js", "saveEntryAsDraft"),
+        ("capture-save.js", "watchFiling"),
         ("note-cards.js", "binNoteWithUndo"),
         ("entry-card.js", "publishDraft"),  # moved with its only callers (boot gzip budget)
         ("status.js", "pushEntryPutUndo"),
