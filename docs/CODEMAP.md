@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9441, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12961, test files 3741, tests 27041, plan headings 700, app scripts 42, boot scripts 58, script files 605.
+Counts: frontend functions 9441, frontend ids 2918, CSS sections 557, backend routes 789, backend modules 12962, test files 3742, tests 27046, plan headings 700, app scripts 42, boot scripts 58, script files 605.
 
 ## Frontend functions (9441)
 
@@ -1570,26 +1570,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `appendTimelineRows` | frontend/js/timeline.js:875 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1569 |
-| `closeTimelineRow` | frontend/js/timeline.js:1764 |
-| `dailyNotePair` | frontend/js/timeline.js:1239 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1571 |
+| `closeTimelineRow` | frontend/js/timeline.js:1766 |
+| `dailyNotePair` | frontend/js/timeline.js:1241 |
 | `dailyNoteTitle` | frontend/js/timeline.js:198 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:935 |
-| `focusTimelineRow` | frontend/js/timeline.js:1714 |
+| `focusTimelineRow` | frontend/js/timeline.js:1716 |
 | `newTimelineWindow` | frontend/js/timeline.js:835 |
-| `openDayPage` | frontend/js/timeline.js:1204 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1777 |
-| `openTodaysPage` | frontend/js/timeline.js:1192 |
+| `openDayPage` | frontend/js/timeline.js:1206 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1779 |
+| `openTodaysPage` | frontend/js/timeline.js:1194 |
 | `paintTimeline` | frontend/js/timeline.js:998 |
 | `paintTimelineFeed` | frontend/js/timeline.js:1041 |
 | `renderTimeline` | frontend/js/timeline.js:595 |
-| `renderTimelineDayStrip` | frontend/js/timeline.js:1324 |
+| `renderTimelineDayStrip` | frontend/js/timeline.js:1326 |
 | `renderTimelineKinds` | frontend/js/timeline.js:368 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1480 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1482 |
 | `renderTimelineRecall` | frontend/js/timeline.js:679 |
-| `shortDate` | frontend/js/timeline.js:1828 |
-| `startDayNote` | frontend/js/timeline.js:1270 |
-| `startTodaysNote` | frontend/js/timeline.js:1266 |
+| `shortDate` | frontend/js/timeline.js:1830 |
+| `startDayNote` | frontend/js/timeline.js:1272 |
+| `startTodaysNote` | frontend/js/timeline.js:1268 |
 | `syncTimelineFilterChip` | frontend/js/timeline.js:965 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:424 |
 | `syncTimelineYears` | frontend/js/timeline.js:732 |
@@ -1597,37 +1597,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineAutoScale` | frontend/js/timeline.js:479 |
 | `timelineBucketKey` | frontend/js/timeline.js:231 |
 | `timelineBucketLabel` | frontend/js/timeline.js:248 |
-| `timelineBucketSection` | frontend/js/timeline.js:1109 |
+| `timelineBucketSection` | frontend/js/timeline.js:1111 |
 | `timelineCountLine` | frontend/js/timeline.js:809 |
 | `timelineDailyNote` | frontend/js/timeline.js:215 |
-| `timelineDayKeys` | frontend/js/timeline.js:1424 |
-| `timelineDayLabel` | frontend/js/timeline.js:1319 |
-| `timelineDayPages` | frontend/js/timeline.js:1303 |
-| `timelineDayShift` | frontend/js/timeline.js:1260 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1878 |
+| `timelineDayKeys` | frontend/js/timeline.js:1426 |
+| `timelineDayLabel` | frontend/js/timeline.js:1321 |
+| `timelineDayPages` | frontend/js/timeline.js:1305 |
+| `timelineDayShift` | frontend/js/timeline.js:1262 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1880 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:866 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:334 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1467 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1469 |
 | `timelineKindChoice` | frontend/js/timeline.js:312 |
 | `timelineKindsText` | frontend/js/timeline.js:798 |
 | `timelineLoadMore` | frontend/js/timeline.js:757 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1534 |
-| `timelineMonthShift` | frontend/js/timeline.js:1461 |
-| `timelineMonthStart` | frontend/js/timeline.js:1457 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1536 |
+| `timelineMonthShift` | frontend/js/timeline.js:1463 |
+| `timelineMonthStart` | frontend/js/timeline.js:1459 |
 | `timelineQuery` | frontend/js/timeline.js:565 |
 | `timelineResolvedScale` | frontend/js/timeline.js:506 |
 | `timelineRow` | frontend/js/timeline.js:127 |
 | `timelineRowByKey` | frontend/js/timeline.js:859 |
-| `timelineRowElement` | frontend/js/timeline.js:1597 |
+| `timelineRowElement` | frontend/js/timeline.js:1599 |
 | `timelineRowEls` | frontend/js/timeline.js:854 |
 | `timelineRowGroups` | frontend/js/timeline.js:921 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
 | `timelineScaleChoice` | frontend/js/timeline.js:463 |
-| `timelineStepScale` | frontend/js/timeline.js:1797 |
+| `timelineStepScale` | frontend/js/timeline.js:1799 |
 | `timelineUnitText` | frontend/js/timeline.js:792 |
 | `timelineVisibleRows` | frontend/js/timeline.js:978 |
 | `toggleTimelineKind` | frontend/js/timeline.js:443 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1738 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1740 |
 
 ### frontend/js/timeline-scrubber.js (20)
 
@@ -16772,7 +16772,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (12961)
+## Backend modules (12962)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28902,50 +28902,51 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `store_quietly` | src/tessellate/core/deps.py:625 |
 | `store_quietly_many` | src/tessellate/core/deps.py:652 |
 
-### src/tessellate/core/desk_companion.py (40)
+### src/tessellate/core/desk_companion.py (41)
 
 | Name | File:line |
 |---|---|
-| `DeskApi` | src/tessellate/core/desk_companion.py:606 |
-| `DeskCompanion` | src/tessellate/core/desk_companion.py:679 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1861 |
-| `_clock_text` | src/tessellate/core/desk_companion.py:1960 |
-| `_config` | src/tessellate/core/desk_companion.py:174 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1753 |
-| `_figure_unsettled` | src/tessellate/core/desk_companion.py:224 |
-| `_follow` | src/tessellate/core/desk_companion.py:1803 |
-| `_linux_areas` | src/tessellate/core/desk_companion.py:295 |
-| `_lively_pref` | src/tessellate/core/desk_companion.py:600 |
-| `_log_placed` | src/tessellate/core/desk_companion.py:568 |
+| `DeskApi` | src/tessellate/core/desk_companion.py:598 |
+| `DeskCompanion` | src/tessellate/core/desk_companion.py:671 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1850 |
+| `_clock_text` | src/tessellate/core/desk_companion.py:1949 |
+| `_config` | src/tessellate/core/desk_companion.py:166 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1742 |
+| `_drawable_look` | src/tessellate/core/desk_companion.py:245 |
+| `_figure_unsettled` | src/tessellate/core/desk_companion.py:216 |
+| `_follow` | src/tessellate/core/desk_companion.py:1792 |
+| `_linux_areas` | src/tessellate/core/desk_companion.py:289 |
+| `_lively_pref` | src/tessellate/core/desk_companion.py:592 |
+| `_locked_look` | src/tessellate/core/desk_companion.py:250 |
+| `_log_placed` | src/tessellate/core/desk_companion.py:562 |
 | `_look_in_force` | src/tessellate/core/desk_companion.py:260 |
-| `_look_label` | src/tessellate/core/desk_companion.py:235 |
-| `_motion_label` | src/tessellate/core/desk_companion.py:241 |
-| `_motion_of` | src/tessellate/core/desk_companion.py:205 |
-| `_pref` | src/tessellate/core/desk_companion.py:187 |
-| `_read_back` | src/tessellate/core/desk_companion.py:556 |
-| `_refresh_tray` | src/tessellate/core/desk_companion.py:1950 |
-| `_saved_looks` | src/tessellate/core/desk_companion.py:253 |
-| `_screen_area` | src/tessellate/core/desk_companion.py:387 |
-| `_set_pref` | src/tessellate/core/desk_companion.py:199 |
-| `attach` | src/tessellate/core/desk_companion.py:1768 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1840 |
-| `clean_size` | src/tessellate/core/desk_companion.py:586 |
-| `companion_options` | src/tessellate/core/desk_companion.py:148 |
-| `enabled` | src/tessellate/core/desk_companion.py:195 |
-| `figure_key` | src/tessellate/core/desk_companion.py:215 |
-| `monitor_areas` | src/tessellate/core/desk_companion.py:339 |
-| `mouse_down` | src/tessellate/core/desk_companion.py:419 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1736 |
-| `place_on_screen` | src/tessellate/core/desk_companion.py:499 |
-| `place_physical` | src/tessellate/core/desk_companion.py:525 |
-| `press_outside` | src/tessellate/core/desk_companion.py:423 |
-| `raise_on_desktop` | src/tessellate/core/desk_companion.py:439 |
-| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1945 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1877 |
-| `tray_marshal` | src/tessellate/core/desk_companion.py:1908 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1885 |
-| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1965 |
-| `work_area` | src/tessellate/core/desk_companion.py:317 |
+| `_look_label` | src/tessellate/core/desk_companion.py:227 |
+| `_motion_label` | src/tessellate/core/desk_companion.py:233 |
+| `_motion_of` | src/tessellate/core/desk_companion.py:197 |
+| `_pref` | src/tessellate/core/desk_companion.py:179 |
+| `_read_back` | src/tessellate/core/desk_companion.py:550 |
+| `_refresh_tray` | src/tessellate/core/desk_companion.py:1939 |
+| `_screen_area` | src/tessellate/core/desk_companion.py:381 |
+| `_set_pref` | src/tessellate/core/desk_companion.py:191 |
+| `attach` | src/tessellate/core/desk_companion.py:1757 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1829 |
+| `clean_size` | src/tessellate/core/desk_companion.py:580 |
+| `companion_options` | src/tessellate/core/desk_companion.py:140 |
+| `enabled` | src/tessellate/core/desk_companion.py:187 |
+| `figure_key` | src/tessellate/core/desk_companion.py:207 |
+| `monitor_areas` | src/tessellate/core/desk_companion.py:333 |
+| `mouse_down` | src/tessellate/core/desk_companion.py:413 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1725 |
+| `place_on_screen` | src/tessellate/core/desk_companion.py:493 |
+| `place_physical` | src/tessellate/core/desk_companion.py:519 |
+| `press_outside` | src/tessellate/core/desk_companion.py:417 |
+| `raise_on_desktop` | src/tessellate/core/desk_companion.py:433 |
+| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1934 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1866 |
+| `tray_marshal` | src/tessellate/core/desk_companion.py:1897 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1874 |
+| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1954 |
+| `work_area` | src/tessellate/core/desk_companion.py:311 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
 
@@ -33807,7 +33808,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27041)
+## Tests (27046)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37079,6 +37080,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_time_windows_gate_l128.py | 2 |
 | tests/test_time_words_190.py | 3 |
 | tests/test_timeline.py | 34 |
+| tests/test_timeline_ahead_scales_l16.py | 5 |
 | tests/test_timeline_allday_band.py | 2 |
 | tests/test_timeline_auto_scale.py | 3 |
 | tests/test_timeline_branch_176.py | 4 |
@@ -37979,12 +37981,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:886 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4092 |
-| Needs hardware | docs/roadmap/LEDGER.md:56 |
+| Needs hardware | docs/roadmap/LEDGER.md:57 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:52 |
+| Owner calls | docs/roadmap/LEDGER.md:53 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4264 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3981 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -38164,7 +38166,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:74 |
+| Plan session briefs | docs/roadmap/LEDGER.md:75 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2562 |
@@ -38225,26 +38227,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4117 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:90 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:174 |
-| documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:114 |
-| general | docs/roadmap/LEDGER.md:47 |
+| chat | docs/roadmap/LEDGER.md:27 |
+| chat | docs/roadmap/LEDGER.md:91 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:175 |
+| documents | docs/roadmap/LEDGER.md:33 |
+| documents | docs/roadmap/LEDGER.md:115 |
+| general | docs/roadmap/LEDGER.md:48 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:78 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:186 |
+| graph | docs/roadmap/LEDGER.md:79 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:187 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4109 |
-| mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:126 |
-| timeline | docs/roadmap/LEDGER.md:42 |
-| timeline | docs/roadmap/LEDGER.md:150 |
-| ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:138 |
-| whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:102 |
-| world-class | docs/roadmap/LEDGER.md:45 |
-| world-class | docs/roadmap/LEDGER.md:162 |
+| mindmap | docs/roadmap/LEDGER.md:36 |
+| mindmap | docs/roadmap/LEDGER.md:127 |
+| timeline | docs/roadmap/LEDGER.md:44 |
+| timeline | docs/roadmap/LEDGER.md:151 |
+| ui-modernisation | docs/roadmap/LEDGER.md:39 |
+| ui-modernisation | docs/roadmap/LEDGER.md:139 |
+| whiteboard | docs/roadmap/LEDGER.md:30 |
+| whiteboard | docs/roadmap/LEDGER.md:103 |
+| world-class | docs/roadmap/LEDGER.md:46 |
+| world-class | docs/roadmap/LEDGER.md:163 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2730 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2781 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2888 |

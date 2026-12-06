@@ -1076,15 +1076,15 @@ function paintTimelineFeed(rows) {
   //: Phase 4, WORLD_CLASS_PLAN D6). A journal whose today is missing until you
   //: have written something is a journal you have to go elsewhere to start, and
   //: the feed's newest header being a date three days ago is the reading that
-  //: makes the tab feel out of date rather than empty. Only on the day scale:
-  //: "this week" and "this month" already contain today by definition.
+  //: makes the tab feel out of date rather than empty. On every scale (L-timeline-16):
+  //: an empty "this week" was not drawn, so the feed began at last week.
   const todayKey = timelineBucketKey(new Date(), "day");
-  const showsToday = scale === "day" && !timelineFilter && !$("timeline-search").value.trim();
+  const showsToday = !timelineFilter && !$("timeline-search").value.trim();
   let newer = null;
-  for (const bucket of showsToday ? timelineAheadBuckets(buckets, todayKey) : buckets) {
+  for (const bucket of showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets) {
     const gap = newer && timelineSpans.gapMarker(newer, bucket.key, scale);
     if (gap) fragment.appendChild(gap);
-    fragment.appendChild(timelineBucketSection(bucket, scale, density, showsToday && bucket.key === todayKey));
+    fragment.appendChild(timelineBucketSection(bucket, scale, density, showsToday && scale === "day" && bucket.key === todayKey));
     newer = bucket.key;
   }
   feed.appendChild(fragment);
@@ -1092,14 +1092,16 @@ function paintTimelineFeed(rows) {
   applyTimelineRowTabOrder();
 }
 
-//: Today and the week ahead whether or not anything is in them, newest first
-//: (INBOX 904 B72: "scroll above today's date to see future dates").
-function timelineAheadBuckets(buckets, todayKey) {
+//: Today's bucket and the one ahead (seven days, next week, next month) drawn
+//: even when empty, newest first (INBOX 904 B72, L-timeline-16).
+function timelineAheadBuckets(buckets, todayKey, scale = "day") {
   const all = [...buckets];
-  for (let n = 0; n <= 7; n += 1) {
-    const key = timelineDayShift(todayKey, n);
-    if (!all.some((b) => b.key === key)) all.push({ key, rows: [] });
-  }
+  const now = timelineBucketKey(new Date(`${todayKey}T00:00:00`), scale);
+  const keys = [now];
+  if (scale === "day") for (let n = 1; n <= 7; n += 1) keys.push(timelineDayShift(todayKey, n));
+  if (scale === "week") keys.push(timelineDayShift(now, 7));
+  if (scale === "month") keys.push(timelineDayShift(now, 32).slice(0, 8) + "01");
+  for (const key of keys) if (!all.some((b) => b.key === key)) all.push({ key, rows: [] });
   return all.sort((a, b) => (a.key < b.key ? 1 : -1));
 }
 
@@ -1160,7 +1162,7 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
   } else if (!bucket.rows.length) {
     const empty = document.createElement("p");
     empty.className = "muted timeline-bucket-empty empty-line";
-    empty.textContent = "Nothing written today yet.";
+    empty.textContent = `Nothing written ${{ day: "today", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
     section.appendChild(empty);
   }
   return section;

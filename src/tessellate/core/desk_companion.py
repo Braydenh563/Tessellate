@@ -81,18 +81,15 @@ PREF = "desktop_companion"
 #: Where the person dragged it: the bottom-right corner of the resting window.
 POS_PREF = "desktop_companion_pos"
 
-#: The resting window, and the bounds a page may resize it within (a panel for
-#: a note or a search is the biggest it gets).
-#: The resting window is the character's own box (96 by 138 drawn, plus a
-#: margin) and no bigger: a window cannot let clicks through its clear parts
-#: without a native region, so the least it covers is what it leaves clickable.
+#: The resting window is the character's own box (96 by 138 drawn, plus a margin) and no bigger: a window cannot let
+#: clicks through its clear parts without a native region, so the least it covers is what it leaves clickable. A page
+#: resizes it within MIN_SIZE and MAX_SIZE (a panel for a note or a search is the biggest it gets).
 REST_SIZE = (112, 152)
 MIN_SIZE = (96, 96)
 MAX_SIZE = (480, 560)
 #: Clear of the screen's edge and of the taskbar's.
 MARGIN = 12
-#: The overlay's saved place: its top-left in physical pixels (the card's POS_PREF
-#: is a logical bottom-right corner, a different thing).
+#: The overlay's saved place: its top-left in physical pixels (the card's POS_PREF is a logical bottom-right corner).
 OVERLAY_POS_PREF = "desktop_companion_overlay_pos"
 #: "Roam over windows" (right-click menu): on by default, a pref the person can turn off.
 ROAM_PREF = "desktop_companion_roam"
@@ -106,15 +103,12 @@ SNOOZE_MINUTES = 10
 #: The menu's Small, Medium and Large: the in-app steps (`NMB_SIZES` in avatars.js; a test holds them equal).
 SIZE_PRESETS = {"small": 0.8, "medium": 1.0, "large": 1.3}
 FIGURE_COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch")
-#: The look and motion a readable (unlocked) app window last gave. A locked
-#: window has not read its prefs and answers the default look, so these stand
-#: until it is unlocked (INBOX 1670: masculine until unlocked).
+#: The look and motion a readable (unlocked) app window last gave. A locked window has not read its prefs and answers
+#: the default look, so these stand until it is unlocked (INBOX 1670: masculine until unlocked).
 LOOK_PREF = "desktop_companion_look"
 MOTION_PREF = "desktop_companion_motion"
-#: The quick panel opened by a click on the overlay figure, and its gap to it.
-#: The size the panel window is made and shown at, by the click that opened it: the
-#: page then measures its own menu and asks for the exact height (`menuHeight` in
-#: desk-companion.js), so this only has to be close, never the other menu's size.
+#: The quick panel a click on the overlay figure opens is made and shown at this size; the page then measures its menu
+#: and asks for the exact height (`menuHeight` in desk-companion.js), so this only has to be close.
 #: INBOX 1683: close was not enough. The guesses were 168 and 124 while the rows measure 516 (11 rows of 38 px and
 #: two separators) and 306 (6 rows), so the first open after a start showed a fraction of the menu; they are the
 #: measured heights now, and the page's first report refits the window if it still differs by `REFIT_PX`.
@@ -129,8 +123,7 @@ RENDER_RETRY = 300.0
 FIGURE_READS = 4
 #: A see-through figure that could not start is tried again when the app window next comes forward and goes
 #: away again, this many times in all (INBOX 1692 k: one slow start put the card up for good).
-OVERLAY_TRIES = 3
-#: ...and, in a sync that is due, no sooner than this many seconds after the failure.
+OVERLAY_TRIES = 3  # ...and, in a sync that is due, no sooner than OVERLAY_RETRY_GAP seconds after the failure.
 OVERLAY_RETRY_GAP = 20.0
 #: A runner that died is brought back where it stood only this soon after (its retry waits `OVERLAY_RETRY_GAP` at
 #: least); later, or a second start, uses the saved place, which an arrival home keeps current.
@@ -138,8 +131,7 @@ LAST_PLACE_KEEP = 3 * OVERLAY_RETRY_GAP
 FIGURE_GAP = 0.4
 NOTE_DRAWING = "Summoning your companion to the desk. Atlas keeps you company until it arrives."
 NOTE_FAILED = "Your companion could not be summoned to the desk yet, so Atlas stays. It will try again."
-#: A click on the figure this soon after the panel closed itself on losing focus
-#: is the press that took the focus: it closes the panel, it does not reopen it.
+#: A click this soon after the panel closed itself on losing focus is the press that took the focus: it does not reopen it.
 BLUR_GRACE = 0.6
 _CHOICE_KEY = re.compile(r"atlas:(masculine|feminine|auto)|me|persona|custom|preset:\d{1,2}")
 MOTION_MODES = ("full", "fades", "still")
@@ -250,11 +242,19 @@ def _motion_label(motion: tuple[bool, str] | None) -> str:
     return f"{word} ()"
 
 
-def _saved_looks(saved: Any) -> tuple[Any, ...]:
-    """The saved look as a one-item tuple when it can be drawn now (an Atlas look, or your companion's frames are on disk), else empty."""
-    if saved in ("masculine", "feminine") or (isinstance(saved, str) and capture.is_key(saved) and capture.complete(saved)):
-        return (saved,)
-    return ()
+def _drawable_look(saved: Any) -> bool:
+    """A saved look that can be drawn now: an Atlas look, or your companion's frames on disk."""
+    return saved in ("masculine", "feminine") or (isinstance(saved, str) and capture.is_key(saved) and capture.complete(saved))
+
+
+def _locked_look(saved_look: Any, look: str, motion: tuple[bool, str] | None) -> tuple[str, tuple[bool, str] | None]:
+    """A locked window's answer: the last look and motion an unlocked one gave stand, when they can be drawn."""
+    if not _drawable_look(saved_look):
+        return look, motion
+    saved = _pref(MOTION_PREF, None)
+    if isinstance(saved, (list, tuple)) and len(saved) == 2 and saved[0] in MOTION_MODES:
+        motion = _motion_of(saved[0], saved[1])
+    return saved_look, motion
 
 
 def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, str] | None]:
@@ -274,22 +274,16 @@ def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, st
     saved_look = _pref(LOOK_PREF, None)
     #: Your own companion is chosen but the window has not drawn it (minimised, or still starting): the last drawn one stands,
     #: and is not overwritten with Atlas (L-general-114: "it goes to atlas").
-    undrawn = key is None and _figure_unsettled(data) and capture.is_key(saved_look) and capture.complete(saved_look)
+    undrawn = key is None and _figure_unsettled(data) and _drawable_look(saved_look) and capture.is_key(saved_look)
     if undrawn:
         look = saved_look
     if data.get("locked") is True:
-        if saved_look in ("masculine", "feminine") or (capture.is_key(saved_look) and capture.complete(saved_look)):
-            look = saved_look
-            saved = _pref(MOTION_PREF, None)
-            if isinstance(saved, (list, tuple)) and len(saved) == 2 and saved[0] in MOTION_MODES:
-                motion = _motion_of(saved[0], saved[1])
-        return look, motion
+        return _locked_look(saved_look, look, motion)
     if not undrawn:
         _set_pref(LOOK_PREF, look)
     if motion is not None and isinstance(m, dict):
         _set_pref(MOTION_PREF, [m["mode"], motion[1]])
     return look, motion
-
 
 
 def _linux_areas() -> list[tuple[int, int, int, int]]:
@@ -595,8 +589,6 @@ def clean_size(width: Any, height: Any) -> tuple[int, int]:
     )
 
 
-
-
 def _lively_pref() -> str:
     """The saved Activity, Usual when none or an unknown one is saved."""
     saved = _pref(LIVELY_PREF, "usual")
@@ -728,8 +720,7 @@ class DeskCompanion:
         #: Why the see-through figure is not used on this machine (Wayland), shown in the card's menu.
         self.overlay_note = ""
         self.look = "masculine"
-        #: The app window has answered at least once: before that, a look it gave in an earlier run (`LOOK_PREF`) stands in
-        #: for the default (L-general-114: "the desktop companion cant be my custom one ... it goes to atlas").
+        #: Until the app window answers once, the look it gave last run (`LOOK_PREF`) stands for the default (L-general-114).
         self._look_known = False
         #: Appearance > Companion size as the app window last said it (0.7 to 1.6; Medium is 1).
         self.size_pref = sizing.MEDIUM
@@ -931,10 +922,8 @@ class DeskCompanion:
         if data is not None and isinstance(data.get("size"), (int, float)) and not isinstance(data.get("size"), bool) and self._size_unsent is None and self._now() >= self._size_held:
             self.size_pref = sizing.clamp(data["size"])
         if data is None:
-            #: A window that was minimised or not yet drawn does not answer (a hidden webview runs no script): the look it gave
-            #: last time, kept in the notebook's settings, is the owner's choice, not the default Atlas.
-            saved = _pref(LOOK_PREF, None)
-            if not self._look_known and saved in _saved_looks(saved):
+            #: A minimised or undrawn window does not answer (a hidden webview runs no script): its last look is the owner's.
+            if not self._look_known and _drawable_look(saved := _pref(LOOK_PREF, None)):
                 look = saved
             logger.info("desk companion: the app window gave no look, keeping %s", _look_label(look))
         else:
