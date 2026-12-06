@@ -16,6 +16,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
+from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.core import deps
@@ -353,7 +354,6 @@ def _records_beside(session: Session, question: str, attached: list, locale: str
     return [e for e in _with_records(session, question, list(attached), locale) if e.id not in have]
 
 
-_CHECKBOX = re.compile(r"^\s*[-*]\s*\[[ xX]\]", re.M)
 
 
 def _whole_pool(session: Session, question: str, found: _Found) -> None:
@@ -366,7 +366,7 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     if composer_money.asks(question) or composer_sum.asks_most(question):
         holds = lambda text: composer_money.records_amounts(text) or composer_sum.holds_amount(question, text)  # noqa: E731
     elif composer_slots.asks_state(question):
-        holds, mode = (lambda text: bool(_CHECKBOX.search(text))), "checklist"  # noqa: E731
+        holds, mode = (lambda text: bool(line_kind.TASK_LINE.search(text))), "checklist"  # noqa: E731
     else:
         return
     if recorded := _scan_notes(session, holds):

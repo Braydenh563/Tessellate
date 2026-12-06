@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 32 | 0 | 0 | 0 | 32 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 17 | 0 | 0 | 0 | 17 |
-| all | 0 | 91 | 0 | 0 | 0 | 91 |
+| general | 0 | 16 | 0 | 0 | 0 | 16 |
+| all | 0 | 90 | 0 | 0 | 0 | 90 |
 
 ## graph
 - [ ] **L-graph-31** `graph` open, S: Graph redraws 25 times a second while idle (gcRequestDraw); draw only on change. From owner log paste 2026-12-06 ~18:00 local. Evidence: lag log: raf 165 ms on graph: graph-canvas-motion.js gcRequestDraw 25 calls/s, 6.6 ms each
@@ -124,7 +124,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-130** `general` open, S: Private notes: one statement of what private means and every surface matches it (Notes filter, exports name how many private notes go out). From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: Notes filter (client-side) finds sealed private note by a body word; /search, finder and /entries?q= return 0; /export/json and /export/markdown include private notes in plain text with no parameter
 - [ ] **L-general-131** `general` open, S: Raw provider exception text in the UI: map provider errors to the app's own 'No model is connected' line everywhere. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: Settings > templates > Draft with no model shows "ProviderError('Ollama is not running at http://127.0.0.1:11434')" (librarian.py:76, settings-controls.js:1298); owner's log shows the same class on link reasons (L-general-124)
 - [ ] **L-general-132** `general` open, S: Notes polish: bidi controls isolated in one-line previews, export.md title-less double line, NUL refused, search counts at zero, unknown fields and long tags answered. From Fable notes audit 2026-12-06 (scratchpad audit-1206-notes.md). Evidence: /search returns whole-index counts with no hits; U+202E reverses a row's visible text in list, timeline, finder; export.md of a title-less note writes its first line twice; NUL accepted and stored; POST /entries drops unknown title silently and cuts tags over 60 chars silently
-- [ ] **L-general-136** `general` open, S: Questions view lists unticked to-dos with the raw box: one line-kind classifier shared with the to-do readers, markers stripped. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: ai/facts.py:339-342 kept_question and :401 candidates: '- [ ] Is this a todo?' listed as a question showing '[ ] '
 - [ ] **L-general-137** `general` open, S: First-run password has no confirm field: confirm any field that sets a secret. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: first-run lock overlay has one #lock-password; Change password and recovery ask twice
 - [ ] **L-general-138** `general` open, M: Sessions: list device and last used with an end button, or state the expiry; why 47 in an hour. From Fable extras audit 2026-12-06 (scratchpad audit-1206-extras.md). Evidence: Account and security says 'Open sessions 47' after an hour with no list and no way to end one
 
