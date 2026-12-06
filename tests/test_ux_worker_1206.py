@@ -77,3 +77,7 @@ def test_375_keyboard_opened_popups_take_focus_in():
     assert "openNavHistoryMenu.focusFirst(anchorEl, menu)" in js("navigation.js")
     assert "openNavHistoryMenu.focusFirst(button, menu)" in js("spaces-find.js")
     assert "openNavHistoryMenu.focusFirst(button, panel)" in js("chat-attach.js")
+
+
+def test_376_timeline_day_heading_is_named_for_the_day():
+    assert 'head.setAttribute("aria-label", label.textContent)' in js("timeline.js")

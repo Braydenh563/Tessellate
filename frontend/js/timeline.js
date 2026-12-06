@@ -1122,6 +1122,8 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
   const label = document.createElement("span");
   label.className = "timeline-bucket-label";
   label.textContent = timelineBucketLabel(bucket.key, scale);
+  //: The heading's name is the day: its Add and Start buttons sit inside it and read as "Wed, Dec 9Add" otherwise.
+  head.setAttribute("aria-label", label.textContent);
   const count = document.createElement("span");
   count.className = "muted timeline-bucket-count";
   count.textContent = `${bucket.rows.length}`;
