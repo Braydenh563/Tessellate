@@ -26,7 +26,7 @@ import threading
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from tessellate.core.overlay.sprites_taper import ALPHA_FLOOR, CUT_WIDTH, TAPER_ROWS, cut_row, idle_cut_row, tapered  # noqa: F401
+from tessellate.core.overlay.sprites_taper import ALPHA_FLOOR, idle_cut_row, tapered
 
 logger = logging.getLogger(__name__)
 

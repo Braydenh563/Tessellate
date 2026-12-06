@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 import tessellate.ai.tools._common as _common
-from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.core import deps, private_turn
 from tessellate.ai import memory
 from sqlalchemy import select
@@ -39,12 +38,12 @@ def _save_user_preference(session: Session, args: dict) -> dict:
     if private_turn.active():
         #: The agent is not offered this tool in a private chat; this is the
         #: write's own refusal, for a path that offers the whole registry.
-        raise ToolError("Nothing is saved from a private chat.")
+        raise _common.ToolError("Nothing is saved from a private chat.")
     pref = str(args.get("preference") or "").strip()
     if not pref:
-        raise ToolError("Must provide 'preference'.")
+        raise _common.ToolError("Must provide 'preference'.")
     if len(pref) > MAX_PREFERENCE_CHARS:
-        raise ToolError(
+        raise _common.ToolError(
             f"That preference is too long, keep it under {MAX_PREFERENCE_CHARS} "
             "characters. Save the rule, not the explanation."
         )
@@ -60,7 +59,7 @@ def _save_user_preference(session: Session, args: dict) -> dict:
         }
     active = [row for row in existing if row.active]
     if len(active) >= MAX_ACTIVE_PREFERENCES:
-        raise ToolError(
+        raise _common.ToolError(
             f"There are already {len(active)} saved preferences, which is the "
             "limit. Ask the user which one to drop before saving another."
         )
@@ -135,7 +134,7 @@ def _restore_link_reasons(session: Session, args: dict) -> dict:
     return {"restored": restored, "message": f"Put back {restored} link reasons."}
 
 
-RESTORE_LINK_REASONS = ToolSpec(
+RESTORE_LINK_REASONS = _common.ToolSpec(
     "restore_link_reasons",
     "Put back link reasons an audit rewrote. Pass the log_id its undo gave; only for undoing an audit.",
     {"type": "object", "properties": {"log_id": {"type": "integer", "description": "The undo's log id"}}, "required": ["log_id"]},

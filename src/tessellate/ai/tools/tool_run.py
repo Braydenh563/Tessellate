@@ -19,7 +19,8 @@ from tessellate.core import activity, deps, events
 from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
 from tessellate.ai.tools.tool_table import TOOLS
-from tessellate.ai.tools.tool_sets import WRITE_TOOLS, off_pane, tool_enabled
+from tessellate.ai.tools._common import off_pane
+from tessellate.ai.tools.tool_sets import WRITE_TOOLS, tool_enabled
 from tessellate.ai.tools.tool_read import _named
 from tessellate.ai.tools.tool_failure import handler_failure
 

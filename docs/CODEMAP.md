@@ -24607,11 +24607,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_audit_link_reasons` | src/tessellate/ai/tools/tool_learn.py:106 |
-| `_check_learned` | src/tessellate/ai/tools/tool_learn.py:145 |
-| `_find_contradictions` | src/tessellate/ai/tools/tool_learn.py:166 |
-| `_restore_link_reasons` | src/tessellate/ai/tools/tool_learn.py:130 |
-| `_save_user_preference` | src/tessellate/ai/tools/tool_learn.py:27 |
+| `_audit_link_reasons` | src/tessellate/ai/tools/tool_learn.py:105 |
+| `_check_learned` | src/tessellate/ai/tools/tool_learn.py:144 |
+| `_find_contradictions` | src/tessellate/ai/tools/tool_learn.py:165 |
+| `_restore_link_reasons` | src/tessellate/ai/tools/tool_learn.py:129 |
+| `_save_user_preference` | src/tessellate/ai/tools/tool_learn.py:26 |
 
 ### src/tessellate/ai/tools/tool_list_page.py (5)
 
@@ -24674,17 +24674,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:79 |
-| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:138 |
-| `_confirm_move_notes` | src/tessellate/ai/tools/tool_run.py:26 |
-| `_fold_key` | src/tessellate/ai/tools/tool_run.py:89 |
-| `_precheck` | src/tessellate/ai/tools/tool_run.py:185 |
-| `_run_handler` | src/tessellate/ai/tools/tool_run.py:215 |
-| `_schema_key` | src/tessellate/ai/tools/tool_run.py:121 |
-| `check_arguments` | src/tessellate/ai/tools/tool_run.py:153 |
-| `confirm_label` | src/tessellate/ai/tools/tool_run.py:61 |
-| `example_arguments` | src/tessellate/ai/tools/tool_run.py:95 |
-| `execute_tool` | src/tessellate/ai/tools/tool_run.py:241 |
+| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:80 |
+| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:139 |
+| `_confirm_move_notes` | src/tessellate/ai/tools/tool_run.py:27 |
+| `_fold_key` | src/tessellate/ai/tools/tool_run.py:90 |
+| `_precheck` | src/tessellate/ai/tools/tool_run.py:186 |
+| `_run_handler` | src/tessellate/ai/tools/tool_run.py:216 |
+| `_schema_key` | src/tessellate/ai/tools/tool_run.py:122 |
+| `check_arguments` | src/tessellate/ai/tools/tool_run.py:154 |
+| `confirm_label` | src/tessellate/ai/tools/tool_run.py:62 |
+| `example_arguments` | src/tessellate/ai/tools/tool_run.py:96 |
+| `execute_tool` | src/tessellate/ai/tools/tool_run.py:242 |
 
 ### src/tessellate/ai/tools/tool_schema.py (12)
 

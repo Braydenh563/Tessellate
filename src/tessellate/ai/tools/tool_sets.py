@@ -7,7 +7,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
-from tessellate.ai.tools._common import ONLINE_TOOLS, off_pane  # noqa: F401  (re-exported: tool_run, tests)
+from tessellate.ai.tools._common import ONLINE_TOOLS  # noqa: F401  (re-exported: tool_schema)
 from tessellate.core import deps
 from tessellate.ai import personal, toolwords
 from tessellate.ai.provider import set_write_tools
