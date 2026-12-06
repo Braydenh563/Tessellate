@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The boards bundle loads again, so opening and leaving a board adds no listeners. L-general-156.
 - Test that a frame row names the slow animation callback. L-general-162.
 - Dock fold skips docks that are not shown. L-general-165.
 - Go to symbol on Ctrl+Alt+O and a settable run time limit. L-documents-168.
