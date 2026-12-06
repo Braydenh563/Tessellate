@@ -103,7 +103,8 @@ def test_restore_puts_cleared_counts_back_and_summary_names_its_start(client):
     before = client.post("/usage/summary", json={"known": []}).json()
     assert before["since"] == clock.today().isoformat()
     client.delete("/usage")
-    assert client.post("/usage/summary", json={"known": []}).json()["features"] == []
+    emptied = client.post("/usage/summary", json={"known": []}).json()
+    assert emptied["features"] == []
     sent = client.post("/usage/restore", json={"features": [*before["features"], {"name": "bad name!", "count": 5}]}).json()
     assert sent["restored"] == 1
     after = client.post("/usage/summary", json={"known": []}).json()
