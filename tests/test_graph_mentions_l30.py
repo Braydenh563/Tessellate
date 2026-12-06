@@ -32,7 +32,7 @@ def test_rows_are_notes_only_once_each() -> None:
 def test_the_chip_writes_the_link_then_reloads_the_map() -> None:
     body = _fn("graphMentionChip")
     assert "linkNoteMention(entry.id, m, chipEl)" in body
-    assert body.index("ensureModule(\"connections\")") < body.index("linkNoteMention(") < body.index("loadEntries()") < body.index("renderGraph()")
+    assert body.index("ensureModule(\"connections\")") < body.index("linkNoteMention(") < body.index("refreshEntries([entry.id, m.id])") < body.index("renderGraph()")
     assert "linkable === false" in body, "an unlinkable name is disabled with its reason"
 
 
