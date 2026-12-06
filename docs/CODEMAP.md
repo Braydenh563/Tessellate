@@ -2,9 +2,9 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9539, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13140, test files 3898, tests 27665, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9541, frontend ids 2925, CSS sections 557, backend routes 795, backend modules 13140, test files 3899, tests 27670, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
-## Frontend functions (9539)
+## Frontend functions (9541)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5346,44 +5346,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeDocProsePanel` | frontend/js/documents-prose-check.js:993 |
-| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1424 |
-| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1416 |
+| `closeDocProsePanel` | frontend/js/documents-prose-check.js:998 |
+| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1429 |
+| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1421 |
 | `docCodeProseMask` | frontend/js/documents-prose-check.js:390 |
 | `docCodeSpellFindings` | frontend/js/documents-prose-check.js:426 |
-| `docCodeWindow` | frontend/js/documents-prose-check.js:673 |
-| `docFindingKind` | frontend/js/documents-prose-check.js:811 |
-| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1004 |
-| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1221 |
+| `docCodeWindow` | frontend/js/documents-prose-check.js:678 |
+| `docFindingKind` | frontend/js/documents-prose-check.js:816 |
+| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1009 |
+| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1226 |
 | `docLongSentences` | frontend/js/documents-prose-check.js:183 |
-| `docProseApply` | frontend/js/documents-prose-check.js:1371 |
-| `docProseDismissed` | frontend/js/documents-prose-check.js:927 |
+| `docProseApply` | frontend/js/documents-prose-check.js:1376 |
+| `docProseDismissed` | frontend/js/documents-prose-check.js:932 |
 | `docProseFindings` | frontend/js/documents-prose-check.js:231 |
-| `docProseFix` | frontend/js/documents-prose-check.js:1374 |
-| `docProseFixAll` | frontend/js/documents-prose-check.js:1393 |
-| `docProseGroupList` | frontend/js/documents-prose-check.js:1250 |
-| `docProseHeader` | frontend/js/documents-prose-check.js:834 |
-| `docProseIgnore` | frontend/js/documents-prose-check.js:1225 |
-| `docProseJump` | frontend/js/documents-prose-check.js:1340 |
-| `docProsePanelSoon` | frontend/js/documents-prose-check.js:786 |
-| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1143 |
-| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1135 |
-| `docProseRowKeys` | frontend/js/documents-prose-check.js:1241 |
-| `docProseScrolled` | frontend/js/documents-prose-check.js:719 |
-| `docProseSetHidden` | frontend/js/documents-prose-check.js:919 |
-| `docProseSideView` | frontend/js/documents-prose-check.js:941 |
+| `docProseFix` | frontend/js/documents-prose-check.js:1379 |
+| `docProseFixAll` | frontend/js/documents-prose-check.js:1398 |
+| `docProseGroupList` | frontend/js/documents-prose-check.js:1255 |
+| `docProseHeader` | frontend/js/documents-prose-check.js:839 |
+| `docProseIgnore` | frontend/js/documents-prose-check.js:1230 |
+| `docProseJump` | frontend/js/documents-prose-check.js:1345 |
+| `docProsePanelSoon` | frontend/js/documents-prose-check.js:791 |
+| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1148 |
+| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1140 |
+| `docProseRowKeys` | frontend/js/documents-prose-check.js:1246 |
+| `docProseScrolled` | frontend/js/documents-prose-check.js:724 |
+| `docProseSetHidden` | frontend/js/documents-prose-check.js:924 |
+| `docProseSideView` | frontend/js/documents-prose-check.js:946 |
 | `docProseSkipMask` | frontend/js/documents-prose-check.js:154 |
-| `docProseWindow` | frontend/js/documents-prose-check.js:687 |
-| `docSaveToolPref` | frontend/js/documents-prose-check.js:1514 |
+| `docProseWindow` | frontend/js/documents-prose-check.js:692 |
+| `docSaveToolPref` | frontend/js/documents-prose-check.js:1519 |
 | `docSpellConfident` | frontend/js/documents-prose-check.js:41 |
 | `docSpellContraction` | frontend/js/documents-prose-check.js:22 |
 | `docSpellLookup` | frontend/js/documents-prose-check.js:73 |
 | `docSpellTransposed` | frontend/js/documents-prose-check.js:63 |
-| `docToolPref` | frontend/js/documents-prose-check.js:1506 |
-| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1595 |
-| `docToolsOnInput` | frontend/js/documents-prose-check.js:1524 |
-| `renderDocProse` | frontend/js/documents-prose-check.js:729 |
-| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1017 |
+| `docToolPref` | frontend/js/documents-prose-check.js:1511 |
+| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1600 |
+| `docToolsOnInput` | frontend/js/documents-prose-check.js:1529 |
+| `renderDocProse` | frontend/js/documents-prose-check.js:734 |
+| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1022 |
 
 ### frontend/js/documents-prose-fill.js (19)
 
@@ -5897,31 +5897,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCmApplySpellcheck` | frontend/js/documents-view.js:492 |
-| `docCmChanged` | frontend/js/documents-view.js:884 |
-| `docCmDrawFor` | frontend/js/documents-view.js:797 |
+| `docCmChanged` | frontend/js/documents-view.js:886 |
+| `docCmDrawFor` | frontend/js/documents-view.js:799 |
 | `docCmExtensions` | frontend/js/documents-view.js:352 |
-| `docCmGutter` | frontend/js/documents-view.js:920 |
+| `docCmGutter` | frontend/js/documents-view.js:922 |
 | `docCmKeymap` | frontend/js/documents-view.js:184 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:891 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:669 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:893 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:670 |
 | `docCmSpellcheck` | frontend/js/documents-view.js:481 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:830 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:906 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:865 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:832 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:908 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:867 |
 | `docCmUpdate` | frontend/js/documents-view.js:504 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:855 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:902 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:857 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:904 |
 | `docFindingsPlugin` | frontend/js/documents-view.js:611 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:763 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:765 |
 | `docIdeCall` | frontend/js/documents-view.js:335 |
 | `docProseChord` | frontend/js/documents-view.js:166 |
 | `docRedoChord` | frontend/js/documents-view.js:127 |
 | `docTableCellClick` | frontend/js/documents-view.js:297 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:806 |
-| `docWatchAppearance` | frontend/js/documents-view.js:781 |
-| `ensureDocEditor` | frontend/js/documents-view.js:722 |
-| `mountDocEditor` | frontend/js/documents-view.js:691 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:954 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:808 |
+| `docWatchAppearance` | frontend/js/documents-view.js:783 |
+| `ensureDocEditor` | frontend/js/documents-view.js:724 |
+| `mountDocEditor` | frontend/js/documents-view.js:693 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:956 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -7788,35 +7788,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleMeetingPause` | frontend/js/meetings.js:1403 |
 | `toggleMeetingRecording` | frontend/js/meetings.js:1044 |
 
-### frontend/js/mermaid-draw.js (28)
+### frontend/js/mermaid-draw.js (30)
 
 | Name | File:line |
 |---|---|
 | `mermaidAltFor` | frontend/js/mermaid-draw.js:54 |
 | `mermaidCacheKey` | frontend/js/mermaid-draw.js:336 |
-| `mermaidDrawBlock` | frontend/js/mermaid-draw.js:577 |
-| `mermaidDrawIn` | frontend/js/mermaid-draw.js:597 |
+| `mermaidDiskPrune` | frontend/js/mermaid-draw.js:348 |
+| `mermaidDrawBlock` | frontend/js/mermaid-draw.js:655 |
+| `mermaidDrawIn` | frontend/js/mermaid-draw.js:675 |
+| `mermaidDrawn` | frontend/js/mermaid-draw.js:489 |
 | `mermaidEnsureFrame` | frontend/js/mermaid-draw.js:108 |
 | `mermaidFaded` | frontend/js/mermaid-draw.js:190 |
-| `mermaidFailure` | frontend/js/mermaid-draw.js:350 |
-| `mermaidFill` | frontend/js/mermaid-draw.js:543 |
+| `mermaidFailure` | frontend/js/mermaid-draw.js:417 |
+| `mermaidFill` | frontend/js/mermaid-draw.js:621 |
 | `mermaidFillShare` | frontend/js/mermaid-draw.js:169 |
 | `mermaidFills` | frontend/js/mermaid-draw.js:180 |
 | `mermaidHex` | frontend/js/mermaid-draw.js:159 |
 | `mermaidHue` | frontend/js/mermaid-draw.js:206 |
 | `mermaidInkOn` | frontend/js/mermaid-draw.js:200 |
-| `mermaidInlineForExport` | frontend/js/mermaid-draw.js:684 |
-| `mermaidKnown` | frontend/js/mermaid-draw.js:343 |
+| `mermaidInlineForExport` | frontend/js/mermaid-draw.js:762 |
+| `mermaidKnown` | frontend/js/mermaid-draw.js:410 |
 | `mermaidLook` | frontend/js/mermaid-draw.js:313 |
 | `mermaidLuma` | frontend/js/mermaid-draw.js:193 |
 | `mermaidMix` | frontend/js/mermaid-draw.js:164 |
 | `mermaidOnMessage` | frontend/js/mermaid-draw.js:93 |
-| `mermaidRedrawAll` | frontend/js/mermaid-draw.js:698 |
-| `mermaidRequest` | frontend/js/mermaid-draw.js:407 |
+| `mermaidRedrawAll` | frontend/js/mermaid-draw.js:776 |
+| `mermaidRequest` | frontend/js/mermaid-draw.js:474 |
 | `mermaidResultAccepts` | frontend/js/mermaid-draw.js:24 |
 | `mermaidRgba` | frontend/js/mermaid-draw.js:145 |
-| `mermaidSettled` | frontend/js/mermaid-draw.js:570 |
-| `mermaidShow` | frontend/js/mermaid-draw.js:450 |
+| `mermaidSettled` | frontend/js/mermaid-draw.js:648 |
+| `mermaidShow` | frontend/js/mermaid-draw.js:528 |
 | `mermaidTheme` | frontend/js/mermaid-draw.js:223 |
 | `mermaidThemeNow` | frontend/js/mermaid-draw.js:324 |
 | `mermaidTokenColour` | frontend/js/mermaid-draw.js:216 |
@@ -10016,12 +10018,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `ensureVaultOpen` | frontend/js/vault-unlock.js:33 |
 | `fieldsOf` | frontend/js/vault-unlock.js:66 |
-| `jumpToTyped` | frontend/js/vault-unlock.js:156 |
+| `jumpToTyped` | frontend/js/vault-unlock.js:158 |
 | `keepTypedWords` | frontend/js/vault-unlock.js:71 |
-| `openLeftOff` | frontend/js/vault-unlock.js:143 |
-| `restoreTypedWords` | frontend/js/vault-unlock.js:111 |
+| `openLeftOff` | frontend/js/vault-unlock.js:145 |
+| `restoreTypedWords` | frontend/js/vault-unlock.js:113 |
 | `typedFields` | frontend/js/vault-unlock.js:67 |
-| `typedWords` | frontend/js/vault-unlock.js:167 |
+| `typedWords` | frontend/js/vault-unlock.js:169 |
 | `unlockPrivateNotes` | frontend/js/vault-unlock.js:12 |
 
 ### frontend/js/web-clip.js (11)
@@ -34236,7 +34238,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27665)
+## Tests (27670)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35569,6 +35571,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_panels_1543.py | 3 |
 | tests/test_doc_panels_1544.py | 12 |
 | tests/test_doc_paste.py | 15 |
+| tests/test_doc_perf_l130_131.py | 5 |
 | tests/test_doc_properties.py | 10 |
 | tests/test_doc_prose_panel_fit.py | 4 |
 | tests/test_doc_recording_embed.py | 3 |
