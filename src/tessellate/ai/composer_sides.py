@@ -13,6 +13,8 @@ from __future__ import annotations
 import functools
 import re
 
+from tessellate.core.lazyre import lazy_compile
+
 #: The most sides one comparison ranks or heads (the answer stays readable).
 MAX_SIDES = 6
 MIN_SIDES = 2
@@ -132,6 +134,10 @@ def named_by_title(sides: tuple[str, ...], own: list[list], views: list) -> list
     return out
 
 
-def whole_titles(own: list[list], sides: tuple[str, ...]) -> bool:
-    """Whether every side is one note, named by its whole title."""
-    return all(len(mine) == 1 and _title_words(mine[0].title) == _title_words(label) for mine, label in zip(own, sides))
+#: An ask that compares, as against a bare pair of names ("tom and sara"), whose counts say how the notes write them (w7 1110 B5).
+_COMPARING = lazy_compile(r"\b(?:compare|comparing|comparison|versus|vs|difference|differ|between|which)\b", re.I)
+
+
+def whole_titles(own: list[list], sides: tuple[str, ...], question: str) -> bool:
+    """Whether a comparison's every side is one note, named by its whole title (L-chat-337)."""
+    return bool(_COMPARING.search(question)) and all(len(mine) == 1 and _title_words(mine[0].title) == _title_words(label) for mine, label in zip(own, sides))
