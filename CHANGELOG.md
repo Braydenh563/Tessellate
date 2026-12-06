@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The month-summary test reads the activity recap's head. L-chat-337.
 - Warm the insight and read routes' cold costs after unlock. L-general-169.
 - The asker's own thinking is never a search subject. L-chat-338.
 - Goal due days, the chip's day and the counter's source say a day through realise.say_day. L-chat-335.
