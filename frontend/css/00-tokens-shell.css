@@ -2344,7 +2344,6 @@ button.scroll-row-arrow[hidden] {
 :root[data-scrolling] :where(.doc-list-item):is(.doc-list-item, #entry-list > li),
 :root[data-scrolling] :where(.bookmark-row):is(.bookmark-row, #entry-list > li),
 :root[data-scrolling] :where(.library-image-tile):is(.library-image-tile, #entry-list > li),
-:root[data-scrolling] :where(.timeline-row):is(.timeline-row, #entry-list > li),
 :root[data-scrolling] :where(.skill-card):is(.skill-card, #entry-list > li) {
   transition: none;
 }

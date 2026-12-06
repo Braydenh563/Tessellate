@@ -684,6 +684,9 @@ document.addEventListener(
     //: Settings holds none of those rows, and the attribute restyles every `li` in the page (`#entry-list > li`
     //: names the tag): a pane switch scrolls its pane to the top, a 38 to 73 ms frame at 4x CPU (2026-11-21).
     if (event.target.closest?.("#settings-modal")) return;
+    //: Nor does the Timeline's feed: its 2,000 row shells are `li`s, so the flag cost 300 ms of style recalc over 15
+    //: wheel ticks at 4x CPU (1,375 to 1,060), and its rows' hover fade is two properties on one row (L-general-160).
+    if (event.target.id === "timeline-scroll") return;
     if (pageScrollingTimer) clearTimeout(pageScrollingTimer);
     else document.documentElement.setAttribute("data-scrolling", "");
     pageScrollingTimer = setTimeout(() => {
