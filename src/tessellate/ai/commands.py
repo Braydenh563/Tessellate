@@ -37,7 +37,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, surface_acts, task_acts, template_acts, when
-from tessellate.ai import act_registry, act_steps, recognise
+from tessellate.ai import act_registry, act_steps, commands_targets, recognise
 from tessellate.ai import composer_calendar
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
@@ -604,7 +604,7 @@ def _notes_about(session: Session, about: str, single: bool) -> list:
         hay = (entry.content or "").lower() + " " + " ".join(manager.entry_tags(entry)).lower()
         if all(re.search(rf"\b{re.escape(w)}", hay) for w in words):
             picked.append(entry)
-    return picked[:1] if single else picked
+    return picked[:1] if single else commands_targets.named_first(picked, words, manager)
 
 
 def _attached(session: Session, note_ids: list[int] | None) -> list:
@@ -798,8 +798,8 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if _open_reminder_at(session, parsed["text"], due):
         #: The same words at the same time exist: said, with nothing to confirm (audit 1028 E29).
         return {"line": f"You already have a reminder “{_clip(parsed['text'], 60)}” {when_said}."}
-    if _has_open_reminder(session, parsed["text"]):
-        return _add_another(f"a reminder “{_clip(parsed['text'], 60)}”", card)
+    if dupe := _duplicate_of(session, parsed):
+        return _add_another(dupe, card)
     return {"line": f"{label}.", "card": card}
 
 
@@ -825,6 +825,13 @@ def _open_reminder_at(session: Session, text: str, due) -> bool:  # noqa: ANN001
     rows = session.execute(select(Reminder.text, Reminder.due_at).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).limit(500)).all()
     minute = due.replace(second=0, microsecond=0, tzinfo=None)
     return any(" ".join((t or "").split()).casefold() == wanted and d is not None and d.replace(second=0, microsecond=0, tzinfo=None) == minute for t, d in rows)
+
+
+def _duplicate_of(session: Session, parsed: dict) -> str:
+    if _has_open_reminder(session, parsed["text"]):
+        return f"a reminder “{_clip(parsed['text'], 60)}”"
+    like = commands_targets.like_recurring(session, parsed["text"], parsed.get("recurring") or "")
+    return f"a {parsed['recurring']} reminder “{_clip(like, 60)}”" if like else ""
 
 
 def _has_open_reminder(session: Session, text: str) -> bool:
@@ -867,7 +874,7 @@ def _plan_tag_or_move(session: Session, parsed: dict, note_ids: list[int] | None
     if not ok:
         return {"line": summarise_done([], skipped)}
     return {
-        "line": _confirm(label) + (f" {not_done(skipped)}" if skipped else ""),
+        "line": _confirm(label) + commands_targets.names_said(ok, note_title) + (f" {not_done(skipped)}" if skipped else ""),
         "card": _card(label, steps, skipped, items),
     }
 
