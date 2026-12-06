@@ -355,7 +355,10 @@
     //: carries it until the button is pressed, so a typed yes makes that note (`composer_talk.held_offer`).
     //: A card confirmed on the last turn tells the next one what ran, so a goodbye can name it (`done_act`).
     const ran = chatHistoryToSend.ran;
-    if (ran && ran.turns === turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), done_act: ran.label }];
+    //: Only onto a turn that exists: a card confirmed while the chat was empty (the popup Agent) left `ran.turns` at 0,
+    //: and `{ ...undefined, done_act }` went as a turn with no question, so every send was refused (422, "The question
+    //: is missing.") until a reload (the owner, 2026-12-06: "hello", "test" all answered that way).
+    if (ran && turns.length && ran.turns === turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), done_act: ran.label }];
     if (chatHistoryToSend.heldOffer && turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), offer_id: chatHistoryToSend.heldOffer }];
     if (!chatSummary || chatSummary.covered <= 0) {
       return turns.slice(-MAX_CLIENT_HISTORY);
