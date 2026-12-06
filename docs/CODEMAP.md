@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13095, test files 3868, tests 27564, plan headings 702, app scripts 43, boot scripts 59, script files 611.
+Counts: frontend functions 9526, frontend ids 2923, CSS sections 557, backend routes 795, backend modules 13096, test files 3870, tests 27570, plan headings 702, app scripts 43, boot scripts 59, script files 611.
 
 ## Frontend functions (9526)
 
@@ -16897,7 +16897,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13095)
+## Backend modules (13096)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19508,35 +19508,36 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `names_of` | src/tessellate/ai/composer_names.py:37 |
 | `respell` | src/tessellate/ai/composer_names.py:59 |
 
-### src/tessellate/ai/composer_notes.py (25)
+### src/tessellate/ai/composer_notes.py (26)
 
 | Name | File:line |
 |---|---|
-| `_changed` | src/tessellate/ai/composer_notes.py:163 |
-| `_day` | src/tessellate/ai/composer_notes.py:102 |
-| `_heading_lines` | src/tessellate/ai/composer_notes.py:322 |
-| `_is_document` | src/tessellate/ai/composer_notes.py:172 |
-| `_is_label_note` | src/tessellate/ai/composer_notes.py:199 |
-| `_item` | src/tessellate/ai/composer_notes.py:230 |
-| `_link` | src/tessellate/ai/composer_notes.py:98 |
-| `_made` | src/tessellate/ai/composer_notes.py:152 |
-| `_matching` | src/tessellate/ai/composer_notes.py:176 |
-| `_nothing` | src/tessellate/ai/composer_notes.py:270 |
-| `_outline_lines` | src/tessellate/ai/composer_notes.py:336 |
-| `_outline_note` | src/tessellate/ai/composer_notes.py:327 |
-| `_plural` | src/tessellate/ai/composer_notes.py:94 |
-| `_read_recent` | src/tessellate/ai/composer_notes.py:250 |
-| `_recent_head` | src/tessellate/ai/composer_notes.py:280 |
-| `_recent_text` | src/tessellate/ai/composer_notes.py:245 |
-| `_sentence_with` | src/tessellate/ai/composer_notes.py:147 |
-| `_special_item` | src/tessellate/ai/composer_notes.py:212 |
-| `_unboxed` | src/tessellate/ai/composer_notes.py:207 |
-| `_wanted` | src/tessellate/ai/composer_notes.py:143 |
-| `_window` | src/tessellate/ai/composer_notes.py:128 |
-| `_without_phrases` | src/tessellate/ai/composer_notes.py:116 |
-| `answer` | src/tessellate/ai/composer_notes.py:363 |
-| `outline` | src/tessellate/ai/composer_notes.py:347 |
-| `recent` | src/tessellate/ai/composer_notes.py:297 |
+| `_changed` | src/tessellate/ai/composer_notes.py:167 |
+| `_day` | src/tessellate/ai/composer_notes.py:106 |
+| `_haystack` | src/tessellate/ai/composer_notes.py:197 |
+| `_heading_lines` | src/tessellate/ai/composer_notes.py:332 |
+| `_is_document` | src/tessellate/ai/composer_notes.py:176 |
+| `_is_label_note` | src/tessellate/ai/composer_notes.py:209 |
+| `_item` | src/tessellate/ai/composer_notes.py:240 |
+| `_link` | src/tessellate/ai/composer_notes.py:102 |
+| `_made` | src/tessellate/ai/composer_notes.py:156 |
+| `_matching` | src/tessellate/ai/composer_notes.py:180 |
+| `_nothing` | src/tessellate/ai/composer_notes.py:280 |
+| `_outline_lines` | src/tessellate/ai/composer_notes.py:346 |
+| `_outline_note` | src/tessellate/ai/composer_notes.py:337 |
+| `_plural` | src/tessellate/ai/composer_notes.py:98 |
+| `_read_recent` | src/tessellate/ai/composer_notes.py:260 |
+| `_recent_head` | src/tessellate/ai/composer_notes.py:290 |
+| `_recent_text` | src/tessellate/ai/composer_notes.py:255 |
+| `_sentence_with` | src/tessellate/ai/composer_notes.py:151 |
+| `_special_item` | src/tessellate/ai/composer_notes.py:222 |
+| `_unboxed` | src/tessellate/ai/composer_notes.py:217 |
+| `_wanted` | src/tessellate/ai/composer_notes.py:147 |
+| `_window` | src/tessellate/ai/composer_notes.py:132 |
+| `_without_phrases` | src/tessellate/ai/composer_notes.py:120 |
+| `answer` | src/tessellate/ai/composer_notes.py:373 |
+| `outline` | src/tessellate/ai/composer_notes.py:357 |
+| `recent` | src/tessellate/ai/composer_notes.py:307 |
 
 ### src/tessellate/ai/composer_notime.py (2)
 
@@ -21298,15 +21299,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_about` | src/tessellate/ai/follow_dates.py:85 |
+| `_about` | src/tessellate/ai/follow_dates.py:90 |
 | `_anchor` | src/tessellate/ai/follow_dates.py:72 |
 | `_clock` | src/tessellate/ai/follow_dates.py:49 |
 | `_day` | src/tessellate/ai/follow_dates.py:45 |
-| `_moved` | src/tessellate/ai/follow_dates.py:120 |
-| `_relative` | src/tessellate/ai/follow_dates.py:98 |
+| `_moved` | src/tessellate/ai/follow_dates.py:127 |
+| `_relative` | src/tessellate/ai/follow_dates.py:103 |
 | `_stated_clock` | src/tessellate/ai/follow_dates.py:54 |
 | `_stated_day` | src/tessellate/ai/follow_dates.py:61 |
-| `read` | src/tessellate/ai/follow_dates.py:140 |
+| `read` | src/tessellate/ai/follow_dates.py:147 |
 
 ### src/tessellate/ai/follow_items.py (13)
 
@@ -34136,7 +34137,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27564)
+## Tests (27570)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34679,6 +34680,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_weather_1027.py | 4 |
 | tests/test_cheap_animations.py | 6 |
 | tests/test_checkpoint_list_refetch_l196.py | 1 |
+| tests/test_chip_round_trip_l327.py | 3 |
 | tests/test_chip_sentence_case_l35.py | 4 |
 | tests/test_chip_target.py | 2 |
 | tests/test_chips_paced_z1c.py | 3 |
@@ -35122,6 +35124,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_web_2210.py | 12 |
 | tests/test_composer_welcome_1026.py | 9 |
 | tests/test_composer_who_paragraph_l210.py | 2 |
+| tests/test_composer_window_topic_l326.py | 3 |
 | tests/test_composer_windows_1206.py | 14 |
 | tests/test_composer_write_redos.py | 3 |
 | tests/test_composer_yearly_244.py | 4 |
