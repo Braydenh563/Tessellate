@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-41.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-42.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-43.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-45.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-47.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-49.
+- Graph worker batch for rows 41, 42, 43, 45, 47, 49 and 51. L-graph-51.
 - A negative act table, #tags route to tag acts, 'in the X note that' appends. L-chat-348.
 - Strip greetings, fillers and the assistant's name once before the act readers. L-chat-347.
 - The chat stream beats every 5 s while the model is silent. L-chat-357.

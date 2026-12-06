@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 13 | 0 | 0 | 0 | 13 |
+| graph | 0 | 6 | 0 | 0 | 0 | 6 |
 | chat | 0 | 29 | 0 | 0 | 0 | 29 |
 | whiteboard | 0 | 6 | 0 | 0 | 0 | 6 |
 | documents | 0 | 14 | 0 | 0 | 0 | 14 |
@@ -17,21 +17,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 28 | 0 | 0 | 0 | 28 |
-| all | 0 | 127 | 0 | 0 | 0 | 127 |
+| all | 0 | 120 | 0 | 0 | 0 | 120 |
 
 ## graph
 - [ ] **L-graph-36** `graph` open, M: With default settings the map names almost nothing, and zooming in does not bring names. From deep audit 2026-12-06 graph #4 (med, legibility). Evidence: At the fit: 14 of 40 names (7 cut with an ellipsis), 10 to 12 of 500 (2 to 3 of the 10 biggest hubs), 0 of 2,000 (0 hubs). Zooming in at 500: k 0.72 / 0.94 / 1.22 / 1.58 / 2.06 / 2.67 / 3.48 gives 8 / 9 / 8 / 10 / 13 / 12 / 14 names with 496 / 374 / 231 / 138 / 75 / 37 / 17 notes in view; at k 2.67 the dots are 20 px in radius and names cover 2.4% of the canvas, with `labelsWanted` 96 and 12 place
 - [ ] **L-graph-37** `graph` open, M: Frame time and long tasks grow past usable at 2,000 notes, and at 500 under 4x. From deep audit 2026-12-06 graph #5 (med, perf). Evidence: Open to first frame: 1.1 s (40), 2.3 s (500), 7.6 s (2,000) at 1x; 2.5 / 5.2 / 6.4 s at 4x. Settle: 2.2 / 3.7 / 13.6 s at 1x. Long tasks while loading at 4x: 16 (max 205 ms) / 24 (max 614 ms, sum 6.3 s) / max 1,923 ms, sum 9.0 s. Interaction at 4x, 2,000 notes: hover p50 117 ms p95 417 max 1,317; zoom p95 400 max 917; pan p95 117 max 533; drag p50 167 p95 500 max 700 with 100 long tasks summing 19
 - [ ] **L-graph-38** `graph` open, M: Lines between notes are close to invisible by measurement. From deep audit 2026-12-06 graph #6 (med, a11y, legibility). Evidence: peak contrast of the pixels along the middle of each line against the canvas background, median 1.47:1 light (min 1.06, max 2.21, 56 lines) and 1.60:1 dark (max 3.12). Dots: lowest category colour 2.34:1 in light (p10 2.38, median 3.35); dark 3.62 minimum. WCAG 1.4.11 asks 3:1 for graphics needed to understand the content. Names are fine (15.8:1 light, 13.0:1 dark, 16 px box).
-- [ ] **L-graph-41** `graph` open, S: The stats line is wrong outside the force layout. From deep audit 2026-12-06 graph #9 (low, copy, bug). Evidence: Tree, Radial and Arc: "40 notes · 46 filed under a category · no links yet" (57 links exist; 46 is more than 40). Treemap and Tessellation: "40 notes · no links yet". With Tags on: "45 notes · 57 links" while 97 lines are drawn (tag nodes counted as notes).
-- [ ] **L-graph-42** `graph` open, S: The stats line does not follow filters. From deep audit 2026-12-06 graph #10 (low, bug). Evidence: All categories hidden: empty state "All 40 notes are filtered out by the legend" beside "11 notes · 10 links". Time filter showing 12 notes: still "40 notes".
-- [ ] **L-graph-43** `graph` open, S: Time filter. From deep audit 2026-12-06 graph #11 (low, a11y). Evidence: the slider has no `aria-valuetext` and its value is epoch milliseconds (min 1720882800000); its accessible name resolves to "Filter"; the Play button keeps `aria-label` "Play through time" while playing (only `title` flips to "Pause"); the date label is not a live region.
-- [ ] **L-graph-45** `graph` open, S: Show switches with nothing to add (Similarity, Entities, Documents, Boards, Attachments, Unwritten links) change nothing and say nothing. From deep audit 2026-12-06 graph #13 (low, ux). Evidence: same node and line counts before and after, no toast, no hint. Similarity in the force layout drew 0 lines while Map of meaning's stats said "52 similarity lines" on the same notebook with no vectors.
 - [ ] **L-graph-46** `graph` open, S: With the options panel open, Shape set to Clusters left 4 notes off-screen to the left (x -247 to -111) and 1 after returning to Organic, with autofit. From deep audit 2026-12-06 graph #14 (low, bug). Evidence: With the panel closed: 0 off-screen.
-- [ ] **L-graph-47** `graph` open, S: Small keyboard and state gaps. From deep audit 2026-12-06 graph #15 (low, a11y). Evidence: Escape on a line's peek leaves focus on `BODY`; the trace toggle has no `aria-pressed`; Zoom in and Zoom out are not disabled at the limits (k 0.05 and 5); double-click pin gives no toast and no announcement (Ctrl+Z does say "Undone: Pinned a note"); Escape on the map does not clear a lasso selection (only its X does).
-- [ ] **L-graph-49** `graph` open, S: Two per-event scans that grow with the notebook. From deep audit 2026-12-06 graph #17 (low, perf, code). Evidence: `gcEdgeAtWorld` walks every line on each pointer move (210 ms of the 2,000-note hover profile); `gcLabelText` runs `s.nodes.some(...)` for each name whose title has a twin (302 ms in the same profile).
 - [ ] **L-graph-50** `graph` open, S: The options panel is 336x550 with 1,736 px of content when its folds are open and about 50 controls (Physics, Show, Display, Filter, Time, Groups, Min. From deep audit 2026-12-06 graph #18 (low, ux). Evidence: On a phone the sheet holds 2,326 px. This is the owner's "tools are not easy to understand" (INBOX 1413) measured, not a new defect.
-- [ ] **L-graph-51** `graph` open, S: Cut names cannot be told apart. From deep audit 2026-12-06 graph #19 (low, legibility). Evidence: a search for "Weekly review" drew 18 names, all reading "Weekly review…" (three with a category in brackets). At 500 the fit shows "Weekly review…" and "Doctor follow up…" several times each.
 - [ ] **L-graph-52** `graph` open, S: On a phone the fit at 500 and 2,000 notes stops at k 0.25. From deep audit 2026-12-06 graph #20 (low, phone). Evidence: median dot radius 1.9 px (drawn at the 2.5 px floor), largest 3.8 px, every note in a 362x698 box. A tap still finds a note through the 20 px slop, but which one is a guess at that density.
 
 ## chat
