@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 2 | 0 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 15 | 0 | 0 | 0 | 15 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 14 | 0 | 0 | 0 | 14 |
 
 ## graph
 
@@ -50,7 +50,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-173** `general` open, M: companionsmooth is red on about 40% of CI runs: the riding companion lags its card a frame on wheel and flick. From CI 3b1a0af28 to e577154ba, hub probe 2026-12-07. Evidence: UI sweeps slice 3: companionsmooth offShare 0.09 to 0.12 against the 0.1 line in the wheel and flick phases (the companion one frame behind its card), red on 5 of 7 PR heads since 3b1a0af28. Probe (claude/hub-probe-cs-*-1207, 4 runs each of slice 3): head 2 red, 21328e8dd+65807ab68 reverted 2 red, b91fc21c8 reverted 1 red, so neither suspect is the cause. Never seen on local Chromium 158 (CI is 159), even under load; a local trace shows no compositing failure on the ride's ScrollTimeline animation. Next: a CI trace of the ride (compositeFailed bits) on Chrome 159. Probe 2026-12-07: SMOOTH_TRACE=1 runs on CI slice 3 (ci.yml); on the next red run read the trace line and the rider animation's compositeFailed bits in ui-sweep-logs-3 (local runs at 4x and 6x CPU, with and without GPU, all offShare 0). CI trace (art4): the shutter's animation refused 250 times with bit 1 << 17 (kAnimationHasNoVisibleChange, its keyframes all translateY(0) on a perch with no bar gap), the rider's never. Fix 2026-12-07: no shutter animation unless up or down is nonzero (`nameMarkBuddyRideClip`); local refusals 130 to 148 a run to 0 (6 runs at 4x and 6x). Lag never reproduced locally: offShare 0 in every phase before (6 runs) and after (9 runs), so the pass says nothing yet. Next: three CI runs of slice 3 under 0.1, then close.
-- [ ] **L-general-178** `general` open, S: People and places inbox scores near names with rapidfuzz. From owner 2026-12-07 library utilisation. Evidence: inbox.py:153-165 SequenceMatcher real_quick, quick and full ratio per entity pair in near_names; rapidfuzz fuzz.ratio with score_cutoff is the same Indel ratio in C
 
 ## Owner calls
 
