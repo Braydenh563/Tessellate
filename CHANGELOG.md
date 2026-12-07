@@ -35,6 +35,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Companion: under the lite set (a slow machine) a resting figure now tells the rest it is resting, so its blink, gaze, mood-drift and tempo timers stop under Motion at rest: Still instead of running on with no input (L-ui-modernisation-389).
 - No-model answers no longer turn a note that opens with a list of adjectives ("Refined, non-corny pickup lines") into something you did ("You refined, ...") (L-chat-379).
 - Settings: About shows its logo again, the Logs pane's copy and save diagnostics buttons and lag sampler toggle work, and saved folds are restored per pane (each Settings pane is built on first open, so its hooks now run then).
 - No-model answers no longer turn a past note that says "tonight" into a plan ("you were going to thought the movie"): an irregular past verb ("thought", "went") stays as written.
