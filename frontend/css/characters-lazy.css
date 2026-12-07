@@ -2725,7 +2725,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   33%, 67% { opacity: 1; }
 }
 
-#nm-buddy:is(.nmb-attend, .nmb-watch) .atl-layer-lids { rotate: calc(var(--nmb-hx) * 5deg); }
+/* **The lids do not turn with the look** (L-ui-modernisation-394): Atlas's head takes no `--nmb-hx` turn (the `.nm-char`
+   rule above never reaches its `.nm-buddy-head`), yet the lids turned 5deg a unit on their own ease, so a blink as the
+   look began sat 2.3px off the eyes for 300ms and 1px after. They keep the head's own pose (none), exactly. */
 
 /* Atlas's eyes on what it looks at, as the faces' are (`--nmb-ex`,
    `--nmb-ey`, avatars.js `nameMarkBuddyAim`): the iris inside its pupil, so

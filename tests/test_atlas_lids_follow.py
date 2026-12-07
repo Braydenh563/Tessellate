@@ -45,3 +45,13 @@ def test_head_lag_spring_ends_a_running_blink():
     body = js.split("function atlasRigHead(", 1)[1].split("\n  }\n", 1)[0]
     assert "if (busy) rig.box.atlasBlinkEnd?.();" in body
     assert "box.atlasBlinkEnd = end;" in js
+
+
+def test_lids_do_not_turn_with_the_look():
+    """Atlas's head takes no `--nmb-hx` turn (the `.nm-char` rule never reaches its `.nm-buddy-head`), yet the lids turned
+    5deg a unit on their own ease: a blink as the attend state began sat 2.3px off the eyes for 300ms
+    (L-ui-modernisation-394). Measured with the lean flipped under a held blink frame, classic look: worst |dx| 1.9px in
+    10 of 10 runs before, 0.85px in 14 of 14 after (0.8px is the held frame's own offset)."""
+    assert not re.search(r"atl-layer-lids\s*\{[^}]*rotate:\s*calc\(var\(--nmb-hx\)", CSS)
+    js = (Path(__file__).resolve().parents[1] / "frontend/js/avatars-act.js").read_text(encoding="utf-8")
+    assert '"--nmb-hx": ".nm-char .nm-buddy-head",' in js
