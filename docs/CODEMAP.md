@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13246, test files 3951, tests 27931, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13246, test files 3951, tests 27932, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9597)
 
@@ -10912,10 +10912,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbBoardHasFocus` | frontend/js/whiteboard-groups.js:423 |
-| `wbCenterOn` | frontend/js/whiteboard-groups.js:600 |
+| `wbCenterOn` | frontend/js/whiteboard-groups.js:602 |
 | `wbCommonGroupPrefix` | frontend/js/whiteboard-groups.js:19 |
 | `wbContentBounds` | frontend/js/whiteboard-groups.js:256 |
-| `wbFoldNativeScroll` | frontend/js/whiteboard-groups.js:589 |
+| `wbFoldNativeScroll` | frontend/js/whiteboard-groups.js:591 |
 | `wbFrameMapOnOpen` | frontend/js/whiteboard-groups.js:483 |
 | `wbFreeArea` | frontend/js/whiteboard-groups.js:279 |
 | `wbGroupButtonState` | frontend/js/whiteboard-groups.js:94 |
@@ -10927,10 +10927,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapFrameScales` | frontend/js/whiteboard-groups.js:461 |
 | `wbMapOpenTarget` | frontend/js/whiteboard-groups.js:511 |
 | `wbNewGroupId` | frontend/js/whiteboard-groups.js:13 |
-| `wbQueueReveal` | frontend/js/whiteboard-groups.js:631 |
+| `wbQueueReveal` | frontend/js/whiteboard-groups.js:633 |
 | `wbRefitIfFitted` | frontend/js/whiteboard-groups.js:317 |
 | `wbRestoreOrFrameBoard` | frontend/js/whiteboard-groups.js:551 |
-| `wbRevealSelection` | frontend/js/whiteboard-groups.js:636 |
+| `wbRevealSelection` | frontend/js/whiteboard-groups.js:638 |
 | `wbSameView` | frontend/js/whiteboard-groups.js:311 |
 | `wbShortenGroupIds` | frontend/js/whiteboard-groups.js:45 |
 | `wbSyncGroupButtons` | frontend/js/whiteboard-groups.js:99 |
@@ -34587,7 +34587,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27931)
+## Tests (27932)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34905,7 +34905,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_swimlanes.py | 2 |
 | tests/test_board_templates_715.py | 12 |
 | tests/test_board_thumbnail.py | 11 |
-| tests/test_board_view_kept.py | 2 |
+| tests/test_board_view_kept.py | 3 |
 | tests/test_boardfill2_1031.py | 15 |
 | tests/test_boardfill_1031.py | 13 |
 | tests/test_boards_first_open.py | 10 |

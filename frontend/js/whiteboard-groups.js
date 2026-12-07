@@ -551,7 +551,9 @@
   function wbRestoreOrFrameBoard(boardId, restore = false) {
     const container = wbInstances.container();
     if (!container) return;
-    const saved = boardId == null ? null : wbBoardViews.get(boardId) || wbRememberBoardView.stored(boardId);
+    const kept = boardId == null ? null : wbBoardViews.get(boardId) || wbRememberBoardView.stored(boardId);
+    //: A view a fit put there is not kept on a switch (`wbRememberBoardView`); a caller putting the board back keeps even that.
+    const saved = kept && (restore || !kept.fitted) ? kept : null;
     //: `restore`: the caller is putting a board back (a document's board panel closing, documents-board.js), so the camera it had is
     //: kept as it was whatever the room to measure it by.
     if (saved && restore) {

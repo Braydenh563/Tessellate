@@ -507,9 +507,11 @@ function wbRememberBoardView() {
   const container = wbInstances.container();
   if (id == null || !container || !container.clientWidth || typeof wbZoom === "undefined") return;
   const t = d3.zoomTransform(container);
-  wbBoardViews.set(id, { x: t.x, y: t.y, k: t.k });
+  //: `fitted`: the camera is still where a fit put it, so nobody chose it. A view like that is not kept: the content may have grown since, and the board is fitted again on return (the owner, 2026-12-07: switching boards "doesnt refocus on the centre of the content or fit it").
+  const fitted = Boolean(wbFit.on);
+  wbBoardViews.set(id, { x: t.x, y: t.y, k: t.k, fitted });
   //: Past a reload too (per device, like the board's background image): the view a board was last shown at is the one it reopens at.
-  prefs.set(`wb-view-${id}`, JSON.stringify({ x: t.x, y: t.y, k: t.k }));
+  prefs.set(`wb-view-${id}`, JSON.stringify({ x: t.x, y: t.y, k: t.k, fitted }));
 }
 
 window.addEventListener("pagehide", wbRememberBoardView);

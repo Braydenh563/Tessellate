@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Boards and maps: switching to a board whose view was only a fit refits it to its content, centred, instead of returning to the old fit after the content has grown; a view you panned or zoomed yourself is still kept.
 - Chat and Ask with no model: small talk, catch-up recaps ("what have I been up to"), app-help questions, sums, dates, reminders and typo-tolerant note questions are answered by the notebook itself, with clearer yes, no and "not yet" answers.
 - Chat composer: grammar slips are underlined as you pause, chips under an answer continue the conversation, and a model reply that claims an act without doing it is replaced by that act's Confirm card.
 - Documents: a graph block plots curves with sliders, a notes table lists notes by their properties, labelled and linked sections, recordings play inline, and a board embed has Edit here.
