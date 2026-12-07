@@ -246,7 +246,7 @@ flight is HANDOVER's "Now" line; this table says only what each file is for.
 
 ## How to work on this repo
 
-- `pytest tests/`: 27,000+ tests, fully offline, no Ollama needed
+- `pytest tests/`: 28,000+ tests, fully offline, no Ollama needed
   (`pytest.ini` sets `pythonpath = src`); ten to fifteen minutes, so the
   routine local gate is `bash scripts/gate.sh --changed` and CI runs the rest.
 - `ruff check .`: matches CI.
