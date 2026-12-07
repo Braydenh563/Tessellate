@@ -1029,9 +1029,8 @@ def squashed(frame: Frame, squash: tuple[float, int] | None) -> Frame:
     image = Image.frombytes("RGBA", (w, h), frame.bgra, "raw", "BGRa")
     # output (x, y) takes its colour from input (ax + (x - ax) / sx, cy + (y - cy) / sy)
     image = image.transform((w, h), Image.Transform.AFFINE, (1.0 / sx, 0.0, ax - ax / sx, 0.0, 1.0 / sy, cy - cy / sy), Image.Resampling.BILINEAR)
-    clear = clear_faint_alpha(image)
     box = (round(ax + (left - ax) * sx), round(cy + (top - cy) * sy), round(ax + (right - ax) * sx), round(cy + (bottom - cy) * sy))
-    return Frame(w, h, premultiplied_bgra(clear), frame.pad_x, frame.pad_y, box)
+    return Frame(w, h, cleared_bgra(image), frame.pad_x, frame.pad_y, box)
 
 
 def effect(frame: Frame, fx: tuple[str, float, int] | None, alpha: float) -> Frame:
@@ -1064,5 +1063,4 @@ def effect(frame: Frame, fx: tuple[str, float, int] | None, alpha: float) -> Fra
         image = Image.alpha_composite(layer, image) if kind == "cloud" else Image.alpha_composite(image, layer)
         w, h = image.size
         frame = frame._replace(pad_x=frame.pad_x + m, pad_y=frame.pad_y + m)
-    clear = clear_faint_alpha(image)
-    return Frame(w, h, premultiplied_bgra(clear), frame.pad_x, frame.pad_y, box)
+    return Frame(w, h, cleared_bgra(image), frame.pad_x, frame.pad_y, box)

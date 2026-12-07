@@ -855,7 +855,7 @@ class OverlayRunner:
         if fd == self._warmed or self._sizing is not None or self._goal is not None or self.reduced:
             return
         self._warmed = fd
-        self._hand_off("overlay-spins", lambda: spr.warm_spins(fd))
+        self._hand_off("overlay-spins", lambda: (spr.warm_spins(fd), faces.warm_anchors(spr)))
 
     def _hand_offs(self, out: eng.Output, engine: eng.Engine) -> None:
         """What the tick finished, passed on off the overlay thread: a click, a settled place, a card."""

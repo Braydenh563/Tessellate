@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 8 | 0 | 0 | 0 | 8 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 7 | 0 | 0 | 0 | 7 |
 
 ## graph
 - [ ] **L-graph-54** `graph` open, M: Graph canvas redraws 34-60 times a second at 5-10ms each, and a resize forces 187ms of layout. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: raf gcRequestDraw 34-60 calls/s, 5.6-10.2ms each (201-426ms/s) on graph, 34 calls/s 4.1ms on library; ResizeObserverCallback 209ms (forced layout 187ms) on graph Not reproduced headless (2026-12-07, 2,000 notes, 3,804 links, CPU profile plus rAF stack tally): gcRequestDraw 2-3 calls/s while the layout cools, 0 calls/s and 2 ms/s main thread once settled; the ResizeObserver already reads entry.contentRect (graph-canvas.js gcResize), and a trial that held the fit insets ahead of the canvas writes moved getBoundingClientRect in the callback from 5.3 to 5.1 ms at 4x CPU, so it was not shipped. The owner's 34-60/s needs the lag log's own caller stack from a graph that is still drawing; gcFrameEnd already caps a self-asking chain at 300 frames (INBOX 1630, 1643).
@@ -43,7 +43,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-173** `general` open, M: companionsmooth is red on about 40% of CI runs: the riding companion lags its card a frame on wheel and flick. From CI 3b1a0af28 to e577154ba, hub probe 2026-12-07. Evidence: UI sweeps slice 3: companionsmooth offShare 0.09 to 0.12 against the 0.1 line in the wheel and flick phases (the companion one frame behind its card), red on 5 of 7 PR heads since 3b1a0af28. Probe (claude/hub-probe-cs-*-1207, 4 runs each of slice 3): head 2 red, 21328e8dd+65807ab68 reverted 2 red, b91fc21c8 reverted 1 red, so neither suspect is the cause. Never seen on local Chromium 158 (CI is 159), even under load; a local trace shows no compositing failure on the ride's ScrollTimeline animation. Next: a CI trace of the ride (compositeFailed bits) on Chrome 159. Probe 2026-12-07: SMOOTH_TRACE=1 runs on CI slice 3 (ci.yml); on the next red run read the trace line and the rider animation's compositeFailed bits in ui-sweep-logs-3 (local runs at 4x and 6x CPU, with and without GPU, all offShare 0).
-- [ ] **L-general-175** `general` open, M: Desk companion overlay draw takes 28-91 ms a tick at 2x scale. From owner's desk companion log, 2026-12-07 20:09-20:10 local. Evidence: overlay slow ticks at 192 dpi, 285x316 frames: warp draw 34 ms, wave draw 28 ms, act draw 91 ms (engine 2 ms, present 2 ms); the target is under 16 ms. Profile overlay draw (core/overlay) for the act and warp states at 2x scale; cache scaled frames or the glow layer.
 
 ## Owner calls
 
