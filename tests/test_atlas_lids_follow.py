@@ -1,0 +1,36 @@
+"""Owner 2026-12-07: "some of female atlas's potentially male atlas's blinks look off centred to the
+right and not actually properly on the eyes". Measured live (Playwright, a blink frame held mid-way,
+the lids' and the eye's screen x compared, the companion's lean flipped under it): the head's
+`transform` eases over three slow steps in the companion while the lids' root snapped to each new
+lean, so a lean changing during a blink left the lids 5.3 to 5.8px off the eyes at 60ms, 2.0 to 3.1px at
+300ms (an eye is 7px wide). With the lids easing the same transform on the same timing, the same run
+reads 0.0 to 0.4px. The steady state was already exact (the two eye matrices match)."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+CSS = (Path(__file__).resolve().parents[1] / "frontend/css/characters-lazy.css").read_text(encoding="utf-8")
+
+
+def _rule(selector: str) -> str:
+    m = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", CSS)
+    assert m, selector
+    return m.group(1)
+
+
+def test_lids_ease_transform_with_the_head():
+    head = re.search(
+        r"#nm-buddy \.nm-atlas \.atl-head,[^{]*\{\s*transition:\s*([^;]*);", CSS
+    )
+    assert head, "the companion's head transition moved"
+    lids = _rule("#nm-buddy .nm-atlas.atl-layer-lids")
+    assert re.search(r"transform\s+" + re.escape(head.group(1).split("transform", 1)[1].strip()), lids), (
+        "the lids' root must ease `transform` on the head's own timing, or a lean during a blink drifts them off the eyes"
+    )
+    assert "rotate" in lids
+
+
+def test_hidden_lids_still_take_their_place_at_once():
+    assert re.search(r"\.atl-layer-lids:not\(\.atl-blinking, \.atl-blinking-slow\)[^{]*\{ transition: none; \}", CSS)
