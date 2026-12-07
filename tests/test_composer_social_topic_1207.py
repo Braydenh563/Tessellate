@@ -125,7 +125,7 @@ def test_two_sentences_after_a_quoted_question_are_two_sentences():
 
 
 def test_advice_after_a_gerund_clause_is_not_split_into_a_fragment():
-    """"After making an initial connection, ask follow-up questions ..." was said as
+    """"After making an initial connection, ask questions that reflect ..." was said as
     "After making an initial connection." with the advice cut off as a to-do."""
     body = "After making an initial connection, ask follow-up questions that reflect genuine interest"
     assert composer_digest_lines._action_of(body) == ("", body)  # noqa: SLF001
