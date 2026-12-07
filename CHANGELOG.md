@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The callout kind chip opens its menu in note boxes too, not only in documents.
 - Chat answers again after a card was confirmed in an empty chat: every message had been refused with "The question is missing.".
 - Sub-tab underlines keep the strip's gap: a short tab's hover line no longer runs into the chosen one.
 - The null-origin test says it reads the worker as source text. L-general-171.

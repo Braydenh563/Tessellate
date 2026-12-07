@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 5 | 0 | 0 | 0 | 5 |
+| all | 0 | 4 | 0 | 0 | 0 | 4 |
 
 ## graph
 
@@ -27,7 +27,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## whiteboard
 
 ## documents
-- [ ] **L-documents-181** `documents` open, S: The callout kind chip and fold work in note boxes, not only the document. From owner 2026-12-06. Evidence: Callout kind chip (bug icon, caret) opens nothing in a note box: docCalloutKindMenu used the document's surface; fix passes the clicked view (wc-merge, unverified in app)
 
 ## mindmap
 - [ ] **L-mindmap-31** `mindmap` open, M: Map branch drag with link sketches costs twice the plain drag (at the E2E budget's limit). From CI E2E budgets on 7d07fccea (job 146251018667). Evidence: map-budgets 200 topics at 4x: branch drag 34.6 ms plain, 71.4 ms with 300 link sketches (limit 2x plain = 69.2); on 81a2d2a76 25.4 vs 50.5 (1.99x): the linked drag sits at the limit on every run, so a slow runner fails it
