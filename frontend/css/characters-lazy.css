@@ -34,30 +34,6 @@
 
 @property --nmb-lean { syntax: "<number>"; inherits: false; initial-value: 0; }
 
-/* **Nor the line it stands on** (L-ui-modernisation-388, the owner's lag log: `ResizeObserverCallback 190ms
-   (forced layout 180ms)` on Chat): `--nmb-edge` was written inline on `#nm-buddy` at every placement, and as an
-   inherited property a sit to stand restyled all 952 descendants (65ms at 4x CPU, 25 without it) inside the
-   walk's hand-over read. It follows the pose alone (a seat at 72px, feet at 89), so the pose sets it here on the
-   few that read it: the box and its two pseudo-elements, `.nm-buddy-char`, `.nm-buddy-face` and its `::after`,
-   `.nm-say`. A new reader is added to this list. */
-@property --nmb-edge { syntax: "<length>"; inherits: false; initial-value: 72px; }
-
-#nm-buddy[data-pose]:not([data-pose="sit"]),
-#nm-buddy[data-pose]:not([data-pose="sit"])::before,
-#nm-buddy[data-pose]:not([data-pose="sit"])::after,
-#nm-buddy[data-pose]:not([data-pose="sit"]) :is(.nm-buddy-char, .nm-buddy-face, .nm-say),
-#nm-buddy[data-pose]:not([data-pose="sit"]) .nm-buddy-face::after { --nmb-edge: 89px; }
-
-/* **And the size passes down by `inherit`** (L-ui-modernisation-388): `nameMarkBuddySetSize` writes `--nmb-scale`
-   on `#nm-buddy` when a perch fits the figure smaller, and inherited, that write restyled all 952 descendants (62ms at
-   4x CPU) for its four readers: the box's two pseudo-elements, `.nm-buddy-face` and the size grip inside it. */
-@property --nmb-scale { syntax: "<number>"; inherits: false; initial-value: 1; }
-
-#nm-buddy::before,
-#nm-buddy::after,
-#nm-buddy > .nm-buddy-face,
-#nm-buddy > .nm-buddy-face > .nmb-size-grip { --nmb-scale: inherit; }
-
 /* **The look does not inherit either** (the lag log: `input 384ms pointerout on div.modal-overlay.nm-viewer`):
    `--nmb-ex`, `--nmb-ey` and `--nmb-hx` were inherited, so one write on `#nm-buddy` restyled all 647
    descendants (113ms at 4x CPU) for the four elements that read them: the faces' `.nm-eyes` and
@@ -1550,6 +1526,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    measures perches in those px. */
 #nm-buddy {
   --nmb-lean: 0;
+  --nmb-edge: 72px;
   --nmb-tilt: 0;
   --nmb-scale: 1;
   position: absolute;

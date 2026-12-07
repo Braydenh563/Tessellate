@@ -320,11 +320,11 @@
     //: The band was sized by the glue above, before this spot's pose and pivot were set, so for the
     //: pose it had before (arriving hanging, it was measured with the hang's pivot and a standing
     //: figure lost its rings to it). Once more, now they are this spot's: **before the writes below**
-    //: (INBOX 1620), which restyle the whole drawing (the pose is in most of its
+    //: (INBOX 1620), which restyle the whole drawing (`--nmb-edge` and the pose are in most of its
     //: rules, 100 to 150ms at 4x CPU a write), so the band's reads no longer pay for them.
     const poseChanged = buddy.dataset.pose !== spot.pose;
     if (nmb.ride && poseChanged) nameMarkBuddyRideBox(x, y, true, spot.pose);
-    //: `--nmb-edge` follows `data-pose` in the CSS (characters-lazy.css, L-ui-modernisation-388): an inline write restyled the whole drawing.
+    buddy.style.setProperty("--nmb-edge", `${nmb.edgeLine}px`);
     buddy.dataset.perch = nmb.perch;
     nameMarkBuddyGait(buddy);
     nmb.poseWas = buddy.dataset.pose || "";

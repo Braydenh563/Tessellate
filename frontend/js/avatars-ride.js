@@ -272,7 +272,7 @@
     const ART_REACH = 10;
     const s = Math.max(0.7, nmb.scale || 1);
     const pose = poseNow ?? buddy?.dataset.pose;
-    //: The JS value is the one the CSS gives `--nmb-edge` for the pose (MoveTo); asking the style for it restyled the drawing.
+    //: The JS value is the one written to `--nmb-edge` (MoveTo); asking the style for it restyled the drawing.
     const edge = buddy ? nmb.edgeLine : NaN;
     const oy = pose === "hang" ? 5 : pose === "float" ? NMB_H / 2 : Number.isFinite(edge) ? edge : NMB_H - 20;
     const reach = ART_REACH * s;
