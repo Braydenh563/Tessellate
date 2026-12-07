@@ -4015,8 +4015,9 @@ html.modal-open body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   grid-auto-rows: 1px;
+  /* Only the first frame, before the spans are measured, flows on its own:
+     after that every card is placed by `sizeDashWidgets` and keeps its column. */
   grid-auto-flow: row dense;
-  /* pack short widgets into the gaps */
   /* Columns only: a card's span already includes the gap below it, in whole
      pixels (`sizeDashWidgetSpan`). A row gap on a 1px unit would be added
      once per spanned row. */

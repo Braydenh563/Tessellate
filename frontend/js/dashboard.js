@@ -38,6 +38,8 @@ function dashDragOverCard(e, card, dragged, grid) {
   const ref = before ? card : card.nextSibling;
   if (ref === dragged || ref === dragged.nextSibling) return;
   grid.insertBefore(dragged, ref);
+  //: Cards are placed by `sizeDashWidgets`, not by the grid's own flow, so a new order is drawn by placing again.
+  sizeDashWidgets();
   dashDragLockUntil = now + 220;
 }
 let dragWidget = null; // widget name being dragged
@@ -903,13 +905,43 @@ function sizeDashWidgets() {
   const rowUnit = Number.parseFloat(styles.getPropertyValue("grid-auto-rows")) || 1;
   const rowGap = Number.parseFloat(styles.rowGap) || 0;
   const cardGap = Number.parseFloat(styles.columnGap) || 16;
+  const cols = Math.max(1, styles.gridTemplateColumns.split(" ").filter(Boolean).length);
+  //: **A card keeps its column** (the owner: "the calculator widget keeps moving from left to right every time
+  //: I scroll", 2026-12-07). The grid packed itself (`row dense`), so any card's height change re-packed every
+  //: card: a Convert result 40px taller, or the heatmap's first paint as it scrolled in, sent a dozen cards to
+  //: other columns. Columns are now chosen once, shortest first in the saved order, and kept until the order,
+  //: a width, the set of cards or the column count changes (an edit); a height change only moves the cards
+  //: below it in the same column.
+  const spans = cards.map((card) => Math.min(cols, card.classList.contains("wide") ? 2 : 1));
+  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}:${heights[i] ? 1 : 0}`).join(",")}`;
+  const kept = sizeDashWidgets.placed;
+  const fresh = !kept || kept.shape !== shape || cards.some((card) => !kept.cols.has(card));
+  const columnOf = fresh ? new Map() : kept.cols;
+  const tops = new Array(cols).fill(0);
   cards.forEach((card, i) => {
+    //: A card that is not drawn (0px) is not a grid item and takes no place.
+    if (!heights[i]) return;
+    const span = spans[i];
+    const rows = Number(sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap).slice(5));
+    const topAt = (c) => Math.max(...tops.slice(c, c + span));
+    let col = columnOf.get(card);
+    if (col === undefined || col + span > cols) {
+      col = 0;
+      for (let c = 1; c + span <= cols; c++) if (topAt(c) < topAt(col)) col = c;
+      columnOf.set(card, col);
+    }
+    const top = topAt(col);
+    card.style.gridColumn = `${col + 1} / span ${span}`;
+    card.style.gridRowStart = String(top + 1);
     card.style.gridRowEnd = sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap);
+    tops.fill(top + rows, col, col + span);
   });
+  sizeDashWidgets.placed = { shape, cols: columnOf };
   grid.classList.add("spans-ready");
 }
 
 sizeDashWidgets.heights = new WeakMap();
+sizeDashWidgets.placed = null;
 
 // Widget bodies fill in asynchronously, so re-measure whenever one changes
 // size rather than only once at render time.
