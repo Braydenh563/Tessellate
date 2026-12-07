@@ -86,17 +86,18 @@ const ASK = {
   followups: ['When do the train tickets open?', 'What is the budget for the trip?'],
 };
 const CHAT = {
-  question: 'What is left before the Harbor launch?',
+  question: 'What should I pack for the Portugal trip?',
   answer: [
-    'Three things stand between you and the launch on the 14th:',
+    'Four things are on your packing list:',
     '',
-    '1. **The store listing copy.** The first line has to say what it does in under ten words: notes that sort themselves, offline.',
-    '2. **The launch email.** The draft is one paragraph, one screenshot and one button, sent at 9 in each time zone.',
-    '3. **The pricing page.** It still needs sign-off, and it is one of the three launch risks.',
+    '1. **Walking shoes with grip.** The pavements in Lisbon and Porto are polished stone.',
+    '2. **A light jacket.** It is for the evenings.',
+    '3. **A plug adapter.**',
+    '4. **The rail pass printout.** You need it for the Alfa Pendular from Lisbon to Porto.',
     '',
-    'Beta feedback is nearly closed: 41 testers are active, and the top complaint (the nine-field sign-up) is answered by the onboarding rewrite.',
+    'The hire car in Porto is still to book, and it is only for the Douro valley.',
   ].join('\n'),
-  followups: ['What are the launch risks?', 'Draft the store listing first line'],
+  followups: ['What else is left to book?', 'How long is the train to Porto?'],
 };
 
 function waitForFake() {
@@ -154,6 +155,8 @@ const tidy = (page) => page.evaluate(() => {
   //: Count bubbles are news, not the feature a shot is of: the Tidy "37"
   //: and the bell's unread count read as noise in a picture.
   for (const el of document.querySelectorAll('.tab-badge, #notif-btn > :not(.ph-bell)')) el.style.display = 'none';
+  //: The bell's count is a ::after on `.has-unread`; a count in a picture is noise.
+  document.getElementById('notif-btn')?.classList.remove('has-unread');
   document.getElementById('toast-box')?.replaceChildren();
 });
 
@@ -581,6 +584,8 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
         //: Chat's own New button: a fresh conversation, not a turn on
         //: whichever chat was open last.
         await page.click('#chat-new').catch(() => {});
+        //: The Agent shot leaves the mode on Agent; Chat's shot is of Ask mode.
+        await page.click('[data-chat-mode="chat"]').catch(() => {});
         await page.waitForTimeout(800);
         await page.fill('#chat-input', CHAT.question);
         await page.keyboard.press('Enter');
