@@ -19,7 +19,7 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 
-<img src="docs/screenshots/notes.png" alt="Notes: the categories down the left with their counts, note cards newest first, each with its category, tags and the notes it links to, and the Connections panel for the open note on the right" width="850">
+<img src="docs/screenshots/notes.png" alt="The Notes list with the Connections panel open beside a note, showing what it links to and which old notes are close to forgotten" width="850">
 
 </div>
 
@@ -53,42 +53,42 @@ sentence.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/ask.png" alt="Notes, Ask: the question What do I still need to book for Portugal, an answer naming the train tickets and the hire car with a numbered citation after each sentence, and the matching notes beside it" width="850">
+  <img src="docs/screenshots/ask.png" alt="Ask your notebook answering a question about a Portugal trip, with numbered citations in the answer and the matching notes beside it" width="850">
   <br><sub><b>Ask</b>: questions answered from your notes, a citation per sentence</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/chat.png" alt="Chat: a saved conversation about a product launch, the answer as a numbered list with citations, the notes it was grounded in, suggested next questions, and the composer with skills, web search, plan and agent mode" width="850">
+  <img src="docs/screenshots/chat.png" alt="Chat with a conversation about the Harbor launch, an answer from the notes with evidence and next-question suggestions, and saved chats beside it" width="850">
   <br><sub><b>Chat</b>: saved conversations with skills, web search and Agent mode</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/graph.png" alt="Graph: seventy-five notes as a map coloured by category, with a dense cluster of work notes, a dense cluster of trip notes, a looser web of reading and recipes, a training plan with its branches, and loose notes on their own" width="850">
+  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories, linked by coloured lines" width="850">
   <br><sub><b>Graph</b>: your notes as a map, coloured by category</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/documents.png" alt="Documents: a launch brief open in the editor, with headings, a bulleted list and a table, the recent documents beside it and the word count below" width="850">
+  <img src="docs/screenshots/documents.png" alt="The document editor open on a launch brief with headings, bullets and a table, and the document list beside it" width="850">
   <br><sub><b>Documents</b>: a long-form editor with live preview</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/whiteboard.png" alt="A board: a banner, coloured cards in two columns, and a release flow of shapes with text inside them, joined by connectors labelled yes, no and after a week" width="850">
+  <img src="docs/screenshots/whiteboard.png" alt="A whiteboard with a banner, sticky notes, a flowchart and a toolbar along the bottom" width="850">
   <br><sub><b>Boards</b>: cards, shapes and labelled connectors</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/map.png" alt="A mind map of a trip, laid out both ways from the root: numbered branches in a boxed look with a size and weight per level, icons on the main topics, topics that are tasks with ticks and a done count on their parent, and a mark on the topics that hold a note" width="850">
+  <img src="docs/screenshots/map.png" alt="A mind map of a Portugal trip laid out as a tree from its centre" width="850">
   <br><sub><b>Mind maps</b>: numbered branches, tasks and a style per level</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="The dashboard in the dark theme: a greeting with the note count, reminders and capture streak, a search box, quick actions, and widgets for reminders, recently added notes, favourites, quick capture, boards and recent documents" width="850">
+  <img src="docs/screenshots/dashboard.png" alt="The dashboard in the dark theme: a greeting with the day's digest, quick-access buttons, the notebook constellation, reminders and recently added notes" width="850">
   <br><sub><b>Dashboard</b>: reminders, recent notes and your widgets</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/library.png" alt="Library: chats, boards, mind maps, documents and notes as cards in one grid, with a filter chip per kind and its count" width="850">
+  <img src="docs/screenshots/library.png" alt="The Library showing every item as a card: chats, boards, documents and notes, with a filter row for each kind" width="850">
   <br><sub><b>Library</b>: everything you have made, in one grid</sub>
 </p>
 
@@ -97,82 +97,82 @@ sentence.
 <br>
 
 <p align="center">
-  <img src="docs/screenshots/chat-empty.png" alt="Chat with no model connected: an empty conversation with starter questions to try, saved chats beside it, and a line above the box saying that chat answers from your notes until a model is connected" width="850">
+  <img src="docs/screenshots/chat-empty.png" alt="Chat with no model connected: an empty conversation with starter questions, saved chats beside it, and a line saying chat answers from your notes until a model is connected" width="850">
   <br><sub><b>No model needed</b>: chat answers from your notes alone</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/theme-split.png" alt="The dashboard, the left half in the light theme and the right half in the dark theme, split down the middle" width="850">
+  <img src="docs/screenshots/theme-split.png" alt="The dashboard split down the middle, light theme on the left and dark theme on the right" width="850">
   <br><sub><b>Light and dark</b>: every theme comes in both</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/timeline.png" alt="Timeline: notes and reminders in a feed with a header per day, each row with its category, tags and time, and a density strip down the right" width="850">
+  <img src="docs/screenshots/timeline.png" alt="The Timeline as a month calendar with notes and reminders placed on the days they belong to" width="850">
   <br><sub><b>Timeline</b>: notes and reminders by day</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reminders.png" alt="Reminders: a magic add box, a form with date, time, priority and repeat, quick set steppers, and the list of open reminders, each linked to the note it came from" width="850">
+  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by Today and Upcoming" width="850">
   <br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/focus.png" alt="Documents in focus mode: the page alone under a slim bar, with the writing suggestions panel open beside it" width="850">
+  <img src="docs/screenshots/focus.png" alt="The document editor in focus mode: the brief centred on a quiet page with a Suggestions panel on the right" width="850">
   <br><sub><b>Focus mode</b>: the page, with writing checks beside it</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with the regions Tesseract found outlined, and its reading beside it with a confidence for each region" width="850">
+  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with its regions outlined, and its reading beside it" width="850">
   <br><sub><b>Page reader</b>: a scanned PDF read page by page</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a scanned invoice: each block of text outlined on the picture, and the recognised text beside it in five numbered regions with a confidence each, Read again, Copy all and Save as note below" width="850">
+  <img src="docs/screenshots/ocr.png" alt="The page reader on a scanned whiteboard photo, with the text it found outlined on the page and read out beside it" width="850">
   <br><sub><b>OCR workspace</b>: text read from a picture, region by region</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/activity.png" alt="Library, Activity: one line per thing you did, newest first: when, what was done, and the detail" width="850">
+  <img src="docs/screenshots/activity.png" alt="The Library's Activity view listing what the app did and when" width="850">
   <br><sub><b>Activity</b>: a record of what you did</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/palette.png" alt="The command palette: the word new matching the create commands, new note first, with a preview of the chosen one" width="850">
+  <img src="docs/screenshots/palette.png" alt="The command palette open over Notes with the word "new" typed, listing the new-note, document, diagram and chat commands" width="850">
   <br><sub><b>Command palette</b>: every command and place from the keyboard</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/features.png" alt="The Tools and features browser: a search box over grouped rows, each naming one thing the app can do" width="850">
+  <img src="docs/screenshots/features.png" alt="The Tools and features window listing hundreds of things the app can do, grouped by area, over the dashboard" width="850">
   <br><sub><b>Tools and features</b>: everything the app can do, searchable</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings.png" alt="Settings, Appearance: fifteen themes as swatches, with saved looks below and the section list on the left" width="850">
+  <img src="docs/screenshots/settings.png" alt="Settings open on Appearance, with a grid of themes to pick from" width="850">
   <br><sub><b>Settings</b>: fifteen themes and your own accent</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/your-look.png" alt="Settings, Profile, Your look: the face drawn from the name Maya, Shuffle, and a picker for each part: look, mood, hair, hair colour, skin, clothes, headwear, eyewear and what you hold" width="850">
+  <img src="docs/screenshots/your-look.png" alt="Settings open on Profile, with the display name filled in and the controls that shape the avatar drawn from it" width="850">
   <br><sub><b>Your look</b>: a face drawn from your name</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/agent.png" alt="The popup agent over the Notes tab: Atlas beside the title, the box to ask it to do something, and starters grouped by Capture, Find, Summarise and Remind" width="850">
+  <img src="docs/screenshots/agent.png" alt="The popup agent over Notes, with its starter commands grouped as Capture, Find, Summarise and Remind" width="850">
   <br><sub><b>Popup agent</b>: ask Atlas to act from any tab</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/companion.png" alt="Chat with Atlas as the corner companion, settled beside a saved conversation" width="850">
+  <img src="docs/screenshots/companion.png" alt="Chat with the corner companion standing beside the message box" width="850">
   <br><sub><b>Companion</b>: Atlas keeping you company on any page</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/atlas.png" alt="Atlas, delighted: a small astral figure on a night-sky tile, eyes closed in a wide smile with rosy cheeks and two sparkles, a ring of orbiting stars round its head and a nebula stream curling round its body" width="260">
+  <img src="docs/screenshots/atlas.png" alt="Atlas, the app's assistant, drawn as a dark celestial figure with orbiting rings and a long tail on a pale background" width="260">
   <br><sub><b>Atlas</b>: the assistant who keeps your notebook</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/phone.png" alt="The Notes tab at phone width in the dark theme: one column of note cards, a New note button and the tab bar along the bottom" width="390">
+  <img src="docs/screenshots/phone.png" alt="The Notes view on a phone, with the tab bar along the bottom and a New note button" width="390">
   <br><sub><b>On a phone</b>: one column, the tabs at your thumb</sub>
 </p>
 

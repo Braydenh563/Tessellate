@@ -33,6 +33,7 @@ below). Versioning is `0.x` while the app stabilises.
 ### All changes
 
 - README rewritten for public reading: 660 lines to 371, a feature table, a screenshot gallery one image per row, and the rename steps moved to docs/INSTALL.md.
+- README screenshots: all 25 retaken from one seeded notebook in one dark theme (the light and dark split excepted), the graph laid out compact with no stray nodes, and Chat no longer throws while it streams an answer with a picture.
 - A confirmed act that makes a meeting, document or board opens it. L-chat-377.
 - The desktop companion's slow ticks: the draw caches what each frame redrew unchanged (headless p95 31.5 ms to 6.6 ms). L-ui-modernisation-387.
 - A staying branch's links ride the zoom group's one translate. L-mindmap-31.
