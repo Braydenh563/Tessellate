@@ -112,6 +112,9 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # "Source text:" docstrings on new source-reading tests: it reads every test
   # file, so a new test's own name never selects it (2026-12-07, five tests).
   tests/test_source_text_docstrings.py
+  # Per-function line seeds: reads every frontend file, so an edit inside a
+  # seeded function selects it only by luck (2026-12-07, nameMarkBuddyBuild).
+  tests/test_js_function_size.py
   # The whole boot (every script and stylesheet index.html loads, gzipped as
   # served), the breakpoint set, and "fully local" (no other host in what is
   # served): each reads every frontend file at once, so no one file's name

@@ -254,16 +254,10 @@
     grip.title = "Drag to resize, double-click to reset";
     face.appendChild(grip);
     grip.addEventListener("click", (event) => event.stopPropagation());
-    //: **A double-click or a double tap puts it back to its own size** (INBOX
-    //: 601, the owner: "I want to be able to double tab the drag to resize
-    //: circle on the companion to reset it to default size"): Medium, kept
-    //: as a size from the handle is (`nameMarkBuddySetSize`), eased there
-    //: rather than jumped (`nmb-fitting`, the CSS's scale transition). The
-    //: second press is read here, not from `dblclick`: the press's
-    //: `preventDefault` (no text selected while sizing) and the pointer
-    //: capture keep a touch's taps from ever making one, and a press that
-    //: became a drag is not half of a double. Its own `dblclick` stops here
-    //: too, so it never opens the large view.
+    //: **A double-click or a double tap puts it back to its own size** (INBOX 601, the owner: "I want to be able to
+    //: double tab the drag to resize circle on the companion to reset it to default size"): Medium, eased there
+    //: (`nmb-fitting`). The second press is read here, not from `dblclick`: the press's `preventDefault` and pointer
+    //: capture keep a touch's taps from making one, and a drag is not half of a double. Its own `dblclick` stops here.
     grip.addEventListener("dblclick", (event) => event.stopPropagation());
     let lastPress = null;
     grip.addEventListener("pointerdown", (event) => {
