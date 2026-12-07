@@ -223,14 +223,22 @@ def test_idle_warming_parses_one_surface_per_slot_and_the_build_then_parses_noth
         const afterOne = parses;
         run();
         const afterTwo = parses;
+        const builtEarly = log.slice();
+        SURFACES.firstPress.length = 0;  // the first-press bundles take the next slots through ensureModule, not a parse
+        run();
+        const afterThree = parses;
         run();
         const idle = timers.length;
         surfaceBuild("notes");
-        console.log(JSON.stringify({ armed, afterOne, afterTwo, parses, idle, log }));
+        console.log(JSON.stringify({ armed, afterOne, afterTwo, afterThree, builtEarly, parses, idle, marked: SURFACES.idle, log }));
         """
     )
     assert r["armed"] == [3000], "one timer at load, nothing else"
-    assert (r["afterOne"], r["afterTwo"]) == (1, 2), "one surface per slot"
+    # L-ui-modernisation-391 put a parsed tab page into the page in the next slot (hidden), so the second
+    # slot builds Notes instead of parsing the Library: still one piece of work a slot.
+    assert (r["afterOne"], r["afterTwo"], r["afterThree"]) == (1, 1, 2), "one surface per slot"
+    assert r["builtEarly"] == ["stamp notes", "help notes"], "the parsed Notes page goes in before the next parse"
+    assert r["marked"] is True, "an empty queue says so, for the leaks sweep"
     assert r["parses"] == 2, "the nested board is already parsed with the library, and the build reuses the warm parse"
     assert r["idle"] == 0, "nothing left to warm: the chain stops"
     assert r["log"] == ["stamp notes", "help notes"]

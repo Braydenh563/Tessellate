@@ -75,5 +75,6 @@ def test_the_notes_surface_is_parsed_first_in_idle_time():
     """The Notes press is the first interaction; parsing its surface inside the press was
     most of a 55 to 124ms click."""
     js = frontend_text("settings-body.js")
-    warm = js[js.index("  warm() {") :][:900]
-    assert warm.index('name === "notes"') < warm.index('name === "settings"')
+    warm = js[js.index("  warm() {") :][:2000]
+    order = warm[warm.index("const next = [") :].split("]", 1)[0]  # the wanted order, L-ui-modernisation-391
+    assert order.index('"notes"') < order.index('"settings"')
