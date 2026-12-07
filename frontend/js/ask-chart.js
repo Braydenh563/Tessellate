@@ -628,6 +628,13 @@ chartMaker.swap = (block, text) => {
   if (block.isConnected && chartMaker.render(host, text)) block.replaceWith(host);
 };
 drawAskChart.maker = chartMaker;
+//: A Chat answer's chart under its bubble, live and on reopen (L-chat-380): one recipe, no new global name.
+drawAskChart.inChat = (holder, chart) => {
+  const host = document.createElement("div");
+  host.className = "ask-chart";
+  holder.appendChild(host);
+  drawAskChart(host, chart);
+};
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { askChartSvgEl, drawAskChart, renderAskChart });

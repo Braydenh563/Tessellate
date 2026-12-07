@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Chat: a chart or counted strip drawn under an answer ("Notes per week") is saved with the turn and drawn again when the chat is reopened from History; measured 806 by 220 px live and reopened (L-chat-380).
 - Notes and every tab: clicking blank space and pressing a key no longer draws a blue ring round the whole page, clipped at the sidebar (L-ui-modernisation-392).
 - Boards and maps: switching to a board whose view was only a fit refits it to its content, centred, instead of returning to the old fit after the content has grown; a view you panned or zoomed yourself is still kept.
 - Graph: the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, Unwritten links) redraw the map again, and the Notes sidebar's fold toggle keeps its whole focus ring.

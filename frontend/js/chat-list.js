@@ -348,6 +348,9 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     renderFollowups(handles.bubble, message.followups);
   }
   renderToolConfirm.saved(handles, message);
+  //: The chart the answer drew, again (L-chat-380); the live path's own recipe.
+  if (message.panels?.length) drawAnswerPanels(handles.timeline.holder, message.panels);
+  if (message.chart) ensureModule("askHistory").then(() => drawAskChart.inChat(handles.timeline.holder, message.chart));
   //: And the Resume and Edit-step buttons, which disappeared on reopen for
   //: the same reason and are rebuilt through the same function the live
   //: path uses, from the state saved with the turn.
