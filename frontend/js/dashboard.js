@@ -880,24 +880,13 @@ function sizeDashWidgetSpan(height, rowUnit, rowGap, cardGap) {
 
 function sizeDashWidgets() {
   const grid = $("dash-grid");
-  //: **Never while the tab is hidden** (dashcls-1031): the observer also fires
-  //: as the grid goes `display: none`, every card measured 0px and was given
-  //: `span 1`, and the next visit painted them stacked until it re-measured
-  //: (layout shift 0.34). The grid's own fire on showing it measures it right.
-  //: The class is the test, and the cards' own boxes are the rest: the visibility API needs a clean
-  //: style tree, so it paid the whole-page style recalc as a flush of its own (129 ms at 4x on a
-  //: switch to Notes, W25 D7; 34 to 46ms of boot, INBOX 1741). A grid that is not drawn measures
-  //: every card 0px, and that is the bail below, before any write.
+  //: Never while hidden (dashcls-1031: a hidden grid measured every card 0px, layout shift 0.34); the
+  //: class test avoids the visibility API's whole-page style flush (129 ms at 4x, W25 D7, INBOX 1741).
   if (!grid || grid.closest(".hidden")) return;
   const cards = [...grid.querySelectorAll(".dash-widget")];
-  //: **One layout a call, not three** (INBOX 1591: the dashboard's first reads were 85ms of
-  //: forced layout inside the notes response). The grid is `align-items: start`, so a card is
-  //: its content's height whatever span it holds (identical at 1440, 1000, 700 and 390): the
-  //: release to `span 1` before the read only dirtied the layout the read then paid for. And
-  //: reads go before any write.
-  //: A height the grid's observer has already reported is used as it is (L-world-class-620): the rect read here
-  //: laid the page out whole, 49 to 307 ms at 4x on 500 notes, because the fills had dirtied it. A card the
-  //: observer has not reported yet is read.
+  //: One layout a call, reads before writes (INBOX 1591, 85ms forced layout); `align-items: start` makes a
+  //: card its content height at any span. Observer-reported heights are used as is (L-world-class-620:
+  //: the rect read cost 49 to 307 ms at 4x on 500 notes); only unreported cards are read.
   const known = sizeDashWidgets.heights;
   const heights = cards.map((card) => known.get(card) ?? card.getBoundingClientRect().height);
   if (!heights.some(Boolean)) return;
@@ -906,12 +895,9 @@ function sizeDashWidgets() {
   const rowGap = Number.parseFloat(styles.rowGap) || 0;
   const cardGap = Number.parseFloat(styles.columnGap) || 16;
   const cols = Math.max(1, styles.gridTemplateColumns.split(" ").filter(Boolean).length);
-  //: **A card keeps its column** (the owner: "the calculator widget keeps moving from left to right every time
-  //: I scroll", 2026-12-07). The grid packed itself (`row dense`), so any card's height change re-packed every
-  //: card: a Convert result 40px taller, or the heatmap's first paint as it scrolled in, sent a dozen cards to
-  //: other columns. Columns are now chosen once, shortest first in the saved order, and kept until the order,
-  //: a width, the set of cards or the column count changes (an edit); a height change only moves the cards
-  //: below it in the same column.
+  //: A card keeps its column (owner 2026-12-07: "the calculator widget keeps moving from left to right every
+  //: time I scroll"): `row dense` re-packed every card on any height change. Columns are chosen once, shortest
+  //: first in saved order, kept until order, width, card set or column count changes.
   const spans = cards.map((card) => Math.min(cols, card.classList.contains("wide") ? 2 : 1));
   const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}:${heights[i] ? 1 : 0}`).join(",")}`;
   const kept = sizeDashWidgets.placed;
@@ -972,31 +958,17 @@ function watchDashWidgets() {
 
 // --- the dashboard's menu: everything one press away (INBOX 436) -------------
 //
-// Six bands stood between the hero and the first widget at 1440, 462px of
-// them (`scratchpad/ui-sweeps/dash436.js`): the search, Start something, Jump
-// to, Run a skill, four stat tiles and a sparkline, and a "Your dashboard"
-// bar. Two stay: the search, now with the page's one menu beside it, and the
-// Start something tiles, which the owner asked to keep as they are. Jump to,
-// Run a skill and the layout bar are that menu's groups (`dashMoreItems`); the
-// stat tiles' figures are the hero's line, the status bar and three widgets.
+// Six bands (462px at 1440, `scratchpad/ui-sweeps/dash436.js`) stood above the first widget; the search and
+// Start something stay, Jump to, Run a skill and the layout bar are the menu's groups (`dashMoreItems`), and
+// the stat tiles' figures moved to the hero line, the status bar and three widgets.
 //
-// Anything targeting the Notes tab must name its sub-tab: the tab remembers
-// the last of capture, ask and browse, so "switchTab('notes') then focus"
-// only works if it was left on the right one (an audit found New note failing
-// from two of the three).
+// Anything targeting the Notes tab must name its sub-tab: the tab remembers the last of capture, ask and
+// browse (an audit found New note failing from two of the three).
 //
-//: **"Ask" goes where a question can be answered today** (INBOX 266 part 1).
-//: Both of the dashboard's asking doors went to the Chat tab, and with no
-//: model running the Chat composer is disabled (`data-needs-model`): driven
-//: from a fresh load (`scratchpad/ui-sweeps/clicks.js`), "Ask AI" landed on a
-//: greyed box with the caret nowhere, and the empty notebook's "Ask your
-//: notebook" card promised "Works on keywords even with no AI running" and
-//: then opened the one place that does not. Notes, Ask is the place that
-//: does: it searches without a model and says so. So the door picks: Chat
-//: when a model is up, Notes, Ask when it is not, and the caret goes into
-//: whichever box is shown after the tab has finished arriving (`switchTab`
-//: awaits the tab's module before its own focus handling, so a same-turn
-//: `focus()` could land on a page that is not drawn yet).
+//: **"Ask" goes where a question can be answered today** (INBOX 266 part 1). With no model the Chat
+//: composer is disabled (`data-needs-model`), and "Ask AI" landed on a greyed box with no caret
+//: (`scratchpad/ui-sweeps/clicks.js`). So the door picks Chat when a model is up and Notes, Ask (keyword
+//: search, no model) when not, and focuses after `switchTab` has awaited the tab's module.
 async function openAskFromDashboard() {
   const offline = aiIsOff();
   await switchTab(offline ? "notes" : "chat");

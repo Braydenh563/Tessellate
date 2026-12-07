@@ -105,6 +105,10 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # deletion that must lower a seed) broke them after push (2026-10-29, the
   # guard cap at 277 and the graph.js raf seed; the gzip cap on 2026-10-27b).
   tests/test_global_scope_ratchet.py tests/test_frontend_wake_sources.py
+  # The 800-line bar and per-file caps: a file's name selects it only via a
+  # test that names the file, so dashboard.js grew past its cap and only CI's
+  # full leg saw it (2026-12-07, 1911 > 1889).
+  tests/test_file_size_ratchet_l624.py
   # The whole boot (every script and stylesheet index.html loads, gzipped as
   # served), the breakpoint set, and "fully local" (no other host in what is
   # served): each reads every frontend file at once, so no one file's name
