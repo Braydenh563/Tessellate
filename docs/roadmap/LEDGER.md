@@ -8,18 +8,19 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 5 | 0 | 0 | 0 | 5 |
 
 ## graph
+- [ ] **L-graph-54** `graph` open, M: Graph canvas redraws 34-60 times a second at 5-10ms each, and a resize forces 187ms of layout. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: raf gcRequestDraw 34-60 calls/s, 5.6-10.2ms each (201-426ms/s) on graph, 34 calls/s 4.1ms on library; ResizeObserverCallback 209ms (forced layout 187ms) on graph
 
 ## chat
 
@@ -30,6 +31,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-389** `ui-modernisation` open, M: The in-app companion keeps the main thread busy 1000 ms/s at rest on the dashboard. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: idle 1000ms on dashboard: main thread 1000 ms/s for 10 s with no input; frame loops atlas-motion.js atlasRigFrame 9-25ms, after 10-31ms, prefs.js afterFrames 5-11ms; timers atlasBlinkTick, saccade, setAtlasMood, nameMarkBuddyTempo x34-40; animations #nm-buddy 51-96 (four reports in a row)
+- [ ] **L-ui-modernisation-390** `ui-modernisation` open, S: atlasTailFrame costs 2.2-2.6ms a frame every frame. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: raf atlasTailFrame 54-61 calls/s, 2.2-2.6ms each (120-150ms of every second) on dashboard and notes
+- [ ] **L-ui-modernisation-391** `ui-modernisation` open, M: Switching tabs costs 336-536ms: a 228ms forced layout in the tab click and ResizeObserver layouts. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: input 536ms pointerup #tab-btn-dashboard; phone-shell.js BUTTON#tab-btn-dashboard.onclick 245ms (forced layout 228ms); shell-reminders.js ResizeObserverCallback 33+26ms forced layout; phone-dock-folding.js ResizeObserverCallback 25ms forced layout; input 416ms/336ms on #tab-btn-notes (paint 400ms)
 
 ## timeline
 
