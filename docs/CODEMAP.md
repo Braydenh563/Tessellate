@@ -2416,19 +2416,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBand` | frontend/js/avatars-ride.js:322 |
+| `nameMarkBuddyBand` | frontend/js/avatars-ride.js:331 |
 | `nameMarkBuddyDrop` | frontend/js/avatars-ride.js:6 |
-| `nameMarkBuddyGlue` | frontend/js/avatars-ride.js:416 |
-| `nameMarkBuddyGlueBand` | frontend/js/avatars-ride.js:465 |
-| `nameMarkBuddyOverhang` | frontend/js/avatars-ride.js:270 |
+| `nameMarkBuddyGlue` | frontend/js/avatars-ride.js:425 |
+| `nameMarkBuddyGlueBand` | frontend/js/avatars-ride.js:474 |
+| `nameMarkBuddyOverhang` | frontend/js/avatars-ride.js:279 |
 | `nameMarkBuddyPut` | frontend/js/avatars-ride.js:90 |
 | `nameMarkBuddyRide` | frontend/js/avatars-ride.js:127 |
-| `nameMarkBuddyRideBox` | frontend/js/avatars-ride.js:211 |
-| `nameMarkBuddyRideClip` | frontend/js/avatars-ride.js:198 |
-| `nameMarkBuddyRideFrames` | frontend/js/avatars-ride.js:184 |
-| `nameMarkBuddyScroller` | frontend/js/avatars-ride.js:302 |
-| `nameMarkBuddyScrollsWith` | frontend/js/avatars-ride.js:453 |
-| `nameMarkBuddySeen` | frontend/js/avatars-ride.js:290 |
+| `nameMarkBuddyRideBox` | frontend/js/avatars-ride.js:220 |
+| `nameMarkBuddyRideClip` | frontend/js/avatars-ride.js:203 |
+| `nameMarkBuddyRideFrames` | frontend/js/avatars-ride.js:183 |
+| `nameMarkBuddyScroller` | frontend/js/avatars-ride.js:311 |
+| `nameMarkBuddyScrollsWith` | frontend/js/avatars-ride.js:462 |
+| `nameMarkBuddySeen` | frontend/js/avatars-ride.js:299 |
 | `nameMarkBuddySway` | frontend/js/avatars-ride.js:107 |
 
 ### frontend/js/avatars-shape.js (23)

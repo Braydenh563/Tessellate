@@ -181,7 +181,10 @@ const BUSY = Number(process.env.BUSY || 12);
     // whole (its top edge is not the band's clip).
     // A card whose top edge is under the sticky toolbar reads its bottom edge as its top (a card shorter than
     // the whole one): not a frame this can measure, so it is left out, like a clipped companion.
-    const height = Number(Object.entries(all.reduce((m, o) => { const h = o.cardBottom - o.cardTop; m[h] = (m[h] || 0) + 1; return m; }, {})).sort((x, y) => y[1] - x[1])[0]?.[0]);
+    // The whole card's height is the commonest among frames that show the card: counted over every frame, a wheel
+    // phase with more frames of the card out of sight (-1 to -1, height 0) took 0 and measured nothing (offShare null,
+    // 3 of 12 local throttled runs, L-general-173).
+    const height = Number(Object.entries(all.filter((o) => o.cardTop >= 0).reduce((m, o) => { const h = o.cardBottom - o.cardTop; m[h] = (m[h] || 0) + 1; return m; }, {})).sort((x, y) => y[1] - x[1])[0]?.[0]);
     const rows = all.filter((o) => o.gap !== null && o.buddyBottom - o.buddyTop > 80 && Math.abs(o.cardBottom - o.cardTop - height) <= 2);
     const gaps = rows.map((o) => o.gap);
     const moved = rows.filter((o, i) => i && o.cardTop !== rows[i - 1].cardTop).length;
