@@ -800,6 +800,16 @@
     }
     return resting;
   };
+  //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass
+  //: restyled its two loops beside the figure's (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll
+  //: holds it (`.is-held`), by one attribute on the root, until the pointer has been still a second: let go after the
+  //: figure's wait (`ATLAS_REST_MOVE_MS`) it played mid-pass at 4x, where moves come further apart (pass still 40 ms).
+  atlasTailCalm.pass = () => {
+    const root = document.documentElement;
+    clearTimeout(atlasTailCalm.pass.timer);
+    atlasTailCalm.pass.timer = setTimeout(() => root.removeAttribute("data-atlas-pass"), 1000);
+    if (!root.hasAttribute("data-atlas-pass")) root.setAttribute("data-atlas-pass", "");
+  };
   //: Typing in a field is not the companion's business (B54: typing with it on made 3.4 times the layouts, the keydown
   //: 712 ms in the pacer): a key in an input, a textarea or an editor does not wake it, any other input does.
   for (const type of typeof document.addEventListener === "function" ? ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] : []) {
@@ -810,8 +820,14 @@
       //: playing the 103 loops, and the next gesture's first step paused them again (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;
+      //: Only near a figure: with no companion shown every move would hold it.
+      if (type === "pointermove" && Number.isFinite(globalThis.AvatarKit?.nameMarkBuddyHeadAt?.()?.[0])) atlasTailCalm.pass();
       const was = performance.now() - r.at > r.after;
       r.at = performance.now();
+      const settle = () => (r.moveAt = setTimeout(() => ((r.moveAt = 0), atlasTailCalm.rest.idle()), ATLAS_REST_MOVE_MS));
+      //: **A pointer passing by is not yet a visit** (L-ui-modernisation-367): each move restarts the wait, so the held loops play
+      //: once the hand settles, not mid-pass (a pass at 4x played about a hundred loops 100ms in: every frame after restyled them).
+      if (type === "pointermove" && r.moveAt) return clearTimeout(r.moveAt), settle();
       //: Any other input wakes it now, a move's wait or not.
       if (r.moveAt && type !== "pointermove" && type !== "wheel") clearTimeout(r.moveAt), (r.moveAt = 0), atlasTailCalm.rest.idle();
       if (!was) return;
@@ -820,7 +836,7 @@
       //: (L-ui-modernisation-251: the wake re-posed the tail and played every loop, and the redraw under the hold cost
       //: more than the picture saved, companioncpu.js +1.25 ms a step).
       if (type === "wheel") r.stirLater = true;
-      else if (type === "pointermove") r.moveAt = setTimeout(() => ((r.moveAt = 0), atlasTailCalm.rest.idle()), ATLAS_REST_MOVE_MS);
+      else if (type === "pointermove") settle();
       // After the frame, not in the input: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
       else atlasTailCalm.rest.idle();
     }, { passive: true, capture: true });
