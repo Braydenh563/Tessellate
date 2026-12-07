@@ -14,7 +14,7 @@ function wbMapBranchDragOrigin(d, alone) {
   const keys = wbMapSubtree(index, d.id)
     .filter((o) => o.id !== d.id)
     .map((o) => wbMultiKey("object", o.id));
-  const origin = keys.length ? wbCaptureBulkMoveOrigin(null, keys) : null;
+  const origin = keys.length ? wbCaptureBulkMoveOrigin(null, keys, { carried: true }) : null;
   if (origin) origin.branchOf = d.id;
   return origin;
 }
@@ -92,6 +92,7 @@ const wbMapDragLayer = {
     for (const entry of origin.values()) {
       if (entry.mapEdges) entry.mapEdges = sort(entry.mapEdges, false);
       if (entry.linked) entry.linked = sort(entry.linked, false);
+      if (entry.movedLinks) entry.movedLinks = sort(entry.movedLinks, false);
     }
     //: A line the capture made rigid (both topics moving) is an inside line:
     //: the layer carries it. Rewritten per move as well, its `d` was 25 to
@@ -114,6 +115,7 @@ const wbMapDragLayer = {
       for (const group of wbInstances.queryAll(".sketch-group[data-id]")) if (!groups.has(group.dataset.id)) groups.set(group.dataset.id, group);
     }
     for (const pair of links) if (!pair.el?.isConnected) pair.el = groups.get(String(pair.sketch.id)) || null;
+    const linkStay = stay ? wbMapDragLayer.linkStay(edgeGroup, links) : null;
     //: The branch's sizes as the pick-up measured them: a move resizes no
     //: topic, and the pointerup empties the cache before the drop draws the
     //: inside lines, which then measured every topic again (a query and a
@@ -126,7 +128,7 @@ const wbMapDragLayer = {
     origin.layer = {
       el, edges, home, innerEdges: [...innerEdges.values()], links, grabbed: d, sizes,
       stay: stay ? {
-        html, edgeGroup, members: els.map((member) => [member, itemOf.get(member)]),
+        html, edgeGroup, links: linkStay, members: els.map((member) => [member, itemOf.get(member)]),
         fixed: all.filter((child) => !itemOf.has(child) && !item(child) && !child.classList.contains("wb-map-plus-layer")),
       } : null,
     };
@@ -147,10 +149,27 @@ const wbMapDragLayer = {
       //: screen pixels, so scaled by the zoom.
       const k = d3.zoomTransform(wbInstances.container()).k || 1;
       layer.stay.html.style.translate = `${dx * k}px ${dy * k}px`;
-      layer.stay.edgeGroup.setAttribute("transform", `translate(${dx} ${dy})`);
+      const links = layer.stay.links;
+      (links ? links.zoom : layer.stay.edgeGroup).setAttribute("transform", `translate(${dx} ${dy})`);
       for (const still of layer.stay.fixed) still.style.translate = `${-dx}px ${-dy}px`;
+      for (const still of links?.fixed || []) still.style.translate = `${-dx}px ${-dy}px`;
     }
-    for (const pair of layer.links) pair.el?.setAttribute("transform", `translate(${dx} ${dy})`);
+    for (const pair of layer.links) if (!layer.stay?.links?.carried.has(pair.el)) pair.el?.setAttribute("transform", `translate(${dx} ${dy})`);
+  },
+
+  //: **The links inside a staying branch ride the board's own group** (L-mindmap-31). A translate
+  //: on each link's group a step restyled all 300 of them at the pick-up (327 elements, 3 to 4.7ms
+  //: at 4x, CDP); moving them into one group to share a translate re-attached them, worse (8ms). A
+  //: staying branch is most of the board, so the zoom group (whose own transform is none: the zoom
+  //: is CSS on its SVG) carries the drag, the edge group with it, and the few children that are not
+  //: carried links take the opposite `translate`. Null when the links are not most of its children.
+  linkStay(edgeGroup, links) {
+    const zoom = edgeGroup.parentNode;
+    if (!zoom || zoom.id !== "wb-zoom-group" || zoom.getAttribute("transform") != null) return null;
+    const carried = new Set(links.map((pair) => pair.el).filter((el) => el?.parentNode === zoom));
+    if (carried.size < wbMapDragLayer.stayAt) return null;
+    const fixed = [...zoom.children].filter((child) => child !== edgeGroup && !carried.has(child));
+    return fixed.length < carried.size ? { zoom, carried, fixed } : null;
   },
 
   //: Whether a topic is outside the cull's ground both where it is and `dx, dy` back.
@@ -172,7 +191,9 @@ const wbMapDragLayer = {
     if (layer.stay) {
       layer.stay.html.style.translate = "";
       layer.stay.edgeGroup.removeAttribute("transform");
+      layer.stay.links?.zoom.removeAttribute("transform");
       for (const still of layer.stay.fixed) still.style.translate = "";
+      for (const still of layer.stay.links?.fixed || []) still.style.translate = "";
       for (const [member, item] of layer.stay.members) {
         //: **A topic off screen where it was and where it lands stays put until the cull shows it**
         //: (mapperf 500: writing all 499 transforms restyled every topic, 75ms of the drop's
@@ -224,8 +245,11 @@ const wbMapDragLayer = {
     for (const pair of layer.links) {
       const parsed = pair.parsed;
       const plain = pair.el?.isConnected && !(parsed.bend && (parsed.bend.x || parsed.bend.y)) && !parsed.points?.length && wbMapCrossLinkLook.ends(parsed);
-      if (plain && !(edgy && wbFmtState.linkEdge?.dependents(pair.sketch.id).length)) wbMapDragLayer.held.set(pair.el, pair);
-      else redraw.push(pair);
+      if (plain && !(edgy && wbFmtState.linkEdge?.dependents(pair.sketch.id).length)) {
+        wbMapDragLayer.held.set(pair.el, pair);
+        //: A link the board's group carried (`linkStay`) takes its own translate now.
+        if (layer.stay?.links?.carried.has(pair.el)) pair.el.setAttribute("transform", `translate(${dx} ${dy})`);
+      } else redraw.push(pair);
     }
     //: Not before the drop's own frame is painted: an idle slice there landed in it (mapperf 500, 84 to 98ms).
     //: One frame deep, through `wbMapCache.defer` so a board switch cancels it (audit 1028 B32): an idle
