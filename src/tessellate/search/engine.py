@@ -1057,7 +1057,25 @@ def _explain_words(weight: float, row: dict, terms: list[str]) -> tuple[float, s
     tags = (row.get("tags") or "").lower()
     if tags and any(term in tags for term in terms):
         return weight, "matched a tag"
+    said = _BODY_PHRASES.get(row.get("kind") or "")
+    if said and any(term in body for term in terms):
+        return weight, said
     return weight, _where_in_body(row.get("body") or "", terms)
+
+
+#: What a word found inside a thing that is not a note's own text says it matched (L-general-179):
+#: a picture's caption or OCR, the words on a board, a transcript line. Notes and documents keep
+#: `_where_in_body`'s first line or text, which is the same to a reader as what the row quotes.
+_BODY_PHRASES = {
+    "image": "matched its caption or text",
+    "file": "matched its text",
+    "recording": "matched what was said",
+    "board": "matched the words on it",
+    "map": "matched a topic",
+    "code": "matched the code",
+    "goal": "matched an item",
+    "chat": "matched the conversation",
+}
 
 
 def _where_in_body(body: str, terms: list[str]) -> str:
@@ -1407,6 +1425,20 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
     return [row for row in rows if not any(test(row, value) for test, value in tests)] if tests else rows
 
 
+def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
+    """The row's quoted line; never the title again (L-general-179): a board whose words matched
+    only through a card, or a file read by its caption, quoted its own heading and nothing of why."""
+    snippet = _snippet(row["body"], terms)
+    title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
+    if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
+        return snippet
+    for line in (row["body"] or "").splitlines():
+        flat = " ".join(line.lstrip("# ").split())
+        if flat and flat.lower() != title:
+            return _snippet(flat, terms)
+    return snippet
+
+
 def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict, terms: list) -> Hit | None:  # noqa: ANN001
     """One row as a ranked, explained hit, or None when it scores too low."""
     is_entry = row["kind"] in search_index.ENTRY_KINDS
@@ -1431,7 +1463,7 @@ def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict
         ref_id=row["ref_id"],
         source=row["source"],
         title=row["title"] or _snippet(row["body"], terms, 60),
-        snippet=_snippet(row["body"], terms),
+        snippet=_own_snippet(row, terms),
         scores=scores,
         score=blended,
         explain=_explain(scores, row, terms, hop),

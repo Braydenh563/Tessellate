@@ -349,10 +349,11 @@ class DatabaseManager(IndexesMixin):
             with self.session() as session:
                 # Either may write; `or` would skip the second once the first did.
                 boards = search_index.reconcile_boards(session)
+                split = search_index.reconcile_split_kinds(session)
                 late = search_index.reconcile_sources(session)
                 private_files = search_index.reconcile_private_files(session)
                 note_files = search_index.reconcile_note_files(session)
-                if boards or late or private_files or note_files:
+                if boards or split or late or private_files or note_files:
                     session.commit()
             return
         # Only on the one startup that creates the table: every write after
