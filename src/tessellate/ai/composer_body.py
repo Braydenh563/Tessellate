@@ -1143,10 +1143,10 @@ def _newest_lead(out: _Answer, count: int, guessing: bool) -> None:
         out.t("newest_guess" if guessing else "newest_lead").m(out.count(count)).t("newest_mid")
 
 
-def _newest(out: _Answer, views: list[NoteView], guessing: bool = False) -> None:
+def _newest(out: _Answer, views: list[NoteView], guessing: bool = False, limit: int = 5) -> None:
     """The newest notes, each by its first sentence, newest first. When the
     question named nothing to look for, the lead says these are a fallback."""
-    shown = [v for v in views if v.sentences][:5]
+    shown = [v for v in views if v.sentences][:min(limit, 20)]
     if not shown:
         return
     _newest_lead(out, len(shown), guessing)

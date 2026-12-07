@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9600, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13261, test files 3961, tests 27974, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9600, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13261, test files 3962, tests 27976, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9600)
 
@@ -17983,19 +17983,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_acknowledged` | src/tessellate/ai/composer.py:427 |
-| `_add_matching` | src/tessellate/ai/composer.py:825 |
-| `_add_spanned` | src/tessellate/ai/composer.py:844 |
+| `_add_matching` | src/tessellate/ai/composer.py:826 |
+| `_add_spanned` | src/tessellate/ai/composer.py:845 |
 | `_answer_dict` | src/tessellate/ai/composer.py:684 |
 | `_answer_turn` | src/tessellate/ai/composer.py:453 |
-| `_answer_views` | src/tessellate/ai/composer.py:789 |
+| `_answer_views` | src/tessellate/ai/composer.py:790 |
 | `_best_dated_title` | src/tessellate/ai/composer.py:575 |
 | `_best_sentences` | src/tessellate/ai/composer.py:175 |
-| `_briefable_views` | src/tessellate/ai/composer.py:833 |
+| `_briefable_views` | src/tessellate/ai/composer.py:834 |
 | `_by_the_day` | src/tessellate/ai/composer.py:644 |
 | `_called` | src/tessellate/ai/composer.py:219 |
 | `_checklist_or_until` | src/tessellate/ai/composer.py:475 |
 | `_clarify` | src/tessellate/ai/composer.py:184 |
-| `_compose` | src/tessellate/ai/composer.py:749 |
+| `_compose` | src/tessellate/ai/composer.py:750 |
 | `_correction_order` | src/tessellate/ai/composer.py:529 |
 | `_day_terms` | src/tessellate/ai/composer.py:609 |
 | `_early_answer` | src/tessellate/ai/composer.py:489 |
@@ -18013,7 +18013,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_names_app` | src/tessellate/ai/composer.py:386 |
 | `_near_words` | src/tessellate/ai/composer.py:251 |
 | `_note_views` | src/tessellate/ai/composer.py:525 |
-| `_planned` | src/tessellate/ai/composer.py:740 |
+| `_planned` | src/tessellate/ai/composer.py:741 |
 | `_read_in_dialogue` | src/tessellate/ai/composer.py:406 |
 | `_readings` | src/tessellate/ai/composer.py:223 |
 | `_seed` | src/tessellate/ai/composer.py:285 |
@@ -18022,9 +18022,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_window_gate` | src/tessellate/ai/composer.py:557 |
 | `_write_body` | src/tessellate/ai/composer.py:618 |
 | `_written_when` | src/tessellate/ai/composer.py:588 |
-| `brief` | src/tessellate/ai/composer.py:850 |
+| `brief` | src/tessellate/ai/composer.py:851 |
 | `compose` | src/tessellate/ai/composer.py:292 |
-| `open_note_answer` | src/tessellate/ai/composer.py:928 |
+| `open_note_answer` | src/tessellate/ai/composer.py:929 |
 | `split_parts` | src/tessellate/ai/composer.py:118 |
 
 ### src/tessellate/ai/composer_aboutme.py (2)
@@ -34615,7 +34615,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27974)
+## Tests (27976)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35475,6 +35475,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_multitick_1109.py | 8 |
 | tests/test_composer_named_sources_1206.py | 4 |
 | tests/test_composer_names_1031.py | 5 |
+| tests/test_composer_newest_count_1207.py | 2 |
 | tests/test_composer_next_1466.py | 4 |
 | tests/test_composer_noisy_l90.py | 2 |
 | tests/test_composer_none_lines_1114b.py | 3 |
