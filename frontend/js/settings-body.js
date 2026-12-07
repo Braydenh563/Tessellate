@@ -156,12 +156,21 @@ const SURFACES = Object.assign(new Map(), {
   //: CPU the Settings gear took 428 ms to paint, and 567 ms once the body was text. So one surface at a time is
   //: parsed (not put in the page) in an idle slot a few seconds after load, Settings first, and a later open
   //: only moves the ready fragment in. A surface opened before its turn simply parses then, as before.
+  firstPress: ["notesWire", "statusQuick", "captureAskMore", "askCompose", "notesSidebar", "notesRail", "categories", "connections", "featureModelSheet"],
   warm() {
+    //: A tab page already parsed goes into the page now, hidden (L-ui-modernisation-391: its insert and sweeps were 90 to 135 ms of the first press at 4x).
+    const ready = ["notes", "chat", "reminders"].find((name) => SURFACES.get(name)?.frag && !SURFACES.get(name).done);
+    if (ready) return surfaceBuild(ready), SURFACES.warmLater(1000);
     //: A fetched surface is parsed ahead only once its text is in: the fetch itself waits for a sign of an open.
     const waiting = [...SURFACES].filter(([, entry]) => entry.tpl && !entry.frag && !entry.done && !entry.tpl.content && (entry.fetched != null || !entry.tpl.dataset?.src));
     //: Notes before Settings (L603): the Notes press is the first interaction, and parsing
     //: its surface inside the press was 41 to 105ms of a 55 to 124ms click at 5,000 notes.
-    const next = waiting.find(([name]) => name === "notes") ?? waiting.find(([name]) => name === "settings") ?? waiting[0];
+    //: The pages a tab press builds come next (L-ui-modernisation-391: Chat and Reminders parsed inside their first press, 38 to 61 ms of style at 4x).
+    const next = ["notes", "chat", "reminders", "timeline", "settings"].map((want) => waiting.find(([name]) => name === want)).find(Boolean) ?? waiting[0];
+    //: **Notes' first-press bundles, one per slot, once the tab pages are in** (L-ui-modernisation-391, the owner: only a tab's first switch is slow).
+    //: The first Notes press fetched and ran nine small bundles and four sheets in its own frame, 9 to 12 ms of script each at 4x. The heavy tabs stay on intent.
+    const bundle = !["notes", "chat", "reminders", "timeline"].includes(next?.[0]) && SURFACES.firstPress.shift();
+    if (bundle) return Promise.resolve(window.ensureModule?.(bundle)).then(() => SURFACES.warmLater(300));
     if (!next) return;
     //: A split surface is parsed a few ms at a time with the next slot soon; a whole one in this slot.
     if (SURFACES.splitMark(next[1]) && !SURFACES.parseNext(next[1], 8)) return SURFACES.warmLater(30);

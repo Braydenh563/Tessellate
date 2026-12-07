@@ -36,6 +36,7 @@ below). Versioning is `0.x` while the app stabilises.
 ### All changes
 
 - Companion: under the lite set (a slow machine) a resting figure now tells the rest it is resting, so its blink, gaze, mood-drift and tempo timers stop under Motion at rest: Still instead of running on with no input (L-ui-modernisation-389).
+- Fixed: the first switch to a tab is cheaper (L-ui-modernisation-391, the owner: only a tab's first switch took 336 to 536 ms): the Notes, Chat and Reminders pages are parsed and put in the page hidden in idle time, Notes' nine first-press bundles arrive one per idle slot, and Chat's bundles start when the pointer reaches its button; traced first press to first paint at 4x CPU with 2,000 notes, median of three: Notes 224 to 128 ms, Chat 220 to 98, Timeline 104 to 80 (Reminders and Dashboard within the run-to-run spread of about 60 ms).
 - No-model answers no longer turn a note that opens with a list of adjectives ("Refined, non-corny pickup lines") into something you did ("You refined, ...") (L-chat-379).
 - Settings: About shows its logo again, the Logs pane's copy and save diagnostics buttons and lag sampler toggle work, and saved folds are restored per pane (each Settings pane is built on first open, so its hooks now run then).
 - Ask and Chat list as many newest notes as the question asks for ("the last 7 notes I wrote" lists seven, up to twenty), not always five.
