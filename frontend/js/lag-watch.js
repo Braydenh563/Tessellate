@@ -65,6 +65,17 @@
     return `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${cls ? "." + cls : ""}${home ? " in #" + home.id : ""}`.slice(0, 80);
   }
 
+  //: **The companion's state in its own rows** (L-ui-modernisation-390): a log showed `atlasTailFrame` at 37 to 56 calls a
+  //: second and 78 animations on `#nm-buddy` at idle, and nothing said which class or tail state held the loop open.
+  function lagBuddy() {
+    //: Optional call: the node harnesses that run this file give it a document with no lookup.
+    const buddy = document.getElementById?.("nm-buddy");
+    if (!buddy) return "";
+    const tail = buddy.matches("[data-atl-tail]") ? buddy : buddy.querySelector("[data-atl-tail]");
+    const cls = [...buddy.classList].filter((c) => c.startsWith("nmb-")).slice(0, 6).join(".");
+    return `; companion: ${cls || "plain"}, tail ${tail?.dataset.atlTail || "none"}`;
+  }
+
   function lagFile(url) {
     return String(url || "").split("?")[0].split("/").pop() || "inline";
   }
@@ -185,7 +196,7 @@
     if (e.duration < LAG_FRAME_MS) return;
     const layout = e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0;
     const cause = lagScriptCause(e.scripts, e) || (layout >= 50 ? "style and layout" : "") || lagFrameWhy(e);
-    lagNote("frame", e.duration, cause, { blocking_ms: Math.round(e.blockingDuration || 0), layout_ms: Math.round(layout) });
+    lagNote("frame", e.duration, cause && cause + lagBuddy(), { blocking_ms: Math.round(e.blockingDuration || 0), layout_ms: Math.round(layout) });
   }
 
   //: What a frame no script owns can still say. `longtask` names its container (an iframe, the
@@ -315,7 +326,7 @@
       LAG_RAF.hot.set(owner, seconds);
       if (seconds >= LAG_RAF_SECONDS) {
         LAG_RAF.hot.delete(owner);
-        lagNote("raf", s.ms, `${owner} ${s.n} calls/s, ${(s.ms / s.n).toFixed(1)}ms each (${Math.round(s.ms)}ms of every second)`);
+        lagNote("raf", s.ms, `${owner} ${s.n} calls/s, ${(s.ms / s.n).toFixed(1)}ms each (${Math.round(s.ms)}ms of every second)${lagBuddy()}`);
       }
     }
     LAG_RAF.bucket.clear();
@@ -421,7 +432,7 @@
     I.wrap(true);
     if (I.busy.length < I.seconds) return;
     const ms = I.busy.reduce((a, b) => a + b, 0) / I.busy.length;
-    lagNote("idle", ms, `main thread ${Math.round(ms)} ms/s for ${I.busy.length} s with no input; frame loops: ${I.top(I.raf)}; timers: ${I.top(I.timers?.by)}; animations: ${I.anims()}`);
+    lagNote("idle", ms, `main thread ${Math.round(ms)} ms/s for ${I.busy.length} s with no input; frame loops: ${I.top(I.raf)}; timers: ${I.top(I.timers?.by)}; animations: ${I.anims()}${lagBuddy()}`);
     I.end(true);
   };
   //: The spell ends: its counts go, the timers are handed back. `keep` leaves the idle loop running.

@@ -10,6 +10,7 @@
 //: timed reveal on any failure to open or read the stream, so the panel
 //: answers even where streaming does not survive the trip.
 async function helpChatStreamTurn({ pending, signal, body, line = null }) {
+  await ensureModule("ndjson");
   let response;
   try {
     //: Through `api.stream` (F5). It was hand-rolled, and without
@@ -92,7 +93,6 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
     }
     toBottom();
   };
-  await ensureModule("ndjson");
   await api.ndjson(response, take, { label: "Guide stream" });
   line?.remove();
   return {
