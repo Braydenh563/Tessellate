@@ -77,6 +77,20 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
         filed = _filed_under(session, composer.subject_terms(subject), POOL_COUNT_LIMIT)
         said = filed + search_manager.keyword_search(session, subject, limit=POOL_COUNT_LIMIT)
         extra += said if len({e.id for e in said}) >= 2 else said + _by_synonym(session, subject)
+    out = _merged(session, entries, extra, scope)
+    #: Two or more notes filed under the topic go before the ones that only share a word of it:
+    #: an IT note saying "skills" ranked above four notes in Social Connections (the owner, 2026-12-07).
+    if subject and len(filed_ids := {e.id for e in filed}) >= 2:
+        out.sort(key=lambda e: e.id not in filed_ids)
+    kept = out[: max(len(entries), OVERVIEW_LIMIT)]
+    #: The pool stays at OVERVIEW_LIMIT, but the lead counts the notes there are.
+    if subject and kept and len(out) > len(kept):
+        kept[0]._overview_pool = (len(out), len(kept))  # noqa: SLF001  # read by `_chat_payload`
+    return kept
+
+
+def _merged(session: Session, entries: list, extra: list, scope: str) -> list:
+    """The retrieved notes, then each extra one not already there, readable and in scope."""
     seen = {entry.id for entry in entries}
     out = list(entries)
     for entry in extra:
@@ -88,11 +102,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
         if entry.id not in seen and not entry.is_deleted and not entry.is_private:
             seen.add(entry.id)
             out.append(entry)
-    kept = out[: max(len(entries), OVERVIEW_LIMIT)]
-    #: The pool stays at OVERVIEW_LIMIT, but the lead counts the notes there are.
-    if subject and kept and len(out) > len(kept):
-        kept[0]._overview_pool = (len(out), len(kept))  # noqa: SLF001  # read by `_chat_payload`
-    return kept
+    return out
 
 
 #: Notes read for "the topic whole" come from the first of the retrieved

@@ -1409,6 +1409,10 @@ def _show_checklist(out: _Out, view: composer.NoteView) -> None:
 _KIND_WORDS = frozenset({"list", "checklist", "note", "tasklist"})
 
 
+#: The question asks for notes, plural ("social skill notes", "my notes on X").
+_NOTES_ASKED = lazy_compile(r"\bnotes\b", re.I)
+
+
 def _pick_members(asked: str, views: list, wants_context: bool, kind: str = "") -> list:
     """The notes the question is about, oldest first; jokes and quotes in the search's order, so
     the top matching record is the one said (the owner's 2026-10-10 jokes bug, L-chat-19)."""
@@ -1416,6 +1420,14 @@ def _pick_members(asked: str, views: list, wants_context: bool, kind: str = "") 
         members = [v for v in views if _context_note(v) or any(composer._holds(st, v.words) for st in composer._words(asked))]
         return sorted(members, key=lambda v: v.rank)
     members = _members(asked, views, either=kind == "overview")
+    #: Decision 64: a topic asked about whole is the notes filed under it when two or more are. Ranked by
+    #: how many of its words each holds, "social skill notes" kept the one guide holding both of five notes
+    #: in Social Connections, and one member is a single note's fact answer (the owner, 2026-12-07).
+    #: Only when notes are asked for: "tell me about my uni friend" is one note's friend, not University's
+    #: three. With none, the overview path names the topic itself; the topic's own words, not the question's.
+    whole = _ASKED_AS.get() or asked
+    if kind == "overview" and len(members) == 1 and _NOTES_ASKED.search(whole) and (topic := composer_overview.topic(whole)):
+        members = composer_overview.filed_under(set(_subject(topic)), views, composer._holds) or members  # noqa: SLF001
     members.sort(key=lambda v: (v.written or date.min, v.rank))
     return members
 

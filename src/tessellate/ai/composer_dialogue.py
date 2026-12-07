@@ -1006,6 +1006,9 @@ def _person(asked: str, lead: dict) -> str:
     if not _THIRD_PERSON.search(body):
         return ""
     names = set(re.findall(r"\b[A-Z][a-z]{1,20}\b", composer_frame.note_title(lead))) | set(_NAME.findall(body))
+    #: A word the note also writes in lower case is a word, capitalised by a title, not a name:
+    #: "The Complete Social Skills Guide" says "social connections", and "What does Social like?" followed (2026-12-07).
+    names = {n for n in names if not re.search(rf"\b{n.lower()}\b", body)}
     #: "28 November" names a day, not a person.
     return next((n for n in sorted(names) if re.search(rf"\b{n}\b", asked, re.I) and n not in _CALENDAR_NAMES), "")
 

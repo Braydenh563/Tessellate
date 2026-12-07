@@ -144,7 +144,9 @@ def _node_split(view: composer.NoteView, sentence: composer.Sentence) -> _Split 
     return None
 
 
-_CONDITION = lazy_compile(r"(?:^|,\s*)(?:if|when|whenever|once|unless|in case)\b[^,]*$", re.I)
+#: "After making an initial connection, ask follow-up questions" is advice too: split, it left
+#: "After making an initial connection." (2026-12-07). "After lunch, call mum" stays a to-do.
+_CONDITION = lazy_compile(r"(?:^|,\s*)(?:(?:if|when|whenever|once|unless|in case)\b|(?:after|before|while|until)\s+\w+ing\b)[^,]*$", re.I)
 
 
 def _action_of(body: str) -> tuple[str, str]:
@@ -929,15 +931,18 @@ def _join(bodies: list[str], sentences: bool = False) -> str:
             out += ", though you're " + body
         elif body.lower().startswith("going to "):
             out += ", and you're " + body
-        elif out.rstrip().endswith(("?", "!")) or _a_sentence(out) or _a_sentence(body):
-            #: "That's fascinating; What drew you to it?; ..." ran sentences together (INBOX 1420).
-            out = out.rstrip() + ("" if out.rstrip().endswith(("?", "!", ".")) else ".") + " " + body[:1].upper() + body[1:]
+        elif (end := _CLOSING_QUOTE.sub("", out.rstrip())).endswith(("?", "!")) or _a_sentence(out) or _a_sentence(body):
+            #: "That's fascinating; What drew you to it?; ..." ran sentences together (INBOX 1420);
+            #: a question closed by its quote mark ('... ever done?"; These help') ended one too (2026-12-07).
+            out = out.rstrip() + ("" if end.endswith(("?", "!", ".")) else ".") + " " + body[:1].upper() + body[1:]
         else:
             out += "; " + body
     return out
 
 
-_SUBJECT_START = lazy_compile(r"^(?:i|you|we|he|she|they|it|that|this|there|what|how|why|who|when|where)(?:'\w+|’\w+)?\b", re.I)
+_SUBJECT_START = lazy_compile(r"^(?:i|you|we|he|she|they|it|that|this|these|those|there|what|how|why|who|when|where)(?:'\w+|’\w+)?\b", re.I)
+#: The quote marks a quoted sentence closes on, read past to see how it ends.
+_CLOSING_QUOTE = lazy_compile("[\"'”’]+$")
 
 
 def _a_sentence(body: str) -> bool:

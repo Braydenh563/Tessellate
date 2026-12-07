@@ -32,6 +32,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Ask with no model, a topic asked whole ("social skill notes"): the answer covers every note filed under it (five in Social Connections, each its own point, each cited) instead of one guide with a broken "Also:" splice, and an off-topic note no longer outranks them.
 - README rewritten for public reading: 660 lines to 371, a feature table, a screenshot gallery one image per row, and the rename steps moved to docs/INSTALL.md.
 - README screenshots: all 25 retaken from one seeded notebook in one dark theme (the light and dark split excepted), the graph laid out compact with no stray nodes, and Chat no longer throws while it streams an answer with a picture.
 - A confirmed act that makes a meeting, document or board opens it. L-chat-377.
