@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_FEET, NMB_GRUMPY_MS, NMB_HEAD, NMB_PET_MS, NMB_POUT_MS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_TOSS_SPEED, NMB_VISIT_SETTLE_MS, NMB_W, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyAfterWarm, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyClickReaction, nameMarkBuddyContext, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyDrop, nameMarkBuddyEase, nameMarkBuddyExpress, nameMarkBuddyFeel, nameMarkBuddyFlip, nameMarkBuddyHalt, nameMarkBuddyHover, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLockSync, nameMarkBuddyMeasureOnce, nameMarkBuddyMoveTo, nameMarkBuddyNameProps, nameMarkBuddyOrigin, nameMarkBuddyPet, nameMarkBuddyPout, nameMarkBuddyPut, nameMarkBuddyRelease, nameMarkBuddyReleaseVelocity, nameMarkBuddyResetSize, nameMarkBuddyRide, nameMarkBuddyRubbed, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddySeen, nameMarkBuddySetSize, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStrokes, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyToggles, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWheel, nameMarkBuddyWorld, nameMarkLine, nameMarkReact, nameMarkSay, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  const { NMB_FEET, NMB_GRUMPY_MS, NMB_HEAD, NMB_NOTICE_MS, NMB_PET_MS, NMB_POUT_MS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_TOSS_SPEED, NMB_VISIT_SETTLE_MS, NMB_W, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyAfterWarm, nameMarkBuddyAim, nameMarkBuddyAloft, nameMarkBuddyClickReaction, nameMarkBuddyContext, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyDrop, nameMarkBuddyEase, nameMarkBuddyExpress, nameMarkBuddyFeel, nameMarkBuddyFlip, nameMarkBuddyHalt, nameMarkBuddyHover, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyLandNear, nameMarkBuddyLedges, nameMarkBuddyLockSync, nameMarkBuddyMeasureOnce, nameMarkBuddyMoveTo, nameMarkBuddyNameProps, nameMarkBuddyOrigin, nameMarkBuddyPet, nameMarkBuddyPout, nameMarkBuddyPut, nameMarkBuddyRelease, nameMarkBuddyReleaseVelocity, nameMarkBuddyResetSize, nameMarkBuddyRide, nameMarkBuddyRubbed, nameMarkBuddyScaleSaved, nameMarkBuddySchedule, nameMarkBuddySeen, nameMarkBuddySetSize, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStill, nameMarkBuddyStrokes, nameMarkBuddySway, nameMarkBuddyTab, nameMarkBuddyToggles, nameMarkBuddyWake, nameMarkBuddyWatch, nameMarkBuddyWheel, nameMarkBuddyWorld, nameMarkLine, nameMarkReact, nameMarkSay, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
   //: **Shy, with hysteresis** (the owner: "the peeking companion flashes in
   //: and out?? and disappears when I try to move my mouse to it??"). While it
   //: peeks, a pointer that comes within 120px and keeps approaching for 300ms
@@ -627,10 +627,8 @@
     //: **Petted** (round 5): the pointer resting on it for a second, not
     //: pressing, gets a happy wiggle; not more than once in fifteen seconds.
     let pet = 0;
-    const unpet = () => {
-      clearTimeout(pet);
-      pet = 0;
-    };
+    let notice = 0; // the brighten's wait (`NMB_NOTICE_MS`)
+    const unpet = () => [pet, notice].forEach(clearTimeout) || (pet = notice = 0);
     face.addEventListener("pointerenter", (event) => {
       nameMarkBuddyNameProps(buddy, face);
       if (event.pointerType !== "mouse" || drag) return;
@@ -640,7 +638,8 @@
       //: after the view opened and its Zs went with it).
       if (nmb.visit && Date.now() - nmb.visit.at < NMB_VISIT_SETTLE_MS) return;
       unpet();
-      nmb.afterClean(() => { if (face.matches(":hover")) nameMarkBuddyHover(0); });
+      const brighten = () => nmb.afterClean(() => { if (face.matches(":hover")) nameMarkBuddyHover(0); });
+      notice = setTimeout(brighten, NMB_NOTICE_MS);
       pet = setTimeout(() => {
         pet = 0;
         if (!face.matches(":hover")) return;

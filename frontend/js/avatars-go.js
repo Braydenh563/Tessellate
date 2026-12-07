@@ -279,6 +279,10 @@
   //: `max` is the fastest it is ever drawn: 2.3 px/ms is 38px a 60 Hz frame, under the 40 that reads as a jump (INBOX 1305; it was 4.5, 75px).
   const NMB_THROW = { max: 2.3, g: 0.0032, air: 0.0011, ground: 0.006, bounce: 0.4, wall: 0.12, stick: 0.35, tilt: 14, ms: 1200, tip: 2400 };
   const NMB_PET_MS = 1100;
+  //: **A pointer that rests on it, not one passing over** (L-ui-modernisation-367): the hover's brighten (`avatars-build.js`)
+  //: swaps the mood on every layer, a restyle of the whole figure and the swap back 1.8s later; a sweep across it paid
+  //: both (companionlag pass at 4x CPU: +88ms over off, +48 with the swap stubbed). It waits this long on the face.
+  const NMB_NOTICE_MS = 350;
 
   //: The speed it is let go at, px per ms, from `samples` ([x, y, ms], oldest
   //: first): over the pointer's last 80ms only, so a slow start to a quick
@@ -724,6 +728,6 @@
     host.appendChild(burst);
     setTimeout(() => burst.remove(), delay + 260);
   }
-  Object.assign(K, { NMB_PET_MS, NMB_TOSS_SPEED, nameMarkBuddyBurst, nameMarkBuddyFlip, nameMarkBuddyGo, nameMarkBuddyHover, nameMarkBuddyLandNear, nameMarkBuddyPet, nameMarkBuddyReleaseVelocity, nameMarkBuddyRubbed, nameMarkBuddyStrokes, nameMarkBuddyWorld });
+  Object.assign(K, { NMB_NOTICE_MS, NMB_PET_MS, NMB_TOSS_SPEED, nameMarkBuddyBurst, nameMarkBuddyFlip, nameMarkBuddyGo, nameMarkBuddyHover, nameMarkBuddyLandNear, nameMarkBuddyPet, nameMarkBuddyReleaseVelocity, nameMarkBuddyRubbed, nameMarkBuddyStrokes, nameMarkBuddyWorld });
   Object.assign(window, { NMB_LAND_REACH, NMB_THROW, nameMarkBuddyBurst, nameMarkBuddyLandNear, nameMarkBuddyWorld });
 })();
