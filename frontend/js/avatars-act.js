@@ -446,9 +446,17 @@
   //: (07-whiteboard-misc.css) and set on those four kinds directly: 0.6ms a write. Properties of the function, not globals
   //: (`tests/test_global_scope_ratchet.py`).
   nameMarkBuddyAim.readers = ".name-mark .nm-eyes, .nm-char .nm-buddy-head, .atl-layer-lids, .nm-atlas .atl-iris";
+  //: **Each property only on the parts that read it** (L-ui-modernisation-367): all three went on all seven of Atlas's readers,
+  //: 21 writes a look where 7 are read (its `.nm-eyes` move is `none`, the lids read the head turn alone), and the
+  //: writes were the pass's largest script (64 ms over three passes at 4x).
+  nameMarkBuddyAim.reads = {
+    "--nmb-ex": ".name-mark .nm-eyes:not(.nm-atlas *), .nm-atlas .atl-iris",
+    "--nmb-ey": ".name-mark .nm-eyes:not(.nm-atlas *), .nm-char .nm-buddy-head, .nm-atlas .atl-iris",
+    "--nmb-hx": ".nm-char .nm-buddy-head, .atl-layer-lids",
+  };
   nameMarkBuddyAim.set = (buddy, name, value) => {
     //: Only on change: an unchanged write still restyles the figure's 80 animated parts (L-ui-modernisation-367).
-    for (const el of buddy.querySelectorAll(nameMarkBuddyAim.readers)) if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+    for (const el of buddy.querySelectorAll(nameMarkBuddyAim.reads[name] || nameMarkBuddyAim.readers)) if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
   };
 
   //: Leans its body `side` (-1 left, 1 right, 0 upright), a few degrees about

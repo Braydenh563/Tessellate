@@ -323,6 +323,29 @@ process.stdout.write(JSON.stringify({ passing, settling, settled, held: [noFigur
     assert got["settled"] == ["stir"], "the wake comes once the pointer has been still for the wait"
 
 
+@needs_node
+def test_a_pointer_passing_an_awake_figure_holds_its_loops_until_it_settles() -> None:
+    # L-ui-modernisation-367: a pass over a figure moved a moment before (awake, not resting) ran every loop through the
+    # pass, each frame a restyle of them (companionlag.js at 4x: pass +40 ms over companion off).
+    got = _run(
+        """
+globalThis.AvatarKit = { nameMarkBuddyHeadAt: () => [0, 0, 1] };
+atlasTailCalm.rest.at = performance.now();
+const awake = atlasTailCalm.rest.quiet();
+calls.length = 0;
+const quiet = [];
+for (let i = 0; i < 10; i += 1) { fire("pointermove"); advance(40); quiet.push(atlasTailCalm.rest.quiet()); }
+const passing = calls.slice();
+advance(ATLAS_REST_MOVE_MS);
+process.stdout.write(JSON.stringify({ awake, quiet, passing, settled: calls.slice(), after: atlasTailCalm.rest.quiet() }));
+"""
+    )
+    assert got["awake"] is False
+    assert got["quiet"] == [True] * 10, "quiet through the pass, so the morph's next beat holds the loops"
+    assert got["passing"] == []
+    assert got["settled"] == ["stir"] and got["after"] is False, "they play once the pointer is still"
+
+
 def test_the_emblem_hold_covers_a_pointer_passing_the_companion() -> None:
     # The pass attribute pauses both emblem loops, through the same last-and-as-specific rule the Timeline's scroll uses.
     css = (ROOT / "frontend/css/03-dashboard-widgets.css").read_text(encoding="utf-8")

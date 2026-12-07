@@ -830,6 +830,10 @@
       if (type === "pointermove" && r.moveAt) return clearTimeout(r.moveAt), settle();
       //: Any other input wakes it now, a move's wait or not.
       if (r.moveAt && type !== "pointermove" && type !== "wheel") clearTimeout(r.moveAt), (r.moveAt = 0), atlasTailCalm.rest.idle();
+      //: **Awake too** (L-ui-modernisation-367): a pass over a figure moved a moment before ran all its loops, each frame of
+      //: the pass a restyle of them (companionlag.js at 4x: pass +40 ms over companion off). The wait makes the rest `quiet`,
+      //: so the morph's next beat holds them, and they play once the hand settles, as from a rest.
+      if (type === "pointermove" && !was) return settle();
       if (!was) return;
       //: A wheel's own hold wakes it at its end (`atlasTailCalm.scroll.end`), and a pointer move waits a moment for one: a
       //: hand that moves and then wheels finds the rest pose still held, so the hold swaps in the rest's picture at once
