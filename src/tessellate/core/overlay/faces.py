@@ -221,6 +221,11 @@ def _skin(patch: Any, cx: float, cy: float) -> tuple[int, int, int, int]:
     return (px[0], px[1], px[2], 255)
 
 
+#: The drawn head rectangles by face and what is under them (`draw`), most recent last.
+_HEADS: dict[tuple, bytes] = {}
+HEADS_KEEP = 96
+
+
 def draw(
     spr: Any, name: str, base: sp.Frame, flip: bool, pose: tuple[float, float, float, float] | None, face: tuple[str, int],
     plain: sp.Frame | None = None,
@@ -245,14 +250,24 @@ def draw(
     right, bottom = min(base.width, int(cx + pad)), min(base.height, int(cy + 26 * k))
     if right <= left or bottom <= top:
         return base
-    whole = Image.frombytes("RGBA", (base.width, base.height), base.bgra, "raw", "BGRa")
-    patch = whole.crop((left, top, right, bottom)).resize(((right - left) * UP, (bottom - top) * UP), Image.Resampling.LANCZOS)
-    g = ImageDraw.Draw(patch)
-    _features(g, patch, ((cx - left) * UP, (cy - top) * UP), k * UP, look, f, flip, SHUT[int(shut)] if shut.isdigit() else 0.0)
-    here = patch.resize((right - left, bottom - top), Image.Resampling.LANCZOS)
-    done = whole.crop((left, top, right, bottom))
-    done.alpha_composite(here)
-    return _splice(base, sp.premultiplied_bgra(sp.clear_faint_alpha(done)), left, top, right, bottom)
+    # Only the head's rectangle is read, drawn and written back, and the result is kept by what is under it: a wisp flow moves
+    # the lower body every tick but never the head, so the 4x patch (two LANCZOS resizes and the strokes) is built once.
+    width = right - left
+    stride = base.width * 4
+    crop = b"".join(base.bgra[(top + y) * stride + left * 4:(top + y) * stride + right * 4] for y in range(bottom - top))
+    key = (face, flip, round(cx, 3), round(cy, 3), round(k, 4), width, bottom - top, hash(crop))
+    rows = _HEADS.pop(key, None)
+    if rows is None:
+        done = Image.frombytes("RGBA", (width, bottom - top), crop, "raw", "BGRa")
+        patch = done.resize((width * UP, (bottom - top) * UP), Image.Resampling.LANCZOS)
+        g = ImageDraw.Draw(patch)
+        _features(g, patch, ((cx - left) * UP, (cy - top) * UP), k * UP, look, f, flip, SHUT[int(shut)] if shut.isdigit() else 0.0)
+        done.alpha_composite(patch.resize((width, bottom - top), Image.Resampling.LANCZOS))
+        rows = sp.cleared_bgra(done)
+    _HEADS[key] = rows
+    while len(_HEADS) > HEADS_KEEP:
+        del _HEADS[next(iter(_HEADS))]
+    return _splice(base, rows, left, top, right, bottom)
 
 
 def _features(g: Any, patch: Any, at: tuple[float, float], u: float, look: Look, f: float, flip: bool, shut: float = 0.0) -> None:

@@ -312,6 +312,17 @@ def _spec_of(name: str) -> Any:
 #: Prop layers kept (L-general-72): the supersampled draw and its resize took 21 ms at dpi 192, redone on most act
 #: ticks because a picture is also its figure frame and face; the layer depends only on the prop and the box.
 LAYER_KEEP = 32
+#: The box a prop is placed by moves with the wisps' flow (the drawn box's sides and foot change on most ticks), and a layer
+#: keyed by the exact box was rebuilt each time (30 to 55 ms a tick at dpi 192, the slow acts of L-ui-modernisation-387):
+#: its sides and foot are steadied to this share of the figure's height, the head's top (which flow never moves) as it is.
+STEADY = 24
+
+
+def _steady_box(box: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    """`box` with its sides and foot rounded to 1/`STEADY` of its height, so a flowing frame reuses one prop layer."""
+    lx, t, r, b = box
+    q = max(1, (b - t) // STEADY)
+    return (lx // q * q, t, -(-r // q) * q, -(-b // q) * q)
 _LAYERS: dict[tuple, Any] = {}
 
 
@@ -367,11 +378,11 @@ def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     spec = _spec_of(name)
     if spec is None or frame.box[2] <= frame.box[0]:
         return frame
-    lx, t, r, b = frame.box
+    lx, t, r, b = _steady_box(frame.box)
     h = max(1.0, float(b - t))
     m = int(h * ROOM)  # the canvas grows so a line, a plant or a sky is never cut at the picture's edge (the window keeps its place)
     cw, ch = frame.width + 2 * m, frame.height + 2 * m
-    layer = _layer(spec, prop, flip, (frame.width, frame.height, frame.box), m)
+    layer = _layer(spec, prop, flip, (frame.width, frame.height, (lx, t, r, b)), m)
     whole = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     whole.paste(Image.frombytes("RGBA", (frame.width, frame.height), frame.bgra, "raw", "BGRa"), (m, m))
     if spec.under:
@@ -380,7 +391,8 @@ def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     else:
         done = whole
         done.alpha_composite(layer)
-    return sp.Frame(cw, ch, sp.premultiplied_bgra(sp.clear_faint_alpha(done)), frame.pad_x + m, frame.pad_y + m, (lx + m, t + m, r + m, b + m))
+    fl, ft, fr, fb = frame.box
+    return sp.Frame(cw, ch, sp.cleared_bgra(done), frame.pad_x + m, frame.pad_y + m, (fl + m, ft + m, fr + m, fb + m))
 
 
 def _book(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:

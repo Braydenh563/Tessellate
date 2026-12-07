@@ -200,6 +200,18 @@ def _drawn_box(image: Any) -> tuple[int, int, int, int]:
     return tuple(box) if box else (0, 0, image.size[0], image.size[1])  # type: ignore[return-value]
 
 
+_FAINT_LUT = [0 if a < ALPHA_FLOOR else a for a in range(256)]
+
+
+def cleared_bgra(image: Any) -> bytes:
+    """`premultiplied_bgra(clear_faint_alpha(image))` without the composite: premultiplying already zeroes the colour of a
+    cleared pixel, so the per-frame pictures (a pose, a face, a prop) skip a full-canvas copy and paste."""
+    alpha = image.getchannel("A").point(_FAINT_LUT)
+    image = image.copy()
+    image.putalpha(alpha)
+    return image.tobytes("raw", "BGRa")
+
+
 def premultiplied_bgra(image: Any) -> bytes:
     """An RGBA image as premultiplied BGRA bytes (Pillow's raw `BGRa`)."""
     return image.convert("RGBA").tobytes("raw", "BGRa")
@@ -478,8 +490,10 @@ class SpriteSet:
             a, b = mid + (0 - mid - shift) / sx, mid + (w - mid - shift) / sx
             mesh.append(((0, y0, w, y1), (a, sy0, a, sy1, b, sy1, b, sy0)))
         warped = image.transform((w, h), Image.Transform.MESH, mesh, Image.Resampling.BILINEAR)
-        clear = clear_faint_alpha(warped)
-        return Frame(w, h, premultiplied_bgra(clear), box=_drawn_box(clear))
+        alpha = warped.getchannel("A").point(_FAINT_LUT)
+        warped.putalpha(alpha)
+        box = alpha.getbbox()
+        return Frame(w, h, premultiplied_bgra(warped), box=tuple(box) if box else (0, 0, w, h))
 
     def flow_scale(self, width: float) -> float:
         """Picture px per flow px for a frame `width` wide: the stand's own size, times the look's `FLOW_LOOK_GAIN`."""
@@ -525,10 +539,11 @@ class SpriteSet:
         mesh = [((a - cx0, b - cy0, c - cx0, d - cy0), q) for (a, b, c, d), q in mesh]
         warped = image.transform((cx1 - cx0, cy1 - cy0), Image.Transform.MESH, mesh, Image.Resampling.BILINEAR)
         warped = _glint(warped, flow, (left - cx0, top - cy0, right - cx0, feet - cy0))
-        clear = clear_faint_alpha(warped)
+        alpha = warped.getchannel("A").point(_FAINT_LUT)  # the halo guard; the colour of a cleared pixel dies in the premultiply
+        warped.putalpha(alpha)
         canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        canvas.paste(clear, (cx0, cy0))
-        bbox = clear.getchannel("A").point(lambda a: 255 if a >= ALPHA_FLOOR else 0).getbbox()
+        canvas.paste(warped, (cx0, cy0))
+        bbox = alpha.getbbox()
         box = (bbox[0] + cx0, bbox[1] + cy0, bbox[2] + cx0, bbox[3] + cy0) if bbox else (0, 0, w, h)
         return Frame(w, h, premultiplied_bgra(canvas), box=box)
 
@@ -804,17 +819,21 @@ def flow_offsets(flow: tuple[int, ...], edges: list[float], rows: list[int], box
     half = max(1.0, (right - left) / 2)
     mid = (left + right) / 2
     waist = top + (feet - top) * FLOW_WAIST
+    cols = []  # what a strand column needs whatever the row: one pass over the columns, not one per row (the frame's biggest loop)
+    for j, x in enumerate(edges):
+        near = [flow[k * FLOW_FIELDS:(k + 1) * FLOW_FIELDS] for k in (j - 1, j) if 0 <= k < bands]
+        tip, middle, rise = (sum(n[f] for n in near) / len(near) / FLOW_Q * scale for f in range(3))
+        lead, curve = 4 * middle - tip, 2 * tip - 4 * middle  # v(u) = lead u + curve u^2: 0, middle, tip at 0, 1/2, 1
+        top_free = _smooth((abs(x - mid) / half - FLOW_TORSO_CORE[0]) / (FLOW_TORSO_CORE[1] - FLOW_TORSO_CORE[0]))
+        cols.append((lead, curve, rise, top_free, FLOW_RIBBON * top_free * (lead / 2 + curve / 4)))
     out = []
+    span = max(1.0, feet - waist)
     for y in rows:
-        u = max(0.0, min(1.0, (y - waist) / max(1.0, feet - waist)))
+        u = max(0.0, min(1.0, (y - waist) / span))
         below = y > waist
         line = []
-        for j, x in enumerate(edges):
-            near = [flow[k * FLOW_FIELDS:(k + 1) * FLOW_FIELDS] for k in (j - 1, j) if 0 <= k < bands]
-            tip, middle, rise = (sum(n[f] for n in near) / len(near) / FLOW_Q * scale for f in range(3))
-            lead, curve = 4 * middle - tip, 2 * tip - 4 * middle  # v(u) = lead u + curve u^2: 0, middle, tip at 0, 1/2, 1
-            top_free = _smooth((abs(x - mid) / half - FLOW_TORSO_CORE[0]) / (FLOW_TORSO_CORE[1] - FLOW_TORSO_CORE[0]))
-            ribbon = FLOW_RIBBON * top_free * (1 - u) * (lead / 2 + curve / 4)
+        for lead, curve, rise, top_free, ribbon_k in cols:
+            ribbon = ribbon_k * (1 - u)
             dy = rise * u + 0.3 * rise * top_free * (1 - u)
             dx = lead * u + curve * u * u + ribbon if below else ribbon
             if room is not None:

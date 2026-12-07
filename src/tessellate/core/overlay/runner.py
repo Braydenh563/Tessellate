@@ -417,8 +417,9 @@ class OverlayRunner:
         if ms < SLOW_TICK_MS or engine is None or now - self._slow_logged < SLOW_TICK_EVERY:
             return
         self._slow_logged = now
-        reads = ", ".join(f"{name} {took:.0f} ms" for name, took in self._tick_reads if took >= 1.0) or "none"
-        logger.info("overlay: a slow tick, %.0f ms in state %s (timed reads: %s; the rest is the engine and the draw)", ms, engine.state, reads)
+        present = sum(took for name, took in self._tick_reads if name == "present")  # draw nests the present: shown apart
+        reads = ", ".join(f"{name} {took - present if name == 'draw' else took:.0f} ms" for name, took in self._tick_reads if took >= 1.0) or "none"
+        logger.info("overlay: a slow tick, %.0f ms in state %s (timed parts: %s; engine = the engine's update, draw = building the picture, present = handing it to the window; the rest is the tick's own bookkeeping)", ms, engine.state, reads)
 
     def _system(self, kind: str, now: float, pointer: tuple[int, int]) -> int | None:
         engine = self.engine
@@ -456,7 +457,8 @@ class OverlayRunner:
                 self._screen_events(now)
         if kind not in ("tick", "display", "taskbar"):
             return None
-        return self._apply(engine.update(now, pointer))
+        out = timed(self, "engine", engine.update, now, pointer)
+        return timed(self, "draw", self._apply, out)
 
     def _aloft(self, engine: eng.Engine, now: float) -> bool:
         """In a fall or a throw's flight, for at most `AIR_DEFER` s: the window list (EnumWindows and a query on each of the
@@ -961,7 +963,7 @@ class OverlayRunner:
                     self._blend = None
                 else:
                     shown, more = mixed, True
-        host.present(shown.bgra, shown.width, shown.height, out.x - shown.pad_x, out.y - shown.pad_y)
+        timed(self, "present", host.present, shown.bgra, shown.width, shown.height, out.x - shown.pad_x, out.y - shown.pad_y)
         self._last_pos = (out.x, out.y)
         return more
 
