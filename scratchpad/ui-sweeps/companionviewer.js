@@ -71,16 +71,16 @@ const tag = `${process.env.KIND || "atlas"}${process.env.REDUCED ? "-reduced" : 
     await page.waitForTimeout(250);
   }
   // Its eyes on the pointer, left and then right of it. The look is written on the parts that read it
-  // (`nameMarkBuddyAim.readers`: the lids, the head, the eyes), not on #nm-buddy.
+  // (`nameMarkBuddyAim.reads`: the eyes' turn on the irises, the head's on the lids), not on #nm-buddy.
   const face = opened.face || [700, 300, 140, 200];
   const cx = face[0] + face[2] / 2;
   const cy = face[1] + face[3] * 0.3;
   await page.mouse.move(cx - 220, cy);
   await page.waitForTimeout(700);
-  const exLeft = await page.evaluate(() => getComputedStyle(document.querySelector("#nm-buddy .atl-layer-lids") || document.querySelector("#nm-buddy").querySelector(nameMarkBuddyAim.readers)).getPropertyValue("--nmb-ex"));
+  const exLeft = await page.evaluate(() => getComputedStyle(document.querySelector("#nm-buddy .nm-atlas .atl-iris") || document.querySelector("#nm-buddy").querySelector(nameMarkBuddyAim.readers)).getPropertyValue("--nmb-ex"));
   await page.mouse.move(cx + 220, cy + 10);
   await page.waitForTimeout(700);
-  const exRight = await page.evaluate(() => getComputedStyle(document.querySelector("#nm-buddy .atl-layer-lids") || document.querySelector("#nm-buddy").querySelector(nameMarkBuddyAim.readers)).getPropertyValue("--nmb-ex"));
+  const exRight = await page.evaluate(() => getComputedStyle(document.querySelector("#nm-buddy .nm-atlas .atl-iris") || document.querySelector("#nm-buddy").querySelector(nameMarkBuddyAim.readers)).getPropertyValue("--nmb-ex"));
   await page.screenshot({ path: `${OUTDIR}/buddy-viewer-${tag}-alive.png` });
   // A poke.
   await page.evaluate(() => document.querySelector("#nm-buddy .nm-buddy-face").click());
