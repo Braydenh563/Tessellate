@@ -627,7 +627,7 @@
     //: **Petted** (round 5): the pointer resting on it for a second, not
     //: pressing, gets a happy wiggle; not more than once in fifteen seconds.
     let pet = 0;
-    let notice = 0; // the brighten's wait (`NMB_NOTICE_MS`)
+    let notice = 0, noticed = null; // the brighten's wait (`NMB_NOTICE_MS`), and the brighten it holds
     const unpet = () => [pet, notice].forEach(clearTimeout) || (pet = notice = 0);
     face.addEventListener("pointerenter", (event) => {
       nameMarkBuddyNameProps(buddy, face);
@@ -639,7 +639,7 @@
       if (nmb.visit && Date.now() - nmb.visit.at < NMB_VISIT_SETTLE_MS) return;
       unpet();
       const brighten = () => nmb.afterClean(() => { if (face.matches(":hover")) nameMarkBuddyHover(0); });
-      notice = setTimeout(brighten, NMB_NOTICE_MS);
+      notice = setTimeout(brighten, NMB_NOTICE_MS); noticed = brighten;
       pet = setTimeout(() => {
         pet = 0;
         if (!face.matches(":hover")) return;
@@ -652,7 +652,7 @@
       }, NMB_PET_MS);
     });
     face.addEventListener("pointerleave", unpet);
-    face.addEventListener("pointerdown", unpet);
+    face.addEventListener("pointerdown", () => [notice && noticed, unpet()][0]?.()); // a press is no pass: hello now (companionlife, #222)
     //: **Rubbed**: the pointer back and forth over it, not pressing
     //: (`nameMarkBuddyRubbed`); in the large view too.
     //: The strokes are judged once a frame, not on every move (INBOX 1698-lag, the owner's log: a
