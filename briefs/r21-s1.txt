@@ -1,0 +1,36 @@
+You are a worker session for the Tessellate hub (session_01NKjURszfoF5W6L8nMwvYuD). The hub merges your branch; you never open a PR and never merge anything.
+
+Start: read CLAUDE.md, `.claude/skills/orient/agent_common.md`, then run the `orient` skill. Base is the hub head (see the session start revision) (already checked out). Fix ONLY the LEDGER rows below; the row text and the audit evidence are pasted here because the audit files are not in the repo (some rows may not be in your LEDGER copy yet).
+
+Rules:
+- Context is the limit: grep then read line ranges, never whole large files; keep tool output short (pipe through head, grep -E '^FAILED|^E '). Earlier workers stopped after one row by reading too much.
+- Per row: reproduce first (drive the app per CLAUDE.md section 5, or a failing test), write the test first, fix, measure, one commit per row. Commit message starts "<row id>: " and its body ends with exactly one line per row: "Closes <row id>: <measured evidence>" (a number, before and after) when the whole row is done, or "Partial <row id>: <what is left>" when it is not. A row that cannot be done gets "Open <row id>: <reason>" in your final report, nothing else.
+- Do NOT edit docs/roadmap/LEDGER.md, HISTORY.md, HANDOVER.md, INBOX.md, CHANGELOG.md, README.md or docs/CODEMAP.md: the hub writes those at merge (so ignore test_codemap_fresh, test_ledger and test_readme_freshness).
+- Tests: targeted only, serially: `PYTHONPATH=src timeout 115 python3 -m pytest -q -p no:cacheprovider <files>`; never the full suite, never `-n`. Also run ruff on changed .py, `node --check` on changed .js, and these ratchets before each push: tests/test_js_function_size.py tests/test_complexity*.py tests/test_file_size*.py tests/test_global_scope*.py tests/test_manual_parity.py tests/test_help_controls.py tests/test_source_text_docstrings.py tests/test_css_braces.py tests/test_style_scale*.py tests/test_ui_recipes.py.
+- Run each targeted test and the ratchets once at base before your first change: whatever fails there is the hub's (a gate-repair agent owns it), do not make it worse.
+- These rows are new (filed from the deep audit); close each one: the owner wants nothing left open. A missing decision is not a blocker: take the recommendation in the row (standing order 3) and say so in the commit. A perf gate missed at 4x CPU means find and remove the cost (profile with the Performance domain over CDP, then fix the biggest self-time), not report it.
+- Never weaken a test, never xfail, never raise a seed, cap or lint, no `!important`. New UI from docs/DESIGN.md recipes. Help moves with the UI (standing order 13). Copy: sentence case, no em-dashes, no exclamation marks.
+- No model ids in commits or code. Keep any personal details out of commits.
+- Push to your own branch (the session's outcome branch) after every two or three commits: `git push -u origin HEAD:<your branch>`, retry 4 times on network errors. No CI wait is needed; the hub gates.
+- At 150k context, or when every row is done: push, then end with a five-line report: closed rows with their numbers, open rows with reasons, failing tests with commands.
+
+
+Your rows:
+
+L-general-172 (general, M): README screenshots retaken on the current head, framed in one consistent presentation style. Owner 2026-12-07, verbatim: "all the screenshots on the readme need updating and they also need the same aesthetic style as well. make them impressive".
+
+Exception to the rules above for this row only: you MAY edit README.md (alt text and widths of the screenshot <img> tags only) and the files in docs/screenshots/. Keep every file name and the .png format (tests/test_readme_freshness.py:80 and tests/test_docs_site.py:102-119 read them).
+
+What exists (read these, do not rebuild): scratchpad/ui-sweeps/readmeshots.js (552 lines: takes all 25 shots, dark, 1440x900 at 1x, ONLY=/SKIP= env, fake answer server for ask/chat, theme-split, atlas, phone), scratchpad/ui-sweeps/seed-showcase.py (the demo notebook). The current shots (retaken 2026-12-06) are flat window grabs on no backdrop; the app has changed since (sub-tab underline, callout chip, acts that open what they made).
+
+The style (decided, standing order 3; apply to all 25 identically):
+1. Capture each view as now (seeded notebook, dark theme, 1440x900 CSS), but at deviceScaleFactor 2 for crisp text.
+2. Compose every capture in one presentation frame, rendered by Playwright from a small HTML page (no new dependencies; add the compositor to readmeshots.js or a sibling file): the capture inside a window with 12px radius, a 1px hairline border and a soft layered drop shadow, centred on a backdrop with equal padding on every side. The backdrop is a quiet gradient built from the app's OWN accent and surface colour tokens (read them from :root in the dark theme with getComputedStyle; do not invent colours), optionally a faint tessellated tile pattern at low opacity. Same backdrop, padding, radius, shadow and output size on every 1440x900 shot.
+3. phone.png: the same backdrop, the capture in a rounded phone-shaped frame. atlas.png: Atlas on the same backdrop, square. theme-split.png: the split view inside the same frame.
+4. Output files at 1700px wide (the README shows them at 850, so 2x), each under 400 KB: quantise with Pillow (Image.quantize with a good palette, or convert via an adaptive palette) and measure. If a shot cannot get under 400 KB at 1700 wide, step the width down to the largest that does and record it.
+5. Stage every view at its best: populated (no empty state except chat-empty.png), no toasts, tours, banners, focus rings, hover leftovers, stray scrollbars, "..." truncation where avoidable or the notification badge counts that look like noise (e.g. the "37" bubble on the Notes header); a sensible selection or open item where it explains the feature (as notes.png shows Connections). Fix the seed or the staging steps, never the app, to get there. If you find a real app bug while staging, fix it with a test in its own commit ("L-general-172: " prefix still) and name it in the report.
+6. Update each <img> alt text in README.md to describe what the new shot shows (sentence case, no em-dashes, no exclamation marks).
+
+Measure before claiming (CLAUDE.md section 5): for each file print dimensions and KB; sample the four corner pixels of every framed 1440x900 shot with scratchpad/pngpixel.py and show they are identical across files (same backdrop); zero console errors during the run. Look at every final image yourself (Read the PNG) and retake any that is not impressive. Commit per batch of shots; push.
+
+Run: `bash scratchpad/ui-sweeps/serve.sh 8861 $SCRATCH/sh861`, seed with seed-showcase.py, then readmeshots.js per its header (run it in the background: Bash times out at 120s). Targeted tests: tests/test_readme_freshness.py tests/test_docs_site.py.
