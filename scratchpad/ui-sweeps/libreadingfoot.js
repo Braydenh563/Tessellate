@@ -168,10 +168,14 @@ async function openLibrary(page, subtab) {
     if (!tile) return null;
     const chip = tile.querySelector('.library-image-text-chip');
     const fold = tile.querySelector('.library-image-reading');
+    // Same tile before and after: other cards (other sweeps' seeds) sit in
+    // other grid rows and may be taller, so the last card is not the baseline.
+    const before = Math.round(tile.getBoundingClientRect().height * 10) / 10;
     if (fold) fold.open = true;
     const fields = tile.querySelector('.library-image-fields');
     return {
       opensADialog: Boolean(chip),
+      before,
       card: Math.round(tile.getBoundingClientRect().height * 10) / 10,
       rows: eval(walk)(fields),
       provenanceOnFace: Boolean(
@@ -194,8 +198,8 @@ async function openLibrary(page, subtab) {
   );
   check(
     'images: asking for the text does not grow the card',
-    Boolean(opened) && Math.abs(opened.card - cards[cards.length - 1].card) < 1,
-    opened ? `${cards[cards.length - 1].card} -> ${opened.card}` : 'no card with a reading'
+    Boolean(opened) && Math.abs(opened.card - opened.before) < 1,
+    opened ? `${opened.before} -> ${opened.card}` : 'no card with a reading'
   );
 
   // The capability the chip must not have taken with the fold: correcting a
