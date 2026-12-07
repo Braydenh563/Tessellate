@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13246, test files 3947, tests 27917, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13246, test files 3947, tests 27918, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9597)
 
@@ -1987,24 +1987,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1015 |
-| `atlasCornerCovered` | frontend/js/atlas-life.js:555 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1017 |
+| `atlasCornerCovered` | frontend/js/atlas-life.js:557 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:508 |
 | `atlasIdleTimed` | frontend/js/atlas-life.js:504 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1325 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1300 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1327 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1302 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
-| `atlasTailCalm` | frontend/js/atlas-life.js:702 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:951 |
+| `atlasTailCalm` | frontend/js/atlas-life.js:704 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:953 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
-| `atlasTailFrame` | frontend/js/atlas-life.js:558 |
+| `atlasTailFrame` | frontend/js/atlas-life.js:560 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
 | `atlasTailPick` | frontend/js/atlas-life.js:456 |
-| `atlasTailRest` | frontend/js/atlas-life.js:910 |
+| `atlasTailRest` | frontend/js/atlas-life.js:912 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:929 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:931 |
 
 ### frontend/js/atlas-looks.js (4)
 
@@ -34587,7 +34587,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27917)
+## Tests (27918)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34741,7 +34741,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_fem_1696.py | 4 |
 | tests/test_atlas_flat_251.py | 10 |
 | tests/test_atlas_frame_reads.py | 11 |
-| tests/test_atlas_idle_cost_1031.py | 10 |
+| tests/test_atlas_idle_cost_1031.py | 11 |
 | tests/test_atlas_idle_frames_95.py | 9 |
 | tests/test_atlas_idle_writes_1114.py | 2 |
 | tests/test_atlas_laugh_end_l184.py | 2 |

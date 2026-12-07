@@ -521,15 +521,17 @@
     const run = { last: 0, start: 0, n: 0, sum: 0, long: 0 };
     const step = (t) => {
       if (document.hidden || document.querySelector("#nm-buddy.nm-buddy-dragging")) return;
-      //: A frame counts while the figure moves (or idles); a walk that ends mid-look leaves the rest out.
-      if (run.last && (idle ? atlasIdleTimed() : document.querySelector(ATLAS_MOVING))) {
+      //: A frame counts while the figure moves (or idles). **A look ends when that does** (companionperf, CI 0f37f1b69: atlas
+      //: idle +0.265 ms a frame against 0.2): the entrance's act ended mid-look and the loop ran on into the rest's quiet.
+      const on = idle ? atlasIdleTimed() : !!document.querySelector(ATLAS_MOVING);
+      if (run.last && on) {
         run.n += 1;
         run.sum += t - run.last;
         if (t - run.last > 32) run.long += 1;
       }
       run.last = t;
       run.start = run.start || t;
-      if (t - run.start < 3000) {
+      if (on && t - run.start < 3000) {
         next();
         return;
       }
