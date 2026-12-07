@@ -405,13 +405,6 @@ function evidenceSwitchReset() {
   evidenceChecksKnown = null;
 }
 
-//: A live paint holds back a half-written token.
-function holdPictureTokens(text) {
-  const clean = String(text ?? "").replace(PICTURE_TOKEN, "");
-  const tail = clean.match(/\[[^\]\n]{0,14}$/);
-  return tail && "[picture 9.9]".startsWith(tail[0].toLowerCase().replace(/\d+/g, "9")) ? clean.slice(0, tail.index) : clean;
-}
-
 //: **What the Ask tab draws under an answer** (CHAT_PLAN Phase 3, decision 8:
 //: "Ask = Chat in single-turn mode"). Three components, none of them written
 //: for this surface: `renderRelatedElsewhere`, `chatSourcesPanel` and the
