@@ -24,10 +24,44 @@ async function quitApp() {
     // is not: another device is told why, and the app goes on running.
     if (error?.status === 403) return toast(error.message, true);
   }
-  document.body.innerHTML =
-    '<div class="farewell">' +
-    "<h1>Tessellate has stopped.</h1>" +
-    "<p>Your notes are saved. You can close this tab.</p></div>";
+  showFarewell();
+}
+//: The page the app leaves behind (the owner, 2026-12-07: "make this page look nicer"). The lock card's recipe and
+//: the app's mark, on the page surface with no wash (`html.is-farewell`, 07-whiteboard-misc.css). Layers parked on
+//: <html> (the companion's band, the measuring div) outlive a body swap, so they go too.
+function showFarewell() {
+  const root = document.documentElement;
+  for (const node of [...root.children]) if (node !== document.head && node !== document.body) node.remove();
+  root.classList.add("is-farewell");
+  const main = document.createElement("main");
+  main.className = "farewell";
+  main.setAttribute("aria-labelledby", "farewell-title");
+  const card = document.createElement("div");
+  card.className = "card farewell-card";
+  const mark = document.createElement("div");
+  mark.className = "emblem farewell-emblem";
+  mark.setAttribute("aria-hidden", "true");
+  const heading = document.createElement("h1");
+  heading.id = "farewell-title";
+  heading.tabIndex = -1;
+  heading.textContent = "Tessellate has stopped";
+  const saved = document.createElement("p");
+  saved.textContent = "Your notes are saved.";
+  const again = document.createElement("p");
+  again.className = "muted";
+  again.textContent = "To start it again, open its shortcut, or run start-desktop or start from the install folder.";
+  const hint = document.createElement("p");
+  hint.className = "muted farewell-hint";
+  hint.textContent = "You can close this tab.";
+  card.append(mark, heading, saved, again, hint);
+  main.append(card);
+  //: The app's own sheets (01 to 10) are linked at the end of <body> (index.html), so a bare swap of the body
+  //: drops them, which is why the old page had no styles at all. They stay, with the mark's template.
+  for (const node of [...document.body.children]) if (!node.matches('link[rel="stylesheet"], style, template')) node.remove();
+  document.body.append(main);
+  document.title = "Tessellate stopped";
+  renderEmblem(mark, 76, { animate: false });
+  heading.focus({ preventScroll: true });
 }
 // ROADMAP item C: "several extras only take effect on restart and the app
 // says so without offering one." This is that offer, a plain restart, not
