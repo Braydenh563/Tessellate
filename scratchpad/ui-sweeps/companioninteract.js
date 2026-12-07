@@ -23,8 +23,9 @@ const { boot } = require('./lib.js');
   await page.mouse.move(100, 100);
   let f = await faceMid();
   await page.mouse.move(f[0], f[1], { steps: 4 });
-  // Until the pat has landed (its wiggle is short, so a fixed wait can miss it on a loaded machine).
-  await page.waitForFunction(() => nmb.act === 'wiggle', null, { timeout: 3000 }).catch(() => {});
+  // Until the pat has landed (its wiggle is short, so a fixed wait can miss it on a loaded machine; on CI
+  // slice 3, 2026-12-07, it landed after 3 s, during the second pass below, which then read as a second pet).
+  await page.waitForFunction(() => nmb.act === 'wiggle', null, { timeout: 8000 }).catch(() => {});
   // A face drawn from a name wears `data-expr` happy; Atlas has no `data-expr` (its face is its mood, and
   // a pet's happy is its mood, L-ui-modernisation-101), so its pet reads as the wiggle on the figure.
   const pet = await page.evaluate(() => { const b = document.getElementById('nm-buddy'); return { act: nmb.act, wiggle: b.classList.contains('nmb-act-wiggle'), atlas: !!b.querySelector('.nm-atlas'), expr: b.dataset.expr || '' }; });

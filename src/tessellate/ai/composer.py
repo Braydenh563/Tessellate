@@ -85,7 +85,7 @@ import re
 from datetime import date, datetime
 
 from tessellate.ai import act_registry, cite_marks, composer_ack, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
-from tessellate.ai import recognise as rec
+from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _SHAPE_RULES, _guessing_recent, _holds, _stem, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
@@ -724,7 +724,8 @@ def _fill_by_shape(out: "_Answer", p, shape: str, question: str, terms: list, ty
     """Write the answer the shape asks for; the (possibly changed) shape and a
     result only when there is nothing to say."""
     if shape == "recent":
-        _newest(out, views_list, guessing=_guessing_recent(question))
+        asked = note_recency.recency(question)  # "the last 7 notes I wrote" lists seven, not five (the owner, 2026-12-07)
+        _newest(out, views_list, guessing=_guessing_recent(question), limit=asked.count if asked and asked.said_count else 5)
         return shape, None
     sides = compare_sides(question) if shape == "compare" else None
     versus = None if sides else composer_versus.which_one(question, views_list, out.today, _stem)
