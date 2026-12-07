@@ -534,7 +534,10 @@ const GRAPH_FIT_OVER_SHARE = 0.08;
 //: The camera that puts `box` (world units: minX, maxX, minY, maxY) in the
 //: middle of the free part of a `width` x `height` map. `insets` are the
 //: overlays' depth on each edge and `over` the drawing's overhang past the
-//: box (names), both in screen pixels, so neither scales with the zoom. The
+//: box (names), both in screen pixels, so neither scales with the zoom.
+//: The scale takes only the capped overhang (`GRAPH_FIT_OVER_SHARE`), but the frame is centred on
+//: the true one (L-graph-55: a 147 px name capped at 101 left 247 / 296 free at 1280x800), so a name
+//: too long to fit is clipped by the same amount on both sides, never on one. The
 //: floor is the fix for "zooms out like crazy": no single outlier can push
 //: the whole map below a still-readable scale.
 function graphFitFrame(box, width, height, insets = null, over = null) {
@@ -554,8 +557,8 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
   const cy = edge(insets, "top") + freeH / 2;
   return {
     k,
-    x: cx - ((box.minX + box.maxX) * k + hang("right") - hang("left")) / 2,
-    y: cy - ((box.minY + box.maxY) * k + hang("bottom") - hang("top")) / 2,
+    x: cx - ((box.minX + box.maxX) * k + edge(over, "right") - edge(over, "left")) / 2,
+    y: cy - ((box.minY + box.maxY) * k + edge(over, "bottom") - edge(over, "top")) / 2,
   };
 }
 
