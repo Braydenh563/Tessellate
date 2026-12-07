@@ -580,7 +580,7 @@
 
   async function graphShowSwitched(event) {
     const box = event.currentTarget;
-    const shown = () => `${GC.s.nodes.length}:${GC.s.edges.length}`;
+    const shown = () => `${gcTab.nodes.length}:${gcTab.edges.length}`;
     const before = shown();
     await renderGraph();
     if (event.isTrusted && box.checked && GRAPH_SHOW_NONE[box.id] && before === shown()) toast(GRAPH_SHOW_NONE[box.id], "info");
