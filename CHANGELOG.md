@@ -35,6 +35,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Graph: a note under a resting pointer stops drawing (L-graph-54). With arrows on, the spark along the pointed-at note's links asked for a frame forever, and the 300-frame cap never came because the hover's composed frame zeroed the count each frame: 29 to 59 draws/s for 20 s on 41 notes. The spark now plays one lap per hover and the composer keeps the count: 22 frames after the hover, then 0 draws/s; a spark forced never to end stops after 306 frames (`tests/test_graph_hover_settles.py`).
 - Graph: a fit with the minimap open is centred again. The minimap was kept clear as a full-height left column, so the map sat right (41 notes at 2000x1180: dots 707 px from the left edge against 358 from the right); now only the dots that would land under its rectangle move, by framing a little smaller about the centre or below its band, and the fit reads 425 against 425 with names, no dot under the minimap, the same as with it off (`tests/test_graph_fit_corner.py`).
 - No-model answers no longer turn a note that opens with a list of adjectives ("Refined, non-corny pickup lines") into something you did ("You refined, ...") (L-chat-379).
 - companionsmooth sweep: opt-in `SMOOTH_TRACE=1` writes a Chrome trace (animation compositeFailed bits, scroll events) beside the sweep log, `THROTTLE` and `SMOOTH_ARGS` reproduce a slow runner (L-general-173); locally the rider rides on the compositor and 3 runs each at 4x and 6x throttle read offShare 0.

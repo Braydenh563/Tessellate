@@ -573,7 +573,10 @@
         s.drawAsking = false;
       }
     } else if (!moving) {
-      s.selfFrames = 0;
+      //: Not while the hover's own frame asked for its next (L-graph-54): the drift's spark counted
+      //: itself in `gcFrameEnd`, and this zero wiped that count every frame, so the cap never came and a
+      //: note under a resting pointer drew 39 to 59 frames a second for as long as it rested there.
+      if (!s.drawQueued) s.selfFrames = 0;
       gcSceneWarm(s);
     }
     return true;

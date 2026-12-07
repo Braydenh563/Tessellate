@@ -359,10 +359,9 @@
     ctx.setLineDash([]);
     if (!over) gcDrawLeavingLines(ctx, s, performance.now());
     if (!over) s.sparksDrawn = sparks;
-    if (drift.length) {
-      GC.gcDrawDrift(ctx, drift, k);
-      f.fading = true;
-    }
+    if (drift.length && GC.gcDrawDrift(ctx, s, drift, k)) f.fading = true;
+    //: Off the note, its lap is spent: pointing at it again plays it again.
+    if (!layer && !drifting) s.driftFor = null;
     ctx.globalAlpha = 1;
 
     if (!layer) {
