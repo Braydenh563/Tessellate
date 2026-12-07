@@ -281,6 +281,15 @@ let evidenceViewCount = 0;
 //: the point gets one after its first citation. Three at most; run after the
 //: citations, on every surface that shows an answer.
 const PICTURE_TOKEN = /\[picture (\d{1,3})(?:\.(\d{1,2}))?\]/gi;
+
+//: A live paint holds back a half-written token. Here, not in capture-ask-more:
+//: the live renderer below calls it synchronously, and a lazy stub answers a
+//: first call with a promise (Chat streaming before Notes was ever opened).
+function holdPictureTokens(text) {
+  const clean = String(text ?? "").replace(PICTURE_TOKEN, "");
+  const tail = clean.match(/\[[^\]\n]{0,14}$/);
+  return tail && "[picture 9.9]".startsWith(tail[0].toLowerCase().replace(/\d+/g, "9")) ? clean.slice(0, tail.index) : clean;
+}
 const FIGURES_MAX = 3;
 const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
 

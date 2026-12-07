@@ -217,3 +217,13 @@ def test_the_model_hears_of_pictures_only_when_asked_about_one():
     asked = librarian.build_messages("show me the sketch of my to-do list", [note])
     assert "[picture 1]" not in str(plain)
     assert "[picture 1]" in str(asked)
+
+
+def test_hold_picture_tokens_is_not_a_lazy_stub():
+    """L-general-172: Chat streams through `liveMarkdownRenderer` before Notes
+    was ever opened; a lazy stub for this sync function answers with a promise
+    and every live paint threw "clean.startsWith is not a function"."""
+    ask = (JS / "capture-ask.js").read_text(encoding="utf-8")
+    assert "function holdPictureTokens(" in ask
+    lazy = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert '"holdPictureTokens"' not in lazy
