@@ -38,7 +38,9 @@ def test_open_work_has_no_second_home():
 
 def test_every_row_is_well_formed_and_unique():
     rows = ledger.rows(TEXT)
-    assert len(rows) > 0
+    #: An empty LEDGER is the finished state (2026-12-07, every row closed); what this guards is a parser
+    #: that reads no rows from a file that has them.
+    assert rows or not any(ln.startswith("- [") for ln in TEXT.splitlines()), "rows written but none parsed"
     ids = [r[0] for r in rows]
     assert len(ids) == len(set(ids)), "two LEDGER rows share an id"
     for rid, plan, status in rows:
