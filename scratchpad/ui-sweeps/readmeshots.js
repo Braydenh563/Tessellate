@@ -248,6 +248,16 @@ async function stage(page, shot) {
       });
       //: The layout settles over a few seconds; the shot is of it at rest.
       await page.waitForTimeout(7000);
+      await page.click('#graph-zoom-fit').catch(() => {});
+      await page.waitForTimeout(1500);
+      //: Compactness, from the graph's own node data: each dot's distance to
+      //: the nearest other dot; the largest must stay under 2.5x the median.
+      console.log('GRAPH', JSON.stringify(await page.evaluate(() => {
+        const ns = (typeof graphNodesRef !== 'undefined' && graphNodesRef) || [];
+        const d = ns.map((a) => Math.min(...ns.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))).sort((x, y) => x - y);
+        const med = d[Math.floor(d.length / 2)];
+        return { n: ns.length, median: Math.round(med), max: Math.round(d[d.length - 1]), ratio: +(d[d.length - 1] / med).toFixed(2) };
+      })));
       break;
     case 'activity':
       await libraryHome(page);
@@ -420,6 +430,7 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
   await tidy(page);
   const p = `${OUT}/${file}.png`;
   const seen = await audit(page);
+  seen.look = await page.evaluate(() => `${document.documentElement.dataset.theme || 'none'}/${getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()}`);
   const buf = await page.screenshot({ ...(clip ? { clip } : {}) });
   await frame(page.context().browser(), TOKENS, buf, p, kind);
   done.push({ file, ...seen });
