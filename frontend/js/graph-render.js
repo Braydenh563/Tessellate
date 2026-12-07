@@ -559,6 +559,29 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
   };
 }
 
+//: A centred `fit` whose dots (`nodes`, radius `rad`) would sit under the minimap (`insets.corner`,
+//: `gcFitInsets`) is drawn in about its own centre until they clear, or framed below (or above) the
+//: minimap's band, whichever is larger; left and right stay even either way. A side column is the last
+//: resort, for a map neither clears.
+function graphFitClear(fit, box, width, height, insets, over, nodes, rad) {
+  const c = insets?.corner;
+  const hits = (f) => nodes.some((n) => {
+    const x = f.x + n.x * f.k, y = f.y + n.y * f.k, r = rad(n) * f.k;
+    return x + r > c.left && x - r < c.right && y + r > c.top && y - r < c.bottom;
+  });
+  if (!c || !nodes?.length || !hits(fit)) return fit;
+  const sx = fit.x + fit.k * (box.minX + box.maxX) / 2, sy = fit.y + fit.k * (box.minY + box.maxY) / 2;
+  let shrunk = null;
+  for (let k = fit.k * 0.97; k >= 0.25 && !shrunk; k *= 0.97) {
+    const f = { k, x: sx - (k * (box.minX + box.maxX)) / 2, y: sy - (k * (box.minY + box.maxY)) / 2 };
+    if (!hits(f)) shrunk = f;
+  }
+  const side = (s, depth) => graphFitFrame(box, width, height, { ...insets, [s]: Math.max(insets[s] || 0, depth) }, over);
+  const band = c.top < height - c.bottom ? side("top", c.bottom) : side("bottom", height - c.top);
+  const best = [shrunk, hits(band) ? null : band].filter(Boolean).sort((a, b) => b.k - a.k)[0];
+  return best || (c.left < width - c.right ? side("left", c.right) : side("right", width - c.left));
+}
+
 //: **A phone does not fit a crowd into a thumbnail** (L-graph-52, audit graph #20: at 500 and 2,000
 //: notes the fit stopped at the 0.25 floor, median dot 1.9 px, a tap a guess). On a coarse pointer
 //: with more than `GRAPH_PART_MIN` notes the whole-map fit frames the densest window that fills the
@@ -631,6 +654,7 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   const crowd = tab && nodes.length === gcTab.nodes.length && nodes.length > GRAPH_PART_MIN && window.matchMedia?.("(pointer: coarse)")?.matches;
   const part = crowd && fit.k < GRAPH_PART_K * 0.5 ? graphDensestBox(nodes, width, height, insets) : null;
   if (part) fit = graphFitFrame(part, width, height, insets, over);
+  else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius);
   if (crowd && Boolean(part) !== Boolean(gcTab.fitPart)) {
     gcTab.fitPart = Boolean(part);
     if (part) toast("Showing part of the map. Zoom out to see every note.");
