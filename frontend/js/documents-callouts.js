@@ -101,7 +101,7 @@
   //: The editor a callout lives in: the document's, or a note box's (the Live
   //: decorations mount in both, so a chip clicked in a note box acts there).
   function docCalloutSurface(view) {
-    if (view && view !== docCmView && typeof noteSurfaceFor === "function") return noteSurfaceFor(view.dom);
+    if (view && view !== docCmView) return noteSurfaceFor(view.dom);
     return docSurface();
   }
 
