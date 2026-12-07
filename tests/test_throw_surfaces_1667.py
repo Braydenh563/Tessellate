@@ -54,4 +54,5 @@ def test_the_surfaces_are_read_before_any_write():
 
 def test_the_header_token_has_no_first_call_of_its_own():
     body = _body(app_js_text(), "function initHeaderHeightToken(")
-    assert body.rstrip().endswith("new ResizeObserver(write).observe(bar);")
+    #: Through the one resize phase's observer since L-ui-modernisation-396; still no call of its own.
+    assert body.rstrip().endswith("observeSize(bar, { read, write });")

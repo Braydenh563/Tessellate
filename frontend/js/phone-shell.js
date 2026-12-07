@@ -562,21 +562,21 @@ function initHeaderHeightToken() {
   //: of the zoom frame). In rem the zoom carries it, so a step whose measured
   //: height is the same bar within a pixel writes nothing.
   let written = 0;
-  const write = () => {
-    const h = Math.round(bar.getBoundingClientRect().height);
+  //: Read with every resize job's reads, written with their writes (prefs.js `observeSize`, L-ui-modernisation-396).
+  const read = () => [Math.round(bar.getBoundingClientRect().height), parseFloat(getComputedStyle(root).fontSize) || 16];
+  const write = ([h, em]) => {
     // Zero while the bar is display:none (the lock screen) would collapse
     // every sticky sidebar to the full window height and hand the sheet a
     // top of 0. Leave the stylesheet's value standing until there is a real
     // one to replace it with.
     if (!(h > 0)) return;
-    const em = parseFloat(getComputedStyle(root).fontSize) || 16;
     if (written && Math.abs(h - written * em) <= 1) return;
     written = h / em;
     root.style.setProperty("--header-h", `${Math.round(written * 1000) / 1000}rem`);
   };
   //: No first call of its own (INBOX 1667, `write` 132ms of forced layout at boot): an observer reports a new
   //: target at once, after the frame's layout, where the read is free; a direct call here was the page's first layout.
-  new ResizeObserver(write).observe(bar);
+  observeSize(bar, { read, write });
 }
 
 initHeaderHeightToken();
@@ -592,8 +592,8 @@ function initNotesSubtabHeightToken() {
   const page = $("tab-notes");
   if (!strip || !page || typeof ResizeObserver === "undefined" || strip.dataset.sized) return;
   strip.dataset.sized = "1";
-  const write = () => {
-    const box = strip.getBoundingClientRect().height;
+  const read = () => [strip.getBoundingClientRect().height, parseFloat(getComputedStyle(strip).marginBottom) || 0];
+  const write = ([box, gap]) => {
     //: The strip's own bottom margin counts: it is the gap the strip keeps
     //: below itself, and a bar that stopped at the strip's edge would touch it.
     //: Zero while the tab is hidden (the strip has no box at all then) would
@@ -604,7 +604,6 @@ function initNotesSubtabHeightToken() {
     //: changed on the page restyles the whole page (1,794 elements, 100 to
     //: 230ms at 4x on the Notes tab).
     if (!(box > 0)) return;
-    const gap = parseFloat(getComputedStyle(strip).marginBottom) || 0;
     const h = `${Math.round(box + gap)}px`;
     //: Written after this frame, for the next one to restyle: written here, in the
     //: observer's report, it restyled the page again in this frame and the
@@ -619,7 +618,7 @@ function initNotesSubtabHeightToken() {
   };
   //: No first call of its own: an observer reports a new target at once, and
   //: there the layout is clean (a direct read forced the page's first layout).
-  new ResizeObserver(write).observe(strip);
+  observeSize(strip, { read, write });
 }
 
 //: **Not at boot** (INBOX 1741: the hidden strip's first report cost 35 to 40ms at 4x on the

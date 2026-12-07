@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 3 | 0 | 0 | 0 | 3 |
+| all | 0 | 4 | 0 | 0 | 0 | 4 |
 
 ## graph
 
@@ -30,8 +30,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-398** `ui-modernisation` open, M: A pure-paint 639ms hover-out on the status pill and a 307ms paint closing Settings. From owner lag log 2026-12-07 10:04-10:06Z, bundled build, 41 notes. Evidence: pointerout on p#ollama-status 656ms, paint 639ms; pointerup on div#settings-modal.modal-overlay.hidden 312ms, paint 307ms; headless 4x (scratchpad paint.js): pointerout on a status zone 16-24ms, Settings close keydown 152-176ms (handler 17-30ms), so neither reproduces; needs the owner's paint profile (hover style on a blurred or glass surface?); 4x trace with glass on, Settings open (1440x900): hover and unhover of #ollama-status paint 0-34ms, close Settings paint 14ms (raster 279ms over 86 tasks, software), backdrop blurs on screen are only the top bar, status bar and scroll-top (the Settings overlay has none), so nothing repaints large on hover; still needs the owner's GPU paint profile
-- [ ] **L-ui-modernisation-396** `ui-modernisation` open, M: ResizeObserver callbacks in phone-dock-folding.js and shell-reminders.js force a layout of 25-59ms on a window restore. From owner lag log 2026-12-07 (window restored from minimised onto the graph tab, 20:10 local). Evidence: frame 246ms: phone-dock-folding.js ResizeObserverCallback 59ms all forced layout, lazy-entries.js warm 8ms, shell-reminders.js onresize 5ms; first log 25ms; in a 4x trace the dock fit reads after shell-reminders.js place() has written the strip's custom properties in the same observer delivery; not reproduced headless; 4x LoAF over eight window resizes on Notes: phone-dock-folding observer 7-9 reports, 76-126ms, 47-73ms forced; batching the docks' reads before writes, and moving the glide strip, header and edge-fade observers to the next frame, moved the forced layout between handlers (shell-reminders RO 24ms to 0) but the trace layout count stayed 51-52 layouts and 98-105 style passes per 8 resizes, so reverted; the many window resize listeners (about 40, 5-6 layouts per resize) are the cost, not one observer
+- [ ] **L-ui-modernisation-398** `ui-modernisation` open, M: A pure-paint 639ms hover-out on the status pill and a 307ms paint closing Settings. From owner lag log 2026-12-07 10:04-10:06Z, bundled build, 41 notes. Evidence: pointerout on p#ollama-status 656ms, paint 639ms; pointerup on div#settings-modal.modal-overlay.hidden 312ms, paint 307ms; headless 4x (scratchpad paint.js): pointerout on a status zone 16-24ms, Settings close keydown 152-176ms (handler 17-30ms), so neither reproduces; needs the owner's paint profile (hover style on a blurred or glass surface?)
+- [ ] **L-ui-modernisation-399** `ui-modernisation` open, M: Move the remaining window resize listeners and observers (sidebar-resize.js first, then shell-reminders.js:115) onto the one resize phase (prefs.js onViewportResize, observeSize) and lower WINDOW_RESIZE_LISTENERS in tests/test_ui_recipes.py. From L-ui-modernisation-396 measure. Evidence: per eight resizes on Notes at 4x after 396: sidebar-resize.js setTimeout 96 to 136ms in LoAF, tabContentWidth forced x8 63ms (dirtied by resize listeners outside the phase); 41 window resize listeners remain, shell-reminders.js:115 (sizeDashWidgets, refitComposer) among them
+- [ ] **L-ui-modernisation-400** `ui-modernisation` open, S: A folded dock re-decides without unfolding to measure: keep the unfolded width from its last fit and compare that, so fitDock writes only when the fold changes. From L-ui-modernisation-396 measure. Evidence: after 396, per eight resizes on Notes at 4x: dockShown forced x12 33ms and fitDock x6 22ms, the unfold, measure, fold of a dock that has something folded (phone-dock-folding.js fitDock)
 
 ## timeline
 

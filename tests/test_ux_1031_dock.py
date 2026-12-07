@@ -61,4 +61,8 @@ def test_a_dock_that_is_not_shown_is_not_measured():
     """L-general-165: a hidden dock reported width 0 and `fitDock` read `offsetParent` on it, a
     layout read per hidden dock per tab switch (4 to 12 fits a press, 7 of 12 on a hidden dock)."""
     init = frontend_text("phone-dock-folding.js").split("function initDockFolding()", 1)[1]
-    assert "!owner?.clientWidth" in init.split("docks.forEach(fitDock)", 1)[0]
+    #: L-ui-modernisation-396 moved the check into the dock's resize-phase `read`, still ahead of
+    #: the `offsetParent` read and of `fitDock`: a dock reporting 0 with no width is not moved.
+    read = init.split("write: (due) => due && fitDock(owner)", 1)[0]
+    assert "if (contentRect.width || owner.clientWidth) moved = true;" in read
+    assert read.index("owner.clientWidth) moved") < read.index("moved && !!owner.offsetParent")

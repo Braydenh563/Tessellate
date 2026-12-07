@@ -247,9 +247,10 @@ function tabBarMode(needed, space, centreSpace) {
   return need <= Math.floor(centreSpace) ? "centred" : "gap";
 }
 
-function syncTabOverflowFade() {
+//: The strip's reads, the first half of `syncTabOverflowFade`: the resize phase runs every job's reads before
+//: any job's writes (prefs.js `onViewportResize`, L-ui-modernisation-396).
+function tabBarRead() {
   const bar = $("tab-bar");
-  if (!bar) return;
   // A tab you have to scroll to is a tab you will not find. When the strip
   // cannot fit beside the wordmark and the header buttons, it takes a row of
   // its own: where all seven fit with room to spare at any width the app is
@@ -262,28 +263,39 @@ function syncTabOverflowFade() {
   // leaving it to be asked kept `.tabs-wrapped` on a header that had nothing
   // to wrap: measured at 390 the top bar stood at 110px against 58px at 599
   // with identical contents.
-  if (header && bar.parentElement !== header) {
-    header.classList.remove("tabs-wrapped");
+  if (!bar || (header && bar.parentElement !== header)) return { bar, header, away: true };
+  if (!header) return { bar, fade: edgeFadeRead(bar) };
+  const needed = tabContentWidth();
+  const space = tabRowSpace();
+  //: A pure function of the measurements: the old hysteresis read its own
+  //: previous class, so 1500 wrapped where 1440 centred depending on the
+  //: resize order. No feedback to damp: none of the three numbers moves
+  //: with the mode (topbarmode.js sweep).
+  //: A phone on its side (under 500px tall) keeps one header row and lets
+  //: the strip scroll under its edge fade: the second row measured 108px of a
+  //: 390px screen (L-ui-modernisation-363).
+  const low = window.innerHeight < 500 && window.matchMedia("(pointer: coarse)").matches;
+  return { bar, header, low, mode: tabBarMode(needed, space, tabCentreSpace()), fade: edgeFadeRead(bar) };
+}
+
+function syncTabOverflowFade(seen = tabBarRead()) {
+  const { bar, header, mode, low } = seen;
+  if (!bar) return;
+  if (seen.away) {
+    header?.classList.remove("tabs-wrapped");
     bar.classList.remove("fade-start", "fade-end");
     return;
   }
   if (header) {
-    const needed = tabContentWidth();
-    const space = tabRowSpace();
-    //: A pure function of the measurements: the old hysteresis read its own
-    //: previous class, so 1500 wrapped where 1440 centred depending on the
-    //: resize order. No feedback to damp: none of the three numbers moves
-    //: with the mode (topbarmode.js sweep).
-    //: A phone on its side (under 500px tall) keeps one header row and lets
-    //: the strip scroll under its edge fade: the second row measured 108px of a
-    //: 390px screen (L-ui-modernisation-363).
-    const low = window.innerHeight < 500 && window.matchMedia("(pointer: coarse)").matches;
-    const mode = tabBarMode(needed, space, tabCentreSpace());
+    const was = header.className;
     header.classList.toggle("tabs-wrapped", mode === "wrapped" && !low);
     header.classList.toggle("tabs-centred", mode === "centred");
+    //: A changed mode moved the strip: its fade is read in the next frame's phase, where the layout is clean.
+    if (header.className !== was) return resizeNextFrame(tabBarJob);
   }
-  syncEdgeFade(bar);
+  syncEdgeFade(bar, seen.fade);
 }
+const tabBarJob = { read: tabBarRead, write: syncTabOverflowFade };
 
 // Selecting a tab brings it into view, so the fade is only over a tab you
 // are not using. Its `scrollIntoView` shows in profiles as the tab switch's
@@ -298,7 +310,7 @@ function revealActiveTab() {
   syncTabOverflowFade();
 }
 
-window.addEventListener("resize", syncTabOverflowFade);
+onViewportResize(tabBarJob);
 //: Once more when the webfont lands: the boot measurement sees fallback
 //: glyphs, and a strip that fit in those can wrap or collide in the real face.
 document.fonts?.ready?.then(() => syncTabOverflowFade());
@@ -307,11 +319,8 @@ document.fonts?.ready?.then(() => syncTabOverflowFade());
 //: measurement had counted as the strip's. Measured at 1240: the boot sync
 //: left the strip unwrapped and 13px under the controls, and the same call
 //: a moment later wrapped it (INBOX 195).
-{
-  const headerWatch = new ResizeObserver(syncTabOverflowFade);
-  for (const child of $("top-bar")?.children || []) if (child.id !== "tab-bar") headerWatch.observe(child);
-}
-$("tab-bar")?.addEventListener("scroll", syncTabOverflowFade);
+for (const child of $("top-bar")?.children || []) if (child.id !== "tab-bar") observeSize(child, tabBarJob);
+$("tab-bar")?.addEventListener("scroll", () => syncTabOverflowFade());
 
 //: **One sliding indicator for every strip** (the owner, 2026-10-04: "a
 //: slight css sliding animation ... cheap but looks professional", and
@@ -332,13 +341,10 @@ function glideStrip(strip) {
   if (!strip || strip.glide) return;
   let at = null;
   let glided = null;
-  const place = (move) => {
+  //: Measured in the resize phase's reads, drawn in its writes (prefs.js `observeSize`, L-ui-modernisation-396).
+  const measure = (move) => {
     const tab = strip.querySelector(GLIDE_CHOSEN);
-    if (!tab || !tab.offsetWidth || strip.closest("#phone-tab-dock")) {
-      if (strip.classList.contains("has-glide")) strip.classList.remove("has-glide");
-      at = null;
-      return;
-    }
+    if (!tab || !tab.offsetWidth || strip.closest("#phone-tab-dock")) return null;
     const r = tab.getBoundingClientRect();
     const o = strip.getBoundingClientRect();
     const next = {
@@ -348,7 +354,7 @@ function glideStrip(strip) {
       w: r.width,
       h: r.height,
     };
-    if (at && ["x", "y", "w", "h"].every((k) => at[k] === next[k])) return;
+    if (at && ["x", "y", "w", "h"].every((k) => at[k] === next[k])) return false;
     //: Where the indicator is drawn this frame, mid-glide included: its
     //: resting box plus the running transform (origin top left).
     let from = null;
@@ -359,7 +365,16 @@ function glideStrip(strip) {
     //: Read before the writes: after them the read paid a style pass (3 to 30ms at a tab switch).
     const tokens = getComputedStyle(strip);
     const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
-    const ease = tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out";
+    return { next, from, ms, ease: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out" };
+  };
+  const draw = (seen) => {
+    if (seen === false) return;
+    if (!seen) {
+      if (strip.classList.contains("has-glide")) strip.classList.remove("has-glide");
+      at = null;
+      return;
+    }
+    const { next, from, ms, ease } = seen;
     for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${next[k]}px`);
     if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
     at = next;
@@ -375,6 +390,7 @@ function glideStrip(strip) {
       { duration: ms, easing: ease, pseudoElement: "::before" }
     );
   };
+  const place = (move) => draw(measure(move));
   strip.glide = place;
   //: `childList` too (the owner, 2026-10-10: "There's overlap on these
   //: settings tabs in the sidebar"): a page's "On this page" list opening or
@@ -388,22 +404,23 @@ function glideStrip(strip) {
   //: press at 4x: INBOX 1534). Observing the strip afresh reports it once,
   //: after layout, where the reads in `place` cost nothing.
   let glide = false;
-  const sized = new ResizeObserver(() => {
-    place(glide);
-    glide = false;
-  });
+  const sized = {
+    read: () => measure(glide),
+    write: (seen) => {
+      glide = false;
+      draw(seen);
+    },
+  };
   new MutationObserver(() => {
     glide = true;
-    sized.unobserve(strip);
-    sized.observe(strip);
+    observeSize(strip, sized);
   }).observe(strip, {
     attributes: true,
     attributeFilter: ["class", "aria-selected", "aria-current"],
     childList: true,
     subtree: true,
   });
-  sized.observe(strip);
-  for (const option of strip.querySelectorAll("button")) sized.observe(option);
+  for (const box of [strip, ...strip.querySelectorAll("button")]) observeSize(box, sized);
   //: **Wired by the pointer or the focus, it is placed by the observer's first report, not here**
   //: (INBOX 1575, the owner's `pointerup on button.active in #notes-subtabs` 360ms and `frame
   //: 274ms ... no source file`): the first `place` read a box in the `pointerover` that reached the
@@ -431,23 +448,32 @@ glideStrip($("tab-bar"));
 // Same edge-fade, generalised for every other `.edge-fade` strip (Notes
 // sub-tabs, Library sub-tabs, the document sidebar's tabs): none of them
 // wrap to their own row the way #tab-bar does, so this is just the fade
-// half of syncTabOverflowFade, reused rather than duplicated.
-function syncEdgeFade(bar) {
-  if (!bar) return;
-  // 1px of slack at each end: sub-pixel layout makes scrollWidth exceed
-  // clientWidth by a fraction on plenty of widths where nothing is cut off,
-  // and a scroll offset lands on .5 of a pixel as often as not.
+// half of syncTabOverflowFade, reused rather than duplicated. Its reads are a
+// half of their own, for the resize phase (prefs.js, L-ui-modernisation-396).
+function edgeFadeRead(bar) {
   //: Only a strip that scrolls is faded; the status bar, which cannot (its AI
-  //: popup would clip), sheds the clock, LAN dot, then tray to fit (1672).
+  //: popup would clip), sheds the clock, LAN dot, then tray to fit (1672):
+  //: a shedding reads as it writes, so it runs only when something overflows or is shed.
   const overflow = getComputedStyle(bar).overflowX;
-  if (bar.id === "status-bar") {
+  const hidden = overflow === "auto" || overflow === "scroll" ? bar.scrollWidth - bar.clientWidth : 0;
+  const shed = bar.id === "status-bar" && (bar.scrollWidth > bar.clientWidth || !!bar.querySelector("#status-clock[hidden], #status-lan[hidden], #status-tray[hidden]"));
+  return { overflow, hidden, left: bar.scrollLeft, shed };
+}
+function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
+  if (!bar) return;
+  const { overflow } = seen;
+  if (seen.shed) {
     const shed = ["status-clock", "status-lan", "status-tray"].map($).filter(Boolean);
     for (const item of shed) item.hidden = false;
     if (overflow === "visible") for (const item of shed) if (bar.scrollWidth > bar.clientWidth && !item.classList.contains("hidden")) item.hidden = true;
+    seen = edgeFadeRead(bar);
   }
-  const hidden = overflow === "auto" || overflow === "scroll" ? bar.scrollWidth - bar.clientWidth : 0;
-  bar.classList.toggle("fade-start", hidden > 1 && bar.scrollLeft > 1);
-  bar.classList.toggle("fade-end", hidden - bar.scrollLeft > 1);
+  // 1px of slack at each end: sub-pixel layout makes scrollWidth exceed
+  // clientWidth by a fraction on plenty of widths where nothing is cut off,
+  // and a scroll offset lands on .5 of a pixel as often as not.
+  const { hidden } = seen;
+  bar.classList.toggle("fade-start", hidden > 1 && seen.left > 1);
+  bar.classList.toggle("fade-end", hidden - seen.left > 1);
   //: scroll-row.js, the arrows, is fetched by the first row that overflows.
   if (bar.matches(".scroll-row")) {
     if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1);
@@ -469,8 +495,8 @@ function edgeFadeWire(bar) {
   //: script has just built read its width in the press that built it (21ms of
   //: style and 14 of layout on a Dashboard press at 4x, INBOX 1534).
   //: And the status bar's zones, which an item showing resizes.
-  const seen = new ResizeObserver(() => syncEdgeFade(bar));
-  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]")]) seen.observe(box);
+  const seen = { read: () => edgeFadeRead(bar), write: (got) => syncEdgeFade(bar, got) };
+  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]")]) observeSize(box, seen);
   bar.addEventListener("scroll", () => syncEdgeFade(bar));
   //: And the tab the keyboard reaches (L419): `focus()` leaves a half-shown
   //: tab where it is, its ring cut by the strip's edge. Both events, as
@@ -485,7 +511,10 @@ function edgeFadeWire(bar) {
 // The observer in edgeFadeWire also fires when a hidden (0-width) strip becomes
 // visible on tab switch, same as content changing width.
 for (const bar of document.querySelectorAll(".edge-fade")) edgeFadeWire(bar);
-window.addEventListener("resize", () => document.querySelectorAll(".edge-fade").forEach(syncEdgeFade));
+onViewportResize({
+  read: () => [...document.querySelectorAll(".edge-fade")].map((bar) => [bar, edgeFadeRead(bar)]),
+  write: (bars) => bars.forEach(([bar, got]) => syncEdgeFade(bar, got)),
+});
 
 // --- the scroll edge effect (UI_MODERNISATION_PLAN Phase 10, INBOX 100) -----
 //
@@ -723,7 +752,7 @@ function syncScrollEdges() {
   $("phone-tab-dock")?.removeAttribute("data-receded");
 }
 
-window.addEventListener("resize", syncScrollEdges);
+onViewportResize({ write: syncScrollEdges });
 
 // A tab switch is a class change on the pages, not an event this file
 // publishes, and observing it here keeps the whole effect in one block
@@ -743,39 +772,11 @@ if (typeof MutationObserver !== "undefined") {
     scrollEdgeObserver.observe(page, { attributes: true, attributeFilter: ["class"] });
   }
 }
-// The pill's text arrives with the status polls, long after first paint, and
-// changes width when it does, so remeasure whenever the header changes size
-// rather than only on window resize.
-if (typeof ResizeObserver !== "undefined") {
-  // Measured on the next frame rather than inside the callback.
-  //
-  // Reported from the desktop shell's console: "ResizeObserver loop completed
-  // with undelivered notifications." That warning is the browser saying an
-  // observer callback changed the layout of something it observes, and this
-  // one does exactly that, deciding `.tabs-wrapped` changes the header's
-  // height and the strip's width, which is what it is watching. The loop
-  // terminates (both measurements are independent of the class now, so the
-  // second pass agrees with the first), but it costs a wasted layout every
-  // resize and prints an error that looks like a fault.
-  //
-  // Deferring breaks the cycle: the write lands after the observation phase,
-  // and the `queued` flag collapses a burst of resize notifications into one
-  // measurement instead of one per element per frame.
-  let queued = false;
-  const headerObserver = new ResizeObserver(() => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      syncTabOverflowFade();
-    });
-  });
-  const bar = $("tab-bar");
-  if (bar) {
-    headerObserver.observe(bar);
-    if (bar.parentElement) headerObserver.observe(bar.parentElement);
-  }
-}
+// The pill's text arrives with the status polls and changes width, so the header is remeasured whenever it
+// changes size: in the next frame's phase (`true`), not the observer's report, where deciding `.tabs-wrapped`
+// resized what it watches and the desktop console printed "ResizeObserver loop completed with undelivered
+// notifications", a wasted layout every resize and an error that looks like a fault.
+for (const box of [$("tab-bar"), $("tab-bar")?.parentElement]) observeSize(box, tabBarJob, true);
 syncTabOverflowFade();
 
 // safeMdSlice/notePreviewText are shared (note previews, the writing room,

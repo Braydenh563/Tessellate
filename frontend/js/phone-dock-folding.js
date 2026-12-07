@@ -263,29 +263,37 @@ function initDockFolding() {
   //: The dock and its title, search and action zones: a count that arrives
   //: late ("12 reminders") or a window dragged wider re-decides. Width only,
   //: so the fold's own change of height does not; never the arrange zone,
-  //: which spends its life inside the menu it would be measured in.
+  //: which spends its life inside the menu it would be measured in. One job a
+  //: dock in the resize phase (prefs.js `observeSize`): whether it needs a fit
+  //: is read with every other observer's reads, before any of their writes
+  //: (L-ui-modernisation-396: read after their writes, 76 to 126ms a resize at 4x).
   const widths = new WeakMap();
-  const watcher = new ResizeObserver((entries) => {
-    const docks = new Set();
-    for (const { target, contentRect } of entries) {
-      if (widths.get(target) === contentRect.width) continue;
-      widths.set(target, contentRect.width);
-      //: A dock that is not shown reports width 0: nothing to measure, and `fitDock`
-      //: would read a layout to find that out (L-general-165). It reports again on show.
-      const owner = target.closest(".dock[data-dock-name]");
-      if (!contentRect.width && !owner?.clientWidth) continue;
-      docks.add(owner);
-    }
-    docks.forEach(fitDock);
-  });
+  const fits = new WeakMap();
+  const fitJob = (owner) => {
+    if (!fits.has(owner)) fits.set(owner, {
+      read: (entries) => {
+        let moved = false;
+        for (const { target, contentRect } of entries) {
+          if (widths.get(target) === contentRect.width) continue;
+          widths.set(target, contentRect.width);
+          //: A dock that is not shown reports width 0: nothing to measure, and `fitDock`
+          //: would read a layout to find that out (L-general-165). It reports again on show.
+          if (contentRect.width || owner.clientWidth) moved = true;
+        }
+        return moved && !!owner.offsetParent && (!!owner.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") || dockTight(owner));
+      },
+      write: (due) => due && fitDock(owner),
+    });
+    return fits.get(owner);
+  };
   //: Docks of a surface built later (Notes, Timeline) are watched when it is.
   const seen = new WeakSet();
   const watchDocks = () => {
     for (const dock of document.querySelectorAll(".dock[data-dock-name]")) {
       if (seen.has(dock)) continue;
       seen.add(dock);
-      watcher.observe(dock);
-      for (const zone of dock.querySelectorAll(":scope > .dock-identity, :scope > .dock-find, :scope > .dock-actions")) watcher.observe(zone);
+      observeSize(dock, fitJob(dock));
+      for (const zone of dock.querySelectorAll(":scope > .dock-identity, :scope > .dock-find, :scope > .dock-actions")) observeSize(zone, fitJob(dock));
     }
   };
   watchDocks();

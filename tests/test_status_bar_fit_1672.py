@@ -22,7 +22,8 @@ def _fn(name: str) -> str:
 
 
 def test_only_a_strip_that_scrolls_is_faded() -> None:
-    body = _fn("syncEdgeFade")
+    #: L-ui-modernisation-396 split the measuring into `edgeFadeRead`, the resize phase's read.
+    body = _fn("edgeFadeRead")
     assert "getComputedStyle(bar).overflowX" in body
     assert re.search(r'overflow === "auto" \|\| overflow === "scroll" \? bar\.scrollWidth - bar\.clientWidth : 0', body)
 
@@ -46,7 +47,8 @@ def test_the_fit_is_told_by_an_observer_not_a_timer() -> None:
     # (an item showing changes a zone's width, not the bar's)
     body = _fn("edgeFadeWire")
     assert 'bar.querySelectorAll("[data-status-zone]")' in body
-    assert "seen.observe(box)" in body
+    #: L-ui-modernisation-396: through the one resize phase's observer.
+    assert "observeSize(box, seen)" in body
 
 
 def test_a_shed_item_is_not_drawn() -> None:

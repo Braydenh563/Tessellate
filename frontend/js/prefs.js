@@ -280,3 +280,64 @@ const secondTick = {
 function afterFrames(fn, count = 2) {
   requestAnimationFrame(() => (count > 1 ? afterFrames(fn, count - 1) : fn()));
 }
+
+//: **One resize phase** (L-ui-modernisation-396, DESIGN.md recipe index): a window resize reached dozens of
+//: listeners and observers, each reading the layout another had just written (52 layouts and 96 style passes per
+//: eight resizes on Notes at 4x; the owner's log, `ResizeObserverCallback` 194ms). A job is `{ read, write }`:
+//: every due job's `read` runs, returning what its `write` needs, then every `write`. `onViewportResize(job)` runs
+//: in the frame after a window resize; `observeSize(el, job)` in one shared observer's report, where the layout is
+//: clean and the reads are free; `observeSize(el, job, true)` in the next frame, for a write that resizes what it
+//: watches (in the report it ended "loop completed with undelivered notifications"). Observing again reports again.
+//: One closure, so only the three calls are names in the shared scope (tests/test_global_scope_ratchet.py).
+const { resizeNextFrame, onViewportResize, observeSize } = (() => {
+  const resizePhase = { window: new Set(), next: new Set(), on: new WeakMap(), observer: null };
+  function runResizeJobs(jobs, entries) {
+    const read = [];
+    for (const job of jobs) {
+      try {
+        read.push([job, job.read?.(entries?.get(job))]);
+      } catch (error) {
+        queueMicrotask(() => { throw error; });
+      }
+    }
+    for (const [job, value] of read) {
+      try {
+        job.write?.(value);
+      } catch (error) {
+        queueMicrotask(() => { throw error; });
+      }
+    }
+  }
+  function resizeNextFrame(job) {
+    const due = resizePhase.next.size;
+    resizePhase.next.add(job);
+    if (due) return; // a frame is already asked for
+    afterFrames(() => {
+      const jobs = resizePhase.next;
+      resizePhase.next = new Set();
+      runResizeJobs(jobs);
+    }, 1);
+  }
+  function onViewportResize(job) {
+    if (!resizePhase.window.size) window.addEventListener("resize", () => resizePhase.window.forEach(resizeNextFrame), { passive: true });
+    resizePhase.window.add(job);
+  }
+  function observeSize(el, job, nextFrame = false) {
+    if (!el || typeof ResizeObserver !== "function") return;
+    resizePhase.observer ||= new ResizeObserver((entries) => {
+      const now = new Map();
+      for (const entry of entries) {
+        for (const [each, later] of resizePhase.on.get(entry.target) || []) {
+          if (later) resizeNextFrame(each);
+          else now.set(each, [...(now.get(each) || []), entry]);
+        }
+      }
+      runResizeJobs(now.keys(), now);
+    });
+    if (!resizePhase.on.has(el)) resizePhase.on.set(el, new Map());
+    resizePhase.on.get(el).set(job, nextFrame);
+    resizePhase.observer.unobserve(el); // Blink ignores a repeat `observe` of a box; unobserved first, it reports
+    resizePhase.observer.observe(el);
+  }
+  return { resizeNextFrame, onViewportResize, observeSize };
+})();
