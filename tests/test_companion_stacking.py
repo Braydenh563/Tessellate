@@ -135,14 +135,19 @@ def test_the_shutter_is_wired_into_the_band() -> None:
     # inside it, both transforms, so the compositor moves both with the
     # scroll in the same frame.
     assert "new ScrollTimeline({ source: want" in ride
-    assert "nmb.shutterAnim = shutter.animate(" in ride
-    assert "nmb.rideAnim = rider.animate(" in ride
+    assert "nmb.rideAnim = rider.animate(" in ride and "nmb.ride.opts = { timeline" in ride
     box = _fn("nameMarkBuddyRideBox")
     # The gaps are measured at placement against the bar's own edge, never
     # above it, and the keyframes set again from them.
     assert "nameMarkBuddyRideClip(r)" in box
     clip = _fn("nameMarkBuddyRideClip")
     assert "setKeyframes" in clip and "nameMarkBuddyRideFrames(" in clip
+    # The shutter rides the same timeline, made only for a perch with a gap
+    # over a bar: all-zero keyframes are refused by the compositor (no visible
+    # change) and ticked on the main thread, under the composited rider
+    # (L-general-173).
+    assert "nmb.shutterAnim = document.getElementById(\"nm-buddy-band\")?.firstElementChild?.animate(frames.shutter, r.opts)" in clip
+    assert "if (!(r.up > 0 || r.down > 0)) {\n    nmb.shutterAnim?.cancel();" in clip
     build = _fn("nameMarkBuddyBuild")
     assert 'shutter.className = "nm-buddy-shutter";' in build
     assert "#nm-buddy-band.nmb-riding .nm-buddy-shutter {" in CSS08

@@ -138,15 +138,14 @@
       nmb.ride = want ? { el: want, s0: 0, up: 0, down: 0 } : null;
       band.classList.toggle("nmb-riding", !!want);
       if (want) {
-        //: One timeline, two transforms on it: the shutter (below) and the
-        //: rider inside it, so the compositor moves both in the scroll's own
+        //: One timeline, two transforms on it: the rider, and the shutter
+        //: (below) it sits in, so the compositor moves both in the scroll's own
         //: frame. Their keyframes are set from the perch by the band's
-        //: measure just below (`nameMarkBuddyRideClip`).
+        //: measure just below (`nameMarkBuddyRideClip`), which also makes the
+        //: shutter's animation, only for a perch with a bar gap.
         const timeline = new ScrollTimeline({ source: want, axis: "block" });
-        const opts = { timeline, fill: "both", easing: NMB_CURVE.linear, rangeStart: "0px", rangeEnd: `${NMB_RIDE_PX}px` };
-        const frames = nameMarkBuddyRideFrames(0, 0, 0);
-        nmb.shutterAnim = shutter.animate(frames.shutter, opts);
-        nmb.rideAnim = rider.animate(frames.rider, opts);
+        nmb.ride.opts = { timeline, fill: "both", easing: NMB_CURVE.linear, rangeStart: "0px", rangeEnd: `${NMB_RIDE_PX}px` };
+        nmb.rideAnim = rider.animate(nameMarkBuddyRideFrames(0, 0, 0).rider, nmb.ride.opts);
       } else {
         for (const k of ["left", "top", "width", "height"]) band.style[k] = "";
       }
@@ -195,9 +194,19 @@
     };
   }
 
+  //: No gap over either bar (up = down = 0) runs no shutter animation at all:
+  //: keyframes that are all translateY(0) are refused by the compositor (bit
+  //: 1 << 17, no visible change), so the shutter was ticked on the main thread
+  //: every frame of a scroll, the parent of the composited rider, which then
+  //: drew a frame behind its card on a slow runner (L-general-173: 250 refusals
+  //: in a CI trace, companionsmooth wheel offShare 0.12).
   function nameMarkBuddyRideClip(r) {
     const frames = nameMarkBuddyRideFrames(r.s0, r.up, r.down, r.upSpan, r.downSpan);
-    nmb.shutterAnim?.effect?.setKeyframes(frames.shutter);
+    if (!(r.up > 0 || r.down > 0)) {
+      nmb.shutterAnim?.cancel();
+      nmb.shutterAnim = null;
+    } else if (nmb.shutterAnim) nmb.shutterAnim.effect?.setKeyframes(frames.shutter);
+    else if (r.opts) nmb.shutterAnim = document.getElementById("nm-buddy-band")?.firstElementChild?.animate(frames.shutter, r.opts) || null;
     nmb.rideAnim?.effect?.setKeyframes(frames.rider);
   }
 
