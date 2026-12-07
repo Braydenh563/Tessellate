@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9607, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3969, tests 28004, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9607, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3970, tests 28008, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9607)
 
@@ -34630,7 +34630,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28004)
+## Tests (28008)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34712,6 +34712,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_answer_versions_l165.py | 9 |
 | tests/test_answer_voice.py | 5 |
 | tests/test_answered_by_served.py | 3 |
+| tests/test_anything_eval_1207.py | 4 |
 | tests/test_apg_comparison_p12.py | 7 |
 | tests/test_api_contract_b7.py | 12 |
 | tests/test_api_entries.py | 18 |
