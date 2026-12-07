@@ -2,9 +2,9 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9605, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3969, tests 28003, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9607, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3969, tests 28004, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
-## Frontend functions (9605)
+## Frontend functions (9607)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -160,38 +160,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `afterMenuExit` | frontend/js/menus.js:587 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1264 |
-| `buildMenuItemButton` | frontend/js/menus.js:1171 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1262 |
+| `buildMenuItemButton` | frontend/js/menus.js:1169 |
 | `cardOpener` | frontend/js/menus.js:211 |
 | `closeActionMenus` | frontend/js/menus.js:131 |
 | `closeActionMenusAfterScroll` | frontend/js/menus.js:70 |
 | `closeActionMenusOnScroll` | frontend/js/menus.js:60 |
-| `docBacklinkContext` | frontend/js/menus.js:1020 |
+| `docBacklinkContext` | frontend/js/menus.js:1018 |
 | `dragFlag` | frontend/js/menus.js:33 |
 | `escapeAndCapMenu` | frontend/js/menus.js:636 |
 | `escapeMenuIfClipped` | frontend/js/menus.js:535 |
 | `escapeMenuToBody` | frontend/js/menus.js:557 |
 | `fitActionMenuInWindow` | frontend/js/menus.js:258 |
 | `focusMenuItem` | frontend/js/menus.js:402 |
-| `historyActorLabel` | frontend/js/menus.js:1434 |
-| `isEditConflict` | frontend/js/menus.js:1429 |
+| `historyActorLabel` | frontend/js/menus.js:1432 |
+| `isEditConflict` | frontend/js/menus.js:1427 |
 | `menuClippingAncestor` | frontend/js/menus.js:416 |
 | `menuExitMs` | frontend/js/menus.js:594 |
-| `menuFocusAnchor` | frontend/js/menus.js:1201 |
-| `menuFocusSettle` | frontend/js/menus.js:1208 |
+| `menuFocusAnchor` | frontend/js/menus.js:1199 |
+| `menuFocusSettle` | frontend/js/menus.js:1206 |
 | `menuLeftFor` | frontend/js/menus.js:432 |
 | `menuSidePlan` | frontend/js/menus.js:236 |
 | `nearestScrollParent` | frontend/js/menus.js:187 |
 | `openActionMenu` | frontend/js/menus.js:288 |
 | `placeEscapedMenu` | frontend/js/menus.js:465 |
-| `promptSegmentField` | frontend/js/menus.js:1474 |
+| `promptSegmentField` | frontend/js/menus.js:1472 |
 | `refitOpenMenu` | frontend/js/menus.js:280 |
 | `restoreEscapedMenu` | frontend/js/menus.js:601 |
 | `restoreEscapedMenuAfterExit` | frontend/js/menus.js:582 |
 | `sizeEscapedSelect` | frontend/js/menus.js:696 |
 | `wireEscapedActionMenu` | frontend/js/menus.js:727 |
 | `wireEscapedMenuResize` | frontend/js/menus.js:1003 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1078 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1076 |
 
 ### frontend/js/menus-help.js (3)
 
@@ -733,19 +733,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `arrowNavTarget` | frontend/js/navigation.js:212 |
-| `backgroundWriteFailed` | frontend/js/navigation.js:1899 |
-| `chatMidStream` | frontend/js/navigation.js:1831 |
+| `backgroundWriteFailed` | frontend/js/navigation.js:1900 |
+| `chatMidStream` | frontend/js/navigation.js:1832 |
 | `closeNavHistoryMenu` | frontend/js/navigation.js:924 |
-| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1861 |
+| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1862 |
 | `entryLabel` | frontend/js/navigation.js:1047 |
 | `goToTabHistory` | frontend/js/navigation.js:1142 |
-| `hasUnsavedWork` | frontend/js/navigation.js:1810 |
-| `hideClosedDockMenuLists` | frontend/js/navigation.js:1558 |
-| `insideClosedDetails` | frontend/js/navigation.js:1621 |
+| `hasUnsavedWork` | frontend/js/navigation.js:1811 |
+| `hideClosedDockMenuLists` | frontend/js/navigation.js:1559 |
+| `insideClosedDetails` | frontend/js/navigation.js:1622 |
 | `loadSurface` | frontend/js/navigation.js:1354 |
 | `mdAppLinkRow` | frontend/js/navigation.js:388 |
-| `menuOfOpener` | frontend/js/navigation.js:1643 |
-| `menuRowsOf` | frontend/js/navigation.js:1628 |
+| `menuOfOpener` | frontend/js/navigation.js:1644 |
+| `menuRowsOf` | frontend/js/navigation.js:1629 |
 | `mermaidSoon` | frontend/js/navigation.js:378 |
 | `openHistoryEntry` | frontend/js/navigation.js:1210 |
 | `openNavHistoryMenu` | frontend/js/navigation.js:962 |
@@ -754,7 +754,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paintTabHistory` | frontend/js/navigation.js:995 |
 | `placeDockMenuInWindow` | frontend/js/navigation.js:1425 |
 | `recordTabVisit` | frontend/js/navigation.js:1088 |
-| `recordingLive` | frontend/js/navigation.js:1838 |
+| `recordingLive` | frontend/js/navigation.js:1839 |
 | `renderMarkdown` | frontend/js/navigation.js:405 |
 | `restoreSettingsScroll` | frontend/js/navigation.js:1189 |
 | `restoreTimelineView` | frontend/js/navigation.js:1198 |
@@ -763,8 +763,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stepTabHistory` | frontend/js/navigation.js:1132 |
 | `surfaceRecovered` | frontend/js/navigation.js:1332 |
 | `tabLabel` | frontend/js/navigation.js:1034 |
-| `usageCount` | frontend/js/navigation.js:1904 |
-| `usageFlush` | frontend/js/navigation.js:1908 |
+| `usageCount` | frontend/js/navigation.js:1905 |
+| `usageFlush` | frontend/js/navigation.js:1909 |
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1487 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
@@ -2356,7 +2356,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyCue` | frontend/js/avatars-mind.js:597 |
+| `nameMarkBuddyCue` | frontend/js/avatars-mind.js:599 |
 | `nameMarkBuddyDecide` | frontend/js/avatars-mind.js:9 |
 | `nameMarkBuddyDrift` | frontend/js/avatars-mind.js:326 |
 | `nameMarkBuddyExpress` | frontend/js/avatars-mind.js:233 |
@@ -3917,9 +3917,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `keyOf` | frontend/js/diagram-split.js:11 |
-| `toggle` | frontend/js/diagram-split.js:160 |
+| `toggle` | frontend/js/diagram-split.js:166 |
 | `wire` | frontend/js/diagram-split.js:27 |
-| `wireFold` | frontend/js/diagram-split.js:180 |
+| `wireFold` | frontend/js/diagram-split.js:186 |
 
 ### frontend/js/diagram-steps.js (6)
 
@@ -7148,20 +7148,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `analyseMediaRow` | frontend/js/library-ocr-edit.js:698 |
-| `mediaHasBeenRead` | frontend/js/library-ocr-edit.js:726 |
-| `mediaReading` | frontend/js/library-ocr-edit.js:722 |
-| `mediaReadingBadge` | frontend/js/library-ocr-edit.js:734 |
-| `mediaReadingSummary` | frontend/js/library-ocr-edit.js:763 |
-| `ocrBase` | frontend/js/library-ocr-edit.js:613 |
-| `ocrBinField` | frontend/js/library-ocr-edit.js:673 |
-| `ocrBinPage` | frontend/js/library-ocr-edit.js:668 |
-| `ocrCleanLoops` | frontend/js/library-ocr-edit.js:681 |
-| `ocrFieldText` | frontend/js/library-ocr-edit.js:628 |
-| `ocrOfferBinUndo` | frontend/js/library-ocr-edit.js:652 |
-| `ocrOfferTextUndo` | frontend/js/library-ocr-edit.js:646 |
-| `ocrRepaintReading` | frontend/js/library-ocr-edit.js:617 |
-| `ocrTextWriter` | frontend/js/library-ocr-edit.js:637 |
+| `analyseMediaRow` | frontend/js/library-ocr-edit.js:696 |
+| `mediaHasBeenRead` | frontend/js/library-ocr-edit.js:724 |
+| `mediaReading` | frontend/js/library-ocr-edit.js:720 |
+| `mediaReadingBadge` | frontend/js/library-ocr-edit.js:732 |
+| `mediaReadingSummary` | frontend/js/library-ocr-edit.js:761 |
+| `ocrBase` | frontend/js/library-ocr-edit.js:611 |
+| `ocrBinField` | frontend/js/library-ocr-edit.js:671 |
+| `ocrBinPage` | frontend/js/library-ocr-edit.js:666 |
+| `ocrCleanLoops` | frontend/js/library-ocr-edit.js:679 |
+| `ocrFieldText` | frontend/js/library-ocr-edit.js:626 |
+| `ocrOfferBinUndo` | frontend/js/library-ocr-edit.js:650 |
+| `ocrOfferTextUndo` | frontend/js/library-ocr-edit.js:644 |
+| `ocrRepaintReading` | frontend/js/library-ocr-edit.js:615 |
+| `ocrTextWriter` | frontend/js/library-ocr-edit.js:635 |
 
 ### frontend/js/library-ocr-pages.js (17)
 
@@ -7548,7 +7548,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `mathFieldFoot` | frontend/js/math-field.js:467 |
 | `mathFieldGroupEnd` | frontend/js/math-field.js:27 |
 | `mathFieldHollow` | frontend/js/math-field.js:152 |
-| `mathFieldKeys` | frontend/js/math-field.js:532 |
+| `mathFieldKeys` | frontend/js/math-field.js:533 |
 | `mathFieldLatexBox` | frontend/js/math-field.js:269 |
 | `mathFieldOwns` | frontend/js/math-field.js:445 |
 | `mathFieldPane` | frontend/js/math-field.js:290 |
@@ -9843,53 +9843,53 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `paintTimelineCalendar` | frontend/js/timeline-calendar.js:183 |
-| `timelineCalAdd` | frontend/js/timeline-calendar.js:830 |
-| `timelineCalCell` | frontend/js/timeline-calendar.js:435 |
-| `timelineCalCellHead` | frontend/js/timeline-calendar.js:542 |
+| `timelineCalAdd` | frontend/js/timeline-calendar.js:832 |
+| `timelineCalCell` | frontend/js/timeline-calendar.js:437 |
+| `timelineCalCellHead` | frontend/js/timeline-calendar.js:544 |
 | `timelineCalDate` | frontend/js/timeline-calendar.js:79 |
-| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:392 |
+| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:394 |
 | `timelineCalDays` | frontend/js/timeline-calendar.js:131 |
-| `timelineCalDots` | frontend/js/timeline-calendar.js:563 |
-| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:866 |
-| `timelineCalDragOver` | frontend/js/timeline-calendar.js:854 |
-| `timelineCalDragStart` | frontend/js/timeline-calendar.js:845 |
+| `timelineCalDots` | frontend/js/timeline-calendar.js:565 |
+| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:868 |
+| `timelineCalDragOver` | frontend/js/timeline-calendar.js:856 |
+| `timelineCalDragStart` | frontend/js/timeline-calendar.js:847 |
 | `timelineCalDraw` | frontend/js/timeline-calendar.js:223 |
-| `timelineCalDrop` | frontend/js/timeline-calendar.js:873 |
-| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:841 |
+| `timelineCalDrop` | frontend/js/timeline-calendar.js:875 |
+| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:843 |
 | `timelineCalFetch` | frontend/js/timeline-calendar.js:115 |
-| `timelineCalFill` | frontend/js/timeline-calendar.js:475 |
-| `timelineCalFit` | frontend/js/timeline-calendar.js:492 |
-| `timelineCalFocus` | frontend/js/timeline-calendar.js:811 |
-| `timelineCalGlyph` | frontend/js/timeline-calendar.js:588 |
-| `timelineCalHead` | frontend/js/timeline-calendar.js:315 |
-| `timelineCalItem` | frontend/js/timeline-calendar.js:599 |
-| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:795 |
-| `timelineCalKeys` | frontend/js/timeline-calendar.js:769 |
-| `timelineCalMonth` | frontend/js/timeline-calendar.js:400 |
-| `timelineCalMore` | frontend/js/timeline-calendar.js:463 |
+| `timelineCalFill` | frontend/js/timeline-calendar.js:477 |
+| `timelineCalFit` | frontend/js/timeline-calendar.js:494 |
+| `timelineCalFocus` | frontend/js/timeline-calendar.js:813 |
+| `timelineCalGlyph` | frontend/js/timeline-calendar.js:590 |
+| `timelineCalHead` | frontend/js/timeline-calendar.js:317 |
+| `timelineCalItem` | frontend/js/timeline-calendar.js:601 |
+| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:797 |
+| `timelineCalKeys` | frontend/js/timeline-calendar.js:771 |
+| `timelineCalMonth` | frontend/js/timeline-calendar.js:402 |
+| `timelineCalMore` | frontend/js/timeline-calendar.js:465 |
 | `timelineCalMoreHint` | frontend/js/timeline-calendar.js:273 |
-| `timelineCalMount` | frontend/js/timeline-calendar.js:309 |
-| `timelineCalMove` | frontend/js/timeline-calendar.js:723 |
-| `timelineCalMovePage` | frontend/js/timeline-calendar.js:915 |
-| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:888 |
-| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:700 |
-| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:673 |
-| `timelineCalPick` | frontend/js/timeline-calendar.js:691 |
+| `timelineCalMount` | frontend/js/timeline-calendar.js:311 |
+| `timelineCalMove` | frontend/js/timeline-calendar.js:725 |
+| `timelineCalMovePage` | frontend/js/timeline-calendar.js:917 |
+| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:890 |
+| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:702 |
+| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:675 |
+| `timelineCalPick` | frontend/js/timeline-calendar.js:693 |
 | `timelineCalRange` | frontend/js/timeline-calendar.js:93 |
-| `timelineCalRefocus` | frontend/js/timeline-calendar.js:294 |
-| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:665 |
-| `timelineCalShowToday` | frontend/js/timeline-calendar.js:284 |
+| `timelineCalRefocus` | frontend/js/timeline-calendar.js:296 |
+| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:667 |
+| `timelineCalShowToday` | frontend/js/timeline-calendar.js:286 |
 | `timelineCalSpan` | frontend/js/timeline-calendar.js:85 |
 | `timelineCalSpanKeys` | frontend/js/timeline-calendar.js:67 |
-| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:364 |
-| `timelineCalStop` | frontend/js/timeline-calendar.js:427 |
-| `timelineCalTimed` | frontend/js/timeline-calendar.js:537 |
+| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:366 |
+| `timelineCalStop` | frontend/js/timeline-calendar.js:429 |
+| `timelineCalTimed` | frontend/js/timeline-calendar.js:539 |
 | `timelineCalUrl` | frontend/js/timeline-calendar.js:107 |
-| `timelineCalWeek` | frontend/js/timeline-calendar.js:618 |
-| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:652 |
-| `timelineCalendarOn` | frontend/js/timeline-calendar.js:746 |
-| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:758 |
-| `timelineCalendarToday` | frontend/js/timeline-calendar.js:737 |
+| `timelineCalWeek` | frontend/js/timeline-calendar.js:620 |
+| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:654 |
+| `timelineCalendarOn` | frontend/js/timeline-calendar.js:748 |
+| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:760 |
+| `timelineCalendarToday` | frontend/js/timeline-calendar.js:739 |
 
 ### frontend/js/timeline-detail.js (2)
 
@@ -10018,12 +10018,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toolConsentSuggestion` | frontend/js/tool-consent.js:34 |
 | `toolConsentWords` | frontend/js/tool-consent.js:107 |
 
-### frontend/js/tour.js (50)
+### frontend/js/tour.js (52)
 
 | Name | File:line |
 |---|---|
 | `openTour` | frontend/js/tour.js:1295 |
-| `renderTourReplay` | frontend/js/tour.js:1500 |
+| `renderTourReplay` | frontend/js/tour.js:1505 |
 | `tourActiveTab` | frontend/js/tour.js:742 |
 | `tourAnchorFor` | frontend/js/tour.js:105 |
 | `tourBack` | frontend/js/tour.js:1394 |
@@ -10039,7 +10039,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tourClose` | frontend/js/tour.js:1347 |
 | `tourContext` | frontend/js/tour.js:988 |
 | `tourCovered` | frontend/js/tour.js:153 |
-| `tourDisable` | frontend/js/tour.js:1542 |
+| `tourDisable` | frontend/js/tour.js:1547 |
 | `tourFadedIn` | frontend/js/tour.js:799 |
 | `tourFrame` | frontend/js/tour.js:726 |
 | `tourLibraryView` | frontend/js/tour.js:922 |
@@ -10054,7 +10054,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tourPlaceFixed` | frontend/js/tour.js:204 |
 | `tourPosition` | frontend/js/tour.js:579 |
 | `tourPrepareSection` | frontend/js/tour.js:1014 |
-| `tourReflow` | frontend/js/tour.js:1468 |
+| `tourReflow` | frontend/js/tour.js:1494 |
+| `tourReflowRead` | frontend/js/tour.js:1468 |
+| `tourReflowWrite` | frontend/js/tour.js:1478 |
 | `tourRender` | frontend/js/tour.js:662 |
 | `tourResolve` | frontend/js/tour.js:180 |
 | `tourReveal` | frontend/js/tour.js:1142 |
@@ -11960,7 +11962,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbMapAddChosenBranches` | frontend/js/whiteboard-map.js:1522 |
+| `wbMapAddChosenBranches` | frontend/js/whiteboard-map.js:1523 |
 | `wbMapAskStructureWords` | frontend/js/whiteboard-map.js:452 |
 | `wbMapBraceGeometry` | frontend/js/whiteboard-map.js:320 |
 | `wbMapBranchPicker` | frontend/js/whiteboard-map.js:1440 |
@@ -12022,14 +12024,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbFocusMenuFirst` | frontend/js/whiteboard-menus.js:5 |
-| `wbInitMenus` | frontend/js/whiteboard-menus.js:783 |
+| `wbInitMenus` | frontend/js/whiteboard-menus.js:786 |
 | `wbInitMenusPart1` | frontend/js/whiteboard-menus.js:17 |
 | `wbInitMenusPart2` | frontend/js/whiteboard-menus.js:163 |
 | `wbInitMenusPart3` | frontend/js/whiteboard-menus.js:298 |
-| `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:444 |
-| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:766 |
-| `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:484 |
-| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:634 |
+| `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:447 |
+| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:769 |
+| `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:487 |
+| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:637 |
 | `wbOpenMenuByArrow` | frontend/js/whiteboard-menus.js:8 |
 
 ### frontend/js/whiteboard-navigator.js (15)
@@ -12585,7 +12587,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAlignTol` | frontend/js/whiteboard-view.js:621 |
+| `wbAlignTol` | frontend/js/whiteboard-view.js:622 |
 | `wbApplyZoomTransform` | frontend/js/whiteboard-view.js:248 |
 | `wbBoardToScreen` | frontend/js/whiteboard-view.js:306 |
 | `wbCanvasOrigin` | frontend/js/whiteboard-view.js:288 |
@@ -12595,25 +12597,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbClearSelectionOverlays` | frontend/js/whiteboard-view.js:85 |
 | `wbClientToBoard` | frontend/js/whiteboard-view.js:311 |
 | `wbCompanionHeld` | frontend/js/whiteboard-view.js:41 |
-| `wbFlushZoomFrame` | frontend/js/whiteboard-view.js:437 |
-| `wbGridType` | frontend/js/whiteboard-view.js:586 |
-| `wbInvZoomRules` | frontend/js/whiteboard-view.js:569 |
+| `wbFlushZoomFrame` | frontend/js/whiteboard-view.js:438 |
+| `wbGridType` | frontend/js/whiteboard-view.js:587 |
+| `wbInvZoomRules` | frontend/js/whiteboard-view.js:570 |
 | `wbIsBareCanvas` | frontend/js/whiteboard-view.js:58 |
-| `wbMarkMoving` | frontend/js/whiteboard-view.js:345 |
-| `wbPublishInvZoom` | frontend/js/whiteboard-view.js:544 |
-| `wbRefreshRaster` | frontend/js/whiteboard-view.js:535 |
-| `wbRotatedBounds` | frontend/js/whiteboard-view.js:629 |
+| `wbMarkMoving` | frontend/js/whiteboard-view.js:346 |
+| `wbPublishInvZoom` | frontend/js/whiteboard-view.js:545 |
+| `wbRefreshRaster` | frontend/js/whiteboard-view.js:536 |
+| `wbRotatedBounds` | frontend/js/whiteboard-view.js:630 |
 | `wbSaveExpandedNodes` | frontend/js/whiteboard-view.js:127 |
 | `wbScheduleCardClampSync` | frontend/js/whiteboard-view.js:185 |
 | `wbScreenToBoard` | frontend/js/whiteboard-view.js:283 |
-| `wbShowZoomLevel` | frontend/js/whiteboard-view.js:410 |
-| `wbSnap` | frontend/js/whiteboard-view.js:603 |
-| `wbSnapOn` | frontend/js/whiteboard-view.js:590 |
-| `wbStartPanShield` | frontend/js/whiteboard-view.js:331 |
+| `wbShowZoomLevel` | frontend/js/whiteboard-view.js:411 |
+| `wbSnap` | frontend/js/whiteboard-view.js:604 |
+| `wbSnapOn` | frontend/js/whiteboard-view.js:591 |
+| `wbStartPanShield` | frontend/js/whiteboard-view.js:332 |
 | `wbSyncCardClamps` | frontend/js/whiteboard-view.js:157 |
-| `wbSyncGridToTransform` | frontend/js/whiteboard-view.js:449 |
+| `wbSyncGridToTransform` | frontend/js/whiteboard-view.js:450 |
 | `wbTrackpadPan` | frontend/js/whiteboard-view.js:17 |
-| `wbZoomFrameWork` | frontend/js/whiteboard-view.js:355 |
+| `wbZoomFrameWork` | frontend/js/whiteboard-view.js:356 |
 
 ### frontend/js/whiteboard-workspace.js (19)
 
@@ -34628,7 +34630,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28003)
+## Tests (28004)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37693,7 +37695,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_spaces.py | 4 |
 | tests/test_repo_tags.py | 8 |
 | tests/test_reset_code.py | 17 |
-| tests/test_resize_phase_396.py | 4 |
+| tests/test_resize_phase_396.py | 5 |
 | tests/test_restart_everywhere.py | 7 |
 | tests/test_restart_via_launcher_968.py | 5 |
 | tests/test_restore_drain_1031.py | 7 |

@@ -958,7 +958,7 @@
     observer.observe(menu, { attributes: true, attributeFilter: ["class"] });
     menu._escapedObserver = observer;
     //: **The re-place on resize is one listener for the whole app, not one per
-    //: menu.** This used to be `window.addEventListener("resize", ...)` here,
+    //: menu.** This used to be a listener on the window's resize here,
     //: inside a function that runs once per `kebabMenu()`, which is once per
     //: card. The Library draws sixty cards and rebuilds them on every render,
     //: and `window` is never collected, so every one of those closures stayed
@@ -1003,15 +1003,13 @@
   function wireEscapedMenuResize() {
     if (escapedMenuResizeWired) return;
     escapedMenuResizeWired = true;
-    window.addEventListener(
-      "resize",
-      () => {
+    onViewportResize({ // the one resize phase (prefs.js)
+      write: () => {
         for (const menu of document.querySelectorAll(".action-menu-escaped:not(.hidden)")) {
           menu._placeEscaped?.();
         }
       },
-      { passive: true }
-    );
+    });
   }
 
   //: A backlink's sentence with the hit marked, as three nodes (a note's text is

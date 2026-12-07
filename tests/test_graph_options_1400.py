@@ -101,5 +101,5 @@ def test_a_toast_over_the_map_stands_above_the_legend_and_left_of_the_zoom() -> 
     body = body[: body.index("\n}\n")]
     # The legend row rides the popups' observer (`watchGraphPopupSize`): a second ResizeObserver
     # in graph.js fails the wake-source ratchet (tests/test_frontend_wake_sources.py).
-    assert "box.style.bottom" in body and "watchGraphPopupSize(row, write)" in body and '"resize"' in body
+    assert "box.style.bottom" in body and "watchGraphPopupSize(row, write)" in body and "onViewportResize(" in body  # L-ui-modernisation-401: the resize is a job in the one phase (prefs.js)
     assert js.count("initGraphToastClearance();") == 1, "the clearance is wired once, at load"

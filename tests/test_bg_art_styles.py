@@ -219,7 +219,7 @@ const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\
 const src = luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const box = {
-  document: { addEventListener: noop }, window: { addEventListener: noop },
+  document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop,
   navigator: {}, performance: { now: () => 0 }, console,
 };
 vm.createContext(box);
@@ -449,7 +449,7 @@ const vm = require("vm");
 const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
 const src = luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
-const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
+const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop, navigator: {}, performance: { now: () => 0 }, console };
 vm.createContext(box);
 vm.runInContext(src + "\nthis.out = { bgFlow, bgFlowFill };", box);
 const { bgFlow, bgFlowFill } = box.out;
@@ -498,7 +498,7 @@ const end = (x, y) => { ends++; x *= q; y *= q; if (!(x >= -10 && x <= 1450 && y
 g.moveTo = end; g.lineTo = end;
 Object.defineProperty(g, "globalAlpha", { set(v) { alphas++; if (!(v >= 0 && v <= 1)) bad.push(["alpha", v]); } });
 const canvas = () => ({ width: 0, height: 0, style: {}, getContext: () => g, toDataURL: () => "" });
-const box = { document: { addEventListener: noop, createElement: canvas }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
+const box = { document: { addEventListener: noop, createElement: canvas }, window: { addEventListener: noop }, onViewportResize: noop, navigator: {}, performance: { now: () => 0 }, console };
 vm.createContext(box);
 vm.runInContext(src + "\nthis.B = BG_ART_BUILDERS;", box);
 const p = { width: 1440, height: 900, canvas: { style: {} }, drawingContext: g, quarter: (on) => { q = on ? 0.25 : 1; }, random: (a, b) => (a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a)) };

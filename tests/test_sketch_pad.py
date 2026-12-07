@@ -36,6 +36,7 @@ def _geometry(expr: str):
     """Evaluate `expr` against `SketchPad._geometry` (as `g`) under node."""
     script = (
         "global.window = { addEventListener() {} };"
+        "global.onViewportResize = () => {};"  # prefs.js's resize phase, L-ui-modernisation-401
         "global.document = { addEventListener() {} };"
         f"require({json.dumps(str(PAD))});"
         "const g = window.SketchPad._geometry;"

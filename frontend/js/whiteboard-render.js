@@ -788,4 +788,5 @@ wbCullNow.outside = (drawn, x, y, bw, bh) => {
   return x + bw + pad < drawn.x0 || x - pad > drawn.x1 || y + bh + pad < drawn.y0 || y - pad > drawn.y1;
 };
 
-window.addEventListener("resize", wbScheduleCull);
+//: The resize phase (prefs.js) asks for the cull; the cull reads the canvas size in its own frame.
+onViewportResize({ write: wbScheduleCull });

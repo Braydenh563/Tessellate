@@ -1481,13 +1481,7 @@ onSurface("graph", () => {
   // Only once the graph bundle has been asked for: placeGraphPopup is a stand-in
   // before that, and a bare listener made every window resize on a session that
   // never opened Graph fetch the whole bundle to clamp a popup that cannot exist.
-  window.addEventListener(
-    "resize",
-    () => {
-      if (lazyModuleLoads.has("graph")) placeGraphPopup();
-    },
-    { passive: true }
-  );
+  onViewportResize({ write: () => lazyModuleLoads.has("graph") && placeGraphPopup() }); // the one resize phase (prefs.js)
 });
 
 onSurface("graph", () => {

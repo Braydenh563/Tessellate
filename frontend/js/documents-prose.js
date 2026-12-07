@@ -961,7 +961,7 @@
     document.removeEventListener("keyup", chip.onKeyUp, true);
     document.removeEventListener("mousedown", chip.onMouse, true);
     chip.view.scrollDOM.removeEventListener("scroll", chip.onScroll);
-    window.removeEventListener("resize", chip.onScroll);
+    chip.stopResize();
   }
 
   function docPasteChipPlace(chip) {
@@ -1062,7 +1062,7 @@
     document.addEventListener("keyup", chip.onKeyUp, true);
     document.addEventListener("mousedown", chip.onMouse, true);
     view.scrollDOM.addEventListener("scroll", chip.onScroll, { passive: true });
-    window.addEventListener("resize", chip.onScroll);
+    chip.stopResize = onViewportResize({ write: chip.onScroll }); // the one resize phase (prefs.js)
     docPasteChip = chip;
     docPasteChipPlace(chip);
   }

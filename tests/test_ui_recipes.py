@@ -2080,7 +2080,8 @@ def test_the_cut_out_is_never_drawn_where_it_cannot_be_seen() -> None:
         "the counter renumbers and the tour moves to one that can be pointed "
         "at (DESIGN.md, the recipe index)"
     )
-    reflow = _function_body(js, "tourReflow")
+    #: L-ui-modernisation-401: the reflow is a resize-phase job; its reads moved to `tourReflowRead` (same intent).
+    reflow = _function_body(js, "tourReflowRead")
     assert "tourOnScreen(" in reflow, (
         "and a control that leaves the window under the tour costs its step "
         "too, or the card hangs on beside a rectangle that has gone"
@@ -2151,7 +2152,7 @@ def test_a_tour_steps_second_control_exists_and_says_where_it_went() -> None:
     assert "run.step.orText" in _function_body(js, "tourRender"), (
         "tourRender shows `orText` when the step is pointing at its `or` control"
     )
-    assert "tourResolve(" in _function_body(js, "tourReflow"), (
+    assert "tourResolve(" in _function_body(js, "tourReflowRead"), (  # the reflow's read, L-ui-modernisation-401
         "a resize across the phone breakpoint moves the step between its two "
         "controls rather than dropping it"
     )
@@ -8716,7 +8717,7 @@ def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
 #: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
 #: the layout another listener has just written. Work on a resize is a job in the one phase
 #: (prefs.js `onViewportResize`, `observeSize`); the listeners left only fall.
-WINDOW_RESIZE_LISTENERS = 25
+WINDOW_RESIZE_LISTENERS = 2
 
 
 def test_work_on_a_resize_is_a_job_in_the_one_phase() -> None:

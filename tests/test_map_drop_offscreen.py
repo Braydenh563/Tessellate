@@ -144,7 +144,7 @@ def test_a_staying_drop_places_only_the_topics_on_screen_either_side() -> None:
 
 def test_the_cull_the_render_and_the_export_draw_what_the_drop_left() -> None:
     board = frontend_text("whiteboard.js")
-    cull = board[board.index("function wbCullNow("):board.index('window.addEventListener("resize", wbScheduleCull)')]
+    cull = board[board.index("function wbCullNow("):board.index("onViewportResize({ write: wbScheduleCull })")]
     assert re.search(r"if \(!cull && el\._wbPlaceLater\) \{\s*el\._wbPlaceLater = false;\s*el\.style\.transform = wbItemTransform\(d\);", cull)
     assert "if (!cull && held.path._wbMoved) wbUpdateMapEdges.drawHeld([held.path]);" in cull
     #: Placed and drawn before the class comes off, so nothing is shown where it was.

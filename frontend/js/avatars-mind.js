@@ -570,14 +570,16 @@
     window.addEventListener("focus", back);
     let area = window.innerWidth * window.innerHeight;
     let timer = 0;
-    window.addEventListener("resize", () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        const now = window.innerWidth * window.innerHeight;
-        if (now > area * 1.3) nameMarkBuddyReact("window_maximised");
-        else if (now < area / 1.3) nameMarkBuddyReact("window_restored");
-        area = now;
-      }, 300);
+    onViewportResize({ // the one resize phase (prefs.js): the size is read there, the debounce is its own
+      read: () => window.innerWidth * window.innerHeight,
+      write: (now) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (now > area * 1.3) nameMarkBuddyReact("window_maximised");
+          else if (now < area / 1.3) nameMarkBuddyReact("window_restored");
+          area = now;
+        }, 300);
+      },
     });
     document.addEventListener("fullscreenchange", () => nameMarkBuddyReact(document.fullscreenElement ? "window_maximised" : "window_restored"));
     if (typeof navigator.getBattery === "function") {

@@ -16,8 +16,11 @@ import subprocess
 
 import pytest
 
+from pathlib import Path
+
 from tests._app_js import app_js_text, frontend_text
 
+ROOT = Path(__file__).resolve().parents[1]
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
@@ -83,6 +86,11 @@ observeSize(c, { read: () => { throw new Error("bad read"); }, write: () => call
 observeSize(c, job(6));
 report([{ target: c }]);
 out.afterThrow = calls.splice(0);
+calls.length = 0;
+onViewportResize(job(7))();
+listeners[0][1]();
+flush();
+out.afterStop = calls.splice(0);
 setTimeout(() => { out.errors = errors; console.log(JSON.stringify(out)); }, 0);
 """
 
@@ -110,6 +118,8 @@ def test_every_read_runs_before_any_write_in_one_frame() -> None:
     # A read that throws is reported and its write skipped; its neighbours still run.
     assert got["afterThrow"] == ["r6", "w6"]
     assert got["errors"] == ["bad read"]
+    # A job a popup started ends with the popup: `onViewportResize` returns the call that stops it (L-ui-modernisation-401).
+    assert got["afterStop"] == ["r1", "r2", "w1", "w2"]
 
 
 def test_the_measured_listeners_are_jobs_in_the_phase() -> None:
@@ -236,3 +246,43 @@ def test_the_listeners_moved_in_399_are_jobs_in_the_phase() -> None:
         text = frontend_text(name)
         assert job in text, name
         assert 'window.addEventListener("resize"' not in text, name
+
+
+def test_the_listeners_moved_in_401_are_jobs_in_the_phase() -> None:
+    # Per-popup jobs keep the stop call and end it where the popup's other listeners end.
+    for name, start, stop in (
+        ("math-field.js", "stopResize = onViewportResize({ write: place })", "stopResize();"),
+        ("whiteboard-map.js", "stopResize = onViewportResize({ write: away })", "stopResize();"),
+        ("whiteboard-commands.js", "chip.stopResize = onViewportResize({ write: chip.onResize })", "chip.stopResize();"),
+        ("documents-prose.js", "chip.stopResize = onViewportResize({ write: chip.onScroll })", "chip.stopResize();"),
+        ("search-suggest.js", "const stopResize = onViewportResize({ write: onWindow })", "stopResize();"),
+        ("tag-suggest.js", "const stopResize = onViewportResize({ write: onWindow })", "stopResize();"),
+        ("navigation.js", "const stopResize = onViewportResize({ write: () => menu.open && placeDockMenuInWindow(menu, list) })", "stopResize();"),
+        ("diagram-split.js", "const stop = onViewportResize({", "stop()"),
+        ("timeline-calendar.js", "const stop = onViewportResize({ read: () => (pane.isConnected ? more() : stop())", "stop()"),
+    ):
+        text = frontend_text(name)
+        assert start in text and stop in text, name
+    # A handler that read the layout and then wrote it has the two halves as the job's read and write.
+    for name, job in (
+        ("composer-lint.js", "onViewportResize({ read: () => state.findings.length && placeRead(), write: (at) => at && placeWrite(at) });"),
+        ("tour.js", "onViewportResize({ read: tourReflowRead, write: tourReflowWrite });"),
+        ("whiteboard-menus.js", "onViewportResize({ read: liftRead, write: liftWrite });"),
+        ("graph-minimap.js", "onViewportResize({ read, write: apply });"),
+        ("avatars-mind.js", "read: () => window.innerWidth * window.innerHeight,"),
+    ):
+        assert job in frontend_text(name), name
+    for name, job in (
+        ("bg-art.js", "onViewportResize({"),
+        ("library-ocr-edit.js", "onViewportResize({ write: () =>"),
+        ("panel-movable.js", "onViewportResize({ write: panelWindowResized });"),
+        ("sketch-pad.js", "onViewportResize({"),
+        ("whiteboard.js", "onViewportResize({ write: wbScheduleCull });"),  # the board's files, joined
+        ("whiteboard.js", "onViewportResize({ write: wbClearCanvasRectCache });"),
+        ("menus.js", "onViewportResize({ // the one resize phase (prefs.js)"),
+        ("wiring.js", "onViewportResize({ write: () => lazyModuleLoads.has(\"graph\") && placeGraphPopup() });"),
+    ):
+        assert job in frontend_text(name), name
+    # Only the desk companion's own page (no prefs.js there) keeps a listener of its own.
+    left = [p.name for p in sorted((ROOT / "frontend" / "js").glob("*.js")) if 'window.addEventListener("resize"' in p.read_text(encoding="utf-8")]
+    assert left == ["desk-companion.js", "prefs.js"], left

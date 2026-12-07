@@ -29,7 +29,8 @@ def test_listeners_are_told_before_the_property_is_written():
 
 def test_toast_lift_is_not_run_synchronously_at_init():
     js = frontend_text("whiteboard.js")
-    i = js.index('window.addEventListener("resize", liftToasts);')
+    #: L-ui-modernisation-401: the resize is a job in the one phase (prefs.js); same intent, the marker moved with it.
+    i = js.index("onViewportResize({ read: liftRead, write: liftWrite });")
     assert js[i : i + 80].count("liftToasts();") == 0
 
 
