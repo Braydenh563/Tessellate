@@ -19,7 +19,7 @@ Your rows:
 
 L-general-172 (general, M): README screenshots retaken on the current head, framed in one consistent presentation style. Owner 2026-12-07, verbatim: "all the screenshots on the readme need updating and they also need the same aesthetic style as well. make them impressive".
 
-Exception to the rules above for this row only: you MAY edit README.md (alt text and widths of the screenshot <img> tags only) and the files in docs/screenshots/. Keep every file name and the .png format (tests/test_readme_freshness.py:80 and tests/test_docs_site.py:102-119 read them).
+Exception to the rules above for this row only: you MAY edit the files in docs/screenshots/. Do NOT edit README.md: the hub is rewriting it in parallel. Instead write scratchpad/readme-shot-alts.md: one line per file, `name.png | alt text | what the shot shows and why it matters (one sentence)`, so the hub can place them. Keep every file name and the .png format (tests/test_readme_freshness.py:80 and tests/test_docs_site.py:102-119 read them).
 
 What exists (read these, do not rebuild): scratchpad/ui-sweeps/readmeshots.js (552 lines: takes all 25 shots, dark, 1440x900 at 1x, ONLY=/SKIP= env, fake answer server for ask/chat, theme-split, atlas, phone), scratchpad/ui-sweeps/seed-showcase.py (the demo notebook). The current shots (retaken 2026-12-06) are flat window grabs on no backdrop; the app has changed since (sub-tab underline, callout chip, acts that open what they made).
 
@@ -29,7 +29,7 @@ The style (decided, standing order 3; apply to all 25 identically):
 3. phone.png: the same backdrop, the capture in a rounded phone-shaped frame. atlas.png: Atlas on the same backdrop, square. theme-split.png: the split view inside the same frame.
 4. Output files at 1700px wide (the README shows them at 850, so 2x), each under 400 KB: quantise with Pillow (Image.quantize with a good palette, or convert via an adaptive palette) and measure. If a shot cannot get under 400 KB at 1700 wide, step the width down to the largest that does and record it.
 5. Stage every view at its best: populated (no empty state except chat-empty.png), no toasts, tours, banners, focus rings, hover leftovers, stray scrollbars, "..." truncation where avoidable or the notification badge counts that look like noise (e.g. the "37" bubble on the Notes header); a sensible selection or open item where it explains the feature (as notes.png shows Connections). Fix the seed or the staging steps, never the app, to get there. If you find a real app bug while staging, fix it with a test in its own commit ("L-general-172: " prefix still) and name it in the report.
-6. Update each <img> alt text in README.md to describe what the new shot shows (sentence case, no em-dashes, no exclamation marks).
+6. Write each shot's alt text into scratchpad/readme-shot-alts.md (sentence case, no em-dashes, no exclamation marks). If you add a shot of a feature the README set lacks and that would impress (keep the total at most 25), name it there too.
 
 Measure before claiming (CLAUDE.md section 5): for each file print dimensions and KB; sample the four corner pixels of every framed 1440x900 shot with scratchpad/pngpixel.py and show they are identical across files (same backdrop); zero console errors during the run. Look at every final image yourself (Read the PNG) and retake any that is not impressive. Commit per batch of shots; push.
 
