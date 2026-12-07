@@ -25,7 +25,7 @@ jobs:
     # gets on it and comes off it.
     # Over an hour of runs in all, so four jobs each run a share balanced by
     # the list's seconds (SLICE in scripts/ci_sweeps.sh).
-    name: probe ${{ matrix.variant }} rep ${{ matrix.rep }}
+    name: probe head rep ${{ matrix.rep }}
     # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
     # spread over the account's shared 20 job slots (2026-12-06).
     runs-on: ubuntu-latest
@@ -33,7 +33,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [head, a, b]
         rep: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,15 +67,6 @@ jobs:
           sudo mkdir -p /opt/node22/lib/node_modules
           sudo ln -sfn "$PWD/node_modules/playwright" /opt/node22/lib/node_modules/playwright
 
-      - name: Variant
-        run: |
-          git config user.email probe@example.invalid; git config user.name probe
-          case "${{ matrix.variant }}" in
-            a) git revert --no-edit 21328e8dd 65807ab68 ;;
-            b) git revert --no-edit b91fc21c8 ;;
-          esac
-          git log --oneline -3
-
       - name: Run the sweeps
         env:
           SWEEP_LOGS: ${{ runner.temp }}/sweeps
@@ -89,6 +79,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: probe-${{ matrix.variant }}-${{ matrix.rep }}
+          name: probe-head-${{ matrix.rep }}
           path: ${{ runner.temp }}/sweeps/
           retention-days: 7
