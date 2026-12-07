@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3973, tests 28019, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3973, tests 28020, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9610)
 
@@ -34633,7 +34633,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28019)
+## Tests (28020)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36239,7 +36239,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_facts_over_time.py | 10 |
 | tests/test_failure_remedies.py | 4 |
 | tests/test_failure_ways_out_row33.py | 2 |
-| tests/test_farewell_page.py | 5 |
+| tests/test_farewell_page.py | 6 |
 | tests/test_fastembed_engine.py | 9 |
 | tests/test_fastembed_vector_ids.py | 6 |
 | tests/test_favourite_optimistic_333.py | 1 |

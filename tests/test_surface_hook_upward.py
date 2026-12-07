@@ -1,4 +1,5 @@
-"""A surface hook runs at once when its surface is already built (`onSurface`, settings-body.js), so a hook made
+"""Source text: load order is a property of the scripts' text, and the failure needs one boot path (the phone
+share target) to show. A surface hook runs at once when its surface is already built (`onSurface`, settings-body.js), so a hook made
 at load may call only what earlier scripts define. status-bar.js's chat hook called three functions of the later
 ai-tools.js, and the phone share target (sweep phoneshare, CI 2026-12-07) died there at boot."""
 
