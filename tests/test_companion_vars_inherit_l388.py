@@ -20,7 +20,7 @@ def test_edge_and_scale_do_not_inherit():
 
 
 def test_edge_follows_the_pose_on_its_readers():
-    rule = re.search(r"([^{}]+)\{ --nmb-edge: 89px; \}", CSS)
+    rule = re.search(r"(?:(?<=[{}])|\A)([^{}]+)\{ --nmb-edge: 89px; \}", CSS)
     assert rule, "the standing edge rule"
     sel = rule.group(1)
     for reader in ['#nm-buddy[data-pose]:not([data-pose="sit"]),', "::before", "::after", ".nm-buddy-char", ".nm-buddy-face", ".nm-say"]:
@@ -32,10 +32,10 @@ def test_edge_follows_the_pose_on_its_readers():
 
 
 def test_scale_reaches_every_reader_by_inherit():
-    rule = re.search(r"([^{}]+)\{ --nmb-scale: inherit; \}", CSS)
+    rule = re.search(r"(?:(?<=[{}])|\A)([^{}]+)\{ --nmb-scale: inherit; \}", CSS)
     assert rule
     for reader in ["#nm-buddy::before", "#nm-buddy::after", "#nm-buddy > .nm-buddy-face", ".nm-buddy-face > .nmb-size-grip"]:
         assert reader in rule.group(1), reader
     # Every reader of the variable is on that path (a new one needs its own link).
-    readers = set(re.findall(r"([^{}]+)\{[^{}]*var\(--nmb-scale", CSS))
+    readers = set(re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{[^{}]*var\(--nmb-scale", CSS))
     assert len(readers) == 4, readers
