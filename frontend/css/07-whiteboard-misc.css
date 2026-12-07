@@ -1404,11 +1404,42 @@ body.scroll-top-visible .skills-split > .tab-main {
 .diff-added {
   color: var(--ok);
 }
-/* The page the app leaves behind after Quit. Deliberately plain: style.css
-   may already be gone from cache by the time anyone reads it. */
+/* The page the app leaves behind after Quit (`showFarewell`, app-reset.js): the lock card's recipe on the plain
+   page token. The html rule's two blobs are the wash the owner disliked ("idm that background"). */
+html.is-farewell {
+  background: var(--page);
+}
 .farewell {
-  padding: var(--space-9);
+  display: flex;
+  flex: 1;
+  align-items: safe center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+.farewell-card {
+  width: min(420px, 100%);
+  margin: 0;
+  padding: var(--space-8) var(--space-6);
   text-align: center;
+}
+/* The mark centred over the heading (the owner, 2026-12-07: "can the tessellate logo be centred"): its art is a
+   block, so the text-align of the card does not reach it. */
+.farewell-emblem {
+  display: flex;
+  justify-content: center;
+}
+.farewell-card h1 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-h1);
+  outline: none;
+}
+.farewell-card p {
+  margin: var(--space-2) 0 0;
+}
+.farewell-hint {
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
 }
 /* --- what the AI remembers (ROADMAP §39B) -----------------------------------
    One row per standing instruction the model has saved for itself. A switched
