@@ -2679,6 +2679,13 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow),
 #nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) * { transition: none; }
 
+/* **The lids glide with the head** (owner 2026-12-07, "some blinks look off centred to the right"): the head's
+   `transform` eases over three slow steps in the companion (the rule at `.atl-head` below), the lids' root
+   snapped to each new lean, so a lean that changed during a blink left the lids 3px (40% of an eye) off
+   the eyes until the head caught up. The root eases its `transform` with the head's own timing; the
+   `rotate` ease stays. tests/test_atlas_lids_follow.py. */
+#nm-buddy .nm-atlas.atl-layer-lids { transition: rotate var(--motion-slow) var(--ease-out), transform calc(var(--motion-slow) * 3) var(--ease-in-out); }
+
 .nm-atlas.atl-layer-lids:not(.atl-layer-lidf).atl-blinking { animation: atl-blink-f3 320ms linear; }
 
 .nm-atlas.atl-layer-lids:not(.atl-layer-lidf).atl-blinking-slow { animation: atl-blink-slow-f3 1420ms linear; }
