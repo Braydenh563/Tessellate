@@ -1,0 +1,25 @@
+You are a worker session for the Tessellate hub (session_01NKjURszfoF5W6L8nMwvYuD). The hub merges your branch; you never open a PR and never merge anything.
+
+Start: read CLAUDE.md, `.claude/skills/orient/agent_common.md`, then run the `orient` skill. Base is the hub head (see the session start revision) (already checked out). Fix ONLY the LEDGER rows below; the row text and the audit evidence are pasted here because the audit files are not in the repo (some rows may not be in your LEDGER copy yet).
+
+Rules:
+- Context is the limit: grep then read line ranges, never whole large files; keep tool output short (pipe through head, grep -E '^FAILED|^E '). Earlier workers stopped after one row by reading too much.
+- Per row: reproduce first (drive the app per CLAUDE.md section 5, or a failing test), write the test first, fix, measure, one commit per row. Commit message starts "<row id>: " and its body ends with exactly one line per row: "Closes <row id>: <measured evidence>" (a number, before and after) when the whole row is done, or "Partial <row id>: <what is left>" when it is not. A row that cannot be done gets "Open <row id>: <reason>" in your final report, nothing else.
+- Do NOT edit docs/roadmap/LEDGER.md, HISTORY.md, HANDOVER.md, INBOX.md, CHANGELOG.md, README.md or docs/CODEMAP.md: the hub writes those at merge (so ignore test_codemap_fresh, test_ledger and test_readme_freshness).
+- Tests: targeted only, serially: `PYTHONPATH=src timeout 115 python3 -m pytest -q -p no:cacheprovider <files>`; never the full suite, never `-n`. Also run ruff on changed .py, `node --check` on changed .js, and these ratchets before each push: tests/test_js_function_size.py tests/test_complexity*.py tests/test_file_size*.py tests/test_global_scope*.py tests/test_manual_parity.py tests/test_help_controls.py tests/test_source_text_docstrings.py tests/test_css_braces.py tests/test_style_scale*.py tests/test_ui_recipes.py.
+- Run each targeted test and the ratchets once at base before your first change: whatever fails there is the hub's (a gate-repair agent owns it), do not make it worse.
+- These rows are new (filed from the deep audit); close each one: the owner wants nothing left open. A missing decision is not a blocker: take the recommendation in the row (standing order 3) and say so in the commit. A perf gate missed at 4x CPU means find and remove the cost (profile with the Performance domain over CDP, then fix the biggest self-time), not report it.
+- Never weaken a test, never xfail, never raise a seed, cap or lint, no `!important`. New UI from docs/DESIGN.md recipes. Help moves with the UI (standing order 13). Copy: sentence case, no em-dashes, no exclamation marks.
+- No model ids in commits or code. Keep any personal details out of commits.
+- Push to your own branch (the session's outcome branch) after every two or three commits: `git push -u origin HEAD:<your branch>`, retry 4 times on network errors. No CI wait is needed; the hub gates.
+- At 150k context, or when every row is done: push, then end with a five-line report: closed rows with their numbers, open rows with reasons, failing tests with commands.
+Your rows: L-ui-modernisation-367 (companion animation lag, partial: 941bf6c made the hover brighten wait for a 350 ms rest; companionlag pass at 4x CPU +88 -> +64 ms, target +20) and L-ui-modernisation-388 (ResizeObserver forced layout).
+
+From the last worker (r19-u4), measured: all 74 animated elements already run on the compositor (only the iris transitions do not), but every main frame restyles each one (~16 us per element at 1x). Pausing every animation brings the pass to +24, stubbing the rig's path writes to +40, pausing any one group (orbits, layers, wisps, nebula) to about +48. The remaining fix is fewer animated elements (put the ring and orbiter loops on shared parents) or fewer main frames per second from the rig and tail loops.
+
+The owner's live log (Windows, real app) is the "before"; report each number after:
+- raf 151-214 ms/s: "bundle.js atlasTailFrame 61 calls/s, 2.5ms each" on notes; 32-46 calls/s at 4.1-6.0 ms on chat.
+- idle 985-993 ms/s for 10 s with no input on chat and library: frame loops atlasTailFrame 1489 and 1843 ms per 10 s, atlas-motion.js after 10-34 ms, atlasRigFrame; timers atlasBlinkTick 11-22 ms, saccade 3 ms x7, nameMarkBuddyLimbs 22 ms; animations #nm-buddy 12-28, #chat-empty-emblem 2, #ai-mark 2.
+- 388: frame 212 ms on chat "bundle.js ResizeObserverCallback 190ms (forced layout 180ms)"; 210 ms on notes "ResizeObserverCallback 168ms (forced layout 121ms)". Find whose observer (CDP profile with the companion on, chat and notes tabs, 1440 and 1920 widths), and stop it reading layout after writing.
+Sweeps: companionlag.js, companionsmooth.js, companionfade.js, companiontabs.js, companionviewer.js all pass after; the look is unchanged (pixel check with scratchpad/pngpixel.py on two frames). The idle budget: an idle tab with the companion shown spends under 100 ms/s on the main thread.
+Closes: L-ui-modernisation-367, L-ui-modernisation-388
