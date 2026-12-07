@@ -85,29 +85,33 @@ const CARD = {
         if (!cards.length) return { error: `no ${sel}` };
         const scroller = nmb.sweep.nameMarkBuddyScroller(cards[0]);
         if (!scroller) return { error: 'no scroller', n: cards.length };
-        const card = cards[Math.min(cards.length - 1, Math.floor(cards.length * 0.5))];
         // The line its perch is cut at: the area's visible box, under the top
         // bar and any bar that sticks in the area, over the bottom bar.
-        const { lo: clipTop, hi: clipBot } = nmb.sweep.nameMarkBuddyBand(scroller, card);
-        // A card half way down the list, scrolled to where the case wants
-        // its top edge: 260px under the area's top (low), or 20px (high), so
-        // its figure's head is over whatever is above the area.
+        const { lo: clipTop, hi: clipBot } = nmb.sweep.nameMarkBuddyBand(scroller, cards[0]);
+        const buddy = document.getElementById('nm-buddy');
+        // A card in a flush stack (the Library list) has no free air above its top edge, so a drop there lands on
+        // the card below it (L-general-176: the ride was fine, the sweep judged the wrong card). From the middle
+        // of the list on, take the first card that can be landed on: scrolled to where the case wants its top
+        // edge (260px under the area's top for low, 20px for high, so its figure's head is over what is above
+        // the area), then let go along its top edge as a drag would be.
+        const start = Math.min(cards.length - 1, Math.floor(cards.length * 0.5));
+        let card = cards[start];
+        let landed = null;
+        for (let i = start; i < Math.min(cards.length, start + 8) && !landed; i += 1) {
+          scroller.scrollTop += cards[i].getBoundingClientRect().top - (clipTop + (where === 'low' ? 260 : 20));
+          const top = cards[i].getBoundingClientRect().top;
+          nameMarkBuddyIndexReset();
+          for (let x = cards[i].getBoundingClientRect().left + 8; x < cards[i].getBoundingClientRect().right - 72; x += 32) {
+            const at = nameMarkBuddyDrop(Math.round(x), Math.round(top - 74));
+            const on = at.edge?.el && (at.edge.el === cards[i] || cards[i].contains(at.edge.el));
+            if (on && (!landed || at.y < landed.y)) landed = at;
+            if (on && where === 'low') break;
+          }
+          if (landed) card = cards[i];
+        }
         for (const c of document.querySelectorAll('[data-probe-card]')) delete c.dataset.probeCard;
         card.dataset.probeCard = '1';
-        const want = clipTop + (where === 'low' ? 260 : 20);
-        scroller.scrollTop += card.getBoundingClientRect().top - want;
         const r = card.getBoundingClientRect();
-        const buddy = document.getElementById('nm-buddy');
-        nameMarkBuddyIndexReset();
-        // Let go along the card's top edge, as a drag would be, at the first
-        // place it lands on this card (a control above it pushes it along).
-        let landed = null;
-        for (let x = r.left + 8; x < r.right - 72; x += 32) {
-          const at = nameMarkBuddyDrop(Math.round(x), Math.round(r.top - 74));
-          const on = at.edge?.el && (at.edge.el === card || card.contains(at.edge.el));
-          if (on && (!landed || at.y < landed.y)) landed = at;
-          if (on && where === 'low') break;
-        }
         if (!landed) landed = nameMarkBuddyDrop(Math.round(r.left + Math.min(360, r.width / 2)), Math.round(r.top - 74));
         nameMarkBuddyMoveTo(buddy, landed, true);
         return { cardTop: Math.round(r.top), clipTop, clipBot, landed: { kind: landed.kind, pose: landed.pose, y: landed.y, edge: landed.edge?.kind }, riding: !!nmb.ride, glued: nmb.glue ? nmb.glue.el === card || card.contains(nmb.glue.el) || nmb.glue.el.contains(card) : false, st: scroller.scrollTop, max: scroller.scrollHeight - scroller.clientHeight };
