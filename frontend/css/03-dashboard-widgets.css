@@ -3327,13 +3327,14 @@ button.answer-figure-open {
 }
 
 /* Off screen (`watchEmblemVisibility`), two minutes idle (`nmbTick`, :root.is-idle) or while the Timeline scrolls
-   (`.is-held`, timeline-scrubber.js: each main frame of a scroll restyled them), held where it is. Last, and as
+   (`.is-held`, timeline-scrubber.js: each main frame of a scroll restyled them) or while a pointer passes the
+   companion (`[data-atlas-pass]`, `atlasTailCalm.pass`), held where it is. Last, and as
    specific as the rules above, so it wins over their shorthand. */
-:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy)):not(.is-still) .emblem-float,
-:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy)):not(.is-still) .emblem-shadow-breathe,
-:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy)):not(.is-still) .emblem-rise,
-:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy)):not(.is-still) .emblem-cell-c,
-:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy)):not(.is-still) .emblem-shadow {
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy), [data-atlas-pass] .emblem-art):not(.is-still) .emblem-float,
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy), [data-atlas-pass] .emblem-art):not(.is-still) .emblem-shadow-breathe,
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy), [data-atlas-pass] .emblem-art):not(.is-still) .emblem-rise,
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy), [data-atlas-pass] .emblem-art):not(.is-still) .emblem-cell-c,
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) :is(.emblem-art:is(.is-paused, .is-held), .is-idle .emblem-art:not(.is-busy), [data-atlas-pass] .emblem-art):not(.is-still) .emblem-shadow {
   animation-play-state: paused;
 }
 

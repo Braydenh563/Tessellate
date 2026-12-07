@@ -61,7 +61,7 @@ const loops = [anim("shimmer")];
 const document = {
   addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
   getElementById: (id) => (id === "nm-buddy" ? { getAnimations: () => loops, querySelectorAll: () => ["box"] } : null),
-  documentElement: {},
+  documentElement: { attrs: {}, hasAttribute(n) { return n in this.attrs; }, setAttribute(n, v) { this.attrs[n] = v; }, removeAttribute(n) { delete this.attrs[n]; } },
 };
 const fire = (type) => (listeners[type] || []).forEach((fn) => fn({ type, target: {} }));
 const atlasRigWake = () => calls.push("rigWake");
@@ -76,9 +76,10 @@ atlasTailCalm.flat = { hold: () => calls.push("hold"), release: () => calls.push
 def _run(body: str) -> dict:
     rest_quiet = _block(LIFE, "atlasTailCalm.rest.quiet = ", "//: **The desk window rests too**")
     move_ms = re.search(r"const ATLAS_REST_MOVE_MS = \d+;", LIFE).group(0)
+    passing = _block(LIFE, "atlasTailCalm.pass = () => {", "//: Typing in a field is not the companion's business")
     wake = _block(LIFE, 'for (const type of typeof document.addEventListener === "function" ? ["pointermove"', "//: **Held while the page scrolls**")
     hold = _block(LIFE, "atlasTailCalm.scroll = {", "//: End of the scroll hold.")
-    code = HARNESS + move_ms + rest_quiet + wake + hold + body
+    code = HARNESS + move_ms + rest_quiet + passing + wake + hold + body
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr[-1500:]
     return json.loads(run.stdout)
@@ -291,3 +292,39 @@ def test_the_rig_reads_only_its_own_records_while_lent() -> None:
     assert "globalThis.atlasTailCalm?.flat?.take(all)" in rig
     assert "rig.targets.has(r.target)" in rig and "attributes.attributeFilter.includes(r.attributeName)" in rig
     assert "new MutationObserver" not in LIFE, "the picture keeps no observer of its own"
+
+
+@needs_node
+def test_a_pointer_passing_by_wakes_only_once_it_settles() -> None:
+    # L-ui-modernisation-367: a pass across the companion (a move every 40ms) played about a hundred held loops 100ms in,
+    # and every frame of the pass after that restyled them (companionlag.js at 4x: +40 to +48 ms an event over companion off).
+    got = _run(
+        """
+const noFigure = (fire("pointermove"), document.documentElement.hasAttribute("data-atlas-pass"));
+advance(1000); calls.length = 0; atlasTailCalm.rest.at = -1e6;
+globalThis.AvatarKit = { nameMarkBuddyHeadAt: () => [0, 0, 1] };
+for (let i = 0; i < 10; i += 1) { fire("pointermove"); advance(40); }
+const passing = calls.slice();
+const held = document.documentElement.hasAttribute("data-atlas-pass");
+advance(ATLAS_REST_MOVE_MS - 41);
+const settling = calls.slice();
+const still = document.documentElement.hasAttribute("data-atlas-pass");
+advance(2);
+const settled = calls.slice();
+const stillHeld = document.documentElement.hasAttribute("data-atlas-pass");
+advance(1000);
+process.stdout.write(JSON.stringify({ passing, settling, settled, held: [noFigure, held, still, stillHeld, document.documentElement.attrs] }));
+"""
+    )
+    # The dashboard emblem's two loops are held through the pass too (only with a figure shown), and a second after it
+    # settles they play again.
+    assert got["held"] == [False, True, True, True, {}]
+    assert got["passing"] == [] and got["settling"] == [], "no wake while the pointer keeps moving"
+    assert got["settled"] == ["stir"], "the wake comes once the pointer has been still for the wait"
+
+
+def test_the_emblem_hold_covers_a_pointer_passing_the_companion() -> None:
+    # The pass attribute pauses both emblem loops, through the same last-and-as-specific rule the Timeline's scroll uses.
+    css = (ROOT / "frontend/css/03-dashboard-widgets.css").read_text(encoding="utf-8")
+    for part in ("emblem-float", "emblem-shadow-breathe"):
+        assert re.search(r"\[data-atlas-pass\] \.emblem-art\):not\(\.is-still\) \." + part + r"[,\s]", css), part
