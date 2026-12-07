@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- README rewritten for public reading: 660 lines to 377, a feature table, a two-column screenshot gallery, and the rename steps moved to docs/INSTALL.md.
+- A confirmed act that makes a meeting, document or board opens it. L-chat-377.
+- The desktop companion's slow ticks: the draw caches what each frame redrew unchanged (headless p95 31.5 ms to 6.6 ms). L-ui-modernisation-387.
 - A staying branch's links ride the zoom group's one translate. L-mindmap-31.
 - The callout kind chip opens its menu in note boxes too, not only in documents.
 - Chat answers again after a card was confirmed in an empty chat: every message had been refused with "The question is missing.".

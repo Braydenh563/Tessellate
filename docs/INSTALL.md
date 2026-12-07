@@ -343,6 +343,25 @@ Schema upgrades happen on their own at startup: new columns are added in
 place, and your notes are not touched. You never need to delete
 `memorymap.db` to update.
 
+### From an install made before the rename
+
+The app was renamed, and the installer, the program folder and the downloads
+are renamed with it, so the new installer does not update the old one in place.
+
+1. **Save your notes first.** Copy your data folder somewhere safe:
+   `%APPDATA%\MemoryMap AI` (older installs) or `%APPDATA%\Tessellate`.
+   Press `Win + R`, paste the path and press Enter. A backup from Settings
+   also works.
+2. Uninstall the old version. If a folder is left behind, delete it:
+   `C:\Program Files\MemoryMap AI` (the program only, not your notes).
+3. Download the latest installer from the
+   [releases page](https://github.com/Braydenh563/Tessellate/releases/latest)
+   and install it.
+
+Your notes live in the data folder, not in Program Files, so the new version
+finds them. If it does not, close it and copy your saved folder back to
+`%APPDATA%\Tessellate`.
+
 ## Uninstalling
 
 **The Windows installer:** Windows Settings, Apps, Tessellate, Uninstall. That
