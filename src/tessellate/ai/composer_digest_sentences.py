@@ -989,8 +989,7 @@ def _as_you(text: str) -> str:
 
 
 def _did(word: str) -> bool:
-    """A word that says what the writer did ("Baked", "Repotted"): a listed
-    past verb, or an "-ed" dictionary word that is not a feeling."""
+    """What the writer did ("Baked"): a listed past verb, or an "-ed" dictionary word not a feeling."""
     low = word.lower()
     if _PAST_START.match(low):
         return True
@@ -1026,7 +1025,8 @@ def _second_person(text: str, written: date | None = None) -> str:
         head, comma, rest = text.partition(",")
         rest = rest.strip()
         text = "it " + head[0].lower() + head[1:] + (f", and you {rest[0].lower() + rest[1:]}" if comma and rest and not rest.lower().startswith(("and ", "but ")) else (", " + rest if rest else ""))
-    elif first and _did(first.group(0)):
+    #: "Refined, non-corny pickup lines" describes its subject, it is no act (L-chat-379).
+    elif first and _did(first.group(0)) and not ((nx := re.match(r"[A-Za-z]+,\s*([\w-]+)", text)) and not _did(nx[1]) and nx[1].lower() not in FUNCTION_WORDS):
         text = _as_you(text)
     return text
 
