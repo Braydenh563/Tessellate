@@ -288,7 +288,13 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
     name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
     voice = greeting_voice.voice_of(librarian.resolve_persona_prompt(name, config), name)
     lead = not (result.get("digest") and (result.get("support") or {}).get("shape") in ("count", "who"))
-    return persona_answer.dressed(text, voice, f"{_reply_seed(req)[1]}:{req.question}", lead=lead)
+    #: One order of the voice's lines per chat (its first question), one step
+    #: per turn and per Ask again, past what recent answers said: no repeats.
+    history = req.history or []
+    chat = str((history[0].get("question") if history else None) or req.question)
+    recent, _seed = _reply_seed(req)
+    turn = len(history) + int(req.body.attempt or 0)
+    return persona_answer.dressed(text, voice, chat, lead=lead, turn=turn, said=recent)
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
