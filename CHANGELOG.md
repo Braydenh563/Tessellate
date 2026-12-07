@@ -35,6 +35,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Companion: under the lite set (a slow machine) a resting figure now tells the rest it is resting, so its blink, gaze, mood-drift and tempo timers stop under Motion at rest: Still instead of running on with no input (L-ui-modernisation-389).
 - No-model answers no longer turn a note that opens with a list of adjectives ("Refined, non-corny pickup lines") into something you did ("You refined, ...") (L-chat-379).
 - companionsmooth sweep: opt-in `SMOOTH_TRACE=1` writes a Chrome trace (animation compositeFailed bits, scroll events) beside the sweep log, `THROTTLE` and `SMOOTH_ARGS` reproduce a slow runner (L-general-173); locally the rider rides on the compositor and 3 runs each at 4x and 6x throttle read offShare 0.
 - Atlas's blink lids stay on the eyes when the companion leans mid-blink (female and male looks): the lids' root now eases its transform with the head's own timing, where it snapped and left the lids 5.3 to 5.8px off an eye 7px wide at 60ms (0.0 to 0.4px after); `tests/test_atlas_lids_follow.py`.

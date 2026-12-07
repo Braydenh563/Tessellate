@@ -288,7 +288,12 @@
       const box = rig.box;
       if (!box.isConnected) return;
       const root = document.documentElement;
-      const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !root.hasAttribute("data-atlas-lite") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
+      const shown = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
+      const lite = root.hasAttribute("data-atlas-lite");
+      const live = shown && !lite;
+      //: **The lite set still says whether it rests** (L-ui-modernisation-389: under "still" the blink, saccade, mood drift and
+      //: tempo timers ran on at rest, all gated on `rest.on`, which only this step sets and which lite skipped, so it stayed false).
+      if (shown && lite) atlasTailCalm.rest.sync(box, low.state);
       if (!live) {
         if (m.moved) M.rest(low);
         if (buddy) atlasBlink.saccade.pace(false);
