@@ -19,6 +19,7 @@ import pytest
 from tessellate.ai import greeting_voice as gv
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import librarian, persona_answer
+from tessellate.ai import persona_build as pb
 from tessellate.ai import persona_voices as pv
 
 NEUTRAL = "Answer my questions."
@@ -183,6 +184,8 @@ def test_no_line_quotes_the_prompt():
         words = _WORDS.findall(prompt.lower())
         grams = {" ".join(words[i:i + 3]) for i in range(len(words) - 2)}
         lines = [*pv.lines("open", voice.names), *pv.lines("close", voice.names)]
+        lines += [*pb.built("open", voice.names, voice.who), *pb.built("close", voice.names, voice.who)]
+        lines += [line for slot in tables.SLOTS[voice.names[0]] for line in pb.greetings(voice.names, slot)]
         lines += [line for n in voice.names for slot in tables.SLOTS[n].values() for line in slot]
         for line in lines:
             assert not any(g in " ".join(_WORDS.findall(line.lower())) for g in grams), (name, line)
@@ -198,7 +201,10 @@ def test_the_facts_between_the_lines_stay_byte_for_byte(name, prompt, _want):
         out = persona_answer.dressed(BODY, voice, "chat", turn=turn)
         first, *body, last = out.split("\n\n")
         assert "\n\n".join(body) == BODY, out
-        assert first in pv.lines("open", voice.names) and last in pv.lines("close", voice.names), out
+        #: Each line is the voice's own: a hand line or one built from its parts.
+        opens = {*pv.lines("open", voice.names), *pb.built("open", voice.names, voice.who)}
+        closes = {*pv.lines("close", voice.names), *pb.built("close", voice.names, voice.who)}
+        assert first in opens and last in closes, out
 
 
 def test_twelve_turns_in_a_row_never_repeat_an_opening_or_a_closing():

@@ -41,6 +41,9 @@ class Voice:
     who: str = ""
     #: The prompt wrote `{name}`: the greeting takes the person's name.
     names_you: bool = False
+    #: A short hash of the persona's name and prompt: seeds the order its
+    #: lines come in, so two personas in one voice rarely start alike.
+    mark: str = ""
 
 
 #: Words every prompt says, so sharing them says nothing about which built-in
@@ -105,7 +108,8 @@ def voice_of(prompt: str | None, persona: str = "") -> Voice:
         names = (near,)
     if not names:
         names = _unread(own, prompt)
-    return Voice(names=names, who=who, names_you=NAME_PLACEHOLDER in prompt)
+    mark = hashlib.sha256(f"{own}|{prompt}".encode()).hexdigest()[:12]
+    return Voice(names=names, who=who, names_you=NAME_PLACEHOLDER in prompt, mark=mark)
 
 
 def _cued(text: str, builtin: bool) -> tuple[str, ...]:
@@ -148,6 +152,19 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
     return list(dict.fromkeys(plain)), list(dict.fromkeys(context))
 
 
+def _with_built(hand: list[tuple[str, str]], voice: Voice, slot: str, rng: random.Random) -> list[tuple[str, str]]:
+    """A persona's hand lines, each followed by two welcomes built from its
+    parts (`persona_build.greetings`, the owner 2026-12-07: "personas should
+    also be obvious on dashboard greetings"), from a start the day draws."""
+    from tessellate.ai import persona_build
+
+    made = list(persona_build.greetings(voice.names, slot))
+    rng.shuffle(made)
+    order = list(dict.fromkeys(line for j, first in enumerate(hand) for line in (first, *((m, ".") for m in made[2 * j:2 * j + 2]))))
+    start = rng.randrange(len(order)) if order else 0
+    return order[start:] + order[:start]
+
+
 def compose(now: datetime, facts: gc.NotebookFacts, voice: Voice, rotate: int = 0) -> tuple[str, str]:
     """A greeting phrase (no name, no final mark) and its mark, in this voice.
 
@@ -156,9 +173,12 @@ def compose(now: datetime, facts: gc.NotebookFacts, voice: Voice, rotate: int = 
     steps along it: consecutive Regenerates never repeat a line."""
     slot = gc.slot_for(now.hour)
     plain, context = _pools(voice, slot, facts, now)
-    rng = random.Random(f"{now.date().isoformat()}|{now.hour}|{'+'.join(voice.names)}")
+    persona = "atlas" not in voice.names
+    rng = random.Random(f"{now.date().isoformat()}|{now.hour}|{'+'.join(voice.names)}{'|' + voice.mark if persona else ''}")
     rng.shuffle(plain)
     rng.shuffle(context)
+    if persona:
+        plain = _with_built(plain, voice, slot, rng)
     order: list[tuple[str, str]] = []
     first, second = (context, plain) if rng.random() < 0.5 else (plain, context)
     for i in range(max(len(first), len(second))):
