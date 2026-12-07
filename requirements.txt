@@ -60,7 +60,7 @@ fastembed>=0.9.1,<1.0
 fsspec[http]<=2026.9.0,>=2026.9.0
 
 # Auth (Phase 4) — single-user unlock
-bcrypt>=5.0.0,<6.0
+bcrypt>=5.1.0,<6.0
 
 # Encryption at rest for notes marked private (AES-GCM). scrypt comes from
 # the stdlib; this is only needed for the cipher itself.
