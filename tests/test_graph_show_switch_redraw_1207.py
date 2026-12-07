@@ -22,12 +22,14 @@ def _switched_body() -> str:
 
 
 def test_show_switch_counts_the_tab_surface_not_the_kit_bag() -> None:
+    """Source text: the throw needs a browser to see; the sweep numbers are above."""
     body = _switched_body()
     assert "gcTab.nodes.length" in body and "gcTab.edges.length" in body
     assert not re.search(r"\bGC\.s\.(nodes|edges)\b", LEGEND)
 
 
 def test_show_switch_renders_before_it_judges() -> None:
+    """Source text: the toast compares counts, so it must read them after the redraw."""
     body = _switched_body()
     assert body.index("await renderGraph()") < body.index("shown()", body.index("await renderGraph()"))
 
