@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 4 | 0 | 0 | 0 | 4 |
+| all | 0 | 3 | 0 | 0 | 0 | 3 |
 
 ## graph
 
@@ -31,8 +31,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-398** `ui-modernisation` open, M: A pure-paint 639ms hover-out on the status pill and a 307ms paint closing Settings. From owner lag log 2026-12-07 10:04-10:06Z, bundled build, 41 notes. Evidence: pointerout on p#ollama-status 656ms, paint 639ms; pointerup on div#settings-modal.modal-overlay.hidden 312ms, paint 307ms; headless 4x (scratchpad paint.js): pointerout on a status zone 16-24ms, Settings close keydown 152-176ms (handler 17-30ms), so neither reproduces; needs the owner's paint profile (hover style on a blurred or glass surface?)
-- [ ] **L-ui-modernisation-399** `ui-modernisation` open, M: Move the remaining window resize listeners and observers (sidebar-resize.js first, then shell-reminders.js:115) onto the one resize phase (prefs.js onViewportResize, observeSize) and lower WINDOW_RESIZE_LISTENERS in tests/test_ui_recipes.py. From L-ui-modernisation-396 measure. Evidence: per eight resizes on Notes at 4x after 396: sidebar-resize.js setTimeout 96 to 136ms in LoAF, tabContentWidth forced x8 63ms (dirtied by resize listeners outside the phase); 41 window resize listeners remain, shell-reminders.js:115 (sizeDashWidgets, refitComposer) among them
-- [ ] **L-ui-modernisation-400** `ui-modernisation` open, S: A folded dock re-decides without unfolding to measure: keep the unfolded width from its last fit and compare that, so fitDock writes only when the fold changes. From L-ui-modernisation-396 measure. Evidence: after 396, per eight resizes on Notes at 4x: dockShown forced x12 33ms and fitDock x6 22ms, the unfold, measure, fold of a dock that has something folded (phone-dock-folding.js fitDock)
+- [ ] **L-ui-modernisation-401** `ui-modernisation` open, M: Move the remaining 24 window resize listeners onto the resize phase; the ones left read the layout in their handler (split into read and write) or are pinned by a test whose marker string moves with them. From L-ui-modernisation-399. Evidence: tests/test_ui_recipes.py WINDOW_RESIZE_LISTENERS = 25; 24 outside prefs.js remain (whiteboard-view.js:321 and map_drag_cost pin, diagram-split.js:95 tight, whiteboard-menus.js:337 liftToasts, tour.js:1490, search-suggest.js:568, tag-suggest.js:211, math-field.js:522, composer-lint.js:147, avatars-mind.js:573, bg-art.js:1796, sketch-pad.js:1826, library-ocr-edit.js:313, panel-movable.js:1189, graph-minimap.js:674, phone-shell.js:1592 visualViewport, navigation.js:1499, whiteboard-render.js:791)
 
 ## timeline
 
