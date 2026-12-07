@@ -335,9 +335,10 @@
         const toastBox = document.getElementById("toast-box");
         if (toastBox) toastBox.style.bottom = bottom;
       };
-      const liftToasts = () => liftWrite(liftRead());
-      toolsPanel.addEventListener("wb-panel-resize", liftToasts);
-      onViewportResize({ read: liftRead, write: liftWrite }); // the one resize phase (prefs.js)
+      //: Both in the one resize phase (prefs.js): the dock's own size read with the panel metrics' reads,
+      //: before their writes (whiteboard-pan.js), and the window's.
+      observeSize(toolsPanel, { read: liftRead, write: liftWrite });
+      onViewportResize({ read: liftRead, write: liftWrite });
     }
 
     // **The ink swatch on the rail is the drawing colour** (WHITEBOARD_PLAN.md
