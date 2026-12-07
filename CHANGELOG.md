@@ -5,9 +5,34 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-06
 
-- README rewritten for public reading: 660 lines to 377, a feature table, a two-column screenshot gallery, and the rename steps moved to docs/INSTALL.md.
+### Highlights
+
+- Chat and Ask with no model: small talk, catch-up recaps ("what have I been up to"), app-help questions, sums, dates, reminders and typo-tolerant note questions are answered by the notebook itself, with clearer yes, no and "not yet" answers.
+- Chat composer: grammar slips are underlined as you pause, chips under an answer continue the conversation, and a model reply that claims an act without doing it is replaced by that act's Confirm card.
+- Documents: a graph block plots curves with sliders, a notes table lists notes by their properties, labelled and linked sections, recordings play inline, and a board embed has Edit here.
+- Documents, code: Sass and Stylus are code types, and the Debug stepper now handles class getters, setters and private members.
+- Whiteboard with draw.io parity: edit polygon points and connection points, page frames (A4, A3, Letter, 16:9), entity relation connectors, Replace in find, layer ordering, frame padding, and Layout in the Arrange menu.
+- Diagram builder: an Ask box turns a sentence into flowchart edits, connector menus open where they fit, and block and connector names wrap instead of being cut off.
+- Mind maps: Build up branch by branch presents a map from the centre out, and Topics from a recording turns a transcript into topics under a branch in one Undo step.
+- Chat sidebar folders, lists that repeat daily, weekly or monthly, and goals with a term.
+- Graph: a note's popup links notes the way the editor does and lists notes that mention it without a link; a light or dark switch fades the map instead of snapping.
+- Spaces and recordings: a space's icon comes from the full 1,530-icon picker, and a wav recording is trimmed on the server, keeping the original.
+- Graph, timeline and library panes are built when first opened, so the app starts lighter, and Library cards build their menu rows only when a menu opens.
+- Desk companion and Atlas: every companion in the picker can be drawn on the desktop, the nap blanket reads as a nap, and Atlas restyles far fewer elements per mood change, measured at 4x CPU.
+- Sync between computers: sync over the home network (pair by address and password) or through a folder you choose, such as a USB stick or a cloud drive, both under one Settings group.
+- Voice and packages: Settings, Packages installs the Natural voice (Piper) engine and Live captions in one click, the palette makes an audio overview of your notes, and French, German and Spanish spell-check packs are optional downloads.
+- Library and bookmarks: Import bookmarks file reads the file every browser exports, and Export bookmarks writes it back out.
+- Settings: My birthday lets "remind me on my birthday" work with no note saying it, and Address names gives your notebook a short name of your choosing.
+- Privacy: unlock with Windows Hello on Windows, New notes start private (off by default), links to or from private notes are refused while locked, and importing a folder with readable private notes is refused until you unlock.
+- Security: Confirm on a card runs only what the card proposed, and requests without a token can no longer open private spaces.
+- Performance: the palette keeps its ranking briefly for the same words, a grammar pass that lands during typing waits for a pause, and lighter start-up code moved into lazily loaded files.
+- CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
+
+### All changes
+
+- README rewritten for public reading: 660 lines to 371, a feature table, a screenshot gallery one image per row, and the rename steps moved to docs/INSTALL.md.
 - A confirmed act that makes a meeting, document or board opens it. L-chat-377.
 - The desktop companion's slow ticks: the draw caches what each frame redrew unchanged (headless p95 31.5 ms to 6.6 ms). L-ui-modernisation-387.
 - A staying branch's links ride the zoom group's one translate. L-mindmap-31.
@@ -228,33 +253,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph, Focus on a note: the chip beside the count reads Around “title” (the whole title on hover, a click centres the note), the focused note keeps a ring and its name, and Show all is the one way out (the dock's separate Exit focus button is gone). L-graph-32.
 - The one-time recovery key holds Escape and the close button until Copy or Download was used, starts focus on Copy and returns it to the opener (L-general-133). The web clip window checks the page's claimed address against `event.origin` (L-general-134). A rename to blank is refused: `promptDialog` takes `required`, every Rename prompt sets it, and the PATCH bodies for recordings, entities, goals, documents, library items, groups, tags, files and note types trim then want one character (L-general-135). The Questions view no longer lists a checkbox line as a question: one line classifier (`ai/line_kind.py`) serves facts, act_steps, composer_ages and chat_pool (L-general-136). First run asks for the password twice, on the lock card in setup mode only, with Help, the Guide's Account topic and the INSTALL line moved with it (L-general-137).
 - Settings, Account and security lists each open session with its device and last use, an End button on the others, and the idle and seven-day limits; the count had no cause beyond one session per fresh browser profile or unlock (L-general-138).
-
-## [0.8.0] - 2026-12-06
-
-### Highlights
-
-- Chat and Ask with no model: small talk, catch-up recaps ("what have I been up to"), app-help questions, sums, dates, reminders and typo-tolerant note questions are answered by the notebook itself, with clearer yes, no and "not yet" answers.
-- Chat composer: grammar slips are underlined as you pause, chips under an answer continue the conversation, and a model reply that claims an act without doing it is replaced by that act's Confirm card.
-- Documents: a graph block plots curves with sliders, a notes table lists notes by their properties, labelled and linked sections, recordings play inline, and a board embed has Edit here.
-- Documents, code: Sass and Stylus are code types, and the Debug stepper now handles class getters, setters and private members.
-- Whiteboard with draw.io parity: edit polygon points and connection points, page frames (A4, A3, Letter, 16:9), entity relation connectors, Replace in find, layer ordering, frame padding, and Layout in the Arrange menu.
-- Diagram builder: an Ask box turns a sentence into flowchart edits, connector menus open where they fit, and block and connector names wrap instead of being cut off.
-- Mind maps: Build up branch by branch presents a map from the centre out, and Topics from a recording turns a transcript into topics under a branch in one Undo step.
-- Chat sidebar folders, lists that repeat daily, weekly or monthly, and goals with a term.
-- Graph: a note's popup links notes the way the editor does and lists notes that mention it without a link; a light or dark switch fades the map instead of snapping.
-- Spaces and recordings: a space's icon comes from the full 1,530-icon picker, and a wav recording is trimmed on the server, keeping the original.
-- Graph, timeline and library panes are built when first opened, so the app starts lighter, and Library cards build their menu rows only when a menu opens.
-- Desk companion and Atlas: every companion in the picker can be drawn on the desktop, the nap blanket reads as a nap, and Atlas restyles far fewer elements per mood change, measured at 4x CPU.
-- Sync between computers: sync over the home network (pair by address and password) or through a folder you choose, such as a USB stick or a cloud drive, both under one Settings group.
-- Voice and packages: Settings, Packages installs the Natural voice (Piper) engine and Live captions in one click, the palette makes an audio overview of your notes, and French, German and Spanish spell-check packs are optional downloads.
-- Library and bookmarks: Import bookmarks file reads the file every browser exports, and Export bookmarks writes it back out.
-- Settings: My birthday lets "remind me on my birthday" work with no note saying it, and Address names gives your notebook a short name of your choosing.
-- Privacy: unlock with Windows Hello on Windows, New notes start private (off by default), links to or from private notes are refused while locked, and importing a folder with readable private notes is refused until you unlock.
-- Security: Confirm on a card runs only what the card proposed, and requests without a token can no longer open private spaces.
-- Performance: the palette keeps its ranking briefly for the same words, a grammar pass that lands during typing waits for a pause, and lighter start-up code moved into lazily loaded files.
-- CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
-
-### All changes
 
 - Fixed: the Present page picker is named "Page 2 of 4, Intro. Go to a page" (L-whiteboard-101; the grip and arrow names are still open there).
 - Fixed: the board rail marks the active tool with aria-pressed and every item and topic has a role and a name (L-whiteboard-92; the tool announcement and picture names are L-whiteboard-105).
