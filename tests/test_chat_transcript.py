@@ -354,7 +354,10 @@ def test_the_glide_follows_a_row_that_moves():
     and 1280: 18 px inserted above the chosen row left the fill 20 px below
     it; with `childList` observed it lands on the row (0 px)."""
     shell = frontend_text("shell-reminders.js")
-    body = shell[shell.index("function glideStrip(strip) {") :][:3500]
+    #: The function's own body rather than its first 3500 characters: L-ui-modernisation-396 split
+    #: its placing into a read and a write, which moved the observer's options past that slice.
+    start = shell.index("function glideStrip(strip) {")
+    body = shell[start : shell.index("\n}\n", start)]
     assert "childList: true," in body
 
 

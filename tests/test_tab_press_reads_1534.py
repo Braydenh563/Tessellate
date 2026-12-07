@@ -51,8 +51,9 @@ def test_the_notes_scroller_is_found_once_not_per_render():
 def test_a_strip_is_measured_by_its_observer_not_where_it_is_wired():
     wire = _body(frontend_text("shell-reminders.js"), "function edgeFadeWire(")
     #: 1672 widened the observer to the status bar's zones; the bar is still one of the boxes it observes.
-    assert "const seen = new ResizeObserver(() => syncEdgeFade(bar));" in wire
-    assert "for (const box of [bar, " in wire and "seen.observe(box)" in wire
+    #: L-ui-modernisation-396: the observer is the one resize phase's (read, then write), not one per strip.
+    assert "const seen = { read: () => edgeFadeRead(bar), write: (got) => syncEdgeFade(bar, got) };" in wire
+    assert "for (const box of [bar, " in wire and "observeSize(box, seen)" in wire
     assert "  syncEdgeFade(bar);\n  bar.addEventListener" not in wire
 
 
@@ -67,7 +68,8 @@ def test_the_scroll_top_button_reads_a_scroller_only_after_it_has_scrolled():
 def test_the_glide_is_placed_from_the_observers_report_not_a_timer():
     js = frontend_text("shell-reminders.js")
     glide = js[js.index("function glideStrip("):js.index("function syncEdgeFade(")]
-    assert "sized.unobserve(strip);\n    sized.observe(strip);" in glide
+    #: L-ui-modernisation-396: the one resize phase's `observeSize` re-observes (it unobserves first).
+    assert "observeSize(strip, sized);" in glide
     assert "setTimeout" not in glide
 
 

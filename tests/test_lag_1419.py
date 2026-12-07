@@ -20,7 +20,8 @@ def test_a_strip_indicator_is_placed_after_the_click_not_inside_its_mutation_mic
     assert "new MutationObserver(() => place(true))" not in glide
     #: Moved from a 16ms timer to the observer's own report (INBOX 1534): the
     #: timer's first read paid a style pass the press had just dirtied.
-    assert "sized.unobserve(strip);\n    sized.observe(strip);" in glide
+    #: L-ui-modernisation-396: the one resize phase's `observeSize` re-observes (it unobserves first).
+    assert "observeSize(strip, sized);" in glide
 
 
 def test_the_notes_strip_token_has_no_read_of_its_own_before_the_observer():

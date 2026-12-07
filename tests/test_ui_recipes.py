@@ -8711,3 +8711,22 @@ def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
     recipe = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     recipe = recipe[recipe.index("@supports (container-type: scroll-state)") :][:2500]
     assert ".dgm-dock:has(> .dgm-addsplit) .dgm-more::before" in recipe and "var(--modal-bg-opaque)" in recipe
+
+
+#: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
+#: the layout another listener has just written. Work on a resize is a job in the one phase
+#: (prefs.js `onViewportResize`, `observeSize`); the listeners left only fall.
+WINDOW_RESIZE_LISTENERS = 41
+
+
+def test_work_on_a_resize_is_a_job_in_the_one_phase() -> None:
+    found = sum(len(re.findall(r'window\.addEventListener\(\s*"resize"', p.read_text(encoding="utf-8"))) for p in JS)
+    assert found <= WINDOW_RESIZE_LISTENERS, (
+        f"{found} window resize listeners against {WINDOW_RESIZE_LISTENERS}: a new one is a job in the one resize "
+        "phase (`onViewportResize({ read, write })`, DESIGN.md's recipe index)"
+    )
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    index = design[design.index("## The recipe index") :]
+    assert "**One resize phase** (prefs.js)" in index and "`onViewportResize(job)`" in index
+    prefs = frontend_text("prefs.js")
+    assert prefs.count("new ResizeObserver(") == 1 and prefs.count('window.addEventListener("resize"') == 1
