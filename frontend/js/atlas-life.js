@@ -531,10 +531,7 @@
       }
       run.last = t;
       run.start = run.start || t;
-      //: **Only a moving look**, though (companionsmooth, CI 3b1a0af28 to e7002b2fe, four reds): an idle look that ended at the
-      //: first frame with input never gathered its twenty frames, so a slow page never engaged the lite set; it runs its three
-      //: seconds and counts only the quiet frames, as before.
-      if ((on || idle) && t - run.start < 3000) {
+      if (on && t - run.start < 3000) {
         next();
         return;
       }
