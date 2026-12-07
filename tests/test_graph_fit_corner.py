@@ -115,3 +115,31 @@ def test_the_minimap_is_a_corner_for_the_force_fit_and_a_band_for_a_tree():
         in GRAPH
     )
     assert "gcFitInsets(gcTab, true)" in GRAPH
+
+
+CENTRE = "\n".join(
+    [
+        _const(GRAPH, "GRAPH_FIT_MARGIN"),
+        _const(GRAPH, "GRAPH_FIT_MAX_ZOOM"),
+        _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
+        _function(GRAPH, "graphFitFrame"),
+        """
+// L-graph-55: a 147 px name on the left, 40 px on the right, at 1280x800 (free width 1262).
+const out = [];
+for (const [W, H, left, right] of [[1262, 701, 147, 40], [1982, 1081, 40, 147], [1262, 701, 20, 20], [1262, 701, 300, 300]]) {
+  const box = { minX: 0, maxX: 900, minY: 0, maxY: 500 };
+  const f = graphFitFrame(box, W, H, null, { left, right, top: 18, bottom: 18 });
+  // Free space beside the dots AND names, on screen.
+  out.push({ left: f.x + box.minX * f.k - left, right: W - (f.x + box.maxX * f.k + right) });
+}
+console.log(JSON.stringify(out));
+""",
+    ]
+)
+
+
+def test_the_fit_centres_dots_and_names_on_the_true_overhang_not_the_capped_one():
+    # The cap (GRAPH_FIT_OVER_SHARE) bounds the zoom only; a name past it is clipped on both
+    # sides by the same amount, so the free space either side of dots plus names is equal.
+    for m in _node(CENTRE):
+        assert abs(m["left"] - m["right"]) < 0.5, m
