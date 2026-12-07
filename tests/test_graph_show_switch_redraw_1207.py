@@ -1,4 +1,4 @@
-"""Source text (the effect needs a browser): the Show switches redraw the map.
+"""Source text: the effect needs a browser; the Show switches redraw the map.
 
 Owner report 2026-12-07: "The show buttons on the graph options dont do
 anything". `graphShowSwitched` counted nodes through `GC.s`, the kit's bag of

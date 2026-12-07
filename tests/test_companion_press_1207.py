@@ -1,4 +1,6 @@
-"""A press on the companion's face never throws (the owner's log, 2026-12-07: every pointerdown on
+"""Source text: the throw needs a real pointerdown on the companion's SVG face in a browser; the handler order and the focus-return guard are read here.
+
+A press on the companion's face never throws (the owner's log, 2026-12-07: every pointerdown on
 `button.nm-buddy-face` with no hover wait pending raised "[(notice && noticed),unpet(...)][0] is not a
 function": `notice` was the timer id 0, and `0?.()` calls 0)."""
 import re

@@ -1,4 +1,6 @@
-"""A tab page never draws the global keyboard ring round itself (L-ui-modernisation-392).
+"""Source text: :focus-visible matching after a click and a keypress needs a browser; the rule that removes the page ring is read here.
+
+A tab page never draws the global keyboard ring round itself (L-ui-modernisation-392).
 
 `.tab-page` is tabindex -1: a click on blank space focuses it, and the next key press
 makes `:focus-visible` match, so the 2px accent outline wrapped the whole page, clipped

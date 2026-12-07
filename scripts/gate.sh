@@ -109,6 +109,9 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # test that names the file, so dashboard.js grew past its cap and only CI's
   # full leg saw it (2026-12-07, 1911 > 1889).
   tests/test_file_size_ratchet_l624.py
+  # "Source text:" docstrings on new source-reading tests: it reads every test
+  # file, so a new test's own name never selects it (2026-12-07, five tests).
+  tests/test_source_text_docstrings.py
   # The whole boot (every script and stylesheet index.html loads, gzipped as
   # served), the breakpoint set, and "fully local" (no other host in what is
   # served): each reads every frontend file at once, so no one file's name

@@ -1,4 +1,6 @@
-"""Owner 2026-12-07: "some of female atlas's potentially male atlas's blinks look off centred to the
+"""Source text: the lid drift is a sub-pixel timing effect of CSS transitions and a JS spring in a browser, measured by a held-blink Playwright probe; here the rules and the hook that keep it are read.
+
+Owner 2026-12-07: "some of female atlas's potentially male atlas's blinks look off centred to the
 right and not actually properly on the eyes". Measured live (Playwright, a blink frame held mid-way,
 the lids' and the eye's screen x compared, the companion's lean flipped under it): the head's
 `transform` eases over three slow steps in the companion while the lids' root snapped to each new

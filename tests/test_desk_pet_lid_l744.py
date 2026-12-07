@@ -1,4 +1,6 @@
-"""L744: the desk companion's figure sits under one flat box, so a moving pointer meets the box, not
+"""Source text: pointer hit-testing on the desk companion's SVG needs a browser (measured by deskcpu.js); the lid rule is read here.
+
+L744: the desk companion's figure sits under one flat box, so a moving pointer meets the box, not
 the figure's SVG parts (deskcpu moving 3.2 and 3.76% of a core before, 1.63 to 2.13% after)."""
 import re
 from pathlib import Path
