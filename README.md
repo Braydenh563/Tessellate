@@ -52,135 +52,129 @@ sentence.
 
 ## Screenshots
 
-<table>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/ask.png" alt="Notes, Ask: the question What do I still need to book for Portugal, an answer naming the train tickets and the hire car with a numbered citation after each sentence, and the matching notes beside it" width="420">
-<br><sub><b>Ask</b>: questions answered from your notes, a citation per sentence</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/chat.png" alt="Chat: a saved conversation about a product launch, the answer as a numbered list with citations, the notes it was grounded in, suggested next questions, and the composer with skills, web search, plan and agent mode" width="420">
-<br><sub><b>Chat</b>: saved conversations with skills, web search and Agent mode</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/graph.png" alt="Graph: seventy-five notes as a map coloured by category, with a dense cluster of work notes, a dense cluster of trip notes, a looser web of reading and recipes, a training plan with its branches, and loose notes on their own" width="420">
-<br><sub><b>Graph</b>: your notes as a map, coloured by category</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/documents.png" alt="Documents: a launch brief open in the editor, with headings, a bulleted list and a table, the recent documents beside it and the word count below" width="420">
-<br><sub><b>Documents</b>: a long-form editor with live preview</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/whiteboard.png" alt="A board: a banner, coloured cards in two columns, and a release flow of shapes with text inside them, joined by connectors labelled yes, no and after a week" width="420">
-<br><sub><b>Boards</b>: cards, shapes and labelled connectors</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/map.png" alt="A mind map of a trip, laid out both ways from the root: numbered branches in a boxed look with a size and weight per level, icons on the main topics, topics that are tasks with ticks and a done count on their parent, and a mark on the topics that hold a note" width="420">
-<br><sub><b>Mind maps</b>: numbered branches, tasks and a style per level</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/dashboard.png" alt="The dashboard in the dark theme: a greeting with the note count, reminders and capture streak, a search box, quick actions, and widgets for reminders, recently added notes, favourites, quick capture, boards and recent documents" width="420">
-<br><sub><b>Dashboard</b>: reminders, recent notes and your widgets</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/library.png" alt="Library: chats, boards, mind maps, documents and notes as cards in one grid, with a filter chip per kind and its count" width="420">
-<br><sub><b>Library</b>: everything you have made, in one grid</sub>
-</td>
-</tr>
-</table>
+<p align="center">
+  <img src="docs/screenshots/ask.png" alt="Notes, Ask: the question What do I still need to book for Portugal, an answer naming the train tickets and the hire car with a numbered citation after each sentence, and the matching notes beside it" width="850">
+  <br><sub><b>Ask</b>: questions answered from your notes, a citation per sentence</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/chat.png" alt="Chat: a saved conversation about a product launch, the answer as a numbered list with citations, the notes it was grounded in, suggested next questions, and the composer with skills, web search, plan and agent mode" width="850">
+  <br><sub><b>Chat</b>: saved conversations with skills, web search and Agent mode</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/graph.png" alt="Graph: seventy-five notes as a map coloured by category, with a dense cluster of work notes, a dense cluster of trip notes, a looser web of reading and recipes, a training plan with its branches, and loose notes on their own" width="850">
+  <br><sub><b>Graph</b>: your notes as a map, coloured by category</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/documents.png" alt="Documents: a launch brief open in the editor, with headings, a bulleted list and a table, the recent documents beside it and the word count below" width="850">
+  <br><sub><b>Documents</b>: a long-form editor with live preview</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/whiteboard.png" alt="A board: a banner, coloured cards in two columns, and a release flow of shapes with text inside them, joined by connectors labelled yes, no and after a week" width="850">
+  <br><sub><b>Boards</b>: cards, shapes and labelled connectors</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/map.png" alt="A mind map of a trip, laid out both ways from the root: numbered branches in a boxed look with a size and weight per level, icons on the main topics, topics that are tasks with ticks and a done count on their parent, and a mark on the topics that hold a note" width="850">
+  <br><sub><b>Mind maps</b>: numbered branches, tasks and a style per level</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="The dashboard in the dark theme: a greeting with the note count, reminders and capture streak, a search box, quick actions, and widgets for reminders, recently added notes, favourites, quick capture, boards and recent documents" width="850">
+  <br><sub><b>Dashboard</b>: reminders, recent notes and your widgets</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/library.png" alt="Library: chats, boards, mind maps, documents and notes as cards in one grid, with a filter chip per kind and its count" width="850">
+  <br><sub><b>Library</b>: everything you have made, in one grid</sub>
+</p>
 
 <details>
 <summary><b>Sixteen more</b>: no-model chat, light and dark, timeline, reminders, focus mode, page reader, OCR, activity, palette, tools, settings, your look, popup agent, companion, Atlas and phone</summary>
 <br>
 
-<table>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/chat-empty.png" alt="Chat with no model connected: an empty conversation with starter questions to try, saved chats beside it, and a line above the box saying that chat answers from your notes until a model is connected" width="420">
-<br><sub><b>No model needed</b>: chat answers from your notes alone</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/theme-split.png" alt="The dashboard, the left half in the light theme and the right half in the dark theme, split down the middle" width="420">
-<br><sub><b>Light and dark</b>: every theme comes in both</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/timeline.png" alt="Timeline: notes and reminders in a feed with a header per day, each row with its category, tags and time, and a density strip down the right" width="420">
-<br><sub><b>Timeline</b>: notes and reminders by day</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/reminders.png" alt="Reminders: a magic add box, a form with date, time, priority and repeat, quick set steppers, and the list of open reminders, each linked to the note it came from" width="420">
-<br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/focus.png" alt="Documents in focus mode: the page alone under a slim bar, with the writing suggestions panel open beside it" width="420">
-<br><sub><b>Focus mode</b>: the page, with writing checks beside it</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with the regions Tesseract found outlined, and its reading beside it with a confidence for each region" width="420">
-<br><sub><b>Page reader</b>: a scanned PDF read page by page</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/ocr.png" alt="The OCR workspace on a scanned invoice: each block of text outlined on the picture, and the recognised text beside it in five numbered regions with a confidence each, Read again, Copy all and Save as note below" width="420">
-<br><sub><b>OCR workspace</b>: text read from a picture, region by region</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/activity.png" alt="Library, Activity: one line per thing you did, newest first: when, what was done, and the detail" width="420">
-<br><sub><b>Activity</b>: a record of what you did</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/palette.png" alt="The command palette: the word new matching the create commands, new note first, with a preview of the chosen one" width="420">
-<br><sub><b>Command palette</b>: every command and place from the keyboard</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/features.png" alt="The Tools and features browser: a search box over grouped rows, each naming one thing the app can do" width="420">
-<br><sub><b>Tools and features</b>: everything the app can do, searchable</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/settings.png" alt="Settings, Appearance: fifteen themes as swatches, with saved looks below and the section list on the left" width="420">
-<br><sub><b>Settings</b>: fifteen themes and your own accent</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/your-look.png" alt="Settings, Profile, Your look: the face drawn from the name Maya, Shuffle, and a picker for each part: look, mood, hair, hair colour, skin, clothes, headwear, eyewear and what you hold" width="420">
-<br><sub><b>Your look</b>: a face drawn from your name</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/agent.png" alt="The popup agent over the Notes tab: Atlas beside the title, the box to ask it to do something, and starters grouped by Capture, Find, Summarise and Remind" width="420">
-<br><sub><b>Popup agent</b>: ask Atlas to act from any tab</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/companion.png" alt="Chat with Atlas as the corner companion, settled beside a saved conversation" width="420">
-<br><sub><b>Companion</b>: Atlas keeping you company on any page</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="docs/screenshots/atlas.png" alt="Atlas, delighted: a small astral figure on a night-sky tile, eyes closed in a wide smile with rosy cheeks and two sparkles, a ring of orbiting stars round its head and a nebula stream curling round its body" width="200">
-<br><sub><b>Atlas</b>: the assistant who keeps your notebook</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/screenshots/phone.png" alt="The Notes tab at phone width in the dark theme: one column of note cards, a New note button and the tab bar along the bottom" width="200">
-<br><sub><b>On a phone</b>: one column, the tabs at your thumb</sub>
-</td>
-</tr>
-</table>
+<p align="center">
+  <img src="docs/screenshots/chat-empty.png" alt="Chat with no model connected: an empty conversation with starter questions to try, saved chats beside it, and a line above the box saying that chat answers from your notes until a model is connected" width="850">
+  <br><sub><b>No model needed</b>: chat answers from your notes alone</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/theme-split.png" alt="The dashboard, the left half in the light theme and the right half in the dark theme, split down the middle" width="850">
+  <br><sub><b>Light and dark</b>: every theme comes in both</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/timeline.png" alt="Timeline: notes and reminders in a feed with a header per day, each row with its category, tags and time, and a density strip down the right" width="850">
+  <br><sub><b>Timeline</b>: notes and reminders by day</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/reminders.png" alt="Reminders: a magic add box, a form with date, time, priority and repeat, quick set steppers, and the list of open reminders, each linked to the note it came from" width="850">
+  <br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/focus.png" alt="Documents in focus mode: the page alone under a slim bar, with the writing suggestions panel open beside it" width="850">
+  <br><sub><b>Focus mode</b>: the page, with writing checks beside it</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with the regions Tesseract found outlined, and its reading beside it with a confidence for each region" width="850">
+  <br><sub><b>Page reader</b>: a scanned PDF read page by page</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a scanned invoice: each block of text outlined on the picture, and the recognised text beside it in five numbered regions with a confidence each, Read again, Copy all and Save as note below" width="850">
+  <br><sub><b>OCR workspace</b>: text read from a picture, region by region</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/activity.png" alt="Library, Activity: one line per thing you did, newest first: when, what was done, and the detail" width="850">
+  <br><sub><b>Activity</b>: a record of what you did</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/palette.png" alt="The command palette: the word new matching the create commands, new note first, with a preview of the chosen one" width="850">
+  <br><sub><b>Command palette</b>: every command and place from the keyboard</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/features.png" alt="The Tools and features browser: a search box over grouped rows, each naming one thing the app can do" width="850">
+  <br><sub><b>Tools and features</b>: everything the app can do, searchable</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/settings.png" alt="Settings, Appearance: fifteen themes as swatches, with saved looks below and the section list on the left" width="850">
+  <br><sub><b>Settings</b>: fifteen themes and your own accent</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/your-look.png" alt="Settings, Profile, Your look: the face drawn from the name Maya, Shuffle, and a picker for each part: look, mood, hair, hair colour, skin, clothes, headwear, eyewear and what you hold" width="850">
+  <br><sub><b>Your look</b>: a face drawn from your name</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/agent.png" alt="The popup agent over the Notes tab: Atlas beside the title, the box to ask it to do something, and starters grouped by Capture, Find, Summarise and Remind" width="850">
+  <br><sub><b>Popup agent</b>: ask Atlas to act from any tab</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/companion.png" alt="Chat with Atlas as the corner companion, settled beside a saved conversation" width="850">
+  <br><sub><b>Companion</b>: Atlas keeping you company on any page</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/atlas.png" alt="Atlas, delighted: a small astral figure on a night-sky tile, eyes closed in a wide smile with rosy cheeks and two sparkles, a ring of orbiting stars round its head and a nebula stream curling round its body" width="260">
+  <br><sub><b>Atlas</b>: the assistant who keeps your notebook</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/phone.png" alt="The Notes tab at phone width in the dark theme: one column of note cards, a New note button and the tab bar along the bottom" width="390">
+  <br><sub><b>On a phone</b>: one column, the tabs at your thumb</sub>
+</p>
 
 </details>
 
