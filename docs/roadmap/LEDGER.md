@@ -9,23 +9,30 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
-| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 4 | 0 | 0 | 0 | 4 |
+| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
-| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
+| timeline | 0 | 2 | 0 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 4 | 0 | 0 | 0 | 4 |
+| general | 0 | 2 | 0 | 0 | 0 | 2 |
+| all | 0 | 15 | 0 | 0 | 0 | 15 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-381** `chat` open, S: Digest a/an and plurals by inflect, multi-word nouns too. From owner 2026-12-07 library utilisation. Evidence: composer_threads.py:130 and composer_digest.py:293 pick a/an by first letter (a hour long call, an user story); composer_digest_gist.py:102 hand plural (activitys, case studys); realise.py:326-338 sends only one-word nouns to inflect
+- [ ] **L-chat-382** `chat` open, S: Dense cosine loops use the numpy helper. From owner 2026-12-07 library utilisation. Evidence: composer_suggest.py:170 and question_meaning.py:51 cosine as Python loops over 384-dim vectors; embeddings_pairs.py:17 cosine_similarity is the numpy one
+- [ ] **L-chat-383** `chat` open, M: One rapidfuzz close-name helper for every match against the person's own names. From owner 2026-12-07 library utilisation. Evidence: rapidfuzz WRatio only in object_acts.py:228; difflib close-name picks over the person's own names in notebook_filters.py:102 (categories), greeting_names.py:37 and 52 (the saved name), tools/contracts.py:90 (near category), search/query.py:523 (filter values). WRatio reads word order and part names (notes meeting to Meeting notes), which SequenceMatcher misses
+- [ ] **L-chat-384** `chat` open, L: Composer draws kanban, xychart, quadrant and sequence diagrams. From owner 2026-12-07 library utilisation. Evidence: composer_mermaid.py:70-78 asks for 8 shapes (flowchart, timeline, mindmap, gantt, pie, er, class, state); Mermaid 12.2.0 bundled also draws kanban, xychart, quadrantChart, sequenceDiagram, sankey, journey. Kanban from a note's checklist (done, to do), xychart from numbers in a money or habit note, quadrant for a priority matrix, sequence from a dialogue note
 
 ## whiteboard
+- [ ] **L-whiteboard-107** `whiteboard` open, M: Quick sketch brush strokes drawn by perfect-freehand. From owner 2026-12-07 library utilisation. Evidence: sketch-pad.js:1001-1006 brush is quadratic midpoints with one pressure scale per segment (944-945), so width steps at each segment; perfect-freehand 1.2.3 is bundled and used only by whiteboard-ink-more.js:41. Pass getStroke through the host object so the pad stays self-contained
 
 ## documents
+- [ ] **L-documents-182** `documents` open, M: MathLive draws the TeX the subset cannot, and speaks every formula. From owner 2026-12-07 library utilisation. Evidence: documents-math.js:553 docMathRender is a hand TeX subset that tints what it guessed at (md-math-error); MathLive 0.111.1 is bundled with convertLatexToMathMl and convertLatexToSpeakableText, used 0 times (math-field.js:253 uses MathfieldElement only). Fall back to MathLive for a formula the subset cannot read (matrices, cases, mathbb, aligned) and give every formula a speakable aria-label, in notes, documents and chat
+- [ ] **L-documents-183** `documents` open, M: Download a note, or a chat answer, as Word. From owner 2026-12-07 library utilisation. Evidence: entry-menu.js:111 offers a note as Download .md only; docx 9.10.0 is bundled and documents-word.js:195 docWordBlob(D, title, text) already turns Markdown into a .docx for Documents
 
 ## mindmap
 
@@ -33,13 +40,17 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-402** `ui-modernisation` open, S: Dashboard skeleton loaders stay fixed on screen while the page scrolls under them (owner: if I scroll on the dashboard while the skeleton loaders are still showing, they dont scroll and stay static on the screen while the page scrolls). From owner 2026-12-07. Evidence: owner report, not yet reproduced
 - [ ] **L-ui-modernisation-403** `ui-modernisation` open, M: Dashboard widget layout changes after Edit layout then Cancel with nothing changed, and looked different from the saved layout before (owner: the widget layout looked different so I went to edit layout, but then canceled it and it looked different after that without changing anything). From owner 2026-12-07. Evidence: owner report, not yet reproduced
 - [ ] **L-ui-modernisation-406** `ui-modernisation` open, S: Each window resize on a board restyles about 1,170 elements (70 to 143 ms at 4x), the resize's own pass, not a script's: name the rules (media or container queries, viewport units) that make it whole-board. From L-ui-modernisation-401 re-measure. Evidence: a401 p.js at 4x: 14 to 16 style passes of 1,116 to 1,180 elements, 70 to 143 ms each, in eight resizes on an empty board; unchanged with the panel metric writes switched off
+- [ ] **L-ui-modernisation-408** `ui-modernisation` open, M: Harper grammar underlines in Quick note and the writing desk. From owner 2026-12-07 library utilisation. Evidence: composer-lint.js:9 COMPOSER_LINT_BOXES is #chat-input, #question only; Harper grammar never reaches #quick-note-text (index.html:1240), #draft-text (2181) or #meeting-transcript (10649). Grammar kinds only: typos belong to the speller audit. Needs a mirror alignment sweep per field
 
 ## timeline
+- [ ] **L-timeline-17** `timeline` open, M: Holiday names from the person's own country calendar. From owner 2026-12-07 library utilisation. Evidence: recognise_windows.py:538-562 reads 9 fixed and 7 moving holiday names, all GB or US (Thanksgiving from US, Easter from GB); holidays 0.109 ships AU, NZ, CA, IN, IE and US calendars; the locale already reaches recognise (recognise.py:659). Anzac Day, Labour Day, King's Birthday, Memorial Day, Diwali read as nothing today in chat, reminders and search
+- [ ] **L-timeline-18** `timeline` open, M: Public holidays marked on the Timeline calendar and the agenda. From owner 2026-12-07 library utilisation. Evidence: no holiday in frontend/js (grep christmas: palette-utility.js:73 only); holidays.country_holidays(country, years=y) gives the year's public days for the locale's country in one call
 
 ## world-class
 
 ## general
 - [ ] **L-general-173** `general` open, M: companionsmooth is red on about 40% of CI runs: the riding companion lags its card a frame on wheel and flick. From CI 3b1a0af28 to e577154ba, hub probe 2026-12-07. Evidence: UI sweeps slice 3: companionsmooth offShare 0.09 to 0.12 against the 0.1 line in the wheel and flick phases (the companion one frame behind its card), red on 5 of 7 PR heads since 3b1a0af28. Probe (claude/hub-probe-cs-*-1207, 4 runs each of slice 3): head 2 red, 21328e8dd+65807ab68 reverted 2 red, b91fc21c8 reverted 1 red, so neither suspect is the cause. Never seen on local Chromium 158 (CI is 159), even under load; a local trace shows no compositing failure on the ride's ScrollTimeline animation. Next: a CI trace of the ride (compositeFailed bits) on Chrome 159. Probe 2026-12-07: SMOOTH_TRACE=1 runs on CI slice 3 (ci.yml); on the next red run read the trace line and the rider animation's compositeFailed bits in ui-sweep-logs-3 (local runs at 4x and 6x CPU, with and without GPU, all offShare 0). CI trace (art4): the shutter's animation refused 250 times with bit 1 << 17 (kAnimationHasNoVisibleChange, its keyframes all translateY(0) on a perch with no bar gap), the rider's never. Fix 2026-12-07: no shutter animation unless up or down is nonzero (`nameMarkBuddyRideClip`); local refusals 130 to 148 a run to 0 (6 runs at 4x and 6x). Lag never reproduced locally: offShare 0 in every phase before (6 runs) and after (9 runs), so the pass says nothing yet. Next: three CI runs of slice 3 under 0.1, then close.
+- [ ] **L-general-178** `general` open, S: People and places inbox scores near names with rapidfuzz. From owner 2026-12-07 library utilisation. Evidence: inbox.py:153-165 SequenceMatcher real_quick, quick and full ratio per entity pair in near_names; rapidfuzz fuzz.ratio with score_cutoff is the same Indel ratio in C
 
 ## Owner calls
 
