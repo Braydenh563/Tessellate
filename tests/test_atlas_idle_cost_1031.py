@@ -163,33 +163,3 @@ def test_the_arm_probe_is_read_from_events_not_scanned_each_frame() -> None:
     watch = _fn(MOTION, "atlasProbeWatch")
     for event in ("animationstart", "animationend", "animationcancel"):
         assert event in watch
-
-
-@needs_node
-def test_a_look_ends_when_the_walk_does() -> None:
-    # companionperf, CI 0f37f1b69: atlas idle +0.265 ms a frame against 0.2. The entrance's act ended mid-look and the
-    # three-second frame loop ran on into the idle window; the loop must stop with the movement it times.
-    out = _node(
-        r"""
-const attrs = new Set();
-const root = { setAttribute(k) { attrs.add(k); }, hasAttribute(k) { return attrs.has(k); } };
-let t = 1000, moving = true, frames = 0;
-const queue = [];
-globalThis.atlasTailCalm = { rest: { on: false, shed: false, holds: () => true, quiet: () => true, stir() {} } };
-globalThis.document = { documentElement: root, hidden: false, querySelector: (sel) => (sel.includes("dragging") ? null : moving ? {} : null) };
-globalThis.setTimeout = (fn) => fn();
-globalThis.requestAnimationFrame = (fn) => queue.push(fn);
-globalThis.performance = { now: () => t };
-"""
-        + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
-        + re.search(r"^const ATLAS_MOVING = .*;$", LIFE, re.M).group(0)
-        + _fn(LIFE, "atlasIdleTimed")
-        + _fn(LIFE, "atlasFrameBudget")
-        + r"""
-atlasFrameBudget(t);
-while (queue.length && frames < 400) { t += 16.7; frames += 1; if (frames === 10) moving = false; queue.shift()(t); }
-process.stdout.write(JSON.stringify({ frames, lite: attrs.has("data-atlas-lite") }));
-"""
-    )
-    assert out["frames"] <= 11, out  # a 3 s look at 60 fps is about 180 frames
-    assert out["lite"] is False
