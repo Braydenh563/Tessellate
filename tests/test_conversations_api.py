@@ -1,4 +1,4 @@
-"""Conversations: lifecycle, turns, retitling, personas.
+"""Source text: one test reads the chat scripts, because a reopened answer redraws its chart in a browser (the sweep measures it). Conversations: lifecycle, turns, retitling, personas.
 
 (The embedding status-pill tests that used to live here moved to
 test_models_api.py: same domain as the rest of /models/status's
