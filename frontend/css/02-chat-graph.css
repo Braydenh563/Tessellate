@@ -1723,6 +1723,12 @@ button.recording.live-level {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* A tab page is a focus target (tabindex -1), not a control: click blank space, press
+   any key, and the browser matches :focus-visible, drawing the ring round the whole
+   page, clipped at the sidebar and the viewport (L-ui-modernisation-392). */
+.tab-page:focus-visible {
+  outline: none;
+}
 kbd {
   padding: 0.1rem 0.4rem;
   border: 1px solid var(--border);
