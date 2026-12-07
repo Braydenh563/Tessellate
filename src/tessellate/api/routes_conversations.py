@@ -13,7 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.exceptions import RequestValidationError
 
-from tessellate.api import bounds, paging
+from tessellate.api import bounds, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -435,40 +435,6 @@ def _picture_fields(turn: TurnBody) -> dict:
     return out
 
 
-def _chart_field(turn: TurnBody) -> dict:
-    """The drawn chart, rebuilt from its primitives so nothing else rides along."""
-    chart = turn.chart
-    rows = chart.get("rows") if isinstance(chart, dict) else None
-    if not isinstance(rows, list):
-        return {}
-    kept = [
-        {"label": str(r.get("label", ""))[:200], "value": r["value"]}
-        for r in rows[:200]
-        if isinstance(r, dict) and isinstance(r.get("value"), (int, float)) and not isinstance(r.get("value"), bool)
-    ]
-    if not kept:
-        return {}
-    out = {k: str(chart.get(k) or "")[:200] for k in ("title", "kind", "by")}
-    return {"chart": {**out, "kind": out["kind"] or "bar", "rows": kept, "total": sum(r["value"] for r in kept)}}
-
-
-def _panels_field(turn: TurnBody) -> dict:
-    """The timeline strips of the turn, rebuilt from their primitives (a count and a label a point)."""
-    kept = []
-    for panel in (turn.panels or [])[:3]:
-        points, labels = panel.get("points"), panel.get("labels")
-        if panel.get("panel") != "timeline" or not isinstance(points, list) or not isinstance(labels, list) or not points:
-            continue
-        nums = [n for n in points[:400] if isinstance(n, (int, float)) and not isinstance(n, bool)]
-        if len(nums) != len(points[:400]):
-            continue
-        kept.append({
-            "type": "panel", "panel": "timeline", "points": nums, "labels": [str(x)[:40] for x in labels[:400]],
-            **{k: str(panel.get(k) or "")[:80] for k in ("by", "title", "from", "to")},
-        })
-    return {"panels": kept} if kept else {}
-
-
 def _by_field(turn: TurnBody) -> dict:
     if not turn.by:
         return {}
@@ -503,8 +469,7 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
     if persona:
         assistant["persona"] = persona
     assistant.update(_acts_field(turn))
-    assistant.update(_chart_field(turn))
-    assistant.update(_panels_field(turn))
+    assistant.update(conversation_drawn.chart_field(turn.chart) | conversation_drawn.panels_field(turn.panels))
     assistant.update(_frame_fields(turn) | _versions_field(turn, now))
     assistant.update(_by_field(turn))
     return [_user_message(turn, asked), assistant]

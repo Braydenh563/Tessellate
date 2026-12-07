@@ -112,8 +112,7 @@
       sentence_grounding: t.groundingSentences?.length ? t.groundingSentences : null,
       support: t.meta?.composed ? t.groundingSupport : null,
       acts: t.actCards?.length ? t.actCards : null,
-      chart: t.chart || null,
-      panels: t.panels || null,
+      chart: t.chart || null, panels: t.panels || null,
       //: What the answer showed and named, so a reopened chat still binds "and the other one" (O4).
       frame: t.turnFrame,
       objects: turnRecord.objects,
@@ -235,9 +234,7 @@
       // raw_results/search_mode/match_info a few lines below, which got exactly
       // this treatment already for the same reported-missing-on-reload reason.
       t.groundingSentences = null;
-      t.chatOffer = null;
-      t.chart = null;
-      t.panels = null;
+      t.chatOffer = t.chart = t.panels = null; // the chart and strips are saved with the turn (L-chat-380)
       //: The screen-aware next step (E52): drawn beside the answer, never in its text.
       t.chatTip = "";
       t.whyLines = null; // the why event (B30), drawn last
