@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 5 | 0 | 0 | 0 | 5 |
+| all | 0 | 6 | 0 | 0 | 0 | 6 |
 
 ## graph
 
@@ -30,10 +30,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-398** `ui-modernisation` open, M: A pure-paint 639ms hover-out on the status pill and a 307ms paint closing Settings. From owner lag log 2026-12-07 10:04-10:06Z, bundled build, 41 notes. Evidence: pointerout on p#ollama-status 656ms, paint 639ms; pointerup on div#settings-modal.modal-overlay.hidden 312ms, paint 307ms; headless 4x (scratchpad paint.js): pointerout on a status zone 16-24ms, Settings close keydown 152-176ms (handler 17-30ms), so neither reproduces; needs the owner's paint profile (hover style on a blurred or glass surface?)
 - [ ] **L-ui-modernisation-401** `ui-modernisation` open, S: Two listeners left: phone-shell.js `initKeyboardInset` (visualViewport resize and scroll; the keyboard inset must follow the animation at once, so it stays a direct listener unless a measure shows a cost) and desk-companion.js (separate desktop page without prefs.js, skipped on purpose). The other 22 window resize listeners (and menus.js and wiring.js, which the one-line grep missed) are phase jobs; WINDOW_RESIZE_LISTENERS = 2. Also found: on a board eight resizes still spend 609 to 800 ms in `S anon:bundle.js` (style) and 660 to 866 ms in ResizeObserver callbacks at 4x (m.js MODE=board); the observer behind it is not yet named. Evidence: tests/test_ui_recipes.py WINDOW_RESIZE_LISTENERS.
 - [ ] **L-ui-modernisation-402** `ui-modernisation` open, S: Dashboard skeleton loaders stay fixed on screen while the page scrolls under them (owner: if I scroll on the dashboard while the skeleton loaders are still showing, they dont scroll and stay static on the screen while the page scrolls). From owner 2026-12-07. Evidence: owner report, not yet reproduced
 - [ ] **L-ui-modernisation-403** `ui-modernisation` open, M: Dashboard widget layout changes after Edit layout then Cancel with nothing changed, and looked different from the saved layout before (owner: the widget layout looked different so I went to edit layout, but then canceled it and it looked different after that without changing anything). From owner 2026-12-07. Evidence: owner report, not yet reproduced
+- [ ] **L-ui-modernisation-404** `ui-modernisation` open, S: The lag log names everything after an input's handlers 'paint' (paint_ms = end minus processingEnd): extension scripts, garbage collection and other tasks land there, so L-ui-modernisation-398's 639ms 'pure paint' was not paint. Name the extension (a LoAF script from chrome-extension:// or moz-extension://) and say 'after the handlers' unless rendering owns it. From owner trace 2026-12-08T00:06. Evidence: owner trace 18.9s: max Paint 10ms, Settings close click 67ms, style max 42ms; a hover extension content-main.js handlePointerOver 30-50ms per pointerover and an ad blocker content script 52-68ms per click, a 227ms MajorGC; none of it is paint
+- [ ] **L-ui-modernisation-405** `ui-modernisation` open, S: The companion's morph step ran 128ms in one timer task after Settings closed (atlas-morph.js step); find what it rebuilt (targets, path lengths) and keep it under 16ms. From owner trace 2026-12-08T00:06. Evidence: owner trace: TimerFire step atlas-morph.js L286 127.9ms at 18.40s, once, right after closing Settings; atlas-body.js bundle line 6676 38ms twice
 
 ## timeline
 
