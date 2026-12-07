@@ -194,6 +194,7 @@ function placeChatModelPanel() {
 onViewportResize({ write: placeChatModelPanel });
 window.addEventListener("scroll", placeChatModelPanel, true);
 
+onSurface("chat", () => { renderChatActiveModelBadge(); syncFeatureModelSelects(); wireFeatureModelSelects(); });
 onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => {
   if ($("chat-active-model").dataset.offline) {
     openSettingsModal("models");

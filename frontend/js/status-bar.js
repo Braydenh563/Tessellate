@@ -578,7 +578,9 @@ document.addEventListener(
 
 //: The body's own controls are gated when it is built (settings-body.js), not before.
 onSurface("settings", () => syncModelGatedControls());
-onSurface("chat", () => { syncModelGatedControls(); renderChatActiveModelBadge(); syncFeatureModelSelects(); wireFeatureModelSelects(); });
+//: The chat badge and the feature model selects are hooked in ai-tools.js, where they are defined: onSurface runs
+//: its hook at once when the surface is already built, and from here that called into a later script (phoneshare).
+onSurface("chat", () => syncModelGatedControls());
 onSurface("notes", syncModelGatedControls);
 onSurface("palette", () => { syncModelGatedControls(); syncAgentPaletteAvailability(); });
 function syncModelGatedControls(status = modelStatus) {
