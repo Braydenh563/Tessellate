@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 5 | 0 | 0 | 0 | 5 |
+| all | 0 | 4 | 0 | 0 | 0 | 4 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-380** `chat` open, M: Chat: a chart in an answer is kept with the saved chat and redrawn when it is reopened. From owner 2026-12-07 screenshot. Evidence: A Notes per week chart drawn under a Chat answer (chat-turn-stream.js onChart, drawAskChart) is gone when the chat is reopened from History: the chart event is drawn into the timeline but not stored with the turn
 
 ## whiteboard
 

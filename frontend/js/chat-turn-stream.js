@@ -243,16 +243,11 @@
         onWebSources: (event) => ensureModule("askCompose").then(() => renderWebSources(timeline.holder, event.sources)),
         //: A bar of counts from a no-model answer (CHAT_PLAN decision 59, step
         //: 2), drawn by the Ask box's chart recipe under the answer's line.
-        onChart: (event) => ensureModule("askHistory").then(() => {
-          const host = document.createElement("div");
-          host.className = "ask-chart";
-          timeline.holder.appendChild(host);
-          drawAskChart(host, event.chart);
-          chatScrollToEnd();
-        }),
+        //: Kept on the turn (`chart`), so a reopened chat draws it again (L-chat-380).
+        onChart: (event) => { t.chart = event.chart; ensureModule("askHistory").then(() => { drawAskChart.inChat(timeline.holder, event.chart); chatScrollToEnd(); }); },
         //: The notebook's cards or the calculator (INBOX 1300 C06), drawn by
         //: the one reply renderer every answer surface shares.
-        onPanel: (event) => { replyOpenNow(event); drawAnswerPanels(timeline.holder, [event]).then(chatScrollToEnd); },
+        onPanel: (event) => { replyOpenNow(event); if (event.panel === "timeline") (t.panels ||= []).push(event); drawAnswerPanels(timeline.holder, [event]).then(chatScrollToEnd); },
         onConfirm: (event) => {
           clearPending();
           //: Waiting cards are output (`showWaiting`); an act's is the answer's own.
