@@ -72,8 +72,16 @@
     if (!atlasBlinkOpen.has(key)) atlasBlinkOpen.set(key, getComputedStyle(lids).scale !== "0");
     return atlasBlinkOpen.get(key);
   }
+  //: **No blink while a key is going down** (L-ui-modernisation-397: a keypress in the Ask box took 328ms at 4x, 204 of it one
+  //: style recalc that `atlasBlinkMay`'s `getComputedStyle` read paid for early, inside the blink's timer, on the page the key
+  //: had just dirtied). A blink a moment late is not seen; the next tick finds the page drawn.
+  const ATLAS_BLINK_TYPING_MS = 600;
   function atlasBlinkTick() {
     atlasState.blinkTimer = 0;
+    if (typeof nmb === "object" && Date.now() - (nmb.keyAt || 0) < ATLAS_BLINK_TYPING_MS) {
+      atlasState.blinkTimer = setTimeout(atlasBlinkTick, ATLAS_BLINK_TYPING_MS);
+      return;
+    }
     const boxes = [...document.querySelectorAll(".atl-figure-box")];
     for (const box of boxes) {
       if (!atlasBlinkMay(box)) continue;
