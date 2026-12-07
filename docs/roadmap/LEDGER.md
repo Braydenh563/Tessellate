@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 4 | 0 | 0 | 0 | 4 |
+| all | 0 | 2 | 0 | 0 | 0 | 2 |
 
 ## graph
 
@@ -31,7 +31,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-406** `ui-modernisation` open, S: Each window resize on a board restyles about 1,170 elements (70 to 143 ms at 4x), the resize's own pass, not a script's: name the rules (media or container queries, viewport units) that make it whole-board. From L-ui-modernisation-401 re-measure. Evidence: a401 p.js at 4x: 14 to 16 style passes of 1,116 to 1,180 elements, 70 to 143 ms each, in eight resizes on an empty board; unchanged with the panel metric writes switched off
-- [ ] **L-ui-modernisation-408** `ui-modernisation` open, S: Dashboard: a slow load packs the widget columns differently from a fast one, because a widget (art) grows after its skeleton clears. From agent 403 sweep. Evidence: frontend/js/dashboard.js sizeDashWidgets; art widget 412 then 431px after its body first draws, data 2s late at 1600: documents, boards, heatmap, week in other columns than a fast load
 
 ## timeline
 
