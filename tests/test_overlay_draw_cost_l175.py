@@ -1,4 +1,4 @@
-"""L-general-175: the desk companion's draw at 2x scale (owner log: act 91 ms, stand 42 ms, warp 31 ms a tick).
+"""Source text: one test reads runner.py, because `_warm_spins` runs on the desktop runner's worker thread with a window, which a test cannot start. L-general-175: the desk companion's draw at 2x scale (owner log: act 91 ms, stand 42 ms, warp 31 ms a tick).
 
 Two lumps found by timing the parts on the shipped art at 192 dpi: the first face on each frame searched the art for the eyes
 inside that tick's draw (28 to 49 ms, `faces._match`), and `squashed`/`effect` composited a full canvas to clear faint alpha
