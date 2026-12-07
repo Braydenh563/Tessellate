@@ -35,6 +35,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- companionsmooth sweep: opt-in `SMOOTH_TRACE=1` writes a Chrome trace (animation compositeFailed bits, scroll events) beside the sweep log, `THROTTLE` and `SMOOTH_ARGS` reproduce a slow runner (L-general-173); locally the rider rides on the compositor and 3 runs each at 4x and 6x throttle read offShare 0.
 - Atlas's blink lids stay on the eyes when the companion leans mid-blink (female and male looks): the lids' root now eases its transform with the head's own timing, where it snapped and left the lids 5.3 to 5.8px off an eye 7px wide at 60ms (0.0 to 0.4px after); `tests/test_atlas_lids_follow.py`.
 - Atlas lids stay on the eyes when the head-lag spring starts mid-blink (L-ui-modernisation-393): a blink running as the head steadies itself now ends where it is, the eyes open; the lids were up to 6.8px off in 5 of 120 held-blink probes, now 0.7px at most
 - The desk companion costs under 3% of a core with the pointer moving over it (1.6 to 2.1%, was 3.2 to 3.8%): a flat box over the figure keeps the pointer from hit-testing its parts on every move (L744).
