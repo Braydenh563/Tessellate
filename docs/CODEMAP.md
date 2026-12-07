@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9600, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13261, test files 3963, tests 27980, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9600, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13261, test files 3964, tests 27982, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9600)
 
@@ -2037,18 +2037,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `atlasBlink` | frontend/js/atlas-motion.js:12 |
 | `atlasBlinkMay` | frontend/js/atlas-motion.js:55 |
-| `atlasBlinkStart` | frontend/js/atlas-motion.js:192 |
-| `atlasBlinkTick` | frontend/js/atlas-motion.js:75 |
-| `atlasLowerState` | frontend/js/atlas-motion.js:228 |
-| `atlasMotionOK` | frontend/js/atlas-motion.js:258 |
-| `atlasProbeWatch` | frontend/js/atlas-motion.js:308 |
-| `atlasRigAttach` | frontend/js/atlas-motion.js:266 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:601 |
-| `atlasRigGesture` | frontend/js/atlas-motion.js:359 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:557 |
-| `atlasRigRead` | frontend/js/atlas-motion.js:324 |
-| `atlasRigSpring` | frontend/js/atlas-motion.js:389 |
-| `atlasRigWake` | frontend/js/atlas-motion.js:412 |
+| `atlasBlinkStart` | frontend/js/atlas-motion.js:200 |
+| `atlasBlinkTick` | frontend/js/atlas-motion.js:79 |
+| `atlasLowerState` | frontend/js/atlas-motion.js:236 |
+| `atlasMotionOK` | frontend/js/atlas-motion.js:266 |
+| `atlasProbeWatch` | frontend/js/atlas-motion.js:316 |
+| `atlasRigAttach` | frontend/js/atlas-motion.js:274 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:609 |
+| `atlasRigGesture` | frontend/js/atlas-motion.js:367 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:565 |
+| `atlasRigRead` | frontend/js/atlas-motion.js:332 |
+| `atlasRigSpring` | frontend/js/atlas-motion.js:397 |
+| `atlasRigWake` | frontend/js/atlas-motion.js:420 |
 
 ### frontend/js/atlas-parts.js (25)
 
@@ -34615,7 +34615,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27980)
+## Tests (27982)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34754,6 +34754,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_aura_masculine_413.py | 1 |
 | tests/test_atlas_beat_ride.py | 2 |
 | tests/test_atlas_blink_both_eyes_1644.py | 3 |
+| tests/test_atlas_blink_typing_397.py | 2 |
 | tests/test_atlas_breath_687.py | 9 |
 | tests/test_atlas_carry_and_holds_1589.py | 3 |
 | tests/test_atlas_composite_1101.py | 5 |
