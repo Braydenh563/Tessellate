@@ -30,9 +30,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-402** `ui-modernisation` open, S: Dashboard skeleton loaders stay fixed on screen while the page scrolls under them (owner: if I scroll on the dashboard while the skeleton loaders are still showing, they dont scroll and stay static on the screen while the page scrolls). From owner 2026-12-07. Evidence: owner report, not yet reproduced
-- [ ] **L-ui-modernisation-403** `ui-modernisation` open, M: Dashboard widget layout changes after Edit layout then Cancel with nothing changed, and looked different from the saved layout before (owner: the widget layout looked different so I went to edit layout, but then canceled it and it looked different after that without changing anything). From owner 2026-12-07. Evidence: owner report, not yet reproduced
 - [ ] **L-ui-modernisation-406** `ui-modernisation` open, S: Each window resize on a board restyles about 1,170 elements (70 to 143 ms at 4x), the resize's own pass, not a script's: name the rules (media or container queries, viewport units) that make it whole-board. From L-ui-modernisation-401 re-measure. Evidence: a401 p.js at 4x: 14 to 16 style passes of 1,116 to 1,180 elements, 70 to 143 ms each, in eight resizes on an empty board; unchanged with the panel metric writes switched off
+- [ ] **L-ui-modernisation-408** `ui-modernisation` open, S: Dashboard: a slow load packs the widget columns differently from a fast one, because a widget (art) grows after its skeleton clears. From agent 403 sweep. Evidence: frontend/js/dashboard.js sizeDashWidgets; art widget 412 then 431px after its body first draws, data 2s late at 1600: documents, boards, heatmap, week in other columns than a fast load
 
 ## timeline
 
