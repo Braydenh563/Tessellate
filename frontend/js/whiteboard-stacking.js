@@ -349,7 +349,7 @@
   //: compounding a per-frame delta onto an already-moved value (the exact bug
   //: `wbSnap`'s own accumulation fix above exists to avoid, here for a whole
   //: set instead of one item).
-  function wbCaptureBulkMoveOrigin(excludeKey, keys = wbMultiSelection) {
+  function wbCaptureBulkMoveOrigin(excludeKey, keys = wbMultiSelection, { carried = false } = {}) {
     const origin = new Map();
     //: **One lookup table per capture, not one scan per member**
     //: (MINDMAP_PLAN.md §13a). The line this replaces was
@@ -399,6 +399,9 @@
       const p = pair.parsed;
       const ends = [`${p.sourceKind || "node"}:${p.sourceId}`, `${p.targetKind || "node"}:${p.targetId}`];
       if (!ends.every((end) => moving.has(end))) return false;
+      //: A branch's drag layer carries the links inside it (`wbMapDragLayer.open`): looking
+      //: each one up here was 4ms of a 300-link pick-up (L-mindmap-31, CDP profile at 4x).
+      if (carried) return false;
       //: The groups are indexed by id once for the capture: a document query
       //: per link was 17ms of the pick-up of 300.
       linkGroups ||= new Map([...document.querySelectorAll(".sketch-group")].map((g) => [g.dataset.id, g]));
