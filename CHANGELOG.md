@@ -32,6 +32,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The companion no longer throws on a press of its face ("is not a function", every pointerdown with no hover wait), and closing its large view after a double click no longer leaves its focus ring, an accent ellipse, sitting behind it.
 - Dashboard widgets keep their column while you scroll: a card that grows (a Convert result, the heatmap's first paint) moves only the cards below it, and columns are chosen again only when the layout is edited (26 of 33 cards changed column before, 0 now, `dashstay` sweep).
 - README rewritten for public reading: 660 lines to 371, a feature table, a screenshot gallery one image per row, and the rename steps moved to docs/INSTALL.md.
 - README screenshots: all 25 retaken from one seeded notebook in one dark theme (the light and dark split excepted), the graph laid out compact with no stray nodes, and Chat no longer throws while it streams an answer with a picture.

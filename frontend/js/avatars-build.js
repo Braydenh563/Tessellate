@@ -652,7 +652,13 @@
       }, NMB_PET_MS);
     });
     face.addEventListener("pointerleave", unpet);
-    face.addEventListener("pointerdown", () => [notice && noticed, unpet()][0]?.()); // a press is no pass: hello now (companionlife, #222)
+    //: A press is no pass: hello now (companionlife, #222). Read the wait before `unpet` clears it; with no
+    //: wait it is 0, and `0?.()` throws (the owner's log, 2026-12-07: "[(notice && noticed),unpet(...)][0] is not a function").
+    face.addEventListener("pointerdown", () => {
+      const hello = notice ? noticed : null;
+      unpet();
+      hello?.();
+    });
     //: **Rubbed**: the pointer back and forth over it, not pressing
     //: (`nameMarkBuddyRubbed`); in the large view too.
     //: The strokes are judged once a frame, not on every move (INBOX 1698-lag, the owner's log: a

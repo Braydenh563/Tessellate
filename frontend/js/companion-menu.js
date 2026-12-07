@@ -36,6 +36,11 @@
     //: One at a time: a double-click opens it once.
     if (document.querySelector(".nm-viewer")) return;
     const opener = document.activeElement;
+    //: Focus goes back to the opener only when the keyboard had it there. Opened with a pointer (a double
+    //: click on the companion), a focus put back by script after Escape drew the face's focus ring, an accent
+    //: ellipse that then sat behind the companion until the next click (the owner, 2026-12-07: "there's a
+    //: bubble just sitting behind atlas").
+    const openerByKey = !!opener?.matches?.(":focus-visible");
     const openedAt = performance.now();
     const buddy = visit ? document.getElementById("nm-buddy") : null;
     const visiting = !!buddy && (buddy.dataset.seed || "") === (seed || "") && !buddy.classList.contains("nmb-away");
@@ -92,7 +97,7 @@
       home = null;
       overlay.remove();
       document.removeEventListener("keydown", onKey, true);
-      if (opener && typeof opener.focus === "function" && opener.isConnected) opener.focus();
+      if (openerByKey && typeof opener.focus === "function" && opener.isConnected) opener.focus();
     };
     const close = smallButton("ph:x", "Close", shut);
     close.classList.add("icon-only", "dialog-head-btn");
