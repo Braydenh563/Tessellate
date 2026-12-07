@@ -293,16 +293,6 @@ function holdPictureTokens(text) {
 const FIGURES_MAX = 3;
 const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
 
-//: **A next question is a question that keeps the answer above it** (decision 8:
-//: "'Ask again' chips become follow-ups that carry the previous answer as
-//: context"). The chips themselves are `/chat/followups`, the same second
-//: model call the Chat tab makes after a turn is on screen, and clicking one
-//: calls `askQuestion`, which sends `conversation` as history: so the context
-//: is carried by the path every Ask turn already takes, not by a second one
-//: built for chips.
-//:
-//: Silent on every failure, including the AI not running: an answer that
-//: arrived is not made worse by having nothing to offer after it.
 //: **The answer, kept** (CHAT_PLAN B12): a note, a document, or a mind map
 //: of the notes it cites, from the ⋯ beside Copy; each goes on the undo
 //: stack. Built on first use in ask-compose.js (lazy).

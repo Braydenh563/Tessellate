@@ -396,8 +396,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `announce` | frontend/js/capture-ask.js:210 |
 | `captureNeedsWords` | frontend/js/capture-ask.js:150 |
 | `holdPictureTokens` | frontend/js/capture-ask.js:288 |
-| `liveMarkdownRenderer` | frontend/js/capture-ask.js:356 |
-| `loadTemplates` | frontend/js/capture-ask.js:478 |
+| `liveMarkdownRenderer` | frontend/js/capture-ask.js:346 |
+| `loadTemplates` | frontend/js/capture-ask.js:468 |
 | `noteSurfaceIfAny` | frontend/js/capture-ask.js:111 |
 | `noteTemplateText` | frontend/js/capture-ask.js:95 |
 | `pictureItems` | frontend/js/capture-ask.js:268 |
