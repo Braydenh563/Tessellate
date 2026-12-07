@@ -30,7 +30,9 @@ def test_every_dock_folds_by_width_and_never_by_count():
     unfold = fit.index("foldDockArrange(dock, false)")
     assert unfold < fit.index("dockTight(dock)", unfold) < fit.index("foldDockArrange(dock, true)")
     assert '!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)' in fit
-    assert "if (dockTight(dock)) foldDockActions(dock, true)" in fit
+    #: L-ui-modernisation-400: the same two steps, now also recording how far it folded (`level`).
+    arrange = fit.index("foldDockArrange(dock, true)")
+    assert arrange < fit.index("dockFits.note(dock, width, 1, dockTight(dock))", arrange) < fit.index("foldDockActions(dock, true)")
     assert "new ResizeObserver" in text and "contentRect.width" in text
 
 
@@ -63,6 +65,6 @@ def test_a_dock_that_is_not_shown_is_not_measured():
     init = frontend_text("phone-dock-folding.js").split("function initDockFolding()", 1)[1]
     #: L-ui-modernisation-396 moved the check into the dock's resize-phase `read`, still ahead of
     #: the `offsetParent` read and of `fitDock`: a dock reporting 0 with no width is not moved.
-    read = init.split("write: (due) => due && fitDock(owner)", 1)[0]
+    read = init.split("write: (width) => width && fitDockNarrower(owner, width)", 1)[0]
     assert "if (contentRect.width || owner.clientWidth) moved = true;" in read
     assert read.index("owner.clientWidth) moved") < read.index("moved && !!owner.offsetParent")

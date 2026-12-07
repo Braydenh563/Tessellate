@@ -1847,7 +1847,7 @@ function notesScroller(list) {
   }
   return null;
 }
-window.addEventListener("resize", () => (notesScroller.kept = null), { passive: true });
+onViewportResize({ write: () => (notesScroller.kept = null) });
 
 //: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873).
 const NOTE_WINDOW = { first: 12, run: 50 };

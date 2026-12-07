@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9605, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3969, tests 28001, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9605, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3969, tests 28003, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9605)
 
@@ -199,7 +199,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `closeHelpPopovers` | frontend/js/menus-help.js:120 |
 | `placeHelpPopover` | frontend/js/menus-help.js:28 |
-| `wireHelpPopover` | frontend/js/menus-help.js:183 |
+| `wireHelpPopover` | frontend/js/menus-help.js:185 |
 
 ### frontend/js/lightbox.js (3)
 
@@ -562,25 +562,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applySidebarSheetMode` | frontend/js/sidebar-resize.js:219 |
+| `applySidebarSheetMode` | frontend/js/sidebar-resize.js:220 |
 | `applySidebarWidth` | frontend/js/sidebar-resize.js:96 |
-| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:532 |
-| `eachSidebar` | frontend/js/sidebar-resize.js:196 |
-| `initResizableSidebars` | frontend/js/sidebar-resize.js:474 |
-| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:282 |
+| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:533 |
+| `eachSidebar` | frontend/js/sidebar-resize.js:197 |
+| `initResizableSidebars` | frontend/js/sidebar-resize.js:475 |
+| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:283 |
 | `layoutIsStacked` | frontend/js/sidebar-resize.js:42 |
-| `makeSidebarResizable` | frontend/js/sidebar-resize.js:340 |
-| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:569 |
-| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:550 |
-| `setSidebarSheet` | frontend/js/sidebar-resize.js:213 |
+| `makeSidebarResizable` | frontend/js/sidebar-resize.js:341 |
+| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:570 |
+| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:551 |
+| `setSidebarSheet` | frontend/js/sidebar-resize.js:214 |
 | `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
 | `sidebarFittedWidth` | frontend/js/sidebar-resize.js:82 |
 | `sidebarWidth` | frontend/js/sidebar-resize.js:25 |
-| `syncSidebarInert` | frontend/js/sidebar-resize.js:209 |
-| `trackSeparatorValue` | frontend/js/sidebar-resize.js:317 |
-| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:516 |
-| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:526 |
-| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:264 |
+| `syncSidebarInert` | frontend/js/sidebar-resize.js:210 |
+| `trackSeparatorValue` | frontend/js/sidebar-resize.js:318 |
+| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:517 |
+| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:527 |
+| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:265 |
 
 ### frontend/js/sheets-selects.js (30)
 
@@ -1033,12 +1033,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dockArrangeSlot` | frontend/js/phone-dock-folding.js:32 |
 | `dockShown` | frontend/js/phone-dock-folding.js:122 |
 | `dockTight` | frontend/js/phone-dock-folding.js:129 |
-| `fitDock` | frontend/js/phone-dock-folding.js:249 |
+| `fitDock` | frontend/js/phone-dock-folding.js:297 |
 | `foldDockActions` | frontend/js/phone-dock-folding.js:195 |
 | `foldDockArrange` | frontend/js/phone-dock-folding.js:140 |
 | `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:87 |
 | `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:55 |
-| `initDockFolding` | frontend/js/phone-dock-folding.js:262 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:318 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:75 |
 
 ### frontend/js/phone-shell.js (40)
@@ -2492,7 +2492,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyHint` | frontend/js/avatars-sync.js:131 |
+| `nameMarkBuddyHint` | frontend/js/avatars-sync.js:133 |
 | `nameMarkBuddyNudge` | frontend/js/avatars-sync.js:8 |
 | `syncNameMarkBuddy` | frontend/js/avatars-sync.js:19 |
 
@@ -34628,7 +34628,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28001)
+## Tests (28003)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37693,7 +37693,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_spaces.py | 4 |
 | tests/test_repo_tags.py | 8 |
 | tests/test_reset_code.py | 17 |
-| tests/test_resize_phase_396.py | 2 |
+| tests/test_resize_phase_396.py | 4 |
 | tests/test_restart_everywhere.py | 7 |
 | tests/test_restart_via_launcher_968.py | 5 |
 | tests/test_restore_drain_1031.py | 7 |

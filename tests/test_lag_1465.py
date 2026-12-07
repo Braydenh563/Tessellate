@@ -37,7 +37,7 @@ def test_editable_is_read_from_markup_not_from_style():
 def test_scroll_top_button_hears_only_its_own_scroller():
     # Capture hears every scroller; the timeline's list alone woke it 20 times a second.
     js = frontend_text("navigation.js")
-    block = _between(js, "const scheduleUpdate = () => {", "window.addEventListener(\"resize\"")
+    block = _between(js, "const scheduleUpdate = () => {", "onViewportResize({ write: scheduleUpdate })")
     assert "e.target === scrollTopTargetEl()" in block
     assert block.count("scheduleUpdate()") == 1
 

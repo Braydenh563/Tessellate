@@ -8716,7 +8716,7 @@ def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
 #: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
 #: the layout another listener has just written. Work on a resize is a job in the one phase
 #: (prefs.js `onViewportResize`, `observeSize`); the listeners left only fall.
-WINDOW_RESIZE_LISTENERS = 41
+WINDOW_RESIZE_LISTENERS = 25
 
 
 def test_work_on_a_resize_is_a_job_in_the_one_phase() -> None:

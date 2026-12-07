@@ -137,17 +137,18 @@
   //: at load and then go stale the moment anyone resized a window, which is
   //: the normal way a desktop app is used, and exactly the case the report was
   //: about. `remember: false`: this is not the user choosing a width.
-  let sidebarRefitTimer = null;
-  window.addEventListener("resize", () => {
-    clearTimeout(sidebarRefitTimer);
-    sidebarRefitTimer = setTimeout(() => {
+  //: A job in the one resize phase (prefs.js `onViewportResize`, L-ui-modernisation-399): a write with no layout
+  //: read of its own, run once a frame after every job's reads. It was a 120ms timer, 83 to 136ms a run of eight
+  //: resizes on Notes at 4x, dirtying the layout the next listener's read then forced.
+  onViewportResize({
+    write: () => {
       for (const id of ["sidebar", "chat-sidebar", "doc-sidebar", "skills-sidebar"]) {
         const aside = $(id);
         if (aside?.dataset.resizable) {
           applySidebarWidth(aside, sidebarWidth(id, sidebarDefault(id)), { remember: false });
         }
       }
-    }, 120);
+    },
   });
 
   // Rotating a phone, or dragging a desktop window narrow, crosses the

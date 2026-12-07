@@ -135,3 +135,104 @@ def test_the_measured_listeners_are_jobs_in_the_phase() -> None:
     assert "if (header.className !== was) return resizeNextFrame(tabBarJob);" in body(
         "syncTabOverflowFade"
     )
+
+
+DOCK_HARNESS = r"""
+const calls = [];
+let tight = [];
+const dockTight = () => { const t = tight.length ? tight.shift() : false; calls.push("tight:" + t); return t; };
+const foldDockArrange = (d, f) => calls.push("arrange:" + f);
+const foldDockActions = (d, f) => calls.push("actions:" + f);
+const fits = new Function("dockTight", "foldDockArrange", "foldDockActions", SRC + "; return { fitDock, dockFits };")(dockTight, foldDockArrange, foldDockActions);
+const makeDock = () => ({ offsetParent: {}, clientWidth: 500, querySelector() { return fits.dockFits.records.get(this)?.level ? {} : null; } });
+const at = (dock, width, tights, fn) => { calls.length = 0; tight = tights; dock.clientWidth = width; fn(dock, width); return calls.slice(); };
+const full = (d) => fits.fitDock(d);
+const known = (d, w) => fits.dockFits.apply(d, fits.dockFits.plan(d, w));
+const out = {};
+
+// Tight at 500 with the arrange zone folded as well: the full fit of a dock with nothing folded asks first.
+const a = makeDock();
+out.full = at(a, 500, [true, true, true], full);
+out.narrower = at(a, 450, [], known);
+out.sameAgain = at(a, 500, [], known);
+// Wider than the widest tight width: the record cannot say, so the full fit unfolds and measures.
+out.wider = at(a, 520, [false], known);
+// It fitted at 520, so anything wider fits too, and it is unfolded: nothing to write.
+out.widerStill = at(a, 600, [], known);
+// Between the widest tight (500) and the narrowest fit (520): unknown again, nothing folded, so the cheap fit.
+out.between = at(a, 510, [false], known);
+// Open again and narrower than both known tight widths: both folds are written, with nothing measured.
+out.deepFromOpen = at(a, 490, [], known);
+
+// Arrange zone folded and the row then fits: a narrower width is asked as it stands, never unfolded.
+const b = makeDock();
+out.level1 = at(b, 500, [true, true, false], full);
+out.level1Tight = at(b, 480, [true], known);
+out.level1Deeper = at(b, 470, [], known);
+const c = makeDock();
+at(c, 500, [true, true, false], full);
+out.level1Fits = at(c, 495, [false], known);
+// Wider than the widest tight, with level 1 recorded: level 1 may not be needed, so the full fit.
+out.level1Wider = at(c, 520, [false], known);
+
+// No record at all (a dock only just seen): the full fit.
+out.unrecorded = at(makeDock(), 400, [false], known);
+console.log(JSON.stringify(out));
+"""
+
+
+def _dock_source() -> str:
+    text = frontend_text("phone-dock-folding.js")
+    return text[text.index("const dockFits") : text.index("function initDockFolding(")]
+
+
+@needs_node
+def test_a_folded_dock_is_not_unfolded_to_be_measured_when_its_fits_say_what_it_needs() -> None:
+    """L-ui-modernisation-400: unfold, measure, fold of a folded dock was `dockShown` 33ms and `fitDock` 22ms
+    per eight resizes on Notes at 4x. A dock keeps the widths it was seen tight and fitting at, per fold level."""
+    script = "const SRC = " + json.dumps(_dock_source()) + ";\n" + DOCK_HARNESS
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=False)
+    assert run.returncode == 0, run.stderr
+    got = json.loads(run.stdout)
+    unfold = ["arrange:false", "actions:false"]
+    # The full fit asks first (INBOX 1534), unfolds, folds the arrange zone, then the actions if still tight.
+    assert got["full"] == ["tight:true", *unfold, "tight:true", "arrange:true", "tight:true", "actions:true"]
+    # Folded and no wider than it was seen tight: nothing to measure, nothing written.
+    assert got["narrower"] == [] and got["sameAgain"] == []
+    # Wider than any tight width: the full fit, which unfolds (the dock is folded).
+    assert got["wider"] == [*unfold, "tight:false"]
+    # Unfolded and wider than a width it fitted at: nothing to do.
+    assert got["widerStill"] == []
+    # Between tight and fitting: unknown, so the fit again; nothing is folded, so it only asks.
+    assert got["between"] == ["tight:false"]
+    assert got["deepFromOpen"] == ["arrange:true", "actions:true"]
+    # Arrange folded only: narrower and tight as it stands, the actions fold with no unfold; narrower again, nothing.
+    assert got["level1"] == ["tight:true", *unfold, "tight:true", "arrange:true", "tight:false"]
+    assert got["level1Tight"] == ["tight:true", "actions:true"]
+    assert got["level1Deeper"] == []
+    assert got["level1Fits"] == ["tight:false"]
+    assert got["level1Wider"][:2] == unfold
+    assert got["unrecorded"] == ["tight:false"]
+
+
+def test_the_listeners_moved_in_399_are_jobs_in_the_phase() -> None:
+    sidebar = frontend_text("sidebar-resize.js")
+    # The 120ms timer is gone: the refit is a write in the frame after the resize, with no layout read of its own.
+    assert "sidebarRefitTimer" not in sidebar and "onViewportResize({" in sidebar
+    for name, job in (
+        ("editor-selection-bar.js", "onViewportResize({ write: () => selectionBarState.textarea && selectionBarSync() });"),
+        ("editor-inline-ai.js", "onViewportResize({ write: () => inlineAiState.textarea && inlineAiPosition() });"),
+        ("selection.js", "onViewportResize({ write: hideSelectionPopup });"),
+        ("sheets-selects.js", "onViewportResize({ write: replaceOpenToolbarMenus });"),
+        ("ai-tools.js", "onViewportResize({ write: placeChatModelPanel });"),
+        ("activity-drag.js", "onViewportResize({ write: () => place(saved()) });"),
+        ("documents-suggest-panel.js", "onViewportResize({ write: docSuggestFollowAnchor });"),
+        ("navigation-scroll.js", "onViewportResize({ write: scheduleUpdate });"),
+        ("menus-help.js", "onViewportResize({"),
+        ("avatars-sync.js", "onViewportResize({"),
+        ("avatars-shape.js", "onViewportResize({ write: nameMarkBuddyIndexReset });"),
+        ("shell-reminders.js", "onViewportResize({ write: () => {"),
+    ):
+        text = frontend_text(name)
+        assert job in text, name
+        assert 'window.addEventListener("resize"' not in text, name

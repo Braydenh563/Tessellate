@@ -244,19 +244,75 @@ function foldDockActions(dock, fold) {
   }
 }
 
+//: What the fits so far found, per dock, so a folded dock is not unfolded to be measured again
+//: (L-ui-modernisation-400: the unfold, measure, fold was `dockShown` 33ms and `fitDock` 22ms an eight-resize
+//: run on Notes at 4x). `level` is how far it is folded (0 nothing, 1 the arrange zone, 2 the actions too);
+//: `t[n]` the widest the dock was seen tight with the fold at level n, `f[n]` the narrowest it was seen to
+//: fit there. Tight stays tight narrower and a fit stays a fit wider, so a width at or under `t[0]` and `t[1]`
+//: is known to need level 2 with no unfold. A change of content (a zone that resized with the dock's own
+//: width the same) drops the record. One object, so one name in the shared scope.
+const dockFits = {
+  records: new WeakMap(),
+  note(dock, width, at, tight) {
+    let was = dockFits.records.get(dock);
+    if (!was) dockFits.records.set(dock, (was = { level: 0, t: [-1, -1], f: [Infinity, Infinity] }));
+    if (tight) was.t[at] = Math.max(was.t[at], width);
+    else was.f[at] = Math.min(was.f[at], width);
+    if (was.t[at] >= was.f[at]) {
+      was.t[at] = tight ? width : -1; // the two disagree: the content changed, keep this measure alone
+      was.f[at] = tight ? Infinity : width;
+    }
+    return was;
+  },
+
+  //: The same decision at a new width of a dock whose fits are on record, split so the resize phase reads before
+  //: it writes (prefs.js `observeSize`). `plan` reads and answers the level the row needs when the record
+  //: knows it (a fold at level 1 is measured as it stands), else "full". `apply` writes a deeper fold with no
+  //: unfold; a shallower one, or a width the record cannot answer, is the full `fitDock`.
+  plan(dock, width) {
+    const was = dockFits.records.get(dock);
+    if (!was || !dock.offsetParent) return "full";
+    let target = -1;
+    if (width <= was.t[0]) {
+      target = width <= was.t[1] ? 2 : width >= was.f[1] ? 1 : -1;
+      //: Tight unfolded is known here, so a fold at level 1 only has to be asked as it stands.
+      if (target < 0 && was.level === 1) target = dockFits.note(dock, width, 1, dockTight(dock)).t[1] >= width ? 2 : 1;
+    } else if (width >= was.f[0]) target = 0;
+    if (target === was.level) return "none";
+    return target > was.level ? target : "full";
+  },
+
+  apply(dock, plan) {
+    if (plan === "full") return fitDock(dock);
+    const was = dockFits.records.get(dock);
+    if (typeof plan !== "number" || !was) return;
+    if (was.level < 1 && plan > 0) foldDockArrange(dock, true);
+    if (was.level < 2 && plan > 1) foldDockActions(dock, true);
+    was.level = plan;
+  },
+};
+
 //: Everything shown first, then the least that makes the row fit, so the
 //: answer depends on the width alone and not on what was folded before.
 function fitDock(dock) {
   if (!dock.offsetParent) return; // not on screen: nothing to measure; the observer fires when it shows
+  const width = dock.clientWidth;
   //: Nothing folded and the row fits: no write, so the read after it settles
   //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
   //: the observer's report, where the layout is clean.
-  if (!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)) return;
+  if (!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)) return (dockFits.note(dock, width, 0, false).level = 0);
   foldDockArrange(dock, false);
   foldDockActions(dock, false);
-  if (!dockTight(dock)) return;
-  foldDockArrange(dock, true);
-  if (dockTight(dock)) foldDockActions(dock, true);
+  let level = 0;
+  if (dockFits.note(dock, width, 0, dockTight(dock)).t[0] >= width) {
+    foldDockArrange(dock, true);
+    level = 1;
+    if (dockFits.note(dock, width, 1, dockTight(dock)).t[1] >= width) {
+      foldDockActions(dock, true);
+      level = 2;
+    }
+  }
+  dockFits.records.get(dock).level = level;
 }
 
 function initDockFolding() {
@@ -269,20 +325,35 @@ function initDockFolding() {
   //: (L-ui-modernisation-396: read after their writes, 76 to 126ms a resize at 4x).
   const widths = new WeakMap();
   const fits = new WeakMap();
+  const settling = new WeakSet();
   const fitJob = (owner) => {
     if (!fits.has(owner)) fits.set(owner, {
       read: (entries) => {
         let moved = false;
+        let own = false;
         for (const { target, contentRect } of entries) {
           if (widths.get(target) === contentRect.width) continue;
           widths.set(target, contentRect.width);
           //: A dock that is not shown reports width 0: nothing to measure, and `fitDock`
           //: would read a layout to find that out (L-general-165). It reports again on show.
           if (contentRect.width || owner.clientWidth) moved = true;
+          if (target === owner) own = true;
         }
-        return moved && !!owner.offsetParent && (!!owner.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") || dockTight(owner));
+        const due = moved && !!owner.offsetParent && (!!owner.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") || dockTight(owner));
+        //: Only a zone moved, the dock's own width the same: the content changed, so what was learnt is dropped,
+        //: unless it is the echo of this dock's own fold a moment ago (a fold moves its zones).
+        if (moved && !own) {
+          if (settling.has(owner)) return false;
+          dockFits.records.delete(owner);
+        }
+        return due && dockFits.plan(owner, owner.clientWidth);
       },
-      write: (due) => due && fitDock(owner),
+      write: (plan) => {
+        if (!plan || plan === "none") return;
+        dockFits.apply(owner, plan);
+        settling.add(owner);
+        afterFrames(() => settling.delete(owner), 2);
+      },
     });
     return fits.get(owner);
   };

@@ -112,7 +112,7 @@ setTimeout(function firstClockPaint() {
   startClockTicker();
 }, 2000);
 
-window.addEventListener("resize", () => {
+onViewportResize({ write: () => {
   //: Guarded with `typeof` (88bfe5341 removed it, 87139afcf put it back, and
   //: tests/test_boot_guards_late_scripts.py pins it):
   //: `sizeDashWidgets` lives in dashboard.js, which loads after this file,
@@ -126,7 +126,7 @@ window.addEventListener("resize", () => {
   if ($("dash-grid") && typeof sizeDashWidgets === "function") sizeDashWidgets();
   // A dragged composer height is only valid for the window it was dragged in.
   if (typeof refitComposer === "function") refitComposer();
-});
+} });
 
 // Fade a tab-strip edge only while there is something hidden beyond it.
 //

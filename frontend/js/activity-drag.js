@@ -68,7 +68,7 @@
   head.addEventListener("dblclick", (event) => {
     if (!event.target.closest("button, a, input, .menu-wrap")) reset();
   });
-  window.addEventListener("resize", () => place(saved()));
+  onViewportResize({ write: () => place(saved()) });
 
   place(saved());
 })();

@@ -106,7 +106,7 @@ document.addEventListener(
   true
 );
 
-window.addEventListener("resize", () => editorMenuState.open && editorCloseMenu());
+onViewportResize({ write: () => editorMenuState.open && editorCloseMenu() });
 
 // ---------------------------------------------------------------------------
 // The selection toolbar
@@ -417,7 +417,7 @@ document.addEventListener("selectionchange", selectionBarSync);
 //: when anything scrolls, so it re-anchors rather than drifting away from the
 //: text it belongs to. Capture, because the scroller is usually a descendant.
 document.addEventListener("scroll", () => selectionBarState.textarea && selectionBarSync(), true);
-window.addEventListener("resize", () => selectionBarState.textarea && selectionBarSync());
+onViewportResize({ write: () => selectionBarState.textarea && selectionBarSync() });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && selectionBarState.textarea) selectionBarHide();
 });

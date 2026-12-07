@@ -191,7 +191,7 @@ function placeChatModelPanel() {
 //: The panel fills in asynchronously (`GET /models/spec`), and it grows when
 //: it does: so it is placed again once the content lands, and on any resize
 //: or scroll that moves the badge out from under it.
-window.addEventListener("resize", placeChatModelPanel);
+onViewportResize({ write: placeChatModelPanel });
 window.addEventListener("scroll", placeChatModelPanel, true);
 
 onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => {

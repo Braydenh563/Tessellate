@@ -113,11 +113,13 @@
     if (event.target?.closest?.("#scroll-top, .chat-jump-latest")) queueNameMarkBuddyCheck();
   });
   let nameMarkBuddyResize = 0;
-  window.addEventListener("resize", () => {
-    nameMarkBuddyKeepUp();
-    clearTimeout(nameMarkBuddyResize);
-    nameMarkBuddyResize = setTimeout(nameMarkBuddyRefit, 150);
-  }, { passive: true });
+  onViewportResize({
+    write: () => {
+      nameMarkBuddyKeepUp();
+      clearTimeout(nameMarkBuddyResize);
+      nameMarkBuddyResize = setTimeout(nameMarkBuddyRefit, 150);
+    },
+  });
 
   // --- being found ------------------------------------------------------------------
   //: **A one-time nudge** (the owner: "the companion should be advertised or

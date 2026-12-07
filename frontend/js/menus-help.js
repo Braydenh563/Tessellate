@@ -156,9 +156,11 @@
     closeHelpPopovers();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   });
-  window.addEventListener("resize", () => {
-    for (const entry of openHelpPopovers) placeHelpPopover(entry.panel, entry.trigger);
-  }, { passive: true });
+  onViewportResize({
+    write: () => {
+      for (const entry of openHelpPopovers) placeHelpPopover(entry.panel, entry.trigger);
+    },
+  });
   // A popover is anchored to a rect that scrolls away underneath it; every
   // other floating thing in this app closes rather than chasing it.
   //

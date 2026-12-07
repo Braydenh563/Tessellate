@@ -66,6 +66,8 @@ def _page(body: str):
 const handlers = { doc: {}, win: {} };
 const document = { addEventListener: (t, f) => { (handlers.doc[t] = handlers.doc[t] || []).push(f); } };
 const window = { addEventListener: (t, f) => { (handlers.win[t] = handlers.win[t] || []).push(f); } };
+//: The resize phase's registration (prefs.js, L-ui-modernisation-399): a job's write is what a resize ran before.
+const onViewportResize = (job) => { (handlers.win.resize = handlers.win.resize || []).push(job.write); };
 let now = 1000;
 const performance = { now: () => now };
 const fire = (where, type, event = {}) => { for (const f of handlers[where][type] || []) f({ detail: 1, target: {}, clientX: 0, clientY: 0, ...event }); };

@@ -225,7 +225,7 @@ function formPrimaryButtons() {
 //: A spacing token only moves with the root's text size, density or look,
 //: all of which are attributes or inline style on <html>, or with a resize.
 const spacingPxCache = new Map();
-window.addEventListener("resize", () => spacingPxCache.clear(), { passive: true });
+onViewportResize({ write: () => spacingPxCache.clear() });
 //: Only the attributes that can move a spacing token: `data-scrolling` is set on <html> by every scroll gesture, and
 //: an unfiltered observer emptied the cache then, so each gesture paid a probe layout (L-general-163).
 new MutationObserver(() => spacingPxCache.clear()).observe(document.documentElement, {
@@ -352,7 +352,7 @@ function initScrollTopButton() {
   //: capture listener hears every scroller in the page, and a list, a rail or
   //: the timeline scrolling inside the tab has no bearing on the button.
   document.addEventListener("scroll", (e) => e.target === scrollTopTargetEl() && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  onViewportResize({ write: scheduleUpdate });
   update();
   //: Callers get the scheduled run (INBOX 1530 c): `revealTab` called this
   //: straight after flipping the tab classes, and its scroller reads forced

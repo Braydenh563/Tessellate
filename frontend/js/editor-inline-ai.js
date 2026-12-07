@@ -583,4 +583,4 @@ document.addEventListener("mousedown", (event) => {
   inlineAiClose();
 });
 
-window.addEventListener("resize", () => inlineAiState.textarea && inlineAiPosition());
+onViewportResize({ write: () => inlineAiState.textarea && inlineAiPosition() });

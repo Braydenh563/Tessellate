@@ -39,6 +39,8 @@ const panel = {
 const win = { innerWidth: 1000, innerHeight: 800, matchMedia: () => ({ matches: false }), addEventListener: (t, f) => { listeners["win" + t] = f; } };
 const ctx = {
   window: win, $: () => panel,
+  //: The resize phase (prefs.js, L-ui-modernisation-399): the job's write is what a window resize ran before.
+  onViewportResize: (job) => { listeners.winresize = job.write; },
   prefs: {
     json: (k, d) => (k in store ? JSON.parse(store[k]) : d),
     setJSON: (k, v) => { store[k] = JSON.stringify(v); },

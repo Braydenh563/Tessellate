@@ -1039,7 +1039,7 @@ function replaceOpenToolbarMenus() {
     else OPEN_TOOLBAR_MENUS.delete(details);
   }
 }
-window.addEventListener("resize", replaceOpenToolbarMenus);
+onViewportResize({ write: replaceOpenToolbarMenus });
 window.addEventListener("scroll", replaceOpenToolbarMenus, true);
 
 document.addEventListener(

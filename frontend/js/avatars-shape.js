@@ -438,7 +438,7 @@
     }
     return out;
   };
-  window.addEventListener("resize", nameMarkBuddyIndexReset, { passive: true });
+  onViewportResize({ write: nameMarkBuddyIndexReset });
   document.addEventListener("scroll", nameMarkBuddyIndexReset, { passive: true, capture: true });
 
   //: A canvas or drawing as big as a pane beside `el` (or, `host`, in it).

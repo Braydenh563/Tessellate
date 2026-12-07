@@ -843,7 +843,7 @@ function initSelectionPopup() {
     if (event.key === "Escape") hideSelectionPopup();
   });
   window.addEventListener("scroll", hideSelectionPopup, true);
-  window.addEventListener("resize", hideSelectionPopup);
+  onViewportResize({ write: hideSelectionPopup });
   document.addEventListener("contextmenu", selectionRestoreOnContextMenu);
 }
 
