@@ -1,0 +1,26 @@
+You are a worker session for the Tessellate hub (session_01NKjURszfoF5W6L8nMwvYuD). The hub merges your branch; you never open a PR and never merge anything.
+
+Start: read CLAUDE.md, `.claude/skills/orient/agent_common.md`, then run the `orient` skill. Base is the hub head (see the session start revision) (already checked out). Fix ONLY the LEDGER rows below; the row text and the audit evidence are pasted here because the audit files are not in the repo (some rows may not be in your LEDGER copy yet).
+
+Rules:
+- Context is the limit: grep then read line ranges, never whole large files; keep tool output short (pipe through head, grep -E '^FAILED|^E '). Earlier workers stopped after one row by reading too much.
+- Per row: reproduce first (drive the app per CLAUDE.md section 5, or a failing test), write the test first, fix, measure, one commit per row. Commit message starts "<row id>: " and its body ends with exactly one line per row: "Closes <row id>: <measured evidence>" (a number, before and after) when the whole row is done, or "Partial <row id>: <what is left>" when it is not. A row that cannot be done gets "Open <row id>: <reason>" in your final report, nothing else.
+- Do NOT edit docs/roadmap/LEDGER.md, HISTORY.md, HANDOVER.md, INBOX.md, CHANGELOG.md, README.md or docs/CODEMAP.md: the hub writes those at merge (so ignore test_codemap_fresh, test_ledger and test_readme_freshness).
+- Tests: targeted only, serially: `PYTHONPATH=src timeout 115 python3 -m pytest -q -p no:cacheprovider <files>`; never the full suite, never `-n`. Also run ruff on changed .py, `node --check` on changed .js, and these ratchets before each push: tests/test_js_function_size.py tests/test_complexity*.py tests/test_file_size*.py tests/test_global_scope*.py tests/test_manual_parity.py tests/test_help_controls.py tests/test_source_text_docstrings.py tests/test_css_braces.py tests/test_style_scale*.py tests/test_ui_recipes.py.
+- Run each targeted test and the ratchets once at base before your first change: whatever fails there is the hub's (a gate-repair agent owns it), do not make it worse.
+- These rows are new (filed from the deep audit); close each one: the owner wants nothing left open. A missing decision is not a blocker: take the recommendation in the row (standing order 3) and say so in the commit. A perf gate missed at 4x CPU means find and remove the cost (profile with the Performance domain over CDP, then fix the biggest self-time), not report it.
+- Never weaken a test, never xfail, never raise a seed, cap or lint, no `!important`. New UI from docs/DESIGN.md recipes. Help moves with the UI (standing order 13). Copy: sentence case, no em-dashes, no exclamation marks.
+- No model ids in commits or code. Keep any personal details out of commits.
+- Push to your own branch (the session's outcome branch) after every two or three commits: `git push -u origin HEAD:<your branch>`, retry 4 times on network errors. No CI wait is needed; the hub gates.
+Your row: L-ui-modernisation-367 only (companion animation lag). It is the last open engineering row before release 0.8.0; close it.
+
+History, measured on companionlag.js at 4x CPU (pass cost over companion off, target +20 ms):
+- r19-u4: hover brighten waits for a 350 ms resting pointer: +88 -> +64.
+- r20-u5 (L-388): the size observer stopped paying a whole-figure restyle: +48 to +56.
+- hub 65807ab68: atlasFrameBudget's look ends when the movement it times does. Do not undo it.
+- r22-u6 (ce44d4a, in your base): a pass no longer wakes the resting figure mid-pass (100 ms still wait); the dashboard emblem loops hold via root [data-atlas-pass]. Now +40/+40/+40 (5 of 15 atlas samples at 24 ms or under). Floor with every animation paused: +24.
+What is left (r22-u6's profile): the gaze. g.atl-head, pupil and iris transforms, .nm-figure / .atl-lw-root rotate and svg.nm-atlas translate are retargeted every pass frame and run on the main thread (SVG parts). Move the look-at onto ONE compositor transform on an HTML wrapper (e.g. a div around the svg carrying translate/rotate via a single CSS variable-free transform written once per retarget), and/or retarget the gaze at most every 100 ms during a pass instead of every frame. Profile with the CDP Performance domain before and after; fix the biggest self-time; measure after each change.
+The look must not change in kind: the eyes and head still follow the pointer. The figure varies 32-36% run to run, so compare a frozen pose: set the pointer at a fixed spot, wait for rest, then pngpixel two frames before and after, dark and light.
+Also measure companioncpu.js (atlas scroll ms/step, limit 1; r22-u6 saw +0.78 to +1.15; report three runs).
+Sweeps that must pass after: companionlag.js (+20 or under, three runs), companionperf.js, companionlife.js, companionreact.js, companionsmooth.js, companionfade.js, companiontabs.js, companionviewer.js. Tests: tests/test_atlas_idle_cost_1031.py, tests/test_atlas_flat_251.py, tests/test_companion_input_cost_l367.py, and every test that greps the functions you change.
+Closes: L-ui-modernisation-367
