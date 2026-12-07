@@ -140,15 +140,24 @@ def members(stems: set[str], views: list, holds: Callable[[str, set[str]], bool]
     Fewer than two is no overview."""
     if stems == {DOING}:
         return [v for v in views if re.search(r"\bworking on\b", str(v.note.get("content") or ""), re.I)]
-    filed = _holding(views, stems, holds, "filed", every=False) if stems else []
-    if len(filed) >= 2:
-        named = _holding(views, stems, holds, "title", every=True)
-        return [v for v in views if v in filed or v in named]
+    if filed := filed_under(stems, views, holds):
+        return filed
     every = _holding(views, stems, holds, "words", every=True) if stems else []
     if len(every) >= 2:
         return every
     found = _holding(views, _wider(stems, every, head), holds, "words", every=False)
     return found if len(found) >= 2 else []
+
+
+def filed_under(stems: set[str], views: list, holds: Callable[[str, set[str]], bool]) -> list:
+    """Decision 64's first rule alone: the notes filed under the topic (a tag
+    or the category holds a word of it), with any note named for it, when two
+    or more are; else []."""
+    filed = _holding(views, stems, holds, "filed", every=False) if stems else []
+    if len(filed) < 2:
+        return []
+    named = _holding(views, stems, holds, "title", every=True)
+    return [v for v in views if v in filed or v in named]
 
 
 def _wider(stems: set[str], every: list, head: str) -> set[str]:

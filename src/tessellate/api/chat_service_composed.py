@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import ask_chips, composer_dialogue
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, librarian, persona_answer
 from tessellate.ai import (
     validate,
 )
@@ -228,11 +228,9 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     word passages under an apology: the composer quotes whole sentences
     under the same rule. A running model still answers every Chat turn."""
     result, follow, current, older = _composed_result(req, prepared)
-    #: The open note said it holds none ("This note does not give a date"): a
-    #: finished answer, not a miss to send to the web or to "general knowledge".
-    said_none = str(result.get("shape") or "").startswith("open_")
-    #: A note's own day is an answer with no quote to ground (`composer._written_when`).
-    missed = not result["grounding"] and not said_none and not result.get("answered")
+    if (howto := _app_howto_events(req, result, follow)) is not None:
+        return howto
+    said_none, missed = _said_none_or_missed(result)
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
@@ -242,6 +240,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _changed_line(req, text, current, result)
     text = _with_words_only(text, prepared, result, req.session)
     text = _with_lapsed(text, current, result, req)
+    text = _in_persona(req, result, text, missed=missed)
     events: list = [*chat_web.nothing_found_meta(prepared, missed), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
@@ -256,6 +255,40 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     elif suggested or asks:
         events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [*asks, *suggested][:4]}})
     return events
+
+
+def _said_none_or_missed(result: dict) -> tuple[bool, bool]:
+    #: The open note said it holds none ("This note does not give a date"): a
+    #: finished answer, not a miss to send to the web or to "general knowledge".
+    said_none = str(result.get("shape") or "").startswith("open_")
+    #: A note's own day is an answer with no quote to ground (`composer._written_when`).
+    return said_none, not result["grounding"] and not said_none and not result.get("answered")
+
+
+def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:  # noqa: ANN001
+    """A request for one of the app's tools or processes ("run the skill", "walk me through
+    backing up") is the Guide's steps and a button that opens or runs it, not the notes that
+    share its words (`app_howto`, the owner 2026-12-07). A help answer is already the app's."""
+    howto = None if follow or result.get("shape") == "help" else app_howto.answer(req.question or "")
+    if howto is None:
+        return None
+    #: Exact and empty: the Guide's words are the app's, never matched to a note after the fact.
+    cites = {"type": "grounding", "sentences": [], "next": [], "support": grounding.composed_support(None, []), "exact": True}
+    return [{"type": "answer", "delta": howto["text"]}, cites, *([{"type": "offer", "offer": howto["offer"]}] if howto["offer"] else [])]
+
+
+def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -> str:
+    """A grounded answer in the chat's persona, no model (`persona_answer`, the
+    owner 2026-12-07): its opening and closing lines, read from the persona's
+    prompt and name as the greeting is (`routes_insights`). A miss keeps its own
+    words; a digest's count or who card keeps its lead paragraph first."""
+    if missed or not result["grounding"]:
+        return text
+    config = deps.get_config()
+    name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
+    voice = greeting_voice.voice_of(librarian.resolve_persona_prompt(name, config), name)
+    lead = not (result.get("digest") and (result.get("support") or {}).get("shape") in ("count", "who"))
+    return persona_answer.dressed(text, voice, f"{_reply_seed(req)[1]}:{req.question}", lead=lead)
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001

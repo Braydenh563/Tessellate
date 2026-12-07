@@ -79,6 +79,24 @@ SLOTS: dict[str, dict[str, tuple[str, ...]]] = {
         ("Almost time to rest", "Evening, at last", "Slowing down for the night"),
         ("Nearly time for bed", "Bed is calling", "Eyes closing, nearly there"),
     ),
+    "dramatic": _slots(
+        ("The night holds its breath", "In the dead of night", "A tale told by candlelight"),
+        ("Dawn breaks upon our hero", "The first light rises", "A new chapter dawns"),
+        ("And so the day begins", "Our story resumes this morning", "The morning sun rises at last"),
+        ("The sun stands at its peak", "High noon approaches", "At the height of the day"),
+        ("The plot thickens this afternoon", "The afternoon unfolds", "Our tale continues"),
+        ("As the sun sinks low", "The evening shadows gather", "Dusk falls upon the land"),
+        ("The final act draws near", "Night falls on our tale", "The curtain begins to fall"),
+    ),
+    "wizard": _slots(
+        ("The witching hour, again", "Moonlight and old spells", "Even wizards sleep, eventually"),
+        ("Too early for spellwork", "The cauldron is still cold", "Dawn, and the owls retire"),
+        ("Morning, young apprentice", "The tower greets the morning", "A fresh page of the spellbook"),
+        ("The sun is high over the tower", "Midday, and the potions simmer", "Noon in the old tower"),
+        ("The afternoon spells await", "Back to the spellbook", "An afternoon of quiet magic"),
+        ("The candles light themselves", "Evening, apprentice", "The stars come out for spells"),
+        ("Time to rest the staff", "The tower grows quiet", "One last spell before bed"),
+    ),
 }
 
 #: Welcomes a voice says at any hour, beside its slot lines, so Regenerate has
@@ -91,18 +109,22 @@ ANY: dict[str, tuple[str, ...]] = {
     "cheerful": ("Hello there", "So good to see you", "Welcome back, friend"),
     "dry": ("Oh, it's you again", "Welcome back, I suppose", "Here we are again"),
     "tired": ("Oh, hello", "Welcome back, quietly", "Here again, together"),
+    "dramatic": ("Our hero returns", "And so we meet again", "The saga continues"),
+    "wizard": ("Ah, the apprentice returns", "Welcome back to the tower", "The spellbook is open"),
 }
 
 
 #: Words in a persona's prompt that pick a voice: role nouns and tone words.
 CUES: tuple[tuple[str, str], ...] = (
     ("pirate", r"pirate|captain|sailor|buccaneer|matey|seafar"),
-    ("coach", r"coach|trainer|mentor|encourag|motivat|celebrat"),
+    ("coach", r"coach|trainer|mentor|encourag|motivat|celebrat|overachiev|ambitio|driven"),
     ("analyst", r"analyst|precise|statistic|numbers|figures|metrics"),
     ("formal", r"formal|professional|polite|butler|courteous|respectful"),
-    ("cheerful", r"cheerful|upbeat|bubbly|enthusias|sunny|playful|joyful|happy"),
-    ("dry", r"\bdry\b|sarcas|deadpan|\bwry\b|snark|ironic"),
+    ("cheerful", r"cheerful|upbeat|bubbly|enthusias|sunny|playful|joyful|happy|eager|excit|chaotic"),
+    ("dry", r"\bdry\b|sarcas|deadpan|\bwry\b|snark|ironic|smug"),
     ("tired", r"tired|sleepy|weary|exhaust|drowsy|yawn"),
+    ("dramatic", r"dramatic|theatric|narrat|\bepic\b|melodram|grandios"),
+    ("wizard", r"wizard|sorcer|\bmage\b|warlock|\bwitch|spellbook|spellcast|arcane"),
     ("atlas", r"librarian|archivist|curator|witty|curious"),
 )
 

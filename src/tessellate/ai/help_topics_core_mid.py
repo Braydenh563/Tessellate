@@ -321,6 +321,9 @@ MID_TOPICS: list[dict] = [
             "a pirate, a coach, a dry or a cheerful prompt greets you in that "
             "voice, from your day (reminders due, goals, notes written), and "
             "Regenerate greeting in Settings, Personas picks another line. "
+            "An answer from no model opens and closes in that voice too, a "
+            "wizard, a narrator or an eager intern read from the same words, "
+            "around the same facts and sources; Ask again picks other lines. "
             "Each persona also has thinking words, one per line, shown while an "
             "answer runs; change them in the persona's editor."
         ),

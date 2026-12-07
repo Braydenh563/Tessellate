@@ -56,8 +56,7 @@ def _tag_holders(views: list[NoteView], asked: set[str]) -> dict[str, list[NoteV
 
 
 def _shared_tag_pick(views: list[NoteView], asked: set[str], cited: set[int]) -> list[tuple] | None:
-    #: A tag two or more of the notes found share, the question did not name:
-    #: a thread through them ("harbor" under a question about beta testers).
+    #: A tag two or more found notes share, unnamed by the question, is a thread ("harbor").
     #: One note's tag alone ("admin" on the dentist note) is not a thread.
     holders = _tag_holders(views, asked)
     shared = [(tag, held) for tag, held in holders.items() if len(held) >= 2 and any(v.id in cited for v in held)]
@@ -330,9 +329,8 @@ def follow_on(question: str, history: list[dict] | None) -> FollowOn | None:
     - A question whose only subject is "it" or "that" takes the earlier
       question's subject in its place.
     """
-    #: Small talk between ("ty", "lol ok") is not the turn a follow-on leans
-    #: on: "what about the boiler?" after "ty" still means the question
-    #: before the thanks (measured in Chat, INBOX 741).
+    #: Small talk between ("ty", "lol ok") is not the turn a follow-on leans on:
+    #: "what about the boiler?" after "ty" means the question before (INBOX 741).
     turns = _spoken_turns(history)
     defining = _defining_ask(question, turns) or (None if turns else said_plainly(question))
     if defining is not None:
@@ -1006,6 +1004,8 @@ def _person(asked: str, lead: dict) -> str:
     if not _THIRD_PERSON.search(body):
         return ""
     names = set(re.findall(r"\b[A-Z][a-z]{1,20}\b", composer_frame.note_title(lead))) | set(_NAME.findall(body))
+    #: A word the note also writes in lower case is a title's capital, not a name ("Social", 2026-12-07).
+    names = {n for n in names if not re.search(rf"\b{n.lower()}\b", body)}
     #: "28 November" names a day, not a person.
     return next((n for n in sorted(names) if re.search(rf"\b{n}\b", asked, re.I) and n not in _CALENDAR_NAMES), "")
 
