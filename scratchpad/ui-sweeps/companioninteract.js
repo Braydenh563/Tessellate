@@ -44,8 +44,8 @@ const { boot } = require('./lib.js');
   for (const dx of [-120, -60, 60, 120]) {
     await page.mouse.move(f[0] + dx, f[1] - 40, { steps: 2 });
     await page.waitForTimeout(160);
-    // The look is written on the elements that read it (`nameMarkBuddyAim.readers`), not on #nm-buddy (avatars.js, 'The look is written on what reads it').
-    eyes.push(await page.evaluate(() => { const r = document.querySelector('#nm-buddy').querySelector(nameMarkBuddyAim.readers); return Number(r && r.style.getPropertyValue('--nmb-ex')) || 0; }));
+    // The look is written on the elements that read it, each property only on its own readers (`nameMarkBuddyAim.reads`, L-ui-modernisation-367), not on #nm-buddy.
+    eyes.push(await page.evaluate(() => { const r = document.querySelector('#nm-buddy').querySelector(nameMarkBuddyAim.reads['--nmb-ex']); return Number(r && r.style.getPropertyValue('--nmb-ex')) || 0; }));
   }
   const tracked = eyes[0] < 0 && eyes[3] > 0;
   if (!tracked) fails.push(`eyes near: ${eyes}`);
