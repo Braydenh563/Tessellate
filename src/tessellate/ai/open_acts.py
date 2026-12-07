@@ -177,3 +177,17 @@ def plan(session: Session, parsed: dict) -> dict:
         one = found[0]
         return {"line": f"That is the {_KIND_NAME[one['kind']]} “{one['title']}”.", "open": found}
     return {"line": f"{len(found)} things match “{parsed['name']}”. Pick one to open it:", "open": found}
+
+
+#: Which acts open what they made (L-chat-376). Rule: a thing you will work in (a meeting, a document, a board)
+#: opens; a reminder, tag, pin or plain note stays put, since its Done line already says it. The page maps
+#: `kind` to an opener in `chatOpenActTarget`.
+_OPENS = {"create_document": ("document", "id"), "create_mindmap": ("map", "board_id")}
+
+
+def open_target(name: str, result: dict) -> dict | None:
+    """{"kind", "id"} for the thing this step made and a person works in, else None."""
+    if name == "start_meeting" and result.get("id") is not None:
+        return {"kind": "meeting", "id": result["id"]}
+    kind, key = _OPENS.get(name, (None, None))
+    return {"kind": kind, "id": result[key]} if kind and result.get(key) is not None else None

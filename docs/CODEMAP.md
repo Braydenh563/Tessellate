@@ -2,9 +2,9 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9596, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3945, tests 27910, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13244, test files 3946, tests 27914, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
-## Frontend functions (9596)
+## Frontend functions (9597)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -403,34 +403,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stampDate` | frontend/js/capture-ask.js:88 |
 | `withTitle` | frontend/js/capture-ask.js:125 |
 
-### frontend/js/chat.js (24)
+### frontend/js/chat.js (25)
 
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:533 |
-| `atlasSuggestion` | frontend/js/chat.js:209 |
+| `applyCompression` | frontend/js/chat.js:543 |
+| `atlasSuggestion` | frontend/js/chat.js:219 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
-| `chatEmptySettle` | frontend/js/chat.js:231 |
-| `chatModeLine` | frontend/js/chat.js:250 |
-| `chatTranscriptText` | frontend/js/chat.js:464 |
-| `clearChatEmptyState` | frontend/js/chat.js:379 |
+| `chatEmptySettle` | frontend/js/chat.js:241 |
+| `chatModeLine` | frontend/js/chat.js:260 |
+| `chatOpenActTarget` | frontend/js/chat.js:201 |
+| `chatTranscriptText` | frontend/js/chat.js:474 |
+| `clearChatEmptyState` | frontend/js/chat.js:389 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:493 |
-| `compressSizeText` | frontend/js/chat.js:514 |
+| `compressChatContext` | frontend/js/chat.js:503 |
+| `compressSizeText` | frontend/js/chat.js:524 |
 | `copyDone` | frontend/js/chat.js:147 |
 | `copyToClipboard` | frontend/js/chat.js:154 |
 | `copyViaTextarea` | frontend/js/chat.js:106 |
 | `flashCopied` | frontend/js/chat.js:127 |
-| `mountChatActionsMenu` | frontend/js/chat.js:408 |
-| `regenerateFromBubble` | frontend/js/chat.js:197 |
-| `regenerateLastAnswer` | frontend/js/chat.js:202 |
-| `renderChatEmptyState` | frontend/js/chat.js:263 |
-| `renderCompressionState` | frontend/js/chat.js:546 |
+| `mountChatActionsMenu` | frontend/js/chat.js:418 |
+| `regenerateFromBubble` | frontend/js/chat.js:207 |
+| `regenerateLastAnswer` | frontend/js/chat.js:212 |
+| `renderChatEmptyState` | frontend/js/chat.js:273 |
+| `renderCompressionState` | frontend/js/chat.js:556 |
 | `replyOpenNow` | frontend/js/chat.js:192 |
-| `showCompressReview` | frontend/js/chat.js:521 |
-| `syncChatModeLine` | frontend/js/chat.js:255 |
+| `showCompressReview` | frontend/js/chat.js:531 |
+| `syncChatModeLine` | frontend/js/chat.js:265 |
 
 ### frontend/js/chat-model-panel.js (9)
 
@@ -1861,39 +1862,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `actItemList` | frontend/js/ask-compose.js:142 |
-| `announceAskFoot` | frontend/js/ask-compose.js:1522 |
+| `announceAskFoot` | frontend/js/ask-compose.js:1525 |
 | `applyThemeSteps` | frontend/js/ask-compose.js:166 |
 | `askAiOffCause` | frontend/js/ask-compose.js:39 |
 | `askAnswerFrom` | frontend/js/ask-compose.js:47 |
-| `askAnswerMenu` | frontend/js/ask-compose.js:611 |
-| `askAsOf` | frontend/js/ask-compose.js:1535 |
-| `askBeginChart` | frontend/js/ask-compose.js:957 |
-| `askFromNotesFold` | frontend/js/ask-compose.js:912 |
-| `askKeepAsDocument` | frontend/js/ask-compose.js:720 |
-| `askKeepAsMap` | frontend/js/ask-compose.js:742 |
-| `askKeptTitle` | frontend/js/ask-compose.js:715 |
-| `askPreAnswerCard` | frontend/js/ask-compose.js:902 |
-| `askQuestion` | frontend/js/ask-compose.js:983 |
-| `askShowSearching` | frontend/js/ask-compose.js:970 |
-| `askStatusBusy` | frontend/js/ask-compose.js:1460 |
-| `askStatusText` | frontend/js/ask-compose.js:1590 |
-| `citationVerdictRow` | frontend/js/ask-compose.js:582 |
-| `digestOffer` | frontend/js/ask-compose.js:455 |
-| `drawWhyTrail` | frontend/js/ask-compose.js:823 |
-| `fetchComposedPeek` | frontend/js/ask-compose.js:931 |
+| `askAnswerMenu` | frontend/js/ask-compose.js:614 |
+| `askAsOf` | frontend/js/ask-compose.js:1538 |
+| `askBeginChart` | frontend/js/ask-compose.js:960 |
+| `askFromNotesFold` | frontend/js/ask-compose.js:915 |
+| `askKeepAsDocument` | frontend/js/ask-compose.js:723 |
+| `askKeepAsMap` | frontend/js/ask-compose.js:745 |
+| `askKeptTitle` | frontend/js/ask-compose.js:718 |
+| `askPreAnswerCard` | frontend/js/ask-compose.js:905 |
+| `askQuestion` | frontend/js/ask-compose.js:986 |
+| `askShowSearching` | frontend/js/ask-compose.js:973 |
+| `askStatusBusy` | frontend/js/ask-compose.js:1463 |
+| `askStatusText` | frontend/js/ask-compose.js:1593 |
+| `citationVerdictRow` | frontend/js/ask-compose.js:585 |
+| `digestOffer` | frontend/js/ask-compose.js:458 |
+| `drawWhyTrail` | frontend/js/ask-compose.js:826 |
+| `fetchComposedPeek` | frontend/js/ask-compose.js:934 |
 | `markSaidSentences` | frontend/js/ask-compose.js:116 |
-| `readWebPage` | frontend/js/ask-compose.js:386 |
+| `readWebPage` | frontend/js/ask-compose.js:389 |
 | `renderActCard` | frontend/js/ask-compose.js:179 |
-| `renderAskBoth` | frontend/js/ask-compose.js:891 |
-| `renderAskFollowups` | frontend/js/ask-compose.js:841 |
-| `renderAskHint` | frontend/js/ask-compose.js:1497 |
-| `renderAskInsights` | frontend/js/ask-compose.js:769 |
-| `renderAskTrail` | frontend/js/ask-compose.js:1616 |
+| `renderAskBoth` | frontend/js/ask-compose.js:894 |
+| `renderAskFollowups` | frontend/js/ask-compose.js:844 |
+| `renderAskHint` | frontend/js/ask-compose.js:1500 |
+| `renderAskInsights` | frontend/js/ask-compose.js:772 |
+| `renderAskTrail` | frontend/js/ask-compose.js:1619 |
 | `renderAskUseAi` | frontend/js/ask-compose.js:52 |
-| `renderAskWhy` | frontend/js/ask-compose.js:793 |
-| `renderChatMeta` | frontend/js/ask-compose.js:1352 |
-| `renderWebSources` | frontend/js/ask-compose.js:310 |
-| `setAsking` | frontend/js/ask-compose.js:1599 |
+| `renderAskWhy` | frontend/js/ask-compose.js:796 |
+| `renderChatMeta` | frontend/js/ask-compose.js:1355 |
+| `renderWebSources` | frontend/js/ask-compose.js:313 |
+| `setAsking` | frontend/js/ask-compose.js:1602 |
 | `wireAskUseAi` | frontend/js/ask-compose.js:70 |
 
 ### frontend/js/ask-digest.js (2)
@@ -17081,7 +17082,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13243)
+## Backend modules (13244)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22909,7 +22910,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `recently_up` | src/tessellate/ai/ollama_client.py:233 |
 | `remember_up` | src/tessellate/ai/ollama_client.py:228 |
 
-### src/tessellate/ai/open_acts.py (13)
+### src/tessellate/ai/open_acts.py (14)
 
 | Name | File:line |
 |---|---|
@@ -22923,6 +22924,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_surfaces` | src/tessellate/ai/open_acts.py:44 |
 | `_unarticled` | src/tessellate/ai/open_acts.py:59 |
 | `_words` | src/tessellate/ai/open_acts.py:94 |
+| `open_target` | src/tessellate/ai/open_acts.py:188 |
 | `panel` | src/tessellate/ai/open_acts.py:156 |
 | `plan` | src/tessellate/ai/open_acts.py:163 |
 | `read` | src/tessellate/ai/open_acts.py:74 |
@@ -34583,7 +34585,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27910)
+## Tests (27914)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -34601,6 +34603,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_act_chatter_l347.py | 2 |
 | tests/test_act_claim_guard_1114.py | 8 |
 | tests/test_act_negatives_l348.py | 3 |
+| tests/test_act_opens_target.py | 4 |
 | tests/test_act_parity_l288.py | 3 |
 | tests/test_act_phrasing_table.py | 3 |
 | tests/test_act_phrasings_1030.py | 2 |

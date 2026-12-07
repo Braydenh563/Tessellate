@@ -191,7 +191,17 @@ async function copyToClipboard(text, button) {
 //: palette call this from their live `onPanel`; a reloaded turn draws its button only.
 function replyOpenNow(event) {
   const item = event?.panel === "open_items" && event.open_now ? (event.items || [])[0] : null;
-  if (item) ensureModule("libraryList").catch(() => {}).then(() => openLibraryItem({ kind: item.kind, id: item.id }));
+  if (item) chatOpenActTarget(item);
+}
+
+//: **The one door for "this act made a thing, show it"** (L-chat-376): Confirm, a typed yes and the open act
+//: all come here with `{kind, id}`. A meeting opens its sheet (the lazy meetings bundle first); a note,
+//: document, board or map opens by the Library's own path. The rule for which acts open lives server-side
+//: (`commands.open_target`): what you work in opens, a reminder or tag stays put. An unknown kind does nothing.
+function chatOpenActTarget(target) {
+  if (!target || target.id == null) return Promise.resolve(false);
+  if (target.kind === "meeting") return ensureModule("meetings").then(() => openMeetingSheet(target.id));
+  return ensureModule("libraryList").catch(() => {}).then(() => openLibraryItem({ kind: target.kind, id: target.id }));
 }
 
 const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").then(() => regenerateFrom(bubble, opts));
