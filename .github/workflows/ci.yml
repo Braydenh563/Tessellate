@@ -394,6 +394,8 @@ jobs:
           # lib.js and errors.js require('playwright') by name; this is where it is linked above.
           NODE_PATH: /opt/node22/lib/node_modules
           SLICE: ${{ matrix.slice }}/4
+          # companionsmooth (slice 3) writes a Chrome trace into the failure artifact (L-general-173).
+          SMOOTH_TRACE: ${{ matrix.slice == 3 && '1' || '' }}
         run: VENV="$pythonLocation" bash scripts/ci_sweeps.sh
 
       - name: Upload the sweep logs on failure
