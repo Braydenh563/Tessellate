@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import ask_chips, composer_dialogue
+from tessellate.ai import ask_chips, composer_dialogue, greeting_voice, librarian, persona_answer
 from tessellate.ai import (
     validate,
 )
@@ -242,6 +242,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _changed_line(req, text, current, result)
     text = _with_words_only(text, prepared, result, req.session)
     text = _with_lapsed(text, current, result, req)
+    text = _in_persona(req, result, text, missed=missed)
     events: list = [*chat_web.nothing_found_meta(prepared, missed), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
@@ -256,6 +257,20 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     elif suggested or asks:
         events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [*asks, *suggested][:4]}})
     return events
+
+
+def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -> str:
+    """A grounded answer in the chat's persona, no model (`persona_answer`, the
+    owner 2026-12-07): its opening and closing lines, read from the persona's
+    prompt and name as the greeting is (`routes_insights`). A miss keeps its own
+    words; a digest's count or who card keeps its lead paragraph first."""
+    if missed or not result["grounding"]:
+        return text
+    config = deps.get_config()
+    name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
+    voice = greeting_voice.voice_of(librarian.resolve_persona_prompt(name, config), name)
+    lead = not (result.get("digest") and (result.get("support") or {}).get("shape") in ("count", "who"))
+    return persona_answer.dressed(text, voice, f"{_reply_seed(req)[1]}:{req.question}", lead=lead)
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001

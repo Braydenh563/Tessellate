@@ -923,3 +923,19 @@ def test_every_way_the_guide_lists_to_link_two_notes_exists() -> None:
     assert 'word: "Link to…"' in popup and 'word: "Suggest links"' in popup
     #: The Graph's Alt-drag, the second half of its line.
     assert "node._dragAlt" in (FRONTEND / "js" / "graph-canvas-pointer.js").read_text(encoding="utf-8")
+
+
+def test_a_persona_voices_an_answer_with_no_model_in_the_guide_and_settings() -> None:
+    """The owner, 2026-12-07 ("can the composer generate sentences and respond based on personas"):
+    `persona_answer.dressed` opens and closes a no-model answer in the persona's voice, so the Guide's
+    Chat and Personas topics and Settings, Personas say so, and none still says a persona sets only the greeting."""
+    from tessellate.ai import persona_answer
+
+    html = index_html_text()
+    guide = re.sub(r'"\s*\n\s*"', "", help_more_text() + help_chat_text())
+    assert "the active persona opens and closes an answer in its own voice (Atlas stays plain)" in guide
+    assert "An answer from no model opens and closes in that voice too" in guide
+    assert "a persona sets only the dashboard greeting" not in guide
+    assert "voice opens and closes each answer; the facts stay the same." in " ".join(html.split())
+    assert {"wizard", "dramatic", "cheerful"} <= set(persona_answer.OPEN)
+

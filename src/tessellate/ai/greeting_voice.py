@@ -55,12 +55,14 @@ def voice_of(prompt: str | None, persona: str = "") -> Voice:
     """The voice a persona's prompt asks for; Atlas when personas are off (no prompt)."""
     if not prompt:
         return Voice()
-    text = prompt.lower()
+    own = persona.strip()
+    who = own if own not in tables.BUILTIN_VOICE and own != "Librarian" and _OWN_NAME.fullmatch(own) else ""
+    #: A custom persona's name is a trait too: "Tired Wizard" over "You are a
+    #: tired old man who has seen it all" is a wizard (the owner, 2026-12-07).
+    text = f"{prompt} {who}".lower()
     hits = [(len(re.findall(rx, text)), -i, name) for i, (name, rx) in enumerate(tables.CUES)]
     ranked = [h for h in sorted(hits, reverse=True) if h[0] > 0]
     names = tuple(h[2] for h in ranked[:2]) or (_nearest_builtin(prompt),)
-    own = persona.strip()
-    who = own if own not in tables.BUILTIN_VOICE and own != "Librarian" and _OWN_NAME.fullmatch(own) else ""
     return Voice(names=names, who=who, names_you=NAME_PLACEHOLDER in prompt)
 
 

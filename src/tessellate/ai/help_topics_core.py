@@ -1233,8 +1233,8 @@ HELP_TOPICS: list[dict] = [
             "the app does not understand is matched to the closest things it can do. "
             "With no model running, an answer ends with a line pointing at what to do next, "
             "from your newest note; the Length picker applies (Short keeps the first line only, "
-            "Detailed keeps everything). With no model, a persona sets only the dashboard "
-            "greeting; answers stay in the app's own voice."
+            "Detailed keeps everything). With no model, the active persona opens and closes "
+            "an answer in its own voice (Atlas stays plain)."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
