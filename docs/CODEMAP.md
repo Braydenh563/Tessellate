@@ -15654,7 +15654,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17317 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17173 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2851 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4141 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4118 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14781 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5538 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6363 |
@@ -15830,11 +15830,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13567 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3490 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3053 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1495 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1471 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3021 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:749 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15323 |
-| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1388 |
+| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1364 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15216 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11368 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4373 |
@@ -16210,7 +16210,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4571 |
+| frontend/css/characters-lazy.css | 4548 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
