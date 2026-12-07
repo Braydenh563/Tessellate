@@ -53,6 +53,12 @@ const NODE_BUDGET = 400;
   // The background paging has to finish, or its arriving pages are counted
   // as growth.
   await page.waitForTimeout(4000);
+  // So does the idle-time warming of tab pages and first-press bundles
+  // (settings-body.js `SURFACES.warm`, L-ui-modernisation-391): it builds a
+  // few hundred nodes a slot for about four rounds, then stops, which read as
+  // 415 a round of growth that was not retained.
+  const warmed = await page.waitForFunction(() => typeof SURFACES === 'undefined' || SURFACES.idle === true, null, { timeout: 60000 }).then(() => true, () => false);
+  if (!warmed) console.log('warming never went idle in 60 s: the counts below include it');
 
   const sample = async () => {
     // Twice: the JS heap and the DOM are collected on different passes.

@@ -171,7 +171,8 @@ const SURFACES = Object.assign(new Map(), {
     //: The first Notes press fetched and ran nine small bundles and four sheets in its own frame, 9 to 12 ms of script each at 4x. The heavy tabs stay on intent.
     const bundle = !["notes", "chat", "reminders", "timeline"].includes(next?.[0]) && SURFACES.firstPress.shift();
     if (bundle) return Promise.resolve(window.ensureModule?.(bundle)).then(() => SURFACES.warmLater(300));
-    if (!next) return;
+    //: Nothing left to warm: a sweep that counts growth waits for this (leaks.js), as warming is one-time work.
+    if (!next) return void (SURFACES.idle = true);
     //: A split surface is parsed a few ms at a time with the next slot soon; a whole one in this slot.
     if (SURFACES.splitMark(next[1]) && !SURFACES.parseNext(next[1], 8)) return SURFACES.warmLater(30);
     SURFACES.fragment(next[0], next[1]);
