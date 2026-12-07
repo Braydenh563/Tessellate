@@ -248,15 +248,43 @@ async function stage(page, shot) {
       });
       //: The layout settles over a few seconds; the shot is of it at rest.
       await page.waitForTimeout(7000);
+      //: A hub whose links reach into other categories rests far out, past
+      //: the leash (graph-arrange-worker); a person drags it home, which pins
+      //: it. The same here: each dot more than 2.5x the median nearest-dot
+      //: distance from its neighbours is pinned beside its own category's
+      //: median point, then the map is reloaded and left to settle.
+      const pins = await page.evaluate(async () => {
+        const ns = graphNodesRef || [];
+        const near = (a) => Math.min(...ns.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y)));
+        const d = ns.map(near).sort((x, y) => x - y);
+        const limit = 2.0 * d[Math.floor(d.length / 2)];
+        const put = [];
+        for (const a of ns.filter((n) => near(n) > limit)) {
+          const mates = ns.filter((b) => b !== a && b.category === a.category && near(b) <= limit);
+          if (!mates.length) continue;
+          const xs = mates.map((b) => b.x).sort((p, q) => p - q);
+          const ys = mates.map((b) => b.y).sort((p, q) => p - q);
+          const x = xs[Math.floor(xs.length / 2)] + 30;
+          const y = ys[Math.floor(ys.length / 2)] + 30;
+          await graphPinSave(a.id, x, y);
+          put.push([a.id, Math.round(x), Math.round(y)]);
+        }
+        return put;
+      });
+      console.log('GRAPHPINS', JSON.stringify(pins));
+      await page.click('#graph-refresh').catch(() => {});
+      await page.waitForTimeout(9000);
       await page.click('#graph-zoom-fit').catch(() => {});
       await page.waitForTimeout(1500);
       //: Compactness, from the graph's own node data: each dot's distance to
       //: the nearest other dot; the largest must stay under 2.5x the median.
       console.log('GRAPH', JSON.stringify(await page.evaluate(() => {
+        window.__gk = Object.keys((graphNodesRef || [])[0] || {}).join();
         const ns = (typeof graphNodesRef !== 'undefined' && graphNodesRef) || [];
         const d = ns.map((a) => Math.min(...ns.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))).sort((x, y) => x - y);
         const med = d[Math.floor(d.length / 2)];
-        return { n: ns.length, median: Math.round(med), max: Math.round(d[d.length - 1]), ratio: +(d[d.length - 1] / med).toFixed(2) };
+        const worst = ns.map((a, i) => [a, Math.min(...ns.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))]).sort((p, q) => q[1] - p[1]).slice(0, 4).map(([a, v]) => `${a.title || a.label || a.id}:${Math.round(v)}`);
+        return { keys: window.__gk, worst, n: ns.length, median: Math.round(med), max: Math.round(d[d.length - 1]), ratio: +(d[d.length - 1] / med).toFixed(2) };
       })));
       break;
     case 'activity':
