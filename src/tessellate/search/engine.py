@@ -105,6 +105,16 @@ MAX_HOPS = 2
 #: dust, not a relevance opinion.
 MIN_SCORE = 0.01
 
+#: A row found only by a related word ("jogging" for the Running log,
+#: L-general-180) ranks under one holding the words as typed: its bm25 is
+#: scaled by this before it is normalised.
+RELATED_WEIGHT = 0.5
+#: The related-word pass runs only when the words as typed found fewer rows
+#: than this: a word on the tip of the tongue finds nothing or next to
+#: nothing, and a query that answers itself is not padded with "budget" for
+#: "pricing".
+RELATED_UNDER = 3
+
 
 @dataclass
 class Hit:
@@ -1079,7 +1089,9 @@ def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | N
     true reason rather than a fixed sentence with numbers in it.
     """
     said: list[tuple[float, str]] = []
-    if scores["bm25"] > 0:
+    if scores["bm25"] > 0 and row.get("related"):
+        said.append((scores["bm25"] * WEIGHTS["bm25"], "matched a related word"))
+    elif scores["bm25"] > 0:
         said.append(_explain_words(scores["bm25"] * WEIGHTS["bm25"], row, terms))
     #: Any two vectors have a cosine above zero, so a keyword hit would always
     #: claim "similar meaning". With words already matched it takes a close vector.
@@ -1346,9 +1358,49 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         if fixed != terms:
             rows = _keyword_pass(session, fixed, asked, wanted_kinds, space, depth)
             terms = fixed
+    if hybrid and terms and len(rows) < RELATED_UNDER:
+        rows = rows + _related_rows(session, terms, asked, wanted_kinds, space, depth, rows)
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms
+
+
+def _quoted(word: str) -> str:
+    """A list's word or phrase as an FTS5 string: only letters, digits and spaces survive."""
+    return '"' + " ".join("".join(ch if ch.isalnum() else " " for ch in word).split()) + '"'
+
+
+def _related_rows(session: Session, terms: list, asked, kinds: list, space, depth: int, have: list) -> list[dict]:  # noqa: ANN001
+    """Find by meaning with no model (L-general-180): the rows that hold a
+    word related to each term (`ai/related_terms`: "jogging" is "running",
+    "Asia" is "Japan"), every term first, then any; never a row the words as
+    typed already brought, and ranked under them (`RELATED_WEIGHT`). Only
+    when the words found next to nothing (`RELATED_UNDER`), so a query that
+    answers itself costs nothing more."""
+    from tessellate.ai import related_terms
+
+    plain = [term for term in terms if not cjk.has(term) and term.isalnum()]
+    groups = related_terms.expand(plain)
+    if not any(len(group) > 1 for group in groups):
+        return []
+    parts = ["(" + " OR ".join([variants.fts_group(group[0]), *(_quoted(w) for w in group[1:] if _quoted(w) != '""')]) + ")" for group in groups]
+    seen = {(row["kind"], row["ref_id"]) for row in have}
+    wanted_is, _has = _flag_filters(asked)
+    for joiner in (" AND ", " OR "):
+        expression = joiner.join(parts)
+        for word in asked.excluded:
+            safe = "".join(ch for ch in word if ch.isalnum() or ch in "_-")
+            if safe:
+                expression = f"({expression}) NOT {safe}"
+        try:
+            rows = _candidates(session, expression, kinds, space, asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"])
+        except Exception:  # noqa: BLE001  # a list word FTS5 will not read is no reason to fail a search
+            logger.debug("related-word match failed over %d term(s)", len(terms))
+            return []
+        fresh = [{**row, "score": row["score"] * RELATED_WEIGHT, "related": True} for row in rows if (row["kind"], row["ref_id"]) not in seen]
+        if fresh:
+            return fresh
+    return []
 
 
 def _having(session: Session, rows: list, wanted_has: list) -> list:

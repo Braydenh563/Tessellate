@@ -81,7 +81,8 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     as "corrected".
     """
     retry = _corrected_query(session, q) if q.strip() else ""
-    if not retry or retry == q:
+    #: Case is not a correction: "Asia travel" is not shown as "asia travel".
+    if not retry or retry.lower() == q.lower():
         return hits, ""
     if not hits:
         hits = engine.search(session, retry, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
