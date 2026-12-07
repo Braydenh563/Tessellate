@@ -35,6 +35,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: the first switch to a tab is cheaper (L-ui-modernisation-391, the owner: only a tab's first switch took 336 to 536 ms): the Notes, Chat and Reminders pages are parsed and put in the page hidden in idle time, Notes' nine first-press bundles arrive one per idle slot, and Chat's bundles start when the pointer reaches its button; traced first press to first paint at 4x CPU with 2,000 notes, median of three: Notes 224 to 128 ms, Chat 220 to 98, Timeline 104 to 80 (Reminders and Dashboard within the run-to-run spread of about 60 ms).
 - No-model answers no longer turn a note that opens with a list of adjectives ("Refined, non-corny pickup lines") into something you did ("You refined, ...") (L-chat-379).
 - companionsmooth sweep: opt-in `SMOOTH_TRACE=1` writes a Chrome trace (animation compositeFailed bits, scroll events) beside the sweep log, `THROTTLE` and `SMOOTH_ARGS` reproduce a slow runner (L-general-173); locally the rider rides on the compositor and 3 runs each at 4x and 6x throttle read offShare 0.
 - Atlas's blink lids stay on the eyes when the companion leans mid-blink (female and male looks): the lids' root now eases its transform with the head's own timing, where it snapped and left the lids 5.3 to 5.8px off an eye 7px wide at 60ms (0.0 to 0.4px after); `tests/test_atlas_lids_follow.py`.

@@ -517,6 +517,8 @@ for (const type of ["pointerover", "focusin"]) {
   //: The popup agent's status-bar button.
   warmOnFirst(type, "#status-agent", "palette");
   warmOnFirst(type, "#select-btn, #timeline-select-btn, #chat-input", "skills");
+  //: Chat's first press runs these three bundles and their sheets inside the click (L-ui-modernisation-391): the pointer's way there starts them.
+  warmOnFirst(type, "#tab-btn-chat", () => (["chatList", "skills", "chatTurn"].forEach(ensureModule), ["/js/chat-order.js", "/js/chat-folders.js"].forEach((file) => lazyScript(file))));
   //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
   //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).
   warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()));
