@@ -17,7 +17,7 @@ from tessellate.ai import (
     composer_ask,
     composer_frame,
     composer_property,
-    filed_name,
+    factgraph, filed_name,
     realise,
     recognise as recogniser, recognise_questions,
     when as when_words,
@@ -1127,14 +1127,14 @@ _PLAIN_DOING = lazy_compile(r"\b(I|you) (?!(?:am|are|was|were|had|have|has|will|
 
 
 def _was_going(text: str) -> str:
-    """"Tomorrow I start the first one" in a note of 20 October, read in December: that start
-    was a plan, said as one ("you were going to start"), not a present that is no longer true (L-chat-331)."""
-    return _PLAIN_DOING.sub(lambda m: f"{m.group(1)} {'was' if m.group(1) == 'I' else 'were'} going to {m.group(2)}", text, count=1)
+    """"Tomorrow I start the first one" written 20 October, read in December, was a plan ("you were going to start",
+    L-chat-331); "I thought the movie I saw tonight" was done, "thought" is past (the owner, 2026-12-07)."""
+    pasts = {past for _, past, _ in factgraph._IRREGULAR}  # noqa: SLF001
+    return text if (verb := _PLAIN_DOING.search(text)) and verb[2].lower() in pasts else _PLAIN_DOING.sub(lambda m: f"{m.group(1)} {'was' if m.group(1) == 'I' else 'were'} going to {m.group(2)}", text, count=1)
 
 
 def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
-    """A capitalised "Tomorrow" in the middle of a list is a title ("Tomorrow and
-    Tomorrow and Tomorrow"), not the day (R9-5)."""
+    """A capitalised "Tomorrow" mid-list is a title ("Tomorrow and Tomorrow and Tomorrow"), not the day (R9-5)."""
     before = text[: found.start].rstrip()
     return found.text[:1].isupper() and bool(before) and before[-1] not in ".!?:;-([*\n"
 
