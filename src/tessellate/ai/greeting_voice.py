@@ -26,6 +26,7 @@ from datetime import datetime
 from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_voices as pv
+from tessellate.ai import persona_words
 
 NAME_PLACEHOLDER = "{name}"
 #: A custom persona's own name stands in one frame ("Pirate here"): plain words only.
@@ -96,7 +97,9 @@ def voice_of(prompt: str | None, persona: str = "") -> Voice:
     #: A custom persona's name is a trait too: "Tired Wizard" over "You are a
     #: tired old man who has seen it all" is a wizard, "Captain Bob" a pirate
     #: and "Gandalf" a wizard (the owner, 2026-12-07).
-    text = f"{prompt} {'' if builtin else own}".lower()
+    #: Typed as people type ("a frendly coahc", "h4ppy"): each word is read
+    #: as the word it was meant to be first (`persona_words`).
+    text = f"{persona_words.read(prompt)} {'' if builtin else persona_words.read(own, speller=False)}"
     names = _cued(text, bool(builtin)) or ((builtin,) if builtin else ())
     if not names and (near := _nearest_builtin(prompt)):
         names = (near,)

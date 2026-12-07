@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9605, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13278, test files 3970, tests 28013, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9605, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13286, test files 3971, tests 28018, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9605)
 
@@ -17090,7 +17090,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13278)
+## Backend modules (13286)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21774,15 +21774,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Voice` | src/tessellate/ai/greeting_voice.py:37 |
-| `_cued` | src/tessellate/ai/greeting_voice.py:108 |
-| `_hashed` | src/tessellate/ai/greeting_voice.py:79 |
-| `_marked` | src/tessellate/ai/greeting_voice.py:128 |
-| `_nearest_builtin` | src/tessellate/ai/greeting_voice.py:63 |
-| `_pools` | src/tessellate/ai/greeting_voice.py:132 |
-| `_unread` | src/tessellate/ai/greeting_voice.py:119 |
-| `compose` | src/tessellate/ai/greeting_voice.py:148 |
-| `voice_of` | src/tessellate/ai/greeting_voice.py:89 |
+| `Voice` | src/tessellate/ai/greeting_voice.py:38 |
+| `_cued` | src/tessellate/ai/greeting_voice.py:111 |
+| `_hashed` | src/tessellate/ai/greeting_voice.py:80 |
+| `_marked` | src/tessellate/ai/greeting_voice.py:131 |
+| `_nearest_builtin` | src/tessellate/ai/greeting_voice.py:64 |
+| `_pools` | src/tessellate/ai/greeting_voice.py:135 |
+| `_unread` | src/tessellate/ai/greeting_voice.py:122 |
+| `compose` | src/tessellate/ai/greeting_voice.py:151 |
+| `voice_of` | src/tessellate/ai/greeting_voice.py:90 |
 
 ### src/tessellate/ai/greeting_voice_tables.py (1)
 
@@ -23047,6 +23047,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `own` | src/tessellate/ai/persona_voices.py:55 |
 | `slot_lines` | src/tessellate/ai/persona_voices.py:85 |
 | `tone` | src/tessellate/ai/persona_voices.py:98 |
+
+### src/tessellate/ai/persona_words.py (8)
+
+| Name | File:line |
+|---|---|
+| `_cue_patterns` | src/tessellate/ai/persona_words.py:120 |
+| `_group_index` | src/tessellate/ai/persona_words.py:104 |
+| `_literals` | src/tessellate/ai/persona_words.py:75 |
+| `_meant` | src/tessellate/ai/persona_words.py:146 |
+| `_unleet` | src/tessellate/ai/persona_words.py:115 |
+| `_word` | src/tessellate/ai/persona_words.py:128 |
+| `read` | src/tessellate/ai/persona_words.py:156 |
+| `vocabulary` | src/tessellate/ai/persona_words.py:86 |
 
 ### src/tessellate/ai/personal.py (27)
 
@@ -34647,7 +34660,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28013)
+## Tests (28018)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37477,6 +37490,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_persona_atlas.py | 6 |
 | tests/test_persona_composer_1207.py | 9 |
 | tests/test_persona_gate_1025.py | 3 |
+| tests/test_persona_typos_1207.py | 5 |
 | tests/test_persona_voices_1207.py | 10 |
 | tests/test_personal_wording_l17.py | 3 |
 | tests/test_personas_off_l161.py | 3 |
