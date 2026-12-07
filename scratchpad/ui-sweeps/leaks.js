@@ -57,7 +57,7 @@ const NODE_BUDGET = 400;
   // (settings-body.js `SURFACES.warm`, L-ui-modernisation-391): it builds a
   // few hundred nodes a slot for about four rounds, then stops, which read as
   // 415 a round of growth that was not retained.
-  const warmed = await page.waitForFunction(() => typeof SURFACES === 'undefined' || SURFACES.idle === true, null, { timeout: 60000 }).then(() => true, () => false);
+  const warmed = await page.waitForFunction(() => typeof SURFACES === 'undefined' || SURFACES.warmed === true, null, { timeout: 60000 }).then(() => true, () => false);
   if (!warmed) console.log('warming never went idle in 60 s: the counts below include it');
 
   const sample = async () => {

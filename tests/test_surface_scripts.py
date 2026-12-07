@@ -230,7 +230,7 @@ def test_idle_warming_parses_one_surface_per_slot_and_the_build_then_parses_noth
         run();
         const idle = timers.length;
         surfaceBuild("notes");
-        console.log(JSON.stringify({ armed, afterOne, afterTwo, afterThree, builtEarly, parses, idle, marked: SURFACES.idle, log }));
+        console.log(JSON.stringify({ armed, afterOne, afterTwo, afterThree, builtEarly, parses, idle, marked: SURFACES.warmed, idleList: SURFACES.idle, log }));
         """
     )
     assert r["armed"] == [3000], "one timer at load, nothing else"
@@ -239,6 +239,7 @@ def test_idle_warming_parses_one_surface_per_slot_and_the_build_then_parses_noth
     assert (r["afterOne"], r["afterTwo"], r["afterThree"]) == (1, 1, 2), "one surface per slot"
     assert r["builtEarly"] == ["stamp notes", "help notes"], "the parsed Notes page goes in before the next parse"
     assert r["marked"] is True, "an empty queue says so, for the leaks sweep"
+    assert r["idleList"] == ["board", "documents"], "the warmed flag is its own field: the idle-park list stays a list (map-budgets iterates it)"
     assert r["parses"] == 2, "the nested board is already parsed with the library, and the build reuses the warm parse"
     assert r["idle"] == 0, "nothing left to warm: the chain stops"
     assert r["log"] == ["stamp notes", "help notes"]
