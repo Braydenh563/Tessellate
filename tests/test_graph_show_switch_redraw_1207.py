@@ -30,3 +30,11 @@ def test_show_switch_counts_the_tab_surface_not_the_kit_bag() -> None:
 def test_show_switch_renders_before_it_judges() -> None:
     body = _switched_body()
     assert body.index("await renderGraph()") < body.index("shown()", body.index("await renderGraph()"))
+
+
+def test_sidebar_fold_toggle_ring_is_drawn_inside_its_clipping_heading() -> None:
+    """The fold toggle lives in an `overflow: hidden` h2; an outside ring lost
+    4px on its left, top and bottom (keyboard focus, 1440 and 1000, measured
+    2026-12-07: cut 4/4/4 before, 0 after, 37 focus stops swept on Ask)."""
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "sidebar-folds-lazy.css").read_text(encoding="utf-8")
+    assert re.search(r"\.sidebar-fold-toggle:focus-visible\s*\{[^}]*outline-offset:\s*-2px", css)
