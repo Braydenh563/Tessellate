@@ -168,7 +168,7 @@
  "whiteboard-map-strip.js::mutation-observer": 2,
  "whiteboard-map-theme.js::raf": 1,
  "whiteboard-navigator.js::raf": 1,
- "whiteboard-pan.js::resize-observer": 3,
+ "whiteboard-pan.js::resize-observer": 2,
  "whiteboard-place.js::raf": 1,
  "whiteboard-pointer.js::raf": 3,
  "whiteboard-present.js::raf": 1,

@@ -8731,3 +8731,26 @@ def test_work_on_a_resize_is_a_job_in_the_one_phase() -> None:
     assert "**One resize phase** (prefs.js)" in index and "`onViewportResize(job)`" in index
     prefs = frontend_text("prefs.js")
     assert prefs.count("new ResizeObserver(") == 1 and prefs.count('window.addEventListener("resize"') == 1
+
+
+#: L-ui-modernisation-401: on a board, eight window resizes at 4x spent 520 of 574ms of ResizeObserver time in the
+#: panel metrics' `publish`: three observers of their own, each writing a property on the board's section that the
+#: next one's read (the tools row's `offsetTop`) restyled the whole board for (7,254 elements). The board's own
+#: observers only fall; its size work is a job in the one phase, every read before any write.
+BOARD_RESIZE_OBSERVERS = 2
+
+
+def test_the_board_measures_its_panels_in_the_one_resize_phase() -> None:
+    found = sum(p.read_text(encoding="utf-8").count("new ResizeObserver(") for p in JS if p.name.startswith("whiteboard"))
+    assert found <= BOARD_RESIZE_OBSERVERS, f"{found} board ResizeObservers against {BOARD_RESIZE_OBSERVERS}"
+    pan = frontend_text("whiteboard-pan.js")
+    block = pan[pan.index("const panelRead = (entries) =>") :]
+    block = block[: block.index("observeSize(panel, { read: panelRead, write: panelWrite });")]
+    read, write = block.split("const panelWrite = ", 1)
+    assert "offsetTop" in read and "borderBoxSize" in read
+    for writes in ("setProperty", "classList", "dispatchEvent", ".style."):
+        assert writes not in read, f"the read half writes ({writes})"
+    assert "setProperty" in write and 'classList.toggle("wb-rail-wrapped"' in write
+    menus = frontend_text("whiteboard-menus.js")
+    assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in menus
+    assert "wb-panel-resize" not in menus + pan

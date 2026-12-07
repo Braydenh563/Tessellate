@@ -10,21 +10,24 @@ from tests._app_js import frontend_text
 
 def _panel_metrics_block() -> str:
     js = frontend_text("whiteboard.js")
-    start = js.index("const publish = (entries) =>")
-    return js[start : js.index("new ResizeObserver(publish).observe(panel);", start)]
+    start = js.index("const panelRead = (entries) =>")
+    return js[start : js.index("observeSize(panel, { read: panelRead, write: panelWrite });", start)]
 
 
 def test_panel_metrics_are_not_measured_synchronously_at_init():
     js = frontend_text("whiteboard.js")
-    start = js.index("const publish = (entries) =>")
-    tail = js[start : start + 1500]
-    assert "      publish();\n" not in tail
+    start = js.index("const panelRead = (entries) =>")
+    tail = js[start : start + 2500]
+    assert "panelWrite(panelRead());" not in tail
     assert "borderBoxSize" in _panel_metrics_block()
 
 
 def test_listeners_are_told_before_the_property_is_written():
+    #: L-ui-modernisation-401: the toast lift is no longer told by an event; it is a job in the same resize phase
+    #: (prefs.js), whose reads all run before any write. Same intent: it reads before the properties are written.
     block = _panel_metrics_block()
-    assert block.index("wb-panel-resize") < block.index("setProperty")
+    assert block.index("const panelWrite") < block.index("setProperty")
+    assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in frontend_text("whiteboard.js")
 
 
 def test_toast_lift_is_not_run_synchronously_at_init():
