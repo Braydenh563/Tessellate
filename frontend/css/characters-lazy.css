@@ -2731,6 +2731,19 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy .nm-atlas .atl-iris { transition-duration: calc(var(--motion-slow) * 3), calc(var(--motion-base) * 3); }
 
+/* **While a pointer passes, the look steps, it does not ease** (L-ui-modernisation-367): the iris and the lids are SVG
+   parts, so their eased look ran on the main thread, a restyle and repaint of the figure every frame of the pass
+   (companionlag.js at 4x: pass +40 ms over companion off, +24 without these eases). The look is written at most ten
+   times a second (`nameMarkBuddyPointer`), each a step under a pixel, so the eyes still follow; the ease is back a
+   second after the pointer stops (`atlasTailCalm.pass`). */
+[data-atlas-pass] #nm-buddy .nm-atlas .atl-iris { transition-property: opacity; }
+
+[data-atlas-pass] #nm-buddy .nm-atlas.atl-layer-lids { transition: none; }
+
+/* The look's start too: `nmb-attend` eases the mood's pupil placing and the head out of its way over 0.72 s, each
+   frame a restyle of both (160 and 84 a pass, traced); during a pass that placing is set at once. */
+[data-atlas-pass] #nm-buddy .nm-atlas :is(.atl-pupil, .atl-head) { transition: none; }
+
 /* **The pupils stay in the eyes** (INBOX 497, the owner: "when I have my
    cursor to the top right of the companion or atlas, the pupils basically
    go off the head and you can only see white eyes"). Four offsets added up
